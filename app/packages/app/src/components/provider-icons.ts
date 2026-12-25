@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useStore } from "zustand";
 import { providerSnapshotIcons, type ProviderIconMetadata } from "@/data/provider-icons";
-import { Bot } from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
 import { createElement, useCallback, type ComponentType } from "react";
 import { SvgXml } from "react-native-svg";
 import { AmbleLogo } from "@/features/navigation/branding/logo";

@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,6 +11,7 @@ import { discoverAuthorizationServer, refreshRecord } from "./oauth.js";
 import { createPkce } from "./pkce.js";
 import { McpOauthService } from "./service.js";
 import { McpOauthStore, McpOauthStoreError } from "./store.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("network policy", () => {
   it.each([
@@ -158,7 +158,7 @@ describe("pkce", () => {
 });
 
 async function tempStore() {
-  const dir = await mkdtemp(path.join(tmpdir(), "mcp-oauth-"));
+  const dir = await createTempDir("mcp-oauth-", { cleanup: "manual" });
   const file = path.join(dir, "tokens.json");
   return { file, store: new McpOauthStore(file) };
 }

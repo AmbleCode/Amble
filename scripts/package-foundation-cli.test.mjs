@@ -444,7 +444,8 @@ test('document readers use the same exact public package contract before server 
   assert.deepEqual(reader.exports, manifests['document-readers'].exports);
   assert.deepEqual(reader.dependencies, manifests['document-readers'].dependencies);
   assert.ok(reader.files.includes('dist') && reader.files.includes('legal'));
-  assert.ok(reader.files.includes('LICENSE') && reader.files.includes('PASEO-LICENSE'));
+  assert.ok(reader.files.includes('LICENSE') && reader.files.includes('NOTICE'));
+  assert.ok(reader.files.includes('PASEO-LICENSE'));
   assert.deepEqual(reader.publishConfig, { access: 'public' });
   for (const dependency of ['*', '0.0.9', 'npm:@getpaseo/document-readers@0.1.0'])
     assert.throws(
@@ -780,7 +781,10 @@ test('distribution runtime resolves only matching public package identities and 
   let updateSource = `${updateChange[0][1]} return ${updateChange[1][1]};`;
   for (const [, before, after] of updateChange)
     updateSource = adaptRuntimeNamespace(updateSource, before, after);
-  assert.equal(new Function(updateSource.replace('export ', ''))(), '@amblecode/cli@beta');
+  assert.equal(
+    new Function('distTag', updateSource.replace('export ', ''))('latest'),
+    '@amblecode/cli@beta',
+  );
   for (const input of ['', versionChange[1] + versionChange[1]])
     assert.throws(() => adaptRuntimeNamespace(input, ...versionChange.slice(1)), /exactly once/);
 });
@@ -803,7 +807,7 @@ test('prepared stable and beta runtimes keep self-updates on their own release c
     writeFileSync(updateFile, `${updateChanges[0][1]}\nreturn ${updateChanges[1][1]};`);
     applyRuntimeNamespace(stage, 'server', tag);
     assert.equal(
-      new Function(readFileSync(updateFile, 'utf8').replace('export ', ''))(),
+      new Function('distTag', readFileSync(updateFile, 'utf8').replace('export ', ''))('latest'),
       `@amblecode/cli@${tag}`,
     );
   }

@@ -48,9 +48,12 @@ interface HeldKey {
   owners: Set<string>;
 }
 
+/** A button press, absolute or relative. A relative one has no point: its release moves nothing. */
+type ButtonEvent = StreamInputEvent & { kind: "pointer" | "pointer-relative" };
+
 interface HeldButton {
   /** Last point the owning session reported, so a release lands where it pressed. */
-  event: StreamInputEvent & { kind: "pointer" };
+  event: ButtonEvent;
   owners: Set<string>;
 }
 
@@ -69,15 +72,14 @@ export function keyEvent(identity: KeyIdentity, down: boolean): StreamInputEvent
 }
 
 /** Pointer button held by this session, refreshed as it moves. */
-function buttonOf(event: StreamInputEvent & { kind: "pointer" }): PointerButton {
+function buttonOf(event: ButtonEvent): PointerButton {
   return event.button ?? "left";
 }
 
 /** A released button, keeping the point and the space the press was mapped in. */
-function buttonRelease(
-  event: StreamInputEvent & { kind: "pointer" },
-  button: PointerButton,
-): StreamInputEvent {
+function buttonRelease(event: ButtonEvent, button: PointerButton): StreamInputEvent {
+  if (event.kind === "pointer-relative")
+    return { kind: "pointer-relative", dx: 0, dy: 0, button, down: false };
   return {
     kind: "pointer",
     x: event.x,
@@ -128,11 +130,7 @@ export class InputOwnership {
     return { kind: "forward", event: keyEvent(held.identity, false) };
   }
 
-  applyPointer(
-    sessionId: string,
-    event: StreamInputEvent & { kind: "pointer" },
-    down: boolean,
-  ): OwnedInput {
+  applyPointer(sessionId: string, event: ButtonEvent, down: boolean): OwnedInput {
     const button = buttonOf(event);
     if (down) {
       const held = this.buttons.get(button) ?? { event, owners: new Set<string>() };
@@ -237,7 +235,9 @@ export function applyHostInputPolicy(
     ownership.notePointer(sessionId, event);
     return { kind: "write", event };
   }
-  if (event.kind === "pointer") {
+  if (event.kind === "pointer-relative" && event.down === undefined)
+    return { kind: "write", event };
+  if (event.kind === "pointer" || event.kind === "pointer-relative") {
     const owned = ownership.applyPointer(sessionId, event, event.down === true);
     if (owned.event) return { kind: "write", event: owned.event };
     return owned.kind === "forward" ? { kind: "write", event } : { kind: "drop" };

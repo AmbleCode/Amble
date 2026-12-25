@@ -1,13 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** The handle's commands, each one a call into the module that already owns that operation. */
 import type {
   PluginOpenTabOptions,
   PluginTabLocation,
   PluginTabPlacement,
 } from "@getpaseo/plugin/client";
-import {
-  revealWorkspaceExplorerEntry,
-  buildWorkspaceExplorerStateKey,
-} from "@/file-explorer/workspace-tree";
+import { revealWorkspaceExplorerEntry } from "@/file-explorer/workspace-tree";
 import { getPanelManifest, panelResourceKey } from "@/panels/panel-manifest";
 import {
   collectAllPanes,
@@ -276,11 +274,6 @@ function locateTab(workspace: Workspace, tabId: string): PluginTabLocation {
 }
 
 function revealFile(workspace: Workspace, path: string): void {
-  const stateKey = buildWorkspaceExplorerStateKey({ workspaceId: workspace.workspaceId });
-  if (!stateKey) return;
   // The tree shows its own listing errors.
-  void revealWorkspaceExplorerEntry(
-    { serverId: workspace.serverId, stateKey, workspaceRoot: workspace.directory },
-    path,
-  );
+  void revealWorkspaceExplorerEntry({ workspace, workspaceRoot: workspace.directory }, path);
 }

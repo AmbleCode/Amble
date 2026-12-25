@@ -187,6 +187,11 @@ export interface BotsConnectionsPorts {
    * the Owner's card; a failure is an ordinary ask.
    */
   reviewer?: BotsAutoReview;
+  /**
+   * A write to a signed-in account (ADR-0439): every call waits for the Owner and is allowed once.
+   * No Ask-first switch, standing answer or reviewer can let it run.
+   */
+  ownerOnly?(config: McpServerConfig): boolean;
   /** True when the plan does not include this server; hand-added servers never are. */
   planRefuses?(serverName: string, config: McpServerConfig): boolean;
   /** Actual host registry including host-only credentials. No caller-supplied config is accepted. */

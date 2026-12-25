@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { pronunciationAddonDir, resolvePronunciationAddon } from "./pronunciation-addon.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const PLATFORM = "test-x64";
 let modelsDir: string;
@@ -36,9 +36,9 @@ async function install(overrides: Record<string, unknown> = {}, exeBytes = "exe"
 }
 
 beforeEach(async () => {
-  modelsDir = await mkdtemp(path.join(os.tmpdir(), "amble-pron-"));
+  modelsDir = await createTempDir("amble-pron-", { cleanup: "manual" });
 });
-afterEach(() => rm(modelsDir, { recursive: true, force: true }));
+afterEach(() => removeTempDir(modelsDir));
 
 describe("pronunciation add-on", () => {
   it("is absent until installed", async () => {

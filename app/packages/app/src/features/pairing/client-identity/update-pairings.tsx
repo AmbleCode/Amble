@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { RefreshCw } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { Button } from "@/components/ui/button";
 import { updateOwnerSavedPairings } from "@/features/remote-routes/remote-access/client";
 import {

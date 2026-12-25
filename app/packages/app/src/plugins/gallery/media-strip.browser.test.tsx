@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -20,7 +20,7 @@ container.style.width = "1048px";
 container.style.padding = "16px";
 container.style.background = "#161719";
 document.body.appendChild(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 afterAll(() => root.unmount());
 

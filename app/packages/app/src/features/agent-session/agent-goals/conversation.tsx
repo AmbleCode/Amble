@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore, useHostRuntimeConnectionStatus } from "@/runtime/host-runtime";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
-import { openGoalActions } from "./actions";
+import { canEditGoalObjective, openGoalActions } from "./actions";
 import { readAgentGoal, supportsAgentGoal, type GoalAction } from "./observation";
 import { AgentGoalSummary } from "./summary";
 
@@ -68,6 +68,11 @@ function ConnectedGoal({ serverId, agentId }: Parameters<typeof ConversationAgen
         if (!client) throw new Error("AGENT_GOAL_OFFLINE");
         await client.sendAgentMessage(target, text, options);
       },
+      edit: async (target, goalEdit) => {
+        const client = getHostRuntimeStore().getSnapshot(serverId)?.client;
+        if (!client) throw new Error("AGENT_GOAL_OFFLINE");
+        await client.updateAgent(target, { goalEdit });
+      },
     }),
   );
   const actionState = useSyncExternalStore(model.subscribe, model.getState);
@@ -84,6 +89,7 @@ function ConnectedGoal({ serverId, agentId }: Parameters<typeof ConversationAgen
     },
     [model],
   );
+  const handleEdit = useCallback((objective: string) => model.edit(objective), [model]);
   if (!canView) return null;
   return (
     <AgentGoalSummary
@@ -98,6 +104,7 @@ function ConnectedGoal({ serverId, agentId }: Parameters<typeof ConversationAgen
       }
       actionState={actionState}
       onAction={handleAction}
+      onEdit={canEditGoalObjective(observation) ? handleEdit : undefined}
     />
   );
 }

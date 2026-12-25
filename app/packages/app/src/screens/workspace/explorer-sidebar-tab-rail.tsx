@@ -1,6 +1,9 @@
 // Modified by Amble: retain Explorer configuration around the shared tab row.
 import { useCallback, useMemo, type ComponentType, type ReactNode } from "react";
-import { ArrowLeftToLine, ArrowRightToLine, Plus, RotateCcw } from "lucide-react-native";
+import ArrowLeftToLine from "lucide-react-native/icons/arrow-left-to-line";
+import ArrowRightToLine from "lucide-react-native/icons/arrow-right-to-line";
+import Plus from "lucide-react-native/icons/plus";
+import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import {

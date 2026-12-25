@@ -25,11 +25,16 @@ describe("permission links", () => {
     },
   );
 
-  it("opens Tools & prompts for the former Amble Tools and MCP tools addresses", () => {
-    for (const section of ["amble-tools", "mcp"] as const) {
-      expect(normalizeHostSectionSlug(section)).toBe(section);
-      expect(aiAgentsTabForHostSection(section)).toBeNull();
-      expect(hostRailSlug(section)).toBe("tools");
-    }
+  it("opens Tools & prompts for the former Amble Tools address", () => {
+    expect(normalizeHostSectionSlug("amble-tools")).toBe("amble-tools");
+    expect(aiAgentsTabForHostSection("amble-tools")).toBeNull();
+    expect(hostRailSlug("amble-tools")).toBe("tools");
+  });
+
+  it("opens the MCP tab for the MCP tools and MCP Server addresses", () => {
+    expect(normalizeHostSectionSlug("mcp")).toBe("mcp");
+    expect(normalizeHostSectionSlug("mcp-server")).toBe("mcp");
+    expect(aiAgentsTabForHostSection("mcp")).toBeNull();
+    expect(hostRailSlug("mcp")).toBe("mcp");
   });
 });

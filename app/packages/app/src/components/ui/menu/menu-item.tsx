@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  isValidElement,
   useCallback,
   useMemo,
   useState,
@@ -18,8 +19,9 @@ import {
   type ViewStyle,
 } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check, CheckCircle } from "lucide-react-native";
-import { AdaptiveTextInput } from "@/components/adaptive-modal-sheet";
+import Check from "lucide-react-native/icons/check";
+import CheckCircle from "lucide-react-native/icons/circle-check-big";
+import { EditingTextInput } from "@/components/ui/text-input";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isWeb } from "@/constants/platform";
@@ -174,7 +176,7 @@ export function menuRowContentInset(theme: Theme): number {
  * (12pt padding, 32pt tall) and lands its text 4pt inside the labels above it, which is exactly
  * the misalignment a menu makes obvious.
  *
- * `AdaptiveTextInput` underneath, so a compact sheet gets `BottomSheetTextInput` and the keyboard
+ * `EditingTextInput` underneath, so a compact sheet gets `BottomSheetTextInput` and the keyboard
  * moves the sheet rather than covering it. That also means the compact presentation has to be a
  * sheet: `BottomSheetTextInput` outside a sheet has no context to read.
  */
@@ -204,7 +206,7 @@ export function MenuTextField({
   const fieldStyle = useMemo(() => [styles.field, focused ? styles.fieldFocused : null], [focused]);
   return (
     <View style={fieldStyle}>
-      <AdaptiveTextInput
+      <EditingTextInput
         initialValue={initialValue}
         onChangeText={onChangeText}
         onFocus={handleFocus}
@@ -321,6 +323,7 @@ export interface MenuItemProps {
   /** Extra style for the row's label text (e.g. a larger entry size). */
   textStyle?: TextStyle | TextStyle[];
   tooltip?: string;
+  "aria-busy"?: boolean;
 }
 
 function menuLabelLines(value: number | undefined): number {
@@ -379,6 +382,7 @@ function MenuRow({
   testID,
   textStyle,
   tooltip,
+  "aria-busy": ariaBusy,
   accessibilityRole,
 }: PropsWithChildren<
   MenuItemProps & { accessibilityRole: "menuitem" | "checkbox" }
@@ -451,6 +455,7 @@ function MenuRow({
       testID={testID}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
+      aria-busy={ariaBusy}
       accessibilityState={accessibilityState}
       aria-checked={selected}
       // Popovers manage focus via arrow keys; compact sheets rely on the browser's Tab order.
@@ -466,16 +471,20 @@ function MenuRow({
         </View>
       ) : null}
       {leadingContent ? <View style={styles.leadingSlot}>{leadingContent}</View> : null}
-      <View style={styles.itemContent}>
-        <Text numberOfLines={menuLabelLines(labelNumberOfLines)} style={itemTextStyle}>
-          {label}
-        </Text>
-        {description && !isPending && !isSuccess ? (
-          <Text numberOfLines={2} style={styles.itemDescription}>
-            {description}
+      {isValidElement(label) ? (
+        <View style={styles.customItemContent}>{label}</View>
+      ) : (
+        <View style={styles.itemContent}>
+          <Text numberOfLines={menuLabelLines(labelNumberOfLines)} style={itemTextStyle}>
+            {label}
           </Text>
-        ) : null}
-      </View>
+          {description && !isPending && !isSuccess ? (
+            <Text numberOfLines={2} style={styles.itemDescription}>
+              {description}
+            </Text>
+          ) : null}
+        </View>
+      )}
       {trailingContent ? <View style={styles.trailingSlot}>{trailingContent}</View> : null}
     </Pressable>
   );
@@ -589,12 +598,12 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1],
     borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderAccent,
     borderRadius: theme.borderRadius.md,
     backgroundColor: theme.colors.surface2,
   },
   fieldFocused: {
-    borderColor: theme.colors.borderAccent,
+    borderColor: theme.colors.borderFocus,
   },
   fieldInput: {
     flex: 1,
@@ -603,6 +612,8 @@ const styles = StyleSheet.create((theme) => ({
     lineHeight: MENU_ITEM_LINE_HEIGHT,
     paddingVertical: 0,
     paddingHorizontal: 0,
+    outlineWidth: 0,
+    outlineColor: "transparent",
   },
   itemHovered: {
     backgroundColor: theme.colors.surface2,
@@ -658,5 +669,11 @@ const styles = StyleSheet.create((theme) => ({
   itemContent: {
     flexShrink: 1,
     minWidth: 0,
+  },
+  customItemContent: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
   },
 }));

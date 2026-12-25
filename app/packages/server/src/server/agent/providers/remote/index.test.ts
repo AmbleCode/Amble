@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 
 import type { HarnessToolDefinition } from "./harness/vendor-client.js";
@@ -10,6 +7,7 @@ import {
   RemoteContextStore,
   REMOTE_CONTEXT_HANDLE_KIND,
 } from "../../../../features/models/remote-models/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const tool: HarnessToolDefinition = {
   name: "read_file",
@@ -37,7 +35,7 @@ describe("RemoteAgentClient", () => {
   test.each(["amble_tools", "amble_call"])(
     "%s rechecks the pinned recipient after awaited native-owner authorization",
     async (name) => {
-      const root = await mkdtemp(join(tmpdir(), "amble-native-recipient-"));
+      const root = await createTempDir("amble-native-recipient-", { cleanup: "manual" });
       let generation = 1,
         pinned = 0,
         iteration = 0;
@@ -113,7 +111,7 @@ describe("RemoteAgentClient", () => {
       } finally {
         release();
         await session.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
@@ -121,7 +119,7 @@ describe("RemoteAgentClient", () => {
   test.each(["create_terminal", "send_terminal_keys"])(
     "%s rechecks the pinned recipient after awaited terminal authorization",
     async (name) => {
-      const root = await mkdtemp(join(tmpdir(), "amble-terminal-recipient-"));
+      const root = await createTempDir("amble-terminal-recipient-", { cleanup: "manual" });
       let generation = 1,
         pinned = 0,
         iteration = 0,
@@ -218,7 +216,7 @@ describe("RemoteAgentClient", () => {
       } finally {
         release();
         await session.close();
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );
@@ -279,7 +277,7 @@ describe("RemoteAgentClient", () => {
   });
 
   test("reopens completed context with a stable handle, fresh instructions and no tool replay", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-resume-"));
+    const root = await createTempDir("amble-remote-resume-", { cleanup: "manual" });
     try {
       const provider = "remote-1234567890abcdef12345678";
       const launchContext = {
@@ -350,12 +348,12 @@ describe("RemoteAgentClient", () => {
       expect(source.executeTool).toHaveBeenCalledTimes(1);
       await second.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("an uncertain tool turn prompts inspection and is never replayed automatically", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-interrupted-"));
+    const root = await createTempDir("amble-remote-interrupted-", { cleanup: "manual" });
     try {
       const provider = "remote-1234567890abcdef12345678";
       const contextStore = new RemoteContextStore(root);
@@ -402,12 +400,12 @@ describe("RemoteAgentClient", () => {
       expect(source.executeTool).not.toHaveBeenCalled();
       await session.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("a completed edit remains visibly completed when later inference fails, without replaying it", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-partial-"));
+    const root = await createTempDir("amble-remote-partial-", { cleanup: "manual" });
     try {
       const provider = "remote-computer";
       const contextStore = new RemoteContextStore(root);
@@ -470,12 +468,12 @@ describe("RemoteAgentClient", () => {
       expect(source.executeTool).toHaveBeenCalledTimes(1);
       await second.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("reopened history keeps a failed tool failed after the assistant's successful conclusion", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-failed-tool-"));
+    const root = await createTempDir("amble-remote-failed-tool-", { cleanup: "manual" });
     try {
       const provider = "remote-computer";
       const source = binding({
@@ -525,12 +523,12 @@ describe("RemoteAgentClient", () => {
       );
       await second.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("archived history reopens without a live source route or executable tools", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-archive-"));
+    const root = await createTempDir("amble-remote-archive-", { cleanup: "manual" });
     try {
       const provider = "remote-computer";
       const identity = {
@@ -596,12 +594,12 @@ describe("RemoteAgentClient", () => {
       await expect(session.run("edit it again")).rejects.toThrow("remote binding is unavailable");
       await session.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test("refuses corrupt context and rechecks revoked execution authority before the next turn", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-revoke-"));
+    const root = await createTempDir("amble-remote-revoke-", { cleanup: "manual" });
     try {
       const provider = "remote-computer";
       const source = binding();
@@ -629,7 +627,7 @@ describe("RemoteAgentClient", () => {
         client.resumeSession(handle, { cwd: root, model: "m" }, launchContext),
       ).rejects.toThrow("project grant revoked");
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
@@ -767,7 +765,7 @@ describe("RemoteAgentClient", () => {
   });
 
   test("a revoked caller cannot receive a late edit result, while Owner history retains its known outcome", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-remote-late-edit-"));
+    const root = await createTempDir("amble-remote-late-edit-", { cleanup: "manual" });
     try {
       const provider = "remote-computer";
       let finishEdit!: (value: HarnessWorkspaceToolResult) => void;
@@ -837,7 +835,7 @@ describe("RemoteAgentClient", () => {
       );
       await reopened.close();
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
   test("plan mode offers project search but withholds file writes", async () => {

@@ -1,7 +1,4 @@
 // When a turn a restart cut off is continued, and when it is left alone.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import pino from "pino";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { AgentStorage, type StoredAgentRecord } from "../agent-storage.js";
@@ -14,6 +11,7 @@ import {
   withCutOffStep,
   type RestartRecoveryGuard,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function guard(): RestartRecoveryGuard {
   return Object.assign(() => {}, {
@@ -48,8 +46,8 @@ function record(overrides: Record<string, unknown> = {}): StoredAgentRecord {
 
 /** A daemon over real agent storage. Each `boot` is a fresh process reading the same disk. */
 async function host(initial = record()) {
-  const directory = await mkdtemp(join(tmpdir(), "restart-once-"));
-  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("restart-once-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(directory));
   const open = () => new AgentStorage(directory, pino({ level: "silent" }));
   await open().upsert(initial);
   const resumed: string[] = [];
@@ -133,8 +131,8 @@ describe("resume after a restart", () => {
   });
 
   test("Stop before the resume ran forgets the turn", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "restart-stop-"));
-    onTestFinished(() => rm(directory, { recursive: true, force: true }));
+    const directory = await createTempDir("restart-stop-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(directory));
     const storage = new AgentStorage(directory, pino({ level: "silent" }));
     await storage.upsert(record());
     await storage.dropRestartRecovery("agent-1");
@@ -142,8 +140,8 @@ describe("resume after a restart", () => {
   });
 
   test("dropping is a no-op for a chat with nothing to resume, known or not", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "restart-none-"));
-    onTestFinished(() => rm(directory, { recursive: true, force: true }));
+    const directory = await createTempDir("restart-none-", { cleanup: "manual" });
+    onTestFinished(() => removeTempDir(directory));
     const storage = new AgentStorage(directory, pino({ level: "silent" }));
     await storage.upsert(record({ lastStatus: "idle", restartRecovery: undefined }));
     await storage.dropRestartRecovery("agent-1");

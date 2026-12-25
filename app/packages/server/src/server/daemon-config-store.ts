@@ -16,6 +16,7 @@ import {
   loadPersistedConfigAsync,
   savePersistedConfig,
   savePersistedConfigAsync,
+  type DaemonMcpServerConfig,
   type PersistedConfig,
 } from "./persisted-config.js";
 import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
@@ -37,6 +38,7 @@ import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
 import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
+import { resolveWorktreeRetentionSettings } from "./worktree-retention/settings.js";
 import {
   normalizeComputerUseSettings,
   type ComputerUseSettings,
@@ -109,9 +111,48 @@ function pickHostPreferencePatch(patch: MutableDaemonConfigPatch): HostPreferenc
   return picked as HostPreferences;
 }
 
+/** ADR-0448: retention settings live under `worktrees` in config.json, not `daemon`. */
+type WorktreeRetentionFields = Pick<
+  MutableDaemonConfig,
+  "worktreeAutoCleanup" | "worktreeKeepCount"
+>;
+
+function readWorktreeRetention(persisted: PersistedConfig): WorktreeRetentionFields {
+  const settings = resolveWorktreeRetentionSettings(persisted.worktrees);
+  return {
+    worktreeAutoCleanup: settings.autoCleanup,
+    worktreeKeepCount: settings.keepCount,
+  };
+}
+
+function pickWorktreeRetentionPatch(
+  patch: MutableDaemonConfigPatch,
+): Partial<WorktreeRetentionFields> {
+  return {
+    ...(patch.worktreeAutoCleanup !== undefined
+      ? { worktreeAutoCleanup: patch.worktreeAutoCleanup }
+      : {}),
+    ...(patch.worktreeKeepCount !== undefined
+      ? { worktreeKeepCount: patch.worktreeKeepCount }
+      : {}),
+  };
+}
+
+function mergeWorktreeRetentionPatch(
+  persisted: PersistedConfig["worktrees"],
+  patch: Partial<WorktreeRetentionFields>,
+): PersistedConfig["worktrees"] {
+  if (Object.keys(patch).length === 0) return persisted;
+  return {
+    ...persisted,
+    ...(patch.worktreeAutoCleanup !== undefined ? { autoCleanup: patch.worktreeAutoCleanup } : {}),
+    ...(patch.worktreeKeepCount !== undefined ? { keepCount: patch.worktreeKeepCount } : {}),
+  };
+}
+
 type OrchestrationConfigPatch = import("@getpaseo/protocol/messages").OrchestrationConfigPatch;
 
-interface SupportedMutableConfigPatch extends HostPreferences {
+interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeRetentionFields> {
   displayName?: string;
   relay?: { enabled?: boolean; requireProtectedSecurity?: boolean };
   mcp?: McpConfigPatch;
@@ -460,6 +501,8 @@ const RELOADABLE_PATHS = [
   "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
+  "worktrees.autoCleanup",
+  "worktrees.keepCount",
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
@@ -516,6 +559,8 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],
+  ["worktrees.autoCleanup", "worktreeAutoCleanup"],
+  ["worktrees.keepCount", "worktreeKeepCount"],
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
@@ -712,6 +757,7 @@ function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMut
       ? { enableTerminalAgentHooks: patch.enableTerminalAgentHooks }
       : {}),
     ...pickHostPreferencePatch(patch),
+    ...pickWorktreeRetentionPatch(patch),
     ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
     ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
     ...(patch.idleRuntimeCleanup !== undefined
@@ -838,6 +884,7 @@ export class DaemonConfigStore {
       ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
       relay: initial.relay ?? { enabled: true },
       ...readHostPreferences(this.startupPersisted),
+      ...readWorktreeRetention(this.startupPersisted),
       previewIdle: initial.previewIdle ??
         this.startupPersisted.daemon?.previewIdle ?? { ...DEFAULT_PREVIEW_IDLE_SETTINGS },
       ...this.readSpeech(this.startupPersisted),
@@ -1494,6 +1541,7 @@ export class DaemonConfigStore {
       }),
       plugins: this.current.plugins,
       ...readHostPreferences(persisted),
+      ...readWorktreeRetention(persisted),
       // Resolve it the way the constructor does; leaving it out made every reload report the
       // default as a change and drop the live value.
       previewIdle: persisted.daemon?.previewIdle ?? { ...DEFAULT_PREVIEW_IDLE_SETTINGS },
@@ -1608,6 +1656,30 @@ export class DaemonConfigStore {
     return result;
   }
 
+  /** MCP Server settings stay out of the mutable config: its own RPCs own them. */
+  public readMcpServer(): DaemonMcpServerConfig {
+    return this.lastKnownPersisted.daemon?.mcpServer ?? {};
+  }
+
+  /**
+   * Reads, changes, and saves the MCP Server settings as one queued step, so overlapping changes
+   * each apply to the result of the one before. A `change` that throws saves nothing.
+   */
+  public updateMcpServer(
+    change: (current: DaemonMcpServerConfig) => DaemonMcpServerConfig,
+  ): Promise<void> {
+    return this.enqueue(async () => {
+      const persisted = await loadPersistedConfigAsync(this.paseoHome, this.logger);
+      const config = change(persisted.daemon?.mcpServer ?? {});
+      const withMcpServer = (source: PersistedConfig): PersistedConfig => ({
+        ...source,
+        daemon: { ...source.daemon, mcpServer: config },
+      });
+      await savePersistedConfigAsync(this.paseoHome, withMcpServer(persisted), this.logger);
+      this.lastKnownPersisted = withMcpServer(this.lastKnownPersisted);
+    });
+  }
+
   public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
     return this.enqueue(
       async () => loadPersistedConfig(this.paseoHome, this.logger).worktrees?.servicePorts,
@@ -1676,6 +1748,10 @@ function mergeMutablePatchIntoPersistedConfig(params: {
   const { persisted, patch, removeProviders, persistRelayEnabled, pluginsBeforePatch } = params;
   const daemon = mergeMutableDaemonPatch(persisted.daemon, patch, persistRelayEnabled);
   const agents = mergeMutableAgentPatch(persisted.agents, patch, removeProviders);
+  const worktrees = mergeWorktreeRetentionPatch(
+    persisted.worktrees,
+    pickWorktreeRetentionPatch(patch),
+  );
   const speechMerged = patch.features
     ? mergeSpeechSettingsPatch(persisted, patch.features)
     : persisted;
@@ -1709,6 +1785,7 @@ function mergeMutablePatchIntoPersistedConfig(params: {
       : {}),
     ...(daemon ? { daemon } : { daemon: undefined }),
     ...(agents ? { agents } : { agents: undefined }),
+    ...(worktrees ? { worktrees } : {}),
   } as PersistedConfig;
 }
 

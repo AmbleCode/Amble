@@ -11,6 +11,7 @@ export {
 
 export { ExternalLink } from "@/components/ui/external-link";
 
+export { SidebarFooterIcon } from "@/plugins/sidebar-items/footer-icon";
 export { SidebarRow, SidebarSeparator } from "@/plugins/sidebar-items/kit";
 export { ComposerPill } from "@/plugins/composer-pill-items/kit";
 export { WorkspaceRowBadge } from "@/plugins/workspace-row-badge-items/kit";
@@ -25,6 +26,7 @@ export { FilePanelLoading as Loading } from "@/file-panels/loading";
 export { SettingsGroup } from "@/components/settings";
 
 export { Icon, ProviderIcon } from "../icons";
+export { ProjectIcon } from "./project-icon";
 export { Action, Combobox, Select, Toggle } from "./composer-controls";
 export { Modal } from "./modal";
 export { ScrollView, FlatList } from "./scroll-view";
@@ -34,3 +36,4 @@ export { useToast } from "./toast";
 export { StreamedText } from "./streamed-text";
 
 export { Markdown } from "./markdown";
+export { AgentChat } from "./agent-chat";

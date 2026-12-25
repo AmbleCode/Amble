@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 import { i18n } from "@/i18n/i18next";
@@ -250,16 +251,16 @@ describe("editing a paired device's access", () => {
 
   it("is read-only until Edit access is pressed", async () => {
     const view = await open();
-    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
-    expect(view.queryByRole("checkbox", { name: "Change files" })).toBeNull();
+    expect(within(view.getByTestId("permission-row-workspace")).getByText("Edit")).toBeTruthy();
+    expect(view.queryByTestId("permission-workspace-levels")).toBeNull();
     expect(view.getByText("Limited")).toBeTruthy();
   });
 
   it("saves the ticked permissions for that device", async () => {
     const view = await open();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Publish apps" }));
+    fireEvent.click(view.getByTestId("permission-workspace-view"));
+    fireEvent.click(view.getByTestId("permission-publish-switch"));
     expect(writes()).toHaveLength(0);
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
@@ -276,13 +277,13 @@ describe("editing a paired device's access", () => {
   it("changes nothing on Cancel", async () => {
     const view = await open();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByTestId("permission-workspace-view"));
     fireEvent.click(view.getByRole("button", { name: "Cancel" }));
     expect(writes()).toHaveLength(0);
-    expect(view.getByLabelText("Change files: allowed")).toBeTruthy();
+    expect(within(view.getByTestId("permission-row-workspace")).getByText("Edit")).toBeTruthy();
   });
 
-  it("grants host management to a limited device by switching it to Full Access permissions", async () => {
+  it("offers no Change permissions button on a limited device", async () => {
     fixture.manage.mockImplementation(async ({ action }: { action: string }) =>
       action === "list"
         ? {
@@ -306,23 +307,14 @@ describe("editing a paired device's access", () => {
       within(view.getByTestId("access-row-owner:pixel-toggle")).getAllByRole("button")[0]!,
     );
     fireEvent.click(view.getByRole("button", { name: "Edit Test Pixel" }));
-    fireEvent.click(view.getByRole("button", { name: "Change permissions" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Change settings" }));
-    fireEvent.click(view.getByRole("button", { name: "Save changes" }));
-    await waitFor(() =>
-      expect(fixture.manage).toHaveBeenCalledWith({
-        serverId: "pc",
-        action: "set-permissions",
-        principalId: "pixel",
-        permissions: ["daemon.manage", "workspace.read"],
-      }),
-    );
+    expect(view.queryByRole("button", { name: "Change permissions" })).toBeNull();
+    expect(writes()).toHaveLength(0);
   });
 
   it("keeps the edits on screen when the computer refuses them", async () => {
     const view = await open();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByTestId("permission-workspace-view"));
     fixture.manage.mockRejectedValue(new Error("OWNER_ACCOUNT_DENIED"));
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await view.findByRole("alert");
@@ -407,10 +399,14 @@ describe("Use my connected accounts", () => {
     host(before);
     const view = await open();
     expect(
-      view.getByLabelText(`Use my connected accounts: ${before ? "allowed" : "not allowed"}`),
+      view.getByText(
+        before
+          ? "Agents this device starts can use your sign-ins and keys."
+          : "Agents this device starts can't use your sign-ins and keys.",
+      ),
     ).toBeTruthy();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
-    fireEvent.click(view.getByRole("checkbox", { name: "Use my connected accounts" }));
+    fireEvent.click(view.getByTestId("permission-accounts"));
     fireEvent.click(view.getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(fixture.manage).toHaveBeenCalledWith({
@@ -427,14 +423,14 @@ describe("Use my connected accounts", () => {
     { choice: "keeps connected accounts off", optIn: false },
     { choice: "saves an explicit opt-in", optIn: true },
   ])("$choice after reducing Full Access", async ({ optIn }) => {
-    const permissions = FULL_ACCESS_PERMISSIONS.filter((item) => item !== "workspace.write");
+    const permissions = FULL_ACCESS_PERMISSIONS.filter((item) => item !== "publish.manage");
     host(true, true, FULL_ACCESS_PERMISSIONS);
     const view = await open();
     fireEvent.click(view.getByRole("button", { name: "Edit access: Test iPad" }));
-    const accounts = view.getByRole("checkbox", { name: "Use my connected accounts" });
+    const accounts = view.getByTestId("permission-accounts");
     expect(accounts.getAttribute("aria-checked")).toBe("true");
 
-    fireEvent.click(view.getByRole("checkbox", { name: "Change files" }));
+    fireEvent.click(view.getByTestId("permission-publish-switch"));
     expect(accounts.getAttribute("aria-checked")).toBe("false");
     if (optIn) {
       fireEvent.click(accounts);

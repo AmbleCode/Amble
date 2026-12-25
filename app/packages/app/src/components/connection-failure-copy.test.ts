@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { DaemonConnectionTestError } from "@/utils/test-daemon-connection";
 import { buildConnectionFailureCopy } from "./connection-failure-copy";
@@ -79,6 +80,21 @@ describe("direct connection failure copy", () => {
           reason: message,
           lastError: message,
           authFailureReason: "incorrect_password",
+        }),
+        labels,
+      }),
+    ).toMatchObject({ detail: message, raw: message });
+  });
+
+  it("preserves non-password hello rejections without falling back to generic unableToConnect", () => {
+    const message = "Incompatible protocol version";
+    expect(
+      buildConnectionFailureCopy({
+        endpoint: "example.test:6767",
+        error: new DaemonConnectionTestError(message, {
+          reason: message,
+          lastError: message,
+          helloRejection: { reason: "incompatible_protocol", accepts: [] },
         }),
         labels,
       }),

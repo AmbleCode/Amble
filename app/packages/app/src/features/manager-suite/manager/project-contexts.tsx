@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { ChevronDown, ChevronRight } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useTranslation } from "react-i18next";
 import type { ManagerProjectContext } from "@getpaseo/protocol/manager";
 import { Button } from "@/components/ui/button";

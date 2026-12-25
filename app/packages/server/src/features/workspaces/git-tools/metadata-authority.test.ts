@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, writeFile, rm, symlink, link } from "node:fs/promises";
+import { mkdir, writeFile, symlink, link } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { assertGitMetadataChildren, DEFAULT_GIT_METADATA_LIMITS } from "./metadata-authority.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-git-metadata-"));
+  const root = await createTempDir("amble-git-metadata-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }

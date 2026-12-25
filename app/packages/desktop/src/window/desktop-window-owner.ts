@@ -70,8 +70,12 @@ export function createDesktopWindowOwner<TNavigationTarget>(
     await port.create({
       initialRoute: input.initialRoute,
       restoreWindowState: input.restoreWindowState,
-      onCreated: (webContentsId) => pendingProjects.set(webContentsId, input.pendingProjectPath),
-      onClosed: (webContentsId) => pendingProjects.delete(webContentsId),
+      onCreated: (webContentsId) => {
+        pendingProjects.set(webContentsId, input.pendingProjectPath);
+      },
+      onClosed: (webContentsId) => {
+        pendingProjects.delete(webContentsId);
+      },
     });
   };
 
@@ -97,7 +101,11 @@ export function createDesktopWindowOwner<TNavigationTarget>(
     },
     async openOrFocusNavigation(target, options) {
       const preferred = options?.preferredWindow;
-      const window = preferred && !preferred.isDestroyed() ? preferred : pickWindow();
+      const owned =
+        preferred &&
+        !preferred.isDestroyed() &&
+        port.windows().some((candidate) => candidate.webContentsId === preferred.webContentsId);
+      const window = owned ? preferred : pickWindow();
       if (!window) {
         if (!navigationWindowCreation) {
           navigationWindowCreation = owner

@@ -32,6 +32,8 @@ export function workspaceActivityLabel(
       return "Failed";
     case "running":
       return "Working";
+    case "waiting":
+      return "Waiting";
     case "done":
       return null;
   }

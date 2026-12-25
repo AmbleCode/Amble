@@ -11,6 +11,7 @@ import {
   type ArtifactsAction,
   type ArtifactsResult,
 } from "@getpaseo/protocol/artifacts";
+import { isDashboardContent, parseDashboard } from "@getpaseo/protocol/artifact-dashboard";
 import { ArtifactsFailure, ArtifactsStorageError } from "./errors.js";
 import {
   ArtifactsStore,
@@ -99,12 +100,20 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     }
   }
 
+  /**
+   * A dashboard is kept as Markdown holding its fenced JSON, so a computer that predates the kind
+   * still reads the whole library after a downgrade.
+   */
+  function kindOf(stored: ArtifactKind, content: string): ArtifactKind {
+    return stored === "markdown" && isDashboardContent(content) ? "dashboard" : stored;
+  }
+
   function metadataOf(artifact: StoredArtifact): Artifact {
     const latest = artifact.versions[artifact.versions.length - 1];
     if (!latest) throw new ArtifactsStorageError(MESSAGES.unavailable);
     return {
       id: artifact.id,
-      kind: artifact.kind,
+      kind: kindOf(artifact.kind, latest.content),
       title: artifact.title,
       createdAt: artifact.createdAt,
       updatedAt: artifact.updatedAt,
@@ -135,7 +144,7 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     const artifacts = requireStore()
       .list()
       .filter((artifact) => (action.includeArchived === true ? true : !artifact.archivedAt))
-      .filter((artifact) => (kind === undefined ? true : artifact.kind === kind))
+      .filter((artifact) => (kind === undefined ? true : metadataOf(artifact).kind === kind))
       .sort(
         (left, right) =>
           right.updatedAt.localeCompare(left.updatedAt) ||
@@ -160,6 +169,23 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     };
   }
 
+  /** The kind written to disk, once a new version is checked to keep the item's kind. */
+  function storedKindFor(
+    action: Extract<ArtifactsAction, { op: "publish" }>,
+    existing: StoredArtifact | null | undefined,
+  ): StoredArtifact["kind"] {
+    if (action.kind === "dashboard" && !parseDashboard(action.content))
+      throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.invalid);
+    const stored = action.kind === "dashboard" ? "markdown" : action.kind;
+    if (existing && metadataOf(existing).kind !== kindOf(stored, action.content)) {
+      throw new ArtifactsFailure(
+        "ARTIFACTS_INVALID",
+        "An artifact's kind cannot change after its first version.",
+      );
+    }
+    return stored;
+  }
+
   function publish(action: Extract<ArtifactsAction, { op: "publish" }>): ArtifactsResult {
     const host = requireStore();
     const title = action.title;
@@ -172,12 +198,7 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     if (action.artifactId && !existing) {
       throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
     }
-    if (existing && existing.kind !== action.kind) {
-      throw new ArtifactsFailure(
-        "ARTIFACTS_INVALID",
-        "An artifact's kind cannot change after its first version.",
-      );
-    }
+    const storedKind = storedKindFor(action, existing);
     if (existing?.archivedAt) {
       throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.archived);
     }
@@ -219,7 +240,7 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
         }
       : {
           id: createArtifactId(),
-          kind: action.kind,
+          kind: storedKind,
           title,
           createdAt: timestamp,
           updatedAt: timestamp,

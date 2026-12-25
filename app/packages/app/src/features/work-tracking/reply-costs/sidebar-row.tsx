@@ -5,7 +5,7 @@
 import type { Reply, ReplyCostsSummary } from "@getpaseo/protocol/reply-costs";
 import { useFetchQuery } from "@/data/query";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { Coins } from "lucide-react-native";
+import Coins from "lucide-react-native/icons/coins";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";

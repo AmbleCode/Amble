@@ -1,5 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readPaseoConfig } from "../../../utils/worktree.js";
@@ -10,15 +9,16 @@ import {
   inspectPreviewLaunch,
   prepareProjectReadiness,
 } from "./inspect.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-preview-inspect-"));
+  const root = await createTempDir("amble-preview-inspect-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 test("prefers a live web script to a stale production build", () => {

@@ -18,7 +18,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useTimeAgo } from "@/hooks/use-time-ago";
 import { type AggregatedAgent } from "@/hooks/use-aggregated-agents";
 import { useSessionStore } from "@/stores/session-store";
-import { ChevronRight } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useProviderIcon } from "@/components/provider-icons";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
@@ -28,7 +28,7 @@ import {
   ConversationSearchExcerpt,
   type HistoryAgent,
 } from "@/features/conversations/conversation-search";
-import { ArchivedBadge } from "@/components/archived-badge";
+import { ArchivedBadge } from "@/components/archived-mark";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
 import { findHighlightRanges } from "@/components/ui/highlighted-text-segments";
 
@@ -174,6 +174,10 @@ function SessionRowExcerpt({ agent, search }: { agent: HistoryAgent; search?: st
   );
 }
 
+function workspaceTitleStyle(isMobile: boolean) {
+  return [styles.workspaceTitleText, isMobile && styles.workspaceTitleTextMobile];
+}
+
 function SessionRow({
   agent,
   search,
@@ -216,11 +220,12 @@ function SessionRow({
   const pressableStyle = useCallback(
     ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
       styles.row,
+      isMobile && styles.rowMobile,
       isSelected && styles.rowSelected,
       Boolean(hovered) && styles.rowHovered,
       pressed && styles.rowPressed,
     ],
-    [isSelected],
+    [isSelected, isMobile],
   );
 
   const handlePress = useCallback(() => onPress(agent), [onPress, agent]);
@@ -257,7 +262,7 @@ function SessionRow({
           <HighlightedText
             text={workspaceName || projectName}
             ranges={workspaceName ? ranges.workspace : ranges.project}
-            style={styles.workspaceTitleText}
+            style={workspaceTitleStyle(isMobile)}
             numberOfLines={1}
             testID={`agent-row-workspace-${agent.serverId}-${agent.id}`}
           />
@@ -520,7 +525,7 @@ export function AgentList({
       <FlatList
         data={flatItems}
         style={styles.list}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, isMobile && styles.listContentMobile]}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
@@ -574,13 +579,13 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 0,
   },
   listContent: {
-    paddingHorizontal: {
-      xs: theme.spacing[3],
-      md: theme.spacing[6],
-    },
+    paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[4],
     paddingBottom: theme.spacing[6],
     gap: theme.spacing[1],
+  },
+  listContentMobile: {
+    paddingHorizontal: theme.spacing[3],
   },
   sectionHeading: {
     marginTop: theme.spacing[2],
@@ -600,14 +605,12 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     paddingVertical: theme.spacing[2],
     paddingHorizontal: theme.spacing[3],
-    borderRadius: {
-      xs: theme.borderRadius.lg,
-      md: 0,
-    },
-    marginBottom: {
-      xs: theme.spacing[1],
-      md: 0,
-    },
+    borderRadius: 0,
+    marginBottom: 0,
+  },
+  rowMobile: {
+    borderRadius: theme.borderRadius.lg,
+    marginBottom: theme.spacing[1],
   },
   rowContent: {
     flex: 1,
@@ -632,10 +635,14 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 0,
   },
   workspaceTitleText: {
-    flexShrink: { xs: 1, md: 0 },
-    maxWidth: { xs: "100%", md: 320 },
+    flexShrink: 0,
+    maxWidth: 320,
     fontSize: theme.fontSize.base,
     color: theme.colors.foreground,
+  },
+  workspaceTitleTextMobile: {
+    flexShrink: 1,
+    maxWidth: "100%",
   },
   rowMetaRow: {
     flexDirection: "row",

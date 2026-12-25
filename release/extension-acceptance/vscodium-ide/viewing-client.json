@@ -1,24 +1,76 @@
 {
   "schemaVersion": 1,
   "product": "vscodium-ide",
-  "observedAt": "2026-12-06T21:52:10.524Z",
-  "client": "Amble web client (Expo web) in headless Chromium, against a throwaway daemon",
+  "version": "0.1.0-preview.1",
+  "archiveSha256": "3bd66df0e4a9fcb04122f8695dc0f891aad31733279a6ff087a7991338f5704d",
+  "recordedOn": "2026-12-23",
+  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
+  "client": "Amble web app (addons-028 worktree at 612c13dfb; server, CLI and app builds from 2026-12-21, not rebuilt for this run) in headless Chromium against an isolated test daemon (new home, loopback, relay off); Amble desktop app run from the same worktree source with the app bundle served by Metro with PASEO_WEB_PLATFORM=electron (the desktop renderer bundle), against the same isolated test daemon on this computer; portable VSCodium 1.143.17232 for Windows x64 (official zip from the VSCodium releases page, checksum verified, used for the \"Open in editor\" route); the add-on's own managed vscodium-reh-web download for the embedded IDE",
+  "result": "CORE FLOW WORKS: yes, with findings. After the managed IDE download the embedded IDE tab opens the workspace, and a code file opened from the Files panel opens in it (at a line and column through the bridge)",
   "steps": [
-    "Install from source form submitted with the extracted ZIP folder",
-    "Plugin row shown and not failed",
-    "Plugin page opened and screenshot taken"
+    "Downloaded the official portable zip VSCodium-win32-x64-1.143.17232.zip (231,406,156 bytes) and its published .sha256; sha256 a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d matched; extracted into its own empty folder with a data folder beside VSCodium.exe (used only for the \"Open in editor\" route)",
+    "Web client: the \"VSCodium IDE\" tab shows \"Could not open the IDE on that computer - This device isn't paired with that computer.\" The daemon-served web build inside Electron shows the same; the desktop bundle (Metro with PASEO_WEB_PLATFORM=electron) is needed",
+    "Desktop bundle before the download: the tab shows \"VSCodium IDE is not installed - Install it from Settings > Add-ons, then open a file again.\" with an Open Add-ons button. The Settings add-ons page is the plugin gallery; no install control for the IDE was found there or anywhere else in the UI (the host code has no UI caller of the install bridge)",
+    "Fetched the published checksum file for vscodium-reh-web-win32-x64-1.135.06055.tar.gz from github.com/VSCodium/vscodium: sha256 579121d3043b94fbd054aee3f1155b53b00dc2786995604a685fda9ba7e2b560, equal to the sha256 pinned in the host catalog (129,574,089 bytes)",
+    "Installed through the desktop bridge (extensions.vscodium action install, the call the add-on's install route makes), into the isolated test profile only. Its native consent dialog (\"Download VSCodium IDE?\", title \"Lyre Studio\", buttons Cancel and \"Download IDE\") could not be clicked because other, older Windows Security prompts on this PC were on top and swallowed mouse and key input (not mine; left untouched). The consent was answered on this isolated instance only by a test-harness patch of dialog.showMessageBox through the Node inspector. The host then reported downloading, verifying (against its pin) and installed in about 20 seconds; the engine folder holds a receipt with the artifact url, sha256 and per-file hashes",
+    "Opened the \"VSCodium IDE\" tab from the workspace (desktop app, workspace northwind-site): the embedded VSCodium page loaded inside the tab and showed the folder in its Explorer (src, README.md) with a Welcome page and a Restricted Mode banner",
+    "Real route for a file: opened the Files panel (header Explorer toggle, Files tab), expanded src and clicked app.js, with the IDE tab closed and the engine stopped: a VSCodium IDE tab was created and the embedded IDE opened app.js (code shown, status Ln 1, Col 1, Explorer highlighting app.js). The bridge reported a page url with an openFile payload for app.js",
+    "Same Files click with the IDE tab already open on this folder: no change, the tab kept showing Welcome (see findings)",
+    "Opening index.html from the Files panel opened the ordinary preview tab, not the IDE (html is on the preview list, as the routing code says). The command-center file search rows (src/app.js) also did not put the file into the IDE page in three tries, including with the IDE tab closed first",
+    "File at a line and column: stopped the engine, called the bridge (extensions.vscodiumView action open, filePath app.js, lineStart 1, columnStart 9; bridge route, the Files click carries no line), then revealed the tab: app.js opened with the cursor on column 9 of line 1 (the selection starts at \"log\"). The page url contained :1:9",
+    "Earlier launch route kept from the first pass: header \"Open in editor\" with VSCodium (portable) and a bridge openTarget call started VSCodium.exe with --goto <file>:1:1 and showed app.js at Ln 1, Col 1; this is the separate editor-target feature, not the embedded IDE",
+    "Stopped the embedded engine through the bridge at the end (stop returned installed true, running false)"
   ],
-  "pluginRowText": "V VSCodium Adds the VSCodium IDE to the Amble workspace tabs and file routing. <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide",
-  "pluginPageTextExcerpt": "Back This device Computers localhost Computer Daemon Performance Devices Voice Remote Desktop Work Projects Containers AI & Agents Bots Tools & prompts Terminals Extend Connections Plugins Experiments Account Account Billing Amble Cloud Support About Back to plugins V VSCodium vscodium-ide Adds the VSCodium IDE to the Amble workspace tabs and file routing. Details Source <home>\\Documents\\GitHub\\LyreEngineering\\tmp\\accept\\install-vscodium-ide\\vscodium-ide Installed VSCodium",
-  "consoleErrors": [
-    "In HTML, %s cannot be a descendant of <%s>.\nThis will cause a hydration error.%s <button> button \n\n  ...\n    <ListingList serverId=\"srv_e2e_wo...\" listings={[...]} installed={Map} onInstall={function t12} ...>\n      <SettingsCard testID=\"plugin-dir...\">\n        <View style={{...}} testID=\"plugin-dir",
-    "<%s> cannot contain a nested %s.\nSee this log for the ancestor stack trace. button <button>"
+  "findings": [
+    "No way to install the embedded IDE from the UI in this build: the tab says \"Install it from Settings > Add-ons\", but that page lists plugins and has no IDE install control; nothing in the UI calls the install bridge. The install had to be started through the desktop bridge, and a normal user cannot do it",
+    "The install consent dialog title reads \"Lyre Studio\" (old product name in visible text)",
+    "Routing a file into an IDE tab that is already running for the same folder does nothing visible: the tab keeps its page (the code intentionally does not reload for another file) so clicking a second file in the Files panel leaves the IDE on whatever it showed. The file only appears when the engine opens the folder fresh",
+    "The command-center file search did not route app.js into the IDE page in any of three tries; the Files panel route works",
+    "The embedded IDE shows Restricted Mode for the fresh workspace; expected",
+    "In the source-run desktop window the Explorer side panel started with zero size/hidden; opening it with the header toggle and clicking the Files tab (force click, as the tab strip overlaps the window buttons at 1440 width) worked",
+    "The add-on README speaks of \"the desktop IDE\" and \"an installed VSCodium desktop IDE\"; a desktop VSCodium on PATH only feeds the \"Open in editor\" menu and does not make the tab work",
+    "The \"Open in editor\" button is preselected to VS Code on this PC (the owner's VS Code was found); it was not pressed"
   ],
-  "pageErrors": [],
   "screenshot": {
-    "sha256": "14baf0a9dc4651d1fd24b932beed058f9740afd5ef73a650c93c7c8a51181535",
-    "committed": false,
-    "note": "The screenshot shows local file paths and is kept outside the repository."
+    "file": "vscodium-ide--file-routed-explorer--desktop-1440x900--light.png",
+    "sha256": "6f9b1d1a63ae61ab73416023170ffb12f24b9035ed6785d8a4dada9f2462202a",
+    "committed": false
   },
-  "notRecorded": "The scratch step that removes the plugin through its page timed out after this record was written; removal through the command line is in installed-host.json."
+  "moreScreenshots": [
+    {
+      "file": "vscodium-ide--embedded-ide-opened--desktop-1440x900--light.png",
+      "sha256": "f8269ae595169e5f0f26070dc133df0468dbe86347597622de205a069a8645cd",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--file-routed-line-col--desktop-1440x900--light.png",
+      "sha256": "0478671195b68e998d64c7ba0e929ac9cb6cdf283e615a945309b36242accf36",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--file-routed--desktop-656x440--dark.png",
+      "sha256": "a491ec53a396b85cc5e46e61ac29c8e9621406ccc941b10102a9456df22acd1e",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--workspace-opened--desktop-656x440--dark.png",
+      "sha256": "04e1ac01984dca29cf5609e51a91efaa8a3ce77153d899f5b9a0aaf41bd67985",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--tab-not-installed--desktop-1440x900--light.png",
+      "sha256": "72e72b0e468a0d7ed42094cf612592100eb1c65c2a3ec6eaafe227a6ae8bf22e",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--editor-menu--desktop-1440x900--light.png",
+      "sha256": "80526ac111d7d9cb1044a4d601591fef7f1c9acc66978603e4fe31f5848f51ef",
+      "committed": false
+    },
+    {
+      "file": "vscodium-ide--tab-web--desktop-1440x900--dark.png",
+      "sha256": "2e87737838b97c68b834a11c6802b9a015fa48b483cd6f1a5ebdbe52e80ee9ea",
+      "committed": false
+    }
+  ]
 }

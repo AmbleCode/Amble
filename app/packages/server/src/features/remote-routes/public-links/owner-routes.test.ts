@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import http from "node:http";
 import express from "express";
@@ -10,10 +8,11 @@ import { createServiceProxySubsystem } from "../../../server/service-proxy.js";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
 import { createPublicLinkOwnerRoutes, createPublicLinkUnavailableRoutes } from "./owner-routes.js";
 import { PublicLinkStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function request(
@@ -44,7 +43,7 @@ function request(
 }
 
 it("denies TCP before JSON parsing and lets only local IPC change a service grant", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-public-owner-"));
+  const home = createTempDirSync("amble-public-owner-", { cleanup: "manual" });
   homes.push(home);
   const store = new PublicLinkStore(home, "https://services.example.com");
   const proxy = createServiceProxySubsystem({
@@ -132,7 +131,7 @@ it("denies TCP before JSON parsing and lets only local IPC change a service gran
 });
 
 it("refuses to enable a service with no route when its inventory entry never reached disk", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-public-owner-"));
+  const home = createTempDirSync("amble-public-owner-", { cleanup: "manual" });
   homes.push(home);
   const before = new PublicLinkStore(home, "https://services.example.com");
   before.observeLegacyService("w", "dev");
@@ -167,7 +166,7 @@ it("refuses to enable a service with no route when its inventory entry never rea
 });
 
 it("answers the owner on a computer with no public address instead of a 404", async () => {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-public-unset-"));
+  const home = createTempDirSync("amble-public-unset-", { cleanup: "manual" });
   homes.push(home);
   const app = express();
   app.use("/api/public-links", createPublicLinkUnavailableRoutes(null));

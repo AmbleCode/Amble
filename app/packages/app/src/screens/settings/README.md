@@ -7,8 +7,7 @@
   is reduced to the presentation access action so a section cannot be listed from two different
   registries. `task-groups.test.ts` guards unique slugs, unique catalog ids and every grouped id.
 - **Tools & prompts is the single owner** of Agent configuration: Instructions (append system
-  prompt), Enable Amble tools (master switch and groups), Browser tools, Orchestration skills, saved
-  MCP tools, Amble Tools, Sandboxed tools and Usage limits (Auto Restart). **AI & agents >
+  prompt), Enable Amble tools (master switch and groups), Browser tools, Orchestration skills, Amble Tools, Sandboxed tools and Usage limits (Auto Restart). **AI & agents >
   Orchestration > On this computer** keeps Model orchestration and Subagent replies; it no longer
   repeats the Enable Amble tools switch or the instruction editor. The unused duplicate
   `paseo-tools-card.tsx` and `browser-tools-card.tsx` views are removed.
@@ -137,14 +136,23 @@ to their messages and tracks the reading position on wide desktop/web panes.
 The `chatOutlineEnabled` preference, localization keys and native/width gates
 are unchanged; existing browser helpers use the new accessible name.
 **Tools & prompts** is one computer row. It reads top to bottom as agent
-configuration, saved tools, then usage limits: `HostToolsPage` (Instructions, the
-Enable Amble tools switch, Browser tools and Orchestration skills), the saved MCP
-tools with **Test a saved tool connection**, **Amble Tools**
+configuration, Amble Tools, then usage limits: `HostToolsPage` (Instructions, the
+Enable Amble tools switch, Browser tools and Orchestration skills), **Amble Tools**
 (`HostToolsAndPromptsPage` in `amble-host-pages.tsx`, reached from
 `renderAmbleHostSection`, so that page stays a call site), and **Usage limits** with
 Auto Restart last. Auto Restart continues a chat after a usage limit rather than
 changing what the agent can use, so it no longer splits the tool sections. AI &
 agents no longer has a Tools & Prompts tab.
+
+**MCP** (2026-12-21) is its own computer row, slug `mcp`, placed after Tools & prompts in
+the work group. It inherits Paseo's MCP Server settings (`mcp-server/settings-page.tsx`:
+server switch, addresses, access, setup guides) and appends Amble's saved MCP tools
+(`McpToolsSection`, with **Test a saved tool connection**) below them. `HostMcpPage` in
+`amble-host-pages.tsx` composes the two and `renderAmbleHostSection` routes `mcp` to it.
+Paseo's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
+(`tools` or `amble-tools` with an `mcp-tools*` anchor) are rewritten to `mcp` by
+`normalizeLegacyReveal`. Search entries for saved tools moved with the page. See
+`docs/mcp-server.md`.
 
 `amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
 real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata
@@ -358,14 +366,14 @@ to the second; borrowed models and model sharing to the third. It is visible
 in Guided and Developer; Guided keeps its existing initial Providers destination.
 **Skills** retains the host-wide skill catalog and its instruction editor.
 The separate host-owned external MCP registry keeps add/edit/duplicate/remove,
-pasted configuration and provider support hints on **Tools & prompts**.
+pasted configuration and provider support hints on **MCP**.
 **Routing** and **Usage** retain their existing owners. Tools, Routing and Usage
 remain advanced destinations in Guided, available through their existing deep links.
 
 The canonical host section is `ai`; `providers`, `skills`, `usage`,
 `model-connections` and `omniroute` (the Routing tab keeps this older slug) open
-its tabs. The legacy `agents`, `orchestration`, `mcp` and `metadata` slugs open
-Tools & prompts. Settings search keeps model orchestration, cross-computer tasks and
+its tabs. The legacy `agents`, `orchestration` and `metadata` slugs open
+Tools & prompts; `mcp` opens the MCP section. Settings search keeps model orchestration, cross-computer tasks and
 shared models at their existing owners; built-in tools, appended instructions and
 bundled skills now open Amble tools.
 The sidebar lists AI & agents once and Amble tools separately. Compact uses the page

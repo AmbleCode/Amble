@@ -1,16 +1,16 @@
-import { mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { utimes, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { readCompiledBundle, writeCompiledBundle } from "./compiler-cache.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("compiled plugin bundle cache", () => {
   let root: string;
   beforeEach(async () => {
-    root = await mkdtemp(path.join(os.tmpdir(), "plugin-cache-"));
+    root = await createTempDir("plugin-cache-", { cleanup: "manual" });
   });
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
 
   async function store(salt: string) {

@@ -18,7 +18,7 @@ import {
   normalizeWorkspaceDescriptor,
   useSessionStore,
 } from "@/stores/session-store";
-import { selectWorkspaceStructureProjects } from "@/stores/session-store-hooks/selectors";
+import { selectWorkspaceStructure } from "@/stores/session-store-hooks/selectors";
 import { trustedDirectoryCheckpoint } from "./index";
 
 const GENERATION = "host-generation";
@@ -182,7 +182,7 @@ async function startApp(serverId: string, cache: ReplicaCache, host: RunningHost
 }
 
 function sidebarWorkspaceKeys(serverId: string): string[] {
-  return selectWorkspaceStructureProjects(useSessionStore.getState(), [serverId]).flatMap(
+  return selectWorkspaceStructure(useSessionStore.getState(), [serverId]).projects.flatMap(
     (project) => project.workspaceKeys,
   );
 }

@@ -19,7 +19,7 @@ function internalMcpResumeOptions() {
   return withRuntimePaseoMcpServer({
     config: { provider: "codex", cwd: "/approved" },
     agentId: "agent",
-    mcpBaseUrl: "http://127.0.0.1:1234/mcp/agents",
+    mcpBaseUrl: "http://127.0.0.1:1234/_internal/mcp/agents",
     mcpAuthToken: "dummy-scoped-run",
   });
 }

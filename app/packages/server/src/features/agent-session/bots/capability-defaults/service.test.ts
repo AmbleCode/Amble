@@ -1,8 +1,8 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { BotCapabilityDefaultsService, FileBotCapabilityDefaultsStore } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const owner = { actor: "owner", current: () => true };
 const policy = { research: false, memory: true, connectedApps: false, learning: false };
@@ -10,10 +10,10 @@ const read = { action: "capability_defaults" } as const;
 const write = { action: "set_capability_defaults", policy } as const;
 const roots: string[] = [];
 afterEach(async () => {
-  for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) await removeTempDir(directory);
 });
 async function computer() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-capability-defaults-"));
+  const directory = await createTempDir("amble-bot-capability-defaults-", { cleanup: "manual" });
   roots.push(directory);
   const changed = vi.fn();
   const open = () =>

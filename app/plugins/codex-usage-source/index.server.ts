@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginServerContext } from "@getpaseo/plugin/server";
 import { inputSchema } from "./shared/input.js";
 import { discover, fetchUsage } from "./server/usage.js";
@@ -8,7 +9,8 @@ export default function contribute(server: PluginServerContext) {
     label: "Codex",
     icon: "icon.svg",
     provider: "codex",
-    providers: ["codex", "opencode", "pi", "omp"],
+    providers: ["codex", "opencode", "pi"],
+    locatorEnvKeys: ["CODEX_HOME", "OPENCODE_DB", "PI_CODING_AGENT_DIR"],
     input: inputSchema,
     discover: (scope) => discover(scope),
     fetch: fetchUsage,

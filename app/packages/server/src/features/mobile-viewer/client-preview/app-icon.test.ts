@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { createSigningIdentity, performIdentityOperation } from "@getpaseo/relay/e2ee";
 import { PreviewAppIconResponseSchema } from "@getpaseo/protocol/preview-app-icon";
@@ -14,6 +11,7 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost, type PreviewHostDependencies } from "./host.js";
 import { previewAppIcon } from "./app-icon.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const TARGET = { workspaceId: "workspace-a", scriptName: "web" };
 const ICON = { mimeType: "image/png" as const, data: "iVBORw0KGgo=" };
@@ -22,11 +20,11 @@ const fixtures: Array<{ host: PrivatePreviewHost; home: string }> = [];
 afterEach(() => {
   for (const f of fixtures) f.host.close();
   closeTestSnapshots();
-  for (const f of fixtures.splice(0)) rmSync(f.home, { recursive: true, force: true });
+  for (const f of fixtures.splice(0)) removeTempDirSync(f.home);
 });
 
 function setup(appIcon: PreviewHostDependencies["appIcon"] = vi.fn(async () => ICON)) {
-  const home = mkdtempSync(join(tmpdir(), "amble-app-icon-"));
+  const home = createTempDirSync("amble-app-icon-", { cleanup: "manual" });
   const launch = vi.fn(async () => {});
   const host = new PrivatePreviewHost({
     home,

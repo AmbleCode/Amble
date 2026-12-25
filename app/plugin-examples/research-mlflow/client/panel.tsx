@@ -16,7 +16,7 @@ export function ExperimentsPanel(props: PluginWorkspacePanelProps & { state: Pan
     archivingAt: w.archivingAt,
   }));
   const styles = useStyles(props.theme);
-  if (!workspace || workspace.archivingAt)
+  if (!workspace?.projectId || workspace.archivingAt)
     return <Text style={styles.text}>MLFLOW_SCOPE_DENIED: Select an active workspace.</Text>;
   const scopeKey = JSON.stringify([props.host.id, workspace.projectId, props.workspaceId]);
   return (

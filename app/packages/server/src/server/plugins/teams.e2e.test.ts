@@ -1,5 +1,4 @@
-import { cp, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, vi } from "vitest";
@@ -11,6 +10,7 @@ import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
 import { PluginService } from "./index.js";
 import { boardSchema } from "../../../../../extensions/amble-teams/shared/actions.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // Release qualification can exercise the extracted ZIP; ordinary CI uses source.
 const pluginSource = process.env.LYRE_TEAMS_TEST_SOURCE
@@ -18,7 +18,7 @@ const pluginSource = process.env.LYRE_TEAMS_TEST_SOURCE
   : fileURLToPath(new URL("../../../../../extensions/amble-teams/", import.meta.url));
 
 test("Teams rejects old hosts and same-version old clients while supporting current v0.1.6 owner records", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-teams-integration-"));
+  const root = await createTempDir("amble-teams-integration-", { cleanup: "manual" });
   const workspaceDirectory = path.join(root, "workspace");
   const pluginDirectory = path.join(root, "teams-download");
   await cp(pluginSource, pluginDirectory, { recursive: true });
@@ -160,6 +160,6 @@ test("Teams rejects old hosts and same-version old clients while supporting curr
     await agentTeamsOnly.close();
     await client.close();
     await host.close();
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }, 90_000);

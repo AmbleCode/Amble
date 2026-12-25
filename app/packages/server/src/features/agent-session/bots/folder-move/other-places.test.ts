@@ -1,8 +1,7 @@
 // A moved Bot's other folder widens what a saved conversation may be resumed from, so only the
 // host's own Amble folder is believed, and never through a link.
 import { randomUUID } from "node:crypto";
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
@@ -17,6 +16,7 @@ import {
 import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { fileJournalStore } from "./journal.js";
 import * as places from "./other-places/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const NAME = botWorkspaceName("demo-bot");
 const THREAD = "12345678-1234-1234-1234-123456789abc";
@@ -28,7 +28,7 @@ let home: string;
 let unrelated: string;
 
 beforeEach(async () => {
-  root = await realpath(await mkdtemp(path.join(tmpdir(), "bot-other-places-")));
+  root = await realpath(await createTempDir("bot-other-places-", { cleanup: "manual" }));
   home = path.join(root, "amble-home");
   unrelated = path.join(root, "unrelated-project");
   await mkdir(home);
@@ -36,7 +36,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 const folderLink = (target: string, at: string) =>

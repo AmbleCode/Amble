@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, readFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -56,7 +57,7 @@ async function expectClaudeReply(page: Page, marker: string): Promise<void> {
 
 async function restartIsolatedDaemon(): Promise<void> {
   const port = Number(getE2EDaemonPort());
-  expect([6767, 6768]).not.toContain(port);
+  expect([6767, 6768, 6777]).not.toContain(port);
   const client = await connectDaemonClient<{
     connect(): Promise<void>;
     close(): Promise<void>;

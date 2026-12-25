@@ -87,29 +87,56 @@ function agentsById(): Map<string, SeamAgent> {
   return new Map((currentSeamHost()?.agents?.() ?? []).map((agent) => [agent.id, agent]));
 }
 
-/** The newest conversations first, every Bot's or one Bot's; `q` matches their names. */
-export async function listConversations(
-  _organizationId: string,
-  params?: ListConversationsParams,
-): Promise<ConversationPage> {
+/** Every listed conversation, or one Bot's: its chats and its team chats. */
+async function conversationRows(botId?: string): Promise<ConversationSummary[]> {
   const { document } = await readBotsDocument();
   const agents = agentsById();
-  const query = params?.q?.trim().toLowerCase();
   const rooms = roomsOnDevice();
   // A project's Coordinator is reached through its team chat, so its own chats are not listed twice.
   const coordinators = new Set(rooms.map((room) => room.coordinatorId));
   const chatRows = document.chats
     .filter((chat) => !coordinators.has(chat.dotId))
-    .filter((chat) => !params?.botId || chat.dotId === params.botId)
+    .filter((chat) => !botId || chat.dotId === botId)
     .map((chat) => summaryOf(chat, chat.agentId ? agents.get(chat.agentId) : undefined));
   const teamRows = rooms
-    .filter((room) => !params?.botId || room.botIds.includes(params.botId))
+    .filter((room) => !botId || room.botIds.includes(botId))
     .map((room) => roomSummary(room, room.agentId ? agents.get(room.agentId) : undefined));
-  const rows = [...chatRows, ...teamRows]
+  return [...chatRows, ...teamRows];
+}
+
+/** The newest conversations first, every Bot's or one Bot's; `q` matches their names. */
+export async function listConversations(
+  _organizationId: string,
+  params?: ListConversationsParams,
+): Promise<ConversationPage> {
+  const query = params?.q?.trim().toLowerCase();
+  const rows = (await conversationRows(params?.botId))
     .filter((row) => !query || row.name.toLowerCase().includes(query))
     .sort((a, b) => (b.lastMessageAt ?? b.createdAt).localeCompare(a.lastMessageAt ?? a.createdAt));
   const { items, nextCursor } = page(rows, params);
   return { conversations: items, nextCursor };
+}
+
+/**
+ * The conversations where the words were said, each showing the line that matched. The computer's
+ * History search answers: it reads the messages it has saved, so it can miss older ones, and a
+ * computer without that search finds nothing here.
+ */
+export async function searchConversationContent(words: string): Promise<ConversationSummary[]> {
+  const search = words.trim().slice(0, 256);
+  const host = currentSeamHost();
+  if (search.length < 2 || !host) return [];
+  const [{ entries }, rows] = await Promise.all([
+    host.client.fetchAgentHistory({ search, page: { limit: 200 } }),
+    conversationRows(),
+  ]);
+  const said = new Map(entries.map((entry) => [entry.agent.id, entry.contentMatch?.snippet]));
+  return rows.flatMap((row) => {
+    const snippet = said.get(row.threadId);
+    if (!snippet) return [];
+    keepAsWritten(snippet);
+    return [{ ...row, lastMessage: snippet }];
+  });
 }
 
 export async function getConversation(

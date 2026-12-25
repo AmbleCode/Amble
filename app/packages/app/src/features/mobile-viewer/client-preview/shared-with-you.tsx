@@ -3,7 +3,7 @@ import { Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import {
@@ -201,7 +201,7 @@ export function SharedWithYouSection() {
         owner.
       </Text>
       {showSearch ? (
-        <TextInput
+        <FormTextInput
           ref={keyboard.searchRef}
           accessibilityLabel="Search shared apps"
           placeholder="Find an app"

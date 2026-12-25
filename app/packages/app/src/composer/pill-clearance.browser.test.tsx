@@ -1,5 +1,6 @@
 import React, { act, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { View } from "react-native";
@@ -70,7 +71,7 @@ async function mountChat(pillHeight: number) {
   host = document.createElement("div");
   host.style.cssText = "width:390px;height:640px;display:flex;flex-direction:column";
   document.body.append(host);
-  root = createRoot(host);
+  root = createRegistriesRoot(host);
   await act(async () => {
     root?.render(
       <QueryClientProvider client={new QueryClient()}>

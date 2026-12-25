@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
@@ -10,11 +8,12 @@ import {
 } from "../../../../server/schedule/service.js";
 import { createTestAgentClients } from "../../../../server/test-utils/fake-agent-client.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const INSTRUCTION = "Plan the week:\n1. Read the calendar\n2. Rank what is left";
 
 async function run(verdict: "run" | "ordinary") {
-  const home = await mkdtemp(join(tmpdir(), "amble-routine-checklist-"));
+  const home = await createTempDir("amble-routine-checklist-", { cleanup: "manual" });
   const logger = createTestLogger();
   const agentStorage = new AgentStorage(join(home, "agents"), logger);
   const manager = new AgentManager({
@@ -37,7 +36,7 @@ async function run(verdict: "run" | "ordinary") {
   onTestFinished(async () => {
     await service.stop();
     await agentStorage.flush();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const schedule = await service.create({
     prompt: INSTRUCTION,

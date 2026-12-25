@@ -3,8 +3,15 @@ import type { Frame, ScreenCapture, ScreenWindow } from "./capture.js";
 import type { AskHost } from "./daemon.js";
 import { isExcludedApp } from "./exclusions.js";
 import type { FocusFacts, Guard } from "./guard.js";
-import type { RegionDisplay } from "./overlay.js";
-import { blackOut, clipRect, toPictureRect, type Bitmap, type Rect } from "./redact.js";
+import {
+  blackOut,
+  clipRect,
+  crop,
+  fitInside,
+  toPictureRect,
+  type Bitmap,
+  type Rect,
+} from "./redact.js";
 import type { Selection } from "./selection.js";
 
 /**
@@ -21,6 +28,12 @@ export interface Images {
   encode(bitmap: Bitmap): { mimeType: "image/png" | "image/jpeg"; data: string };
 }
 
+/** The screen under the pointer, in Electron's coordinates. The overlay covers it. */
+export interface Display extends Rect {
+  /** The pointer, from the display's top left. */
+  cursor: { x: number; y: number };
+}
+
 export interface ControllerPorts {
   ownPid: number;
   platform: NodeJS.Platform;
@@ -30,9 +43,9 @@ export interface ControllerPorts {
   guard: Guard;
   selection(): Selection | null;
   capture(): ScreenCapture;
-  pickRegion(frozen: (display: RegionDisplay) => Promise<string>): Promise<Buffer | null>;
+  display(): Display;
   /** A display's centre in the capture library's coordinates. */
-  capturePoint(display: RegionDisplay): { x: number; y: number };
+  capturePoint(display: Display): { x: number; y: number };
   /** Takes Amble's own windows off the screen; the returned function puts them back. */
   hideOwnWindows(): Promise<() => void>;
   images: Images;
@@ -46,12 +59,24 @@ export interface AskState {
   notice: string | null;
   missing: Permission[];
   textAvailable: boolean;
+  /** Where the overlay puts a box that has no selection to sit under. */
+  cursor: { x: number; y: number };
+  /** The screen as it was at the shortcut, with excluded apps and password fields blacked out. */
+  frozen: string | null;
   capture:
     | { kind: "text"; text: string; cut: boolean; source: string }
-    | { kind: "picture"; dataUrl: string; width: number; height: number; source: string }
+    | {
+        kind: "picture";
+        dataUrl: string;
+        width: number;
+        height: number;
+        source: string;
+        /** Where the overlay draws it. */
+        rect: Rect;
+      }
     | null;
-  /** Shown only in the window, never sent. */
-  windows: { id: number; app: string; title: string }[] | null;
+  /** Windows the person can click, topmost first. Shown only in the overlay, never sent. */
+  windows: { id: number; app: string; title: string; rect: Rect }[];
   targets: ScreenAskTarget[];
   provider: string | null;
   model: string | null;
@@ -61,6 +86,13 @@ export interface AskState {
 interface Picture {
   bitmap: Bitmap;
   source: string;
+  rect: Rect;
+}
+/** The blacked-out screen, held so that a region can be cut from it. */
+interface Screen {
+  bitmap: Bitmap;
+  /** Picture pixels per overlay unit. */
+  scale: number;
 }
 interface Text {
   text: string;
@@ -70,10 +102,17 @@ interface Text {
 
 const PASSWORD_MARGIN = 8;
 
+interface Grabbed {
+  frame: Frame;
+  windows: ScreenWindow[];
+}
+
 interface Session {
   abort: AbortController;
   selected: Text | null;
   picture: Picture | null;
+  display: Display;
+  screen: Screen | null;
   showing: "text" | "picture" | null;
   state: AskState;
 }
@@ -84,8 +123,10 @@ function emptyState(): AskState {
     notice: null,
     missing: [],
     textAvailable: false,
+    cursor: { x: 0, y: 0 },
+    frozen: null,
     capture: null,
-    windows: null,
+    windows: [],
     targets: [],
     provider: null,
     model: null,
@@ -108,17 +149,20 @@ export class ScreenAskController {
     return this.session?.state ?? emptyState();
   }
 
-  /** The shortcut: read any highlighted text, then offer region and window. */
-  async open(show: () => Promise<void>): Promise<void> {
+  /** The shortcut: read any highlighted text, freeze the screen, then show the overlay. */
+  async open(show: (display: Display) => Promise<void>): Promise<void> {
     if (this.opening || this.session?.state.busy) return;
     this.opening = true;
     this.close();
+    const display = this.ports.display();
     const session: Session = {
       abort: new AbortController(),
       selected: null,
       picture: null,
+      display,
+      screen: null,
       showing: null,
-      state: emptyState(),
+      state: { ...emptyState(), cursor: display.cursor },
     };
     this.session = session;
     try {
@@ -132,17 +176,77 @@ export class ScreenAskController {
       }
       if (this.session !== session) return;
       if (session.selected) session.showing = "text";
+      // Taken before the overlay exists, so the overlay is in neither the picture nor the list.
+      const grabbed = missing.length ? null : await this.grab(session);
+      if (this.session !== session) return;
+      const frame = grabbed === "failed" ? null : grabbed;
       this.update(session, {
         missing,
-        notice,
+        notice: grabbed === "failed" ? "capture-failed" : notice,
         textAvailable: Boolean(session.selected),
-        busy: null,
+        busy: frame ? "capturing" : null,
       });
-      await show();
+      await show(display);
+      const targets = this.loadTargets(session);
+      if (frame) await this.freeze(session, frame);
+      await targets;
     } finally {
       this.opening = false;
     }
-    await this.loadTargets(session);
+  }
+
+  private async grab(session: Session): Promise<Grabbed | "failed"> {
+    let restore: (() => void) | null = null;
+    try {
+      restore = await this.ports.hideOwnWindows();
+      const capture = this.ports.capture();
+      const frame = await capture.display(
+        this.ports.capturePoint(session.display),
+        this.ports.platform === "darwin" ? session.display.width : undefined,
+      );
+      return { frame, windows: capture.windows() };
+    } catch {
+      return "failed";
+    } finally {
+      restore?.();
+    }
+  }
+
+  /** The overlay is given the picture only after it has been blacked out. */
+  private async freeze(session: Session, { frame, windows }: Grabbed): Promise<void> {
+    try {
+      const { excludedApps } = await this.ports.settings();
+      const bitmap = this.ports.images.decode(frame.png);
+      const hidden = await this.redact(bitmap, frame, windows);
+      if (this.session !== session) {
+        bitmap.data.fill(0);
+        return;
+      }
+      const scale = bitmap.width / session.display.width;
+      session.screen = { bitmap, scale };
+      const onScreen = windows.flatMap((window) => {
+        if (!window.title || this.isHiddenWindow(window, excludedApps)) return [];
+        const picture = toPictureRect(window.rect, frame.origin, frame.scale);
+        const visible = clipRect(picture, bitmap.width, bitmap.height);
+        if (!visible) return [];
+        const { id, app, title } = window;
+        const rect = {
+          x: visible.x / scale,
+          y: visible.y / scale,
+          width: visible.width / scale,
+          height: visible.height / scale,
+        };
+        return [{ id, app, title, rect }];
+      });
+      this.update(session, {
+        busy: null,
+        frozen: this.ports.images.dataUrl(bitmap),
+        windows: onScreen,
+        ...(hidden && !session.state.notice ? { notice: "hidden-areas" } : {}),
+      });
+    } catch {
+      this.update(session, { busy: null, notice: "capture-failed" });
+    }
   }
 
   private async readHighlighted(): Promise<{ selected: Text | null; notice: string | null }> {
@@ -202,52 +306,32 @@ export class ScreenAskController {
     const session = this.idle();
     if (!session?.selected) return;
     session.showing = "text";
-    this.update(session, { windows: null, notice: null, answer: null });
+    this.update(session, { notice: null, answer: null });
   }
 
-  async pickRegion(): Promise<void> {
+  /** A rectangle dragged on the frozen screen, in overlay units. */
+  selectRegion(rect: Rect): void {
     const session = this.idle();
-    if (!session || !this.mayCapturePictures(session)) return;
-    await this.capturing(session, async () => {
-      const restore = await this.ports.hideOwnWindows();
-      try {
-        await this.captureRegion(session);
-      } finally {
-        restore();
-      }
+    if (!session?.screen) return;
+    const { bitmap, scale } = session.screen;
+    const area = clipRect(
+      {
+        x: rect.x * scale,
+        y: rect.y * scale,
+        width: rect.width * scale,
+        height: rect.height * scale,
+      },
+      bitmap.width,
+      bitmap.height,
+    );
+    if (!area) return;
+    this.setPicture(session, crop(bitmap, area), "Screen region", {
+      x: area.x / scale,
+      y: area.y / scale,
+      width: area.width / scale,
+      height: area.height / scale,
     });
-  }
-
-  private async captureRegion(session: Session): Promise<void> {
-    let hidden = 0;
-    const buffer = await this.ports.pickRegion(async (display) => {
-      const frame = await this.ports
-        .capture()
-        .display(
-          this.ports.capturePoint(display),
-          this.ports.platform === "darwin" ? display.width : undefined,
-        );
-      const bitmap = this.ports.images.decode(frame.png);
-      hidden = await this.redact(bitmap, frame);
-      return this.ports.images.dataUrl(bitmap);
-    });
-    if (!buffer || this.session !== session) return;
-    this.setPicture(session, this.ports.images.decode(buffer), "Screen region");
-    if (hidden) this.update(session, { notice: "hidden-areas" });
-  }
-
-  listWindows(): void {
-    const session = this.idle();
-    if (!session || !this.mayCapturePictures(session)) return;
-    void this.capturing(session, async () => {
-      const { excludedApps } = await this.ports.settings();
-      const windows = this.ports
-        .capture()
-        .windows()
-        .filter((window) => window.title && !this.isHiddenWindow(window, excludedApps))
-        .map(({ id, app, title }) => ({ id, app, title }));
-      this.update(session, { windows, notice: windows.length ? null : "no-windows" });
-    });
+    this.update(session, { notice: null, answer: null });
   }
 
   async pickWindow(id: number): Promise<void> {
@@ -273,8 +357,12 @@ export class ScreenAskController {
         toPictureRect(rect, frame.origin, frame.scale, PASSWORD_MARGIN),
       );
       blackOut(bitmap, rects);
-      this.setPicture(session, bitmap, target.app);
-      this.update(session, { windows: null, notice: rects.length ? "hidden-areas" : null });
+      const { width, height } = session.display;
+      const screen = { x: 0, y: 0, width, height };
+      const shown = session.state.windows.find((window) => window.id === id);
+      const rect = fitInside(bitmap, shown?.rect ?? screen, session.display);
+      this.setPicture(session, bitmap, target.app, rect);
+      this.update(session, { notice: rects.length ? "hidden-areas" : null });
     });
   }
 
@@ -294,7 +382,6 @@ export class ScreenAskController {
     session.showing = null;
     this.update(session, {
       textAvailable: Boolean(session.selected),
-      windows: null,
       notice: null,
       answer: null,
     });
@@ -348,6 +435,8 @@ export class ScreenAskController {
     this.session = null;
     session.abort.abort();
     session.picture?.bitmap.data.fill(0);
+    session.screen?.bitmap.data.fill(0);
+    session.screen = null;
     session.picture = null;
     session.selected = null;
     session.state = emptyState();
@@ -380,14 +469,13 @@ export class ScreenAskController {
   }
 
   /** Blacks out excluded apps and password fields before the person sees the frozen screen. */
-  private async redact(bitmap: Bitmap, frame: Frame): Promise<number> {
+  private async redact(bitmap: Bitmap, frame: Frame, all: ScreenWindow[]): Promise<number> {
     const { excludedApps } = await this.ports.settings();
     const inPicture = (rect: Rect, margin = 0) =>
       toPictureRect(rect, frame.origin, frame.scale, margin);
-    const windows = this.ports
-      .capture()
-      .windows()
-      .filter((window) => clipRect(inPicture(window.rect), bitmap.width, bitmap.height));
+    const windows = all.filter((window) =>
+      clipRect(inPicture(window.rect), bitmap.width, bitmap.height),
+    );
     const excluded = windows.filter((window) => this.isHiddenWindow(window, excludedApps));
     const checkable = windows.filter((window) => !excluded.includes(window));
     const checked = await this.ports.guard.passwords(checkable);
@@ -401,9 +489,9 @@ export class ScreenAskController {
     return rects.length;
   }
 
-  private setPicture(session: Session, bitmap: Bitmap, source: string): void {
+  private setPicture(session: Session, bitmap: Bitmap, source: string, rect: Rect): void {
     session.picture?.bitmap.data.fill(0);
-    session.picture = { bitmap: this.ports.images.fit(bitmap), source };
+    session.picture = { bitmap: this.ports.images.fit(bitmap), source, rect };
     session.showing = "picture";
   }
 
@@ -419,6 +507,7 @@ export class ScreenAskController {
         width: picture.bitmap.width,
         height: picture.bitmap.height,
         source: picture.source,
+        rect: picture.rect,
       };
     session.state = { ...session.state, ...change, capture };
     this.ports.changed(session.state);

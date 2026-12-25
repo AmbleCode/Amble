@@ -3,6 +3,8 @@ import type { ProviderOptions, ToolPolicy } from "@getpaseo/protocol/agent-types
 import { z } from "zod";
 import { MANAGER_TOOL_NAMES } from "../../../../features/manager-suite/manager/index.js";
 
+import { preapprovedMcpTools } from "../../tool-policy.js";
+
 const PermissionActionSchema = z.enum(["ask", "allow", "deny"]);
 const PermissionRuleSchema = z.union([
   PermissionActionSchema,
@@ -73,7 +75,8 @@ export function buildRemoteInferencePermissionRules(): OpenCodePermissionRule[] 
 export function buildManagerPermissionRules(): OpenCodePermissionRule[] {
   return [
     { permission: "*", pattern: "*", action: "deny" },
-    ...MANAGER_TOOL_NAMES.map((tool) => ({
+    // The two entries the Manager's tools are loaded through; each call still asks by tool name.
+    ...["tools", "call", ...MANAGER_TOOL_NAMES].map((tool) => ({
       permission: `amble_${tool}`,
       pattern: "*",
       action: "allow" as const,
@@ -87,24 +90,34 @@ export interface OpenCodePermissionRule {
   action: "ask" | "allow" | "deny";
 }
 
+/** The session ruleset. OpenCode takes the last matching rule, so what Amble adds goes last. */
 function buildOpenCodePermissionRulesUnaliased(
   options: OpenCodeProviderOptions | undefined,
   toolPolicy: ToolPolicy | undefined,
 ): OpenCodePermissionRule[] | undefined {
-  const grants =
-    toolPolicy?.preapproved.map((grant) => ({
+  const rules = [
+    ...authoredPermissionRules(options?.permission),
+    ...preapprovedMcpTools(toolPolicy).map((grant) => ({
       permission: `${grant.server}_${grant.tool}`,
       pattern: "*",
       action: "allow" as const,
-    })) ?? [];
-  const permission = options?.permission;
+    })),
+  ];
+  // Rejecting an open question ends the OpenCode turn, so when nobody can answer, it cannot ask.
+  if (toolPolicy?.unmatched === "deny") {
+    rules.push({ permission: "question", pattern: "*", action: "deny" });
+  }
+  return rules.length > 0 ? rules : undefined;
+}
+
+function authoredPermissionRules(
+  permission: OpenCodeProviderOptions["permission"],
+): OpenCodePermissionRule[] {
   if (typeof permission === "string") {
-    return [...grants, { permission: "*", pattern: "*", action: permission }];
+    return [{ permission: "*", pattern: "*", action: permission }];
   }
-  if (!permission || typeof permission !== "object" || Array.isArray(permission)) {
-    return grants.length > 0 ? grants : undefined;
-  }
-  const authored = Object.entries(permission).flatMap(([name, rule]) => {
+  if (!permission || typeof permission !== "object" || Array.isArray(permission)) return [];
+  return Object.entries(permission).flatMap(([name, rule]) => {
     if (typeof rule === "string") {
       return [{ permission: name, pattern: "*", action: rule }];
     }
@@ -113,7 +126,6 @@ function buildOpenCodePermissionRulesUnaliased(
       typeof action === "string" ? [{ permission: name, pattern, action }] : [],
     );
   });
-  return [...grants, ...authored];
 }
 
 // COMPAT(amble-tool-prefix): remove after 2027-04-26. Saved rules and grants written for
@@ -132,5 +144,21 @@ export function buildOpenCodePermissionRules(
         permission: rule.permission.replace(/^(?:paseo|lyre)_/, "amble_"),
       }),
     );
-  return aliases.length ? [...rules, ...aliases] : rules;
+  return withToolLoading(aliases.length ? [...rules, ...aliases] : rules);
+}
+
+/**
+ * Rules that deny everything but named Amble tools must also allow the two entries those tools
+ * are loaded through. A rule the author wrote for either entry is kept as it is.
+ */
+function withToolLoading(rules: OpenCodePermissionRule[]): OpenCodePermissionRule[] {
+  const denyAll = rules.some((rule) => rule.permission === "*" && rule.action === "deny");
+  const allowsAmble = rules.some(
+    (rule) => rule.permission.startsWith("amble_") && rule.action !== "deny",
+  );
+  if (!denyAll || !allowsAmble) return rules;
+  const loading = ["amble_tools", "amble_call"]
+    .filter((permission) => !rules.some((rule) => rule.permission === permission))
+    .map((permission) => ({ permission, pattern: "*", action: "allow" as const }));
+  return [...rules, ...loading];
 }

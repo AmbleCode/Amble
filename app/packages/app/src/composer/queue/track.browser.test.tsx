@@ -44,6 +44,7 @@ vi.mock("@/stores/session-store", () => {
         serverInfo: { permissions: mocks.permissions, features: mocks.features },
         agents: new Map(),
         agentDetails: new Map(),
+        observedDeliveredQueueIds: new Map(),
       },
     },
   });
@@ -58,7 +59,10 @@ vi.mock("@/features/agent-session/bots/sender-name", () => ({
   botSenderName: () => null,
   useBotsData: () => null,
 }));
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => null,
+}));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: (metadata: { id: string }) =>
     metadata.id === "missing"
@@ -189,4 +193,16 @@ test("reorderable queued rows show their drag handles without hovering", async (
       }
     },
   );
+});
+
+test("the queue list scrolls without showing a scrollbar", async () => {
+  await withQueue({ imageId: "shot", second: "Second queued" }, async () => {
+    const list = page.getByRole("list").element() as HTMLElement;
+    let scroller: HTMLElement | null = list;
+    while (scroller && !["auto", "scroll"].includes(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    expect(scroller).not.toBeNull();
+    expect(getComputedStyle(scroller!).scrollbarWidth).toBe("none");
+  });
 });

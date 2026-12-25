@@ -21,27 +21,6 @@ const appearance = vi.hoisted(() => ({ mode: "dark" as "dark" | "light", compact
 const confirmations = vi.hoisted(() => ({
   review: vi.fn(async (_input?: { title: string; message: string }) => true),
 }));
-vi.mock("lucide-react-native", async () => {
-  try {
-    return await import("lucide-react");
-  } catch (error) {
-    console.error(
-      "[browser-profiles mock: lucide-react-native]",
-      error instanceof Error
-        ? {
-            name: error.name.slice(0, 80),
-            message: error.message.slice(0, 1000),
-            stack: error.stack
-              ?.split("\n")
-              .slice(0, 3)
-              .map((line) => line.slice(0, 300))
-              .join("\n"),
-          }
-        : String(error).slice(0, 1000),
-    );
-    throw error;
-  }
-});
 vi.mock("@/desktop/host", async (original) => ({
   ...(await original<typeof import("@/desktop/host")>()),
   getDesktopHost: () => null,

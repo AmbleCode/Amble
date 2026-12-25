@@ -9,7 +9,6 @@ import {
   openCompactSidebar,
   openUsageAccounts,
   openUsageFromIcon,
-  usageItem,
   usageModal,
 } from "../support/helpers/usage-sidebar-item";
 
@@ -36,11 +35,10 @@ for (const compact of [false, true]) {
     });
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await gotoAppShell(page);
-    // The phone sidebar has no usage summary to poll, so its reading is in Usage, under More. That
+    // Amble's sidebar has no pinned-window readings to poll, so the reading is in Usage. That
     // modal loads when it opens: five minutes on, reopening it reads the host again.
-    let reading = usageItem(page).getByTestId("sidebar-usage-pinned-window").first();
-    const readUsageOnPhone = async () => {
-      if (!(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
+    const readUsage = async () => {
+      if (compact && !(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
         await openCompactSidebar(page);
       }
       await openUsageFromIcon(page);
@@ -49,13 +47,9 @@ for (const compact of [false, true]) {
         .getByText(/^\d+% used/)
         .first();
     };
-    if (compact) {
-      reading = await readUsageOnPhone();
-    } else {
-      await expect(usageItem(page).getByTestId("sidebar-usage-pinned-window")).toHaveCount(4);
-    }
+    let reading = await readUsage();
     await expect(reading).toContainText("20%");
-    if (compact) await closeUsage(page);
+    await closeUsage(page);
     // Pause after startup so the five-minute boundary has a fixed origin.
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     const initialReads = fixture.listRequests().length;
@@ -63,7 +57,7 @@ for (const compact of [false, true]) {
     await page.clock.fastForward(5 * 60_000);
     // Deliver query notifications scheduled after the asynchronous WebSocket response.
     await page.clock.resume();
-    if (compact) reading = await readUsageOnPhone();
+    reading = await readUsage();
     await expect(reading).toContainText("65%");
     expect(fixture.listRequests().length).toBeGreaterThan(initialReads);
     expect(fixture.listRequests().every((request) => !request.forceRefresh)).toBe(true);

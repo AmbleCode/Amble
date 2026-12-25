@@ -30,10 +30,13 @@ export interface CommandClassification {
 
 const MAX_DEPTH = 8;
 const MAX_FINDINGS = 24;
+/** How many times a `-exec` found inside another `-exec` command is read, per command line. */
+const MAX_NESTED_EXEC = 1024;
 
 class Collector {
   readonly findings: CommandFinding[] = [];
   complete = true;
+  nestedExecLeft = MAX_NESTED_EXEC;
   add(tier: CommandTier, ruleId: string, reason: string): void {
     if (this.findings.length >= MAX_FINDINGS) return;
     if (this.findings.some((finding) => finding.ruleId === ruleId)) return;
@@ -486,7 +489,30 @@ function programRule(program: string): ProgramRule | undefined {
   return PROGRAM_RULES.get(program);
 }
 
-function classifyResolved(resolved: Resolved, out: Collector, depth: number): void {
+/**
+ * Every `-exec` a command names itself is read. One nested inside another repeats words already
+ * read, and re-reading each level doubles the work, so those share a budget.
+ */
+function classifyCarriedWords(
+  { args, carriedSpans }: Resolved,
+  out: Collector,
+  depth: number,
+  nested: boolean,
+): void {
+  for (const [start, end] of carriedSpans) {
+    if (nested) {
+      if (out.nestedExecLeft === 0) {
+        out.complete = false;
+        return;
+      }
+      out.nestedExecLeft -= 1;
+    }
+    const inner = resolveWords(args.slice(start, end));
+    if (inner) classifyResolved(inner, out, depth + 1, true);
+  }
+}
+
+function classifyResolved(resolved: Resolved, out: Collector, depth: number, inExec = false): void {
   const { program, args } = resolved;
   if (resolved.sudoStdin) out.add("dangerous", "sudo-stdin", "sudo reading a password from input");
   const literal = args.filter((arg) => !arg.includes(DYNAMIC));
@@ -496,10 +522,7 @@ function classifyResolved(resolved: Resolved, out: Collector, depth: number): vo
     out.add("dangerous", "destructive-sql", "destructive database statement");
   }
   for (const script of resolved.carried) classifyScript(script, out, depth + 1);
-  for (const words of resolved.carriedWords) {
-    const inner = resolveWords(words);
-    if (inner) classifyResolved(inner, out, depth + 1);
-  }
+  classifyCarriedWords(resolved, out, depth, inExec);
   for (const source of resolved.interpreterSource) rawScan(source, out);
 }
 

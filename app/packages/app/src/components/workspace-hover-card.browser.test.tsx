@@ -1,10 +1,10 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { WorkspaceHoverCard } from "./workspace-hover-card";
 import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list";
-import { WEB_SURFACE_PLANE } from "@/lib/overlay-root";
+import { WEB_SURFACE_PLANE } from "@/lib/web-surface-plane";
 const copied = vi.hoisted(() => vi.fn());
 // Exercise real RN-web geometry and hit testing without native animation bookkeeping.
 vi.mock("react-native-reanimated", async () => {
@@ -26,18 +26,8 @@ vi.mock("react-native-reanimated", async () => {
     FadeOut: { duration: () => undefined },
   };
 });
-vi.mock("lucide-react-native", () => ({
-  Check: () => null,
-  Copy: () => null,
-  ExternalLink: () => null,
-  FileDiff: () => null,
-  Folder: () => null,
-  GitBranch: () => null,
-  Server: () => null,
-}));
 vi.mock("@/utils/copy-to-clipboard", () => ({ copyToClipboard: copied }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
-vi.mock("@/components/sidebar-workspace-list", () => ({ PrBadge: () => null }));
 vi.mock("@/components/diff-stat", () => ({ DiffStat: () => null }));
 vi.mock("@/git/forge-icon", () => ({ ForgeBrandIcon: () => null }));
 vi.mock("@/git/check-presentation.view", () => ({
@@ -111,7 +101,7 @@ test("workspace details paint and receive clicks above the app preview", async (
   preview.srcdoc = '<body style="background:#ece8db"><button>Preview action</button></body>';
   preview.style.cssText = `position:fixed;left:224px;top:0;width:700px;height:760px;border:0;z-index:${WEB_SURFACE_PLANE.browser}`;
   document.body.append(preview);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const outside = document.createElement("button");
   outside.textContent = "Outside workspace";
   outside.style.cssText = "position:fixed;left:0;bottom:0";

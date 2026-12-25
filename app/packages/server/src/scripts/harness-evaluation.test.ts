@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AgentClient, ProviderRefreshContext } from "../server/agent/agent-sdk-types.js";
@@ -27,15 +26,16 @@ vi.mock("../features/providers/harness-experiments/evaluation/index.js", async (
   runEvaluationCli,
 }));
 import { runConfiguredHarnessEvaluation } from "./harness-evaluation.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
   fetchCatalog.mockReset();
   runEvaluationCli.mockReset();
-  for (const path of directories.splice(0)) await rm(path, { recursive: true, force: true });
+  for (const path of directories.splice(0)) await removeTempDir(path);
 });
 async function outputPath() {
-  const path = await mkdtemp(join(tmpdir(), "amble-benchmark-launcher-test-"));
+  const path = await createTempDir("amble-benchmark-launcher-test-", { cleanup: "manual" });
   directories.push(path);
   return join(path, "report.json");
 }

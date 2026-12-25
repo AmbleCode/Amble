@@ -9,7 +9,7 @@ import {
 } from "@getpaseo/protocol/account-deletion";
 import { getDesktopHost, type AccountBridge } from "@/desktop/host";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { settingsStyles } from "@/styles/settings";
 import { getAccountBridge } from "./runtime";
 import {
@@ -177,7 +177,7 @@ export function AccountDeletionSection({
             </Text>
             <Text style={styles.text}>{result.policy.backupNotice}</Text>
             <Text style={styles.text}>Type DELETE to confirm</Text>
-            <EditingTextInput
+            <FormTextInput
               accessibilityLabel="Type DELETE to confirm account deletion"
               testID="account-deletion-confirm-input"
               onChangeText={setConfirmText}

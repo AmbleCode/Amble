@@ -5,17 +5,15 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import {
-  ChevronDown,
-  ChevronRight,
-  CircleAlert,
-  CircleDashed,
-  CircleX,
-  FileText,
-  FolderTree,
-  Inbox,
-  Monitor,
-} from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleDashed from "lucide-react-native/icons/circle-dashed";
+import CircleX from "lucide-react-native/icons/circle-x";
+import FileText from "lucide-react-native/icons/file-text";
+import FolderTree from "lucide-react-native/icons/folder-tree";
+import Inbox from "lucide-react-native/icons/inbox";
+import Monitor from "lucide-react-native/icons/monitor";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { MenuHeader } from "@/components/headers/menu-header";
 import { Button } from "@/components/ui/button";

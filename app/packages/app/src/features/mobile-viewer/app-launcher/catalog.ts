@@ -18,14 +18,16 @@ export function filterPreparedWorkspacePlacements(
   for (const placement of placements) {
     const workspace = getWorkspace(placement.serverId, placement.workspaceId);
     if (!workspace || !selectLaunchService(workspace.scripts)) continue;
-    const current = apps.get(placement.projectViewKey);
+    // A workspace that belongs to no project is its own app.
+    const appKey = placement.projectViewKey ?? placement.workspaceKey;
+    const current = apps.get(appKey);
     // Use the app's primary checkout instead of listing each task/worktree as an app.
     // Retain a prepared worktree when the primary checkout has no launch service.
     if (
       !current ||
       (current.workspaceKind !== "local_checkout" && placement.workspaceKind === "local_checkout")
     ) {
-      apps.set(placement.projectViewKey, placement);
+      apps.set(appKey, placement);
     }
   }
   return [...apps.values()];

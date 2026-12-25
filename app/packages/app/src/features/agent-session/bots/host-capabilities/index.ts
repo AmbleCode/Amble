@@ -152,6 +152,23 @@ export async function requestBotAccess(serverId: string, request: BotAccessReque
   if (runtime.getClient(serverId) !== client) throw new Error("BOT_CONNECTIONS_UNKNOWN");
   return result;
 }
+/** COMPAT(botApprovalDefaults, ADR-0444): an older computer has no per-kind setting. */
+export function supportsBotApprovalDefaults(serverId: string) {
+  const features = getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features;
+  return features?.botApprovalDefaults === true;
+}
+export async function requestBotAskKinds(
+  serverId: string,
+  request: Extract<BotAccessRequest, { action: "access_read_kinds" | "access_set_kind" }>,
+) {
+  const runtime = getHostRuntimeStore();
+  const client = runtime.getClient(serverId);
+  if (!client || !isHostRuntimeConnected(runtime.getSnapshot(serverId)))
+    throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
+  const result = await client.botAskKinds(request);
+  if (runtime.getClient(serverId) !== client) throw new Error("BOT_CONNECTIONS_UNKNOWN");
+  return result;
+}
 /** ADR-0349: the computer keeps memory from one connected app per Bot, and can seal a source. */
 export function supportsBotsAppMemory(serverId: string) {
   const features = getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features;

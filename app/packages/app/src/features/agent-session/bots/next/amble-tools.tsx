@@ -171,6 +171,7 @@ export function AmbleTools({
           openBot={openBot}
           restoreBot={restoreBot}
           openMemories={openMemories}
+          openRoutines={openRoutines}
           loadSchedules={loadBotsSchedules}
           loadMemories={loadBotsMemories}
           personFacts={PERSON_FACTS_PORT}
@@ -210,7 +211,13 @@ export function AmbleTools({
           snapPoints={SNAP_POINTS}
           testID="bots-next-amble-spaces"
         >
-          <SpacesPlace data={data} hosts={hosts} notify={notify} openChat={openSpaceChat} />
+          <SpacesPlace
+            data={data}
+            hosts={hosts}
+            notify={notify}
+            openChat={openSpaceChat}
+            leave={closeTool}
+          />
         </AdaptiveModalSheet>
       ) : null}
     </>

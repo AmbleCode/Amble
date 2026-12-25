@@ -9,7 +9,7 @@ import type {
 } from "@getpaseo/protocol/store-submission";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { storePublishToolsScriptsResources } from "@/i18n/resources/store-publish-tools-scripts";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { formatCommandLine, parseCommandLine } from "./command-line";
@@ -248,7 +248,7 @@ export function OwnerScriptsPanel({
           {draft.kind === "script" ? (
             <>
               <Text style={styles.hint}>{text("name")}</Text>
-              <EditingTextInput
+              <FormTextInput
                 key={`name-${draft.revision}`}
                 initialValue={draft.name}
                 onChangeText={setName}
@@ -260,7 +260,7 @@ export function OwnerScriptsPanel({
             </>
           ) : null}
           <Text style={styles.hint}>{text("command")}</Text>
-          <EditingTextInput
+          <FormTextInput
             key={`command-${draft.revision}`}
             initialValue={draft.line}
             onChangeText={setLine}

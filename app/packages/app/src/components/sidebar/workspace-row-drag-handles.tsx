@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, type Ref } from "react";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { GripVertical } from "lucide-react-native";
+import GripVertical from "lucide-react-native/icons/grip-vertical";
 import type { DraggableListDragHandleProps } from "@/components/draggable-list.types";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useRevealsWithoutHover } from "@/hooks/hover-reveal";

@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import pino from "pino";
 import { Session } from "../../../server/session.js";
 import {
@@ -12,12 +11,13 @@ import { CheckoutSession } from "../../../server/session/checkout/checkout-sessi
 import { createNoopWorkspaceGitService } from "../../../server/test-utils/workspace-git-service-stub.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { runGitRepositoryMutation } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-legacy-lease-"));
+  const cwd = await createTempDir("amble-legacy-lease-", { cleanup: "manual" });
   roots.push(cwd);
   const git = async (...args: string[]) =>
     (await runGitCommand(args, { cwd, timeout: 10000 })).stdout;

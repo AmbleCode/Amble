@@ -2,7 +2,9 @@ import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useBotsStrings } from "../kit/strings";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import {
   DropdownMenu,

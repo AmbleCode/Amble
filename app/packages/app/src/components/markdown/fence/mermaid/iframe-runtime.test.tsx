@@ -72,9 +72,15 @@ describe("Mermaid iframe payload lifecycle", () => {
     receive(window, { type: "bridgeReady" });
     expect(post).not.toHaveBeenCalled();
     receive(frame.contentWindow, { type: "bridgeReady" });
-    expect(post).toHaveBeenLastCalledWith({ ...first, type: "render", interactive: false }, "*");
+    expect(post).toHaveBeenLastCalledWith(
+      { ...first, type: "render", interactive: false, thinGanttLabels: true },
+      "*",
+    );
     receive(frame.contentWindow, { ...first, type: "rendered", height: 80, width: 160 });
-    expect(post).toHaveBeenLastCalledWith({ ...latest, type: "render", interactive: false }, "*");
+    expect(post).toHaveBeenLastCalledWith(
+      { ...latest, type: "render", interactive: false, thinGanttLabels: true },
+      "*",
+    );
     expect(onRendered).toHaveBeenCalledTimes(1);
     expect(loadHtml).toHaveBeenCalledTimes(1);
   });
@@ -121,7 +127,10 @@ describe("Mermaid iframe payload lifecycle", () => {
     const post = vi.spyOn(frame.contentWindow!, "postMessage").mockImplementation(() => {});
     receive(frame.contentWindow, { type: "bridgeReady" });
     receive(frame.contentWindow, { type: "renderError", revision: 1 });
-    expect(post).toHaveBeenLastCalledWith({ ...latest, type: "render", interactive: false }, "*");
+    expect(post).toHaveBeenLastCalledWith(
+      { ...latest, type: "render", interactive: false, thinGanttLabels: true },
+      "*",
+    );
     receive(frame.contentWindow, { ...latest, type: "rendered", height: 80, width: 160 });
     expect(onRendered).toHaveBeenCalledWith({
       ...latest,

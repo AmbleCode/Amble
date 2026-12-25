@@ -9,21 +9,28 @@ import { LiveElapsed } from "@/components/message";
 import { Button } from "@/components/ui/button";
 import { HeartbeatSummary } from "@/features/events-and-schedules/heartbeat-timing";
 import type { PaseoAgentBackgroundWorkItem } from "@getpaseo/client";
+import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
 import { createHostBackgroundWorkModel } from "./host";
-import { backgroundWorkText } from "./presentation";
+import { backgroundWorkCount, backgroundWorkText, listedBackgroundWork } from "./presentation";
 export { createHostBackgroundWorkModel } from "./host";
 
-function kindKey(kind: string): "shell" | "monitor" | "heartbeat" | "other" {
-  if (kind === "shell" || kind === "monitor" || kind === "heartbeat") return kind;
+function kindKey(kind: string): "shell" | "monitor" | "other" {
+  if (kind === "shell" || kind === "monitor") return kind;
   return "other";
 }
 
 export function BackgroundWorkTrack({
   model,
-  count,
+  summary,
+  bucket,
 }: {
   model: ReturnType<typeof createHostBackgroundWorkModel>;
-  count: number;
+  summary: AgentBackgroundWorkSummary | undefined;
+  /**
+   * `running` while the agent's turn runs; `waiting` once only its counted background work is
+   * alive; `null` when nothing listed is running.
+   */
+  bucket: "running" | "waiting" | null;
 }) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -32,12 +39,13 @@ export function BackgroundWorkTrack({
     model.getSnapshot,
     model.getSnapshot,
   );
+  const listed = items && listedBackgroundWork(items);
   const missing = Object.values(stops ?? {}).filter(
     (entry) => !items?.some((item) => item.stopToken === entry.item.stopToken),
   );
-  const rows = [...(items ?? []), ...missing.map((entry) => entry.item)];
-  if (count === 0 && rows.length === 0) return null;
-  const visibleCount = items?.length || count;
+  const rows = [...(listed ?? []), ...missing.map((entry) => entry.item)];
+  const visibleCount = backgroundWorkCount({ listed, status, summary }) || rows.length;
+  if (visibleCount === 0) return null;
   const fullText =
     visibleCount === 1
       ? t("message.backgroundWork.pillOne")
@@ -49,7 +57,7 @@ export function BackgroundWorkTrack({
       panelTitle={t("message.backgroundWork.title")}
       accessibilityLabel={fullText}
       preserveLabel={isCompact}
-      segments={[{ bucket: "running", text: isCompact ? String(visibleCount) : fullText }]}
+      segments={[{ bucket, text: isCompact ? String(visibleCount) : fullText }]}
     >
       {status === "loading" || status === "stale" ? (
         <ComposerTrackRow>

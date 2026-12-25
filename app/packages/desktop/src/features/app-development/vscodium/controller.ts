@@ -10,6 +10,8 @@ export interface IdeDependencies {
   confirmRemove(): Promise<boolean>;
   confirmStop(): Promise<boolean>;
   remove(): Promise<void>;
+  /** Blocks the embedded engine from starting until released; null while it is in use. */
+  holdViewEngine(): (() => void) | null;
   runtime: IdeRuntime;
 }
 
@@ -81,6 +83,9 @@ export class IdeController {
       this.cancellation?.abort();
       return this.get();
     }
+    // A running engine is never stopped in order to delete it.
+    if (action === "remove" && (this.running || ["starting", "running"].includes(this.state.phase)))
+      return this.refuseRemoval();
     if (this.operation || busy.has(this.state.phase)) return this.get();
     if (action === "install" && !this.state.installed) {
       this.set({ phase: "confirming", code: undefined, downloadedBytes: 0 });
@@ -146,18 +151,27 @@ export class IdeController {
         this.running = false;
         this.set({ phase: "installed" });
       });
-    } else if (action === "remove" && this.state.phase !== "running") {
+    } else if (action === "remove") {
+      const release = this.deps.holdViewEngine();
+      if (!release) return this.refuseRemoval();
       this.set({ phase: "removing", code: undefined });
       this.launch(async () => {
-        if (!(await this.deps.confirmRemove()) || this.disposed) {
-          this.set({ phase: this.state.installed ? "installed" : "available" });
-          return;
+        try {
+          if (!(await this.deps.confirmRemove()) || this.disposed) {
+            this.set({ phase: this.state.installed ? "installed" : "available" });
+            return;
+          }
+          await this.deps.remove();
+          this.set({ phase: "available", installed: false, downloadedBytes: 0 });
+        } finally {
+          release();
         }
-        await this.deps.runtime.stop();
-        await this.deps.remove();
-        this.set({ phase: "available", installed: false, downloadedBytes: 0 });
       });
     }
+    return this.get();
+  }
+  private refuseRemoval(): IdeSnapshot {
+    this.set({ code: "IDE_IN_USE" });
     return this.get();
   }
   /** The standalone IDE window owns the shared data roots right now. */

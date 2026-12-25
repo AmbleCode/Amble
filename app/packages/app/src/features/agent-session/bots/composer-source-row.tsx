@@ -2,7 +2,8 @@
 // or nothing. Kept apart from the settings screen so a chat can show it without loading settings.
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { Link2, X } from "lucide-react-native";
+import Link2 from "lucide-react-native/icons/link-2";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";

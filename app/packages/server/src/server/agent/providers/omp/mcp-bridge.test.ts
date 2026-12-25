@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "node:url";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { OmpHarness } from "./test-utils/omp-harness.js";
 import type { PaseoToolCatalog } from "../../tools/types.js";
+import { createTempDir } from "../../../../test-utils/temp-dir.js";
 
 const fixture = fileURLToPath(new URL("./test-utils/echo-mcp-server.mjs", import.meta.url));
 const healthy = { type: "stdio" as const, command: process.execPath, args: [fixture] };
@@ -194,7 +195,7 @@ describe("OMP MCP host tools", () => {
       expect(persisted?.metadata?.bridgedTools).toEqual([
         [exposedName, { server: "local", tool: "echo_secret" }],
       ]);
-      const directory = await mkdtemp(join(tmpdir(), "omp-mcp-history-"));
+      const directory = await createTempDir("omp-mcp-history-", { cleanup: "manual" });
       const sessionFile = join(directory, "session.jsonl");
       await writeFile(
         sessionFile,
@@ -303,7 +304,7 @@ describe("OMP MCP host tools", () => {
 
   test("closes the stdio MCP child with the session", async () => {
     await mkdir("/tmp/paseo-omp-agent-test", { recursive: true });
-    const directory = await mkdtemp(join(tmpdir(), "omp-mcp-pid-"));
+    const directory = await createTempDir("omp-mcp-pid-", { cleanup: "manual" });
     const pidFile = join(directory, "pid");
     const omp = new OmpHarness();
     await omp.start({ mcpServers: { local: { ...healthy, env: { OMP_MCP_PID_FILE: pidFile } } } });
@@ -315,7 +316,7 @@ describe("OMP MCP host tools", () => {
 
   test("cancels an in-flight MCP call when OMP cancels its host tool", async () => {
     await mkdir("/tmp/paseo-omp-agent-test", { recursive: true });
-    const directory = await mkdtemp(join(tmpdir(), "omp-mcp-cancel-"));
+    const directory = await createTempDir("omp-mcp-cancel-", { cleanup: "manual" });
     const waitFile = join(directory, "waiting");
     const cancelFile = join(directory, "cancelled");
     const omp = new OmpHarness();

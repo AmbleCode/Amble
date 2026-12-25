@@ -40562,7 +40562,7 @@ es-object-atoms@1.1.1 [bundled] — MIT — notice required — license text [L1
   Copyright: Copyright (c) 2024 Jordan Harband
 es-set-tostringtag@2.1.0 [bundled] — MIT — notice required — license text [L274]
   Copyright: Copyright (c) 2022 ECMAScript Shims
-es-toolkit@1.49.0 [bundled] — MIT — notice required — license text [L275]
+es-toolkit@1.54.0 [bundled] — MIT — notice required — license text [L275]
   Copyright: Copyright (c) 2024 Viva Republica, Inc.
 esbuild@0.25.12 [bundled] — MIT — notice required — license text [L29]
   Copyright: Copyright (c) 2020 Evan Wallace
@@ -40983,7 +40983,7 @@ hermes-parser@0.36.1 [root] — MIT — notice required — license text [L54]
   Copyright: Copyright (c) Meta Platforms, Inc. and affiliates.
 hoist-non-react-statics@3.3.2 [bundled] — BSD-3-Clause — notice required — license text [L343]
   Copyright: Copyright (c) 2015, Yahoo! Inc. All rights reserved.
-hono@4.13.21 [bundled] — MIT — notice required — license text [L344]
+hono@4.13.28 [bundled] — MIT — notice required — license text [L344]
   Copyright: Copyright (c) 2021 - present, Yusuke Wada and Hono contributors
 hosted-git-info@7.0.2 [bundled] — ISC — notice required — license text [L345]
   Copyright: Copyright (c) 2015, Rebecca Turner | copyright notice and this permission notice appear in all copies.

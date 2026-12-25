@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import { loadThinkingCue } from "../voice/thinking-cue";
 import { createVoiceRuntime } from "../voice/voice-runtime";
 import { createPlaybackQueue } from "./playback";
 
@@ -113,7 +112,7 @@ test("ending the voice waiting cue leaves a plugin's active audio playing", asyn
     isThirdPartyAiAllowed: () => true,
     activateKeepAwake: async () => {},
     deactivateKeepAwake: async () => {},
-    loadThinkingCue,
+    loadThinkingCue: async () => (await import("../voice/thinking-cue")).loadThinkingCue(),
   });
   runtime.registerSession({
     serverId: "host",

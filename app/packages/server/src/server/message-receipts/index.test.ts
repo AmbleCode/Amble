@@ -1,17 +1,14 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test } from "vitest";
 import { fingerprintRequest, MessageReceipts } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "agent-requests-"));
+  const directory = await createTempDir("agent-requests-", { cleanup: "manual" });
   directories.push(directory);
   return { directory, requests: new MessageReceipts(directory) };
 }

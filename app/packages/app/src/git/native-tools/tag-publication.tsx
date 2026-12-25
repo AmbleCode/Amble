@@ -5,7 +5,11 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { useSessionStore } from "@/stores/session-store";
+import {
+  useSessionStore,
+  type SessionState,
+  type WorkspaceDescriptor,
+} from "@/stores/session-store";
 import type { GitToolsModel, GitToolsState } from "./model";
 import { GitConfirmationSheet, type GitConfirmation } from "./operation-sheet";
 import { openTagPublicationForm, type TagPublicationReview } from "./tag-publication-model";
@@ -21,18 +25,23 @@ function tagSourceUnavailable(serverId: string, workspaceId: string) {
     session?.serverInfo?.features?.gitTools !== true
   )
     return "GIT_TOOLS_HOST_UPDATE_REQUIRED";
-  if (
-    !workspace?.workspaceDirectory ||
-    workspace.archivingAt ||
-    !session?.projects.has(workspace.projectId)
-  )
-    return "GIT_TOOLS_DENIED";
+  if (!workspaceOwnsTagSource(session, workspace)) return "GIT_TOOLS_DENIED";
   if (
     permissions &&
     (!permissions.includes("workspace.read") || !permissions.includes("workspace.write"))
   )
     return "GIT_TOOLS_DENIED";
   return null;
+}
+
+function workspaceOwnsTagSource(
+  session: Pick<SessionState, "projects"> | undefined,
+  workspace:
+    | Pick<WorkspaceDescriptor, "workspaceDirectory" | "archivingAt" | "projectId">
+    | undefined,
+): boolean {
+  if (!workspace?.workspaceDirectory || workspace.archivingAt || !workspace.projectId) return false;
+  return session?.projects.has(workspace.projectId) === true;
 }
 
 function unavailableTagDiagnostic(pending: boolean, connected: boolean, networkOwner?: boolean) {
@@ -71,7 +80,7 @@ export function GitTagPublication({
       workspace?.projectRootPath,
       workspace?.projectId,
       workspace?.archivingAt,
-      workspace ? session?.projects.has(workspace.projectId) : false,
+      workspace?.projectId ? session?.projects.has(workspace.projectId) : false,
     ]);
   });
   const live = useRef({ client, connected, active, enabled, authority, state, model });

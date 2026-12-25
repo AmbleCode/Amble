@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ChildProcess } from "node:child_process";
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
@@ -8,6 +8,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { findExecutable } from "../../../executable-resolution/executable-resolution.js";
 import { spawnProcess } from "../../../utils/spawn.js";
 import { PiCliRuntime } from "./pi/cli-runtime.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface SpawnResult {
   code: number | null;
@@ -33,7 +34,7 @@ function makeFixture(
   expectedArgs: string[],
   launchMode: "spawnProcess" | "piRuntime" = "spawnProcess",
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), `paseo ${binaryName} launch `));
+  const root = createTempDirSync(`paseo ${binaryName} launch `, { cleanup: "manual" });
   tempDirs.push(root);
 
   const fakeDaemonNode = path.join(root, "Fake Paseo.exe");
@@ -197,7 +198,7 @@ function withPathEntry<T>(dir: string, run: () => Promise<T>): Promise<T> {
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    removeTempDirSync(dir);
   }
 });
 

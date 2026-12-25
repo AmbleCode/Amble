@@ -1,18 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { cp, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const directory = fileURLToPath(new URL("./test-fixtures/internal-seam/", import.meta.url));
 const fixtureRoot = fileURLToPath(new URL("./test-fixtures/", import.meta.url));
 
 test("built-in and directory plugins share RPC and lifecycle behavior while built-ins stay hidden and enabled", async () => {
-  const workspaceDirectory = await mkdtemp(path.join(tmpdir(), "paseo-internal-seam-"));
+  const workspaceDirectory = await createTempDir("paseo-internal-seam-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     daemonVersion: "0.8.0",
     pluginsEnabled: false,
@@ -48,12 +48,12 @@ test("built-in and directory plugins share RPC and lifecycle behavior while buil
   } finally {
     await client.close();
     await daemon.close();
-    await rm(workspaceDirectory, { recursive: true, force: true });
+    await removeTempDir(workspaceDirectory);
   }
 }, 60_000);
 
 test("a failing built-in does not stop the daemon or the next built-in", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-builtin-failure-"));
+  const root = await createTempDir("paseo-builtin-failure-", { cleanup: "manual" });
   const failingDirectory = path.join(root, "failing-builtin");
   await mkdir(failingDirectory);
   await writeFile(
@@ -78,6 +78,6 @@ test("a failing built-in does not stop the daemon or the next built-in", async (
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

@@ -299,6 +299,7 @@ export async function engineeringHostFixture(
       readCommittedTimeline: timeline,
       getBotRunIdentity: () => null,
       getAgentBackgroundWorkSummary: () => undefined,
+      getAgentWaitingOn: () => 0,
       effectiveOptionsFor: (_provider: string, own: unknown) => own ?? {},
     },
     engineeringRuntime: () => runtime,

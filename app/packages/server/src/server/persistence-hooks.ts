@@ -67,6 +67,8 @@ export function attachAgentStoragePersistence(
   return unsubscribe;
 }
 
+const LEGACY_AGENT_MCP_PATHNAMES = new Set(["/_internal/mcp/agents", "/mcp/agents"]);
+
 /**
  * A persisted host-injected agent endpoint is not a saved user connection. Strip only the
  * legacy names and the exact internal route; anything else stays subject to review.
@@ -80,7 +82,8 @@ function stripLegacyInternalMcpServers(
     if (!isAmbleMcpServerName(name) || server.type !== "http") continue;
     try {
       const url = new URL(server.url);
-      if (url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId"))
+      // The route moved to /_internal/mcp/agents; saved records may hold either.
+      if (LEGACY_AGENT_MCP_PATHNAMES.has(url.pathname) && url.searchParams.has("callerAgentId"))
         delete next[name];
     } catch {
       // Malformed URLs stay for the review path to refuse.
@@ -204,6 +207,27 @@ export function extractAttention(record: StoredAgentRecord): AttentionState {
     attentionReason: record.attentionReason,
     attentionTimestamp: new Date(record.attentionTimestamp),
   };
+}
+
+/**
+ * A client resumes with the handle it was sent, and the wire leaves out Claude's prompt
+ * snapshot receipt. Take the receipt only from the stored record of the same native session,
+ * never from the client. Providers that extend Claude store it under their own id.
+ */
+export function withStoredClaudePromptSnapshot(
+  handle: AgentPersistenceHandle,
+  stored: StoredAgentRecord["persistence"],
+): AgentPersistenceHandle {
+  const { claudePromptSnapshot: clientReceipt, ...metadata } = handle.metadata ?? {};
+  const receipt =
+    stored?.provider === handle.provider && stored.sessionId === handle.sessionId
+      ? stored.metadata?.claudePromptSnapshot
+      : undefined;
+  if (receipt !== undefined) {
+    return { ...handle, metadata: { ...metadata, claudePromptSnapshot: receipt } };
+  }
+  if (clientReceipt === undefined) return handle;
+  return { ...handle, metadata };
 }
 
 export function toAgentPersistenceHandle(

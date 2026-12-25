@@ -1,12 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // Apps normalize workspace directories, so the cwd they send need not match the stored spelling.
 test("admits the app's spelling of a workspace directory", async () => {
-  const cwd = await mkdtemp(path.join(tmpdir(), "dependency-alerts-"));
+  const cwd = await createTempDir("dependency-alerts-", { cleanup: "manual" });
   let ctx: Awaited<ReturnType<typeof createDaemonTestContext>> | undefined;
   try {
     ctx = await createDaemonTestContext();
@@ -25,6 +23,6 @@ test("admits the app's spelling of a workspace directory", async () => {
     ).rejects.toMatchObject({ code: "DEPENDENCY_ALERTS_DENIED" });
   } finally {
     await ctx?.cleanup();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });

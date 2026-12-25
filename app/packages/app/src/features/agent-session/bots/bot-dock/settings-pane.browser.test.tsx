@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
@@ -28,6 +28,8 @@ const client = vi.hoisted(() => ({
   scheduleUpdate: vi.fn(async () => ({ error: null })),
   schedulePause: vi.fn(async () => ({ error: null })),
   scheduleResume: vi.fn(async () => ({ error: null })),
+  // A computer without Bot knowledge: the Events card asks before it shows its connector rules.
+  getLastServerInfoMessage: () => null,
 }));
 
 vi.mock("@/hooks/use-aggregated-agents", () => ({
@@ -122,7 +124,7 @@ test("Bot settings shows a flat chat list and run frequency, not Backups or Acti
   await page.viewport(1200, 900);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -176,7 +178,7 @@ test("a check-in on the same chat does not turn Run frequency into Manage schedu
   await page.viewport(1200, 900);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

@@ -89,9 +89,13 @@ function normalizeLaunchDefault(
 async function resolveLaunchPath(
   command: string,
   env?: ProcessEnvRecord,
-  options?: { probe?: boolean },
+  options?: { probe?: boolean; fallbackDirs?: readonly string[] },
 ): Promise<string | null> {
-  const found = await findExecutable(command, { env, probe: options?.probe });
+  const found = await findExecutable(command, {
+    env,
+    probe: options?.probe,
+    fallbackDirs: options?.fallbackDirs,
+  });
   if (found) {
     return found;
   }
@@ -103,7 +107,7 @@ async function resolveLaunchPath(
 
 async function resolveDefaultLaunchPath(
   defaultBinary: ProviderLaunchDefault,
-  options?: { probe?: boolean },
+  options?: { probe?: boolean; fallbackDirs?: readonly string[] },
 ): Promise<string | null> {
   return defaultBinary.resolvePath
     ? await defaultBinary.resolvePath()
@@ -143,7 +147,7 @@ export async function resolveProviderLaunch({
 export async function checkProviderLaunchAvailable(
   launch: ResolvedProviderLaunch,
   defaultBinary?: ProviderLaunchDefault,
-  options?: { probe?: boolean },
+  options?: { probe?: boolean; fallbackDirs?: readonly string[] },
 ): Promise<ProviderLaunchAvailability> {
   const resolvedPath =
     defaultBinary && launch.source !== "override"

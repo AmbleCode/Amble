@@ -5,7 +5,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Check, Palette, PawPrint } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Palette from "lucide-react-native/icons/palette";
+import PawPrint from "lucide-react-native/icons/paw-print";
 import { useTranslation } from "react-i18next";
 import { ColorPicker } from "@/components/ui/color-picker";
 import {

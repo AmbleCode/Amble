@@ -40,8 +40,10 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostMutations: () => ({ beginLinkPairing: pairing.begin(mocks.upsert) }),
 }));
 vi.mock("@/utils/test-daemon-connection", () => ({
-  getConnectionAuthFailureReason: (error: unknown) =>
-    error instanceof Error && error.message === "password required" ? "password_required" : null,
+  getConnectionHelloRejection: (error: unknown) =>
+    error instanceof Error && error.message === "password required"
+      ? { reason: "password_required", message: "password required" }
+      : null,
 }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -58,7 +60,15 @@ vi.mock("@/components/ui/button", () => ({
 }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-  AdaptiveTextInput: ({
+}));
+vi.mock("@/components/ui/form-field", () => ({
+  Field: ({ children, error }: React.PropsWithChildren<{ error?: string | null }>) => (
+    <div>
+      {children}
+      {error ? <div>{error}</div> : null}
+    </div>
+  ),
+  FormTextInput: ({
     onChangeText,
     ref,
   }: {

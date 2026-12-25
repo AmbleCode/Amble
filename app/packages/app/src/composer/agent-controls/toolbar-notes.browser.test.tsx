@@ -13,7 +13,7 @@ import { MessageInput } from "@/composer/input/input";
 import type { ToastApi } from "@/components/toast-host";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import type { RoutingHealthStatus } from "@/features/routing/amble-routing";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { buildSelectableProviderSelectorProviders } from "@/provider-selection/provider-selection";
 import { darkTheme } from "@/styles/theme";
 
@@ -261,11 +261,11 @@ function Composer({ width }: { width: number }) {
 
 function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <KeyboardActionDispatcherProvider>
+    <CoreRegistriesProvider>
       <CommandCenterProvider>
         <ToastApiProvider api={TOAST}>{children}</ToastApiProvider>
       </CommandCenterProvider>
-    </KeyboardActionDispatcherProvider>
+    </CoreRegistriesProvider>
   );
 }
 

@@ -3,7 +3,7 @@ import type { ComponentType } from "react";
 import { i18n } from "@/i18n/i18next";
 import type { PanelDescriptor, PanelIconProps } from "@/panels/panel-registry";
 import { useShallow } from "zustand/shallow";
-import { SquarePen } from "lucide-react-native";
+import SquarePen from "lucide-react-native/icons/square-pen";
 import { isCreateFlowAwaitingDraftHandoff, useCreateFlowStore } from "@/stores/create-flow-store";
 import { draftTabLabel } from "@/panels/tab-labels";
 

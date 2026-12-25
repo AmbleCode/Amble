@@ -15,6 +15,8 @@ import {
 import type { AgentMessage } from "@getpaseo/protocol/agent-message";
 import { legacyAgentNotificationToolCall } from "@getpaseo/protocol/paseo-tool-presentation/index";
 import {
+  finalizeActiveThoughts,
+  getIncomingAgentMessage,
   isAgentToolCallItem,
   type AgentToolCallItem,
   type StreamItem,
@@ -32,10 +34,13 @@ interface PresentationInput {
   autoExpandReasoning?: boolean;
   /** User messages whose collapsed turn the reader opened. */
   expandedTurnHostIds: ReadonlySet<string>;
+  /** User messages whose turn ended with a tool call or group open and stays as it ran. */
+  unfoldedTurnHostIds?: ReadonlySet<string>;
   isTurnActive: boolean;
   showThinking?: boolean;
   showAccountHandoffMessages?: boolean;
   activeTurnId?: string | null;
+  hasPendingPermission?: boolean;
 }
 
 export interface StreamPresentation extends ToolCallDetailProjection {
@@ -58,13 +63,47 @@ function groupedRowHosts(
   return hosts;
 }
 
+const NO_HOSTS: ReadonlySet<string> = new Set();
+
 const NO_COLLAPSED_TURNS: StreamPresentation["turns"] = collapseTurns({
   tail: [],
   isLatestTurnOpen: false,
-  expandedHostIds: new Set(),
+  expandedHostIds: NO_HOSTS,
+  unfoldedHostIds: NO_HOSTS,
   getGroupedCalls: () => undefined,
   previousSummaryRowsByHostId: new Map(),
 });
+
+function isLatestTurnOpenInStream(
+  tail: readonly StreamItem[],
+  head: readonly StreamItem[],
+  isTurnActive: boolean,
+  activeTurnId: string | null | undefined,
+): boolean {
+  const last = tail.at(-1) ?? null;
+  const first = head[0] ?? null;
+  const activeTurnIsAnother = Boolean(activeTurnId && last?.turnId && activeTurnId !== last.turnId);
+  if (first) {
+    return !isTurnBoundary(last, first) && !activeTurnIsAnother;
+  }
+  return isTurnActive && (last?.turnId === undefined || activeTurnId === last.turnId);
+}
+
+function resolveThoughtActivity(input: PresentationInput) {
+  const latest = input.head.at(-1) ?? input.tail.at(-1);
+  const thoughtTurn = latest?.kind === "thought" ? latest.turnId : undefined;
+  const identified = thoughtTurn !== undefined && input.activeTurnId !== undefined;
+  const replaced = identified && thoughtTurn !== input.activeTurnId;
+  const active = input.isTurnActive && !replaced;
+  const streaming = active && !input.hasPendingPermission;
+  // Cache restore puts the former live head in history. A directory-only
+  // completion still has to reach plugins before they project those rows.
+  const retained = input.tail.at(-1);
+  const cachedThinking = retained?.kind === "thought" && retained.status === "loading";
+  const historyIsLatest = input.head.length === 0;
+  const keepLatest = streaming && cachedThinking && historyIsLatest;
+  return { active, streaming, activeHistoryThought: keepLatest ? retained : undefined };
+}
 
 /** Source messages reach plugins before display projection. */
 export function createStreamPresentation() {
@@ -112,6 +151,7 @@ export function createStreamPresentation() {
   }
 
   let historySource: StreamItem[] | undefined;
+  let historyThought: StreamItem | undefined;
   let historyTransform: TimelineItemTransform | undefined;
   let historyRows: StreamItem[] = [];
   let historyShowsThinking = true;
@@ -124,12 +164,13 @@ export function createStreamPresentation() {
   let collapsedSource: StreamItem[] | undefined;
   let collapsedIsLatestTurnOpen = false;
   let collapsedExpandedHostIds: ReadonlySet<string> | undefined;
+  let collapsedUnfoldedHostIds: ReadonlySet<string> | undefined;
   let collapsed: TurnCollapse | undefined;
 
   function presentRows(item: StreamItem): StreamItem[] {
     if (isAgentToolCallItem(item)) {
-      const message = item.payload.data.agentMessage;
-      if (message?.event === "message") {
+      const message = getIncomingAgentMessage(item);
+      if (message) {
         const inlineImages = message.images?.map((image, index) => ({
           id: image.id ?? `${item.id}:image:${index}`,
           mimeType: image.mimeType,
@@ -149,7 +190,8 @@ export function createStreamPresentation() {
           },
         ];
       }
-      if (message) return [presentLegacyNotification(item, message)];
+      const legacy = item.payload.data.agentMessage;
+      if (legacy) return [presentLegacyNotification(item, legacy)];
     }
     return [item.kind === "user_message" ? presentUserMessage(item) : item];
   }
@@ -161,28 +203,24 @@ export function createStreamPresentation() {
     if (input.display !== "collapseTurns") {
       return { ...projection, turns: NO_COLLAPSED_TURNS };
     }
-    // Live text updates reach the head only, so the folded history is reused until the
-    // retained rows, the latest turn's liveness, or the reader's expanded turns change.
-    const last = projection.tail.at(-1) ?? null;
-    const first = projection.head[0] ?? null;
-    const activeTurnIsAnother = Boolean(
-      input.activeTurnId && last?.turnId && input.activeTurnId !== last.turnId,
+    const isLatestTurnOpen = isLatestTurnOpenInStream(
+      projection.tail,
+      projection.head,
+      input.isTurnActive,
+      input.activeTurnId,
     );
-    // Without head rows, the latest retained turn is live only while the active run is that
-    // turn. A run that has not opened yet carries no id and belongs to the next turn.
-    const isLatestTurnOpen = first
-      ? !isTurnBoundary(last, first) && !activeTurnIsAnother
-      : input.isTurnActive && (last?.turnId === undefined || input.activeTurnId === last.turnId);
     if (
       !collapsed ||
       collapsedSource !== projection.tail ||
       collapsedIsLatestTurnOpen !== isLatestTurnOpen ||
-      collapsedExpandedHostIds !== input.expandedTurnHostIds
+      collapsedExpandedHostIds !== input.expandedTurnHostIds ||
+      collapsedUnfoldedHostIds !== (input.unfoldedTurnHostIds ?? NO_HOSTS)
     ) {
       collapsed = collapseTurns({
         tail: projection.tail,
         isLatestTurnOpen,
         expandedHostIds: input.expandedTurnHostIds,
+        unfoldedHostIds: input.unfoldedTurnHostIds ?? NO_HOSTS,
         getGroupedCalls: (itemId) => projection.groupsByHostId.get(itemId)?.run.calls,
         previousSummaryRowsByHostId:
           collapsed?.summaryRowsByHostId ?? NO_COLLAPSED_TURNS.summaryRowsByHostId,
@@ -190,6 +228,7 @@ export function createStreamPresentation() {
       collapsedSource = projection.tail;
       collapsedIsLatestTurnOpen = isLatestTurnOpen;
       collapsedExpandedHostIds = input.expandedTurnHostIds;
+      collapsedUnfoldedHostIds = input.unfoldedTurnHostIds ?? NO_HOSTS;
     }
     const { tail, ...turns } = collapsed;
     if (turns.nestedItemIds.size === 0) return { ...projection, tail, turns };
@@ -210,33 +249,38 @@ export function createStreamPresentation() {
 
   return (input: PresentationInput): StreamPresentation => {
     const level: ToolCallDetailLevel = input.display === "full" ? "detailed" : "overview";
-    // Retained history is not reprojected or regrouped on each live text update.
+    const head: StreamItem[] = [];
+    const { active, streaming, activeHistoryThought } = resolveThoughtActivity(input);
     const showThinking = input.showThinking !== false;
     const showAccountHandoffMessages = input.showAccountHandoffMessages === true;
+    const visibleItems = (items: StreamItem[]) =>
+      visibleAccountHandoffMessages(
+        visibleReasoningItems(items, showThinking),
+        showAccountHandoffMessages,
+      );
+    // Retained history is not reprojected or regrouped on each live text update.
     if (
       historySource !== input.tail ||
       historyTransform !== input.transform ||
+      historyThought !== activeHistoryThought ||
       historyShowsThinking !== showThinking ||
       historyShowsAccountHandoffMessages !== showAccountHandoffMessages
     ) {
+      const history = finalizeActiveThoughts(input.tail, activeHistoryThought);
       historyRows = projectPluginTimelineItems(
-        visibleAccountHandoffMessages(
-          visibleReasoningItems(input.tail, showThinking),
-          showAccountHandoffMessages,
-        ),
+        visibleItems(history),
         input.transform,
       ).flatMap<StreamItem>((item) => presentRows(item));
       historySource = input.tail;
       historyTransform = input.transform;
+      historyThought = activeHistoryThought;
       historyShowsThinking = showThinking;
       historyShowsAccountHandoffMessages = showAccountHandoffMessages;
     }
-    const head: StreamItem[] = [];
+    let live = input.head;
+    if (!streaming) live = finalizeActiveThoughts(live);
     for (const item of projectPluginTimelineItems(
-      visibleAccountHandoffMessages(
-        visibleReasoningItems(input.head, showThinking),
-        showAccountHandoffMessages,
-      ),
+      visibleItems(live),
       input.transform,
       "streaming",
     )) {
@@ -264,7 +308,7 @@ export function createStreamPresentation() {
       tail: displayRows,
       head: arranged.head,
       preparedHistory,
-      isTurnActive: input.isTurnActive,
+      isTurnActive: active,
     });
     const result = collapse(projection, input);
     // Only the trailing retained group can absorb head rows. Reuse the retained

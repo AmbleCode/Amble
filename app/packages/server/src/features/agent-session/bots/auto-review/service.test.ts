@@ -1,21 +1,19 @@
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { createBotsAutoReview } from "./service.js";
 import type { BotsAutoReviewModel, ReviewModel } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const MODEL: ReviewModel = { provider: "local", model: "reviewer", label: "Local · Reviewer" };
 const dirs: string[] = [];
 const temp = async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-auto-review-"));
+  const directory = await createTempDir("amble-auto-review-", { cleanup: "manual" });
   dirs.push(directory);
   return directory;
 };
 afterEach(async () => {
-  await Promise.all(
-    dirs.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(dirs.splice(0).map((directory) => removeTempDir(directory)));
 });
 
 function modelOf(answer: string | Error, calls: string[] = []): BotsAutoReviewModel {

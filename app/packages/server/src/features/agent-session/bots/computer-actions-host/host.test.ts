@@ -176,8 +176,21 @@ describe("the Owner's rules scope (Computer rules, BOT_COMPUTER_DENIED)", () => 
     f.pages.dispose();
   });
 
-  it("gives a recorded but unbound chat no grant and no Bot computer tools, and logs why", async () => {
+  it("treats a recorded but unbound chat as its Bot's, so status and grants work", async () => {
     const f = fixture({ bound: false, recorded: "dot" });
+    const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
+    expect(await f.host.tools.resolve("agent")).toMatchObject({ target });
+    expect(await f.host.tools.isSpecialist("agent")).toBe(true);
+    await expect(
+      f.host.service.request(ownerAccess, { ...target, action: "status" }),
+    ).resolves.toMatchObject({ target, grant: null });
+    expect(f.diagnose).not.toHaveBeenCalled();
+    f.host.service.dispose();
+    f.pages.dispose();
+  });
+
+  it("still denies a chat that is neither bound nor recorded as a Bot's, and logs why", async () => {
+    const f = fixture({ bound: false, recorded: null });
     const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
     expect(await f.host.tools.resolve("agent")).toBeNull();
     expect(await f.host.tools.isSpecialist("agent")).toBe(false);

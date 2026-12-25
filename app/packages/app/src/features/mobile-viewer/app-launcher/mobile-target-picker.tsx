@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { ChevronDown, ChevronRight, Monitor, Smartphone } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Monitor from "lucide-react-native/icons/monitor";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { bySizing } from "@/components/ui/control-geometry";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
@@ -405,5 +409,5 @@ const styles = StyleSheet.create((theme) => ({
     marginHorizontal: -theme.spacing[2],
     paddingHorizontal: theme.spacing[2],
   },
-  search: { minHeight: { xs: 44, md: 32 } },
+  search: { minHeight: bySizing({ touch: 44, pointer: 32 }) },
 }));

@@ -1,5 +1,6 @@
 import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import { withoutDesktopControl } from "@getpaseo/protocol/desktop-control-compat";
 import { Router } from "express";
 import { z } from "zod";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
@@ -424,7 +425,10 @@ export class RemoteOwnerAdmission {
             permissions: input.permissions ?? OWNER_PERMISSIONS,
           });
       // The invitation keeps its old shape: the saved record, not the link, carries toggles.
-      const { code, permissions } = issued;
+      // COMPAT(desktopControl): the link is read by the new device, which may be older and reject
+      // a name it does not know. The stored record, not the link, carries the grant.
+      const { code } = issued;
+      const { permissions } = withoutDesktopControl({ permissions: issued.permissions });
       await socket.send(
         JSON.stringify({
           type: "lyre.owner.managed",
@@ -962,7 +966,13 @@ export function createRemoteOwnerRoutes(
       const { code, permissions } = input
         ? access.approve(input)
         : access.approveLimited(limited.data!);
-      res.json({ kind: OWNER_V1_EMIT, code, permissions, offer: currentOffer });
+      res.json({
+        kind: OWNER_V1_EMIT,
+        code,
+        // COMPAT(desktopControl): see the managed invitation above.
+        permissions: withoutDesktopControl({ permissions }).permissions,
+        offer: currentOffer,
+      });
     } catch (error) {
       if (error instanceof Error && error.message === "WEB_ACCESS_UNAVAILABLE") {
         res.status(409).json({ code: "WEB_ACCESS_UNAVAILABLE" });

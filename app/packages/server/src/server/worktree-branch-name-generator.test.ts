@@ -1,5 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
@@ -13,11 +13,13 @@ import {
   type AttemptFirstAgentBranchAutoNameResult,
 } from "./paseo-worktree-service.js";
 import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-service-stub.js";
+import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { generateBranchNameFromFirstAgentContext } from "./worktree-branch-name-generator.js";
 import {
   writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
   writePaseoWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const cleanupPaths: string[] = [];
 const BRANCH_PROMPT_BASELINE = `Generate a title and a git branch name for a coding agent from the user prompt and attachments.
@@ -43,7 +45,7 @@ Fix the login flow
 
 afterEach(() => {
   for (const target of cleanupPaths.splice(0)) {
-    rmSync(target, { recursive: true, force: true });
+    removeTempDirSync(target);
   }
 });
 
@@ -78,6 +80,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const result = await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       firstAgentContext: { prompt: "Add a payments flow with Stripe checkout" },
       logger: createLogger(),
       deps: { generateStructuredAgentResponseWithFallback: structured.generateStructured },
@@ -100,6 +103,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const result = await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       firstAgentContext: { prompt: "Fix the login flow" },
       logger: createLogger(),
       deps: { generateStructuredAgentResponseWithFallback: structured.generateStructured },
@@ -134,6 +138,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       firstAgentContext: { prompt: "/refactor-one-thing" },
       logger: createLogger(),
       deps: { generateStructuredAgentResponseWithFallback: structured.generateStructured },
@@ -160,6 +165,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
       const result = await generateBranchNameFromFirstAgentContext({
         agentManager: {} as AgentManager,
         cwd: "/tmp/repo",
+        projectConfigStore: createTestProjectConfigStore(),
         firstAgentContext: { prompt: " ", imageCount },
         logger: createLogger(),
         deps: { generateStructuredAgentResponseWithFallback: structured.generateStructured },
@@ -181,6 +187,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const result = await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       firstAgentContext: {
         attachments: [
           {
@@ -213,6 +220,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const result = await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       providerSnapshotManager: {
         listProviders: vi.fn(async () => [
           {
@@ -260,6 +268,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const result = await generateBranchNameFromFirstAgentContext({
       agentManager: {} as AgentManager,
       cwd: "/tmp/repo",
+      projectConfigStore: createTestProjectConfigStore(),
       providerSnapshotManager: {
         listProviders: vi.fn(async () => [
           {
@@ -432,6 +441,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
           workspaceGitService: createNoopWorkspaceGitService({
             resolveRepoRoot: async () => repoRoot,
           }),
+          projectConfigStore: createTestProjectConfigStore(),
           firstAgentContext,
           logger: createLogger(),
           deps: { generateStructuredAgentResponseWithFallback: structured.generateStructured },
@@ -472,6 +482,7 @@ async function generateBranchPromptWithConfig(
     workspaceGitService: createNoopWorkspaceGitService({
       resolveRepoRoot: async () => repoRoot,
     }),
+    projectConfigStore: createTestProjectConfigStore(),
     daemonConfig,
     firstAgentContext: { prompt: "Fix the login flow" },
     logger: createLogger(),
@@ -484,7 +495,7 @@ async function generateBranchPromptWithConfig(
 }
 
 function createTempDir(prefix: string): string {
-  const tempDir = mkdtempSync(path.join(tmpdir(), prefix));
+  const tempDir = createTempDirSync(prefix, { cleanup: "manual" });
   cleanupPaths.push(tempDir);
   return tempDir;
 }

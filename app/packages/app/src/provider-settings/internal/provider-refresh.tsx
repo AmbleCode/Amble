@@ -1,4 +1,5 @@
-import { RotateCw } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import RotateCw from "lucide-react-native/icons/rotate-cw";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useTimeAgo } from "@/hooks/use-time-ago";

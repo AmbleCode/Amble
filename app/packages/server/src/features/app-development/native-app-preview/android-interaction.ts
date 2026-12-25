@@ -6,6 +6,7 @@ import type {
 import { NativeInteractionDenied } from "./interaction.js";
 import { androidTextCommands } from "./android-text.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { parseAndroidHierarchy, type NativeScreenSnapshot } from "./screen-elements.js";
 
 const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -288,5 +289,40 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
       busy = false;
     }
   }
-  return { sendInput, captureFrame, stop: (reason?: string) => session.stop(reason) };
+  /** The accessibility tree of the emulator's screen, read through the same ownership checks. */
+  async function describeScreen(): Promise<NativeScreenSnapshot> {
+    session.assertAuthorized("frame");
+    if (busy) throw new AndroidInteractionError("ANDROID_INTERACTION_BUSY");
+    busy = true;
+    try {
+      const signal = session.signal;
+      await checkTarget(signal);
+      let result: Awaited<ReturnType<AndroidInteractionOperations["run"]>>;
+      try {
+        result = await runOperation(
+          "adb",
+          ["-s", serial, "exec-out", "uiautomator", "dump", "/dev/tty"],
+          { signal, timeoutMs },
+        );
+      } catch {
+        throw new AndroidInteractionError(
+          signal.aborted ? "ANDROID_INTERACTION_CANCELLED" : "ANDROID_INTERACTION_FAILED",
+        );
+      }
+      if (signal.aborted) stopped(signal);
+      await checkTarget(signal);
+      session.assertAuthorized("frame");
+      if (result.exitCode !== 0 || !result.stdout.includes("<hierarchy"))
+        throw new AndroidInteractionError("ANDROID_INTERACTION_FAILED");
+      return parseAndroidHierarchy(result.stdout);
+    } finally {
+      busy = false;
+    }
+  }
+  return {
+    sendInput,
+    captureFrame,
+    describeScreen,
+    stop: (reason?: string) => session.stop(reason),
+  };
 }

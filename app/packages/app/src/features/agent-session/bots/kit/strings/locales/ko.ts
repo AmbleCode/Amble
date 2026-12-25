@@ -58,6 +58,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
 
   "Needs you": "확인 필요",
+  Now: "지금",
+  "Mark done": "완료로 표시",
   "Approvals and questions": "승인 및 질문",
   "Nothing needs you": "확인할 항목이 없습니다",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -344,6 +346,8 @@ export const ko: Readonly<Record<Source, string>> = {
     "이 컴퓨터가 연결되어 Amble 프로필을 지원할 때까지 프로필을 사용할 수 없습니다.",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "Bot 변경 사항을 아직 저장하지 못했습니다. 초안은 유지됩니다. 잠시 후 다시 시도하세요.",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "원본 대화를 열 수 없습니다. 해당 컴퓨터를 다시 연결한 후 다시 시도하세요.",
   "Loading…": "불러오는 중…",
   "Unnamed bot": "이름 없는 Bot",
   Back: "뒤로",
@@ -380,6 +384,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "Back to chat": "채팅으로 돌아가기",
   "{{label}}, {{count}} waiting for you": "{{label}}, {{count}}개 확인 대기",
   "That is not part of Amble's Bots.": "이것은 Amble Bot의 일부가 아닙니다.",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "링크가 이 글을 입력란에 넣었습니다. 보내기를 누르기 전에는 아무것도 전송되지 않습니다.",
   Show: "표시",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "이 기기에서 이 Bot을 표시하지 못했습니다. DOTS_ROSTER_UNSAVED",
@@ -624,6 +630,33 @@ export const ko: Readonly<Record<Source, string>> = {
     "@{0} 뒤에 메시지를 입력하세요. 전송된 것은 없습니다. DOTS_MENTION_EMPTY",
   Templates: "템플릿",
   "Browse templates": "템플릿 둘러보기",
+  "Answers questions about your business data and shows where each number came from.":
+    "비즈니스 데이터에 관한 질문에 답하고 각 수치의 출처를 보여 줍니다.",
+  "Market Watch": "시장 동향",
+  "What it needs": "필요한 것",
+  "Try asking": "이렇게 물어보세요",
+  "Use template": "템플릿 사용",
+  "Search templates": "템플릿 검색",
+  "Give it the files or the app that hold your data.": "데이터가 담긴 파일이나 앱을 주세요.",
+  "Tell it which competitors, markets and sources matter.":
+    "중요한 경쟁사, 시장, 출처를 알려 주세요.",
+  "Give it your calendar, tasks or messages.": "캘린더, 작업 또는 메시지를 주세요.",
+  "Tell it which meeting, or give it your calendar.": "어떤 회의인지 알려 주거나 캘린더를 주세요.",
+  "Give it the work to report on.": "보고할 작업 내용을 주세요.",
+  "Give it a question. Web access helps.": "질문을 주세요. 웹 접근이 있으면 좋습니다.",
+  "What were our sales last quarter?": "지난 분기 매출은 얼마였나요?",
+  "Which products are growing and which are shrinking?":
+    "어떤 제품이 성장하고 어떤 제품이 줄고 있나요?",
+  "What did our competitors announce this week?": "이번 주에 경쟁사가 무엇을 발표했나요?",
+  "What changed in our market this month?": "이번 달 시장에서 무엇이 바뀌었나요?",
+  "Plan my day.": "내 하루를 계획해 줘.",
+  "What can wait until tomorrow?": "내일로 미뤄도 되는 일은 뭔가요?",
+  "Brief me for my next meeting.": "다음 회의를 브리핑해 줘.",
+  "What should I ask in this meeting?": "이 회의에서 무엇을 물어봐야 하나요?",
+  "Draft my weekly update.": "주간 업데이트 초안을 작성해 줘.",
+  "What is blocked right now?": "지금 막혀 있는 것은 뭔가요?",
+  "Compare the main options and cite sources.": "주요 선택지를 비교하고 출처를 밝혀 줘.",
+  "What is the evidence for this claim?": "이 주장의 근거는 무엇인가요?",
   "Change template": "템플릿 변경",
   "Start from scratch": "처음부터 만들기",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -643,4 +676,15 @@ export const ko: Readonly<Record<Source, string>> = {
     "공유한 작업을 바탕으로 명확한 상태 업데이트를 작성합니다.",
   "Researches a question across sources and returns cited findings.":
     "여러 출처에서 질문을 조사하고 인용된 결과를 반환합니다.",
+  "Outside agent": "외부 에이전트",
+  "Connected. Create the Bot to use it.": "연결되었습니다. 사용하려면 Bot을 만드세요.",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "링크에서 이 주소에 연결하도록 요청했습니다. 확인하기 전에는 아무것도 보내지 않습니다.",
+  "This address is not encrypted.": "이 주소는 암호화되지 않습니다.",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "최신 버전의 컴퓨터에서 소유자만 외부 에이전트를 연결할 수 있습니다.",
+  "{0}: keywords": "{0}: 키워드",
+  "Only when the first message has one. Blank: always.":
+    "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",
+  "Save keywords": "키워드 저장",
 };

@@ -112,6 +112,7 @@ function ThinkingField({
           value={state.thinkingOptionId || null}
           onValueChange={onSegmentChange}
           size={controlSize}
+          style={styles.thinkingControl}
           testID="agent-profile-thinking-trigger"
         />
       </Field>
@@ -574,6 +575,9 @@ const styles = StyleSheet.create((theme) => ({
   collapsibleFields: {
     padding: theme.spacing[4],
     gap: theme.spacing[4],
+  },
+  thinkingControl: {
+    alignSelf: "flex-start",
   },
   featureCardPending: {
     opacity: theme.opacity[50],

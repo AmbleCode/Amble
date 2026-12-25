@@ -6,7 +6,8 @@ import type {
   WorkspaceScriptPayload,
 } from "@getpaseo/protocol/messages";
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
-import { readLastKnownWorkspaceScriptConfig } from "../features/knowledge-and-memory/project-scripts/index.js";
+import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
 import { nonAppServiceNames } from "../utils/preview-app-rule.js";
 import type { ScriptHealthEntry, ScriptHealthState } from "./script-health-monitor.js";
@@ -43,11 +44,20 @@ interface BuildWorkspaceScriptPayloadsOptions {
   };
 }
 
+export interface ReadPaseoConfigForProjectionOptions {
+  workspaceDirectory: string;
+  logger: Logger;
+  projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
+}
+
 export async function readPaseoConfigForProjection(
-  workspaceDirectory: string,
-  logger: Logger,
+  options: ReadPaseoConfigForProjectionOptions,
 ): Promise<PaseoConfig | null> {
-  const result = await readLastKnownWorkspaceScriptConfig(workspaceDirectory);
+  const { workspaceDirectory, logger, projectConfigStore } = options;
+  const result = withDiscoveredScripts(
+    workspaceDirectory,
+    await projectConfigStore.readForProjection(workspaceDirectory),
+  );
   if (result.ok) {
     return result.config;
   }
@@ -317,6 +327,7 @@ function buildScriptStatusUpdateMessage(params: {
 export function createScriptStatusEmitter({
   sessions,
   runtimeStore,
+  projectConfigStore,
   tunnelManager,
   resolveWorkspaceDirectory,
   resolveHealth,
@@ -328,6 +339,7 @@ export function createScriptStatusEmitter({
 }: {
   sessions: () => SessionEmitter[];
   runtimeStore: WorkspaceScriptRuntimeStore;
+  projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
   tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
   resolveWorkspaceDirectory: (workspaceId: string) => string | null | Promise<string | null>;
   resolveHealth?: (workspaceId: string, scriptName: string) => ScriptHealthState | null;
@@ -356,7 +368,11 @@ export function createScriptStatusEmitter({
         daemonPort: daemonPort?.() ?? null,
         serviceProxyPublicBaseUrl,
         serviceProxy,
-        paseoConfig: await readPaseoConfigForProjection(workspaceDirectory, logger),
+        paseoConfig: await readPaseoConfigForProjection({
+          workspaceDirectory,
+          logger,
+          projectConfigStore,
+        }),
         runtimeStore,
         tunnelManager,
         resolveHealth: (scriptName) =>

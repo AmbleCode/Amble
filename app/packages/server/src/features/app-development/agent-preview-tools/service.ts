@@ -130,6 +130,10 @@ const REASONS: Record<string, string> = {
     "This Android preview does not accept that input. Text is limited to letters, digits, spaces and .,!?@_+-/:= and there are no device buttons.",
   ANDROID_INTERACTION_BUSY: "The previous input or screenshot is still running.",
   IOS_CAPTURE_BUSY: "The previous screenshot is still running.",
+  IOS_XCTEST_ELEMENTS_UNAVAILABLE:
+    "The simulator's input helper is not running, so its elements cannot be read yet. Try preview_screenshot.",
+  IOS_XCTEST_ELEMENTS_BUSY: "The previous input is still running.",
+  IOS_XCTEST_ELEMENTS_TIMEOUT: "The simulator did not list its elements in time.",
   IOS_XCTEST_INPUT_BUSY: "The previous input is still running.",
   IOS_XCTEST_INPUT_TIMEOUT: "The simulator did not answer the input in time.",
   IOS_XCTEST_INPUT_INVALID:
@@ -747,6 +751,29 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
         };
       } catch (error) {
         throw failureFrom(error, "Taking the screenshot");
+      }
+    },
+
+    /** The elements on the screen, with centers in the pixels of preview_screenshot. */
+    async elements(caller: AgentPreviewCaller, preview: string) {
+      const admitted = await admit(caller, "preview_elements");
+      try {
+        const { held } = await lease(admitted, preview, "view");
+        const snapshot = await held.channel.describeScreen({ lease: held.lease });
+        held.lease.assertAuthorized("frame");
+        if (!admitted.current())
+          throw new AgentPreviewError(
+            "preview_denied",
+            "Authority changed while reading the screen.",
+          );
+        if (!snapshot)
+          throw new AgentPreviewError(
+            "preview_unsupported",
+            "This preview cannot list its screen's elements. Use preview_screenshot.",
+          );
+        return snapshot;
+      } catch (error) {
+        throw failureFrom(error, "Reading the screen");
       }
     },
 

@@ -1,5 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -8,6 +8,7 @@ import {
   parseClaudeWorkflowResult,
   readClaudeWorkflowResultFile,
 } from "./workflow-output.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../../test-utils/temp-dir.js";
 
 describe("Claude workflow output", () => {
   it("extracts the real single-report result without exposing provider internals", () => {
@@ -47,13 +48,13 @@ describe("Claude workflow output", () => {
   });
 
   it("reads at most one byte beyond the on-disk limit before rejecting", () => {
-    const directory = mkdtempSync(path.join(tmpdir(), "paseo-workflow-output-limit-"));
+    const directory = createTempDirSync("paseo-workflow-output-limit-", { cleanup: "manual" });
     const outputFile = path.join(directory, "workflow.output");
     try {
       writeFileSync(outputFile, "x".repeat(1024 * 1024 + 1), "utf8");
       expect(readClaudeWorkflowResultFile(outputFile)).toBeUndefined();
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 

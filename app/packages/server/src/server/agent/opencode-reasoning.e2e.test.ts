@@ -1,10 +1,9 @@
-import os from "node:os";
-import path from "node:path";
-import { mkdtemp, rm } from "node:fs/promises";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import type { AgentStreamEventPayload } from "../messages.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("OpenCode reasoning events (e2e)", () => {
   let ctx: DaemonTestContext;
@@ -12,12 +11,12 @@ describe("OpenCode reasoning events (e2e)", () => {
 
   beforeEach(async () => {
     ctx = await createDaemonTestContext();
-    agentCwd = await mkdtemp(path.join(os.tmpdir(), "opencode-reasoning-test-"));
+    agentCwd = await createTempDir("opencode-reasoning-test-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     await ctx.cleanup();
-    await rm(agentCwd, { recursive: true, force: true });
+    await removeTempDir(agentCwd);
   }, 60_000);
 
   test("gpt-5 nano emits reasoning events through daemon", async () => {

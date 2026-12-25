@@ -19,6 +19,7 @@ import {
   LoadMore,
 } from "../src/components";
 import { useAction } from "../src/use-action";
+import { SkillKeywords } from "./skill-keywords";
 import { useLoad } from "../src/use-load";
 import { useLoadPages } from "../src/use-load-pages";
 import { usePull } from "../src/use-pull";
@@ -45,6 +46,7 @@ export default function PluginsScreen() {
               {
                 ...grant.skill,
                 needsReview: Boolean((grant as { needsReview?: boolean }).needsReview),
+                triggers: (grant as { triggers?: string[] }).triggers ?? [],
               },
             ]
           : [],
@@ -88,6 +90,12 @@ export default function PluginsScreen() {
       await granted.refresh();
     });
 
+  const setKeywords = (slug: string, triggers: string[]) =>
+    action.run(`${slug}:keywords`, async () => {
+      await replaceBotGrant(ORGANIZATION_ID, botId, `skill:${slug}`, { triggers });
+      await granted.refresh();
+    });
+
   const skills = catalogue.data;
   const tools = granted.data?.tools;
   return (
@@ -127,6 +135,17 @@ export default function PluginsScreen() {
             ))}
           </Rows>
         ) : null}
+        {granted.data?.skills
+          .filter((skill) => !skill.needsReview)
+          .map((skill) => (
+            <SkillKeywords
+              key={`${skill.slug}:${skill.triggers.join("|")}`}
+              title={skill.title}
+              keywords={skill.triggers}
+              busy={Boolean(action.busy)}
+              onSave={(words) => void setKeywords(skill.slug, words)}
+            />
+          ))}
         <LoadMore
           more={catalogue.more}
           loading={catalogue.loadingMore}

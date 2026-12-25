@@ -38,6 +38,23 @@ function fixture() {
 }
 
 describe("direct input gate", () => {
+  test("reports whether the daemon's confirmation still holds", () => {
+    const f = fixture();
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    expect(f.gate.leased()).toBe(true);
+    f.advance(999);
+    expect(f.gate.leased()).toBe(true);
+    f.advance(1);
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    f.confirm(0);
+    expect(f.gate.leased()).toBe(false);
+    f.confirm();
+    f.gate.dispose();
+    expect(f.gate.leased()).toBe(false);
+  });
+
   test("nothing applies before the first confirmation", () => {
     const f = fixture();
     f.gate.input(key("a"));
@@ -141,6 +158,96 @@ describe("direct input gate", () => {
     expect(f.applied).toEqual([]);
     f.gate.dispose();
     f.gate.input(key("a"));
+    f.confirm();
+    expect(f.applied).toEqual([]);
+  });
+});
+
+describe("direct input gate, pointer modes while waiting", () => {
+  const relative = (dx: number, dy: number): StreamInputEvent => ({
+    kind: "pointer-relative",
+    dx,
+    dy,
+  });
+  const pen = (phase: "hover" | "down" | "move", x: number): StreamInputEvent => ({
+    kind: "pen",
+    phase,
+    x,
+    y: 1,
+    space: "normalized",
+  });
+  const touch = (phase: "down" | "move" | "up", id: number, x: number): StreamInputEvent => ({
+    kind: "touch",
+    phase,
+    id,
+    x,
+    y: 1,
+    space: "normalized",
+  });
+
+  test("waiting relative motion adds up instead of being replaced", () => {
+    const f = fixture();
+    f.gate.input(relative(3, 4));
+    f.gate.input(relative(-1, 10));
+    f.gate.input(relative(5, 5));
+    f.confirm();
+    expect(f.applied).toEqual([relative(7, 19)]);
+  });
+
+  test("summed motion stays inside the wire bound", () => {
+    const f = fixture();
+    f.gate.input(relative(2_000, -2_000));
+    f.gate.input(relative(2_000, -2_000));
+    f.confirm();
+    expect(f.applied).toEqual([relative(2_048, -2_048)]);
+  });
+
+  test("a button change is a barrier: motion on either side is kept apart and in order", () => {
+    const f = fixture();
+    const press: StreamInputEvent = {
+      kind: "pointer-relative",
+      dx: 0,
+      dy: 0,
+      button: "left",
+      down: true,
+    };
+    f.gate.input(relative(1, 1));
+    f.gate.input(press);
+    f.gate.input(relative(2, 2));
+    f.gate.input(relative(3, 3));
+    f.confirm();
+    expect(f.applied).toEqual([relative(1, 1), press, relative(5, 5)]);
+  });
+
+  test("a waiting pen sample or touch move is replaced by a newer one, never a press or lift", () => {
+    const f = fixture();
+    f.gate.input(pen("hover", 1));
+    f.gate.input(pen("hover", 2));
+    f.gate.input(pen("down", 3));
+    f.gate.input(pen("move", 4));
+    f.gate.input(pen("move", 5));
+    f.gate.input(touch("down", 1, 1));
+    f.gate.input(touch("move", 1, 2));
+    f.gate.input(touch("move", 1, 3));
+    f.gate.input(touch("move", 2, 9));
+    f.gate.input(touch("up", 1, 3));
+    f.confirm();
+    expect(f.applied).toEqual([
+      pen("hover", 2),
+      pen("down", 3),
+      pen("move", 5),
+      touch("down", 1, 1),
+      touch("move", 1, 3),
+      touch("move", 2, 9),
+      touch("up", 1, 3),
+    ]);
+  });
+
+  test("withdrawing the lease discards waiting motion and releases what is held", () => {
+    const f = fixture();
+    f.gate.input(relative(5, 5));
+    f.confirm(0);
+    expect(f.release).toHaveBeenCalledOnce();
     f.confirm();
     expect(f.applied).toEqual([]);
   });

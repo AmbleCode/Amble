@@ -63,7 +63,14 @@ test("late restore cannot replace a newly selected conversation's draft", async 
   } as unknown as DaemonClient;
   let mutation!: ReturnType<typeof useRewindAgentMutation>;
   function Probe({ agentId }: { agentId: string }) {
-    mutation = useRewindAgentMutation({ serverId: "host", agentId, messageId: "message", client });
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId,
+      messageId: "message",
+      client,
+      images: undefined,
+      attachments: undefined,
+    });
     return null;
   }
   const screen = render(<Probe agentId="first" />);
@@ -71,6 +78,8 @@ test("late restore cannot replace a newly selected conversation's draft", async 
   act(() => {
     operation = mutation.rewindAgent({ mode: "conversation", rewoundText: "OLD MESSAGE" });
   });
+  // The reply cannot start until the rewound prompt's images have been read.
+  await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
   screen.rerender(<Probe agentId="second" />);
   await act(async () => {
     finish();
@@ -89,6 +98,8 @@ test("same-target restore retains existing composer owner and forwards reviewed 
       agentId: "agent",
       messageId: "message",
       client,
+      images: undefined,
+      attachments: undefined,
     });
     return null;
   }
@@ -97,7 +108,9 @@ test("same-target restore retains existing composer owner and forwards reviewed 
     mutation.rewindAgent({ mode: "both", rewoundText: "MESSAGE", reviewToken: "token" }),
   );
   expect(client.rewindAgent).toHaveBeenCalledWith("agent", "message", "both", "token");
-  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith("MESSAGE");
+  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ text: "MESSAGE" }),
+  );
 });
 test("restores the draft when the rewound prompt leaves the timeline before the host replies", async () => {
   fixture.complete.mockClear();
@@ -113,7 +126,14 @@ test("restores the draft when the rewound prompt leaves the timeline before the 
   let mutation!: ReturnType<typeof useRewindAgentMutation>;
   // The Command Center follows the latest prompt, which the rewind itself removes.
   function Probe({ messageId }: { messageId: string }) {
-    mutation = useRewindAgentMutation({ serverId: "host", agentId: "agent", messageId, client });
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId: "agent",
+      messageId,
+      client,
+      images: undefined,
+      attachments: undefined,
+    });
     return null;
   }
   const screen = render(<Probe messageId="latest" />);
@@ -121,10 +141,13 @@ test("restores the draft when the rewound prompt leaves the timeline before the 
   act(() => {
     operation = mutation.rewindAgent({ mode: "conversation", rewoundText: "LATEST PROMPT" });
   });
+  await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
   screen.rerender(<Probe messageId="earlier" />);
   await act(async () => {
     finish();
     await operation;
   });
-  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith("LATEST PROMPT");
+  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ text: "LATEST PROMPT" }),
+  );
 });

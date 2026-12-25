@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, writeFile, mkdir, rm, rename } from "node:fs/promises";
-import os from "node:os";
+import { writeFile, mkdir, rm, rename } from "node:fs/promises";
 import path from "node:path";
 import {
   createFileObserver,
   type FileObserverCallback,
 } from "../../../server/file-observer/index.js";
 import { createConnectedSourceWatch } from "./source-watch.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 afterEach(() => vi.useRealTimers());
 function fixture() {
@@ -141,7 +141,7 @@ describe("connected source watch", () => {
     await watch.close();
   });
   it("observes real saved create/rename/delete without polling snapshots and closes native handles", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-source-live-"));
+    const root = await createTempDir("amble-source-live-", { cleanup: "manual" });
     const observer = createFileObserver();
     const controller = new AbortController();
     const changes: number[] = [];
@@ -167,7 +167,7 @@ describe("connected source watch", () => {
     } finally {
       await watch.close();
       await observer.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
     expect(observer.getDiagnostics().activeObservationCount).toBe(0);
   }, 12000);

@@ -5,7 +5,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { SmilePlus } from "lucide-react-native";
+import SmilePlus from "lucide-react-native/icons/face-slightly-smiling-plus";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenu,

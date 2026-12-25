@@ -44,7 +44,20 @@ export type PaseoStaticRoute =
 export type PaseoInternalLinkTarget =
   | { kind: "agent"; serverId: string; agentId: string }
   | { kind: "workspace"; serverId: string; workspaceId: string }
+  /**
+   * Opens a saved computer's remote desktop screen chooser, optionally naming a screen to offer.
+   * A link never starts a session, takes control or grants anything: the app only shows the screen
+   * with one tap to open it, and consent, grants and the control lease apply as for any open.
+   */
+  | { kind: "remote-desktop"; serverId: string; screenId?: string }
   | { kind: "route"; route: PaseoStaticRoute };
+
+/** Ids in a remote-desktop link: plain, bounded and free of whitespace, slashes and controls. */
+const REMOTE_DESKTOP_LINK_ID = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+
+export function isRemoteDesktopLinkId(value: string): boolean {
+  return REMOTE_DESKTOP_LINK_ID.test(value);
+}
 
 function normalizeSegment(value: string): string {
   return value.trim();
@@ -60,6 +73,18 @@ function decodeSegmentStrict(raw: string): string | null {
 }
 
 export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string {
+  if (target.kind === "remote-desktop") {
+    if (!isRemoteDesktopLinkId(target.serverId)) {
+      throw new Error("Remote desktop internal links require a plain computer ID.");
+    }
+    if (target.screenId !== undefined && !isRemoteDesktopLinkId(target.screenId)) {
+      throw new Error("Remote desktop internal links require a plain screen ID.");
+    }
+    // The route's existing params; with no `open`, the screen offers the screen, it never opens it.
+    const query = new URLSearchParams({ serverId: target.serverId });
+    if (target.screenId !== undefined) query.set("screenId", target.screenId);
+    return `/remote-desktop?${query.toString()}`;
+  }
   if (target.kind === "agent") {
     const serverId = normalizeSegment(target.serverId);
     const agentId = normalizeSegment(target.agentId);
@@ -82,10 +107,29 @@ export function buildInternalLinkRoute(target: PaseoInternalLinkTarget): string 
 }
 
 export function buildInternalLink(target: PaseoInternalLinkTarget): string {
+  if (target.kind === "remote-desktop") {
+    buildInternalLinkRoute(target);
+    const screen = target.screenId === undefined ? "" : `/${encodeURIComponent(target.screenId)}`;
+    return `${BUILT_LINK_SCHEME}//h/${encodeURIComponent(target.serverId)}/remote-desktop${screen}`;
+  }
   return `${BUILT_LINK_SCHEME}/${buildInternalLinkRoute(target)}`;
 }
 
+function parseRemoteDesktopTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+  const serverId = decodeSegmentStrict(segments[0] ?? "");
+  const screenId = segments[2] === undefined ? undefined : decodeSegmentStrict(segments[2]);
+  if (!serverId || !isRemoteDesktopLinkId(serverId)) return null;
+  if (screenId === null || (screenId !== undefined && !isRemoteDesktopLinkId(screenId)))
+    return null;
+  return screenId === undefined
+    ? { kind: "remote-desktop", serverId }
+    : { kind: "remote-desktop", serverId, screenId };
+}
+
 function parseHostTarget(segments: readonly string[]): PaseoInternalLinkTarget | null {
+  if (segments[1] === "remote-desktop" && (segments.length === 2 || segments.length === 3)) {
+    return parseRemoteDesktopTarget(segments);
+  }
   if (segments.length !== 3) {
     return null;
   }
@@ -195,6 +239,14 @@ export function isPaseoInternalLinkTarget(value: unknown): value is PaseoInterna
       record.serverId.trim().length > 0 &&
       typeof record.workspaceId === "string" &&
       record.workspaceId.trim().length > 0
+    );
+  }
+  if (record.kind === "remote-desktop") {
+    return (
+      typeof record.serverId === "string" &&
+      isRemoteDesktopLinkId(record.serverId) &&
+      (record.screenId === undefined ||
+        (typeof record.screenId === "string" && isRemoteDesktopLinkId(record.screenId)))
     );
   }
   if (record.kind === "route" && typeof record.route === "string") {

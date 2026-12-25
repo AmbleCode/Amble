@@ -10,6 +10,7 @@ import {
   persistAttachmentFromFileUri,
 } from "@/attachments/service";
 import { collectRetainedAttachmentIds } from "@/attachments/gc-retention";
+import { buildDaemonUploadAttachmentId } from "@/attachments/utils";
 import { isWorkspaceTabDraftKey } from "@/stores/draft-keys";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
 import { useSessionStore, type SessionState } from "@/stores/session-store";
@@ -53,6 +54,7 @@ interface DraftStoreActions {
   getDraftInput: (draftKey: string) => DraftInput | undefined;
   hydrateDraftInput: (input: { draftKey: string }) => Promise<DraftInput | undefined>;
   saveDraftInput: (input: { draftKey: string; draft: DraftInput }) => void;
+  restoreDraftInputIfEmpty: (input: { draftKey: string; draft: DraftInput }) => boolean;
   /** Saves what `update` makes of the current input; an emptied input abandons the draft. */
   updateDraftInput: (input: {
     draftKey: string;
@@ -227,9 +229,9 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
   }
 
   const sessions = useSessionStore.getState().sessions;
-  for (const session of Object.values(sessions)) {
-    collectStreamUserImageIds(session.agentStreamTail, referencedIds);
-    collectStreamUserImageIds(session.agentStreamHead, referencedIds);
+  for (const [serverId, session] of Object.entries(sessions)) {
+    collectStreamUserImageIds(serverId, session.agentStreamTail, referencedIds);
+    collectStreamUserImageIds(serverId, session.agentStreamHead, referencedIds);
   }
 
   // Browser-element screenshots live in the workspace attachment store, not in
@@ -248,6 +250,7 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
 }
 
 function collectStreamUserImageIds(
+  serverId: string,
   streams: SessionState["agentStreamTail"],
   referencedIds: Set<string>,
 ): void {
@@ -256,6 +259,9 @@ function collectStreamUserImageIds(
       if (item.kind !== "user_message") continue;
       for (const image of item.images ?? []) {
         referencedIds.add(image.id);
+        if ("storageType" in image && image.storageType === "daemon-upload") {
+          referencedIds.add(buildDaemonUploadAttachmentId(serverId, image.id));
+        }
       }
     }
   }
@@ -373,6 +379,19 @@ export const useDraftStore = create<DraftStore>()(
           };
         });
         scheduleAttachmentGc();
+      },
+
+      restoreDraftInputIfEmpty: ({ draftKey, draft }) => {
+        get().flushDraftText(draftKey);
+        const store = get();
+        const record = store.drafts[draftKey];
+        if (record?.lifecycle === "active") {
+          const current = toDraftInputIfReady(record);
+          if (!current || hasDraftContent(current)) return false;
+        }
+        if (!hasDraftContent(draft)) return false;
+        store.saveDraftInput({ draftKey, draft });
+        return true;
       },
 
       updateDraftInput: ({ draftKey, update }) => {

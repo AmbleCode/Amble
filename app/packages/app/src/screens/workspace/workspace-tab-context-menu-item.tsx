@@ -2,20 +2,18 @@
 import { useMemo } from "react";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import {
-  Archive,
-  Copy,
-  RotateCw,
-  ArrowLeftToLine,
-  ArrowRightToLine,
-  CopyX,
-  Pencil,
-  Power,
-  ExternalLink,
-  VolumeX,
-  Volume2,
-  X,
-} from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import Copy from "lucide-react-native/icons/copy";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import ArrowLeftToLine from "lucide-react-native/icons/arrow-left-to-line";
+import ArrowRightToLine from "lucide-react-native/icons/arrow-right-to-line";
+import CopyX from "lucide-react-native/icons/copy-x";
+import Pencil from "lucide-react-native/icons/pencil";
+import Power from "lucide-react-native/icons/power";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import VolumeX from "lucide-react-native/icons/volume-x";
+import Volume2 from "lucide-react-native/icons/volume-2";
+import X from "lucide-react-native/icons/x";
 import { ContextMenuItem } from "@/components/ui/context-menu";
 import type { WorkspaceTabMenuEntry } from "./workspace-tab-menu";
 import type { Theme } from "@/styles/theme";

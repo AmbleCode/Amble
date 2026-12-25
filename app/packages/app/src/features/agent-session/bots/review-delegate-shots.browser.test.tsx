@@ -1,7 +1,7 @@
 // Screenshots for the hand-off target and the proposal review card, for the evidence folder.
 // Desktop and 390 px, light and dark, through the real theme and the real strings.
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { emptyDotsData, type DotChat, type DotsData } from "./model";
@@ -153,7 +153,7 @@ const proposal = {
   appliedSkill: null,
 };
 
-let root: ReturnType<typeof createRoot> | null = null;
+let root: ReturnType<typeof createRegistriesRoot> | null = null;
 async function frame(width: number) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   state.data = {
@@ -182,7 +182,7 @@ async function frame(width: number) {
   container.style.flexDirection = "column";
   container.style.gap = "16px";
   document.body.append(container);
-  const mounted = createRoot(container);
+  const mounted = createRegistriesRoot(container);
   function Fixture() {
     const [key, setKey] = useState(0);
     return (

@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { CircleAlert } from "lucide-react-native";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,8 @@ import { ScriptExecutionHistory } from "./execution-history";
 import { ScriptExecutionView } from "./execution-view";
 
 function ScriptExecutionPanel() {
-  const { serverId, workspaceId, target, openTab } = usePaneContext();
+  const { workspace, target, openTab } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const supported = useHostFeature(serverId, "workspaceScriptExecutions");
   const client = useSessionStore((state) => state.sessions[serverId]?.client ?? null);
   const scriptName = target.kind === "script_execution" ? target.scriptName : "";

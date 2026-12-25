@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, expect, onTestFinished, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Windows does not preserve trailing spaces in folder names.
 const testOnPosix = test.skipIf(process.platform === "win32");
@@ -14,8 +15,8 @@ let repoDir: string;
 let projectId: string;
 
 beforeEach(async () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "paseo-project-path-spaces-")));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const root = realpathSync(createTempDirSync("paseo-project-path-spaces-", { cleanup: "manual" }));
+  onTestFinished(() => removeTempDirSync(root));
   repoDir = join(root, "repo ");
   execFileSync("git", ["init", "-b", "main", repoDir], { stdio: "pipe" });
   execFileSync(

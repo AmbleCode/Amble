@@ -6,7 +6,8 @@ import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
 import { DropdownMenu, DropdownMenuContent } from "@/components/ui/dropdown-menu";
-import { Globe, Play } from "lucide-react-native";
+import Globe from "lucide-react-native/icons/globe";
+import Play from "lucide-react-native/icons/play";
 import {
   workspaceCommandIcon,
   WorkspaceCommandOption,

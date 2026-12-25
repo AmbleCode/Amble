@@ -1,6 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { homedir } from "node:os";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -11,6 +10,7 @@ import {
   createPersistedWorkspaceRecord,
 } from "../workspace-registry.js";
 import { backfillWorkspaceIdForLegacyAgents } from "./backfill-workspace-id.migration.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function workspaceRecord(
   cwd: string,
@@ -35,7 +35,7 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   let workspaceRegistry: FileBackedWorkspaceRegistry;
 
   beforeEach(async () => {
-    home = mkdtempSync(path.join(tmpdir(), "paseo-backfill-"));
+    home = createTempDirSync("paseo-backfill-", { cleanup: "manual" });
     agentStorage = new AgentStorage(path.join(home, "agents"), createTestLogger());
     await agentStorage.initialize();
     workspaceRegistry = new FileBackedWorkspaceRegistry(
@@ -46,7 +46,7 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
   });
 
   afterEach(() => {
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   async function seedLegacyAgent(
@@ -188,5 +188,29 @@ describe("backfillWorkspaceIdForLegacyAgents", () => {
 
     expect(migrated).toBe(0);
     expect((await agentStorage.get("legacy-agent"))?.workspaceId).toBeUndefined();
+  });
+
+  test("reads no workspaces when every agent already has an owner", async () => {
+    await workspaceRegistry.upsert(workspaceRecord("/tmp/repo", "ws-repo"));
+    await seedLegacyAgent("/tmp/repo", "stamped-agent");
+    await agentStorage.upsert({
+      ...(await agentStorage.get("stamped-agent"))!,
+      workspaceId: "ws-repo",
+    });
+    let workspaceListings = 0;
+
+    const migrated = await backfillWorkspaceIdForLegacyAgents({
+      agentStorage,
+      workspaceRegistry: {
+        listAll: () => {
+          workspaceListings += 1;
+          return workspaceRegistry.listAll();
+        },
+      },
+      logger: createTestLogger(),
+    });
+
+    expect(migrated).toBe(0);
+    expect(workspaceListings).toBe(0);
   });
 });

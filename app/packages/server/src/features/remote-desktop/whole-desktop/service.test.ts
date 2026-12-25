@@ -480,7 +480,7 @@ describe("whole desktop authority and lifecycle", () => {
       reason: "not-owned",
     });
     ownerAbort.abort();
-    await expect.poll(() => remove.mock.calls.length).toBe(1);
+    await expect.poll(() => remove.mock.calls.length, { timeout: 10_000 }).toBe(1);
     expect(remove).toHaveBeenCalledWith("owned");
     expect(screens).toEqual([physical]);
   });

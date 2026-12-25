@@ -17,12 +17,14 @@ const fixture = vi.hoisted(() => ({
   createWorkspace: vi.fn(),
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => null,
   isElectronRuntime: () => fixture.desktop,
   isElectronRuntimeMac: () => false,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: (id: string) => fixture.clients[id] ?? null,
   useHostRuntimeIsConnected: (id: string) => Boolean(fixture.clients[id]) && fixture.connected,
   useHosts: () => fixture.hosts,

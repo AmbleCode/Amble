@@ -1,7 +1,11 @@
 import { useCallback, useMemo, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Check, Minus, FilePlus2, FileX2, FilePenLine } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Minus from "lucide-react-native/icons/minus";
+import FilePlus2 from "lucide-react-native/icons/file-plus-corner";
+import FileX2 from "lucide-react-native/icons/file-x-corner";
+import FilePenLine from "lucide-react-native/icons/file-pen-line";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { GitToolsSnapshot, GitToolsOperation } from "@getpaseo/protocol/git-tools";
 import { SearchField } from "@/components/ui/search-field";

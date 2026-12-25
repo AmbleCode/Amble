@@ -192,7 +192,7 @@ export function usePreviewSetController({
     onLaunchSettled?.();
   }, [cancel, onLaunchSettled]);
   const commands = useCallback(() => {
-    if (!workspace) return;
+    if (!workspace?.projectId) return;
     onSelected?.();
     openProjectSettings(serverId, workspace.projectId);
   }, [workspace, serverId, onSelected]);

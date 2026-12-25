@@ -1,18 +1,11 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type pino from "pino";
 import { afterEach, expect, test, vi } from "vitest";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { StoreSubmissionSession } from "./session.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const temporaryRoot = realpathSync(tmpdir());
 const roots: string[] = [];
@@ -23,11 +16,11 @@ afterEach(() => {
       !path.basename(root).startsWith("amble-store-session-")
     )
       throw new Error("Unexpected temporary fixture path");
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 function harness() {
-  const root = realpathSync(mkdtempSync(path.join(temporaryRoot, "amble-store-session-")));
+  const root = realpathSync(createTempDirSync("amble-store-session-", { cleanup: "manual" }));
   roots.push(root);
   const project = path.join(root, "project");
   mkdirSync(project);

@@ -55,6 +55,15 @@ function normalizeLegacyReveal(request: SettingsRevealRequest): SettingsRevealRe
   ) {
     return { ...request, section: "sidebar", anchor: "settings-sidebar-nav" };
   }
+  // The saved MCP tools moved from Tools & prompts to the MCP tab. A request that still names
+  // the old page for one of their controls lands on the tab that owns them now.
+  if (
+    request.kind === "host-section" &&
+    (request.section === "tools" || request.section === "amble-tools") &&
+    request.anchor?.startsWith("mcp-tools")
+  ) {
+    return { ...request, section: "mcp" };
+  }
   return request;
 }
 

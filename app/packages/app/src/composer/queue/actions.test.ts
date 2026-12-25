@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createAgentQueueModel } from "@/agent-queue/model";
 import { startAgentQueueDaemon, type AgentQueueDaemon } from "@/test/agent-queue-daemon";
 import { cancelQueuedMessage, editQueuedMessage, sendQueuedMessageNow } from "./actions";
@@ -27,6 +27,13 @@ const queued: PaseoAgentQueueItem = {
 };
 
 const daemons: AgentQueueDaemon[] = [];
+
+// The first daemon in a worker loads the whole sync stack, which on a busy CI machine can use up
+// the first test's own time limit. Pay that here, under the hook's limit, so every test measures
+// only its own work.
+beforeAll(async () => {
+  await (await startAgentQueueDaemon()).close();
+}, 60_000);
 
 afterEach(async () => {
   await Promise.all(daemons.splice(0).map((daemon) => daemon.close()));
@@ -161,5 +168,80 @@ describe("sendQueuedMessageNow", () => {
     await sendQueuedMessageNow({ model: queue.model, messageId: "a", sendBehavior });
 
     expect(queue.promoted()).toEqual([expected]);
+  });
+
+  it("notifies onMessageSent once when the promoted row lands in the live stream", async () => {
+    const daemon = await startAgentQueueDaemon();
+    daemons.push(daemon);
+    await daemon.publish("agent", { held: true, items: [{ ...queued, held: true }] });
+    daemon.setPromoteDispatchedIds(["a"]);
+    const model = createAgentQueueModel({ serverId: "host", agentId: "agent", host: daemon.host });
+    model.subscribe(() => {});
+    await daemon.settle();
+
+    let triggerDelivered: (() => void) | null = null;
+    let unsubscribed = false;
+    let sentCalls = 0;
+
+    daemon.holdCommands();
+    const pending = sendQueuedMessageNow({
+      model,
+      messageId: "a",
+      sendBehavior: "queue",
+      subscribeDelivered: (onDelivered) => {
+        triggerDelivered = onDelivered;
+        return () => {
+          unsubscribed = true;
+        };
+      },
+      onMessageSent: () => {
+        sentCalls += 1;
+      },
+    });
+
+    // Does not scroll early on click; scrolls on the exact commit the prompt lands.
+    expect(sentCalls).toBe(0);
+    triggerDelivered!();
+    expect(sentCalls).toBe(1);
+
+    daemon.releaseCommands();
+    await pending;
+    expect(sentCalls).toBe(1);
+    expect(unsubscribed).toBe(true);
+  });
+
+  it("does not notify onMessageSent when promotion is refused or stopped before admission (empty dispatchedIds)", async () => {
+    const daemon = await startAgentQueueDaemon();
+    daemons.push(daemon);
+    await daemon.publish("agent", { held: true, items: [{ ...queued, held: true }] });
+    const model = createAgentQueueModel({ serverId: "host", agentId: "agent", host: daemon.host });
+    model.subscribe(() => {});
+    await daemon.settle();
+
+    let sentCalls = 0;
+    daemon.setPromoteDispatchedIds([]);
+    await sendQueuedMessageNow({
+      model,
+      messageId: "a",
+      sendBehavior: "steer",
+      onMessageSent: () => {
+        sentCalls += 1;
+      },
+    });
+    expect(sentCalls).toBe(0);
+    expect(model.getSnapshot().held).toBe(true);
+    expect(model.getSnapshot().items.map((item) => item.id)).toEqual(["a"]);
+
+    daemon.setPromoteDispatchedIds(null);
+    daemon.refusePromotions("already_dispatching");
+    await sendQueuedMessageNow({
+      model,
+      messageId: "a",
+      sendBehavior: "steer",
+      onMessageSent: () => {
+        sentCalls += 1;
+      },
+    });
+    expect(sentCalls).toBe(0);
   });
 });

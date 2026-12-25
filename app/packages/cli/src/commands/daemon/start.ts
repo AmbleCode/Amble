@@ -13,6 +13,7 @@ export function startCommand(): Command {
     .description("Start the local daemon from persistent configuration (local operation)")
     .addHelpText("after", TCP_PASSWORD_HELP)
     .option("--timeout <seconds>", "Readiness deadline (default: 600)")
+    .allowExcessArguments(false)
     .action(withOutput(runStart));
 }
 
@@ -25,7 +26,7 @@ export async function runStart(options: CommandOptions, _command: Command) {
     home,
     pid: result.instance.pid,
     listen: result.instance.listen,
-    logPath: daemonLogPath(home),
+    logPath: await daemonLogPath(home),
   };
   return {
     type: "single" as const,
@@ -43,6 +44,7 @@ export function daemonRunCommand(): Command {
   return rejectRemovedLaunchFlags(addLocalDaemonOptions(new Command("run")))
     .description("Run a local daemon in the foreground with deployment environment overrides")
     .addHelpText("after", TCP_PASSWORD_HELP)
+    .allowExcessArguments(false)
     .action(
       withOutput(async (options: CommandOptions, _command: Command) => {
         if (options.daemonTarget.kind !== "instance") throw new Error("Run requires a local home");

@@ -21,7 +21,6 @@ vi.mock("react-native-safe-area-context", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("expo-router", () => ({ router: { push: vi.fn() }, usePathname: () => "/" }));
-vi.mock("lucide-react-native", () => ({ CircleGauge: () => null, House: () => null }));
 vi.mock("@/components/desktop/titlebar-drag-region", () => ({ TitlebarDragRegion: () => null }));
 vi.mock("@/components/sidebar/sidebar-header-row", async () => {
   const React = await import("react");
@@ -43,7 +42,7 @@ vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
     "shared-apps": { id: "shared-apps", testID: "sidebar-shared-apps" },
   }),
 }));
-vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
+vi.mock("@/sidebar-nav", () => ({
   useVisibleSidebarNavItems: () => state.items,
 }));
 vi.mock("@/plugins/sidebar-items", () => ({

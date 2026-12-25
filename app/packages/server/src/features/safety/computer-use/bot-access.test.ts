@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,15 +6,16 @@ import type { AppAccessEvent } from "./access-requests.js";
 import { createBotComputerAccess, listBotComputerChoices } from "./bot-access.js";
 import { ComputerUseError } from "./errors.js";
 import { ComputerUseService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let file: string;
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), "bot-computer-"));
+  directory = createTempDirSync("bot-computer-", { cleanup: "manual" });
   file = path.join(directory, "computer-use-bots.json");
 });
 afterEach(() => {
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 
 function serviceFor(platform: NodeJS.Platform, enabled = true, appAllowlist = ["Notepad"]) {

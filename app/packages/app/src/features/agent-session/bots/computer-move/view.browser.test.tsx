@@ -2,7 +2,8 @@
 /** The computer selector and the move notice, at phone and desktop width, with screenshots. */
 import { composerHostEdges } from "../testing/real-composer-edges";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +11,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
 import { ChatComputerSelector, ComputerMoveNotice, ComputerMoveProblemLine } from "./view";
+
+// The shared native-only alias renders no modal; exercise the installed web sheet at phone width.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 
 const OUT = "../../../../../../../../output/bot-computer-fork";
 const hosts = [
@@ -40,7 +44,7 @@ beforeEach(async () => {
     background: "#ffffff",
   });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

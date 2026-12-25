@@ -38,7 +38,6 @@ vi.mock("@/features/voice/reply-speech/playback/index", () => ({
 }));
 vi.mock("./change-test-message-row", () => ({ ChangeTestMessageRow: () => null }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("lucide-react-native", () => ({ Play: () => null, Square: () => null }));
 vi.mock("@/components/settings", () => ({
   SettingsRow: (props: { hint?: string; error?: string | null; children?: ReactNode }) => (
     <div>

@@ -1,5 +1,10 @@
 import { useCallback, useMemo, type ComponentProps, type KeyboardEvent } from "react";
-import { Archive, Circle, Copy, ExternalLink, Pencil, RotateCw } from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import Circle from "lucide-react-native/icons/circle";
+import Copy from "lucide-react-native/icons/copy";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import Pencil from "lucide-react-native/icons/pencil";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import {

@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { sha256 } from "@noble/hashes/sha2.js";
@@ -175,7 +175,7 @@ test.each([320, 1280])(
     await page.viewport(width, 980);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const render = (guided: boolean, visible = true) =>
       root.render(
         <>
@@ -295,7 +295,7 @@ test("switching a retained Local destination aborts a partial streamed save with
   await page.viewport(1280, 980);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

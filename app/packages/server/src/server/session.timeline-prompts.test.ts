@@ -44,7 +44,7 @@ function stubAgent(id: string): ManagedAgent {
     pendingPermissions: new Map(),
     bufferedPermissionResolutions: new Map(),
     inFlightPermissionResponses: new Set(),
-    pendingReplacement: false,
+    pendingTurnClaim: null,
     persistence: null,
     historyPrimed: true,
     lastUserMessageAt: null,
@@ -82,9 +82,9 @@ function createHarness(
   let liveAgent = input.agent ?? null;
   const getAgent = vi.fn(() => liveAgent);
   const getRecord = vi.fn(async () => input.record ?? null);
-  const getTimelineRows = vi.fn(async () => {
+  const getTimelinePrompts = vi.fn(async () => {
     if (input.failure) throw input.failure;
-    return [];
+    return { head: { epoch: "epoch-1", retirementCount: 0 }, rows: [] };
   });
   const resumeAgent = vi.fn(async () => {
     if (!input.record) throw new Error("Expected a stored agent");
@@ -110,8 +110,7 @@ function createHarness(
       getRegisteredProviderIds: () => ["codex"],
       resumeAgentFromPersistence: resumeAgent,
       hydrateTimelineFromProvider: async () => {},
-      getTimelineRows,
-      fetchTimeline: () => ({ epoch: "epoch-1" }),
+      getTimelinePrompts,
     }),
     agentStorage: asAgentStorage({ get: getRecord, list: async () => [] }),
     projectRegistry: createStub<SessionOptions["projectRegistry"]>({
@@ -143,7 +142,7 @@ function createHarness(
     targetedMessages,
     getAgent,
     getRecord,
-    getTimelineRows,
+    getTimelinePrompts,
     resumeAgent,
     logError,
     logDebug,
@@ -183,7 +182,7 @@ describe("agent timeline prompt requests", () => {
         { agentId },
         "Agent unavailable for agent.timeline.list_prompts.request",
       );
-      expect(h.getTimelineRows).not.toHaveBeenCalled();
+      expect(h.getTimelinePrompts).not.toHaveBeenCalled();
     },
   );
 
@@ -204,7 +203,7 @@ describe("agent timeline prompt requests", () => {
     ]);
     expect(h.getAgent).not.toHaveBeenCalled();
     expect(h.getRecord).not.toHaveBeenCalled();
-    expect(h.getTimelineRows).not.toHaveBeenCalled();
+    expect(h.getTimelinePrompts).not.toHaveBeenCalled();
     expect(h.logError).not.toHaveBeenCalled();
   });
 

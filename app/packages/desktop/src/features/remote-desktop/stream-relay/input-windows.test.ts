@@ -10,6 +10,7 @@ import {
   WINDOWS_PHYSICAL_KEYS,
   WINDOWS_TEXT_RETURN,
   windowsPhysicalKey,
+  windowsPointerModes,
   windowsTextPlan,
 } from "./input-windows.js";
 import type { WindowsInputHelper } from "./input-windows.js";
@@ -1022,5 +1023,129 @@ describe("protected window notices from the helper", () => {
     sink.endSession!("one");
     onData("blocked one\n");
     expect(first).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("relative mouse, pen and touch through the Windows sink", () => {
+  const screenBounds = { x: 0, y: 0, width: 1920, height: 1080 };
+  const open = (onData?: (listener: (chunk: unknown) => void) => void) => {
+    const lines: string[] = [];
+    const child = fakeHelper((line: string) => lines.push(line));
+    if (onData) child.stdout = { on: (_event, listener) => onData(listener) };
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    return { sink, lines };
+  };
+  const pen = { kind: "pen", phase: "hover", x: 1, y: 2, space: "normalized" } as const;
+  const touch = { kind: "touch", phase: "down", id: 2, x: 1, y: 2, space: "normalized" } as const;
+
+  test("maps each event to the helper's line protocol", () => {
+    expect(toWindowsInputCommand({ kind: "pointer-relative", dx: 4, dy: -5 })).toEqual({
+      kind: "mouse-relative",
+      action: "move",
+      dx: 4,
+      dy: -5,
+    });
+    expect(
+      toWindowsInputCommand(
+        { kind: "pointer-relative", dx: 0, dy: 0, down: false },
+        { sessionId: "s" },
+      ),
+    ).toEqual({
+      kind: "mouse-relative",
+      action: "up",
+      dx: 0,
+      dy: 0,
+      button: "left",
+      sessionId: "s",
+    });
+    expect(
+      toWindowsInputCommand({ ...pen, phase: "down", pressure: 512, tiltX: 3, barrel: true }),
+    ).toEqual({
+      kind: "pen",
+      phase: "down",
+      x: 1,
+      y: 2,
+      pressure: 512,
+      tiltX: 3,
+      tiltY: 0,
+      barrel: true,
+      eraser: false,
+    });
+    expect(toWindowsInputCommand(touch)).toEqual({
+      kind: "touch",
+      phase: "down",
+      id: 2,
+      x: 1,
+      y: 2,
+      pressure: 0,
+    });
+  });
+
+  test("a whole-desktop session passes all three; an app-window session is refused", () => {
+    const { sink, lines } = open();
+    sink.startSession?.("desktop", { screenBounds });
+    sink.startSession?.("app", { rawSourceId: "window:77:0" });
+    for (const event of [{ kind: "pointer-relative", dx: 1, dy: 1 } as const, pen, touch]) {
+      expect(sink.applyInput("desktop", event)).toEqual({ status: "accepted" });
+      expect(sink.applyInput("app", event)).toEqual({
+        status: "denied",
+        code: "STREAM_INPUT_DENIED",
+      });
+    }
+    expect(lines.filter((line) => /"kind":"(mouse-relative|pen|touch)"/.test(line))).toHaveLength(
+      3,
+    );
+  });
+
+  test("an unbound session injects nothing", () => {
+    const { sink, lines } = open();
+    expect(sink.applyInput("nobody", { kind: "pointer-relative", dx: 1, dy: 1 })).toEqual({
+      status: "denied",
+      code: "STREAM_UNAVAILABLE",
+    });
+    expect(lines).toEqual([]);
+  });
+
+  test("a relative button keeps ownership and is released with the session", () => {
+    const { sink, lines } = open();
+    sink.startSession?.("desktop", { screenBounds });
+    sink.applyInput("desktop", {
+      kind: "pointer-relative",
+      dx: 0,
+      dy: 0,
+      button: "left",
+      down: true,
+    });
+    sink.endSession?.("desktop");
+    const commands = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(commands.map((command) => [command.kind, command.action ?? null])).toEqual([
+      ["bind-screen", null],
+      ["mouse-relative", "down"],
+      ["mouse-relative", "up"],
+      ["unbind", null],
+    ]);
+    // The lift moves nothing.
+    expect(commands[2]).toMatchObject({ dx: 0, dy: 0, button: "left" });
+  });
+
+  test("after the helper says pen cannot be created, pen is refused and touch still works", () => {
+    let feed!: (chunk: unknown) => void;
+    const { sink } = open((listener) => (feed = listener));
+    sink.startSession?.("desktop", { screenBounds });
+    expect(sink.applyInput("desktop", pen)).toEqual({ status: "accepted" });
+    feed("unsupported pen\n");
+    expect(sink.applyInput("desktop", pen)).toEqual({
+      status: "denied",
+      code: "STREAM_INPUT_DENIED",
+    });
+    expect(sink.applyInput("desktop", touch)).toEqual({ status: "accepted" });
+  });
+
+  test("only Windows 10 1809 and later offer pen and touch", () => {
+    expect(windowsPointerModes("10.0.26300")).toEqual(["relative", "pen", "touch"]);
+    expect(windowsPointerModes("10.0.17763")).toEqual(["relative", "pen", "touch"]);
+    expect(windowsPointerModes("10.0.17134")).toEqual(["relative"]);
+    expect(windowsPointerModes("6.3.9600")).toEqual(["relative"]);
+    expect(windowsPointerModes("")).toEqual(["relative"]);
   });
 });

@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { PluginServerContext } from "@getpaseo/plugin/server";
@@ -11,6 +10,7 @@ import {
   type UsageSource,
 } from "../../../server/plugins/usage-sources/index.js";
 import { listSavedConnectionUsage } from "./usage.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -173,7 +173,7 @@ test("an agent chat on a saved key lists that key's usage for its context menu",
 });
 
 test("a chat on a saved key reports that key, never the CLI login", async () => {
-  const dataHome = await mkdtemp(join(tmpdir(), "opencode-go-reference-"));
+  const dataHome = await createTempDir("opencode-go-reference-", { cleanup: "manual" });
   try {
     await mkdir(join(dataHome, "opencode"));
     await writeFile(
@@ -197,6 +197,6 @@ test("a chat on a saved key reports that key, never the CLI login", async () => 
       getOpenCodeUsageReference("opencode-go/model", { XDG_DATA_HOME: dataHome }),
     ).resolves.toEqual({ source: "opencode-go", input: { apiKey: "cli-login-key" } });
   } finally {
-    await rm(dataHome, { recursive: true, force: true });
+    await removeTempDir(dataHome);
   }
 });

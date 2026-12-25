@@ -223,7 +223,7 @@ export function describeVerdict(verdict: FloorVerdict): string {
     : `Careful: ${reasons}.`;
 }
 
-function isOneTimeAction(action: AgentPermissionAction): boolean {
+export function isOneTimeAction(action: AgentPermissionAction): boolean {
   return action.behavior === "deny" || !PERSISTENT_ACTION.test(action.id);
 }
 

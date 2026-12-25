@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
-import { ChevronDown, Share2, Smartphone } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Share2 from "lucide-react-native/icons/share-2";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ProjectIconView } from "@/components/project-icon-view";
 import { SettingsCard } from "@/components/settings";

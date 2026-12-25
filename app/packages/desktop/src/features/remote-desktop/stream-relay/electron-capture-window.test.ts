@@ -1428,6 +1428,7 @@ test("connected capture samples actual codec and encode cost, and disposes its t
         framesPerSecond: 30,
         codec: "H264",
         encoderImplementation: "external",
+        encoder: "hardware",
         powerEfficientEncoder: true,
         qualityLimitationReason: "cpu",
       },
@@ -1890,5 +1891,113 @@ test.each([
   expect(peer.setRemoteDescription).toHaveBeenCalledExactlyOnceWith({
     type: "answer",
     sdp: kept ? answer : BASE_ANSWER + declaration,
+  });
+});
+
+test("a control session sends the viewer the host encoder, and no raw implementation name", async () => {
+  const sent: Array<{ channel: string; payload: unknown }> = [];
+  const timers: Array<() => Promise<void>> = [];
+  const channel = { readyState: "open", send: vi.fn() };
+  const outbound = {
+    id: "video",
+    type: "outbound-rtp",
+    kind: "video",
+    framesEncoded: 12,
+    frameWidth: 3440,
+    frameHeight: 1440,
+    framesPerSecond: 59.96,
+    codecId: "codec",
+    encoderImplementation: "MediaFoundationVideoEncodeAccelerator (AMDh264Encoder)",
+    powerEfficientEncoder: true,
+    qualityLimitationReason: "none",
+    totalEncodeTime: 0.12,
+  };
+  const peer = {
+    connectionState: "connected",
+    addTrack: vi.fn(),
+    createDataChannel: vi.fn(() => channel),
+    createOffer: vi.fn(async () => ({ type: "offer", sdp: "offer" })),
+    setLocalDescription: vi.fn(async () => {}),
+    localDescription: { sdp: "offer" },
+    getStats: vi.fn(
+      async () =>
+        new Map<string, unknown>([
+          ["video", { ...outbound }],
+          ["codec", { mimeType: "video/H264" }],
+        ]),
+    ),
+    onconnectionstatechange: null as null | (() => void),
+  };
+  const html = capturePageHtml({}, [], false, false, false, false, false, null, false, true);
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)![1]!, {
+    require: () => ({
+      ipcRenderer: {
+        on: vi.fn(),
+        send: (name: string, payload: unknown) => sent.push({ channel: name, payload }),
+      },
+    }),
+    navigator: {
+      mediaDevices: {
+        getDisplayMedia: async () => ({
+          getVideoTracks: () => [
+            {
+              readyState: "live",
+              muted: false,
+              getSettings: () => ({ width: 3440, height: 1440 }),
+              addEventListener: vi.fn(),
+            },
+          ],
+        }),
+      },
+    },
+    RTCPeerConnection: function () {
+      return peer;
+    },
+    setTimeout: (callback: () => Promise<void>) => {
+      timers.push(callback);
+      return timers.length;
+    },
+    clearTimeout: vi.fn(),
+    window: { addEventListener: vi.fn() },
+  });
+  await vi.waitFor(() =>
+    expect(sent.some((item) => item.channel === "lyre:capture.ready")).toBe(true),
+  );
+  peer.onconnectionstatechange?.();
+  await timers[0]!();
+  await vi.waitFor(() => expect(channel.send).toHaveBeenCalledTimes(1));
+  const text = channel.send.mock.calls[0]![0] as string;
+  expect(JSON.parse(text)).toEqual({
+    type: "host-stats",
+    encoder: "hardware",
+    codec: "h264",
+    fps: 60,
+    width: 3440,
+    height: 1440,
+    limited: "none",
+  });
+  expect(text).not.toContain("AMD");
+  expect(text).not.toContain("MediaFoundation");
+  // The log keeps its allow-listed form and gains only the hardware or software word.
+  expect(sent).toContainEqual({
+    channel: "lyre:capture.diagnostic",
+    payload: expect.objectContaining({ stage: "outbound-sample", encoder: "hardware" }),
+  });
+  channel.readyState = "closed";
+  await timers[1]!();
+  expect(channel.send).toHaveBeenCalledTimes(1);
+});
+
+test("capture diagnostics keep only the hardware or software word for the encoder", () => {
+  expect(captureDiagnostic({ stage: "outbound-sample", encoder: "hardware" })).toEqual({
+    stage: "outbound-sample",
+    encoder: "hardware",
+  });
+  expect(captureDiagnostic({ stage: "outbound-sample", encoder: "AMDh264Encoder" })).toEqual({
+    stage: "outbound-sample",
+  });
+  expect(captureDiagnostic({ stage: "outbound-sample", encoderImplementation: "libaom" })).toEqual({
+    stage: "outbound-sample",
+    encoderImplementation: "libaom",
   });
 });

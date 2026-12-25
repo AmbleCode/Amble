@@ -197,3 +197,53 @@ describe("native goal requests", () => {
     expect(fixture.model.getState().error).toContain("AGENT_GOAL_CHANGED");
   });
 });
+
+describe("editing the goal in place", () => {
+  const managed = (objective = "Ship Amble"): GoalActionContext => ({
+    agentId: "coordinator",
+    canAct: true,
+    observation: {
+      version: 1,
+      engine: "managed",
+      agentId: "coordinator",
+      threadId: "coordinator",
+      availability: "ready",
+      goal: { objective, status: "active" },
+      workflowGoalId: "goal-1",
+    },
+  });
+  it("sends the identity it read and never sends a chat message", async () => {
+    const send = vi.fn(async () => undefined);
+    const edit = vi.fn(async () => undefined);
+    const model = openGoalActions({ read: () => managed(), send, edit });
+    models.push(model);
+    await expect(model.edit("  Ship Amble today ")).resolves.toBe(true);
+    expect(edit).toHaveBeenCalledWith("coordinator", {
+      threadId: "coordinator",
+      goalId: "goal-1",
+      expectedObjective: "Ship Amble",
+      objective: "Ship Amble today",
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(model.getState()).toEqual({ pending: null, error: null });
+  });
+  it("shows the host's refusal when the goal changed", async () => {
+    const edit = vi.fn(async () => {
+      throw new Error("AGENT_GOAL_CHANGED");
+    });
+    const model = openGoalActions({ read: () => managed(), send: vi.fn(), edit });
+    models.push(model);
+    await expect(model.edit("Different")).resolves.toBe(false);
+    expect(model.getState().error).toContain("AGENT_GOAL_CHANGED");
+  });
+  it("does not offer editing for native goals or without a host edit path", async () => {
+    const edit = vi.fn(async () => undefined);
+    const native = openGoalActions({ read: () => active(), send: vi.fn(), edit });
+    models.push(native);
+    await expect(native.edit("Other")).resolves.toBe(false);
+    const none = openGoalActions({ read: () => managed(), send: vi.fn() });
+    models.push(none);
+    await expect(none.edit("Other")).resolves.toBe(false);
+    expect(edit).not.toHaveBeenCalled();
+  });
+});

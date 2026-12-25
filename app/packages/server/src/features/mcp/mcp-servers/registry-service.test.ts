@@ -87,7 +87,7 @@ describe("applyMcpRegistryWrite", () => {
   test("keeps a pre-existing reserved external connection during an unrelated masked edit", () => {
     const legacy = {
       type: "http" as const,
-      url: "https://user-selected.invalid/mcp/agents",
+      url: "https://user-selected.invalid/_internal/mcp/agents",
       headers: { Authorization: "fixture-legacy-secret" },
     };
     const other = {

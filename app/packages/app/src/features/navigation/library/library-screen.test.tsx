@@ -95,9 +95,13 @@ vi.mock("@/stores/mobile-host-selection-store", () => ({
   useMobileHostSelection: () => fixture.mobileHosts,
 }));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
+  navigateToLastWorkspace: vi.fn(),
   navigateToWorkspace: fixture.open,
 }));
-vi.mock("@/stores/panel-store", () => ({ usePanelStore: () => vi.fn() }));
+vi.mock("@/stores/panel-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/panel-store")>()),
+  usePanelStore: () => vi.fn(),
+}));
 vi.mock("./library-content", () => ({
   LibraryContent: (props: LibraryContentProps) => {
     fixture.props = props;

@@ -94,10 +94,10 @@ tooltip beside the bot so the mascot remains centered.
 The 0.2.4 settings pane in `dot-home.tsx` orders one Bot's settings from who the Bot is
 to what it may use: **This Bot** (look, name, title, role and instructions, appearance),
 **Status**, **Permissions** (the capability switches, Computer rules and Bot connections),
-**Where it runs** (Models & profiles and Computer), **What it works on** (Spaces, projects
+**Where it runs** (Computer; the model and profile are chosen in the composer), **What it works on** (Spaces, projects
 and Memories & research), **When it runs without you**, **How it speaks** (Voice) and
 **Chats and schedules**, then the Manage card (pinned, hidden, duplicate and reset where
-the host has it). Each closed row says what is set inside it: the model or profile, the
+the host has it). Each closed row says what is set inside it: the
 computer, the default Space and how many are allowed, the voice state, and the connection
 host with whether a key is set (`settings/summaries.ts`, `settings/summaries.test.ts`). The pane
 uses its own background and draws cards only around settings that belong together
@@ -363,12 +363,11 @@ Bot is left alone. A Bot with an unsent task or a project role, one naming or cl
 that has not been read, one with no chat that the person moved to another computer, one with a chat
 that never got a conversation, or one whose chat was archived from this device, stays.
 
-## The new layout (preview)
+## Layout
 
-`next/` is a second Bots layout built on the OpenBot screens rather than beside them. It is **off
-by default**: a device turns it on in Bots settings > Advanced, or a `/dots?ui=next` link shows it
-for that app session only (`next/switch.ts`, key `amble-bots-ui-v1`; `amble-dots-v1` is never
-touched). `/dots?ui=current` and Turn off go back.
+Bots has one layout, `next/`, built on the OpenBot screens rather than beside them. From 0.2.6 it
+is what every device opens: there is no switch, and the previous layout is gone. An older
+`/dots?ui=…` link still opens Bots; the parameter is dropped (`next/entry.tsx`).
 
 It is four layers, and a change belongs in exactly one of them:
 
@@ -382,14 +381,6 @@ It is four layers, and a change belongs in exactly one of them:
 `DESIGN.md` is the contract all four are checked against; where it and the app design guide
 disagree, the app guide wins for primitives and tokens and `DESIGN.md` wins for how Bots arranges
 them.
-
-**The switch cannot become the default on a hunch.** `next/parity/` holds a gate over the 92
-behaviours the current layout has (one row split, 93 ids). A row is covered only with a proof that
-matches its basis; a gap is either `partial`/`not-covered` with what is missing, or `accepted` with
-the owner's decision and its date. `npm run bots:parity` reports the verdict and
-`next/parity/parity.test.ts` holds the list honest. Parity also needs its own preconditions met:
-the security review closed, the full suites green, the end-to-end specs run with the switch on and
-off, and the owner's open questions answered.
 
 ## Bot templates
 

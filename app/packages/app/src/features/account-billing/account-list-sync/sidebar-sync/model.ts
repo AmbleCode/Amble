@@ -1,5 +1,6 @@
 import type { SidebarSyncEntries, SidebarSyncValue } from "@getpaseo/protocol/sidebar-sync";
 import { z } from "zod";
+import { SIDEBAR_SORTS } from "@/components/sidebar/sidebar-sort";
 import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sections-store";
 import {
@@ -20,7 +21,7 @@ function decodeKey(encoded: string): string[] | null {
   }
 }
 const fields = {
-  workspaceSort: z.enum(["manual", "label", "created", "lastPrompt"]),
+  workspaceSort: z.enum(SIDEBAR_SORTS),
   groupMode: z.enum(["project", "status", "label", "none"]),
   showBackground: z.boolean(),
   hostFilters: z.array(z.string()),

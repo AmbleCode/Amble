@@ -1,4 +1,4 @@
-import { History } from "lucide-react-native";
+import History from "lucide-react-native/icons/rotate-ccw-clock";
 import { withUnistyles } from "react-native-unistyles";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -40,7 +40,9 @@ export function useGitHistoryAvailable(serverId: string): boolean {
 
 function GitHistoryPanel() {
   const { t } = useTranslation();
-  const { serverId, workspaceId } = usePaneContext();
+  const {
+    workspace: { serverId, workspaceId },
+  } = usePaneContext();
   const directory = useWorkspaceDirectory(serverId, workspaceId);
   const compact = useIsCompactFormFactor();
   const available = useGitHistoryAvailable(serverId);

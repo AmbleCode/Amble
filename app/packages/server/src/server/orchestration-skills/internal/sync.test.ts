@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { removeSkill, syncSkills } from "./sync";
 import { listSkillCatalog, readSkillCatalogEntry } from "./catalog.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface Sandbox {
   root: string;
@@ -18,7 +18,7 @@ interface Sandbox {
 }
 
 async function makeSandbox(): Promise<Sandbox> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-skill-sync-"));
+  const root = await createTempDir("paseo-skill-sync-", { cleanup: "manual" });
   const sourceDir = path.join(root, "bundle");
   const agentsDir = path.join(root, "home", ".agents", "skills");
   const claudeDir = path.join(root, "home", ".claude", "skills");
@@ -51,7 +51,7 @@ describe("syncSkills", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("discovers and delivers the bundled Amble capability reference with its skill", async () => {
@@ -196,7 +196,7 @@ describe("syncSkills", () => {
       skillNames: ["paseo"],
     });
 
-    await fs.rm(path.join(sandbox.sourceDir, "paseo"), { recursive: true, force: true });
+    await removeTempDir(path.join(sandbox.sourceDir, "paseo"));
     await writeBundleSkill(sandbox.sourceDir, "paseo", { "SKILL.md": "new" });
 
     await syncSkills({
@@ -417,7 +417,7 @@ describe("removeSkill", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("removes the skill from all targets when present", async () => {

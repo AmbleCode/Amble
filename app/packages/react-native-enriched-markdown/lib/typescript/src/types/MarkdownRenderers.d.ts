@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType, ComponentProps, ReactNode } from 'react';
 import type { LinkPressEvent } from './events';
 export interface CodeBlockRendererProps {
@@ -9,6 +10,8 @@ export interface CodeBlockRendererProps {
 export interface LinkRendererProps {
     link: LinkPressEvent;
     anchorProps: ComponentProps<'a'>;
+    /** Visible plain text of the link when it contains only text/inline formatting. */
+    plainText?: string;
     children: ReactNode;
 }
 /** A plain quote. Admonitions keep the library's own renderer. */

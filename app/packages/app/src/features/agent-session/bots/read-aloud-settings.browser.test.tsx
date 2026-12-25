@@ -1,7 +1,9 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
@@ -43,8 +45,17 @@ async function mount(mode: "light" | "dark", width: number) {
   const container = document.createElement("div");
   Object.assign(container.style, { width: `${width}px`, padding: "0" });
   document.body.append(container);
-  const root = createRoot(container);
-  await act(async () => root.render(<DotSettings {...settingsProps} />));
+  const root = createRegistriesRoot(container);
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={queries}>
+        <BottomSheetModalProvider>
+          <DotSettings {...settingsProps} />
+        </BottomSheetModalProvider>
+      </QueryClientProvider>,
+    ),
+  );
   return async () => {
     await act(async () => root.unmount());
     container.remove();
@@ -94,7 +105,6 @@ test("a device that cannot speak is offered only the settings that work on it", 
   }
 });
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [

@@ -21,6 +21,7 @@ export default function RemoteDesktopRoute() {
     if (open === "host-app" && typeof sourceId === "string") return { kind: "host-app", sourceId };
     if (open === "desktop")
       return { kind: "desktop", ...(typeof screenId === "string" ? { screenId } : {}) };
+    // A bare screenId (a deep link) never opens anything: the screen offers it for one tap.
     return undefined;
   }, [open, sourceId, screenId]);
   // Computer screens and saved apps do not require a project workspace.
@@ -32,6 +33,7 @@ export default function RemoteDesktopRoute() {
         serverId={typeof serverId === "string" ? serverId : ""}
         autoOpen={autoOpen}
         watchAgentId={typeof watch === "string" ? watch : undefined}
+        linkedScreenId={open === undefined && typeof screenId === "string" ? screenId : undefined}
       />
     </View>
   );

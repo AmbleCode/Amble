@@ -1,15 +1,16 @@
 import { expect, test } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { OpenCodeAgentClient } from "../opencode-agent.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { TestOpenCodeClient, TestOpenCodeHarness } from "./test-utils/test-opencode-harness.js";
 import { permissionRules } from "./v2/configuration.js";
 import { MANAGER_TOOL_NAMES } from "../../../../features/manager-suite/manager/index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
+
+// The two entries Manager tools are loaded through, then each Manager tool by name.
+const MANAGER_TOOL_ENTRIES = ["tools", "call", ...MANAGER_TOOL_NAMES];
 
 test("OpenCode create and resume enforce Manager-only permissions despite broad caller options", async () => {
-  const cwd = await mkdtemp(path.join(tmpdir(), "manager-opencode-"));
+  const cwd = await createTempDir("manager-opencode-", { cleanup: "manual" });
   const runtime = new TestOpenCodeHarness();
   const created = new TestOpenCodeClient();
   const resumed = new TestOpenCodeClient();
@@ -32,7 +33,7 @@ test("OpenCode create and resume enforce Manager-only permissions despite broad 
     const permissions = (created.calls.sessionCreate[0] as { permission: unknown[] }).permission;
     expect(permissions).toEqual([
       { permission: "*", pattern: "*", action: "deny" },
-      ...MANAGER_TOOL_NAMES.map((tool) => ({
+      ...MANAGER_TOOL_ENTRIES.map((tool) => ({
         permission: `amble_${tool}`,
         pattern: "*",
         action: "allow",
@@ -54,7 +55,7 @@ test("OpenCode create and resume enforce Manager-only permissions despite broad 
       await next.close();
     }
   } finally {
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 });
 
@@ -67,7 +68,7 @@ test("OpenCode v2 uses the same exact Manager permission boundary", () => {
   });
   expect(rules).toEqual([
     { action: "*", resource: "*", effect: "deny" },
-    ...MANAGER_TOOL_NAMES.map((tool) => ({
+    ...MANAGER_TOOL_ENTRIES.map((tool) => ({
       action: `amble_${tool}`,
       resource: "*",
       effect: "allow",

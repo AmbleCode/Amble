@@ -245,7 +245,7 @@ test("skills the owner switched on for a Bot are added to its turn, and none oth
   const turn = createBotsTurnAdmission({ ...f.ports, grantedSkills: granted });
   const settled = deferred();
   const prompt = await turn.admission.prepare("agent", "run", "hello", settled.promise, () => true);
-  expect(granted).toHaveBeenCalledWith("agent");
+  expect(granted).toHaveBeenCalledWith("agent", "hello");
   expect(prompt).toContain("hello");
   expect(prompt).toContain("# Writing text");
   expect(prompt).toContain("your own instructions and Amble permissions stay authoritative");
@@ -277,18 +277,14 @@ test("a skill that cannot be read leaves the turn running without it", async () 
   turn.dispose();
 });
 
-test("playbooks attach only when trigger words match the first message", async () => {
+test("skills with keywords get the first message once and are not offered after it", async () => {
   const f = fixture();
-  const playbooks = vi.fn(async () => [
-    {
-      id: "refund",
-      dotId: "dot",
-      name: "Refund request",
-      triggers: ["refund"],
-      instructions: "Ask for the order number first.",
-    },
-  ]);
-  const turn = createBotsTurnAdmission({ ...f.ports, playbooks });
+  const grantedSkills = vi.fn(async (_agentId: string, firstMessage: string | null) =>
+    firstMessage?.includes("refund")
+      ? [{ id: "refunds", name: "Refunds", content: "Ask for the order." }]
+      : [],
+  );
+  const turn = createBotsTurnAdmission({ ...f.ports, grantedSkills });
   const first = deferred();
   const prompt = await turn.admission.prepare(
     "agent",
@@ -297,16 +293,15 @@ test("playbooks attach only when trigger words match the first message", async (
     first.promise,
     () => true,
   );
-  expect(playbooks).toHaveBeenCalledWith("agent");
-  expect(prompt).toContain("Ask for the order number first.");
-  expect(prompt).toContain("grant no tools or permissions");
+  expect(grantedSkills).toHaveBeenCalledWith("agent", "Please handle this refund");
+  expect(prompt).toContain("Ask for the order.");
   first.finish();
 
   const second = deferred();
   expect(
     await turn.admission.prepare("agent", "run-2", "another refund", second.promise, () => true),
   ).toBe("another refund");
-  expect(playbooks).toHaveBeenCalledTimes(1);
+  expect(grantedSkills).toHaveBeenLastCalledWith("agent", null);
   second.finish();
   turn.dispose();
 });

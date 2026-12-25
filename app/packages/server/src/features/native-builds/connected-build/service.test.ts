@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, readFile, writeFile, readdir, rm, symlink, link } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, rm, symlink, link } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { createConnectedBuildService } from "./index.js";
 import { checkedManifest, manifestDigest } from "./policy.js";
 import { executableMode } from "./filesystem.js";
@@ -11,6 +10,7 @@ import type {
   ConnectedBuildManifest,
 } from "@getpaseo/protocol/connected-build";
 import type { ConnectedBuildAuthority, ConnectedBuildOptions } from "./types.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -20,7 +20,7 @@ async function fixture(
   extra: Partial<ConnectedBuildOptions> = {},
   sourceExtra: Partial<ConnectedBuildOptions> = {},
 ) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-connected-build-"));
+  const directory = await createTempDir("amble-connected-build-", { cleanup: "manual" });
   const sourceRoot = path.join(directory, "source");
   const targetRoot = path.join(directory, "target");
   await mkdir(sourceRoot);
@@ -72,7 +72,7 @@ async function fixture(
   cleanups.push(async () => {
     await source.close();
     await target.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const requestSource = (action: ConnectedBuildAction, actor = authority) =>
     source.request({ workspaceId: sourcePeer.workspaceId, action }, actor);
@@ -631,7 +631,7 @@ describe("connected build denial boundaries", () => {
   it.each(["capture", "review"] as const)(
     "reserves in-flight %s capacity before asynchronous work across distinct workspaces",
     async (kind) => {
-      const directory = await mkdtemp(path.join(os.tmpdir(), "amble-connected-capacity-"));
+      const directory = await createTempDir("amble-connected-capacity-", { cleanup: "manual" });
       const root = path.join(directory, "project");
       await mkdir(root);
       await writeFile(path.join(root, "App.swift"), "source");
@@ -704,7 +704,7 @@ describe("connected build denial boundaries", () => {
         release();
         await Promise.all(promises);
         await service.close();
-        await rm(directory, { recursive: true, force: true });
+        await removeTempDir(directory);
       }
       expect(
         results.filter(
@@ -834,8 +834,8 @@ describe("connected build denial boundaries", () => {
   });
   it("rejects linked directories, hardlinked files and embedded credentials", async () => {
     const f = await fixture();
-    const outside = await mkdtemp(path.join(os.tmpdir(), "amble-connected-outside-"));
-    cleanups.push(() => rm(outside, { recursive: true, force: true }));
+    const outside = await createTempDir("amble-connected-outside-", { cleanup: "manual" });
+    cleanups.push(() => removeTempDir(outside));
     await writeFile(path.join(outside, "App.swift"), "outside");
     await symlink(
       outside,

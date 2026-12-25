@@ -101,7 +101,7 @@ function ConversationInput({ model, state, size }: EditorProps) {
   const { t } = useTranslation();
   const options = useMemo(
     () =>
-      (["chatgpt", "claude", "other"] as ConversationSource[]).map((value) => ({
+      (["chatgpt", "claude", "grok", "other"] as ConversationSource[]).map((value) => ({
         id: value,
         value,
         label: t(`importSession.handoff.sources.${value}`),

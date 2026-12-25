@@ -7,14 +7,14 @@
 **Context.** Hosted agents (Grok Bot, ChatGPT dots, Gemini, Meta Muse, Claude Duet and Claude Code
 routines) run on the user's own vendor account and can only call an MCP server they can reach over
 the public HTTPS internet. Amble already has Bots, task handoffs, Needs you approvals and the local
-`/mcp/agents` endpoint, but no inbound connector identity, no per-hosted-agent task inbox and no way
+`/_internal/mcp/agents` endpoint, but no inbound connector identity, no per-hosted-agent task inbox and no way
 to wake the vendors that support it.
 
 **Decision.** Add an opt-in **Amble Connector** surface on the existing local daemon:
 
 - New feature: `features/agent-session/bots/external-connector/`.
 - The connector MCP endpoint is served locally at `/api/external-bots/connector` (Streamable HTTP
-  via the same stateless MCP handler as `/mcp/agents`) and is **off by default**. No daemon listener
+  via the same stateless MCP handler as `/_internal/mcp/agents`) and is **off by default**. No daemon listener
   is opened to the internet and the daemon's owner credentials are never accepted on this route.
 - External Bots are a separate durable record (not a local hidden workspace agent): id, name,
   vendor, instructions, enabled/paused, status, encrypted wake config and queue counts. Owner

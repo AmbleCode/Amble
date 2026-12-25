@@ -1,7 +1,10 @@
 // The phone's tab bar as shared layouts describe it. Amble's frame draws the Bots tabs itself;
 // this draws a plain tab row from the same description for screens that render it directly, with
 // each tab's name, its count and the open one marked.
-import { Bell, Bot, MessagesSquare, UserRound } from "lucide-react-native";
+import Bell from "lucide-react-native/icons/bell";
+import Bot from "lucide-react-native/icons/bot";
+import MessagesSquare from "lucide-react-native/icons/messages-square";
+import UserRound from "lucide-react-native/icons/user-round";
 import {
   Children,
   isValidElement,

@@ -12,6 +12,7 @@ import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { canReturnToDesktopAgent } from "./agent-return-state";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { hasPresentedSheetBackHandler } from "@/components/ui/isolated-bottom-sheet-modal";
+import { i18n } from "@/i18n/i18next";
 
 const BACKGROUND_TIMEOUT_MS = 60_000;
 
@@ -93,7 +94,10 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
   const onSessionEnded = useCallback(
     (code: string) => {
       if (!stop(session.serverId, session.generation)) return;
-      Alert.alert("Desktop session ended", `Reconnect to try again. Diagnostic code: ${code}`);
+      Alert.alert(
+        i18n.t("remoteDesktopSession.session.endedTitle"),
+        i18n.t("remoteDesktopSession.session.endedBody", { code }),
+      );
     },
     [session.serverId, session.generation, stop],
   );
@@ -126,6 +130,7 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
           onSessionOpen={onSessionOpen}
           onSessionEnded={onSessionEnded}
           watch={watch}
+          returnTarget={session.returnTarget}
         />
       </HostIdlePreview>
     </View>

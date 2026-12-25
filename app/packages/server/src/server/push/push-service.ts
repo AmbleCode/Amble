@@ -3,6 +3,9 @@ import type pino from "pino";
 import { z } from "zod";
 import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
 import { pushSoundFor, type NotificationSoundId } from "@getpaseo/protocol/notification-sound";
+import { isWebPushToken } from "@getpaseo/protocol/web-push";
+import { sendWebPushes } from "./web-push-delivery.js";
+import type { WebPushSender } from "./web-push.js";
 
 export interface PushPayload {
   title: string;
@@ -133,6 +136,7 @@ export class PushService {
   private readonly options: {
     now?: () => number;
     captureRevocation?: (token: string) => () => void;
+    webPush?: WebPushSender;
   };
 
   constructor(options: {
@@ -141,6 +145,7 @@ export class PushService {
     sendRequest?: typeof fetch;
     now?: () => number;
     captureRevocation?: (token: string) => () => void;
+    webPush?: WebPushSender;
   }) {
     this.options = options;
     this.logger = options.logger.child({ component: "push-service" });
@@ -181,24 +186,34 @@ export class PushService {
     // the device dozes, so notifications arrive minutes late. iOS already
     // defaults to "high".
     const senderFields = notificationSenderPushFields(payload.data);
-    const messages = [...new Set(tokens)].map((token) => {
-      const sound = pushSoundFor(sounds?.get(token));
-      const message: ExpoPushMessage = {
-        to: token,
-        title: payload.title,
-        body: payload.body,
-        data: payload.data,
-        sound: sound.sound,
-        priority: "high",
-      };
-      if (senderFields.mutableContent) message.mutableContent = true;
-      if (payload.categoryId) message.categoryId = payload.categoryId;
-      const channelId = sound.channelId ?? (payload.categoryId ? "default" : undefined);
-      if (channelId) message.channelId = channelId;
-      const badge = badges?.get(token);
-      if (badge !== undefined) message.badge = badge;
-      return message;
+    const unique = [...new Set(tokens)];
+    const webDone = sendWebPushes({
+      tokens: unique.filter(isWebPushToken),
+      payload,
+      sender: this.options.webPush,
+      getEligibleTokens,
+      revoke: (token) => this.options.captureRevocation?.(token) ?? (() => this.revokeToken(token)),
     });
+    const messages = unique
+      .filter((token) => !isWebPushToken(token))
+      .map((token) => {
+        const sound = pushSoundFor(sounds?.get(token));
+        const message: ExpoPushMessage = {
+          to: token,
+          title: payload.title,
+          body: payload.body,
+          data: payload.data,
+          sound: sound.sound,
+          priority: "high",
+        };
+        if (senderFields.mutableContent) message.mutableContent = true;
+        if (payload.categoryId) message.categoryId = payload.categoryId;
+        const channelId = sound.channelId ?? (payload.categoryId ? "default" : undefined);
+        if (channelId) message.channelId = channelId;
+        const badge = badges?.get(token);
+        if (badge !== undefined) message.badge = badge;
+        return message;
+      });
 
     // Batch tokens (max 100 per request per Expo limits)
     const batches: ExpoPushMessage[][] = [];
@@ -227,6 +242,12 @@ export class PushService {
         }
       }),
     );
+    const web = await webDone;
+    summary.delivered += web.delivered;
+    summary.muted += web.muted;
+    summary.failed += web.failed;
+    summary.uncertain += web.uncertain;
+    noteReason(web.reason);
     return summary;
   }
 

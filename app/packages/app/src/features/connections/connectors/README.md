@@ -3,7 +3,7 @@
 The app side of the Owner-only connector catalogue (ADR-0161): the apps whose own remote server
 agents on a computer can use. The list is part of the computer's **Connections** page
 (`features/connections/service-connections`), which shows one card per app. A connected app becomes an
-ordinary host MCP server, listed under Tools & prompts.
+ordinary host MCP server, listed under MCP.
 
 ## What the feature owns
 

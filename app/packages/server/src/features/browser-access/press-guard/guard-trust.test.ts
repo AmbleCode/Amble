@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import type { BrowserAutomationPressProbe } from "@getpaseo/protocol/browser-automation/press-guard";
@@ -9,6 +6,7 @@ import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/
 import { PressGuardBook } from "./book.js";
 import { BrowserPressGuard } from "./guard.js";
 import { PressPrompts } from "./prompts.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const click: BrowserAutomationCommand = {
@@ -31,7 +29,7 @@ describe("request trust and browser presses", () => {
   let directory: string;
 
   async function setup(covered: boolean) {
-    directory = await mkdtemp(path.join(os.tmpdir(), "press-trust-"));
+    directory = await createTempDir("press-trust-", { cleanup: "manual" });
     const book = new PressGuardBook(directory);
     await book.load();
     const cards: AgentPermissionRequest[] = [];
@@ -72,7 +70,7 @@ describe("request trust and browser presses", () => {
   }
 
   afterEach(async () => {
-    if (directory) await rm(directory, { recursive: true, force: true });
+    if (directory) await removeTempDir(directory);
   });
 
   it("lets a covered press through without a card and records the exact probe", async () => {

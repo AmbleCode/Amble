@@ -31,14 +31,10 @@ import {
   parseNativePeerMessage,
 } from "./native-peer";
 import {
-  REMOTE_APP_CONSENT_ACTION,
-  REMOTE_APP_CONSENT_BODY,
-  REMOTE_APP_CONSENT_TITLE,
   REMOTE_APP_LAN_ONLY_ON_APPLE,
   REMOTE_APP_LAN_REQUIRED_MESSAGE,
   REMOTE_APP_IOS_V1_DISABLED,
   REMOTE_APP_IOS_V1_MESSAGE,
-  REMOTE_APP_LIVE_LABEL,
   isLanActiveConnection,
 } from "./policy";
 import type { RemoteAppStatus } from "./status";
@@ -51,6 +47,7 @@ import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/index";
 import { remoteAppRatingOutcome } from "./rating-outcome";
+import { i18n } from "@/i18n/i18next";
 
 /**
  * `react-native-webview` declares its component with a defaulted generic that
@@ -465,15 +462,19 @@ function NativeViewerGate({
   }
   return (
     <>
-      <Text style={remoteAppStyles.overlayText}>{REMOTE_APP_CONSENT_TITLE}</Text>
-      <Text style={remoteAppStyles.overlayText}>{REMOTE_APP_CONSENT_BODY}</Text>
+      <Text style={remoteAppStyles.overlayText}>
+        {i18n.t("remoteDesktopSession.consent.title")}
+      </Text>
+      <Text style={remoteAppStyles.overlayText}>{i18n.t("remoteDesktopSession.consent.body")}</Text>
       <Pressable
         accessibilityRole="button"
         onPress={grantConsent}
         style={remoteAppStyles.retry}
         testID="remote-app-consent-accept"
       >
-        <Text style={remoteAppStyles.retryText}>{REMOTE_APP_CONSENT_ACTION}</Text>
+        <Text style={remoteAppStyles.retryText}>
+          {i18n.t("remoteDesktopSession.consent.action")}
+        </Text>
       </Pressable>
     </>
   );
@@ -512,11 +513,13 @@ function NativeViewerStatus({
         <View
           style={remoteAppStyles.liveIndicator}
           accessibilityRole="text"
-          accessibilityLabel="Screen sharing is active"
+          accessibilityLabel={i18n.t("remoteDesktopSession.consent.sharingActive")}
           testID="remote-app-live-indicator"
         >
           <View style={remoteAppStyles.liveDot} />
-          <Text style={remoteAppStyles.liveText}>{REMOTE_APP_LIVE_LABEL}</Text>
+          <Text style={remoteAppStyles.liveText}>
+            {i18n.t("remoteDesktopSession.consent.live")}
+          </Text>
         </View>
       ) : null}
       {status.phase === "connecting" ? (

@@ -31,7 +31,7 @@ export interface CloudRuntimeHostDeps {
     listAgents(options: { includeInternal: boolean }): Array<{
       id: string;
       lifecycle: string;
-      pendingReplacement: boolean;
+      pendingTurnClaim: unknown;
     }>;
     cancelAgentRun(agentId: string): Promise<{ status: string }>;
   };
@@ -204,7 +204,7 @@ export function createCloudRuntimeHost(
         if (
           agent.lifecycle === "running" ||
           agent.lifecycle === "initializing" ||
-          agent.pendingReplacement
+          agent.pendingTurnClaim
         ) {
           const result = await deps.agentManager.cancelAgentRun(agent.id);
           if (result.status === "refused") throw new Error("CLOUD_RUNTIME_STOP_REFUSED");

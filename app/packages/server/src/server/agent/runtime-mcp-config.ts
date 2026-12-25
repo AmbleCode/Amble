@@ -19,6 +19,11 @@ export function deriveAgentMcpCapability(rootToken: string, agentId: string): st
 }
 export const PASEO_MCP_SERVER_NAME = "paseo";
 
+/** Whether this launch carries the daemon's own tool server. A name or URL never proves that. */
+export function hasInternalPaseoMcpServer(config: AgentSessionConfig): boolean {
+  return projectMcpServers(config.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME] !== undefined;
+}
+
 export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
@@ -52,13 +57,13 @@ export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSe
 
 export function withRuntimePaseoMcpServer(params: {
   config: AgentSessionConfig;
-  agentId: string;
+  /** The caller agent, needed by the local IPC bridge. HTTP binds the caller by its token. */
+  ipcAgentId?: string;
   mcpBaseUrl: string | null;
   mcpSocketPath?: string | null;
   /**
-   * Capability token authenticating the injected connection to the daemon's
-   * Agent MCP endpoint. The daemon password is gated off this route, so without
-   * this header the agent's MCP requests are rejected when a password is set.
+   * Per-agent capability token authenticating the injected connection to the
+   * daemon's `/_internal/mcp/agents` endpoint and binding the caller identity server-side.
    */
   mcpAuthToken: string | null;
 }): AgentSessionConfig {
@@ -76,15 +81,15 @@ export function withRuntimePaseoMcpServer(params: {
   if (!params.mcpBaseUrl) {
     // Local IPC still requires the same caller-bound capability; pipe access
     // alone must not turn an agent into an unscoped owner MCP client.
-    if (!params.mcpAuthToken) return storedConfig;
+    if (!params.mcpAuthToken || !params.ipcAgentId) return storedConfig;
     return projectLegacyAmbleMcpConfig({
       ...storedConfig,
       mcpServers: {
         [AMBLE_MCP_SERVER_NAME]: declareRuntimeMcpServer(
           createAgentMcpSocketConfig({
             socketPath: params.mcpSocketPath!,
-            agentId: params.agentId,
-            capability: deriveAgentMcpCapability(params.mcpAuthToken, params.agentId),
+            agentId: params.ipcAgentId,
+            capability: params.mcpAuthToken,
           }),
         ),
         ...storedConfig.mcpServers,
@@ -97,11 +102,11 @@ export function withRuntimePaseoMcpServer(params: {
     mcpServers: {
       [AMBLE_MCP_SERVER_NAME]: declareRuntimeMcpServer({
         type: "http",
-        url: `${params.mcpBaseUrl}?callerAgentId=${params.agentId}`,
+        url: params.mcpBaseUrl,
         ...(params.mcpAuthToken
           ? {
               headers: {
-                Authorization: `Bearer ${deriveAgentMcpCapability(params.mcpAuthToken, params.agentId)}`,
+                Authorization: `Bearer ${params.mcpAuthToken}`,
               },
             }
           : {}),

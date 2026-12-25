@@ -1,5 +1,4 @@
 import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
-import { areWorkspaceSelectionsEqual } from "./workspace-deck-retention";
 import { WORKSPACE_PAIR_DRAG_TYPE } from "./workspace-pair-store";
 
 /**
@@ -16,7 +15,10 @@ export function canDragWorkspaceBeside(input: {
   selection: ActiveWorkspaceSelection;
 }): boolean {
   if (!input.isWeb || input.isCompact || !input.active) return false;
-  return !areWorkspaceSelectionsEqual(input.active, input.selection);
+  return (
+    input.active.serverId !== input.selection.serverId ||
+    input.active.workspaceId !== input.selection.workspaceId
+  );
 }
 
 export function attachWorkspacePairDragSource(

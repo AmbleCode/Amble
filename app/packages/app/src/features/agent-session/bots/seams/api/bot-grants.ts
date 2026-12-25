@@ -67,7 +67,7 @@ async function skillAgentOf(botId: string, host: SeamHost): Promise<string | nul
 
 const skillRef = (skill: Pick<BotKnowledgeSkillGrant, "id" | "projectId">) => skillKey(skill);
 
-type SkillGrant = BotGrant & { needsReview?: boolean };
+type SkillGrant = BotGrant & { needsReview?: boolean; triggers?: string[] };
 
 function skillGrantOf(skill: BotKnowledgeSkillGrant): SkillGrant {
   const slug = skillRef(skill);
@@ -78,6 +78,7 @@ function skillGrantOf(skill: BotKnowledgeSkillGrant): SkillGrant {
     action: null,
     skill: { slug, title: skill.name || skill.id, summary: "" },
     ...(skill.needsReview ? { needsReview: true } : {}),
+    ...(skill.triggers?.length ? { triggers: skill.triggers } : {}),
   };
 }
 
@@ -151,6 +152,43 @@ async function setSkillSwitch(botId: string, grantId: string, enabled: boolean):
   return skillGrantOf(now);
 }
 
+/** Sets the keywords that offer one switched-on skill; the approved skill text is not touched. */
+async function setSkillKeywords(
+  botId: string,
+  grantId: string,
+  triggers: string[],
+): Promise<BotGrant> {
+  if (!grantId.startsWith(SKILL_GRANT_PREFIX)) throw notAvailableGrant(true);
+  const host = requireHost();
+  const agentId = await skillAgentOf(botId, host);
+  if (!agentId) {
+    throw new ApiError(
+      "This Bot has no chat on this computer yet. Start one to choose its skills.",
+      409,
+      "BOT_NOT_STARTED",
+    );
+  }
+  const slug = grantId.slice(SKILL_GRANT_PREFIX.length);
+  const skill = (await readSkillSwitches(host, agentId)).find((row) => skillRef(row) === slug);
+  if (!skill?.enabled) throw new ApiError(`There is no skill ${slug}.`, 404, "SKILL_NOT_FOUND");
+  const result = await sendToHost(
+    "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
+    (client) =>
+      client.botKnowledge({
+        action: "set_skill_triggers",
+        agentId,
+        skillId: skill.id,
+        ...(skill.projectId ? { projectId: skill.projectId } : {}),
+        triggers,
+      }),
+    host,
+  );
+  const now =
+    result.type === "skill-grants" ? result.skills.find((row) => skillRef(row) === slug) : null;
+  if (!now) throw new ApiError("The keywords could not be saved.", 409, "BOT_KNOWLEDGE_CONFLICT");
+  return skillGrantOf(now);
+}
+
 /** An app is never switched from a shared screen; only skills are. */
 function notAvailableGrant(enabled: boolean): ApiError {
   return new ApiError(
@@ -193,8 +231,11 @@ export async function replaceBotGrant(
   _organizationId: string,
   botId: string,
   grantId: string,
-  _body?: unknown,
+  body?: unknown,
 ): Promise<BotGrant> {
+  const triggers = (body as { triggers?: unknown } | undefined)?.triggers;
+  if (Array.isArray(triggers) && triggers.every((word) => typeof word === "string"))
+    return setSkillKeywords(botId, grantId, triggers);
   return setSkillSwitch(botId, grantId, true);
 }
 export async function deleteBotGrant(

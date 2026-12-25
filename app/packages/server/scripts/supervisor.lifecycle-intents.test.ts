@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
@@ -8,6 +9,7 @@ describe("supervisor lifecycle intents", () => {
 
     expect(source).toContain('"paseo:shutdown"');
     expect(source).toContain('"paseo:restart"');
+    expect(source).toContain('"paseo:fatal"');
     expect(source).not.toContain(legacyShutdownReason);
   });
 });

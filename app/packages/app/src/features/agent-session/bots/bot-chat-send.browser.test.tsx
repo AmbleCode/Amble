@@ -5,7 +5,8 @@
  */
 import { composerHostEdges } from "./testing/real-composer-edges";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PortalProvider } from "@gorhom/portal";
@@ -21,7 +22,7 @@ import { ToastProvider } from "@/contexts/toast-context";
 import { AddHostProvider } from "@/hosts/add-host";
 import { CREATE_AGENT_PREFERENCES_STORAGE_KEY } from "@/create-agent-preferences/storage";
 import { i18n } from "@/i18n/i18next";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { NewWorkspaceScreen } from "@/screens/new-workspace-screen";
 import { useDraftStore } from "@/stores/draft-store";
@@ -73,7 +74,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   Object.assign(container.style, { height: "100vh", display: "flex", background: "#ffffff" });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -110,7 +111,7 @@ async function show(
         <PortalProvider>
           <CommandCenterProvider>
             <AddHostProvider>
-              <KeyboardActionDispatcherProvider>
+              <CoreRegistriesProvider>
                 <KeyboardShiftProvider>
                   <ToastProvider>
                     <ReducedMotionConfig mode={ReduceMotion.Always} />
@@ -131,7 +132,7 @@ async function show(
                     </ComposerPurposeProvider>
                   </ToastProvider>
                 </KeyboardShiftProvider>
-              </KeyboardActionDispatcherProvider>
+              </CoreRegistriesProvider>
             </AddHostProvider>
           </CommandCenterProvider>
         </PortalProvider>

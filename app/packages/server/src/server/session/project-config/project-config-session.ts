@@ -9,11 +9,9 @@ import { resolve } from "path";
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import type { ProjectRegistry } from "../../workspace-registry.js";
-import {
-  readPaseoConfigForEdit,
-  resolveProjectConfigRoot,
-  writePaseoConfigForEdit,
-  type ProjectConfigRpcError,
+import type {
+  ProjectConfigRpcError,
+  ProjectConfigStore,
 } from "../../../utils/paseo-config-file.js";
 import { hasUncommittedWorktreeSetupChanges } from "./worktree-setup-commit-status.js";
 
@@ -24,6 +22,7 @@ export interface ProjectConfigSessionHost {
 export interface ProjectConfigSessionOptions {
   host: ProjectConfigSessionHost;
   projectRegistry: Pick<ProjectRegistry, "list">;
+  projectConfigStore: Pick<ProjectConfigStore, "resolveRoot" | "readForEdit" | "write">;
   logger: pino.Logger;
 }
 
@@ -32,16 +31,21 @@ export interface ProjectConfigSessionOptions {
  * request's repoRoot against the known (non-archived) project roots — accepting a
  * trailing slash or a symlink via realpath — then reads or writes the config
  * substrate and emits the matching response. Reaches no state beyond the injected
- * project registry and the outbound channel.
+ * project registry, project config store, and the outbound channel.
  */
 export class ProjectConfigSession {
   private readonly host: ProjectConfigSessionHost;
   private readonly projectRegistry: Pick<ProjectRegistry, "list">;
+  private readonly projectConfigStore: Pick<
+    ProjectConfigStore,
+    "resolveRoot" | "readForEdit" | "write"
+  >;
   private readonly logger: pino.Logger;
 
   constructor(options: ProjectConfigSessionOptions) {
     this.host = options.host;
     this.projectRegistry = options.projectRegistry;
+    this.projectConfigStore = options.projectConfigStore;
     this.logger = options.logger;
   }
 
@@ -54,7 +58,7 @@ export class ProjectConfigSession {
       return;
     }
 
-    const result = await readPaseoConfigForEdit(repoRoot);
+    const result = await this.projectConfigStore.readForEdit(repoRoot);
     if (!result.ok) {
       this.logger.warn(
         { repoRoot, requestId: msg.requestId, outcome: result.error.code },
@@ -108,7 +112,7 @@ export class ProjectConfigSession {
       { repoRoot, requestId: msg.requestId, outcome: "write_attempt" },
       "Writing project config",
     );
-    const result = await writePaseoConfigForEdit({
+    const result = await this.projectConfigStore.write({
       repoRoot,
       config: msg.config,
       expectedRevision: msg.expectedRevision,
@@ -224,7 +228,7 @@ export class ProjectConfigSession {
         .filter((project) => project.archivedAt === null)
         .map((project) => resolve(project.rootPath)),
     );
-    const root = await resolveProjectConfigRoot(requestedRoot, activeRoots);
+    const root = await this.projectConfigStore.resolveRoot(requestedRoot, activeRoots);
     if (!root) return null;
     if (root === requestedRoot) return root;
     // Authorization follows live registry state after alias IO, including archive/removal.

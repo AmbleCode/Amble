@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +8,7 @@ import {
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
 import { encodePowerShell, runShellCommand, shellCommand } from "./run.js";
 import { ChatShellSession, type ChatShellSessionOptions } from "./session.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const request = (command = "git status"): SessionInboundMessage => ({
   type: "agent.shell.run.request",
@@ -172,10 +171,10 @@ describe("ChatShellSession", () => {
 describe("runShellCommand", () => {
   const folders: string[] = [];
   afterEach(() => {
-    for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+    for (const folder of folders.splice(0)) removeTempDirSync(folder);
   });
   const folder = () => {
-    const made = mkdtempSync(path.join(tmpdir(), "amble-chat-shell-"));
+    const made = createTempDirSync("amble-chat-shell-", { cleanup: "manual" });
     folders.push(made);
     return made;
   };

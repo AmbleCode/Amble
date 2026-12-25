@@ -158,3 +158,26 @@ test("bounds output and time of real child processes", async () => {
     }),
   ).rejects.toMatchObject({ code: "NATIVE_COMMAND_TIMEOUT" });
 });
+
+test("a long build keeps running past the limit and keeps only the first part", async () => {
+  const child = Object.assign(new EventEmitter(), {
+    stdout: new PassThrough(),
+    stderr: new PassThrough(),
+    exitCode: null as number | null,
+    signalCode: null,
+    stop: vi.fn(async () => {}),
+  });
+  const onOutput = vi.fn();
+  const pending = runNativeCommand(
+    "fixture",
+    [],
+    { ...options(), maxOutputBytes: 3, discardExcessOutput: true, onOutput },
+    (() => child) as NonNullable<Parameters<typeof runNativeCommand>[3]>,
+  );
+  child.stdout.write("out");
+  child.stdout.end("more output");
+  child.stderr.end();
+  child.emit("exit", 0);
+  expect(await pending).toEqual({ exitCode: 0, stdout: "out", stderr: "" });
+  expect(onOutput).toHaveBeenCalledTimes(2);
+});

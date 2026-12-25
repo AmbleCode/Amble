@@ -287,14 +287,14 @@ const en: ServiceConnectionsCopy = {
   actions: {
     connect: "Connect",
     continueWith: "Continue with {{provider}}",
-    reconnect: "Reconnect",
+    reconnect: "Sign in again",
     disconnect: "Disconnect",
     openSignIn: "Open sign-in",
     switchAccount: "Switch account",
   },
   hints: {
     account: "Signed in as {{account}}",
-    needsReauth: "The saved sign-in expired. Reconnect on this computer.",
+    needsReauth: "The saved sign-in expired. Sign in again on this computer.",
   },
   remoteSignIn: {
     title: "Sign in on {{computer}}",
@@ -507,14 +507,14 @@ const ar: ServiceConnectionsCopy = {
   actions: {
     connect: "اتصال",
     continueWith: "المتابعة باستخدام {{provider}}",
-    reconnect: "إعادة الاتصال",
+    reconnect: "تسجيل الدخول مجددًا",
     disconnect: "قطع الاتصال",
     openSignIn: "فتح تسجيل الدخول",
     switchAccount: "تبديل الحساب",
   },
   hints: {
     account: "مسجّل الدخول باسم {{account}}",
-    needsReauth: "انتهت صلاحية تسجيل الدخول المحفوظ. أعد الاتصال على هذا الكمبيوتر.",
+    needsReauth: "انتهت صلاحية تسجيل الدخول المحفوظ. سجّل الدخول مجددًا على هذا الكمبيوتر.",
   },
   remoteSignIn: {
     title: "سجّل الدخول على {{computer}}",
@@ -715,14 +715,14 @@ const es: ServiceConnectionsCopy = {
   actions: {
     connect: "Conectar",
     continueWith: "Continuar con {{provider}}",
-    reconnect: "Reconectar",
+    reconnect: "Iniciar sesión de nuevo",
     disconnect: "Desconectar",
     openSignIn: "Abrir inicio de sesión",
     switchAccount: "Cambiar de cuenta",
   },
   hints: {
     account: "Sesión iniciada como {{account}}",
-    needsReauth: "El inicio de sesión guardado caducó. Vuelve a conectar en este ordenador.",
+    needsReauth: "El inicio de sesión guardado caducó. Vuelve a iniciar sesión en este ordenador.",
   },
   remoteSignIn: {
     title: "Inicia sesión en {{computer}}",
@@ -927,7 +927,7 @@ const fr: ServiceConnectionsCopy = {
   actions: {
     connect: "Connecter",
     continueWith: "Continuer avec {{provider}}",
-    reconnect: "Reconnecter",
+    reconnect: "Se reconnecter",
     disconnect: "Déconnecter",
     openSignIn: "Ouvrir la connexion",
     switchAccount: "Changer de compte",
@@ -1132,14 +1132,15 @@ const ja: ServiceConnectionsCopy = {
   actions: {
     connect: "接続",
     continueWith: "{{provider}} で続行",
-    reconnect: "再接続",
+    reconnect: "再サインイン",
     disconnect: "切断",
     openSignIn: "サインインを開く",
     switchAccount: "アカウントを切り替え",
   },
   hints: {
     account: "{{account}} でサインイン中",
-    needsReauth: "保存されたサインインの期限が切れました。このコンピューターで再接続してください。",
+    needsReauth:
+      "保存されたサインインの期限が切れました。このコンピューターで再サインインしてください。",
   },
   remoteSignIn: {
     title: "{{computer}} でサインインしてください",
@@ -1329,14 +1330,14 @@ const ko: ServiceConnectionsCopy = {
   actions: {
     connect: "연결",
     continueWith: "{{provider}}(으)로 계속",
-    reconnect: "다시 연결",
+    reconnect: "다시 로그인",
     disconnect: "연결 해제",
     openSignIn: "로그인 열기",
     switchAccount: "계정 전환",
   },
   hints: {
     account: "{{account}}(으)로 로그인됨",
-    needsReauth: "저장된 로그인이 만료되었습니다. 이 컴퓨터에서 다시 연결하세요.",
+    needsReauth: "저장된 로그인이 만료되었습니다. 이 컴퓨터에서 다시 로그인하세요.",
   },
   remoteSignIn: {
     title: "{{computer}}에서 로그인하세요",
@@ -1537,14 +1538,14 @@ const ptBR: ServiceConnectionsCopy = {
   actions: {
     connect: "Conectar",
     continueWith: "Continuar com {{provider}}",
-    reconnect: "Reconectar",
+    reconnect: "Entrar novamente",
     disconnect: "Desconectar",
     openSignIn: "Abrir entrada",
     switchAccount: "Trocar de conta",
   },
   hints: {
     account: "Conectado como {{account}}",
-    needsReauth: "A entrada salva expirou. Reconecte neste computador.",
+    needsReauth: "A entrada salva expirou. Entre novamente neste computador.",
   },
   remoteSignIn: {
     title: "Entre em {{computer}}",
@@ -1744,14 +1745,14 @@ const ru: ServiceConnectionsCopy = {
   actions: {
     connect: "Подключить",
     continueWith: "Продолжить с {{provider}}",
-    reconnect: "Переподключить",
+    reconnect: "Войти снова",
     disconnect: "Отключить",
     openSignIn: "Открыть вход",
     switchAccount: "Сменить аккаунт",
   },
   hints: {
     account: "Вход выполнен как {{account}}",
-    needsReauth: "Срок сохранённого входа истёк. Переподключитесь на этом компьютере.",
+    needsReauth: "Срок сохранённого входа истёк. Войдите снова на этом компьютере.",
   },
   remoteSignIn: {
     title: "Войдите на компьютере {{computer}}",
@@ -1952,14 +1953,14 @@ const uk: ServiceConnectionsCopy = {
   actions: {
     connect: "Підключити",
     continueWith: "Продовжити з {{provider}}",
-    reconnect: "Перепідключити",
+    reconnect: "Увійти знову",
     disconnect: "Відключити",
     openSignIn: "Відкрити вхід",
     switchAccount: "Змінити обліковий запис",
   },
   hints: {
     account: "Вхід виконано як {{account}}",
-    needsReauth: "Термін збереженого входу минув. Перепідключіться на цьому комп’ютері.",
+    needsReauth: "Термін збереженого входу минув. Увійдіть знову на цьому комп’ютері.",
   },
   remoteSignIn: {
     title: "Увійдіть на комп’ютері {{computer}}",
@@ -2144,14 +2145,14 @@ const zhCN: ServiceConnectionsCopy = {
   actions: {
     connect: "连接",
     continueWith: "使用 {{provider}} 继续",
-    reconnect: "重新连接",
+    reconnect: "重新登录",
     disconnect: "断开连接",
     openSignIn: "打开登录",
     switchAccount: "切换账号",
   },
   hints: {
     account: "已登录为 {{account}}",
-    needsReauth: "保存的登录已过期。请在此计算机上重新连接。",
+    needsReauth: "保存的登录已过期。请在此计算机上重新登录。",
   },
   remoteSignIn: {
     title: "请在 {{computer}} 上登录",

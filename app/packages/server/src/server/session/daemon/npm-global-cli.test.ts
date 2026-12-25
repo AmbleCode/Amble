@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { DefaultNpmGlobalPaseoCli } from "./npm-global-cli.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface CommandCall {
   command: string;
@@ -25,12 +26,12 @@ describe("DefaultNpmGlobalPaseoCli", () => {
 
   afterEach(() => {
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
   function createGlobalInstall(options: { linked: boolean }): GlobalInstall {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-npm-global-"));
+    const dir = createTempDirSync("paseo-npm-global-", { cleanup: "manual" });
     tempDirs.push(dir);
     const root = path.join(dir, "prefix", "lib");
     const packagePath = path.join(root, "node_modules", "@getpaseo", "cli");
@@ -110,7 +111,7 @@ describe("DefaultNpmGlobalPaseoCli", () => {
       return { exitCode: 0, stdout: "changed 42 packages", stderr: "" };
     });
 
-    await expect(cli.installLatest()).resolves.toEqual({
+    await expect(cli.install("latest")).resolves.toEqual({
       exitCode: 0,
       stdout: "changed 42 packages",
       stderr: "",

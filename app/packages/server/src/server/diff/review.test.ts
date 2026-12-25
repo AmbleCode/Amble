@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
   DiffOpcode,
@@ -9,6 +8,7 @@ import {
   type DiffReview,
 } from "@getpaseo/protocol/binary-frames/index";
 import { DiffSubscriptions } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 describe("diff review frames", () => {
   let cwd: string;
@@ -16,7 +16,7 @@ describe("diff review frames", () => {
   const run = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
   beforeEach(async () => {
-    cwd = await mkdtemp(join(tmpdir(), "diff-review-"));
+    cwd = await createTempDir("diff-review-", { cleanup: "manual" });
     subscriptions = new DiffSubscriptions({
       requestWorkingTreeWatch: async (root) => ({ repoRoot: root, unsubscribe() {} }),
     });
@@ -29,7 +29,7 @@ describe("diff review frames", () => {
   });
   afterEach(async () => {
     await subscriptions.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   });
 
   async function read(review: boolean | undefined, overrides: object = {}): Promise<DiffFrame[]> {

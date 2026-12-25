@@ -54,6 +54,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "The Bot could not be made. Try again.": "无法创建此 Bot。请重试。",
 
   "Needs you": "需要你",
+  Now: "现在",
+  "Mark done": "标记为完成",
   "Approvals and questions": "审批和提问",
   "Nothing needs you": "没有需要你处理的事",
   "When a Bot asks you something or finds something for you, it shows up here.":
@@ -333,6 +335,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "在此电脑连接并支持 Amble 配置文件之前，配置文件不可用。",
   "Couldn't save your Bots changes yet. Your drafts are kept. Try again in a moment.":
     "暂时无法保存你对 Bot 的更改。草稿已保留。请稍后重试。",
+  "Source conversation is unavailable. Reconnect its computer and try again.":
+    "无法打开来源对话。请重新连接其所在电脑后重试。",
   "Loading…": "正在加载…",
   "Unnamed bot": "未命名的 Bot",
   Back: "返回",
@@ -366,6 +370,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Back to chat": "返回聊天",
   "{{label}}, {{count}} waiting for you": "{{label}}，{{count}} 项等你处理",
   "That is not part of Amble's Bots.": "这不属于 Amble 的 Bot。",
+  "A link put this text in the box. Nothing is sent until you press Send.":
+    "链接已将此文本放入输入框。点击发送之前不会发送任何内容。",
   Show: "显示",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "无法在此设备上显示此 Bot。DOTS_ROSTER_UNSAVED",
@@ -599,6 +605,31 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "请在 @{0} 后输入消息。未发送任何内容。DOTS_MENTION_EMPTY",
   Templates: "模板",
   "Browse templates": "浏览模板",
+  "Answers questions about your business data and shows where each number came from.":
+    "回答有关业务数据的问题，并说明每个数字的来源。",
+  "Market Watch": "市场观察",
+  "What it needs": "所需内容",
+  "Try asking": "试着问",
+  "Use template": "使用模板",
+  "Search templates": "搜索模板",
+  "Give it the files or the app that hold your data.": "给它包含数据的文件或应用。",
+  "Tell it which competitors, markets and sources matter.": "告诉它哪些竞争对手、市场和来源重要。",
+  "Give it your calendar, tasks or messages.": "给它你的日历、任务或消息。",
+  "Tell it which meeting, or give it your calendar.": "告诉它是哪场会议，或给它你的日历。",
+  "Give it the work to report on.": "给它需要汇报的工作内容。",
+  "Give it a question. Web access helps.": "给它一个问题。能访问网络更好。",
+  "What were our sales last quarter?": "上个季度的销售额是多少？",
+  "Which products are growing and which are shrinking?": "哪些产品在增长，哪些在下滑？",
+  "What did our competitors announce this week?": "本周竞争对手发布了什么？",
+  "What changed in our market this month?": "本月市场有什么变化？",
+  "Plan my day.": "帮我规划今天。",
+  "What can wait until tomorrow?": "哪些可以等到明天？",
+  "Brief me for my next meeting.": "帮我准备下一场会议。",
+  "What should I ask in this meeting?": "这次会议我应该问什么？",
+  "Draft my weekly update.": "起草我的周报。",
+  "What is blocked right now?": "目前有哪些受阻事项？",
+  "Compare the main options and cite sources.": "比较主要方案并注明来源。",
+  "What is the evidence for this claim?": "这个说法有什么依据？",
   "Change template": "更换模板",
   "Start from scratch": "从头开始",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -618,4 +649,15 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "根据你分享的工作起草清晰的状态更新。",
   "Researches a question across sources and returns cited findings.":
     "跨来源研究问题，并返回带有引用的发现。",
+  "Outside agent": "外部代理",
+  "Connected. Create the Bot to use it.": "已连接。创建 Bot 即可使用。",
+  "A link asked to connect this address. Nothing is sent until you confirm.":
+    "链接请求连接此地址。确认之前不会发送任何内容。",
+  "This address is not encrypted.": "此地址未加密。",
+  "Only the owner can connect an outside agent, on an up-to-date computer.":
+    "只有所有者可以在已更新的电脑上连接外部代理。",
+  "{0}: keywords": "{0}：关键词",
+  "Only when the first message has one. Blank: always.":
+    "仅当第一条消息包含其中之一时。留空：始终。",
+  "Save keywords": "保存关键词",
 };

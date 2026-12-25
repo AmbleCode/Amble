@@ -5,17 +5,23 @@ import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive
 import { useUnloadAgent } from "@/features/conversations/chat-unloading";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SquarePen, SquareTerminal } from "lucide-react-native";
+import SquarePen from "lucide-react-native/icons/square-pen";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import { useIconButtonChromeStyle } from "@/components/ui/icon-button-chrome";
+import {
+  iconButtonChromeGlyphSize,
+  useIconButtonChromeStyle,
+} from "@/components/ui/icon-button-chrome";
+import { iconLineWidth, useIconStrokeWidth } from "@/components/ui/icon-stroke";
 import {
   WorkspaceTabPresentationResolver,
   WorkspaceTabOptionRow,
   type WorkspaceTabPresentation,
 } from "@/screens/workspace/workspace-tab-presentation";
 import { useFilePanelOpenWithMenu, type FilePanelOpenWithMenu } from "@/file-panels";
+import type { WorkspaceRef } from "@/workspace/ref";
 import { useFileTabMenu } from "@/screens/workspace/use-file-tab-menu";
 import { MobileTabTrailingAccessory } from "@/screens/workspace/workspace-tab-trailing-accessory";
 import {
@@ -146,8 +152,7 @@ interface MobileWorkspaceTabSwitcherProps {
   paneId?: string;
   tabs: WorkspaceTabDescriptor[];
   activeTabKey: string;
-  normalizedServerId: string;
-  normalizedWorkspaceId: string;
+  workspace: WorkspaceRef;
   onSelectSwitcherTab: (key: string) => void;
   createTerminalDisabled: boolean;
   onCreateDraftTab: (input?: { paneId?: string }) => void;
@@ -221,8 +226,7 @@ function MobileWorkspaceTabOption({
   tab,
   tabIndex,
   tabCount,
-  normalizedServerId,
-  normalizedWorkspaceId,
+  workspace,
   selected,
   active,
   onPress,
@@ -242,8 +246,7 @@ function MobileWorkspaceTabOption({
   tab: WorkspaceTabDescriptor;
   tabIndex: number;
   tabCount: number;
-  normalizedServerId: string;
-  normalizedWorkspaceId: string;
+  workspace: WorkspaceRef;
   selected: boolean;
   active: boolean;
   onPress: () => void;
@@ -285,14 +288,14 @@ function MobileWorkspaceTabOption({
   );
   const menuTestIDBase = `workspace-tab-menu-${tab.tabId}`;
   const confirmArchive = useConfirmedAgentArchive();
-  const onUnloadAgent = useUnloadAgent(normalizedServerId);
+  const onUnloadAgent = useUnloadAgent(workspace.serverId);
   const menuEntries = buildWorkspaceTabMenuEntries({
     surface: "mobile",
     tab,
     index: tabIndex,
     tabCount,
     menuTestIDBase,
-    onArchiveAgent: (agentId) => confirmArchive({ serverId: normalizedServerId, agentId }),
+    onArchiveAgent: (agentId) => confirmArchive({ serverId: workspace.serverId, agentId }),
     onUnloadAgent,
     onCopyResumeCommand,
     onCopyAgentId,
@@ -323,13 +326,9 @@ function MobileWorkspaceTabOption({
     [t],
   );
   const fallbackLabel = getFallbackTabOptionLabel(tab, fallbackLabels);
-  const openWith = useFilePanelOpenWithMenu(
-    { serverId: normalizedServerId, workspaceId: normalizedWorkspaceId, tabId: tab.tabId },
-    menuTestIDBase,
-  );
+  const openWith = useFilePanelOpenWithMenu({ workspace, tabId: tab.tabId }, menuTestIDBase);
   const fileMenu = useFileTabMenu({
-    serverId: normalizedServerId,
-    workspaceId: normalizedWorkspaceId,
+    workspace,
     tab,
     testIDBase: menuTestIDBase,
     onRevealInFiles: onDismissSwitcher,
@@ -347,7 +346,7 @@ function MobileWorkspaceTabOption({
         menuEntries={menuEntries}
         openWith={openWith}
         fileMenu={fileMenu}
-        serverId={normalizedServerId}
+        serverId={workspace.serverId}
         agentId={agentId}
       />
     ),
@@ -361,16 +360,12 @@ function MobileWorkspaceTabOption({
       menuEntries,
       openWith,
       fileMenu,
-      normalizedServerId,
+      workspace.serverId,
     ],
   );
 
   return (
-    <WorkspaceTabPresentationResolver
-      tab={tab}
-      serverId={normalizedServerId}
-      workspaceId={normalizedWorkspaceId}
-    >
+    <WorkspaceTabPresentationResolver tab={tab} workspace={workspace}>
       {renderPresentation}
     </WorkspaceTabPresentationResolver>
   );
@@ -379,8 +374,7 @@ function MobileWorkspaceTabOption({
 export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitcher({
   tabs,
   activeTabKey,
-  normalizedServerId,
-  normalizedWorkspaceId,
+  workspace,
   onSelectSwitcherTab,
   createTerminalDisabled,
   onCreateDraftTab,
@@ -427,6 +421,15 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
 
   const tabByKey = useMemo(() => new Map(tabs.map((tab) => [tab.key, tab])), [tabs]);
   const triggerStyle = useIconButtonChromeStyle({ size: "large" });
+  // The badge stands in for a header glyph, so it outlines at the line those glyphs draw.
+  const iconStrokeWidth = useIconStrokeWidth();
+  const badgeStyle = useMemo(
+    () => [
+      styles.tabCountBadge,
+      { borderWidth: iconLineWidth(iconButtonChromeGlyphSize("large"), iconStrokeWidth) },
+    ],
+    [iconStrokeWidth],
+  );
   const [isOpen, setIsOpen] = useState(false);
   const anchorRef = useRef<View>(null);
   const tabIndexByKey = useMemo(() => {
@@ -506,8 +509,7 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
           tab={tab}
           tabIndex={tabIndex}
           tabCount={tabs.length}
-          normalizedServerId={normalizedServerId}
-          normalizedWorkspaceId={normalizedWorkspaceId}
+          workspace={workspace}
           selected={selected}
           active={active}
           onPress={onPress}
@@ -530,8 +532,7 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
       tabByKey,
       tabIndexByKey,
       tabs.length,
-      normalizedServerId,
-      normalizedWorkspaceId,
+      workspace,
       onCopyResumeCommand,
       onCopyAgentId,
       onCopyTerminalId,
@@ -558,7 +559,7 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
         style={triggerStyle}
         onPress={handleOpenSwitcher}
       >
-        <View style={styles.tabCountBadge}>
+        <View style={badgeStyle}>
           <Text style={styles.tabCountText}>{tabs.length}</Text>
         </View>
       </Pressable>
@@ -591,15 +592,15 @@ const styles = StyleSheet.create((theme) => ({
   tabSwitcherFooterButton: {
     flex: 1,
   },
-  // Sized and stroked like the 16px header glyphs beside it (1.5 stroke on a 24 viewbox = 1px).
+  // Sized like the header glyphs beside it; its outline width comes from their stroke.
   tabCountBadge: {
     minWidth: 16,
-    height: 16,
+    minHeight: 16,
     paddingHorizontal: 2,
+    paddingVertical: 1,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: theme.borderRadius.sm,
-    borderWidth: theme.borderWidth[1],
     borderColor: theme.colors.foregroundMuted,
   },
   // Android pads text above the ascender by default, which pushes the digit below center.

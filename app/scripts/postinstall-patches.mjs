@@ -47,6 +47,9 @@ const patchedPackages = [
   // Web stylesheet: backport of https://github.com/jpudysz/react-native-unistyles/pull/1354
   // (3.8.0). Classes are added and removed as CSSOM rules, not by rewriting the style tag, which
   // made the browser restyle the whole document. Remove the web/css hunks at >= 3.8.0.
+  // Breakpoint value unions: distribute ParseNestedObject style-value extraction over unions so
+  // `number | Record<"xs" | "md", number>` (scalar on touch, breakpoint object on pointer)
+  // resolves cleanly to `number` inside StyleSheet.create.
   // Family pinning: backport of https://github.com/jpudysz/react-native-unistyles/pull/1266 (3.4.0)
   // with the 3.8/3.9 hardening. Registry entries and pending updates pin their ShadowNodeFamily,
   // families no shadow tree owns are swept on link and on each dependency change, pins drop after
@@ -67,6 +70,12 @@ const patchedPackages = [
   {
     nodeModulesPath: "node_modules/@gorhom/portal",
     patchPrefix: "@gorhom+portal+",
+  },
+  // Pressable's nested hover listeners capture pointerenter.relatedTarget, which can
+  // retain an evicted workspace. Remove once useHover releases both listeners on leave.
+  {
+    nodeModulesPath: "node_modules/react-native-web",
+    patchPrefix: "react-native-web+",
   },
   // Backport of React 19.3.0 to the development builds: clear each render timing after reporting
   // it. The browser keeps every performance measure for the life of the page, so a development
@@ -96,6 +105,9 @@ const patchedPackages = [
   // NestableScrollContainer is a one-cell FlatList instead of a ScrollView, so nested lists render
   // only the rows near its viewport. As a ScrollView it made a closed sidebar render every project
   // on launch. No upstream fix.
+  // A nested list measures its position in that container again when a drag begins: content above
+  // it, such as the phone sidebar's nav rows, can change height without laying the list out, and
+  // autoscroll then worked from the old position. No upstream fix.
   {
     nodeModulesPath: "node_modules/react-native-draggable-flatlist",
     patchPrefix: "react-native-draggable-flatlist+",
@@ -107,6 +119,10 @@ const patchedPackages = [
   // https://github.com/software-mansion/react-native-gesture-handler/pull/4265 (2.33.0), so a
   // mouse click reaches Tap and LongPress. Remove the RNGestureHandlerRootView, Extensions and
   // LongPressGestureHandler hunks at >= 2.33.0.
+  // Android touch handoff: when the root starts intercepting, cancel the views that received the
+  // touch through Android's own dispatch, also when interception starts on UP or a system CANCEL,
+  // so text never long-presses behind an opened drawer. Covered by InterceptedTouchCancelTest.
+  // No upstream fix.
   {
     nodeModulesPath: "node_modules/react-native-gesture-handler",
     patchPrefix: "react-native-gesture-handler+",
@@ -132,6 +148,14 @@ const patchedPackages = [
   {
     nodeModulesPath: "packages/app/node_modules/react-native-svg",
     patchPrefix: "react-native-svg+",
+    cwd: "packages/app",
+  },
+  // Exports the package's context module as lucide-react-native/context so the app imports
+  // LucideProvider without loading the barrel that evaluates every icon. Remove when an installed
+  // release exports ./context.
+  {
+    nodeModulesPath: "packages/app/node_modules/lucide-react-native",
+    patchPrefix: "lucide-react-native+",
     cwd: "packages/app",
   },
   // Reconcile ResponderEventPlugin trackedTouchCount and ResponderTouchHistoryStore touchBank with

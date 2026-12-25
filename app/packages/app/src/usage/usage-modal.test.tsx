@@ -8,11 +8,13 @@ const state = vi.hoisted(() => ({
   frameMounts: 0,
 }));
 
-vi.mock("react-native", () => ({
+vi.mock("react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native")>()),
   Platform: { OS: "web", select: (values: Record<string, unknown>) => values.default },
   View: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock("react-i18next", () => ({
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
     t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key,
   }),

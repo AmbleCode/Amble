@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 
 const schedule = vi.hoisted(() => ({
   gate: Promise.resolve(),
@@ -28,16 +27,17 @@ vi.mock("../../../server/file-explorer/service.js", async (importOriginal) => {
   };
 });
 import { assertGitMetadataChildren } from "./metadata-authority.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test.each([false, true])(
   "metadata IO is bounded and drains before completion (cancel=%s)",
   async (cancel) => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-git-scan-scheduling-"));
+    const root = await createTempDir("amble-git-scan-scheduling-", { cleanup: "manual" });
     roots.push(root);
     for (let i = 0; i < 24; i++) await writeFile(path.join(root, `file-${i}`), "metadata");
     let release!: () => void;

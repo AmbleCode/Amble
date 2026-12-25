@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
@@ -9,9 +6,10 @@ import {
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("direct host admits pixel frames and input only under the exact project lease", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-render-host-"));
+  const home = await createTempDir("amble-render-host-", { cleanup: "manual" });
   const target = { workspaceId: "project-a", scriptName: "web" };
   const capture = vi.fn(async () => new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
   const input = vi.fn(async () => {});
@@ -159,6 +157,6 @@ test("direct host admits pixel frames and input only under the exact project lea
   } finally {
     host.close();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

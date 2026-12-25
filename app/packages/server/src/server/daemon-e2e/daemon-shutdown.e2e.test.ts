@@ -1,11 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fork } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocket } from "ws";
 import { expect, test } from "vitest";
 import { withTimeout } from "../../utils/promise-timeout.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) => Promise<void>) {
   const artifacts = fileURLToPath(new URL("../../../../../.artifacts/", import.meta.url));
@@ -46,7 +48,7 @@ async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) =
     clearInterval(heartbeat);
     if (worker.exitCode === null && worker.signalCode === null) worker.kill("SIGKILL");
     await exited;
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 
   async function waitForReady() {

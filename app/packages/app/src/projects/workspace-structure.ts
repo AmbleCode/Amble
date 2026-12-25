@@ -27,6 +27,8 @@ export interface WorkspaceStructureProject {
 
 export interface WorkspaceStructure {
   projects: WorkspaceStructureProject[];
+  /** Workspaces that belong to no project, across every host, in the active sort. */
+  unownedWorkspaceKeys: string[];
 }
 
 interface WorkspaceStructureSession {
@@ -55,11 +57,14 @@ interface ProjectDraft {
   workspaces: WorkspaceSortItem[];
 }
 
-/** The single app boundary that turns host-local projects into grouped display projects. */
-export function buildWorkspaceStructureProjects(input: {
+/**
+ * The single app boundary that turns host-local projects into grouped display projects, and
+ * collects the workspaces that belong to no project into one list across hosts.
+ */
+export function buildWorkspaceStructure(input: {
   sessions: WorkspaceStructureSession[];
   workspaceSort?: WorkspaceSort;
-}): WorkspaceStructureProject[] {
+}): WorkspaceStructure {
   const byProject = new Map<string, ProjectDraft>();
   // The store hands over Map iterators, which can be read once. Grouping reads each list more than
   // once (host projects and main checkouts first, workspaces after), so read each exactly once here.
@@ -69,20 +74,29 @@ export function buildWorkspaceStructureProjects(input: {
     workspaces: [...session.workspaces],
   }));
   const viewKeyByServerProjectId = addProjectsToViews({ sessions, byProject });
+  const unownedWorkspaces: WorkspaceSortItem[] = [];
 
   for (const session of sessions) {
     for (const workspace of session.workspaces) {
-      const viewKey = viewKeyByServerProjectId.get(session.serverId)?.get(workspace.projectId);
-      if (!viewKey) continue;
-      byProject.get(viewKey)?.workspaces.push({
+      const item: WorkspaceSortItem = {
         sortTime: workspaceSortTime(workspace, input.workspaceSort),
         workspaceName: workspace.name,
         workspaceKey: `${session.serverId}:${workspace.id}`,
-      });
+      };
+      if (workspace.projectId === null) {
+        unownedWorkspaces.push(item);
+        continue;
+      }
+      const viewKey = viewKeyByServerProjectId.get(session.serverId)?.get(workspace.projectId);
+      if (!viewKey) continue;
+      byProject.get(viewKey)?.workspaces.push(item);
     }
   }
+  const compareWorkspaces = input.workspaceSort
+    ? compareWorkspaceTimes
+    : compareWorkspaceStructureItems;
 
-  return Array.from(byProject.values())
+  const projects = Array.from(byProject.values())
     .map((draft) => ({
       viewKey: draft.viewKey,
       previousViewKeys: previousViewKeysOf(draft),
@@ -92,7 +106,7 @@ export function buildWorkspaceStructureProjects(input: {
       iconWorkingDir: draft.iconWorkingDir,
       hosts: Array.from(draft.hosts.values()),
       workspaceKeys: draft.workspaces
-        .sort(input.workspaceSort ? compareWorkspaceTimes : compareWorkspaceStructureItems)
+        .sort(compareWorkspaces)
         .map((workspace) => workspace.workspaceKey),
     }))
     .sort(
@@ -100,6 +114,12 @@ export function buildWorkspaceStructureProjects(input: {
         compareNames(left.projectName, right.projectName) ||
         compareText(left.viewKey, right.viewKey),
     );
+  return {
+    projects,
+    unownedWorkspaceKeys: unownedWorkspaces
+      .sort(compareWorkspaces)
+      .map((workspace) => workspace.workspaceKey),
+  };
 }
 
 /** Assigns every host project to its display group and returns each project's view key by server. */
@@ -117,7 +137,7 @@ function addProjectsToViews(input: {
       projectEntries.push({ serverId: session.serverId, project });
     }
     for (const workspace of session.workspaces) {
-      if (isMainCheckoutWorkspace(workspace)) {
+      if (workspace.projectId !== null && isMainCheckoutWorkspace(workspace)) {
         getOrCreate(mainCheckoutProjectIds, session.serverId, () => new Set<string>()).add(
           workspace.projectId,
         );
@@ -291,6 +311,7 @@ function isMainCheckoutWorkspace(workspace: WorkspaceDescriptor): boolean {
   return (
     workspace.workspaceKind === "local_checkout" &&
     workspace.workspaceDirectory.length > 0 &&
+    workspace.projectRootPath !== null &&
     samePath(workspace.workspaceDirectory, workspace.projectRootPath)
   );
 }
@@ -340,8 +361,8 @@ function compareWorkspaceStructureItems(left: WorkspaceSortItem, right: Workspac
   );
 }
 
-function workspaceSortTime(
-  workspace: WorkspaceDescriptor,
+export function workspaceSortTime(
+  workspace: Pick<WorkspaceDescriptor, "createdAt" | "lastUserMessageAt">,
   sort: WorkspaceSort | undefined,
 ): number {
   if (!sort) return 0;

@@ -7,6 +7,7 @@ import {
   type MarkdownClipboardContent,
 } from "@/utils/rich-clipboard";
 import {
+  KATEX_MATHML_SELECTOR,
   MARKDOWN_ADMONITION_TITLE_ATTRIBUTE,
   MARKDOWN_ADMONITION_TYPE_ATTRIBUTE,
   MARKDOWN_COPY_IMAGE_SOURCES_ATTRIBUTE,
@@ -19,10 +20,13 @@ import {
   MARKDOWN_COPY_LIST_START_ATTRIBUTE,
   MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE,
   MARKDOWN_COPY_MATH_SOURCE_TEXT_ATTRIBUTE,
+  MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE,
   MARKDOWN_COPY_SRC_ATTRIBUTE,
   MARKDOWN_COPY_TAG_ATTRIBUTE,
   MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE,
   MARKDOWN_COPY_UNWRAP_ATTRIBUTE,
+  MARKDOWN_MATH_DISPLAY_ATTRIBUTE,
+  MARKDOWN_MATH_SOURCE_ATTRIBUTE,
   TRAILING_CODE_LINE_BREAKS,
 } from "./markup";
 
@@ -113,6 +117,17 @@ function createTurndown(flavor: "markdown" | "plain"): TurndownService {
         .toUpperCase();
       const body = content.replace(/^\n+|\n+$/g, "");
       return `\n\n${`[!${type}]\n${body}`.replace(/^/gm, "> ")}\n\n`;
+    },
+  });
+  // Rendered math copies back as `$tex$` (inline) or `$$\ntex\n$$` (block).
+  turndown.addRule("mathSource", {
+    filter: (node) => node.hasAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE),
+    replacement: (_content, node) => {
+      const element = node as Element;
+      const source = element.getAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE) ?? "";
+      const isBlock = element.getAttribute(MARKDOWN_MATH_DISPLAY_ATTRIBUTE) === "block";
+      const formatted = flavor === "markdown" ? turndown.escape(source) : source;
+      return isBlock ? `\n\n${formatted}\n\n` : formatted;
     },
   });
   turndown.addRule("gfmStrikethrough", {
@@ -527,12 +542,19 @@ function nodeAtPath(root: Node, path: number[]): Node {
 }
 
 function removeUnselectedSemantics(range: Range, source: Element, clone: Element): void {
-  const selector = `[${MARKDOWN_COPY_TAG_ATTRIBUTE}], a, ${SEMANTIC_TAGS}`;
+  const selector = `[${MARKDOWN_COPY_TAG_ATTRIBUTE}], [${MARKDOWN_MATH_SOURCE_ATTRIBUTE}], a, ${SEMANTIC_TAGS}`;
   const originals = Array.from(source.querySelectorAll(selector));
   const copies = Array.from(clone.querySelectorAll(selector));
 
   originals.forEach((original, index) => {
     const copy = copies[index];
+    if (original.hasAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE)) {
+      if (copy && (!range.intersectsNode(original) || !hasSelectedAllContents(range, original))) {
+        copy.removeAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE);
+        copy.removeAttribute(MARKDOWN_MATH_DISPLAY_ATTRIBUTE);
+      }
+      return;
+    }
     if (copy) copySemanticAttributes(original, copy);
     if (!copy || shouldPreserveSemanticElement(range, original)) {
       if (copy) {
@@ -558,6 +580,9 @@ function shouldPreserveSemanticElement(range: Range, element: Element): boolean 
   }
   if (element.hasAttribute(MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE))
     return shouldPreserveMathSource(range, element);
+  if (element.hasAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE)) {
+    return hasSelectedAllContents(range, element);
+  }
   const tag = semanticTag(element);
   // An image has no part to select, so touching it selects all of it.
   if (tag === "p" || tag === "img" || isTableStructure(tag)) {
@@ -579,18 +604,21 @@ function shouldPreserveSemanticElement(range: Range, element: Element): boolean 
       (item) => hasSelectedListMarker(range, item) || hasSelectedAllContents(range, item, true),
     );
   }
-  if (tag === "li") {
-    if (hasSelectedListMarker(range, element)) return true;
-    // CSS list markers are outside text nodes. Starting inside a semantic item
-    // excludes its marker even when all of the label's characters are selected.
-    if (
-      element.tagName === "LI" &&
-      range.startContainer !== element &&
-      element.contains(range.startContainer)
-    )
-      return false;
-  }
-  return hasSelectedAllContents(range, element, tag === "li");
+  if (tag === "li") return shouldPreserveListItem(range, element);
+  return hasSelectedAllContents(range, element, false);
+}
+
+function shouldPreserveListItem(range: Range, element: Element): boolean {
+  if (hasSelectedListMarker(range, element)) return true;
+  // CSS list markers are outside text nodes. Starting inside a semantic item
+  // excludes its marker even when all of the label's characters are selected.
+  if (
+    element.tagName === "LI" &&
+    range.startContainer !== element &&
+    element.contains(range.startContainer)
+  )
+    return false;
+  return hasSelectedAllContents(range, element, true);
 }
 
 function shouldPreserveMathSource(range: Range, element: Element): boolean {
@@ -744,7 +772,9 @@ function hasMarkdownContent(
   ignoreWhitespace = false,
 ): boolean {
   if (!includeIgnored) {
-    for (const ignored of fragment.querySelectorAll(`[${MARKDOWN_COPY_IGNORE_ATTRIBUTE}]`)) {
+    for (const ignored of fragment.querySelectorAll(
+      `[${MARKDOWN_COPY_IGNORE_ATTRIBUTE}], ${KATEX_MATHML_SELECTOR}`,
+    )) {
       ignored.remove();
     }
   }
@@ -789,9 +819,30 @@ function restoreMathFormulaSources(container: HTMLElement): void {
   }
 }
 
+function restoreMathSources(container: HTMLElement): void {
+  for (const math of container.querySelectorAll(`[${MARKDOWN_MATH_SOURCE_ATTRIBUTE}]`)) {
+    const source = math.getAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE);
+    if (source !== null) {
+      math.textContent = source;
+    }
+  }
+}
+
+function restoreLinkTitles(container: HTMLElement): void {
+  for (const link of container.querySelectorAll(`a[${MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE}]`)) {
+    const title = link.getAttribute(MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE);
+    link.removeAttribute(MARKDOWN_COPY_LINK_TITLE_ATTRIBUTE);
+    if (title !== null && !link.hasAttribute("title")) {
+      link.setAttribute("title", title);
+    }
+  }
+}
+
 function restoreMarkdownElements(container: HTMLElement): void {
   restoreMathFormulaSources(container);
-  for (const ignored of container.querySelectorAll(`[${MARKDOWN_COPY_IGNORE_ATTRIBUTE}]`)) {
+  for (const ignored of container.querySelectorAll(
+    `[${MARKDOWN_COPY_IGNORE_ATTRIBUTE}], ${KATEX_MATHML_SELECTOR}`,
+  )) {
     ignored.remove();
   }
 
@@ -841,9 +892,12 @@ function restoreMarkdownElements(container: HTMLElement): void {
     element.replaceWith(...element.childNodes);
   }
 
+  restoreMathSources(container);
+  restoreLinkTitles(container);
+
   const presentational = Array.from(
     container.querySelectorAll(
-      `div:not(${MATH_FORMULA_SELECTOR}), span:not(${MATH_FORMULA_SELECTOR})`,
+      `div:not(${MATH_FORMULA_SELECTOR}), span:not(${MATH_FORMULA_SELECTOR}):not([${MARKDOWN_MATH_SOURCE_ATTRIBUTE}])`,
     ),
   );
   for (const element of presentational.toReversed()) {

@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -22,11 +22,17 @@ import {
   WorkspaceReconciliationService,
 } from "./workspace-reconciliation-service.js";
 import { deriveProjectKey } from "./project-key.js";
+import { createWorktree } from "../utils/worktree.js";
+import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
+import { DEFAULT_CHECKOUT_READ_REUSE_MS } from "../features/workspaces/checkout-read-coalescing/index.js";
+import { archiveByScope } from "./workspace-archive-service.js";
+import type { ForgeService } from "../services/forge-service.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 let probeDirectory: string;
 let probePath: string;
 beforeAll(async () => {
-  probeDirectory = mkdtempSync(path.join(tmpdir(), "reconciliation-probe-"));
+  probeDirectory = createTempDirSync("reconciliation-probe-", { cleanup: "manual" });
   probePath = path.join(probeDirectory, "reconciliation.mjs");
   await build({
     entryPoints: [
@@ -38,7 +44,7 @@ beforeAll(async () => {
     format: "esm",
   });
 });
-afterAll(() => rmSync(probeDirectory, { recursive: true, force: true }));
+afterAll(() => removeTempDirSync(probeDirectory));
 
 function canonicalLocalProjectKey(rootPath: string): string {
   return deriveProjectKey({
@@ -151,7 +157,7 @@ function initGitRepoInDir(dir: string): void {
 }
 
 function createTempGitRepo(prefix: string): string {
-  const raw = mkdtempSync(path.join(tmpdir(), prefix));
+  const raw = createTempDirSync(prefix, { cleanup: "manual" });
   const dir = realpathSync(raw);
   execFileSync("git", ["init", "-b", "main"], { cwd: dir, stdio: "ignore" });
   execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: dir, stdio: "ignore" });
@@ -170,13 +176,15 @@ describe("WorkspaceReconciliationService", () => {
 
   afterEach(() => {
     for (const dir of tempDirs) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
     tempDirs.length = 0;
   });
 
   test("does not emit a duplicate archive when user archival commits before reconciliation's archive", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-archive-commit-")));
+    const rootPath = realpathSync(
+      createTempDirSync("reconcile-archive-commit-", { cleanup: "manual" }),
+    );
     tempDirs.push(rootPath);
     const { projects, workspaces, projectRegistry, workspaceRegistry, holdNextArchive } =
       createTestRegistries();
@@ -229,7 +237,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("preserves paths while two inspections saturate capacity, logs once, and recovers after they drain", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-saturated-")));
+    const rootPath = realpathSync(createTempDirSync("reconcile-saturated-", { cleanup: "manual" }));
     tempDirs.push(rootPath);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     const { logger, warnRecords, infoRecords } = createCapturingLogger();
@@ -315,7 +323,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("inspects every healthy path when one hung inspection times out during a longer scan", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-long-hung-")));
+    const rootPath = realpathSync(createTempDirSync("reconcile-long-hung-", { cleanup: "manual" }));
     tempDirs.push(rootPath);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     projects.set(
@@ -380,7 +388,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("times out a hung inspection without archiving it or blocking healthy paths, and retains its IO slot", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-hung-")));
+    const rootPath = realpathSync(createTempDirSync("reconcile-hung-", { cleanup: "manual" }));
     tempDirs.push(rootPath);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     projects.set(
@@ -459,7 +467,7 @@ describe("WorkspaceReconciliationService", () => {
     "does not process or archive a workspace archived during %s inspection",
     async (state) => {
       const rootPath = realpathSync(
-        mkdtempSync(path.join(tmpdir(), "reconcile-inspection-archive-")),
+        createTempDirSync("reconcile-inspection-archive-", { cleanup: "manual" }),
       );
       tempDirs.push(rootPath);
       const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -533,7 +541,7 @@ describe("WorkspaceReconciliationService", () => {
   );
 
   test("keeps the event loop responsive while inspecting 20000 real workspace paths", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-many-")));
+    const rootPath = realpathSync(createTempDirSync("reconcile-many-", { cleanup: "manual" }));
     tempDirs.push(rootPath);
     // This CPU belongs to the runner, not to reconciliation. Keep it present
     // throughout the read so a later loop turn cannot contaminate the budget.
@@ -586,7 +594,9 @@ describe("WorkspaceReconciliationService", () => {
   }, 30000);
 
   test("preserves workspace archival that lands during boot reconciliation", async () => {
-    const workspaceRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-archive-race-")));
+    const workspaceRoot = realpathSync(
+      createTempDirSync("reconcile-archive-race-", { cleanup: "manual" }),
+    );
     tempDirs.push(workspaceRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     projects.set(
@@ -722,7 +732,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("metadata reconciliation leaves missing workspaces active while a full pass archives them", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-metadata-only-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-metadata-only-", { cleanup: "manual" }),
+    );
     const missingWorkspace = path.join(projectRoot, "missing-workspace");
     tempDirs.push(projectRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -788,7 +800,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("reads fresh checkout facts on every metadata pass", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-fresh-git-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-fresh-git-", { cleanup: "manual" }),
+    );
     tempDirs.push(projectRoot);
     const { projects, projectRegistry, workspaceRegistry } = createTestRegistries();
     const git = new TestCheckouts();
@@ -905,9 +919,11 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("deduplicates equivalent project and workspace paths across legacy duplicate projects", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-global-root-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-global-root-", { cleanup: "manual" }),
+    );
     const workspaceRoot = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "reconcile-global-workspace-")),
+      createTempDirSync("reconcile-global-workspace-", { cleanup: "manual" }),
     );
     tempDirs.push(projectRoot, workspaceRoot);
     const equivalentProjectRoot = `${projectRoot}${path.sep}.`;
@@ -991,9 +1007,11 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("updates mutable Git facts without changing project or workspace identity", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-stable-project-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-stable-project-", { cleanup: "manual" }),
+    );
     const workspaceRoot = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "reconcile-explicit-workspace-")),
+      createTempDirSync("reconcile-explicit-workspace-", { cleanup: "manual" }),
     );
     tempDirs.push(projectRoot, workspaceRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -1075,7 +1093,7 @@ describe("WorkspaceReconciliationService", () => {
 
   test("archives workspaces whose directories no longer exist", async () => {
     const projectRoot = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "reconcile-missing-workspace-")),
+      createTempDirSync("reconcile-missing-workspace-", { cleanup: "manual" }),
     );
     const missingWorkspace = path.join(projectRoot, "missing-workspace");
     tempDirs.push(projectRoot);
@@ -1131,7 +1149,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("keeps workspaces whose project root is missing with them", async () => {
-    const mountParent = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-unmounted-")));
+    const mountParent = realpathSync(
+      createTempDirSync("reconcile-unmounted-", { cleanup: "manual" }),
+    );
     tempDirs.push(mountParent);
     // The external volume is not mounted, so nothing under it resolves.
     const projectRoot = path.join(mountParent, "ExternalSSD", "repo");
@@ -1174,7 +1194,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("keeps a project active after all its workspaces are archived", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-orphan-project-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-orphan-project-", { cleanup: "manual" }),
+    );
     const missingWorkspace = path.join(projectRoot, "missing-workspace");
     tempDirs.push(projectRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -1230,6 +1252,7 @@ describe("WorkspaceReconciliationService", () => {
       branch: null,
       worktreeRoot: null,
       baseBranch: null,
+      isPaseoOwnedDirectory: false,
       isPaseoOwnedWorktree: false,
       mainRepoRoot: null,
       metadata: {},
@@ -1242,7 +1265,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("updates project kind when a directory becomes a git repo", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "reconcile-git-init-"));
+    const dir = createTempDirSync("reconcile-git-init-", { cleanup: "manual" });
     const resolved = realpathSync(dir);
     tempDirs.push(resolved);
     writeFileSync(path.join(resolved, "README.md"), "# Test\n");
@@ -1296,7 +1319,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("updates workspace kind when a directory becomes a git repo", async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "reconcile-ws-kind-"));
+    const dir = createTempDirSync("reconcile-ws-kind-", { cleanup: "manual" });
     const resolved = realpathSync(dir);
     tempDirs.push(resolved);
     writeFileSync(path.join(resolved, "README.md"), "# Test\n");
@@ -1673,7 +1696,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("keeps persisted Git metadata when a workspace checkout read fails", async () => {
-    const projectRoot = mkdtempSync(path.join(tmpdir(), "reconcile-checkout-read-project-"));
+    const projectRoot = createTempDirSync("reconcile-checkout-read-project-", {
+      cleanup: "manual",
+    });
     const workspaceRoot = path.join(projectRoot, "workspace");
     mkdirSync(workspaceRoot);
     tempDirs.push(projectRoot);
@@ -1718,7 +1743,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("archives non-directory workspaces without blocking sibling reconciliation", async () => {
-    const projectRoot = mkdtempSync(path.join(tmpdir(), "reconcile-file-workspace-"));
+    const projectRoot = createTempDirSync("reconcile-file-workspace-", { cleanup: "manual" });
     const replacedWorkspace = path.join(projectRoot, "replaced-workspace");
     const siblingWorkspace = path.join(projectRoot, "sibling-workspace");
     writeFileSync(replacedWorkspace, "not a directory\n");
@@ -1913,7 +1938,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("calls onChanges callback when changes are applied", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-callback-")));
+    const projectRoot = realpathSync(
+      createTempDirSync("reconcile-callback-", { cleanup: "manual" }),
+    );
     const missingWorkspace = path.join(projectRoot, "missing-workspace");
     tempDirs.push(projectRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -1964,7 +1991,7 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("logs reconciliation changes with affected paths and reasons", async () => {
-    const projectRoot = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-log-")));
+    const projectRoot = realpathSync(createTempDirSync("reconcile-log-", { cleanup: "manual" }));
     const missingWorkspace = path.join(projectRoot, "missing-workspace");
     tempDirs.push(projectRoot);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
@@ -2039,7 +2066,9 @@ describe("WorkspaceReconciliationService", () => {
   });
 
   test("backfills persisted worktree ownership from the current checkout", async () => {
-    const rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "reconcile-worktree-owner-")));
+    const rootPath = realpathSync(
+      createTempDirSync("reconcile-worktree-owner-", { cleanup: "manual" }),
+    );
     tempDirs.push(rootPath);
     const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
     const checkouts = new TestCheckouts();
@@ -2107,5 +2136,332 @@ describe("WorkspaceReconciliationService", () => {
       isPaseoOwnedWorktree: true,
       mainRepoRoot: "/tmp/main-repo",
     });
+  });
+
+  test("git init inside an unowned workspace updates placement without registering a project", async () => {
+    const paseoHome = realpathSync(createTempDirSync("reconcile-unowned-", { cleanup: "manual" }));
+    tempDirs.push(paseoHome);
+    const workspaceDir = path.join(paseoHome, "workspaces", "wks_1111111111111111");
+    mkdirSync(workspaceDir, { recursive: true });
+    const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
+    const checkouts = new TestCheckouts();
+    checkouts.set(
+      workspaceDir,
+      createCheckout(workspaceDir, {
+        isGit: true,
+        currentBranch: "main",
+        worktreeRoot: workspaceDir,
+      }),
+    );
+    workspaces.set(
+      "wks_1111111111111111",
+      createPersistedWorkspaceRecord({
+        workspaceId: "wks_1111111111111111",
+        projectId: null,
+        cwd: workspaceDir,
+        kind: "directory",
+        isPaseoOwnedDirectory: true,
+        displayName: "Standalone",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+    );
+    const service = new WorkspaceReconciliationService({
+      projectRegistry,
+      workspaceRegistry,
+      workspaceGitService: checkouts,
+      logger: createTestLogger(),
+    });
+
+    const result = await service.runOnce();
+
+    expect(result.changesApplied).toEqual([
+      {
+        kind: "workspace_updated",
+        workspaceId: "wks_1111111111111111",
+        directory: workspaceDir,
+        fields: {
+          kind: "local_checkout",
+          branch: "main",
+          worktreeRoot: workspaceDir,
+        },
+      },
+    ]);
+    expect(workspaces.get("wks_1111111111111111")).toMatchObject({
+      projectId: null,
+      isPaseoOwnedDirectory: true,
+      kind: "local_checkout",
+      branch: "main",
+      worktreeRoot: workspaceDir,
+    });
+    expect(projects.size).toBe(0);
+  });
+
+  test("runOnce archives an unowned workspace whose directory was deleted when workspaces root exists", async () => {
+    const paseoHome = realpathSync(
+      createTempDirSync("reconcile-unowned-missing-", { cleanup: "manual" }),
+    );
+    tempDirs.push(paseoHome);
+    mkdirSync(path.join(paseoHome, "workspaces"), { recursive: true });
+    const missingDir = path.join(paseoHome, "workspaces", "wks_2222222222222222");
+    const { workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
+    workspaces.set(
+      "wks_2222222222222222",
+      createPersistedWorkspaceRecord({
+        workspaceId: "wks_2222222222222222",
+        projectId: null,
+        cwd: missingDir,
+        kind: "directory",
+        isPaseoOwnedDirectory: true,
+        displayName: "Deleted",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+    );
+    const service = new WorkspaceReconciliationService({
+      projectRegistry,
+      workspaceRegistry,
+      logger: createTestLogger(),
+    });
+
+    const result = await service.runOnce();
+
+    expect(result.changesApplied).toEqual([
+      {
+        kind: "workspace_archived",
+        workspaceId: "wks_2222222222222222",
+        directory: missingDir,
+        reason: "directory_missing",
+      },
+    ]);
+    expect(workspaces.get("wks_2222222222222222")?.archivedAt).toEqual(expect.any(String));
+  });
+
+  test("runOnce archives missing unowned workspaces when the workspaces directory itself was removed while PASEO_HOME still exists", async () => {
+    const paseoHome = realpathSync(
+      createTempDirSync("reconcile-no-workspaces-", { cleanup: "manual" }),
+    );
+    tempDirs.push(paseoHome);
+    const missingDir = path.join(paseoHome, "workspaces", "wks_3333333333333333");
+    const { workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
+    workspaces.set(
+      "wks_3333333333333333",
+      createPersistedWorkspaceRecord({
+        workspaceId: "wks_3333333333333333",
+        projectId: null,
+        cwd: missingDir,
+        kind: "directory",
+        isPaseoOwnedDirectory: true,
+        displayName: "Missing root",
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+    );
+    const service = new WorkspaceReconciliationService({
+      projectRegistry,
+      workspaceRegistry,
+      logger: createTestLogger(),
+    });
+
+    const result = await service.runOnce();
+
+    expect(result.changesApplied).toEqual([
+      {
+        kind: "workspace_archived",
+        workspaceId: "wks_3333333333333333",
+        directory: missingDir,
+        reason: "directory_missing",
+      },
+    ]);
+    expect(workspaces.get("wks_3333333333333333")?.archivedAt).toEqual(expect.any(String));
+  });
+
+  test("reconciling managed directories inside an enclosing Paseo worktree does not adopt it or delete it on archive, which removes only the empty managed folder, while detecting local git init", async () => {
+    const tempRoot = realpathSync(
+      createTempDirSync("reconcile-enclosing-worktree-", { cleanup: "manual" }),
+    );
+    tempDirs.push(tempRoot);
+    const outerRepo = path.join(tempRoot, "outer-repo");
+    const outerHome = path.join(tempRoot, "outer-paseo-home");
+    mkdirSync(outerRepo, { recursive: true });
+    mkdirSync(outerHome, { recursive: true });
+    execFileSync("git", ["init", "-b", "main"], { cwd: outerRepo, stdio: "pipe" });
+    execFileSync("git", ["config", "user.email", "test@test.com"], {
+      cwd: outerRepo,
+      stdio: "pipe",
+    });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: outerRepo, stdio: "pipe" });
+    writeFileSync(path.join(outerRepo, "README.md"), "outer\n");
+    execFileSync("git", ["add", "."], { cwd: outerRepo, stdio: "pipe" });
+    execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "init"], {
+      cwd: outerRepo,
+      stdio: "pipe",
+    });
+
+    const enclosingWorktree = await createWorktree({
+      cwd: outerRepo,
+      worktreeSlug: "enclosing",
+      source: { kind: "branch-off", baseBranch: "main", branchName: "enclosing" },
+      paseoHome: outerHome,
+    });
+    const nestedHome = path.join(enclosingWorktree.worktreePath, ".dev", "paseo-home");
+    const firstDir = path.join(nestedHome, "workspaces", "wks_4444444444444444");
+    const siblingDir = path.join(nestedHome, "workspaces", "wks_5555555555555555");
+    mkdirSync(firstDir, { recursive: true });
+    mkdirSync(siblingDir, { recursive: true });
+
+    const { projects, workspaces, projectRegistry, workspaceRegistry } = createTestRegistries();
+    for (const [workspaceId, cwd] of [
+      ["wks_4444444444444444", firstDir],
+      ["wks_5555555555555555", siblingDir],
+    ] as const) {
+      workspaces.set(
+        workspaceId,
+        createPersistedWorkspaceRecord({
+          workspaceId,
+          projectId: null,
+          cwd,
+          kind: "directory",
+          isPaseoOwnedDirectory: true,
+          displayName: "Standalone",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        }),
+      );
+    }
+
+    // A completed checkout read answers repeat reads for a short window, so the test
+    // moves the service's clock past it instead of sleeping.
+    let clockOffsetMs = 0;
+    const gitService = new WorkspaceGitServiceImpl({
+      paseoHome: nestedHome,
+      logger: createTestLogger(),
+      deps: {
+        github: {} as unknown as ForgeService,
+        now: () => new Date(Date.now() + clockOffsetMs),
+      },
+    });
+    const reconciliation = new WorkspaceReconciliationService({
+      projectRegistry,
+      workspaceRegistry,
+      workspaceGitService: gitService,
+      logger: createTestLogger(),
+    });
+
+    try {
+      const initial = await reconciliation.runOnce();
+      expect(initial.changesApplied).toEqual([]);
+      expect(workspaces.get("wks_4444444444444444")).toMatchObject({
+        kind: "directory",
+        worktreeRoot: null,
+        isPaseoOwnedWorktree: false,
+        isPaseoOwnedDirectory: true,
+      });
+
+      const archiveResult = await archiveByScope(
+        {
+          paseoHome: nestedHome,
+          github: { invalidate: () => {} } as unknown as ForgeService,
+          workspaceGitService: {
+            getSnapshot: gitService.getSnapshot.bind(gitService),
+            invalidateWorktrees: () => {},
+          },
+          agentManager: {
+            listAgents: () => [],
+            getAgent: () => undefined,
+            archiveAgent: async () => false,
+            archiveSnapshot: () => undefined,
+          },
+          agentStorage: { listByWorkspace: async () => [] },
+          findWorkspaceIdForCwd: async () => null,
+          getWorkspace: async (id) => workspaces.get(id) ?? null,
+          listActiveWorkspaces: async () =>
+            Array.from(workspaces.values()).filter((workspace) => !workspace.archivedAt),
+          hasSkippedWorkspaceRecords: async () => false,
+          archiveWorkspaceRecord: async (workspaceId, archivedAt) => {
+            await workspaceRegistry.archive(workspaceId, archivedAt);
+          },
+          emitWorkspaceUpdatesForWorkspaceIds: async () => {},
+          markWorkspaceArchiving: () => {},
+          clearWorkspaceArchiving: () => {},
+          killTerminalsForWorkspace: async () => {},
+          assertWorkspaceAutomationAllowed: async () => {},
+          isCheckoutUntrusted: async () => false,
+          lifecycle: null,
+        },
+        {
+          scope: { kind: "workspace", workspaceId: "wks_4444444444444444" },
+          requestId: "archive-first",
+        },
+      );
+      expect(archiveResult.removedDirectory).toBe(true);
+      expect(existsSync(firstDir)).toBe(false);
+      expect(existsSync(siblingDir)).toBe(true);
+      expect(existsSync(path.join(enclosingWorktree.worktreePath, "README.md"))).toBe(true);
+      expect(await workspaceRegistry.get("wks_4444444444444444")).toMatchObject({
+        archivedAt: expect.any(String),
+      });
+
+      execFileSync("git", ["init", "-b", "topic"], { cwd: siblingDir, stdio: "pipe" });
+      clockOffsetMs += DEFAULT_CHECKOUT_READ_REUSE_MS + 1;
+      await reconciliation.runOnce();
+      const updatedSibling = workspaces.get("wks_5555555555555555");
+      expect(updatedSibling).toMatchObject({
+        projectId: null,
+        kind: "local_checkout",
+        isPaseoOwnedWorktree: false,
+        isPaseoOwnedDirectory: true,
+      });
+      expect(realpathSync.native(updatedSibling!.worktreeRoot!)).toBe(
+        realpathSync.native(siblingDir),
+      );
+      expect(workspaces.get("wks_4444444444444444")?.archivedAt).toEqual(expect.any(String));
+      expect(projects.size).toBe(0);
+    } finally {
+      gitService.dispose();
+    }
+  });
+
+  test("archives missing nested unowned workspaces beneath a managed root", async () => {
+    const tempRoot = realpathSync(
+      createTempDirSync("reconcile-nested-unowned-", { cleanup: "manual" }),
+    );
+    tempDirs.push(tempRoot);
+    const nestedHome = path.join(tempRoot, "paseo-home-nested");
+    const managedRoot = path.join(nestedHome, "workspaces", "wks_6666666666666666");
+    const nestedDir = path.join(managedRoot, "sub");
+    mkdirSync(nestedDir, { recursive: true });
+
+    const { projectRegistry, workspaceRegistry, workspaces } = createTestRegistries();
+    const record = createPersistedWorkspaceRecord({
+      workspaceId: "wks_6666666666666666_sub",
+      projectId: null,
+      cwd: nestedDir,
+      kind: "directory",
+      displayName: "sub",
+      isPaseoOwnedDirectory: false,
+      createdAt: "2026-07-01T00:00:00.000Z",
+      updatedAt: "2026-07-01T00:00:00.000Z",
+      archivedAt: null,
+    });
+    workspaces.set(record.workspaceId, record);
+
+    const reconciliation = new WorkspaceReconciliationService({
+      paseoHome: nestedHome,
+      projectRegistry,
+      workspaceRegistry,
+      logger: createTestLogger(),
+    });
+
+    removeTempDirSync(nestedDir);
+    const result = await reconciliation.runOnce();
+
+    expect(result.changesApplied).toContainEqual({
+      kind: "workspace_archived",
+      workspaceId: record.workspaceId,
+      directory: nestedDir,
+      reason: "directory_missing",
+    });
+    expect(workspaces.get(record.workspaceId)?.archivedAt).toEqual(expect.any(String));
   });
 });

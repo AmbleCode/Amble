@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
+import { isAgentBusy, isAgentTurnRunning } from "@getpaseo/protocol/agent-state-bucket";
 import { memo, useCallback, useMemo, useRef, type ReactElement } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -18,9 +19,11 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
 import { useSettings, type ComposerPillsPosition } from "@/hooks/use-settings";
 import { PluginComposerPillItems, PluginComposerPills } from "@/plugins";
-import { useSessionStore } from "@/stores/session-store";
+import { AgentHeartbeatsTrack } from "@/schedules/agent-heartbeats-track";
+import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
 import {
   useArchiveFinishedSubagents,
+  useArchiveProviderSubagent,
   useArchiveSubagent,
   useDetachSubagent,
   useCloseSubagent,
@@ -31,9 +34,10 @@ import {
 import { ParentAgentPill } from "@/subagents/parent";
 import type { SubagentRow } from "@/subagents";
 import { SubagentsTrack } from "@/subagents/track";
+import { isInOtherWorkspace } from "@/subagents/workspace-meta";
 import type { TodoEntry } from "@/types/stream";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
-import { buildWorkspaceTabPersistenceKey, type WorkspaceTabTarget } from "@/workspace-tabs/model";
+import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { openPreferredWorkspaceTarget } from "@/workspace-tabs/open-beside";
 import { openComposerChanges } from "@/workspace-tabs/open-supporting-view";
 
@@ -45,16 +49,12 @@ import { openComposerChanges } from "@/workspace-tabs/open-supporting-view";
  * transcript. Each pill owns its action while tab placement stays behind the workspace boundary.
  */
 export const AgentTracks = memo(function AgentTracks({
-  serverId,
-  workspaceId,
   agentId,
   parentAgentId,
   parentServerId,
   placement,
   onHeightChange,
 }: {
-  serverId: string;
-  workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
   /** The parent's computer when it differs from this chat's. */
@@ -62,6 +62,8 @@ export const AgentTracks = memo(function AgentTracks({
   placement: ComposerPillsPosition;
   onHeightChange: (height: number) => void;
 }): ReactElement {
+  const { workspace, tabId, openFileInWorkspace } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
   // Children this chat started on connected computers join the list; offline computers are hidden.
   const subagentRows = useSubagentRowsWithCrossHost(serverId, agentId, localSubagentRows);
@@ -73,49 +75,63 @@ export const AgentTracks = memo(function AgentTracks({
     parentAgentId: agentId,
     rows: subagentRows,
   });
-  const { tabId, openFileInWorkspace } = usePaneContext();
   const hasAgentArtifacts = useAgentArtifactsAvailable(serverId, agentId);
   const queuePill = useQueuePill(serverId, agentId);
-  const backgroundWorkCount = useSessionStore((state) => {
+  const backgroundWorkSummary = useSessionStore((state) => {
     const session = state.sessions[serverId];
     const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
-    return agent?.backgroundWork?.count ?? 0;
+    return agent?.backgroundWork;
+  });
+  // The same turn state the tab reads, so a follow-up being sent turns both marks to running.
+  const backgroundWorkBucket = useSessionStore((state) => {
+    const session = state.sessions[serverId];
+    const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
+    const turnRunning =
+      selectAgentTurnPresentation(session, agentId).isActive ||
+      isAgentTurnRunning({ status: agent?.status });
+    if (turnRunning) return "running";
+    return agent && isAgentBusy(agent) ? "waiting" : null;
   });
   const backgroundModel = useMemo(
     () => createHostBackgroundWorkModel(serverId, agentId),
     [serverId, agentId],
   );
   // Background tasks and the queue sit at the row's right edge, outside the scrolling rail.
+  const hasBackgroundWork = (backgroundWorkSummary?.count ?? 0) > 0;
   const pinnedPills = useMemo(
     () =>
-      queuePill || backgroundWorkCount > 0 ? (
+      queuePill || hasBackgroundWork ? (
         <View style={styles.pinned}>
-          <BackgroundWorkTrack model={backgroundModel} count={backgroundWorkCount} />
+          <BackgroundWorkTrack
+            model={backgroundModel}
+            summary={backgroundWorkSummary}
+            bucket={backgroundWorkBucket}
+          />
           {queuePill}
         </View>
       ) : null,
-    [backgroundModel, backgroundWorkCount, queuePill],
+    [backgroundModel, backgroundWorkBucket, backgroundWorkSummary, hasBackgroundWork, queuePill],
   );
   const isCompact = useIsCompactFormFactor();
   const openInSidePane = useSettings((settings) => settings.openInSidePane);
-  const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
   const canDetachSubagents = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.agentDetach === true,
   );
   const archiveSubagent = useArchiveSubagent();
   const closeSubagent = useCloseSubagent({ serverId, workspaceId });
+  const archiveProviderSubagent = useArchiveProviderSubagent(serverId);
   const detachSubagent = useDetachSubagent();
   const openSubagentTarget = useCallback(
     (target: WorkspaceTabTarget) => {
       openPreferredWorkspaceTarget({
-        workspaceKey,
+        workspaceKey: workspace.key,
         target,
         source: "subagents",
         preferences: openInSidePane,
         parentTabId: tabId,
       });
     },
-    [openInSidePane, tabId, workspaceKey],
+    [openInSidePane, tabId, workspace.key],
   );
   const handleOpenSubagent = useCallback(
     ({ serverId: targetServerId, agentId: subagentId }: AgentAddress) => {
@@ -123,8 +139,12 @@ export const AgentTracks = memo(function AgentTracks({
       const agent = session?.agents.get(subagentId) ?? session?.agentDetails.get(subagentId);
       // A subagent in another workspace lives in that workspace's tabs.
       if (
-        targetServerId !== serverId ||
-        (agent?.workspaceId && agent.workspaceId !== workspaceId)
+        isInOtherWorkspace({
+          serverId,
+          workspaceId,
+          rowServerId: targetServerId,
+          rowWorkspaceId: agent?.workspaceId,
+        })
       ) {
         navigateToAgent({ serverId: targetServerId, agentId: subagentId });
         return;
@@ -143,7 +163,7 @@ export const AgentTracks = memo(function AgentTracks({
     },
     [openSubagentTarget],
   );
-  const localSheetTabFor = useSubagentSheetTab(workspaceKey, tabId);
+  const localSheetTabFor = useSubagentSheetTab(workspace.key, tabId);
   // A child on another computer opens in that computer's workspace, never as a sheet here.
   const sheetTabFor = useCallback(
     (row: SubagentRow) =>
@@ -152,15 +172,12 @@ export const AgentTracks = memo(function AgentTracks({
   );
   const trackViewportRef = useRef<View | null>(null);
   const handleOpenChanges = useCallback(() => {
-    if (!workspaceKey) {
-      return;
-    }
     openComposerChanges({
       isCompact,
-      workspaceKey,
+      workspaceKey: workspace.key,
       preferences: openInSidePane,
     });
-  }, [isCompact, openInSidePane, workspaceKey]);
+  }, [isCompact, openInSidePane, workspace.key]);
 
   return (
     <ComposerTrackBar
@@ -170,9 +187,8 @@ export const AgentTracks = memo(function AgentTracks({
       onHeightChange={onHeightChange}
     >
       <ComputerControlPill serverId={serverId} agentId={agentId} />
-      {backgroundWorkCount > 0 ? (
-        <AutoRestartNotice model={backgroundModel} serverId={serverId} />
-      ) : null}
+      {hasBackgroundWork ? <AutoRestartNotice model={backgroundModel} serverId={serverId} /> : null}
+      <AgentHeartbeatsTrack serverId={serverId} agentId={agentId} />
       {parentAgentId ? (
         <ParentAgentPill
           serverId={serverId}
@@ -183,6 +199,7 @@ export const AgentTracks = memo(function AgentTracks({
       <AgentTaskList tasks={tasks} />
       <SubagentsTrack
         serverId={serverId}
+        workspaceId={workspaceId}
         rows={subagentRows}
         onOpenSubagent={handleOpenSubagent}
         onOpenProviderSubagent={handleOpenProviderSubagent}
@@ -190,6 +207,7 @@ export const AgentTracks = memo(function AgentTracks({
         onArchiveSubagent={archiveSubagent}
         onCloseSubagent={closeSubagent.close}
         isSubagentOpen={closeSubagent.isOpen}
+        onArchiveProviderSubagent={archiveProviderSubagent}
         onArchiveFinished={archiveFinishedSubagents.archiveFinished}
         archiveFinishedStatus={archiveFinishedSubagents.status}
         onDetachSubagent={canDetachSubagents ? detachSubagent : undefined}

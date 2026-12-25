@@ -67,7 +67,7 @@ const returnToSource: RunCloudFailoverReturn = async (deps) => {
   if (!source || !supported() || !session?.workspaces) return unavailable;
   const workspaces = [...session.workspaces.values()]
     .filter((workspace) => !workspace.archivingAt && !workspace.background)
-    .map((workspace) => ({ workspaceId: workspace.id, projectId: workspace.projectId }));
+    .flatMap(({ id, projectId }) => (projectId ? [{ workspaceId: id, projectId }] : []));
   const current = () =>
     deps.isCurrent() &&
     supported() &&

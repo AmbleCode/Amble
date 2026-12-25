@@ -4,6 +4,7 @@ import type { PrivatePreviewHost } from "./host.js";
 import type { PreviewRtcSessions } from "./rtc-sessions.js";
 import { PREVIEW_RTC_LOCAL_PATH } from "@getpaseo/protocol/preview-rtc";
 import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { isOwnerSocket } from "../../../server/owner-ipc.js";
 
 export const RTC_PREVIEW_PATH = PREVIEW_RTC_LOCAL_PATH;
 
@@ -33,6 +34,8 @@ export function mountRtcPreview(
     const secret = readEitherHeader(req.headers, "x-amble-rtc-secret");
     if (
       req.socket.remoteAddress !== undefined ||
+      // The owner pipe opens without a credential and this upgrade asks for none.
+      isOwnerSocket(req.socket) ||
       req.headers.origin !== undefined ||
       readEitherHeader(req.headers, "x-amble-server-id") !== identity.serverId ||
       readEitherHeader(req.headers, "x-amble-host-key") !== identity.daemonPublicKeyB64 ||

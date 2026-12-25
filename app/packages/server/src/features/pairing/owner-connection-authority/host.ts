@@ -46,8 +46,11 @@ export function connectHostAgentMessageAuthority(host: {
       read,
       workspaceActive: async (workspaceId) => {
         const workspace = await host.workspaces.get(workspaceId);
-        const project = workspace ? await host.projects.get(workspace.projectId) : null;
-        return !!workspace && !workspace.archivedAt && !!project && !project.archivedAt;
+        if (!workspace || workspace.archivedAt) return false;
+        // A projectless workspace has no project that could be archived.
+        if (workspace.projectId === null) return true;
+        const project = await host.projects.get(workspace.projectId);
+        return !!project && !project.archivedAt;
       },
       requirePrincipal,
       // Re-pairing a device revokes its old grant and strands every agent created under it.

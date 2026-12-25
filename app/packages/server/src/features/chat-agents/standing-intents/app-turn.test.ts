@@ -1,7 +1,4 @@
 // Creating and firing a standing intent from a Bot chat inside Amble.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
@@ -11,14 +8,15 @@ import { createStandingIntentHost } from "./host.js";
 import { createStandingIntentStore } from "./store.js";
 import { registerStandingIntentTools } from "./tool.js";
 import type { AmbleRegisterTool } from "../../agent-tools/amble-tool-metadata/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup() {
-  const directory = mkdtempSync(path.join(tmpdir(), "standing-intents-app-"));
+  const directory = createTempDirSync("standing-intents-app-", { cleanup: "manual" });
   dirs.push(directory);
   const host = createStandingIntentHost({ store: createStandingIntentStore({ directory }) });
   const call = (agentId: string, input: object) => {

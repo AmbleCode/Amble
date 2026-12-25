@@ -33,7 +33,11 @@ export const TERMINAL_WORKER_BUNDLE_NAME = "terminal-worker.mjs";
 const RUNTIME_MARKER = "paseo-terminal-worker-runtime.json";
 const TEMP_PREFIX = ".tmp-";
 // Copies this process is still writing, which pruning must leave alone.
+// The names each running copy writes to: its temporary directory and the one it is renamed to.
 const copiesInProgress = new Set<string>();
+// One set per running prune. A copy can start and finish while a prune is between two awaits, and
+// no worker record names it yet.
+const copiedDuringPrune = new Set<Set<string>>();
 // An Electron executable does not start on its own: it loads ICU data and V8 snapshots from its
 // own directory, so they are copied with it. Its DLLs are delay-loaded and unused run as node.
 const EXECUTABLE_COMPANIONS = ["icudtl.dat", "snapshot_blob.bin", "v8_context_snapshot.bin"];
@@ -208,7 +212,11 @@ export async function prepareTerminalWorkerRuntime(input: {
   // An interrupted copy left behind: no worker can be running from it.
   rmSync(directory, { recursive: true, force: true });
   const temporary = path.join(root, `${TEMP_PREFIX}${name}-${randomUUID()}`);
-  copiesInProgress.add(path.basename(temporary));
+  const written = [path.basename(temporary), name];
+  for (const copy of written) {
+    copiesInProgress.add(copy);
+    for (const copied of copiedDuringPrune) copied.add(copy);
+  }
   try {
     mkdirSync(temporary, { recursive: true });
     copyTree(
@@ -237,7 +245,7 @@ export async function prepareTerminalWorkerRuntime(input: {
       { cause: error },
     );
   } finally {
-    copiesInProgress.delete(path.basename(temporary));
+    for (const copy of written) copiesInProgress.delete(copy);
   }
   return entry;
 }
@@ -310,6 +318,19 @@ export interface PruneTerminalWorkerRuntimesResult {
 export async function pruneTerminalWorkerRuntimes(
   paseoHome: string,
 ): Promise<PruneTerminalWorkerRuntimesResult> {
+  const copied = new Set(copiesInProgress);
+  copiedDuringPrune.add(copied);
+  try {
+    return await pruneUnusedRuntimes(paseoHome, copied);
+  } finally {
+    copiedDuringPrune.delete(copied);
+  }
+}
+
+async function pruneUnusedRuntimes(
+  paseoHome: string,
+  copied: ReadonlySet<string>,
+): Promise<PruneTerminalWorkerRuntimesResult> {
   const result: PruneTerminalWorkerRuntimesResult = { removed: [], failed: [] };
   const root = terminalWorkerDirectory(paseoHome);
   const files = await listTerminalWorkerRecords(paseoHome);
@@ -326,7 +347,7 @@ export async function pruneTerminalWorkerRuntimes(
     throw error;
   }
   for (const name of names) {
-    if (inUse.has(name) || copiesInProgress.has(name)) continue;
+    if (inUse.has(name) || copied.has(name)) continue;
     const directory = path.join(root, name);
     // A temporary copy can be renamed into place after it was listed, so look for it again.
     const required = name.startsWith(TEMP_PREFIX)
