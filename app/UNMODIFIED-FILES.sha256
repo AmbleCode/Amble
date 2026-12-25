@@ -2874,10 +2874,7 @@ ef3a01a426c5ab63dd1075e39d91240d6fb4ecf003318ec8e9ad245c3ad7e76f  app/packages/w
 9cd5cfb70a70eb54eeaf96d1d5f654784607576e6eceda92be8c449d2adb674c  app/packages/workflows/tsconfig.json
 ca71509c01b426d60045f61560c5465f52df0c37e590879dc297f551997a3bae  app/packages/workflows/tsconfig.typecheck.json
 e77d2c0f151a3b9b3c82a2cc4d52d9b9038c240b665c1b7d142def34a0d2be34  app/patches/@gorhom+bottom-sheet+5.2.14.patch
-ac354686e99cf350ddd6c04379c9978a0a573ab735eff478058213ce669bb714  app/patches/@gorhom+portal+1.0.14.patch
 a52a31a2bb6271c3d6c3df29ad5f9f58814a4d10029dfe6d3d093ac0a5b13216  app/patches/@opencode-ai+sdk+1.14.46.patch
-fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/node-pty+1.2.0-beta.15.patch
-11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
 2983dd0408221dad7c23bce0e0b9af0b5fb880aec994bcfc08eab194ad09bf8d  app/patches/react-native-reanimated+4.5.5.patch
 c5698ab7afdf3fa8ffb58073287499b772741db502f563df7f3f174229ab4cb8  app/plugin-examples/buttons/screenshots/actions.png
 83ccd36c78cda0932c38ff55f17bec9af400311ea5e768ad981db6526e3e394d  app/plugin-examples/buttons/screenshots/compact.png

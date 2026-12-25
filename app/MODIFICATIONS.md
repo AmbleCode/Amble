@@ -4247,10 +4247,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/workflows/test/compilers.test.ts`
 - `packages/workflows/test/engine-acme.test.ts`
 - `packages/workflows/test/ir-and-expressions.test.ts`
+- `patches/@gorhom+portal+1.0.14.patch`
 - `patches/@legendapp+list+3.7.1.patch`
 - `patches/@mattermost+react-native-paste-input+2.0.1.patch`
 - `patches/app-builder-lib+26.18.0.patch`
 - `patches/expo-modules-core+57.0.23.patch`
+- `patches/node-pty+1.2.0-beta.15.patch`
+- `patches/react-dom+19.2.3.patch`
 - `patches/react-native+0.86.3.patch`
 - `patches/react-native-draggable-flatlist+4.0.3.patch`
 - `patches/react-native-gesture-handler+2.32.0.patch`
