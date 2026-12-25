@@ -37,6 +37,7 @@ test("Nearby v1 constructs the effective 2048-bit group with g=2 and SHA-512", a
   expect(salt).toHaveBeenCalledOnce();
 });
 
+// The context string below is an opaque test input that keeps the captured bytes valid.
 // Captured from git show 2cfe825b8:app/packages/relay/src/nearby-pairing.ts,
 // byte-identical to v0.1.6 source 62f375566. Only salt and a/b are fixed;
 // hashing, arithmetic, evidence generation and verification use the real library.
@@ -171,7 +172,7 @@ test.each(["wrong hash", "hash failure"])("fails closed on first use: %s", async
   expect(privateValue).not.toHaveBeenCalled();
 });
 
-const context = "amble-owner-nearby-v1/host/pin/permissions";
+const context = "lyre-owner-nearby-v1/host/pin/permissions";
 test("SRP verifies the code and host context in both directions without sending the code", async () => {
   const server = await startNearbyServer(context, await createNearbyVerifier(context, "123456"));
   const client = await startNearbyClient(context, "123456", server.salt, server.B);

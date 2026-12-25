@@ -38,8 +38,6 @@ export function desktopAppCandidates(input: {
     return [
       path.win32.join(programs, "Amble", "Amble.exe"),
       path.win32.join(programs, name, "Amble.exe"),
-      path.win32.join(programs, "Amble", "Amble.exe"),
-      path.win32.join(programs, name, "Amble.exe"),
       path.win32.join(programs, name, `${name}.exe`),
     ];
   }

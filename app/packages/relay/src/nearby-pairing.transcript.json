@@ -2,7 +2,7 @@
   "baseline": "2cfe825b8edb2e5b2ab480d3bc0704b87c18afcc",
   "previousRelease": "62f37556615b42c100fa5efb11812acea1cfdbdb",
   "sourceSha256": "8dbc8f2def5bebdaac218541d339249fbbe6ed67a9289f5d754b769248018879",
-  "context": "amble-owner-nearby-v1/host/pin/permissions",
+  "context": "lyre-owner-nearby-v1/host/pin/permissions",
   "code": "123456",
   "salt": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "a": "123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",

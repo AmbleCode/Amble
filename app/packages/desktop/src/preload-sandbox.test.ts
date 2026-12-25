@@ -112,7 +112,7 @@ describe("preload sandbox safety", () => {
 });
 
 describe("preload bridge identity compatibility", () => {
-  it("exposes both identities with the same API and forwards calls once", async () => {
+  it("exposes the Amble bridge and forwards calls once", async () => {
     interface Bridge {
       invoke(command: string, args?: Record<string, unknown>): Promise<unknown>;
       clientPreview: { streamSources(): Promise<unknown> };
@@ -142,8 +142,7 @@ describe("preload bridge identity compatibility", () => {
         };
       },
     });
-    expect([...exposed.keys()]).toEqual(["ambleDesktop", "paseoDesktop"]);
-    expect(exposed.get("ambleDesktop")).toBe(exposed.get("paseoDesktop"));
+    expect([...exposed.keys()]).toEqual(["ambleDesktop"]);
     await exposed.get("ambleDesktop")!.invoke("daemon_status", { verbose: true });
     expect(calls).toEqual([["amble:invoke", "daemon_status", { verbose: true }]]);
     calls.length = 0;

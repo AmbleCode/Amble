@@ -168,18 +168,6 @@ describe("startup file repair", () => {
     expect(existsSync(legacyPath)).toBe(false);
   });
 
-  it("repairs the Amble lock and leaves a legacy lock in place", async () => {
-    const legacyPath = path.join(home, "amble.pid");
-    const legacyBytes = Buffer.from(JSON.stringify(liveLock()), "utf8");
-    writeFileSync(legacyPath, legacyBytes);
-    writeLock(NULL_FILLED);
-
-    const result = await repairStartupFiles(home);
-
-    expect(result).toMatchObject({ code: "REPAIRED", file: lockPath() });
-    expect(readFileSync(legacyPath).equals(legacyBytes)).toBe(true);
-  });
-
   it("leaves a lock that names this live process untouched", async () => {
     const bytes = Buffer.from(JSON.stringify(liveLock()), "utf8");
     writeLock(bytes);

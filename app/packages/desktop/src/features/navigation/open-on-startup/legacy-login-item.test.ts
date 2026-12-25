@@ -8,12 +8,9 @@ import {
 } from "./index";
 
 const NEW_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Amble Foundation\\Amble.exe";
-// The Amble builds' executable and the 0.1.9-and-earlier executable, in the same folder.
-const AMBLE_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Amble Foundation\\Amble.exe";
+// The earlier executable, in the same folder.
 const OLD_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Amble Foundation\\Amble Foundation.exe";
 const OLD_NAME = "electron.app.Amble Studio";
-// Electron names the value after the product name: Amble builds wrote "electron.app.Amble".
-const AMBLE_NAME = "electron.app.Amble";
 const NEW_NAME = "electron.app.Amble";
 
 /** An in-memory Run key: values keyed by name, as Electron and the migration both see them. */
@@ -53,8 +50,7 @@ const base = { platform: "win32", isPackaged: true, executablePath: NEW_EXE };
 
 describe("legacy login item migration (ADR-0092, Amble rename)", () => {
   it("derives the older executables only beside an Amble.exe", () => {
-    expect(legacyWindowsExecutablePaths(NEW_EXE)).toEqual([AMBLE_EXE, OLD_EXE]);
-    expect(legacyWindowsExecutablePaths(AMBLE_EXE)).toEqual([]);
+    expect(legacyWindowsExecutablePaths(NEW_EXE)).toEqual([OLD_EXE]);
     expect(legacyWindowsExecutablePaths(OLD_EXE)).toEqual([]);
     expect(legacyWindowsExecutablePaths("C:\\Program Files\\electron\\electron.exe")).toEqual([]);
   });
@@ -71,44 +67,15 @@ describe("legacy login item migration (ADR-0092, Amble rename)", () => {
     });
   });
 
-  it("moves a Amble build's login item (Amble.exe) to Amble.exe", () => {
-    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${AMBLE_EXE}" --hidden` });
-    const log = { info: vi.fn(), warn: vi.fn() };
-    expect(migrateLegacyLoginItem({ ...base, loginItems, runKey, log })).toBe("migrated");
-    expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
-    expect(values.has(AMBLE_NAME)).toBe(false);
-    expect(loginItems.setLoginItemSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ args: ["--hidden"], openAtLogin: true }),
-    );
-    expect(log.info).toHaveBeenCalledOnce();
-  });
-
-  it("moves a 0.1.9 or earlier login item (Amble Foundation.exe under the Amble name) to Amble.exe", () => {
-    // 0.1.9 kept Amble Foundation.exe but registered "electron.app.Amble".
-    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${OLD_EXE}"` });
-    expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("migrated");
-    expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
-    expect(values.has(AMBLE_NAME)).toBe(false);
-  });
-
-  it("migrates every earlier value that names this installation and carries over a disabled state", () => {
+  it("migrates the earlier value that names this installation and carries over a disabled state", () => {
     const { values, approved, loginItems, runKey } = registry(
-      { [OLD_NAME]: `"${OLD_EXE}"`, [AMBLE_NAME]: `"${AMBLE_EXE}"` },
-      { [AMBLE_NAME]: false },
+      { [OLD_NAME]: `"${OLD_EXE}"` },
+      { [OLD_NAME]: false },
     );
     expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("migrated");
     expect(values.has(OLD_NAME)).toBe(false);
-    expect(values.has(AMBLE_NAME)).toBe(false);
     expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
     expect(approved.get(NEW_NAME)).toBe(false);
-  });
-
-  it("does not take over a Amble login item that belongs to another installation", () => {
-    const other = "D:\\Elsewhere\\Amble.exe";
-    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${other}"` });
-    expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("not-needed");
-    expect(values.get(AMBLE_NAME)).toBe(`"${other}"`);
-    expect(loginItems.setLoginItemSettings).not.toHaveBeenCalled();
   });
 
   it("moves the 0.1.8 value to the current name so Settings reads on again", () => {

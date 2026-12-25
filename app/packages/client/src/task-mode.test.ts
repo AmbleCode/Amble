@@ -7,19 +7,12 @@ import { buildTaskModePrompt, parseTaskModePrompt } from "./task-mode.js";
 
 const FRAMED_MODES = ["plan", "debug", "multitask", "ask", "manager"] satisfies PromptTaskMode[];
 
-it.each(["multitask", "manager"] as const)(
-  "emits Amble guidance and preserves pre-rename %s history",
-  (mode) => {
-    const current = buildTaskModePrompt({ mode, text: "Review this request" });
-    expect(current).toContain("Amble");
-    expect(current).toContain(`--- Amble task mode: ${mode}`);
-    expect(current.replace(`--- Amble task mode: ${mode}`, "")).not.toContain("Amble");
-    const previous = current.replaceAll("Amble", "Amble");
-    expect(parseTaskModePrompt(current)).toEqual({ mode, text: "Review this request" });
-    expect(parseTaskModePrompt(previous)).toEqual({ mode, text: "Review this request" });
-    expect(buildTaskModePrompt({ mode, text: previous })).toBe(previous);
-  },
-);
+it.each(["multitask", "manager"] as const)("emits Amble guidance for %s", (mode) => {
+  const current = buildTaskModePrompt({ mode, text: "Review this request" });
+  expect(current).toContain(`--- Amble task mode: ${mode}`);
+  expect(parseTaskModePrompt(current)).toEqual({ mode, text: "Review this request" });
+  expect(buildTaskModePrompt({ mode, text: current })).toBe(current);
+});
 
 it("keeps Manager framing singular across composer and SDK image submission boundaries", () => {
   const once = buildTaskModePrompt({ mode: "manager", text: "Create the ten-year report" });

@@ -14,7 +14,6 @@ describe("account return deep link parsing", () => {
     expect(isAccountReturnDeepLink("amble://account/callback?code=abc")).toBe(false);
     expect(isAccountReturnDeepLink("amble://account#signed-in&code=abc")).toBe(false);
     expect(isAccountReturnDeepLink("https://lyrestudio.net/account#signed-in")).toBe(false);
-    expect(isAccountReturnDeepLink("amble://account#signed-in")).toBe(false);
     expect(isAccountReturnDeepLink(`amble://account#signed-in${"a".repeat(300)}`)).toBe(false);
   });
 

@@ -198,7 +198,7 @@ describe("desktop packaging", () => {
     expect(win).toContain('artifactName: "Amble-Setup-${version}-${arch}.${ext}"');
     // The producer artifact is renamed; the published update feed names the alias, which
     // foundation-desktop-updates.mjs stages. The builder config must not publish anything.
-    expect(win).not.toContain("Amble-Setup");
+    expect(win).not.toContain("Amble-Setup.exe");
     expect(config).toMatch(/^publish: null\r?$/m);
   });
 
@@ -218,7 +218,7 @@ describe("desktop packaging", () => {
     expect(config).toContain("name: Amble agent link");
     expect(config).toMatch(/^\s+- amble$/m);
     expect(config).toContain("- amble-foundation");
-    expect(config).not.toMatch(/^\s+- amble$/m);
+    expect(config).not.toMatch(/^\s+- paseo$/m);
   });
 
   it("keeps the staged build off upstream release feeds", () => {

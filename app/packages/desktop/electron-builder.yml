@@ -10,11 +10,9 @@ appId: net.lyrestudio.lyre.desktop
 productName: Amble
 beforePack: ./scripts/before-pack.js
 protocols:
-  # Not claiming `amble`: that scheme belongs to a separately installed application.
+  # Not claiming `paseo`: that scheme belongs to a separately installed application.
   - name: Amble agent link
     schemes:
-      - amble
-      - amble-foundation
       - amble
       - amble-foundation
 afterPack: ./scripts/after-pack.js
@@ -270,8 +268,6 @@ mac:
       to: native-screen-guard
     - from: bin/amble
       to: bin/amble
-    - from: bin/amble
-      to: bin/amble
     - from: assets/icon.png
       to: icon.png
   target:
@@ -301,8 +297,6 @@ linux:
   extraResources:
     - from: toolchain/native-portal/runtime
       to: native-portal
-    - from: bin/amble
-      to: bin/amble
     - from: bin/amble
       to: bin/amble
     - from: assets/icon.png
@@ -347,8 +341,6 @@ win:
         - Chromium-LICENSE.txt
         - SuperFastHash-LICENSE.txt
         - vdd-build.json
-    - from: bin/amble.cmd
-      to: bin/amble.cmd
     - from: bin/amble.cmd
       to: bin/amble.cmd
   target:
