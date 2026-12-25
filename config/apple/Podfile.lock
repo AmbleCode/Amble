@@ -3412,7 +3412,7 @@ SPEC CHECKSUMS:
   ExpoLocalAuthentication: 1e4aef156a3a1f953f8278b8d8309f6118919640
   ExpoLocalization: f204d4ca963bfcea932068a978247878f664f5a4
   ExpoLogBox: 1e498d9b63edb2895cacad690bd1848c0546cf01
-  ExpoModulesCore: f0ff77187c4779c5855f5cd6659da80b7f9e047a
+  ExpoModulesCore: 74e17582738ac9800be82d5f49756824627a01cb
   ExpoModulesJSI: b767422763350d2b248fb218f71bbb286fd2ee77
   ExpoModulesWorklets: 22d1898cfa60b815ffc7421c775e2e6a1bd8dc82
   ExpoModulesWorkletsAdapter: b0853a7fa07c0678247c5976885bea55ab978383
