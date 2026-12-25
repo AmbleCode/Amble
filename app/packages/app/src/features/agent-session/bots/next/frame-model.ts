@@ -26,11 +26,10 @@ export interface FrameTab {
   view: SharedView;
 }
 
-/** Bots, Chats and Needs you. Account is declined: Bots settings stays in the list's footer. */
+/** Bots and Chats. Needs you is no tab: Bots shows what waits, and its Review row opens the screen. */
 export const FRAME_TABS: readonly FrameTab[] = [
   { name: "(bots)", label: "Bots", view: "bots" },
   { name: "(conversations)", label: "Chats", view: "conversations" },
-  { name: "(notifications)", label: "Needs you", view: "notifications" },
 ];
 
 /** What the frame does when a shared screen goes somewhere. */
@@ -93,8 +92,11 @@ export function newChatIsOpen(stack: readonly SharedLocation[]): boolean {
 }
 
 const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
-/** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
-const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
+/**
+ * The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`,
+ * and the tab it used to be keeps working as `notifications`.
+ */
+const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you", "notifications"]);
 
 /** A chat a shared screen asked for: a team chat's room, a Bot's chat, or a chat by its own id. */
 function conversationRoute(params: SharedLocation["params"]): FrameRoute | null {
