@@ -180,7 +180,10 @@ describe("New Bot's computer", () => {
       .element(page.getByText("Update Amble on this computer to use Bots."))
       .toBeVisible();
     await expect.element(page.getByText("Offline", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: /^Old server/ }).click({ force: true });
+    await page
+      .getByRole("option", { name: /^Old server/ })
+      .or(page.getByRole("button", { name: /^Old server/ }))
+      .click({ force: true });
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
     await page.getByRole("button", { name: "Laptop" }).click();
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Laptop");
@@ -199,7 +202,13 @@ describe("New Bot's computer", () => {
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
     await expect.element(page.getByText("Chats, files and schedules stay here.")).toBeVisible();
     await page.getByTestId("bots-new-bot-computer").click();
-    await expect.element(page.getByRole("button", { name: "Desk PC", exact: true })).toBeVisible();
+    await expect
+      .element(
+        page
+          .getByRole("option", { name: "Desk PC", exact: true })
+          .or(page.getByRole("button", { name: "Desk PC", exact: true })),
+      )
+      .toBeVisible();
   });
 
   it("keeps Create off only until a name is typed, and makes the Bot on the default", async () => {

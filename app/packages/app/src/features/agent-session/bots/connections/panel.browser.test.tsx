@@ -205,7 +205,10 @@ test.each([false, true])(
       await page
         .getByRole("button", { name: "Registered server (Choose a server)", exact: true })
         .click();
-      await page.getByRole("button", { name: "mail", exact: true }).click();
+      await page
+        .getByRole("option", { name: "mail", exact: true })
+        .or(page.getByRole("button", { name: "mail", exact: true }))
+        .click();
       if (!sourcesSupported) {
         expect(
           container.querySelector('[role="switch"][aria-label="Enable resource Reviewed inbox"]'),
@@ -290,7 +293,10 @@ test("Responsibilities opens the in-panel conversation and ignores retained hidd
   try {
     await render(true);
     await page.getByRole("button", { name: "Conversation (Conversation A)", exact: true }).click();
-    await page.getByRole("button", { name: "Conversation B", exact: true }).click();
+    await page
+      .getByRole("option", { name: "Conversation B", exact: true })
+      .or(page.getByRole("button", { name: "Conversation B", exact: true }))
+      .click();
     await page.getByRole("button", { name: "Responsibilities", exact: true }).click();
     expect(onResponsibilities).toHaveBeenCalledExactlyOnceWith({
       dotId: f.dot.id,
@@ -682,7 +688,10 @@ test("retains independent Enabled and Ask first decisions using real switches", 
     await page
       .getByRole("button", { name: "Registered server (Choose a server)", exact: true })
       .click();
-    await page.getByRole("button", { name: "mail", exact: true }).click();
+    await page
+      .getByRole("option", { name: "mail", exact: true })
+      .or(page.getByRole("button", { name: "mail", exact: true }))
+      .click();
     const ask = page.getByRole("switch", { name: "Ask first for lookup", exact: true });
     await expect.element(ask).toHaveAttribute("aria-checked", "true");
     await ask.click();
@@ -749,7 +758,10 @@ test("reports unsupported native sessions explicitly and cannot enable or discov
     await page
       .getByRole("button", { name: "Registered server (Choose a server)", exact: true })
       .click();
-    await page.getByRole("button", { name: "mail", exact: true }).click();
+    await page
+      .getByRole("option", { name: "mail", exact: true })
+      .or(page.getByRole("button", { name: "mail", exact: true }))
+      .click();
     await expect
       .element(page.getByRole("button", { name: "Discover / refresh tools", exact: true }))
       .toBeDisabled();

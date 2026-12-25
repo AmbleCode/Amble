@@ -88,6 +88,9 @@ async function render(change: Partial<DesktopKeyboardToolsProps> = {}) {
   );
 }
 async function press(name: string) {
+  // A compact sheet mounts its body after the press that opens it, as it does in the app, so wait
+  // for the control instead of reading it once.
+  await expect.element(page.getByRole("button", { name, exact: true })).toBeInTheDocument();
   const button = page.getByRole("button", { name, exact: true }).element() as HTMLElement;
   await act(async () => button.click());
 }

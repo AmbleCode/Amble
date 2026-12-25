@@ -440,7 +440,10 @@ test("changing the pair discards pending results", async () => {
   render(<TwoMachineAcceptancePanel primaryServerId="mac" onClose={closePanel} />);
   await expect.element(page.getByText("1 of 2 checked", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Computer A", exact: true }).click();
-  await page.getByRole("button", { name: "Fixture Windows", exact: true }).click();
+  await page
+    .getByRole("option", { name: "Fixture Windows", exact: true })
+    .or(page.getByRole("button", { name: "Fixture Windows", exact: true }))
+    .click();
   finish();
   await expect
     .element(page.getByText("Choose two different computers.", { exact: true }))

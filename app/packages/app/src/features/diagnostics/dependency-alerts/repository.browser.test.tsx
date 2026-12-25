@@ -151,7 +151,10 @@ test("retains the edited repair draft across Owner denial without reading or app
   expect(fixture.client.getDependencyAlerts).not.toHaveBeenCalled();
   const refresh = page.getByRole("button", { name: "Refresh alerts", exact: true });
   await refresh.click();
-  await page.getByRole("button", { name: "Alert 42: example-package, High", exact: true }).click();
+  await page
+    .getByRole("option", { name: "Alert 42: example-package, High", exact: true })
+    .or(page.getByRole("button", { name: "Alert 42: example-package, High", exact: true }))
+    .click();
   await page.getByRole("button", { name: "Prepare repair draft", exact: true }).click();
   const editor = page.getByRole("textbox", { name: "Dependency repair draft", exact: true });
   await editor.fill("Keep my edited repair draft through permission changes.");
