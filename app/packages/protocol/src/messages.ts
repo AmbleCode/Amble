@@ -3405,6 +3405,12 @@ export const PluginUpdateSelectionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("npm"), version: z.string().min(1) }),
 ]);
 export type PluginUpdateSelection = z.infer<typeof PluginUpdateSelectionSchema>;
+export const PluginInstallPreviewRequestSchema = z.object({
+  type: z.literal("plugin.source.install.preview.request"),
+  requestId: z.string(),
+  source: z.string().min(1),
+  ref: z.string().min(1).optional(),
+});
 export const PluginUpdatePreviewRequestSchema = z.object({
   type: z.literal("plugin.source.update.preview.request"),
   requestId: z.string(),
@@ -6147,6 +6153,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PluginRegistryListRequestSchema,
   PluginRegistryGetRequestSchema,
   PluginSourceUpdateRequestSchema,
+  PluginInstallPreviewRequestSchema,
   PluginUpdatePreviewRequestSchema,
   PluginUpdateApplyRequestSchema,
   PluginReloadRequestSchema,
@@ -7551,6 +7558,8 @@ export const ServerInfoStatusPayloadSchema = z
         pluginAddonDownload: z.boolean().optional(),
         // COMPAT(pluginSourceUpdates): added in v0.8.0; remove gate after 2027-03-16 once daemon floor supports reviewed updates.
         pluginSourceUpdates: z.boolean().optional(),
+        // Amble 0.2.9: hosts that can preview a Git or npm plugin before it is installed.
+        pluginInstallPreview: z.boolean().optional(),
         // COMPAT(pluginTrustedUpdates): added in v0.2.5; remove gate after 2027-12-06.
         pluginTrustedUpdates: z.boolean().optional(),
         // COMPAT(integrationsConnections): added in v0.9.7; remove gate after
@@ -11813,6 +11822,21 @@ export const PluginUpdatePreviewSchema = z.object({
   error: z.string().optional(),
 });
 export type PluginUpdatePreview = z.infer<typeof PluginUpdatePreviewSchema>;
+export const PluginInstallPreviewSchema = z.object({
+  id: PluginIdSchema,
+  name: z.string().optional(),
+  description: z.string().optional(),
+  kind: z.enum(["git", "npm", "directory"]),
+  /** Git commit or npm version to pass back so the install gets exactly what was shown. */
+  pin: z.string().optional(),
+  build: z.array(z.array(z.string())),
+  alreadyConfigured: z.boolean(),
+});
+export type PluginInstallPreview = z.infer<typeof PluginInstallPreviewSchema>;
+export const PluginInstallPreviewResponseSchema = z.object({
+  type: z.literal("plugin.source.install.preview.response"),
+  payload: z.object({ requestId: z.string(), preview: PluginInstallPreviewSchema }),
+});
 export const PluginUpdateResultSchema = z.object({
   id: PluginIdSchema,
   outcome: z.enum(["updated", "error"]),
@@ -12202,6 +12226,7 @@ type SessionOutboundMessageOptions = [
   typeof PluginRegistryListResponseSchema,
   typeof PluginRegistryGetResponseSchema,
   typeof PluginSourceUpdateResponseSchema,
+  typeof PluginInstallPreviewResponseSchema,
   typeof PluginUpdatePreviewResponseSchema,
   typeof PluginUpdateApplyResponseSchema,
   typeof PluginReloadResponseSchema,
@@ -12909,6 +12934,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   PluginRegistryListResponseSchema,
   PluginRegistryGetResponseSchema,
   PluginSourceUpdateResponseSchema,
+  PluginInstallPreviewResponseSchema,
   PluginUpdatePreviewResponseSchema,
   PluginUpdateApplyResponseSchema,
   PluginReloadResponseSchema,

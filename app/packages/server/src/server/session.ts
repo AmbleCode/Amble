@@ -1124,6 +1124,10 @@ export interface SessionOptions {
       pluginId?: string;
       target?: import("@getpaseo/protocol/messages").PluginUpdateSelection;
     }): Promise<import("@getpaseo/protocol/messages").PluginUpdatePreview[]>;
+    previewInstall(input: {
+      source: string;
+      ref?: string;
+    }): Promise<import("@getpaseo/protocol/messages").PluginInstallPreview>;
     applyUpdates(
       proposals: import("@getpaseo/protocol/messages").PluginUpdateProposal[],
     ): Promise<import("@getpaseo/protocol/messages").PluginUpdateResult[]>;
@@ -8217,6 +8221,18 @@ export class Session {
         });
         return undefined;
       });
+    }
+    if (msg.type === "plugin.source.install.preview.request") {
+      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
+      return this.pluginRuntime
+        .previewInstall({ source: msg.source, ref: msg.ref })
+        .then((preview) => {
+          this.emit({
+            type: "plugin.source.install.preview.response",
+            payload: { requestId: msg.requestId, preview },
+          });
+          return undefined;
+        });
     }
     if (msg.type === "plugin.source.update.preview.request") {
       if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
