@@ -3,9 +3,14 @@ import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { GestureDetector } from "react-native-gesture-handler";
-import { ChevronDown, ChevronRight, MoreVertical, Pencil, Ungroup } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Pencil from "lucide-react-native/icons/pencil";
+import Ungroup from "lucide-react-native/icons/ungroup";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
+import { bySizing } from "@/components/ui/control-geometry";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb as platformIsWeb, isNative as platformIsNative } from "@/constants/platform";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
@@ -237,7 +242,7 @@ const styles = StyleSheet.create((theme) => ({
   rowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: { xs: 14, md: theme.spacing[2] },
+    gap: bySizing({ touch: 14, pointer: theme.spacing[2] }),
     flex: 1,
     minWidth: 0,
   },

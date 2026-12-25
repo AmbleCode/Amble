@@ -51,7 +51,6 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));
@@ -693,7 +692,7 @@ describe("ServiceConnectionsPage", () => {
     ["ready", "not_connected", null, "action", "serviceConnections.actions.continueWith"],
     ["waiting", "not_connected", "waiting", "action", "serviceConnections.actions.openSignIn"],
     ["failed", "not_connected", "failed", "action", "serviceConnections.actions.continueWith"],
-    ["expired", "needs_reauth", null, "action", "serviceConnections.actions.continueWith"],
+    ["expired", "needs_reauth", null, "action", "serviceConnections.actions.reconnect"],
     ["connected", "connected", null, "disconnect", "serviceConnections.actions.disconnect"],
   ] as const)("the sign-in card when %s", (_name, status, kind, action, label) => {
     fixture.connections = [

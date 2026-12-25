@@ -15,6 +15,8 @@ export interface CommunityPlugin {
   url: string;
   name: string;
   description?: string;
+  /** The manifest's PNG, at the pinned commit. */
+  icon?: string;
   /** GitHub's SPDX id; absent when the repository declares none. */
   license?: string;
   /** The default branch's commit when listed. Installs pin it. */
@@ -49,6 +51,14 @@ function listable(license: string | undefined): boolean {
   return !license || ["mit", "apache-2.0", "noassertion"].includes(license.toLowerCase());
 }
 
+// The same rule as the manifest schema: a relative PNG path that stays inside the repository.
+function iconUrl(repository: string, commit: string, icon: unknown): string | undefined {
+  if (typeof icon !== "string" || !/\.png$/i.test(icon) || /[\\:?#]/.test(icon)) return undefined;
+  const parts = icon.split("/");
+  if (parts.some((part) => part === "" || part === "..")) return undefined;
+  return `${RAW}/${repository}/${commit}/${parts.map(encodeURIComponent).join("/")}`;
+}
+
 async function describe(fetcher: Fetch, item: SearchItem): Promise<CommunityPlugin | null> {
   const license = item.license?.spdx_id ?? undefined;
   if (item.archived || item.fork || !listable(license)) return null;
@@ -65,6 +75,7 @@ async function describe(fetcher: Fetch, item: SearchItem): Promise<CommunityPlug
     id?: unknown;
     name?: unknown;
     description?: unknown;
+    icon?: unknown;
   } | null;
   if (!manifest || !PluginIdSchema.safeParse(manifest.id).success) return null;
   const text = (value: unknown) => (typeof value === "string" && value.trim()) || undefined;
@@ -73,6 +84,7 @@ async function describe(fetcher: Fetch, item: SearchItem): Promise<CommunityPlug
     url: item.html_url,
     name: text(manifest.name) ?? String(manifest.id),
     description: text(manifest.description) ?? text(item.description),
+    icon: iconUrl(item.full_name, commit, manifest.icon),
     license: license?.toLowerCase() === "noassertion" ? undefined : license,
     commit,
     official: item.owner.login === "AmbleCode",

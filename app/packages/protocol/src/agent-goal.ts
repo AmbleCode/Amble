@@ -45,6 +45,22 @@ export const AgentGoalModeChangeSchema = z.object({
   expectedMode: PromptTaskModeSchema,
   mode: PromptTaskModeSchema,
 });
+/**
+ * Edit a goal's objective in place. The goal's identity and the objective the editor read must
+ * still match, so a concurrent change is refused instead of overwritten. It never starts a turn.
+ */
+export const AgentGoalEditSchema = z.object({
+  threadId: z.string().min(1).max(128),
+  goalId: z.string().min(1).max(128),
+  expectedObjective: z.string().min(1).max(8000),
+  objective: z
+    .string()
+    .min(1)
+    .max(8000)
+    .refine((value) => value.trim().length > 0 && Array.from(value.trim()).length <= 4000),
+});
+export type AgentGoalEdit = z.infer<typeof AgentGoalEditSchema>;
+
 export type AgentGoalModeChange = z.infer<typeof AgentGoalModeChangeSchema>;
 
 export type AgentGoal = z.infer<typeof AgentGoalSchema>;

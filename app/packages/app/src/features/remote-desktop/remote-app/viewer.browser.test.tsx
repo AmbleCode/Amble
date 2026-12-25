@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -26,9 +26,6 @@ vi.mock("expo-router", () => ({
 vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
   useKeyboardShortcutOverrides: () => ({ overrides: {} }),
 }));
-vi.mock("@/keyboard/keyboard-action-dispatcher-context", () => ({
-  useKeyboardActionDispatcher: () => ({ dispatch: vi.fn(() => false) }),
-}));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
   getLastWorkspaceSelection: () => null,
   useActiveWorkspaceSelection: () => null,
@@ -40,9 +37,11 @@ function ShortcutSubscriber() {
   useKeyboardShortcuts({
     enabled: true,
     isMobile: false,
-    isWorkspaceFocusModeEnabled: false,
-    toggleAgentList: () => {},
-    exitFocusMode: () => {},
+    badgeModifierKey: null,
+    claimKeyDown: () => false,
+    keyUp: () => {},
+    blur: () => {},
+    handled: () => {},
   });
   return null;
 }
@@ -119,10 +118,9 @@ vi.mock("react-native-unistyles", async () => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 const testContainers = new Set<HTMLDivElement>();
-const testRoots = new Set<ReturnType<typeof createRoot>>();
+const testRoots = new Set<ReturnType<typeof createRegistriesRoot>>();
 
 afterEach(async () => {
   for (const root of testRoots) await act(async () => root.unmount());
@@ -265,7 +263,7 @@ async function render(element: React.ReactElement) {
   const container = document.createElement("div");
   testContainers.add(container);
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   testRoots.add(root);
   await act(async () => {
     root.render(element);

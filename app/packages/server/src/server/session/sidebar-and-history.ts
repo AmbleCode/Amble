@@ -2,6 +2,7 @@ import { USAGE_HISTORY_READ_FAILED } from "@getpaseo/protocol/usage-history";
 import { readComputerStats } from "../../features/diagnostics/computer-stats/index.js";
 import { readReplyCosts } from "../../features/work-tracking/reply-costs/index.js";
 import { readUsageHistorySummary } from "../../features/work-tracking/usage-history/index.js";
+import type { SavedAgent } from "../../features/work-tracking/usage-history/server/agentDirectory.js";
 import { runGitHistory } from "../../features/workspaces/git-history/index.js";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
 
@@ -26,6 +27,8 @@ export async function handleSidebarAndHistoryRequest(
   msg: Request,
   host: {
     paseoHome: string;
+    /** Saved agents, so usage history can say which agent used what. */
+    listAgents(): Promise<SavedAgent[]>;
     emit(message: SessionOutboundMessage): void;
     workspaceDirectories(): Promise<readonly string[]>;
   },
@@ -62,13 +65,17 @@ export async function handleSidebarAndHistoryRequest(
   }
   if (msg.type === "usage.history.get.request") {
     try {
-      const summary = await readUsageHistorySummary(host.paseoHome, {
-        since: msg.since,
-        until: msg.until,
-        resolution: msg.resolution,
-        timeZone: msg.timeZone,
-        ...(msg.refresh === undefined ? {} : { refresh: msg.refresh }),
-      });
+      const summary = await readUsageHistorySummary(
+        host.paseoHome,
+        {
+          since: msg.since,
+          until: msg.until,
+          resolution: msg.resolution,
+          timeZone: msg.timeZone,
+          ...(msg.refresh === undefined ? {} : { refresh: msg.refresh }),
+        },
+        () => host.listAgents(),
+      );
       host.emit({
         type: "usage.history.get.response",
         payload: { requestId, summary, error: null },

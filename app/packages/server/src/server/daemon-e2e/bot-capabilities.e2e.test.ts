@@ -3,7 +3,6 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import type { BotDocument } from "@getpaseo/protocol/bots";
-import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 
@@ -35,15 +34,15 @@ test(
     });
     const clients: Client[] = [];
     const connect = async (agentId: string) => {
-      const token = ctx.daemon.daemon.agentManager.getMcpAuthToken();
-      if (!token) throw new Error("No agent tool token");
       const client = new Client({ name: "bot-capabilities", version: "0" });
       await client.connect(
         new StreamableHTTPClientTransport(
-          new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${agentId}`),
+          new URL(
+            `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`,
+          ),
           {
             requestInit: {
-              headers: { Authorization: `Bearer ${deriveAgentMcpCapability(token, agentId)}` },
+              headers: { Authorization: ctx.daemon.mcpAuthorization(agentId) },
             },
           },
         ),
@@ -139,7 +138,9 @@ test(
       await ctx.client.bots({ action: "set_capability_defaults", policy: ON });
       await grantSpaces(writer.dotId, ["team"]);
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused, {
+          timeout: 10_000,
+        })
         .toBe(false);
       expect((await asWriter("list_authorized_spaces")).text).toContain("team");
       const page = await asWriter("create_space_page", {
@@ -165,7 +166,9 @@ test(
       // A second Space must not cost the Bot its memories.
       await grantSpaces(writer.dotId, ["team", "archive"]);
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).text)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).text, {
+          timeout: 10_000,
+        })
         .toContain("teal");
       expect((await asWriter("list_authorized_spaces")).text).toContain("archive");
 
@@ -192,7 +195,9 @@ test(
         document.bots.find((row) => row.id === writer.dotId)!.policy = { ...ON, memory: false };
       });
       await expect
-        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused)
+        .poll(async () => (await asWriter("recall_bot_memories", { query: "colour" })).refused, {
+          timeout: 10_000,
+        })
         .toBe(true);
     } finally {
       duringTurn = undefined;

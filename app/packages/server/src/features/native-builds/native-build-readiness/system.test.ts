@@ -1,14 +1,14 @@
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdir, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { expect, test, vi } from "vitest";
 import { createSystemNativeBuildReadinessInspectors } from "./system.js";
 import { context } from "./test-fixtures.js";
 import { readinessRequirement } from "./checks.js";
 import { NativeCommandError } from "../../app-development/native-app-preview/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("real project dependency metadata and Pods locks distinguish installed/missing/stale without execution", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-readiness-"));
+  const root = await createTempDir("amble-readiness-", { cleanup: "manual" });
   try {
     await mkdir(path.join(root, "node_modules/example"), { recursive: true });
     await writeFile(
@@ -46,11 +46,11 @@ test("real project dependency metadata and Pods locks distinguish installed/miss
     expect(missing).toContainEqual(expect.objectContaining({ id: "cocoapods", status: "missing" }));
     expect(run).not.toHaveBeenCalled();
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("dynamic/excluded configuration is unknown and never evaluated", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-readiness-config-"));
+  const root = await createTempDir("amble-readiness-config-", { cleanup: "manual" });
   try {
     await writeFile(path.join(root, "package.json"), "{}");
     await writeFile(path.join(root, "app.config.js"), "throw new Error('DO NOT EVALUATE')");
@@ -70,7 +70,7 @@ test("dynamic/excluded configuration is unknown and never evaluated", async () =
       expect.objectContaining({ id: "project-dependencies", status: "unknown" }),
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 test("host probe timeout stays unknown and exact runtime does not borrow another runtime", async () => {
@@ -97,7 +97,7 @@ test("host probe timeout stays unknown and exact runtime does not borrow another
   );
 });
 test("ordinary local storage uses real capacity and configured policy is composed without developer constants", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-readiness-storage-"));
+  const root = await createTempDir("amble-readiness-storage-", { cleanup: "manual" });
   try {
     const ctx = context(root);
     const ordinary = createSystemNativeBuildReadinessInspectors({
@@ -121,6 +121,6 @@ test("ordinary local storage uses real capacity and configured policy is compose
       expect.objectContaining({ id: "storage", status: "unknown" }),
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

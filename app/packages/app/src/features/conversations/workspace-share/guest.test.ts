@@ -66,7 +66,10 @@ describe("joining by link", () => {
   });
 
   it("sends nothing when no route reaches the computer", async () => {
-    const ports: GuestPorts = { open: async () => Promise.reject(new Error("offline")) };
+    const ports: GuestPorts = {
+      open: async () => Promise.reject(new Error("offline")),
+      retryMs: [],
+    };
     await expect(openGuestSession(ports, { shareId: "share", secret, relay })).rejects.toThrow(
       "WORKSPACE_SHARE_UNAVAILABLE",
     );
@@ -74,10 +77,10 @@ describe("joining by link", () => {
 
   it("hands the link's secret to the route so a browser can prove it on the local network", async () => {
     const open = vi.fn(async () => Promise.reject(new Error("offline")));
-    await expect(openGuestSession({ open }, { shareId: "share", secret, relay })).rejects.toThrow(
-      "WORKSPACE_SHARE_UNAVAILABLE",
-    );
-    expect(open).toHaveBeenCalledWith(relay, secret);
+    await expect(
+      openGuestSession({ open, retryMs: [] }, { shareId: "share", secret, relay }),
+    ).rejects.toThrow("WORKSPACE_SHARE_UNAVAILABLE");
+    expect(open).toHaveBeenCalledWith(relay, secret, expect.any(AbortSignal));
   });
 
   it("proves the link with the message the sharing computer checks", async () => {
@@ -100,6 +103,65 @@ describe("joining by link", () => {
     await expect(openGuestSession(host.ports, { shareId: "share", secret, relay })).rejects.toThrow(
       "WORKSPACE_SHARE_UNAVAILABLE",
     );
+  });
+});
+
+describe("reaching the computer through a relay that is slow to answer", () => {
+  it("opens the relay again after a failed attempt, so a join does not fail on the first", async () => {
+    const host = stand();
+    const real = host.ports.open;
+    let calls = 0;
+    const open = vi.fn(async (route: Parameters<GuestPorts["open"]>[0]) => {
+      calls += 1;
+      if (calls < 3) throw new Error("PREVIEW_DISCONNECTED");
+      return real(route);
+    });
+    const ports: GuestPorts = { open, retryMs: [0, 0] };
+    const session = await openGuestSession(ports, { shareId: "share", secret, relay });
+    expect(session.welcome.title).toBe("Login fix");
+    expect(open).toHaveBeenCalledTimes(3);
+    // Nothing secret went out on the failed attempts.
+    expect(host.connections).toHaveLength(1);
+    session.close();
+  });
+
+  it("gives up on a handshake nobody answers and says which attempt failed", async () => {
+    const seen: AbortSignal[] = [];
+    const ports: GuestPorts = {
+      open: (_route, _secret, signal) => {
+        seen.push(signal!);
+        return new Promise(() => {});
+      },
+      openMs: 20,
+      retryMs: [0],
+    };
+    const failure = await openGuestSession(ports, { shareId: "share", secret, relay }).catch(
+      (error: unknown) => error as Error,
+    );
+    expect(failure).toMatchObject({ message: "WORKSPACE_SHARE_UNAVAILABLE" });
+    expect((failure as Error).cause).toMatchObject({ message: "route open timed out" });
+    expect(seen).toHaveLength(2);
+    expect(seen.every((signal) => signal.aborted)).toBe(true);
+  });
+
+  it("closes a channel that opens after its attempt was given up", async () => {
+    const host = stand();
+    const real = host.ports.open;
+    let closed: ReturnType<typeof vi.fn> | undefined;
+    const ports: GuestPorts = {
+      open: async (route) => {
+        const channel = await real(route);
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        closed = channel.close as ReturnType<typeof vi.fn>;
+        return channel;
+      },
+      openMs: 20,
+      retryMs: [],
+    };
+    await expect(openGuestSession(ports, { shareId: "share", secret, relay })).rejects.toThrow(
+      "WORKSPACE_SHARE_UNAVAILABLE",
+    );
+    await vi.waitFor(() => expect(closed).toHaveBeenCalled());
   });
 });
 

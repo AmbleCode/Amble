@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -11,6 +10,7 @@ import { managerPeerEnvelopeDigest, managerPeerResourcesDigest } from "../manage
 import { TaskQueueStore } from "../../../server/agent/multitask-team/index.js";
 import { proposal, task, fixtureTime } from "./test-fixtures.js";
 import type { ManagerExecutionRecord } from "./execution-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let store: ManagerStore;
@@ -29,7 +29,7 @@ const principal = {
   durable: true as const,
 };
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-suspension-"));
+  directory = await createTempDir("amble-manager-suspension-", { cleanup: "manual" });
   store = new ManagerStore(path.join(directory, "manager.sqlite"), "target");
   queue = new TaskQueueStore(path.join(directory, "queue.sqlite"));
   const resolution = store.reserveResolution({ kind: "host" }, "owner");
@@ -188,7 +188,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-suspension-")
   )
     throw new Error("Invalid temporary target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 const stored = () => store.getTask(graph.taskId, "owner")!;
 const batch = () => queue.get(graph.parentId, graph.requestId)!;

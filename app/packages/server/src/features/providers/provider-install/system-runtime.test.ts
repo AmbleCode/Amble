@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -10,6 +10,7 @@ import {
 import { prepareProviderInstallation } from "./prepare.js";
 import { createProviderInstallationHost } from "./host.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 vi.mock("../../agent-tools/tool-runtime/index.js", () => ({
   createToolHome: vi.fn(),
@@ -21,13 +22,13 @@ vi.mock("../../agent-tools/tool-runtime/index.js", () => ({
 let destination: string;
 beforeEach(async () => {
   vi.resetAllMocks();
-  destination = await mkdtemp(path.join(tmpdir(), "amble-provider-system-"));
+  destination = await createTempDir("amble-provider-system-", { cleanup: "manual" });
   vi.mocked(createToolHome).mockImplementation(async (root) => {
     await mkdir(path.join(root, ".lyre", "tools"), { recursive: true });
   });
 });
 afterEach(async () => {
-  await rm(destination, { recursive: true, force: true });
+  await removeTempDir(destination);
 });
 
 const recipe = PROVIDER_INSTALL_RECIPES.find(({ id }) => id === "codex")!;
@@ -146,7 +147,7 @@ test("the host trusts a command outside the managed root only when the receipt n
     });
     await expect(host.configuration("codex")).resolves.toBeTruthy();
   } finally {
-    await rm(path.dirname(node), { recursive: true, force: true });
+    await removeTempDir(path.dirname(node));
   }
 });
 
@@ -154,13 +155,13 @@ test("an outside launcher without a matching receipt stays a custom command", as
   const node = path.join(tmpdir(), `amble-system-node-b-${process.pid}`, "node");
   try {
     for (const marker of [{}, { systemRuntime: path.join(tmpdir(), "other", "node") }]) {
-      await rm(path.join(destination, "codex-abcdef"), { recursive: true, force: true });
+      await removeTempDir(path.join(destination, "codex-abcdef"));
       const command = await managedRoot(marker, node);
       const host = hostFor(command);
       expect(await host.inspect?.("codex")).toEqual({ installedVersion: null, source: "custom" });
       await expect(host.configuration("codex")).rejects.toThrow("PROVIDER_INSTALL_CUSTOM_COMMAND");
     }
   } finally {
-    await rm(path.dirname(node), { recursive: true, force: true });
+    await removeTempDir(path.dirname(node));
   }
 });

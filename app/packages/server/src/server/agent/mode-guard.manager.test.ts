@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -10,6 +8,7 @@ import { AgentManager } from "./agent-manager.js";
 import { createAgentMessageDelivery } from "./agent-messages/index.js";
 import { sendPreparedPromptToAgent, sendPromptToAgent } from "./agent-prompt.js";
 import { AgentStorage } from "./agent-storage.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -21,7 +20,7 @@ describe("AgentManager permission choke point", () => {
   let targetId: string;
 
   beforeEach(async () => {
-    workdir = mkdtempSync(join(tmpdir(), "agent-mode-choke-test-"));
+    workdir = createTempDirSync("agent-mode-choke-test-", { cleanup: "manual" });
     storage = new AgentStorage(join(workdir, "agents"), logger);
     manager = new AgentManager({ clients: createTestAgentClients(), registry: storage, logger });
     const create = (modeId: string) =>
@@ -37,7 +36,7 @@ describe("AgentManager permission choke point", () => {
     await Promise.all(manager.listAgents().map((agent) => manager.closeAgent(agent.id)));
     await manager.flushForShutdown();
     await storage.flush();
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
 
   const asCaller = (): ModeChangeActor => ({ kind: "agent", callerAgentId: callerId });

@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop, react-perf/jsx-no-new-object-as-prop -- Fixtures inject host responses into the shipped sheet. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 import type { LocalModelsClient } from "./model";
@@ -32,31 +32,6 @@ vi.mock("react-i18next", async () => {
           ),
     }),
   };
-});
-// Draw the real shipped icons, rather than the suite's null native stubs.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const names = {
-    BookOpen: "book-open",
-    ChevronRight: "chevron-right",
-    Cpu: "cpu",
-    ExternalLink: "external-link",
-    Link: "link",
-    Monitor: "monitor",
-    Network: "network",
-    RefreshCw: "refresh-cw",
-    Search: "search",
-    X: "x",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, file]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${file}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...original, ...Object.fromEntries(icons) };
 });
 vi.mock("react-native-svg", () => ({
   // Render shipped Lucide geometry with DOM SVG; native Fabric is outside this browser check.
@@ -147,7 +122,7 @@ async function mount(client = emptyClient()) {
     appearance.scheme === "dark" ? darkTheme : lightTheme
   ).colors.surface0;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const onClose = vi.fn();
   const onReadSetup = vi.fn();
   await act(async () =>

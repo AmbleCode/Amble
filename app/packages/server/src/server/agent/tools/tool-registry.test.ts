@@ -8,7 +8,11 @@ import type { AgentStorage } from "../agent-storage.js";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
+import { HOST_MEMORY_TOOL_NAMES } from "../../../features/agent-tools/host-memory/tool.js";
+import { BUILTIN_TOOL_METADATA, isToolAllowedInScope } from "./tool-metadata.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { serializePaseoToolOutputSchema } from "./paseo-tool-serialization.js";
 
 function createMinimalDeps(
   overrides: Partial<PaseoToolHostDependencies> = {},
@@ -61,6 +65,7 @@ function createMinimalDeps(
     agentManager,
     agentStorage,
     providerSnapshotManager,
+    projectConfigStore: createTestProjectConfigStore(),
     browserToolsBroker,
     // Amble keeps its host browser-tools policy as a second gate beside Amble's browser group.
     browserToolsEnabled: true,
@@ -111,6 +116,11 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
       permission: "workspace.write",
     });
     expect(catalog.getTool("list_agents")).toMatchObject({
+      group: "orchestration",
+      scope: "both",
+      permission: "workspace.read",
+    });
+    expect(catalog.getTool("inspect_workspace")).toMatchObject({
       group: "orchestration",
       scope: "both",
       permission: "workspace.read",
@@ -278,5 +288,61 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
     for (const tool of readOnlyTopLevel.tools.values()) {
       expect(["daemon.read", "workspace.read"]).toContain(tool.permission);
     }
+  });
+
+  test("every typed built-in tool (including list_hosts) declares a serializable outputSchema while schema-less tools omit it", () => {
+    const catalog = createPaseoToolCatalog(
+      createMinimalDeps({
+        callerAgentId: "agent-1",
+        enableVoiceTools: true,
+        browserToolsEnabled: true,
+        toolsConfig: {
+          enabled: true,
+          groups: {
+            orchestration: true,
+            schedules: true,
+            changeRequests: true,
+            browser: true,
+          },
+        },
+      }),
+    );
+
+    // Amble's own tools (group "amble") are a separate owner's catalogue, and the memory tools
+    // exist only on a host that offers memory, which these minimal dependencies do not.
+    const hostMemoryTools: readonly string[] = HOST_MEMORY_TOOL_NAMES;
+    const typedBuiltins = [...catalog.tools.values()].filter(
+      (tool) => tool.group !== "plugin" && tool.group !== "browser" && tool.group !== "amble",
+    );
+    const expectedTypedBuiltinNames = Object.entries(BUILTIN_TOOL_METADATA)
+      .filter(
+        ([name, meta]) =>
+          meta.group !== "browser" &&
+          isToolAllowedInScope(meta.scope, "agent") &&
+          !hostMemoryTools.includes(name),
+      )
+      .map(([name]) => name)
+      .sort();
+    expect(typedBuiltins.map((tool) => tool.name).sort()).toEqual(expectedTypedBuiltinNames);
+
+    const missingOutputSchema = typedBuiltins
+      .filter((tool) => tool.outputSchema === undefined)
+      .map((tool) => tool.name);
+    expect(missingOutputSchema).toEqual([]);
+
+    for (const tool of typedBuiltins) {
+      const serialized = serializePaseoToolOutputSchema(tool);
+      expect(serialized, `${tool.name} outputSchema`).toMatchObject({ type: "object" });
+    }
+
+    const pluginTool = catalog.getTool("demo_plugin_tool");
+    expect(pluginTool).toBeDefined();
+    expect(pluginTool?.outputSchema).toBeUndefined();
+    expect(serializePaseoToolOutputSchema(pluginTool!)).toBeUndefined();
+
+    const browserTool = catalog.getTool("browser_list_tabs");
+    expect(browserTool).toBeDefined();
+    expect(browserTool?.outputSchema).toBeUndefined();
+    expect(serializePaseoToolOutputSchema(browserTool!)).toBeUndefined();
   });
 });

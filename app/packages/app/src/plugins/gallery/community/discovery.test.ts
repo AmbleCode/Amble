@@ -37,8 +37,8 @@ describe("community plugins", () => {
   it("lists tagged repositories with a manifest, pinned to a commit", async () => {
     const found = await discoverCommunityPlugins(
       github([repo("ann/notes"), repo("AmbleCode/clock", { license: null })], {
-        "ann/notes": { id: "notes", name: "Notes" },
-        "AmbleCode/clock": { id: "clock" },
+        "ann/notes": { id: "notes", name: "Notes", icon: "assets/icon.png" },
+        "AmbleCode/clock": { id: "clock", icon: "../outside.png" },
       }),
     );
     expect(found).toEqual([
@@ -46,11 +46,17 @@ describe("community plugins", () => {
         repository: "ann/notes",
         name: "Notes",
         license: "MIT",
+        icon: `https://raw.githubusercontent.com/ann/notes/${SHA}/assets/icon.png`,
         commit: SHA,
         official: false,
         description: "From GitHub",
       }),
-      expect.objectContaining({ name: "clock", license: undefined, official: true }),
+      expect.objectContaining({
+        name: "clock",
+        icon: undefined,
+        license: undefined,
+        official: true,
+      }),
     ]);
   });
 

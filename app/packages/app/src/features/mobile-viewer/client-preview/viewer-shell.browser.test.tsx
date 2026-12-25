@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReceivedAppsScreen } from "./section";
@@ -12,8 +13,6 @@ vi.mock("@/features/account-billing/account", async () => ({
 const CAPTURE_ROOT = "../../../../../../../output/desktop-role-policy-20261012/viewer-shell";
 
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-// Use Lucide's real web SVGs for captures instead of the harness's null native-icon stub.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
 vi.mock("@/runtime/host-runtime", async () => ({
@@ -163,7 +162,7 @@ async function mount(allowed: boolean, width = 1440, additionalApp = false) {
     background: "#fafafa",
   });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => root!.render(<ReceivedAppsScreen onManage={vi.fn()} />));
   await expect
     .element(page.getByRole("button", { name: "Open Concierge Planner", exact: true }))

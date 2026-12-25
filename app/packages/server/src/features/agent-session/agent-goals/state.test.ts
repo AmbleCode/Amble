@@ -3,6 +3,7 @@ import {
   createManagedGoal,
   changeManagedGoalStatus,
   changeManagedGoalMode,
+  editManagedGoalObjective,
   managedGoalSnapshot,
   reportManagedGoal,
   restoreManagedGoal,
@@ -137,5 +138,64 @@ describe("goal commands and turn receipts", () => {
     const prepared = prepareManagedGoalPrompt(original, createManagedGoal("Ship", "multitask"));
     expect(Array.isArray(prepared.prompt) && prepared.prompt.slice(0, 2)).toEqual(original);
     expect(original).toHaveLength(2);
+  });
+});
+
+// Cases adapted from Hermes Agent tests/tui_gateway/test_session_control.py
+// test_edit_changes_only_goal_text_and_next_prompt (MIT, Copyright (c) 2025 Nous Research)
+// at 613a54a30. Test label: hermes-conduit.
+describe("editing a goal in place (hermes-conduit)", () => {
+  const edit = (state: ReturnType<typeof createManagedGoal>, objective: string) => ({
+    threadId: "agent",
+    goalId: state.id,
+    expectedObjective: state.goal.objective,
+    objective,
+  });
+  it("changes only the objective and keeps status, mode and judge", () => {
+    const paused = changeManagedGoalStatus(
+      createManagedGoal("Check the deployment", "agent"),
+      "paused",
+    );
+    const edited = editManagedGoalObjective(
+      "agent",
+      paused,
+      edit(paused, "Check the deployment\nReport failures"),
+    );
+    expect(edited.goal.objective).toBe("Check the deployment\nReport failures");
+    expect(edited.goal.status).toBe("paused");
+    expect(edited.workflowMode).toBe(paused.workflowMode);
+    expect(edited.id).toBe(paused.id);
+    expect(edited.goal.createdAt).toBe(paused.goal.createdAt);
+    expect(edited.revision).toBe(paused.revision + 1);
+  });
+  it("refuses a goal that changed under the editor", () => {
+    const state = createManagedGoal("Ship", "agent");
+    expect(() =>
+      editManagedGoalObjective("agent", state, {
+        ...edit(state, "Ship it"),
+        expectedObjective: "Other",
+      }),
+    ).toThrow("AGENT_GOAL_CHANGED");
+    expect(() =>
+      editManagedGoalObjective("agent", state, { ...edit(state, "Ship it"), goalId: "foreign" }),
+    ).toThrow("AGENT_GOAL_CHANGED");
+    expect(() => editManagedGoalObjective("other", state, edit(state, "Ship it"))).toThrow(
+      "AGENT_GOAL_CHANGED",
+    );
+  });
+  it("refuses empty text, a completed goal, and leaves an unchanged edit alone", () => {
+    const state = createManagedGoal("Ship", "agent");
+    expect(() => editManagedGoalObjective("agent", state, edit(state, "  "))).toThrow(
+      "AGENT_GOAL_INVALID_OBJECTIVE",
+    );
+    expect(editManagedGoalObjective("agent", state, edit(state, " Ship "))).toBe(state);
+    const done = reportManagedGoal(state, {
+      goalId: state.id,
+      status: "complete",
+      evidence: "Done",
+    });
+    expect(() => editManagedGoalObjective("agent", done, edit(done, "More"))).toThrow(
+      "AGENT_GOAL_ALREADY_COMPLETE",
+    );
   });
 });

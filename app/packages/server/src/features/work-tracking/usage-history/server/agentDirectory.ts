@@ -97,3 +97,40 @@ export async function loadAgentDirectory(
     return new Map();
   }
 }
+
+/** The fields of a saved agent record that attribution reads. */
+export interface SavedAgent {
+  id: string;
+  title?: string | null;
+  provider: string;
+  cwd: string;
+  labels?: Record<string, string>;
+  archivedAt?: string | null;
+  persistence?: { sessionId: string } | null;
+}
+
+/** The daemon's own saved agents as a directory, so usage is attributed to the agent that ran it. */
+export function savedAgentDirectory(list: () => Promise<SavedAgent[]>): AgentDirectoryClient {
+  return {
+    agents: {
+      async list() {
+        const records = await list();
+        return {
+          entries: records.map((record) => ({
+            agent: {
+              id: record.id,
+              title: record.title ?? null,
+              provider: record.provider,
+              cwd: record.cwd,
+              labels: record.labels ?? {},
+              archivedAt: record.archivedAt ?? null,
+              persistence: record.persistence ?? null,
+            },
+            project: { checkout: { mainRepoRoot: null } },
+          })),
+          pageInfo: { nextCursor: null, hasMore: false },
+        };
+      },
+    },
+  };
+}

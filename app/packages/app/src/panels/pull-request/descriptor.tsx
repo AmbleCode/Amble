@@ -1,4 +1,5 @@
-import { GitPullRequest } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
 import { withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { formatPrTabLabel } from "@/git/pull-request-panel/tab-label";

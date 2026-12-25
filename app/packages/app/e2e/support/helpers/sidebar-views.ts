@@ -10,6 +10,7 @@ import { gotoWorkspace } from "./launcher";
 import { openSidebarNavSettings, leaveSettings } from "./sidebar-nav-settings";
 import { visibleTestId } from "./plugin-sidebar-items";
 import { getServerId } from "./server-id";
+import { closeMobileAgentSidebar, openMobileAgentSidebar } from "./sidebar";
 
 export async function withSidebarViews(
   page: Page,
@@ -69,7 +70,11 @@ function sidebarViews(
     ).toBeVisible();
     await expect(builtinRow()).toHaveCount(0);
     await expect(visibleTestId(page, "sidebar-global-new-workspace")).toBeVisible();
-    await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
+    // The phone sidebar keeps Settings in its bottom bar; wide windows have the account menu.
+    const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+    await expect(
+      visibleTestId(page, compact ? "sidebar-settings" : "sidebar-account-menu"),
+    ).toBeVisible();
   }
   return {
     expectDefault,
@@ -180,6 +185,13 @@ function sidebarViews(
       } finally {
         await client.killTerminal(created.terminal.id);
       }
+    },
+    async expectNavRowsAboveViewOnPhone() {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openMobileAgentSidebar(page);
+      await expectPlugin();
+      await closeMobileAgentSidebar(page);
+      await page.setViewportSize({ width: 1280, height: 900 });
     },
     async restoreDefault() {
       await choose("Default view");

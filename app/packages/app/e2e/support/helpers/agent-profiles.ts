@@ -161,7 +161,7 @@ export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
-/** Compact viewport: pushes Open project -> Settings -> AI & agents -> Agent profiles. */
+/** Compact viewport: pushes New workspace -> Settings -> AI & agents -> Agent profiles. */
 export async function openCompactAgentProfileSettings(page: Page): Promise<void> {
   await gotoAppShell(page);
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
@@ -285,7 +285,7 @@ async function chooseSelectFieldOption(
   await editSurface(page).getByTestId(`agent-profile-${input.field}-trigger`).click();
   const option = page
     .getByTestId("combobox-desktop-container")
-    .getByRole("button", { name: input.option, exact: true });
+    .getByRole("option", { name: input.option, exact: true });
   await expect(option).toBeVisible({ timeout: 30_000 });
   await option.click();
 }

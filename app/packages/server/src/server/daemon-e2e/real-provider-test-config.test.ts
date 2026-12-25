@@ -1,8 +1,5 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Real-provider tests read the Pi auth store from the home directory at import time, so each test
 // points the home at an empty directory and imports a fresh copy of the module.
@@ -14,14 +11,14 @@ async function loadConfig() {
 }
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "paseo-real-provider-config-"));
+  home = createTempDirSync("paseo-real-provider-config-", { cleanup: "manual" });
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
 });
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 describe("real provider test config", () => {

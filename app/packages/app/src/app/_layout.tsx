@@ -19,23 +19,30 @@ import {
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
-  WindowLayoutProvider,
   WindowLayoutActionsHost,
   WindowLayoutSurface,
   WindowLayoutDivisionGap,
-  useWindowLayout,
-  resolveDesktopDivisionLayout,
 } from "@/window-layout";
+import { ViewportProvider } from "@/shell-layout/viewport-provider";
+import { resolveWorkspaceLayoutMode } from "@/shell-layout/layout-mode";
+import {
+  mobilePanelTargetToShellOverlay,
+  ShellLayoutProvider,
+  useShellLayout,
+} from "@/shell-layout/provider";
+import { RegionSlot } from "@/shell-layout/region-slot";
+import type { ShellIntent } from "@/shell-layout/types";
 import { AddHostProvider, AddHostFlowHost } from "@/hosts/add-host";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
-import { useIsExplorerSidebarOpen } from "@/workspace-tabs/explorer-sidebar";
+import { HostRefusalSheetHost } from "@/hosts/host-refusal-sheet";
+import { useActiveWorkspaceExplorerIntent } from "@/shell-layout/use-active-workspace-explorer-intent";
+import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
+import { useUsageInSidebar } from "@/usage";
 import { ComposerEditingSessionsProvider } from "@/composer/editing-session";
 import { SheetHostScope } from "@/components/ui/isolated-bottom-sheet-modal";
 import "@/styles/unistyles";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalProvider } from "@gorhom/portal";
-import { LucideProvider } from "lucide-react-native";
+import { LucideProvider } from "lucide-react-native/context";
 import * as Linking from "expo-linking";
 import { Stack, useNavigationContainerRef, usePathname, useRouter, type Href } from "expo-router";
 import {
@@ -49,11 +56,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AppState, useWindowDimensions, View } from "react-native";
+import { AppState, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { AppearanceProvider } from "@/appearance/provider";
+import { AppearanceProvider, useContributedThemes } from "@/appearance/provider";
+import { resolveWindowChromeAppearance } from "@/appearance/theme-catalog";
 import { AppBackgroundLayer } from "@/features/navigation/app-background/layer";
 import { CommandCenter } from "@/command-center/command-center";
 import { WorkspaceSwitcherHud } from "@/workspace-switcher";
@@ -61,6 +69,8 @@ import { CommandCenterRootActions } from "@/command-center/root-registration";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { CommandCenterWorkspaceActions } from "@/command-center/workspace-registration";
 import { PluginCommandCenterActions } from "@/plugins/command-center/registration";
+import { PluginShortcuts, pluginActionOwnerOrder } from "@/plugins/shortcuts";
+import { pluginRegistry } from "@/plugins/registry";
 import { AddProjectFlowHost } from "@/components/add-project-flow-host";
 import { WorktreeSetupCalloutSource } from "@/components/worktree-setup-callout-source";
 import { RecoveredDatabaseCalloutSource } from "@/components/recovered-database-callout-source";
@@ -108,7 +118,7 @@ import { AppearanceStyleBoundary } from "@/components/appearance-style-boundary"
 import { LeftSidebar } from "@/components/left-sidebar";
 import { WindowSidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
 import { DesktopWindowControls } from "@/components/desktop/window-controls";
-import { SidebarModelProvider } from "@/components/sidebar/sidebar-model";
+import { SidebarModelProvider } from "@/components/sidebar/workspaces/model";
 import { WorkspacePinShortcutHandler } from "@/components/workspace-pin-shortcut-handler";
 import { WorkspaceArchiveShortcutHandler } from "@/components/workspace-archive-shortcut-handler";
 import { WorkspaceRenameHost } from "@/components/workspace-rename-host";
@@ -119,6 +129,7 @@ import {
   shouldShowMobileNavigation,
 } from "@/features/navigation/product-navigation";
 import { MobileNavigationInsetScope } from "@/features/navigation/product-navigation/insets";
+import { WorkspaceSwitchDeck } from "@/mobile-panels/switch-cover";
 import { ProviderSettingsHost } from "@/components/provider-settings-host";
 import { WorkspaceSetupDialog } from "@/components/workspace-setup-dialog";
 import { WorkspaceShortcutTargetsSubscriber } from "@/components/workspace-shortcut-targets-subscriber";
@@ -127,19 +138,18 @@ import { HostChooserModal, useHostChooser } from "@/hosts/host-chooser";
 import { HostConfirmationSheet } from "@/hosts/host-confirmation-sheet";
 import { ExternalProtocolPromptSheet } from "@/external-protocol";
 import { PluginExecutionApprovalSheet } from "@/plugins/execution-approval/sheet";
-import { HEADER_INNER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
+import { McpServerApprovalPrompts } from "@/mcp-server";
 import {
-  canDesktopAppSidebarShare,
+  HEADER_INNER_HEIGHT,
+  SETTINGS_DESKTOP_SPLIT_MIN_WIDTH,
+  useIsCompactFormFactor,
+} from "@/constants/layout";
+import {
   isHostlessAppChromePathname,
-  resolveDesktopAppChromeLayout,
-  resolveDesktopAppContentMinimum,
-  resolveDesktopSidebarVisibility,
   resolveSidebarActivity,
-  resolveLeftSidebarPresentation,
 } from "@/components/desktop-sidebar-layout";
-import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import { QuickAccessBar } from "@/components/quick-access/quick-access-bar";
-import { isNative, isWeb } from "@/constants/platform";
+import { isWeb } from "@/constants/platform";
 import { HorizontalScrollProvider } from "@/contexts/horizontal-scroll-context";
 import { SessionProvider } from "@/contexts/session-context";
 import { SidebarCalloutProvider } from "@/contexts/sidebar-callout-context";
@@ -156,55 +166,61 @@ import {
 } from "@/navigation/host-runtime-bootstrap";
 import { registerWorkspaceRouteNavigationRef } from "@/navigation/workspace-route-navigation";
 import {
+  isSettingsPathname,
+  resolveSettingsSidebarGesturesEnabled,
   useSettingsRouteEntry,
-  useSettingsSidebarPresentation,
 } from "@/navigation/settings-presentation";
 import { preloadSettingsRoute } from "@/features/navigation/settings-entry-route/preload";
 import { ThemedStack } from "@/navigation/themed-stack";
+import { ROOT_STACK_SCREEN_OPTIONS, resolveRootStackScreenOptions } from "@/navigation/root-stack";
 import { shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
 import { AgentNavigationListener } from "@/desktop/agent-navigation";
 import { LegacyAgentSkillsMigration } from "@/agent-skills/legacy-migration";
 import { legacyFavoriteProfileMigration } from "@/agent-profiles/migration";
 import { listenToDesktopEvent } from "@/desktop/electron/events";
-import { updateDesktopWindowChrome } from "@/desktop/electron/window";
+import { desktopWindowChromeHost } from "@/desktop/window-chrome-host";
 import { getDesktopHost } from "@/desktop/host";
 import { loadDesktopSettings } from "@/desktop/settings/desktop-settings";
 import { RosettaCalloutSource } from "@/desktop/updates/rosetta-callout-source";
 import { UpdateCalloutSource } from "@/desktop/updates/update-callout-source";
-import { useActiveWorktreeNewAction } from "@/hooks/use-active-worktree-new-action";
 import { useGlobalNewWorkspaceAction } from "@/hooks/use-global-new-workspace-action";
 import { useLatchedBoolean } from "@/hooks/use-latched-boolean";
 import { useFaviconStatus } from "@/hooks/use-favicon-status";
 import { useAppIconBadge } from "@/features/navigation/app-badge";
-import { useKeyboardShortcuts } from "@/keyboard/use-shortcuts";
 import { reportNativeUserActivity } from "@/hooks/native-user-activity";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useCompactWebViewportZoomLock } from "@/hooks/use-compact-web-viewport-zoom-lock";
+import {
+  createOpenProjectLaunchCoordinator,
+  getOpenProjectTargetServerId,
+  resolveOpenProjectHostChoiceMode,
+} from "@/hooks/open-project-launch";
+import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useOpenProject } from "@/hooks/use-open-project";
 import { useAppSettings } from "@/hooks/use-settings";
 import { useSidebarHaptics } from "@/mobile-panels/sidebar-haptics";
 import { useOpenAgentListGesture } from "@/mobile-panels/gestures";
 import { MobilePanelsProvider, useIsMobilePanelActive } from "@/mobile-panels/provider";
-import {
-  KeyboardActionDispatcherProvider,
-  useKeyboardActionDispatcher,
-} from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreActionsProvider, useAppShellActions, useCoreKeyboardShortcuts } from "@/core-actions";
 import { polyfillCrypto } from "@/polyfills/crypto";
 import {
   getHostRuntimeStore,
   hasConfiguredLocalDaemonOverride,
-  useHostRegistryLoaded,
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
   useHosts,
 } from "@/runtime/host-runtime";
 import { getDaemonStartService } from "@/runtime/daemon-start-service";
-import { usePanelStore, type LeftSidebarPresentation } from "@/stores/panel-store";
+import {
+  selectPresentedMobilePanel,
+  usePanelStore,
+  type LeftSidebarPresentation,
+} from "@/stores/panel-store";
 import { flushDraftPersistStorage } from "@/stores/draft-store";
-import { getNextThemePreference, ICON_STROKE_WIDTH } from "@/styles/theme";
+import { getNextThemePreference } from "@/styles/theme";
+import { iconStrokeWidthForLayout } from "@/components/ui/control-geometry";
 import { useSessionStore } from "@/stores/session-store";
 import { sweepOrphanedWorkspaceDrafts } from "@/workspace-tabs/sweep-orphaned-drafts";
-import { WorkspaceLayoutModePublisher } from "@/workspace-tabs/layout-mode-publisher";
 import {
   isDetachedPanelWindow,
   shouldShowWindowAppChrome,
@@ -221,7 +237,7 @@ import {
   WindowChromeSafeArea,
 } from "@/utils/desktop-window";
 import {
-  buildOpenProjectRoute,
+  buildNewWorkspaceRoute,
   parseHostWorkspaceRouteFromPathname,
   parseServerIdFromPathname,
 } from "@/utils/host-routes";
@@ -492,52 +508,95 @@ function QuickAccessRegion({
   );
 }
 
+function AppShellLayoutProvider({
+  chromeEnabled,
+  children,
+}: {
+  chromeEnabled: boolean;
+  children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const isWorkspaceRoute = parseHostWorkspaceRouteFromPathname(pathname) !== null;
+  const isSettingsRoute = pathname.includes("/settings");
+  const isFocusModeEnabled = usePanelStore((state) => state.desktop.focusModeEnabled);
+  const isWorkspaceFocusModeEnabled = isWorkspaceRoute && isFocusModeEnabled;
+  const leadingWantedDocked = usePanelStore((state) => state.desktop.agentListOpen);
+  const leadingPreferredWidth = usePanelStore((state) => state.sidebarWidth);
+  const mobilePanelTarget = usePanelStore(selectPresentedMobilePanel);
+  const explorerIntent = useActiveWorkspaceExplorerIntent({ enabled: isWorkspaceRoute });
+  const hasTopLeftWindowControls = useHasWindowChromeObstruction("top-left");
+  const { inSidebar: leadingUsageItemShown } = useUsageInSidebar();
+  const hasMountedSidebar = useLatchedBoolean(chromeEnabled);
+
+  const intent = useMemo<ShellIntent>(
+    () => ({
+      chromeEnabled,
+      focusMode: isWorkspaceFocusModeEnabled,
+      leadingWantedDocked,
+      leadingPreferredWidth,
+      trailingWantedOpen: explorerIntent.open,
+      trailingPreferredWidth: explorerIntent.preferredWidth,
+      trailingMinWidth: explorerIntent.minWidth,
+      centerMinWidth: isSettingsRoute ? SETTINGS_DESKTOP_SPLIT_MIN_WIDTH : 0,
+      activeOverlay: mobilePanelTargetToShellOverlay(mobilePanelTarget),
+      floatingHeaderEligible: isWorkspaceRoute,
+      hasTopLeftWindowControls,
+      leadingUsageItemShown,
+      leadingMounted: hasMountedSidebar,
+      consumesWideTopInset: isWeb,
+    }),
+    [
+      chromeEnabled,
+      explorerIntent.minWidth,
+      explorerIntent.open,
+      explorerIntent.preferredWidth,
+      hasMountedSidebar,
+      hasTopLeftWindowControls,
+      isSettingsRoute,
+      isWorkspaceFocusModeEnabled,
+      isWorkspaceRoute,
+      leadingPreferredWidth,
+      leadingUsageItemShown,
+      leadingWantedDocked,
+      mobilePanelTarget,
+    ],
+  );
+
+  return <ShellLayoutProvider intent={intent}>{children}</ShellLayoutProvider>;
+}
+
 function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppContainerProps) {
-  const keyboardActionDispatcher = useKeyboardActionDispatcher();
   const daemons = useHosts();
   const { settings, updateSettings } = useAppSettings();
   const toggleMobileAgentList = usePanelStore((state) => state.toggleMobileAgentList);
   const toggleDesktopAgentList = usePanelStore((state) => state.toggleDesktopAgentList);
   const exitFocusMode = usePanelStore((state) => state.exitFocusMode);
   const isFocusModeEnabled = usePanelStore((state) => state.desktop.focusModeEnabled);
-  const isDesktopAgentListOpen = usePanelStore((state) => state.desktop.agentListOpen);
-  const sidebarWidth = usePanelStore((state) => state.sidebarWidth);
   const mobilePanel = usePanelStore((state) => state.mobilePanel.target);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const viewportWidth = windowWidth - insets.left - insets.right;
-  const divisionLayout = resolveDesktopDivisionLayout({
-    geometry: useWindowLayout(),
-    windowWidth,
-    windowHeight,
-    leftInset: insets.left,
-    rightInset: insets.right,
-  });
+  const layout = useShellLayout();
+  const isCompactLayout = !layout.canDockSidebars;
+  const divisionLayout = layout.division;
+
+  // Keep workspace-layout store's layoutMode aligned at the app-shell boundary so compact sheets
+  // promote to ordinary tabs when widening and non-React tab commands read the settled mode.
+  useLayoutEffect(() => {
+    useWorkspaceLayoutStore
+      .getState()
+      .setLayoutMode(resolveWorkspaceLayoutMode({ canDockSidebars: layout.canDockSidebars }));
+  }, [layout.canDockSidebars]);
 
   const cycleTheme = useCallback(() => {
     void updateSettings({ theme: getNextThemePreference(settings.theme) });
   }, [settings.theme, updateSettings]);
 
-  const isCompactLayout = useIsCompactFormFactor();
   useCompactWebViewportZoomLock(isCompactLayout);
   const pathname = usePathname();
   const isWorkspaceRoute = parseHostWorkspaceRouteFromPathname(pathname) !== null;
   const isWorkspaceFocusModeEnabled = isWorkspaceRoute && isFocusModeEnabled;
   const detachedPanels = isDetachedPanelWindow();
   const chromeEnabled = shouldShowWindowAppChrome(chromeEnabledOverride ?? daemons.length > 0);
-  const hasMountedDesktopSidebar = useLatchedBoolean(chromeEnabled);
+  const hasMountedSidebar = useLatchedBoolean(chromeEnabled);
   const toggleAgentList = isCompactLayout ? toggleMobileAgentList : toggleDesktopAgentList;
-  const toggleDesktopSidebars = useCallback(() => {
-    // The focused workspace owns its layout key, its checkout, and therefore the
-    // only correct answer to "is the explorer open". Let it decide when there is
-    // one: the pathname alone cannot identify the active workspace, because
-    // desktop cold-starts at "/" and restores the workspace from route params.
-    if (keyboardActionDispatcher.dispatch({ id: "sidebar.toggle.both", scope: "sidebar" })) {
-      return;
-    }
-    // Off a workspace route there is no explorer — only the agent list.
-    toggleAgentList();
-  }, [keyboardActionDispatcher, toggleAgentList]);
   // TODO: stop matching pathname here as a branch. `chromeEnabled` should not
   // conflate workspace/project-specific chrome (sidebar, mobile gesture) with
   // global concerns like keyboard shortcuts. Split those out so settings (and
@@ -545,68 +604,25 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   const keyboardShortcutsEnabled =
     detachedPanels || chromeEnabled || pathname.startsWith("/settings");
 
-  useKeyboardShortcuts({
+  useAppShellActions({ isMobile: isCompactLayout, toggleAgentList, cycleTheme });
+  useCoreKeyboardShortcuts({
     enabled: keyboardShortcutsEnabled,
     isMobile: isCompactLayout,
     isWorkspaceFocusModeEnabled,
-    toggleAgentList,
-    toggleBothSidebars: toggleDesktopSidebars,
     exitFocusMode,
-    cycleTheme,
   });
-
-  useActiveWorktreeNewAction();
   useGlobalNewWorkspaceAction();
 
-  const activeWorkspace = useActiveWorkspaceSelection();
-  const explorerVisible = useIsExplorerSidebarOpen({
-    isCompact: isCompactLayout,
-    workspaceKey: activeWorkspace
-      ? `${activeWorkspace.serverId}:${activeWorkspace.workspaceId}`
-      : null,
-  });
-  const appContentMinimumWidth = resolveDesktopAppContentMinimum({
-    explorerVisible: isWorkspaceRoute && explorerVisible,
-    isSettingsRoute: pathname.includes("/settings"),
-  });
-  const desktopSidebarMounted = hasMountedDesktopSidebar && !isWorkspaceFocusModeEnabled;
-  const desktopSidebarVisible = resolveDesktopSidebarVisibility({
-    chromeEnabled,
-    isCompactLayout,
-    isMounted: desktopSidebarMounted,
-    isOpen: isDesktopAgentListOpen,
-    divisionLayout,
-    canShare: canDesktopAppSidebarShare({
-      contentMinimumWidth: appContentMinimumWidth,
-      requestedSidebarWidth: sidebarWidth,
-      viewportWidth: viewportWidth - QUICK_ACCESS_BAR_WIDTH,
-    }),
-  });
-  const { presentation: sidebarPresentation, visible: sidebarVisible } =
-    useSettingsSidebarPresentation({
-      visible: chromeEnabled,
-      presentation: resolveLeftSidebarPresentation({
-        chromeEnabled,
-        isCompactLayout,
-        isFocusModeEnabled: isWorkspaceFocusModeEnabled,
-        desktopSidebarVisible,
-      }),
-    });
+  const desktopSidebarVisible = layout.leading.placement === "dock";
+  const sidebarPresentation: LeftSidebarPresentation = layout.leading.placement;
+  const sidebarCorners = layout.chromeCorners.leading;
+  const contentCorners =
+    !isCompactLayout && sidebarCorners === "top-left" ? ("top-right" as const) : ("both" as const);
+  const sidebarToggleOwner = layout.chromeCorners.sidebarToggleOwner;
   useSidebarHaptics(settings.sidebarHaptics);
-  const applyPanelLayout = usePanelStore((state) => state.applyPanelLayout);
-  // Publishes the layout to the store, which owns the panel targets each layout allows.
-  useLayoutEffect(() => {
-    applyPanelLayout({ isCompact: isCompactLayout, leftSidebar: sidebarPresentation });
-  }, [applyPanelLayout, isCompactLayout, sidebarPresentation]);
-  const hasTopLeftWindowControls = useHasWindowChromeObstruction("top-left");
-  const appChromeLayout = resolveDesktopAppChromeLayout({
-    desktopSidebarRendered: desktopSidebarVisible,
-    hasTopLeftWindowControls,
-    sidebarControlsEnabled: chromeEnabled && !isWorkspaceFocusModeEnabled,
-  });
   const sidebarChrome = (
     <SidebarChrome
-      mounted={isCompactLayout ? chromeEnabled : desktopSidebarMounted}
+      mounted={hasMountedSidebar}
       presentation={sidebarPresentation}
       keyboardShortcutsEnabled={keyboardShortcutsEnabled}
     />
@@ -617,28 +633,23 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   }
   const workspaceChrome = (
     <WindowLayoutSurface compact={isCompactLayout} style={rowStyle}>
-      <WorkspaceLayoutModePublisher />
       <QuickAccessRegion
         compact={isCompactLayout}
         chromeEnabled={chromeEnabled}
         focusMode={isWorkspaceFocusModeEnabled}
         sidebarDocked={desktopSidebarVisible}
       />
-      {!isCompactLayout ? (
-        <WindowChromeRegion corners={appChromeLayout.sidebarCorners}>
-          {themedSidebarChrome}
-        </WindowChromeRegion>
-      ) : null}
+      <RegionSlot geometry={layout.leading} testID="leading-region-slot">
+        <WindowChromeRegion corners={sidebarCorners}>{themedSidebarChrome}</WindowChromeRegion>
+      </RegionSlot>
       <WindowLayoutDivisionGap
         layout={divisionLayout}
         sidebarVisible={desktopSidebarVisible}
         compact={isCompactLayout}
       />
       <WorkspaceExplorerOpenGesture enabled={chromeEnabled && isCompactLayout}>
-        <DetachedPanelsContentRegion
-          corners={isCompactLayout && chromeEnabled ? "both" : appChromeLayout.contentCorners}
-        >
-          <View style={flexStyle}>{children}</View>
+        <DetachedPanelsContentRegion corners={contentCorners}>
+          <WorkspaceSwitchDeck>{children}</WorkspaceSwitchDeck>
         </DetachedPanelsContentRegion>
       </WorkspaceExplorerOpenGesture>
     </WindowLayoutSurface>
@@ -662,9 +673,10 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
       <DetachedPanelsTitlebar />
       {workspaceChrome}
       <AddHostFlowHost />
+      <HostRefusalSheetHost />
       <WorkspaceArchiveShortcutHandler />
       <AppearanceStyleBoundary>
-        {!isCompactLayout && appChromeLayout.sidebarToggleOwner === "window" ? (
+        {!isCompactLayout && sidebarToggleOwner === "window" ? (
           <WindowChromeRegion corners="top-left">
             <WindowChromeSafeArea
               placement="inline"
@@ -679,11 +691,6 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <DesktopWindowControls />
         <FloatingPanelPortalHost />
       </AppearanceStyleBoundary>
-      {isCompactLayout ? (
-        <CompactSidebarHost visible={sidebarVisible} interactive={chromeEnabled}>
-          {themedSidebarChrome}
-        </CompactSidebarHost>
-      ) : null}
       {showMobileNavigation ? <MobileProductNavigation /> : null}
       <AppearanceStyleBoundary>
         <DownloadToast />
@@ -700,6 +707,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <CommandCenterRootActions />
         <CommandCenterWorkspaceActions />
         <PluginCommandCenterActions />
+        <PluginShortcuts plugins={pluginRegistry} />
         <WorkspacePinShortcutHandler />
         <WorkspaceRenameHost />
         <WorkspaceArchiveUndoShortcutHost />
@@ -711,6 +719,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <HostConfirmationSheet />
         <ExternalProtocolPromptSheet />
         <PluginExecutionApprovalSheet />
+        <McpServerApprovalPrompts />
         <ProviderSettingsHost />
         <WorkspaceSetupDialog />
         <KeyboardShortcutsDialog />
@@ -728,39 +737,14 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
 
   return (
     <AppContainerLifetime
-      sidebarGesturesEnabled={sidebarPresentation === "overlay"}
+      sidebarGesturesEnabled={resolveSettingsSidebarGesturesEnabled({
+        presentation: sidebarPresentation,
+        pathname,
+      })}
       navigationOwnsBottomInset={false}
     >
       <SheetHostScope enabled={isCompactLayout}>{surface}</SheetHostScope>
     </AppContainerLifetime>
-  );
-}
-
-// Keep native scroll ranges and gesture hosts intact while Settings covers the sidebar.
-function CompactSidebarHost({
-  visible,
-  interactive,
-  children,
-}: {
-  visible: boolean;
-  interactive: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <View
-      collapsable={false}
-      style={[
-        layoutStyles.compactSidebarHost,
-        { opacity: visible ? 1 : 0 },
-        // DOM descendants can override pointer-events:none.
-        isWeb && !visible && { display: "none" },
-      ]}
-      pointerEvents={interactive ? "box-none" : "none"}
-      accessibilityElementsHidden={!interactive}
-      importantForAccessibility={interactive ? "auto" : "no-hide-descendants"}
-    >
-      {children}
-    </View>
   );
 }
 
@@ -795,23 +779,16 @@ function SidebarChrome({
   presentation: LeftSidebarPresentation;
   keyboardShortcutsEnabled: boolean;
 }) {
-  const isCompactLayout = useIsCompactFormFactor();
   const isMobileActive = useIsMobilePanelActive("agent-list");
   const overlay = presentation === "overlay";
-  const active = resolveSidebarActivity(
-    presentation !== "hidden" && presentation !== "suspended",
-    overlay,
-    isMobileActive,
-  );
+  const active = resolveSidebarActivity(presentation !== "hidden", overlay, isMobileActive);
   const hardwareKeyboardPresent = useHardwareKeyboardPresent();
   return (
     <SidebarModelProvider
       active={active}
       keyboardNavigationActive={keyboardShortcutsEnabled && hardwareKeyboardPresent}
     >
-      {mounted || presentation === "suspended" ? (
-        <LeftSidebar active={active} desktopOverlay={overlay && !isCompactLayout} />
-      ) : null}
+      {mounted ? <LeftSidebar active={active} /> : null}
       <WorkspaceShortcutTargetsSubscriber
         enabled={keyboardShortcutsEnabled && !isDetachedPanelWindow()}
       />
@@ -881,19 +858,28 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
 }
 
 function DesktopWindowControlsSync() {
-  const { isLoading } = useAppSettings();
+  const { settings, isLoading } = useAppSettings();
+  const { selected: selectedPluginTheme } = useContributedThemes();
   const { theme } = useUnistyles();
   const surface0 = theme.colors.surface0;
+  const appearance = resolveWindowChromeAppearance({
+    theme: settings.theme,
+    hasContributedTheme: selectedPluginTheme !== null,
+    colorScheme: theme.colorScheme,
+  });
 
   useEffect(() => {
-    if (isLoading || isNative) return;
-    void updateDesktopWindowChrome({
-      backgroundColor: surface0,
-      trafficLightOffsetY: -4,
-    }).catch((error) => {
-      console.warn("[DesktopWindow] Failed to update window controls overlay", error);
-    });
-  }, [isLoading, surface0]);
+    if (isLoading) return;
+    void desktopWindowChromeHost
+      .updateChrome({
+        backgroundColor: surface0,
+        appearance,
+        trafficLightOffsetY: -4,
+      })
+      .catch((error) => {
+        console.warn("[DesktopWindow] Failed to update window controls overlay", error);
+      });
+  }, [appearance, isLoading, surface0]);
 
   return null;
 }
@@ -918,7 +904,9 @@ function OfferLinkListener() {
       }
       try {
         const result = await getHostRuntimeStore().importConnectionLink(url, "openProject");
-        if (!cancelled && result.status === "connected") router.replace(buildOpenProjectRoute());
+        if (!cancelled && result.status === "connected") {
+          router.replace(buildNewWorkspaceRoute({ serverId: result.serverId }));
+        }
       } catch (error) {
         // Declining the host confirmation is an answer, not a failure.
         if (isHostLinkCancelled(error)) return;
@@ -947,99 +935,78 @@ interface OpenProjectEventPayload {
   path?: unknown;
 }
 
-interface PendingOpenProjectRequest {
-  id: number;
-  serverId: string;
-  path: string;
-}
-
-let nextOpenProjectRequestId = 1;
-
 function OpenProjectListener() {
   const chooseHost = useHostChooser();
-  const hostRegistryLoaded = useHostRegistryLoaded();
-  const [request, setRequest] = useState<PendingOpenProjectRequest | null>(null);
-  const [pendingPath, setPendingPath] = useState<string | null>(null);
-  const openProject = useOpenProject(request?.serverId ?? null);
-
-  const openPathOnChosenHost = useCallback(
-    (path: string) => {
-      const nextPath = path.trim();
-      if (!nextPath) {
-        return;
-      }
-
-      if (!hostRegistryLoaded) {
-        setPendingPath(nextPath);
-        return;
-      }
-
-      chooseHost({
-        title: "Choose host",
-        onChooseHost: (serverId) => {
-          setRequest({
-            id: nextOpenProjectRequestId++,
-            serverId,
-            path: nextPath,
-          });
-        },
-      });
-    },
-    [chooseHost, hostRegistryLoaded],
+  const hosts = useHosts();
+  const hasHosts = hosts.length > 0;
+  const localDaemonServerId = useLocalDaemonServerId();
+  const isLocalHostRegistered =
+    localDaemonServerId !== null && hosts.some((host) => host.serverId === localDaemonServerId);
+  const { isWaitingForHost, startupBlocker } = useHostRuntimeBootstrapState();
+  const daemonStartIsRunning = useDaemonStartIsRunning();
+  const hasDaemonStartError = useDaemonStartLastError() !== null && !isLocalHostRegistered;
+  const [coordinator] = useState(createOpenProjectLaunchCoordinator);
+  const launchState = useSyncExternalStore(
+    coordinator.subscribe,
+    coordinator.getState,
+    coordinator.getState,
   );
+  const targetServerId = getOpenProjectTargetServerId(launchState);
+  const openProject = useOpenProject(targetServerId);
+  const isHostConnected = useHostRuntimeIsConnected(targetServerId ?? "");
+
+  // Wait for startup host sources and Retry blockers to clear. If local daemon startup
+  // failed while another host is online (no Retry screen), require explicit host choice
+  // so a local folder is never auto-sent to a remote host.
+  const hostChoiceMode = resolveOpenProjectHostChoiceMode({
+    isWaitingForHost,
+    daemonStartIsRunning,
+    hasDaemonStartError,
+    startupBlocker,
+  });
 
   useEffect(() => {
-    if (!hostRegistryLoaded || !pendingPath) {
-      return;
-    }
-    const nextPath = pendingPath;
-    setPendingPath(null);
-    openPathOnChosenHost(nextPath);
-  }, [hostRegistryLoaded, openPathOnChosenHost, pendingPath]);
-
-  useEffect(() => {
-    if (!request) {
-      return;
-    }
-    let cancelled = false;
-    void openProject(request.path).then((result) => {
-      if (cancelled) {
-        return null;
-      }
-
-      if (!result.ok) {
-        setRequest((current) => (current?.id === request.id ? null : current));
-        return null;
-      }
-
-      setRequest((current) => (current?.id === request.id ? null : current));
-      return null;
+    coordinator.sync({
+      hostChoiceMode,
+      hasHosts,
+      isHostConnected,
+      chooseHost,
+      openProject,
     });
-    return () => {
-      cancelled = true;
-    };
-  }, [openProject, request]);
+  }, [
+    chooseHost,
+    coordinator,
+    hasHosts,
+    hostChoiceMode,
+    isHostConnected,
+    launchState,
+    openProject,
+  ]);
 
+  // Reading the pending path consumes it, so this effect must not re-run and discard the reply.
   useEffect(() => {
     let disposed = false;
     let unlisten: (() => void) | null = null;
+    function queuePath(path: string) {
+      if (!disposed) {
+        coordinator.queuePath(path);
+      }
+    }
+
     void getDesktopHost()
       ?.getPendingOpenProject?.()
       ?.then((pending) => {
-        if (!disposed && pending) {
-          openPathOnChosenHost(pending);
+        if (pending) {
+          queuePath(pending);
         }
         return;
       })
       .catch(() => undefined);
 
-    // Listen for hot-start paths relayed via the second-instance event.
     void listenToDesktopEvent<OpenProjectEventPayload>("open-project", (payload) => {
-      if (disposed) {
-        return;
+      if (typeof payload?.path === "string") {
+        queuePath(payload.path);
       }
-      const nextPath = typeof payload?.path === "string" ? payload.path.trim() : "";
-      openPathOnChosenHost(nextPath);
     })
       .then((dispose) => {
         if (disposed) {
@@ -1055,23 +1022,9 @@ function OpenProjectListener() {
       disposed = true;
       unlisten?.();
     };
-  }, [openPathOnChosenHost]);
+  }, [coordinator]);
 
   return null;
-}
-
-function AppWithSidebar({ children }: { children: ReactNode }) {
-  useSettingsRouteEntry();
-  const pathname = usePathname();
-  const hosts = useHosts();
-  const storeReady = useStoreReady();
-  const routeServerId = useMemo(() => parseServerIdFromPathname(pathname), [pathname]);
-  const routeHasKnownHost =
-    routeServerId !== null && hosts.some((host) => host.serverId === routeServerId);
-  const shouldShowAppChrome =
-    storeReady && (isHostlessAppChromePathname(pathname) || routeHasKnownHost);
-
-  return <AppContainer chromeEnabled={shouldShowAppChrome}>{children}</AppContainer>;
 }
 
 function FaviconStatusSync() {
@@ -1080,10 +1033,6 @@ function FaviconStatusSync() {
   return null;
 }
 
-const ROOT_STACK_SCREEN_OPTIONS = {
-  headerShown: false,
-  animation: "none" as const,
-};
 const ROOT_STACK_NESTED_NAVIGATOR_SCREENS = ["h/[serverId]"] as const;
 // Settings owns reactive typography leaves; its scroll and form state survive appearance edits.
 const ROOT_STACK_SCREEN_OWNED_APPEARANCE = ["settings/[section]"] as const;
@@ -1091,6 +1040,9 @@ const ROOT_STACK_SCREEN_OWNED_APPEARANCE = ["settings/[section]"] as const;
 function RootStack() {
   const storeReady = useStoreReady();
   useNativeSplashLaunchCommit();
+  const isCompactLayout = useIsCompactFormFactor();
+  const hasHosts = useHosts().length > 0;
+  const options = (name: string) => resolveRootStackScreenOptions(name, isCompactLayout, hasHosts);
   return (
     <ThemedStack
       screenOptions={ROOT_STACK_SCREEN_OPTIONS}
@@ -1104,8 +1056,8 @@ function RootStack() {
         <Stack.Screen name="welcome" />
         <Stack.Screen name="viewer" />
         <Stack.Screen name="remote-desktop" />
-        <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/hosts/index" />
+        <Stack.Screen name="settings/index" options={options("settings/index")} />
+        <Stack.Screen name="settings/hosts/index" options={options("settings/hosts/index")} />
         <Stack.Screen name="new" />
         <Stack.Screen name="open-project" />
         <Stack.Screen name="sessions" />
@@ -1118,17 +1070,44 @@ function RootStack() {
       </Stack.Protected>
       {/* Unguarded so a reload stays on the section while the desktop host starts; the route
           itself holds the splash until then. */}
-      <Stack.Screen name="settings/[section]" />
+      <Stack.Screen name="settings/[section]" options={options("settings/[section]")} />
       <Stack.Screen name="h/[serverId]" />
-      <Stack.Screen name="settings/device-hosts/[serverId]" />
-      <Stack.Screen name="settings/hosts/[serverId]/index" />
-      <Stack.Screen name="settings/hosts/[serverId]/[hostSection]" />
-      <Stack.Screen name="settings/hosts/[serverId]/plugins/[pluginId]/index" />
-      <Stack.Screen name="settings/hosts/[serverId]/plugins/[pluginId]/[screenId]" />
-      <Stack.Screen name="settings/hosts/[serverId]/plugin-directory/[owner]/[slug]" />
-      <Stack.Screen name="settings/hosts/[serverId]/projects/index" />
-      <Stack.Screen name="settings/hosts/[serverId]/projects/[projectId]" />
-      <Stack.Screen name="settings/hosts/[serverId]/providers/[providerId]" />
+      <Stack.Screen
+        name="settings/device-hosts/[serverId]"
+        options={options("settings/device-hosts/[serverId]")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/index"
+        options={options("settings/hosts/[serverId]/index")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/[hostSection]"
+        options={options("settings/hosts/[serverId]/[hostSection]")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/plugins/[pluginId]/index"
+        options={options("settings/hosts/[serverId]/plugins/[pluginId]/index")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/plugins/[pluginId]/[screenId]"
+        options={options("settings/hosts/[serverId]/plugins/[pluginId]/[screenId]")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/plugin-directory/[owner]/[slug]"
+        options={options("settings/hosts/[serverId]/plugin-directory/[owner]/[slug]")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/projects/index"
+        options={options("settings/hosts/[serverId]/projects/index")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/projects/[projectId]"
+        options={options("settings/hosts/[serverId]/projects/[projectId]")}
+      />
+      <Stack.Screen
+        name="settings/hosts/[serverId]/providers/[providerId]"
+        options={options("settings/hosts/[serverId]/providers/[providerId]")}
+      />
     </ThemedStack>
   );
 }
@@ -1143,33 +1122,53 @@ function WorkspaceRouteNavigationBridge() {
   return null;
 }
 
+function SettingsRouteEntryBridge() {
+  useSettingsRouteEntry();
+  return null;
+}
+
 function AppShell() {
   useEffect(() => {
     if (getDesktopHost()) void ensureOsNotificationPermission();
   }, []);
+  const pathname = usePathname();
+  const hosts = useHosts();
+  const storeReady = useStoreReady();
+  const isCompactLayout = useIsCompactFormFactor();
+  const routeServerId = useMemo(() => parseServerIdFromPathname(pathname), [pathname]);
+  const routeHasKnownHost =
+    routeServerId !== null && hosts.some((host) => host.serverId === routeServerId);
+  const isCompactSettingsRoute =
+    isCompactLayout && hosts.length > 0 && isSettingsPathname(pathname);
+  const shouldShowAppChrome =
+    storeReady &&
+    (isHostlessAppChromePathname(pathname) || isCompactSettingsRoute || routeHasKnownHost);
   return (
-    <MobilePanelsProvider>
-      <HorizontalScrollProvider>
-        {!isDetachedPanelWindow() ? (
-          <>
-            <OpenProjectListener />
-            <AgentNavigationListener />
-            <QuickAskListener />
-            <FloatingLiveCardHost />
-          </>
-        ) : null}
-        <ReattachedPanelsListener />
-        <WorkOnThisComputerIndicator />
-        <AppWithSidebar>
-          <WorkspaceRouteNavigationBridge />
-          <WorkspacePreviewIdleHost>
-            <RootStack />
-            <NativeDesktopSessionHost />
-          </WorkspacePreviewIdleHost>
-          <StudioRootAdapter />
-        </AppWithSidebar>
-      </HorizontalScrollProvider>
-    </MobilePanelsProvider>
+    <AppShellLayoutProvider chromeEnabled={shouldShowWindowAppChrome(shouldShowAppChrome)}>
+      <MobilePanelsProvider>
+        <SettingsRouteEntryBridge />
+        <HorizontalScrollProvider>
+          {!isDetachedPanelWindow() ? (
+            <>
+              <OpenProjectListener />
+              <AgentNavigationListener />
+              <QuickAskListener />
+              <FloatingLiveCardHost />
+            </>
+          ) : null}
+          <ReattachedPanelsListener />
+          <WorkOnThisComputerIndicator />
+          <AppContainer chromeEnabled={shouldShowAppChrome}>
+            <WorkspaceRouteNavigationBridge />
+            <WorkspacePreviewIdleHost>
+              <RootStack />
+              <NativeDesktopSessionHost />
+            </WorkspacePreviewIdleHost>
+            <StudioRootAdapter />
+          </AppContainer>
+        </HorizontalScrollProvider>
+      </MobilePanelsProvider>
+    </AppShellLayoutProvider>
   );
 }
 
@@ -1213,8 +1212,8 @@ function RootOverlayProviders({ children }: { children: ReactNode }) {
 
 function RootProviders({ children }: { children: ReactNode }) {
   return (
-    <KeyboardActionDispatcherProvider>
-      <WindowLayoutProvider>
+    <CoreActionsProvider orderOwners={pluginActionOwnerOrder}>
+      <ViewportProvider>
         <WindowChromeProvider>
           <KeyboardProvider>
             <KeyboardShiftProvider>
@@ -1222,8 +1221,18 @@ function RootProviders({ children }: { children: ReactNode }) {
             </KeyboardShiftProvider>
           </KeyboardProvider>
         </WindowChromeProvider>
-      </WindowLayoutProvider>
-    </KeyboardActionDispatcherProvider>
+      </ViewportProvider>
+    </CoreActionsProvider>
+  );
+}
+
+/** Every glyph's stroke, heavier in touch layouts. Glyphs that set their own keep it. */
+function IconStrokeProvider({ children }: { children: ReactNode }) {
+  const isCompactLayout = useIsCompactFormFactor();
+  return (
+    <LucideProvider strokeWidth={iconStrokeWidthForLayout(isCompactLayout)}>
+      {children}
+    </LucideProvider>
   );
 }
 
@@ -1255,9 +1264,9 @@ function RootAppTree() {
       onTouchEnd={reportNativeUserActivity}
     >
       <View style={layoutStyles.surfaceFill}>
-        <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
+        <IconStrokeProvider>
           <PreviewTree />
-        </LucideProvider>
+        </IconStrokeProvider>
       </View>
       <LaunchScreen />
     </GestureHandlerRootView>
@@ -1299,13 +1308,13 @@ export default function RootLayout() {
     // A shared snapshot never mounts host bootstrap, Studio, agent or pairing providers.
     return (
       <GestureHandlerRootView style={flexStyle}>
-        <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
+        <IconStrokeProvider>
           <AgeAssuranceGate onAccessBlocked={closePreviewForBlockedAgeAccess}>
             <Stack screenOptions={sharedSnapshotStackOptions}>
               <Stack.Screen name="share/[id]" />
             </Stack>
           </AgeAssuranceGate>
-        </LucideProvider>
+        </IconStrokeProvider>
       </GestureHandlerRootView>
     );
   }
@@ -1330,7 +1339,6 @@ function NormalRootLayout() {
 }
 
 const layoutStyles = StyleSheet.create((theme) => ({
-  compactSidebarHost: { position: "absolute", top: 0, bottom: 0, left: 0, right: 0 },
   surfaceFill: {
     flex: 1,
     backgroundColor: theme.colors.surface0,

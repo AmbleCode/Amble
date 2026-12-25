@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PersistedWorkspaceRecord } from "./workspace-registry.js";
 import type { WorkspaceSetupSnapshot } from "@getpaseo/protocol/messages";
 
@@ -28,6 +29,12 @@ export class WorkspaceSetupObservation {
     this.statuses.set(workspaceId, status);
     this.snapshots.set(workspaceId, snapshot);
     for (const listener of this.listeners) listener(workspaceId, snapshot, statusChanged);
+  }
+
+  /** Forgets an archived or removed workspace's setup. */
+  remove(workspaceId: string): void {
+    this.statuses.delete(workspaceId);
+    this.snapshots.delete(workspaceId);
   }
 
   status(

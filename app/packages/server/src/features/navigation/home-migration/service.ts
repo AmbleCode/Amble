@@ -260,8 +260,8 @@ async function migrateWorkspaces(input: {
       continue;
     }
 
-    const projectId = input.projectIdMap.get(source.projectId);
-    if (!projectId) {
+    const projectId = source.projectId === null ? null : input.projectIdMap.get(source.projectId);
+    if (projectId === undefined) {
       input.failures.push({
         kind: "workspace",
         id: source.workspaceId,

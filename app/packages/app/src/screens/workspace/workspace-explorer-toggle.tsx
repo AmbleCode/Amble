@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { PanelLeft, PanelRight } from "lucide-react-native";
+import PanelLeft from "lucide-react-native/icons/panel-left";
+import PanelRight from "lucide-react-native/icons/panel-right";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { WINDOW_NO_DRAG_DATASET } from "@/components/desktop/titlebar-drag-region";
@@ -56,7 +57,6 @@ function WorkspaceExplorerToggle({
     >
       <Icon
         size={iconButtonChromeGlyphSize("large")}
-        strokeWidth={1.5}
         uniProps={mobile ? mutedIconColorMapping : extraMutedIconColorMapping}
       />
     </HeaderToggleButton>
@@ -116,7 +116,11 @@ export function useWorkspaceExplorerControls({
           />
         ),
         titlebarAction: (
-          <View pointerEvents="box-none" style={styles.titlebarSlot}>
+          <View
+            pointerEvents="box-none"
+            style={styles.titlebarSlot}
+            dataSet={WINDOW_NO_DRAG_DATASET}
+          >
             <WorkspaceExplorerToggle {...props} mobile={false} />
           </View>
         ),
@@ -143,8 +147,9 @@ export function useWorkspaceExplorerControls({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // Applied only on wide headers (`!compact`), so compact never pulls into the right inset.
   headerAction: {
-    marginRight: { xs: 0, md: -theme.spacing[2] },
+    marginRight: -theme.spacing[2],
   },
   dockAction: {
     // The dock divider is absolutely positioned. Match the other headers' content center.

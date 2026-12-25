@@ -1,5 +1,6 @@
 import React, { act, createElement, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -16,7 +17,6 @@ vi.mock("@/constants/layout", async (original) => ({
   ...(await original<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
@@ -142,7 +142,7 @@ for (const theme of ["light", "dark"])
         height: "850px",
       });
       document.body.append(container);
-      const root = createRoot(container);
+      const root = createRegistriesRoot(container);
       mounts.push({ root, container });
       const context = "Studio computer · Checkout project · http://localhost:3000";
       const render = (visible: boolean, label = context) =>

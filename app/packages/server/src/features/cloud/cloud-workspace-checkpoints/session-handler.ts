@@ -39,13 +39,13 @@ export function handleCloudCheckpointRequest(
     if (!port || !ctx.allowsCheckpoints())
       throw new CloudCheckpointError(CHECKPOINT_CODES.UNAVAILABLE);
     const initial = await ctx.workspaceRegistry().get(workspaceId);
-    const project = initial ? await ctx.projectRegistry().get(initial.projectId) : null;
+    const project = initial?.projectId ? await ctx.projectRegistry().get(initial.projectId) : null;
     if (!initial || initial.archivedAt || !project || project.archivedAt)
       throw new CloudCheckpointError(CHECKPOINT_CODES.DENIED);
     const authorize = async () => {
       if (signal.aborted || ctx.port() !== port || !ctx.allowsCheckpoints()) return false;
       const workspace = await ctx.workspaceRegistry().get(workspaceId);
-      const currentProject = await ctx.projectRegistry().get(initial.projectId);
+      const currentProject = await ctx.projectRegistry().get(project.projectId);
       if (
         !workspace ||
         workspace.archivedAt ||

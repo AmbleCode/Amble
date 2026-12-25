@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { ChevronRight } from "lucide-react-native";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Image, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { createCardRowGeometry } from "@/components/ui/control-geometry";
 import { builtExtensionIconSource } from "@/features/plugin-inventory/extensions/built-icon-art";
 import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/ui/icon-color";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
 
 const ThemedChevron = withUnistyles(ChevronRight);
@@ -18,9 +18,14 @@ const HIDDEN_FROM_ASSISTIVE_TECH = {
   "aria-hidden": true,
 } as const;
 
+/** The icon an installed plugin's host sent. Older hosts send a file path, which cannot be loaded. */
+export function hostIcon(icon: string | undefined): string | undefined {
+  return icon?.startsWith("data:image/png;base64,") ? icon : undefined;
+}
+
 /**
  * A plugin's icon: the listing's, else the artwork bundled for an installed add-on of ours, else its
- * initial on a neutral tile. A manifest's own icon path is relative to the host and cannot be loaded.
+ * initial on a neutral tile. The listing's may also be the one the host read from an installed plugin.
  */
 export function PluginTile({
   name,
@@ -119,10 +124,7 @@ export function PluginRow({
   const [pointerOver, setPointerOver] = useState(false);
   const handlePointerEnter = useCallback(() => setPointerOver(true), []);
   const handlePointerLeave = useCallback(() => setPointerOver(false), []);
-  const rowStyle = useMemo(
-    () => [settingsStyles.row, styles.row, pointerOver && styles.hovered],
-    [pointerOver],
-  );
+  const rowStyle = useMemo(() => [styles.row, pointerOver && styles.hovered], [pointerOver]);
   // The press target is an overlay so the trailing control (a Button or Switch) is a
   // sibling, never a nested <button> inside the row's <button> on web.
   return (
@@ -179,7 +181,10 @@ export function PluginRow({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  row: { gap: theme.spacing[3] },
+  row: {
+    ...createCardRowGeometry(theme),
+    gap: theme.spacing[3],
+  },
   hovered: { backgroundColor: theme.colors.surface2 },
   pressed: { backgroundColor: theme.colors.surface3 },
   pressTarget: { ...StyleSheet.absoluteFill },

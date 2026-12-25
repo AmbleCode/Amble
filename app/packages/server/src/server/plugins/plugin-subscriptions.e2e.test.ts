@@ -1,5 +1,5 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { WebSocket } from "ws";
@@ -14,6 +14,7 @@ import { callPluginRpc } from "@getpaseo/plugin/client/host";
 import { z } from "zod";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const PLUGIN_ID = "subscriptions";
 
@@ -222,7 +223,7 @@ type Received =
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 interface Harness {
@@ -233,7 +234,7 @@ interface Harness {
 }
 
 async function writePlugin(id: string, serverEntry: string): Promise<string> {
-  const pluginDirectory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-subscriptions-"));
+  const pluginDirectory = await createTempDir("paseo-plugin-subscriptions-", { cleanup: "manual" });
   roots.push(pluginDirectory);
   await writeFile(
     path.join(pluginDirectory, "paseo-plugin.json"),
@@ -517,62 +518,32 @@ export default function contribute(server: PluginServerContext) {
   }
 }, 60_000);
 
-test("plain RPC parses async input and output transforms once at the receiver", async () => {
+test("plain RPC transforms values once and applies input defaults in the plugin and output defaults on the client", async () => {
   const transformed = defineRpc({
     name: "transformed",
     input: z.object({ when: z.string().transform(async (text) => new Date(text)) }),
     output: z.object({ n: z.string().transform(async (text) => Number(text)) }),
   });
-
-  const harness = await startHarness();
-  try {
-    await expect(
-      callPluginRpc(
-        transformed,
-        (method, input) => harness.client.invokePluginRpc(PLUGIN_ID, method, input),
-        { when: "2026-01-01T00:00:00.000Z" },
-      ),
-    ).resolves.toEqual({ n: 2026 });
-  } finally {
-    await harness.close();
-  }
-});
-
-test("plain RPC applies a top-level input default in the plugin process", async () => {
-  const contract = defineRpc({
+  const defaultedInput = defineRpc({
     name: "defaulted",
     input: z.string().default("x"),
     output: z.string(),
   });
-  const harness = await startHarness();
-  try {
-    await expect(
-      callPluginRpc(
-        contract,
-        (method, input) => harness.client.invokePluginRpc(PLUGIN_ID, method, input),
-        undefined,
-      ),
-    ).resolves.toBe("x");
-  } finally {
-    await harness.close();
-  }
-});
-
-test("plain RPC applies a top-level output default on the client", async () => {
-  const contract = defineRpc({
+  const defaultedOutput = defineRpc({
     name: "defaulted-output",
     input: z.object({}),
     output: z.string().default("x"),
   });
+
   const harness = await startHarness();
   try {
+    const invoke = (method: string, input: unknown) =>
+      harness.client.invokePluginRpc(PLUGIN_ID, method, input);
     await expect(
-      callPluginRpc(
-        contract,
-        (method, input) => harness.client.invokePluginRpc(PLUGIN_ID, method, input),
-        {},
-      ),
-    ).resolves.toBe("x");
+      callPluginRpc(transformed, invoke, { when: "2026-01-01T00:00:00.000Z" }),
+    ).resolves.toEqual({ n: 2026 });
+    await expect(callPluginRpc(defaultedInput, invoke, undefined)).resolves.toBe("x");
+    await expect(callPluginRpc(defaultedOutput, invoke, {})).resolves.toBe("x");
   } finally {
     await harness.close();
   }

@@ -1,19 +1,18 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import {
-  CalendarCheck,
-  Clock,
-  FlaskConical,
-  GitPullRequest,
-  ListTodo,
-  Mail,
-  PackageSearch,
-  FileText,
-  Sun,
-  Sunrise,
-  Users,
-} from "lucide-react-native";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import CalendarCheck from "lucide-react-native/icons/calendar-check";
+import Clock from "lucide-react-native/icons/clock";
+import FlaskConical from "lucide-react-native/icons/flask-conical";
+import GitPullRequest from "lucide-react-native/icons/git-pull-request";
+import ListTodo from "lucide-react-native/icons/list-todo";
+import Mail from "lucide-react-native/icons/mail";
+import PackageSearch from "lucide-react-native/icons/package-search";
+import FileText from "lucide-react-native/icons/file-text";
+import Sun from "lucide-react-native/icons/sun";
+import Sunrise from "lucide-react-native/icons/sunrise";
+import Users from "lucide-react-native/icons/users";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   buildScheduleTemplateDraft,
@@ -77,13 +76,14 @@ function ScheduleTemplateCard({
   Icon: (typeof icons)[number];
   onSelect: (template: ScheduleTemplate) => void;
 }): ReactElement {
+  const compact = useIsCompactFormFactor();
   const handleSelect = useCallback(() => onSelect(template), [onSelect, template]);
   const cadence = useMemo(
     () => buildScheduleTemplateDraft(template, getDeviceTimeZone()).cadence,
     [template],
   );
   return (
-    <View style={styles.cell}>
+    <View style={[styles.cell, compact && styles.cellCompact]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Use ${template.name} template`}
@@ -121,7 +121,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   description: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
   grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -theme.spacing[2] },
-  cell: { width: { xs: "100%", md: "50%" }, padding: theme.spacing[2] },
+  cell: { width: "50%", padding: theme.spacing[2] },
+  cellCompact: { width: "100%" },
   template: {
     flex: 1,
     flexDirection: "row",

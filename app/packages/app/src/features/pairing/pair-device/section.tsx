@@ -1,7 +1,9 @@
 import { subscribeAddDeviceRequest, useAddSheetClosed } from "./add-device-request";
 import { Switch } from "@/components/ui/switch";
 import { useSessionStore } from "@/stores/session-store";
-import { Check, MonitorSmartphone, SquareTerminal } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import MonitorSmartphone from "lucide-react-native/icons/monitor-smartphone";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -14,7 +16,7 @@ import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owne
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { Theme } from "@/styles/theme";
 import { getDesktopHost } from "@/desktop/host";
 import {
@@ -912,11 +914,11 @@ function DeviceInvitationResult({
       </View>
       <Text style={styles.heading}>{t("deviceList.add.linkTitle")}</Text>
       <Text style={styles.hint}>{t("deviceList.add.linkOnce")}</Text>
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("deviceList.add.linkTitle")}
         testID="pair-device-owner-link"
         initialValue={shareableInvitationLink(ownerInvitationLink(issued))}
-        editable={false}
+        readOnly
         multiline={false}
         numberOfLines={1}
         scrollEnabled
@@ -1218,7 +1220,7 @@ function ViewerInviteBody({
       {viewerMode === "single" ? (
         <View style={hostStyle}>
           <Text style={styles.heading}>{t("deviceList.add.stepUserName")}</Text>
-          <TextInput
+          <FormTextInput
             accessibilityLabel={t("deviceList.add.viewerNameLabel")}
             maxLength={80}
             editable={!busy}
@@ -1305,11 +1307,11 @@ function TeamShareResult({
         accessibilityLabel={t("deviceList.team.qrLabel", { name: teamResult.name })}
         caption={t("deviceList.team.qrCaption", { name: teamResult.name })}
       />
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("deviceList.team.linkLabel")}
         testID="pair-device-team-link"
         initialValue={teamResult.shareLink}
-        editable={false}
+        readOnly
         multiline={false}
         numberOfLines={1}
         scrollEnabled
@@ -1482,7 +1484,7 @@ function TeamInviteForm({
   return (
     <View style={hostStyle}>
       <Text style={styles.heading}>{t("deviceList.team.stepName")}</Text>
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("deviceList.team.nameLabel")}
         testID="pair-device-team-name"
         maxLength={80}
@@ -1557,7 +1559,7 @@ function TeamInviteForm({
         ]}
       />
       {expiry === "custom" ? (
-        <TextInput
+        <FormTextInput
           accessibilityLabel={t("deviceList.team.customExpiryLabel")}
           testID="pair-device-team-custom-hours"
           editable={!busy}
@@ -1627,10 +1629,10 @@ function ViewerInvitation({
         accessibilityLabel={t("deviceList.add.appQrLabel", { title })}
         caption={t("deviceList.add.appQrCaption", { title })}
       />
-      <TextInput
+      <FormTextInput
         accessibilityLabel={t("deviceList.add.appLinkLabel", { title })}
         initialValue={shareLink}
-        editable={false}
+        readOnly
         style={styles.input}
       />
       <Button

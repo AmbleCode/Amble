@@ -3,9 +3,9 @@ import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "../agent-tools/tools.js";
 import { GENERATIVE_RESULT_INVALID, showGenerativeResult, showImageResult } from "./tools.js";
-import { mkdir, mkdtemp, realpath, rm, symlink, truncate, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath, symlink, truncate, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const descriptor = {
   version: 1,
@@ -288,7 +288,7 @@ test("cards and the report are bounded", () => {
 });
 
 test("an image card accepts only an allowed local image and stamps its host mtime", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-card-image-"));
+  const root = await createTempDir("amble-card-image-", { cleanup: "manual" });
   const previous = process.env.AMBLE_HOME;
   process.env.AMBLE_HOME = root;
   try {
@@ -327,7 +327,7 @@ test("an image card accepts only an allowed local image and stamps its host mtim
         .handler({ path: path.join(root, "images", "note.txt") }, {}),
     ).rejects.toThrow("not an allowed image type");
 
-    const outside = await mkdtemp(path.join(tmpdir(), "amble-card-outside-"));
+    const outside = await createTempDir("amble-card-outside-", { cleanup: "manual" });
     try {
       const secret = path.join(outside, "secret.png");
       await writeFile(secret, Buffer.from([1, 2, 3]));
@@ -349,7 +349,7 @@ test("an image card accepts only an allowed local image and stamps its host mtim
         tools("bot-a").get("show_image")!.handler({ path: upload }, {}),
       ).resolves.toMatchObject({ structuredContent: { component: "show_image" } });
     } finally {
-      await rm(outside, { recursive: true, force: true });
+      await removeTempDir(outside);
     }
 
     const empty = path.join(root, "cache", "empty.png");
@@ -366,6 +366,6 @@ test("an image card accepts only an allowed local image and stamps its host mtim
   } finally {
     if (previous === undefined) delete process.env.AMBLE_HOME;
     else process.env.AMBLE_HOME = previous;
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

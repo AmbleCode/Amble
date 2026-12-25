@@ -12,6 +12,7 @@ function payloadFor(cloudComputerId: string | null, displayName?: string): Paylo
     cloudComputerId: string | null;
     daemonConfigStore: { get: () => unknown };
     passwordStore: DaemonPasswordStore;
+    frameCodecs: readonly never[];
     sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
     providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
     buildServerInfoStatusPayload(connection: unknown): Payload;
@@ -19,6 +20,7 @@ function payloadFor(cloudComputerId: string | null, displayName?: string): Paylo
   server.cloudComputerId = cloudComputerId;
   server.daemonConfigStore = { get: () => ({ displayName }) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   // The branch's payload also reads getHostSourceId; the shared stub supplies it.

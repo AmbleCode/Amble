@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { View, Text, StyleSheet as RNStyleSheet } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated";
-import { Upload } from "lucide-react-native";
+import Upload from "lucide-react-native/icons/upload";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { Theme } from "@/styles/theme";

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
@@ -10,6 +10,7 @@ import {
   type ReviewedAndroidJdkPin,
 } from "./android-jdk.js";
 import { ANDROID_JDK_LICENSE_TEXT } from "./android-jdk-license.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const host = { platform: "win32" as const, architecture: "x64" as const };
 const asset = TEMURIN17_ASSETS[0];
@@ -87,7 +88,7 @@ test("reviewed production JDK pins offer the exact host archive and retain host 
 });
 
 test("reviewed fixture uses exact consent, fixed artifact prepare, verification, and reuse", async () => {
-  const temp = await mkdtemp(path.join(os.tmpdir(), "amble-jdk-test-"));
+  const temp = await createTempDir("amble-jdk-test-", { cleanup: "manual" });
   const prepared = path.join(
     temp,
     "cache",
@@ -156,7 +157,7 @@ test("reviewed fixture uses exact consent, fixed artifact prepare, verification,
     });
     expect(discarded).toBe(true);
   } finally {
-    await rm(temp, { recursive: true, force: true });
+    await removeTempDir(temp);
   }
 });
 

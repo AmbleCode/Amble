@@ -62,6 +62,8 @@ export interface BotsComputerPolicyEvent {
  * stored policy, behaves exactly as before.
  */
 export interface BotsComputerPolicyPort {
+  /** ADR-0444: the Owner set this kind to ask every time, so nothing may answer for them. */
+  asksKind?(kind: BotsActionKind): Promise<boolean>;
   /** The bot's current policy, or null for the unchanged default behavior. */
   get(agentId: string): Promise<ComputerPolicy | null>;
   /**

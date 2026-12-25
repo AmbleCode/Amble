@@ -472,6 +472,28 @@ export function setupDragDropPrevention(
   });
 }
 
+/**
+ * Keeps frames inside the main window away from the app's own pages and local files. An add-on
+ * interface has an origin of its own under the app scheme, so its address is named by the caller.
+ */
+export function setupFrameNavigationPrevention(
+  win: BrowserWindow,
+  scheme: string,
+  allowedAddresses: readonly string[],
+): void {
+  win.webContents.on("will-frame-navigate", (event) => {
+    if (event.isMainFrame || allowedAddresses.includes(event.url)) return;
+    try {
+      const { protocol } = new URL(event.url);
+      if (protocol !== `${scheme}:` && protocol !== "file:") return;
+    } catch {
+      // An address that cannot be read is refused.
+    }
+    event.preventDefault();
+    console.warn("[window-manager] PREVIEW_IPC_DENIED: blocked main-window frame navigation");
+  });
+}
+
 export function isAllowedMainWindowNavigation(url: string, expectedUrl: string): boolean {
   return hasAppOrigin(url, expectedUrl);
 }

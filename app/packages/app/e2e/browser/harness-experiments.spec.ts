@@ -79,8 +79,10 @@ test("Add-ons Experiments selects one test harness per project and retains it af
       (entry) => entry.id === workspace.workspaceId,
     );
     expect(registered).toBeTruthy();
-    projectId = registered!.projectId;
-    expect((await client.getHarnessExperiment(projectId)).enabled).toBe(false);
+    const registeredProjectId = registered!.projectId;
+    if (!registeredProjectId) throw new Error("Test workspace has no project");
+    projectId = registeredProjectId;
+    expect((await client.getHarnessExperiment(registeredProjectId)).enabled).toBe(false);
     await page.setViewportSize({ width: 1280, height: 900 });
     await gotoAppShell(page);
     await openSettings(page);
@@ -133,7 +135,7 @@ test("Add-ons Experiments selects one test harness per project and retains it af
       .poll(async () => (await client.getHarnessExperimentSelection(projectId!)).enabled)
       .toBe(false);
     // Opening/toggling settings must not start a proposer, solver or experiment.
-    expect((await client.getHarnessExperimentSelection(projectId)).lastReport).toBeNull();
+    expect((await client.getHarnessExperimentSelection(projectId!)).lastReport).toBeNull();
   } finally {
     if (projectId)
       await client

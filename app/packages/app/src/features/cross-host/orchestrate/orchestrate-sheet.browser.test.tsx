@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { OrchestrateSheetProps } from "./orchestrate-sheet";
@@ -268,7 +269,7 @@ beforeEach(async () => {
   await page.viewport(1024, 1000);
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => setOrchestrateMode("local"));
   await openSheet();
 });

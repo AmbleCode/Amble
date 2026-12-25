@@ -5,11 +5,9 @@ import {
   linkSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
   realpathSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -21,6 +19,7 @@ import { writeStoreCredential } from "./credential-files.js";
 import { saveSigningCredential, saveStoreCredential } from "./credentials.js";
 import { resolveActionContext, type StoreReleaseEnvironment } from "./inspect.js";
 import { runWebRelease, saveWebToken } from "./web-release.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const temporaryRoot = realpathSync(tmpdir());
 // The writer hardens the DACL of `.amble` and `.amble/store` before saving. On Windows that needs
@@ -30,7 +29,7 @@ const temporaryRoot = realpathSync(tmpdir());
 // custom TMP root, grant the account FullControl there; do not weaken the writer or the test.
 const roots: string[] = [];
 function fixture() {
-  const root = realpathSync(mkdtempSync(path.join(temporaryRoot, "amble-store-security-")));
+  const root = realpathSync(createTempDirSync("amble-store-security-", { cleanup: "manual" }));
   roots.push(root);
   const project = path.join(root, "project $ ` ' punctuation");
   const outside = path.join(root, "outside");
@@ -45,7 +44,7 @@ afterEach(() => {
       !path.basename(root).startsWith("amble-store-security-")
     )
       throw new Error("Unexpected temporary fixture path");
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 });
 

@@ -6,18 +6,20 @@ import { once } from "node:events";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import type { WebContents } from "electron";
 import { WebSocketServer } from "ws";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildSshArgs,
   closeAllTransportSessions,
-  openLocalTransportSession,
+  registerTransportWindow,
+  windowTransport,
   resolveTransportEndpoint,
-  sendLocalTransportMessage,
   buildSshSpawnEnv,
   createLocalTransportManager,
   LOCAL_TRANSPORT_SETUP_TIMEOUT_MS,
   parseTransportTarget,
+  resolveLocalTransportSocketPath,
   resolveSshFailureDetail,
   type TransportEndpoint,
   type TransportEventPayload,
@@ -25,11 +27,7 @@ import {
 } from "./local-transport";
 
 const { sendTransportEvent } = vi.hoisted(() => ({ sendTransportEvent: vi.fn() }));
-vi.mock("electron", () => ({
-  BrowserWindow: {
-    getAllWindows: () => [{ webContents: { send: sendTransportEvent } }],
-  },
-}));
+const transportWindow = { id: 1, send: sendTransportEvent, on: vi.fn(), once: vi.fn() };
 
 async function exchangeMessagesOverRealIpcSocket(): Promise<void> {
   const root = mkdtempSync(path.join(tmpdir(), "ipc-"));
@@ -49,12 +47,13 @@ async function exchangeMessagesOverRealIpcSocket(): Promise<void> {
       server.once("error", reject);
       server.listen(socketPath, resolve);
     });
-    openLocalTransportSession({
+    registerTransportWindow(transportWindow as unknown as WebContents);
+    windowTransport(transportWindow.id).open({
       sessionId,
       target: { transportType: "socket", transportPath: socketPath },
     });
     await expect.poll(() => events().some((event) => event.kind === "open")).toBe(true);
-    await sendLocalTransportMessage({ sessionId, text: "exact raw socket" });
+    await windowTransport(transportWindow.id).send({ sessionId, text: "exact raw socket" });
     await expect
       .poll(() => events().find((event) => event.kind === "message")?.binaryBase64)
       .toBe(Buffer.from("exact raw socket").toString("base64"));
@@ -91,8 +90,9 @@ describe("local IPC paths", () => {
         "Local transport path is required.",
       );
     }
+    registerTransportWindow(transportWindow as unknown as WebContents);
     expect(() =>
-      openLocalTransportSession({
+      windowTransport(transportWindow.id).open({
         sessionId: "../invalid",
         target: { transportType: "socket", transportPath: "" },
       }),
@@ -388,5 +388,55 @@ describe("local transport session lifecycle", () => {
     expect(endpoint.close).toHaveBeenCalledTimes(1);
     expect(createWebSocket).not.toHaveBeenCalled();
     expect(events).toEqual([]);
+  });
+
+  it("refreshes a rotated Windows owner pipe from paseo.pid on reconnect without falling back to TCP", async () => {
+    const oldPipe = "\\\\.\\pipe\\paseo-owner-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const newPipe = "\\\\.\\pipe\\paseo-owner-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+
+    expect(
+      parseTransportTarget({
+        transportType: "pipe",
+        transportPath: oldPipe,
+        serverId: "srv_local",
+      }),
+    ).toEqual({
+      transportType: "pipe",
+      transportPath: oldPipe,
+      serverId: "srv_local",
+    });
+
+    // Matching daemon identity follows the newly published random owner pipe.
+    await expect(
+      resolveLocalTransportSocketPath(
+        { transportType: "pipe", transportPath: oldPipe, serverId: "srv_local" },
+        async () => ({ serverId: "srv_local", ownerEndpoint: newPipe }),
+      ),
+    ).resolves.toBe(newPipe);
+
+    // Different daemon identity keeps the originally requested pipe.
+    await expect(
+      resolveLocalTransportSocketPath(
+        { transportType: "pipe", transportPath: oldPipe, serverId: "srv_other" },
+        async () => ({ serverId: "srv_local", ownerEndpoint: newPipe }),
+      ),
+    ).resolves.toBe(oldPipe);
+
+    // Non-owner custom pipes are dialed verbatim.
+    const customPipe = "\\\\.\\pipe\\custom-paseo";
+    await expect(
+      resolveLocalTransportSocketPath(
+        { transportType: "pipe", transportPath: customPipe, serverId: "srv_local" },
+        async () => ({ serverId: "srv_local", ownerEndpoint: newPipe }),
+      ),
+    ).resolves.toBe(customPipe);
+
+    // Stopped daemon or missing ownerEndpoint keeps the pipe path instead of falling back.
+    await expect(
+      resolveLocalTransportSocketPath(
+        { transportType: "pipe", transportPath: oldPipe, serverId: "srv_local" },
+        async () => null,
+      ),
+    ).resolves.toBe(oldPipe);
   });
 });

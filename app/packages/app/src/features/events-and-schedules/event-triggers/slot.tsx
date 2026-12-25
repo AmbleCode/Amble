@@ -1,14 +1,12 @@
 import { useCallback, useMemo, useRef } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { useTranslation } from "react-i18next";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
   useHostRuntimeClient,
 } from "@/runtime/host-runtime";
-import { eventTriggersResources } from "@/i18n/resources/event-triggers";
 import { prepareBotsSchedule } from "../../agent-session/bots";
 import { botsConversationTarget, validateBotsConversationTarget } from "../../agent-session/bots";
 import type { Dot, DotChat } from "../../agent-session/bots";
@@ -17,12 +15,8 @@ import { EventTriggerForm, EventTriggerList } from "./editor";
 import { useEventTriggers, type EventTriggersModel } from "./use-event-triggers";
 
 function ListBlock({ model }: { model: EventTriggersModel }) {
-  const { t } = useTranslation();
   return (
     <View style={styles.block} testID="bot-event-triggers">
-      <Text style={styles.title}>
-        {t("eventTriggers.listTitle", { defaultValue: eventTriggersResources.en.listTitle })}
-      </Text>
       <EventTriggerList model={model} />
     </View>
   );
@@ -82,11 +76,5 @@ export function useEventTriggerSlot(input: {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  block: {
-    gap: theme.spacing[2],
-    paddingTop: theme.spacing[3],
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-  },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  block: { gap: theme.spacing[2] },
 }));

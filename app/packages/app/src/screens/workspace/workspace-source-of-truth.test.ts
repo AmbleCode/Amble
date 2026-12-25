@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 
 vi.hoisted(() => {
@@ -110,6 +111,30 @@ describe("workspace source of truth consumption", () => {
       isSubtitleDistinct: true,
       isGitCheckout: false,
       currentBranchName: null,
+    });
+  });
+
+  it("shows no project line for a workspace that belongs to no project", () => {
+    expect(
+      resolveWorkspaceHeaderRenderState({
+        workspace: createWorkspaceDescriptor({
+          projectId: null,
+          projectDisplayName: null,
+          projectRootPath: null,
+          projectKind: null,
+          workspaceKind: "directory",
+          workspaceDirectory: "/home/me/.paseo/workspaces/scratch",
+          name: "scratch",
+        }),
+        checkoutState: { kind: "ready", checkout: { isGit: true, currentBranch: "main" } },
+      }),
+    ).toEqual({
+      kind: "ready",
+      title: "scratch",
+      subtitle: null,
+      isSubtitleDistinct: false,
+      isGitCheckout: true,
+      currentBranchName: "main",
     });
   });
 

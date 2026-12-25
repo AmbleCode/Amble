@@ -1,16 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { StyleSheet } from "react-native-unistyles";
+import { PILL_HEIGHT } from "@/components/ui/pill";
 import { SPACING } from "@/styles/theme";
 
 export const COMPOSER_PILL_CLEARANCE = {
   compact: SPACING[2],
   wide: 10,
 } as const;
-export const COMPOSER_PILL_MIN_HEIGHT = 32;
 
 export function resolveComposerPillClearance(isCompact: boolean): number {
   return isCompact ? COMPOSER_PILL_CLEARANCE.compact : COMPOSER_PILL_CLEARANCE.wide;
 }
+
+/** A pill's visible height. A short label would otherwise clamp the corner radius. */
+export const COMPOSER_PILL_MIN_HEIGHT = PILL_HEIGHT;
 
 /**
  * The rail floats over the transcript on every platform, so the transcript reserves its height.

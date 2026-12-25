@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { CircleAlert, Monitor } from "lucide-react-native";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import Monitor from "lucide-react-native/icons/monitor";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   HostDirectoryStatusSchema,

@@ -69,6 +69,15 @@ function formatDurationLabel(isoTimestamp: string | null | undefined, t: TFuncti
   return t("devices.time.daysAgo", { count: duration.count });
 }
 
+/** Re-renders a row each minute so its "connected for" time stays current. */
+function useMinuteTick(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((tick) => tick + 1), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+}
+
 function ConnectedClientRow({
   session,
   viaHostName,
@@ -77,6 +86,7 @@ function ConnectedClientRow({
   viaHostName: string | null;
 }) {
   const { t } = useTranslation();
+  useMinuteTick();
   const tone: StatusDotTone = session.socketCount > 0 ? "online" : "warning";
   const connectedLabel = formatDurationLabel(session.connectedAt, t);
   const trailing = useMemo(
@@ -122,6 +132,7 @@ function InboundDaemonRow({
   routedSessions: readonly DaemonSessionSummary[];
 }) {
   const { t } = useTranslation();
+  useMinuteTick();
   const tone: StatusDotTone = daemon.socketCount > 0 ? "online" : "warning";
   const label = daemon.name ?? t("devices.hosts.unnamed");
   const transport = formatTransportLabel(daemon.transport, null, t);
@@ -199,6 +210,7 @@ function outboundHostStatusLabel(status: HostSummary["status"], t: TFunction): s
 
 function OutboundHostRow({ host }: { host: HostSummary }) {
   const { t } = useTranslation();
+  useMinuteTick();
   const tone = outboundHostTone(host.status);
   const label = host.label ?? host.serverId ?? host.targetDescription;
   const hintParts = [t("devices.hosts.outbound"), host.targetDescription];
@@ -345,8 +357,8 @@ function ConnectedClientsCardBody({
   clientsState: ConnectedClientsLoadState;
 }) {
   const { t } = useTranslation();
-  const updateLink = useMemo(
-    () => ({ href: UPDATES_DOCS_URL, label: t("devices.tailscale.updateDocs") }),
+  const updateLinks = useMemo(
+    () => [{ href: UPDATES_DOCS_URL, label: t("devices.tailscale.updateDocs") }],
     [t],
   );
 
@@ -363,7 +375,7 @@ function ConnectedClientsCardBody({
       <SettingsRow
         label={t("devices.connected.updateTitle")}
         hint={t("devices.connected.updateHint")}
-        link={updateLink}
+        links={updateLinks}
       />
     );
   }

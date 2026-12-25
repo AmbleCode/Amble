@@ -31,6 +31,11 @@ import { getServerId } from "../support/helpers/server-id";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import { claudeAndCodexReports, openCompactSidebar } from "../support/helpers/usage-sidebar-item";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
+import {
+  createWsFrameAssembler,
+  parseWsJsonFrame,
+  sendWsFrames,
+} from "../support/helpers/ws-frames";
 
 const APP_SETTINGS_KEY = "@paseo:app-settings";
 /** The widest window that still has the phone navigation. */
@@ -118,9 +123,13 @@ function trackReleasedSubscriptions(page: Page): Set<string> {
 }
 
 function collectRelease(released: Set<string>, payload: string | Buffer) {
-  if (typeof payload !== "string") return;
-  const frame = JSON.parse(payload);
-  if (frame.message?.type === "subscription.release.response")
+  const frame = parseWsJsonFrame<{
+    message?: { type?: unknown; payload?: { subscriptionId?: string } };
+  }>(payload);
+  if (
+    frame?.message?.type === "subscription.release.response" &&
+    typeof frame.message.payload?.subscriptionId === "string"
+  )
     released.add(frame.message.payload.subscriptionId);
 }
 
@@ -144,10 +153,14 @@ function sidebarFooter(page: Page): Locator {
   return visibleTestId(page, "sidebar-footer");
 }
 
-function isPluginCatalogResponse(message: string | Buffer): boolean {
-  if (typeof message !== "string") return false;
-  const frame = JSON.parse(message);
-  return frame.type === "session" && frame.message?.type === "plugin.catalog.get.response";
+function isPluginCatalogResponse(text: string | null): boolean {
+  if (text === null) return false;
+  try {
+    const frame = JSON.parse(text) as { type?: unknown; message?: { type?: unknown } };
+    return frame.type === "session" && frame.message?.type === "plugin.catalog.get.response";
+  } catch {
+    return false;
+  }
 }
 
 async function holdNextPluginCatalogResponse(page: Page) {
@@ -156,13 +169,16 @@ async function holdNextPluginCatalogResponse(page: Page) {
   await page.routeWebSocket(daemonWsRoutePattern(), (socket) => {
     const server = socket.connectToServer();
     socket.onMessage((message) => server.send(message));
-    server.onMessage((message) => {
-      if (holdCatalog && isPluginCatalogResponse(message)) {
+    const assembleServer = createWsFrameAssembler();
+    server.onMessage((raw) => {
+      const assembled = assembleServer(raw);
+      if (!assembled) return;
+      if (holdCatalog && isPluginCatalogResponse(assembled.text)) {
         holdCatalog = false;
-        response.resolve(() => socket.send(message));
+        response.resolve(() => sendWsFrames(socket, assembled.frames));
         return;
       }
-      socket.send(message);
+      sendWsFrames(socket, assembled.frames);
     });
   });
   return { response: response.promise };

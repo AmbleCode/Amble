@@ -1,6 +1,7 @@
 import React, { act, createElement, StrictMode, type ElementType } from "react";
 import type { AdaptiveModalSheetProps } from "@/components/adaptive-modal-sheet";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { unzipSync } from "fflate";
@@ -67,8 +68,6 @@ vi.mock("expo-sharing", async () => {
   const web = (await import("expo-sharing/src/SharingNativeModule.web")).default;
   return { isAvailableAsync: web.isAvailableAsync, shareAsync: web.shareAsync };
 });
-// Draw the shipped Lucide glyphs through web SVG in this browser harness.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
@@ -407,7 +406,7 @@ function mount(props: ReviewPacketSheetProps, expandDetails = true) {
     color: fixture.theme === "dark" ? "#fafafa" : "#18181b",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (next: ReviewPacketSheetProps) =>
     act(() => root.render(createElement(StrictMode, null, createElement(ReviewPacketSheet, next))));
   render(props);

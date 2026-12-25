@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -8,7 +9,6 @@ import { AppSizePicker, type AppSizePickerProps, type AppSizeResult } from "./ap
 const fixture = vi.hoisted(() => ({ mode: "dark" as "dark" | "light" }));
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => (key === "common.actions.close" ? "Close" : key) }),
 }));
@@ -146,7 +146,7 @@ beforeEach(async () => {
   document.body.style.margin = "0";
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 
 afterEach(async () => {

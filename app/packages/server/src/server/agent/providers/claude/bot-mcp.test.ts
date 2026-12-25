@@ -26,7 +26,10 @@ test("Bot create and resume enforce final SDK options without launching a provid
     cwd: process.cwd(),
     model: "claude-sonnet-4-6",
     mcpServers: {
-      amble: { type: "http" as const, url: "http://localhost/mcp/agents?callerAgentId=new" },
+      amble: {
+        type: "http" as const,
+        url: "http://localhost/_internal/mcp/agents?callerAgentId=new",
+      },
       external: { type: "stdio" as const, command: "unapproved" },
     },
     providerOptions: {
@@ -53,7 +56,7 @@ test("Bot create and resume enforce final SDK options without launching a provid
       expect(options.strictMcpConfig).toBe(true);
       expect(Object.keys(options.mcpServers)).toEqual(["amble"]);
       expect(options.agents.helper.mcpServers).toEqual([]);
-      expect(options.extraArgs).toEqual({ verbose: null });
+      expect(options.extraArgs).toEqual({ verbose: null, "replay-user-messages": null });
       expect(options.model).toBe(config.model);
       expect(await session.verifyNativeMcpIsolation?.("amble-only")).toBe(true);
       await session.close();
@@ -81,7 +84,10 @@ test("ordinary Claude options retain external servers and explicit helper config
     };
     const options = await internal.buildOptions("default");
     expect(options.mcpServers).toHaveProperty("external");
-    expect(options.extraArgs).toEqual({ "mcp-config": "existing.json" });
+    expect(options.extraArgs).toEqual({
+      "mcp-config": "existing.json",
+      "replay-user-messages": null,
+    });
     expect(await session.verifyNativeMcpIsolation?.("amble-only")).toBe(false);
   } finally {
     await session.close();

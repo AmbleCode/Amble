@@ -2,7 +2,8 @@
 // the Owner chooses what people can do and how long the link lasts, then creates it. Set
 // VITE_SHARE_SHOT_DIR to also save screenshots of each state.
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -32,7 +33,6 @@ vi.mock("react-native-svg", async (importOriginal) => {
 });
 vi.mock("expo-asset", () => ({ Asset: { fromModule: () => ({ uri: "" }) } }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
@@ -127,7 +127,7 @@ beforeEach(async () => {
   // The app root fills the window; the phone sheet sizes itself (65% / 90%) from this box.
   container.style.cssText = "position:fixed;inset:0;display:flex";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

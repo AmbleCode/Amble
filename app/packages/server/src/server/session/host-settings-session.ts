@@ -2,6 +2,7 @@ import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.
 import { handleAgentProtectionsRequest } from "../../features/safety/agent-protections/index.js";
 import { handleSandboxToolsRequest } from "../../features/safety/sandbox-tools/settings.js";
 import { handleDangerousCommandPolicyRequest } from "../../features/safety/dangerous-commands/index.js";
+import { handleToolApprovalRulesRequest } from "../../features/safety/tool-approval-rules/index.js";
 import {
   applyMcpRegistryWrite,
   summarizeMcpRegistry,
@@ -46,6 +47,7 @@ type HostSettingsMessage = Extract<
       | "notifications.ntfy.update.request"
       | "dangerous.commands.get_policy.request"
       | "dangerous.commands.set_policy.request"
+      | "approval.rules.request"
       | "sandbox.tools.get.request"
       | "sandbox.tools.set.request"
       | "agent.protections.get.request"
@@ -126,6 +128,13 @@ export class HostSettingsSession {
       case "dangerous.commands.get_policy.request":
       case "dangerous.commands.set_policy.request":
         await this.handleDangerousCommandPolicy(msg);
+        return;
+      case "approval.rules.request":
+        await handleToolApprovalRulesRequest(msg, {
+          home: this.options.paseoHome,
+          canManage: () => this.options.canManage(),
+          emit: this.options.emit,
+        });
         return;
       case "sandbox.tools.get.request":
       case "sandbox.tools.set.request":
@@ -656,6 +665,7 @@ const HANDLED: ReadonlySet<string> = new Set([
   "notifications.ntfy.update.request",
   "dangerous.commands.get_policy.request",
   "dangerous.commands.set_policy.request",
+  "approval.rules.request",
   "sandbox.tools.get.request",
   "sandbox.tools.set.request",
   "agent.protections.get.request",

@@ -3,7 +3,7 @@
 import { memo, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { CornerDownRight } from "lucide-react-native";
+import CornerDownRight from "lucide-react-native/icons/corner-down-right";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { ICON_SIZE, type Theme } from "@/styles/theme";

@@ -23,7 +23,7 @@ interface Store {
 async function isolateDownloads(page: Page) {
   const daemonPort = getE2EDaemonPort();
   const metroPort = process.env.E2E_METRO_PORT;
-  if (!metroPort || !/^\d+$/.test(metroPort) || metroPort === "6767")
+  if (!metroPort || !/^\d+$/.test(metroPort) || metroPort === "6767" || metroPort === "6777")
     throw new Error("DOWNLOAD_E2E_REQUIRES_ISOLATED_METRO_PORT");
   const loopback = (url: URL) => ["localhost", "127.0.0.1"].includes(url.hostname);
   const fixture = (url: URL) => loopback(url) && [daemonPort, metroPort].includes(url.port);

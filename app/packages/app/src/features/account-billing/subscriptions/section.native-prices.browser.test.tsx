@@ -73,7 +73,6 @@ vi.mock("@/components/ui/tooltip", () => ({
   TooltipTrigger: ({ children }: { children: React.ReactNode }) => children,
   TooltipContent: () => null,
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => {

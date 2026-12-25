@@ -1,18 +1,18 @@
-import { mkdtemp, writeFile, mkdir, symlink, rm } from "node:fs/promises";
+import { writeFile, mkdir, symlink } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, expect, test } from "vitest";
 import { createCodeIntelligenceService } from "./service.js";
 import { analyzeCode } from "./compiler.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-code-intelligence-"));
+  const root = await createTempDir("amble-code-intelligence-", { cleanup: "manual" });
   roots.push(root);
   return { root, projectId: "project-a", authorize: async () => true };
 }
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test("fresh TS/JS declaration locations retain collisions and lexical scopes", async () => {

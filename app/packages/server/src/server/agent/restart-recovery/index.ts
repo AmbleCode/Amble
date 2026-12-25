@@ -49,14 +49,15 @@ export function createRestartRecovery(deps: Dependencies) {
           deps.settings().enabled &&
           (record.resumeOnStartup === true || record.lastStatus === "running") &&
           (await eligible(record));
-        await deps.storage.upsert({
-          ...record,
-          resumeOnStartup: pending,
-          lastStatus:
-            record.lastStatus === "running" || record.lastStatus === "initializing"
-              ? "closed"
-              : record.lastStatus,
-        });
+        const lastStatus =
+          record.lastStatus === "running" || record.lastStatus === "initializing"
+            ? "closed"
+            : record.lastStatus;
+        // Each upsert is an fsync'd atomic write and the daemon does not listen until this loop
+        // ends, so skip records that would not change. Large histories are mostly archived agents.
+        if (Boolean(record.resumeOnStartup) !== pending || record.lastStatus !== lastStatus) {
+          await deps.storage.upsert({ ...record, resumeOnStartup: pending, lastStatus });
+        }
         if (pending) {
           let resolve!: () => void;
           const promise = new Promise<void>((settle) => {
@@ -106,6 +107,14 @@ export function createRestartRecovery(deps: Dependencies) {
 
 // Amble restart-recovery contracts, authorization and composition.
 export { describeCutOffStep, withCutOffStep } from "./cut-off.js";
+export {
+  createEffectFencePreToolUseHook,
+  currentEffectFences,
+  EffectFenceStore,
+  reconcileUncertain,
+  setEffectFences,
+  withFenceNote,
+} from "./effect-fence.js";
 export {
   RestartRecoverySchema,
   storedRestartRecovery,

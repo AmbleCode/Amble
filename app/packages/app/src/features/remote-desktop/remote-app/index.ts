@@ -12,19 +12,30 @@ export {
   applyRemoteSignal,
   toStreamCandidate,
   sanitizeInboundVideoStats,
+  sanitizeInboundAudioStats,
+  remoteAudioKbps,
+  REMOTE_AUDIO_KBPS,
+  tuneOpusAnswer,
   nativeStatsSanitizerSource,
   nativeStatsReaderSource,
 } from "./signals";
 export type {
   RemotePeer,
+  RemoteAudioQuality,
+  RemoteInboundAudioStats,
   RemoteInboundVideoStats,
   RemoteStatsLike,
   RemoteStatsRoute,
   RemoteVideoCodec,
   RemoteVideoEngineKind,
 } from "./signals";
-export { readStreamQuality, startStreamQualityMonitor } from "./stream-quality";
+export {
+  describeAudioMetrics,
+  readStreamQuality,
+  startStreamQualityMonitor,
+} from "./stream-quality";
 export type {
+  StreamAudioMetrics,
   StreamQualityMetrics,
   StreamQualityUpdate,
   StreamQualityWarning,

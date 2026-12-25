@@ -67,7 +67,7 @@ function matchBots(
       found.set(chat.dotId, { entry, name: row.name, role: row.instructions ?? "" });
   }
   return [...found.values()].flatMap(({ entry, name, role }) => {
-    const projectId = projects.get(entry.project.projectKey);
+    const projectId = entry.project ? projects.get(entry.project.projectKey) : undefined;
     return projectId ? [{ agent: entry.agent, name, role, projectId }] : [];
   });
 }

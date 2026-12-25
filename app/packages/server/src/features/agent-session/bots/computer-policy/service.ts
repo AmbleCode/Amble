@@ -22,6 +22,8 @@ export interface BotsComputerPolicyHostPorts {
   approvals: Pick<OwnerApprovalService, "prepare">;
   /** ADR-0160: the Owner's saved "Always allow here" answers for computer actions. */
   standing?: BotsComputerStandingAnswers;
+  /** ADR-0444: the Owner set this kind to ask every time. A rejection stops the action. */
+  asksKind?(kind: BotsComputerStandingKey["kind"]): Promise<boolean>;
   /** Writes a `computer.<kind>.blocked` row in the run audit. Optional. */
   audit?(event: BotsComputerPolicyEvent): Promise<void>;
   /** Extra loopback ports the BASIC policy keeps closed (the daemon's own port). */
@@ -81,7 +83,11 @@ export function createBotsComputerPolicyHost(ports: BotsComputerPolicyHostPorts)
     policyRevision: input.revision,
   });
 
+  const asksKind = async (kind: BotsComputerStandingKey["kind"]) =>
+    (await ports.asksKind?.(kind)) ?? false;
+
   const port: BotsComputerPolicyPort = {
+    asksKind,
     // ADR-0250: no saved policy means the BASIC policy, never "allow everything".
     get: async (agentId) => (await ports.store.get(agentId)) ?? basicComputerPolicy(protectedPorts),
     refuse: async ({ agentId, site, revision, summary, kind }) => {
@@ -107,17 +113,18 @@ export function createBotsComputerPolicyHost(ports: BotsComputerPolicyHostPorts)
         oneShots.delete(entry);
         return { approved: true };
       }
-      // The Owner's own standing answer is the answer to this ask, not a bypass of it.
-      if (ports.standing && kind !== "credential_change" && !reviewerDenied) {
+      // The Owner's own standing answer is the answer to this ask, not a bypass of it. A kind set to
+      // ask every time waits past any saved answer and offers no new one.
+      const everyTime = await asksKind(kind);
+      if (ports.standing && kind !== "credential_change" && !reviewerDenied && !everyTime) {
         const standing = await ports.standing
           .matches(standingKey({ agentId, host, verb, kind, revision }))
           .catch(() => null);
         if (standing) return { approved: true, standing };
       }
       // A reviewer denial is the Owner's to override once, or refuse. It never offers a standing answer.
-      const answers: readonly BotsApprovalAnswer[] = reviewerDenied
-        ? ["once"]
-        : offeredAnswers(kind, !!ports.standing);
+      const answers: readonly BotsApprovalAnswer[] =
+        reviewerDenied || everyTime ? ["once"] : offeredAnswers(kind, !!ports.standing);
       if (reviewerDenied?.decisionId) {
         pruneReviewer();
         if (reviewerDecisions.size >= MAX_ONE_SHOTS) reviewerDecisions.clear();
@@ -248,6 +255,7 @@ export function createBotsComputerPolicyHost(ports: BotsComputerPolicyHostPorts)
     store: ports.store,
     stamp,
     standing: ports.standing,
+    asksKind,
     /** Test and diagnostics: approved previews not yet used. */
     pendingOneShots: () => {
       prune();

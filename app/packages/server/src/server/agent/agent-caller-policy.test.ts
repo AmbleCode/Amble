@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -26,6 +24,7 @@ import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
 import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
 import { PaseoToolInputError } from "./tools/types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CAPS: AgentCapabilityFlags = {
   supportsStreaming: false,
@@ -180,7 +179,7 @@ async function createHarness(
   } = {},
 ) {
   const logger = createTestLogger();
-  const workdir = await mkdtemp(join(tmpdir(), "agent-caller-policy-test-"));
+  const workdir = await createTempDir("agent-caller-policy-test-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
   const realOpenCode = new OpenCodeAgentClient(logger);
   const clients = {
@@ -262,7 +261,7 @@ async function createHarness(
     realSnapshots.destroy();
     await agentManager.flush();
     await agentStorage.flush();
-    await rm(workdir, { recursive: true, force: true });
+    await removeTempDir(workdir);
   });
 
   const spawn = (
@@ -304,13 +303,21 @@ async function createHarness(
       callerAgentId,
       serverId: extra?.serverId,
       scheduleService: extra?.scheduleService,
-      finishSubscriptions: () =>
+      agentSubscriptions: () =>
         ({
-          register: async () => ({
-            accept: () => {},
-            reject: async () => {},
-            followDispatch: () => {},
+          subscribe: async () => ({
+            id: "sub-1",
+            subscriberAgentId: callerAgentId ?? "caller",
+            targetAgentId: "child",
+            targetServerId: null,
+            boundToParent: true,
+            lastNotifiedTurnId: null,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
           }),
+          unsubscribe: async () => true,
+          isSubscribed: () => false,
+          listBySubscriber: async () => [],
         }) as never,
       ensureWorkspaceForCreate: async () => "wks_created",
       logger,
@@ -349,7 +356,7 @@ describe("agent MCP caller authorization policy", () => {
         provider: "claude/sonnet",
         title: "Worker",
         initialPrompt: "Build",
-        notifyOnFinish: false,
+        subscribe: false,
       });
     turn.mockReturnValue(null);
     await expect(create()).resolves.toMatchObject({
@@ -389,7 +396,7 @@ describe("agent MCP caller authorization policy", () => {
         provider: "claude/sonnet",
         title: "Worker",
         initialPrompt: "Build",
-        notifyOnFinish: false,
+        subscribe: false,
         settings: { modeId: "bypassPermissions" },
       }),
     ).resolves.toMatchObject({
@@ -417,7 +424,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "claude/sonnet",
       title: "Claude worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const claudeId = (claudeWorker.structuredContent as { agentId: string }).agentId;
     expect(h.agentManager.getAgent(claudeId)?.currentModeId).toBe("bypassPermissions");
@@ -426,7 +433,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "opencode/model",
       title: "OpenCode worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const openCodeId = (openCodeWorker.structuredContent as { agentId: string }).agentId;
     const openCodeAgent = h.agentManager.getAgent(openCodeId);
@@ -437,7 +444,7 @@ describe("agent MCP caller authorization policy", () => {
       provider: "codex/gpt-5.4",
       title: "Codex worker",
       initialPrompt: "Build",
-      notifyOnFinish: false,
+      subscribe: false,
     });
     const codexId = (codexWorker.structuredContent as { agentId: string }).agentId;
     const codexAgent = h.agentManager.getAgent(codexId);

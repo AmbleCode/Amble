@@ -71,7 +71,10 @@ export function createWorkspaceCleanupSessionFeature(options: {
       authority.assertCurrent();
       const workspaces = await options.workspaces.listAll();
       authority.assertCurrent();
-      return workspaces.map((record) => {
+      // Cleanup is reviewed and authorized per project; projectless workspaces are not offered.
+      return workspaces.flatMap((record) => {
+        const { projectId } = record;
+        if (!projectId) return [];
         const own = ownArchived.get(record.workspaceId);
         // Only this operation's confirmed archive may proceed to canonical teardown.
         const workspace =
@@ -80,7 +83,7 @@ export function createWorkspaceCleanupSessionFeature(options: {
             : record;
         return {
           workspaceId: workspace.workspaceId,
-          projectId: workspace.projectId,
+          projectId,
           cwd: workspace.cwd,
           kind: workspace.kind,
           name: (workspace.title ?? workspace.displayName).slice(0, 200),
@@ -147,6 +150,7 @@ export function createWorkspaceCleanupSessionFeature(options: {
         : authority.signal;
       const snapshot = await options.git.getSnapshot(workspace.cwd, {
         force: input.force,
+        includeForge: true,
         reason: "workspace-cleanup",
       });
       signal.throwIfAborted();
@@ -210,7 +214,10 @@ export function createWorkspaceCleanupSessionFeature(options: {
   const inspect = createCleanupArchiveInspectionPort(dependencies);
   const archive = createCleanupArchiveAdapter({
     inspect,
-    getRecord: (id) => options.workspaces.get(id),
+    async getRecord(id) {
+      const record = await options.workspaces.get(id);
+      return record?.projectId ? { ...record, projectId: record.projectId } : null;
+    },
     async archive(request, hooks) {
       const original = await options.workspaces.get(request.workspaceId);
       if (!original || original.archivedAt || original.projectId !== request.projectId)

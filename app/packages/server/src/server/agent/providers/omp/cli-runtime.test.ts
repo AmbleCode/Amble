@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { access, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PassThrough } from "node:stream";
 import pino from "pino";
@@ -10,6 +9,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { OmpCliRuntime } from "./cli-runtime.js";
 import type { OmpRuntimeLaunch } from "./runtime.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 type OmpChild = ChildProcessWithoutNullStreams & {
   stdin: PassThrough;
@@ -60,9 +60,7 @@ afterEach(async () => {
   await Promise.all(
     spawnedLaunches.splice(0).map(({ argv }) => {
       const extensionPath = argv[argv.indexOf("--extension") + 1];
-      return extensionPath
-        ? rm(path.dirname(extensionPath), { recursive: true, force: true })
-        : undefined;
+      return extensionPath ? removeTempDir(path.dirname(extensionPath)) : undefined;
     }),
   );
 });
@@ -141,7 +139,7 @@ function withoutRequestId(command: Record<string, unknown>): Record<string, unkn
 
 describe("OMP CLI runtime", () => {
   test("starts OMP behind the session's launch wrap and negotiates through the wrap", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "omp-launch-wrap-"));
+    const root = await createTempDir("omp-launch-wrap-", { cleanup: "manual" });
     try {
       const fakeOmp = path.join(root, "fake-omp.mjs");
       await writeFile(
@@ -184,14 +182,14 @@ describe("OMP CLI runtime", () => {
         await session.close();
       }
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   });
 
   test.runIf(process.platform !== "win32")(
     "graceful close signals only the OMP session process and leaves shared descendants alive",
     async () => {
-      const root = await mkdtemp(path.join(os.tmpdir(), "omp-graceful-close-"));
+      const root = await createTempDir("omp-graceful-close-", { cleanup: "manual" });
       const descendantPidPath = path.join(root, "descendant.pid");
       const fakeOmp = path.join(root, "fake-omp.mjs");
       await writeFile(
@@ -241,7 +239,7 @@ describe("OMP CLI runtime", () => {
             // Ignore cleanup races.
           }
         }
-        await rm(root, { recursive: true, force: true });
+        await removeTempDir(root);
       }
     },
   );

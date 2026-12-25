@@ -1,16 +1,7 @@
 // Claude Code's sign-in in the macOS Keychain: read only after the person allows the copy, never
 // removed on a failed read, and its refresh token never used.
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -30,6 +21,7 @@ import { poolAccountHome, type ProfileStore } from "./projection.js";
 import { refreshPoolEntry } from "./refresh.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import { CredentialPoolService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const FAR = 9e12;
 const login = (name: string, expiresAt = FAR, refresh = `${name}-refresh`) =>
@@ -39,9 +31,9 @@ const login = (name: string, expiresAt = FAR, refresh = `${name}-refresh`) =>
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-keychain-"));
+  dir = createTempDirSync("pool-keychain-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function signInFile(text: string): void {
   mkdirSync(path.join(dir, ".claude"), { recursive: true });

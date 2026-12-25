@@ -12,7 +12,7 @@ const directories: string[] = [];
 async function fixture() {
   const directory = await mkdtemp(path.join(process.cwd(), ".plugin-check-"));
   directories.push(directory);
-  await scaffoldPluginDirectory(directory, "check-fixture");
+  await scaffoldPluginDirectory(directory, { id: "check-fixture" });
   return directory;
 }
 afterEach(async () => {

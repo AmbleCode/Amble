@@ -1,17 +1,17 @@
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readProjectDesign } from "./design-document.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-design-"));
+  const root = await createTempDir("amble-design-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 test("missing and empty documents do not change the prompt", async () => {

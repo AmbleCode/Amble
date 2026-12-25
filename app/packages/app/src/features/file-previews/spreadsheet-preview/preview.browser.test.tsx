@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { utils, write } from "xlsx";
 import { i18n } from "@/i18n/i18next";
+import { workspaceRef } from "@/workspace/ref";
 import { FilePane } from "@/file-pane/pane";
 import { RetainedPanel } from "@/components/retained-panel";
 import {
@@ -112,7 +113,8 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
   LocalVideoViewer: () => null,
   useLocalVideoSource: () => ({ status: "blocked" }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture,
   useHostRuntimeConnectionStatus: () => "online",
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
@@ -351,8 +353,7 @@ function expectToolbarControlsSeparate() {
   }
 }
 const paneContext: PaneContextValue = {
-  serverId: "test",
-  workspaceId: "workspace",
+  workspace: workspaceRef("test", "workspace"),
   host: "main",
   tabId: "file",
   target: { kind: "file", path: "report.csv" },

@@ -186,7 +186,7 @@ async function rebindCreator(
     const record = agents.get(target.agentId);
     if (!record?.workspaceId || record.workspaceId !== target.workspaceId) continue;
     const workspace = workspaces.get(record.workspaceId);
-    if (!workspace) continue;
+    if (!workspace?.projectId) continue;
     // A switch that was interrupted may have changed either record already.
     const leaving = (value: string) => mapPath(to, from, value);
     const arriving = (value: string) => mapPath(from, to, leaving(value));

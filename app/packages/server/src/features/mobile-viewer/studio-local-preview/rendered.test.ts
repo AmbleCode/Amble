@@ -1,5 +1,4 @@
 import { createServer } from "node:http";
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -9,10 +8,11 @@ import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identi
 import { StudioLocalPreviewAuthorities, mountStudioLocalPreview } from "./index.js";
 import { createStudioLocalOwnerSessionFactory } from "../../../../../vscode/src/studio-capabilities/local-session";
 import { createHostedPreviewTransport } from "../../../../../client/src/preview-transport";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 async function removeFixtureHome(home: string) {
   const absolute = resolve(home);
   if (!absolute.startsWith(resolve(tmpdir()) + sep)) throw new Error("TEST_CLEANUP_OUTSIDE_TEMP");
-  await rm(absolute, { recursive: true, force: true });
+  await removeTempDir(absolute);
 }
 async function phase<T>(work: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -29,7 +29,7 @@ async function phase<T>(work: Promise<T>, label: string): Promise<T> {
 }
 
 test("real Node HostedPreviewSession uses existing host lease/rendered/resolver and revokes on close/source loss", async () => {
-  const home = await mkdtemp(join(tmpdir(), "amble-studio-rendered-test-"));
+  const home = await createTempDir("amble-studio-rendered-test-", { cleanup: "manual" });
   const authorities = new StudioLocalPreviewAuthorities();
   const identity = {
     serverId: "fixture-host",

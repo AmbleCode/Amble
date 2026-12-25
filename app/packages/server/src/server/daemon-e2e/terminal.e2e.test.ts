@@ -1,7 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Terminal as HeadlessTerminal } from "@xterm/headless";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
 import path from "path";
 import { WebSocket } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -17,11 +16,64 @@ import {
   type TerminalStreamFrame,
 } from "@getpaseo/protocol/terminal-stream-protocol";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 type RawSessionEnvelope = Extract<WSOutboundMessage, { type: "session" }>;
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-terminal-e2e-"));
+  const dir = createTempDirSync("daemon-terminal-e2e-", { cleanup: "manual" });
+  tempDirs.push(dir);
+  return dir;
+}
+
+// Input for whichever shell the terminal starts: cmd.exe on Windows, sh elsewhere. Both keep
+// backslash escapes inside double quotes for node, so the script must avoid " $ ` ! and %.
+function nodeInput(script: string): string {
+  return `node -e "${script}"\r`;
+}
+
+function nodeProgram(script: string): { command: string; args: string[] } {
+  return { command: process.execPath, args: ["-e", script] };
+}
+
+// A typed command is echoed back, so only a line that is exactly the output proves it ran.
+async function waitForOutputLine(terminalId: string, line: string): Promise<void> {
+  await waitForCondition(
+    async () =>
+      (await ctx.client.captureTerminal(terminalId)).lines.some((entry) => entry.trim() === line),
+    10000,
+  );
+}
+
+async function readTerminalSize(
+  client: DaemonClient,
+  terminalId: string,
+): Promise<{ rows: number; cols: number }> {
+  let size: { rows: number; cols: number } | null = null;
+  let end!: () => void;
+  const completed = new Promise<void>((resolve) => {
+    end = resolve;
+  });
+  const subscription = client.observeTerminal(
+    terminalId,
+    (event) => {
+      if (event.type !== "replay") return;
+      const { replay } = event;
+      if (replay.type === "begin" && replay.rows !== undefined && replay.cols !== undefined) {
+        size = { rows: replay.rows, cols: replay.cols };
+      }
+      if (replay.type === "end") end();
+    },
+    { restore: { mode: "visible-snapshot", scrollbackLines: 0 } },
+  );
+  try {
+    await subscription.ready;
+    await completed;
+  } finally {
+    await subscription.release();
+  }
+  if (!size) throw new Error("Terminal replay carried no dimensions");
+  return size;
 }
 
 interface CreateTerminalInWorkspaceInput {
@@ -309,9 +361,9 @@ async function waitForRawBinaryFrame(
       reject(new Error(`Timeout waiting for terminal frame (${timeout}ms)`));
     }, timeout);
 
-    const onMessage = (raw: WebSocket.RawData) => {
+    const onMessage = (raw: WebSocket.RawData, isBinary: boolean) => {
       const buffer = toWsBuffer(raw);
-      if (!buffer) {
+      if (!isBinary || !buffer) {
         return;
       }
       const frame = decodeTerminalStreamFrame(new Uint8Array(buffer));
@@ -345,9 +397,9 @@ async function waitForNoRawBinaryFrame(ws: WebSocket, timeout = 500): Promise<vo
       resolve();
     }, timeout);
 
-    const onMessage = (raw: WebSocket.RawData) => {
+    const onMessage = (raw: WebSocket.RawData, isBinary: boolean) => {
       const buffer = toWsBuffer(raw);
-      if (!buffer) {
+      if (!isBinary || !buffer) {
         return;
       }
       const frame = decodeTerminalStreamFrame(new Uint8Array(buffer));
@@ -388,9 +440,9 @@ async function collectRawBinaryFrames(
       reject(new Error(`Timed out collecting terminal frames (${timeout}ms)`));
     }, timeout);
 
-    const onMessage = (raw: WebSocket.RawData) => {
+    const onMessage = (raw: WebSocket.RawData, isBinary: boolean) => {
       const buffer = toWsBuffer(raw);
-      if (!buffer) {
+      if (!isBinary || !buffer) {
         return;
       }
       const frame = decodeTerminalStreamFrame(new Uint8Array(buffer));
@@ -427,7 +479,7 @@ async function decodeRestoreState(
   frame: TerminalStreamFrame,
   terminalId: string,
 ): Promise<TerminalState> {
-  const size = ctx.daemon.daemon.terminalManager!.getTerminal(terminalId)!.getSize();
+  const size = await readTerminalSize(ctx.client, terminalId);
   const terminal = new HeadlessTerminal({ ...size, scrollback: 1000, allowProposedApi: true });
   try {
     await new Promise<void>((resolve) => terminal.write(frame.payload, resolve));
@@ -794,10 +846,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  for (const dir of tempDirs) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  // Stopping the daemon ends its terminals; their directories can only be removed after that.
   await ctx.cleanup();
+  for (const dir of tempDirs) {
+    removeTempDirSync(dir);
+  }
 }, 60000);
 
 test("lists terminals for a directory", async () => {
@@ -807,8 +860,6 @@ test("lists terminals for a directory", async () => {
 
   expect(list.cwd).toBe(cwd);
   expect(list.terminals).toEqual([]);
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("client connects and receives a snapshot of the current terminal state", async () => {
@@ -818,9 +869,9 @@ test("client connects and receives a snapshot of the current terminal state", as
 
   ctx.client.sendTerminalInput(terminalId, {
     type: "input",
-    data: "printf 'hello\\n'\r",
+    data: "echo hello\r",
   });
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await waitForOutputLine(terminalId, "hello");
 
   const snapshotPromise = waitForTerminalSnapshot(ctx.client, terminalId, (state) =>
     extractStateText(state).includes("hello"),
@@ -829,8 +880,6 @@ test("client connects and receives a snapshot of the current terminal state", as
   const snapshot = await snapshotPromise;
 
   expect(extractStateText(snapshot)).toContain("hello");
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("live terminal restore skips the initial snapshot", async () => {
@@ -842,9 +891,9 @@ test("live terminal restore skips the initial snapshot", async () => {
   try {
     ctx.client.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf 'before-live\\n'\r",
+      data: "echo before-live\r",
     });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await waitForOutputLine(terminalId, "before-live");
 
     const slot = await subscribeRawTerminal(ws, terminalId, "subscribe-live", { mode: "live" });
     const outputFramesPromise = collectRawBinaryFrames(
@@ -856,7 +905,7 @@ test("live terminal restore skips the initial snapshot", async () => {
       encodeTerminalStreamFrame({
         opcode: TerminalStreamOpcode.Input,
         slot,
-        payload: "printf 'after-live\\n'\r",
+        payload: "echo after-live\r",
       }),
     );
     const outputFrames = await outputFramesPromise;
@@ -868,21 +917,15 @@ test("live terminal restore skips the initial snapshot", async () => {
   } finally {
     await closeWebSocket(ws);
   }
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("visible terminal restore sends bounded ANSI history", async () => {
   const cwd = tmpCwd();
   const created = await createTerminalInWorkspace(ctx.client, {
     cwd,
-    options: {
-      command: "/bin/sh",
-      args: [
-        "-lc",
-        "i=1; while [ $i -le 1200 ]; do printf 'restore-line-%04d\\n' $i; i=$((i+1)); done; sleep 30",
-      ],
-    },
+    options: nodeProgram(
+      "for (let i = 1; i <= 1200; i++) console.log('restore-line-' + String(i).padStart(4, '0')); setTimeout(() => {}, 30000);",
+    ),
   });
   const terminalId = created.terminal!.id;
   const ws = await connectRawWebSocket(ctx.daemon.port);
@@ -915,18 +958,15 @@ test("visible terminal restore sends bounded ANSI history", async () => {
   } finally {
     await closeWebSocket(ws);
   }
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("propagates debounced terminal titles through list responses and snapshots", async () => {
   const cwd = tmpCwd();
   const created = await createTerminalInWorkspace(ctx.client, {
     cwd,
-    options: {
-      command: "/bin/sh",
-      args: ["-lc", "printf '\\033]0;Build Output\\007'; sleep 2"],
-    },
+    options: nodeProgram(
+      "process.stdout.write('\\x1b]0;Build Output\\x07'); setTimeout(() => {}, 2000);",
+    ),
   });
   const terminalId = created.terminal!.id;
 
@@ -948,8 +988,6 @@ test("propagates debounced terminal titles through list responses and snapshots"
   expect(afterAttach.terminals.find((terminal) => terminal.id === terminalId)?.title).toBe(
     "Build Output",
   );
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("subscribe response is sent before the initial snapshot frame", async () => {
@@ -961,9 +999,9 @@ test("subscribe response is sent before the initial snapshot frame", async () =>
   try {
     ctx.client.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf 'hello-ordering\\n'\r",
+      data: "echo hello-ordering\r",
     });
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await waitForOutputLine(terminalId, "hello-ordering");
 
     const observed = await new Promise<Array<"response" | "snapshot">>((resolve, reject) => {
       const events: Array<"response" | "snapshot"> = [];
@@ -1041,7 +1079,6 @@ test("subscribe response is sent before the initial snapshot frame", async () =>
     expect(observed).toEqual(["response", "snapshot"]);
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1060,8 +1097,6 @@ test("client sends input and receives output as raw bytes", async () => {
   });
 
   expect(await outputPromise).toContain("binary-stream");
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("default zsh terminal does not eagerly flush full state during repeat bursts", async () => {
@@ -1106,8 +1141,6 @@ test("one client can stream two terminals concurrently", async () => {
 
   expect(await firstOutput).toContain("from-first");
   expect(await secondOutput).toContain("from-second");
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("disconnect and reconnect both receive the current snapshot", async () => {
@@ -1130,8 +1163,6 @@ test("disconnect and reconnect both receive the current snapshot", async () => {
   await ctx.client.subscribeTerminal(terminalId);
 
   expect(extractStateText(await snapshotPromise)).toContain("while-detached");
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("reconnected terminal streams replay active input modes after the snapshot", async () => {
@@ -1189,7 +1220,6 @@ test("reconnected terminal streams replay active input modes after the snapshot"
     expect(getFrameText(replay)).toContain("\x1b[?9001h");
   } finally {
     await closeWebSocket(secondWs);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1202,6 +1232,16 @@ test("reconnected terminal streams do not replay input modes before they are ena
   });
   const terminalId = created.terminal!.id;
   const ws = await connectRawWebSocket(ctx.daemon.port);
+  // Listening from the start: a replayed mode can arrive in the same read as the restore.
+  const frames: TerminalStreamFrame[] = [];
+  ws.on("message", (raw, isBinary) => {
+    const buffer = toWsBuffer(raw);
+    if (!isBinary || !buffer) return;
+    const frame = decodeTerminalStreamFrame(new Uint8Array(buffer));
+    if (frame) frames.push(frame);
+  });
+  // The Windows console host asks for win32 input mode itself when any terminal starts.
+  const enabledByHost = process.platform === "win32" ? "\x1b[?9001h" : "";
 
   try {
     const slot = await subscribeRawTerminal(ws, terminalId, "sub-input-mode-inactive");
@@ -1209,10 +1249,11 @@ test("reconnected terminal streams do not replay input modes before they are ena
       ws,
       (frame) => frame.slot === slot && frame.opcode === TerminalStreamOpcode.Restore,
     );
-    await waitForNoRawBinaryFrame(ws, 300);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const replayed = frames.filter((frame) => frame.opcode !== TerminalStreamOpcode.Restore);
+    expect(replayed.map(getFrameText).join("")).toBe(enabledByHost);
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1232,7 +1273,7 @@ test("fast output to a slow websocket client falls back to a snapshot", async ()
   rawSocket!.pause();
   ctx.client.sendTerminalInput(terminalId, {
     type: "input",
-    data: `node -e 'process.stdout.write("A".repeat(${8 * 1024 * 1024}))'\r`,
+    data: nodeInput(`process.stdout.write('A'.repeat(${8 * 1024 * 1024}))`),
   });
 
   await new Promise((resolve) => setTimeout(resolve, 750));
@@ -1246,7 +1287,6 @@ test("fast output to a slow websocket client falls back to a snapshot", async ()
   expect(catchUpFrame.opcode).toBe(TerminalStreamOpcode.Restore);
 
   await closeWebSocket(ws);
-  rmSync(cwd, { recursive: true, force: true });
 }, 40000);
 
 test("multiple clients on the same terminal each receive output independently", async () => {
@@ -1278,8 +1318,6 @@ test("multiple clients on the same terminal each receive output independently", 
   } finally {
     await secondClient.close();
   }
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("resize updates server dimensions without sending a live snapshot", async () => {
@@ -1295,11 +1333,7 @@ test("resize updates server dimensions without sending a live snapshot", async (
 
   await new Promise((resolve) => setTimeout(resolve, 300));
 
-  const state = ctx.daemon.daemon.terminalManager?.getTerminal(terminalId)?.getSize();
-  expect(state?.rows).toBe(10);
-  expect(state?.cols).toBe(40);
-
-  rmSync(cwd, { recursive: true, force: true });
+  expect(await readTerminalSize(ctx.client, terminalId)).toEqual({ rows: 10, cols: 40 });
 }, 30000);
 
 test("the latest resize from any attached client owns the PTY size", async () => {
@@ -1311,10 +1345,7 @@ test("the latest resize from any attached client owns the PTY size", async () =>
     `terminal-mobile-resize-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   );
 
-  const readSize = () => {
-    const state = ctx.daemon.daemon.terminalManager?.getTerminal(terminalId)?.getSize();
-    return state ? { rows: state.rows, cols: state.cols } : null;
-  };
+  const readSize = () => readTerminalSize(mobileClient, terminalId);
   const expectSize = async (size: { rows: number; cols: number }) => {
     await expect.poll(readSize, { timeout: 5_000 }).toEqual(size);
   };
@@ -1340,10 +1371,10 @@ test("the latest resize from any attached client owns the PTY size", async () =>
     // Staying attached and receiving output cannot implicitly take ownership back.
     ctx.client.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf 'passive-client-output\\n'\r",
+      data: "echo passive-client-output\r",
     });
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(readSize()).toEqual({ rows: 42, cols: 54 });
+    expect(await readSize()).toEqual({ rows: 42, cols: 54 });
 
     ctx.client.sendTerminalInput(terminalId, {
       type: "resize",
@@ -1360,7 +1391,6 @@ test("the latest resize from any attached client owns the PTY size", async () =>
     await expectSize({ rows: 42, cols: 54 });
   } finally {
     await mobileClient.close();
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1392,14 +1422,13 @@ test("resize does not stall streamed output for an attached client", async () =>
 
     secondClient.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf 'after-resize-stream\\n'\r",
+      data: "echo after-resize-stream\r",
     });
 
     expect(await firstOutput).toContain("after-resize-stream");
     expect(await secondOutput).toContain("after-resize-stream");
   } finally {
     await secondClient.close();
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1424,8 +1453,6 @@ test("terminal exits notify the client", async () => {
 
   await waitForCondition(() => sawExit, 10000);
   unsubscribe();
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 30000);
 
 test("websocket terminate then new connection gets snapshot with all prior output", async () => {
@@ -1445,7 +1472,7 @@ test("websocket terminate then new connection gets snapshot with all prior outpu
 
     ctx.client.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf 'before-drop\\n'\r",
+      data: "echo before-drop\r",
     });
     const beforeDropFrame = await waitForRawBinaryFrame(
       firstSocket,
@@ -1466,9 +1493,9 @@ test("websocket terminate then new connection gets snapshot with all prior outpu
     try {
       secondClient.sendTerminalInput(terminalId, {
         type: "input",
-        data: "printf 'while-dead\\n'\r",
+        data: "echo while-dead\r",
       });
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await waitForOutputLine(terminalId, "while-dead");
     } finally {
       await secondClient.close();
     }
@@ -1487,7 +1514,6 @@ test("websocket terminate then new connection gets snapshot with all prior outpu
       await closeWebSocket(secondSocket);
     }
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1525,7 +1551,6 @@ test("two clients can both send input and each sees its own output", async () =>
     expect(await secondOwnOutput).toContain("from-b");
   } finally {
     await secondClient.close();
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1539,9 +1564,9 @@ test("snapshot fidelity through websocket decode preserves dimensions and visibl
 
   ctx.client.sendTerminalInput(terminalId, {
     type: "input",
-    data: "printf 'line1\\nline2\\nline3\\n'\r",
+    data: nodeInput("console.log('line1\\nline2\\nline3')"),
   });
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await waitForOutputLine(terminalId, "line3");
 
   const ws = await connectRawWebSocket(ctx.daemon.port);
   try {
@@ -1566,7 +1591,6 @@ test("snapshot fidelity through websocket decode preserves dimensions and visibl
     expect(extractStateText(state!)).toContain("line3");
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1600,7 +1624,6 @@ test("terminal exit prevents resubscribe and sends no frames after exit", async 
     await waitForNoRawBinaryFrame(ws, 750);
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1639,7 +1662,6 @@ test("empty input frame does not crash the server", async () => {
     expect(getFrameText(aliveFrame)).toContain("alive");
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 30000);
 
@@ -1696,14 +1718,12 @@ test("1MB output burst keeps frames decodable and terminal usable afterward", as
     expect(getFrameText(postBurstFrame)).toContain("after-burst");
   } finally {
     await closeWebSocket(ws);
-    rmSync(cwd, { recursive: true, force: true });
   }
 }, 40000);
 
 describe("capture", () => {
   test("captures visible terminal output as plain text", async () => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, { cwd });
     const terminalId = created.terminal!.id;
 
@@ -1727,7 +1747,6 @@ describe("capture", () => {
 
   test("captures with start/end line range", async () => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, { cwd });
     const terminalId = created.terminal!.id;
 
@@ -1760,7 +1779,6 @@ describe("capture", () => {
 
   test("supports negative line indices", async () => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, { cwd });
     const terminalId = created.terminal!.id;
 
@@ -1790,14 +1808,13 @@ describe("capture", () => {
 
   test("strips ANSI by default", async () => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, { cwd });
     const terminalId = created.terminal!.id;
 
     await ctx.client.subscribeTerminal(terminalId);
     ctx.client.sendTerminalInput(terminalId, {
       type: "input",
-      data: "printf '\\033[31mred text\\033[0m\\n'\r",
+      data: nodeInput("console.log('\\x1b[31mred ' + 'text\\x1b[0m')"),
     });
     await waitForTerminalOutput(ctx.client, terminalId, (text) => text.includes("red text"), 15000);
 
@@ -1820,7 +1837,6 @@ describe("list terminals across directories", () => {
   test("lists terminals from all directories when cwd is omitted", async () => {
     const cwd1 = tmpCwd();
     const cwd2 = tmpCwd();
-    tempDirs.push(cwd1, cwd2);
 
     const firstCreated = await createTerminalInWorkspace(ctx.client, {
       cwd: cwd1,
@@ -1836,14 +1852,16 @@ describe("list terminals across directories", () => {
     expect(list).not.toHaveProperty("cwd");
     expect(list.terminals).toEqual(
       expect.arrayContaining([
-        {
+        expect.objectContaining({
           id: firstCreated.terminal!.id,
           name: "first-terminal",
-        },
-        {
+          cwd: cwd1,
+        }),
+        expect.objectContaining({
           id: secondCreated.terminal!.id,
           name: "second-terminal",
-        },
+          cwd: cwd2,
+        }),
       ]),
     );
   });
@@ -1851,7 +1869,6 @@ describe("list terminals across directories", () => {
   test("lists terminals for specific directory when cwd is provided", async () => {
     const cwd1 = tmpCwd();
     const cwd2 = tmpCwd();
-    tempDirs.push(cwd1, cwd2);
 
     const firstCreated = await createTerminalInWorkspace(ctx.client, {
       cwd: cwd1,
@@ -1863,10 +1880,11 @@ describe("list terminals across directories", () => {
 
     expect(list.cwd).toBe(cwd1);
     expect(list.terminals).toEqual([
-      {
+      expect.objectContaining({
         id: firstCreated.terminal!.id,
         name: "cwd-one-terminal",
-      },
+        cwd: cwd1,
+      }),
     ]);
   });
 });
@@ -1875,16 +1893,11 @@ test.each([3000, 12050])(
   "chunked SDK replay retains requested history for %s printed lines",
   async (count) => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, {
       cwd,
-      options: {
-        command: "/bin/sh",
-        args: [
-          "-lc",
-          `i=1; while [ $i -le ${count} ]; do printf '\\033[31mreplay-%04d界🙂 payload-abcdefghijklmnopqrstuvwxyz0123456789\\033[0m\\n' $i; i=$((i+1)); done; sleep 30`,
-        ],
-      },
+      options: nodeProgram(
+        `for (let i = 1; i <= ${count}; i++) console.log('\\x1b[31mreplay-' + String(i).padStart(4, '0') + '界🙂 payload-abcdefghijklmnopqrstuvwxyz0123456789\\x1b[0m'); setTimeout(() => {}, 30000);`,
+      ),
     });
     const id = created.terminal!.id;
     await waitForCondition(
@@ -1940,7 +1953,6 @@ test.each([false, true])(
   "default SDK observation replays a terminal without waiting for output (quietScreen=%s)",
   async (quietScreen) => {
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const created = await createTerminalInWorkspace(ctx.client, {
       cwd,
       options: {
@@ -2005,7 +2017,6 @@ test.each([false, true])(
   async (chunked) => {
     const { existsSync } = await import("node:fs");
     const cwd = tmpCwd();
-    tempDirs.push(cwd);
     const marker = path.join(cwd, "output-complete");
     const created = await createTerminalInWorkspace(ctx.client, {
       cwd,

@@ -1,18 +1,18 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readQueuedImage } from "./image.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let home = "";
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "queue-image-"));
+  home = await createTempDir("queue-image-", { cleanup: "manual" });
   await mkdir(join(home, "uploads", "one"), { recursive: true });
   await writeFile(join(home, "uploads", "one", "shot.png"), "pixels");
   await writeFile(join(home, "outside.png"), "private");
 });
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const items = (path: string) => [

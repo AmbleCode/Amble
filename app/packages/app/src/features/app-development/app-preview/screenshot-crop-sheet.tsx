@@ -79,7 +79,7 @@ function CropCanvas({
     },
     [onCancel],
   );
-  const setOverlayScope = useOverlayRegistration({
+  const overlayHandle = useOverlayRegistration({
     keys: ["Escape"],
     active: isWeb,
     layer: modalLayer,
@@ -179,7 +179,7 @@ function CropCanvas({
 
   return (
     <Modal transparent animationType="none" statusBarTranslucent visible onRequestClose={onCancel}>
-      <View ref={setOverlayScope} style={[styles.root, safeArea]} testID="preview-crop-sheet">
+      <View ref={overlayHandle.ref} style={[styles.root, safeArea]} testID="preview-crop-sheet">
         <View style={styles.viewport} onLayout={measure}>
           {box && box.width > 0 && box.height > 0 ? (
             <View style={[styles.frame, { width: box.width, height: box.height }]}>

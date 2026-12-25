@@ -2,7 +2,7 @@
 // controls, `Stack.Screen` options, the platform menu and picker, the tab bar), rendered on web
 // through the compatibility layer in light and dark.
 import React, { act, useCallback, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -93,7 +93,7 @@ async function mount(node: React.ReactNode, mode: "light" | "dark" = "light", wi
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <>

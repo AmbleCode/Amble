@@ -1,5 +1,11 @@
+import { ADDON_WEB_BUILT_IN } from "./index.js";
 import type { Session, WebContents, WebPreferences } from "electron";
-import { ADDON_WEB_SERVED } from "./index.js";
+import {
+  ADDON_WEB_ID,
+  addonWebHost,
+  addonWebIdForHost,
+  type AddonWebProfiles,
+} from "./capabilities.js";
 
 /**
  * Web views for add-on interfaces that need their own top-level page (cross-origin isolation).
@@ -15,7 +21,7 @@ export const ADDON_WEB_RELAY_CHANNEL = "lyre:addon-web:message";
 /** The largest message the relay carries in either direction. */
 export const ADDON_WEB_RELAY_MAX_TEXT = 8 * 1024 * 1024;
 
-const ALLOWED_PERMISSIONS = new Set(["midi", "midiSysex"]);
+const MIDI_PERMISSIONS = new Set(["midi", "midiSysex"]);
 
 export const addonWebPartition = (addon: string) => `persist:amble-addon-${addon}`;
 
@@ -34,6 +40,7 @@ export interface AddonWebGuests {
   allowAttach(params: Record<string, string>): boolean;
   /** Replaces everything the page asked for with what an add-on guest gets. */
   configureAttach(webPreferences: WebPreferences, params: Record<string, string>): void;
+  /** Gives the guest sessions of plugins their own settings; a session is made when its page first attaches. */
   prepareSessions(fromPartition: (partition: string) => GuestSession): void;
   isGuest(contents: WebContents): boolean;
   configureGuest(contents: WebContents): void;
@@ -50,27 +57,66 @@ export function isolatedAddonForSource(scheme: string, src: string | undefined):
   if (url.protocol !== `${scheme}:` || url.search || url.hash || url.pathname !== "/index.html") {
     return null;
   }
-  for (const [id, profile] of Object.entries(ADDON_WEB_SERVED)) {
-    if (profile.isolated && profile.host === url.host) return id;
-  }
+  const id = addonWebIdForHost(url.host);
+  // Built-in add-ons are frames in the app page; only plugins that declare `webApp` get a web view.
+  if (id && ADDON_WEB_ID.test(id) && !Object.hasOwn(ADDON_WEB_BUILT_IN, id)) return id;
   return null;
 }
 
 export function setupAddonWebGuests(input: {
   scheme: string;
   respond: (url: URL) => Promise<Response> | null;
+  /** What each plugin was approved for; consulted for every permission request. */
+  profiles: () => AddonWebProfiles | null;
   warn: (message: string) => void;
   /** Absolute path of the compiled `guest-preload.js` next to this file. */
   guestPreloadPath: string;
 }): AddonWebGuests {
-  const sessions = new Set<unknown>();
-  const isolated = () => Object.entries(ADDON_WEB_SERVED).filter(([, profile]) => profile.isolated);
-  const ownOrigins = new Set(isolated().map(([, profile]) => `${input.scheme}://${profile.host}`));
+  const sessions = new Map<unknown, string>();
+  let fromPartition: ((partition: string) => GuestSession) | null = null;
+  const prepared = new Set<string>();
+  // A guest may only load from its own origin, so the check is by the plugin its session belongs to.
+  const ownOrigin = (id: string) => `${input.scheme}://${addonWebHost(id)}`;
+  const midiAllowed = (id: string) => input.profiles()?.cached(id)?.midi === true;
+
+  function ensureSession(id: string): void {
+    if (!fromPartition || prepared.has(id)) return;
+    prepared.add(id);
+    const guest = fromPartition(addonWebPartition(id));
+    sessions.set(guest, id);
+    const permitted = (permission: string) => MIDI_PERMISSIONS.has(permission) && midiAllowed(id);
+    guest.setPermissionRequestHandler((_contents, permission, callback) =>
+      callback(permitted(permission)),
+    );
+    guest.setPermissionCheckHandler((_contents, permission) => permitted(permission));
+    guest.setDevicePermissionHandler(() => false);
+    guest.on("will-download", (event: { preventDefault(): void }) => event.preventDefault());
+    guest.protocol.handle(input.scheme, (request) => {
+      const page = input.respond(new URL(request.url));
+      return page ?? new Response("Not found", { status: 404 });
+    });
+    guest.webRequest.onBeforeRequest((details, callback) => {
+      let allowed = false;
+      try {
+        const url = new URL(details.url);
+        allowed =
+          url.protocol === "data:" ||
+          url.protocol === "blob:" ||
+          `${url.protocol}//${url.host}` === ownOrigin(id);
+      } catch {
+        allowed = false;
+      }
+      if (!allowed) input.warn("[addon-web] a guest request outside its own origin was blocked");
+      callback({ cancel: !allowed });
+    });
+  }
 
   return {
     allowAttach(params) {
       const addon = isolatedAddonForSource(input.scheme, params.src);
-      return addon !== null && params.partition === addonWebPartition(addon);
+      if (addon === null || params.partition !== addonWebPartition(addon)) return false;
+      ensureSession(addon);
+      return true;
     },
     configureAttach(webPreferences, params) {
       for (const key of Object.keys(params)) {
@@ -92,38 +138,8 @@ export function setupAddonWebGuests(input: {
       });
       delete (webPreferences as { preloadURL?: string }).preloadURL;
     },
-    prepareSessions(fromPartition) {
-      for (const [id] of isolated()) {
-        const guest = fromPartition(addonWebPartition(id));
-        sessions.add(guest);
-        guest.setPermissionRequestHandler((_contents, permission, callback) =>
-          callback(ALLOWED_PERMISSIONS.has(permission)),
-        );
-        guest.setPermissionCheckHandler((_contents, permission) =>
-          ALLOWED_PERMISSIONS.has(permission),
-        );
-        guest.setDevicePermissionHandler(() => false);
-        guest.on("will-download", (event: { preventDefault(): void }) => event.preventDefault());
-        guest.protocol.handle(input.scheme, (request) => {
-          const page = input.respond(new URL(request.url));
-          return page ?? new Response("Not found", { status: 404 });
-        });
-        guest.webRequest.onBeforeRequest((details, callback) => {
-          let allowed = false;
-          try {
-            const url = new URL(details.url);
-            allowed =
-              url.protocol === "data:" ||
-              url.protocol === "blob:" ||
-              ownOrigins.has(`${url.protocol}//${url.host}`);
-          } catch {
-            allowed = false;
-          }
-          if (!allowed)
-            input.warn("[addon-web] a guest request outside its own origin was blocked");
-          callback({ cancel: !allowed });
-        });
-      }
+    prepareSessions(provider) {
+      fromPartition = provider;
     },
     isGuest(contents) {
       return contents.getType() === "webview" && sessions.has(contents.session);
@@ -136,7 +152,8 @@ export function setupAddonWebGuests(input: {
       contents.on("will-navigate", (event) => {
         try {
           const url = new URL(event.url);
-          if (ownOrigins.has(`${url.protocol}//${url.host}`)) return;
+          const id = sessions.get(contents.session);
+          if (id && `${url.protocol}//${url.host}` === ownOrigin(id)) return;
         } catch {
           // Not an address: refused below.
         }

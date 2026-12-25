@@ -3,6 +3,7 @@ import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
+import { i18n } from "@/i18n/i18next";
 
 export type AutoOpenTarget =
   | { kind: "desktop"; screenId?: string }
@@ -42,16 +43,14 @@ export function useAutoOpenDesktopTarget(input: {
       if (!availability) return;
       attempted.current = key;
       if (!availability.available || availability.protocol !== "native") {
-        onError(
-          "The saved desktop is unavailable on this computer. Choose another App destination.",
-        );
+        onError(i18n.t("remoteDesktopSession.autoOpen.desktopUnavailable"));
         return;
       }
       const screen = screenId
         ? availability.screens?.find((entry) => entry.id === screenId)
         : availability.screens?.[0];
       if (!screen) {
-        onError("The saved desktop screen is no longer available. Choose another screen.");
+        onError(i18n.t("remoteDesktopSession.autoOpen.screenGone"));
         return;
       }
       onDesktop({ kind: "screen", id: screen.id });
@@ -62,7 +61,7 @@ export function useAutoOpenDesktopTarget(input: {
       if (!availability) return;
       attempted.current = key;
       if (!availability.available || availability.protocol === "native" || !onLegacy) {
-        onError("The saved desktop gateway is unavailable. Choose another desktop source.");
+        onError(i18n.t("remoteDesktopSession.autoOpen.gatewayUnavailable"));
         return;
       }
       onLegacy();
@@ -79,16 +78,13 @@ export function useAutoOpenDesktopTarget(input: {
         completed = true;
         const source = response.sources.find((entry) => entry.sourceId === sourceId);
         if (source) onApp(source);
-        else
-          onError(
-            "The saved Quick Access app is unavailable or no longer shared. Choose another App destination.",
-          );
+        else onError(i18n.t("remoteDesktopSession.autoOpen.appUnavailable"));
         return undefined;
       })
       .catch(() => {
         if (!disposed) {
           completed = true;
-          onError("The saved Quick Access app could not be checked. Reconnect and try again.");
+          onError(i18n.t("remoteDesktopSession.autoOpen.appCheckFailed"));
         }
       });
     return () => {

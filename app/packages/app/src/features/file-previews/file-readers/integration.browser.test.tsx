@@ -17,6 +17,7 @@ import {
 } from "@/panels/pane-context";
 import { i18n } from "@/i18n/i18next";
 import type { Theme } from "@/styles/theme";
+import { workspaceRef } from "@/workspace/ref";
 import exampleManifest from "../../../../../../../examples/file-readers/manifest.json";
 import gzipFixture from "./fixtures/gzip-fixture.json";
 
@@ -63,7 +64,8 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
       },
     }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -186,8 +188,7 @@ const ebook = () =>
   });
 const noop = () => {};
 const paneContext: PaneContextValue = {
-  serverId: "test",
-  workspaceId: "workspace",
+  workspace: workspaceRef("test", "workspace"),
   host: "main",
   tabId: "file",
   target: { kind: "file", path: "report.docx" },

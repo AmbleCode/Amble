@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
 import { ArtifactsStore, createArtifactsService, type ArtifactsAuthority } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 interface Fixture {
@@ -18,7 +18,7 @@ interface Fixture {
 }
 
 function fixture(options: { corrupt?: boolean } = {}): Fixture {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-artifacts-"));
+  const home = createTempDirSync("amble-artifacts-", { cleanup: "manual" });
   homes.push(home);
   if (options.corrupt) {
     const file = path.join(home, "artifacts", "state.json");

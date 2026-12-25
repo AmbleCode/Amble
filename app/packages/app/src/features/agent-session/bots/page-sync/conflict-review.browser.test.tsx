@@ -1,10 +1,10 @@
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsPageConflictReview, type BotsPageConflictPorts } from "./conflict-review";
 import type { Page } from "../model";
-import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { CONTROL_HEIGHTS, resolveLayoutValue } from "@/components/ui/control-geometry";
 import type { BotPage } from "@getpaseo/protocol/bot-pages";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
@@ -94,7 +94,7 @@ test.each([
     const confirm = vi.fn(async () => true);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     function Fixture() {
       const [visible, setVisible] = useState(true);
       const [ports] = useState<BotsPageConflictPorts>(() => ({
@@ -134,7 +134,9 @@ test.each([
         .getBoundingClientRect().height;
       // Same footer sizing as the specialist dialog: outline secondary is compact, primary is full size.
       // Control heights are touch-sized below the md breakpoint (600px) and pointer-sized above.
-      expect(cancelHeight).toBe(CONTROL_HEIGHTS.sm[width < 600 ? "xs" : "md"]);
+      expect(cancelHeight).toBe(
+        resolveLayoutValue(CONTROL_HEIGHTS.sm, { compactLayout: width < 600 }),
+      );
       expect(load.element().getBoundingClientRect().height).toBeGreaterThan(cancelHeight);
       expect(loadReviewed).not.toHaveBeenCalled();
       expect(confirm).not.toHaveBeenCalled();

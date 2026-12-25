@@ -87,27 +87,6 @@ vi.mock("./viewer", () => ({
 vi.mock("./settings", () => ({
   DesktopSettings: () => <div data-testid="desktop-settings">Desktop settings controls</div>,
 }));
-// Appearance evidence must draw the shipped icons, not the global null stubs.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const load = (name: string) =>
-    vi.importActual<{ default: ElementType }>(`lucide-react-native/icons/${name}`);
-  const [app, folder, terminal, monitor, refresh] = await Promise.all([
-    load("app-window"),
-    load("folder-open"),
-    load("square-terminal"),
-    load("monitor"),
-    load("refresh-cw"),
-  ]);
-  return {
-    ...original,
-    AppWindow: app.default,
-    FolderOpen: folder.default,
-    SquareTerminal: terminal.default,
-    Monitor: monitor.default,
-    RefreshCw: refresh.default,
-  };
-});
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => createElement("svg", props),

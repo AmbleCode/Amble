@@ -107,4 +107,27 @@ describe("viewer direct input channel", () => {
     channel.onclose?.();
     expect(messages().at(-1)).toEqual({ type: "input-channel", open: false });
   });
+
+  test("the browser peer sends elevated messages on the open channel and hears the host's answers", () => {
+    const browserPeer = { ondatachannel: null as null | ((event: unknown) => void) };
+    vi.stubGlobal("RTCPeerConnection", function FakeRTCPeerConnection() {
+      return browserPeer;
+    });
+    const peer = createWebRtcPeer()!;
+    const heard = vi.fn();
+    const notices = vi.fn();
+    peer.setElevatedHandler!(heard);
+    peer.setInputProtectedHandler!(notices);
+    expect(peer.sendElevated!("x")).toBe(false);
+    const channel = fakeChannel();
+    browserPeer.ondatachannel?.({ channel });
+    expect(peer.sendElevated!("x")).toBe(false);
+    channel.readyState = "open";
+    expect(peer.sendElevated!("x")).toBe(true);
+    channel.listener!({ data: JSON.stringify({ type: "elevated-end", reason: "closed" }) });
+    channel.listener!({ data: JSON.stringify({ type: "input-protected", protected: true }) });
+    channel.listener!({ data: JSON.stringify({ type: "elevated-unknown" }) });
+    expect(heard).toHaveBeenCalledExactlyOnceWith({ type: "elevated-end", reason: "closed" });
+    expect(notices).toHaveBeenCalledExactlyOnceWith(true);
+  });
 });

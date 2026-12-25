@@ -68,3 +68,18 @@ export async function resolveChatMemory(
   if (!ownedByTheOwner(ports, facts.owner) || !(await ancestorsAllow(ports, facts))) return null;
   return ports.memory;
 }
+
+/**
+ * A Bot chat only the owner writes into. It may be given what the owner shares with all of their
+ * Bots; chat channels, other computers' delegations and chats a guest reached may not.
+ */
+export async function isOwnersBotChat(
+  ports: MemoryAccessPorts,
+  agentId: string,
+  known?: MemoryChatFacts,
+): Promise<boolean> {
+  const facts = known ?? (await ports.facts(agentId));
+  if (!facts || facts.internal || !ownedByTheOwner(ports, facts.owner)) return false;
+  if (await othersCanWrite(ports, agentId)) return false;
+  return (await ports.botOf(agentId, facts)) !== null;
+}

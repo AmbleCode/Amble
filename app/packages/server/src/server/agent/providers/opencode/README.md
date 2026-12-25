@@ -42,3 +42,11 @@ adapter logs cover acquisition, native allocation and context metadata.
 Startup/cache regressions, existing permission and account suites, measured
 fixtures and installed-device limits are in the
 [implementation record](../../../../../../../../docs/implementation/agent-creation-latency-20261018.md).
+
+## Amble tools load on demand
+
+A session sends two Amble tool definitions, `amble_tools` (find a tool and read its schema) and
+`amble_call` (run it), instead of one per tool. Permission is still asked under each tool's own name,
+and the timeline shows the tool that ran. To send the full list, set
+`AMBLE_OPENCODE_TOOL_LIST=full` in the provider's environment; a catalog over 96 tools still loads on
+demand, because providers cap the tool list.

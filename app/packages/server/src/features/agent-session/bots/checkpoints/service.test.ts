@@ -1,13 +1,14 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BotsCheckpointsService } from "./service.js";
 import { createBotsCheckpointsRpc } from "./rpc.js";
 import type { BotCheckpointSettingsRecord } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 function fixture() {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-checkpoints-"));
+  const root = createTempDirSync("amble-checkpoints-", { cleanup: "manual" });
   const shadow = path.join(root, "shadow");
   const work = path.join(root, "work");
   mkdirSync(work, { recursive: true });
@@ -47,7 +48,7 @@ describe("Bot checkpoints", () => {
     f = fixture();
   });
   afterEach(() => {
-    rmSync(f.root, { recursive: true, force: true });
+    removeTempDirSync(f.root);
   });
 
   it("snapshots, shows what would change, and restores real working files", async () => {

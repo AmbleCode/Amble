@@ -15,7 +15,20 @@ export interface CredentialPoolSessionPortDeps {
 }
 
 export class CredentialPoolSessionPort {
-  constructor(private readonly deps: CredentialPoolSessionPortDeps) {}
+  private unsubscribeHealth: (() => void) | undefined;
+
+  constructor(private readonly deps: CredentialPoolSessionPortDeps) {
+    this.unsubscribeHealth = deps.service?.runtime?.onAuthHealth?.((payload) => {
+      // Authority is checked at the moment of the push, as for a pool response.
+      if (this.available()) this.deps.emit({ type: "provider.auth.changed", payload });
+    });
+  }
+
+  /** Stop pushing health changes to a closed session. */
+  dispose(): void {
+    this.unsubscribeHealth?.();
+    this.unsubscribeHealth = undefined;
+  }
 
   /** True when this session may manage the pool; also the `features.credentialPool` flag. */
   available(): boolean {

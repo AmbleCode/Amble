@@ -7,7 +7,7 @@ import type { WorkSheet } from "xlsx";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { CONTROL_HEIGHTS, controlHeightForLayout } from "@/components/ui/control-geometry";
 import { FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -637,7 +637,10 @@ const SpreadsheetCell = memo(function SpreadsheetCell({
   const geometry = useMemo(
     () => ({
       width,
-      minHeight: ((isNative ? CONTROL_HEIGHTS.md.md : CONTROL_HEIGHTS.sm.xs) * zoom) / 100,
+      minHeight:
+        ((isNative ? controlHeightForLayout("md", false) : controlHeightForLayout("sm", true)) *
+          zoom) /
+        100,
       backgroundColor: fill,
     }),
     [width, zoom, fill],
@@ -862,7 +865,10 @@ function SpreadsheetGrid({
   const gutterStyle = useMemo(
     () => ({
       width: (44 * zoom) / 100,
-      minHeight: ((isNative ? CONTROL_HEIGHTS.md.md : CONTROL_HEIGHTS.sm.xs) * zoom) / 100,
+      minHeight:
+        ((isNative ? controlHeightForLayout("md", false) : controlHeightForLayout("sm", true)) *
+          zoom) /
+        100,
     }),
     [zoom],
   );

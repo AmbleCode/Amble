@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
@@ -99,9 +100,15 @@ test.each([1440, 390])(
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
-      await act(async () => root.render(<Fixture />));
+      await act(async () =>
+        root.render(
+          <BottomSheetModalProvider>
+            <Fixture />
+          </BottomSheetModalProvider>,
+        ),
+      );
       await page.getByRole("button", { name: "Save to Space", exact: true }).click();
       expect(exportConversation).not.toHaveBeenCalled();
       await page.getByRole("button", { name: "Prepare page review", exact: true }).click();
@@ -147,20 +154,22 @@ test.each(["no-spaces", "offline", "unsupported"])(
     });
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
-          <BotsConversationExportControl
-            model={model}
-            chat={chat}
-            computerName="Main PC"
-            active
-            part="action"
-            manageSpaces={manageSpaces}
-            selectSpace={vi.fn()}
-            openLibrary={openLibrary}
-          />,
+          <BottomSheetModalProvider>
+            <BotsConversationExportControl
+              model={model}
+              chat={chat}
+              computerName="Main PC"
+              active
+              part="action"
+              manageSpaces={manageSpaces}
+              selectSpace={vi.fn()}
+              openLibrary={openLibrary}
+            />
+          </BottomSheetModalProvider>,
         ),
       );
       await page.getByRole("button", { name: "Save to Space", exact: true }).click();
@@ -245,9 +254,15 @@ test.each(["prepare", "open-space"] as const)(
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
-      await act(async () => root.render(<Fixture visible />));
+      await act(async () =>
+        root.render(
+          <BottomSheetModalProvider>
+            <Fixture visible />
+          </BottomSheetModalProvider>,
+        ),
+      );
       await page.getByRole("button", { name: "Save to Space", exact: true }).click();
       await page.getByRole("button", { name: "Prepare page review", exact: true }).click();
       if (operation === "open-space") {
@@ -256,7 +271,13 @@ test.each(["prepare", "open-space"] as const)(
           .toBeVisible();
         await page.getByRole("button", { name: "Open Space", exact: true }).click();
       }
-      await act(async () => root.render(<Fixture visible={false} />));
+      await act(async () =>
+        root.render(
+          <BottomSheetModalProvider>
+            <Fixture visible={false} />
+          </BottomSheetModalProvider>,
+        ),
+      );
       await act(async () => resolveSave());
       expect(exportConversation).toHaveBeenCalledTimes(operation === "prepare" ? 0 : 1);
       expect(selectSpace).not.toHaveBeenCalled();

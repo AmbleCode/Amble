@@ -53,6 +53,11 @@ function CodeRenderer({ node, styles, renderChildren }: RendererProps) {
   return <code style={styles.code}>{node.content ?? renderChildren(node)}</code>;
 }
 
+function containsNonTextInline(node: RendererProps['node']): boolean {
+  if (node.type === 'Image' || node.type === 'LatexMathInline') return true;
+  return node.children?.some(containsNonTextInline) ?? false;
+}
+
 function LinkRenderer({
   node,
   style,
@@ -97,10 +102,14 @@ function LinkRenderer({
   };
   const CustomLink = capabilities.renderers?.link;
   if (CustomLink) {
+    const plainText = containsNonTextInline(node)
+      ? undefined
+      : extractNodeText(node);
     return (
       <CustomLink
         link={link}
         anchorProps={anchorProps}
+        plainText={plainText}
       >
         {renderChildren(node)}
       </CustomLink>

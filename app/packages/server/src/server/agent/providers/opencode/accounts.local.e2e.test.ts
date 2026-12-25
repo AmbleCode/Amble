@@ -2,7 +2,7 @@ import { test, expect } from "vitest";
 import { createOpencodeClient } from "@opencode-ai/sdk/v2/client";
 import { spawn, execFileSync, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { once } from "node:events";
@@ -13,6 +13,7 @@ import {
   createOpenCodeContinuationResolver,
   createOpenCodeSnapshotLinker,
 } from "./index.js";
+import { removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 // Explicit opt-in: no account, native sign-in or model request is used.
 const binary = process.env.LYRE_OPENCODE_ACCOUNT_FIXTURE_BINARY;
@@ -245,8 +246,7 @@ test.skipIf(!binary)(
           await exited;
         }
       const relative = path.relative(realpathSync(fixtureBase), root);
-      if (!relative.startsWith("..") && !path.isAbsolute(relative))
-        rmSync(root, { recursive: true, force: true });
+      if (!relative.startsWith("..") && !path.isAbsolute(relative)) removeTempDirSync(root);
     }
   },
   90000,

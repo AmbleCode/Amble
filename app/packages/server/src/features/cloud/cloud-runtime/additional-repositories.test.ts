@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import {
   cloneAdditionalRepositories,
   planAdditionalRepositories,
 } from "./additional-repositories.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const root = path.join(os.tmpdir(), "ws", "project");
 
@@ -40,7 +41,7 @@ describe("additional cloud repositories", () => {
   });
 
   it("clones missing repositories and leaves existing ones untouched", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "amble-extra-"));
+    const workspace = await createTempDir("amble-extra-", { cleanup: "manual" });
     const primary = path.join(workspace, "project");
     const existing = path.join(additionalRepositoriesRoot(primary), "web");
     await mkdir(existing, { recursive: true });
@@ -59,7 +60,7 @@ describe("additional cloud repositories", () => {
   });
 
   it("fails closed when a clone fails", async () => {
-    const workspace = await mkdtemp(path.join(os.tmpdir(), "amble-extra-"));
+    const workspace = await createTempDir("amble-extra-", { cleanup: "manual" });
     const git = vi.fn(async () => ({ exitCode: 128, truncated: false, stdout: "", stderr: "" }));
     await expect(
       cloneAdditionalRepositories({

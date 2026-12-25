@@ -5,7 +5,11 @@ import type {
   BotResponsibility,
   BotResponsibilityControl,
 } from "@getpaseo/protocol/bot-responsibilities";
-import { MoreHorizontal, RefreshCw, X, ChevronDown, ChevronUp } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import X from "lucide-react-native/icons/x";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";

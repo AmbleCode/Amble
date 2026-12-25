@@ -2,7 +2,10 @@
 // on a wide window and in the chat's place otherwise. It is Amble's long Bot settings form, the one
 // editor for a Bot (autosave, Done, Delete with its guards), drawn as a sidebar. What a Bot has
 // outside the form (routines, activity, memory, skills) is a row of the section it belongs to.
-import { Activity, Brain, CalendarClock, Sparkles } from "lucide-react-native";
+import Activity from "lucide-react-native/icons/activity";
+import Brain from "lucide-react-native/icons/brain";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
+import Sparkles from "lucide-react-native/icons/sparkles";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
@@ -14,7 +17,6 @@ import {
 } from "../computer/resolve-computer";
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
 import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
-import { BotConnectorEvents } from "../connector-events-panel";
 import { checkpointBotsOf } from "../hermes/checkpoint-bots";
 import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
@@ -176,28 +178,15 @@ export function BotPanel({
       ),
     [data.chats, data.dots, dot.id, upkeepServerId],
   );
-  const eventAgentId = useMemo(
-    () =>
-      data.chats
-        .toReversed()
-        .find(
-          (chat) =>
-            chat.dotId === dot.id &&
-            (!upkeepServerId || chat.serverId === upkeepServerId) &&
-            chat.agentId,
-        )?.agentId ?? null,
-    [data.chats, dot.id, upkeepServerId],
-  );
   const trail = useMemo(
     () =>
       upkeepServerId ? (
         <>
-          <BotConnectorEvents serverId={upkeepServerId} agentId={eventAgentId} />
           <BotsCheckpointsSection serverId={upkeepServerId} bots={checkpointBots} />
           <BotsImportSection serverId={upkeepServerId} />
         </>
       ) : null,
-    [checkpointBots, eventAgentId, upkeepServerId],
+    [checkpointBots, upkeepServerId],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">

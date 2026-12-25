@@ -183,12 +183,13 @@ export function createSlackAgentExecutionAdapter(
         return false;
       if (!conversation) return true;
       const workspace = await deps.workspaces.get(conversation.workspaceId);
-      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      if (!workspace || workspace.archivedAt) return false;
+      // A projectless workspace has no project that could be archived.
+      if (workspace.projectId) {
+        const project = await deps.projects.get(workspace.projectId);
+        if (!project || project.archivedAt) return false;
+      }
       return (
-        !!workspace &&
-        !workspace.archivedAt &&
-        !!project &&
-        !project.archivedAt &&
         (await loadOwnedHistory(connection, conversation, job.mode)) &&
         (await chatProfile(connection, job, conversation))
       );

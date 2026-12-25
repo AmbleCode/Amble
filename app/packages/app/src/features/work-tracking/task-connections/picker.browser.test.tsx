@@ -1,5 +1,6 @@
 import React, { act, createElement, StrictMode, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { TaskConnectionsPicker, type TaskConnectionsState } from "./picker";
@@ -23,11 +24,6 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,
 }));
-vi.mock("lucide-react-native", async () => {
-  const stub = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-  const web = (await import("lucide-react")) as unknown as Record<string, unknown>;
-  return Object.fromEntries(Object.keys(stub).map((name) => [name, web[name] ?? stub[name]]));
-});
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
@@ -93,7 +89,7 @@ function mount(node: React.ReactNode) {
     background: fixture.theme === "dark" ? "#18181b" : "#fff",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => root.render(<StrictMode>{node}</StrictMode>));
   mounts.push({ container, root });
   return container;

@@ -1,7 +1,9 @@
 import { useCallback, useMemo, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Bell, BellOff, Volume2 } from "lucide-react-native";
+import Bell from "lucide-react-native/icons/bell";
+import BellOff from "lucide-react-native/icons/bell-off";
+import Volume2 from "lucide-react-native/icons/volume-2";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {

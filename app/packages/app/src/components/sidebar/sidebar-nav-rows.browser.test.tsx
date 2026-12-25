@@ -1,14 +1,16 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import React, { useCallback, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { lightTheme } from "@/styles/theme";
 import { AccessibilityInfo, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { Bot, Search } from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
+import Search from "lucide-react-native/icons/search";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import {
   MobileSidebarDock,
@@ -106,7 +108,7 @@ vi.mock("@/plugins/sidebar-items", async () => {
   return { PluginSidebarItem: () => ReactModule.createElement("div") };
 });
 
-vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
+vi.mock("@/sidebar-nav", () => ({
   useSidebarNavItems: () => ({
     items: mocks.items,
     setVisible: () => {},
@@ -149,7 +151,7 @@ vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
 const container = document.createElement("div");
 container.style.cssText = "background:#141618; width:280px;";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 beforeAll(async () => {
   await i18n.changeLanguage("en");
@@ -431,6 +433,7 @@ function MobileNavigationWithDock() {
         handleOpenProject={noOp}
         handleImportSession={noOp}
         handleAddHost={noOp}
+        handleManageHosts={noOp}
         handleOpenHostSettings={noOp}
         hostsLabel="Computers"
         moreOpen={moreOpen}
@@ -464,10 +467,12 @@ test("mobile navigation opens More and launches New from the dock", async () => 
         // The New button's recent projects hold reads app settings through a query.
         <QueryClientProvider client={new QueryClient()}>
           <SafeAreaProvider initialMetrics={mobileMetrics}>
-            <ReducedMotionConfig mode={ReduceMotion.Always} />
-            <div style={mobileFixtureStyle}>
-              <MobileNavigationWithDock />
-            </div>
+            <BottomSheetModalProvider>
+              <ReducedMotionConfig mode={ReduceMotion.Always} />
+              <div style={mobileFixtureStyle}>
+                <MobileNavigationWithDock />
+              </div>
+            </BottomSheetModalProvider>
           </SafeAreaProvider>
         </QueryClientProvider>,
       ),
@@ -480,7 +485,7 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     await page.getByTestId("sidebar-more").click();
     await expect.element(page.getByTestId("sidebar-more-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
-    // At this width the menu opens as a popover, which Escape closes.
+    // At this width the menu opens as a bottom sheet, which Escape closes.
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getByTestId("sidebar-more-add-project")).not.toBeInTheDocument();
     await page.getByTestId("sidebar-global-new-workspace").click();

@@ -7,7 +7,7 @@ import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { OwnerInvitationQr } from "@/features/remote-routes/remote-access/owner-invitation-qr";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { shareableInvitationLink } from "@/features/pairing/invitation-link/relay-link";
@@ -463,10 +463,10 @@ function RemotePairDeviceAccessForHost({
                 {t("deviceList.add.code", { code: invitation.code })}
               </Text>
               <Text style={styles.hint}>{t("deviceList.add.linkOnce")}</Text>
-              <EditingTextInput
+              <FormTextInput
                 accessibilityLabel={t("deviceList.add.linkTitle")}
                 initialValue={link}
-                editable={false}
+                readOnly
                 selectTextOnFocus
                 style={styles.input}
               />

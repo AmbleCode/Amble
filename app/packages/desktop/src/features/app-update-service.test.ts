@@ -11,9 +11,10 @@ import {
   createAppUpdatePacing,
   type AppUpdatePacing,
 } from "./app-update-pacing";
-import type { AppReleaseChannel, AppUpdateCheckIntent } from "./app-update-rollout";
+import type { AppReleaseChannel, AppUpdateCheckIntent } from "./app-update-types";
 import {
   createAppUpdateService,
+  type AppUpdateServiceDeps,
   type AppUpdateCheckResult,
   type AppUpdateDownloadProgress,
   type AppUpdateInstallRequest,
@@ -199,6 +200,7 @@ function createService(input?: {
   updateMode?: () => DesktopUpdateMode | Promise<DesktopUpdateMode>;
   reportSettingsError?: (error: unknown) => void;
   onDownloadProgress?: (progress: AppUpdateDownloadProgress | null) => void;
+  checkSavedState?: AppUpdateServiceDeps["checkSavedState"];
 }) {
   const runtime = new FakeAppUpdateRuntime();
   const service = createAppUpdateService({
@@ -210,6 +212,7 @@ function createService(input?: {
     updateMode: input?.updateMode,
     reportSettingsError: input?.reportSettingsError,
     onDownloadProgress: input?.onDownloadProgress,
+    checkSavedState: input?.checkSavedState,
   });
   return { runtime, service };
 }
@@ -555,6 +558,53 @@ describe("app update service", () => {
     expect(runtime.installModes).toEqual([
       { targetVersion: "1.2.5", isSilent: true, isForceRunAfter: true },
     ]);
+  });
+
+  // Based on Hermes Agent hermes update --check-state-compat (MIT) at 52640ec0e. Label: hermes-conduit.
+  it("does not install an update that cannot read the saved data, and leaves the data alone", async () => {
+    const checkSavedState = vi.fn(async () => ({
+      compatible: false,
+      reason: "This update is older than your saved data (timeline).",
+    }));
+    const { runtime, service } = createService({ checkSavedState });
+    runtime.nextCheck({ isUpdateAvailable: true, updateInfo: rolledOutUpdate });
+    await service.checkForAppUpdate({
+      currentVersion: "1.2.3",
+      releaseChannel: "stable",
+      intent: "manual",
+    });
+    runtime.finishUpdateDownload(rolledOutUpdate);
+    runtime.nextCheck({ isUpdateAvailable: true, updateInfo: rolledOutUpdate });
+    const result = await service.downloadAndInstallUpdate({
+      currentVersion: "1.2.3",
+      releaseChannel: "stable",
+    });
+    expect(result.installed).toBe(false);
+    expect(result.message).toContain("saved data was not changed");
+    expect(runtime.installedVersions).toEqual([]);
+    expect(checkSavedState).toHaveBeenCalledWith(expect.objectContaining({ version: "1.2.4" }));
+  });
+
+  it("installs when the saved-state check is satisfied or has nothing to say", async () => {
+    const { runtime, service } = createService({
+      checkSavedState: async () => ({
+        compatible: true,
+        reason: "The update does not say which saved state it reads.",
+      }),
+    });
+    runtime.nextCheck({ isUpdateAvailable: true, updateInfo: rolledOutUpdate });
+    await service.checkForAppUpdate({
+      currentVersion: "1.2.3",
+      releaseChannel: "stable",
+      intent: "manual",
+    });
+    runtime.finishUpdateDownload(rolledOutUpdate);
+    runtime.nextCheck({ isUpdateAvailable: true, updateInfo: rolledOutUpdate });
+    const result = await service.downloadAndInstallUpdate({
+      currentVersion: "1.2.3",
+      releaseChannel: "stable",
+    });
+    expect(result.installed).toBe(true);
   });
 
   it("waits for a stale active download before downloading and installing the rechecked version", async () => {
@@ -1611,14 +1661,14 @@ describe("automatic check interval", () => {
 
   it("does not space out checks on the beta channel", async () => {
     const install = await createInstall();
-    const app = await install.launch("1.3.0-beta.1");
-    app.publish(pacedRelease("1.3.0-beta.1"));
-    app.publish(pacedRelease("1.3.0-beta.2"));
+    const app = await install.launch("1.3.0-beta.20261214.1");
+    app.publish(pacedRelease("1.3.0-beta.20261214.1"));
+    app.publish(pacedRelease("1.3.0-beta.20261214.2"));
 
     await app.check({ releaseChannel: "beta" });
     expect(await app.check({ releaseChannel: "beta" })).toMatchObject({
       hasUpdate: true,
-      latestVersion: "1.3.0-beta.2",
+      latestVersion: "1.3.0-beta.20261214.2",
     });
     expect(app.runtime.checkCount).toBe(2);
   });
@@ -1629,10 +1679,10 @@ describe("automatic check interval", () => {
     app.publish(pacedRelease("1.2.3"));
     await app.check();
 
-    app.publish(pacedRelease("1.3.0-beta.1"));
+    app.publish(pacedRelease("1.3.0-beta.20261214.1"));
     expect(await app.check({ releaseChannel: "beta" })).toMatchObject({
       hasUpdate: true,
-      latestVersion: "1.3.0-beta.1",
+      latestVersion: "1.3.0-beta.20261214.1",
     });
 
     app.publish(pacedRelease("1.2.3"));
@@ -1701,6 +1751,29 @@ describe("automatic check interval", () => {
     app.publish(release);
     expect(await app.check()).toMatchObject({ hasUpdate: true, downloading: true });
     expect(app.runtime.checkCount).toBe(2);
+  });
+
+  it("applies the update mode to a daily beta the same way", async () => {
+    let mode: DesktopUpdateMode = "off";
+    const install = await createInstall();
+    const app = await install.launch("1.3.0-beta.20261214.1", { updateMode: () => mode });
+    const beta = { releaseChannel: "beta" } as const;
+    const release = pacedRelease("1.3.0-beta.20261215.1");
+    app.publish(release);
+
+    expect(await app.check(beta)).toMatchObject(noUpdate);
+    expect(app.runtime.checkCount).toBe(0);
+
+    mode = "notify";
+    expect(await app.check(beta)).toMatchObject({
+      hasUpdate: true,
+      downloading: false,
+      latestVersion: "1.3.0-beta.20261215.1",
+    });
+
+    mode = "automatic";
+    app.publish(release);
+    expect(await app.check(beta)).toMatchObject({ hasUpdate: true, downloading: true });
   });
 });
 
@@ -1772,10 +1845,10 @@ describe("update cooldown", () => {
   it("does not defer the beta channel", async () => {
     const { app } = await launchRightAfterUpdating();
 
-    app.publish(pacedRelease("1.3.0-beta.1"));
+    app.publish(pacedRelease("1.3.0-beta.20261214.1"));
     expect(await app.check({ releaseChannel: "beta" })).toMatchObject({
       hasUpdate: true,
-      latestVersion: "1.3.0-beta.1",
+      latestVersion: "1.3.0-beta.20261214.1",
     });
   });
 

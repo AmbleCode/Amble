@@ -1,14 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AsyncLocalStorage, createHook } from "node:async_hooks";
-import {
-  existsSync,
-  mkdtempSync,
-  readdirSync,
-  rmSync,
-  utimesSync,
-  statSync,
-  readFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, readdirSync, rmSync, utimesSync, statSync, readFileSync } from "node:fs";
 import path from "node:path";
 import MarkdownIt from "markdown-it";
 import { projectTimelineRows } from "../timeline-projection.js";
@@ -19,6 +11,7 @@ import {
   isProviderImageMarkdown,
   renderProviderImageOutputAsAssistantMarkdown,
 } from "./provider-image-output.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const HASH = "a".repeat(64);
 
@@ -29,7 +22,7 @@ let testHome: string | null = null;
 let materializeProviderImage: typeof import("./provider-image-output.js").materializeProviderImage;
 
 function useTempPaseoHome(): string {
-  testHome = mkdtempSync(path.join(os.tmpdir(), "paseo-provider-images-"));
+  testHome = createTempDirSync("paseo-provider-images-", { cleanup: "manual" });
   process.env.PASEO_HOME = testHome;
   return testHome;
 }
@@ -185,7 +178,7 @@ afterEach(() => {
     process.env.PASEO_HOME = originalPaseoHome;
   }
   if (testHome) {
-    rmSync(testHome, { recursive: true, force: true });
+    removeTempDirSync(testHome);
     testHome = null;
   }
 });
@@ -198,7 +191,7 @@ describe("materializeProviderImage", () => {
     });
     expect(existsSync(first.path)).toBe(true);
 
-    rmSync(path.dirname(first.path), { recursive: true, force: true });
+    removeTempDirSync(path.dirname(first.path));
 
     const second = await materializeProviderImage({
       data: "ZGVmNDU2",
@@ -527,4 +520,31 @@ test("a busy event loop does not spend the image decode budget", async () => {
   expect(busyTurns).toBeGreaterThan(0);
   // A prior materialization can leave the shared budget nearly depleted.
   expect(decodeYields).toBeLessThanOrEqual(1);
+});
+
+test("derives a deterministic messageId from toolCallId and imageIndex", async () => {
+  const first = await renderProviderImageOutputAsAssistantMarkdown(
+    { path: "/tmp/shots/tool-output.png" },
+    { toolCallId: "call-123", imageIndex: 0 },
+  );
+  const second = await renderProviderImageOutputAsAssistantMarkdown(
+    { path: "/tmp/shots/tool-output-2.png" },
+    { toolCallId: "call-123", imageIndex: 1 },
+  );
+  const sameAgain = await renderProviderImageOutputAsAssistantMarkdown(
+    { path: "/tmp/shots/tool-output.png" },
+    { toolCallId: "call-123", imageIndex: 0 },
+  );
+
+  expect(first).toEqual({
+    type: "assistant_message",
+    messageId: "tool-image:call-123:0",
+    text: "\n\n![Image](file:///tmp/shots/tool-output.png)\n\n",
+  });
+  expect(second).toEqual({
+    type: "assistant_message",
+    messageId: "tool-image:call-123:1",
+    text: "\n\n![Image](file:///tmp/shots/tool-output-2.png)\n\n",
+  });
+  expect(sameAgain).toEqual(first);
 });

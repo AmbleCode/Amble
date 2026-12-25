@@ -22,10 +22,45 @@ const fixture = vi.hoisted(() => {
 });
 
 vi.mock("@/runtime/host-features", () => ({
+  hostSupportsFeature: () => fixture.supported,
+  selectHostFeature: () => fixture.supported,
   useHostFeature: () => fixture.supported,
+  useHostFeatureAvailability: () => fixture.supported,
+  useHostFeatureMap: () => ({}),
+  useHostFeatureAvailabilityMap: () => ({}),
+  onOnlineHostFeaturesChange: () => () => {},
 }));
 vi.mock("@/runtime/host-runtime", () => ({
+  shouldShowHostRuntimeConnectionWarning: () => false,
+  isHostRuntimeConnected: () => true,
+  isHostRuntimeDirectoryLoading: () => false,
+  buildRoutedProbeClientConfig: async () => ({}),
+  HostRuntimeController: function HostRuntimeController() {},
+  readInitialDaemonConnectionHint: () => null,
+  hasConfiguredLocalDaemonOverride: () => false,
+  HostRuntimeStore: function HostRuntimeStore() {},
+  installHostRuntimeStore: () => {},
+  getHostRuntimeStore: () => ({}),
+  getHostRuntimeConnectionStatusSince: () => null,
+  HostRuntimeStoreProvider: ({ children }: { children?: React.ReactNode }) => children,
+  useHostRuntimeStore: () => ({}),
+  useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => fixture.client,
+  useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
+  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostsOnFirstConnection: () => new Set(),
+  useHostRuntimeLastError: () => null,
+  useHostRuntimeConnectionWarnings: () => ({}),
+  useHostRuntimeIsInitialConnectionPending: () => false,
+  useHostRuntimeHelloRejection: () => null,
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
+  useHostRuntimeIsDirectoryLoading: () => false,
+  useHosts: () => [],
+  useHostRegistryStatus: () => "ready",
+  useHostRegistryLoaded: () => true,
+  useHostConfirmation: () => ({}),
+  useHostMutations: () => ({}),
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (selector: (state: unknown) => unknown) =>
@@ -36,11 +71,25 @@ vi.mock("@/stores/session-store", () => ({
         },
       },
     }),
+  resolveWorkspaceBranch: () => null,
+  normalizeWorkspaceDescriptor: (d: unknown) => d,
+  normalizeProjectDescriptor: (d: unknown) => d,
+  getSessionAgentBase: () => null,
+  toDaemonServerInfo: (s: unknown) => s,
+  hasRestoredCachedTimeline: () => false,
+  selectAgentLoadingWait: () => null,
+  selectAgentTimelineState: () => null,
+  selectAgentSentMessages: () => [],
+  selectAgentTurnPresentation: () => null,
+  selectAgentTimelineTurnPresentation: () => null,
+  selectAgentUnsettledTurn: () => null,
+  useWorkspaceRestoreStatus: () => null,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 vi.mock("@/utils/confirm-dialog", () => ({
   confirmDialog: (input: unknown) => {
@@ -50,6 +99,7 @@ vi.mock("@/utils/confirm-dialog", () => ({
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsBlock: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({

@@ -51,6 +51,7 @@ function readWindowChromeMode(): DesktopWindowChromeMode {
 }
 
 interface AttachedBrowserRegistration {
+  partition: string;
   browserId: string;
   serverId: string;
   workspaceId: string;
@@ -270,6 +271,22 @@ const desktopBridge = {
   },
   virtualDisplay: {
     setup: () => ipcRenderer.invoke("lyre:virtual-display:setup"),
+  },
+  // Mirrors features/remote-desktop/elevated-input/ipc.ts; presence only.
+  elevatedInput: {
+    available: () => ipcRenderer.invoke("lyre:elevated-input:available"),
+  },
+  // Mirrors features/remote-desktop/elevated-input/viewer-ipc.ts; the private key never crosses.
+  elevatedViewer: {
+    publicKey: () => ipcRenderer.invoke("lyre:elevated-viewer:public-key"),
+    newEphemeral: () => ipcRenderer.invoke("lyre:elevated-viewer:ephemeral"),
+    signTranscript: (transcript: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:sign", transcript),
+    ecdh: (own: unknown, peer: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:ecdh", own, peer),
+    getPin: (computerId: unknown) => ipcRenderer.invoke("lyre:elevated-viewer:pin-get", computerId),
+    setPin: (computerId: unknown, serviceKey: unknown) =>
+      ipcRenderer.invoke("lyre:elevated-viewer:pin-set", computerId, serviceKey),
   },
   previewRtc: {
     start: (input: unknown) => ipcRenderer.invoke("lyre:preview-rtc:start", input),
@@ -550,8 +567,15 @@ const desktopBridge = {
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
-    clearProfile: (legacyBrowserIds: string[], hostServerIds?: string[]) =>
-      ipcRenderer.invoke("paseo:browser:clear-profile", legacyBrowserIds, hostServerIds),
+    clearProfile: (
+      input?: string[] | { slug?: string; legacyBrowserIds?: string[]; hostServerIds?: string[] },
+      hostServerIds?: string[],
+    ) =>
+      ipcRenderer.invoke(
+        "paseo:browser:clear-profile",
+        // Amble's settings page passes the two lists positionally.
+        Array.isArray(input) ? { legacyBrowserIds: input, hostServerIds } : input,
+      ),
     ensureHostProxy: (input: BrowserProxyEnsureInput) =>
       ipcRenderer.invoke(
         "paseo:browser-proxy:ensure-host",

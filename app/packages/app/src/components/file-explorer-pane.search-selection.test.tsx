@@ -2,6 +2,7 @@
 import React, { type ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { workspaceRef } from "@/workspace/ref";
 import { FileExplorerPane } from "./file-explorer-pane";
 
 const Passthrough = vi.hoisted(
@@ -18,7 +19,7 @@ const explorer = vi.hoisted(() => {
   ]);
   const session = {
     fileExplorer: new Map([
-      ["workspace", { directories, isLoading: false, history: [], currentPath: "." }],
+      ["host:workspace", { directories, isLoading: false, history: [], currentPath: "." }],
     ]),
     serverInfo: { features: {} },
   };
@@ -55,18 +56,6 @@ vi.mock("react-native-unistyles", () => ({
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@tanstack/react-query", () => ({
   useQuery: () => ({ refetch: () => {}, isFetching: false }),
-}));
-vi.mock("lucide-react-native", () => ({
-  Check: Nothing,
-  ChevronDown: Nothing,
-  Eye: Nothing,
-  EyeOff: Nothing,
-  FilePlus: Nothing,
-  Folder: Nothing,
-  FolderPlus: Nothing,
-  ListChecks: Nothing,
-  RotateCw: Nothing,
-  TextSearch: Nothing,
 }));
 vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
 vi.mock("@/constants/platform", () => ({ isWeb: false }));
@@ -134,7 +123,8 @@ vi.mock("@/stores/session-store", () => ({
   }),
 }));
 vi.mock("@/stores/session-store-hooks", () => ({ useWorkspaceFields: () => null }));
-vi.mock("@/stores/panel-store", () => {
+vi.mock("@/stores/panel-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/panel-store")>();
   const state = {
     explorerSortOption: "name",
     explorerShowHiddenFiles: false,
@@ -144,6 +134,7 @@ vi.mock("@/stores/panel-store", () => {
     setExpandedPathsForWorkspace: () => {},
   };
   return {
+    ...actual,
     usePanelStore: Object.assign((select: (value: typeof state) => unknown) => select(state), {
       getState: () => state,
     }),
@@ -211,8 +202,7 @@ afterEach(cleanup);
 const mount = () =>
   render(
     <FileExplorerPane
-      serverId="host"
-      workspaceId="workspace"
+      workspace={workspaceRef("host", "workspace")}
       workspaceRoot="/project"
       onOpenFile={onOpenFile}
     />,

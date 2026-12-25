@@ -242,6 +242,7 @@ describe("SessionAuthorization", () => {
       "agent.timeline.set_subscription.request",
       "send_agent_message_request",
       "workspace.recovery.inspect.request",
+      "workspace.archive.inspect.request",
       "workspace.recovery.restore.request",
       "archive_workspace_request",
       "cancel_agent_request",
@@ -260,6 +261,7 @@ describe("SessionAuthorization", () => {
       "agent.timeline.set_subscription.response",
       "send_agent_message_response",
       "workspace.recovery.inspect.response",
+      "workspace.archive.inspect.response",
       "workspace.recovery.restore.response",
       "archive_workspace_response",
       "cancel_agent_response",
@@ -396,5 +398,54 @@ describe("SessionAuthorization", () => {
     const both = new SessionAuthorization(["daemon.manage", "access.manage"]);
     expect(both.allowsInbound(inboundMessage("daemon.auth.password.set.request"))).toBe(true);
     expect(both.allowsOutbound(outboundMessage("daemon.auth.password.set.response"))).toBe(true);
+  });
+});
+
+describe("Remote Desktop view and control", () => {
+  const open = (grant: "desktop-view" | "desktop-control") =>
+    ({
+      type: "stream.desktop.open.request",
+      requestId: "r",
+      grant,
+    }) as unknown as SessionInboundMessage;
+  const viewer = new SessionAuthorization(["workspace.read", "workspace.write", "desktop.use"]);
+  const controller = new SessionAuthorization([
+    "workspace.read",
+    "workspace.write",
+    "desktop.use",
+    "desktop.control",
+  ]);
+
+  test("a device that may only watch can open a view but not control or send input", () => {
+    expect(viewer.allowsInbound(open("desktop-view"))).toBe(true);
+    expect(viewer.allowsInbound(inboundMessage("stream.desktop.connect.request"))).toBe(true);
+    expect(viewer.allowsInbound(open("desktop-control"))).toBe(false);
+    expect(viewer.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(false);
+    expect(viewer.allowsInbound(inboundMessage("stream.desktop.native-input.request"))).toBe(false);
+  });
+
+  test("a device with the control grant may do all of it", () => {
+    expect(controller.allowsInbound(open("desktop-control"))).toBe(true);
+    expect(controller.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(true);
+    expect(controller.allowsInbound(inboundMessage("stream.desktop.native-input.request"))).toBe(
+      true,
+    );
+  });
+
+  test("control does not stand in for write access, and write access does not stand in for control", () => {
+    const writer = new SessionAuthorization(["workspace.read", "workspace.write"]);
+    expect(writer.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(false);
+  });
+
+  test("a desktop-only viewer lane keeps its own interaction scope", () => {
+    const lane = new SessionAuthorization(["desktop.use"], true);
+    expect(lane.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(true);
+  });
+
+  test("taking the grant away applies to the open connection", () => {
+    const live = new SessionAuthorization(["workspace.read", "desktop.use", "desktop.control"]);
+    expect(live.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(true);
+    live.replacePermissions(["workspace.read", "desktop.use"]);
+    expect(live.allowsInbound(inboundMessage("stream.desktop.input.request"))).toBe(false);
   });
 });

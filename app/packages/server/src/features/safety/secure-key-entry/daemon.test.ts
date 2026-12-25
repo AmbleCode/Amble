@@ -1,7 +1,6 @@
 // The whole path on a real daemon: agent tool call over MCP, card, answer over the websocket,
 // dotenv write. Then everything the value could have leaked into is searched for it.
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Writable } from "node:stream";
 import pino from "pino";
@@ -15,6 +14,7 @@ import {
   createTestPaseoDaemon,
   type TestPaseoDaemon,
 } from "../../../server/test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const CANARY = "sk-live-CANARY-7f3a9c1e5b2d";
 const logs: string[] = [];
@@ -69,7 +69,7 @@ async function filesContaining(root: string, needle: string): Promise<string[]> 
 }
 
 beforeAll(async () => {
-  cwd = await mkdtemp(path.join(tmpdir(), "amble-secure-keys-"));
+  cwd = await createTempDir("amble-secure-keys-", { cleanup: "manual" });
   const logger = pino(
     { level: "trace" },
     new Writable({
@@ -93,7 +93,7 @@ beforeAll(async () => {
   mcp = new Client({ name: "secure-key-entry-test", version: "1.0.0" });
   await mcp.connect(
     new StreamableHTTPClientTransport(
-      new URL(`http://127.0.0.1:${daemon.port}/mcp/agents?callerAgentId=${agentId}`),
+      new URL(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents?callerAgentId=${agentId}`),
       { requestInit: { headers: { Authorization: daemon.mcpAuthorization(agentId) } } },
     ),
   );
@@ -103,7 +103,7 @@ afterAll(async () => {
   await mcp?.close().catch(() => undefined);
   await client?.close().catch(() => undefined);
   await daemon?.close();
-  if (cwd) await rm(cwd, { recursive: true, force: true });
+  if (cwd) await removeTempDir(cwd);
 });
 
 describe("request_keys on a running daemon", () => {

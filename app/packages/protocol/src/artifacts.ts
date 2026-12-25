@@ -26,7 +26,9 @@ export const ARTIFACT_PAGE_DATA_MAX_KEYS = 256;
 /** Not "." or "..". */
 export const ARTIFACT_PAGE_KEY_PATTERN = /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,128}$/;
 
-export const ARTIFACT_KINDS = ["markdown", "html", "image", "diagram"] as const;
+// COMPAT(artifactDashboards): "dashboard" added in 0.2.8. Sent only to clients that declare
+// `artifactDashboards`; others reject an unknown kind in the list.
+export const ARTIFACT_KINDS = ["markdown", "html", "image", "diagram", "dashboard"] as const;
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 
 const ArtifactId = z

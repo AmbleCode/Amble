@@ -1,22 +1,21 @@
 import path from "node:path";
-import os from "node:os";
 import { createHash } from "node:crypto";
-import { mkdtemp, realpath, writeFile, readFile, rm, mkdir } from "node:fs/promises";
+import { realpath, writeFile, readFile, rm, mkdir } from "node:fs/promises";
 import { afterEach, expect, test } from "vitest";
 import { runGitCommandBytes } from "../../../utils/run-git-command.js";
 import { LfsRuntime, type LfsContext, type LfsRuntimePorts } from "./lfs-runtime.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 3 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 const payload = Buffer.from("payload");
 function pointer(bytes: Uint8Array) {
   return `version https://git-lfs.github.com/spec/v1\noid sha256:${createHash("sha256").update(bytes).digest("hex")}\nsize ${bytes.byteLength}\n`;
 }
 async function fixture(bytes = payload) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-lfs-runtime-")));
+  const root = await realpath(await createTempDir("amble-lfs-runtime-", { cleanup: "manual" }));
   roots.push(root);
   const env: Record<string, string | undefined> = Object.fromEntries(
     Object.keys(process.env)

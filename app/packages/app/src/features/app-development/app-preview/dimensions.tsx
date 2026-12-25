@@ -1,7 +1,9 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronDown, RotateCwSquare, Scaling } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import RotateCwSquare from "lucide-react-native/icons/rotate-cw-square";
+import Scaling from "lucide-react-native/icons/scaling";
 import { Button } from "@/components/ui/button";
 import {
   CONTROL_HEIGHTS,

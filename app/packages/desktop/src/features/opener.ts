@@ -3,6 +3,7 @@ import type { BrowserWindow, HandlerDetails, WindowOpenHandlerResponse } from "e
 import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import { classifyLink } from "@getpaseo/protocol/link-classification";
 import type { ExternalProtocolPolicy } from "./external-protocol-policy.js";
+import { extractOrigin } from "./session-permissions.js";
 
 export interface ExternalUrlOwner {
   openExternal(url: string): Promise<void>;
@@ -11,6 +12,14 @@ export interface ExternalUrlOwner {
     options?: { parentWindow?: BrowserWindow | null },
   ): Promise<void>;
   policy: Pick<ExternalProtocolPolicy, "authorize">;
+  trustedOrigin: string | null;
+}
+
+function isSameTrustedOrigin(url: string, trustedOrigin: string | null): boolean {
+  if (trustedOrigin === null) {
+    return false;
+  }
+  return extractOrigin(url) === trustedOrigin;
 }
 
 export function createExternalUrlOpener(owner: ExternalUrlOwner) {
@@ -53,6 +62,19 @@ export function createExternalUrlOpener(owner: ExternalUrlOwner) {
       // A form submission or a blocked URL is refused rather than opened inside the app.
       if (!postBody) void open(url, options).catch(onError);
       return { action: "deny" };
+    },
+
+    handleWillNavigate(
+      event: { preventDefault(): void },
+      url: string,
+      onError: (error: unknown) => void,
+      options?: { parentWindow?: BrowserWindow | null },
+    ): void {
+      if (isSameTrustedOrigin(url, owner.trustedOrigin)) {
+        return;
+      }
+      event.preventDefault();
+      void open(url, options).catch(onError);
     },
   };
 }

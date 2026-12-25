@@ -38,6 +38,11 @@ export interface DesktopKeyBarProps {
   /** Called after a key was sent so a viewer can return focus to the remote video. */
   onKeySent?: () => void;
   onError?: (error: unknown) => void;
+  /**
+   * Ctrl+Alt+Del. Pass it ONLY when the computer reported the capability for this device;
+   * without it no such button exists. Returns false when nothing was sent.
+   */
+  onSecureAttention?: () => boolean;
   /** The computer's operating system, when the session reports it. */
   hostPlatform?: string | null;
 }
@@ -81,6 +86,8 @@ interface BarViewProps {
   onPaste: () => void;
   onTools: () => void;
   onToggleKeyboard: () => void;
+  /** Present only when the Ctrl+Alt+Del button may be drawn. */
+  onSecureAttention?: () => void;
 }
 
 function RemoteKey({
@@ -154,8 +161,9 @@ function KeyBarView(props: BarViewProps) {
         availableWidth: width,
         fontScale,
         canToggleKeyboard: props.canToggleKeyboard,
+        secureAttention: Boolean(props.onSecureAttention),
       }),
-    [width, fontScale, props.canToggleKeyboard],
+    [width, fontScale, props.canToggleKeyboard, props.onSecureAttention],
   );
   const { disabled, selection, onKey, onModifier } = props;
   const modifierLabel = useCallback(
@@ -229,6 +237,17 @@ function KeyBarView(props: BarViewProps) {
             onPress={props.onTools}
           />
         );
+      case "secureAttention":
+        return (
+          <VirtualKeyButton
+            key={id}
+            label="Ctrl+Alt+Del"
+            accessibilityLabel="Ctrl+Alt+Del"
+            testID={id}
+            disabled={disabled}
+            onPress={props.onSecureAttention ?? noop}
+          />
+        );
     }
   };
   const pending = selection.length
@@ -274,6 +293,7 @@ function InertKeyBar(props: DesktopKeyBarProps) {
       onPaste={noop}
       onTools={noop}
       onToggleKeyboard={noop}
+      onSecureAttention={props.onSecureAttention ? noop : undefined}
     />
   );
 }
@@ -341,6 +361,19 @@ function ActiveKeyBar(props: DesktopKeyBarProps) {
     props.onOpenTools();
   }, [controller, props]);
   const onToggleKeyboard = useCallback(() => props.onToggleKeyboard?.(), [props]);
+  const onSecureAttention = useMemo(
+    () =>
+      props.onSecureAttention
+        ? () => {
+            // Held modifiers must not ride along into a different shortcut.
+            controller.cancel();
+            const sent = latest.current.onSecureAttention?.() === true;
+            setFeedback(sent ? "" : text("sendDenied"));
+            if (sent) latest.current.onKeySent?.();
+          }
+        : undefined,
+    [props.onSecureAttention, controller, text],
+  );
   return (
     <KeyBarView
       disabled={false}
@@ -353,6 +386,7 @@ function ActiveKeyBar(props: DesktopKeyBarProps) {
       onPaste={onPaste}
       onTools={onTools}
       onToggleKeyboard={onToggleKeyboard}
+      onSecureAttention={onSecureAttention}
     />
   );
 }

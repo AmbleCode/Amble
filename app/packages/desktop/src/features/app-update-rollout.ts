@@ -1,8 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { z } from "zod";
-
-export type AppReleaseChannel = "stable" | "beta";
-export type AppUpdateCheckIntent = "automatic" | "manual";
+import type { AppReleaseChannel, AppUpdateCheckIntent } from "./app-update-types.js";
 
 const HOUR_MS = 3_600_000;
 const CANARY_PERCENT = 5;

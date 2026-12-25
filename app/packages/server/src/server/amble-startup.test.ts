@@ -1,14 +1,14 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { createPaseoDaemon } from "./bootstrap.js";
 import { resolvePaseoHome } from "./paseo-home.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 test("Amble daemon starts and closes its loopback listener without changing adjacent data of another install", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-startup-"));
+  const root = await createTempDir("amble-startup-", { cleanup: "manual" });
   let daemon: Awaited<ReturnType<typeof createPaseoDaemon>> | undefined;
   try {
     const upstream = path.join(root, ".paseo");
@@ -50,7 +50,7 @@ test("Amble daemon starts and closes its loopback listener without changing adja
     expect(await readFile(sentinel, "utf8")).toBe("existing installation");
   } finally {
     await daemon?.stop();
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+    await removeTempDir(root);
   }
   // Add-ons are always on, so a dev checkout compiles all built-in plugins at startup:
   // measured ~44s on this Windows host. The guard here is listener lifecycle and adjacent

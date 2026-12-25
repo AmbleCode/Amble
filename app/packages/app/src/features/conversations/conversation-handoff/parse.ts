@@ -1,5 +1,5 @@
 /** Export formats are detected from their data, never from an account or URL. */
-export type ConversationSource = "chatgpt" | "claude" | "other";
+export type ConversationSource = "chatgpt" | "claude" | "grok" | "other";
 export const CONVERSATION_INPUT_MAX_CHARS = 2_000_000;
 export const CONVERSATION_CONTEXT_MAX_CHARS = 24_000;
 export const CONVERSATION_REQUEST_MAX_CHARS = 8_000;
@@ -89,6 +89,24 @@ function chatGptMessages(conversation: RecordValue): RecordValue[] | null {
   return messages.toReversed();
 }
 
+/**
+ * A row of Grok's data export (`prod-grok-backend.json`): the conversation's own fields beside its
+ * `responses`, each `{ response: { sender, message } }` in the order they were said.
+ */
+function grokConversation(row: RecordValue): { title: unknown; messages: RecordValue[] } | null {
+  const conversation = record(row.conversation);
+  const responses = row.responses;
+  if (!conversation || !Array.isArray(responses) || responses.length > MAX_MESSAGE_NODES)
+    return null;
+  const messages = responses.flatMap((entry) => {
+    const response = record(record(entry)?.response);
+    if (!response) return [];
+    const sender = text(response.sender).toLowerCase() === "human" ? "user" : "assistant";
+    return [{ role: sender, text: response.message }];
+  });
+  return { title: conversation.title, messages };
+}
+
 function conversationRows(parsed: unknown): unknown[] {
   if (Array.isArray(parsed)) return parsed;
   const container = record(parsed);
@@ -105,7 +123,13 @@ function parseStructuredConversation(
   if (!row) return null;
   let messages: RecordValue[] | null;
   let detectedSource = source;
-  if (record(row.mapping)) {
+  const grok = grokConversation(row);
+  let title = row.title ?? row.name;
+  if (grok) {
+    messages = grok.messages;
+    title = grok.title;
+    detectedSource = "grok";
+  } else if (record(row.mapping)) {
     messages = chatGptMessages(row);
     if (!messages) return { code: "ambiguousBranch" };
     detectedSource = "chatgpt";
@@ -119,7 +143,7 @@ function parseStructuredConversation(
   if (!body) return null;
   return {
     id: String(index),
-    title: (text(row.title ?? row.name) || body.split(/\r?\n/)[1] || "Conversation").slice(0, 120),
+    title: (text(title) || body.split(/\r?\n/)[1] || "Conversation").slice(0, 120),
     source: detectedSource,
     transcript: body,
   };
@@ -186,7 +210,12 @@ export function buildConversationHandoffPrompt(input: {
   context: string;
   request: string;
 }): string {
-  const source = { chatgpt: "ChatGPT", claude: "Claude", other: "another chat app" }[input.source];
+  const source = {
+    chatgpt: "ChatGPT",
+    claude: "Claude",
+    grok: "Grok",
+    other: "another chat app",
+  }[input.source];
   return [
     input.request.trim(),
     "",

@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -9,18 +8,19 @@ import {
   resolveDaemonFoundationVersion,
   resolveDaemonVersion,
 } from "./daemon-version.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const createdDirs: string[] = [];
 
 function createTempDir(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-daemon-version-"));
+  const dir = createTempDirSync("paseo-daemon-version-", { cleanup: "manual" });
   createdDirs.push(dir);
   return dir;
 }
 
 afterEach(() => {
   for (const dir of createdDirs.splice(0, createdDirs.length)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 

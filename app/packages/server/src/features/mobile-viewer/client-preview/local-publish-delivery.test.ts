@@ -1,8 +1,7 @@
 import { EventEmitter, once } from "node:events";
 import { Duplex } from "node:stream";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import express from "express";
 import { WebSocket } from "ws";
@@ -30,6 +29,7 @@ import {
 import { PrivatePreviewHost } from "./host.js";
 import { createLocalPublishPreviewAdapters } from "./local-publish.js";
 import { createPreviewOwnerRoutes } from "./owner-routes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanup: Array<() => unknown | Promise<unknown>> = [];
 afterEach(async () => {
@@ -39,10 +39,10 @@ afterEach(async () => {
 });
 
 async function fixture(mode: "static" | "server" | "files" = "static") {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-built-delivery-"));
+  const directory = await createTempDir("amble-built-delivery-", { cleanup: "manual" });
   cleanup.push(async () => {
     closeTestSnapshots();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const cwd = path.join(directory, "project");
   const home = path.join(directory, "home");

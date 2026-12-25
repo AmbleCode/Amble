@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   OwnerManagementRequestSchema,
@@ -17,6 +15,7 @@ import {
   guardConnectedAccountTools,
   withoutHostAccountServers,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
@@ -24,11 +23,11 @@ afterEach(() => {
 });
 
 function access(records: Array<{ id: string } & Record<string, unknown>>) {
-  const home = mkdtempSync(path.join(tmpdir(), "device-accounts-"));
+  const home = createTempDirSync("device-accounts-", { cleanup: "manual" });
   const snapshot = new PairingSnapshot(home);
   cleanups.push(() => {
     (snapshot as unknown as { close?: () => void }).close?.();
-    rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+    removeTempDirSync(home);
   });
   snapshot.transaction(
     (state) => {

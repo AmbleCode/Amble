@@ -1,11 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerAgentSession } from "./codex-app-server-agent.js";
 import { codexHomeKey } from "./codex/continuation.js";
 import { createFakeCodexAppServer } from "./codex/test-utils/fake-app-server.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const sourceId = "12345678-1234-1234-1234-123456789abc";
 
@@ -54,7 +53,7 @@ test.each([
 ] as const)(
   "successful resume then %s during auxiliary %s never mutates restored history",
   async (cancel, stage) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-recovery-owned-history-"));
+    const root = await createTempDir("amble-recovery-owned-history-", { cleanup: "manual" });
     const origin = path.join(root, "original");
     const delayed = deferred();
     const childRead = deferred();
@@ -138,7 +137,7 @@ test.each([
       delayed.resolve({ thread: { turns: [] } });
       await session.close();
       vi.useRealTimers();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );

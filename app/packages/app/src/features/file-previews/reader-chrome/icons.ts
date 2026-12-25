@@ -1,16 +1,14 @@
-import {
-  ALargeSmall,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Download,
-  Ellipsis,
-  Info,
-  List,
-  Search,
-  X,
-} from "lucide-react-native";
+import ALargeSmall from "lucide-react-native/icons/a-large-small";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Copy from "lucide-react-native/icons/copy";
+import Download from "lucide-react-native/icons/download";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import Info from "lucide-react-native/icons/info";
+import List from "lucide-react-native/icons/list";
+import Search from "lucide-react-native/icons/search";
+import X from "lucide-react-native/icons/x";
 import { withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 

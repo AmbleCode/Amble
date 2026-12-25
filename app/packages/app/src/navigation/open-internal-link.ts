@@ -1,5 +1,8 @@
 import { router, type Href } from "expo-router";
-import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import {
+  buildInternalLinkRoute,
+  type PaseoInternalLinkTarget,
+} from "@getpaseo/protocol/internal-link";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { decodeWorkspaceIdFromPathSegment } from "@/utils/host-routes";
 import { navigateToAgent, type NavigateToAgentInput } from "@/utils/navigate-to-agent";
@@ -40,6 +43,13 @@ export function openInternalLink(
   if (target.kind === "workspace") {
     const workspaceId = decodeWorkspaceIdFromPathSegment(target.workspaceId) ?? target.workspaceId;
     deps.openWorkspace({ serverId: target.serverId, workspaceId });
+    return;
+  }
+
+  if (target.kind === "remote-desktop") {
+    // Opens the computer's screen chooser (with the named screen offered). It never starts a
+    // session: the route has no `open` parameter.
+    deps.navigateRoute(buildInternalLinkRoute(target));
     return;
   }
 

@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -17,15 +15,16 @@ import {
 } from "../../features/connections/connectors/index.js";
 import type { SessionOutboundMessage } from "../messages.js";
 import { HostSettingsSession } from "./host-settings-session.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 
 afterEach(async () => {
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 async function setup(options: { canManage: boolean; withServices?: boolean }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "connectors-session-"));
+  const dir = await createTempDir("connectors-session-", { cleanup: "manual" });
   dirs.push(dir);
   const connectors = options.withServices
     ? new ConnectorsService({
@@ -169,7 +168,7 @@ describe("connected apps for one agent (ADR-0333)", () => {
   }
 
   async function withAgents(canManage: () => boolean) {
-    const dir = await mkdtemp(path.join(tmpdir(), "connectors-agent-apps-"));
+    const dir = await createTempDir("connectors-agent-apps-", { cleanup: "manual" });
     dirs.push(dir);
     const registry: Record<string, unknown> = {};
     const connectors = new ConnectorsService({
@@ -268,7 +267,7 @@ describe("connected apps for one agent (ADR-0333)", () => {
 
 describe("one connected app's tools (ADR-0334)", () => {
   async function withTools(lister: ConnectorToolLister, canManage: () => boolean = () => true) {
-    const dir = await mkdtemp(path.join(tmpdir(), "connectors-tools-"));
+    const dir = await createTempDir("connectors-tools-", { cleanup: "manual" });
     dirs.push(dir);
     const registry: Record<string, unknown> = {};
     const connectors = new ConnectorsService({

@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { isCommandAvailable } from "../../executable-resolution/executable-resolution.js";
@@ -9,6 +9,7 @@ import { resolvePaseoHome } from "../paseo-home.js";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("Muse registers without a client settings bundle", async () => {
   const daemon = await createTestPaseoDaemon({
@@ -34,7 +35,7 @@ test("Muse creates an agent, streams a text reply, and executes a real tool", as
     context.skip();
     return;
   }
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "paseo-muse-e2e-"));
+  const cwd = await createTempDir("paseo-muse-e2e-", { cleanup: "manual" });
   await writeFile(path.join(cwd, "f"), "MUSE_TOOL_E2E_OK\n");
   execFileSync("git", ["init", cwd], { stdio: "ignore" });
   const configured = loadPersistedConfig(resolvePaseoHome()).agents?.providers?.muse;
@@ -90,6 +91,6 @@ test("Muse creates an agent, streams a text reply, and executes a real tool", as
   } finally {
     await client.close();
     await daemon.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 300000);

@@ -4,9 +4,9 @@ import {
   type AmbleRoutingConnectionUsage,
   type AmbleRoutingEntry,
   type AmbleRoutingStrategy,
-  AmbleRoutingHealth,
-  AmbleRoutingListSnapshot,
-  AmbleRoutingUsageEntry,
+  type AmbleRoutingHealth,
+  type AmbleRoutingListSnapshot,
+  type AmbleRoutingUsageEntry,
 } from "@getpaseo/protocol/amble-routing";
 import {
   eligibleEntries,

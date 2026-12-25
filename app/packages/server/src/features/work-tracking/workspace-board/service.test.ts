@@ -1,7 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import type {
   WorkspaceBoardAction,
   WorkspaceBoardRequest,
@@ -16,10 +13,11 @@ import {
   type WorkspaceBoardCardActivityPort,
   type WorkspaceBoardWorkspace,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function fixture(
@@ -28,7 +26,7 @@ function fixture(
     cardActivityTimeoutMs?: number;
   } = {},
 ) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-workspace-board-"));
+  const home = createTempDirSync("amble-workspace-board-", { cleanup: "manual" });
   homes.push(home);
   const workspaces: WorkspaceBoardWorkspace[] = [
     { workspaceId: "alpha", projectId: "project-a" },

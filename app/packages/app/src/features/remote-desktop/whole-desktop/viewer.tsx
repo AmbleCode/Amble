@@ -3,6 +3,7 @@ import { styles } from "./styles";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
 import type { DesktopWatch } from "@/features/agent-session/agent-desktop-preview";
+import type { DesktopAgentReturnTarget } from "./agent-return-target";
 export function DesktopViewer(_props: {
   serverId: string;
   title: string;
@@ -21,6 +22,7 @@ export function DesktopViewer(_props: {
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
   watch?: DesktopWatch;
+  returnTarget?: DesktopAgentReturnTarget | null;
 }) {
   return (
     <Text style={styles.text}>

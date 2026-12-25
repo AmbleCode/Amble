@@ -1,11 +1,11 @@
-// The Bot directory on Bots Home: titles and counts of what each Bot keeps, for
+// The Bot directory in Settings > Bots: titles and counts of what each Bot keeps, for
 // the person. Memory text, research briefs, proposal content and secret values are
 // never read or shown; finding an entry grants nothing. No Conduit code is used.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { RefreshCw } from "lucide-react-native";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import type { BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { hostDisplayName } from "@/hosts/host-display-name";

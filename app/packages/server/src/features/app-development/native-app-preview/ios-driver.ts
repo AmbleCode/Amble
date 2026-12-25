@@ -15,6 +15,7 @@ import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativeCommandResult } from "./types.js";
 import { inspectExpoProject } from "./expo-project.js";
 import type { CarPlayScreen } from "./carplay.js";
+import type { ServeSim } from "./serve-sim.js";
 import { listApplePreviewSelections } from "./apple-selections.js";
 import type { NativePreviewTarget } from "@getpaseo/protocol/native-preview-control";
 
@@ -26,6 +27,8 @@ export interface SystemIosPreviewDriverOptions {
   inputBridge: IosTargetInputBridgeFactory;
   /** Present where the bundled CarPlay helper can run. */
   carPlay?: CarPlayScreen;
+  /** Present where serve-sim's addon can run: live video for the phone, watch and CarPlay screens. */
+  serveSim?: ServeSim;
   /** Experimental watch targets are opt-in; iPhone behavior stays the default. */
   watchEnabled?: boolean;
   platform?: NodeJS.Platform;
@@ -388,6 +391,7 @@ export function createSystemIosPreviewDriver(
           options.pathGateway ?? createSystemIosPathGateway(input.authorize, managedRoot),
         inputBridge: options.inputBridge,
         ...(selected.carPlay ? { carPlay: options.carPlay } : {}),
+        ...(options.serveSim ? { serveSim: options.serveSim } : {}),
         platform,
         timeoutMs: 30 * 60_000,
         phase: input.phase,

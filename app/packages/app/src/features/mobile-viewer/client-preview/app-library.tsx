@@ -9,12 +9,15 @@ import {
 } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { MoreVertical, Plus, RefreshCw, Server } from "lucide-react-native";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Plus from "lucide-react-native/icons/plus";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Server from "lucide-react-native/icons/server";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import { ScreenTitle } from "@/components/headers/screen-title";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input/types";
 import {
   DropdownMenu,
@@ -671,7 +674,7 @@ function AppLibraryBrowsable({
           />
         </View>
       ) : null}
-      <TextInput
+      <FormTextInput
         ref={searchRef}
         accessibilityLabel="Search shared apps"
         placeholder="Find an app"

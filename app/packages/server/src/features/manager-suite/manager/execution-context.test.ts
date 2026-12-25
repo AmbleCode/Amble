@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
@@ -17,6 +16,7 @@ import {
 import { ManagerExecutionPlanSchema } from "./execution-plan/index.js";
 import { ManagerService, type ManagerAuthority } from "./service.js";
 import { ManagerError } from "./errors.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let stores: ManagerStore[];
@@ -54,7 +54,7 @@ function metadataService(store: ManagerStore) {
   });
 }
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-context-"));
+  directory = await createTempDir("amble-manager-context-", { cleanup: "manual" });
   stores = [];
 });
 afterEach(async () => {
@@ -64,7 +64,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-context-")
   )
     throw new Error("Invalid temporary target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 function approved(store: ManagerStore) {
   const manager = store.bindResolution(

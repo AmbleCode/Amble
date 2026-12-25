@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { failedToolDetail } from "../tool-call-mapper-utils.js";
+import { TimelineDeliveryHistory } from "../../timeline-delivery.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { mapCustomMessageToToolCall } from "../custom-message.js";
 import {
@@ -55,6 +57,7 @@ import {
   type AgentSlashCommand,
   type AgentStreamEvent,
   type AgentTimelineItem,
+  type TimelineDelivery,
   type FetchCatalogOptions,
   type ImportableProviderSession,
   type ImportProviderSessionContext,
@@ -75,7 +78,9 @@ import { importSessionFromPersistence } from "../../provider-session-import.js";
 import { runProviderRefreshActivity } from "../../provider-refresh-deadline.js";
 import { runProviderTurn } from "../provider-runner.js";
 import {
+  buildProviderUsageLaunch,
   checkProviderLaunchAvailable,
+  createProviderEnv,
   resolveProviderLaunch,
   type ProviderRuntimeSettings,
   type ResolvedProviderLaunch,
@@ -161,6 +166,11 @@ import {
   mapOmpRpcUiPermissionRequest,
 } from "./rpc-ui-permission-mapper.js";
 import { DEFAULT_OMP_THINKING_LEVEL, mapOmpModel } from "./map-omp-model.js";
+import {
+  OmpMountNoticeLedger,
+  OmpMountNoticeLedgers,
+  parseOmpMountNotice,
+} from "./mount-notice.js";
 
 const OMP_PROVIDER = "omp";
 const OMP_CORE_CAPABILITIES: AgentCapabilityFlags = {
@@ -169,6 +179,7 @@ const OMP_CORE_CAPABILITIES: AgentCapabilityFlags = {
   supportsSessionListing: true,
   supportsDynamicModes: true,
   supportsMcpServers: true,
+  supportsAppendSystemPrompt: true,
   supportsReasoningStream: true,
   supportsToolInvocations: true,
   supportsRewindConversation: true,
@@ -260,6 +271,7 @@ interface StartTurnResult {
 
 interface OmpAgentSessionOptions {
   runtimeSession: OmpRuntimeSession;
+  runtimeSettings?: ProviderRuntimeSettings;
   commandProfile?: string;
   hostTools?: OmpHostToolRouter;
   restartRuntime: (
@@ -281,6 +293,10 @@ interface OmpAgentSessionOptions {
   providerIdleDeadlineMs?: number;
   usageEnv?: NodeJS.ProcessEnv;
   originHomeKey?: string;
+  /** Shared by every session of the client so a relaunched agent keeps its ledger. */
+  mountNotices: OmpMountNoticeLedgers;
+  /** The Paseo agent whose projection this session feeds; absent for direct client use. */
+  agentId?: string;
   /**
    * When false (resumed sessions), replayed session events are dropped until
    * the first prompt or agent_start so history is not re-emitted as live
@@ -761,6 +777,7 @@ export class OmpAgentSession implements AgentSession {
   readonly capabilities: AgentCapabilityFlags = withOmpCapabilities();
 
   private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
+  private timelineOwner?: Parameters<AgentSession["subscribe"]>[0];
   private pendingOutput: Promise<void> | null = null;
   private readonly activeToolCalls = new Map<string, OmpTrackedToolCall>();
   private readonly pendingExtensionUiRequests = new Map<string, AgentPermissionRequest>();
@@ -789,6 +806,9 @@ export class OmpAgentSession implements AgentSession {
   private readonly subagentIndex = new OmpSubagentIndex();
   private readonly subagentCardTracker: OmpSubagentCardTracker;
   private lastTodoItem: Extract<AgentTimelineItem, { type: "todo" }> | null = null;
+  private readonly mountNotices: OmpMountNoticeLedgers;
+  private readonly agentId: string | undefined;
+  private readonly sessionMountNotices = new TimelineDeliveryHistory();
   private state: OmpSessionState;
   private currentModeId: string | null;
   private runtimeDead = false;
@@ -831,15 +851,18 @@ export class OmpAgentSession implements AgentSession {
       provider: "omp",
       model: modelToId(this.state.model) ?? undefined,
       env,
+      launch: buildProviderUsageLaunch("omp", this.runtimeSettings, env),
       sessionKey: this.usageSessionKey,
     };
   }
 
+  private readonly runtimeSettings?: ProviderRuntimeSettings;
   private readonly commandProfile?: string;
 
   constructor(options: OmpAgentSessionOptions) {
     this.originHomeKey = options.originHomeKey;
     this.runtimeSession = options.runtimeSession;
+    this.runtimeSettings = options.runtimeSettings;
     this.commandProfile = options.commandProfile;
     this.hostTools = options.hostTools;
     this.canStopBackgroundJobs = options.canStopBackgroundJobs;
@@ -854,6 +877,8 @@ export class OmpAgentSession implements AgentSession {
     this.logger = options.originHomeKey ? ompAccountLogger(options.logger) : options.logger;
     this.usageEnv = options.usageEnv ?? process.env;
     this.live = options.live ?? true;
+    this.mountNotices = options.mountNotices;
+    this.agentId = options.agentId;
     this.providerIdleScheduler = options.providerIdleScheduler ?? createOmpProviderIdleScheduler();
     this.providerIdleDeadlineMs = options.providerIdleDeadlineMs ?? OMP_PROVIDER_IDLE_DEADLINE_MS;
     this.noTurnScheduler = options.noTurnScheduler ?? createOmpNoTurnScheduler();
@@ -1158,7 +1183,17 @@ export class OmpAgentSession implements AgentSession {
     return this.pendingClientMessages.shift();
   }
 
-  subscribe(callback: (event: AgentStreamEvent) => void): () => void {
+  subscribe(
+    callback: (event: AgentStreamEvent, delivery?: TimelineDelivery) => void,
+    options?: { timelineOwner: true },
+  ): () => void {
+    if (options?.timelineOwner) {
+      if (this.timelineOwner) throw new Error("OMP session already has a timeline owner");
+      this.timelineOwner = callback;
+      return () => {
+        if (this.timelineOwner === callback) this.timelineOwner = undefined;
+      };
+    }
     this.subscribers.add(callback);
     return () => {
       this.subscribers.delete(callback);
@@ -1190,6 +1225,21 @@ export class OmpAgentSession implements AgentSession {
         metrics: ompSessionMetrics(stats, this.lastReply),
       };
     }
+  }
+
+  private directHistory(): TimelineDeliveryHistory {
+    return this.agentId ? this.mountNotices.forAgent(this.agentId) : this.sessionMountNotices;
+  }
+
+  private mountDelivery(event: OmpRuntimeEvent): TimelineDelivery | undefined {
+    if (event.type !== "notice") return;
+    const notice = parseOmpMountNotice(event);
+    if (!notice) return;
+    return (history) => {
+      const ledger = history.state(OmpMountNoticeLedger);
+      if (!ledger.announces(notice)) return null;
+      return (seq) => ledger.recordDelivered(notice, seq);
+    };
   }
 
   async getRuntimeInfo(): Promise<AgentRuntimeInfo> {
@@ -1624,26 +1674,34 @@ export class OmpAgentSession implements AgentSession {
     };
   }
 
-  private emit(event: AgentStreamEvent): void {
+  private emit(event: AgentStreamEvent, delivery?: TimelineDelivery): void {
     if (this.pendingOutput) {
-      this.emitAsync(async () => [event]);
+      this.emitAsync(async () => [event], delivery);
       return;
     }
-    this.publish(event);
+    this.publish(event, delivery);
   }
 
-  private publish(event: AgentStreamEvent): void {
+  private publish(event: AgentStreamEvent, delivery?: TimelineDelivery): void {
+    const owner = this.timelineOwner;
+    owner?.(event, delivery);
+    if (delivery && this.subscribers.size) {
+      // Observers see raw notices while the owner decides what reaches its timeline.
+      const record = delivery(this.directHistory());
+      if (!owner && !record) return;
+      record?.();
+    }
     for (const subscriber of this.subscribers) {
       subscriber(event);
     }
   }
 
   // Keep later timeline events behind the image while it is written to disk.
-  private emitAsync(render: () => Promise<AgentStreamEvent[]>): void {
+  private emitAsync(render: () => Promise<AgentStreamEvent[]>, delivery?: TimelineDelivery): void {
     const pending = (this.pendingOutput ?? Promise.resolve())
       .then(render)
       .then((events) => {
-        for (const event of events) this.publish(event);
+        for (const event of events) this.publish(event, delivery);
         return undefined;
       })
       .catch((err: unknown) => this.logger.error({ err }, "OMP output rendering failed"));
@@ -2153,11 +2211,14 @@ export class OmpAgentSession implements AgentSession {
       return false;
     }
     if (mappedEvent.item) {
-      this.emit({
-        type: "timeline",
-        provider: this.provider,
-        item: mappedEvent.item,
-      });
+      this.emit(
+        {
+          type: "timeline",
+          provider: this.provider,
+          item: mappedEvent.item,
+        },
+        this.mountDelivery(event),
+      );
     } else {
       this.logger.debug(
         { event, reason: mappedEvent.logReason },
@@ -2401,7 +2462,14 @@ export class OmpAgentSession implements AgentSession {
     const status = failed ? "failed" : "completed";
     this.emitToolCallEvent(event.toolCallId, toolCall, status, result, error);
     if (images.length > 0) {
-      this.emitAsync(() => renderOmpToolResultImages({ images, provider: this.provider, turnId }));
+      this.emitAsync(() =>
+        renderOmpToolResultImages({
+          images,
+          provider: this.provider,
+          turnId,
+          toolCallId: event.toolCallId,
+        }),
+      );
     }
     if (event.toolName === "task") {
       this.subagentCardTracker.delete(event.toolCallId);
@@ -2632,8 +2700,12 @@ export class OmpAgentSession implements AgentSession {
       ...(bridgedTool ? { mcp: bridgedTool } : {}),
       detail,
     };
-    const item =
-      status === "failed" ? { ...baseItem, status, error } : { ...baseItem, status, error: null };
+    let item: Extract<AgentTimelineItem, { type: "tool_call" }>;
+    if (status === "failed") {
+      item = { ...baseItem, status, error, detail: failedToolDetail(detail, error) };
+    } else {
+      item = { ...baseItem, status, error: null };
+    }
     this.emit({
       type: "timeline",
       provider: this.provider,
@@ -2801,6 +2873,10 @@ export class OmpAgentSession implements AgentSession {
   }
 }
 
+function isRemovedRecordedModelError(error: unknown): boolean {
+  return error instanceof Error && /Could not restore model \S+/.test(error.message);
+}
+
 export class OmpAgentClient implements AgentClient {
   readonly provider: AgentProvider = OMP_PROVIDER;
   readonly capabilities: AgentCapabilityFlags = withOmpCapabilities();
@@ -2816,6 +2892,7 @@ export class OmpAgentClient implements AgentClient {
   private readonly providerParams: OmpRuntimeOptions;
   private readonly modelRoleParams: import("./provider-config.js").OmpModelRoles;
   private readonly resolveContinuation?: OmpContinuationResolver;
+  private readonly mountNotices = new OmpMountNoticeLedgers();
 
   constructor(options: OmpAgentClientOptions) {
     this.resolveContinuation = options.resolveContinuation;
@@ -2877,6 +2954,14 @@ export class OmpAgentClient implements AgentClient {
         service ? { env: { [NATIVE_ACCOUNT_SERVICE_ENV]: service } } : undefined,
       ),
     });
+  }
+
+  async resolveUsageLaunch() {
+    return buildProviderUsageLaunch(
+      "omp",
+      this.runtimeSettings,
+      createProviderEnv({ baseEnv: process.env, runtimeSettings: this.runtimeSettings }),
+    );
   }
 
   private async configureNativePaseoTools(
@@ -2963,6 +3048,7 @@ export class OmpAgentClient implements AgentClient {
       if (service && initialState.model?.provider !== service) throw ompAccountContinuationError();
       return new OmpAgentSession({
         runtimeSession: service ? protectOmpAccountRuntime(runtimeSession) : runtimeSession,
+        runtimeSettings: this.runtimeSettings,
         commandProfile: readOmpCommandProfile(this.runtimeSettings?.command),
         hostTools,
         restartRuntime: this.buildRestartRuntime(startInput, config, launchContext),
@@ -2977,6 +3063,8 @@ export class OmpAgentClient implements AgentClient {
         providerIdleDeadlineMs: this.providerIdleDeadlineMs,
         usageEnv: { ...process.env, ...env },
         originHomeKey: service ? ompHomeKey(ompAgentDir(env)) : undefined,
+        mountNotices: this.mountNotices,
+        agentId: launchContext?.agentId,
       });
     } catch (error) {
       await hostTools?.close();
@@ -3053,11 +3141,11 @@ export class OmpAgentClient implements AgentClient {
       launchContext: { ...launchContext, env },
       launchMode,
     });
-    const runtimeSession = await this.resolveRuntime(resumeConfig.config.providerOptions)
-      .startSession(startInput)
-      .catch((error) => {
+    const runtimeSession = await this.startResumeRuntime({ resumeConfig, startInput }).catch(
+      (error: unknown) => {
         throw account ? ompAccountRuntimeError(error) : error;
-      });
+      },
+    );
     let hostTools: OmpHostToolRouter | undefined;
     try {
       hostTools = await this.configureNativePaseoTools(
@@ -3077,6 +3165,7 @@ export class OmpAgentClient implements AgentClient {
       if (service && initialState.model?.provider !== service) throw ompAccountContinuationError();
       return new OmpAgentSession({
         runtimeSession: account ? protectOmpAccountRuntime(runtimeSession) : runtimeSession,
+        runtimeSettings: this.runtimeSettings,
         commandProfile: readOmpCommandProfile(this.runtimeSettings?.command),
         hostTools,
         restartRuntime: this.buildRestartRuntime(startInput, config, launchContext),
@@ -3091,6 +3180,8 @@ export class OmpAgentClient implements AgentClient {
         providerIdleDeadlineMs: this.providerIdleDeadlineMs,
         usageEnv: { ...process.env, ...env },
         originHomeKey: typeof origin === "string" ? origin : undefined,
+        mountNotices: this.mountNotices,
+        agentId: launchContext?.agentId,
         live: false,
       });
     } catch (error) {
@@ -3100,8 +3191,67 @@ export class OmpAgentClient implements AgentClient {
     }
   }
 
-  // OMP resumes a session on the model it recorded, or on its default when that model
-  // is gone. Switching afterwards keeps a removed model from blocking the resume.
+  // OMP resumes a session on the model it recorded. When that model is gone, a headless
+  // OMP exits at startup instead of falling back, so retry on a model that exists: the
+  // one requested for the resume, or else OMP's default.
+  private async startResumeRuntime(input: {
+    resumeConfig: OmpResumeConfig;
+    startInput: OmpStartSessionInput;
+  }): Promise<OmpRuntimeSession> {
+    const { resumeConfig, startInput } = input;
+    const runtime = this.resolveRuntime(resumeConfig.config.providerOptions);
+    try {
+      return await runtime.startSession(startInput);
+    } catch (error) {
+      if (!isRemovedRecordedModelError(error)) throw error;
+      const fallbackModel = await this.findResumeFallbackModel({
+        runtime,
+        startInput,
+        requestedModel: resumeConfig.model,
+      });
+      if (!fallbackModel) throw error;
+      this.logger.warn(
+        { requestedModel: resumeConfig.model, fallbackModel },
+        "OMP could not start the session on its recorded model, resuming on a model that exists",
+      );
+      return runtime.startSession({ ...startInput, model: fallbackModel });
+    }
+  }
+
+  private async findResumeFallbackModel(input: {
+    runtime: OmpRuntime;
+    startInput: OmpStartSessionInput;
+    requestedModel: string | undefined;
+  }): Promise<string | null> {
+    const { runtime, startInput, requestedModel } = input;
+    let probe: OmpRuntimeSession | undefined;
+    try {
+      probe = await runtime.startSession({
+        cwd: startInput.cwd,
+        protocolMode: "rpc-ui",
+        noSession: true,
+        env: startInput.env,
+        wrap: startInput.wrap,
+        modeId: startInput.modeId,
+        extraArgs: [...(startInput.extraArgs ?? []), "--no-skills", "--no-title"],
+      });
+      const requested = parseModelReference(requestedModel ?? null);
+      const available = await probe.getAvailableModels();
+      const requestedIsAvailable = available.some(
+        (model) => model.provider === requested?.provider && model.id === requested.id,
+      );
+      if (requested?.provider && requestedIsAvailable)
+        return `${requested.provider}/${requested.id}`;
+      return modelToId((await probe.getState()).model);
+    } catch {
+      return null;
+    } finally {
+      await probe?.close().catch(() => undefined);
+    }
+  }
+
+  // Switching to the requested model after the session is up keeps the stored model in
+  // step with what the user chose.
   private async applyResumeModel(
     runtimeSession: OmpRuntimeSession,
     requestedModel: string | undefined,

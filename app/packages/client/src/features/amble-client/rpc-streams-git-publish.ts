@@ -1,4 +1,5 @@
 import { assertHostAnswered } from "./host-answered.js";
+import { isValidNativeClipboardPng } from "@getpaseo/protocol/native-clipboard-image";
 import type { AgentDesktopAction } from "@getpaseo/protocol/whole-desktop";
 import {
   isValidNativeClipboardText,
@@ -911,12 +912,18 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   /** Call only after an explicit user action and session.nativeClipboard === true. */
   async readDesktopClipboard(
     sessionId: string,
+    options?: { sync?: boolean; images?: boolean },
   ): Promise<CorrelatedResponsePayload<"stream.desktop.clipboard.read.response">> {
     if (!this.transport || this.connectionState.status !== "connected") {
       throw new DaemonConnectionError("STREAM_UNAVAILABLE");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.clipboard.read.response">({
-      message: { type: "stream.desktop.clipboard.read.request", sessionId, authorized: true },
+      message: {
+        type: "stream.desktop.clipboard.read.request",
+        sessionId,
+        authorized: true,
+        ...(options?.sync ? { sync: true, ...(options.images ? { images: true } : {}) } : {}),
+      },
     });
   }
 
@@ -2922,7 +2929,21 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     sessionId: string,
     text: string,
   ): Promise<CorrelatedResponsePayload<"stream.desktop.clipboard.write.response">> {
-    if (!isValidNativeClipboardText(text)) throw new Error("STREAM_INPUT_DENIED");
+    return this.writeDesktopClipboardContent(sessionId, { text });
+  }
+
+  /** Text or a PNG (base64). `auto` marks automatic sync so the host can rate limit it. */
+  async writeDesktopClipboardContent(
+    sessionId: string,
+    content: { text: string; png?: undefined } | { png: string; text?: undefined },
+    options?: { auto?: boolean },
+  ): Promise<CorrelatedResponsePayload<"stream.desktop.clipboard.write.response">> {
+    if (
+      content.text !== undefined
+        ? !isValidNativeClipboardText(content.text)
+        : !isValidNativeClipboardPng(content.png)
+    )
+      throw new Error("STREAM_INPUT_DENIED");
     if (!this.transport || this.connectionState.status !== "connected") {
       throw new DaemonConnectionError("STREAM_UNAVAILABLE");
     }
@@ -2931,7 +2952,8 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
         type: "stream.desktop.clipboard.write.request",
         sessionId,
         authorized: true,
-        text,
+        ...(content.text !== undefined ? { text: content.text } : { png: content.png }),
+        ...(options?.auto ? { auto: true } : {}),
       },
     });
   }

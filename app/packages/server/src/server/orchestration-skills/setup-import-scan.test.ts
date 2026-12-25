@@ -1,15 +1,15 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { createSetupImportService, type SetupImportRequest } from "./setup-import.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture(scanner?: Parameters<typeof createSetupImportService>[0]["scanner"]) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-import-scan-"));
+  const root = await createTempDir("amble-import-scan-", { cleanup: "manual" });
   roots.push(root);
   const service = createSetupImportService({
     authorize: async () => true,

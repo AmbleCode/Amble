@@ -1,64 +1,64 @@
-import { ipcMain } from "electron";
+import path from "node:path";
+import { app, BrowserWindow } from "electron";
+import type { Rect } from "./redact.js";
+import { unpackedPath } from "./unpacked.js";
 
 /**
- * The region-drawing overlay (electron-screenshots), used for one pick at a time.
- *
- * Two of its defaults are replaced: its own capture (so it only ever sees the picture with
- * excluded apps and password fields already blacked out), and its finish actions, which
- * would otherwise copy the picture to the clipboard or save it to a file.
+ * Amble's own capture layer: one borderless window over the display the pointer is on. It
+ * draws the frozen screen, takes the selection and holds the question box.
  */
-export interface RegionDisplay {
-  id: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  scaleFactor: number;
-}
-
-const CHANNELS = ["ready", "reset", "ok", "save", "cancel"].map((name) => `SCREENSHOTS:${name}`);
-
-interface Overlay {
-  capture(display: RegionDisplay): Promise<string>;
-  startCapture(): Promise<void>;
-  endCapture(): Promise<void>;
-  on(event: string, listener: (...args: never[]) => void): void;
-  $view: { webContents: Electron.WebContents & { close(): void } };
-}
-
-export async function pickRegion(
-  frozen: (display: RegionDisplay) => Promise<string>,
-): Promise<Buffer | null> {
-  const { default: Screenshots } = (await import("electron-screenshots")) as unknown as {
-    default: { default?: new () => Overlay } & (new () => Overlay);
-  };
-  const Constructor = Screenshots.default ?? Screenshots;
-  const overlay = new Constructor();
-  overlay.capture = frozen;
-  try {
-    return await new Promise<Buffer | null>((resolve, reject) => {
-      const finish = (event: { preventDefault(): void }, buffer: Buffer) => {
-        event.preventDefault();
-        resolve(Buffer.from(buffer));
-      };
-      overlay.on("ok", finish as (...args: never[]) => void);
-      overlay.on("save", finish as (...args: never[]) => void);
-      overlay.on("cancel", ((event: { preventDefault(): void }) => {
-        event.preventDefault();
-        resolve(null);
-      }) as (...args: never[]) => void);
-      overlay.on("windowClosed", () => resolve(null));
-      overlay.$view.webContents.on("before-input-event", (event, input) => {
-        if (input.key !== "Escape") return;
-        event.preventDefault();
-        resolve(null);
-      });
-      overlay.startCapture().catch(reject);
+export function createOverlayWindow({ x, y, width, height }: Rect) {
+  const window = new BrowserWindow({
+    x,
+    y,
+    width,
+    height,
+    title: "Ask Amble",
+    show: false,
+    frame: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    hasShadow: false,
+    roundedCorners: false,
+    enableLargerThanScreen: true,
+    backgroundColor: "#000000",
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      devTools: !app.isPackaged,
+    },
+  });
+  // Above the taskbar and the menu bar, so the whole screen is covered.
+  window.setAlwaysOnTop(true, "screen-saver");
+  if (process.platform === "darwin") {
+    window.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true,
     });
-  } finally {
-    // The overlay page holds the frozen screen, so it is destroyed, not kept for next time.
-    await overlay.endCapture().catch(() => undefined);
-    overlay.$view.webContents.close();
-    for (const channel of CHANNELS) ipcMain.removeAllListeners(channel);
   }
+
+  async function show(): Promise<void> {
+    try {
+      await window.loadFile(unpackedPath(path.join(__dirname, "ui", "ask.html")));
+    } catch (error) {
+      // A hidden window that never loaded must not be left to be shown blank.
+      window.destroy();
+      throw error;
+    }
+    // Set after load so these replace the app-wide handlers: this window goes nowhere.
+    window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    window.webContents.on("will-navigate", (event) => event.preventDefault());
+    // A second time, because Windows can resize a window made for a differently scaled display.
+    window.setBounds({ x, y, width, height });
+    window.show();
+    window.focus();
+  }
+
+  return { window, show };
 }

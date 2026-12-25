@@ -15,12 +15,6 @@ vi.mock("react-native", async (importOriginal) => {
     useWindowDimensions: () => ({ ...original.useWindowDimensions(), fontScale: themeState.scale }),
   };
 });
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const { Keyboard, KeyboardOff } =
-    await vi.importActual<typeof import("lucide-react")>("lucide-react");
-  return { ...original, Keyboard, KeyboardOff };
-});
 // The shipped components with the real light/dark tokens, through the browser's Unistyles seam.
 // This is a component fixture, not installed native evidence.
 vi.mock("react-native-unistyles", async () => {

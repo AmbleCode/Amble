@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
+import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { gotoWorkspace, waitForTabBar } from "../support/helpers/launcher";
@@ -12,18 +13,31 @@ import { getServerId } from "../support/helpers/server-id";
 import { openCompactSettings, openSettingsHostSection } from "../support/helpers/settings";
 import {
   expectFooterItemSetting,
+  expectFooterSeparator,
   leaveSettings,
   openSidebarNavSettings,
   setFooterItemVisible,
 } from "../support/helpers/sidebar-nav-settings";
-import { installUsageReportsFixture } from "../support/helpers/usage-reports";
+import {
+  installUsageReportsFixture,
+  type UsageReportsFixture,
+} from "../support/helpers/usage-reports";
 import {
   claudeAndCodexReports,
   closeUsage,
   closeUsageFromBackdrop,
+  dragSidebarOuterEdgeTo,
   closeUsageOptions,
   expectNoUsageItem,
   expectPinnedUsage,
+  expectUsageItemHeldItsPlace,
+  expectUsageEntryRow,
+  expectUsageItemLoading,
+  liftPressOpensUsage,
+  openUsageFromEntryRow,
+  pressUsageItem,
+  recordUsageItemFramesFromLoad,
+  seedUsagePins,
   expectSummaryInSidebar,
   expectUnpinnableRows,
   openCompactSidebar,
@@ -39,12 +53,14 @@ import {
   usageItem,
   usageModal,
   installTallUsageSource,
+  expectEveryPinnedValueShown,
+  usageReportsWithBalances,
 } from "../support/helpers/usage-sidebar-item";
 import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
 import { seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-settings";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import { createTempGitRepo } from "../support/helpers/workspace";
-import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 
 const WIDE = { width: 1440, height: 900 };
 const COMPACT = { width: 390, height: 844 };
@@ -84,6 +100,33 @@ async function setPageVisibility(page: Page, visibility: DocumentVisibilityState
   }, visibility);
 }
 
+/**
+ * Flush React effects and settle in-flight daemon RPCs/pings before jumping the fake clock so
+ * `page.clock.fastForward()` cannot time out a pending request (such as archive sync's
+ * `subscription.release.request` on visibility change) and trigger a WebSocket reconnect.
+ */
+async function fastForwardUsageClock(
+  page: Page,
+  usage: UsageReportsFixture,
+  ms: number,
+): Promise<void> {
+  const flushMacrotask = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const channel = new MessageChannel();
+          channel.port1.addEventListener("message", () => resolve(), { once: true });
+          channel.port1.start();
+          channel.port2.postMessage(undefined);
+        }),
+    );
+  await flushMacrotask();
+  await flushMacrotask();
+  await usage.waitForSettledTransport();
+  await flushMacrotask();
+  await page.clock.fastForward(ms);
+}
+
 test.describe("Usage item", () => {
   test("visible summary refreshes every five minutes without opening Usage", async ({ page }) => {
     let usedPct = 31;
@@ -112,7 +155,7 @@ test.describe("Usage item", () => {
     const requestsBeforeRefresh = usage.listRequests();
 
     usedPct = 42;
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     await qaScreenshot(page, "usage-auto-refresh-after-interval", { kind: "footer" });
     await expectPinnedUsage(page, ["42% 5h"]);
     await expect(usageModal(page)).toHaveCount(0);
@@ -125,11 +168,11 @@ test.describe("Usage item", () => {
     await setPageVisibility(page, "hidden");
     const requestsBeforeBackgrounding = usage.listRequests();
     usedPct = 47;
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeBackgrounding);
     await expectPinnedUsage(page, ["42% 5h"]);
     await setPageVisibility(page, "visible");
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     await expectPinnedUsage(page, ["47% 5h"]);
     expect(usage.listRequests()).toEqual([
       ...requestsBeforeBackgrounding,
@@ -139,7 +182,7 @@ test.describe("Usage item", () => {
     await page.setViewportSize(COMPACT);
     await expect(usageItem(page)).toHaveCount(0);
     const requestsBeforeHiding = usage.listRequests();
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeHiding);
 
     // The phone sidebar has no summary, so opening it starts no polling.
@@ -159,7 +202,7 @@ test.describe("Usage item", () => {
     await leaveSettings(page);
     await expectNoUsageItem(page);
     const requestsBeforeDisabling = usage.listRequests();
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeDisabling);
   });
 
@@ -171,14 +214,14 @@ test.describe("Usage item", () => {
     await page.setViewportSize(COMPACT);
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await gotoAppShell(page);
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
     await openSettingsHostSection(page, getServerId(), "usage");
     await openUsageAccounts(page.getByTestId("usage-card"));
     await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
     await expect(usageItem(page)).toHaveCount(0);
     const requestsBeforeWaiting = usage.listRequests();
 
-    await page.clock.fastForward(5 * 60_000);
+    await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeWaiting);
     await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
   });
@@ -190,7 +233,6 @@ test.describe("Usage item", () => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
     const startingUrl = page.url();
-    await expectNoUsageItem(page);
 
     await openUsageFromIcon(page);
     await expect(usageModal(page).getByText("Claude", { exact: true })).toBeVisible();
@@ -229,8 +271,8 @@ test.describe("Usage item", () => {
         await waitForTabBar(page);
       });
 
-      await test.step("the icon opens it again, and Escape closes it", async () => {
-        await openUsageFromIcon(page);
+      await test.step("the Usage item opens it again, and Escape closes it", async () => {
+        await openUsageFromItem(page);
         await page.keyboard.press("Escape");
         await expect(usageModal(page)).toHaveCount(0);
         await expect(page).toHaveURL(workspaceUrl);
@@ -291,8 +333,7 @@ test.describe("Usage item", () => {
       await expectFooterItemSetting(page, "usage", true);
       await qaScreenshot(page, "desktop-settings-sidebar-footer");
       await page.setViewportSize(COMPACT);
-      await expectFooterItemSetting(page, "usage", true);
-      await qaScreenshot(page, "compact-settings-sidebar-footer");
+      await expect(page.getByTestId("sidebar-nav-section-listTop")).toHaveCount(0);
       await gotoAppShell(page);
       await openCompactSidebar(page);
       await expect(usageItem(page)).toHaveCount(0);
@@ -415,15 +456,15 @@ test.describe("Usage item", () => {
       await openUsageAccounts(screen);
     });
 
-    await test.step("unpinning everything stays empty after a reload", async () => {
+    await test.step("unpinning everything leaves a plain Usage row, after a reload too", async () => {
       await togglePin(screen, "Claude", "Session");
       await togglePin(screen, "Codex", "Weekly");
-      await expectNoUsageItem(page);
+      await expectUsageEntryRow(page);
       await page.reload();
-      await openUsageFromIcon(page);
+      await openUsageFromEntryRow(page);
       await openUsageAccounts(screen);
       await expect(screen.getByText("88% left")).toBeVisible({ timeout: 10_000 });
-      await expectNoUsageItem(page);
+      await expectUsageEntryRow(page);
       await expect(pinRow(screen, "Claude", "Session")).not.toBeChecked();
       await expect(pinRow(screen, "Claude", "Weekly")).not.toBeChecked();
       await expect(pinRow(screen, "Codex", "Session")).not.toBeChecked();
@@ -444,39 +485,137 @@ test.describe("Usage item", () => {
   });
 });
 
-test("without summary data the footer drops the Usage item and keeps the Usage icon", async ({
-  page,
-}) => {
+/** A report list held back until `release` runs, like a slow source on a cold load. */
+function heldReports(reports: UsageReportEntry[]) {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { response: { stream: [held, ...reports] }, release: () => release() };
+}
+
+/** A list whose first report arrives on its own, ahead of the rest, like one fast source. */
+function reportsInTwoParts(reports: UsageReportEntry[]) {
+  const [first, ...rest] = reports;
+  const firstPart = heldReports([]);
+  const secondPart = heldReports([]);
+  return {
+    response: {
+      stream: [firstPart.response.stream[0]!, first!, secondPart.response.stream[0]!, ...rest],
+    },
+    releaseFirst: firstPart.release,
+    releaseRest: secondPart.release,
+  };
+}
+
+test("the Usage item holds its place from the first frame while reports load", async ({ page }) => {
+  const reports = heldReports(claudeAndCodexReports());
+  await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
+  await recordUsageItemFramesFromLoad(page);
+  await page.setViewportSize(WIDE);
+  await gotoAppShell(page);
+
+  await test.step("while reports load, a placeholder holds the summary's place", async () => {
+    await expectUsageItemLoading(page);
+    await qaScreenshot(page, "usage-item-loading", { kind: "footer" });
+  });
+
+  await test.step("the summary lands in the placeholder's place, under a tap in progress", async () => {
+    await pressUsageItem(page);
+    reports.release();
+    await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
+    await expectUsageItemHeldItsPlace(page, "summary");
+    await qaScreenshot(page, "usage-item-loaded", { kind: "footer" });
+  });
+
+  await test.step("the tap started on the placeholder opens Usage", async () => {
+    await liftPressOpensUsage(page);
+  });
+});
+
+test("a summary that wrapped onto two lines holds both while it loads again", async ({ page }) => {
+  const reports = reportsInTwoParts(usageReportsWithBalances());
+  const noData = heldReports([]);
   await installUsageReportsFixture(page, {
     lists: [
-      [
-        {
-          id: "alpha:a",
-          account: {},
-          fetchedAt: new Date().toISOString(),
-          sourceId: "alpha",
-          sourceLabel: "Alpha plan",
-          report: {
-            status: "unavailable",
-            problem: { kind: "no_quota", detail: "No active coding plan" },
-          },
-        },
-      ],
+      () => usageReportsWithBalances(),
+      () => reports.response,
+      () => [],
+      () => noData.response,
     ],
   });
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
+  await seedUsagePins(page, [
+    { sourceId: "claude", windowId: "five_hour" },
+    { sourceId: "claude", windowId: "weekly" },
+    { sourceId: "claude", balanceId: "extra_usage_monthly" },
+    { sourceId: "codex", windowId: "session" },
+    { sourceId: "codex", windowId: "weekly" },
+    { sourceId: "codex", balanceId: "credits" },
+    { sourceId: "cursor", windowId: "plan_usage" },
+    { sourceId: "openrouter", balanceId: "spend_daily" },
+  ]);
+  await seedDockedSidebarWidth(page, 300);
   await page.setViewportSize(WIDE);
   await gotoAppShell(page);
-  await expect(page.locator('[data-testid="sidebar-usage-icon"]:visible')).toBeVisible({
-    timeout: 30_000,
-  });
-  await expectNoUsageItem(page);
-  await openUsageFromIcon(page);
+  const twoLines = ["31%", "54%", "$14/$50", "7%", "12%", "420", "47%", "$1.25"];
+  await expectPinnedUsage(page, twoLines);
+  await expectEveryPinnedValueShown(page);
 
-  await page.setViewportSize(COMPACT);
+  await recordUsageItemFramesFromLoad(page);
   await page.reload();
-  await openCompactSidebar(page);
-  await expectNoUsageItem(page);
+  await expectUsageItemLoading(page);
+  await qaScreenshot(page, "usage-item-loading-two-lines", { kind: "footer" });
+  // The first source alone is not the summary: the item keeps loading until the list is complete.
+  reports.releaseFirst();
+  await expectUsageItemLoading(page);
+  reports.releaseRest();
+  await expectPinnedUsage(page, twoLines);
+  await expectUsageItemHeldItsPlace(page, "summary");
+
+  await test.step("once nothing pinned has data, the next load reserves the Usage row", async () => {
+    await page.reload();
+    await expectUsageEntryRow(page);
+    await page.reload();
+    await expectUsageItemLoading(page);
+    noData.release();
+    await expectUsageEntryRow(page);
+    await expectUsageItemHeldItsPlace(page, "entry");
+  });
+});
+
+test("without summary data the Usage item is a Usage row that opens Usage", async ({ page }) => {
+  const reports = heldReports([
+    {
+      id: "alpha:a",
+      account: {},
+      fetchedAt: new Date().toISOString(),
+      sourceId: "alpha",
+      sourceLabel: "Alpha plan",
+      report: {
+        status: "unavailable",
+        problem: { kind: "no_quota", detail: "No active coding plan" },
+      },
+    },
+  ]);
+  await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
+  await recordUsageItemFramesFromLoad(page);
+  await page.setViewportSize(WIDE);
+  await gotoAppShell(page);
+  await expectUsageItemLoading(page);
+  await pressUsageItem(page);
+  reports.release();
+  await expectUsageEntryRow(page);
+  await expectUsageItemHeldItsPlace(page, "entry");
+  await test.step("a tap started on the placeholder opens Usage from the Usage row", async () => {
+    await liftPressOpensUsage(page);
+    await closeUsage(page);
+  });
+  await expectFooterSeparator(page, true);
+  await qaScreenshot(page, "desktop-footer-no-summary", { kind: "footer" });
+  await openUsageFromEntryRow(page);
 });
 
 test("the Usage Settings switch turns the sidebar summary and pins off and back on", async ({
@@ -560,7 +699,7 @@ test("hidden usage sends no requests until opened", async ({ page }) => {
   await page.setViewportSize(WIDE);
   await gotoAppShell(page);
   await expectNoUsageItem(page);
-  await expect(page.getByRole("button", { name: "Usage", exact: true })).toBeVisible({
+  await expect(page.locator('[data-testid="sidebar-usage-icon"]:visible')).toBeVisible({
     timeout: 90_000,
   });
   await openSidebarNavSettings(page);
@@ -652,16 +791,7 @@ test("sidebar usage falls back to period shorthands before dropping all labels",
 
   await expectPinnedUsage(page, ["6% wk", "20% 5h", "100% 5h", "14% wk", "22% wk", "97% wk"]);
 
-  const handle = page.getByTestId("left-sidebar-resize-handle");
-  const dragSidebarTo = async (targetX: number) => {
-    const box = (await handle.boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(targetX, box.y + box.height / 2, { steps: 10 });
-    await page.mouse.up();
-  };
-
-  await dragSidebarTo(600);
+  await dragSidebarOuterEdgeTo(page, 600);
   await expectPinnedUsage(page, [
     "6% Gemini wk",
     "20% Gemini 5h",
@@ -671,8 +801,25 @@ test("sidebar usage falls back to period shorthands before dropping all labels",
     "97% wk",
   ]);
 
-  await dragSidebarTo(300);
+  await dragSidebarOuterEdgeTo(page, 300);
   await expectPinnedUsage(page, ["6%", "20%", "100%", "14%", "22%", "97%"]);
+});
+
+test("Usage lists numbered balances beside text details", async ({ page }) => {
+  test.setTimeout(120_000);
+  await installUsageReportsFixture(page, { lists: [() => usageReportsWithBalances()] });
+  await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
+  await seedDockedSidebarWidth(page, 600);
+  await page.setViewportSize(WIDE);
+  await gotoAppShell(page);
+  const screen = page.getByTestId(`usage-host-${getServerId()}`);
+
+  await expect(usageItem(page)).toHaveAccessibleName(/Claude .*Session 31% used/);
+  await openUsageFromItem(page);
+  const claude = screen.getByTestId("usage-report-claude:default");
+  // "Extra usage: Enabled" is text.
+  await expect(claude.getByText("Enabled", { exact: true })).toBeVisible();
+  await closeUsage(page);
 });
 
 test("pushed status.usage_report_changed updates sidebar summary and open Usage modal without polling", async ({
@@ -775,7 +922,7 @@ test("a pushed report for one source does not postpone the five-minute poll of o
   const initialRequests = usage.listRequests();
 
   // Push a Claude update 2 minutes into the 5-minute poll window.
-  await page.clock.fastForward(2 * 60_000);
+  await fastForwardUsageClock(page, usage, 2 * 60_000);
   const pushedAt = "2026-11-28T10:02:00.000Z";
   usage.pushReportUpdate({
     ...claude!,
@@ -794,7 +941,7 @@ test("a pushed report for one source does not postpone the five-minute poll of o
   // Only 3 minutes later (t = 5m from initial fetch), the scheduled poll still runs for Codex.
   codexUsedPct = 19;
   listFetchedAt = "2026-11-28T10:05:00.000Z";
-  await page.clock.fastForward(3 * 60_000);
+  await fastForwardUsageClock(page, usage, 3 * 60_000);
   await expectPinnedUsage(page, ["31% 5h", "19% 5h"]);
   expect(usage.listRequests()).toHaveLength(initialRequests.length + 1);
 });
@@ -842,19 +989,19 @@ test("hiding and showing the sidebar preserves the five-minute poll schedule and
   expect(usage.listRequests()).toEqual(initialRequests);
 
   usedPct = 44;
-  await page.clock.fastForward(4 * 60_000 + 25_000);
+  await fastForwardUsageClock(page, usage, 4 * 60_000 + 25_000);
   await expectPinnedUsage(page, ["44% 5h"]);
   expect(usage.listRequests()).toHaveLength(initialRequests.length + 1);
 
   // When a report enters error state, the app retries after 1 minute instead of waiting 5 minutes.
   mode = "error";
-  await page.clock.fastForward(5 * 60_000);
+  await fastForwardUsageClock(page, usage, 5 * 60_000);
   const requestsAfterError = usage.listRequests();
   expect(requestsAfterError).toHaveLength(initialRequests.length + 2);
 
   mode = "ok";
   usedPct = 58;
-  await page.clock.fastForward(60_000);
+  await fastForwardUsageClock(page, usage, 60_000);
   await expectPinnedUsage(page, ["58% 5h"]);
   expect(usage.listRequests()).toHaveLength(requestsAfterError.length + 1);
 });

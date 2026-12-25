@@ -28,9 +28,13 @@ export interface GuestPorts {
    * Opens an encrypted channel that only the computer named by the route can answer. `secret` is
    * the link's, used to prove it to a local network that a browser cannot reach otherwise.
    */
-  open(route: ShareRoute, secret?: string): Promise<GuestChannel>;
+  open(route: ShareRoute, secret?: string, signal?: AbortSignal): Promise<GuestChannel>;
   timeoutMs?: number;
   pingMs?: number;
+  /** How long one attempt to open a route may take, handshake included. */
+  openMs?: number;
+  /** Pauses before each further attempt on the relay, which may still be waking up. */
+  retryMs?: readonly number[];
 }
 
 export type Welcome = Extract<WorkspaceShareHostFrame, { type: "amble.workspace-share.welcome" }>;
@@ -60,17 +64,60 @@ export function isFinalShareCode(code: string | undefined): boolean {
   );
 }
 
-/** The local network first, then the relay. Nothing secret is sent before the channel is pinned. */
+const OPEN_MS = 20_000;
+const RELAY_RETRY_MS = [1000, 2000];
+
+/** One attempt, ended after `ms` so that a handshake nobody answers cannot hold the join forever. */
+async function openOnce(
+  ports: GuestPorts,
+  route: ShareRoute,
+  secret: string,
+  ms: number,
+): Promise<GuestChannel> {
+  const abort = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const opening = ports.open(route, secret, abort.signal);
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      abort.abort();
+      reject(new Error("route open timed out"));
+    }, ms);
+  });
+  try {
+    return await Promise.race([opening, expired]);
+  } catch (error) {
+    // A channel that opens after the deadline is closed, not left holding a place on the computer.
+    void opening.then(
+      (late) => late.close(),
+      () => undefined,
+    );
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The local network first, then the relay. Nothing secret is sent before the channel is pinned, so
+ * opening again is safe. The relay is tried again after a pause: it runs on an on-demand machine
+ * and the computer's side of the path may take a moment, so one failed attempt is not an answer.
+ */
 async function openRoute(ports: GuestPorts, routes: ShareAccess): Promise<GuestChannel> {
+  const ms = ports.openMs ?? OPEN_MS;
+  let cause: unknown;
   for (const route of [routes.lan, routes.relay]) {
     if (!route) continue;
-    try {
-      return await ports.open(route, routes.secret);
-    } catch {
-      // Try the next route.
+    const pauses = route === routes.relay ? (ports.retryMs ?? RELAY_RETRY_MS) : [];
+    for (let attempt = 0; attempt <= pauses.length; attempt++) {
+      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, pauses[attempt - 1]));
+      try {
+        return await openOnce(ports, route, routes.secret, ms);
+      } catch (error) {
+        cause = error;
+      }
     }
   }
-  throw new Error(UNAVAILABLE);
+  throw new Error(UNAVAILABLE, { cause });
 }
 
 /** A message from the computer, null for one from a newer computer that this app can skip. */

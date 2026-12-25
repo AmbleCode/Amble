@@ -1,5 +1,4 @@
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeZlib from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -7,13 +6,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { claudeUsageFormat } from "./claude.js";
 import { codexUsageFormat } from "./codex.js";
 import { listTranscriptFiles, readTranscriptRecords } from "./transcripts.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(async () => {
-  dir = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "usage-transcripts-"));
+  dir = await createTempDir("usage-transcripts-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await NodeFS.rm(dir, { recursive: true, force: true });
+  await removeTempDir(dir);
 });
 
 const claudeLine = (id: string, output = 10) =>

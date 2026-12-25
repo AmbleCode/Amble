@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotRosterRow } from "./bot-roster-menu";
@@ -26,8 +27,8 @@ async function mount(node: React.ReactNode) {
   const container = document.createElement("div");
   Object.assign(container.style, { width: "360px", padding: "12px" });
   document.body.append(container);
-  const root = createRoot(container);
-  await act(async () => root.render(node));
+  const root = createRegistriesRoot(container);
+  await act(async () => root.render(<BottomSheetModalProvider>{node}</BottomSheetModalProvider>));
   return {
     cleanup: async () => {
       await act(async () => root.unmount());
@@ -91,7 +92,6 @@ test("mention suggestions are named buttons that report the chosen bot", async (
   }
 }, 60_000);
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [

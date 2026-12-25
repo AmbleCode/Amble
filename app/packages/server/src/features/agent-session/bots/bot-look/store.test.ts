@@ -1,8 +1,9 @@
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { FileBotLookStore } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const temporaryRoots: string[] = [];
 afterEach(async () => {
@@ -13,12 +14,12 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-bot-look-test-")
     )
       throw new Error("Unexpected test cleanup target");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-look-test-"));
+  const directory = await createTempDir("amble-bot-look-test-", { cleanup: "manual" });
   temporaryRoots.push(directory);
   return { directory, store: new FileBotLookStore(directory) };
 }

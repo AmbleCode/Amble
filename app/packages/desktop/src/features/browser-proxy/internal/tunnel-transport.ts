@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   createHostTransportFactory,
+  parseHostTarget,
   type DaemonTransport,
   type HostTransportOptions,
   type HostTransportSpec,
@@ -8,6 +10,7 @@ import {
   WSTunnelHandshakeResponseSchema,
   type WSTunnelHandshakeResponse,
 } from "@getpaseo/protocol/messages";
+import { resolveLocalTransportSocketPath } from "../../../daemon/local-transport.js";
 import { buildSshSpawnEnv } from "../../../daemon/ssh-proxy.js";
 
 export interface TunnelReadyLimits {
@@ -196,11 +199,30 @@ function openTunnelOnTransport(
   });
 }
 
+export async function resolveTunnelTarget(
+  target: HostTransportSpec,
+  resolvePipePath: typeof resolveLocalTransportSocketPath = resolveLocalTransportSocketPath,
+): Promise<HostTransportSpec> {
+  if (typeof target === "string") return target;
+  const parsed = parseHostTarget(target.via);
+  if (parsed.kind !== "socket" || !parsed.socketPath || !parsed.description.startsWith("pipe://")) {
+    return target;
+  }
+  const refreshed = await resolvePipePath({
+    transportType: "pipe",
+    transportPath: parsed.socketPath,
+    ...(target.originServerId ? { serverId: target.originServerId } : {}),
+  });
+  if (refreshed === parsed.socketPath) return target;
+  return { ...target, via: `pipe://${refreshed}` };
+}
+
 export async function openTunnelWireConnection(
   input: OpenTunnelWireInput,
 ): Promise<TunnelWireConnection> {
   const timeoutMs = input.timeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
-  const transport = createHostTransportFactory(input.target, undefined, {
+  const target = await resolveTunnelTarget(input.target);
+  const transport = createHostTransportFactory(target, undefined, {
     sshEnv: buildSshSpawnEnv(),
     connectTimeoutMs: timeoutMs,
     ...(input.localCredential ? { localCredential: input.localCredential } : {}),

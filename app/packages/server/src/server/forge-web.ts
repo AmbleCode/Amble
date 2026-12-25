@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { forgeWebHost } from "@getpaseo/protocol/git-remote";
 import type { ForgeWeb } from "@getpaseo/protocol/messages";
 import type { ForgeResolution } from "../services/forge-resolver.js";
@@ -63,7 +64,10 @@ export async function resolveForgeWebReference(input: {
     return input.entry.retryAtMs === null ? input.entry : { ...input.entry, retryAtMs: null };
   }
   try {
-    const referenceRepository = await lookup.call(input.resolution.service, { cwd: input.cwd });
+    const referenceRepository = await lookup.call(input.resolution.service, {
+      cwd: input.cwd,
+      remoteUrl: input.entry.remoteUrl,
+    });
     return {
       ...input.entry,
       forgeWeb: referenceRepository ? { host, referenceRepository } : { host },

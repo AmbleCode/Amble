@@ -1,7 +1,10 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import * as Clipboard from "expo-clipboard";
-import { AppWindow, Copy, ExternalLink, Globe } from "lucide-react-native";
+import AppWindow from "lucide-react-native/icons/app-window";
+import Copy from "lucide-react-native/icons/copy";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import Globe from "lucide-react-native/icons/globe";
 import { withUnistyles } from "react-native-unistyles";
 import { ContextMenuContent, ContextMenuItem } from "@/components/ui/context-menu";
 import { ICON_SIZE, type Theme } from "@/styles/theme";

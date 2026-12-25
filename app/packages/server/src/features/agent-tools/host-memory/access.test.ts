@@ -1,10 +1,13 @@
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { resolveChatMemory, type MemoryAccessPorts, type MemoryChatFacts } from "./access.js";
+import {
+  isOwnersBotChat,
+  resolveChatMemory,
+  type MemoryAccessPorts,
+  type MemoryChatFacts,
+} from "./access.js";
 import { HostMemory } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let memory: HostMemory;
@@ -12,7 +15,7 @@ let chats: Record<string, MemoryChatFacts>;
 const shared = new Set<string>();
 
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-memory-access-"));
+  directory = await createTempDir("amble-memory-access-", { cleanup: "manual" });
   memory = new HostMemory(directory);
   shared.clear();
   chats = {
@@ -27,7 +30,7 @@ beforeEach(async () => {
   };
 });
 afterEach(async () => {
-  await fs.rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 const child = (parent: string): MemoryChatFacts => ({
@@ -90,4 +93,18 @@ test("a chat that was ever shared stays without memory, as do its helpers", asyn
   shared.clear();
   expect(await of("mine")).toBeNull();
   expect(await of("ofMine")).toBeNull();
+});
+
+test("shares the owner's facts with their own Bot chats only", async () => {
+  const gets = (id: string) => isOwnersBotChat(ports(), id);
+  expect(await gets("bot")).toBe(true);
+  chats.appBot = { ...chats.bot, owner: chats.phone.owner };
+  expect(await gets("appBot")).toBe(true);
+  chats.slackBot = { ...chats.bot, owner: chats.slack.owner };
+  chats.delegatedBot = { ...chats.bot, owner: chats.delegated.owner };
+  chats.helperBot = { ...chats.bot, internal: true };
+  for (const id of ["mine", "slackBot", "delegatedBot", "helperBot", "unknown"])
+    expect(await gets(id), id).toBe(false);
+  shared.add("bot");
+  expect(await gets("bot")).toBe(false);
 });

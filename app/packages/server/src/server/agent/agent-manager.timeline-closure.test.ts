@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -9,6 +7,7 @@ import { AgentStorage } from "./agent-storage.js";
 import { ensureAgentLoaded } from "./agent-loading.js";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "./agent-sdk-types.js";
 import { AgentTimeline } from "./timeline/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 /**
  * Closing an agent must not lose or duplicate its history. `AgentTimeline` owns the rows, so the
@@ -16,7 +15,7 @@ import { AgentTimeline } from "./timeline/index.js";
  * is what a reload reads, and the payload accounting keeps reporting it.
  */
 async function harness() {
-  const root = await mkdtemp(join(tmpdir(), "amble-timeline-closure-"));
+  const root = await createTempDir("amble-timeline-closure-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
   const timeline = new AgentTimeline();
@@ -95,10 +94,11 @@ async function harness() {
     for (const current of manager.listAgents()) await manager.closeAgent(current.id);
     await manager.flushForShutdown();
     await timeline.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   return {
     manager,
+    storage,
     agent,
     timeline,
     rows: async () => await timeline.readRows({ agentId: agent.id }),
@@ -275,4 +275,32 @@ test("reacquisition waits for the close it overlapped", async () => {
     type: "assistant_message",
     text: "keep",
   });
+});
+
+test("an unloaded agent's saved conversation receives a skipped-schedule notice", async () => {
+  const h = await harness();
+  const notice = { type: "notification", level: "warning", message: "Run skipped" } as const;
+  await h.manager.appendTimelineItem(h.agent.id, { type: "assistant_message", text: "before" });
+  await h.manager.closeAgent(h.agent.id);
+
+  await h.manager.appendTimelineItem(h.agent.id, notice);
+
+  expect(h.manager.getAgent(h.agent.id)).toBeNull();
+  expect((await h.rows()).at(-1)?.item).toMatchObject(notice);
+});
+
+test("a notice never starts the timeline of an unloaded agent with no saved conversation", async () => {
+  const h = await harness();
+  const record = await h.storage.get(h.agent.id);
+  const id = randomUUID();
+  await h.storage.upsert({ ...record!, id });
+
+  await expect(
+    h.manager.appendTimelineItem(id, {
+      type: "notification",
+      level: "warning",
+      message: "Run skipped",
+    }),
+  ).rejects.toThrow("Unknown agent");
+  expect(await h.timeline.describe({ agentId: id })).toBeNull();
 });

@@ -1,7 +1,6 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -16,10 +15,11 @@ import {
   type Credential,
   type CredentialDraft,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function base32Encode(input: string): string {
@@ -53,7 +53,7 @@ const RFC_SHA256_8 = ["46119246", "68084774", "67062674", "91819424", "90698825"
 const RFC_SHA512_8 = ["90693936", "25091201", "99943326", "93441116", "38618901", "47863826"];
 
 function setup(initial = "2026-01-01T00:00:00.000Z") {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-credential-vault-"));
+  const home = createTempDirSync("amble-credential-vault-", { cleanup: "manual" });
   dirs.push(home);
   const clock = { current: new Date(initial) };
   const vault = createCredentialVault({ ambleHome: home, now: () => new Date(clock.current) });

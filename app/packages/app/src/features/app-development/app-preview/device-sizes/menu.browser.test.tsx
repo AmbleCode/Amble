@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -49,7 +49,6 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     },
   },
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // The repository's native presenter stub renders nothing. Adapt only that boundary
 // to a bounded DOM sheet; the production menu, pages, fields and responsive rows remain real.
 // Native Gorhom animation and physical keyboards require installed-device acceptance.
@@ -197,7 +196,7 @@ vi.mock("react-native-unistyles", async () => {
 
 const container = document.createElement("div");
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const changes: BrowserViewport[] = [];
 const toolbarStyle = { display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" } as const;
 function Fixture({
@@ -395,7 +394,7 @@ for (const theme of ["dark", "light"])
       await page.getByTestId("studio-brand-phones-Samsung").click();
       await expect.element(page.getByTestId("studio-preset-galaxy-s20-ultra")).toBeVisible();
       expect(
-        page.getByTestId("studio-preset-galaxy-s20-ultra").element().querySelector("svg"),
+        page.getByTestId("studio-preset-galaxy-s20-ultra").element().querySelector("[data-icon]"),
       ).not.toBeNull();
       assertBounds(page.getByTestId("studio-preset-galaxy-s20-ultra").element(), width);
       await page.screenshot({

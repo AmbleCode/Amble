@@ -31,7 +31,9 @@ export function projectLegacyAmbleMcpConfig<T extends McpToolConfig>(config: T):
   const toolPolicy = config.toolPolicy && {
     ...config.toolPolicy,
     preapproved: config.toolPolicy.preapproved.map((grant) =>
-      grant.server === "paseo" || grant.server === "lyre" ? { ...grant, server: "amble" } : grant,
+      grant.kind === "mcp" && (grant.server === "paseo" || grant.server === "lyre")
+        ? { ...grant, server: "amble" }
+        : grant,
     ),
   };
   return { ...config, ...(toolPolicy ? { toolPolicy } : {}) };

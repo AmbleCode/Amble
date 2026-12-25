@@ -6,7 +6,8 @@
  * No real LAN/relay server, Electron IPC or OS input injection is exercised.
  */
 import React, { act, createElement, useSyncExternalStore, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -46,6 +47,12 @@ import { DesktopViewer } from "./viewer.web";
 
 const bridge = vi.hoisted(() => ({ current: null as RouteFixture | null }));
 // Shortcut storage is independent of this encrypted-route recovery fixture.
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/hooks/use-keyboard-shortcut-overrides", () => ({
   useKeyboardShortcutOverrides: () => ({ overrides: {} }),
 }));
@@ -718,7 +725,7 @@ class RouteFixture {
     this.container = document.createElement("div");
     this.container.style.cssText = "height:650px;width:100%;display:flex;flex-direction:column";
     document.body.appendChild(this.container);
-    this.root = createRoot(this.container);
+    this.root = createRegistriesRoot(this.container);
     await act(async () =>
       this.root!.render(
         <>

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Theme } from "@/styles/theme";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 
@@ -21,7 +22,7 @@ export function getStatusDotColor(input: {
   if (bucket === "failed") {
     return theme.colors.statusDotDanger;
   }
-  if (bucket === "running") {
+  if (bucket === "running" || bucket === "waiting") {
     return theme.colors.statusDotRunning;
   }
   if (bucket === "attention") {

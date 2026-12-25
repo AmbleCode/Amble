@@ -24,7 +24,7 @@ export function ideStreamFailureCopy(code: string): IdeStreamFailureCopy {
     case "PREVIEW_ACCESS_UNAVAILABLE":
       return {
         message:
-          "The VSCodium IDE isn't ready on that computer. Install it from Settings > Add-ons there and close any IDE window it has open, then retry.",
+          "The VSCodium IDE isn't ready on that computer. Open its VSCodium IDE tab there to download it and close any IDE window it has open, then retry.",
       };
     case "PREVIEW_ACCESS_DENIED":
     case "PREVIEW_ACCESS_REVOKED":

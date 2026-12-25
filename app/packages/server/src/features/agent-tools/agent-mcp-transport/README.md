@@ -6,7 +6,7 @@ standard stdio subprocess. `createAgentMcpSocketConfig` selects the packaged
 derived per-agent capability through runtime environment variables.
 
 The runner forwards MCP messages with the SDK transports to the existing
-`/mcp/agents?callerAgentId=…` HTTP route over that exact socket. Its HTTP URL is
+`/_internal/mcp/agents?callerAgentId=…` HTTP route over that exact socket. Its HTTP URL is
 only a routing label: it opens no TCP connection, listener, OAuth flow or redirect.
 The daemon retains authentication before parsing, agent existence, tool policy,
 project/device authorization, request limits and browser-host affinity.

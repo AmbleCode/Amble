@@ -139,13 +139,6 @@ vi.mock("react-native-unistyles", () => ({
     },
 }));
 
-vi.mock("lucide-react-native", () => ({
-  Check: ({ color, size }: { color?: string; size?: number }) =>
-    React.createElement("span", { "data-icon": "check", "data-color": color, "data-size": size }),
-  Minus: ({ color, size }: { color?: string; size?: number }) =>
-    React.createElement("span", { "data-icon": "minus", "data-color": color, "data-size": size }),
-}));
-
 vi.mock("@/constants/layout", () => ({
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
   useIsCompactFormFactor: () => state.compact,
@@ -423,8 +416,8 @@ test("each card shows its name, headline, short list with icons and one recommen
 
     const icons = [...view.container.querySelectorAll("[data-icon]")];
     expect(icons).toHaveLength(UPGRADE_PLANS.reduce((n, plan) => n + plan.highlights.length, 0));
-    expect(new Set(icons.map((icon) => icon.getAttribute("data-size"))).size).toBe(1);
-    expect(new Set(icons.map((icon) => icon.getAttribute("data-color"))).size).toBe(1);
+    expect(new Set(icons.map((icon) => icon.getAttribute("size"))).size).toBe(1);
+    expect(new Set(icons.map((icon) => icon.getAttribute("color"))).size).toBe(1);
   } finally {
     await view.close();
   }

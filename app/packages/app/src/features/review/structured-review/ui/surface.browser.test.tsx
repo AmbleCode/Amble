@@ -1,6 +1,7 @@
 // Component-browser scenarios; actual SPA/host and installed-device evidence are separate.
 import React, { useMemo, useState } from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { Text, View } from "react-native";

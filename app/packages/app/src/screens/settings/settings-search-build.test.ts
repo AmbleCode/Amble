@@ -119,6 +119,21 @@ describe("settings search index", () => {
     expect(ids("metadata")).not.toContain("metadata");
   });
 
+  it("finds the MCP Server and the saved MCP tools on the MCP tab, not on Tools & prompts", () => {
+    const index = build({
+      hostDestinations: [
+        { id: "tools", labelKey: "settings.hostSections.tools" },
+        { id: "mcp", labelKey: "mcpServer.title" },
+      ],
+    });
+    const ids = (query: string) => searchSettings(index, query).map((result) => result.id);
+    expect(ids("MCP Server")).toContain("mcp");
+    expect(ids("Enable MCP Server")).toContain("mcp");
+    expect(ids("Bearer tokens")).toContain("mcp");
+    expect(ids("Paste a config")).toContain("mcp");
+    expect(ids("Paste a config")).not.toContain("tools");
+  });
+
   it("finds the agent configuration rows on Tools & prompts", () => {
     const ids = (query: string) => searchSettings(build(), query).map((result) => result.id);
     // The composed page's agent configuration rows are findable by their own names.

@@ -4,7 +4,7 @@ vi.mock("./config", () => ({
   REPORT_POLICY_TTL_MS: 30_000,
 }));
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ReportTransport } from "./controller";
@@ -79,7 +79,7 @@ test("actual web sheet close and reopen preserve edited report fields above its 
   await page.viewport(1024, 1100);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const getContent = vi.fn(() => "Selected original response");
   receiver.request.mockImplementation(async (input: { action: string }) =>
     input.action === "policy" ? { phase: "policy", policy: fixturePolicy } : fixtureReceipt,
@@ -147,7 +147,7 @@ test.each([320, 1024])("selected report review, error and receipt fit %ipx", asy
   container.style.width = `${width}px`;
   container.style.boxSizing = "border-box";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const policy = { ...fixturePolicy, version: "review-delete-v1.fixture" };
   const transport = fixtureTransport(policy);
   const click = async (label: string) => {
@@ -226,7 +226,7 @@ test.each([320, 1024])(
     await page.viewport(width, 600);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const getContent = vi.fn(() => "Private response must not be collected");
     const createTransport = vi.fn();
     try {

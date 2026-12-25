@@ -5,7 +5,17 @@ import {
   runFrequencyValue,
   type RunFrequencyPreset,
 } from "../bot-dock/run-frequency";
+import {
+  CHECK_IN_NAME_PREFIX,
+  CHECK_IN_NEEDS_LABEL,
+  checkInNeedsLine,
+} from "@getpaseo/protocol/schedule/check-in";
 import { hasPassphrase, maskPassphrases } from "@/features/safety/secret-redaction";
+
+export {
+  CHECK_IN_UNANSWERED_PAUSE_MS,
+  isCheckInUnanswered,
+} from "@getpaseo/protocol/schedule/check-in";
 
 /**
  * Check-ins are Bot schedules on the open chat (the existing schedule owner, floor, cap, auto-pause,
@@ -15,8 +25,8 @@ import { hasPassphrase, maskPassphrases } from "@/features/safety/secret-redacti
  */
 export const CHECK_IN_PREFIX = "Check-in";
 /** The line a check-in ends with when something needs the Owner; an item is read from it. */
-export const NEEDS_YOU_LABEL = "Needs you:";
-const PERIODIC_PREFIX = `${CHECK_IN_PREFIX}: `;
+export const NEEDS_YOU_LABEL = CHECK_IN_NEEDS_LABEL;
+const PERIODIC_PREFIX = CHECK_IN_NAME_PREFIX;
 const MANUAL_PREFIX = `${CHECK_IN_PREFIX} (on request): `;
 export const SUBJECT_MAX = 120;
 export const FOCUS_MAX = 600;
@@ -152,14 +162,10 @@ export interface CheckInResult {
 }
 
 export const NEEDS_MAX = 200;
-const NEEDS_LINE = /^[ \t>*-]*needs you:[ \t]*(.*)$/gim;
-const NOTHING = /^(?:nothing|none|n\/a|no action)(?![\p{L}\p{N}])|^-+$/iu;
 /** The last "Needs you:" line of host-recorded output, or null when none or "nothing". */
 export function needsFromOutput(output: string | null | undefined): string | null {
-  if (!output) return null;
-  let found: string | null = null;
-  for (const match of output.matchAll(NEEDS_LINE)) found = (match[1] ?? "").trim();
-  if (!found || NOTHING.test(found)) return null;
+  const found = checkInNeedsLine(output);
+  if (!found) return null;
   const masked = maskForDisplay(found.replace(/\s+/g, " "));
   return masked.length > NEEDS_MAX ? `${masked.slice(0, NEEDS_MAX)}…` : masked;
 }
@@ -182,6 +188,14 @@ export function latestResult(runs: readonly ScheduleRun[]): CheckInResult | null
       masked.length > RESULT_EXCERPT_MAX ? `${masked.slice(0, RESULT_EXCERPT_MAX)}…` : masked;
   const needs = newest.status === "succeeded" ? needsFromOutput(newest.output) : null;
   return { status: newest.status, at: newest.endedAt ?? newest.startedAt, excerpt, needs };
+}
+
+/** The newest runs as results, newest first. */
+export function recentResults(runs: readonly ScheduleRun[], limit: number): CheckInResult[] {
+  return [...runs]
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+    .slice(0, limit)
+    .flatMap((run) => latestResult([run]) ?? []);
 }
 
 export type CheckInFailure =

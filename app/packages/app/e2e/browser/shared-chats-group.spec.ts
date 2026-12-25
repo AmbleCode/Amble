@@ -29,7 +29,7 @@ test("managed Chats share one header across computers and keep independent works
       const result = await client.createWorkspace({ source: { kind: "chat" } });
       if (!result.workspace)
         throw new Error(result.error ?? "Chat allocation returned no workspace");
-      projects.push({ client, id: result.workspace.projectId });
+      if (result.workspace.projectId) projects.push({ client, id: result.workspace.projectId });
       workspaces.push(result.workspace);
     }
     await openProjectDirectoryWithHosts(page, {

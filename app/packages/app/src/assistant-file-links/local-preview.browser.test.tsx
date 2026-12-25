@@ -1,6 +1,6 @@
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -42,7 +42,7 @@ vi.mock("react-native-unistyles", async () => {
 
 const container = document.createElement("div");
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const queryClient = new QueryClient();
 afterEach(() => {
   flushSync(() => root.render(null));

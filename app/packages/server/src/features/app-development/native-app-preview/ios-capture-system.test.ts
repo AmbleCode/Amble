@@ -1,15 +1,15 @@
-import { mkdtemp, readdir, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const uuid = "12345678-1234-4123-8123-123456789abc";
 const roots: string[] = [];
 const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 async function root() {
-  const value = await mkdtemp(path.join(os.tmpdir(), "amble-ios-capture-test-"));
+  const value = await createTempDir("amble-ios-capture-test-", { cleanup: "manual" });
   roots.push(value);
   return value;
 }

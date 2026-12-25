@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
@@ -10,13 +9,14 @@ import {
 } from "../../../server/workspace-registry.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProjectGitPolicyStore } from "./project-policy-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0)) await cleanup();
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-local-policy-")),
+  const root = await createTempDir("amble-local-policy-", { cleanup: "manual" }),
     cwd = path.join(root, "repo");
   await mkdir(cwd);
   const projects = new FileBackedProjectRegistry(
@@ -56,7 +56,7 @@ async function fixture() {
   })!;
   cleanups.push(async () => {
     store.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const save = async (entries: { ref: string; status: "protected" | "unprotected" }[]) => {
     const selected = await store.read("w");

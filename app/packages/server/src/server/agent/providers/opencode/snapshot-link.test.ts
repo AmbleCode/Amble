@@ -4,14 +4,11 @@ import { execFileSync } from "node:child_process";
 import {
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   createOpenCodeSnapshotLinker,
@@ -19,13 +16,14 @@ import {
   openCodeDataHome,
   openCodeHomeKey,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 function fixture() {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "ocs-")));
+  const root = realpathSync(createTempDirSync("ocs-", { cleanup: "manual" }));
   roots.push(root);
   const project = path.join(root, "project");
   mkdirSync(project);

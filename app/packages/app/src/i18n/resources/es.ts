@@ -1,15 +1,80 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
+import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
-import { pluginSettings } from "./plugin-settings";
 
 export const es: TranslationResources = {
-  dependencyAlerts: dependencyAlertsResources["es"],
-  publicLinks: publicLinkResources["es"],
-  heldQueue: heldQueueResources.es,
+  schedules: {
+    title: "Programaciones",
+    active: "Activas",
+    ended: "Finalizadas",
+    empty: "No hay programaciones activas",
+    emptyHint: "Ejecuta agentes de forma periódica.",
+    noEnded: "No hay programaciones finalizadas",
+    loadFailed: "No se pudieron cargar las programaciones",
+    connecting: "Conectando",
+    docs: "Ver documentación",
+    new: "Nueva programación",
+    edit: "Editar programación",
+    editHeartbeat: "Editar latido",
+    create: "Crear programación",
+    save: "Guardar cambios",
+    name: "Nombre",
+    nameLabel: "Nombre de la programación",
+    optional: "Opcional",
+    prompt: "Instrucción",
+    promptHint: "¿Qué debe hacer el agente en cada ejecución?",
+    maxRuns: "Máximo de ejecuciones",
+    unlimited: "Sin límite",
+    archive: "Archivar al finalizar",
+    cadence: "Frecuencia",
+    selectCadence: "Elegir frecuencia",
+    cron: "Expresión cron",
+    custom: "Cron personalizado",
+    minute: "Cada minuto",
+    hour: "Cada hora",
+    hourAt: "Cada hora a los {{minute}} minutos",
+    dailyAtNine: "Cada día a las 9:00",
+    weekdaysAtNine: "De lunes a viernes a las 9:00",
+    mondaysAtNine: "Los lunes a las 9:00",
+    at: "{{day}} a las {{time}} ({{timezone}})",
+    daily: "Cada día",
+    weekdays: "De lunes a viernes",
+    weekends: "Los fines de semana",
+    sunday: "Los domingos",
+    monday: "Los lunes",
+    tuesday: "Los martes",
+    wednesday: "Los miércoles",
+    thursday: "Los jueves",
+    friday: "Los viernes",
+    saturday: "Los sábados",
+    selectHost: "Seleccionar host",
+    selectProject: "Seleccionar proyecto",
+    hostFirst: "Elige primero un host.",
+    searchProjects: "Buscar proyectos...",
+    thinking: "Razonamiento",
+    selectThinking: "Seleccionar razonamiento",
+    mode: "Modo",
+    selectMode: "Seleccionar modo",
+    defaultMode: "Modo predeterminado",
+    noModes: "No hay modos disponibles para este modelo.",
+    selectIsolation: "Seleccionar aislamiento",
+    target: "Destino",
+    agentUnavailable: "Agente no disponible",
+    untitledAgent: "Agente sin título",
+    noHosts: "No se encontraron hosts",
+    noProjects: "No se encontraron proyectos",
+    noThinking: "No hay opciones de razonamiento",
+    noModeOptions: "No se encontraron modos",
+    noIsolation: "No hay opciones de aislamiento",
+    noCadences: "No se encontraron frecuencias",
+    retry: "Reintentar",
+    hostLoadFailed: "No se pudieron cargar las programaciones",
+  },
   pluginCombobox: {
     searching: "Buscando…",
     empty: "Sin resultados",
@@ -100,24 +165,43 @@ export const es: TranslationResources = {
       close: "Cerrar menú",
     },
     commandCenter: {
-      placeholder: "Buscar espacios de trabajo, archivos y acciones...",
-      placeholderWithoutFiles: "Buscar espacios de trabajo y acciones...",
+      placeholder: "Buscar espacios de trabajo y acciones...",
       filePlaceholder: "Buscar archivos...",
+      modelPlaceholder: "Buscar modelos...",
+      profilePlaceholder: "Buscar perfiles...",
+      themePlaceholder: "Buscar temas...",
       workspacePlaceholder: "Buscar espacios de trabajo...",
       actionPlaceholder: "Buscar acciones...",
       searchingFiles: "Buscando archivos...",
+      searchingArchived: "Buscando archivados…",
+      clearSearch: "Borrar búsqueda",
       noMatches: "No hay coincidencias",
       actions: "Comportamiento",
+      agent: "Agente",
       files: "Archivos",
       workspaces: "Espacios de trabajo",
       recentWorkspaces: "Espacios de trabajo recientes",
+      archivedWorkspaces: "Espacios de trabajo archivados",
+      moreArchivedAgents: "Más agentes archivados",
+      moreArchivedWorkspaces: "Más espacios de trabajo archivados",
+      recentlyArchived: "Archivados recientemente",
+      showAllArchived: "Mostrar todo lo archivado",
+      showAllArchivedAgents: "Mostrar todos los agentes archivados",
+      archivedPlaceholder: "Buscar archivados...",
+      noArchivedWorkspaces: "No hay espacios de trabajo archivados",
       tabs: {
         all: "Todo",
         workspaces: "Espacios de trabajo",
-        files: "Archivos",
+        archived: "Archivados",
         actions: "Acciones",
+
+        files: "Archivos",
       },
       newAgent: "Nuevo agente",
+      searchFiles: "Buscar archivos",
+      switchModel: "Cambiar modelo",
+      applyProfile: "Aplicar perfil",
+      changeTheme: "Cambiar tema",
       open: "Abrir {{name}}",
       openInSidePane: "Abrir {{name}} en el panel lateral",
       openInFocusedPane: "Abrir {{name}} en el panel enfocado",
@@ -130,6 +214,7 @@ export const es: TranslationResources = {
       profileSearchKeywords: "perfil aplicar perfil perfil de agente preajuste",
       modelGroupLabel: "Modelo",
       modelSearchKeywords: "cambiar modelo modificar modelo establecer modelo seleccionar modelo",
+      themeSearchKeywords: "tema cambiar tema apariencia color",
       thinkingGroupLabel: "Razonamiento",
       thinkingSearchKeywords: "razonamiento esfuerzo pensamiento",
       modeGroupLabel: "Modo",
@@ -140,6 +225,8 @@ export const es: TranslationResources = {
       fastModeSearchKeywords: "rápido velocidad baja latencia",
       settingOn: "Activado",
       settingOff: "Desactivado",
+
+      placeholderWithoutFiles: "Buscar espacios de trabajo y acciones...",
     },
   },
   composer: {
@@ -184,10 +271,6 @@ export const es: TranslationResources = {
       interruptBeforeVoice: "Interrumpir al agente antes de iniciar el modo de voz.",
     },
     queue: {
-      retryAt: "Se reintentará a las {{time}}",
-      retryExhausted: "Te necesita: no se pudo enviar tras 3 intentos",
-      retryUnclear: "Te necesita: no se pudo confirmar si se envió",
-      retryApproval: "Te necesita: retíralo y vuelve a enviarlo",
       title: "Mensajes en cola",
       edit: "Editar mensaje en cola",
       sendNow: "Enviar ahora el mensaje en cola",
@@ -206,10 +289,16 @@ export const es: TranslationResources = {
       alreadySending: "El mensaje ya se está enviando",
       loadFailed: "No se pudo cargar la cola",
       retry: "Reintentar",
+
+      retryAt: "Se reintentará a las {{time}}",
+      retryExhausted: "Te necesita: no se pudo enviar tras 3 intentos",
+      retryUnclear: "Te necesita: no se pudo confirmar si se envió",
+      retryApproval: "Te necesita: retíralo y vuelve a enviarlo",
     },
     attachments: {
       addImage: "Agregar imagen",
       pasteImage: "Pegar imagen",
+      showPastedText: "Mostrar en el cuadro de texto",
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
@@ -227,12 +316,15 @@ export const es: TranslationResources = {
       removeBrowserElement: "Eliminar el archivo adjunto del elemento del navegador",
       openReview: "Abrir archivo adjunto de reseña",
       removeReview: "Eliminar archivo adjunto de reseña",
+      kindImage_one: "{{count}} imagen",
+      kindImage_other: "{{count}} imágenes",
+      untitledImage: "Imagen",
     },
     errors: {
       removePluginCommandAttachments: "Quita los archivos adjuntos para ejecutar /{{command}}.",
       failedToSend: "No se pudo enviar el mensaje",
-      remoteAccountNeedsManagement:
-        "Este dispositivo necesita gestión del anfitrión para usar esa cuenta en este equipo. Concédela en Amble, en Ajustes > Dispositivos.",
+      sendConnectionLost:
+        "Se perdió la conexión. Amble no pudo confirmar que se enviara tu mensaje.",
       failedToCreateAgent: "No se pudo crear el agente",
       noHostSelected: "Ningún anfitrión seleccionado",
       initialPromptRequired: "Se requiere aviso inicial",
@@ -242,6 +334,9 @@ export const es: TranslationResources = {
         "No hay ninguna imagen en el portapapeles actual. Prueba a pegar desde el teclado.",
       pasteImageFailed: "No se pudo pegar la imagen",
       fileTooLarge: "{{fileName}} is too large (max {{size}})",
+
+      remoteAccountNeedsManagement:
+        "Este dispositivo necesita gestión del anfitrión para usar esa cuenta en este equipo. Concédela en Amble, en Ajustes > Dispositivos.",
     },
     providerSwitch: {
       switchingNextMessage: "Cambiando a {{provider}} en el próximo mensaje",
@@ -349,17 +444,12 @@ export const es: TranslationResources = {
       unarchiving: "Desarchivando...",
     },
   },
-  sessions: {
-    title: "Historial",
-    empty: "Aún no hay sesiones",
-    noMatches: "No hay sesiones que coincidan",
-    tooManyMatches: "Demasiadas coincidencias: acota la búsqueda",
-    hostLoadFailed: "{{host}}: No se pudo cargar el historial",
-    searchPlaceholder: "Buscar en el historial",
-    actions: {
-      loadMore: "Cargar más",
-      clearSearch: "Borrar búsqueda",
-    },
+  archivedAgents: {
+    title: "Agentes archivados",
+    empty: "No hay agentes archivados",
+    showAll: "Mostrar todos",
+    loading: "Cargando...",
+    loadFailed: "No se pudieron cargar los agentes archivados: {{message}}",
   },
   waiting: {
     title: "En espera",
@@ -378,6 +468,13 @@ export const es: TranslationResources = {
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
+    badges: {
+      archived: "Archivado",
+
+      pending: "{{count}}pendiente",
+      attention: "Atención",
+    },
+
     dateSections: {
       recent: "Reciente",
       today: "Hoy",
@@ -392,11 +489,6 @@ export const es: TranslationResources = {
       running: "Correr",
       error: "Error",
       closed: "Cerrado",
-    },
-    badges: {
-      archived: "Archivado",
-      pending: "{{count}}pendiente",
-      attention: "Atención",
     },
     archiveSheet: {
       hostOffline: "Hostfuera de línea",
@@ -463,6 +555,11 @@ export const es: TranslationResources = {
       insertAndSend: "Insertar transcripción y enviar",
       failed: "Fallo en el dictado:{{error}}",
       failedRetry: "El dictado falló. Toca reintentar.",
+      empty: {
+        noAudio: "No se grabó audio. ¿Otra app está usando el micrófono?",
+        noTranscript: "No se devolvió ninguna transcripción. Toca reintentar.",
+      },
+
       liveStarted: "Dictating. Words appear in the message as they are recognised.",
       liveDone: "Dictation added {{count}} words.",
       liveDone_one: "Dictation added {{count}} word.",
@@ -476,8 +573,19 @@ export const es: TranslationResources = {
       answerPlaceholder: "Escribe tu respuesta...",
       otherPlaceholder: "Otro...",
     },
+    waitingOnAgents: "Esperando a agentes",
+    agentHeartbeats: {
+      title: "Heartbeats",
+      pillOne: "1 heartbeat",
+      pillMany: "{{count}} heartbeats",
+      next: "próximo {{time}}",
+      paused: "En pausa",
+      runNow: "Ejecutar ahora",
+      pause: "Pausar",
+      resume: "Reanudar",
+      manage: "Gestionar heartbeats",
+    },
     backgroundWork: {
-      heartbeat: "Latido",
       pillOne: "1 tarea en segundo plano",
       pillMany: "{{count}} tareas en segundo plano",
       notRunning: "Ya no está en ejecución",
@@ -494,6 +602,8 @@ export const es: TranslationResources = {
       shell: "Consola",
       monitor: "Monitor",
       other: "Otro trabajo",
+
+      heartbeat: "Latido",
     },
     todo: {
       title: "Tareas",
@@ -569,9 +679,17 @@ export const es: TranslationResources = {
       hostOffline: "{{hostName}}está desconectado",
       cannotReachHost: "No se puede alcanzar{{hostName}}",
       hostStatus: "Estado deHost:{{status}}",
-      needsHostUpgrade: "Actualiza tu host para restaurar este espacio de trabajo",
+      needsHostUpgrade: "Actualiza tu host para desarchivar este espacio de trabajo",
       manageHost: "Administrar host",
       recovery: {
+        archived: "Archivado",
+        archivedAgo: "Archivado {{time}}",
+        branch: "Rama",
+        unarchiveAction: "Desarchivar",
+        unarchivingAction: "Desarchivando...",
+        unavailableTitle: "Espacio de trabajo no disponible",
+        checkFailedTitle: "No se pudo comprobar el espacio de trabajo",
+
         archivedTitle: "Espacio de trabajo archivado",
         restoreDescription:
           "Restaura {{workspaceName}} para volver a sus agentes. Su worktree usará la rama {{branch}}.",
@@ -579,11 +697,8 @@ export const es: TranslationResources = {
         unarchiveDescription:
           "{{workspaceName}} está archivado. Desarchívalo para volver a abrirlo.",
         restoreAction: "Restaurar",
-        unarchiveAction: "Desarchivar",
         restoringTitle: "Restaurando espacio de trabajo",
         restoringAction: "Restaurando...",
-        unavailableTitle: "Espacio de trabajo no disponible",
-        checkFailedTitle: "No se pudo comprobar el espacio de trabajo",
       },
     },
     hoverCard: {
@@ -847,6 +962,7 @@ export const es: TranslationResources = {
         preparingTerminal: "Preparando la pestaña del terminal",
         preparingTerminalTooltip: "Preparando terminal...",
         newBrowser: "Nuevo navegador",
+        reopenClosedTab: "Reabrir pestaña cerrada",
         maximizePane: "Maximizar panel",
         restorePane: "Restaurar panel",
         closePane: "Cerrar panel",
@@ -879,6 +995,9 @@ export const es: TranslationResources = {
           "Agente recargado, pero el historial del proveedor no coincide con este chat, así que no se sincronizó",
         failedToReloadAgent: "No se pudo recargar el agente",
         failedToCloseAgent: "No se pudo cerrar el agente",
+        agentArchived: "Agente archivado",
+        agentsArchivedCount: "{{count}} agentes archivados",
+        undoArchive: "Deshacer",
       },
       confirmations: {
         unsavedTitle: "Cambios sin guardar",
@@ -967,13 +1086,14 @@ export const es: TranslationResources = {
         openUrl: "Abrir URL del túnel",
         copyUrl: "Copiar URL del túnel",
         stop: "Detener túnel",
-        loadingProviders: "Comprobando proveedores de túnel...",
-        noProviders: "No hay proveedores de túnel disponibles.",
         providersLoadFailed: "No se pudieron cargar los proveedores de túnel.",
-        retry: "Reintentar",
         openFailed: "No se pudo abrir el túnel para {{scriptName}}",
         stopFailed: "No se pudo detener el túnel para {{scriptName}}",
         errorFallback: "Error en el túnel.",
+
+        loadingProviders: "Comprobando proveedores de túnel...",
+        noProviders: "No hay proveedores de túnel disponibles.",
+        retry: "Reintentar",
         unavailable: "No disponible",
       },
       states: {
@@ -1149,6 +1269,17 @@ export const es: TranslationResources = {
           deletedLines: "{{count}}líneas eliminadas",
           unpushedCommit: "Confirmación no enviada de{{count}}",
           unpushedCommits: "Confirmaciones no enviadas de{{count}}",
+          runningAgent:
+            "Se detendrá {{count}} agente en ejecución (Deshacer no puede reanudar un turno detenido)",
+          runningAgents:
+            "Se detendrán {{count}} agentes en ejecución (Deshacer no puede reanudar un turno detenido)",
+          uncommittedFileDeleted: "Se eliminará permanentemente {{count}} archivo sin confirmar",
+          uncommittedFilesDeleted: "Se eliminarán permanentemente {{count}} archivos sin confirmar",
+          reasonWithDiffStat: "{{reason}} ({{diffStat}})",
+          folderItemDeleted: "Se eliminará permanentemente {{count}} elemento de la carpeta",
+          folderItemsDeleted: "Se eliminarán permanentemente {{count}} elementos de la carpeta",
+          checkFailed: "No se pudo comprobar este espacio de trabajo: {{message}}",
+          pluginWarning: "{{plugin}}: {{warning}}",
         },
       },
       diff: {
@@ -1408,11 +1539,14 @@ export const es: TranslationResources = {
       projectUnavailable: "El proyecto ya no está disponible",
     },
     statusGroupAccessibility: "Grupo {{label}}",
+    heartbeatCount_one: "{{count}} latido",
+    heartbeatCount_other: "{{count}} latidos",
     statusBucket: {
       needsInput: "Necesita datos",
       failed: "Con error",
       readyToReview: "Para revisar",
       working: "En ejecución",
+      waiting: "En espera",
       done: "Terminado",
     },
     display: {
@@ -1424,12 +1558,15 @@ export const es: TranslationResources = {
         created: "Creación",
         manual: "Manual",
         lastPrompt: "Último prompt",
+        status: "Estado",
+        statusChange: "Cambio de estado",
         updateHost: "Actualiza los hosts para ordenar los espacios de trabajo",
       },
       grouping: {
         label: "Agrupación",
         project: "Proyecto",
         status: "Estado",
+        none: "Ninguno",
         labels: "Etiquetas",
       },
       titleSource: {
@@ -1446,6 +1583,8 @@ export const es: TranslationResources = {
         checks: "Comprobaciones",
         services: "Servicios",
         labels: "Etiquetas",
+        waitingCount: "Recuento de espera",
+        heartbeats: "Latidos",
         diff: "Estadísticas de cambios",
         timestamp: "Última actividad",
       },
@@ -1465,11 +1604,28 @@ export const es: TranslationResources = {
     },
     filterEmpty: {
       title: "Ningún espacio de trabajo coincide",
-      description: "Cambia o borra los filtros de la barra lateral para ver espacios de trabajo.",
       clear: "Borrar filtros",
+
+      description: "Cambia o borra los filtros de la barra lateral para ver espacios de trabajo.",
+    },
+    archived: {
+      title: "Archivados",
+      unarchive: "Desarchivar",
+      unarchiving: "Desarchivando",
+      showAll: "Mostrar todo",
     },
     pinned: {
       title: "Anclados",
+    },
+    noProject: {
+      title: "Sin proyecto",
+      createWorkspace: "Crear un espacio de trabajo nuevo sin proyecto",
+    },
+    plugins: {
+      title: "Plugins",
+    },
+    workspaces: {
+      title: "Espacios de trabajo",
     },
     host: {
       noHost: "Sin anfitrión",
@@ -1483,6 +1639,7 @@ export const es: TranslationResources = {
       hosts: "Hosts",
       settings: "Ajustes",
       closeSidebar: "Cerrar barra lateral",
+      more: "Más",
       moreActions: "Más acciones",
     },
     footer: {
@@ -1500,9 +1657,10 @@ export const es: TranslationResources = {
       appName: "Amble",
     },
     sections: {
-      sessions: "Historial",
       search: "Buscar",
       schedules: "Horarios",
+
+      sessions: "Historial",
     },
     worktreeSetup: {
       title: "Configurar secuencias de comandos del árbol de trabajo",
@@ -1524,7 +1682,24 @@ export const es: TranslationResources = {
       confirmations: {
         removeTitle: "¿Quitar proyecto?",
         removeMessage:
-          '¿Quitar "{{projectName}}" de la barra lateral?\n\nLos archivos en el disco no se cambiarán.',
+          '¿Quitar "{{projectName}}"?\n\nEsto quitará el proyecto de Amble. Los archivos en el disco no se cambiarán.',
+        removeMessageWithWorkspaces:
+          '¿Quitar "{{projectName}}"?\n\nEsto archivará {{workspaces}} y cerrará las terminales. Los archivos en el disco no se cambiarán.',
+        removeMessageWithAgents:
+          '¿Quitar "{{projectName}}"?\n\nEsto archivará {{workspaces}} y {{agents}}, y cerrará las terminales. Los archivos en el disco no se cambiarán.',
+        removeMessageWithRunningAgents:
+          '¿Quitar "{{projectName}}"?\n\nEsto archivará {{workspaces}} y detendrá {{runningAgents}} (archivando {{agents}} y cerrando las terminales). Los archivos en el disco no se cambiarán.',
+        removeMessageDisposingWorktrees:
+          '¿Quitar "{{projectName}}"?\n\nEsto archivará {{workspaces}}, cerrará las terminales y eliminará los worktrees de Amble. Tu carpeta del proyecto no se cambiará.',
+        removeMessageDisposingWorktreesWithAgents:
+          '¿Quitar "{{projectName}}"?\n\nEsto archivará {{workspaces}} y {{agents}}, cerrará las terminales y eliminará los worktrees de Amble. Tu carpeta del proyecto no se cambiará.',
+        removeMessageWithWarnings: '¿Quitar "{{projectName}}"?\n\n{{warnings}}',
+        workspaceCount_one: "{{count}} espacio de trabajo",
+        workspaceCount_other: "{{count}} espacios de trabajo",
+        agentCount_one: "{{count}} agente",
+        agentCount_other: "{{count}} agentes",
+        runningAgentCount_one: "{{count}} agente en ejecución",
+        runningAgentCount_other: "{{count}} agentes en ejecución",
         removeConfirm: "Eliminar",
         cancel: "Cancelar",
       },
@@ -1534,9 +1709,10 @@ export const es: TranslationResources = {
         updateHostToRemove: "Actualiza el host para eliminar proyectos.",
       },
       empty: {
+        title: "Aún no hay proyectos",
         addProjectDescription: "Abre una carpeta o repositorio",
         importSessionDescription: "Continúa una sesión de agente anterior",
-        title: "Aún no hay proyectos",
+
         description: "Añade un proyecto para empezar",
       },
     },
@@ -1558,6 +1734,7 @@ export const es: TranslationResources = {
         menu: "AccionesWorkspace",
         newWorkspace: "Nuevo espacio de trabajo",
         showMore: "Mostrar más",
+        showMoreCount: "Mostrar {{count}} más",
         showLess: "Mostrar menos",
         createWorkspaceFor: "Crea un nuevo espacio de trabajo para{{projectName}}",
         copyPath: "Copiar ruta",
@@ -1602,6 +1779,8 @@ export const es: TranslationResources = {
         archivedCount: "{{count}} espacios de trabajo archivados",
         undoArchive: "Deshacer",
         undoArchiveFailed: "No se pudo deshacer el archivado",
+        archivedDirectoryLeftBehind:
+          "Espacio de trabajo archivado. Su carpeta sigue en el disco: {{path}}",
       },
     },
   },
@@ -1619,6 +1798,7 @@ export const es: TranslationResources = {
       branch: "Rama",
       baseNotApplicable: "No aplicable",
       host: "Host",
+      noProject: "Sin proyecto",
     },
     titlePlaceholder: "Título (opcional)",
     errors: {
@@ -1633,6 +1813,7 @@ export const es: TranslationResources = {
         "{{branch}} está activa en el directorio del proyecto. Elige Directorio del proyecto para trabajar en ella, o crea una rama a partir de ella.",
       branchInWorktree:
         "{{branch}} está activa en {{path}}. Elige ese worktree en Worktree existente, o crea una rama a partir de ella.",
+      noProjectUnsupported: "Actualiza el host para empezar un espacio de trabajo sin proyecto.",
     },
     tooltips: {
       project: "Choose the project",
@@ -1885,26 +2066,6 @@ export const es: TranslationResources = {
       loading: "Cargando registros de demonio...",
       unavailable: "No hay registros de demonios disponibles.",
       loadFailed: "No se pueden cargar registros de demonio:{{message}}",
-    },
-  },
-  openProject: {
-    tiles: {
-      addProject: {
-        title: "Agregar un proyecto",
-        description: "Abra una carpeta en su máquina",
-      },
-      importSession: {
-        title: "Importar sesión",
-        description: "Incorporar sesionesCLIexternas recientes",
-      },
-      setupProviders: {
-        title: "Proveedores de configuración",
-        description: "ConfigurarClaude Code,Codexy más",
-      },
-      pairDevice: {
-        title: "Emparejar dispositivo",
-        description: "Conecta tu teléfono a este demonio",
-      },
     },
   },
   projectPicker: {
@@ -2164,7 +2325,7 @@ export const es: TranslationResources = {
       changeInfo:
         "Los demás dispositivos remotos se desconectarán de inmediato y necesitarán la nueva contraseña. Este dispositivo seguirá conectado.",
       removeWarning:
-        "Se desconectarán los dispositivos que iniciaron sesión con esta contraseña. Los dispositivos emparejados seguirán conectados.",
+        "Cualquiera con un enlace de emparejamiento o acceso a la red podrá conectarse sin contraseña.",
       fields: {
         current: "Contraseña actual",
         new: "Nueva contraseña",
@@ -2267,6 +2428,51 @@ export const es: TranslationResources = {
       minutesAgo: "hace {{count}} min",
       hoursAgo: "hace {{count}} h",
       daysAgo: "hace {{count}} d",
+    },
+  },
+  hostRefusal: {
+    passwordRequired: {
+      title: "Contraseña requerida",
+      description: "Introduce la contraseña de este host para conectar.",
+    },
+    incorrectPassword: {
+      title: "Contraseña incorrecta",
+      description: "Este host rechazó la contraseña guardada.",
+    },
+    updateRequired: {
+      title: "Actualiza Amble para conectar",
+      incompatibleDescription: "Este host requiere una versión más reciente de Amble.",
+      unsupportedAuthDescription:
+        "Este host requiere un método de inicio de sesión que esta versión de Amble no admite.",
+    },
+    pairingRequired: {
+      title: "Emparejamiento requerido",
+      description: "Vuelve a emparejar este dispositivo con el host para conectar.",
+    },
+    refusedByHost: {
+      title: "Conexión rechazada por {{hostName}}",
+      description: "Revisa la configuración de este host e inténtalo de nuevo.",
+    },
+    messageFromHost: "Mensaje de {{hostName}}: «{{message}}»",
+    shortStatus: {
+      passwordRequired: "Contraseña requerida",
+      updateRequired: "Actualización requerida",
+      pairingRequired: "Emparejamiento requerido",
+      refused: "Rechazado",
+    },
+    actions: {
+      enterPassword: "Introducir contraseña",
+      pairLink: "Pegar enlace de emparejamiento",
+      scanQr: "Escanear código QR",
+      checkForUpdates: "Buscar actualizaciones",
+    },
+    passwordSheet: {
+      title: "Contraseña para {{hostName}}",
+      label: "Contraseña",
+      placeholder: "Introduce la contraseña del host",
+      connect: "Conectar",
+      connecting: "Conectando...",
+      requiredError: "Introduce una contraseña para continuar.",
     },
   },
   pairing: {
@@ -2460,6 +2666,7 @@ export const es: TranslationResources = {
       both: "Rebobinar conversaciones y archivos",
     },
     errors: {
+      missingImages: "No se pudieron restaurar algunas imágenes.",
       failed: "No se pudo rebobinar el agente",
     },
   },
@@ -2497,6 +2704,7 @@ export const es: TranslationResources = {
     pillLabelOne: "1 subagente",
     pillLabelMany: "{{count}} subagentes",
     pillLabelWorking: "{{count}} en ejecución",
+    pillLabelWaiting: "{{count}} en espera",
     pillLabelFailed: "{{count}} con error",
     pillLabelNeedsInputOne: "1 necesita datos",
     pillLabelNeedsInputMany: "{{count}} necesitan datos",
@@ -2749,6 +2957,7 @@ export const es: TranslationResources = {
       resettingNow: "se restablece ahora",
       resetsIn: "se restablece en {{duration}}",
       retryingIn: "Se reintentará en {{duration}}",
+      deferredRetry: "Límite de solicitudes · reintento en {{duration}}",
       resetsAtWeekday: "{{weekday}} {{time}}",
       resetsAtDate: "{{date}}, {{time}}",
       limitReached: "Límite alcanzado",
@@ -2764,6 +2973,7 @@ export const es: TranslationResources = {
   settings: {
     title: "Ajustes",
     loading: "Cargando configuración...",
+    loadFailed: "No se pueden cargar los ajustes",
     groups: {
       app: "Este dispositivo",
       host: "Host",
@@ -2774,6 +2984,7 @@ export const es: TranslationResources = {
     },
     backToWorkspace: "Atrás",
     addHost: "Agregar anfitrión",
+    manageHosts: "Administrar anfitriones",
     enableBuiltInDaemon: "Activar el demonio integrado",
     projects: "Proyectos",
     projectList: {
@@ -2983,11 +3194,11 @@ export const es: TranslationResources = {
       title: "General",
       sending: "Envío",
       setup: {
-        label: "Configuración inicial",
-        description:
-          "Vuelve a recorrer apariencia, proveedores, proyectos y emparejamiento del teléfono",
-        action: "Mostrar configuración de nuevo",
+        label: "Configuración",
+        description: "Volver a abrir la guía de bienvenida",
+        action: "Mostrar",
       },
+
       pluginExecutionBypass: {
         label: "Ejecutar plugins sin preguntar",
         description:
@@ -3200,6 +3411,7 @@ export const es: TranslationResources = {
           midnight: "Medianoche",
           claude: "claudio",
           ghostty: "fantasmal",
+          nikus: "Nikus",
           pureBlack: "Negro puro",
           auto: "Sistema",
         },
@@ -3228,6 +3440,12 @@ export const es: TranslationResources = {
           title: "Pie",
           description:
             "Elige qué filas aparecen en la parte inferior de la barra lateral y en qué orden.",
+        },
+        plugins: {
+          title: "Plugins",
+        },
+        more: {
+          title: "Menú Más",
         },
         moveUp: "Mover hacia arriba",
         moveDown: "Mover hacia abajo",
@@ -3283,6 +3501,8 @@ export const es: TranslationResources = {
       unavailableOnMobile: "Los atajos de teclado solo están disponibles en el escritorio",
       capturePrompt: "Presione el acceso directo...",
       captureIndexPrompt: "Termina con un número del 1 al 9.",
+      captureRefused: "Este atajo funciona mientras escribes, así que necesita Ctrl, Cmd o Alt.",
+      collidesWith: "También lo usa {{actions}}",
       unassigned: "Sin asignar",
       actions: {
         menu: "Acciones para {{name}}",
@@ -3308,6 +3528,7 @@ export const es: TranslationResources = {
         archiveWorkspace: "Archivar espacio de trabajo",
         newTab: "Nueva pestaña",
         closeCurrentTab: "Cerrar pestaña actual",
+        reopenClosedTab: "Reabrir pestaña cerrada",
         jumpToWorkspace: "Saltar al espacio de trabajo",
         switchRecentWorkspace: "Cambiar de espacio de trabajo reciente",
         switchRecentWorkspaceReverse: "Cambiar de espacio de trabajo reciente (inverso)",
@@ -3330,6 +3551,7 @@ export const es: TranslationResources = {
         newTerminal: "Nueva terminal",
         searchFiles: "Buscar archivos",
         toggleCommandCenter: "Alternar centro de comando",
+        showArchived: "Mostrar archivados",
         showKeyboardShortcuts: "Mostrar atajos de teclado",
         toggleLeftSidebar: "Alternar barra lateral izquierda",
         toggleRightSidebar: "Alternar panel lateral",
@@ -3441,9 +3663,13 @@ export const es: TranslationResources = {
         relay: "Relé",
         local: "Local",
         remoteSsh: "SSH remoto",
+        routedVia: "Vía {{origin}}",
       },
       connectionKinds: {
         local: "Local",
+        localSocket: "Socket local",
+        localPipe: "Canalización local",
+        localhost: "Localhost",
         relay: "Relé",
         tailscale: "Tailscale",
         ssh: "SSH",
@@ -3563,8 +3789,10 @@ export const es: TranslationResources = {
         },
       },
       workspaces: {
+        archiveAfterMerge: en.settings.host.workspaces.archiveAfterMerge,
         unavailable: "Connect to this host to manage workspaces",
       },
+      terminalAgents: en.settings.host.terminalAgents,
       terminalProfiles: {
         unavailable: "Connect to this host to manage terminal profiles",
         sectionTitle: "Terminal profiles",
@@ -3942,8 +4170,18 @@ export const es: TranslationResources = {
         saving: "Guardando...",
         cancel: "Cancelar",
       },
+      dangerZone: "Zona de peligro",
+      removeHint: "Quita este proyecto de Amble sin eliminar los archivos en el disco",
     },
     chatContinuity: { performance: "Rendimiento" },
+  },
+
+  externalProtocolPrompt: {
+    title: "Abrir enlace externo",
+    message: '¿Abrir el enlace "{{protocol}}" en otra aplicación?',
+    destinationLabel: "Enlace",
+    alwaysAllow: "Permitir siempre los enlaces {{protocol}}",
+    open: "Abrir",
   },
   workspaceSwitcher: {
     title: "Espacios de trabajo recientes",
@@ -3957,11 +4195,48 @@ export const es: TranslationResources = {
       cancel: "cancelar",
     },
   },
-  externalProtocolPrompt: {
-    title: "Abrir enlace externo",
-    message: '¿Abrir el enlace "{{protocol}}" en otra aplicación?',
-    destinationLabel: "Enlace",
-    alwaysAllow: "Permitir siempre los enlaces {{protocol}}",
-    open: "Abrir",
+  tunnels: {
+    unavailable: "No disponible",
+    loadingProviders: "Comprobando proveedores de túnel...",
+    noProviders: "No hay proveedores de túnel disponibles.",
+    retry: "Reintentar",
+  },
+  mcpServer: mcpServer.es,
+
+  dependencyAlerts: dependencyAlertsResources["es"],
+  publicLinks: publicLinkResources["es"],
+  heldQueue: heldQueueResources.es,
+
+  sessions: {
+    title: "Historial",
+    empty: "Aún no hay sesiones",
+    noMatches: "No hay sesiones que coincidan",
+    tooManyMatches: "Demasiadas coincidencias: acota la búsqueda",
+    hostLoadFailed: "{{host}}: No se pudo cargar el historial",
+    searchPlaceholder: "Buscar en el historial",
+    actions: {
+      loadMore: "Cargar más",
+      clearSearch: "Borrar búsqueda",
+    },
+  },
+  openProject: {
+    tiles: {
+      addProject: {
+        title: "Agregar un proyecto",
+        description: "Abra una carpeta en su máquina",
+      },
+      importSession: {
+        title: "Importar sesión",
+        description: "Incorporar sesionesCLIexternas recientes",
+      },
+      setupProviders: {
+        title: "Proveedores de configuración",
+        description: "ConfigurarClaude Code,Codexy más",
+      },
+      pairDevice: {
+        title: "Emparejar dispositivo",
+        description: "Conecta tu teléfono a este demonio",
+      },
+    },
   },
 };

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { access, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
@@ -18,14 +17,15 @@ import {
   type AgentMessageDelivery,
   type AgentMessageQueueStore,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const planner: ModeChangeActor = { kind: "agent", callerAgentId: "planner" };
 const owner: ModeChangeActor = { kind: "owner-connection" };
 const peer = { kind: "agent-message" as const, agentId: "worker" };
 
 async function createHome(): Promise<string> {
-  const paseoHome = await mkdtemp(join(tmpdir(), "paseo-queue-durability-"));
-  onTestFinished(() => rm(paseoHome, { recursive: true, force: true }));
+  const paseoHome = await createTempDir("paseo-queue-durability-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDir(paseoHome));
   return paseoHome;
 }
 
@@ -173,7 +173,11 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
   });
   delivery.onWithdrawn((event) => {
     withdrawn.push(event.id);
-    withdrawnEvents.push(event as { recipientId: string; id: string; reason: string });
+    withdrawnEvents.push({
+      recipientId: event.recipientId,
+      id: event.id,
+      reason: event.reason,
+    });
   });
   return {
     delivery,
@@ -353,7 +357,9 @@ test("Stop holds the queue across a restart until it is promoted", async () => {
     items: [{ id: "one" }, { id: "two" }],
   });
 
-  await expect(second.delivery.promote("parent", "two", "steer")).resolves.toBe("promoted");
+  await expect(second.delivery.promote("parent", "two", "steer")).resolves.toMatchObject({
+    status: "promoted",
+  });
   await second.settle();
   expect(second.sent).toMatchObject([{ ids: ["one", "two"], behavior: "steer" }]);
   await second.delivery.close();
@@ -393,12 +399,16 @@ test("promoting releases the message and everything admitted before it, and noth
   await queue(daemon.delivery, "two");
   await queue(daemon.delivery, "three");
 
-  await expect(daemon.delivery.promote("parent", "two", "interrupt")).resolves.toBe("promoted");
+  await expect(daemon.delivery.promote("parent", "two", "interrupt")).resolves.toMatchObject({
+    status: "promoted",
+  });
   await daemon.settle();
 
   expect(daemon.sent).toMatchObject([{ ids: ["one", "two"], behavior: "interrupt" }]);
   expect(await daemon.saved("parent")).toMatchObject([{ id: "three", state: "queued" }]);
-  await expect(daemon.delivery.promote("parent", "one", "steer")).resolves.toBe("not_found");
+  await expect(daemon.delivery.promote("parent", "one", "steer")).resolves.toEqual({
+    status: "not_found",
+  });
   await daemon.delivery.close();
 });
 
@@ -441,9 +451,9 @@ test("a message the provider is receiving can no longer be withdrawn or promoted
   await expect(daemon.delivery.withdraw("parent", "going")).resolves.toEqual({
     status: "already_dispatching",
   });
-  await expect(daemon.delivery.promote("parent", "going", "interrupt")).resolves.toBe(
-    "already_dispatching",
-  );
+  await expect(daemon.delivery.promote("parent", "going", "interrupt")).resolves.toEqual({
+    status: "already_dispatching",
+  });
   expect(daemon.withdrawn).toEqual([]);
 });
 

@@ -42,24 +42,6 @@ vi.mock("@/runtime/host-features", () => ({
     return h.projectSetupSupported;
   },
 }));
-vi.mock("lucide-react-native", () => {
-  const icon = () => null;
-  return {
-    AlertTriangle: icon,
-    Check: icon,
-    CheckCircle2: icon,
-    ChevronDown: icon,
-    ChevronRight: icon,
-    Circle: icon,
-    ExternalLink: icon,
-    Info: icon,
-    Play: icon,
-    RefreshCw: icon,
-    Smartphone: icon,
-    Square: icon,
-    XCircle: icon,
-  };
-});
 // Status icons only need icon sizes; the full theme module loads syntax highlighting.
 vi.mock("@/styles/theme", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/styles/theme")>()),

@@ -8,9 +8,16 @@ vi.mock("expo-router", () => ({
   useRootNavigationState: vi.fn(),
 }));
 vi.mock("expo-router/react-navigation", () => ({ useIsFocused: vi.fn() }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
-vi.mock("@/stores/panel-store", () => ({ usePanelStore: {} }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => false,
+}));
+vi.mock("@/stores/panel-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/panel-store")>()),
+  usePanelStore: {},
+}));
 vi.mock("@/stores/navigation-active-workspace-store", () => ({
+  navigateToLastWorkspace: vi.fn(),
   useIsLastWorkspaceSelectionHydrated: vi.fn(),
   useLastWorkspaceSelection: vi.fn(),
 }));

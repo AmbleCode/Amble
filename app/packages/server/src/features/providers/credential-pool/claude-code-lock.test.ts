@@ -1,20 +1,19 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   rmSync,
   statSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { FetchLike } from "./oauth.js";
 import { CredentialPool } from "./pool.js";
 import { refreshPoolEntry } from "./refresh.js";
 import { seedPool } from "./seed.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /**
  * Claude Code (checked against 2.1.332) refreshes while holding `<configDir>/.oauth_refresh.lock`
@@ -27,13 +26,13 @@ let credentials: string;
 const NOW = 10_000_000;
 
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-claude-lock-"));
+  dir = createTempDirSync("pool-claude-lock-", { cleanup: "manual" });
   configDir = path.join(dir, ".claude");
   credentials = path.join(configDir, ".credentials.json");
   mkdirSync(configDir, { recursive: true });
   writeLogin("expired-access", "single-use-refresh", NOW - 1000);
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function writeLogin(accessToken: string, refreshToken: string, expiresAt: number): void {
   writeFileSync(

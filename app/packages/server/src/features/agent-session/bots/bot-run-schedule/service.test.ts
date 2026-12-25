@@ -1,17 +1,17 @@
 /** Each Bot's run schedule as this computer keeps it, so every device uses the same choice. */
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const owner = { actor: "owner", current: () => true };
 const roots: string[] = [];
 afterEach(async () => {
-  for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) await removeTempDir(directory);
 });
 async function computer() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-schedule-test-"));
+  const directory = await createTempDir("amble-bot-run-schedule-test-", { cleanup: "manual" });
   roots.push(directory);
   const open = () => new BotRunScheduleService(new FileBotRunScheduleStore(directory));
   return { directory, open };

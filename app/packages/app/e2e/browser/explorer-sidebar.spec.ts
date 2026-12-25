@@ -13,6 +13,7 @@ import {
   expectTabTitleFits,
 } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { parseWsJsonFrame } from "../support/helpers/ws-frames";
 import {
   ensureExplorerSidebar,
   openFilesPanel,
@@ -441,13 +442,12 @@ test("retains populated Explorer chat and terminal attachments through appearanc
   const attaches: string[] = [];
   page.on("websocket", (socket) =>
     socket.on("framesent", (frame) => {
-      if (typeof frame.payload !== "string") return;
-      try {
-        const message = JSON.parse(frame.payload).message;
-        if (message?.type === "subscribe_terminal_request") attaches.push(message.terminalId);
-      } catch {
-        /* Binary terminal traffic is not a JSON request. */
-      }
+      const parsed = parseWsJsonFrame<{
+        message?: { type?: unknown; terminalId?: string };
+      }>(frame.payload);
+      const message = parsed?.message;
+      if (message?.type === "subscribe_terminal_request" && typeof message.terminalId === "string")
+        attaches.push(message.terminalId);
     }),
   );
   try {
@@ -525,7 +525,16 @@ test("compact file sheets cover Explorer and return to its retained file list", 
 async function toggleCommentInMainEditor(page: Parameters<typeof ensureExplorerSidebar>[0]) {
   const editor = page.getByLabel("Source editor for comment.cs").getByRole("textbox");
   await expect(editor).toBeVisible();
-  await editor.press(process.platform === "darwin" ? "Meta+Slash" : "Control+Slash");
+  // The language arrives with the lazily loaded highlight engine; before then the shortcut has no
+  // comment tokens and does nothing, so press it again until it takes effect.
+  await expect
+    .poll(async () => {
+      if ((await editor.textContent()) === "public class Example {}") {
+        await editor.press(process.platform === "darwin" ? "Meta+Slash" : "Control+Slash");
+      }
+      return editor.textContent();
+    })
+    .toBe("// public class Example {}");
   await expect(editor).toHaveText("// public class Example {}");
 }
 

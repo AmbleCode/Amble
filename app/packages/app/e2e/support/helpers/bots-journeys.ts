@@ -65,8 +65,8 @@ export async function seedBots(
   },
 ) {
   // This worker owns its isolated daemon. Keep installed and development hosts out of discovery.
-  await page.route(/:(6767|6768|6770)\b/, (route) => route.abort());
-  await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
+  await page.route(/:(6767|6768|6770|6777)\b/, (route) => route.abort());
+  await page.routeWebSocket(/:(6767|6768|6770|6777)\b/, (socket) => socket.close());
   await page.addInitScript(
     ({ theme, dots, selectedDotId, tasks, chats }) => {
       if (localStorage.getItem("amble.bots-main-paths.e2e")) return;

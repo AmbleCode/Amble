@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { McpServerRegistry } from "@getpaseo/protocol/mcp-registry";
@@ -15,10 +13,11 @@ import {
   type ConnectorToolLister,
   type RawConnectorTool,
 } from "./tools.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 describe("summarizeConnectorTools keeps names and short text only", () => {
@@ -70,7 +69,7 @@ describe("summarizeConnectorTools keeps names and short text only", () => {
 });
 
 async function fixture(lister: ConnectorToolLister) {
-  const dir = await mkdtemp(path.join(tmpdir(), "amble-connector-tools-"));
+  const dir = await createTempDir("amble-connector-tools-", { cleanup: "manual" });
   dirs.push(dir);
   const registry: McpServerRegistry = {};
   let oauthState: McpOauthStatus = { state: "connected" };

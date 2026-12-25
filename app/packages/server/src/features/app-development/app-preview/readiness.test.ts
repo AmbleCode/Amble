@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, test } from "vitest";
@@ -13,11 +12,12 @@ import {
   inspectPreviewLaunch,
   prepareProjectReadiness,
 } from "./inspect.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 async function fixture(files: Record<string, string>): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-readiness-"));
+  const root = await createTempDir("amble-readiness-", { cleanup: "manual" });
   roots.push(root);
   for (const [name, content] of Object.entries(files)) {
     const target = path.join(root, name);
@@ -28,7 +28,7 @@ async function fixture(files: Record<string, string>): Promise<string> {
 }
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 function pkg(input: {

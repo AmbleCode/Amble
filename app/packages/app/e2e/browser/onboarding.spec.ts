@@ -122,6 +122,24 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expect(detail).toHaveCount(0);
     });
 
+    await test.step("a removed provider can be added back with Remove enabled", async () => {
+      const detail = setupSheet(page, "provider-settings-sheet");
+      const remove = detail.getByRole("button", { name: "Remove", exact: true });
+
+      await openAddProvider(page);
+      await installAcpCatalogProvider(page, "Junie");
+      page.once("dialog", (dialog) => void dialog.accept());
+      await remove.click();
+      await expect(detail).toHaveCount(0);
+
+      await openAddProvider(page);
+      await installAcpCatalogProvider(page, "Junie");
+      await expect(remove).toHaveText("Remove");
+      await expect(remove).toBeEnabled();
+      await detail.getByRole("button", { name: "Back to providers", exact: true }).click();
+      await expect(detail).toHaveCount(0);
+    });
+
     await test.step("with no agent history, Add project opens the regular flow and the folder shows as added", async () => {
       await continueSetup(page);
       await expectSetupStep(page, "Add your projects");

@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { ChevronDown } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenu,

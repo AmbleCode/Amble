@@ -1,6 +1,7 @@
 import { withComposerTestDouble } from "../testing/composer-test-double";
 import React, { act, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -18,7 +19,6 @@ vi.mock("react-i18next", async (importOriginal) => {
     useTranslation: () => ({ t }),
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = ["Svg", "Path", "Circle", "G", "Line", "Rect", "Polyline", "Polygon"].map(
@@ -148,7 +148,7 @@ function mount(
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   function Fixture() {
     const [snapshot, setSnapshot] = useState(current);
     const [actions] = useState<DotsWorkspaceActions>(() =>
@@ -358,7 +358,7 @@ test("opening a project without a Space leads to its settings instead of doing n
   const selectSpace = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       renderSettled(
@@ -404,7 +404,7 @@ test("hiding a project while removal confirmation is pending leaves its data int
   const actions = deferredActions(change, confirm);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const board = (active: boolean) => (
     <ProjectBoard
       data={data}

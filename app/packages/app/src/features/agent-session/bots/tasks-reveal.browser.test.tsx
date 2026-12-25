@@ -17,7 +17,6 @@ const appearance = vi.hoisted(() => ({ mode: "dark" }));
 const heights = vi.hoisted(() => ({ checkIns: { height: 500 }, frequency: { height: 400 } }));
 // The shared native-only stand-in draws no sheet; a phone width needs the web one.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   // Every name the settings tree imports must exist, drawn or not.

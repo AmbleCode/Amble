@@ -1,12 +1,12 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { EventWorkflowService, type WorkflowPorts } from "./service.js";
 import { createWorkflowPersistence } from "./persistence.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test("real private journal roundtrip preserves review, bounded claims and key-order-independent compare/save", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "amble-workflow-store-"));
+  const directory = createTempDirSync("amble-workflow-store-", { cleanup: "manual" });
   try {
     const persistence = createWorkflowPersistence(join(directory, "state.json"));
     const ports: WorkflowPorts = {
@@ -47,14 +47,14 @@ test("real private journal roundtrip preserves review, bounded claims and key-or
     });
     expect(persistence.load()!.results).toHaveLength(1);
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
 test.each(["oversized", "corrupt", "unbounded", "duplicate"] as const)(
   "private journal fails closed for %s storage",
   (kind) => {
-    const directory = mkdtempSync(join(tmpdir(), "amble-workflow-store-"));
+    const directory = createTempDirSync("amble-workflow-store-", { cleanup: "manual" });
     try {
       const filename = join(directory, "state.json");
       const result = {
@@ -79,7 +79,7 @@ test.each(["oversized", "corrupt", "unbounded", "duplicate"] as const)(
         "event_workflow_storage_failed",
       );
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   },
 );

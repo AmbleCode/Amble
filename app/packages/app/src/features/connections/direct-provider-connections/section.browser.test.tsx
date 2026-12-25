@@ -1,13 +1,12 @@
 // Browser evidence for Settings > AI & agents > Connections: the Accounts and keys list is the only
 // view, from the first frame while the computer answers, and the onboarding key form stays masked.
 import React, { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 // The native asset registry is unavailable in Vite; shipped SVG marks remain real.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: (uri: string) => ({ uri }) } }));
 // Replace only the native SVG hosts, so the shipped provider paths are drawn and photographed.
@@ -95,7 +94,10 @@ vi.mock("react-i18next", async () => {
 });
 // Spy mode loads the module graph before applying the in-place substitute above.
 vi.mock("@/components/adaptive-modal-sheet", { spy: true });
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  useHostFeatureAvailabilityMap: (serverIds: readonly string[]) =>
+    new Map(serverIds.map((serverId) => [serverId, true])),
   useHostFeatureMap: () => new Map(),
   useHostFeature: (_: string, feature: string) => feature !== "credentialPool" || host.pool,
 }));
@@ -187,7 +189,7 @@ test.each([390, 960])(
       const container = document.createElement("div");
       container.style.cssText = `width:${width}px;box-sizing:border-box;padding:16px`;
       document.body.append(container);
-      const root = createRoot(container);
+      const root = createRegistriesRoot(container);
       try {
         await act(async () => root.render(<DirectProviderConnections serverId="host" />));
         expect(container.textContent).toContain("Accounts and keys");
@@ -223,7 +225,7 @@ test.each([390, 960])(
     await page.viewport(width, 800);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const onClose = vi.fn();
     const onKeyReady = vi.fn(async () => {});
     try {

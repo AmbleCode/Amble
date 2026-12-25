@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { homedir, tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import type { ProviderOverride } from "@getpaseo/protocol/provider-config";
@@ -11,6 +11,7 @@ import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import type { AgentPersistenceHandle } from "../agent-sdk-types.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CodexAppServerClient, CodexAppServerRpcError } from "./codex/app-server-transport.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Three real account turns, including automatic continuation, plus one controlled
 // quota rejection. Explicit live-only opt-in; ordinary checks never run inference.
@@ -31,7 +32,7 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_TURNOVER === "1")(
     );
     expect(accounts).toHaveLength(2);
     const [accountA, accountB] = accounts;
-    const root = await mkdtemp(path.join(tmpdir(), "amble-codex-turnover-"));
+    const root = await createTempDir("amble-codex-turnover-", { cleanup: "manual" });
     const logger = createTestLogger();
     const options = {
       providerOverrides: Object.fromEntries(accounts),
@@ -196,7 +197,7 @@ test.runIf(process.env.LYRE_CODEX_LIVE_ACCOUNT_TURNOVER === "1")(
       for (const handle of handles) await clients[accountA[0]].archiveNativeSession?.(handle);
       snapshots.destroy();
       await Promise.all(Object.values(clients).map((client) => client.shutdown?.()));
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(root);
       receipt.finishedAt = new Date().toISOString();
       if (process.env.LYRE_CODEX_ACCOUNT_RECEIPT)
         await writeFile(

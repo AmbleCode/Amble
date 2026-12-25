@@ -61,7 +61,8 @@ vi.mock("@/features/account-billing/account-usage/transport", () => ({
   readAccountUsage: planFixture.reader,
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHostRegistryLoaded: () => true,
   useHostRegistryStatus: () => "ready",
   useHostRuntimeConnectionStatus: () => "offline",
@@ -120,7 +121,6 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 const desktop = vi.hoisted(() => ({
   opener: null as { openUrl: (url: string) => Promise<void> } | null,
 }));

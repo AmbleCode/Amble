@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import type { BotKnowledgeResult } from "@getpaseo/protocol/bot-knowledge";
-import { createPersonFactsModel, personFactsFailure } from "./model";
+import { createPersonFactsModel, matchesMemorySearch, personFactsFailure } from "./model";
 
 type Fact = Extract<BotKnowledgeResult, { type: "person-facts" }>["facts"][number];
 const fact = (id: string, text = "Likes metric.", enabled = true, revision = "r1"): Fact => ({
@@ -141,5 +141,14 @@ describe("shared person-level facts model", () => {
     expect(personFactsFailure(new Error("BOT_KNOWLEDGE_LIMIT"))).toBe("limit");
     expect(personFactsFailure(new Error("BOT_KNOWLEDGE_INVALID"))).toBe("invalid");
     expect(personFactsFailure("nope")).toBe("unavailable");
+  });
+});
+
+describe("matchesMemorySearch", () => {
+  test("needs every word, in any of the texts, whatever the case", () => {
+    expect(matchesMemorySearch("", "anything")).toBe(true);
+    expect(matchesMemorySearch("  TEA green ", "Likes green tea")).toBe(true);
+    expect(matchesMemorySearch("tea research", "Likes tea", "Research Bot")).toBe(true);
+    expect(matchesMemorySearch("tea coffee", "Likes tea")).toBe(false);
   });
 });

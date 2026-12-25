@@ -29,7 +29,7 @@ export { ArtifactRetentionSettings } from "./retention-settings";
 export { AgentArtifactFilePane } from "./file-tab";
 export { AgentArtifactPreview } from "./preview";
 export { AgentArtifactThumbnail, ArtifactThumbnailFallback } from "./thumbnail";
-export { SentFileAttachment, renderSentFileAttachment } from "./sent-file-attachment";
+export { SentFileAttachment, useSentUploadViewer } from "./sent-file-attachment";
 export {
   AgentArtifactUploadSheet,
   type AgentArtifactUploadSheetProps,

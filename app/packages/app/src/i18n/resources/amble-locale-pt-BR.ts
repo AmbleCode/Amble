@@ -2,6 +2,9 @@ import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -9,9 +12,13 @@ import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -28,6 +35,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -57,17 +65,24 @@ export const ptBRLocalePorted = {
   computerUseBots: computerUseBotsResources["pt-BR"],
   talkControl: talkControlResources["pt-BR"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["pt-BR"],
+  desktopClipboardSync: desktopClipboardSyncResources["pt-BR"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["pt-BR"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["pt-BR"],
   botsApprovalCard: botsApprovalCardResources["pt-BR"],
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsHandoffRules: botsHandoffRulesResources["pt-BR"],
   botsStanding: botsStandingResources["pt-BR"],
   workspaceCleanup: workspaceCleanupResources["pt-BR"],
   botsPets: botsPetsResources["pt-BR"],
+  deviceAccess: deviceAccessResources["pt-BR"],
+  elevatedInput: elevatedInputResources["pt-BR"],
+  gamepad: gamepadInputResources["pt-BR"],
   chatHistory: chatHistoryResources["pt-BR"],
   attachmentReader: attachmentReaderResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],
   botsCheckIns: botsCheckInsResources["pt-BR"],
   botsProactivity: botsProactivityResources["pt-BR"],
+  botsMorningBrief: botsMorningBriefResources["pt-BR"],
   botsReviewDelegate: botsReviewDelegateResources["pt-BR"],
   chatExport: chatExportResources["pt-BR"],
   quotes: quotesResources["pt-BR"],
@@ -83,6 +98,7 @@ export const ptBRLocalePorted = {
   workOnThisComputer: workOnThisComputerResources["pt-BR"],
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
+  botsMoveData: botsMoveDataResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
@@ -1536,6 +1552,7 @@ export const ptBRLocalePorted = {
       sources: {
         chatgpt: "ChatGPT",
         claude: "Claude",
+        grok: "Grok",
         other: "Another app",
       },
       errors: {
@@ -2809,7 +2826,7 @@ export const ptBRLocalePorted = {
       providerUpdates: {
         title: "Atualizações das CLIs dos provedores",
         label: "Atualizar automaticamente as CLIs dos provedores",
-        hint: "Verificar a cada 5 horas e instalar atualizações compatíveis com o Amble neste computador. As sessões em andamento e os comandos CLI personalizados permanecem inalterados.",
+        hint: "Verifica ao ser ativado e depois a cada 5 horas. As CLIs que você instalou passam para as versões mais novas do provedor; as cópias do Amble passam para as versões do seu build do Amble. Chats abertos e comandos personalizados não mudam.",
         loading: "Carregando a configuração de atualização deste computador…",
         saving: "Salvando…",
         offline: "Conecte-se a este computador para alterar as atualizações automáticas.",
@@ -3167,7 +3184,7 @@ export const ptBRLocalePorted = {
         description: "Read GitHub issue and pull-request discussions from links you share.",
         tokenLabel: "Personal access token",
         tokenHint:
-          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
+          "Use a fine-grained token for the repositories you need, with Issues and Pull requests set to read-only. To let Bots open issues and comment after you approve each one, set Issues to read and write. Organization approval may be required. This connection is separate from GitHub CLI sign-in.",
       },
       notion: {
         description: "Read Notion project briefs and reference pages from links you share.",

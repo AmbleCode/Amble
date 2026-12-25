@@ -184,6 +184,8 @@ function fake() {
             status: "done",
             workspaceDirectory: "excluded",
           },
+          // A managed workspace belongs to no project.
+          { id: "managed-a", projectId: null, name: "Managed", status: "done" },
         ],
         pageInfo: { nextCursor: null },
       })),
@@ -380,6 +382,9 @@ describe("authenticated companion host boundary", () => {
     const { service } = await setup();
     expect(await service.listProjects()).toEqual([{ id: "project-a", name: "Project" }]);
     expect(await service.listWorkspaces("project-a")).toEqual([
+      { id: "workspace-a", projectId: "project-a", name: "Workspace", status: "done" },
+    ]);
+    expect(await service.listWorkspaces()).toEqual([
       { id: "workspace-a", projectId: "project-a", name: "Workspace", status: "done" },
     ]);
     expect(await service.listProviders()).toEqual([{ id: "codex", available: true }]);

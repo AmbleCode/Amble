@@ -2,6 +2,7 @@ import type { Server } from "node:http";
 import { WebSocketServer } from "ws";
 import type { PrivatePreviewHost } from "./host.js";
 import { readEitherHeader } from "../../../utils/lyre-wire-headers.js";
+import { isOwnerSocket } from "../../../server/owner-ipc.js";
 
 export const LOCAL_PREVIEW_PATH = "/api/client-preview/local";
 
@@ -27,6 +28,8 @@ export function mountLocalPreview(
     if (req.url !== LOCAL_PREVIEW_PATH) return;
     if (
       req.socket.remoteAddress !== undefined ||
+      // The owner pipe opens without a credential and this upgrade asks for none.
+      isOwnerSocket(req.socket) ||
       req.headers.origin !== undefined ||
       readEitherHeader(req.headers, "x-amble-server-id") !== identity.serverId ||
       readEitherHeader(req.headers, "x-amble-host-key") !== identity.daemonPublicKeyB64

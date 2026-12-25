@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { WorkspaceSort } from "@/projects/workspace-structure";
+import { SIDEBAR_SORTS, type SidebarSort } from "@/components/sidebar/sidebar-sort";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { persist, type StateStorage } from "zustand/middleware";
@@ -7,9 +7,7 @@ import { z } from "zod";
 import { workspaceLabelKey } from "@getpaseo/protocol/workspace-labels";
 import { createValidatedPersistStorage } from "@/storage/validated-persist-storage";
 
-/** Label order sits beside the shared sorts; it is the order labelled workspaces are kept in. */
-export type SidebarWorkspaceSort = WorkspaceSort | "label";
-
+/** "none" is one flat list with no group headers. */
 export type SidebarGroupMode = "project" | "status" | "label" | "none";
 
 const SIDEBAR_VIEW_STORAGE_KEY = "sidebar-view";
@@ -53,7 +51,7 @@ function toggleFilterEntry(list: readonly string[], key: string): string[] {
 interface SidebarViewStoreState {
   projectLabelGrouping?: Record<string, boolean>;
   groupMode: SidebarGroupMode;
-  workspaceSort: SidebarWorkspaceSort;
+  workspaceSort: SidebarSort;
   showBackground: boolean;
   // Empty means "all hosts". A non-empty list pins the sidebar to those hosts.
   hostFilters: string[];
@@ -72,7 +70,7 @@ interface SidebarViewStoreState {
   toggleBackground: () => void;
   setGroupMode: (mode: SidebarGroupMode) => void;
   setProjectLabelGrouping: (projectViewKey: string, enabled: boolean) => void;
-  setWorkspaceSort: (sort: SidebarWorkspaceSort) => void;
+  setWorkspaceSort: (sort: SidebarSort) => void;
   toggleHostFilter: (serverId: string) => void;
   clearHostFilters: () => void;
   focusHost: (serverId: string) => void;
@@ -89,7 +87,7 @@ interface SidebarViewStoreState {
 interface SidebarViewPersistedState {
   projectLabelGrouping?: Record<string, boolean>;
   groupMode: SidebarGroupMode;
-  workspaceSort: SidebarWorkspaceSort;
+  workspaceSort: SidebarSort;
   showBackground: boolean;
   hostFilters: string[];
   projectFilters: string[];
@@ -100,9 +98,11 @@ const PersistedSidebarGroupModeSchema = z.enum(["project", "status", "label", "n
 const SidebarLabelFilterSchema = z.object({
   labels: z.array(z.string()),
 });
-const SidebarViewPersistedStateSchema = z.strictObject({
+// Not strict: a newer build saves fields this one does not know, and a strict schema would
+// reset the whole arrangement when someone goes back a version.
+const SidebarViewPersistedStateSchema = z.object({
   projectLabelGrouping: z.record(z.string(), z.boolean()).optional(),
-  workspaceSort: z.enum(["manual", "label", "created", "lastPrompt"]).optional(),
+  workspaceSort: z.enum(SIDEBAR_SORTS).optional(),
   showBackground: z.boolean().optional(),
   groupMode: PersistedSidebarGroupModeSchema.optional(),
   hostFilters: z.array(z.string()).optional(),
