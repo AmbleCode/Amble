@@ -23,7 +23,9 @@ function applyMacPermissionDescriptions(appPath) {
   for (const file of [main, ...helpers]) {
     const name = plist(["-extract", "CFBundleDisplayName", "raw", "-o", "-", file]);
     if (!name.startsWith("Amble") || /paseo|lyre/i.test(name)) {
-      throw new Error("The macOS app and helpers must identify Amble, not an earlier product name.");
+      throw new Error(
+        "The macOS app and helpers must identify Amble, not an earlier product name.",
+      );
     }
   }
   // Electron helpers can originate discovery traffic. Set their purpose before
