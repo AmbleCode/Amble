@@ -6,6 +6,9 @@ param(
   [string]$InstallerPath = '',
   [ValidateRange(100, 30000)][int]$WindowCloseTimeoutMs = 30000,
   [ValidateRange(100, 20000)][int]$CliStopTimeoutMs = 20000,
+  # How long inspect waits for the installation to become free before refusing.
+  [ValidateRange(0, 120000)][int]$ExitWaitMs = 0,
+  [string]$BlockedReportPath = '',
   [Parameter(Mandatory = $true)][ValidateSet('inspect', 'stop')][string]$Action
 )
 
@@ -80,6 +83,21 @@ function Get-InstalledProcesses {
 function Fail([string]$Message) {
   [Console]::Write($Message)
   exit 2
+}
+
+# Names and process ids only: command lines can carry secrets. A silent update shows
+# nothing, so this file is the only record of what kept it from installing.
+function Write-BlockedReport($Processes) {
+  if ($BlockedReportPath -eq '') { return }
+  try {
+    [void][System.IO.Directory]::CreateDirectory([System.IO.Path]::GetDirectoryName($BlockedReportPath))
+    $names = ($Processes | ForEach-Object { '{0} ({1})' -f $_.Name, $_.ProcessId }) -join ', '
+    Set-Content -LiteralPath $BlockedReportPath -Encoding UTF8 -Value (
+      '{0} Update not installed. Still running from the installation: {1}' -f
+        [DateTime]::UtcNow.ToString('o'), $names)
+  } catch {
+    # The report is diagnostic only and never changes the outcome.
+  }
 }
 
 function Initialize-WindowCloser {
@@ -165,7 +183,18 @@ try {
   Initialize-WindowCloser
   $running = @(Get-InstalledProcesses)
   if ($running.Count -eq 0) { exit 0 }
-  if ($Action -eq 'inspect') { Fail 'Amble is running from this installation.' }
+  if ($Action -eq 'inspect') {
+    # The app starts its updater before it quits, so its own processes are usually
+    # still exiting here. Waiting never closes or stops anything.
+    $deadline = [DateTime]::UtcNow.AddMilliseconds($ExitWaitMs)
+    while ([DateTime]::UtcNow -lt $deadline) {
+      Start-Sleep -Milliseconds 500
+      $running = @(Get-InstalledProcesses)
+      if ($running.Count -eq 0) { exit 0 }
+    }
+    Write-BlockedReport $running
+    Fail 'Amble is running from this installation.'
+  }
 
   # Identify desktop roots by actual Electron windows. Node-backed workers can
   # share the desktop executable without --type= or node-entrypoint-runner.js.
