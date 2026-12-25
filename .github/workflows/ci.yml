@@ -39,6 +39,36 @@ jobs:
       - name: Check the notices the apps ship
         run: node app/scripts/sync-legal-notices.mjs --check
 
+  rust:
+    name: Rust port tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install and build the TypeScript relay the interop test talks to
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund --workspace=@getpaseo/relay
+          npm run build --workspace=@getpaseo/relay
+      - name: Format, lint and test
+        working-directory: app/rust
+        run: |
+          set -euo pipefail
+          rustup component add rustfmt clippy
+          cargo fmt --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked
+
   verify:
     name: Build, typecheck, lint, format and focused tests
     runs-on: ubuntu-latest
