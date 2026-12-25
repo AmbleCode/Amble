@@ -69,11 +69,18 @@ export function createRegistriesRoot(container: Element): Root {
 
 /**
  * Testing Library's `render` with the app's registries around the tree, and around the tree a
- * `rerender` draws.
+ * `rerender` draws. A `wrapper` option goes outside the registries, the way app-wide context such
+ * as the query client sits outside the root overlay providers, so portaled sheets still reach it.
  */
-export function renderWithRegistries(
-  ui: ReactNode,
-  options?: Omit<RenderOptions, "wrapper">,
-): RenderResult {
-  return render(ui, { ...options, wrapper: CoreRegistriesProvider });
+export function renderWithRegistries(ui: ReactNode, options?: RenderOptions): RenderResult {
+  const Outer = options?.wrapper;
+  const wrapper = ({ children }: { children?: ReactNode }) =>
+    Outer ? (
+      <Outer>
+        <CoreRegistriesProvider>{children}</CoreRegistriesProvider>
+      </Outer>
+    ) : (
+      <CoreRegistriesProvider>{children}</CoreRegistriesProvider>
+    );
+  return render(ui, { ...options, wrapper });
 }

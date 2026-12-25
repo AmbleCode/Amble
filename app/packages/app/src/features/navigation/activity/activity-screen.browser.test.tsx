@@ -160,10 +160,15 @@ const runtime = vi.hoisted(() => ({
 
 vi.mock("@/runtime/host-runtime", async () => {
   const { useMemo } = await import("react");
+  // One set, as the store returns: a snapshot that changes every call never settles.
+  const noPendingArchives = new Set<string>();
   const store = {
     fetchAgentTimeline: agentActions.timeline,
     archiveAgentSnapshot: vi.fn(),
     restoreAgentSnapshot: vi.fn(),
+    getPendingArchiveAgentKeys: () => noPendingArchives,
+    isAgentArchiving: () => false,
+    subscribeAgentArchive: () => () => {},
     subscribeAll: (listener: () => void) => {
       runtime.listeners.add(listener);
       return () => {

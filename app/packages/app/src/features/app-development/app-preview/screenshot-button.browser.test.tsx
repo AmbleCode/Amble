@@ -16,8 +16,7 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@/panels/pane-context", () => ({
   usePaneContext: () => ({
-    serverId: "host",
-    workspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace" },
     target: { kind: "browser", browserId: "page" },
   }),
 }));

@@ -1,6 +1,6 @@
 import React, { type CSSProperties, type ElementType } from "react";
 import { cleanup, fireEvent } from "@testing-library/react";
-import { renderWithRegistries as  baseRender } from "@/core-actions/testing";
+import { renderWithRegistries as baseRender } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

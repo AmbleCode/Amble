@@ -1,4 +1,5 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react/jsx-no-constructed-context-values -- A test frame is measured once per render. */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -37,7 +38,10 @@ vi.mock("react-native-unistyles", async () => {
   const breakpoint = () => (window.innerWidth < 576 ? "xs" : "lg");
   const themeFor = () => (appearance.mode === "dark" ? dark : light);
   return {
-    useUnistyles: () => ({ theme: themeFor(), rt: { breakpoint: breakpoint() } }),
+    useUnistyles: () => ({
+      theme: themeFor(),
+      rt: { breakpoint: breakpoint() },
+    }),
     UnistylesRuntime: { themeName: appearance.mode, setTheme: () => undefined },
     StyleSheet: {
       ...nativeStyles,
@@ -84,11 +88,18 @@ vi.mock("../bot-dock/use-bot-run-frequency", () => ({
 vi.mock("../bot-dock/run-frequency-section", () => ({
   RunFrequencySection: () => <div style={{ height: 120 }}>Run frequency</div>,
 }));
-vi.mock("@/components/schedules/schedule-form-sheet", () => ({ ScheduleFormSheet: () => null }));
-vi.mock("@/hooks/use-aggregated-agents", () => ({ useAggregatedAgents: () => ({ agents: [] }) }));
+vi.mock("@/components/schedules/schedule-form-sheet", () => ({
+  ScheduleFormSheet: () => null,
+}));
+vi.mock("@/hooks/use-aggregated-agents", () => ({
+  useAggregatedAgents: () => ({ agents: [] }),
+}));
 vi.mock("@/hooks/use-settings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
-  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
+  useAppSettings: () => ({
+    settings: { botCostHistory: false },
+    updateSettings: vi.fn(),
+  }),
 }));
 
 const dot: Dot = {
@@ -98,7 +109,11 @@ const dot: Dot = {
   identity: "Launch scout",
   spaceId: null,
 };
-const data: DotsData = { ...emptyDotsData(), dots: [dot], selectedDotId: "bot" };
+const data: DotsData = {
+  ...emptyDotsData(),
+  dots: [dot],
+  selectedDotId: "bot",
+};
 const close = () => undefined;
 
 function actions(overrides: Partial<DotsWorkspaceActions> = {}) {
@@ -146,19 +161,31 @@ async function mount(width = 1200, height = 900, mode: "dark" | "light" = "dark"
 
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };
 const fill = { flex: 1 };
+// The panel reads through shared fetch-query hooks, which need a client, as the app root supplies.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
 function Shell({ children }: { children: React.ReactNode }) {
-  const frame = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+  const frame = {
+    x: 0,
+    y: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+  };
   return (
-    <SafeAreaInsetsContext.Provider value={insets}>
-      <SafeAreaFrameContext.Provider value={frame}>
-        <GestureHandlerRootView style={fill}>
-          <BottomSheetModalProvider>
-            <ReducedMotionConfig mode={ReduceMotion.Always} />
-            {children}
-          </BottomSheetModalProvider>
-        </GestureHandlerRootView>
-      </SafeAreaFrameContext.Provider>
-    </SafeAreaInsetsContext.Provider>
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaInsetsContext.Provider value={insets}>
+        <SafeAreaFrameContext.Provider value={frame}>
+          <GestureHandlerRootView style={fill}>
+            <BottomSheetModalProvider>
+              <ReducedMotionConfig mode={ReduceMotion.Always} />
+              {children}
+            </BottomSheetModalProvider>
+          </GestureHandlerRootView>
+        </SafeAreaFrameContext.Provider>
+      </SafeAreaInsetsContext.Provider>
+    </QueryClientProvider>
   );
 }
 
@@ -264,7 +291,11 @@ test("Duplicate adds a copy with no host-owned settings", async () => {
   ) => DotsData;
   const next = updater(data);
   expect(next.dots).toHaveLength(2);
-  expect(next.dots[1]).toMatchObject({ id: "copy-id", name: "Scout copy", spaceId: null });
+  expect(next.dots[1]).toMatchObject({
+    id: "copy-id",
+    name: "Scout copy",
+    spaceId: null,
+  });
   expect(next.dots[1]!.modelBinding).toBeUndefined();
 });
 
@@ -333,7 +364,9 @@ for (const width of [1200, 390]) {
     test(`${name} lines its fields up in cards at ${width}`, async () => {
       // A computer that offers call rules and handoff rules, so their rows are checked too.
       const features = { botCallRules: true, botHandoffRules: true };
-      useSessionStore.setState({ sessions: { host: { serverInfo: { features } } } as never });
+      useSessionStore.setState({
+        sessions: { host: { serverInfo: { features } } } as never,
+      });
       await renderPane(
         actions({
           selectProfileHost: () => undefined,
@@ -343,7 +376,11 @@ for (const width of [1200, 390]) {
           height: 1400,
           shown: {
             ...dot,
-            computerBinding: { serverId: "host", workspaceId: "w", source: null },
+            computerBinding: {
+              serverId: "host",
+              workspaceId: "w",
+              source: null,
+            },
           },
           saved: {
             ...data,

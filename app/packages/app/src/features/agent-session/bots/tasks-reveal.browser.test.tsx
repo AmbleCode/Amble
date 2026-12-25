@@ -1,4 +1,5 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react/jsx-no-constructed-context-values -- A test frame is measured once per render. */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -15,7 +16,10 @@ import { emptyDotsData, type Dot, type DotChat, type DotsData } from "./model";
 
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
 // Stand-ins for the run controls: only their height matters here.
-const heights = vi.hoisted(() => ({ checkIns: { height: 500 }, frequency: { height: 400 } }));
+const heights = vi.hoisted(() => ({
+  checkIns: { height: 500 },
+  frequency: { height: 400 },
+}));
 // The shared native-only stand-in draws no sheet; a phone width needs the web one.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("react-native-svg", async () => {
@@ -78,7 +82,10 @@ vi.mock("@/hooks/use-aggregated-agents", () => ({
 }));
 vi.mock("@/hooks/use-settings", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
-  useAppSettings: () => ({ settings: { botCostHistory: false }, updateSettings: vi.fn() }),
+  useAppSettings: () => ({
+    settings: { botCostHistory: false },
+    updateSettings: vi.fn(),
+  }),
 }));
 // The run controls below the task list have their own tests; here they only take up height.
 vi.mock("./check-ins", () => ({
@@ -95,7 +102,9 @@ vi.mock("./bot-dock/use-bot-run-frequency", () => ({
 vi.mock("./bot-dock/run-frequency-section", () => ({
   RunFrequencySection: () => <div style={heights.frequency}>Run frequency</div>,
 }));
-vi.mock("@/components/schedules/schedule-form-sheet", () => ({ ScheduleFormSheet: () => null }));
+vi.mock("@/components/schedules/schedule-form-sheet", () => ({
+  ScheduleFormSheet: () => null,
+}));
 
 const OUT = "../../../../../../../output/bots-settings-20261129";
 const PHASE = (import.meta.env.VITE_REVEAL_PHASE as string | undefined) ?? "after";
@@ -110,7 +119,12 @@ const chats: DotChat[] = Array.from({ length: 6 }, (_, index) => ({
   workspaceId: "work",
   agentId: `agent-${index}`,
 }));
-const data: DotsData = { ...emptyDotsData(), dots: [dot], chats, selectedDotId: "bot" };
+const data: DotsData = {
+  ...emptyDotsData(),
+  dots: [dot],
+  chats,
+  selectedDotId: "bot",
+};
 const actions = {
   change: () => true,
   createId: () => "id",
@@ -169,19 +183,31 @@ async function mount(width: number, height: number) {
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };
 const fill = { flex: 1 };
 /** What the app wraps around a sheet. */
+// The panel reads through shared fetch-query hooks, which need a client, as the app root supplies.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } },
+});
+
 function Shell({ children }: { children: React.ReactNode }) {
-  const frame = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+  const frame = {
+    x: 0,
+    y: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+  };
   return (
-    <SafeAreaInsetsContext.Provider value={insets}>
-      <SafeAreaFrameContext.Provider value={frame}>
-        <GestureHandlerRootView style={fill}>
-          <BottomSheetModalProvider>
-            <ReducedMotionConfig mode={ReduceMotion.Always} />
-            {children}
-          </BottomSheetModalProvider>
-        </GestureHandlerRootView>
-      </SafeAreaFrameContext.Provider>
-    </SafeAreaInsetsContext.Provider>
+    <QueryClientProvider client={queryClient}>
+      <SafeAreaInsetsContext.Provider value={insets}>
+        <SafeAreaFrameContext.Provider value={frame}>
+          <GestureHandlerRootView style={fill}>
+            <BottomSheetModalProvider>
+              <ReducedMotionConfig mode={ReduceMotion.Always} />
+              {children}
+            </BottomSheetModalProvider>
+          </GestureHandlerRootView>
+        </SafeAreaFrameContext.Provider>
+      </SafeAreaInsetsContext.Provider>
+    </QueryClientProvider>
   );
 }
 /**
