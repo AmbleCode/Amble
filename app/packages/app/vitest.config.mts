@@ -367,7 +367,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
         resolve: {
           alias: [
             {
-              find: /^@(?:getpaseo|amble)\/plugin\/client\/terminal-appearance$/,
+              find: /^@amble\/plugin\/client\/terminal-appearance$/,
               replacement: path.resolve(
                 __dirname,
                 "src/features/workspaces/terminal-appearance/extension/index.ts",
@@ -575,7 +575,7 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
         replacement: path.resolve(__dirname, "../relay/src/index.ts"),
       },
       {
-        find: /^@(?:getpaseo|amble)\/plugin\/client\/terminal-appearance$/,
+        find: /^@amble\/plugin\/client\/terminal-appearance$/,
         replacement: path.resolve(
           __dirname,
           "src/features/workspaces/terminal-appearance/extension/index.ts",

@@ -17,7 +17,7 @@ test("the supervisor creates a new desktop home's config with the owner pipe", a
     `if (/daemon-worker\\.(ts|js)$/.test(process.argv[1] ?? "")) process.exit(0);`,
   );
   const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !/^(PASEO|AMBLE|AMBLE)_/.test(key)),
+    Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
   );
   const child = spawn(
     process.execPath,

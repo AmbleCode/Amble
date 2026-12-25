@@ -50,7 +50,7 @@ async function assertOwnedSeedRoot(root: string, home: string): Promise<void> {
 
 async function createSeedEnvironment(): Promise<SeedEnvironment> {
   const environmentModuleUrl = new URL(
-    "../../../../../../../scripts/lib/paseo-test-environment.mjs",
+    "../../../../../../../scripts/lib/amble-test-environment.mjs",
     import.meta.url,
   ).href;
   const environmentModule = (await import(environmentModuleUrl)) as {

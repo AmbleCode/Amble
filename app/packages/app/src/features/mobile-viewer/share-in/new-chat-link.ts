@@ -14,7 +14,7 @@ export const NEW_CHAT_LINK_MAX_TEXT = 8000;
 
 export type NewChatLinkRequest = { kind: "text"; text: string } | { kind: "tooLong" };
 
-const NEW_CHAT_LINK = /^(?:amble|amble)(?:-foundation)?:\/\/new\/?(?:\?([^#]*))?(?:#.*)?$/i;
+const NEW_CHAT_LINK = /^amble(?:-foundation)?:\/\/new\/?(?:\?([^#]*))?(?:#.*)?$/i;
 
 /** True for a new chat link. It is not a route: the share-in host reads it instead. */
 export function isNewChatLinkUrl(url: string): boolean {

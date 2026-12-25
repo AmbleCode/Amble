@@ -188,9 +188,7 @@ const ownPort = "127.0.0.1:0";
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), "amble lifecycle "));
   const env = {
-    ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !/^(AMBLE_|AMBLE_)/i.test(key)),
-    ),
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^AMBLE_/i.test(key))),
     HOME: root,
     USERPROFILE: root,
   };

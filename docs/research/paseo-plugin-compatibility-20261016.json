@@ -185,13 +185,13 @@
       },
       "archiveSha256": "12f38719c4a0a48e6a208684b7f01eee30ac0bf652d7ef2e1d3d48959f639d6b",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\12f38719c4a0a48e6a208684b7f01eee30ac0bf652d7ef2e1d3d48959f639d6b\\amble-workspace-activity-6fa866b82fd65a4e1073c1642bfd1c978214a96e\\client\\agents\\panel.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\12f38719c4a0a48e6a208684b7f01eee30ac0bf652d7ef2e1d3d48959f639d6b\\paseo-workspace-activity-6fa866b82fd65a4e1073c1642bfd1c978214a96e\\client\\agents\\panel.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:19:39.421Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\12f38719c4a0a48e6a208684b7f01eee30ac0bf652d7ef2e1d3d48959f639d6b\\amble-workspace-activity-6fa866b82fd65a4e1073c1642bfd1c978214a96e\\client\\agents\\panel.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\12f38719c4a0a48e6a208684b7f01eee30ac0bf652d7ef2e1d3d48959f639d6b\\paseo-workspace-activity-6fa866b82fd65a4e1073c1642bfd1c978214a96e\\client\\agents\\panel.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 157
@@ -3473,11 +3473,11 @@
       },
       "archiveSha256": "0285dd980721f9a95bcd221ec72bdbd22ba70e3d75e8539a373e99d509e43723",
       "status": "static-check-failed",
-      "detail": "Archive contains link or special file: amble-slp-plugin-86a51b2fa68c69cc27e0b3b1c448be86c95b0f62/.claude/skills/amble-slp-upstream-sync Review the exact artifact and reported diagnostic before installation.",
+      "detail": "Archive contains link or special file: paseo-slp-plugin-86a51b2fa68c69cc27e0b3b1c448be86c95b0f62/.claude/skills/paseo-slp-upstream-sync Review the exact artifact and reported diagnostic before installation.",
       "checkedAt": "2026-10-17T00:20:09.155Z",
       "stage": "materialization",
       "errors": [
-        "Archive contains link or special file: amble-slp-plugin-86a51b2fa68c69cc27e0b3b1c448be86c95b0f62/.claude/skills/amble-slp-upstream-sync"
+        "Archive contains link or special file: paseo-slp-plugin-86a51b2fa68c69cc27e0b3b1c448be86c95b0f62/.claude/skills/paseo-slp-upstream-sync"
       ],
       "failureKind": "archive-materialization",
       "durationMs": 6
@@ -3642,7 +3642,7 @@
       },
       "archiveSha256": "e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e",
       "status": "static-check-failed",
-      "detail": "Could not resolve \"prism-react-renderer/dist/index.mjs\"; Could not resolve \"@amble/protocol/tool-name-normalization\" Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve \"prism-react-renderer/dist/index.mjs\"; Could not resolve \"@getpaseo/protocol/tool-name-normalization\" Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:20:15.693Z",
       "stage": "static-check",
       "preparation": "not-executed",
@@ -3652,7 +3652,7 @@
       ],
       "errors": [
         "Could not resolve \"prism-react-renderer/dist/index.mjs\"",
-        "Could not resolve \"@amble/protocol/tool-name-normalization\""
+        "Could not resolve \"@getpaseo/protocol/tool-name-normalization\""
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1221
@@ -3711,7 +3711,7 @@
       },
       "archiveSha256": "e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"markdown-it/lib/token.mjs\" imported by <artifact>\\e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e\\amble-stuff-abc4d96de8648fae95f778e19c4393cbd9fcd7a6\\plugins\\math-renderer\\shared\\markdown.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"markdown-it/lib/token.mjs\" imported by <artifact>\\e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e\\paseo-stuff-abc4d96de8648fae95f778e19c4393cbd9fcd7a6\\plugins\\math-renderer\\shared\\markdown.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:20:16.247Z",
       "stage": "static-check",
       "preparation": "not-executed",
@@ -3722,7 +3722,7 @@
         ["npm", "run", "typecheck"]
       ],
       "errors": [
-        "Could not resolve type dependency \"markdown-it/lib/token.mjs\" imported by <artifact>\\e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e\\amble-stuff-abc4d96de8648fae95f778e19c4393cbd9fcd7a6\\plugins\\math-renderer\\shared\\markdown.ts"
+        "Could not resolve type dependency \"markdown-it/lib/token.mjs\" imported by <artifact>\\e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e\\paseo-stuff-abc4d96de8648fae95f778e19c4393cbd9fcd7a6\\plugins\\math-renderer\\shared\\markdown.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 261
@@ -3871,7 +3871,7 @@
       "id": "gpambrozio/skills",
       "artifact": {
         "kind": "npm",
-        "package": "@gpambrozio/amble-skills",
+        "package": "@gpambrozio/paseo-skills",
         "version": "0.4.0",
         "resolved": "https://registry.npmjs.org/@gpambrozio/paseo-skills/-/paseo-skills-0.4.0.tgz",
         "integrity": "sha512-zMgP2U/vrRsLkKhoQICkN52+YoDy2WkkYymEDmruduKxf4Dq99Ct8Pk3xqJyAzijq2oprMFYLbj/wT6XepBLeA=="
@@ -4040,13 +4040,13 @@
       },
       "archiveSha256": "135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"undici-types\" imported by <artifact>\\135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0\\amble-plugin-daemon-54641d4e3e0c83b7829155ba3d415ed49c34b1af\\server\\binaries.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"undici-types\" imported by <artifact>\\135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0\\paseo-plugin-daemon-54641d4e3e0c83b7829155ba3d415ed49c34b1af\\server\\binaries.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:20:31.959Z",
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [["npm", "ci", "--ignore-scripts"]],
       "errors": [
-        "Could not resolve type dependency \"undici-types\" imported by <artifact>\\135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0\\amble-plugin-daemon-54641d4e3e0c83b7829155ba3d415ed49c34b1af\\server\\binaries.ts"
+        "Could not resolve type dependency \"undici-types\" imported by <artifact>\\135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0\\paseo-plugin-daemon-54641d4e3e0c83b7829155ba3d415ed49c34b1af\\server\\binaries.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 960
@@ -4065,7 +4065,7 @@
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "manifestId": "amble-mcp",
+      "manifestId": "paseo-mcp",
       "entries": {
         "client": "index.client.tsx",
         "server": "index.server.ts"
@@ -4078,12 +4078,12 @@
       "durationMs": 28508
     },
     {
-      "id": "itsjustanks/amble",
+      "id": "itsjustanks/paseo",
       "artifact": {
         "kind": "git",
         "remote": "https://github.com/itsjustanks/paseo-plugin-9router.git",
         "commit": "f63923bec9feddb4a5e0994d918caf2dbb4beb24",
-        "pluginPath": "apps/amble"
+        "pluginPath": "apps/paseo"
       },
       "archiveSha256": "047d97b7ddf33d4aaf9d4c200dd81d505a5e50e09a72d8361e76086806cbb3e1",
       "status": "static-check-passed",
@@ -4131,7 +4131,7 @@
       },
       "archiveSha256": "cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc\\flowly-39da96e754ef178244257906517901241f230561\\index.server.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc\\flowly-39da96e754ef178244257906517901241f230561\\index.server.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:20:48.611Z",
       "stage": "static-check",
       "preparation": "not-executed",
@@ -4139,7 +4139,7 @@
         ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc\\flowly-39da96e754ef178244257906517901241f230561\\index.server.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc\\flowly-39da96e754ef178244257906517901241f230561\\index.server.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1791
@@ -4283,13 +4283,13 @@
       },
       "archiveSha256": "eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b\\amble-buddy-aa11a4124c358de401de17a4665342557529b6a4\\server\\agent-state.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b\\paseo-buddy-aa11a4124c358de401de17a4665342557529b6a4\\server\\agent-state.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:02.305Z",
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [["npm", "ci", "--omit=dev", "--ignore-scripts"]],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b\\amble-buddy-aa11a4124c358de401de17a4665342557529b6a4\\server\\agent-state.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b\\paseo-buddy-aa11a4124c358de401de17a4665342557529b6a4\\server\\agent-state.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1838
@@ -4359,13 +4359,13 @@
       },
       "archiveSha256": "05f113c8eb8f62a3f93e79b34dab7e02e707e96d63d94440663357dd594437a7",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\05f113c8eb8f62a3f93e79b34dab7e02e707e96d63d94440663357dd594437a7\\package\\server\\runtime.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\05f113c8eb8f62a3f93e79b34dab7e02e707e96d63d94440663357dd594437a7\\package\\server\\runtime.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:02.869Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\05f113c8eb8f62a3f93e79b34dab7e02e707e96d63d94440663357dd594437a7\\package\\server\\runtime.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\05f113c8eb8f62a3f93e79b34dab7e02e707e96d63d94440663357dd594437a7\\package\\server\\runtime.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 413
@@ -4435,13 +4435,13 @@
       },
       "archiveSha256": "e062b5b95801e468f105907981fbe930b66644336d41161d4a998f448c71f822",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\e062b5b95801e468f105907981fbe930b66644336d41161d4a998f448c71f822\\package\\server\\failover.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\e062b5b95801e468f105907981fbe930b66644336d41161d4a998f448c71f822\\package\\server\\failover.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:08.076Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\e062b5b95801e468f105907981fbe930b66644336d41161d4a998f448c71f822\\package\\server\\failover.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\e062b5b95801e468f105907981fbe930b66644336d41161d4a998f448c71f822\\package\\server\\failover.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1233
@@ -4569,13 +4569,13 @@
       },
       "archiveSha256": "7402fd3669b5a0a51cb96ee2ff8f57a5e471703dea524495a7c7864c9190fba7",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client/internal/daemon-client\" imported by <artifact>\\7402fd3669b5a0a51cb96ee2ff8f57a5e471703dea524495a7c7864c9190fba7\\package\\server\\control.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client/internal/daemon-client\" imported by <artifact>\\7402fd3669b5a0a51cb96ee2ff8f57a5e471703dea524495a7c7864c9190fba7\\package\\server\\control.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:16.666Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client/internal/daemon-client\" imported by <artifact>\\7402fd3669b5a0a51cb96ee2ff8f57a5e471703dea524495a7c7864c9190fba7\\package\\server\\control.ts"
+        "Could not resolve type dependency \"@getpaseo/client/internal/daemon-client\" imported by <artifact>\\7402fd3669b5a0a51cb96ee2ff8f57a5e471703dea524495a7c7864c9190fba7\\package\\server\\control.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 179
@@ -4619,13 +4619,13 @@
       },
       "archiveSha256": "1cf49b1a13987693dece184dd2ad78e032e5671145a299b492ac67dcbd65a0ad",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\1cf49b1a13987693dece184dd2ad78e032e5671145a299b492ac67dcbd65a0ad\\package\\server\\handlers.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\1cf49b1a13987693dece184dd2ad78e032e5671145a299b492ac67dcbd65a0ad\\package\\server\\handlers.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:19.652Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\1cf49b1a13987693dece184dd2ad78e032e5671145a299b492ac67dcbd65a0ad\\package\\server\\handlers.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\1cf49b1a13987693dece184dd2ad78e032e5671145a299b492ac67dcbd65a0ad\\package\\server\\handlers.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 551
@@ -4746,7 +4746,7 @@
       },
       "archiveSha256": "aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/highlight\" imported by <artifact>\\aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071\\amble-turn-changes-21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0\\client\\syntax-color.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/highlight\" imported by <artifact>\\aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071\\paseo-turn-changes-21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0\\client\\syntax-color.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:21:44.006Z",
       "stage": "static-check",
       "preparation": "not-executed",
@@ -4754,7 +4754,7 @@
         ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
       "errors": [
-        "Could not resolve type dependency \"@amble/highlight\" imported by <artifact>\\aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071\\amble-turn-changes-21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0\\client\\syntax-color.ts"
+        "Could not resolve type dependency \"@getpaseo/highlight\" imported by <artifact>\\aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071\\paseo-turn-changes-21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0\\client\\syntax-color.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 2387
@@ -4977,13 +4977,13 @@
       },
       "archiveSha256": "a9a551808d38c2d3d47112b72aebd5b184cbcbfd2f0e74e00b0e2ec3512a4df6",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\a9a551808d38c2d3d47112b72aebd5b184cbcbfd2f0e74e00b0e2ec3512a4df6\\amble-plugins-8deeaea6e07efd50e6eb1698285f14da05b151ea\\colorful-agent-activity\\client\\child-agent.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\a9a551808d38c2d3d47112b72aebd5b184cbcbfd2f0e74e00b0e2ec3512a4df6\\paseo-plugins-8deeaea6e07efd50e6eb1698285f14da05b151ea\\colorful-agent-activity\\client\\child-agent.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:08.261Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\a9a551808d38c2d3d47112b72aebd5b184cbcbfd2f0e74e00b0e2ec3512a4df6\\amble-plugins-8deeaea6e07efd50e6eb1698285f14da05b151ea\\colorful-agent-activity\\client\\child-agent.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\a9a551808d38c2d3d47112b72aebd5b184cbcbfd2f0e74e00b0e2ec3512a4df6\\paseo-plugins-8deeaea6e07efd50e6eb1698285f14da05b151ea\\colorful-agent-activity\\client\\child-agent.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1729
@@ -5155,13 +5155,13 @@
       },
       "archiveSha256": "d860b7da0d0b0b65cbc59c13135047eee826393bf263b01b782675700598ef80",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\d860b7da0d0b0b65cbc59c13135047eee826393bf263b01b782675700598ef80\\amble-translate-3a1014c942aeda7267900f32eb5f883b7dbb7598\\client\\translator.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\d860b7da0d0b0b65cbc59c13135047eee826393bf263b01b782675700598ef80\\paseo-translate-3a1014c942aeda7267900f32eb5f883b7dbb7598\\client\\translator.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:17.441Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\d860b7da0d0b0b65cbc59c13135047eee826393bf263b01b782675700598ef80\\amble-translate-3a1014c942aeda7267900f32eb5f883b7dbb7598\\client\\translator.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\d860b7da0d0b0b65cbc59c13135047eee826393bf263b01b782675700598ef80\\paseo-translate-3a1014c942aeda7267900f32eb5f883b7dbb7598\\client\\translator.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1576
@@ -5197,20 +5197,20 @@
       "id": "oliexe/bots",
       "artifact": {
         "kind": "npm",
-        "package": "@oliexe/amble-bots",
+        "package": "@oliexe/paseo-bots",
         "version": "0.2.0",
         "resolved": "https://registry.npmjs.org/@oliexe/paseo-bots/-/paseo-bots-0.2.0.tgz",
         "integrity": "sha512-ClK2r+tzpKSTOHwdyGR+0sXJlM/JFi+kepi6Vbmm9VyaUSdsFegIwXJSJevTaO2Btt9wR4PVN7QcJ+LR1ZcROg=="
       },
       "archiveSha256": "e912f4c225de748ffca468a2420fbb0c1ec02514bc4c6e403d652ee978d60b02",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\e912f4c225de748ffca468a2420fbb0c1ec02514bc4c6e403d652ee978d60b02\\package\\client\\BotsSurface.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\e912f4c225de748ffca468a2420fbb0c1ec02514bc4c6e403d652ee978d60b02\\package\\client\\BotsSurface.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:33.636Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\e912f4c225de748ffca468a2420fbb0c1ec02514bc4c6e403d652ee978d60b02\\package\\client\\BotsSurface.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\e912f4c225de748ffca468a2420fbb0c1ec02514bc4c6e403d652ee978d60b02\\package\\client\\BotsSurface.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 392
@@ -5557,13 +5557,13 @@
       },
       "archiveSha256": "b137edb333b23e201e0dde8e3f6127e06ed26abd008d37522fb573348b74e314",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\b137edb333b23e201e0dde8e3f6127e06ed26abd008d37522fb573348b74e314\\amble-markdown-viewer-9a19dfe2837c7e4a510ed767fa89c920c3ad4195\\server\\follow-agents.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\b137edb333b23e201e0dde8e3f6127e06ed26abd008d37522fb573348b74e314\\paseo-markdown-viewer-9a19dfe2837c7e4a510ed767fa89c920c3ad4195\\server\\follow-agents.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:47.942Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\b137edb333b23e201e0dde8e3f6127e06ed26abd008d37522fb573348b74e314\\amble-markdown-viewer-9a19dfe2837c7e4a510ed767fa89c920c3ad4195\\server\\follow-agents.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\b137edb333b23e201e0dde8e3f6127e06ed26abd008d37522fb573348b74e314\\paseo-markdown-viewer-9a19dfe2837c7e4a510ed767fa89c920c3ad4195\\server\\follow-agents.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 528
@@ -5604,13 +5604,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agent-heartbeats\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agent-heartbeats\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:54.253Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agent-heartbeats\\client\\pill.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agent-heartbeats\\client\\pill.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 1773
@@ -5625,13 +5625,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-dash-list\\client\\dash-surface.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-dash-list\\client\\dash-surface.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:54.534Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-dash-list\\client\\dash-surface.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-dash-list\\client\\dash-surface.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 282
@@ -5646,13 +5646,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-history\\server\\restore-agent.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-history\\server\\restore-agent.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:57.714Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-history\\server\\restore-agent.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\agents-history\\server\\restore-agent.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 3179
@@ -5667,13 +5667,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\chat-resume\\client\\pills.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\chat-resume\\client\\pills.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:57.867Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\chat-resume\\client\\pills.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\chat-resume\\client\\pills.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 153
@@ -5688,13 +5688,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\schedule-runs\\server\\schedules.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\schedule-runs\\server\\schedules.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:22:57.964Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\schedule-runs\\server\\schedules.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\schedule-runs\\server\\schedules.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 97
@@ -5736,13 +5736,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\task-link\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\task-link\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:23:00.540Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\task-link\\client\\pill.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\task-link\\client\\pill.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 170
@@ -5757,13 +5757,13 @@
       },
       "archiveSha256": "4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\vscode-open-remote\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\vscode-open-remote\\client\\pill.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:23:00.688Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\amble-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\vscode-open-remote\\client\\pill.tsx"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\4adea7ba2f4ef85202320a95ab3b9ac2940bcbc6b0196577cd78580db0278edf\\paseo-plugins-004c6a80c6aa8e76bb563694c3eee5c2c0b0466f\\vscode-open-remote\\client\\pill.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 148
@@ -5831,13 +5831,13 @@
       },
       "archiveSha256": "894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b\\amble-sidebar-organizer-662d1e1c4532afbdc73f59108c6fd91afdba76a9\\index.server.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b\\paseo-sidebar-organizer-662d1e1c4532afbdc73f59108c6fd91afdba76a9\\index.server.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:23:06.646Z",
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [["npm", "ci", "--omit=dev"]],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b\\amble-sidebar-organizer-662d1e1c4532afbdc73f59108c6fd91afdba76a9\\index.server.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b\\paseo-sidebar-organizer-662d1e1c4532afbdc73f59108c6fd91afdba76a9\\index.server.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 222
@@ -5882,7 +5882,7 @@
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "manifestId": "amble-btw",
+      "manifestId": "paseo-btw",
       "entries": {
         "client": "index.client.tsx",
         "server": "index.server.ts"
@@ -6054,11 +6054,11 @@
       },
       "archiveSha256": "14ffec5079e3270e1addb1037734ecf13710fc164a80728d45a1a0d4bd719020",
       "status": "static-check-failed",
-      "detail": "Archive contains link or special file: amble-plugins-e5ea056c6381acdbd554c7acd51e03c4bb40d160/.agents/skills/update-plugins Review the exact artifact and reported diagnostic before installation.",
+      "detail": "Archive contains link or special file: paseo-plugins-e5ea056c6381acdbd554c7acd51e03c4bb40d160/.agents/skills/update-plugins Review the exact artifact and reported diagnostic before installation.",
       "checkedAt": "2026-10-17T00:23:31.041Z",
       "stage": "materialization",
       "errors": [
-        "Archive contains link or special file: amble-plugins-e5ea056c6381acdbd554c7acd51e03c4bb40d160/.agents/skills/update-plugins"
+        "Archive contains link or special file: paseo-plugins-e5ea056c6381acdbd554c7acd51e03c4bb40d160/.agents/skills/update-plugins"
       ],
       "failureKind": "archive-materialization",
       "durationMs": 4
@@ -6073,11 +6073,11 @@
       },
       "archiveSha256": "df96a5b4ec2c607915d24d7961f39b8dcf609e5ca95b1abe32e29efeb5cc32db",
       "status": "static-check-failed",
-      "detail": "Archive contains link or special file: amble-plugins-c511fa81bebcf5fa1590f2b0dea75344c324148a/.agents/skills/adopt-amble-release Review the exact artifact and reported diagnostic before installation.",
+      "detail": "Archive contains link or special file: paseo-plugins-c511fa81bebcf5fa1590f2b0dea75344c324148a/.agents/skills/adopt-paseo-release Review the exact artifact and reported diagnostic before installation.",
       "checkedAt": "2026-10-17T00:23:31.045Z",
       "stage": "materialization",
       "errors": [
-        "Archive contains link or special file: amble-plugins-c511fa81bebcf5fa1590f2b0dea75344c324148a/.agents/skills/adopt-amble-release"
+        "Archive contains link or special file: paseo-plugins-c511fa81bebcf5fa1590f2b0dea75344c324148a/.agents/skills/adopt-paseo-release"
       ],
       "failureKind": "archive-materialization",
       "durationMs": 4
@@ -6289,12 +6289,12 @@
       },
       "archiveSha256": "3e66fdb2d5dde337e4d0636ef61f189f1b64148a4aa3794173d8234b7b3f6c38",
       "status": "static-check-failed",
-      "detail": "Could not resolve \"@amble/client/internal/daemon-client\" Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve \"@getpaseo/client/internal/daemon-client\" Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:23:49.133Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "errors": ["Could not resolve \"@amble/client/internal/daemon-client\""],
+      "errors": ["Could not resolve \"@getpaseo/client/internal/daemon-client\""],
       "failureKind": "missing-dependency",
       "durationMs": 754
     },
@@ -6335,7 +6335,7 @@
       },
       "archiveSha256": "c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"hast\" imported by <artifact>\\c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7\\amble-plugin-canvas-746aa1b927b656e7e2e9fa870ea2227b7997f979\\shared\\document.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"hast\" imported by <artifact>\\c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7\\paseo-plugin-canvas-746aa1b927b656e7e2e9fa870ea2227b7997f979\\shared\\document.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:23:49.687Z",
       "stage": "static-check",
       "preparation": "not-executed",
@@ -6344,7 +6344,7 @@
         ["npm", "run", "setup"]
       ],
       "errors": [
-        "Could not resolve type dependency \"hast\" imported by <artifact>\\c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7\\amble-plugin-canvas-746aa1b927b656e7e2e9fa870ea2227b7997f979\\shared\\document.ts"
+        "Could not resolve type dependency \"hast\" imported by <artifact>\\c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7\\paseo-plugin-canvas-746aa1b927b656e7e2e9fa870ea2227b7997f979\\shared\\document.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 554
@@ -6685,13 +6685,13 @@
       },
       "archiveSha256": "f0f8e25240f7485998ea06cba133811cebf6d13ef465f69a8efcea1c4bc21bd0",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@xpufx/amble-plugin-ui\" imported by <artifact>\\f0f8e25240f7485998ea06cba133811cebf6d13ef465f69a8efcea1c4bc21bd0\\package\\client\\host-ui.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@xpufx/paseo-plugin-ui\" imported by <artifact>\\f0f8e25240f7485998ea06cba133811cebf6d13ef465f69a8efcea1c4bc21bd0\\package\\client\\host-ui.tsx Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:24:31.245Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@xpufx/amble-plugin-ui\" imported by <artifact>\\f0f8e25240f7485998ea06cba133811cebf6d13ef465f69a8efcea1c4bc21bd0\\package\\client\\host-ui.tsx"
+        "Could not resolve type dependency \"@xpufx/paseo-plugin-ui\" imported by <artifact>\\f0f8e25240f7485998ea06cba133811cebf6d13ef465f69a8efcea1c4bc21bd0\\package\\client\\host-ui.tsx"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 5925
@@ -6970,14 +6970,14 @@
       },
       "archiveSha256": "2bb4160904ef179e96e0aec37840d7b4bfeb14c970064ea81c16f46f19db5f4f",
       "status": "static-check-failed",
-      "detail": "Could not resolve \"@amble/protocol/tool-name-normalization\" Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve \"@getpaseo/protocol/tool-name-normalization\" Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:25:28.032Z",
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
         ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
-      "errors": ["Could not resolve \"@amble/protocol/tool-name-normalization\""],
+      "errors": ["Could not resolve \"@getpaseo/protocol/tool-name-normalization\""],
       "failureKind": "missing-dependency",
       "durationMs": 10329
     },
@@ -6990,13 +6990,13 @@
       },
       "archiveSha256": "1555b4e8d478070d2e68196d00460438408d221b3d3670b43cde86741cf66bca",
       "status": "static-check-failed",
-      "detail": "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\1555b4e8d478070d2e68196d00460438408d221b3d3670b43cde86741cf66bca\\title-style-1bb9e78c54c54b01d2dea101c2d092a9f251a9cd\\server\\namer.ts Author preparation/dependencies need review; no packages or build hooks were run.",
+      "detail": "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\1555b4e8d478070d2e68196d00460438408d221b3d3670b43cde86741cf66bca\\title-style-1bb9e78c54c54b01d2dea101c2d092a9f251a9cd\\server\\namer.ts Author preparation/dependencies need review; no packages or build hooks were run.",
       "checkedAt": "2026-10-17T00:25:28.243Z",
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
       "errors": [
-        "Could not resolve type dependency \"@amble/client\" imported by <artifact>\\1555b4e8d478070d2e68196d00460438408d221b3d3670b43cde86741cf66bca\\title-style-1bb9e78c54c54b01d2dea101c2d092a9f251a9cd\\server\\namer.ts"
+        "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\1555b4e8d478070d2e68196d00460438408d221b3d3670b43cde86741cf66bca\\title-style-1bb9e78c54c54b01d2dea101c2d092a9f251a9cd\\server\\namer.ts"
       ],
       "failureKind": "missing-dependency",
       "durationMs": 211

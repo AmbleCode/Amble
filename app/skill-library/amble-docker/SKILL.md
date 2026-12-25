@@ -73,7 +73,7 @@ docker exec amble curl -fsS http://127.0.0.1:6767/api/health
 | Works directly, not behind a proxy          | WebSocket upgrade not forwarded               | Forward `Upgrade` and `Connection` headers      |
 | `FATAL: /etc/amble-server-entry is missing` | Image not built from `docker/base/Dockerfile` | Rebuild from that file                          |
 
-Run commands inside the container as the daemon's user: `docker exec -it --user paseo amble bash`.
+Run commands inside the container as the daemon's user: `docker exec -it --user amble amble bash`.
 Files created as root under `/home/amble` cause permission errors later.
 
 Never delete the `/home/amble` volume to fix something: it is the person's chats and logins.

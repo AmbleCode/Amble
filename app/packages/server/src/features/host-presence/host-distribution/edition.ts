@@ -38,7 +38,7 @@ export function appResourcesForExecutable(executable: string): string | null {
   const bundle = appBundleForExecutable(executable);
   if (!bundle) return null;
   const helperOwner =
-    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/((?:Amble|Amble(?: Studio)?) Helper(?: \(Plugin\))?)\.app$/.exec(
+    /^(\/[\s\S]*\.app)\/Contents\/Frameworks\/(Amble(?: Studio)? Helper(?: \(Plugin\))?)\.app$/.exec(
       bundle,
     );
   const owner =

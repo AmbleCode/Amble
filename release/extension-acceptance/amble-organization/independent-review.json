@@ -14,7 +14,7 @@
     "No confirmation after a successful save; the token field is empty after reload, so the value is visible only in the role row.",
     "Typing letters, which the field strips, then pressing Save removes an existing budget without a warning. This is silent loss of an advisory budget, but the placeholder says 'empty clears it', the field visibly shows empty, and the budget is advisory and cheap to re-enter; judged recorded, not blocking. A confirm or disabled Save on non-numeric input would be a worthwhile follow-up.",
     "Not exercised: real Bots receiving the org tools in a chat, usage recording and over-budget warnings from real provider usage, dollar-cost budgets (no screen field). The package's 84 unit tests cover the tools and service, but only as unit tests.",
-    "README is stale: says it installs from amble-organization-v0.1.0-preview.1 and links to ADR and design paths in the private repository that do not resolve for a user. Manifest and tools still use internal identifiers (paseo/amble requirement keys, the amble.song.agent.v1 label); these are identifiers, not visible text.",
+    "README is stale: says it installs from amble-organization-v0.1.0-preview.1 and links to ADR and design paths in the private repository that do not resolve for a user. Manifest and tools still use internal identifiers (paseo/lyre requirement keys, the lyre.song.agent.v1 label); these are identifiers, not visible text.",
     "Storage is one file in the host-provided data directory, atomic writes, symlink checks, damaged file kept rather than replaced; no network, exec or undisclosed file access. Apache licence and NOTICE present."
   ],
   "checked": [

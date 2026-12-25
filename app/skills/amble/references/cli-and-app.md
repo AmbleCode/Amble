@@ -13,7 +13,7 @@ offline, without a daemon lookup or selected command execution. Add `--all` for
 descendants, for example `amble-foundation describe preview --json --all`.
 Descriptions include names, aliases, arguments and options; most output schemas
 are currently absent. Read the selected command's `--help` and actual result
-instead of guessing flags or readiness. Existing `amble` and `paseo` aliases (and the `amble` command) keep
+instead of guessing flags or readiness. The `amble` and `amble-foundation` commands keep
 their supplied executable identities.
 
 Agent-side `get_capabilities` reports the current caller's actual catalog and

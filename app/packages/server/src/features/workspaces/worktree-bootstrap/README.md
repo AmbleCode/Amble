@@ -59,7 +59,7 @@ reported (`tracked_source`, `not_ignored`). A missing listed path is reported as
 
 ### `worktree.sharedDirectories` (shares)
 
-Reviewed project configuration, read from the existing `amble.json`/`paseo.json`:
+Reviewed project configuration, read from the existing `amble.json`:
 
 ```json
 {

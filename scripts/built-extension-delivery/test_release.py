@@ -294,7 +294,7 @@ class ReleaseTests(unittest.TestCase):
         root = delivery.ROOT
         self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
         self.assertTrue(release.host_accepts(root, {"amble": ">=0.11.2 <1.0.0", "product": ">=0.1.9 <1.0.0"}, target))
-        self.assertFalse(release.host_accepts(root, {"amble": "<0.8.0", "paseo": ">=0.11.2 <1.0.0"}, target))
+        self.assertFalse(release.host_accepts(root, {"amble": "<0.8.0"}, target))
         self.assertFalse(release.host_accepts(root, {"amble": ">=0.11.2 <0.12.0"}, target))
         self.assertFalse(release.host_accepts(root, {}, target))
 
@@ -307,7 +307,7 @@ class PublishedElsewhereTests(unittest.TestCase):
         parent.mkdir(parents=True, exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(dir=parent)
         self.root = Path(self.temporary.name)
-        self.files = {"amble-plugin.json": json.dumps({"id": "own", "requirements": {"paseo": "<1.0.0"}}).encode(),
+        self.files = {"amble-plugin.json": json.dumps({"id": "own", "requirements": {"amble": "<1.0.0"}}).encode(),
                       "package.json": json.dumps({"version": "2.0.0", "license": "Apache-2.0"}).encode(),
                       "LICENSE": b"Fixture license"}
         self.pin()

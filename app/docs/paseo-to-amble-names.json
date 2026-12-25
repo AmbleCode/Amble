@@ -14774,8 +14774,188 @@
       [
         "app/docs/paseo-to-amble-names.*, release-0.2.9-rename.md, app/MODIFICATIONS.md",
         "Records of the old names."
+      ],
+      [
+        "app/packages/relay/src/nearby-pairing.test.ts, nearby-pairing.transcript.json",
+        "The context string `lyre-owner-nearby-v1/host/pin/permissions` is an input to a frozen known-answer vector (M1, M2, verifier are derived from it). Renaming it needs the vector regenerated. The product uses `amble-owner-nearby-v1`; the string is test data only."
+      ],
+      [
+        "app/packages/app/assets/legal/third-party-notices*.txt, legal-text.generated.ts, documents.generated.ts, manifest.json, NOTICE, legal/licenses/lyre-dependency-security-backports-2026-10-03-NOTICE.txt",
+        "Shipped legal text and its generated copies. They state the product name as it was when the notices were written and are pinned by the notice checks. Retitling them is a legal-text change for the owner: edit `legal/`, regenerate, and re-run the change-notice check together. OPEN."
+      ],
+      [
+        "Speech vendor notices (kokoro/vendor/NOTICE, sherpa native-runtime/bridge/NOTICE) and the Kokoro dictionary line `LYRE`",
+        "Vendor files kept as supplied. The dictionary line is the English word (the instrument), not the product."
+      ],
+      [
+        "Former-name guard tests: desktop/src/amble-name.test.ts, app navigation/branding amble-name.test.ts, protocol compat/cross-version.test.ts",
+        "They contain the old names as inputs so the tests can prove the old names no longer appear. Removing the old names would remove the tests' meaning."
+      ],
+      [
+        "Prebuilt desktop native helpers (toolchain/native-desktop-input/runtime/amble-input, native-virtual-display/runtime/amble-virtual-display)",
+        "Binary files carrying an old name inside. Fixed by the next native helper rebuild, not by a text edit."
+      ],
+      [
+        "examples/file-readers/saved-QuickLook-Preview.pdf",
+        "A PDF fixture; a longer name would break its byte offsets and the reader test that opens it."
+      ],
+      [
+        "release/notes/0.2.0.md to 0.2.3.md, release/extension-acceptance/**",
+        "Published release notes and acceptance records of shipped versions. They record what was true then (for example the pinned source importing `@lyre/plugin`). Left byte-for-byte as in 0.2.8."
+      ],
+      [
+        "docs/reference/paseo.config.v1.json (path), `$schema` URL `paseo.sh/schemas/...`",
+        "The public export manifest in private main names this path, and the schema host is not ours. Rename the file and the URL together with the manifest and an Amble-run schema host."
       ]
     ],
     "productRequirement": "requirements.lyre (product version range) became requirements.product because requirements.paseo (foundation range) already became requirements.amble."
+  },
+  "paseoExclusions": [
+    [
+      "LICENSE, NOTICE, PASEO-LICENSE.txt, LICENSE-PASEO.txt, Paseo-APACHE-2.0.txt, legal/**, THIRD_PARTY_NOTICES.md, third-party-notices*.txt, `Adapted from ...` / `Copied from ...` headers",
+      "Licence text and attribution. Apache-2.0 and MIT require the upstream name to stay."
+    ],
+    [
+      "github.com/getpaseo/* and other upstream or third-party repositories (gpui-fast, react-native-gpui, zod-aot, paseo-plugins forks, nix homepage, issue and pull request links)",
+      "Repositories we do not own; the names are part of the URL."
+    ],
+    [
+      "paseo.sh, relay.paseo.sh, app.paseo.sh, plugins.paseo.sh (code trust list in server/plugins/managed-source/registry.ts, test and doc sample data)",
+      "Hosts Paseo operates. No Amble-run equivalent exists yet (owner provisioning list in release-0.2.9-rename.md). `relay.amblecode.com` and `app.amblecode.com` are used where Amble hosts exist."
+    ],
+    [
+      "Third-party plugin, theme and package names `paseo-*`, `@scope/paseo-*`, registry tarball URLs, `docs/research/paseo-plugin-*`",
+      "Names other people chose and published; the catalog, notices and audit records must match them."
+    ],
+    [
+      "scripts/check-paseo-updates.mjs, scripts/paseo-vendor.mjs, docs/architecture/paseo-*.json, vendor/paseo, the `foundation-windows-test.yml` file check that lists the script",
+      "Upstream intake tooling and its records. Their job is to talk about Paseo."
+    ],
+    [
+      "Negative tests that prove an old name is ignored: amble-home.test.ts, amble-env.test.ts, plugins/manifest-names.test.ts, login-shell-env.test.ts, no-paseo-service-hosts.test.ts, built-extension-delivery/test_release.py (earlier manifest name), product-name tests",
+      "They need the old spelling as input."
+    ],
+    [
+      "app/packages/app/amble-product.node-test.cjs inputs (`sh.paseo`, `getpaseo`, `PASEO_EXPO_PROJECT_ID`)",
+      "The input is an upstream-shaped Expo config that `applyAmbleIdentity` must rewrite; the Paseo Expo project id is the value the output must not contain."
+    ],
+    [
+      "e2e fixtures `github.com/paseo-e2e/*`, `getpaseo/paseo` repository searches",
+      "Sample repository data shaped like upstream pull request and forge responses."
+    ],
+    [
+      "app/plugins/muse-provider/test/fixtures/*.ndjson (`paseo_phase0`), pi-subagents `*session.jsonl`",
+      "Recorded protocol traces from other programs, replayed as captured."
+    ],
+    [
+      "app/packages/protocol/tests/fixtures/plugin-overview.json and markdown tests using `paseo.sh@evil.example` links",
+      "Spoofed-host security fixtures; they need a host that looks like a trusted one."
+    ],
+    [
+      "Comments that name Paseo as the upstream a behaviour differs from (host-routes.ts, config.ts, schedule/store.ts, websocket-server.ts, mcp-server docs, release notes 0.2.8 and earlier, MODIFICATIONS.md)",
+      "They describe the upstream, which is still Paseo."
+    ],
+    [
+      "app/packages/server/src/features/providers/harness-experiments/evaluation/fixtures.ts and fixtures.test.ts (`paseo.json` as a made-up legacy file name)",
+      "Synthetic benchmark data whose answers and citations are matched by exact text; the name is only a label for a legacy file in a made-up repository."
+    ]
+  ],
+  "ambleNameCollisions": {
+    "note": "Names that existed in the 0.2.8 tree under AMBLE_, LYRE_ and PASEO_ spellings at once. After the rename each set is one AMBLE_ name. Computed from `git grep` over origin/release/0.2.8 (AMBLE_* 335 names, PASEO_* 457, LYRE_* 390).",
+    "allThree": [
+      "CALLS_GATEWAY_TOKEN",
+      "CLOUD_RUNTIME_TOKEN",
+      "DESKTOP_MANAGED",
+      "HOME",
+      "HOST",
+      "LISTEN",
+      "NODE_ENV",
+      "PASSWORD",
+      "PLUGIN_REGISTRY",
+      "PORT",
+      "RELAY_ENABLED",
+      "SERVICE_API_PORT",
+      "SERVICE_API_URL",
+      "SERVICE_DAEMON_PORT",
+      "SERVICE_DAEMON_URL",
+      "SERVICE_WEB_PORT",
+      "SERVICE_WEB_URL",
+      "SUPERVISED",
+      "TEST_CHROMIUM_PATH",
+      "URL"
+    ],
+    "ambleAndLyre": [
+      "AGENT_ARCHIVED",
+      "AGENTS_SCREENSHOTS",
+      "AGENTS_STUDIO_UPDATE_REQUIRED",
+      "ARCHIVE_BROWSER_LEGACY",
+      "ARG_TEST",
+      "BUILD_OUTPUT",
+      "CLOUD_COMPUTER_ID",
+      "CLOUD_CONTROL_URL",
+      "CLOUD_RUNTIME_URL",
+      "GITHUB_APP_CLIENT_ID",
+      "GITHUB_APP_SLUG",
+      "GOOGLE_OAUTH_CLIENT_ID",
+      "GOOGLE_OAUTH_CLIENT_SECRET",
+      "HOST_ACCOUNT_EMAIL",
+      "HOST_ACCOUNT_PASSWORD",
+      "HOST_DIRECTORY_ENABLED",
+      "MAS_RUN_DIRECTORY",
+      "MAS_TEAM_ID",
+      "MCP_ALLOWED_PRIVATE_HOSTS",
+      "MICROSOFT_OAUTH_CLIENT_ID",
+      "MOBILE_REFRESH_TOKEN",
+      "NPM_TEST_FOUNDATION",
+      "OPENCODE_ACCOUNT_HOME",
+      "RCODESIGN",
+      "RELEASE_TAG",
+      "REQUIRE_ACCOUNT_CONFIG",
+      "SAFETY_REPORTS_ENABLED",
+      "VSCODE_BUILD_EVIDENCE_DIRECTORY",
+      "VSCODE_CONNECTED_HOME",
+      "VSCODE_CONNECTED_RECEIPT",
+      "VSCODE_EXECUTABLE",
+      "VSCODE_INSTALLED_TEST",
+      "VSCODE_PAIR_OBSERVATION",
+      "VSCODE_PAIR_TEST",
+      "VSCODE_SCREENSHOTS",
+      "VSCODE_STUDIO_SAVE_TEST",
+      "VSCODE_STUDIO_TEST_HOME",
+      "VSCODE_TEST_ARTIFACT_SHA256",
+      "VSCODE_TEST_DEBUG_PORT",
+      "VSCODE_TEST_RUN_ID",
+      "VSCODE_UI_EVIDENCE_DIRECTORY"
+    ],
+    "ambleAndPaseo": [
+      "EXPO_PROJECT_ID",
+      "HOSTNAMES",
+      "HUB_URL",
+      "MCP_SERVER_NAME",
+      "TERMINAL_SURVIVAL",
+      "TOKEN",
+      "TRUSTED_PROXIES"
+    ],
+    "lyreAndPaseoOnly": [
+      "AGENT_CWD",
+      "AGENT_ID",
+      "ARG_SECRET",
+      "CLI",
+      "DESKTOP_CLI",
+      "DESKTOP_SANDBOX_REASON",
+      "DEV_ROOT",
+      "HOOK_CLI",
+      "NODE_INSPECT",
+      "PEER_COORDINATION",
+      "PORT_UNLISTED",
+      "RELAY_ENDPOINT",
+      "RELAY_PUBLIC_ENDPOINT",
+      "RELAY_PUBLIC_USE_TLS",
+      "RELAY_USE_TLS",
+      "SERVER_ID",
+      "TERMINAL_ID",
+      "WORKSPACE_ID"
+    ],
+    "resolution": "Where the code read more than one spelling, the reads collapsed to the single AMBLE_ name; duplicate fallbacks, repeated keys and the old-versus-new precedence tests were removed. The Amble value always won before, so no value changed. In 0.2.9 `applyProductEnvAliases` (which copied between spellings) was deleted. `PASEO_EXPO_PROJECT_ID` and `AMBLE_EXPO_PROJECT_ID` were two different Expo project ids (upstream's and ours), not one setting; the first stays only as a test constant. `PASEO_MCP_SERVER_NAME` and `AMBLE_MCP_SERVER_NAME` were both the constant `\"amble\"` after the rename and became one constant."
   }
 }

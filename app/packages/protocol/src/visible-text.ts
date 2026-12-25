@@ -3,8 +3,8 @@
 
 // A code counts only where a message starts: the start of a line, or after a wrapping "Error: " or
 // "[System Error] ". A setting name in the middle of a sentence is left alone.
-const CODE_PREFIX = /(^|\n|:[ \t]+|\][ \t]+)(?:AMBLE|AMBLE)_[A-Z0-9_]+:[ \t]*/g;
-const BARE_CODE = /^(?:AMBLE|AMBLE)_[A-Z0-9_]+$/;
+const CODE_PREFIX = /(^|\n|:[ \t]+|\][ \t]+)AMBLE_[A-Z0-9_]+:[ \t]*/g;
+const BARE_CODE = /^AMBLE_[A-Z0-9_]+$/;
 
 const NO_MESSAGE_TEXT = "Something went wrong. Try again.";
 

@@ -1,52 +1,5 @@
-// Amble product environment names. AMBLE_* is the only name core code reads. The PASEO_* names
-// were removed in 0.2.9 (ADR-0453 D6); AMBLE_* is the name earlier Amble builds used and is copied
-// onto AMBLE_* at each entry point.
-//
-// COMPAT(ambleEnvNames): remove the AMBLE_ fallbacks after 2027-03-20 once supported installs no
-// longer set the old names.
-
-/**
- * Daemon settings an operator may set under an Amble or Amble name. Only these are mapped;
- * other AMBLE_ and AMBLE_ variables belong to Amble-only features and are read by name.
- */
-export const PRODUCT_ENV_SETTINGS = [
-  "HOME",
-  "LISTEN",
-  "HOST",
-  "PASSWORD",
-  "WEB_UI_ENABLED",
-  "RELAY_ENABLED",
-  "RELAY_ENDPOINT",
-  "RELAY_PUBLIC_ENDPOINT",
-  "RELAY_USE_TLS",
-  "RELAY_PUBLIC_USE_TLS",
-  "TRUSTED_PROXIES",
-  "CORS_ORIGINS",
-  "ALLOWED_HOSTS",
-  "HOSTNAMES",
-  "LOG",
-  "LOG_LEVEL",
-  "LOG_FORMAT",
-  "LOG_FILE_PATH",
-  "LOCAL_MODELS_DIR",
-  "DESKTOP_MANAGED",
-  "ELECTRON_USER_DATA_DIR",
-  "ELECTRON_FLAGS",
-  "DESKTOP_SANDBOX_REASON",
-  "DEBUG",
-  "APP_BASE_URL",
-  "TEST_APP_NAME",
-  "SUPERVISED",
-  "NODE_ENV",
-  "PLUGIN_REGISTRY",
-  "SKIP_PLUGIN_LICENSE_CHECK",
-  "PRIMARY_LAN_IP",
-  "OPENCODE_BRIDGE_URL",
-  "DICTATION_ENABLED",
-  "TERMINAL_SURVIVAL",
-  "HUB_URL",
-  "HUB_API_KEY",
-] as const;
+// Amble product environment names. AMBLE_* is the only name read. Earlier names
+// were removed in 0.2.9 (ADR-0453 D6) and are ignored.
 
 /**
  * Resolve a daemon setting from the environment.
@@ -59,8 +12,7 @@ export function readAmbleEnv(env: Readonly<NodeJS.ProcessEnv>, name: string): st
 }
 
 /**
- * Every environment name for a value Amble injects for user scripts and agents.
- * New scripts read `AMBLE_*`; the `AMBLE_*` entries keep existing scripts working.
+ * The environment entries for a value Amble injects for user scripts and agents.
  */
 export function ambleEnvPair(name: string, value: string): Record<string, string> {
   return {
@@ -76,29 +28,5 @@ export function assignAmbleEnv(
 ): void {
   for (const [key, entry] of Object.entries(ambleEnvPair(name, value))) {
     target[key] = entry;
-  }
-}
-
-/**
- * Copy `AMBLE_<NAME>` onto `AMBLE_<NAME>` for the daemon settings above when only the older name is set,
- * then copy every `AMBLE_<NAME>` onto `AMBLE_<NAME>` for the settings Amble-only code reads.
- * Precedence is AMBLE_ over AMBLE_, and a name that is not set is never created.
- * Call once at a process entry point, before any configuration is read.
- */
-export function applyProductEnvAliases(env: NodeJS.ProcessEnv = process.env): void {
-  for (const name of PRODUCT_ENV_SETTINGS) {
-    const value = env[`AMBLE_${name}`];
-    if (value !== undefined) {
-      env[`AMBLE_${name}`] = value;
-    }
-  }
-  // Amble-only features (cloud, account, routing, previews, build tooling) still read their
-  // settings as AMBLE_<NAME>. An AMBLE_<NAME> value takes precedence over AMBLE_<NAME>, so a
-  // person can use the Amble name for any of them while an existing script that sets
-  // AMBLE_<NAME> keeps working. Nothing is created for a name that is not set.
-  for (const key of Object.keys(env)) {
-    if (!key.startsWith("AMBLE_") || key.length === "AMBLE_".length) continue;
-    const value = env[key];
-    if (value !== undefined) env[`AMBLE_${key.slice("AMBLE_".length)}`] = value;
   }
 }

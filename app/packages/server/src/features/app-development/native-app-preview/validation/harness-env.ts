@@ -34,7 +34,7 @@ export function scrubProcessEnvironment(environment: NodeJS.ProcessEnv): string[
 }
 
 const SECRET_NAME = /(TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE|SESSION|COOKIE)/iu;
-const PRODUCT_PREFIX = /^(AMBLE|AMBLE|PASEO)_/u;
+const PRODUCT_PREFIX = /^AMBLE_/u;
 
 /** Names that must never appear in a child environment. Used by the harness self-check. */
 export function forbiddenEnvironmentNames(environment: NodeJS.ProcessEnv): string[] {

@@ -109,8 +109,6 @@
             "allow": {
               // TODO: literal executableExists is a synchronous public capability; move its callers and Windows existence predicates to async together.
               "executable-resolution/executable-resolution.ts": ["existsSync"],
-              // Amble: the daemon home is resolved synchronously by every entry point; the probe only chooses an existing pre-rename home and never writes.
-              "server/amble-home.ts": ["existsSync"],
               // Amble: the owner-pipe credential is read synchronously by the CLI and desktop at startup (owner decision by proxy 2026-12-22).
               // TODO: make readLocalCredential and readLocalCredentialForTarget async and move their ~10 callers together.
               "server/local-credential.ts": ["readFileSync"],

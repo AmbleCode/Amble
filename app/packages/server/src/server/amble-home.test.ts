@@ -47,12 +47,4 @@ describe("resolveAmbleHome", () => {
     expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble"));
     expect(existsSync(path.join(parent, ".amble"))).toBe(false);
   });
-
-  test("keeps an existing pre-rename home in place instead of moving it", () => {
-    const parent = fakeUserHome();
-    mkdirSync(path.join(parent, ".amble-foundation"));
-    expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble-foundation"));
-    mkdirSync(path.join(parent, ".amble"));
-    expect(resolveAmbleHome({})).toBe(path.join(parent, ".amble"));
-  });
 });

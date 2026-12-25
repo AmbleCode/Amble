@@ -19,7 +19,7 @@ export function runLocalAmble(
     cwd,
     env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|AMBLE|PASEO)_/.test(key)),
+        Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
       ),
       ...env,
       HOME: cliHome,

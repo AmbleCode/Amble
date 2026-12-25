@@ -7,7 +7,7 @@ never runs a task runner, imports project code, expands remote includes, install
 dependencies or starts an app.
 
 `utils/worktree.ts::readWorkspaceScriptConfig` combines these defaults with the
-saved `amble.json` or `paseo.json` for script status and launch. Both the workspace Scripts menu
+saved `amble.json` for script status and launch. Both the workspace Scripts menu
 and `script list/start` use this same effective configuration. Discoveries refresh
 at the next explicit list/snapshot or launch, including for projects added before this
 feature. Root package scripts retain their names; nested scripts use names such

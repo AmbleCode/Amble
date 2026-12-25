@@ -2,7 +2,6 @@
 import { chatDrainBudgetMs } from "../features/conversations/chat-drain/index.js";
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { applyProductEnvAliases } from "../utils/amble-env.js";
 import { initializeEnvironmentProxy } from "./network/index.js";
 import { createAmbleDaemon, formatListenTarget } from "./bootstrap.js";
 import { loadConfig } from "./config.js";
@@ -12,7 +11,6 @@ import type { DaemonLifecycleIntent } from "./bootstrap.js";
 import { getProcessDiagnostics } from "./process-diagnostics.js";
 import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 
-applyProductEnvAliases();
 process.title = "Amble Daemon";
 
 type SupervisorLifecycleMessage =

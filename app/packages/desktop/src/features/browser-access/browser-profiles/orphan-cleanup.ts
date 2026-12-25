@@ -6,7 +6,7 @@ import { join } from "node:path";
  * rename) or `persist:amble-browser-profile-<id>` (v0.2.0).
  */
 const PROFILE_DIRECTORY =
-  /^(?:amble|amble)-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+  /^amble-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * Delete Chromium partition directories of named profiles that are not in the catalog.

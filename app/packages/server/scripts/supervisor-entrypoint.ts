@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fileURLToPath } from "url";
-import { applyProductEnvAliases, readAmbleEnv } from "../src/utils/amble-env.js";
+import { readAmbleEnv } from "../src/utils/amble-env.js";
 import { appendFileSync, existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import {
@@ -19,7 +19,6 @@ import { sourceLoaderExecArgv } from "../src/server/source-loader.js";
 import { runSupervisor } from "./supervisor.js";
 import { resolveSupervisorLogFile } from "./supervisor-log-config.js";
 
-applyProductEnvAliases();
 process.title = "Amble Supervisor";
 
 interface DaemonRunnerConfig {

@@ -64,7 +64,7 @@ const HOST_PATTERNS: readonly HostPattern[] = [
   },
   {
     pattern:
-      /^Put (.+) in \.(?:amble|amble)\/store\/ inside the project, or point (.+) at it\. Keep credentials out of commits\.$/,
+      /^Put (.+) in \.amble\/store\/ inside the project, or point (.+) at it\. Keep credentials out of commits\.$/,
     key: `${HOST}.credentialsFix`,
     params: (m) => ({ file: m[1], env: m[2] }),
   },
@@ -74,8 +74,7 @@ const HOST_PATTERNS: readonly HostPattern[] = [
     params: (m) => ({ doc: m[1] }),
   },
   {
-    pattern:
-      /^Saved to \.(?:amble|amble)\/store\/(.+) on this computer\. It is never uploaded to (?:Amble|Amble)\.$/,
+    pattern: /^Saved to \.amble\/store\/(.+) on this computer\. It is never uploaded to Amble\.$/,
     key: `${HOST}.savedCredential`,
     params: (m) => ({ file: m[1] }),
   },

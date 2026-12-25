@@ -32,8 +32,7 @@ export function desktopAppCandidates(input: {
   }
   if (input.platform === "win32" && input.localAppData) {
     // Fresh installs use Programs\Amble\Amble.exe. An upgraded install keeps its folder
-    // (Amble or Amble Foundation) and now holds Amble.exe; one that has not been upgraded yet
-    // still holds Amble.exe (ADR-0092) or, before that, Amble Foundation.exe.
+    // (Amble or Amble Foundation) and now holds Amble.exe.
     const programs = path.win32.join(input.localAppData, "Programs");
     return [
       path.win32.join(programs, "Amble", "Amble.exe"),

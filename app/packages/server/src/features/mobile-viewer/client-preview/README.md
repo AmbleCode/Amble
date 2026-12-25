@@ -176,7 +176,7 @@ Each preview has its own browser state; application-defined shared backend data 
 be shared. Only isolated test listeners and a headless browser are used; no live profiles,
 reserved ports or device sessions are involved.
 
-A project can declare `preview.backendMode` in `amble.json` or `paseo.json`. `shared` (default) is this
+A project can declare `preview.backendMode` in `amble.json`. `shared` (default) is this
 one-runtime model: every client attaches to the same service concurrently. `per-client`
 gives each viewer its own runtime instance. `PreviewInstanceManager` (`instances.ts`) owns
 one instance per `(workspaceId, scriptName, principalId)`; `PreviewSessions.resolve` is
@@ -300,7 +300,7 @@ cold launch. These are local component/integration checks, not browser or deploy
 
 ## Live explicit-service eligibility: October 1, 2026
 
-The workspace script service reads the current parsed `amble.json` or `paseo.json` for each
+The workspace script service reads the current parsed `amble.json` for each
 eligibility check. A valid explicit script supplies its type directly, avoiding
 task discovery and URL/health/idle status projection during preview input.
 Explicit definitions retain their existing precedence over discovered defaults;

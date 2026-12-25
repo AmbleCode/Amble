@@ -269,7 +269,7 @@ export async function startTestDaemon(options?: {
     env: {
       ...Object.fromEntries(
         Object.entries(options?.baseEnv ?? process.env).filter(
-          ([key]) => !/^(?:AMBLE|AMBLE|PASEO)_/.test(key),
+          ([key]) => !key.startsWith("AMBLE_"),
         ),
       ),
       ...TEST_DAEMON_ENV_DEFAULTS,
@@ -388,7 +388,7 @@ export async function runAmbleCli(
     const proc = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, ...args], {
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|AMBLE|PASEO)_/.test(key)),
+          Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_")),
         ),
         ...TEST_DAEMON_ENV_DEFAULTS,
         AMBLE_HOME: ctx.ambleHome,

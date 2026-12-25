@@ -1576,8 +1576,8 @@ export class HubRelationshipHarness {
     subscribe?: boolean;
   }): Promise<{ agentId: string }> {
     const mcpServers = this.latestProviderCreateConfig()?.mcpServers;
-    // Amble injects this server as `amble` (ADR-0166); older configurations name it `paseo`.
-    const ambleMcp = mcpServers?.amble ?? mcpServers?.paseo;
+    // Amble injects this server as `amble` (ADR-0166).
+    const ambleMcp = mcpServers?.amble;
     if (!ambleMcp || ambleMcp.type !== "http") {
       throw new Error("Latest created agent did not receive an HTTP Amble MCP configuration");
     }

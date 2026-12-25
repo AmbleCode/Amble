@@ -1098,8 +1098,8 @@ async function smokeCliShim({ appPath, env }) {
 
 async function smokeColdCliDaemonStart({ appPath }) {
   const home = createTempDir("amble-smoke-cli-daemon-home-");
-  // The daemon writes amble.pid and still honors the amble.pid and legacy paseo.pid names.
-  const pidPaths = ["amble.pid", "paseo.pid"].map((name) => path.join(home, name));
+  // The daemon writes amble.pid.
+  const pidPaths = ["amble.pid"].map((name) => path.join(home, name));
   const port = await reserveLocalTcpPort();
   const listen = `127.0.0.1:${port}`;
   const env = createDefaultDaemonEnv({ HOME: home, USERPROFILE: home });

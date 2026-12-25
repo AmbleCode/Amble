@@ -674,13 +674,9 @@ the fallback; installed previous-release combinations remain release acceptance.
 
 ## Project config filenames (2026-10-06)
 
-Project config accepts amble.json, which takes precedence over paseo.json without
-merging. New files remain amble.json for older hosts. Existing config RPCs, fields,
-revisions and schemas stay unchanged in both old/new client directions. Old hosts
-ignore amble.json; keep paseo.json for repositories used by those hosts. With both
-files, old hosts use paseo.json and new hosts use amble.json, so edits can diverge.
-The v0.2.0 default flip and read support through at least 2027-06-30 are proposed
-pending owner approval. Installed mixed-release acceptance remains a release gate.
+Project config is amble.json only. From 0.2.9 the earlier paseo.json name is not read, so a
+repository that still has it needs its file renamed. Existing config RPCs, fields, revisions and
+schemas are unchanged. Installed mixed-release acceptance remains a release gate.
 See [ADR-0059](../../docs/adr/0059-amble-json-project-config.md).
 
 ## Temporary host chat snapshots (2026-10-07, protocol beta.113)

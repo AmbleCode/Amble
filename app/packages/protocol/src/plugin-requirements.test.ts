@@ -62,7 +62,7 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
     },
   );
 
-  it("accepts requirements.amble as the Amble spelling of requirements.paseo", () => {
+  it("accepts requirements.amble as the runtime range", () => {
     expect(() =>
       assertPluginCompatibility({
         id: "test",
@@ -79,17 +79,6 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
         runtime,
       }),
     ).toThrow(/requires runtime >=0\.11\.2 <0\.12\.0/);
-  });
-
-  it("prefers requirements.amble over requirements.paseo when both are present", () => {
-    expect(() =>
-      assertPluginCompatibility({
-        id: "test",
-        requirements: { amble: ">=0.16.0", paseo: "<0.9.0" },
-        version: "0.16.1",
-        runtime,
-      }),
-    ).not.toThrow();
   });
 
   it("rejects a requirements.amble value that is not a semver range", () => {

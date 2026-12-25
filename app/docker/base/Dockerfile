@@ -129,7 +129,7 @@ RUN set -eux; \
 COPY --from=closure /opt/amble /opt/amble
 RUN set -eux; \
     chmod +x /opt/amble/packages/cli/bin/amble; \
-    for name in paseo amble amble-foundation; do ln -s /opt/amble/packages/cli/bin/amble "/usr/local/bin/$name"; done; \
+    for name in amble amble-foundation; do ln -s /opt/amble/packages/cli/bin/amble "/usr/local/bin/$name"; done; \
     server_entry=/opt/amble/packages/server/dist/scripts/supervisor-entrypoint.js; \
     test -f "$server_entry"; \
     printf '%s\n' "$server_entry" > /etc/amble-server-entry; \

@@ -97,7 +97,7 @@ const LEFTOVERS = [
   { label: "SEE LICENSE IN", pattern: /SEE LICENSE IN/ },
   {
     label: "proprietary declaration for this project",
-    pattern: /\b(Amble|Amble)(\\?['’]s)? [^.\n]{0,40}code is proprietary/i,
+    pattern: /\bAmble(\\?['’]s)? [^.\n]{0,40}code is proprietary/i,
   },
 ];
 
@@ -254,11 +254,7 @@ export function checkLicences({ paths, read }) {
   const inputs = [APP_LOCK, NOTICES, INVENTORY, `${ASSETS}manifest.json`, DOCUMENTS];
   if (inputs.every((path) => present.has(path))) {
     problems.push(
-      ...noticeProblems(
-        JSON.parse(text(APP_LOCK)),
-        JSON.parse(text(INVENTORY)),
-        text(NOTICES),
-      ),
+      ...noticeProblems(JSON.parse(text(APP_LOCK)), JSON.parse(text(INVENTORY)), text(NOTICES)),
       ...shippedNoticeProblems(present, text, read),
     );
   } else {

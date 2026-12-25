@@ -1,8 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { applyProductEnvAliases } from "@amble/server/product-env";
 import { resolveCliVersion } from "./version.js";
-
-applyProductEnvAliases();
 
 const argv = process.argv.slice(2);
 

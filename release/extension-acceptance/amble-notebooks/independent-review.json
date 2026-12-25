@@ -11,7 +11,7 @@
   "reviewerStatement": "Notes, folders, autosave, reading view and search work; storage is atomic, revision-checked and keeps damaged files. The remaining type error is in props the panel does not read.",
   "findings": [
     "Mapped tsc still exits 2: client/index.tsx(97) omits revision and tab. No runtime effect found (NotebookPanel does not use them).",
-    "Unmapped test failures (3 of 5 files) are only @amble/plugin resolution; mapped, 27/27 pass.",
+    "Unmapped test failures (3 of 5 files) are only @lyre/plugin resolution; mapped, 27/27 pass.",
     "A real model reading a referenced note is untested."
   ],
   "checked": [

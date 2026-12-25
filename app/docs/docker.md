@@ -138,8 +138,8 @@ image is in [`docker/Dockerfile.agents.example`](../docker/Dockerfile.agents.exa
 You can also mount credentials from the host or run agent login once inside the container:
 
 ```bash
-docker exec -it --user paseo amble codex
-docker exec -it --user paseo amble claude
+docker exec -it --user amble amble codex
+docker exec -it --user amble amble claude
 ```
 
 Agent credentials and config persist in `/home/amble`, alongside daemon state. Provider

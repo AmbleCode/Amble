@@ -202,7 +202,6 @@ import {
   type AmbleInternalLinkTarget,
 } from "@amble/protocol/internal-link";
 import { InternalNavigationInbox, parseInternalLinkFromArgv } from "./agent-navigation.js";
-import { applyProductEnvAliases } from "@amble/server/product-env";
 import { readLocalDaemonStatus } from "./daemon/local-status.js";
 import {
   appVersionArgument,
@@ -212,8 +211,6 @@ import {
 import { hasAccountReturnDeepLink, isAccountReturnDeepLink } from "./account-deep-link.js";
 import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./app-scheme.js";
 
-// Amble: AMBLE_*/AMBLE_* daemon settings are the names the rest of this file reads (AMBLE_* is copied onto AMBLE_*).
-applyProductEnvAliases();
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
 const productIdentity = resolveDesktopProductIdentity({

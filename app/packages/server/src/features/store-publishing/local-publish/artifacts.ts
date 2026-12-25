@@ -18,7 +18,7 @@ export const PACKAGE_FILE = /\.(?:apk|aab|ipa|zip|exe|msi|dmg|appimage|tar\.gz|t
 const PRIVATE_FILE =
   /^(?:\.git|\.amble|\.amble|\.env.*|\.ssh|\.aws|\.npmrc|\.yarnrc(?:\.yml)?|\.netrc|id_rsa|id_ed25519)$|\.(?:pem|key|p12|pfx|keystore|jks|mobileprovision)$/i;
 const METADATA_FILE =
-  /^(?:package(?:-lock)?\.json|(?:amble|amble|paseo)\.json|amble\.publish\.json|(?:pnpm|yarn|bun).*lock.*)$/i;
+  /^(?:package(?:-lock)?\.json|amble\.json|amble\.publish\.json|(?:pnpm|yarn|bun).*lock.*)$/i;
 export const digest = (value: string | Uint8Array) =>
   createHash("sha256").update(value).digest("hex");
 export function releaseDirectory(root: string, workspaceId: string, releaseId: string): string {

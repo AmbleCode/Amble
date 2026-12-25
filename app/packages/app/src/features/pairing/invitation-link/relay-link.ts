@@ -133,7 +133,7 @@ export function parseRelayInvitationLink(input: string, now: number = Date.now()
   const key = fragmentKeyOf(fragment);
   if (!key) return { status: "invalid" };
 
-  const scheme = /^((?:amble|amble)(?:-foundation)?):\/\/(pair|preview)#/.exec(value);
+  const scheme = /^(amble(?:-foundation)?):\/\/(pair|preview)#/.exec(value);
   if (scheme && scheme[2] !== authorityFor(key)) return { status: "invalid" };
 
   try {

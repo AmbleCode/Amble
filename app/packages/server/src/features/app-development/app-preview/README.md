@@ -50,7 +50,7 @@ remains pending.
 Permissions remain daemon-wide; this is not per-device/project remote isolation.
 
 The inspection result describes detected metadata, not an executable launch plan. An existing
-`amble.json` or `paseo.json` is reported but never rewritten or superseded. Native-required does not mean
+`amble.json` is reported but never rewritten or superseded. Native-required does not mean
 native build, launch, video or input is implemented. Static does not mean files have been served or approved for
 remote access. Capacitor's web layer does not include native plugins.
 

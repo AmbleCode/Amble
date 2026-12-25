@@ -11,9 +11,9 @@
   "reviewerStatement": "Paste, review, apply and save work, and the applied appearance was reported in a real terminal. The unreadable review text in dark theme is a real visible defect that should be fixed soon, but the preview and Apply remain usable.",
   "findings": [
     "Confirmed in screenshot: the hint and the whole 'Changes to apply' list are black on dark. In the review step the user can effectively see only the preview.",
-    "Sample preview shows '~/amble' (client/preview.tsx), old product name in visible text.",
+    "Sample preview shows '~/lyre' (client/preview.tsx), old product name in visible text.",
     "Both host app test files for this add-on failed to load (exit 1, zero tests, 'Unexpected token typeof'), so host-side app logic has no passing test evidence; only the two server files passed. The note that CI has the same failure was not verified by me, and the repo rule says it is still a failure.",
-    "Unmapped tsc exit 2 is the @amble/plugin resolution issue (the 'possibly undefined' line is a knock-on); mapped tsc exits 0. No package tests exist."
+    "Unmapped tsc exit 2 is the @lyre/plugin resolution issue (the 'possibly undefined' line is a knock-on); mapped tsc exits 0. No package tests exist."
   ],
   "checked": [
     "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",

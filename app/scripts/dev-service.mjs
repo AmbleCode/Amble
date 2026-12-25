@@ -26,7 +26,7 @@ const SERVICES = {
 
 // A development daemon started from a chat or terminal inherits the real install's home and
 // cloud settings. They take precedence over the development home, so they are dropped here.
-const INHERITED_INSTALL_ENV = /^(AMBLE|AMBLE|PASEO)_(HOME|DEV_ROOT|LISTEN|CLOUD_.*|FLY_BOTS_.*)$/;
+const INHERITED_INSTALL_ENV = /^AMBLE_(HOME|DEV_ROOT|LISTEN|CLOUD_.*|FLY_BOTS_.*)$/;
 
 /** The environment without the real install's settings (`AMBLE_DEV_KEEP_ENV=1` keeps them). */
 function withoutInstallEnv(env) {

@@ -782,7 +782,7 @@ amble-foundation plugin remove my-plugin
 
 Follow the publishing section of `app/docs/plugins.md` for package contents and the plugin list.
 
-Write `OVERVIEW.md` beside `paseo-plugin.json` for the upstream registry listing. Amble's inherited scaffold includes it in the npm package. Commit it at the pinned source revision, under `pluginPath` for monorepos, and replace the scaffold guidance with facts before publication. Amble's installed-plugin description remains plain text; the registry website owns the overview page. A README does not substitute for `OVERVIEW.md`.
+Write `OVERVIEW.md` beside `amble-plugin.json` for the upstream registry listing. Amble's inherited scaffold includes it in the npm package. Commit it at the pinned source revision, under `pluginPath` for monorepos, and replace the scaffold guidance with facts before publication. Amble's installed-plugin description remains plain text; the registry website owns the overview page. A README does not substitute for `OVERVIEW.md`.
 
 Lead with what the plugin does. Explain setup, required accounts or tools, supported daemon versions and operating systems, permissions, data destinations, and limits when they affect the installation decision. Use sentence case and factual language. Omit installation commands (the listing supplies them), badges, changelogs, marketing, and implementation detail that does not help someone choose the plugin. A simple theme may need only one paragraph. Do not add registry import credit to the author's overview. Creating listing content does not publish or install the plugin.
 

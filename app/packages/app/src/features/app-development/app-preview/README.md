@@ -503,7 +503,7 @@ new view.
 `WorkspaceScriptsButton` remains the command/service lifecycle owner, delegating app
 startup to `startProjectPreview`. No second command runner or permission path is added.
 
-The Scripts menu also offers **Refresh scripts**. It reads current `amble.json` or `paseo.json` definitions
+The Scripts menu also offers **Refresh scripts**. It reads current `amble.json` definitions
 from the selected connected host through `listWorkspaceScripts` and applies that reply to
 the existing workspace directory replica. Refresh does not start, stop or restart any
 script. Denied, unavailable, wrong-workspace and superseded connection replies leave the
@@ -734,7 +734,7 @@ acceptance and the wider V1 queue are tracked in the root
 ### Backend sharing mode
 
 A project declares how connected clients share its backend with `preview.backendMode` in
-`amble.json` or `paseo.json`: `shared` (default) runs one app service every client attaches to
+`amble.json`: `shared` (default) runs one app service every client attaches to
 concurrently; `per-client` gets each viewer its own runtime instance. The host projects the
 mode onto each service's `WorkspaceScriptPayload` (`backendMode`), omitting it for shared
 projects. When the host advertises `previewPerClientInstances`, every open path routes a

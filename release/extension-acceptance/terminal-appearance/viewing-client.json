@@ -14,7 +14,7 @@
   ],
   "findings": [
     "Dark theme: the hint text and the list of changes to apply are unreadable",
-    "The sample preview shows \"~/amble\" (old product name)",
+    "The sample preview shows \"~/lyre\" (old product name)",
     "Resizing the window discards an unapplied import review"
   ],
   "screenshot": {

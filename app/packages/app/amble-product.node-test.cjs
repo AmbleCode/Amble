@@ -29,7 +29,7 @@ test("Expo loads the Amble identity from the actual application configuration", 
   const production = (process.env.APP_VARIANT ?? "production") === "production";
   assert.equal(
     exp.android.versionCode,
-    production && process.env.PASEO_FDROID_BUILD !== "1"
+    production && process.env.AMBLE_FDROID_BUILD !== "1"
       ? androidVersionCode
       : native.androidVersionCode,
   );
@@ -62,7 +62,7 @@ test("Expo loads the Amble identity from the actual application configuration", 
   assert.deepEqual(exp.ios.infoPlist.NSBonjourServices, ["_originai._tcp"]);
   assert.equal(
     exp.plugins.some((plugin) => (Array.isArray(plugin) ? plugin[0] : plugin) === "expo-iap"),
-    process.env.PASEO_FDROID_BUILD !== "1",
+    process.env.AMBLE_FDROID_BUILD !== "1",
   );
 });
 
@@ -178,7 +178,7 @@ test("preview media purpose strings survive actual Expo configuration; location 
     /voice input, videos you record to send, and app previews you explicitly approve/,
   );
   assert.equal(optionsFor("expo-audio").microphonePermission, microphone);
-  if (process.env.PASEO_FDROID_BUILD !== "1") {
+  if (process.env.AMBLE_FDROID_BUILD !== "1") {
     assert.match(
       optionsFor("expo-camera").cameraPermission,
       /pairing QR codes, photos and videos you take to send, and app previews you explicitly approve/,

@@ -43,7 +43,7 @@ Output: `matrix.json` and `matrix.md` in the evidence directory, plus the captur
 ## Confinement
 
 - The harness process and every child it starts receive only the preview's own tool allowlist
-  (`nativeToolEnvironment`); Amble, Amble, Paseo, cloud and token variables are removed before the
+  (`nativeToolEnvironment`); Amble, cloud and token variables are removed before the
   daemon starts, and the run fails if any would still reach a child.
 - Downloaded trees are never a working directory for the harness itself. Package installs use
   `--prefix`/`--dir` from a scratch directory; yarn, which has no directory flag, is the one

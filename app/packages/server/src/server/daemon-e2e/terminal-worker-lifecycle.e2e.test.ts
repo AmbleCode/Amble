@@ -102,9 +102,7 @@ async function startSupervisor(
   const workDir = path.join(home, "work");
   mkdirSync(workDir, { recursive: true });
   const env: NodeJS.ProcessEnv = {
-    ...Object.fromEntries(
-      Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|AMBLE|PASEO)_/.test(key)),
-    ),
+    ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("AMBLE_"))),
     HOME: home,
     USERPROFILE: home,
     AMBLE_HOME: home,
