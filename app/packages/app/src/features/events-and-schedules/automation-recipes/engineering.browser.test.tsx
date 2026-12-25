@@ -1,5 +1,6 @@
 import React from "react";
-import { act, cleanup, render as renderPanel } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
+import { renderWithRegistries as  renderPanel } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";

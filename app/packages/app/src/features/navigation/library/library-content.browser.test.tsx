@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -263,7 +264,7 @@ function library(props: LibraryContentProps) {
 function mount(props: LibraryContentProps): HTMLDivElement {
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => root.render(library(props)));
   mounted.push({ root, container });
   return container;

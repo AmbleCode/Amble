@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -210,7 +211,7 @@ test.each([
     fontFamily: "sans-serif",
   });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   const back = vi.fn();
   await act(async () => root.render(forgetSurface(surface, api, back, true)));
   const app = page.getByTestId("shared-app-manual-open");
@@ -309,7 +310,7 @@ test.each([
       flexDirection: "column",
     });
     document.body.append(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     await act(async () => root.render(forgetSurface(surface, api, vi.fn())));
     await expect.element(page.getByTestId("shared-app-manual-menu")).toBeVisible();
     if (surface === "library") await page.getByText("See all (9)", { exact: true }).click();

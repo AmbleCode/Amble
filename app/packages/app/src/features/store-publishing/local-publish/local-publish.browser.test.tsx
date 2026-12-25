@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -218,7 +218,7 @@ test.each([320, 1280])(
     await page.viewport(width, 1100);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<PreviewPickerHarness />));
       await page.getByTestId("open-preview-picker").click();
@@ -284,7 +284,7 @@ test.each(["permission", "feature"])(
     fixture.localPublish.mockReset();
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<PreviewPickerHarness />));
       await page.getByTestId("open-preview-picker").click();
@@ -316,7 +316,7 @@ test.each([320, 360, 390, 1280])(
     const container = document.createElement("div");
     container.style.width = `${width}px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const render = () =>
       root.render(
         <LocalPublishPanel
@@ -413,7 +413,7 @@ test.each([
     fixture.opened.mockReset().mockResolvedValue(undefined);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -469,7 +469,7 @@ test("rollback to a files release keeps the future Website recipe and reveals Vi
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -525,7 +525,7 @@ test.each(["scope", "hide", "newer"] as const)(
       .mockResolvedValue(undefined);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const render = (workspaceId = "workspace", active = true) =>
       root.render(
         <LocalPublishPanel

@@ -1,6 +1,8 @@
 import { type ReactNode, useState } from "react";
 import { render, type RenderOptions, type RenderResult } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { PortalProvider } from "@gorhom/portal";
 import { ActionRegistryProvider } from "@/actions";
 import { KeybindingRegistryProvider } from "@/keyboard";
 import type { ShortcutOverrides } from "@/keyboard/shortcut-override-store";
@@ -32,9 +34,10 @@ export function createRecordingCoreRegistries(overrides: ShortcutOverrides = {})
 }
 
 /**
- * The app's registries for a component test, without the override storage
- * `CoreActionsProvider` reads. Every overlay that registers keys, such as a
- * menu, dialog or the Command Center, needs them to cover the app while open.
+ * The app's registries and sheet hosts for a component test, without the override storage
+ * `CoreActionsProvider` reads. Every overlay that registers keys, such as a menu, dialog or the
+ * Command Center, needs the registries to cover the app while open, and every compact sheet needs
+ * the portal and bottom-sheet providers the app mounts at its root (`RootOverlayProviders`).
  */
 export function CoreRegistriesProvider({
   registries,
@@ -47,7 +50,9 @@ export function CoreRegistriesProvider({
   return (
     <ActionRegistryProvider actions={core.actions} scopes={core.scopes}>
       <KeybindingRegistryProvider keybindings={core.keybindings}>
-        {children}
+        <PortalProvider>
+          <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+        </PortalProvider>
       </KeybindingRegistryProvider>
     </ActionRegistryProvider>
   );

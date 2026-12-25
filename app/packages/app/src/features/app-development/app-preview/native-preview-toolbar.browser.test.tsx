@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { RetainedPanelActivity } from "@/components/retained-panel";
@@ -221,7 +221,7 @@ test.each(
     container.id = "root";
     container.style.cssText = "display:flex;width:100%;height:800px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const channel = channelFixture(platform);
     const targetId = `${platform}-app`;
     const targetLabel =
@@ -419,7 +419,7 @@ test("reconnect lives in the footer, explains its scope and does not rebuild the
   const retry = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   fixture.restart.mockClear();
   try {
     await act(async () =>

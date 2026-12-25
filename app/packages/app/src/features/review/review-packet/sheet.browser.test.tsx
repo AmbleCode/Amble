@@ -7,7 +7,8 @@ import React, {
   useState,
   type ElementType,
 } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { unzipSync } from "fflate";
@@ -358,7 +359,7 @@ function mount(props: ReviewPacketSheetProps, expandDetails = true) {
     color: fixture.theme === "dark" ? "#fafafa" : "#18181b",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (next: ReviewPacketSheetProps) =>
     act(() => root.render(createElement(StrictMode, null, createElement(ReviewPacketSheet, next))));
   render(props);
@@ -491,7 +492,7 @@ for (const theme of ["light", "dark"])
         background: theme === "dark" ? "#18181b" : "#fff",
       });
       document.body.append(container);
-      const root = createRoot(container);
+      const root = createRegistriesRoot(container);
       mounts.push({ root, container });
       const target = { serverId: "host", workspaceId: scope.workspaceId!, agentId: "agent" };
       const next = vi.fn();

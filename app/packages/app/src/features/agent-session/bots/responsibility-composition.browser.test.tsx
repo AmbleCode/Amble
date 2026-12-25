@@ -2,7 +2,8 @@
 // Real Bot responsibility UI/model; only host/session/device/confirmation boundaries are faked.
 // This covers production composition behavior rather than repeating the form model's unit tests.
 import React, { act, type ComponentProps } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -292,7 +293,7 @@ function host(chat: DotChat, model: string, supported = true) {
 async function mount(chat = chatA) {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const actions = {
     onClose: vi.fn(),
     openConversation: vi.fn(async (_chat: DotChat, _current: () => boolean) => {}),
