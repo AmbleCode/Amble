@@ -2,7 +2,6 @@
 import { createHook } from "node:async_hooks";
 import {
   chmodSync,
-  existsSync,
   mkdirSync,
   readFileSync,
   realpathSync,
