@@ -76,9 +76,9 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
   const headerShare = page.getByTestId("workspace-share-app-button");
 
-  // The desktop header offers Shared Content (builds and videos) even without an app, so it
+  // The desktop header offers Share (builds and videos) even without an app, so it
   // appears once the host reports its features; the phone keeps it in More.
-  await expect(headerShare).toHaveText("Shared Content");
+  await expect(headerShare).toHaveText("Share");
   await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
   await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
   await page.getByTestId("workspace-header-menu-trigger").click();
@@ -96,8 +96,8 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   // At phone width the menu is a sheet, which names its content.
   const menu = page.getByTestId("workspace-header-menu-content");
   const menuShare = page.getByTestId("workspace-header-share-app");
-  // Shared content also lists builds and videos, so it is offered without an app.
-  await expect(menuShare).toHaveText("Shared Content");
+  // Share also lists builds and videos, so it is offered without an app.
+  await expect(menuShare).toHaveText("Share");
   await expect(menu).not.toContainText("Edit scripts");
   await expect(page.getByTestId("workspace-header-previews")).toHaveCount(0);
   await expect(page.getByTestId("workspace-header-copy-path")).toBeVisible();
@@ -108,7 +108,7 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(headerShare).toHaveText("Shared Content");
+  await expect(headerShare).toHaveText("Share");
   await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
   await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
 });

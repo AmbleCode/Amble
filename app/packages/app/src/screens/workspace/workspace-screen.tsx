@@ -99,6 +99,7 @@ import {
 import { SplitContainer } from "@/components/split-container";
 import { RetainedPanel } from "@/components/retained-panel";
 import { WorkspaceActions } from "@/git/workspace-actions";
+import { useHeaderShare } from "@/features/conversations/workspace-share";
 import { ShareAppButton, useShareAppSheet } from "@/features/pairing/pair-device";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import { RepositoryDependencyAlerts } from "@/features/diagnostics/dependency-alerts";
@@ -1433,7 +1434,7 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  // Compact layouts reach Shared Content from the ⋯ menu.
+  // Compact layouts reach Share from the ⋯ menu.
   const hostName = useWorkspaceHostName(normalizedServerId);
   const shareApp = useShareAppSheet({
     serverId: normalizedServerId,
@@ -1441,8 +1442,6 @@ function WorkspaceScreenContent({
     hostName,
     sharedContent: true,
   });
-  const openShareApp =
-    isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
   const openDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(true), []);
   const closeDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(false), []);
   const dependencyAlertsHeader = useMemo(
@@ -2992,6 +2991,14 @@ function WorkspaceScreenContent({
 
   const activeTabDescriptor = useMemo(() => activeTab?.descriptor ?? null, [activeTab]);
   const activeFileFields = getWorkspaceFileLocationFields(activeTabDescriptor);
+  const headerShare = useHeaderShare({
+    serverId: normalizedServerId,
+    isMobile,
+    hostName,
+    activeTarget: activeTabDescriptor?.target ?? null,
+    appShare: shareApp,
+  });
+  const openShareApp = headerShare.openShare;
   const activeFilePath = activeFileFields.path;
   const activeFileLineStart = activeFileFields.lineStart;
   const activeFileLineEnd = activeFileFields.lineEnd;
@@ -3365,6 +3372,7 @@ function WorkspaceScreenContent({
             label={t("sharedContent.title")}
             hostName={hostName}
             sharedContent
+            chatAgentId={headerShare.chatAgentId}
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
@@ -3387,6 +3395,7 @@ function WorkspaceScreenContent({
       workspaceActionsInBar,
       isMobile,
       hostName,
+      headerShare.chatAgentId,
       t,
     ],
   );
@@ -4037,6 +4046,7 @@ function WorkspaceScreenContent({
         {contextToolsSheets}
         {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
+        {headerShare.sheet}
         {mobileWorkspaceTools}
         {workspaceDirectory && isDependencyAlertsVisible ? (
           <AdaptiveModalSheet
