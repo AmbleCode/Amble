@@ -119,7 +119,7 @@ enum CarPlayBrowseTemplateFactory {
     // showing a blank screen (seen in the iOS 27.2 simulator, 2026-12-22).
     voice.emptyViewTitleVariants = ["No computers or Bots"]
     voice.emptyViewSubtitleVariants = ["Add a computer in Amble on your iPhone."]
-    let tabs =CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
+    let tabs = CarPlayHome.order(chatsFirst: chatsFirst).map { tab -> CPTemplate in
       switch tab {
       case .talk: return talk
       case .chats: return chats
