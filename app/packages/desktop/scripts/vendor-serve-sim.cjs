@@ -15,6 +15,43 @@ const URL = `https://github.com/EvanBacon/serve-sim/archive/${REVISION}.tar.gz`;
 const SHA256 = "87f0865478f5acedc6db4860bee7d511d4c8bffa08546ecde434355c2eace6c1";
 const NODE_SWIFT = "1.5.1";
 const ADDON = "serve-sim-native.node";
+// serve-sim builds with `swift build --build-system swiftbuild`, which needs Swift 6.2 (Xcode 26).
+const MIN_XCODE_MAJOR = 26;
+
+function xcodeVersion(name) {
+  const match = /^Xcode_(\d+(?:\.\d+)*)\.app$/.exec(name);
+  return match ? match[1].split(".").map(Number) : null;
+}
+
+function compareVersions(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+/**
+ * Hosted macOS runners default to an older Xcode while keeping newer ones side by side as
+ * /Applications/Xcode_<version>.app. When DEVELOPER_DIR is not set, the serve-sim build uses the
+ * newest side-by-side Xcode that has the swiftbuild build system; otherwise the environment is
+ * left alone.
+ */
+function serveSimBuildEnv(env, applications = "/Applications", readdir = fs.readdirSync) {
+  if (env.DEVELOPER_DIR) return env;
+  let names;
+  try {
+    names = readdir(applications);
+  } catch {
+    return env;
+  }
+  const newest = names
+    .map((name) => ({ name, version: xcodeVersion(name) }))
+    .filter((entry) => entry.version && entry.version[0] >= MIN_XCODE_MAJOR)
+    .sort((a, b) => compareVersions(b.version, a.version))[0];
+  if (!newest) return env;
+  return { ...env, DEVELOPER_DIR: path.join(applications, newest.name, "Contents", "Developer") };
+}
 
 async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
   if (arch !== "arm64" || process.platform !== "darwin") return;
@@ -47,7 +84,7 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
     execFileSync("bash", [path.join(pkg, "Sources", "SimNative", "build.sh")], {
       cwd: pkg,
       stdio: "inherit",
-      env: { ...process.env, SERVE_SIM_ARCH: "arm64" },
+      env: { ...serveSimBuildEnv(process.env), SERVE_SIM_ARCH: "arm64" },
     });
     const built = path.join(pkg, "dist", "native", ADDON);
     if (!fs.existsSync(built)) throw new Error("serve-sim did not produce its addon.");
@@ -63,4 +100,4 @@ async function vendorServeSim(arch, desktop = path.resolve(__dirname, "..")) {
   }
 }
 
-module.exports = { vendorServeSim };
+module.exports = { vendorServeSim, serveSimBuildEnv };
