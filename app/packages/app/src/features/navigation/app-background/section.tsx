@@ -18,6 +18,7 @@ import { Image, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AppearanceText as Text } from "@/appearance/text";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -26,7 +27,6 @@ import { SteppedSlider } from "@/components/ui/stepped-slider";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { appBackgroundResources, type AppBackgroundStrings } from "@/i18n/resources/app-background";
-import { settingsStyles } from "@/styles/settings";
 import {
   BACKGROUND_KINDS,
   BLUR_MAX,
@@ -629,28 +629,34 @@ function Section({ windowMode }: { windowMode: Mode }) {
   const mode = kind === "solid" || kind === "gradient" ? editing : windowMode;
   return (
     <SettingsSection title={words("title")} testID="settings-appearance-background">
-      <View style={[settingsStyles.card, styles.card]}>
-        <SegmentedControl<BackgroundKind>
-          testID="app-background-kind"
-          size="sm"
-          value={kind}
-          onValueChange={setChoice}
-          options={BACKGROUND_KINDS.map((value) => ({ value, label: words(KIND_WORD[value]) }))}
-        />
-        <Controls
-          background={background}
-          editing={editing}
-          setEditing={setEditing}
-          update={update}
-          words={words}
-        />
-        {kind !== "none" ? <Preview background={background} mode={mode} words={words} /> : null}
-        <ReadabilityCheck background={background} mode={mode} update={update} words={words} />
-        {kind === "solid" || kind === "gradient" ? (
-          <Text style={styles.meta}>{words("ownPick")}</Text>
+      <SettingsCard testID="app-background-card">
+        <SettingsRow layout="stacked">
+          <SegmentedControl<BackgroundKind>
+            testID="app-background-kind"
+            size="sm"
+            value={kind}
+            onValueChange={setChoice}
+            options={BACKGROUND_KINDS.map((value) => ({ value, label: words(KIND_WORD[value]) }))}
+          />
+        </SettingsRow>
+        {kind !== "none" || saveFailed ? (
+          <View style={styles.details}>
+            <Controls
+              background={background}
+              editing={editing}
+              setEditing={setEditing}
+              update={update}
+              words={words}
+            />
+            {kind !== "none" ? <Preview background={background} mode={mode} words={words} /> : null}
+            <ReadabilityCheck background={background} mode={mode} update={update} words={words} />
+            {kind === "solid" || kind === "gradient" ? (
+              <Text style={styles.meta}>{words("ownPick")}</Text>
+            ) : null}
+            {saveFailed ? <Text style={styles.error}>{words("saveFailed")}</Text> : null}
+          </View>
         ) : null}
-        {saveFailed ? <Text style={styles.error}>{words("saveFailed")}</Text> : null}
-      </View>
+      </SettingsCard>
     </SettingsSection>
   );
 }
@@ -665,7 +671,7 @@ export function AppBackgroundSection() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  card: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "stretch" },
+  details: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "stretch" },
   controls: { gap: theme.spacing[3] },
   field: { gap: theme.spacing[2], alignItems: "stretch" },
   inline: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
