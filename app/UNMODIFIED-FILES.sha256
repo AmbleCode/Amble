@@ -2557,7 +2557,6 @@ e423ea6a4084e3b2ac9d68bab84adfba55b7f550dc792a4a857a2d42ae252626  app/packages/s
 3d7520e27ee999b7e15bd579524527e05e2c1f5d432d775c479bd2b028627de3  app/packages/server/src/server/agent/providers/claude/task-notification-tool-call.ts
 cee13d786623a53902b5339cd87dd567a58ec4352aa60e9d481e2605a5fe459e  app/packages/server/src/server/agent/providers/claude/task-state.test.ts
 db68377c0e0946c7b2aca6c80d637ffe3d362ee562b4d9b2337fd664a114ed7a  app/packages/server/src/server/agent/providers/claude/task-state.ts
-81e9fe4cd5c9784b6b0272c229161ff414f2d739d08c2c3cc14fa2ca3bf8cea7  app/packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl
 66fd375df53f6d087cdbc7080e504b3800168ce492592bb559ed2fe1beea100e  app/packages/server/src/server/agent/providers/claude/test-rewind-claude-sdk.ts
 3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
 757a985f627a3d9961cbc5cf21cfda91dc834d2271d51eb63eed9d2128c22355  app/packages/server/src/server/agent/providers/codex-app-server-agent.spawn-error.test.ts

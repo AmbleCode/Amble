@@ -3297,6 +3297,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/workflow-output.test.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/workflow-replay-source.test.ts`
+- `packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-mapper.ts`
