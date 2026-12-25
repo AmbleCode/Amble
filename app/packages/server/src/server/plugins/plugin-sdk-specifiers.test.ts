@@ -9,7 +9,7 @@ import {
 describe("plugin SDK names", () => {
   it("keeps every SDK name external for author bundles", () => {
     expect(PLUGIN_SDK_SPECIFIERS).toEqual(
-      expect.arrayContaining(["@amble/plugin", "@amble/plugin/server", "@getpaseo/plugin"]),
+      expect.arrayContaining(["@amble/plugin", "@amble/plugin/server"]),
     );
   });
 
@@ -18,10 +18,10 @@ describe("plugin SDK names", () => {
     expect(isPluginServerOnlySdkSpecifier("@amble/plugin/server")).toBe(true);
   });
 
-  it("evaluates server bundles that require any SDK name", () => {
+  it("evaluates server bundles that require the SDK name", () => {
     const bundle = `(function (require) {
-      const shared = [require("@getpaseo/plugin"), require("@amble/plugin"), require("@amble/plugin")];
-      if (shared[0] !== shared[1] || shared[1] !== shared[2]) throw new Error("SDK copies differ");
+      const shared = [require("@amble/plugin"), require("@amble/plugin")];
+      if (shared[0] !== shared[1]) throw new Error("SDK copies differ");
       return { default: function setup() {} };
     })`;
     expect(typeof evaluateBundle(bundle)).toBe("function");

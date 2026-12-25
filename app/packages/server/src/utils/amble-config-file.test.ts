@@ -478,7 +478,6 @@ describe("amble config file substrate", () => {
       revision: await statAmbleConfigPath(nested),
     });
     expect(readFileSync(join(nested, "amble.json"), "utf8")).toContain('"npm run dev"');
-    expect(existsSync(join(nested, "amble.json"))).toBe(false);
   });
 });
 

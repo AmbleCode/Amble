@@ -152,7 +152,6 @@ describe("harness child environment", () => {
         "GITHUB_TOKEN",
         "AMBLE_HOME",
         "NPM_TOKEN",
-        "AMBLE_HOME",
       ].sort(),
     );
     expect(Object.keys(environment).sort()).toEqual(["ANDROID_HOME", "JAVA_HOME", "PATH"]);

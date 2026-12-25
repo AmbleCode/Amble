@@ -239,7 +239,7 @@ test("legacy MCP grants project to the built-in launch while saved rules retain 
   expect((await storage.get(agent.id))?.config?.toolPolicy).toEqual(toolPolicy);
 });
 
-test.each(["disabled", "missing-endpoint", "host-amble", "remote-inference", "request-amble"])(
+test.each(["disabled", "missing-endpoint", "host-amble", "remote-inference"])(
   "legacy MCP grants cannot authorize an unrelated or unavailable server: %s",
   async (kind) => {
     const client = new McpCapableTestAgentClient();
@@ -262,9 +262,6 @@ test.each(["disabled", "missing-endpoint", "host-amble", "remote-inference", "re
           provider: "codex",
           cwd: workdir,
           ...(kind === "remote-inference" ? { remoteInference: true } : {}),
-          ...(kind === "request-amble"
-            ? { mcpServers: { amble: { type: "stdio" as const, command: "unrelated-fixture" } } }
-            : {}),
           toolPolicy: { preapproved: [{ kind: "mcp", server: "amble", tool: "read" }] },
         },
         undefined,

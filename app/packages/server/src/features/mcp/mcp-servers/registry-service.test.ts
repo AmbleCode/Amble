@@ -153,7 +153,7 @@ describe("applyMcpRegistryWrite", () => {
     expect(result.ok && result.snapshot.servers.map((entry) => entry.name)).toEqual(["keep"]);
   });
 
-  test.each(["amble", "paseo"])(
+  test.each(["amble"])(
     "rejects reserved name %s instead of storing a server that breaks tool injection",
     (name) => {
       const result = applyMcpRegistryWrite({

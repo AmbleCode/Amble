@@ -38,18 +38,16 @@ describe("ambleEnvPair", () => {
 });
 
 describe("applyProductEnvAliases", () => {
-  test("maps a AMBLE_ setting onto AMBLE_ when only the older name is set", () => {
+  test("keeps every AMBLE_ setting as it was set", () => {
     const env: NodeJS.ProcessEnv = {
       AMBLE_LISTEN: "127.0.0.1:0",
       AMBLE_PORT_UNLISTED: "9",
       AMBLE_HOST: "example.test",
+      AMBLE_CLOUD_COMPUTER_ID: "computer-1",
     };
+    const before = { ...env };
     applyProductEnvAliases(env);
-    expect(env.AMBLE_LISTEN).toBe("127.0.0.1:0");
-    expect(env.AMBLE_HOST).toBe("example.test");
-    // Only listed daemon settings are mapped, and an unset name is never created.
-    expect(env.AMBLE_PORT_UNLISTED).toBeUndefined();
-    expect(env.AMBLE_HOME).toBeUndefined();
+    expect(env).toEqual(before);
   });
 
   test("never creates or reads a PASEO_ name", () => {
@@ -60,19 +58,5 @@ describe("applyProductEnvAliases", () => {
     applyProductEnvAliases(env);
     expect(env[["PASEO", "LISTEN"].join("_")]).toBeUndefined();
     expect(env.AMBLE_HOME).toBeUndefined();
-  });
-
-  test("lets an AMBLE_ name drive settings that Amble-only code reads as AMBLE_", () => {
-    const env: NodeJS.ProcessEnv = {
-      AMBLE_CLOUD_RUNTIME_URL: "https://cloud.example.test",
-      AMBLE_OPENCODE_ACCOUNT_HOME: "/amble/account",
-      AMBLE_CLOUD_COMPUTER_ID: "computer-1",
-    };
-    applyProductEnvAliases(env);
-    expect(env.AMBLE_CLOUD_RUNTIME_URL).toBe("https://cloud.example.test");
-    // AMBLE_ wins over AMBLE_; a AMBLE_-only script keeps working untouched.
-    expect(env.AMBLE_OPENCODE_ACCOUNT_HOME).toBe("/amble/account");
-    expect(env.AMBLE_CLOUD_COMPUTER_ID).toBe("computer-1");
-    expect(env.AMBLE_CLOUD_COMPUTER_ID).toBeUndefined();
   });
 });

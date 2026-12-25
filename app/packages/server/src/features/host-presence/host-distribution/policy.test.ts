@@ -120,10 +120,6 @@ describe("signed host edition", () => {
       "/Amble.app/Contents/Frameworks/Amble Helper.app/Contents/Resources",
     ],
     [
-      "/Amble.app/Contents/Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper",
-      "/Amble.app/Contents/Frameworks/Amble Helper.app/Contents/Resources",
-    ],
-    [
       "/Amble.app/Contents/Frameworks/Amble Studio Helper.app/Contents/MacOS/Amble Helper",
       "/Amble.app/Contents/Frameworks/Amble Studio Helper.app/Contents/Resources",
     ],

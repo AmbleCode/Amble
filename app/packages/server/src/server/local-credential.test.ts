@@ -67,19 +67,6 @@ test.each(["amble.pid"])(
   },
 );
 
-test("Amble lock takes precedence over conflicting legacy endpoints without rewriting either record", () => {
-  fixture((home) => {
-    lock(home, "amble.pid", "127.0.0.1:54321");
-    lock(home, "amble.pid", "127.0.0.1:54322");
-    const before = ["amble.pid"].map((filename) => readFileSync(path.join(home, filename)));
-    expect(readLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
-    expect(readLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
-    expect(["amble.pid"].map((filename) => readFileSync(path.join(home, filename)))).toEqual(
-      before,
-    );
-  });
-});
-
 test.each(["", "{", "null", "{}", '{"listen":null}', '{"listen":54321}'])(
   "invalid current record %j fails closed instead of falling back to a valid legacy lock",
   (record) => {

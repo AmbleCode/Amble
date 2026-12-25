@@ -6,10 +6,7 @@ export const STORE_LOCAL_DIRECTORY = ".amble";
 export const LEGACY_STORE_LOCAL_DIRECTORY = ".amble";
 
 /** Pathspecs that keep both credential folders out of every stage, status and commit. */
-export const STORE_GIT_EXCLUDES = [
-  `:(exclude)${STORE_LOCAL_DIRECTORY}`,
-  `:(exclude)${LEGACY_STORE_LOCAL_DIRECTORY}`,
-] as const;
+export const STORE_GIT_EXCLUDES = [`:(exclude)${STORE_LOCAL_DIRECTORY}`] as const;
 
 interface StorePathEnvironment {
   exists(path: string): boolean;

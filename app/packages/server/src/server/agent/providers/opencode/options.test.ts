@@ -2,15 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildOpenCodePermissionRules } from "./options.js";
 
 describe("buildOpenCodePermissionRules", () => {
-  it.each(["amble"])("applies saved %s_ tool rules to the amble_ tool names", (prefix) => {
+  it("applies saved amble_ tool rules as written", () => {
     const rules = buildOpenCodePermissionRules(
-      { permission: { [`${prefix}_create_agent`]: "allow" } },
+      { permission: { amble_create_agent: "allow" } },
       undefined,
     );
-    expect(rules).toEqual([
-      { permission: `${prefix}_create_agent`, pattern: "*", action: "allow" },
-      { permission: "amble_create_agent", pattern: "*", action: "allow" },
-    ]);
+    expect(rules).toEqual([{ permission: "amble_create_agent", pattern: "*", action: "allow" }]);
   });
 });
 

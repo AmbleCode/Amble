@@ -353,7 +353,7 @@ it("seeds actual Bootstrap storage with a local Owner approved project task and 
       {
         root: fixture.root,
         daemonHome: fixture.daemonHome,
-        upstreamHome: path.join(fixture.root, ".amble"),
+        upstreamHome: path.join(fixture.root, ".paseo"),
         env: {},
       },
       fixture.seedReceipt,

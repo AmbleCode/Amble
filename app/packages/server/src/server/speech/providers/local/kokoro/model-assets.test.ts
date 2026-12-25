@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdir, readFile, readdir, rename, symlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import {
@@ -68,20 +68,6 @@ describe("clean Kokoro model installation", () => {
     await assertCleanKokoroModel(clean, source);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(await ensureCleanKokoroModel({ modelsDir, source })).toBe(clean);
-  });
-  it("prepares at the current directory and moves a pre-rename amble-runtime-v1 model there without downloading", async () => {
-    const { modelsDir, legacy, source } = await fixture();
-    const clean = await ensureCleanKokoroModel({ modelsDir, source });
-    expect(path.basename(clean)).toBe("amble-runtime-v1");
-    // Pre-rename layout: the same clean model under the old directory and nothing at the new one.
-    const preRename = path.join(legacy, "amble-runtime-v1");
-    await rename(clean, preRename);
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockRejectedValue(new Error("unexpected network"));
-    expect(await ensureCleanKokoroModel({ modelsDir, source })).toBe(clean);
-    expect(await readdir(legacy)).not.toContain("amble-runtime-v1");
-    expect(fetchSpy).not.toHaveBeenCalled();
   });
   it("rejects changed members and additional eSpeak data", async () => {
     const { modelsDir, source } = await fixture();

@@ -285,44 +285,6 @@ describe("pid-lock ownership", () => {
     }
   });
 
-  test("honors a legacy amble.pid and keeps writing there", async () => {
-    const ambleHome = await createTempDir("amble-pid-lock-legacy-", { cleanup: "manual" });
-    const ownerPid = process.pid + 10_000;
-
-    try {
-      const legacyPath = join(ambleHome, "amble.pid");
-      const writeLegacyLock = async (pid: number) => {
-        await writeFile(
-          legacyPath,
-          JSON.stringify({
-            pid,
-            startedAt: new Date().toISOString(),
-            hostname: "old-host",
-            uid: process.getuid?.() ?? 0,
-            listen: null,
-            heartbeat: true,
-          }),
-        );
-        const staleTime = new Date(Date.now() - 10 * 60_000);
-        await utimes(legacyPath, staleTime, staleTime);
-      };
-
-      await writeLegacyLock(process.pid);
-      await expect(acquirePidLock(ambleHome, null, { ownerPid })).rejects.toThrow(
-        "Another Amble daemon is already running",
-      );
-
-      await writeLegacyLock(process.pid + 20_000);
-      await acquirePidLock(ambleHome, null, { ownerPid });
-
-      const lock = await getPidLockInfo(ambleHome);
-      expect(lock?.pid).toBe(ownerPid);
-      expect(existsSync(join(ambleHome, "amble.pid"))).toBe(false);
-    } finally {
-      await removeTempDir(ambleHome);
-    }
-  });
-
   test("honors an amble.pid lock", async () => {
     const ambleHome = await createTempDir("amble-pid-lock-amble-", { cleanup: "manual" });
     try {

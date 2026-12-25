@@ -153,7 +153,6 @@ describe("local host service boundaries", () => {
       expect(invocation.home).toBe(HOME);
       expect(invocation.argv[invocation.argv.indexOf("--home") + 1]).toBe(HOME);
       expect(invocation.env.AMBLE_HOME).toBe(HOME);
-      expect(invocation.env.AMBLE_HOME).toBeUndefined();
     }
   });
 

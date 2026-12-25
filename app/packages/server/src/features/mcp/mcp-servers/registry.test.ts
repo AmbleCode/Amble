@@ -118,7 +118,7 @@ describe("validateMcpServerRegistry", () => {
     expect(validateMcpServerRegistry(servers)).toEqual({ ok: true, servers });
   });
 
-  test.each(["amble", "paseo"])(
+  test.each(["amble"])(
     "rejects reserved name %s rather than storing a server that breaks tool injection",
     (alias) => {
       const result = validateMcpServerRegistry({ [alias]: httpServer });

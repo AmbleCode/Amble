@@ -133,9 +133,6 @@ test("a browser is admitted only by a live invitation bearer, and the native cha
     // A guessed or unrelated bearer.
     expect(await attempt([`amble.bearer.${"b".repeat(48)}`], browserOrigin)).toBe("denied");
     expect(await attempt(["amble.bearer.short"], browserOrigin)).toBe("denied");
-    // A different scheme entirely must not be accepted as the LAN bearer: the
-    // listener only recognizes the daemon's `amble.bearer.` form.
-    expect(await attempt([`amble.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("denied");
     // The live invitation's bearer passes the upgrade barrier. Encrypted preview
     // admission still applies afterwards, so this is not app access by itself.
     expect(await attempt([`amble.bearer.${LIVE_TOKEN}`], browserOrigin)).toBe("admitted");

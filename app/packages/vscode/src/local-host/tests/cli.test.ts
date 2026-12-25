@@ -144,8 +144,6 @@ describe("explicit home selection", () => {
       "/selected/home",
     );
     expect(env.AMBLE_HOME).toBe("/selected/home");
-    expect(env.AMBLE_HOME).toBeUndefined();
-    expect(env.AMBLE_HOST).toBeUndefined();
     expect(env.AMBLE_HOST).toBeUndefined();
     expect(env.PATH).toBe("/usr/bin");
   });

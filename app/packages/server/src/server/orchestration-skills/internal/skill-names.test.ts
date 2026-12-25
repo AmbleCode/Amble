@@ -30,13 +30,12 @@ describe("renamed skill ids", () => {
       "amble-plugin",
     ]);
   });
-  it("keeps the earlier ids and unrelated ids resolving as before", () => {
-    expect(currentSkillName("paseo-help")).toBe("amble-help");
+  it("resolves every id to itself", () => {
     expect(currentSkillName("amble-help")).toBe("amble-help");
     expect(currentSkillName("peer-coordination")).toBe("peer-coordination");
   });
-  it("lists every old id as legacy so installed copies are cleaned up", () => {
-    expect(Object.keys(RENAMED_SKILLS)).toContain("amble-help");
+  it("has no earlier ids to clean up", () => {
+    expect(Object.keys(RENAMED_SKILLS)).toEqual([]);
   });
   it("keeps a saved selection under the Amble-branded ids enabled under the Amble names", async () => {
     const root = await createTempDir("amble-skill-alias-", { cleanup: "manual" });

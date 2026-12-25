@@ -375,19 +375,15 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
   }
 });
 
-// Interoperability: v0.2.0 (f1f5ef9faf) issues `amble-review-v1.<43>`; a build before the rename issued
-// `amble-review-v1.<43>`. Both pin the sha256 of the whole code in the signed policy. The vectors are
-// computed here, not with the code under test.
-const LEGACY_CODE = "amble-review-v1." + "A".repeat(43);
-const RENAMED_CODE = "amble-review-v1." + "A".repeat(43);
+// The code is pinned by the sha256 of the whole code in the signed policy. The vector is computed
+// here, not with the code under test.
+const REVIEWER_CODE = "amble-review-v1." + "A".repeat(43);
 const legacyHash = (code: string) =>
   createHash("sha256").update(`amble.reviewer-pairing.code.v1\0${code}`).digest("hex");
 
-test("reviewer codes from v0.2.0 and from before the rename hash to the value pinned in its signed policy", () => {
+test("a reviewer code hashes to the value pinned in its signed policy", () => {
   expect(REVIEWER_CODE_PREFIX).toBe("amble-review-v1.");
-  expect(reviewerCodeHash(LEGACY_CODE)).toBe(legacyHash(LEGACY_CODE));
-  expect(reviewerCodeHash(RENAMED_CODE)).toBe(legacyHash(RENAMED_CODE));
-  expect(reviewerCodeHash(LEGACY_CODE)).not.toBe(reviewerCodeHash(RENAMED_CODE));
+  expect(reviewerCodeHash(REVIEWER_CODE)).toBe(legacyHash(REVIEWER_CODE));
   for (const bad of [
     "amble-review-v1." + "A".repeat(42),
     "amble-review-v1." + "A".repeat(44),

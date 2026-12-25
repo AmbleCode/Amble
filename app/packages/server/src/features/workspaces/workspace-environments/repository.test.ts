@@ -162,27 +162,3 @@ test.each([false, true])(
     }
   },
 );
-
-test("keeps a recipe saved by an earlier build in .amble and prefers .amble when both exist", async () => {
-  const dir = await createTempDir("amble-environment-legacy-folder-", { cleanup: "manual" });
-  await mkdir(join(dir, ".amble"));
-  const legacy = join(dir, ".amble", "environments.json");
-  const original = '{"version":1,"recipes":[]}';
-  await writeFile(legacy, original);
-  const repository = createEnvironmentRepositoryPort({
-    resolve: async () => ({ repositoryRoot: dir, workspaceDirectory: dir }),
-    authorizeWrite: async () => true,
-  });
-  const scope = { projectId: "p", workspaceId: "w" };
-  const authorize = Object.assign(async () => true, { current: () => true });
-  try {
-    expect(await repository.read(scope)).toBe(original);
-    await repository.compareAndWrite(scope, environmentHash(original), original + " ", authorize);
-    expect(await readFile(legacy, "utf8")).toBe(original + " ");
-    await mkdir(join(dir, ".amble"));
-    await writeFile(join(dir, ".amble", "environments.json"), '{"version":1,"recipes":[],"n":1}');
-    expect(await repository.read(scope)).toBe('{"version":1,"recipes":[],"n":1}');
-  } finally {
-    await removeTempDir(dir);
-  }
-});

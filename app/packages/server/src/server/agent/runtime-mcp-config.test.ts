@@ -114,15 +114,15 @@ describe("withRuntimeAmbleMcpServer", () => {
     expect(JSON.stringify(opaque)).toBe(before);
   });
 
-  test("preserves a custom legacy server alongside the renamed internal gateway", () => {
+  test("preserves a custom server alongside the internal gateway", () => {
     const custom = { type: "stdio" as const, command: "custom" };
     const result = withRuntimeAmbleMcpServer({
-      config: { ...BASE_CONFIG, mcpServers: { amble: custom } },
+      config: { ...BASE_CONFIG, mcpServers: { lookalike: custom } },
       mcpBaseUrl: "http://new/mcp/agents",
       mcpAuthToken: "root",
     });
-    expect(Object.keys(result.mcpServers!)).toEqual(["amble", "paseo"]);
-    expect(stripInternalAmbleMcpServer(result).mcpServers).toEqual({ amble: custom });
+    expect(Object.keys(result.mcpServers!).sort()).toEqual(["amble", "lookalike"]);
+    expect(stripInternalAmbleMcpServer(result).mcpServers).toEqual({ lookalike: custom });
   });
 
   test("strips old IPC capabilities as well as current ones", () => {

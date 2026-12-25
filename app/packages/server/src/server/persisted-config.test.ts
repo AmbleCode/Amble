@@ -1102,7 +1102,6 @@ describe("COMPAT(ambleWireNames) saved provider config", () => {
     });
     expect(parsed.agents?.providers?.["my-ai"]?.extends).toBe("amble-ai");
     expect(parsed.agents?.providers?.["amble-routing"]).toEqual({ enabled: false });
-    expect(parsed.agents?.providers?.["amble-routing"]).toBeUndefined();
     expect(parsed.agents?.providers?.["other-ai"]?.extends).toBe("amble-ai");
   });
 

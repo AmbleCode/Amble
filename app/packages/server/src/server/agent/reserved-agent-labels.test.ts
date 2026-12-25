@@ -15,8 +15,8 @@ test.each(AGENT_RESERVED_LABELS)("an agent tool cannot set the host-managed %s l
 test("the reserved set is the Chords descriptor, the parent link and the call request", () => {
   expect([...AGENT_RESERVED_LABELS].sort()).toEqual([
     "amble.botCall.request",
-    "amble.song.agent.v1",
     "amble.parent-agent-id",
+    "amble.song.agent.v1",
   ]);
 });
 

@@ -1386,9 +1386,9 @@ describe("ClaudeAgentSession features", () => {
         await (session as unknown as { ensureQuery(): Promise<unknown> }).ensureQuery();
         expect(queryFactory.mock.calls[0]?.[0].options).toMatchObject({
           allowedTools: ["mcp__amble__list_agents"],
-          disallowedTools: ["mcp__paseo__kill_agent", "mcp__amble__kill_agent"],
+          disallowedTools: ["mcp__amble__kill_agent"],
           settings: {
-            permissions: { deny: ["mcp__paseo__create_agent", "mcp__amble__create_agent"] },
+            permissions: { deny: ["mcp__amble__create_agent"] },
           },
         });
         expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["amble"]);

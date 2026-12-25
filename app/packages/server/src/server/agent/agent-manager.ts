@@ -14423,7 +14423,7 @@ export class AgentManager {
     // The daemon adds its own server at launch, so a request never carries it. `amble` and `amble`
     // grants alias to `amble`. Never infer ownership from a custom endpoint.
     // COMPAT(amble-mcp-prefix): retain the aliases through 2027-04-26 and explicit migration.
-    const daemonServerNames = ["amble", "paseo"];
+    const daemonServerNames = ["amble"];
     const daemonServerAvailable =
       !daemonServerNames.some((name) => serverNames.has(name) || this.hostMcpServers[name]) &&
       !config.remoteInference &&

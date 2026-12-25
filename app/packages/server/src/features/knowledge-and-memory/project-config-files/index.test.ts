@@ -22,31 +22,12 @@ describe("project config files", () => {
     removeTempDirSync(root);
   });
 
-  it("orders the names amble.json, amble.json, paseo.json", () => {
-    expect(PROJECT_CONFIG_FILE_NAMES).toEqual(["amble.json", "paseo.json"]);
+  it("reads only amble.json", () => {
+    expect(PROJECT_CONFIG_FILE_NAMES).toEqual(["amble.json"]);
     expect(DEFAULT_PROJECT_CONFIG_FILE_NAME).toBe("amble.json");
   });
 
-  it("uses amble.json when every name is present and warns once about the shadowed files", () => {
-    for (const name of PROJECT_CONFIG_FILE_NAMES) writeFileSync(join(root, name), "{}");
-
-    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "amble.json"));
-    resolveProjectConfigFilePath(root, { warn });
-
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      "amble.json and paseo.json ignored because amble.json exists",
-    );
-  });
-
-  it("uses amble.json over amble.json", () => {
-    writeFileSync(join(root, "amble.json"), "{}");
-
-    expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "amble.json"));
-    expect(warn).toHaveBeenCalledWith("amble.json ignored because amble.json exists");
-  });
-
-  it("keeps reading amble.json when it is the only config", () => {
+  it("reads amble.json when it is the only config", () => {
     writeFileSync(join(root, "amble.json"), "{}");
 
     expect(resolveProjectConfigFilePath(root, { warn })).toBe(join(root, "amble.json"));
@@ -58,7 +39,7 @@ describe("project config files", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it.each(["amble.json", "paseo.json"])("detects %s as a project config", (name) => {
+  it.each(["amble.json"])("detects %s as a project config", (name) => {
     expect(hasProjectConfigFile(new Set([name]))).toBe(true);
   });
 
