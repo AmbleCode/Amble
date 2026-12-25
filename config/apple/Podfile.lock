@@ -310,7 +310,7 @@ PODS:
     - ExpoModulesCore
   - ExpoSystemUI (57.0.4):
     - ExpoModulesCore
-  - ExpoTwoWayAudio (0.19.0-beta.1):
+  - ExpoTwoWayAudio (0.22.3):
     - ExpoModulesCore
   - ExpoUI (57.0.25):
     - ExpoModulesCore
@@ -421,6 +421,8 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - PaseoCompression (0.1.0):
+    - ExpoModulesCore
   - PaseoHardwareKeyboard (0.1.0):
     - ExpoModulesCore
   - PaseoPressFeedback (0.1.0):
@@ -2500,7 +2502,7 @@ PODS:
     - React-utils (= 0.86.3)
     - ReactNativeDependencies
   - ReactNativeDependencies (0.86.3)
-  - ReactNativeEnrichedMarkdown (0.19.0-beta.1):
+  - ReactNativeEnrichedMarkdown (0.22.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2941,6 +2943,7 @@ DEPENDENCIES:
   - hermes-engine (from `../../../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - NitroGoogleSignin (from `../../../node_modules/react-native-nitro-google-signin`)
   - NitroModules (from `../../../node_modules/react-native-nitro-modules`)
+  - PaseoCompression (from `../modules/paseo-compression/ios`)
   - PaseoHardwareKeyboard (from `../modules/paseo-hardware-keyboard/ios`)
   - PaseoPressFeedback (from `../modules/paseo-press-feedback/ios`)
   - PaseoScroll (from `../modules/paseo-scroll/ios`)
@@ -3176,6 +3179,8 @@ EXTERNAL SOURCES:
     :path: "../../../node_modules/react-native-nitro-google-signin"
   NitroModules:
     :path: "../../../node_modules/react-native-nitro-modules"
+  PaseoCompression:
+    :path: "../modules/paseo-compression/ios"
   PaseoHardwareKeyboard:
     :path: "../modules/paseo-hardware-keyboard/ios"
   PaseoPressFeedback:
@@ -3422,7 +3427,7 @@ SPEC CHECKSUMS:
   ExpoStoreReview: a70a18f8ec77262d6c63a6578ce4de3b3ee8ddf0
   ExpoSymbols: 37a3a6e5847edb08b83a5ee04d3b46525e205f00
   ExpoSystemUI: 05ee8d4aaba1b6af330f3621e19b39ff9f21e718
-  ExpoTwoWayAudio: 259ad552e6f6e550fb650190ecabb08612dfb8de
+  ExpoTwoWayAudio: a44cd8f80692bfe076711f5b9abc307e206a2336
   ExpoUI: a206a1ca6970e538af0f6969d113a0f38718b95c
   ExpoWebBrowser: a4d7c382116fbe33c1ec7f60293f02b7e97042e4
   EXUpdatesInterface: 4c96533f11c8cefe879bd506564cc2d537f56804
@@ -3434,6 +3439,7 @@ SPEC CHECKSUMS:
   hermes-engine: 8930e5f68b09f76e00ab617da3f7587e7262efd0
   NitroGoogleSignin: ed48f196113c614fa156e588313e76bb072066d7
   NitroModules: 8146b7b58cd5a478a21485fc2a0d542076f9f1ba
+  PaseoCompression: d25b207c282ff3a82ab92546c032d6904ca385d2
   PaseoHardwareKeyboard: f298cb8118eed171543cd3c2cb40da38db9786b1
   PaseoPressFeedback: 2fba33d6dc57f112b7985c8262f4d7ac9312ec70
   PaseoScroll: 42a5aea2cdd820a07d8a6608bcf3e736e83fea13
@@ -3520,7 +3526,7 @@ SPEC CHECKSUMS:
   ReactCodegen: 11a8e1aaf3bb5c66d250ed4a701690fc07d0414d
   ReactCommon: 02f6a489d5eb4ab79d7deba5cd4434e0ba351a07
   ReactNativeDependencies: 6738e602b46fd24aa453cd58267ec3bb8bf29d27
-  ReactNativeEnrichedMarkdown: ce014d385d73947ba016433492826853a320cd14
+  ReactNativeEnrichedMarkdown: 1616a754efdfd2b93e93e8ce65aeb9b9d1286d7a
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
   RNCAsyncStorage: 2ad919e88b8bc2cd80e8697ce66d04d006743283
   RNCMaskedView: eb2b2e538afa907f05a5848a1a1ac26092e6fec9
