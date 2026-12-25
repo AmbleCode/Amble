@@ -82,6 +82,26 @@ test('checks current source without evaluating Expo config or reading credential
   );
 });
 
+test('accepts the build:package desktop build script and refuses one that can publish', () => {
+  const withBuild = (build) => (path) => {
+    const text = readFileSync(path, 'utf8');
+    if (!/desktop[\\/]package\.json$/.test(path)) return text;
+    const json = JSON.parse(text);
+    json.scripts.build = build;
+    return JSON.stringify(json);
+  };
+  assert.ok(
+    checkSource(
+      stage,
+      withBuild('npm --prefix ../.. run build:server:clean && npm run build:package -- --publish never'),
+    ),
+  );
+  assert.throws(
+    () => checkSource(stage, withBuild('npm run build:package -- --publish always')),
+    /non-publishing build command/,
+  );
+});
+
 test('preflight invokes only Git reads and tool probes, never emitted build commands', () => {
   const fixture = commandFixture();
   const result = preflight(
