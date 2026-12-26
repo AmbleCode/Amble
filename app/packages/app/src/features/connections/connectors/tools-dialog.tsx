@@ -100,7 +100,7 @@ export function ConnectionToolsSheet({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  body: { gap: theme.spacing[5] },
+  body: { gap: theme.spacing[6] },
   group: { gap: theme.spacing[3] },
   heading: {
     color: theme.colors.foreground,
