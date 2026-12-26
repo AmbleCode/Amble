@@ -14,6 +14,7 @@ import {
   isRewindableMessage,
   RewindMenu,
   useRewindAgentMutation,
+  useHostFileRewind,
   type RewindMode,
 } from "@/components/rewind";
 import { TaskListRow } from "@/components/task-list-row";
@@ -440,6 +441,7 @@ function UserMessageTrailingRow({
   showTrailingRow,
   formattedTimestamp,
   capabilities,
+  providerRestore,
   messageId,
   hasText,
   serverId,
@@ -457,7 +459,8 @@ function UserMessageTrailingRow({
   trailingRowStyle: StyleProp<ViewStyle>;
   showTrailingRow: boolean;
   formattedTimestamp: string;
-  capabilities?: AgentCapabilityFlags;
+  capabilities?: AgentCapabilityFlags | null;
+  providerRestore: boolean;
   messageId?: string;
   hasText: boolean;
   serverId?: string;
@@ -468,6 +471,7 @@ function UserMessageTrailingRow({
     mode: RewindMode;
     rewoundText: string;
     reviewToken?: string;
+    providerRestore?: boolean;
   }) => Promise<void>;
   onRewindAlternative?: (target: AssistantForkTarget) => Promise<void> | void;
   getQuoteContent: () => string;
@@ -488,6 +492,7 @@ function UserMessageTrailingRow({
       {capabilities && isRewindableMessage(messageId, true) ? (
         <RewindMenu
           capabilities={capabilities}
+          providerRestore={providerRestore}
           workflowIdentity={
             serverId && agentId && messageId ? { serverId, agentId, messageId } : undefined
           }
@@ -629,13 +634,19 @@ export const UserMessage = memo(function UserMessage({
     images,
     attachments,
   });
+  const fileRewind = useHostFileRewind(serverId, capabilities);
 
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
   const getMessageContent = useCallback(() => shownMessage, [shownMessage]);
   const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
-    (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
+    (input: {
+      mode: RewindMode;
+      rewoundText: string;
+      reviewToken?: string;
+      providerRestore?: boolean;
+    }) => {
       return rewindMutation.rewindAgent(input);
     },
     [rewindMutation],
@@ -706,7 +717,8 @@ export const UserMessage = memo(function UserMessage({
             trailingRowStyle={trailingRowStyle}
             showTrailingRow={showTrailingRow}
             formattedTimestamp={formattedTimestamp}
-            capabilities={capabilities}
+            capabilities={fileRewind.capabilities}
+            providerRestore={fileRewind.providerRestore}
             messageId={messageId}
             hasText={hasText}
             serverId={serverId}
