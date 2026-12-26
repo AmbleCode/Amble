@@ -11,6 +11,8 @@ import {
   AgentArtifactsPill,
   useAgentArtifactsAvailable,
 } from "@/features/agent-session/agent-artifacts";
+import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
+import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
 import { AutoRestartNotice } from "@/features/routing/auto-restart";
 import { ComputerControlPill } from "@/features/safety/computer-use";
 import { useQueuePill } from "@/features/queueing/host-queue/pill";
@@ -181,6 +183,12 @@ export const AgentTracks = memo(function AgentTracks({
 
   return (
     <ComposerTrackBar
+      above={
+        <>
+          <AgentBrowserPreview serverId={serverId} agentId={agentId} />
+          <AgentDesktopPreview serverId={serverId} agentId={agentId} />
+        </>
+      }
       queue={pinnedPills}
       trackViewportRef={trackViewportRef}
       placement={placement}
