@@ -171,17 +171,20 @@ import { mergeResources } from "./merge";
 // 9963f880f (which reproduced every previous hash). Review result and Dependency alerts were
 // removed, the agent notes title and the Bot learning hint were reworded, and en and uk reworded
 // the pull request repair help. The new chatApps and connectionLists groups are excluded below.
+// Re-pinned for #884 after comparing all served catalogs with its release parent.
+// In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
+// and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "37391455ade310ce09d364f0c668a8e64481b812eaa2821abf5601b2f94cfa8e",
-  en: "37ea1a5e9634d7ce6dce1a6a70fef332ed06262b7c718a2bd6b3db40948a121f",
-  es: "d0eddb0dfa7aa37ccbe055457213a79897fd3c76aa90058ed5da924b9db8f090",
-  fr: "4848b024b174e8a56bdf3404e1737e4ebe09cb1f8421c36c6cfc82597032d9b0",
-  ja: "16b3bddf02975183dd4b0314f3ddfe9c659d851f34c8fbc20cda6055322afb3a",
-  ko: "8b298a2afbc82392d80a309a891a38be82e12ef4efb918d5fc399fcfd97ef152",
-  "pt-BR": "96d88ac665103d0c0aa13aec53b272082ef55bd5694bd80b424d43c652474690",
-  ru: "a6e4eae354195d98ba84f420e3111adf137f43b4fb43a4cd92c3efb140587c29",
-  "zh-CN": "a9f5711fb57234fde73526ab076bed8f09bb1bede143e8199e109eeb3ac2f380",
-  uk: "7f26f20997b605b260ce9b6a61e8bcc8906174356d65a94a8cad5b4c14dbc3fb",
+  ar: "3822b666465763d59b4adfb6d9051c2effdf0c14737619cecb6946c53e5ef50b",
+  en: "c9d939c6c91366abc9b1fc27e88e6827e6d861cbe72577aed0449027f2aaa737",
+  es: "c995d52a96e1cf29ff516f74f9b86d8a53e8b0dd8412c8f538e269bdee6c435f",
+  fr: "e85ea3cb72c62f9dd337ae16170716ebdb275eaf05d8515445be5655b365f5df",
+  ja: "93c3f46f293b219eaf8ad9b81efcfa599c76c178346e926e81f0da2ae18c0323",
+  ko: "2cbaf6035fa81640c43a08ba82f05d5218c0b95a58db0039d6242ffd3bbcbf3c",
+  "pt-BR": "121bb2626fbf191c58e591c38440a1430e73f3059c62af8d34ef6975a55803da",
+  ru: "cfb9ff34b5cf1651c9fcc15de062c70b906150d58a1556136603d7469c37b363",
+  "zh-CN": "577f995d7f00d06227e23aec23ba4e03c41ac76bedf0b5ef90d3f00d9ad0655f",
+  uk: "649d866bfe2c2ac6274d3f97015dc3324f735f2de69c51fbcd763040092ea0c8",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

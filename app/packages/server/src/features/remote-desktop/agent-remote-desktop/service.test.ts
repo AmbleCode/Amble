@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { NativeSnapshotResult } from "@getpaseo/protocol/whole-desktop";
 import {
   AgentRemoteDesktopService,
@@ -477,5 +477,50 @@ describe("agent remote desktop: audit and banner", () => {
     service.endByAgent(agent, request.sessionId);
     expect(afterRequest).toBe(1);
     expect(changes()).toBe(3);
+  });
+});
+
+describe("agent remote desktop: input and Amble's own approvals", () => {
+  function controlling(state: { blocked: boolean }) {
+    const sent: unknown[] = [];
+    const noteInput = vi.fn();
+    const service = new AgentRemoteDesktopService({
+      nowMs: () => 1_000_000,
+      newId: () => "s1",
+      featureAvailable: () => true,
+      planAllows: () => true,
+      desktopAccessAllowed: () => true,
+      listScreens: () => [{ id: "screen:0", name: "Main" }],
+      capture: async () => image,
+      controlEnabled: () => true,
+      controlAvailable: () => true,
+      sendInput: async (_screen, events) => {
+        sent.push(events);
+        return { status: "applied" };
+      },
+      inputBlocked: () => state.blocked,
+      noteInput,
+      audit: () => {},
+    });
+    const request = service.requestSession(agent, { screenId: "screen:0" });
+    if (!request.ok) throw new Error("request refused");
+    return { service, sent, noteInput, sessionId: request.sessionId };
+  }
+
+  it("sends nothing while the person has an approval to answer", async () => {
+    const state = { blocked: true };
+    const ctx = controlling(state);
+    const key = { action: "key", key: "Enter" } as const;
+    expect(await ctx.service.input(agent, ctx.sessionId, key)).toEqual({
+      ok: false,
+      code: "ARD_APPROVAL_PENDING",
+    });
+    expect(ctx.sent).toEqual([]);
+    expect(ctx.noteInput).not.toHaveBeenCalled();
+    state.blocked = false;
+    expect(await ctx.service.input(agent, ctx.sessionId, key)).toEqual({ ok: true });
+    expect(ctx.sent).toHaveLength(1);
+    // Noted before and after, so the whole send is covered.
+    expect(ctx.noteInput).toHaveBeenCalledTimes(2);
   });
 });

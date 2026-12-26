@@ -156,9 +156,25 @@ export function isOwnedDesktopApp(
   return owned.pids.has(app.pid) || owned.names.has(normalizeDesktopAppName(app.name));
 }
 
+/**
+ * The macOS helper also takes a bundle path or bundle id for an application, so those spellings of
+ * Amble count as Amble.
+ */
+const OWNED_BUNDLE_IDS: ReadonlySet<string> = new Set([
+  "net.lyrestudio.lyre.desktop",
+  "net.lyrestudio.lyre.desktop.helper",
+]);
+
 /** True when a name is Amble's own, without needing the running-app list. */
 export function isOwnedDesktopAppName(name: string, owned: OwnedDesktopIdentity): boolean {
-  return owned.names.has(normalizeDesktopAppName(name));
+  const key = normalizeDesktopAppName(name);
+  if (OWNED_BUNDLE_IDS.has(key)) return true;
+  const base =
+    key
+      .replace(/[\\/]+$/, "")
+      .split(/[\\/]/)
+      .pop() ?? "";
+  return owned.names.has(base.replace(/\.app$/, ""));
 }
 
 /**

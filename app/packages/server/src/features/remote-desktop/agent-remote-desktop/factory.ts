@@ -29,6 +29,8 @@ export function createAgentRemoteDesktopService(deps: {
   /** The host-owned agent control switch, read live. */
   controlEnabled(): boolean;
   logger: Logger;
+  inputBlocked?(): boolean;
+  noteInput?(): void;
 }): AgentRemoteDesktopService {
   const log = deps.logger.child({ module: "agent-remote-desktop" });
   return new AgentRemoteDesktopService({
@@ -37,6 +39,8 @@ export function createAgentRemoteDesktopService(deps: {
     featureAvailable: () => deps.engine.nativeSnapshotAvailable(),
     planAllows: deps.planAllows,
     controlEnabled: deps.controlEnabled,
+    ...(deps.inputBlocked ? { inputBlocked: () => deps.inputBlocked?.() === true } : {}),
+    ...(deps.noteInput ? { noteInput: () => deps.noteInput?.() } : {}),
     controlAvailable: () => deps.engine.nativeAgentInputAvailable(),
     sendInput: (screenId, events) => deps.engine.agentInput(screenId, events),
     desktopAccessAllowed: () => true,
