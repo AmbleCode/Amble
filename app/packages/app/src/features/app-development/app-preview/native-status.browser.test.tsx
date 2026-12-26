@@ -100,6 +100,7 @@ vi.mock("react-native-svg", async () => {
     Line: host("line"),
     Polyline: host("polyline"),
     Circle: host("circle"),
+    SvgXml: host("svg"),
   };
 });
 vi.mock("react-native-unistyles", async () => {

@@ -224,20 +224,18 @@ test.each([
       });
       await expect
         .poll(() => document.body.textContent ?? "")
-        .toContain("Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro");
+        .toContain("iPhone 16 Pro / iOS 27.0Apple / App · MacBook Pro");
       if (!compact) {
         await page.getByRole("button", { name: /^Native preview target/ }).click();
         await expect
           .element(
             page
               .getByRole("option", {
-                name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
-                exact: true,
+                name: /iPhone 16 Pro \/ iOS 27\.0\s*Apple \/ App · MacBook Pro/,
               })
               .or(
                 page.getByRole("button", {
-                  name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
-                  exact: true,
+                  name: /iPhone 16 Pro \/ iOS 27\.0\s*Apple \/ App · MacBook Pro/,
                 }),
               ),
           )
@@ -246,13 +244,11 @@ test.each([
           .element(
             page
               .getByRole("option", {
-                name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
-                exact: true,
+                name: /iPhone 17 Pro \/ iOS 27\.0\s*Apple \/ App · Studio Mac/,
               })
               .or(
                 page.getByRole("button", {
-                  name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
-                  exact: true,
+                  name: /iPhone 17 Pro \/ iOS 27\.0\s*Apple \/ App · Studio Mac/,
                 }),
               ),
           )

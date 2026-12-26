@@ -342,7 +342,8 @@ test.each([320, 390, 720])(
               const rect = button.getBoundingClientRect();
               // Control geometry: touch targets (44) in the compact layout, the pointer
               // `md` height (32) from the md breakpoint up.
-              expect(rect.height).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
+              // Rounded: a fractional scroll offset reports 43.9999 for a 44 px control.
+              expect(Math.round(rect.height)).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
               expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 1);
               expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
               expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);

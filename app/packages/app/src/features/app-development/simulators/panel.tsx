@@ -303,12 +303,12 @@ export function SimulatorsButton({
   ref?: React.Ref<View>;
 }) {
   const { t } = useTranslation();
-  const compact = useIsCompactFormFactor();
   return (
     <Button
       ref={ref}
       variant={open ? "secondary" : "ghost"}
-      size={compact ? "md" : "sm"}
+      // Only the toolbar says whether to drop the label; elsewhere it matches the md actions.
+      size={iconOnly === false ? "sm" : "md"}
       leftIcon={TabletSmartphone}
       accessibilityLabel={t("simulators.title")}
       accessibilityState={open ? EXPANDED : COLLAPSED}
