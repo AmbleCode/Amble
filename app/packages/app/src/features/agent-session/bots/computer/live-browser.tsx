@@ -254,11 +254,7 @@ export function useLiveBrowser({
       } catch (reason) {
         const code = liveErrorCode(reason);
         // Say why when the host did: no browser access is the usual reason Take control fails.
-        setError(
-          code === "BOT_LIVE_REVOKED"
-            ? t(botsComputerPaneKeys.detail.noGrant)
-            : t("That did not work. Nothing changed."),
-        );
+        setError(t(refusalKey(code)));
         setErrorCode(code);
       } finally {
         setBusyAction(null);
@@ -299,6 +295,13 @@ export function useLiveBrowser({
   };
 }
 
+/** Why the computer refused, when it said; otherwise only that nothing changed. */
+function refusalKey(code: string | null): string {
+  if (code === "BOT_LIVE_REVOKED") return botsComputerPaneKeys.detail.noGrant;
+  if (code === "BOT_LIVE_TAKEOVER_OFF") return botsComputerPaneKeys.detail.takeoverOff;
+  return "That did not work. Nothing changed.";
+}
+
 /** One view for the inline transcript card. */
 // oxlint-disable-next-line complexity -- one live view: watching, help, driving, recovery, cancel and other-browser states.
 export function BotsLiveBrowserView({
@@ -334,6 +337,8 @@ export function BotsLiveBrowserView({
   // The Bot switched to a browser in a workspace this grant does not cover. Showing the granted
   // tab would be a different page, so the view says what it cannot show and offers no take-over.
   const otherBrowser = (live.errorCode ?? live.frameErrorCode) === "BOT_LIVE_OTHER_WORKSPACE";
+  // The computer refuses take-over from this device.
+  const off = result?.takeoverOff === true;
   return (
     <View style={styles.section} testID="bot-live-browser">
       <View style={styles.between}>
@@ -348,7 +353,7 @@ export function BotsLiveBrowserView({
             </Button>
           )}
           <LiveAction
-            action={otherBrowser ? null : model.action}
+            action={otherBrowser || (off && model.action === "take") ? null : model.action}
             busy={busy}
             onTake={onTake}
             onRelease={onRelease}
@@ -357,6 +362,11 @@ export function BotsLiveBrowserView({
         </View>
       </View>
       <LiveNotes result={result} reason={showReason ? reason : ""} />
+      {off && (
+        <Text style={styles.muted} testID="bot-live-browser-takeover-off">
+          {t(botsComputerPaneKeys.detail.takeoverOff)}
+        </Text>
+      )}
       {otherBrowser && (
         <Text style={styles.muted} testID="bot-live-browser-other">
           {t("The Bot is using a browser this view cannot show.")}

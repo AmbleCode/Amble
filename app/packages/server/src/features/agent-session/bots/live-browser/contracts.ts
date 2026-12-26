@@ -32,6 +32,7 @@ export interface LiveBrowserControlState {
 
 export type LiveBrowserErrorCode =
   | "BOT_LIVE_DENIED"
+  | "BOT_LIVE_TAKEOVER_OFF"
   | "BOT_LIVE_INVALID"
   | "BOT_LIVE_HUMAN_HAS_CONTROL"
   | "BOT_LIVE_RECOVERY_REQUIRED"
@@ -121,6 +122,12 @@ export interface LiveBrowserChannelPort {
 export interface LiveBrowserAccess {
   principalId: string;
   ownerAllowed(): boolean;
+  /** True when the caller is another device than this computer. Decided by the host's socket. */
+  fromOtherDevice?(): boolean;
+  /** True when this connection's client advertises `botRemoteTakeover`. */
+  supportsTakeoverSwitch?(): boolean;
+  /** True only for the owner's app connection, where the computer setting is managed. */
+  manageTakeoverAccess?(): boolean;
   /** True when this connection's client advertises `botLiveBrowserGeneration` (ADR-0167). */
   supportsGeneration?(): boolean;
   /** True when this connection's client advertises `botTeachRecorder` (ADR-0182). */

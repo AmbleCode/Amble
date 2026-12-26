@@ -58,4 +58,6 @@ it("lays the highlight exactly over the stacked labels of a phone", async () => 
     expect(highlight.x).toBeCloseTo(base.x, 0);
     expect(highlight.y).toBeCloseTo(base.y, 0);
   }
+  const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS;
+  if (shots) await page.screenshot({ path: `${shots}/running-tool-row-phone.png` });
 });

@@ -851,6 +851,7 @@ interface SocketSessionOptions {
   sourceId?: string;
   computerCode?: boolean;
   clientId: string;
+  clientType: WSHelloMessage["clientType"];
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
   permissions: readonly DaemonPermission[];
@@ -3280,6 +3281,7 @@ export class VoiceAssistantWebSocketServer {
     const session = this.createSocketSession({
       principalId: admission.principalId,
       clientId,
+      clientType,
       appVersion,
       clientCapabilities,
       permissions: admission.permissions,
@@ -3427,6 +3429,7 @@ export class VoiceAssistantWebSocketServer {
       hostMemory: this.hostMemory,
       chatArtifacts: this.chatArtifacts,
       clientId: options.clientId,
+      clientType: options.clientType,
       appVersion: options.appVersion,
       clientCapabilities: options.clientCapabilities,
       permissions: options.permissions,

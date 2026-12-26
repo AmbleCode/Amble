@@ -67,6 +67,10 @@ export function botsSessionFeatureFlags(session: {
     botLiveBrowserGeneration:
       session.allowsBotCapability("liveBrowserChannel") &&
       session.supports?.(CLIENT_CAPS.botLiveBrowserGeneration) === true,
+    // COMPAT(botRemoteTakeover): the computer's switch for take-over from other devices.
+    botRemoteTakeover:
+      session.allowsBotCapability("liveBrowser") &&
+      session.supports?.(CLIENT_CAPS.botRemoteTakeover) === true,
     // COMPAT(botTeachRecorder, ADR-0182): the host built the live view and this client understands the recording result.
     botTeachRecorder:
       session.allowsBotCapability("liveBrowserChannel") &&

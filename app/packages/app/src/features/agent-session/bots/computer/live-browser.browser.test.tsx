@@ -585,3 +585,24 @@ test("a finished browser help card stays static and never polls the host", async
     await unmount();
   }
 });
+
+test("a device the computer refuses is told so and offered no Take control", async () => {
+  const { ports } = fakePorts(true);
+  ports.state.mockImplementation(async () => ({
+    state: botState(),
+    heldByYou: false,
+    interactive: true,
+    frame: null,
+    takeoverOff: true,
+  }));
+  const unmount = await mount(<BotsLiveBrowserView ports={ports} />);
+  await expect
+    .element(page.getByText("Take-over from other devices is turned off on this computer."))
+    .toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Take control" })).not.toBeInTheDocument();
+  if (import.meta.env.VITE_AMBLE_PANE_SHOTS)
+    await page.screenshot({
+      path: `${import.meta.env.VITE_AMBLE_PANE_SHOTS}/takeover-off-live-view.png`,
+    });
+  await unmount();
+}, 90_000);

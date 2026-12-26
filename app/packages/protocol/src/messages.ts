@@ -7078,6 +7078,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botLiveBrowserGeneration): optional; true only when the host and this client both
         // support the control generation on live-browser state and hand-back (ADR-0167).
         botLiveBrowserGeneration: z.boolean().optional(),
+        // COMPAT(botRemoteTakeover): added in 0.2.9. The computer has a switch for take-over of its
+        // Bots from other devices, and enforces it.
+        botRemoteTakeover: z.boolean().optional(),
         // COMPAT(botTeachRecorder): optional; true only when the host can record an Owner-held take-control
         // session and this client understands the result (ADR-0182).
         botTeachRecorder: z.boolean().optional(),

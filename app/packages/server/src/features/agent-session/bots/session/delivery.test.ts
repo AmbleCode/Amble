@@ -151,6 +151,7 @@ test.each([false, true])(
       botLiveBrowserHelpCancel: false,
       agentBrowserPreview: false,
       botLiveBrowserGeneration: false,
+      botRemoteTakeover: false,
       botTeachRecorder: false,
       botTeachDrafts: false,
       botPetLibrary: false,

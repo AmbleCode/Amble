@@ -105,7 +105,7 @@ import {
   createWorkspaceBaseBranchService,
   type WorkspaceBaseBranchService,
 } from "./session/workspace-base-branch/service.js";
-import type { WorkspaceBaseBranchSetRequest } from "@getpaseo/protocol/messages";
+import type { WorkspaceBaseBranchSetRequest, WSHelloMessage } from "@getpaseo/protocol/messages";
 
 import { searchTimeline } from "./agent/chat-search/index.js";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
@@ -1028,6 +1028,7 @@ export interface SessionOptions {
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
+  clientType?: WSHelloMessage["clientType"];
   permissions: readonly DaemonPermission[];
   appVersion?: string | null;
   clientCapabilities?: Record<string, unknown> | null;
@@ -3248,6 +3249,11 @@ export class Session {
       ownerAllowed: () =>
         (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
       callerId: () => this.principalId ?? "local-owner",
+      remoteDevice: () => this.isRemote,
+      manageBotTakeoverAccess: () =>
+        (options.clientType === "browser" || options.clientType === "mobile") &&
+        !this.principalId?.startsWith("hub:") &&
+        this.isOwnerClient(),
       // Developer-scoped specialists need the Developer policy, which this host does not
       // carry yet; only the owner session gets a specialist scope.
       specialistAccess: () => {
