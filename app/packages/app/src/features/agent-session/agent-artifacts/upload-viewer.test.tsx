@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   download: vi.fn(),
   videoSource: vi.fn(),
   uploadsSupported: true,
+  config: null as { previewIdle: { localMinutes: 120; relayMinutes: 30 } } | null,
   route: "direct" as "direct" | "relay",
   client: {
     isConnected: true,
@@ -81,7 +82,7 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => mocks.isLocalDaemon,
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({
-  useDaemonConfig: () => ({ config: null }),
+  useDaemonConfig: () => ({ config: mocks.config }),
 }));
 vi.mock("@/workspace/desktop-open-targets", () => ({
   openDesktopTarget: mocks.openDesktopTarget,
@@ -122,6 +123,8 @@ vi.mock("@/stores/session-store", () => ({
 }));
 
 const SERVER_ID = "server";
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = { previewIdle: { localMinutes: 120, relayMinutes: 30 } } as const;
 
 function workspaceArtifact(label: string, mimeType: string): DownloadableArtifact {
   return {
@@ -146,6 +149,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.openDesktopTarget.mockResolvedValue(undefined);
   mocks.isLocalDaemon = true;
+  mocks.config = null;
   mocks.route = "direct";
   mocks.openTargets = [
     { id: "system-default", label: "Default application", kind: "editor", icon: {} },
@@ -233,8 +237,23 @@ describe("agent artifact viewer", () => {
     expect(screen.getByTestId("agent-artifact-upload-download")).toBeTruthy();
   });
 
+  it("keeps a local viewer open when nothing is saved", () => {
+    vi.useFakeTimers();
+    const close = vi.fn();
+    render(
+      <AgentArtifactUploadSheet
+        serverId={SERVER_ID}
+        artifact={workspaceArtifact("image.png", "image/png")}
+        onClose={close}
+      />,
+    );
+    act(() => vi.advanceTimersByTime(PREVIEW_IDLE_TIMEOUT_MS * 2));
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it("retains a local viewer through the relay inactivity deadline", () => {
     vi.useFakeTimers();
+    mocks.config = TWO_HOURS_LOCAL;
     const close = vi.fn();
     render(
       <AgentArtifactUploadSheet

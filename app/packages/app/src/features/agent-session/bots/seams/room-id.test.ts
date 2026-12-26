@@ -49,7 +49,7 @@ describe("the Chats list's stand-ins", () => {
       pushed.push(href);
     });
     await openConversationWith("writer", true);
-    expect(pushed).toEqual([{ pathname: "/bot", params: { botId: "writer" } }]);
+    expect(pushed).toEqual([{ pathname: "/bot", params: { botId: "writer", fresh: "1" } }]);
     await expect(openConversationWith(["writer", "scout"], true)).rejects.toMatchObject({
       status: 501,
     });
