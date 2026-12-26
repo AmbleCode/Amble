@@ -3,8 +3,12 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import CircleHelp from "lucide-react-native/icons/circle-question-mark";
+import Layers from "lucide-react-native/icons/layers";
+import { ServiceBrandMark } from "@/components/icons/service-brand-marks";
 import { Button } from "@/components/ui/button";
 import { SettingsCard } from "@/components/settings";
+import { SettingsRowMark } from "@/components/settings/service-row";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Theme } from "@/styles/theme";
@@ -20,6 +24,8 @@ import {
 } from "./catalog";
 
 const ThemedHelp = withUnistyles(CircleHelp);
+const ThemedLayers = withUnistyles(Layers);
+const ThemedServiceBrandMark = withUnistyles(ServiceBrandMark);
 const helpProps = (theme: Theme) => ({
   size: theme.iconSize.md,
   color: theme.colors.foregroundMuted,
@@ -92,6 +98,7 @@ export function TaskConnectionsPicker(props: TaskConnectionsPickerProps) {
 
 function ConnectionRow({
   connection,
+  embedded,
   servers,
   onConfigure,
   onOpenDocumentation,
@@ -114,10 +121,23 @@ function ConnectionRow({
   const guideLabel = t(
     connection.id === "figma" ? "taskConnections.eligibility" : "taskConnections.guide",
   );
+  const rowStyle = useMemo(() => [styles.row, embedded && styles.withCornerGuide], [embedded]);
   return (
-    <View style={styles.row} testID={`task-connection-${connection.id}`}>
+    <View style={rowStyle} testID={`task-connection-${connection.id}`}>
+      {embedded ? (
+        <SettingsRowMark>
+          {connection.id === "figma" ? (
+            <ThemedLayers uniProps={helpProps} />
+          ) : (
+            <ThemedServiceBrandMark providerId={connection.id} uniProps={helpProps} />
+          )}
+        </SettingsRowMark>
+      ) : null}
       <View style={styles.content}>
-        <Text style={styles.name}>{connection.name}</Text>
+        <View style={styles.nameLine}>
+          <Text style={styles.name}>{connection.name}</Text>
+          {embedded && existing ? <StatusBadge label={t("connectionLists.configured")} /> : null}
+        </View>
         <Text style={styles.body}>{t(`taskConnections.descriptions.${connection.id}`)}</Text>
         <Text style={styles.body}>
           {t(
@@ -151,24 +171,35 @@ function ConnectionRow({
             {t("taskConnections.useConnections", { defaultValue: "Use Connections" })}
           </Button>
         ) : null}
-      </View>
-      {/* The setup guide sits in the card's top corner, like other connection cards. */}
-      <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
-        <TooltipTrigger asChild>
-          <Pressable
+        {embedded ? null : (
+          <Button
+            variant="ghost"
+            size={size}
             onPress={openGuide}
-            accessibilityRole="button"
-            accessibilityLabel={`${guideLabel}: ${connection.name}`}
             testID={`task-connection-docs-${connection.id}`}
-            style={styles.guide}
           >
-            <ThemedHelp uniProps={helpProps} />
-          </Pressable>
-        </TooltipTrigger>
-        <TooltipContent side="top">
-          <Text style={styles.tooltip}>{guideLabel}</Text>
-        </TooltipContent>
-      </Tooltip>
+            {guideLabel}
+          </Button>
+        )}
+      </View>
+      {embedded ? (
+        <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
+          <TooltipTrigger asChild>
+            <Pressable
+              onPress={openGuide}
+              accessibilityRole="button"
+              accessibilityLabel={`${guideLabel}: ${connection.name}`}
+              testID={`task-connection-docs-${connection.id}`}
+              style={styles.guide}
+            >
+              <ThemedHelp uniProps={helpProps} />
+            </Pressable>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <Text style={styles.tooltip}>{guideLabel}</Text>
+          </TooltipContent>
+        </Tooltip>
+      ) : null}
     </View>
   );
 }
@@ -204,11 +235,12 @@ const styles = StyleSheet.create((theme) => ({
   row: {
     gap: theme.spacing[3],
     padding: theme.spacing[4],
-    paddingRight: theme.spacing[4] + 40,
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
   },
+  withCornerGuide: { paddingRight: theme.spacing[4] + 40 },
+  nameLine: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   content: { gap: theme.spacing[1], flexGrow: 1, flexShrink: 1, flexBasis: 240, minWidth: 0 },
   actions: {
     flexDirection: "row",

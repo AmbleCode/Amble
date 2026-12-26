@@ -3,6 +3,10 @@ import type { SupportedLocale } from "../locales";
 /** Strings for the lists below the chat apps in Connections and the sheets they open. */
 export const connectionListsResources = {
   en: {
+    configured: "Configured",
+    readOnlyScope: "For agents on this computer",
+    chooseServer: "Choose {{name}} tool UIs",
+    serverUis: "{{name}} tool UIs",
     signInsTitle: "Sign-ins and checkout",
     couldNotCheck: "Couldn't check",
     nothingSaved: "Nothing saved here now.",
@@ -42,6 +46,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} HTTP servers",
   },
   ar: {
+    configured: "?? ???????",
+    readOnlyScope: "??????? ??? ??? ???????",
+    chooseServer: "???? ?????? ????? {{name}}",
+    serverUis: "?????? ????? {{name}}",
     signInsTitle: "تسجيلات الدخول والدفع",
     couldNotCheck: "تعذر التحقق",
     nothingSaved: "لم يعد هناك شيء محفوظ هنا.",
@@ -105,6 +113,10 @@ export const connectionListsResources = {
     httpServers_other: "خوادم HTTP: {{count}}",
   },
   es: {
+    configured: "Configurado",
+    readOnlyScope: "Para los agentes de este equipo",
+    chooseServer: "Elegir interfaces de herramientas de {{name}}",
+    serverUis: "Interfaces de herramientas de {{name}}",
     signInsTitle: "Inicios de sesión y pagos",
     couldNotCheck: "No se pudo comprobar",
     nothingSaved: "Ya no hay nada guardado aquí.",
@@ -150,6 +162,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} servidores HTTP",
   },
   fr: {
+    configured: "Configur?",
+    readOnlyScope: "Pour les agents sur cet ordinateur",
+    chooseServer: "Choisir les interfaces des outils de {{name}}",
+    serverUis: "Interfaces des outils de {{name}}",
     signInsTitle: "Connexions et paiements",
     couldNotCheck: "Vérification impossible",
     nothingSaved: "Plus rien d'enregistré ici.",
@@ -195,6 +211,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} serveurs HTTP",
   },
   ja: {
+    configured: "????",
+    readOnlyScope: "??????????????????",
+    chooseServer: "{{name}} ???? UI ???",
+    serverUis: "{{name}} ???? UI",
     signInsTitle: "サインインと購入手続き",
     couldNotCheck: "確認できませんでした",
     nothingSaved: "ここに保存されている項目はもうありません。",
@@ -228,6 +248,10 @@ export const connectionListsResources = {
     httpServers_other: "HTTP サーバー {{count}} 台",
   },
   ko: {
+    configured: "???",
+    readOnlyScope: "? ???? ?????",
+    chooseServer: "{{name}} ?? UI ??",
+    serverUis: "{{name}} ?? UI",
     signInsTitle: "로그인 및 결제",
     couldNotCheck: "확인할 수 없음",
     nothingSaved: "이제 여기에 저장된 항목이 없습니다.",
@@ -261,6 +285,10 @@ export const connectionListsResources = {
     httpServers_other: "HTTP 서버 {{count}}개",
   },
   "pt-BR": {
+    configured: "Configurado",
+    readOnlyScope: "Para agentes neste computador",
+    chooseServer: "Escolher interfaces de ferramentas de {{name}}",
+    serverUis: "Interfaces de ferramentas de {{name}}",
     signInsTitle: "Logins e compras",
     couldNotCheck: "Não foi possível verificar",
     nothingSaved: "Não há mais nada salvo aqui.",
@@ -306,6 +334,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} servidores HTTP",
   },
   ru: {
+    configured: "?????????",
+    readOnlyScope: "??? ??????? ?? ???? ??????????",
+    chooseServer: "??????? ?????????? ???????????? {{name}}",
+    serverUis: "?????????? ???????????? {{name}}",
     signInsTitle: "Входы и покупки",
     couldNotCheck: "Не удалось проверить",
     nothingSaved: "Здесь больше ничего не сохранено.",
@@ -357,6 +389,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} HTTP-сервера",
   },
   uk: {
+    configured: "???????????",
+    readOnlyScope: "??? ??????? ?? ????? ??????????",
+    chooseServer: "??????? ?????????? ???????????? {{name}}",
+    serverUis: "?????????? ???????????? {{name}}",
     signInsTitle: "Входи та покупки",
     couldNotCheck: "Не вдалося перевірити",
     nothingSaved: "Тут більше нічого не збережено.",
@@ -408,6 +444,10 @@ export const connectionListsResources = {
     httpServers_other: "{{count}} HTTP-сервери",
   },
   "zh-CN": {
+    configured: "???",
+    readOnlyScope: "???????????",
+    chooseServer: "?? {{name}} ????",
+    serverUis: "{{name}} ????",
     signInsTitle: "登录与结账",
     couldNotCheck: "无法检查",
     nothingSaved: "这里现在没有已保存的内容。",

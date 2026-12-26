@@ -150,7 +150,12 @@ function ConnectedToolsBrowser({
           <View style={styles.surface}>
             {watchReady ? (
               http.map((server) => (
-                <ServerButton key={server.name} name={server.name} select={setSelected} />
+                <ServerButton
+                  key={server.name}
+                  name={server.name}
+                  selected={server.name === selected}
+                  select={setSelected}
+                />
               ))
             ) : (
               <Text style={styles.text}>{t("connectionLists.registryConnecting")}</Text>
@@ -174,11 +179,25 @@ function ConnectedToolsBrowser({
     </SettingsSection>
   );
 }
-function ServerButton({ name, select }: { name: string; select(name: string): void }) {
+function ServerButton({
+  name,
+  selected,
+  select,
+}: {
+  name: string;
+  selected: boolean;
+  select(name: string): void;
+}) {
+  const { t } = useTranslation();
   const onPress = useCallback(() => select(name), [name, select]);
   return (
-    <Button variant="outline" onPress={onPress} accessibilityLabel={`Choose ${name} tool UIs`}>
-      {name} tool UIs
+    <Button
+      variant={selected ? "secondary" : "outline"}
+      onPress={onPress}
+      accessibilityLabel={t("connectionLists.chooseServer", { name })}
+      aria-pressed={selected}
+    >
+      {t("connectionLists.serverUis", { name })}
     </Button>
   );
 }

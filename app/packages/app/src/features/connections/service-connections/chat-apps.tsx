@@ -21,6 +21,7 @@ export function ChatAppsSection({ serverId }: { serverId: string | null }) {
   return (
     <SettingsSection
       title={t("serviceConnections.sections.chatApps")}
+      testID="chat-apps-section"
       heading={overview}
       subtitle={overview ? t("chatApps.onThisComputer") : undefined}
     >
