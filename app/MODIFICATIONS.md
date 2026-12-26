@@ -1517,6 +1517,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
+- `packages/app/src/projects/icon-cache-storage.web.ts`
 - `packages/app/src/projects/icons.test.ts`
 - `packages/app/src/projects/icons.ts`
 - `packages/app/src/projects/import-project-icon.test.ts`

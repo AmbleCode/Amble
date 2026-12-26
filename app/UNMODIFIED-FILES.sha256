@@ -1435,7 +1435,6 @@ fa6695048a57ad7d1093318996d5bab1292d02fab219bd3bfe0f95040d3f4093  app/packages/a
 a6e54db29efb76c5852415df9381da84c6daf3363c5a9bc493cdbed67339cddd  app/packages/app/src/projects/edit-form.ts
 a3383c0315c08cd40b9b04731ed6405a9a03da9edffbc016dcb9660682b2554b  app/packages/app/src/projects/host-projects.test.ts
 237c95e8b79517723f5c80a0b8725f81262ca72ecb387c8347d60e4cbc876147  app/packages/app/src/projects/icon-cache-storage.ts
-addd8222b9c2db83dca24c2b6bfbb96af034614ac3e0292574ed36cbeef7c890  app/packages/app/src/projects/icon-cache-storage.web.ts
 c51cc34f6f0c409e5285be5c0da90c8017135ce55185cae75728672144591393  app/packages/app/src/projects/icon-cache.test.ts
 1f25dbfb34319250b77cd9615a3086e463e85df3951ebdb915344e2bcd29abaa  app/packages/app/src/projects/icon-cache.ts
 265da1edb194d6bbbe1b3719eb8acf6c7f0f4f721aba89c6f96a8d9e6be0879f  app/packages/app/src/projects/icon-target.test.ts

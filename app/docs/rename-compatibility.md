@@ -1,0 +1,47 @@
+# 0.2.9 names: what was renamed and what stays
+
+The 0.2.9 rename must not break an install, a paired device, a plugin or a script that works with
+0.2.8. A name is renamed only when nothing outside the compiler can see it, or when the old name
+is still read. Everything else keeps its spelling.
+
+## Renamed
+
+| What                                                                                                   | How it stays compatible                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Functions, types, classes, constants and variables in the `app`, `server`, `cli` and `desktop` sources | `app/scripts/rename-internal-names.mjs` renames a name only when it is not a property, not part of any string, not written in a file the script leaves alone and not exported by the server package. |
+| Saved app data: `@paseo:*` and `@lyre:*` keys, now `@amble:*`                                          | `app/packages/app/src/storage/legacy-key-fallback.ts` copies the old value on the first read and leaves it in place. Removing a value removes both spellings.                                        |
+
+Downgrade: 0.2.8 opens with the values as they were at the upgrade. A change made in 0.2.9 is not
+written back to the old key. A change made in 0.2.8 after returning from 0.2.9 is not seen by 0.2.9
+for a key it had already copied.
+
+## Kept, unchanged from 0.2.8
+
+| Area                 | What stays                                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Wire                 | Handshake prologue, subprotocols, headers, message types, `paseo://` and `lyre://` links, relay bindings. The `protocol`, `relay` and `client` packages are not rewritten.                    |
+| Environment          | `AMBLE_*`, `LYRE_*` and `PASEO_*` are all read, including the password and allowed hosts. Agents and worktree scripts still receive all three.                                                |
+| Data home            | `~/.lyre-foundation` is used when it is the only one.                                                                                                                                         |
+| Plugins and projects | `paseo-plugin.json`, `@getpaseo/plugin`, `paseo.json`, `.paseo/`.                                                                                                                             |
+| History and git      | Saved tool names, stash names and refs.                                                                                                                                                       |
+| Command line         | The `amble`, `amble-foundation` and `paseo` commands.                                                                                                                                         |
+| Packages             | Workspace names stay `@getpaseo/*`. Publishing renames them to `@amblecode/*`, so no package depends on a scope Amble does not own.                                                           |
+| Other saved data     | Keys without the `@paseo:` or `@lyre:` prefix, secure storage entries, database names, browser partitions, the back-navigation history of an open tab, and the test-only `@paseo:e2e*` flags. |
+| Stores and signing   | Application, App Group and signing identifiers.                                                                                                                                               |
+| Licences             | Licence and attribution text.                                                                                                                                                                 |
+| File names           | Source files keep their names, so upstream changes still apply.                                                                                                                               |
+
+## Checks
+
+- `app/scripts/cross-version-check.mjs`: this build against the released 0.2.8 packages, both ways.
+- `app/scripts/rename-internal-names.test.mjs`: the rules for what may be renamed.
+- `app/packages/app/src/storage/legacy-key-at.test.ts`: every renamed storage key.
+
+## Running the rename
+
+```
+node app/scripts/rename-internal-names.mjs --write
+node scripts/check-change-notices.mjs --write
+```
+
+A second run changes nothing. Format and typecheck afterwards.

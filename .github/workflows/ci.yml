@@ -90,6 +90,15 @@ jobs:
           npm run build:app-deps
       - name: Format check
         run: npm run format:check
+      # The previous release, from npm, against the build above: both directions.
+      - name: Cross-version check against the previous release
+        run: |
+          set -euo pipefail
+          released="$RUNNER_TEMP/released"
+          npm install --prefix "$released" --no-audit --no-fund @amblecode/cli@0.2.8
+          node scripts/cross-version-check.mjs "$released"
+      - name: Internal rename script tests
+        run: node --test scripts/rename-internal-names.test.mjs
       - name: Packaged import check tests
         run: node --test ../scripts/lib/packaged-import-check.test.mjs
       # The tree carries a lint backlog that `npm run lint` reports in full. The gate is the
