@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { v4 as uuidv4 } from "uuid";
 
@@ -84,7 +85,8 @@ export class SherpaParakeetRealtimeTranscriptionSession
       // A final decode blocks the worker like a partial one: the next partial
       // waits a full interval (or a backed-off one) after it.
       this.nextPartialAt =
-        Date.now() + Math.max(this.minDecodeIntervalMs, (Date.now() - startedAt) * DECODE_BACKOFF_FACTOR);
+        Date.now() +
+        Math.max(this.minDecodeIntervalMs, (Date.now() - startedAt) * DECODE_BACKOFF_FACTOR);
       if (this.connected) {
         this.emit("transcript", { segmentId, transcript, isFinal: true });
       }

@@ -58,10 +58,10 @@ is off by default, and a stored config without the field reads as off, so a host
 it behaves exactly as before. The mode is kept while the switch is off. The setting does nothing
 unless computer use itself is on.
 
-| Mode           | What happens on a call whose `app` is Amble                                                                                                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mode           | What happens on a call whose `app` is Amble                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ask`          | Always ask. The owner sees an approval card for every call and the call runs only after Allow. An Allow covers that one call and adds nothing to the allowlist. |
-| `allowed_apps` | Allowed apps. Amble is controlled with no per-call prompt while it is on the allowlist. Unlisted, it is any other unlisted app and the normal request applies. |
+| `allowed_apps` | Allowed apps. Amble is controlled with no per-call prompt while it is on the allowlist. Unlisted, it is any other unlisted app and the normal request applies.  |
 
 In `ask` mode `desktop_request_app_access` for Amble answers `ask_each_time`: a list entry would
 change nothing, so the agent just makes its call and waits. Switching the mode or the switch off while
@@ -97,7 +97,7 @@ cannot be told from the person's own. Three things hold even with the switch on:
    answer, and again right before the helper action begins (after the Windows process lookup), so an
    approval is resolved before the call runs, never during it.
 2. **No widening while an agent acts on Amble.** `POST /api/computer-use` refuses with `409
-   COMPUTER_USE_AMBLE_CONTROL_ACTIVE` any write that would widen Amble control (switch off to on,
+COMPUTER_USE_AMBLE_CONTROL_ACTIVE` any write that would widen Amble control (switch off to on,
    `ask` to `allowed_apps`, the Bots switch off to on, or Amble newly listed in `allowed_apps`) while an agent is acting on Amble
    or did so in the last 60 seconds (`control.ts`). The same refusal covers switching a Bot on and
    switching agent remote-desktop control on. Narrowing is always allowed, and Stop ends the window.

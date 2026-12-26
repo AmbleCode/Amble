@@ -427,9 +427,9 @@ test("reconnect lives in the footer, explains its scope and does not rebuild the
         <NativePreviewFooter state="disconnected" status="PREVIEW_ACCESS_DENIED" retry={retry} />,
       ),
     );
-    await expect.element(page.getByTestId("simulator-status")).toHaveTextContent(
-      "Preview disconnected",
-    );
+    await expect
+      .element(page.getByTestId("simulator-status"))
+      .toHaveTextContent("Preview disconnected");
     await expect.element(page.getByText("PREVIEW_ACCESS_DENIED")).toBeInTheDocument();
     await page.getByRole("button", { name: "Retry simulator preview" }).hover();
     await expect
@@ -498,9 +498,7 @@ test("build issues, timeline and console are icons in the top bar that open one 
       .element(page.getByRole("button", { name: "Build issues (2)" }))
       .toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Build timeline" })).toBeInTheDocument();
-    await expect
-      .element(page.getByRole("button", { name: "App console" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "App console" })).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Build issues (2)" }).click();
     expect(toggle).toHaveBeenCalledWith("issues");
   } finally {

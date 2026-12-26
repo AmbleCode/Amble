@@ -9432,7 +9432,8 @@ export const zhCNRepositoryPorted = {
         stashDateUnavailable: "日期不可用",
         stashListedIndex: "当前列为贮藏（stash）{{index}}",
         stashNotListed: "此对象目前不在贮藏（stash）列表中。",
-        stashAmbiguousMembership: "此对象有多个贮藏（stash）条目。执行操作前，请明确选择一个列表条目。",
+        stashAmbiguousMembership:
+          "此对象有多个贮藏（stash）条目。执行操作前，请明确选择一个列表条目。",
         stashAbsentUntracked: "此贮藏（stash）没有未跟踪文件的组成部分。",
         stashComponentEmpty: "此贮藏（stash）组成部分没有文件更改。",
         stashRecoverReference: "恢复贮藏（stash）引用",
@@ -9460,7 +9461,8 @@ export const zhCNRepositoryPorted = {
         stashCursorInvalid: "此页的游标已失效。请开始新扫描。",
         stashCandidateIneligible: "此候选项不符合当前扫描的恢复条件。请查看新扫描。",
         stashRecoveryUnknown: "恢复结果未知。重试前，请刷新并检查贮藏（stash）的列表状态。",
-        stashProjectionUnavailable: "无法安全显示当前贮藏（stash）条目。继续前，请刷新并查看明确的条目。",
+        stashProjectionUnavailable:
+          "无法安全显示当前贮藏（stash）条目。继续前，请刷新并查看明确的条目。",
         stashCandidatesOnPage_zero: "此页有 {{count}} 个恢复候选项",
         stashCandidatesOnPage_one: "此页有 {{count}} 个恢复候选项",
         stashCandidatesOnPage_two: "此页有 {{count}} 个恢复候选项",

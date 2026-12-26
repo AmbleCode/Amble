@@ -498,7 +498,7 @@ describe("translation resources", () => {
         "watchCompanion.title",
         "workspaceSwitcher.hints.cycleKey",
         "worktreeDirectory.placeholder",
-].sort(),
+      ].sort(),
     );
   });
 

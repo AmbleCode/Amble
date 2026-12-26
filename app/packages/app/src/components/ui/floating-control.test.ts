@@ -34,16 +34,22 @@ describe("floating island chrome", () => {
     expect(schemes).toEqual(new Set(["light", "dark"]));
   });
 
-  it.each(themes)("%s: the hairline takes the fill's colour, so no seam shows on any edge", (_name, theme) => {
-    const chrome = floatingChrome(theme);
-    expect(chrome.borderColor).toBe(chrome.backgroundColor);
-    // An opaque fill: a translucent one would let the page show through as a lighter hairline.
-    expect(chrome.backgroundColor).toMatch(/^#[0-9a-f]{6}$/i);
-  });
+  it.each(themes)(
+    "%s: the hairline takes the fill's colour, so no seam shows on any edge",
+    (_name, theme) => {
+      const chrome = floatingChrome(theme);
+      expect(chrome.borderColor).toBe(chrome.backgroundColor);
+      // An opaque fill: a translucent one would let the page show through as a lighter hairline.
+      expect(chrome.backgroundColor).toMatch(/^#[0-9a-f]{6}$/i);
+    },
+  );
 
-  it.each(themes)("%s: the lift under an island is a dark shadow, never a light rim", (_name, theme) => {
-    const { shadowColor } = theme.shadow.md;
-    const alpha = shadowColor.match(/^rgba\(0,\s*0,\s*0,\s*[\d.]+\)$/);
-    expect(alpha, `shadow.md colour ${shadowColor}`).not.toBeNull();
-  });
+  it.each(themes)(
+    "%s: the lift under an island is a dark shadow, never a light rim",
+    (_name, theme) => {
+      const { shadowColor } = theme.shadow.md;
+      const alpha = shadowColor.match(/^rgba\(0,\s*0,\s*0,\s*[\d.]+\)$/);
+      expect(alpha, `shadow.md colour ${shadowColor}`).not.toBeNull();
+    },
+  );
 });

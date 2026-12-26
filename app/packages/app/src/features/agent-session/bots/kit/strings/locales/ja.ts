@@ -666,7 +666,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "主な選択肢を比較し、出典を示してください。",
   "What is the evidence for this claim?": "この主張の根拠は何ですか？",
   "Get to know me first": "まず私のことを知ってもらう",
-  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Bot は最初にいくつか質問します。手伝う内容、話し方、あなたの名前とタイムゾーンです。",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "Bot は最初にいくつか質問します。手伝う内容、話し方、あなたの名前とタイムゾーンです。",
   "Change template": "テンプレートを変更",
   "Start from scratch": "ゼロから始める",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

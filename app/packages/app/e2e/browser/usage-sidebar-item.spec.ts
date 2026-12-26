@@ -57,7 +57,10 @@ import {
   usageReportsWithBalances,
 } from "../support/helpers/usage-sidebar-item";
 import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
-import { hideSidebarComputerStats, seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-settings";
+import {
+  hideSidebarComputerStats,
+  seedSidebarFooterPreferences,
+} from "../support/helpers/sidebar-nav-settings";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
