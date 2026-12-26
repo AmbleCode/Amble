@@ -21,7 +21,8 @@ export type LocalSpeechModelInstallState =
   | { status: "not_installed" }
   | { status: "downloading"; receivedBytes: number; totalBytes: number }
   | { status: "extracting" }
-  | { status: "failed"; error: string };
+  // replaceable: installed files failed verification and a verified copy can take their place.
+  | { status: "failed"; error: string; replaceable?: boolean };
 
 export interface LocalSpeechModelEntry {
   spec: LocalSpeechModelSpec;
@@ -75,7 +76,10 @@ export class LocalSpeechModelLibrary {
     );
   }
 
-  download(modelId: LocalSpeechModelId): Promise<void> {
+  download(
+    modelId: LocalSpeechModelId,
+    options: { replaceRetained?: boolean } = {},
+  ): Promise<void> {
     const existing = this.inFlight.get(modelId);
     if (existing) {
       return existing.promise;
@@ -101,6 +105,7 @@ export class LocalSpeechModelLibrary {
       logger: this.logger,
       signal: this.abortController.signal,
       onProgress: progress,
+      replaceRetained: options.replaceRetained,
     })
       .catch((error: unknown) => {
         this.failures.set(modelId, error instanceof Error ? error.message : String(error));
@@ -146,8 +151,10 @@ export class LocalSpeechModelLibrary {
     if (inFlight) return inFlight.state;
     const readiness = await getLocalSpeechModelReadiness(this.modelsDir, modelId);
     if (readiness.status === "ready") return { status: "installed" };
-    if (readiness.status === "invalid") return { status: "failed", error: readiness.error };
     const failure = this.failures.get(modelId);
+    if (readiness.status === "invalid")
+      // A failed replacement says why; otherwise report what is wrong with the installed files.
+      return { status: "failed", error: failure ?? readiness.error, replaceable: true };
     return failure ? { status: "failed", error: failure } : { status: "not_installed" };
   }
 }

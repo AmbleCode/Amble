@@ -3188,6 +3188,10 @@ export const es: TranslationResources = {
         deleteMessage: "Esto libera {{size}}. Puedes volver a descargarlo más tarde.",
         languages: "Idiomas de {{label}}",
         moreLanguages: "{{languages}} y {{count}} más",
+        replace: "Descargar una copia verificada",
+        replaceTitle: "¿Reemplazar {{label}}?",
+        replaceMessage:
+          "Amble descarga una copia nueva ({{size}}) y la comprueba. Los archivos instalados ahora se conservan en una carpeta aparte; no se borran.",
       },
     },
     general: {

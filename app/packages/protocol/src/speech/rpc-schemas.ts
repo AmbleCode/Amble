@@ -156,6 +156,8 @@ export const LocalSpeechModelSchema = z
     receivedBytes: z.number().optional(),
     totalBytes: z.number().optional(),
     error: z.string().optional(),
+    // Installed files failed verification; a download with `replaceRetained` sets them aside.
+    replaceable: z.boolean().optional(),
   })
   .passthrough();
 
@@ -170,6 +172,8 @@ export const SpeechLocalModelsDownloadRequestSchema = z.object({
   type: z.literal("speech.local_models.download.request"),
   requestId: z.string(),
   modelId: z.string(),
+  // Replace installed files that failed verification, keeping them beside the new copy.
+  replaceRetained: z.boolean().optional(),
 });
 
 export const SpeechLocalModelsDeleteRequestSchema = z.object({

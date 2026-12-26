@@ -3156,6 +3156,10 @@ export const ja: TranslationResources = {
         deleteMessage: "{{size}} が解放されます。後で再ダウンロードできます。",
         languages: "{{label}} の対応言語",
         moreLanguages: "{{languages}} ほか {{count}} 言語",
+        replace: "検証済みのコピーをダウンロード",
+        replaceTitle: "{{label}} を置き換えますか？",
+        replaceMessage:
+          "Amble は新しいコピー（{{size}}）をダウンロードして確認します。現在インストールされているファイルは削除せず、別のフォルダーに残します。",
       },
     },
     general: {

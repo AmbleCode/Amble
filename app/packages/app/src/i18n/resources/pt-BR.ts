@@ -3171,6 +3171,10 @@ export const ptBR: TranslationResources = {
         deleteMessage: "Isso libera {{size}}. Você pode baixá-lo de novo depois.",
         languages: "Idiomas do {{label}}",
         moreLanguages: "{{languages}} e mais {{count}}",
+        replace: "Baixar uma cópia verificada",
+        replaceTitle: "Substituir {{label}}?",
+        replaceMessage:
+          "O Amble baixa uma nova cópia ({{size}}) e a verifica. Os arquivos instalados agora são mantidos em uma pasta separada, sem serem excluídos.",
       },
     },
     general: {

@@ -3285,6 +3285,10 @@ export const en = {
         deleteMessage: "This frees {{size}}. You can download it again later.",
         languages: "{{label}} languages",
         moreLanguages: "{{languages}} and {{count}} more",
+        replace: "Download a verified copy",
+        replaceTitle: "Replace {{label}}?",
+        replaceMessage:
+          "Amble downloads a new copy ({{size}}) and checks it. The files installed now are kept in a separate folder, not deleted.",
       },
     },
     general: {
