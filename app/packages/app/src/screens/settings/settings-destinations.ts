@@ -15,7 +15,7 @@ export type SettingsSectionSlug =
   | "layout"
   | "pair-device"
   | "dev-validation";
-export type HostSectionSlug = PaseoHostSectionSlug | "permissions" | "orchestration";
+export type HostSectionSlug = PaseoHostSectionSlug | "orchestration";
 
 /** Presentation gates only; the host remains the authorization boundary. */
 export const SETTINGS_ACTION_PERMISSIONS = {
@@ -51,10 +51,11 @@ export const HOST_SETTINGS_ACTIONS = {
   daemon: "computerRecovery",
   "service-connections": "hostAdministration",
   performance: "hostAdministration",
-  permissions: "hostAdministration",
+  // Each row gates itself; a viewer without administration keeps the read-only rows.
+  permissions: "computerRecovery",
   devices: "computerRecovery",
   projects: "projects",
-  workspaces: "hostAdministration",
+  workspaces: "projects",
   ai: "hostAdministration",
   tools: "hostAdministration",
   orchestration: "hostAdministration",

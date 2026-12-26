@@ -1,6 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentLimitRow } from "@/features/queueing/agent-limit/settings-row";
 import { MonthlySpendLimitRow } from "@/features/work-tracking/reply-costs/spend-limit-row";
+import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
+import { AutoRestartSection } from "@/features/routing/auto-restart";
+import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import ArrowDown from "lucide-react-native/icons/arrow-down";
 import ArrowUp from "lucide-react-native/icons/arrow-up";
 import ArrowUpToLine from "lucide-react-native/icons/arrow-up-to-line";
@@ -34,7 +37,6 @@ import {
 } from "@/components/settings";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
-import { AgentSkillsSection } from "@/agent-skills";
 import { Alert as InlineAlert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
@@ -60,11 +62,7 @@ import {
   useHostRuntimeSnapshot,
   useHosts,
 } from "@/runtime/host-runtime";
-import { HostOptionsCard } from "./host-options-card";
 import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
-import { HostPermissionOptionsCard } from "./host-permission-options";
-import { ToolApprovalRulesSettingsSection } from "@/features/safety/tool-approval-rules";
-import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
 import {
@@ -87,9 +85,6 @@ import type { Theme } from "@/styles/theme";
 import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
-import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
-import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
-import { WorktreeRetentionSection } from "@/features/workspaces/worktree-retention/settings-section";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
 
 const ThemedRestart = withUnistyles(RotateCw);
@@ -346,7 +341,6 @@ export function HostToolsPage({ serverId }: { serverId: string }) {
           <Text style={styles.emptyText}>{t("settings.host.agents.unavailable")}</Text>
         </View>
       )}
-      <AgentSkillsSection serverId={serverId} />
     </View>
   );
 }
@@ -388,31 +382,6 @@ export function HostAgentProfilesPage({
  * The Workspaces settings a project list does not own. Metadata generation is a host model
  * setting, so it mounts once on Tools & prompts (Amble Tools) and is not repeated here.
  */
-export function HostWorkspacesPage({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const host = useHostProfile(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
-
-  if (!host) {
-    return <HostNotFound />;
-  }
-
-  return (
-    <View>
-      <HostConnectionError serverId={serverId} />
-      {isConnected ? (
-        <SettingsSection title={t("settings.hostSections.workspaces")}>
-          <AutoArchiveMergedWorkspacesCard serverId={serverId} />
-        </SettingsSection>
-      ) : (
-        <View style={[settingsStyles.card, styles.emptyCard]}>
-          <Text style={styles.emptyText}>{t("settings.host.workspaces.unavailable")}</Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
 /**
  * Agent software tab of AI & agents. It also owns the former Agents page's unique settings
  * (restart recovery, idle cleanup, profiles); tool, browser and skill switches live in Amble Tools
@@ -432,6 +401,7 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
         {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
       </AgentSoftwareSection>
       <ProviderUpdatesSettingsSection serverId={serverId} />
+      <AgUiProvidersSection serverId={serverId} />
     </View>
   );
 }
@@ -475,6 +445,22 @@ export function HostRoutingPage({ serverId }: { serverId: string }) {
   );
 }
 
+function HostLimitsSection({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const { config } = useDaemonConfig(serverId);
+  return (
+    <SettingsSection title={t("settingsTabs.limits")}>
+      {config?.monthlyApiLimitUsd !== undefined ? (
+        <SettingsCard>
+          <MonthlySpendLimitRow serverId={serverId} />
+        </SettingsCard>
+      ) : null}
+      <AutoRestartSection serverId={serverId} />
+      <ContextHandoffSettings serverId={serverId} />
+    </SettingsSection>
+  );
+}
+
 export function HostUsagePage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
 
@@ -485,33 +471,20 @@ export function HostUsagePage({ serverId }: { serverId: string }) {
   return (
     <View>
       <HostUsageSection serverId={serverId} />
+      <HostLimitsSection serverId={serverId} />
     </View>
   );
 }
 
-function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
+export function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supportsResume = useHostFeature(serverId, "resumeOnStartupSetting");
   const supportsIdleCleanup = useHostFeature(serverId, "idleRuntimeCleanupSetting");
   const { config } = useDaemonConfig(serverId);
 
-  const supportsCodeSafety = config?.codeWarnings !== undefined;
   const supportsAgentLimit = typeof config?.maxRunningAgents === "number";
-  const supportsWorktreeDirectory = typeof config?.worktreeDirectory === "string";
-  const supportsMonthlyLimit = config?.monthlyApiLimitUsd !== undefined;
-  if (
-    !isConnected ||
-    !config ||
-    !(
-      supportsResume ||
-      supportsIdleCleanup ||
-      supportsCodeSafety ||
-      supportsAgentLimit ||
-      supportsWorktreeDirectory ||
-      supportsMonthlyLimit
-    )
-  ) {
+  if (!isConnected || !config || !(supportsResume || supportsIdleCleanup || supportsAgentLimit)) {
     return null;
   }
 
@@ -521,9 +494,6 @@ function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
         {supportsResume ? <RestartRecoveryRow serverId={serverId} /> : null}
         <AgentLimitRow serverId={serverId} />
         {supportsIdleCleanup ? <IdleRuntimeCleanupRow serverId={serverId} /> : null}
-        {supportsCodeSafety ? <CodeSafetyWarningsRow serverId={serverId} /> : null}
-        {supportsWorktreeDirectory ? <WorktreeDirectoryRow serverId={serverId} /> : null}
-        {supportsMonthlyLimit ? <MonthlySpendLimitRow serverId={serverId} /> : null}
       </SettingsCard>
     </SettingsSection>
   );
@@ -545,14 +515,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostWakeSection key={host.serverId} host={host} />
       <PublicLinkMigrationNotice serverId={serverId} />
 
-      <HostOptionsCard serverId={serverId} />
-
-      <HostPermissionOptionsCard serverId={serverId} />
-
-      <ToolApprovalRulesSettingsSection serverId={serverId} />
-
-      <AgentProtectionsSettingsSection serverId={serverId} />
-
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 
       {!isLocalDaemon ? (
@@ -560,9 +522,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
           <UpdateDaemonCard key={host.serverId} host={host} />
         </SettingsBlock>
       ) : null}
-
-      <HostAgentRuntimeSection serverId={serverId} />
-      <WorktreeRetentionSection serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <RestartDaemonCard host={host} />
@@ -908,43 +867,6 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
           />
         </View>
       ) : null}
-    </SettingsCard>
-  );
-}
-
-function AutoArchiveMergedWorkspacesCard({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const isConnected = useHostRuntimeIsConnected(serverId);
-  const { config, patchConfig } = useDaemonConfig(serverId);
-
-  const handleValueChange = useCallback(
-    (next: boolean) => {
-      void patchConfig({ autoArchiveAfterMerge: next }).catch((error) => {
-        console.error("[HostPage] Failed to update auto-archive after merge", error);
-        Alert.alert(
-          "Unable to update workspaces",
-          error instanceof Error ? error.message : String(error),
-        );
-      });
-    },
-    [patchConfig],
-  );
-
-  if (!isConnected) return null;
-
-  return (
-    <SettingsCard testID="host-page-auto-archive-merged-workspaces-card">
-      <SettingsRow
-        label={t("settings.host.workspaces.archiveAfterMerge.label")}
-        hint={t("settings.host.workspaces.archiveAfterMerge.description")}
-      >
-        <Switch
-          value={config?.autoArchiveAfterMerge === true}
-          onValueChange={handleValueChange}
-          accessibilityLabel={t("settings.host.workspaces.archiveAfterMerge.label")}
-          testID="host-page-auto-archive-merged-workspaces-switch"
-        />
-      </SettingsRow>
     </SettingsCard>
   );
 }

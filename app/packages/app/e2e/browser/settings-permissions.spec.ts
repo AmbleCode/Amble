@@ -52,19 +52,18 @@ for (const width of [1280, 390]) {
       path: testInfo.outputPath(`overview-${width}.png`),
       fullPage: true,
     });
-    const permissions = buildSettingsHostSectionRoute(serverId, "daemon");
-    await page.goto(permissions);
+    await page.goto(buildSettingsHostSectionRoute(serverId, "daemon"));
     await expect(page.getByTestId("host-page-identity")).toBeVisible();
+    await expect(page.getByTestId("host-options-settings")).toHaveCount(0);
+    const permissions = buildSettingsHostSectionRoute(serverId, "permissions");
+    await page.goto(permissions);
     await expect(page.getByTestId("host-permissions-open")).toHaveCount(0);
     await expect(page.getByTestId("autoContextHandoff-switch")).toHaveCount(0);
-    // The computer's own switches are on this page; the sharing permissions are in Tools & prompts.
+    // The computer's switches and the sharing permissions are both on the Permissions tab.
     await expect(page.getByTestId("host-options-settings")).toBeVisible();
     for (const capability of [
       "desktop",
       "desktopControl",
-      "models",
-      "files",
-      "orchestration",
       "shareApp",
       "publish",
     ]) {
@@ -73,7 +72,6 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
     await expect(page.getByTestId("pair-device-add")).toHaveCount(0);
 
-    await page.goto(buildSettingsHostSectionRoute(serverId, "amble-tools"));
     for (const capability of ["models", "orchestration", "files"]) {
       await expect(page.getByTestId(`host-remote-access-enabled-${capability}`)).toBeVisible();
     }
@@ -113,7 +111,7 @@ for (const width of [1280, 390]) {
     // The page the link was pressed on stays mounted, hidden, underneath the one it opens.
     if (width > 600) {
       await expect(page.getByTestId("page-title").filter({ visible: true })).toHaveText(
-        "Tools & prompts",
+        "Permissions",
       );
     }
     await expect(
@@ -128,7 +126,7 @@ for (const width of [1280, 390]) {
       await expect(
         page
           .getByTestId("settings-sidebar")
-          .getByRole("button", { name: "Tools & prompts", exact: true }),
+          .getByRole("button", { name: "Permissions", exact: true }),
       ).toBeVisible();
       await expect(
         page.getByTestId("settings-sidebar").getByRole("button", { name: "Devices", exact: true }),
@@ -196,13 +194,13 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("Network settings saved.", { exact: true })).toBeVisible();
 
     if (width > 600) {
-      await page.getByTestId("settings-host-section-tools").click();
+      await page.getByTestId("settings-host-section-permissions").click();
     } else {
       await goBackInSettings(page);
-      if (!(await page.getByTestId("settings-host-section-tools").isVisible())) {
+      if (!(await page.getByTestId("settings-host-section-permissions").isVisible())) {
         await page.getByTestId("settings-scope-computer").click();
       }
-      await page.getByTestId("settings-host-section-tools").click();
+      await page.getByTestId("settings-host-section-permissions").click();
     }
     await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);

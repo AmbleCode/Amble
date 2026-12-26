@@ -18,9 +18,6 @@ const fixture = vi.hoisted(() => ({
   mode: "dark" as "dark" | "light",
   connected: true,
   localServerId: "my-computer",
-  saved: false,
-  patchConfig: vi.fn(async (_patch: { autoArchiveAfterMerge: boolean }) => {}),
-  scrollToSection: vi.fn(() => true),
   pickFiles: vi.fn(),
   setProjectIcon: vi.fn(async () => {}),
   toast: { show: vi.fn(), error: vi.fn() },
@@ -94,12 +91,6 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
   useHosts: () => [{ serverId: "host" }],
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
-  useDaemonConfig: () => ({
-    config: { autoArchiveAfterMerge: fixture.saved },
-    patchConfig: fixture.patchConfig,
-  }),
-}));
 vi.mock("react-native-unistyles", async () => {
   const ReactModule = await import("react");
   const palettes = await import("@/styles/theme");
@@ -127,14 +118,11 @@ afterEach(() => {
   cleanup();
   document.body.style.backgroundColor = "";
   document.body.style.padding = "";
-  fixture.patchConfig.mockClear();
-  fixture.scrollToSection.mockClear();
   fixture.connected = true;
   fixture.localServerId = "my-computer";
-  fixture.saved = false;
 });
 
-const scrollController = { scrollToSection: fixture.scrollToSection };
+const scrollController = { scrollToSection: () => true };
 
 test.each([390, 1280])(
   "Developer Projects retains the list without host controls or a row menu at %ipx",
@@ -176,7 +164,7 @@ test("Projects displays the icon chosen for a project on this computer", async (
   expect(fixture.setProjectIcon).not.toHaveBeenCalled();
 });
 
-test.each([1280, 320])("Projects and Workspaces fit at %ipx in both themes", async (width) => {
+test.each([1280, 320])("Projects fits at %ipx in both themes", async (width) => {
   await page.viewport(width, 900);
   for (const mode of ["dark", "light"] as const) {
     const container = document.createElement("div");
@@ -188,56 +176,14 @@ test.each([1280, 320])("Projects and Workspaces fit at %ipx in both themes", asy
       fixture.mode = mode;
       container.style.backgroundColor =
         mode === "dark" ? darkTheme.colors.surface0 : lightTheme.colors.surface0;
-      const view = render(
-        <SettingsScrollProvider value={scrollController}>
-          <ProjectsScreen canManageHost serverId="host" />
-        </SettingsScrollProvider>,
-        { container, wrapper: QueryWrapper },
-      );
-      const section = await waitFor(() => view.getByTestId("settings-projects-workspaces"));
-      expect(document.activeElement).not.toBe(section);
-      expect(getComputedStyle(section).outlineWidth).toBe("0px");
+      const view = render(<ProjectsScreen canManageHost serverId="host" />, {
+        container,
+        wrapper: QueryWrapper,
+      });
+      await waitFor(() => view.getByTestId("projects-list"));
+      // Workspaces settings have their own tab; the project list is the whole page.
+      expect(view.queryByTestId("host-page-auto-archive-merged-workspaces-switch")).toBeNull();
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
-      const listBounds = view.getByTestId("projects-list").getBoundingClientRect();
-      expect(section.getBoundingClientRect().top - listBounds.bottom).toBeGreaterThanOrEqual(24);
-      expect(section.textContent).toContain("Workspaces");
-      expect(section.textContent).toContain("Archive merged PR workspaces");
-      await page.screenshot({
-        path: `../../../.vitest-screenshots/projects-workspaces-${mode}-${width}.png`,
-        fullPage: false,
-      });
-      view.rerender(
-        <SettingsScrollProvider value={scrollController}>
-          <ProjectsScreen canManageHost serverId="host" revealWorkspaces />
-        </SettingsScrollProvider>,
-      );
-      await waitFor(() => expect(document.activeElement).toBe(section));
-      expect(fixture.scrollToSection).toHaveBeenCalledWith("workspaces", expect.any(Number));
-      await waitFor(() => expect(getComputedStyle(section).outlineWidth).toBe("2px"));
-      await page.screenshot({
-        path: `../../../.vitest-screenshots/projects-workspaces-focused-${mode}-${width}.png`,
-        fullPage: false,
-      });
-      fireEvent.pointerDown(section);
-      await waitFor(() => expect(getComputedStyle(section).outlineWidth).toBe("0px"));
-      if (mode === "dark") {
-        fireEvent.click(view.getByTestId("host-page-auto-archive-merged-workspaces-switch"));
-        expect(fixture.patchConfig).toHaveBeenCalledWith({ autoArchiveAfterMerge: true });
-        view.rerender(
-          <SettingsScrollProvider value={scrollController}>
-            <ProjectsScreen canManageHost serverId="host" />
-          </SettingsScrollProvider>,
-        );
-        const callsBeforeReturn = fixture.scrollToSection.mock.calls.length;
-        view.rerender(
-          <SettingsScrollProvider value={scrollController}>
-            <ProjectsScreen canManageHost serverId="host" revealWorkspaces />
-          </SettingsScrollProvider>,
-        );
-        await waitFor(() =>
-          expect(fixture.scrollToSection.mock.calls.length).toBeGreaterThan(callsBeforeReturn),
-        );
-      }
       view.unmount();
     } finally {
       container.remove();

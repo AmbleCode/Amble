@@ -31,6 +31,7 @@ import Layers from "lucide-react-native/icons/layers";
 import Laptop from "lucide-react-native/icons/laptop";
 import Sparkles from "lucide-react-native/icons/sparkles";
 import Watch from "lucide-react-native/icons/watch";
+import ShieldCheck from "lucide-react-native/icons/shield-check";
 import BotMessageSquare from "lucide-react-native/icons/bot-message-square";
 import Cable from "lucide-react-native/icons/cable";
 import type { HostSectionSlug, SettingsSectionSlug } from "@/utils/host-routes";
@@ -139,6 +140,7 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "containers", labelKey: "settings.hostSections.containers", icon: Container },
   { id: "experiments", labelKey: "settings.aiAgents.tabs.experiments", icon: FlaskConical },
   { id: "integrations", labelKey: "settings.hostSections.connections", icon: Network },
+  { id: "permissions", labelKey: "settings.sections.permissions", icon: ShieldCheck },
   { id: "performance", labelKey: "settings.hostSections.performance", icon: Gauge },
   { id: "remote-desktop", labelKey: "workspace.tabs.fallback.remoteDesktop", icon: Monitor },
   { id: "devices", labelKey: "devices.title", icon: Smartphone },

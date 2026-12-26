@@ -64,7 +64,18 @@ function normalizeLegacyReveal(request: SettingsRevealRequest): SettingsRevealRe
   ) {
     return { ...request, section: "mcp" };
   }
+  // Permission rows moved from Tools & prompts and Daemon to their own tab.
+  if (request.kind === "host-section" && isMovedPermissionRow(request)) {
+    return { ...request, section: "permissions" };
+  }
   return request;
+}
+
+function isMovedPermissionRow({ section, anchor }: SettingsRevealRequest): boolean {
+  if (section === "tools" || section === "amble-tools") {
+    return anchor?.startsWith("host-remote-access-") ?? false;
+  }
+  return section === "daemon" && anchor === "host-wake-setup-toggle";
 }
 
 export function requestSettingsReveal(request: SettingsRevealRequest): SettingsRevealIntent {

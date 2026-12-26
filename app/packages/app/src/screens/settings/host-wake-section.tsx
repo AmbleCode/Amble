@@ -18,10 +18,10 @@ export function HostWakeSection({ host }: { host: HostProfile }) {
     requestSettingsReveal({
       kind: "host-section",
       serverId: host.serverId,
-      section: "daemon",
+      section: "permissions",
       anchor: "host-options-settings",
     });
-    router.push(buildSettingsHostSectionRoute(host.serverId, "daemon"));
+    router.push(buildSettingsHostSectionRoute(host.serverId, "permissions"));
   }, [host.serverId]);
   return (
     <HostWakeCard

@@ -269,7 +269,7 @@ describe("host settings section slugs", () => {
     expect(normalizeHostSectionSlug("pair-device")).toBe("devices");
     expect(normalizeHostSectionSlug("agents")).toBe("tools");
     expect(normalizeHostSectionSlug("orchestration")).toBe("tools");
-    expect(normalizeHostSectionSlug("metadata")).toBe("tools");
+    expect(normalizeHostSectionSlug("metadata")).toBe("workspaces");
     expect(normalizeHostSectionSlug("host")).toBe("daemon");
   });
 });

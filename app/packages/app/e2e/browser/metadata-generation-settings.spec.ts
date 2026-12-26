@@ -6,7 +6,7 @@ import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspac
 import { expectSettingsHeader, openHostSection } from "../support/helpers/settings";
 
 async function enterMetadataOwner(page: Page) {
-  // The metadata settings are the last part of Tools & prompts.
+  // The metadata settings are the last part of Workspaces.
   await expect(page.getByTestId("metadata-generation-settings-info")).toBeVisible({
     timeout: 30_000,
   });
@@ -16,8 +16,8 @@ async function openMetadataGenerationSettings(page: Page) {
   const serverId = getServerId();
   await gotoAppShell(page);
   await openSettings(page);
-  await openHostSection(page, serverId, "tools");
-  await expectSettingsHeader(page, "Tools & prompts");
+  await openHostSection(page, serverId, "workspaces");
+  await expectSettingsHeader(page, "Workspaces");
   await enterMetadataOwner(page);
 }
 

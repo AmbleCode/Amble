@@ -1,5 +1,24 @@
 # Settings navigation
 
+## Permissions and Workspaces tabs (0.2.9)
+
+This section replaces the placement statements below where they differ.
+
+- **Permissions** (`permissions-page.tsx`): the permission switches and wake, code safety warnings,
+  tool approval rules, agent protections, what agents may control (computer use, remote desktop,
+  work on this computer) and access from other computers.
+- **Workspaces** (`workspaces-page.tsx`): archive after merge, worktree folder and retention,
+  cleanup of subagents, scratch files and artifacts, and Metadata generation. Projects lists
+  projects only.
+- **Daemon** keeps status, wake, the built-in daemon, updates and restart. Resume on startup, the
+  agent limit and idle cleanup are on **Performance**.
+- **AI & agents** owns skills (Skills tab), AG-UI providers (Providers tab) and the usage limits
+  (Usage tab). **Tools & prompts** keeps instructions, the Amble tools switch and sandboxed tools.
+- Switches of the desktop app are under **General**; the real browser profile and token speed are
+  under **Chat & panes**; Bot cost history is on the **Bots** page.
+- Old links keep working: `metadata` opens Workspaces, and `normalizeLegacyReveal` sends moved
+  permission rows to Permissions.
+
 ## Grouping and duplicate cleanup (2026-12-18)
 
 - **One destination catalog.** `settings-catalog.ts` owns the app and computer row labels, icons

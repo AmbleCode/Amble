@@ -18,7 +18,6 @@ import { SettingsCard, SettingsRow, SettingsSelect } from "@/components/settings
 import { FormTextInput } from "@/components/ui/form-field";
 import { ThemePicker } from "@/appearance/theme-picker";
 import { AppBackgroundSection } from "@/features/navigation/app-background/section";
-import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
 
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
@@ -589,7 +588,6 @@ export function AppearanceSection() {
             value={settings.composerPillsPosition}
             onChange={handlePillsPositionChange}
           />
-          <AgentTelemetrySetting />
         </SettingsCard>
       </SettingsSection>
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
