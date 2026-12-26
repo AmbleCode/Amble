@@ -430,3 +430,63 @@ test.each([
     runtime.location = null;
   }
 });
+
+test("a tab saved on another device opens the Bot's screen instead of failing", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  runtime.location = null;
+  runtime.clients.clear();
+  runtime.clients.set("host-a", {
+    getLastServerInfoMessage: () => ({ features: { botLiveBrowser: true } }),
+    fetchWorkspaces: async () => directory("host-a", "Main PC"),
+    getDesktopStatus: async () => ({ availability: { available: false } }),
+    listStreamApps: async () => ({ sources: [] }),
+  });
+  const dot: Dot = {
+    id: "specialist",
+    name: "Specialist",
+    instructions: "",
+    spaceId: null,
+    computerBinding: {
+      ...bindingFor("host-a"),
+      source: { kind: "device-browser", browserId: "tab-on-main-pc" },
+    },
+  };
+  const openCompanion = vi.fn();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsComputerSettings
+          dot={dot}
+          getDot={() => dot}
+          chats={noChats}
+          getChats={getNoChats}
+          save={async () => undefined}
+          onChange={() => undefined}
+          onClose={() => undefined}
+          onOpenCompanion={openCompanion}
+        />,
+      ),
+    );
+    const open = page.getByRole("button", { name: "Open the Bot’s screen" });
+    await expect.element(open).toBeEnabled();
+    expect(container.textContent).toContain("Not open on this device");
+    expect(container.textContent).not.toContain("Browser unavailable");
+    const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
+    if (shots) {
+      await page.viewport(420, 900);
+      await page.screenshot({ path: `${shots}/takeover-settings-other-device.png` });
+    }
+    await open.click();
+    await expect.poll(() => openCompanion.mock.calls.length).toBe(1);
+    expect(openCompanion).toHaveBeenCalledWith({ kind: "computer", tab: "screen" });
+    expect(document.querySelector('[role="alert"]')).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    runtime.clients.clear();
+    vi.unstubAllGlobals();
+  }
+});
