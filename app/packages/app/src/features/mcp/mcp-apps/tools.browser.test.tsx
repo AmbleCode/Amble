@@ -119,6 +119,7 @@ test.each([
       await client.connect();
       expect(client.getLastServerInfoMessage()?.features?.mcpAppsReadOnly).toBe(true);
       await render();
+      await page.getByTestId("tool-registry-row").getByRole("button").click();
       await page.getByRole("button", { name: "Choose fixture tool UIs" }).click();
       await page.getByRole("button", { name: "Browse declared UIs" }).click();
       await page.getByRole("button", { name: "Open totals read-only UI" }).click();

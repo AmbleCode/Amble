@@ -6,6 +6,7 @@ import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ChannelAgentSection, ChannelAgentSettingsForm } from "./settings-section";
 import { openChannelSetupForm, type ChannelSetupDependencies } from "./setup-model";
+import { SettingsSubpages, useSettingsSubpageState } from "@/components/settings/subpage";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 const fixture = vi.hoisted(() => ({
@@ -130,7 +131,27 @@ async function render(model: ReturnType<typeof openChannelSetupForm>) {
   document.body.style.background = (
     fixture.mode === "dark" ? darkTheme : lightTheme
   ).colors.background;
-  await act(async () => root.render(<ChannelAgentSettingsForm model={model} />));
+  await act(async () =>
+    root.render(
+      <Pages>
+        <ChannelAgentSettingsForm model={model} />
+      </Pages>,
+    ),
+  );
+}
+function Pages({ children }: { children: React.ReactNode }) {
+  const navigation = useSettingsSubpageState();
+  return (
+    <SettingsSubpages navigation={navigation} parentLabel="Connections">
+      {children}
+    </SettingsSubpages>
+  );
+}
+async function openSetup() {
+  await page.getByRole("button", { name: "Add connection" }).click();
+}
+async function openTelegram() {
+  await page.getByRole("button", { name: "Telegram, Online" }).click();
 }
 it("hides new setup on an older or unauthorized host", async () => {
   fixture.client = {
@@ -203,6 +224,7 @@ it.each([
     });
     await page.getByRole("button", { name: "Enable on this computer" }).click();
     expect(deps.configure).toHaveBeenCalledOnce();
+    await openTelegram();
     await expect.element(page.getByRole("button", { name: "Disconnect Telegram" })).toBeVisible();
     await page.getByRole("button", { name: "Replace Telegram credentials" }).click();
     expect(container.querySelector<HTMLInputElement>('input[aria-label="Bot token"]')!.value).toBe(
@@ -224,7 +246,7 @@ it("shows actionable failure while preserving edits and disabled controls offlin
   vi.mocked(deps.configure).mockRejectedValue(new Error("Bearer private /Users/secret"));
   await page.getByRole("button", { name: "Review connection" }).click();
   await page.getByRole("button", { name: "Enable on this computer" }).click();
-  await expect.element(page.getByText(/CHANNEL_CONFIGURE_FAILED/)).toBeVisible();
+  await expect.element(page.getByRole("alert")).toHaveTextContent("CHANNEL_CONFIGURE_FAILED");
   expect(container.textContent).not.toContain("Bearer private");
   await act(async () => model.setOnline(false));
   await expect.element(page.getByText("Computer disconnected", { exact: true })).toBeVisible();
@@ -237,6 +259,7 @@ it("exposes the exact Teams callback and keeps independent platform drafts", asy
   await model.refresh();
   model.open("microsoft-teams");
   await render(model);
+  await openSetup();
   await expect.element(page.getByText(/callback path \/api\/channel-agent\/bot-1/)).toBeVisible();
   await page.getByLabelText("Client secret").fill("synthetic-teams-secret");
   await act(async () => model.setPlatform("telegram"));
@@ -255,6 +278,7 @@ it.each([320, 1100] as const)(
     await model.refresh();
     model.open("whatsapp-cloud");
     await render(model);
+    await openSetup();
     for (const label of [
       "Phone number ID",
       "Access token",
@@ -303,6 +327,7 @@ it.each([390, 1100] as const)(
     await model.refresh();
     model.open("email");
     await render(model);
+    await openSetup();
     for (const [platform, labels] of Object.entries(ADR_0210_FIELDS)) {
       await act(async () => model.setPlatform(platform as never));
       for (const label of labels) await expect.element(page.getByLabelText(label)).toBeVisible();
@@ -362,6 +387,7 @@ it.each([320, 1100] as const)(
     const model = openChannelSetupForm(deps, true);
     await model.refresh();
     await render(model);
+    await openTelegram();
     await page.getByRole("button", { name: "Review Telegram pairing requests" }).click();
     await expect.element(page.getByText("42 asked at", { exact: false })).toBeVisible();
     await page.getByLabelText("Pairing code").fill("abcd2345");
@@ -418,6 +444,7 @@ it.each([390, 1100] as const)(
     const model = openChannelSetupForm(deps, true);
     await model.refresh();
     await render(model);
+    await openTelegram();
     await page.getByRole("button", { name: "Manage Telegram forum topics" }).click();
     await expect.element(page.getByText("Plans · topic 7 in -1001")).toBeVisible();
     await page.getByLabelText("Topic chat ID").fill("-1001");
@@ -434,3 +461,70 @@ it.each([390, 1100] as const)(
     expect(overflow).toEqual([]);
   },
 );
+
+it("keeps the diagnostic code off the overview row and on the connection's page", async () => {
+  const { deps } = modelFixture();
+  deps.load = vi.fn(async () => ({
+    connections: [
+      {
+        connectionId: "bot-1",
+        platform: "microsoft-teams" as const,
+        provider: "claude",
+        mode: "chat" as const,
+        projectId: null,
+        allowedUserIds: ["12345", "67890"],
+        allowedChannelIds: ["19:channel"],
+        enabled: true,
+        state: "setup_required" as const,
+        diagnosticCode: "CHANNEL_TEAMS_AWAITING_CALLBACK",
+      },
+    ],
+    projects: [],
+    providers: ["claude"],
+  }));
+  const model = openChannelSetupForm(deps, true);
+  await model.refresh();
+  await render(model);
+  const row = page.getByRole("button", { name: "Microsoft Teams, Setup required" });
+  await expect.element(row).toBeVisible();
+  await expect.element(page.getByText(/^Waiting for the platform/)).toBeVisible();
+  await expect
+    .element(page.getByText("General chat · 2 approved people · 1 approved channel"))
+    .toBeVisible();
+  const overview = container.querySelector('[data-testid="chat-apps-other"]')!;
+  expect(overview.textContent).not.toContain("CHANNEL_TEAMS_AWAITING_CALLBACK");
+  await row.click();
+  await expect
+    .element(page.getByRole("alert"))
+    .toHaveTextContent("CHANNEL_TEAMS_AWAITING_CALLBACK");
+  await page.getByRole("button", { name: "Connections" }).click();
+  await expect.element(row).toBeVisible();
+  await vi.waitFor(() =>
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Microsoft Teams, Setup required",
+    ),
+  );
+});
+
+it("keeps a form through Back and returns from a replacement to its connection", async () => {
+  const { model } = modelFixture();
+  await model.refresh();
+  await render(model);
+  await expect.element(page.getByText("No connections yet", { exact: true })).toBeVisible();
+  await openSetup();
+  await page.getByLabelText("Bot token").fill("123:synthetic");
+  await page.getByLabelText("Allowed user IDs").fill("12345");
+  await page.getByLabelText("Allowed channel IDs").fill("-56789");
+  await page.getByRole("button", { name: "Show credentials" }).click();
+  await page.getByRole("button", { name: "Connections" }).click();
+  await openSetup();
+  const token = () => container.querySelector<HTMLInputElement>('input[aria-label="Bot token"]')!;
+  expect(token().value).toBe("123:synthetic");
+  expect(token().type).toBe("password");
+  await page.getByRole("button", { name: "Review connection" }).click();
+  await page.getByRole("button", { name: "Enable on this computer" }).click();
+  await openTelegram();
+  await page.getByRole("button", { name: "Replace Telegram credentials" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect.element(page.getByRole("button", { name: "Disconnect Telegram" })).toBeVisible();
+});

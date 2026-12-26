@@ -1,25 +1,34 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { v4 as uuid } from "uuid";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import MessagesSquare from "lucide-react-native/icons/messages-square";
+import Plus from "lucide-react-native/icons/plus";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import {
   type ChannelAgentPlatform,
   type ChannelAgentConnectionStatus,
 } from "@getpaseo/protocol/channel-agent";
-import { SettingsCard, SettingsRow } from "@/components/settings";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsRowMark } from "@/components/settings/service-row";
 import {
-  MESSAGE_INTEGRATION_MARK_ICONS,
-  TelegramMarkIcon,
-} from "@/components/icons/message-integration-icons";
+  SettingsSubpage,
+  SettingsSubpageOverview,
+  useSettingsSubpages,
+} from "@/components/settings/subpage";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { SelectField } from "@/components/ui/select-field";
+import { ChatAppsOfflineNotice } from "../offline-notice";
 import { ChannelBotFields } from "./bot-fields";
-import { ChannelRoomsPanel } from "./rooms-panel";
 import { loadChannelBotChoices } from "./bot-choices";
+import { ConnectionPage, connectionPageId, ConnectionRow } from "./connection-pages";
+import { channelPlatformName, PlatformMark, platforms } from "./platforms";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { buildSelectableProviderSelectorProviders } from "@/provider-selection/provider-selection";
@@ -27,149 +36,29 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import type { Theme } from "@/styles/theme";
-import { openExternalUrl } from "@/utils/open-external-url";
 import {
-  describeChannelDiagnostic,
   draftUsesCallback,
   openChannelSetupForm,
   type ChannelSetupDependencies,
+  type ChannelDraft,
   type ChannelSetupForm,
   type DmPolicy,
   type GroupPolicy,
 } from "./setup-model";
 
-const platforms = [
-  {
-    id: "telegram",
-    value: "telegram",
-    label: "Telegram",
-    guide: "https://core.telegram.org/bots/features#botfather",
-  },
-  {
-    id: "discord",
-    value: "discord",
-    label: "Discord",
-    guide: "https://docs.discord.com/developers/quick-start/getting-started",
-  },
-  {
-    id: "microsoft-teams",
-    value: "microsoft-teams",
-    label: "Microsoft Teams",
-    guide: "https://learn.microsoft.com/en-us/microsoftteams/platform/teams-sdk/welcome",
-  },
-  {
-    id: "matrix",
-    value: "matrix",
-    label: "Matrix",
-    guide: "https://spec.matrix.org/latest/client-server-api/#login",
-  },
-  {
-    id: "mattermost",
-    value: "mattermost",
-    label: "Mattermost",
-    guide: "https://developers.mattermost.com/integrate/reference/bot-accounts/",
-  },
-  {
-    id: "google-chat",
-    value: "google-chat",
-    label: "Google Chat",
-    guide: "https://developers.google.com/workspace/chat/quickstart/apps-script-app",
-  },
-  {
-    id: "whatsapp-cloud",
-    value: "whatsapp-cloud",
-    label: "WhatsApp Cloud",
-    guide: "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started",
-  },
-  {
-    id: "email",
-    value: "email",
-    label: "Email",
-    guide: "https://support.google.com/accounts/answer/185833",
-  },
-  {
-    id: "sms",
-    value: "sms",
-    label: "SMS (Twilio)",
-    guide: "https://www.twilio.com/docs/messaging/quickstart",
-  },
-  {
-    id: "line",
-    value: "line",
-    label: "LINE",
-    guide: "https://developers.line.biz/en/docs/messaging-api/getting-started/",
-  },
-  {
-    id: "webex",
-    value: "webex",
-    label: "Webex",
-    guide: "https://developer.webex.com/docs/bots",
-  },
-  {
-    id: "zulip",
-    value: "zulip",
-    label: "Zulip",
-    guide: "https://zulip.com/api/running-bots",
-  },
-  {
-    id: "rocketchat",
-    value: "rocketchat",
-    label: "Rocket.Chat",
-    guide: "https://developer.rocket.chat/apidocs/authentication",
-  },
-  {
-    id: "feishu",
-    value: "feishu",
-    label: "Feishu / Lark",
-    guide: "https://open.feishu.cn/document/server-docs/event-subscription-guide/overview",
-  },
-  {
-    id: "dingtalk",
-    value: "dingtalk",
-    label: "DingTalk",
-    guide: "https://open.dingtalk.com/document/orgapp/robot-overview",
-  },
-  {
-    id: "irc",
-    value: "irc",
-    label: "IRC",
-    guide: "https://ircv3.net/specs/extensions/account-tag",
-  },
-  {
-    id: "nextcloud-talk",
-    value: "nextcloud-talk",
-    label: "Nextcloud Talk",
-    guide: "https://nextcloud-talk.readthedocs.io/en/latest/bots/",
-  },
-  {
-    id: "synology-chat",
-    value: "synology-chat",
-    label: "Synology Chat",
-    guide: "https://kb.synology.com/en-us/DSM/help/Chat/chat_integration",
-  },
-] as const;
+export { channelPlatformName };
+
+const EDITOR_PAGE = "channel:editor";
+// Named on the overview before the platform list is opened.
+const NAMED_PLATFORMS = 7;
+const EMPTY_MARK = <SettingsRowMark>{null}</SettingsRowMark>;
+
 const platformOptions = [...platforms];
-const platformMarks = {
-  telegram: withUnistyles(TelegramMarkIcon),
-  discord: withUnistyles(MESSAGE_INTEGRATION_MARK_ICONS.discord),
-  "microsoft-teams": withUnistyles(MESSAGE_INTEGRATION_MARK_ICONS["microsoft-teams"]),
-};
-const markProps = (theme: Theme) => ({
+const ThemedLeadIcon = withUnistyles(MessagesSquare);
+const leadIconProps = (theme: Theme) => ({
   size: theme.iconSize.md,
   color: theme.colors.foreground,
 });
-function PlatformMark({ platform }: { platform: ChannelAgentPlatform }) {
-  // Matrix, Mattermost, Google Chat and WhatsApp have no shipped mark; the name carries them.
-  const Mark = (
-    platformMarks as Partial<Record<ChannelAgentPlatform, typeof platformMarks.discord>>
-  )[platform];
-  if (!Mark) return null;
-  return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Mark uniProps={markProps} />
-    </View>
-  );
-}
 const modeOptions = [
   { id: "chat", value: "chat" as const, label: "General chat" },
   { id: "project", value: "project" as const, label: "Project work" },
@@ -178,22 +67,6 @@ const botModeOption = { id: "bot", value: "bot" as const, label: "A Bot" };
 function targetLabel(mode: "chat" | "project", toBot: boolean) {
   if (toBot) return "A Bot";
   return mode === "chat" ? "General chat" : "Project work";
-}
-/** Where a saved connection sends its messages. */
-function savedTargetLabel(
-  connection: ChannelAgentConnectionStatus,
-  offered: {
-    bots: readonly { agentId: string; name: string }[];
-    projects: readonly { id: string; name: string }[];
-  },
-) {
-  if (connection.bot) {
-    const bot = offered.bots.find(({ agentId }) => agentId === connection.bot?.agentId);
-    return bot ? `Bot ${bot.name}` : "A Bot";
-  }
-  if (connection.mode === "chat") return "General chat";
-  const project = offered.projects.find(({ id }) => id === connection.projectId);
-  return `Project ${project?.name ?? connection.projectId}`;
 }
 const dmPolicyOptions = [
   { id: "allowlist", value: "allowlist" as const, label: "Only listed people" },
@@ -208,9 +81,6 @@ const groupPolicyOptions = [
   { id: "allowlist", value: "allowlist" as const, label: "Only listed channels" },
   { id: "disabled", value: "disabled" as const, label: "Ignore groups and channels" },
 ];
-export const channelPlatformName = (value: string) =>
-  platforms.find((platform) => platform.value === value)?.label ?? value;
-
 export function ChannelAgentSection({ serverId }: { serverId: string | null }) {
   const supported = useHostFeature(serverId, "channelAgents");
   const client = useHostRuntimeClient(serverId ?? "");
@@ -330,210 +200,186 @@ export function ChannelAgentSettingsForm({
 }) {
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
-  const size = useIsCompactFormFactor() ? "md" : "sm";
-  const marks = useMemo(
-    () => (
-      <View style={styles.platformMarks}>
-        <PlatformMark platform="microsoft-teams" />
-        <PlatformMark platform="discord" />
-        <PlatformMark platform="telegram" />
-        <StatusBadge label={t("settings.integrations.beta")} />
-      </View>
-    ),
-    [t],
+  const { openEditor, addConnection, addButton, cancel } = useConnectionEditor(model, state);
+  const panels = useMemo(
+    () => ({ pairing: <PairingPanel model={model} />, topics: <TopicsPanel model={model} /> }),
+    [model],
   );
   const unavailable = !state.online || state.phase === "saving";
-  const open = useCallback(() => model.open(), [model]);
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
+  const isReplace = state.connections.some(
+    (connection) => connection.connectionId === state.draft.connectionId,
+  );
+  let editorTitle = t(isReplace ? "chatApps.replaceCredentials" : "chatApps.addConnection");
+  if (state.reviewed) editorTitle = t("chatApps.reviewAccess");
   return (
-    <SettingsCard>
-      <SettingsRow
-        label="Amble in your chat apps"
-        labelAccessory={marks}
-        stackOnCompact
-        hint="Teams, Discord, Telegram, Matrix, Mattermost, Google Chat and WhatsApp. Allow selected people to talk to Amble or work on one approved project."
-      >
-        <Button variant="outline" size={size} disabled={unavailable} onPress={open}>
-          Add connection
-        </Button>
-      </SettingsRow>
-      <SettingsRow
-        label="Connection status"
-        hint={
-          state.phase === "loading"
-            ? "Refreshing…"
-            : "Refresh to check the current platform connection."
-        }
-      >
-        <Button
-          variant="ghost"
-          size={size}
-          disabled={unavailable || state.phase === "loading"}
-          onPress={refresh}
-        >
-          Refresh
-        </Button>
-      </SettingsRow>
-      {!state.online ? (
-        <SettingsRow
-          label="Computer disconnected"
-          hint="Reconnect this computer to change bot access."
-        />
-      ) : null}
+    <>
+      <SettingsSubpageOverview>
+        <SettingsCard testID="chat-apps-other">
+          <OtherAppsRow
+            phase={state.phase}
+            unavailable={unavailable}
+            addButton={addButton}
+            onAdd={addConnection}
+            onRefresh={refresh}
+          />
+          {state.phase === "loading" ? <SettingsRow hint={t("chatApps.refreshing")} /> : null}
+          {state.error ? (
+            <View style={styles.form}>
+              <Text accessibilityRole="alert" style={settingsStyles.rowError}>
+                {state.error}
+              </Text>
+              {!state.editing ? (
+                <View style={styles.actions}>
+                  <Button variant="outline" disabled={unavailable} onPress={refresh}>
+                    {t("common.actions.retry")}
+                  </Button>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+          {state.loaded && !state.error && state.connections.length === 0 ? (
+            <SettingsRow
+              leading={EMPTY_MARK}
+              label={t("chatApps.noConnections")}
+              hint={t("chatApps.noConnectionsHint", { count: platforms.length - NAMED_PLATFORMS })}
+            />
+          ) : null}
+          {state.connections.map((connection) => (
+            <ConnectionRow key={connection.connectionId} connection={connection} model={model} />
+          ))}
+        </SettingsCard>
+      </SettingsSubpageOverview>
       {state.connections.map((connection) => (
-        <SavedChannelConnection
+        <ConnectionPage
           key={connection.connectionId}
           serverId={serverId}
           connection={connection}
           model={model}
+          onReplace={openEditor}
+          panels={panels}
         />
       ))}
-      {state.editing ? (
-        <ChannelConnectionEditor
-          key={`${state.draft.connectionId}:${state.draft.platform}`}
-          model={model}
-          providerLabels={providerLabels}
-        />
-      ) : null}
-      {state.error ? (
-        <View style={styles.form}>
-          <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-            {state.error}
-          </Text>
-          {!state.editing ? (
-            <Button size={size} variant="outline" disabled={unavailable} onPress={refresh}>
-              Retry
-            </Button>
-          ) : null}
-        </View>
-      ) : null}
-    </SettingsCard>
+      <SettingsSubpage id={EDITOR_PAGE} title={editorTitle}>
+        {!state.online ? (
+          <SettingsBlock>
+            <ChatAppsOfflineNotice />
+          </SettingsBlock>
+        ) : null}
+        {state.editing ? (
+          <ChannelConnectionEditor
+            key={`${state.draft.connectionId}:${state.draft.platform}`}
+            model={model}
+            providerLabels={providerLabels}
+            onCancel={cancel}
+          />
+        ) : null}
+      </SettingsSubpage>
+    </>
   );
 }
 
-function SavedChannelConnection({
-  serverId,
-  connection,
-  model,
-}: {
-  serverId: string | null;
-  connection: ChannelAgentConnectionStatus;
-  model: ChannelSetupForm;
-}) {
-  const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
-  const size = useIsCompactFormFactor() ? "md" : "sm";
-  const disabled = !state.online || state.phase === "saving";
-  const replaceCredentials = useCallback(() => model.replace(connection), [model, connection]);
-  const mark = useMemo(
-    () => <PlatformMark platform={connection.platform} />,
-    [connection.platform],
+/**
+ * Moving between the overview, a connection and its setup form. Going back keeps what was typed;
+ * Cancel puts it away as before.
+ */
+function useConnectionEditor(
+  model: ChannelSetupForm,
+  state: ReturnType<ChannelSetupForm["getState"]>,
+) {
+  const pages = useSettingsSubpages();
+  const addButton = useRef<View>(null);
+  const { openId, close, open } = pages;
+  // The setup page has nothing to show once setup ends, nor a connection page once it is removed.
+  useEffect(() => {
+    if (openId === EDITOR_PAGE && !state.editing) close();
+    const orphaned =
+      openId?.startsWith(connectionPageId("")) &&
+      !state.connections.some((entry) => connectionPageId(entry.connectionId) === openId);
+    if (orphaned) close();
+  }, [openId, close, state.editing, state.connections]);
+  // A form left earlier comes back as it was, with its secrets hidden again.
+  const resume = useCallback(() => {
+    if (model.getState().revealed) model.toggleReveal();
+  }, [model]);
+  const addConnection = useCallback(() => {
+    const { editing, draft, connections } = model.getState();
+    const adding =
+      editing && !connections.some((entry) => entry.connectionId === draft.connectionId);
+    if (adding) resume();
+    else model.open();
+    open(EDITOR_PAGE, addButton);
+  }, [model, open, resume]);
+  const openEditor = useCallback(
+    (connection: ChannelAgentConnectionStatus) => {
+      const { editing, draft } = model.getState();
+      if (editing && draft.connectionId === connection.connectionId) resume();
+      else model.replace(connection);
+      open(EDITOR_PAGE);
+    },
+    [model, open, resume],
   );
-  const remove = useCallback(() => {
-    void model.remove(connection.connectionId);
-  }, [model, connection.connectionId]);
-  const reviewPairing = useCallback(() => {
-    void model.openPairing(connection.connectionId);
-  }, [model, connection.connectionId]);
-  const pairingEnabled = state.accessPolicy && connection.dmPolicy === "pairing";
-  const manageTopics = useCallback(() => {
-    void model.openTopics(connection.connectionId);
-  }, [model, connection.connectionId]);
-  const topicsEnabled = state.telegramTopics && connection.platform === "telegram";
+  const cancel = useCallback(() => {
+    const { draft, connections } = model.getState();
+    const replaced = connections.find((entry) => entry.connectionId === draft.connectionId);
+    model.cancel();
+    if (replaced) open(connectionPageId(replaced.connectionId));
+    else close();
+  }, [model, open, close]);
+  return { openEditor, addConnection, addButton, cancel };
+}
+
+function OtherAppsRow({
+  phase,
+  unavailable,
+  addButton,
+  onAdd,
+  onRefresh,
+}: {
+  phase: "idle" | "loading" | "saving";
+  unavailable: boolean;
+  addButton: React.RefObject<View | null>;
+  onAdd: () => void;
+  onRefresh: () => void;
+}) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const mark = useMemo(
+    () => (
+      <SettingsRowMark>
+        <ThemedLeadIcon uniProps={leadIconProps} />
+      </SettingsRowMark>
+    ),
+    [],
+  );
+  const beta = useMemo(() => <StatusBadge label={t("settings.integrations.beta")} />, [t]);
   return (
-    <>
-      <SettingsRow
-        label={channelPlatformName(connection.platform)}
-        labelIcon={mark}
-        stackOnCompact
-        hint={
-          connection.state.replaceAll("_", " ") +
-          " · " +
-          connection.allowedUserIds.length +
-          " approved people · " +
-          connection.allowedChannelIds.length +
-          " approved channels · " +
-          savedTargetLabel(connection, state) +
-          (describeChannelDiagnostic(connection.diagnosticCode)
-            ? " · " + describeChannelDiagnostic(connection.diagnosticCode)
-            : "")
-        }
-        error={connection.diagnosticCode}
-      >
-        <View style={styles.actions}>
-          <Button
-            variant="outline"
-            size={size}
-            disabled={disabled}
-            onPress={replaceCredentials}
-            accessibilityLabel={
-              "Replace " + channelPlatformName(connection.platform) + " credentials"
-            }
-          >
-            Replace credentials
-          </Button>
-          <Button
-            variant="outline"
-            size={size}
-            disabled={disabled}
-            onPress={remove}
-            accessibilityLabel={"Disconnect " + channelPlatformName(connection.platform)}
-          >
-            Disconnect
+    <SettingsRow
+      leading={mark}
+      label={t("chatApps.otherApps")}
+      labelAccessory={beta}
+      hint={t("chatApps.otherAppsHint")}
+      stackOnCompact
+    >
+      <View style={styles.actions}>
+        <Button
+          variant="ghost"
+          size={size}
+          leftIcon={RefreshCw}
+          disabled={unavailable || phase === "loading"}
+          onPress={onRefresh}
+        >
+          {t("chatApps.refresh")}
+        </Button>
+        <View ref={addButton} collapsable={false}>
+          <Button size={size} leftIcon={Plus} disabled={unavailable} onPress={onAdd}>
+            {t("chatApps.addConnection")}
           </Button>
         </View>
-      </SettingsRow>
-      {serverId ? (
-        <ChannelRoomsPanel serverId={serverId} connection={connection} disabled={disabled} />
-      ) : null}
-      {pairingEnabled ? (
-        <SettingsRow
-          label={channelPlatformName(connection.platform) + " pairing requests"}
-          stackOnCompact
-          hint={
-            (connection.pendingPairingCount ?? 0) === 0
-              ? "No one is waiting. A new person who messages the bot is sent a code to read out to you."
-              : (connection.pendingPairingCount ?? 0) + " waiting for approval"
-          }
-        >
-          <Button
-            variant="outline"
-            size={size}
-            disabled={disabled}
-            onPress={reviewPairing}
-            accessibilityLabel={
-              "Review " + channelPlatformName(connection.platform) + " pairing requests"
-            }
-          >
-            Review requests
-          </Button>
-        </SettingsRow>
-      ) : null}
-      {pairingEnabled && state.pairing.connectionId === connection.connectionId ? (
-        <PairingPanel model={model} />
-      ) : null}
-      {topicsEnabled ? (
-        <SettingsRow
-          label="Telegram forum topics"
-          stackOnCompact
-          hint="Create or rename topics in an approved group or an approved person's private chat."
-        >
-          <Button
-            variant="outline"
-            size={size}
-            disabled={disabled}
-            onPress={manageTopics}
-            accessibilityLabel="Manage Telegram forum topics"
-          >
-            Manage topics
-          </Button>
-        </SettingsRow>
-      ) : null}
-      {topicsEnabled && state.topics.connectionId === connection.connectionId ? (
-        <TopicsPanel model={model} />
-      ) : null}
-    </>
+      </View>
+    </SettingsRow>
   );
 }
 
@@ -696,31 +542,18 @@ function TopicsPanel({ model }: { model: ChannelSetupForm }) {
 function ChannelConnectionEditor({
   model,
   providerLabels,
+  onCancel,
 }: {
   model: ChannelSetupForm;
   providerLabels?: Record<string, string>;
+  onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const size = useIsCompactFormFactor() ? "md" : "sm";
   const disabled = !state.online || state.phase === "saving";
   const draft = state.draft;
-  const setters = useMemo(
-    () => ({
-      projectId: (value: string) => model.setField("projectId", value),
-      provider: (value: string) => model.setField("provider", value),
-      userIds: (value: string) => model.setField("userIds", value),
-      channelIds: (value: string) => model.setField("channelIds", value),
-      botUserIds: (value: string) => model.setField("botUserIds", value),
-      approverUserIds: (value: string) => model.setField("approverUserIds", value),
-      ownerUserIds: (value: string) => model.setField("ownerUserIds", value),
-      homeChannelIds: (value: string) => model.setField("homeChannelIds", value),
-      senderRules: (value: string) => model.setField("senderRules", value),
-      replyAnchor: (value: boolean) => model.setField("replyAnchor", value),
-      dmPolicy: (value: DmPolicy) => model.setField("dmPolicy", value),
-      groupPolicy: (value: GroupPolicy) => model.setField("groupPolicy", value),
-    }),
-    [model],
-  );
+  const setters = useDraftSetters(model);
   const displays = useMemo(
     () => ({
       platform: { label: channelPlatformName(draft.platform) },
@@ -791,140 +624,269 @@ function ChannelConnectionEditor({
     (value: boolean) => model.setField("ownSendersOnly", value),
     [model],
   );
-  const openGuide = useCallback(() => {
-    void openExternalUrl(platforms.find((entry) => entry.value === draft.platform)!.guide);
-  }, [draft.platform]);
+  const guide = platforms.find((entry) => entry.value === draft.platform)!.guide;
+  const guideLink = useMemo(() => ({ href: guide, label: t("chatApps.setupGuide") }), [guide, t]);
+  const platformMark = useMemo(() => <PlatformMark platform={draft.platform} />, [draft.platform]);
   return (
-    <View style={styles.form}>
-      <SelectField
-        label="Platform"
+    <View>
+      <SettingsSection title={t("chatApps.credentials")} link={guideLink}>
+        <SettingsCard>
+          <View style={styles.form}>
+            <SelectField
+              label="Platform"
+              size={size}
+              value={draft.platform}
+              selectedDisplay={displays.platform}
+              triggerLeading={platformMark}
+              options={platformOptions}
+              placeholder="Select a platform"
+              emptyText="No platforms available"
+              disabled={disabled}
+              onChange={changePlatform}
+            />
+            <ChannelCredentialFields model={model} />
+          </View>
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.destination")}>
+        <SettingsCard>
+          <View style={styles.form}>
+            <SelectField
+              label="Allow"
+              size={size}
+              value={draft.toBot ? "bot" : draft.mode}
+              selectedDisplay={displays.mode}
+              options={targetOptions}
+              placeholder="Select access"
+              emptyText="No access modes available"
+              disabled={disabled}
+              onChange={changeMode}
+            />
+            {draft.toBot ? (
+              <ChannelBotFields
+                size={size}
+                disabled={disabled}
+                value={draft.botAgentId}
+                display={displays.bot}
+                options={botOptions}
+                ownSendersOnly={draft.ownSendersOnly}
+                onChange={changeBot}
+                onOwnSendersChange={changeOwnSenders}
+              />
+            ) : null}
+            {draft.mode === "project" ? (
+              <SelectField
+                label="Project on this computer"
+                size={size}
+                value={draft.projectId}
+                selectedDisplay={displays.project}
+                options={projectOptions}
+                onChange={setters.projectId}
+                disabled={disabled}
+                placeholder="Select a project"
+                emptyText="Add a project to this computer first"
+                searchable
+              />
+            ) : null}
+            {draft.mode === "chat" && !draft.toBot ? (
+              <Text style={settingsStyles.rowHint}>
+                General chat uses the qualified Claude profile with tools disabled.
+              </Text>
+            ) : null}
+            {draft.toBot ? null : (
+              <SelectField
+                label="Agent software"
+                size={size}
+                value={draft.provider}
+                selectedDisplay={displays.provider}
+                options={providerOptions}
+                placeholder="Select agent software"
+                emptyText="No agent software available"
+                onChange={setters.provider}
+                disabled={disabled}
+              />
+            )}
+          </View>
+        </SettingsCard>
+      </SettingsSection>
+      <ReachSection
+        draft={draft}
+        accessPolicy={state.accessPolicy}
         size={size}
-        value={draft.platform}
-        selectedDisplay={displays.platform}
-        options={platformOptions}
-        placeholder="Select a platform"
-        emptyText="No platforms available"
         disabled={disabled}
-        onChange={changePlatform}
+        setters={setters}
+        displays={displays}
       />
-      <Button size={size} variant="ghost" onPress={openGuide}>
-        Setup guide
-      </Button>
-      <ChannelCredentialFields model={model} />
-      <SelectField
-        label="Allow"
-        size={size}
-        value={draft.toBot ? "bot" : draft.mode}
-        selectedDisplay={displays.mode}
-        options={targetOptions}
-        placeholder="Select access"
-        emptyText="No access modes available"
-        disabled={disabled}
-        onChange={changeMode}
-      />
-      {draft.toBot ? (
-        <ChannelBotFields
-          size={size}
-          disabled={disabled}
-          value={draft.botAgentId}
-          display={displays.bot}
-          options={botOptions}
-          ownSendersOnly={draft.ownSendersOnly}
-          onChange={changeBot}
-          onOwnSendersChange={changeOwnSenders}
-        />
+      {state.accessPolicy ? (
+        <PermissionsSection draft={draft} size={size} disabled={disabled} setters={setters} />
       ) : null}
-      {draft.mode === "project" ? (
-        <SelectField
-          label="Project on this computer"
-          size={size}
-          value={draft.projectId}
-          selectedDisplay={displays.project}
-          options={projectOptions}
-          onChange={setters.projectId}
-          disabled={disabled}
-          placeholder="Select a project"
-          emptyText="Add a project to this computer first"
-          searchable
-        />
-      ) : null}
-      {draft.mode === "chat" && !draft.toBot ? (
-        <Text style={settingsStyles.rowHint}>
-          General chat uses the qualified Claude profile with tools disabled.
+      {state.error ? (
+        <Text accessibilityRole="alert" style={[settingsStyles.rowError, styles.pageError]}>
+          {state.error}
         </Text>
       ) : null}
-      {draft.toBot ? null : (
-        <SelectField
-          label="Agent software"
-          size={size}
-          value={draft.provider}
-          selectedDisplay={displays.provider}
-          options={providerOptions}
-          placeholder="Select agent software"
-          emptyText="No agent software available"
-          onChange={setters.provider}
-          disabled={disabled}
+      {state.reviewed ? (
+        <ReviewSection
+          model={model}
+          reviewed={state.reviewed}
+          botName={displays.bot?.label ?? ""}
+          onCancel={onCancel}
         />
-      )}
-      <Field
-        label="Allowed user IDs"
-        hint="Comma-separated platform IDs. Only these people may use this connection."
-      >
-        <FormTextInput
-          size={size}
-          initialValue={draft.userIds}
-          onChangeText={setters.userIds}
-          editable={!disabled}
-          accessibilityLabel="Allowed user IDs"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-      </Field>
-      <Field
-        label="Allowed channel IDs"
-        hint="Comma-separated channel or private-chat IDs. Every conversation needs explicit approval."
-      >
-        <FormTextInput
-          size={size}
-          initialValue={draft.channelIds}
-          onChangeText={setters.channelIds}
-          editable={!disabled}
-          accessibilityLabel="Allowed channel IDs"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-      </Field>
-      {state.accessPolicy ? (
-        <>
-          <Text style={settingsStyles.rowTitle}>Who can reach this bot</Text>
-          <SelectField
-            label="Direct messages"
+      ) : (
+        <View style={styles.pageActions}>
+          <Button
             size={size}
-            value={draft.dmPolicy}
-            selectedDisplay={displays.dmPolicy}
-            options={dmPolicyOptions}
-            placeholder="Select a policy"
-            emptyText="No policies available"
-            disabled={disabled}
-            onChange={setters.dmPolicy}
-          />
-          {draft.dmPolicy === "pairing" ? (
+            variant="ghost"
+            disabled={state.phase === "saving"}
+            onPress={onCancel}
+          >
+            {t("common.actions.cancel")}
+          </Button>
+          <Button size={size} disabled={disabled} onPress={model.review}>
+            Review connection
+          </Button>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function useDraftSetters(model: ChannelSetupForm) {
+  return useMemo(
+    () => ({
+      projectId: (value: string) => model.setField("projectId", value),
+      provider: (value: string) => model.setField("provider", value),
+      userIds: (value: string) => model.setField("userIds", value),
+      channelIds: (value: string) => model.setField("channelIds", value),
+      botUserIds: (value: string) => model.setField("botUserIds", value),
+      approverUserIds: (value: string) => model.setField("approverUserIds", value),
+      ownerUserIds: (value: string) => model.setField("ownerUserIds", value),
+      homeChannelIds: (value: string) => model.setField("homeChannelIds", value),
+      senderRules: (value: string) => model.setField("senderRules", value),
+      replyAnchor: (value: boolean) => model.setField("replyAnchor", value),
+      dmPolicy: (value: DmPolicy) => model.setField("dmPolicy", value),
+      groupPolicy: (value: GroupPolicy) => model.setField("groupPolicy", value),
+    }),
+    [model],
+  );
+}
+
+type DraftSetters = ReturnType<typeof useDraftSetters>;
+type ControlSize = "sm" | "md";
+
+/** Who may reach the bot, and from where. */
+function ReachSection({
+  draft,
+  accessPolicy,
+  size,
+  disabled,
+  setters,
+  displays,
+}: {
+  draft: ChannelDraft;
+  accessPolicy: boolean;
+  size: ControlSize;
+  disabled: boolean;
+  setters: DraftSetters;
+  displays: { dmPolicy: { label: string }; groupPolicy: { label: string } };
+}) {
+  const { t } = useTranslation();
+  return (
+    <SettingsSection title={t("chatApps.reach")}>
+      <SettingsCard>
+        <View style={styles.form}>
+          <View style={styles.columns}>
+            <View style={styles.column}>
+              <Field
+                label="Allowed user IDs"
+                hint="Comma-separated platform IDs. Only these people may use this connection."
+              >
+                <FormTextInput
+                  size={size}
+                  initialValue={draft.userIds}
+                  onChangeText={setters.userIds}
+                  editable={!disabled}
+                  accessibilityLabel="Allowed user IDs"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </Field>
+            </View>
+            <View style={styles.column}>
+              <Field
+                label="Allowed channel IDs"
+                hint="Comma-separated channel or private-chat IDs. Every conversation needs explicit approval."
+              >
+                <FormTextInput
+                  size={size}
+                  initialValue={draft.channelIds}
+                  onChangeText={setters.channelIds}
+                  editable={!disabled}
+                  accessibilityLabel="Allowed channel IDs"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </Field>
+            </View>
+            {accessPolicy ? (
+              <>
+                <View style={styles.column}>
+                  <SelectField
+                    label="Direct messages"
+                    size={size}
+                    value={draft.dmPolicy}
+                    selectedDisplay={displays.dmPolicy}
+                    options={dmPolicyOptions}
+                    placeholder="Select a policy"
+                    emptyText="No policies available"
+                    disabled={disabled}
+                    onChange={setters.dmPolicy}
+                  />
+                </View>
+                <View style={styles.column}>
+                  <SelectField
+                    label="Groups and channels"
+                    size={size}
+                    value={draft.groupPolicy}
+                    selectedDisplay={displays.groupPolicy}
+                    options={groupPolicyOptions}
+                    placeholder="Select a policy"
+                    emptyText="No policies available"
+                    disabled={disabled}
+                    onChange={setters.groupPolicy}
+                  />
+                </View>
+              </>
+            ) : null}
+          </View>
+          {accessPolicy && draft.dmPolicy === "pairing" ? (
             <Text style={settingsStyles.rowHint}>
               A new person who messages the bot is sent a one-time code. They read it to you and you
               approve it here. Without your approval nothing they write reaches the agent.
             </Text>
           ) : null}
-          <SelectField
-            label="Groups and channels"
-            size={size}
-            value={draft.groupPolicy}
-            selectedDisplay={displays.groupPolicy}
-            options={groupPolicyOptions}
-            placeholder="Select a policy"
-            emptyText="No policies available"
-            disabled={disabled}
-            onChange={setters.groupPolicy}
-          />
+        </View>
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
+
+function PermissionsSection({
+  draft,
+  size,
+  disabled,
+  setters,
+}: {
+  draft: ChannelDraft;
+  size: ControlSize;
+  disabled: boolean;
+  setters: DraftSetters;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SettingsSection title={t("chatApps.permissions")}>
+      <SettingsCard>
+        <View style={styles.form}>
           <Field
             label="Approvers"
             hint="People from the list above who may also answer a permission request that someone else started."
@@ -1013,15 +975,38 @@ function ChannelConnectionEditor({
               />
             </SettingsRow>
           ) : null}
-        </>
-      ) : null}
-      {state.reviewed ? (
-        <View style={styles.review}>
+        </View>
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
+
+/** What is about to be enabled, before it is. */
+function ReviewSection({
+  model,
+  reviewed,
+  botName,
+  onCancel,
+}: {
+  model: ChannelSetupForm;
+  reviewed: NonNullable<ReturnType<ChannelSetupForm["getState"]>["reviewed"]>;
+  botName: string;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const disabled = !state.online || state.phase === "saving";
+  const draft = state.draft;
+  return (
+    <SettingsSection title={t("chatApps.reviewConnection")}>
+      <SettingsCard>
+        <View style={styles.form}>
           <Text style={settingsStyles.rowTitle}>Review access on this computer</Text>
           <Text style={settingsStyles.rowHint}>
             {channelPlatformName(draft.platform)} ·{" "}
             {draft.toBot
-              ? `Bot ${displays.bot?.label ?? ""}, direct messages only`
+              ? `Bot ${botName}, direct messages only`
               : `${draft.provider} · ${
                   draft.mode === "chat"
                     ? "General chat"
@@ -1029,39 +1014,37 @@ function ChannelConnectionEditor({
                 }`}
           </Text>
           <Text selectable style={settingsStyles.rowHint}>
-            People: {state.reviewed.allowedUserIds.join(", ")}
+            People: {reviewed.allowedUserIds.join(", ")}
           </Text>
           <Text selectable style={settingsStyles.rowHint}>
-            Channels: {state.reviewed.allowedChannelIds.join(", ")}
+            Channels: {reviewed.allowedChannelIds.join(", ")}
           </Text>
           {draftUsesCallback(draft) ? (
             <Text selectable style={settingsStyles.rowHint}>
               Callback: {draft.publicWebhookUrl}
             </Text>
           ) : null}
-          <Button
-            size={size}
-            disabled={disabled}
-            loading={state.phase === "saving"}
-            onPress={model.enable}
-          >
-            Enable on this computer
-          </Button>
+          <View style={styles.pageActions}>
+            <Button
+              size={size}
+              variant="ghost"
+              disabled={state.phase === "saving"}
+              onPress={onCancel}
+            >
+              {t("common.actions.cancel")}
+            </Button>
+            <Button
+              size={size}
+              disabled={disabled}
+              loading={state.phase === "saving"}
+              onPress={model.enable}
+            >
+              Enable on this computer
+            </Button>
+          </View>
         </View>
-      ) : (
-        <Button size={size} disabled={disabled} onPress={model.review}>
-          Review connection
-        </Button>
-      )}
-      <Button
-        size={size}
-        variant="ghost"
-        disabled={state.phase === "saving"}
-        onPress={model.cancel}
-      >
-        Cancel
-      </Button>
-    </View>
+      </SettingsCard>
+    </SettingsSection>
   );
 }
 
@@ -1269,6 +1252,32 @@ function credentialFields(platform: ChannelAgentPlatform): CredentialField[] {
   }
 }
 
+function RevealButton({
+  revealed,
+  size,
+  disabled,
+  onPress,
+}: {
+  revealed: boolean;
+  size: "sm" | "md";
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <View style={styles.actions}>
+      <Button
+        size={size}
+        variant="ghost"
+        leftIcon={revealed ? EyeOff : Eye}
+        disabled={disabled}
+        onPress={onPress}
+      >
+        {revealed ? "Hide credentials" : "Show credentials"}
+      </Button>
+    </View>
+  );
+}
+
 function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const size = useIsCompactFormFactor() ? "md" : "sm";
@@ -1299,9 +1308,12 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
           />
         </Field>
       ))}
-      <Button size={size} variant="ghost" disabled={disabled} onPress={model.toggleReveal}>
-        {state.revealed ? "Hide credentials" : "Show credentials"}
-      </Button>
+      <RevealButton
+        revealed={state.revealed}
+        size={size}
+        disabled={disabled}
+        onPress={model.toggleReveal}
+      />
       {draftUsesCallback(draft) ? (
         <Text selectable style={settingsStyles.rowHint}>
           Use your HTTPS ingress with the callback path /api/channel-agent/{draft.connectionId}.
@@ -1416,14 +1428,15 @@ function ChannelCredentialFields({ model }: { model: ChannelSetupForm }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  platformMarks: { gap: theme.spacing[2], flexDirection: "row", alignItems: "center" },
   actions: { gap: theme.spacing[2], flexWrap: "wrap", flexDirection: "row" },
   form: { padding: theme.spacing[4], gap: theme.spacing[3] },
-  review: {
-    padding: theme.spacing[3],
+  columns: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
+  column: { flexGrow: 1, flexShrink: 1, flexBasis: 260, minWidth: 0 },
+  pageActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
     gap: theme.spacing[2],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
   },
+  pageError: { marginBottom: theme.spacing[4] },
 }));

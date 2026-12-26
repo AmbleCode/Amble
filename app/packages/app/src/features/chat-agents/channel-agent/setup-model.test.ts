@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  describeChannelDiagnostic,
+  channelDiagnosticState,
   normalizePrivateKey,
   openChannelSetupForm,
   type ChannelSetupDependencies,
@@ -416,10 +416,11 @@ describe("ADR-0196 platforms", () => {
     await model.enable();
     expect(model.getState().error).not.toContain("older");
     expect(model.getState().error).toContain("CHANNEL_CONFIGURE_FAILED");
-    expect(describeChannelDiagnostic("CHANNEL_GOOGLE_CHAT_CALLBACK_REQUIRED")).toContain(
-      "callback",
+    expect(channelDiagnosticState("CHANNEL_GOOGLE_CHAT_CALLBACK_REQUIRED")).toBe(
+      "callbackRequired",
     );
-    expect(describeChannelDiagnostic("CHANNEL_WHATSAPP_AWAITING_CALLBACK")).toContain("Waiting");
-    expect(describeChannelDiagnostic("CHANNEL_MATRIX_AUTH_FAILED")).toBeNull();
+    expect(channelDiagnosticState("CHANNEL_WHATSAPP_AWAITING_CALLBACK")).toBe("awaitingCallback");
+    expect(channelDiagnosticState("CHANNEL_MATRIX_AUTH_FAILED")).toBeNull();
+    expect(channelDiagnosticState(undefined)).toBeNull();
   });
 });

@@ -15,6 +15,11 @@ import type {
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { CARD_GRID_GAP, cardGridColumns, cardGridWidth } from "@/components/fluid-grid";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import {
+  SettingsSubpageOverview,
+  SettingsSubpages,
+  useSettingsSubpageState,
+} from "@/components/settings/subpage";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -22,10 +27,6 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useIntegrationConnections } from "@/desktop/hooks/use-integration-connections";
-import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
-import { A2ASection } from "@/features/chat-agents/a2a-channel";
-import { ExternalBotsSection } from "@/features/agent-session/bots/external-connector";
-import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
 import {
   AppMarkTile,
   ConnectorSheet,
@@ -36,13 +37,11 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
+import { ChatAppsSection } from "./chat-apps";
 import { ConnectedList } from "./connected-list";
 import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
 import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
-import { SavedSignIns } from "./saved-sign-ins";
-import { SavedCheckoutVault } from "./saved-checkout-vault";
-import { ApiKeys } from "./api-keys";
-import { PasswordManagers } from "./password-managers";
+import { ApiKeysSection, SignInsSection } from "./saved-sections";
 import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
@@ -1741,15 +1740,6 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
     void refresh();
   }, [refresh]);
 
-  const chatApps = (
-    <SettingsSection title={t("serviceConnections.sections.chatApps")}>
-      <SlackAgentSection serverId={serverId} />
-      <ChannelAgentSection serverId={serverId} />
-      <A2ASection serverId={serverId} />
-      <ExternalBotsSection serverId={serverId} />
-    </SettingsSection>
-  );
-
   // Called as a function so the sheet keeps its identity while this page re-renders.
   const renderAccountSheet = useCallback(
     ({ connection, onClose, onOpenAgentTools }: AccountSheetInput) => (
@@ -1842,36 +1832,43 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
     );
   }
 
+  const pages = useSettingsSubpageState(serverId);
+
   // Connected keeps only the notices that explain a missing answer.
   const accountNotice = view === "all" || isLoading || isError || !isConnected;
 
   return (
     <View testID="service-connections-page">
-      {accountNotice ? accountState : null}
-      <AppDirectory
-        view={view}
-        onView={onView}
-        connections={accountState ? NO_CONNECTIONS : all}
-        agentApps={agentApps}
-        renderAccountSheet={renderAccountSheet}
-        others={others}
-        accountChecking={supported && isLoading}
-        accountUnchecked={supported && (isError || !isConnected)}
-      />
+      {/* An open chat app page takes over; the rest stays mounted behind it. */}
+      <SettingsSubpages navigation={pages} parentLabel={t("serviceConnections.title")}>
+        <SettingsSubpageOverview>
+          {accountNotice ? accountState : null}
+          <AppDirectory
+            view={view}
+            onView={onView}
+            connections={accountState ? NO_CONNECTIONS : all}
+            agentApps={agentApps}
+            renderAccountSheet={renderAccountSheet}
+            others={others}
+            accountChecking={supported && isLoading}
+            accountUnchecked={supported && (isError || !isConnected)}
+          />
+        </SettingsSubpageOverview>
 
-      <AllOnly view={view}>
-        {chatApps}
+        <AllOnly view={view}>
+          <ChatAppsSection serverId={serverId} />
 
-        {accountState ? null : (
-          <>
-            <PasswordManagers serverId={serverId} />
-            <SavedSignIns serverId={serverId} />
-            <SavedCheckoutVault serverId={serverId} />
-            <ApiKeys serverId={serverId} />
-          </>
-        )}
-        {setup}
-      </AllOnly>
+          <SettingsSubpageOverview>
+            {accountState ? null : (
+              <>
+                <SignInsSection key={`sign-ins-${serverId}`} serverId={serverId} />
+                <ApiKeysSection key={`api-keys-${serverId}`} serverId={serverId} />
+              </>
+            )}
+            {setup}
+          </SettingsSubpageOverview>
+        </AllOnly>
+      </SettingsSubpages>
     </View>
   );
 }

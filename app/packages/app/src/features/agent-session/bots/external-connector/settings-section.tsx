@@ -1,8 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import { SettingsCard, SettingsRow } from "@/components/settings";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import Bot from "lucide-react-native/icons/bot";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsServiceRow } from "@/components/settings/service-row";
+import { SettingsSubpage, useSettingsSubpages } from "@/components/settings/subpage";
 import { Button } from "@/components/ui/button";
 import { BotsStyleScope } from "@/features/agent-session/bots/style-scope";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -10,7 +14,14 @@ import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { toggleStatus } from "@/features/chat-agents/status";
 import { settingsStyles } from "@/styles/settings";
+import type { Theme } from "@/styles/theme";
+
+const PAGE = "external-bots";
+const ThemedBot = withUnistyles(Bot);
+const botProps = (theme: Theme) => ({ size: theme.iconSize.md, color: theme.colors.foreground });
+const botMark = <ThemedBot uniProps={botProps} />;
 
 interface ExternalBotSummary {
   id: string;
@@ -194,7 +205,6 @@ function CreateBotForm({
 
   return (
     <View style={styles.form}>
-      <Text style={settingsStyles.rowTitle}>Add a hosted Bot</Text>
       <Field label="Bot name">
         <FormTextInput
           size={size}
@@ -286,7 +296,6 @@ function AssignTaskForm({
 
   return (
     <View style={styles.form}>
-      <Text style={settingsStyles.rowTitle}>Assign a task</Text>
       <SelectField
         label="External Bot"
         size={size}
@@ -366,7 +375,6 @@ function NeedsYouSection({
 
   return (
     <View style={styles.form}>
-      <Text style={settingsStyles.rowTitle}>Needs you</Text>
       {questions.length === 0 ? (
         <Text style={settingsStyles.rowHint}>No external Bot questions are waiting.</Text>
       ) : (
@@ -413,11 +421,11 @@ function NeedsYouSection({
   );
 }
 
-export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
+/** The external Bots overview row and its detail page, or `null` when this computer has none. */
+export function useExternalBots(serverId: string | null) {
   const supported = useHostFeature(serverId, "externalBots");
   const client = useHostRuntimeClient(serverId ?? "");
   const online = useHostRuntimeIsConnected(serverId ?? "");
-  const size = useIsCompactFormFactor() ? "md" : "sm";
   const [status, setStatus] = useState<ConnectorStatus | null>(null);
   const [questions, setQuestions] = useState<ConnectorQuestion[]>([]);
   const [url, setUrl] = useState("");
@@ -475,41 +483,165 @@ export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
     }, "Could not save the connector.");
   };
 
+  const view: ConnectorView = {
+    client,
+    status,
+    questions,
+    online,
+    busy,
+    error,
+    url,
+    credentials,
+    setUrl,
+    setCredentials,
+    run,
+    save: (enabled) => void save(enabled),
+    retry: () => void refresh(),
+  };
+  return {
+    row: (
+      <BotsStyleScope serverId={serverId}>
+        <ConnectorRow view={view} />
+      </BotsStyleScope>
+    ),
+    page: (
+      <BotsStyleScope serverId={serverId}>
+        <ConnectorPage view={view} />
+      </BotsStyleScope>
+    ),
+  };
+}
+
+interface ConnectorView {
+  client: HostClient;
+  status: ConnectorStatus | null;
+  questions: ConnectorQuestion[];
+  online: boolean;
+  busy: boolean;
+  error: string;
+  url: string;
+  credentials: ShownCredentials | null;
+  setUrl: (value: string) => void;
+  setCredentials: (credentials: ShownCredentials) => void;
+  run: RunAction;
+  save: (enabled: boolean) => void;
+  retry: () => void;
+}
+
+function ConnectorRow({ view }: { view: ConnectorView }) {
+  const { t } = useTranslation();
+  const { open } = useSettingsSubpages();
+  const openPage = useCallback((row: View | null) => open(PAGE, { current: row }), [open]);
+  const { status, questions, online, error } = view;
+  const hint = status
+    ? [
+        t("chatApps.connectorName"),
+        t("chatApps.botCount", { count: status.bots.length }),
+        t("chatApps.questionCount", { count: questions.length }),
+      ].join(" · ")
+    : t("chatApps.botsHint");
   return (
-    <BotsStyleScope serverId={serverId}>
-      <SettingsCard>
-        <SettingsRow
-          label="External hosted Bots (Amble Connector)"
-          stackOnCompact
-          hint="Hosted agents on your own vendor accounts join as external Bots. Off by default. They see only tasks assigned to them, ask questions through Needs you, and can never approve actions or read chats, files or connected accounts. Point your own HTTPS tunnel at this computer's connector route; the daemon does not open itself to the internet."
-        >
-          <Button
-            variant="outline"
-            size={size}
-            disabled={!online || busy}
-            onPress={() => void save(!(status?.enabled ?? false))}
+    <>
+      <SettingsServiceRow
+        title={t("chatApps.botsTitle")}
+        mark={botMark}
+        hint={hint}
+        status={toggleStatus(t, {
+          enabled: status?.enabled,
+          failed: Boolean(error),
+          connected: online,
+        })}
+        onOpen={openPage}
+        testID="chat-apps-external-bots"
+      />
+      {error ? <ConnectorError view={view} /> : null}
+    </>
+  );
+}
+
+function ConnectorError({ view }: { view: ConnectorView }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  return (
+    <SettingsRow error={view.error}>
+      <Button size={size} variant="outline" disabled={view.busy} onPress={view.retry}>
+        {t("common.actions.retry")}
+      </Button>
+    </SettingsRow>
+  );
+}
+
+function ConnectorPage({ view }: { view: ConnectorView }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const { status, online, busy, error } = view;
+  return (
+    <SettingsSubpage id={PAGE} title={t("chatApps.botsTitle")}>
+      <SettingsBlock>
+        <SettingsCard>
+          <SettingsRow
+            label="External hosted Bots (Amble Connector)"
+            stackOnCompact
+            hint="Hosted agents on your own vendor accounts join as external Bots. Off by default. They see only tasks assigned to them, ask questions through Needs you, and can never approve actions or read chats, files or connected accounts. Point your own HTTPS tunnel at this computer's connector route; the daemon does not open itself to the internet."
           >
-            {status?.enabled ? "Turn off connector" : "Turn on connector"}
-          </Button>
-        </SettingsRow>
-        {status ? (
-          <>
-            <SettingsRow
-              label="Connector public address"
-              stackOnCompact
-              hint="Your tunnel's public HTTPS origin. Hosted agents call the connector URL below."
+            <Button
+              variant="outline"
+              size={size}
+              disabled={!online || busy}
+              onPress={() => view.save(!(status?.enabled ?? false))}
             >
+              {status?.enabled ? "Turn off connector" : "Turn on connector"}
+            </Button>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsBlock>
+      {status ? <ConnectorSetup view={view} status={status} /> : null}
+      {error ? (
+        <SettingsBlock>
+          <SettingsCard>
+            <ConnectorError view={view} />
+          </SettingsCard>
+        </SettingsBlock>
+      ) : null}
+    </SettingsSubpage>
+  );
+}
+
+function ConnectorSetup({ view, status }: { view: ConnectorView; status: ConnectorStatus }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const { client, busy, run, credentials } = view;
+  return (
+    <>
+      <SettingsSection title={t("chatApps.needsYou")}>
+        <SettingsCard>
+          <NeedsYouSection
+            client={client}
+            questions={view.questions}
+            busy={busy}
+            run={run}
+            size={size}
+          />
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.connectorAddress")}>
+        <SettingsCard>
+          <SettingsRow
+            layout="stacked"
+            hint="Your tunnel's public HTTPS origin. Hosted agents call the connector URL below."
+          >
+            <View style={styles.fields}>
               <Field label="Public HTTPS origin">
                 <FormTextInput
                   size={size}
-                  initialValue={url}
-                  onChangeText={setUrl}
+                  initialValue={view.url}
+                  onChangeText={view.setUrl}
                   accessibilityLabel="Connector public HTTPS origin"
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
               </Field>
-              <Button size={size} disabled={busy} onPress={() => void save(status.enabled)}>
+              <Button size={size} disabled={busy} onPress={() => view.save(status.enabled)}>
                 Save address
               </Button>
               {status.connectorUrl ? (
@@ -517,62 +649,59 @@ export function ExternalBotsSection({ serverId }: { serverId: string | null }) {
                   Connector URL: {status.connectorUrl}
                 </Text>
               ) : null}
+            </View>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.hostedBots")}>
+        <SettingsCard>
+          {status.bots.length === 0 ? <SettingsRow label={t("chatApps.noBots")} /> : null}
+          <BotRows
+            client={client}
+            bots={status.bots}
+            busy={busy}
+            run={run}
+            onCredentials={view.setCredentials}
+            size={size}
+          />
+          {credentials ? (
+            <SettingsRow
+              label={`Credentials for ${credentials.botName}`}
+              stackOnCompact
+              hint="Shown once. Store them in the hosted agent's connector settings; they cannot be read again."
+            >
+              <Text selectable style={settingsStyles.rowHint}>
+                Connector token: {credentials.token}
+              </Text>
+              <Text selectable style={settingsStyles.rowHint}>
+                Consent key (OAuth approval): {credentials.consentKey}
+              </Text>
             </SettingsRow>
-            <BotRows
-              client={client}
-              bots={status.bots}
-              busy={busy}
-              run={run}
-              onCredentials={setCredentials}
-              size={size}
-            />
-            {credentials ? (
-              <SettingsRow
-                label={`Credentials for ${credentials.botName}`}
-                stackOnCompact
-                hint="Shown once. Store them in the hosted agent's connector settings; they cannot be read again."
-              >
-                <Text selectable style={settingsStyles.rowHint}>
-                  Connector token: {credentials.token}
-                </Text>
-                <Text selectable style={settingsStyles.rowHint}>
-                  Consent key (OAuth approval): {credentials.consentKey}
-                </Text>
-              </SettingsRow>
-            ) : null}
-            <CreateBotForm
-              client={client}
-              busy={busy}
-              run={run}
-              onCredentials={setCredentials}
-              size={size}
-            />
-            <AssignTaskForm client={client} bots={status.bots} busy={busy} run={run} size={size} />
-            <NeedsYouSection
-              client={client}
-              questions={questions}
-              busy={busy}
-              run={run}
-              size={size}
-            />
-          </>
-        ) : null}
-        {error ? (
-          <View style={styles.form}>
-            <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-              {error}
-            </Text>
-            <Button size={size} variant="outline" disabled={busy} onPress={() => void refresh()}>
-              Retry
-            </Button>
-          </View>
-        ) : null}
-      </SettingsCard>
-    </BotsStyleScope>
+          ) : null}
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.addBot")}>
+        <SettingsCard>
+          <CreateBotForm
+            client={client}
+            busy={busy}
+            run={run}
+            onCredentials={view.setCredentials}
+            size={size}
+          />
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.assignTask")}>
+        <SettingsCard>
+          <AssignTaskForm client={client} bots={status.bots} busy={busy} run={run} size={size} />
+        </SettingsCard>
+      </SettingsSection>
+    </>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   form: { padding: theme.spacing[4], gap: theme.spacing[3] },
   question: { gap: theme.spacing[2] },
+  fields: { gap: theme.spacing[3] },
 }));

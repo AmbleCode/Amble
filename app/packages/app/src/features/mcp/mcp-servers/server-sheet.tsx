@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { StyleSheet } from "react-native-unistyles";
 import { withUnistyles } from "react-native-unistyles";
 import Check from "lucide-react-native/icons/check";
@@ -245,6 +246,7 @@ function SecretRow({
   disabled: boolean;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const saved = row.value === SAVED_SECRET_PLACEHOLDER;
   const SecretIcon = row.revealed ? EyeOff : Eye;
   let secretActionLabel = t(
@@ -269,14 +271,14 @@ function SecretRow({
   const remove = useCallback(() => onRemove(row.id), [onRemove, row.id]);
 
   return (
-    <View style={styles.secretRow}>
+    <View style={compact ? styles.secretRowStacked : styles.secretRow}>
       <FormTextInput
         initialValue={row.key}
         placeholder={t("settings.aiAgents.tools.field.secretName")}
         onChangeText={changeKey}
         autoCapitalize="none"
         autoCorrect={false}
-        style={styles.secretKey}
+        style={compact ? styles.secretKeyStacked : styles.secretKey}
         testID={`mcp-sheet-${field}-key-${index}`}
         editable={!disabled}
       />
@@ -640,14 +642,6 @@ export function McpServerSheet({
           />
         </Field>
 
-        {serverId && preflightDraft && (
-          <HostConfigurationPreflight
-            serverId={serverId}
-            selection={PREFLIGHT_SELECTION}
-            draft={preflightDraft}
-            active={visible && !saving}
-          />
-        )}
         {draft.type === "local" ? (
           <>
             <Field
@@ -818,6 +812,15 @@ export function McpServerSheet({
           </View>
         </SettingsDisclosureRow>
 
+        {/* The optional risk check sits with the review of the next launch. */}
+        {serverId && preflightDraft && (
+          <HostConfigurationPreflight
+            serverId={serverId}
+            selection={PREFLIGHT_SELECTION}
+            draft={preflightDraft}
+            active={visible && !saving}
+          />
+        )}
         <LaunchDiffNotice target={target} next={validation.config} />
 
         {/* The trust note is specific to running a program on this computer, so it
@@ -957,6 +960,16 @@ const styles = StyleSheet.create((theme: Theme) => ({
   },
   secretKey: {
     flex: 1,
+  },
+  // Phones put the name on its own line, over the value and its actions.
+  secretRowStacked: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  secretKeyStacked: {
+    flexBasis: "100%",
   },
   secretValue: {
     flex: 1,

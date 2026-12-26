@@ -1,8 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppearanceText as Text } from "@/appearance/text";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
-import { useMemo, type ReactNode } from "react";
-import { Platform, ScrollView, View, type PressableStateCallbackType } from "react-native";
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import {
+  Platform,
+  ScrollView,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type PressableStateCallbackType,
+} from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -36,6 +43,11 @@ interface PageLayoutProps {
   actions?: ReactNode;
   /** `wide` for pages that lay content out in a grid, such as a gallery. Defaults to a reading column. */
   width?: "default" | "wide";
+  /**
+   * Names what the body shows when a page swaps it in place, such as a detail page ("" for the
+   * page itself). The page itself keeps its scroll position; anything else opens at the top.
+   */
+  scrollKey?: string;
   children: ReactNode;
 }
 
@@ -54,8 +66,10 @@ export function PageLayout({
   descriptionTestID,
   actions,
   width = "default",
+  scrollKey,
   children,
 }: PageLayoutProps) {
+  const scroll = useScrollPerKey(scrollKey);
   const isCompact = useIsCompactFormFactor();
   const insets = useSafeAreaInsets();
   const scrollContentStyle = useMemo(() => ({ paddingBottom: insets.bottom }), [insets.bottom]);
@@ -92,6 +106,7 @@ export function PageLayout({
         style={styles.scroll}
         contentContainerStyle={scrollContentStyle}
         testID={testID}
+        {...scroll}
       >
         <View style={wide || width === "wide" ? styles.contentWide : styles.content}>
           {pageHeader}
@@ -99,6 +114,38 @@ export function PageLayout({
         </View>
       </PageScrollView>
     </View>
+  );
+}
+
+/** Scroll bookkeeping for `scrollKey`; nothing is attached to a page without one. */
+function useScrollPerKey(key: string | undefined) {
+  const ref = useRef<ScrollView | null>(null);
+  // A callback ref, so the same ref fits both the plain and the keyboard-aware scroll view.
+  const attach = useCallback((node: ScrollView | null) => {
+    ref.current = node;
+  }, []);
+  const offsets = useRef(new Map<string, number>());
+  const active = useRef(key);
+  useLayoutEffect(() => {
+    if (key === undefined || active.current === key) return;
+    // A detail page that is left is forgotten, so it opens at its top next time.
+    if (active.current) offsets.current.delete(active.current);
+    active.current = key;
+    const y = offsets.current.get(key) ?? 0;
+    const restore = () => ref.current?.scrollTo({ y, animated: false });
+    restore();
+    // Again once the swapped body has its height.
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [key]);
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (active.current !== undefined) {
+      offsets.current.set(active.current, event.nativeEvent.contentOffset.y);
+    }
+  }, []);
+  return useMemo(
+    () => (key === undefined ? {} : { ref: attach, onScroll, scrollEventThrottle: 16 }),
+    [attach, key, onScroll],
   );
 }
 

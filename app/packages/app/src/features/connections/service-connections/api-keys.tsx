@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
@@ -8,7 +8,6 @@ import {
   SettingsCard,
   SettingsInput,
   SettingsRow,
-  SettingsSection,
   SettingsSwitch,
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
@@ -16,6 +15,7 @@ import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { settingsSheetNote } from "./sheet-note";
 
 interface ApiKeyDefinition {
   name: string;
@@ -176,22 +176,13 @@ function SecretRow({ secret, onPick }: { secret: Secret; onPick: (secret: Secret
   );
 }
 
-/**
- * Settings > Passwords & Logins > API keys. The owner picks a Bitwarden Secrets Manager secret
- * and the one origin it may be sent to. Agents use it by name and never receive the value.
- */
-export function ApiKeys({ serverId }: { serverId: string }) {
+/** Whether a secrets manager is connected and which keys it holds. Shared with the overview. */
+export function useApiKeyStatus(serverId: string) {
   const { t } = useTranslation();
   const visible = usePanelVisible();
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "apiKeys");
-  const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [secrets, setSecrets] = useState<Secret[] | null>(null);
-  const [picked, setPicked] = useState<Secret | null>(null);
-
   const query = useFetchQuery({
     queryKey: apiKeysQueryKey(serverId),
     enabled: Boolean(visible && client && isConnected && supported),
@@ -203,6 +194,24 @@ export function ApiKeys({ serverId }: { serverId: string }) {
       return { connected, keys };
     },
   });
+  return { supported, query };
+}
+
+/**
+ * Settings > Passwords & Logins > API keys. The owner picks a Bitwarden Secrets Manager secret
+ * and the one origin it may be sent to. Agents use it by name and never receive the value.
+ */
+export function ApiKeys({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const client = useHostRuntimeClient(serverId);
+  const supported = useHostFeature(serverId, "apiKeys");
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [secrets, setSecrets] = useState<Secret[] | null>(null);
+  const [picked, setPicked] = useState<Secret | null>(null);
+
+  const { query } = useApiKeyStatus(serverId);
 
   const run = useCallback(
     async (action: Action) => {
@@ -257,7 +266,7 @@ export function ApiKeys({ serverId }: { serverId: string }) {
   const keys = query.data?.keys ?? [];
 
   return (
-    <SettingsSection title={t("apiKeys.title", { defaultValue: "API keys" })} testID="api-keys">
+    <View testID="api-keys">
       <SettingsCard>
         <SettingsRow
           label={t("apiKeys.intro", {
@@ -266,14 +275,6 @@ export function ApiKeys({ serverId }: { serverId: string }) {
           })}
         />
         {connected ? null : <ConnectRows busy={busy} onConnect={handleConnect} />}
-        {keys.map((definition) => (
-          <KeyRow
-            key={definition.name}
-            definition={definition}
-            busy={busy}
-            onRemove={handleRemove}
-          />
-        ))}
         {connected && !picked
           ? secrets?.map((secret) => (
               <SecretRow key={secret.id} secret={secret} onPick={setPicked} />
@@ -282,6 +283,14 @@ export function ApiKeys({ serverId }: { serverId: string }) {
         {connected && picked ? (
           <NewKeyRows key={picked.id} secret={picked} busy={busy} onSave={handleSave} />
         ) : null}
+        {keys.map((definition) => (
+          <KeyRow
+            key={definition.name}
+            definition={definition}
+            busy={busy}
+            onRemove={handleRemove}
+          />
+        ))}
         {connected ? (
           <>
             <SettingsAction
@@ -299,7 +308,11 @@ export function ApiKeys({ serverId }: { serverId: string }) {
           </>
         ) : null}
       </SettingsCard>
-      {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    </SettingsSection>
+      {error ? (
+        <Text accessibilityRole="alert" style={settingsSheetNote.note}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
   );
 }

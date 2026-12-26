@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { useTranslation } from "react-i18next";
+import Server from "lucide-react-native/icons/server";
 import type { Theme } from "@/styles/theme";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard } from "@/components/settings";
+import { SettingsServiceRow } from "@/components/settings/service-row";
+import { RowSheet, useSheetState } from "@/components/settings/row-sheet";
 import { Button } from "@/components/ui/button";
 import { McpAppsBrowser } from "./view";
+const ThemedServer = withUnistyles(Server);
+const SERVER = (
+  <ThemedServer
+    uniProps={(theme: Theme) => ({ size: theme.iconSize.md, color: theme.colors.foregroundMuted })}
+  />
+);
 const identities = new WeakMap<object, number>();
 let nextIdentity = 0;
 function identity(client: object) {
@@ -69,6 +80,8 @@ function ConnectedToolsBrowser({
   const [selected, setSelected] = useState<string | null>(null);
   const [generation, setGeneration] = useState(0);
   const [watchReady, setWatchReady] = useState(false);
+  const { t } = useTranslation();
+  const sheet = useSheetState();
   useEffect(() => {
     if (!supported) return;
     let active = true;
@@ -113,40 +126,51 @@ function ConnectedToolsBrowser({
   );
   const http = servers.filter((server) => server.transport === "http");
   const active = http.find((server) => server.name === selected);
+  const title = t("connectionLists.registryTitle");
+  const computer = computerName || t("chatApps.onThisComputer");
   return (
-    <SettingsSection title={`Computer tool registry · ${computerName || "this computer"}`}>
-      {!supported ? (
-        <Text style={styles.text}>
-          Update this computer to browse read-only tool UIs. Conversation text and Tools editing
-          remain available.
-        </Text>
-      ) : (
-        <View style={styles.surface}>
-          {watchReady ? (
-            http.map((server) => (
-              <ServerButton key={server.name} name={server.name} select={setSelected} />
-            ))
-          ) : (
-            <Text style={styles.text}>Connecting read-only UI updates…</Text>
-          )}
-          {servers.some((server) => server.transport !== "http") ? (
-            <Text style={styles.text}>
-              Local command and SSE UIs are unsupported here. Continue with conversation text; Tools
-              editing remains available.
-            </Text>
-          ) : null}
-          {active && watchReady ? (
-            <McpAppsBrowser
-              key={`${generation}:${JSON.stringify(active)}`}
-              client={adapter}
-              scopeKey={`host-registry:${generation}`}
-              serverName={active.name}
-              supported
-              theme={theme}
-            />
-          ) : null}
-        </View>
-      )}
+    <SettingsSection title={title}>
+      <SettingsCard>
+        <SettingsServiceRow
+          title={computer}
+          mark={SERVER}
+          hint={t("connectionLists.registryHint")}
+          status={{
+            label: t("connectionLists.httpServers", { count: http.length }),
+            variant: "muted",
+          }}
+          onOpen={sheet.show}
+          testID="tool-registry-row"
+        />
+      </SettingsCard>
+      <RowSheet state={sheet} title={title} testID="tool-registry-sheet">
+        {!supported ? (
+          <Text style={styles.text}>{t("connectionLists.registryUpdate")}</Text>
+        ) : (
+          <View style={styles.surface}>
+            {watchReady ? (
+              http.map((server) => (
+                <ServerButton key={server.name} name={server.name} select={setSelected} />
+              ))
+            ) : (
+              <Text style={styles.text}>{t("connectionLists.registryConnecting")}</Text>
+            )}
+            {servers.some((server) => server.transport !== "http") ? (
+              <Text style={styles.text}>{t("connectionLists.registryUnsupported")}</Text>
+            ) : null}
+            {active && watchReady ? (
+              <McpAppsBrowser
+                key={`${generation}:${JSON.stringify(active)}`}
+                client={adapter}
+                scopeKey={`host-registry:${generation}`}
+                serverName={active.name}
+                supported
+                theme={theme}
+              />
+            ) : null}
+          </View>
+        )}
+      </RowSheet>
     </SettingsSection>
   );
 }
