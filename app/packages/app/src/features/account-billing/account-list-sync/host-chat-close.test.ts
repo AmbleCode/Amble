@@ -149,7 +149,7 @@ function seedChats(): void {
     labels: { [PARENT_AGENT_ID_LABEL]: "parent", [HOST_CHAT_VISIBILITY_LABEL]: VISIBLE },
   });
   // A Bot chat stays alive when its tab closes, and never carried a visibility label here.
-  putAgent("bot", { labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: "{\"name\":\"Scout\"}" } });
+  putAgent("bot", { labels: { [BOT_AGENT_DESCRIPTOR_LABEL]: '{"name":"Scout"}' } });
 }
 
 describe("a closed chat tab whose agent stays alive", () => {
