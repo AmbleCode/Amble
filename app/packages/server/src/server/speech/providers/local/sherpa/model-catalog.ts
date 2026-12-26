@@ -189,14 +189,24 @@ const DOLPHIN_LANGUAGES = [
   "az",
 ] as const;
 
+export interface PinnedModelFile {
+  name: string;
+  sizeBytes: number;
+  // Lowercase hex SHA-256. The downloader refuses a file that does not match.
+  sha256: string;
+}
+
 interface SherpaOnnxCatalogEntryBase {
-  archiveUrl: string;
+  // A model is fetched either as one archive or as separately pinned files.
+  archiveUrl?: string;
+  // `baseUrl` names one commit of the publisher's repository, so its files cannot be replaced.
+  pinnedFiles?: { baseUrl: string; files: readonly PinnedModelFile[] };
   extractedDir: string;
   label: string;
   description: string;
   // BCP 47 language tags the model transcribes or speaks.
   languages: readonly string[];
-  // Exact archive size. The downloader verifies the archive and reports progress against it.
+  // Exact download size. The downloader verifies the download and reports progress against it.
   downloadSizeBytes: number;
   // Lowercase hex SHA-256 of the archive at `archiveUrl`, computed 2026-11-24 from the public
   // release asset. The downloader refuses an archive that does not match. Absent means unpinned.
@@ -233,31 +243,88 @@ function whisperEngine(size: string): SttEngine {
   };
 }
 
+// The sherpa-onnx maintainer's Hugging Face repositories. The GitHub release archives of these
+// Parakeet models are overwritten in place when the models are exported again, which changes their
+// bytes and layout under the same name, so each model is pinned to one commit, file by file.
+function publisherRevision(repository: string, commit: string): string {
+  return `https://huggingface.co/csukuangfj/${repository}/resolve/${commit}`;
+}
+
 export const SHERPA_ONNX_MODEL_CATALOG = {
   "parakeet-tdt-0.6b-v2-int8": {
     kind: "stt-offline",
-    archiveUrl:
-      "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+    pinnedFiles: {
+      baseUrl: publisherRevision(
+        "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
+        "84b478d541cdbf0c296a7ab5f1e20a6f8f998114",
+      ),
+      files: [
+        {
+          name: "encoder.int8.onnx",
+          sizeBytes: 652_282_309,
+          sha256: "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b",
+        },
+        {
+          name: "decoder.int8.onnx",
+          sizeBytes: 7_257_753,
+          sha256: "4d097bae3bac5c96018d5293ba39f1b657296102b142affda40378f38b020f41",
+        },
+        {
+          name: "joiner.int8.onnx",
+          sizeBytes: 1_739_080,
+          sha256: "77a29f3e5ac7d37074e0af465391b80f314015d5b97f0f90c6c7767f1d56f428",
+        },
+        {
+          name: "tokens.txt",
+          sizeBytes: 9_384,
+          sha256: "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d",
+        },
+      ],
+    },
     extractedDir: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8",
     engine: PARAKEET_INT8_ENGINE,
     label: "Parakeet v2",
     description: "Accurate English transcription that runs well on a laptop CPU.",
     languages: ["en"],
-    downloadSizeBytes: 482_440_461,
-    sha256: "6fc4426b54aa549a0019b8a75b8dea59164e71790a37ac56a045ad57f915f714",
+    downloadSizeBytes: 661_288_526,
     defaultFor: "stt",
   },
   "parakeet-tdt-0.6b-v3-int8": {
     kind: "stt-offline",
-    archiveUrl:
-      "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2",
+    pinnedFiles: {
+      baseUrl: publisherRevision(
+        "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
+        "ed5d745623472f97cfc2e6c2916ee248798fc5a8",
+      ),
+      files: [
+        {
+          name: "encoder.int8.onnx",
+          sizeBytes: 652_282_294,
+          sha256: "1afbe69c1ffdabee94755f42e4daf1d93549131a3da11356bda84fcef0f2c479",
+        },
+        {
+          name: "decoder.int8.onnx",
+          sizeBytes: 11_845_274,
+          sha256: "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
+        },
+        {
+          name: "joiner.int8.onnx",
+          sizeBytes: 6_355_277,
+          sha256: "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
+        },
+        {
+          name: "tokens.txt",
+          sizeBytes: 93_939,
+          sha256: "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+        },
+      ],
+    },
     extractedDir: "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8",
     engine: PARAKEET_INT8_ENGINE,
     label: "Parakeet v3",
     description: "Parakeet for 25 European languages, detecting which one you speak.",
     languages: PARAKEET_V3_LANGUAGES,
-    downloadSizeBytes: 487_211_443,
-    sha256: "1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9",
+    downloadSizeBytes: 670_576_784,
   },
   "whisper-tiny-en": {
     kind: "stt-offline",
@@ -339,15 +406,30 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
   },
   "parakeet-tdt-ctc-0.6b-ja-int8": {
     kind: "stt-offline",
-    archiveUrl:
-      "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8.tar.bz2",
+    pinnedFiles: {
+      baseUrl: publisherRevision(
+        "sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8",
+        "bef18eb066808c90bd0f5df5be685767b0732de8",
+      ),
+      files: [
+        {
+          name: "model.int8.onnx",
+          sizeBytes: 655_542_604,
+          sha256: "3addd00ef5bd1742078389e540b77394e4a508bdf2f4c9ad1b4a76d93e76598e",
+        },
+        {
+          name: "tokens.txt",
+          sizeBytes: 28_557,
+          sha256: "732f64c53909f2620c713f4106b487d92e6f54a6915b3cd3d1dbd32f9f4f392a",
+        },
+      ],
+    },
     extractedDir: "sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-35000-int8",
     engine: { family: "nemo_ctc", model: "model.int8.onnx", tokens: "tokens.txt" },
     label: "Parakeet (Japanese)",
     description: "Japanese transcription with punctuation.",
     languages: ["ja"],
-    downloadSizeBytes: 489_389_564,
-    sha256: "4b0a800ef29f4f4c8667339bf6f60d5bfdc2852ddc9dc5741aea65b6f8d1306b",
+    downloadSizeBytes: 655_571_161,
   },
   "kokoro-en-v0_19": {
     kind: "tts",

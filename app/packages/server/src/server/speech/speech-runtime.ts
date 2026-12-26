@@ -396,7 +396,10 @@ export interface SpeechService {
   // Applies new provider/model settings without restarting the daemon.
   reconfigure: (config: SpeechServiceConfig) => void;
   listLocalModels: () => Promise<LocalSpeechModelStatus[]>;
-  downloadLocalModel: (modelId: LocalSpeechModelId) => void;
+  downloadLocalModel: (
+    modelId: LocalSpeechModelId,
+    options?: { replaceRetained?: boolean },
+  ) => void;
   deleteLocalModel: (modelId: LocalSpeechModelId) => Promise<void>;
   start: () => void;
   stop: () => Promise<void>;
@@ -796,9 +799,12 @@ export function createSpeechService(
     return entries.map(({ spec, state }) => ({ spec, state, inUse: inUse.has(spec.id) }));
   };
 
-  const downloadLocalModel = (modelId: LocalSpeechModelId): void => {
+  const downloadLocalModel = (
+    modelId: LocalSpeechModelId,
+    options?: { replaceRetained?: boolean },
+  ): void => {
     void requireModelLibrary()
-      .download(modelId)
+      .download(modelId, options)
       .then(() => runMonitorTick())
       .catch((error) => {
         logger.warn({ err: error, modelId }, "Local speech model download failed");

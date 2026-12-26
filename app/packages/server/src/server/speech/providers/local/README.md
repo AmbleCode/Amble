@@ -60,6 +60,20 @@ records the new pins, owner-trusted Windows/Linux inventory admission and pendin
 native requalification. Both new Mac targets remain denied; earlier signed
 derivative and native receipts apply only to their original bytes.
 
+## Recognition model downloads
+
+`sherpa/model-catalog.ts` pins every download by size and SHA-256. The sherpa-onnx GitHub release
+overwrites an asset under the same name when a model is exported again, so a matching URL does not
+mean matching bytes. Parakeet v2, v3 and Japanese are therefore fetched file by file from one commit
+of the maintainer's Hugging Face repositories.
+
+Do not repin a model to silence `SPEECH_MODEL_CHECKSUM_MISMATCH`. Establish what the publisher
+changed first. A newer export can also change the layout: the December 2026 Parakeet archives keep
+encoder weights in a separate `.weights` file, which this runtime has not been qualified against.
+
+Installed files that fail verification are replaced only when the user asks
+(`replaceRetained`). The previous folder is renamed to `<model>.kept-<time>`, never deleted.
+
 ## Pronunciation add-on (ADR-0177)
 
 Kokoro 1.0 Spanish, French, Hindi, Italian and Portuguese speakers use an optional, separate,

@@ -7,14 +7,18 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type pino from "pino";
 
-import { getSherpaOnnxModelSpec, type SherpaOnnxModelId } from "./model-catalog.js";
+import {
+  getSherpaOnnxModelSpec,
+  type PinnedModelFile,
+  type SherpaOnnxModelId,
+  type SherpaOnnxModelSpec,
+} from "./model-catalog.js";
 import { spawnProcess } from "../../../../../utils/spawn.js";
 import {
   isParakeetCatalogId,
   LocalSttModelInvalidError,
   parakeetFiles,
   verifyParakeetModelAdmission,
-  verifyParakeetV2ArchiveIdentity,
 } from "./parakeet-model-admission.js";
 import { verifyModelFiles } from "./model-admission.js";
 import { ensureCleanKokoroModel } from "../kokoro/index.js";
@@ -31,6 +35,11 @@ export interface EnsureSherpaOnnxModelOptions {
   logger: pino.Logger;
   signal?: AbortSignal;
   onProgress?: (progress: SherpaOnnxModelInstallProgress) => void;
+  /**
+   * The user asked to replace installed files that failed verification. A verified copy takes
+   * their place and they are kept in a folder beside it. Working files are never replaced.
+   */
+  replaceRetained?: boolean;
 }
 
 export function getSherpaOnnxModelDir(modelsDir: string, modelId: SherpaOnnxModelId): string {
@@ -91,13 +100,60 @@ async function downloadToFile(options: DownloadToFileOptions): Promise<void> {
   }
 }
 
+async function sha256OfFile(filePath: string): Promise<string> {
+  const digest = createHash("sha256");
+  for await (const chunk of createReadStream(filePath)) digest.update(chunk);
+  return digest.digest("hex");
+}
+
 /** An archive left from an earlier attempt is checked again; one that differs is discarded. */
 async function verifyCachedArchive(archivePath: string, sha256: string, url: string) {
-  const digest = createHash("sha256");
-  for await (const chunk of createReadStream(archivePath)) digest.update(chunk);
-  if (digest.digest("hex") === sha256) return;
+  if ((await sha256OfFile(archivePath)) === sha256) return;
   await rm(archivePath, { force: true });
   throw new Error(`SPEECH_MODEL_CHECKSUM_MISMATCH: ${url}`);
+}
+
+/** A file staged by an earlier attempt is reused only when it still matches its pin. */
+async function isStagedFile(filePath: string, pin: PinnedModelFile): Promise<boolean> {
+  try {
+    const entry = await lstat(filePath);
+    if (!entry.isFile() || entry.size !== pin.sizeBytes) return false;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+  return (await sha256OfFile(filePath)) === pin.sha256;
+}
+
+async function downloadPinnedFiles(params: {
+  source: NonNullable<SherpaOnnxModelSpec["pinnedFiles"]>;
+  stagingDir: string;
+  signal?: AbortSignal;
+  onProgress?: EnsureSherpaOnnxModelOptions["onProgress"];
+}): Promise<void> {
+  const { source, stagingDir, signal, onProgress } = params;
+  const totalBytes = source.files.reduce((total, pin) => total + pin.sizeBytes, 0);
+  let completedBytes = 0;
+  await mkdir(stagingDir, { recursive: true });
+  for (const pin of source.files) {
+    signal?.throwIfAborted();
+    const outputPath = path.join(stagingDir, pin.name);
+    if (!(await isStagedFile(outputPath, pin)))
+      await downloadToFile({
+        url: `${source.baseUrl}/${pin.name}`,
+        outputPath,
+        expectedBytes: pin.sizeBytes,
+        expectedSha256: pin.sha256,
+        signal,
+        onProgress: (receivedBytes) =>
+          onProgress?.({
+            phase: "downloading",
+            receivedBytes: completedBytes + receivedBytes,
+            totalBytes,
+          }),
+      });
+    completedBytes += pin.sizeBytes;
+  }
 }
 
 async function extractTarArchive(
@@ -119,25 +175,6 @@ async function extractTarArchive(
       else reject(new Error(`tar exited with code ${code}`));
     });
   });
-}
-
-interface SherpaOnnxModelPaths {
-  modelDir: string;
-  archivePath: string;
-  extractionDir: string;
-}
-
-function getSherpaOnnxModelPaths(
-  modelsDir: string,
-  modelId: SherpaOnnxModelId,
-): SherpaOnnxModelPaths {
-  const spec = getSherpaOnnxModelSpec(modelId);
-  const downloadsDir = path.join(modelsDir, ".downloads");
-  return {
-    modelDir: path.join(modelsDir, spec.extractedDir),
-    archivePath: path.join(downloadsDir, path.basename(new URL(spec.archiveUrl).pathname)),
-    extractionDir: path.join(downloadsDir, `${spec.extractedDir}.extracting`),
-  };
 }
 
 async function isNonEmptyFile(filePath: string): Promise<boolean> {
@@ -168,6 +205,103 @@ async function verifyAdmittedModel(params: {
   await verifyModelFiles(params);
 }
 
+/**
+ * Moves an admitted staging directory into place. Files already there failed admission and the
+ * user asked for a replacement, so they are renamed beside it rather than deleted.
+ */
+async function publishModel(params: {
+  stagedDir: string;
+  modelDir: string;
+  replaceRetained: boolean;
+  logger: pino.Logger;
+}): Promise<void> {
+  const { stagedDir, modelDir, replaceRetained, logger } = params;
+  if (!replaceRetained) {
+    await rename(stagedDir, modelDir);
+    return;
+  }
+  const keptDir = `${modelDir}.kept-${Date.now()}`;
+  await rename(modelDir, keptDir);
+  try {
+    await rename(stagedDir, modelDir);
+  } catch (error) {
+    await rename(keptDir, modelDir);
+    throw error;
+  }
+  logger.info({ keptDir }, "Replaced local model; the previous files were kept");
+}
+
+interface InstallParams {
+  spec: SherpaOnnxModelSpec;
+  modelsDir: string;
+  options: EnsureSherpaOnnxModelOptions;
+  replaceRetained: boolean;
+  logger: pino.Logger;
+}
+
+async function installPinnedFiles(
+  params: InstallParams & { source: NonNullable<SherpaOnnxModelSpec["pinnedFiles"]> },
+): Promise<void> {
+  const { spec, modelsDir, options, source, replaceRetained, logger } = params;
+  const modelDir = path.join(modelsDir, spec.extractedDir);
+  // Verified files stay here after a failed attempt, so a retry only fetches what is missing.
+  const stagingDir = path.join(modelsDir, ".downloads", `${spec.extractedDir}.files`);
+  await downloadPinnedFiles({
+    source,
+    stagingDir,
+    signal: options.signal,
+    onProgress: options.onProgress,
+  });
+  await verifyAdmittedModel({
+    modelId: options.modelId,
+    modelDir: stagingDir,
+    requiredFiles: spec.requiredFiles,
+    signal: options.signal,
+  });
+  await publishModel({ stagedDir: stagingDir, modelDir, replaceRetained, logger });
+}
+
+async function installArchive(params: InstallParams & { archiveUrl: string }): Promise<void> {
+  const { spec, modelsDir, options, archiveUrl, replaceRetained, logger } = params;
+  const modelDir = path.join(modelsDir, spec.extractedDir);
+  const downloadsDir = path.join(modelsDir, ".downloads");
+  const archivePath = path.join(downloadsDir, path.basename(new URL(archiveUrl).pathname));
+  const extractionDir = path.join(downloadsDir, `${spec.extractedDir}.extracting`);
+
+  if (spec.sha256 && (await isNonEmptyFile(archivePath)))
+    await verifyCachedArchive(archivePath, spec.sha256, archiveUrl);
+  if (!(await isNonEmptyFile(archivePath))) {
+    await downloadToFile({
+      url: archiveUrl,
+      outputPath: archivePath,
+      expectedBytes: spec.downloadSizeBytes,
+      ...(spec.sha256 ? { expectedSha256: spec.sha256 } : {}),
+      signal: options.signal,
+      onProgress: (receivedBytes, totalBytes) =>
+        options.onProgress?.({ phase: "downloading", receivedBytes, totalBytes }),
+    });
+  }
+
+  logger.info({ archivePath, modelDir }, "Extracting model archive");
+  options.onProgress?.({ phase: "extracting" });
+  await rm(extractionDir, { recursive: true, force: true });
+  try {
+    await extractTarArchive(archivePath, extractionDir, options.signal);
+    const extractedModelDir = path.join(extractionDir, spec.extractedDir);
+    await verifyAdmittedModel({
+      modelId: options.modelId,
+      modelDir: extractedModelDir,
+      requiredFiles: spec.requiredFiles,
+      signal: options.signal,
+    });
+    // Publish only the fully admitted model.
+    await publishModel({ stagedDir: extractedModelDir, modelDir, replaceRetained, logger });
+    await rm(archivePath, { force: true });
+  } finally {
+    await rm(extractionDir, { recursive: true, force: true });
+  }
+}
+
 export async function ensureSherpaOnnxModel(
   options: EnsureSherpaOnnxModelOptions,
 ): Promise<string> {
@@ -186,97 +320,50 @@ export async function ensureSherpaOnnxModel(
   });
 
   const spec = getSherpaOnnxModelSpec(options.modelId);
-  const { modelDir, archivePath, extractionDir } = getSherpaOnnxModelPaths(
-    options.modelsDir,
-    options.modelId,
-  );
-  let retainedModel = false;
+  const modelDir = getSherpaOnnxModelDir(options.modelsDir, options.modelId);
+  let retained: "none" | "directory" | "other" = "none";
   try {
-    const directory = await lstat(modelDir);
-    if (!directory.isDirectory() || directory.isSymbolicLink())
-      throw new LocalSttModelInvalidError(options.modelId, "model directory is not ordinary");
-    retainedModel = true;
+    const entry = await lstat(modelDir);
+    retained = entry.isDirectory() && !entry.isSymbolicLink() ? "directory" : "other";
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT")
-      throw error instanceof LocalSttModelInvalidError
-        ? error
-        : new LocalSttModelInvalidError(options.modelId, "retained artifact could not be read");
+      throw new LocalSttModelInvalidError(options.modelId, "retained artifact could not be read");
   }
-  if (retainedModel) {
+  if (retained !== "none") {
     try {
+      if (retained === "other")
+        throw new LocalSttModelInvalidError(options.modelId, "model directory is not ordinary");
       await verifyAdmittedModel({
         modelId: options.modelId,
         modelDir,
         requiredFiles: spec.requiredFiles,
         signal: options.signal,
       });
+      return modelDir;
     } catch (error) {
-      logger.warn(
-        { err: error, modelDir },
-        "Retained local model admission denied; data preserved",
-      );
-      throw error;
+      if (!options.replaceRetained || !(error instanceof LocalSttModelInvalidError)) {
+        logger.warn(
+          { err: error, modelDir },
+          "Retained local model admission denied; data preserved",
+        );
+        throw error;
+      }
     }
-    return modelDir;
   }
 
   logger.info({ modelsDir: options.modelsDir }, "Starting model download");
 
+  const install: InstallParams = {
+    spec,
+    modelsDir: options.modelsDir,
+    options,
+    replaceRetained: retained !== "none",
+    logger,
+  };
   try {
-    let retainedArchive = false;
-    try {
-      await lstat(archivePath);
-      retainedArchive = true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT")
-        throw error instanceof LocalSttModelInvalidError
-          ? error
-          : new LocalSttModelInvalidError(options.modelId, "retained artifact could not be read");
-    }
-    if (options.modelId === "parakeet-tdt-0.6b-v2-int8" && retainedArchive)
-      await verifyParakeetV2ArchiveIdentity(archivePath, options.signal);
-    else if (spec.sha256 && (await isNonEmptyFile(archivePath)))
-      await verifyCachedArchive(archivePath, spec.sha256, spec.archiveUrl);
-    if (!(await isNonEmptyFile(archivePath))) {
-      await downloadToFile({
-        url: spec.archiveUrl,
-        outputPath: archivePath,
-        expectedBytes: spec.downloadSizeBytes,
-        ...(spec.sha256 ? { expectedSha256: spec.sha256 } : {}),
-        signal: options.signal,
-        onProgress: (receivedBytes, totalBytes) =>
-          options.onProgress?.({ phase: "downloading", receivedBytes, totalBytes }),
-      });
-    }
-
-    logger.info(
-      {
-        modelId: options.modelId,
-        archivePath,
-        modelDir,
-      },
-      "Extracting model archive",
-    );
-    options.onProgress?.({ phase: "extracting" });
-    if (options.modelId === "parakeet-tdt-0.6b-v2-int8" && !retainedArchive)
-      await verifyParakeetV2ArchiveIdentity(archivePath, options.signal);
-    await rm(extractionDir, { recursive: true, force: true });
-    try {
-      await extractTarArchive(archivePath, extractionDir, options.signal);
-      const extractedModelDir = path.join(extractionDir, spec.extractedDir);
-      await verifyAdmittedModel({
-        modelId: options.modelId,
-        modelDir: extractedModelDir,
-        requiredFiles: spec.requiredFiles,
-        signal: options.signal,
-      });
-      // Publish only the fully admitted model. Retained invalid directories are
-      // refused above; do not delete user-retained artifacts to make this succeed.
-      await rename(extractedModelDir, modelDir);
-      if (options.modelId !== "parakeet-tdt-0.6b-v2-int8") await rm(archivePath, { force: true });
-    } finally {
-      await rm(extractionDir, { recursive: true, force: true });
-    }
+    if (spec.pinnedFiles) await installPinnedFiles({ ...install, source: spec.pinnedFiles });
+    else if (spec.archiveUrl) await installArchive({ ...install, archiveUrl: spec.archiveUrl });
+    else throw new Error(`No download source for local speech model: ${options.modelId}`);
 
     logger.info({ modelDir }, "Model download completed");
     return modelDir;

@@ -3249,6 +3249,10 @@ export const fr: TranslationResources = {
         deleteMessage: "Cela libère {{size}}. Vous pourrez le retélécharger plus tard.",
         languages: "Langues de {{label}}",
         moreLanguages: "{{languages}} et {{count}} autres",
+        replace: "Télécharger une copie vérifiée",
+        replaceTitle: "Remplacer {{label}} ?",
+        replaceMessage:
+          "Amble télécharge une nouvelle copie ({{size}}) et la vérifie. Les fichiers installés actuellement sont conservés dans un dossier séparé, sans être supprimés.",
       },
     },
     general: {

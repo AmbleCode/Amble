@@ -193,7 +193,7 @@ export type LocalModelState =
   | { kind: "not_installed" }
   | { kind: "downloading"; percent: number | null }
   | { kind: "extracting" }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; error: string; replaceable: boolean };
 
 export function getLocalModelState(model: LocalSpeechModel): LocalModelState {
   switch (model.status) {
@@ -210,7 +210,7 @@ export function getLocalModelState(model: LocalSpeechModel): LocalModelState {
     case "extracting":
       return { kind: "extracting" };
     case "failed":
-      return { kind: "failed", error: model.error ?? "" };
+      return { kind: "failed", error: model.error ?? "", replaceable: model.replaceable === true };
     default:
       return { kind: "not_installed" };
   }
