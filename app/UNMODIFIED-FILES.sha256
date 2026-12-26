@@ -1541,8 +1541,6 @@ ee37198e9b51ce567d71d6191f02fde38592454d4f6f5b55f0b1c1b4b8a0570e  app/packages/a
 21b148cea7a6f7c7476868b8274f560fecd185d3dd6f67e8e5dc2da6863c5726  app/packages/app/src/screens/settings/idle-runtime-cleanup-card.tsx
 c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/app/src/screens/settings/terminal-profile-edit-modal.tsx
 757ca0730bc375a9c55fbf0bfc62579cf68484e1729b58831741dbf77d3f9f22  app/packages/app/src/screens/settings/voice/speech-provider-form.test.ts
-a2bc8ed286e762581803329ce9d9f18745dc21d83630fb6341af169f82d3fc2b  app/packages/app/src/screens/settings/voice/use-local-speech-models.ts
-9fad40b9dbe4692a34445bbf2336ef66607b40f010236b5cb584ebc4b2b61dc1  app/packages/app/src/screens/settings/voice/voice-settings.test.ts
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
 4e215b7e2f56bc78671c6b70b61ea3af1febea14153a711d47a6ee4af233e720  app/packages/app/src/screens/workspace/scripts/index.ts
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
@@ -3598,8 +3596,6 @@ d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/s
 af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/server/src/server/session/legacy-rewind-epoch/index.ts
 41104fd01f20abbf630203eda206805f8860989ef7e76f309bc6da53cec2fe5d  app/packages/server/src/server/session/owned-subscriptions/index.test.ts
 4041c1e3c447754979a87e07242a76a257b6de8c91a263fc5239176a3adad6e7  app/packages/server/src/server/session/owned-subscriptions/test-utils/memory-repro.ts
-9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
-87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts
 783b86339af81532d81517d3b923ae6cce7e29c8c2cd738ad9b1188735092bda  app/packages/server/src/server/session/voice/voice-turn-controller.test.ts
 cd806558677cfb78191f5b7499e23397e1013e36aa92748a8c73648c8a732410  app/packages/server/src/server/session/voice/voice-turn-controller.ts

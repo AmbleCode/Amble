@@ -8060,10 +8060,18 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.models;
   }
 
-  async downloadLocalSpeechModel(modelId: string, requestId?: string): Promise<void> {
+  async downloadLocalSpeechModel(
+    modelId: string,
+    requestId?: string,
+    options: { replaceRetained?: boolean } = {},
+  ): Promise<void> {
     const payload = await this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "speech.local_models.download.request", modelId },
+      message: {
+        type: "speech.local_models.download.request",
+        modelId,
+        ...(options.replaceRetained ? { replaceRetained: true } : {}),
+      },
       responseType: "speech.local_models.download.response",
     });
     if (payload.error) throw new Error(payload.error);

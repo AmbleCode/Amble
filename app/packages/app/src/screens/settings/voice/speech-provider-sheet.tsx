@@ -463,7 +463,7 @@ function LocalModelRow({
   /** Why the selection is fixed, shown on the selected row. */
   hint: string | undefined;
   onSelect: (modelId: string) => void;
-  onDownload: (modelId: string) => Promise<void>;
+  onDownload: (modelId: string, options?: { replaceRetained?: boolean }) => Promise<void>;
   onDelete: (modelId: string) => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
@@ -475,6 +475,22 @@ function LocalModelRow({
     setActionError(null);
     onDownload(model.id).catch((error: unknown) => setActionError(errorMessage(error)));
   }, [model.id, onDownload]);
+  // Installed files that failed verification are only replaced after the user agrees.
+  const replace = useCallback(() => {
+    void confirmDialog({
+      title: t("settings.voice.models.replaceTitle", { label: model.label }),
+      message: t("settings.voice.models.replaceMessage", {
+        size: formatModelSize(model.downloadSizeBytes),
+      }),
+      confirmLabel: t("settings.voice.models.download"),
+    })
+      .then((confirmed) => {
+        if (!confirmed) return undefined;
+        setActionError(null);
+        return onDownload(model.id, { replaceRetained: true });
+      })
+      .catch((error: unknown) => setActionError(errorMessage(error)));
+  }, [model.downloadSizeBytes, model.id, model.label, onDownload, t]);
   const remove = useCallback(() => {
     void confirmDialog({
       title: t("settings.voice.models.deleteTitle", { label: model.label }),
@@ -549,8 +565,10 @@ function LocalModelRow({
 
   // Phone rows have no room beside the label for a labelled button, so actions show their icon.
   const compact = useIsCompactFormFactor();
-  const downloadLabel =
-    state.kind === "failed" ? t("settings.voice.retry") : t("settings.voice.models.download");
+  const replaceable = state.kind === "failed" && state.replaceable;
+  let downloadLabel = t("settings.voice.models.download");
+  if (state.kind === "failed") downloadLabel = t("settings.voice.retry");
+  if (replaceable) downloadLabel = t("settings.voice.models.replace");
   let control = null;
   if (state.kind === "downloading" || state.kind === "extracting") {
     control = (
@@ -576,7 +594,7 @@ function LocalModelRow({
       <Button
         variant="outline"
         leftIcon={Download}
-        onPress={download}
+        onPress={replaceable ? replace : download}
         accessibilityLabel={t("settings.voice.models.downloadAction", { label: model.label })}
         testID={`voice-model-download-${model.id}`}
       >

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
 import {
@@ -118,5 +119,31 @@ describe("voice settings", () => {
     expect(formatLanguages({ languages: whisper, locale: "en", formatMore })).toBe(
       "English, Chinese, German, Spanish, Russian, Korean, French, Japanese, Portuguese, Turkish and 2 more",
     );
+  });
+});
+
+describe("a speech model whose installed files fail verification", () => {
+  const failed = {
+    id: "parakeet-tdt-0.6b-v2-int8",
+    kind: "stt",
+    label: "Parakeet v2",
+    description: "",
+    languages: ["en"],
+    downloadSizeBytes: 1,
+    isDefault: true,
+    inUse: false,
+    status: "failed",
+    error: "LOCAL_STT_MODEL_INVALID",
+  };
+
+  it("can be replaced when the computer says so", () => {
+    expect(getLocalModelState({ ...failed, replaceable: true })).toMatchObject({
+      kind: "failed",
+      replaceable: true,
+    });
+  });
+
+  it("is a plain retry for an older computer or a failed download", () => {
+    expect(getLocalModelState(failed)).toMatchObject({ kind: "failed", replaceable: false });
   });
 });

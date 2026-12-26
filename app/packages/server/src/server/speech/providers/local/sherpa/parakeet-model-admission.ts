@@ -130,7 +130,7 @@ export interface ParakeetFiles {
   joiner: string;
   tokens: string;
 }
-const V2_MEMBERS = {
+export const PARAKEET_V2_MEMBERS = {
   encoder: {
     size: 652282309,
     sha256: "92a10bd9c23936ea0566c29f963bc57c2a5df4261b6a8921c39abea66557ca8b",
@@ -148,11 +148,6 @@ const V2_MEMBERS = {
     sha256: "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d",
   },
 } as const;
-export const PARAKEET_V2_ARCHIVE = {
-  size: 482440461,
-  sha256: "6fc4426b54aa549a0019b8a75b8dea59164e71790a37ac56a045ad57f915f714",
-} as const;
-
 function assertExactFile(
   filePath: string,
   expected: { size: number; sha256: string },
@@ -202,7 +197,7 @@ function assertParakeetModelAdmissionUnchecked(
     throw new LocalSttModelInvalidError(catalogId ?? "custom-parakeet", "invalid tokens file");
   if (catalogId === "parakeet-tdt-0.6b-v2-int8") {
     for (const key of ["encoder", "decoder", "joiner", "tokens"] as const)
-      assertExactFile(files[key], V2_MEMBERS[key], catalogId);
+      assertExactFile(files[key], PARAKEET_V2_MEMBERS[key], catalogId);
   }
 }
 async function assertExactOpenFileAsync(
@@ -286,17 +281,9 @@ async function verifyParakeetModelAdmissionUnchecked(
   );
   if (catalogId === "parakeet-tdt-0.6b-v2-int8") {
     for (const key of ["encoder", "decoder", "joiner", "tokens"] as const)
-      await assertExactFileAsync(files[key], V2_MEMBERS[key], signal, catalogId);
+      await assertExactFileAsync(files[key], PARAKEET_V2_MEMBERS[key], signal, catalogId);
   }
 }
-async function verifyParakeetV2ArchiveIdentityUnchecked(
-  archive: string,
-  signal?: AbortSignal,
-  modelId = "parakeet-tdt-0.6b-v2-int8",
-): Promise<void> {
-  await assertExactFileAsync(archive, PARAKEET_V2_ARCHIVE, signal, modelId);
-}
-
 export function throwIfModelReadinessAborted(signal?: AbortSignal, error?: unknown): void {
   if (!signal?.aborted && !(error instanceof Error && error.name === "AbortError")) return;
   const cancelled = new Error("Local speech model admission cancelled.");
@@ -351,19 +338,6 @@ export async function verifyParakeetModelAdmission(
     admissionError(error, catalogId ?? "custom-parakeet");
   }
 }
-export async function verifyParakeetV2ArchiveIdentity(
-  archive: string,
-  signal?: AbortSignal,
-): Promise<void> {
-  try {
-    await verifyParakeetV2ArchiveIdentityUnchecked(archive, signal);
-    throwIfModelReadinessAborted(signal);
-  } catch (error) {
-    throwIfModelReadinessAborted(signal, error);
-    admissionError(error, "parakeet-tdt-0.6b-v2-int8");
-  }
-}
-
 export function assertParakeetEncoderComplete(
   encoderPath: string,
   modelId = "custom-parakeet",
