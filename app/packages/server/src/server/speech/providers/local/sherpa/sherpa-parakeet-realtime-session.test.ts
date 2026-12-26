@@ -199,8 +199,8 @@ describe("SherpaParakeetRealtimeTranscriptionSession segment queue", () => {
       segmentId: committed?.segmentId,
       transcript: "text 1000",
     });
-    for (const e of events.filter((e) => e.type === "transcript" && !e.isFinal)) {
-      expect(e.segmentId).not.toBe(committed?.segmentId);
+    for (const partial of events.filter((e) => e.type === "transcript" && !e.isFinal)) {
+      expect(partial.segmentId).not.toBe(committed?.segmentId);
     }
   });
 

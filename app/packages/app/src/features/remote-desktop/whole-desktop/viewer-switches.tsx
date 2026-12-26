@@ -1,6 +1,7 @@
 import { useCallback } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SettingsRow } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
 import { useAppSettings } from "@/hooks/use-settings";
 import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
@@ -28,17 +29,15 @@ function SwitchRow({
     t(`remoteDesktopViewer.settings.${name}.hint`, { defaultValue: fallback.hint }),
   );
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{label}</Text>
-        <Text style={settingsStyles.rowHint}>{hint}</Text>
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        accessibilityLabel={label}
-        testID={`remote-desktop-${name}-toggle`}
-      />
+    <View style={settingsStyles.rowBorder}>
+      <SettingsRow label={label} hint={hint}>
+        <Switch
+          value={value}
+          onValueChange={onChange}
+          accessibilityLabel={label}
+          testID={`remote-desktop-${name}-toggle`}
+        />
+      </SettingsRow>
     </View>
   );
 }

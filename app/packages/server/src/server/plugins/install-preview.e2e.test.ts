@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("an install preview names the plugin and its commit without installing it", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-install-preview-"));
+  const root = await createTempDir("amble-install-preview-");
   const repository = path.join(root, "repository");
   try {
     await mkdir(repository);
@@ -69,6 +69,6 @@ test("an install preview names the plugin and its commit without installing it",
       await daemon.close();
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 120_000);

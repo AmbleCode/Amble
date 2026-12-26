@@ -21,7 +21,7 @@ describe("floating action scroll clearance", () => {
 
 const themes = Object.entries(themeModule).filter(
   (entry): entry is [string, Theme] =>
-    /Theme$/.test(entry[0]) &&
+    entry[0].endsWith("Theme") &&
     typeof entry[1] === "object" &&
     entry[1] !== null &&
     "colors" in entry[1] &&

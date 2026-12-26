@@ -1,6 +1,8 @@
 import { useCallback } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { SettingsRow } from "@/components/settings";
+import { RowHintText } from "@/components/settings/row-hint-text";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
@@ -60,64 +62,70 @@ export function AmbleControlSetting({
 
   return (
     <View testID="computer-use-amble-control">
-      <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-        <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>{t("computerUseAmble.title")}</Text>
-          <Text style={settingsStyles.rowHint}>{t("computerUseAmble.hint")}</Text>
-          <Text style={settingsStyles.rowHint} testID="computer-use-amble-warning">
-            {t("computerUseAmble.warning")}
-          </Text>
-          {failed ? (
-            <Text style={settingsStyles.rowError} accessibilityRole="alert">
-              {t("computerUseAmble.saveFailed")}
-            </Text>
-          ) : null}
-        </View>
-        <Switch
-          value={value.enabled}
-          onValueChange={toggle}
-          disabled={pending}
-          accessibilityLabel={t("computerUseAmble.title")}
-          testID="computer-use-amble-toggle"
-        />
+      <View style={settingsStyles.rowBorder}>
+        <SettingsRow
+          label={t("computerUseAmble.title")}
+          hint={
+            <>
+              <RowHintText>{t("computerUseAmble.hint")}</RowHintText>
+              <RowHintText testID="computer-use-amble-warning">
+                {t("computerUseAmble.warning")}
+              </RowHintText>
+            </>
+          }
+          error={failed ? t("computerUseAmble.saveFailed") : undefined}
+        >
+          <Switch
+            value={value.enabled}
+            onValueChange={toggle}
+            disabled={pending}
+            accessibilityLabel={t("computerUseAmble.title")}
+            testID="computer-use-amble-toggle"
+          />
+        </SettingsRow>
       </View>
       {value.enabled ? (
-        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <View style={settingsStyles.rowContent}>
-            <Text style={settingsStyles.rowTitle}>{t("computerUseAmble.modeLabel")}</Text>
-            <Text style={settingsStyles.rowHint}>
-              {t(
-                value.mode === "ask"
-                  ? "computerUseAmble.modeAskHint"
-                  : "computerUseAmble.modeAllowedHint",
-              )}
-            </Text>
-            <Text style={settingsStyles.rowHint}>{t("computerUseAmble.safeguards")}</Text>
-          </View>
-          <View accessibilityRole="radiogroup">
-            <Button
-              variant={value.mode === "ask" ? "default" : "outline"}
-              size="sm"
-              onPress={chooseAsk}
-              disabled={pending}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: value.mode === "ask" }}
-              testID="computer-use-amble-mode-ask"
-            >
-              {t("computerUseAmble.modeAsk")}
-            </Button>
-            <Button
-              variant={value.mode === "allowed_apps" ? "default" : "outline"}
-              size="sm"
-              onPress={chooseAllowed}
-              disabled={pending}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: value.mode === "allowed_apps" }}
-              testID="computer-use-amble-mode-allowed"
-            >
-              {t("computerUseAmble.modeAllowed")}
-            </Button>
-          </View>
+        <View style={settingsStyles.rowBorder}>
+          <SettingsRow
+            label={t("computerUseAmble.modeLabel")}
+            hint={
+              <>
+                <RowHintText>
+                  {t(
+                    value.mode === "ask"
+                      ? "computerUseAmble.modeAskHint"
+                      : "computerUseAmble.modeAllowedHint",
+                  )}
+                </RowHintText>
+                <RowHintText>{t("computerUseAmble.safeguards")}</RowHintText>
+              </>
+            }
+          >
+            <View accessibilityRole="radiogroup">
+              <Button
+                variant={value.mode === "ask" ? "default" : "outline"}
+                size="sm"
+                onPress={chooseAsk}
+                disabled={pending}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: value.mode === "ask" }}
+                testID="computer-use-amble-mode-ask"
+              >
+                {t("computerUseAmble.modeAsk")}
+              </Button>
+              <Button
+                variant={value.mode === "allowed_apps" ? "default" : "outline"}
+                size="sm"
+                onPress={chooseAllowed}
+                disabled={pending}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: value.mode === "allowed_apps" }}
+                testID="computer-use-amble-mode-allowed"
+              >
+                {t("computerUseAmble.modeAllowed")}
+              </Button>
+            </View>
+          </SettingsRow>
         </View>
       ) : null}
     </View>

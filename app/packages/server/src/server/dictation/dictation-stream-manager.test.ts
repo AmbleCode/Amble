@@ -782,7 +782,7 @@ describe("DictationStreamManager (live dictation)", () => {
 
     session.emitTranscript("open-seg", "hello wor", false);
     const partial = emitted.filter((msg) => msg.type === "dictation_stream_partial");
-    expect((partial.at(-1)?.payload as { text?: string }).text).toBe("hello wor");
+    expect(partial.at(-1)?.payload).toMatchObject({ text: "hello wor" });
 
     await manager.handleFinish("d-live", 0);
     session.emitCommitted("open-seg");

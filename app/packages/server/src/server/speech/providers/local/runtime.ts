@@ -81,6 +81,33 @@ function resolveDictationIdleTtlMs(): number {
     : DICTATION_WORKER_IDLE_TTL_MS;
 }
 
+function dictationWorkerOptions(providers: RequestedSpeechProviders): { idleTtlMs?: number } {
+  return isLocalProviderEnabled(providers.dictationStt)
+    ? { idleTtlMs: resolveDictationIdleTtlMs() }
+    : {};
+}
+
+// Load the dictation model in the background shortly after startup so the
+// first dictation does not wait for it. STT_WARMUP=0 turns this off.
+// Returns what cancels a warm-up that has not started.
+function scheduleDictationWarmup(
+  workerClient: LocalSpeechWorkerClient | null,
+  dictationSttService: SpeechToTextProvider | null,
+  logger: Logger,
+): () => void {
+  if (!workerClient || !dictationSttService || readAmbleEnv(process.env, "STT_WARMUP") === "0") {
+    return () => undefined;
+  }
+  const timer = setTimeout(() => {
+    workerClient.warmupDictationStt().catch((err: unknown) => {
+      // Usually the model is not downloaded yet; the first dictation loads it.
+      logger.debug({ err }, "Local dictation warm-up skipped");
+    });
+  }, DICTATION_WARMUP_DELAY_MS);
+  timer.unref?.();
+  return () => clearTimeout(timer);
+}
+
 export function getLocalSpeechAvailability(
   speechConfig: PaseoSpeechConfig | null,
 ): LocalSpeechAvailability {
@@ -198,11 +225,10 @@ export async function initializeLocalSpeechServices(params: {
     voiceSttUsesLocalDictation: params.voiceSttUsesLocalDictation,
   });
 
-  const dictationUsesLocalWorker = isLocalProviderEnabled(providers.dictationStt);
   const workerClient = localConfig
     ? new LocalSpeechWorkerClient({
         logger,
-        ...(dictationUsesLocalWorker ? { idleTtlMs: resolveDictationIdleTtlMs() } : {}),
+        ...dictationWorkerOptions(providers),
         config: {
           modelsDir: localConfig.modelsDir,
           voiceSttModel: localModels.voiceLocalSttModel,
@@ -253,22 +279,10 @@ export async function initializeLocalSpeechServices(params: {
     localVoiceTtsProvider ??
     (workerClient ? initializeLocalVoiceTts({ client: workerClient }) : null);
 
-  // Load the dictation model in the background shortly after startup so the
-  // first dictation does not wait for it. STT_WARMUP=0 turns this off.
-  let warmupTimer: ReturnType<typeof setTimeout> | null = null;
-  if (workerClient && dictationSttService && readAmbleEnv(process.env, "STT_WARMUP") !== "0") {
-    warmupTimer = setTimeout(() => {
-      warmupTimer = null;
-      workerClient.warmupDictationStt().catch((err: unknown) => {
-        // Usually the model is not downloaded yet; the first dictation loads it.
-        logger.debug({ err }, "Local dictation warm-up skipped");
-      });
-    }, DICTATION_WARMUP_DELAY_MS);
-    warmupTimer.unref?.();
-  }
+  const cancelWarmup = scheduleDictationWarmup(workerClient, dictationSttService, logger);
 
   const cleanup = () => {
-    if (warmupTimer) clearTimeout(warmupTimer);
+    cancelWarmup();
     workerClient?.shutdown();
   };
 

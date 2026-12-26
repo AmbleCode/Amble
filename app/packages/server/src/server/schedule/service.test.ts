@@ -3,6 +3,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
 import { AgentManager } from "../agent/agent-manager.js";
 import { buildProviderRegistry } from "../agent/provider-registry.js";
 import { AgentStorage } from "../agent/agent-storage.js";
@@ -331,6 +332,18 @@ function buildAgentRecord(params: {
     internal: false,
     archivedAt: params.archivedAt ?? null,
   };
+}
+
+function isTimedOutRun(run: ScheduleRun): boolean {
+  return run.error?.startsWith("SCHEDULE_RUN_TIMED_OUT") === true;
+}
+
+function countOf(values: string[], value: string): number {
+  return values.filter((entry) => entry === value).length;
+}
+
+function runWithId(runs: ScheduleRun[], id: string | undefined): ScheduleRun | undefined {
+  return runs.find((run) => run.id === id);
 }
 
 describe("ScheduleService", () => {
@@ -887,13 +900,13 @@ describe("ScheduleService", () => {
       now = new Date("2026-01-01T00:12:00.000Z");
       await f.service.tick();
       const released = await f.service.inspect(created.id);
-      const hung = released.runs.find((run) => run.error?.startsWith("SCHEDULE_RUN_TIMED_OUT"));
+      const hung = released.runs.find(isTimedOutRun);
       expect(hung?.status).toBe("failed");
       // The released schedule fires again.
       const releaseFirst = f.gates.get("slow hung");
       now = new Date("2026-01-01T00:13:00.000Z");
       const second = f.service.tick();
-      while (f.started.filter((prompt) => prompt === "slow hung").length < 2) await flush();
+      while (countOf(f.started, "slow hung") < 2) await flush();
       // The original run finishing late does not rewrite its recorded outcome.
       releaseFirst?.();
       await first;
@@ -901,10 +914,9 @@ describe("ScheduleService", () => {
       await second;
       await flush();
       const after = await f.service.inspect(created.id);
-      expect(after.runs.find((run) => run.id === hung?.id)?.status).toBe("failed");
-      expect(after.runs.find((run) => run.id === hung?.id)?.error).toContain(
-        "SCHEDULE_RUN_TIMED_OUT",
-      );
+      const settled = runWithId(after.runs, hung?.id);
+      expect(settled?.status).toBe("failed");
+      expect(settled?.error).toContain("SCHEDULE_RUN_TIMED_OUT");
     });
 
     test("leaves long runs alone when no limit is passed", async () => {

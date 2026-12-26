@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
-import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
+import { SettingsCard, SettingsInfoTip, SettingsRow } from "@/components/settings";
+import { RowHintText } from "@/components/settings/row-hint-text";
 import { Switch } from "@/components/ui/switch";
 import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
-import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AMBLE_CONTROL_OFF, type ComputerUseState, type OwnerRequest } from "./settings-section";
 
@@ -87,33 +86,35 @@ function LocalBotsAmbleControl({ request }: { request: OwnerRequest }) {
     [change, t],
   );
 
-  const riskInfo = useMemo(() => <BotsRiskInfo />, []);
+  const riskTip = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("computerUseAmble.botsInfoTitle")}
+        info={BOTS_RISK_INFO}
+        accessibilityLabel={t("computerUseAmble.botsInfoLabel")}
+        testID="bots-amble-control-info"
+      />
+    ),
+    [t],
+  );
   if (!state) return null;
   return (
-    <View style={settingsStyles.card} testID="bots-amble-control">
-      <View style={settingsStyles.row}>
-        <View style={settingsStyles.rowContent}>
-          <View style={styles.titleRow}>
-            <Text style={settingsStyles.rowTitle}>{t("computerUseAmble.botsTitle")}</Text>
-            <SettingsInfoTip
-              title={t("computerUseAmble.botsInfoTitle")}
-              info={riskInfo}
-              accessibilityLabel={t("computerUseAmble.botsInfoLabel")}
-              testID="bots-amble-control-info"
-            />
-          </View>
-          <Text style={settingsStyles.rowHint}>
-            {t(mainOn ? "computerUseAmble.botsHint" : "computerUseAmble.botsNeedsMain")}
-          </Text>
-          <Text style={settingsStyles.rowHint} testID="bots-amble-control-warning">
-            {t("computerUseAmble.botsWarning")}
-          </Text>
-          {failed ? (
-            <Text style={settingsStyles.rowError} accessibilityRole="alert">
-              {t("computerUseAmble.saveFailed")}
-            </Text>
-          ) : null}
-        </View>
+    <SettingsCard testID="bots-amble-control">
+      <SettingsRow
+        label={t("computerUseAmble.botsTitle")}
+        labelAccessory={riskTip}
+        hint={
+          <>
+            <RowHintText>
+              {t(mainOn ? "computerUseAmble.botsHint" : "computerUseAmble.botsNeedsMain")}
+            </RowHintText>
+            <RowHintText testID="bots-amble-control-warning">
+              {t("computerUseAmble.botsWarning")}
+            </RowHintText>
+          </>
+        }
+        error={failed ? t("computerUseAmble.saveFailed") : undefined}
+      >
         <Switch
           value={mainOn && control.bots === true}
           onValueChange={toggle}
@@ -121,10 +122,12 @@ function LocalBotsAmbleControl({ request }: { request: OwnerRequest }) {
           accessibilityLabel={t("computerUseAmble.botsTitle")}
           testID="bots-amble-control-toggle"
         />
-      </View>
-    </View>
+      </SettingsRow>
+    </SettingsCard>
   );
 }
+
+const BOTS_RISK_INFO = <BotsRiskInfo />;
 
 function BotsRiskInfo() {
   const { t } = useTranslation();
@@ -136,7 +139,3 @@ function BotsRiskInfo() {
     </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-}));

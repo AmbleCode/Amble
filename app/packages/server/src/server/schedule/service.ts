@@ -637,6 +637,16 @@ function createDispatchReadiness() {
   return { promise, resolve };
 }
 
+function scheduleSendTrigger(
+  schedule: StoredSchedule,
+  manual: boolean,
+  eventContext: string | undefined,
+): ScheduleSendTrigger {
+  if (manual) return "manual";
+  if (eventContext) return "event";
+  return schedule.cadence.type === "atReset" ? "usage-reset" : "schedule";
+}
+
 export class ScheduleService {
   private readonly botsCoordinator: ScheduleBotsCoordinator;
 
@@ -1926,10 +1936,7 @@ export class ScheduleService {
     },
   ): Promise<void> {
     const manual = options?.manual === true;
-    let trigger: ScheduleSendTrigger = "schedule";
-    if (manual) trigger = "manual";
-    else if (options?.eventContext) trigger = "event";
-    else if (schedule.cadence.type === "atReset") trigger = "usage-reset";
+    const trigger = scheduleSendTrigger(schedule, manual, options?.eventContext);
     const cancellationActivity = this.cancellationActivity;
     // Reserve before store I/O; persisted history cannot prove a run is still alive.
     this.runningScheduleIds.add(schedule.id);
