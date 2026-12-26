@@ -13,6 +13,10 @@ vi.mock("react-native", () => ({
   Text: ({ children }: React.PropsWithChildren) => <span>{children}</span>,
   View: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
 }));
+vi.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
+vi.mock("react-native-unistyles", () => ({ StyleSheet: { create: () => ({}) } }));
 vi.mock("expo-router", () => ({
   Redirect: ({ href }: { href: string }) => <div>Redirect {href}</div>,
   useLocalSearchParams: () => ({ manage: state.manage }),
