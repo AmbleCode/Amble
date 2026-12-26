@@ -430,7 +430,10 @@ describe("Undo and restore review in Chromium", () => {
     await expect.element(page.getByTestId("rewind-confirm")).toBeDisabled();
     await expect
       .element(page.getByTestId("rewind-file-preview"))
-      .toHaveTextContent("REWIND_ACCESS_DENIED");
+      .toHaveTextContent("Amble cannot check the files for this chat.");
+    await expect.element(page.getByTestId("rewind-file-preview")).not.toHaveTextContent("REWIND_");
+    // A computer that cannot run the provider's rewind does not offer it.
+    await expect.element(page.getByTestId("rewind-provider-choose")).not.toBeInTheDocument();
     await page.getByTestId("rewind-back").click();
     await page.getByTestId("rewind-menu-conversation").click();
     await page.getByTestId("rewind-confirm").click();
@@ -439,6 +442,55 @@ describe("Undo and restore review in Chromium", () => {
       rewoundText: "The original message",
     });
   });
+  const refusedPreview = async (): Promise<never> => {
+    throw new Error("REWIND_PREVIEW_UNAVAILABLE: Files were changed. Nothing was restored.");
+  };
+
+  it("explains a refusal and uses the provider's rewind only after two deliberate presses", async () => {
+    const rewind = vi.fn();
+    renderMenu({ onRewind: rewind, onPreview: refusedPreview, providerRestore: true });
+    await openMenu();
+    await page.getByTestId("rewind-menu-files").click();
+    await expect
+      .element(page.getByTestId("rewind-file-preview"))
+      .toHaveTextContent("Files were changed. Nothing was restored.");
+    await expect.element(page.getByTestId("rewind-confirm")).toBeDisabled();
+    expect(rewind).not.toHaveBeenCalled();
+    await page.getByTestId("rewind-provider-choose").click();
+    await expect
+      .element(page.getByTestId("rewind-provider-warning"))
+      .toHaveTextContent("overwrite or delete edits you made later");
+    expect(rewind).not.toHaveBeenCalled();
+    await page.getByTestId("rewind-provider-confirm").click();
+    expect(rewind).toHaveBeenCalledExactlyOnceWith({
+      mode: "files",
+      rewoundText: "The original message",
+      providerRestore: true,
+    });
+    await expect.element(page.getByTestId("rewind-menu-content")).not.toBeInTheDocument();
+  });
+
+  it("restores nothing when the provider rewind is cancelled", async () => {
+    const rewind = vi.fn();
+    renderMenu({ onRewind: rewind, onPreview: refusedPreview, providerRestore: true });
+    await openMenu();
+    await page.getByTestId("rewind-menu-both").click();
+    await page.getByTestId("rewind-provider-choose").click();
+    await page.getByTestId("rewind-provider-cancel").click();
+    await expect.element(page.getByTestId("rewind-provider-warning")).not.toBeInTheDocument();
+    await page.getByTestId("rewind-back").click();
+    await expect.element(page.getByTestId("rewind-menu-both")).toBeVisible();
+    expect(rewind).not.toHaveBeenCalled();
+  });
+
+  it("does not offer the provider rewind beside a review that succeeded", async () => {
+    renderMenu({ providerRestore: true });
+    await openMenu();
+    await page.getByTestId("rewind-menu-files").click();
+    await expect.element(page.getByTestId("rewind-file-preview")).toHaveTextContent("file.txt");
+    await expect.element(page.getByTestId("rewind-provider-choose")).not.toBeInTheDocument();
+  });
+
   it("late preview response cannot populate another target", async () => {
     let finish!: (value: import("@getpaseo/protocol/messages").AgentRewindPreview) => void;
     const rewind = vi.fn();

@@ -20,7 +20,7 @@ Evidence is ephemeral; resumed/historical conversations have no inferred coverag
 
 SDK dry run provides checkpoint availability, file names and line counts, **not
 target bytes**. Target bytes shown in the review come from observed host-owned
-checkpoints. No supported apply calls native `rewindFiles(..., {dryRun:false})`.
+checkpoints. A reviewed apply never calls native `rewindFiles(..., {dryRun:false})`.
 The manager holds the run lock, consumes the review, and composes the existing
 `FileCheckpoints.write`/revision-checked filesystem writer. Each write saves a
 recovery checkpoint and rechecks current authority/revision before replacement.
@@ -34,6 +34,15 @@ Partial failures preserve recovery checkpoints and require inspection before ret
 SDK/CLI link skipping is never relied on: older runtimes must not write through
 links via a native rewind transport. Native `/rewind` and unreviewed file APIs
 direct people to message Undo rather than bypassing the protected write owner.
+
+## The provider's own file rewind
+
+Only where a review is refused, and only when the person presses twice (`providerRestore` on the
+rewind request, host flag `providerFileRewind`). Nothing falls back to it. The provider writes the
+files, so there is no preview and no recovery checkpoint. Before it starts, the same permission,
+project and source checks run; where the provider lists its files (`listProviderRewindFiles`) each
+is also checked for peer claims, links and leaving the project (`provider-restore.ts`), and where it
+cannot, any peer claim on the branch refuses. `revertFiles` and `/rewind` on Claude still refuse.
 
 Session owns permission admission, current project/workspace/source authorization,
 peer-claim checks and outgoing rechecks. Existing Developer rewind denial is
