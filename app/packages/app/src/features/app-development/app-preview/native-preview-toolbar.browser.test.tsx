@@ -448,7 +448,7 @@ test("the footer shows a connected preview without a retry action", async () => 
   await page.viewport(1100, 800);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<NativePreviewFooter state="connected" status="connected" retry={vi.fn()} />),
@@ -470,7 +470,7 @@ test("build issues, timeline and console are icons in the top bar that open one 
   const controls = { ...disconnectedControls(vi.fn()), status: "connected", connected: true };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
