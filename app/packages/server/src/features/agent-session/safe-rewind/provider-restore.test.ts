@@ -1,22 +1,22 @@
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 import { providerRewindPaths, rewindPreviewRefusal } from "./provider-restore.js";
 
 let root: string;
 let project: string;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "provider-restore-"));
+  root = await createTempDir("provider-restore-", { cleanup: "manual" });
   project = join(root, "project");
   await mkdir(join(project, "src"), { recursive: true });
   await mkdir(join(root, "elsewhere"));
   await writeFile(join(project, "src", "a.txt"), "a");
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 describe("files a provider would rewind", () => {
