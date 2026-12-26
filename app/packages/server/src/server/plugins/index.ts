@@ -606,7 +606,7 @@ export class PluginService {
     if (config.pluginsEnabled !== false && this.configStore.get().pluginsEnabled === false) {
       this.handleGlobalSwitch(false);
     }
-      this.startupComplete = true;
+    this.startupComplete = true;
   }
 
   /** Amble's own add-ons: a copy that ships with the app, or the add-on installer's folder. */
