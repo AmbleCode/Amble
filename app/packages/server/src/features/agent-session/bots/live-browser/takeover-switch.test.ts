@@ -16,7 +16,7 @@ async function home() {
   return directory;
 }
 
-function computer(paseoHome: string) {
+function computer(paseoHome: string, beforeTake?: () => Promise<void>) {
   return createBotsLiveBrowserWiring({
     paseoHome,
     broker: {
@@ -24,7 +24,7 @@ function computer(paseoHome: string) {
       getRegisteredClientCount: () => 0,
       supportsCommand: () => false,
     },
-    audit: { startRun: async () => undefined },
+    audit: { startRun: async () => beforeTake?.() },
     isBotAgent: async () => true,
     grant: async () => ({ browserId: "tab", workspaceId: "workspace", active: true }),
     initiator: () => ({ kind: "person", sourceId: "owner" }),
@@ -113,6 +113,25 @@ describe("the switch for take-over from other devices", () => {
     await host.request(here, { ...off, allowed: true }, "pc");
     await host.request(elsewhere, take, "laptop");
     await host.request(here, off, "pc");
+    expect(control.get("agent").holder).toBe("bot");
+  });
+
+  it("blocks a remote take already waiting on its audit write when the owner turns access off", async () => {
+    const started = Promise.withResolvers<void>();
+    const audited = Promise.withResolvers<void>();
+    const { host, control } = computer(await home(), () => {
+      started.resolve();
+      return audited.promise;
+    });
+    const taking = host.request(elsewhere, { action: "take", ...bot }, "laptop");
+    const refused = expect(taking).rejects.toThrow("BOT_LIVE_TAKEOVER_OFF");
+    await started.promise;
+    try {
+      await host.request(here, { action: "set_takeover_access", ...bot, allowed: false }, "pc");
+    } finally {
+      audited.resolve();
+    }
+    await refused;
     expect(control.get("agent").holder).toBe("bot");
   });
 

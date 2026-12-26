@@ -105,7 +105,7 @@ import {
   createWorkspaceBaseBranchService,
   type WorkspaceBaseBranchService,
 } from "./session/workspace-base-branch/service.js";
-import type { WorkspaceBaseBranchSetRequest, WSHelloMessage } from "@getpaseo/protocol/messages";
+import type { WorkspaceBaseBranchSetRequest } from "@getpaseo/protocol/messages";
 
 import { searchTimeline } from "./agent/chat-search/index.js";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
@@ -1030,7 +1030,7 @@ export interface SessionOptions {
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
-  clientType?: WSHelloMessage["clientType"];
+  botTakeoverClient?(source: object | undefined): { remote: boolean; app: boolean };
   permissions: readonly DaemonPermission[];
   appVersion?: string | null;
   clientCapabilities?: Record<string, unknown> | null;
@@ -3252,9 +3252,10 @@ export class Session {
       ownerAllowed: () =>
         (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
       callerId: () => this.principalId ?? "local-owner",
-      remoteDevice: () => this.isRemote,
+      remoteDevice: () =>
+        options.botTakeoverClient?.(this.delivery.currentSource)?.remote ?? this.isRemote,
       manageBotTakeoverAccess: () =>
-        (options.clientType === "browser" || options.clientType === "mobile") &&
+        options.botTakeoverClient?.(this.delivery.currentSource)?.app === true &&
         !this.principalId?.startsWith("hub:") &&
         this.isOwnerClient(),
       // Developer-scoped specialists need the Developer policy, which this host does not

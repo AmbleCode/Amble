@@ -138,7 +138,9 @@ export class LiveBrowserSessionService {
     allowed: boolean,
     beforeEnd?: (botId: string) => Promise<unknown>,
   ): Promise<void> {
-    const update = this.takeoverUpdate.then(async () => {
+    const previous = this.takeoverUpdate;
+    const update = (async () => {
+      await previous;
       this.assertOwner(access);
       if (!access.manageTakeoverAccess?.()) throw new LiveBrowserError("BOT_LIVE_DENIED");
       if (!this.ports.takeover) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
@@ -150,7 +152,7 @@ export class LiveBrowserSessionService {
           await Promise.all([revocation, beforeEnd?.(botId).catch(() => undefined)]);
         }),
       );
-    });
+    })();
     this.takeoverUpdate = update.catch(() => undefined);
     return update;
   }

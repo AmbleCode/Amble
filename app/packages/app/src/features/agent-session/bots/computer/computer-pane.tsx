@@ -354,6 +354,7 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
       allowing={allowing}
       hostName={props.hostName}
       reconnecting={live.reconnecting}
+      takeoverOff={live.result?.takeoverOff === true}
       error={viewError}
       footerExtra={recorderControls}
     >
@@ -460,6 +461,13 @@ function StageChip({
   );
 }
 
+/** Says take-over is off here, unless the status detail already does. */
+function TakeoverOffLine({ off, model }: { off?: boolean; model: ComputerScreenModel }) {
+  const { t } = useTranslation();
+  if (!off || (model.detail === K.detail.takeoverOff && !model.reason)) return null;
+  return <Text style={styles.detail}>{t(K.detail.takeoverOff)}</Text>;
+}
+
 function ScreenView({
   dotId,
   botName,
@@ -471,6 +479,7 @@ function ScreenView({
   allowing = false,
   hostName,
   reconnecting,
+  takeoverOff,
   error,
   footerExtra,
   children,
@@ -486,6 +495,7 @@ function ScreenView({
   allowing?: boolean;
   hostName: string;
   reconnecting: boolean;
+  takeoverOff?: boolean;
   error: string | null;
   /** Teach-by-recording controls (ADR-0182); renders nothing unless this person holds control. */
   footerExtra?: ReactNode;
@@ -522,6 +532,7 @@ function ScreenView({
                 {status}
               </Text>
               {!!detail && <Text style={styles.detail}>{detail}</Text>}
+              <TakeoverOffLine off={takeoverOff} model={model} />
             </View>
           </View>
           <View style={styles.actions}>

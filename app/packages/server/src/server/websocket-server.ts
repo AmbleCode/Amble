@@ -426,6 +426,7 @@ interface WebSocketConnectionIdentity {
   securityMode?: SecurityMode;
   hubDaemonId?: string;
   clientId?: string;
+  clientType?: WSHelloMessage["clientType"];
   sessionId?: string;
   appVersion?: string;
 }
@@ -851,7 +852,6 @@ interface SocketSessionOptions {
   sourceId?: string;
   computerCode?: boolean;
   clientId: string;
-  clientType: WSHelloMessage["clientType"];
   appVersion: string | null;
   clientCapabilities: Record<string, unknown> | null;
   permissions: readonly DaemonPermission[];
@@ -3281,7 +3281,6 @@ export class VoiceAssistantWebSocketServer {
     const session = this.createSocketSession({
       principalId: admission.principalId,
       clientId,
-      clientType,
       appVersion,
       clientCapabilities,
       permissions: admission.permissions,
@@ -3429,7 +3428,6 @@ export class VoiceAssistantWebSocketServer {
       hostMemory: this.hostMemory,
       chatArtifacts: this.chatArtifacts,
       clientId: options.clientId,
-      clientType: options.clientType,
       appVersion: options.appVersion,
       clientCapabilities: options.clientCapabilities,
       permissions: options.permissions,
@@ -3534,6 +3532,17 @@ export class VoiceAssistantWebSocketServer {
         ? () => gitReplayRuntime.trustedRuntime()
         : undefined,
       getClientPreviewDiagnostics: this.getClientPreviewDiagnostics,
+      botTakeoverClient: (source) => {
+        const socket = source as WebSocketLike;
+        const admission = this.socketAdmissions.get(socket);
+        const identity = this.socketIdentities.get(socket);
+        // A reconnectable session can serve several sockets. Use the source of this request.
+        if (!admission || !identity) return { remote: true, app: false };
+        return {
+          remote: this.isRemoteAdmission(socket, admission),
+          app: identity.clientType === "browser" || identity.clientType === "mobile",
+        };
+      },
       previewInactivityRoute: (source) => {
         if (
           this.pluginSocketIds.has(source as WebSocketLike) ||
@@ -3767,6 +3776,7 @@ export class VoiceAssistantWebSocketServer {
     pending.admission = admitted;
     this.socketAdmissions.set(ws, admitted);
     pending.identity.clientId = clientId;
+    pending.identity.clientType = message.clientType;
     if (message.appVersion) {
       pending.identity.appVersion = message.appVersion;
     }

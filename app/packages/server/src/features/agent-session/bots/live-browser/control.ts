@@ -176,7 +176,7 @@ export class LiveBrowserControl {
       if (state.holder === "human") {
         if (state.heldBy !== principalId) throw new LiveBrowserError("BOT_LIVE_HELD_BY_OTHER");
         await assertCanTake?.();
-        if (sessionId !== undefined && state.sessionId !== sessionId) {
+        if (sessionId !== undefined && (state.sessionId !== sessionId || state.remote !== remote)) {
           state.sessionId = sessionId;
           state.remote = remote;
           state.epoch += 1;
