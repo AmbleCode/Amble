@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type {
   ConnectionsAccessTokenSaveResult,
   ServiceConnectionClientSaveResult,
+  ServiceConnectionAgentTool,
   ServiceConnectionSummary,
 } from "@getpaseo/protocol/messages";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
