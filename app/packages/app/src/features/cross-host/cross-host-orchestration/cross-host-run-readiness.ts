@@ -155,30 +155,28 @@ export function resolveCrossHostPlannerAvailability(input: {
   return { canChooseOrchestrator, planningStatusText, mainModelUnavailable };
 }
 
+interface AgentInUse {
+  provider: string;
+  model: string | null;
+  runtimeInfo?: { model?: string | null };
+}
+
 /**
- * A run's own choice wins; otherwise the agent in use is the orchestrator. An orchestrator model
- * saved by an earlier version is never read.
+ * The agent in use is the orchestrator; before a chat has one, the model picked in its message box.
+ * An orchestrator model saved by an earlier version is never read.
  */
 export function resolveCrossHostMainModel(
-  selected: OrchestrationModelRef | undefined,
-  agentInUse:
-    | { provider: string; model: string | null; runtimeInfo?: { model?: string | null } }
-    | null
-    | undefined,
+  agentInUse: AgentInUse | null | undefined,
+  draftModel: OrchestrationModelRef | null,
 ): OrchestrationModelRef | null {
-  if (selected) return selected;
   const model = agentInUse?.model ?? agentInUse?.runtimeInfo?.model;
-  return agentInUse && model ? { provider: agentInUse.provider, model } : null;
+  return agentInUse && model ? { provider: agentInUse.provider, model } : draftModel;
 }
 
 /** The model that plans this run, and the one to check against the planning computer's catalog. */
 export function resolveCrossHostPlannerModel(input: {
-  selected: OrchestrationModelRef | undefined;
-  sessions: Record<
-    string,
-    | { agents?: ReadonlyMap<string, Parameters<typeof resolveCrossHostMainModel>[1] & object> }
-    | undefined
-  >;
+  draftModel: OrchestrationModelRef | null;
+  sessions: Record<string, { agents?: ReadonlyMap<string, AgentInUse> } | undefined>;
   primaryServerId: string;
   plannerServerId: string;
   agentId: string | null;
@@ -186,13 +184,10 @@ export function resolveCrossHostPlannerModel(input: {
   const agent = input.agentId
     ? input.sessions[input.primaryServerId]?.agents?.get(input.agentId)
     : null;
-  const orchestratorRef = resolveCrossHostMainModel(input.selected, agent);
-  // The agent's own model needs checking only when another computer has to run it.
+  const orchestratorRef = resolveCrossHostMainModel(agent, input.draftModel);
+  // The chat's own model needs checking only when another computer has to run it.
   const elsewhere = input.plannerServerId !== input.primaryServerId;
-  return {
-    orchestratorRef,
-    modelToCheck: input.selected ?? (elsewhere ? (orchestratorRef ?? undefined) : undefined),
-  };
+  return { orchestratorRef, modelToCheck: elsewhere ? (orchestratorRef ?? undefined) : undefined };
 }
 
 export function resolveCrossHostRunAssignments(

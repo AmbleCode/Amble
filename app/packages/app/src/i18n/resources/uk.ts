@@ -6511,9 +6511,8 @@ const ukBase = {
           planUnavailable: "Помилка планування: {{message}}",
           orchestratorHostLabel: "Комп’ютер координатора",
           orchestratorHostHint: "Який підключений комп’ютер планує роботу",
-          mainModelLabel: "Модель координатора",
-          chooseMainModel: "Виберіть модель на цьому комп’ютері",
-          mainModelUnavailable: "Ця модель недоступна на вибраному комп’ютері",
+          chooseMainModel: "Спочатку виберіть модель для цього чату",
+          mainModelUnavailable: "На комп’ютері, що планує, немає моделі цього чату",
           workerCount_one:
             "Помічників: {{count}} · комп’ютерів: {{computers}} · обмеження: {{limit}}",
           workerCount_other:

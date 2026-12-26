@@ -10,6 +10,7 @@ import {
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
+import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -26,6 +27,8 @@ export interface OrchestrateSheetProps {
   primaryServerId: string;
   agentId: string | null;
   workspaceId?: string | null;
+  /** The message box's model, so a chat with no agent yet can still plan. */
+  draftModel?: OrchestrationModelRef | null;
   /** Composer text at the moment the sheet opened. Mount a fresh sheet per opening. */
   initialTask?: string;
   /**
@@ -83,6 +86,7 @@ export function OrchestrateSheetBody({
   primaryServerId,
   agentId,
   workspaceId = null,
+  draftModel = null,
   initialTask = "",
   attachmentCount = 0,
   attachmentContent,
@@ -249,6 +253,7 @@ export function OrchestrateSheetBody({
       {mode === "cross-host" ? (
         <CrossHostRunPanel
           {...panelProps}
+          draftModel={draftModel}
           eligibleServerIds={eligibleServerIds}
           // This shell owns the one shared Task field; the panel must not add a second.
           showTaskField={false}

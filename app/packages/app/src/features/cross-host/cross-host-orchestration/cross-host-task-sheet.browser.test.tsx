@@ -127,24 +127,6 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
     isFetching: false,
   }),
 }));
-vi.mock("@/components/combined-model-selector", () => ({
-  CombinedModelSelector: ({
-    onSelect,
-    serverId,
-  }: {
-    onSelect: (provider: string, model: string) => void;
-    serverId: string;
-  }) =>
-    React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-testid": `select-main-model-${serverId}`,
-        onClick: () => onSelect("claude", "opus"),
-      },
-      "Choose model",
-    ),
-}));
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
 }));
@@ -500,19 +482,17 @@ test("a lost create reply retries the same host-owned creation key without repla
   await expect.element(page.getByTestId("cross-host-run")).toHaveTextContent("crossHostTask.plan");
 });
 
-test("uses the selected main model on the chosen orchestrator host", async () => {
+test("the agent in use plans on the chosen orchestrator host", async () => {
   await prepareTask();
   await page.getByTestId("cross-host-planner-host-trigger").click();
   await page.getByRole("menuitem", { name: "Planning computer", exact: true }).click();
   await chooseWorkspace("planner");
-  await page.getByTestId("select-main-model-planner").click();
-  await expect.element(page.getByTestId("cross-host-main-model")).toHaveTextContent("claude/opus");
   await page.getByTestId("cross-host-run").click();
   await expect.element(page.getByTestId("cross-host-plan-review")).toBeVisible();
   expect(fixture.clients.planner.createAgent).toHaveBeenCalledWith(
     expect.objectContaining({
-      provider: "claude",
-      model: "opus",
+      provider: "codex",
+      model: "planner-model",
       workspaceId: "planner-first",
       internal: true,
     }),
@@ -535,7 +515,7 @@ test("a v0.1.3 host with peer coordination off preserves work and explains enabl
   expect(useCrossHostOrchestrationStore.getState().byPrimaryHost.primary).toHaveLength(1);
 });
 
-test.each(["task", "workspace", "model", "main model", "planner"])(
+test.each(["task", "workspace", "model", "planner"])(
   "changing %s invalidates the reviewed plan",
   async (change) => {
     await planTask();
@@ -544,7 +524,6 @@ test.each(["task", "workspace", "model", "main model", "planner"])(
     if (change === "workspace") await chooseWorkspace("worker", "second");
     if (change === "model")
       await page.getByTestId("cross-host-remove-model-worker-codex-worker-model").click();
-    if (change === "main model") await page.getByTestId("select-main-model-primary").click();
     if (change === "planner") {
       await page.getByTestId("cross-host-planner-host-trigger").click();
       await page.getByRole("menuitem", { name: "Planning computer", exact: true }).click();

@@ -44,25 +44,25 @@ function readiness(overrides: Partial<Parameters<typeof resolveCrossHostRunReadi
 
 describe("resolveCrossHostMainModel", () => {
   const agent = { provider: "codex", model: "chat-model" };
+  const draft = { provider: "claude", model: "opus" };
 
-  test("the agent in use is the orchestrator unless the run chose another model", () => {
-    expect(resolveCrossHostMainModel(undefined, agent)).toEqual(agent);
-    expect(resolveCrossHostMainModel({ provider: "claude", model: "opus" }, agent)).toEqual({
-      provider: "claude",
-      model: "opus",
-    });
+  test("the agent in use is the orchestrator, whatever the message box holds", () => {
+    expect(resolveCrossHostMainModel(agent, draft)).toEqual(agent);
+  });
+
+  test("a chat with no agent yet plans with the message box's model", () => {
+    expect(resolveCrossHostMainModel(null, draft)).toEqual(draft);
   });
 
   test("uses the model the agent reports, and none without an agent or model", () => {
     expect(
-      resolveCrossHostMainModel(undefined, {
-        provider: "codex",
-        model: null,
-        runtimeInfo: { model: "reported-model" },
-      }),
+      resolveCrossHostMainModel(
+        { provider: "codex", model: null, runtimeInfo: { model: "reported-model" } },
+        null,
+      ),
     ).toEqual({ provider: "codex", model: "reported-model" });
-    expect(resolveCrossHostMainModel(undefined, null)).toBeNull();
-    expect(resolveCrossHostMainModel(undefined, { provider: "codex", model: null })).toBeNull();
+    expect(resolveCrossHostMainModel(null, null)).toBeNull();
+    expect(resolveCrossHostMainModel({ provider: "codex", model: null }, null)).toBeNull();
   });
 });
 

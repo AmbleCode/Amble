@@ -1347,6 +1347,7 @@ function ComposerContentImpl({
     serverId,
     agentId,
     workspaceId,
+    draftControls: agentControls,
     enabled: mode.showAgentControls && !readOnly,
     disabled: isSubmitLoading || isProcessing || isComposerLocked,
     attachmentCount: selectedAttachments.length,
