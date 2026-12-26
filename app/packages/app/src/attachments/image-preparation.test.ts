@@ -4,6 +4,7 @@ import {
   keepsOriginalBytes,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_PIXELS,
+  MAX_IMAGE_SOURCE_PIXELS,
 } from "./image-preparation";
 function jpeg(width: number, height: number): string {
   return btoa(
@@ -90,4 +91,14 @@ it("keeps the original bytes only where re-encoding would drop frames", () => {
   expect(keepsOriginalBytes("image/webp", bytes(extendedWebp(2), "image/webp"))).toBe(true);
   expect(keepsOriginalBytes("image/webp", bytes(extendedWebp(0), "image/webp"))).toBe(false);
   expect(keepsOriginalBytes("image/jpeg", bytes(jpeg(2, 3), "image/jpeg"))).toBe(false);
+});
+
+it("lets a still picture over the send limit through to be shrunk, but not an animation", () => {
+  const large = (data: string, mimeType: string) =>
+    imageBytes({ data, mimeType }, MAX_IMAGE_BYTES, MAX_IMAGE_SOURCE_PIXELS);
+  expect(large(jpeg(6000, 4000), "image/jpeg")).toBeInstanceOf(Uint8Array);
+  expect(() => large(jpeg(12000, 9000), "image/jpeg")).toThrow(
+    "IMAGE_ATTACHMENT_PREPARATION_FAILED",
+  );
+  expect(() => large(gif(6000, 4000), "image/gif")).toThrow("IMAGE_ATTACHMENT_PREPARATION_FAILED");
 });

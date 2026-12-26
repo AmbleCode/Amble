@@ -133,6 +133,18 @@ describe("actual image metadata removal", () => {
     expect(atob(result.data).length).toBeLessThanOrEqual(MAX_IMAGE_BYTES);
     expect((await pixels(result.data)).width).toBe(2000);
   });
+  it.each(["image/png", "image/jpeg"])("shrinks a 24 MP %s instead of refusing it", async (type) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 6000;
+    canvas.height = 4000;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "white";
+    context.fillRect(0, 0, 6000, 4000);
+    const data = canvas.toDataURL(type).split(",")[1];
+    canvas.width = canvas.height = 0;
+    const result = await sanitizeImageForSend({ data, mimeType: type });
+    expect(await pixels(result.data)).toMatchObject({ width: 2000, height: 1333 });
+  });
   it("rejects an invalid output budget before decoding", async () => {
     await expect(
       sanitizeImageForSend({ data: encode(canvasImage("image/png")), mimeType: "image/png" }, 0),
