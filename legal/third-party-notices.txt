@@ -5488,3 +5488,10 @@ No contributor can revoke this license.
 without any warranty or condition, and no contributor
 will be liable to anyone for any damages related to this
 software or this license, under any kind of legal claim.***
+
+==============================================================================
+Project groups (idea only) - MIT
+https://github.com/topar12/paseo-project-groups
+Copyright (c) 2026 topar12
+The status mark and open-workspace shading on a folded project group in the sidebar
+follow the idea of this project, with no code copied from it.

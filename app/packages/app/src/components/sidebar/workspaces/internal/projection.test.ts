@@ -238,6 +238,77 @@ function makeWorkspaceCollection(items: ReturnType<typeof makeWorkspace>[]) {
   };
 }
 
+describe("folded project group", () => {
+  type Bucket = SidebarWorkspaceEntry["statusBucket"];
+
+  function groupInput(buckets: [Bucket, Bucket], collapsed = true): ProjectionInput {
+    const first = makeWorkspace("first", buckets[0], [], "a");
+    const second = makeWorkspace("second", buckets[1], [], "b");
+    return baseInput({
+      projects: [makeProject([first.placement], "a"), makeProject([second.placement], "b")],
+      pinnedKeys: { pinnedWorkspaceKeys: [], pinnedAtByKey: {} },
+      workspaceEntriesByKey: new Map([
+        [first.entry.workspaceKey, first.entry],
+        [second.entry.workspaceKey, second.entry],
+      ]),
+      projectGroups: [{ id: "g", name: "Group", keys: ["a", "b"] }],
+      collapsedProjectGroupIds: new Set(collapsed ? ["g"] : []),
+    });
+  }
+
+  const groupOf = (projection: ReturnType<typeof buildSidebarProjection>) =>
+    findSection(projection.sections, "projectGroup:g")?.projectGroup;
+
+  it.each<[Bucket, Bucket, Bucket]>([
+    ["failed", "needs_input", "needs_input"],
+    ["running", "failed", "failed"],
+    ["attention", "running", "running"],
+    ["attention", "waiting", "waiting"],
+    ["done", "attention", "attention"],
+    ["done", "done", "done"],
+  ])("collapses %s and %s across its projects into %s", (first, second, expected) => {
+    const projection = buildSidebarProjection(groupInput([first, second]));
+    expect(groupOf(projection)?.status).toBe(expected);
+  });
+
+  it("names the workspaces it hides", () => {
+    const projection = buildSidebarProjection(groupInput(["done", "done"]));
+    expect(groupOf(projection)?.hiddenWorkspaceKeys).toEqual(["srv:first", "srv:second"]);
+  });
+
+  it("carries no status and hides nothing while open", () => {
+    const projection = buildSidebarProjection(groupInput(["running", "needs_input"], false));
+    expect(groupOf(projection)?.status).toBeNull();
+    expect(groupOf(projection)?.hiddenWorkspaceKeys).toEqual([]);
+  });
+
+  it("leaves out pinned workspaces, which stay in view above", () => {
+    const input = groupInput(["needs_input", "done"]);
+    const projection = buildSidebarProjection({
+      ...input,
+      pinnedKeys: {
+        pinnedWorkspaceKeys: ["srv:first"],
+        pinnedAtByKey: { "srv:first": "2026-07-12T12:00:00.000Z" },
+      },
+    });
+    expect(groupOf(projection)?.status).toBe("done");
+    expect(groupOf(projection)?.hiddenWorkspaceKeys).toEqual(["srv:second"]);
+  });
+
+  it("follows a hidden workspace that changes state", () => {
+    const groups = [{ id: "g", name: "Group", keys: ["a", "b"] }];
+    const before = buildSidebarProjection({
+      ...groupInput(["done", "done"]),
+      projectGroups: groups,
+    });
+    const after = buildSidebarProjection(
+      { ...groupInput(["done", "needs_input"]), projectGroups: groups },
+      before,
+    );
+    expect(groupOf(after)?.status).toBe("needs_input");
+  });
+});
+
 describe("buildSidebarProjection (unified Phase 2 data model)", () => {
   for (const groupMode of ["project", "status", "none"] as const) {
     it(`covers every rendered row with a projectIconTarget in ${groupMode} mode`, () => {
