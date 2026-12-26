@@ -330,7 +330,9 @@ function areProjectGroupsEqual(
   return (
     a.group === b.group &&
     a.collapsed === b.collapsed &&
-    areArraysShallowEqual(a.memberKeys, b.memberKeys)
+    a.status === b.status &&
+    areArraysShallowEqual(a.memberKeys, b.memberKeys) &&
+    areArraysShallowEqual(a.hiddenWorkspaceKeys, b.hiddenWorkspaceKeys)
   );
 }
 
@@ -1313,6 +1315,8 @@ function groupProjectSections(args: {
     const members = collapsed
       ? []
       : entry.members.flatMap((member) => sectionByViewKey.get(member.viewKey) ?? []);
+    // A folded group stands in for its workspaces the way a folded project does.
+    const hidden = collapsed ? entry.members.flatMap((member) => member.workspaces) : [];
     return reuseSection(reuse, {
       key: `projectGroup:${entry.group.id}`,
       orderKey: null,
@@ -1322,6 +1326,10 @@ function groupProjectSections(args: {
         group: entry.group,
         collapsed,
         memberKeys: entry.members.map((member) => member.viewKey),
+        status: collapsed
+          ? aggregateCollapsedProjectStatus(hidden, input.workspaceEntriesByKey)
+          : null,
+        hiddenWorkspaceKeys: hidden.map((placement) => placement.workspaceKey),
       },
       header: null,
       rows: null,

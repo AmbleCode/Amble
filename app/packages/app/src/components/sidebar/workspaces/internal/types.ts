@@ -122,6 +122,10 @@ export interface SidebarSection {
     collapsed: boolean;
     /** The members the filters leave, in list order. */
     memberKeys: readonly string[];
+    /** Folded, the most urgent state of the workspaces it hides; null while open. */
+    status: SidebarStateBucket | null;
+    /** The workspaces folding hides; empty while open. */
+    hiddenWorkspaceKeys: readonly string[];
   };
   bodySpacing?: SectionBodySpacing;
   accessibilityLabel?: string;

@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectGroupHeaderRow } from "./project-group-header-row";
 import { useProjectGroups } from "@/stores/project-groups-store";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
@@ -93,12 +94,18 @@ function seedGroup(name = "Team apps") {
   });
 }
 
-function renderHeader(overrides?: { collapsed?: boolean }) {
+function renderHeader(overrides?: {
+  collapsed?: boolean;
+  status?: SidebarStateBucket | null;
+  holdsSelection?: boolean;
+}) {
   const onToggleCollapsed = vi.fn();
   const view = render(
     <ProjectGroupHeaderRow
       group={GROUP}
       collapsed={overrides?.collapsed ?? false}
+      status={overrides?.status ?? null}
+      holdsSelection={overrides?.holdsSelection ?? false}
       onToggleCollapsed={onToggleCollapsed}
       drag={noop}
       isDragging={false}
@@ -137,5 +144,39 @@ describe("project group header row", () => {
     const { view } = renderHeader();
     fireEvent.click(view.getByTestId(`sidebar-project-group-ungroup-${GROUP_ID}`));
     expect(useProjectGroups.getState().groups).toEqual([]);
+  });
+
+  it.each<[SidebarStateBucket, string]>([
+    ["needs_input", "Needs input"],
+    ["failed", "Failed"],
+    ["running", "Working"],
+    ["waiting", "Waiting"],
+    ["attention", "Ready to review"],
+  ])("marks a folded group that is %s, in sight and in its name", (status, label) => {
+    const { view } = renderHeader({ collapsed: true, status });
+    expect(view.getByTestId("project-status-badge").getAttribute("aria-label")).toBe(label);
+    expect(view.getByTestId(`sidebar-project-group-${GROUP_ID}`).getAttribute("aria-label")).toBe(
+      `Team apps, ${label}`,
+    );
+  });
+
+  it.each<SidebarStateBucket | null>(["done", null])("draws no mark for %s", (status) => {
+    const { view } = renderHeader({ collapsed: true, status });
+    expect(view.queryByTestId("project-status-badge")).toBeNull();
+    expect(view.getByTestId(`sidebar-project-group-${GROUP_ID}`).getAttribute("aria-label")).toBe(
+      "Team apps",
+    );
+  });
+
+  it("is selected while it holds the open workspace", () => {
+    const { view } = renderHeader({ collapsed: true, holdsSelection: true });
+    const header = view.getByTestId(`sidebar-project-group-${GROUP_ID}`);
+    expect(header.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("is not selected otherwise", () => {
+    const { view } = renderHeader({ collapsed: true });
+    const header = view.getByTestId(`sidebar-project-group-${GROUP_ID}`);
+    expect(header.getAttribute("aria-selected")).not.toBe("true");
   });
 });

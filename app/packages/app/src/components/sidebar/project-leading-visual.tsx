@@ -158,6 +158,28 @@ export function ProjectStatusIndicator({
   );
 }
 
+/**
+ * The same status badge for a folded project group, which has no project icon to carry it: it
+ * stands on its own after the group's name. Draws nothing for done.
+ */
+export function ProjectGroupStatusMark({
+  statusBucket,
+  backdrop,
+}: {
+  statusBucket: SidebarStateBucket | null;
+  backdrop: SidebarSurfaceBackdrop;
+}) {
+  const content = getProjectStatusBadgeContent(statusBucket);
+  if (content === null || statusBucket === null) return null;
+  return (
+    <View style={styles.standaloneStatusSlot} testID={`project-group-status-${statusBucket}`}>
+      <View style={styles.standaloneStatusAnchor}>
+        <ProjectStatusBadge content={content} statusBucket={statusBucket} backdrop={backdrop} />
+      </View>
+    </View>
+  );
+}
+
 function ProjectStatusBadge({
   content,
   statusBucket,
@@ -276,6 +298,17 @@ const styles = StyleSheet.create((theme) => {
       position: "relative",
       width: densityIconBox("md"),
       height: densityIconBox("md"),
+    },
+    standaloneStatusSlot: {
+      width: STATUS_BADGE_SIZE,
+      height: STATUS_BADGE_SIZE,
+      flexShrink: 0,
+    },
+    // The badge hangs off a corner by STATUS_BADGE_OFFSET; an anchor short by that much puts it
+    // squarely in the slot above.
+    standaloneStatusAnchor: {
+      width: STATUS_BADGE_SIZE + STATUS_BADGE_OFFSET,
+      height: STATUS_BADGE_SIZE + STATUS_BADGE_OFFSET,
     },
     projectIconFallbackText: {
       fontSize: 9,
