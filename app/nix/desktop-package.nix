@@ -184,6 +184,9 @@ buildNpmPackage {
       PASEO_TRACE_DESKTOP=1 node scripts/trace-daemon.mjs > desktop-files.txt
       grep -v '^$' desktop-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C "$out/share/paseo-desktop"
 
+      # .bin links whose package the trace leaves out (npm Electron) fail the fixup phase.
+      find "$out/share/paseo-desktop" -path '*/node_modules/.bin/*' -xtype l -delete
+
       # Shell hooks invoke the retained CLI bin directly, without a system Node.
       patchShebangs --build "$out/share/paseo-desktop"
 

@@ -59,7 +59,7 @@ jobs:
         run: bash ./app/scripts/update-nix.sh --check
 
       - name: Build Nix packages
-        run: nix build --max-jobs 2 -o result ./app#default ./app#desktop ./app#checks.x86_64-linux.license-metadata
+        run: nix build --max-jobs 2 --keep-going -o result ./app#default ./app#desktop ./app#checks.x86_64-linux.license-metadata
 
       - name: Smoke Nix daemon
         run: |
