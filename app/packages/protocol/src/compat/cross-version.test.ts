@@ -460,6 +460,8 @@ describe("current -> previous release", () => {
     "fetch_workspace_request",
     // COMPAT(pluginRequired): client setPluginRequired throws unless features.pluginRequired.
     "plugin.set_required.request",
+    // The account switch is offered only for a host that advertises pluginConnectedAccounts.
+    "plugin.connected_accounts.set.request",
     // COMPAT(workspaceArchiveWarnings): client inspectWorkspaceArchive throws unless
     // features.workspaceArchiveWarnings.
     "workspace.archive.inspect.request",
@@ -564,6 +566,8 @@ describe("current -> previous release", () => {
     "agent.provider_subagents.archive.response",
     "fetch_workspace_response",
     "plugin.set_required.response",
+    // The reply to a request only a newer app sends.
+    "plugin.connected_accounts.set.response",
     "workspace.archive.inspect.response",
   ];
 

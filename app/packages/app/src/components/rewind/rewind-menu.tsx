@@ -34,7 +34,10 @@ interface RewindMenuProps {
     mode: RewindMode;
     rewoundText: string;
     reviewToken?: string;
+    providerRestore?: boolean;
   }) => Promise<void> | void;
+  /** The computer can run the provider's own file rewind when a review is refused. */
+  providerRestore?: boolean;
   onPreview?: (mode: "files" | "both") => Promise<AgentRewindPreview>;
   onAlternative?: (target: "tab" | "workspace") => Promise<void> | void;
   isPending?: boolean;
@@ -59,6 +62,15 @@ function getIcon(mode: RewindMode): ReactElement {
     case "both":
       return <ThemedLayers size={16} uniProps={foreground} />;
   }
+}
+
+/** Offered only beside a refused review, and only where this computer can do it. */
+function offeredWhenRefused(
+  supported: boolean,
+  preview: { refused?: boolean } | null,
+  restore: () => void,
+): (() => void) | undefined {
+  return supported && preview?.refused ? restore : undefined;
 }
 
 const RewindTrigger = memo(function RewindTrigger({
@@ -115,6 +127,7 @@ export const RewindMenu = memo(function RewindMenu({
   onRewind,
   onPreview,
   onAlternative,
+  providerRestore = false,
   isPending: isPendingProp = false,
   testID = "rewind-menu",
   targetKey = rewoundText,
@@ -132,6 +145,8 @@ export const RewindMenu = memo(function RewindMenu({
     mode: RewindMode;
     value?: AgentRewindPreview;
     error?: string;
+    /** The review itself was refused; a failed restore is not offered another way. */
+    refused?: boolean;
   } | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [pendingMode, setPendingMode] = useState<RewindMode | null>(null);
@@ -161,6 +176,28 @@ export const RewindMenu = memo(function RewindMenu({
     setPreview(null);
   }, []);
   const isLocked = isPendingProp || pendingMode !== null;
+  const restoreWithProvider = useCallback(async () => {
+    if (isLocked || applying.current || !reviewedMode) return;
+    applying.current = true;
+    setPendingMode(reviewedMode);
+    try {
+      await onRewind({ mode: reviewedMode, rewoundText, providerRestore: true });
+      if (currentTarget.current === targetKey) {
+        setReview(null);
+        setIsOpen(false);
+      }
+    } catch {
+      // The toast says what happened. Back leaves the choice without trying again.
+    } finally {
+      applying.current = false;
+      setPendingMode(null);
+    }
+  }, [isLocked, reviewedMode, onRewind, rewoundText, targetKey]);
+  const onProviderRestore = offeredWhenRefused(
+    providerRestore,
+    reviewedPreview,
+    restoreWithProvider,
+  );
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -240,6 +277,7 @@ export const RewindMenu = memo(function RewindMenu({
             target: targetKey,
             mode,
             error: error instanceof Error ? error.message : "Protected restoration is unavailable.",
+            refused: true,
           });
       } finally {
         setPendingMode(null);
@@ -286,6 +324,7 @@ export const RewindMenu = memo(function RewindMenu({
               compact={compact}
               onRestore={handleSelect(reviewedMode)}
               onBack={backToChoices}
+              onProviderRestore={onProviderRestore}
               onAlternative={onAlternative ? handleAlternative : undefined}
             />
           ) : (

@@ -72,6 +72,8 @@ export function reviewedRewindFailure(
     return `REWIND_APPLY_FAILED: ${done} Inspect Files and recovery checkpoints before retrying.`;
   }
   switch (code) {
+    case "REWIND_OUTSIDE_PROJECT":
+      return "REWIND_OUTSIDE_PROJECT: Nothing was restored. That rewind would write outside this project or through a link.";
     case "REWIND_REVIEW_REQUIRED":
       return options.tokenSupplied
         ? "REWIND_STALE_REVIEW: Nothing was restored. The review expired or was already used. Prepare a fresh review."

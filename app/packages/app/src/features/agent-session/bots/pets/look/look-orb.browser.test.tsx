@@ -156,7 +156,7 @@ for (const [width, height] of [
               createElement(LookOrb, { key: size, colors: ORB_PALETTES[2]!, size, still: true }),
             ),
             createElement(LookOrb, {
-              colors: ["#FF3B6B", "#FFB000", "#00D1B2", "#6C4DFF"],
+              colors: ["#FF3B6B", "#FFB000", "#00D1B2"],
               size: sizes[0]!,
               still: true,
             }),

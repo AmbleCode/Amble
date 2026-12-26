@@ -2,8 +2,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import {
+  AGENT_PROTECTION_KEYS,
   DEFAULT_AGENT_PROTECTIONS,
   type AgentProtectionKey,
+  type AgentProtections,
 } from "@getpaseo/protocol/agent-protections";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -161,12 +163,18 @@ afterEach(async () => {
   while (cleanups.length > 0) await cleanups.pop()!();
 });
 
+const switches = (value: boolean) =>
+  Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, value])) as AgentProtections;
+
 async function createHarness() {
   const logger = createTestLogger();
   const workdir = await createTempDir("agent-protections-gate-", { cleanup: "manual" });
   const agentStorage = new AgentStorage(join(workdir, "agents"), logger);
   const clients = { claude: new Client("claude"), pi: new Client("pi") };
+  // The switches in force, as the host reads them: the last catalog made sets them.
+  let inForce = switches(true);
   const agentManager = new AgentManager({
+    agentProtections: () => inForce,
     clients,
     registry: agentStorage,
     logger,
@@ -231,13 +239,21 @@ async function createHarness() {
     })),
   };
 
-  /** Switches named in `off` are turned off; the rest keep their protected default. */
+  /**
+   * Switches named in `off` are turned off and the rest are on, unless the Owner saved nothing
+   * ("defaults").
+   */
   const catalog = (
     callerAgentId: string,
-    off: AgentProtectionKey[] = [],
+    off: AgentProtectionKey[] | "defaults" = [],
     scheduleService?: ScheduleService,
-  ) =>
-    createPaseoToolCatalog({
+  ) => {
+    const chosen: AgentProtections =
+      off === "defaults"
+        ? { ...DEFAULT_AGENT_PROTECTIONS }
+        : { ...switches(true), ...Object.fromEntries(off.map((key) => [key, false])) };
+    inForce = chosen;
+    return createPaseoToolCatalog({
       agentManager,
       agentStorage,
       providerSnapshotManager: providers.manager,
@@ -246,14 +262,12 @@ async function createHarness() {
       scheduleService,
       hosts: () => hosts,
       crossHostAgentBridge: bridge as never,
-      agentProtections: () => ({
-        ...DEFAULT_AGENT_PROTECTIONS,
-        ...Object.fromEntries(off.map((key) => [key, false])),
-      }),
+      agentProtections: () => chosen,
       agentSubscriptions: () => ({ subscribe: async () => {} }) as never,
       ensureWorkspaceForCreate: async () => "wks_created",
       logger,
     });
+  };
 
   /** The tool's refusal, whether it threw or answered with an error result. */
   const refused = async (call: Promise<{ isError?: boolean }>): Promise<boolean> => {
@@ -336,8 +350,9 @@ describe("helpers on another computer", () => {
     await h
       .catalog(caller.id, ["limitHelperFreedom"])
       .executeTool("cross_host_agent", crossHostCreate());
+    // Taking the creator's mode is a default, not a limit, so it holds with the switch off.
     expect(h.bridge.requestAgent).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ settings: expect.anything() }),
+      expect.objectContaining({ settings: { modeId: "default" } }),
       expect.anything(),
     );
   });
@@ -384,9 +399,10 @@ describe("limitHelperFreedom", () => {
     expect(await h.refused(off.executeTool("create_agent", args))).toBe(false);
   });
 
-  it("leaves the checks Amble already makes in place when off", async () => {
+  it("lets a helper have more freedom than its creator when off", async () => {
     const h = await createHarness();
     const caller = await h.spawn("plan");
+    const child = await h.spawn("plan", { parentId: caller.id });
     const off = h.catalog(caller.id, ["limitHelperFreedom"]);
     const attempts: Array<[string, Record<string, unknown>]> = [
       [
@@ -398,13 +414,50 @@ describe("limitHelperFreedom", () => {
           settings: { modeId: "bypassPermissions" },
         },
       ],
-      ["set_agent_mode", { agentId: caller.id, modeId: "bypassPermissions" }],
+      ["set_agent_mode", { agentId: child.id, modeId: "bypassPermissions" }],
       ["cross_host_agent", crossHostCreate({ settings: { modeId: "bypassPermissions" } })],
+    ];
+    for (const [tool, args] of attempts) {
+      expect(await h.refused(off.executeTool(tool, args)), tool).toBe(false);
+    }
+  });
+
+  it("never lets an agent raise its own freedom when off", async () => {
+    const h = await createHarness();
+    const caller = await h.spawn("plan");
+    const off = h.catalog(caller.id, ["limitHelperFreedom", "manageOwnAgentsOnly"]);
+    const attempts: Array<[string, Record<string, unknown>]> = [
+      ["set_agent_mode", { agentId: caller.id, modeId: "bypassPermissions" }],
+      ["update_agent", { agentId: caller.id, settings: { modeId: "bypassPermissions" } }],
+      ["update_agent", { agentId: caller.id, settings: { features: { auto_accept: true } } }],
     ];
     for (const [tool, args] of attempts) {
       expect(await h.refused(off.executeTool(tool, args)), tool).toBe(true);
     }
-    expect(h.bridge.requestAgent).not.toHaveBeenCalled();
+    expect(h.agentManager.getAgent(caller.id)?.currentModeId).toBe("plan");
+  });
+});
+
+describe("with nothing saved", () => {
+  it("lets a helper and another chat be managed, and keeps the rules that stay on", async () => {
+    const h = await createHarness();
+    const caller = await h.spawn("default");
+    const stranger = await h.spawn("default");
+    h.clients.claude.sessions[1]!.ask({ id: "theirs" });
+    await h.agentManager.flush();
+    const tools = h.catalog(caller.id, "defaults");
+
+    const helper = { provider: "pi/model", title: "Helper", initialPrompt: "Look" };
+    expect(await h.refused(tools.executeTool("create_agent", helper))).toBe(false);
+    const rename = { agentId: stranger.id, name: "Renamed" };
+    expect(await h.refused(tools.executeTool("update_agent", rename))).toBe(false);
+
+    const raise = { agentId: caller.id, modeId: "bypassPermissions" };
+    expect(await h.refused(tools.executeTool("set_agent_mode", raise))).toBe(true);
+    const answer = { agentId: stranger.id, requestId: "theirs", response: { behavior: "allow" } };
+    expect(await h.refused(tools.executeTool("respond_to_permission", answer))).toBe(true);
+    const label = { agentId: caller.id, labels: { "paseo.schedule-id": "1" } };
+    expect(await h.refused(tools.executeTool("update_agent", label))).toBe(true);
   });
 });
 

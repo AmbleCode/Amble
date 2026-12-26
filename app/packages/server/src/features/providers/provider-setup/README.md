@@ -5,21 +5,14 @@ installation section. Native-account setup advertises the same installation URL.
 Amble opens this metadata from the setup header's question mark; opening help does
 not execute a CLI, install software or start authentication.
 
-New homes persist unmanaged providers disabled before publishing any catalog.
-After the daemon accepts connections, `startInitialProviderChecks` performs the
-existing noninteractive installation/authentication checks in the background and
-enables only positively authenticated, detected CLIs through the config store.
-Missing CLIs, signed-out accounts, unknown authentication and failed checks remain
-disabled. Amble AI retains its entitlement owner. Pi and other CLIs without supported status
-proof remain disabled until explicitly configured. No login flow is started.
+A new home saves no provider choices, so every unmanaged provider is on and one whose
+CLI is missing shows as unavailable. Nothing enables or disables a provider by itself.
 
-The persisted `agents.initialProviderChecksPending` checkpoint exists only for
-new homes and is removed after the checks. Existing configuration never receives
-it. Shutdown prevents late activation and leaves interrupted checks pending for
-the next startup. Edits made before or during discovery are preserved, including
-an enable-then-disable choice. `initial-defaults.ts` accepts injected persistence,
-checks and config-change subscriptions; bootstrap owns its disposal. See
-[the implementation record](../../../../../../docs/implementation/provider-defaults-20261013.md).
+Homes created before 0.2.5 saved those providers off and carry
+`agents.initialProviderChecksPending`. While none of them has been turned on, loading
+the config drops those seeded entries and the flag (`persisted-config.ts`,
+`COMPAT(seededProviderDefaults)`); otherwise only the flag is dropped.
+`default-providers.test.ts` covers both.
 
 `index.ts` owns a session-scoped setup controller. ProviderCatalogSession supplies
 the configured provider's actual availability, inherited base and effective runtime
@@ -120,10 +113,3 @@ login completed there would store its refresh token on Amble-operated storage. E
 signed-in accounts, saved API keys and sign-in on the person's own computer are unchanged.
 A person can still run a provider CLI's login in a terminal on the VM; this policy covers
 Amble's own sign-in flow, not the shell.
-
-## Amble Cloud computer images
-
-A cloud computer image that ships agent CLIs names them in `LYRE_CLOUD_PREINSTALLED_PROVIDERS`
-(comma-separated provider ids). On a new home those providers are switched on once found, without
-waiting for a sign-in. The variable is ignored unless `LYRE_CLOUD_COMPUTER_ID` is set, and the
-usual rules still hold: existing configuration and edits made by the person are never changed.

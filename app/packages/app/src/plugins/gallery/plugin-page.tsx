@@ -45,6 +45,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { SPACING } from "@/styles/theme";
 import { MediaStrip } from "./media-strip";
 import { usePluginActions, type PluginAction } from "./actions";
+import { ConnectedAccountsSwitch } from "./connected-accounts-switch";
 import { pluginErrorText } from "./error-text";
 import { ListingInstallControl } from "./install-control";
 import { InstallPluginSheet, type InstallTarget } from "./install-sheet";
@@ -567,6 +568,23 @@ function PluginClientBlockedAlert({
   );
 }
 
+function PluginErrorAlerts({ model }: { model: PluginPageModel }) {
+  return (
+    <>
+      {model.error ? (
+        <View style={styles.block}>
+          <Alert size="sm" variant="error" title={model.error} />
+        </View>
+      ) : null}
+      {model.updateError ? (
+        <View style={styles.block}>
+          <Alert size="sm" variant="error" title={model.updateError} />
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 function UnlistedPluginView({
   compact,
   onBack,
@@ -629,17 +647,9 @@ function UnlistedPluginView({
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
-      {model.error ? (
-        <View style={styles.block}>
-          <Alert size="sm" variant="error" title={model.error} />
-        </View>
-      ) : null}
-      {model.updateError ? (
-        <View style={styles.block}>
-          <Alert size="sm" variant="error" title={model.updateError} />
-        </View>
-      ) : null}
+      <PluginErrorAlerts model={model} />
       {settings ? <PluginSettingsContent serverId={serverId} {...settings} /> : null}
+      {plugin ? <ConnectedAccountsSwitch serverId={serverId} plugin={plugin} /> : null}
       <SettingsSection title={t("settings.plugins.gallery.sections.details")}>
         <DetailsCard plugin={plugin} />
       </SettingsSection>
@@ -767,16 +777,8 @@ function ListedPluginLayout({
       {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {plugin?.id === VSCODIUM_PLUGIN_ID ? <VscodiumRemove /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
-      {model.error ? (
-        <View style={styles.block}>
-          <Alert size="sm" variant="error" title={model.error} />
-        </View>
-      ) : null}
-      {model.updateError ? (
-        <View style={styles.block}>
-          <Alert size="sm" variant="error" title={model.updateError} />
-        </View>
-      ) : null}
+      <PluginErrorAlerts model={model} />
+      {plugin ? <ConnectedAccountsSwitch serverId={serverId} plugin={plugin} /> : null}
       <MediaStrip urls={listingImages(listing, i18n.language)} />
     </>
   );

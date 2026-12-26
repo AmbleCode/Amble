@@ -3305,6 +3305,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-config-resolver.ts`
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
+- `packages/server/src/server/speech/speech-settings.ts`
 - `packages/server/src/server/sync/sync.test.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`

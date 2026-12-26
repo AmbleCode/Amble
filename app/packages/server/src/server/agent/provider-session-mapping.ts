@@ -112,6 +112,8 @@ export function wrapSessionProvider(provider: AgentProvider, inner: AgentSession
     revertFiles: inner.revertFiles?.bind(inner),
     revertBoth: inner.revertBoth?.bind(inner),
     previewRewindFiles: inner.previewRewindFiles?.bind(inner),
+    listProviderRewindFiles: inner.listProviderRewindFiles?.bind(inner),
+    revertFilesWithProvider: inner.revertFilesWithProvider?.bind(inner),
     invalidateRewindCoverage: inner.invalidateRewindCoverage?.bind(inner),
     completeRewindFiles: inner.completeRewindFiles?.bind(inner),
     tryHandleOutOfBand: inner.tryHandleOutOfBand?.bind(inner),

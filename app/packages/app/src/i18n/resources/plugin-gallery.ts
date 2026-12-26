@@ -38,8 +38,8 @@ export const pluginGallery = {
       autoUpdate: "Update automatically",
       updateAll: "Update all",
       turnOn: "Turn on",
-      turnOnAll: "Turn on plugins",
-      turnOff: "Turn off plugins",
+      turnOnAll: "Turn on third-party plugins",
+      turnOff: "Turn off third-party plugins",
       installFromSource: "Install from source",
       submit: "Submit a plugin",
       repository: "Repository",
@@ -59,7 +59,12 @@ export const pluginGallery = {
         paypal: "Donate via PayPal",
       },
     },
-    off: { title: "Plugins are off on {{host}}" },
+    accounts: {
+      title: "Allow connected accounts",
+      description:
+        "Lets this plugin read the accounts saved under Settings > Integrations on this computer, including their access tokens. Allow only plugins you trust. Changing this restarts the plugin.",
+    },
+    off: { title: "Third-party plugins are off on {{host}}" },
     empty: { noMatches: "No plugins match" },
     community: {
       official: "Amble",
@@ -86,7 +91,7 @@ export const pluginGallery = {
       version: "Version",
       warningTitle: "Runs with your access on {{host}}",
       warningDescription: "Plugins are not sandboxed. Install only code you trust.",
-      turnsOn: "Plugins are not sandboxed. Installing also turns plugins on.",
+      turnsOn: "Plugins are not sandboxed. Installing also turns third-party plugins on.",
       reviewNotesWarning:
         "This version has {{count}} review notes. Check Scorecard before installing.",
     },
@@ -209,8 +214,8 @@ export const pluginGallery = {
       autoUpdate: "تحديث تلقائي",
       updateAll: "تحديث الكل",
       turnOn: "تشغيل",
-      turnOnAll: "تشغيل الإضافات",
-      turnOff: "إيقاف الإضافات",
+      turnOnAll: "تشغيل إضافات الجهات الخارجية",
+      turnOff: "إيقاف إضافات الجهات الخارجية",
       installFromSource: "التثبيت من مصدر",
       submit: "إرسال إضافة",
       repository: "المستودع",
@@ -230,7 +235,12 @@ export const pluginGallery = {
         paypal: "تبرع عبر PayPal",
       },
     },
-    off: { title: "الإضافات متوقفة على {{host}}" },
+    accounts: {
+      title: "السماح بالحسابات المتصلة",
+      description:
+        "يتيح لهذه الإضافة قراءة الحسابات المحفوظة ضمن الإعدادات > عمليات التكامل على هذا الكمبيوتر، بما في ذلك رموز الوصول. اسمح فقط للإضافات التي تثق بها. يؤدي تغيير هذا الإعداد إلى إعادة تشغيل الإضافة.",
+    },
+    off: { title: "إضافات الجهات الخارجية متوقفة على {{host}}" },
     empty: { noMatches: "لا توجد إضافات مطابقة" },
     community: {
       official: "Amble",
@@ -257,7 +267,7 @@ export const pluginGallery = {
       version: "الإصدار",
       warningTitle: "تعمل بصلاحياتك على {{host}}",
       warningDescription: "الإضافات غير معزولة. ثبّت فقط التعليمات البرمجية التي تثق بها.",
-      turnsOn: "الإضافات غير معزولة. يؤدي التثبيت أيضًا إلى تشغيل الإضافات.",
+      turnsOn: "الإضافات غير معزولة. يؤدي التثبيت أيضًا إلى تشغيل إضافات الجهات الخارجية.",
       reviewNotesWarning:
         "يحتوي هذا الإصدار على {{count}} ملاحظات مراجعة. تحقق من بطاقة التقييم قبل التثبيت.",
     },
@@ -372,8 +382,8 @@ export const pluginGallery = {
       autoUpdate: "Actualizar automáticamente",
       updateAll: "Actualizar todo",
       turnOn: "Activar",
-      turnOnAll: "Activar plugins",
-      turnOff: "Desactivar plugins",
+      turnOnAll: "Activar plugins de terceros",
+      turnOff: "Desactivar plugins de terceros",
       installFromSource: "Instalar desde una fuente",
       submit: "Enviar un plugin",
       repository: "Repositorio",
@@ -393,7 +403,12 @@ export const pluginGallery = {
         paypal: "Donar con PayPal",
       },
     },
-    off: { title: "Los plugins están desactivados en {{host}}" },
+    accounts: {
+      title: "Permitir cuentas conectadas",
+      description:
+        "Permite que este plugin lea las cuentas guardadas en Ajustes > Integraciones en este equipo, incluidos sus tokens de acceso. Permítelo solo a plugins de confianza. Al cambiarlo se reinicia el plugin.",
+    },
+    off: { title: "Los plugins de terceros están desactivados en {{host}}" },
     empty: { noMatches: "Ningún plugin coincide" },
     community: {
       official: "Amble",
@@ -420,7 +435,7 @@ export const pluginGallery = {
       version: "Versión",
       warningTitle: "Se ejecuta con tu acceso en {{host}}",
       warningDescription: "Los plugins no están aislados. Instala solo código de confianza.",
-      turnsOn: "Los plugins no están aislados. Instalar también activa los plugins.",
+      turnsOn: "Los plugins no están aislados. Instalar también activa los plugins de terceros.",
       reviewNotesWarning:
         "Esta versión tiene {{count}} notas de revisión. Revisa la evaluación antes de instalar.",
     },
@@ -541,8 +556,8 @@ export const pluginGallery = {
       autoUpdate: "Mettre à jour automatiquement",
       updateAll: "Tout mettre à jour",
       turnOn: "Activer",
-      turnOnAll: "Activer les plugins",
-      turnOff: "Désactiver les plugins",
+      turnOnAll: "Activer les plugins tiers",
+      turnOff: "Désactiver les plugins tiers",
       installFromSource: "Installer depuis une source",
       submit: "Proposer un plugin",
       repository: "Dépôt",
@@ -562,7 +577,12 @@ export const pluginGallery = {
         paypal: "Donner via PayPal",
       },
     },
-    off: { title: "Les plugins sont désactivés sur {{host}}" },
+    accounts: {
+      title: "Autoriser les comptes connectés",
+      description:
+        "Permet à ce plugin de lire les comptes enregistrés dans Réglages > Intégrations sur cet ordinateur, y compris leurs jetons d’accès. N’autorisez que des plugins de confiance. Ce changement redémarre le plugin.",
+    },
+    off: { title: "Les plugins tiers sont désactivés sur {{host}}" },
     empty: { noMatches: "Aucun plugin ne correspond" },
     community: {
       official: "Amble",
@@ -589,7 +609,7 @@ export const pluginGallery = {
       version: "Version",
       warningTitle: "S’exécute avec vos accès sur {{host}}",
       warningDescription: "Les plugins ne sont pas isolés. N’installez que du code de confiance.",
-      turnsOn: "Les plugins ne sont pas isolés. L’installation active aussi les plugins.",
+      turnsOn: "Les plugins ne sont pas isolés. L’installation active aussi les plugins tiers.",
       reviewNotesWarning:
         "Cette version comporte {{count}} notes de revue. Consultez la fiche avant d’installer.",
     },
@@ -709,8 +729,8 @@ export const pluginGallery = {
       autoUpdate: "自動でアップデート",
       updateAll: "すべてアップデート",
       turnOn: "オンにする",
-      turnOnAll: "プラグインをオンにする",
-      turnOff: "プラグインをオフにする",
+      turnOnAll: "サードパーティ製プラグインをオンにする",
+      turnOff: "サードパーティ製プラグインをオフにする",
       installFromSource: "ソースからインストール",
       submit: "プラグインを申請",
       repository: "リポジトリ",
@@ -730,7 +750,12 @@ export const pluginGallery = {
         paypal: "PayPal で寄付",
       },
     },
-    off: { title: "{{host}} ではプラグインがオフです" },
+    accounts: {
+      title: "接続済みアカウントを許可",
+      description:
+        "このコンピューターの［設定 > 連携］に保存されたアカウントを、アクセストークンを含めてこのプラグインが読み取れるようにします。信頼できるプラグインにのみ許可してください。変更するとプラグインが再起動します。",
+    },
+    off: { title: "{{host}} ではサードパーティ製プラグインがオフです" },
     empty: { noMatches: "一致するプラグインはありません" },
     community: {
       official: "Amble",
@@ -759,7 +784,7 @@ export const pluginGallery = {
       warningDescription:
         "プラグインはサンドボックス化されていません。信頼できるコードのみインストールしてください。",
       turnsOn:
-        "プラグインはサンドボックス化されていません。インストールするとプラグインもオンになります。",
+        "プラグインはサンドボックス化されていません。インストールするとサードパーティ製プラグインもオンになります。",
       reviewNotesWarning:
         "このバージョンには {{count}} 件のレビュー注記があります。インストール前に確認してください。",
     },
@@ -877,8 +902,8 @@ export const pluginGallery = {
       autoUpdate: "자동으로 업데이트",
       updateAll: "모두 업데이트",
       turnOn: "켜기",
-      turnOnAll: "플러그인 켜기",
-      turnOff: "플러그인 끄기",
+      turnOnAll: "타사 플러그인 켜기",
+      turnOff: "타사 플러그인 끄기",
       installFromSource: "소스에서 설치",
       submit: "플러그인 제출",
       repository: "저장소",
@@ -898,7 +923,12 @@ export const pluginGallery = {
         paypal: "PayPal로 기부",
       },
     },
-    off: { title: "{{host}}에서 플러그인이 꺼져 있습니다" },
+    accounts: {
+      title: "연결된 계정 허용",
+      description:
+        "이 컴퓨터의 설정 > 통합에 저장된 계정을 액세스 토큰까지 이 플러그인이 읽을 수 있게 합니다. 신뢰하는 플러그인에만 허용하세요. 변경하면 플러그인이 다시 시작됩니다.",
+    },
+    off: { title: "{{host}}에서 타사 플러그인이 꺼져 있습니다" },
     empty: { noMatches: "일치하는 플러그인이 없습니다" },
     community: {
       official: "Amble",
@@ -925,7 +955,7 @@ export const pluginGallery = {
       version: "버전",
       warningTitle: "{{host}}에서 사용자 권한으로 실행됩니다",
       warningDescription: "플러그인은 격리되지 않습니다. 신뢰하는 코드만 설치하세요.",
-      turnsOn: "플러그인은 격리되지 않습니다. 설치하면 플러그인도 켜집니다.",
+      turnsOn: "플러그인은 격리되지 않습니다. 설치하면 타사 플러그인도 켜집니다.",
       reviewNotesWarning: "이 버전에 검토 참고 사항 {{count}}건이 있습니다. 설치 전 확인하세요.",
     },
     update: { updated: "{{name}} 업데이트됨", updatedMany: "플러그인 {{count}}개 업데이트됨" },
@@ -1039,8 +1069,8 @@ export const pluginGallery = {
       autoUpdate: "Atualizar automaticamente",
       updateAll: "Atualizar tudo",
       turnOn: "Ativar",
-      turnOnAll: "Ativar plugins",
-      turnOff: "Desativar plugins",
+      turnOnAll: "Ativar plugins de terceiros",
+      turnOff: "Desativar plugins de terceiros",
       installFromSource: "Instalar de uma fonte",
       submit: "Enviar um plugin",
       repository: "Repositório",
@@ -1060,7 +1090,12 @@ export const pluginGallery = {
         paypal: "Doar via PayPal",
       },
     },
-    off: { title: "Os plugins estão desativados em {{host}}" },
+    accounts: {
+      title: "Permitir contas conectadas",
+      description:
+        "Permite que este plugin leia as contas salvas em Configurações > Integrações neste computador, incluindo os tokens de acesso. Permita apenas plugins em que você confia. Alterar isto reinicia o plugin.",
+    },
+    off: { title: "Os plugins de terceiros estão desativados em {{host}}" },
     empty: { noMatches: "Nenhum plugin corresponde" },
     community: {
       official: "Amble",
@@ -1087,7 +1122,7 @@ export const pluginGallery = {
       version: "Versão",
       warningTitle: "Roda com o seu acesso em {{host}}",
       warningDescription: "Plugins não são isolados. Instale apenas código confiável.",
-      turnsOn: "Plugins não são isolados. Instalar também ativa os plugins.",
+      turnsOn: "Plugins não são isolados. Instalar também ativa os plugins de terceiros.",
       reviewNotesWarning:
         "Esta versão tem {{count}} notas de revisão. Confira a avaliação antes de instalar.",
     },
@@ -1208,8 +1243,8 @@ export const pluginGallery = {
       autoUpdate: "Обновлять автоматически",
       updateAll: "Обновить все",
       turnOn: "Включить",
-      turnOnAll: "Включить плагины",
-      turnOff: "Выключить плагины",
+      turnOnAll: "Включить сторонние плагины",
+      turnOff: "Выключить сторонние плагины",
       installFromSource: "Установить из источника",
       submit: "Предложить плагин",
       repository: "Репозиторий",
@@ -1229,7 +1264,12 @@ export const pluginGallery = {
         paypal: "Пожертвовать через PayPal",
       },
     },
-    off: { title: "Плагины выключены на {{host}}" },
+    accounts: {
+      title: "Разрешить подключённые аккаунты",
+      description:
+        "Разрешает этому плагину читать аккаунты, сохранённые в «Настройки > Интеграции» на этом компьютере, включая токены доступа. Разрешайте только плагинам, которым доверяете. При изменении плагин перезапускается.",
+    },
+    off: { title: "Сторонние плагины выключены на {{host}}" },
     empty: { noMatches: "Нет подходящих плагинов" },
     community: {
       official: "Amble",
@@ -1256,7 +1296,7 @@ export const pluginGallery = {
       version: "Версия",
       warningTitle: "Работает с вашим доступом на {{host}}",
       warningDescription: "Плагины не изолированы. Устанавливайте только код, которому доверяете.",
-      turnsOn: "Плагины не изолированы. Установка также включит плагины.",
+      turnsOn: "Плагины не изолированы. Установка также включит сторонние плагины.",
       reviewNotesWarning:
         "У этой версии есть замечания проверки ({{count}}). Проверьте карточку перед установкой.",
     },
@@ -1372,8 +1412,8 @@ export const pluginGallery = {
       autoUpdate: "自动更新",
       updateAll: "全部更新",
       turnOn: "开启",
-      turnOnAll: "开启插件",
-      turnOff: "关闭插件",
+      turnOnAll: "开启第三方插件",
+      turnOff: "关闭第三方插件",
       installFromSource: "从来源安装",
       submit: "提交插件",
       repository: "仓库",
@@ -1393,7 +1433,12 @@ export const pluginGallery = {
         paypal: "通过 PayPal 捐赠",
       },
     },
-    off: { title: "{{host}} 上的插件已关闭" },
+    accounts: {
+      title: "允许使用已连接的账号",
+      description:
+        "允许此插件读取本机“设置 > 集成”中保存的账号，包括访问令牌。请仅对你信任的插件开启。更改后插件会重新启动。",
+    },
+    off: { title: "{{host}} 上的第三方插件已关闭" },
     empty: { noMatches: "没有匹配的插件" },
     community: {
       official: "Amble",
@@ -1420,7 +1465,7 @@ export const pluginGallery = {
       version: "版本",
       warningTitle: "以你在 {{host}} 上的权限运行",
       warningDescription: "插件没有沙箱隔离。只安装你信任的代码。",
-      turnsOn: "插件没有沙箱隔离。安装后也会开启插件。",
+      turnsOn: "插件没有沙箱隔离。安装后也会开启第三方插件。",
       reviewNotesWarning: "此版本包含 {{count}} 条审核提示，建议安装前查看评分卡。",
     },
     update: { updated: "已更新 {{name}}", updatedMany: "已更新 {{count}} 个插件" },

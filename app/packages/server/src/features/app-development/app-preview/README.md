@@ -56,10 +56,9 @@ remote access. Capacitor's web layer does not include native plugins.
 
 ## Heuristic readiness detection (no AI)
 
-Workspace script discovery now composes this detector for recognized web
-packages through project-scripts. It also links
-project commands from other task files to the existing Scripts menu without a
-configuration write. The detector honors a supported `packageManager`
+Workspace script discovery composes this detector for recognized web
+packages through project-scripts. Project settings
+offers what it finds; nothing runs from the Scripts menu until it is saved. The detector honors a supported `packageManager`
 declaration before lockfile inference. Saved services remain authoritative.
 
 `readiness.ts` is the detailed, model-free detector. It takes `ReadinessFacts` (parsed

@@ -12,6 +12,7 @@ import type { RewindMode } from "./use-rewind-capabilities";
 import { useRewindComposerRestore } from "./composer-restore";
 import { useSessionStore } from "@/stores/session-store";
 import { shouldRestoreComposerForRewindMode } from "./rewind-mode";
+import { plainRewindError } from "./plain-rewind-error";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 
@@ -28,6 +29,7 @@ interface RewindAgentInput {
   mode: RewindMode;
   rewoundText: string;
   reviewToken?: string;
+  providerRestore?: boolean;
 }
 
 function rewindKey(serverId?: string, agentId?: string) {
@@ -65,6 +67,7 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
       mode,
       rewoundText,
       reviewToken,
+      providerRestore,
     }: RewindAgentInput & { targetKey: string }) => {
       if (!input.client || !input.agentId || !input.messageId) {
         throw new Error(t("common.errors.daemonClientUnavailable"));
@@ -78,7 +81,9 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
         );
         images = await Promise.allSettled(reads);
       }
-      await client.rewindAgent(input.agentId, input.messageId, mode, reviewToken);
+      if (providerRestore)
+        await client.rewindAgent(input.agentId, input.messageId, mode, undefined, true);
+      else await client.rewindAgent(input.agentId, input.messageId, mode, reviewToken);
       // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25. A daemon with
       // the feature delivers the rewind on the live timeline; an older one replaced the timeline
       // and this client has to read it again.
@@ -112,7 +117,9 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
       if (images.length < draft.images.length) toast.show(t("rewind.errors.missingImages"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("rewind.errors.failed"));
+      toast.error(
+        error instanceof Error ? plainRewindError(error.message) : t("rewind.errors.failed"),
+      );
     },
   });
 

@@ -269,8 +269,8 @@ are not automatically enabled. Use **amble-help** for setup and troubleshooting 
 
 When asked to set up a Bot background assistant, call `create_bot` with
 its title, reusable instructions, first task and a stable `requestId`. It accepts
-the ordinary creation model/provider, workspace, settings, labels and completion
-notification options. An optional requested cron schedule targets that same
+the ordinary creation `provider`, `settings`, `labels` and `notifyOnFinish`
+(off by default) options; the Bot gets its own workspace. An optional requested cron schedule targets that same
 canonical agent. Do not invent a cadence. Retry the same request unchanged to
 recover its receipt; incomplete/unknown outcomes must not replay the task.
 `list_bots` finds existing specialists in the current workspace. Their

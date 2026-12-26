@@ -1615,13 +1615,12 @@ function setupSingleInstanceLock(): boolean {
         isDefaultApp: false,
       });
       log.info("[open-project] second-instance openProjectPath:", openProjectPath);
-      // Ordinary relaunches reuse the running app. Explicit project launches retain
-      // their new-window destination. Wait for bootstrap so protocol + IPC handlers
-      // exist before focusing or creating a window.
+      // Opening Amble again opens a new window in the running app, with or without a
+      // project path. Wait for bootstrap so the protocol + IPC handlers exist first.
       void bootstrapComplete
-        .then(() => desktopWindowOwner.openFromLaunch({ pendingProjectPath: openProjectPath }))
+        .then(() => desktopWindowOwner.openAdditional({ pendingProjectPath: openProjectPath }))
         .catch((error) => {
-          log.error("[window] failed to handle second-instance launch", error);
+          log.error("[window] failed to create window from second-instance", error);
         });
     });
   });

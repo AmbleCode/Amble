@@ -1,5 +1,7 @@
 // Amble's commands and root behaviour, added to the lazily loaded command manifest in cli.ts.
 // Everything here must stay cheap to import: each command module loads only when it is invoked.
+import { access } from "node:fs/promises";
+import { join } from "node:path";
 import type { Command } from "commander";
 import { withGlobalOptions } from "../utils/command-options.js";
 import type { InteractiveDependencies, InteractiveOptions } from "../interactive/contracts.js";
@@ -76,13 +78,33 @@ async function interactiveDependencies({
   };
 }
 
-/** Grouped help, and the terminal-aware home view when no command is given. */
+// Setup, the daemon and the desktop app all write config.json into the home they use, and it
+// stays there while the daemon is stopped. A home without it has never been set up.
+async function isNeverSetUp(home: string): Promise<boolean> {
+  try {
+    await access(join(home, "config.json"));
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOENT";
+  }
+}
+
+/**
+ * Grouped help when piped. In a terminal with no command: first-time setup on a local home that
+ * has never been set up, otherwise the home view.
+ */
 export function configureAmbleRoot(program: Command, options: CliOptions): void {
   configureNavigationHelp(program);
   program.action(
     withGlobalOptions(async (settings: InteractiveOptions, command: Command) => {
       if (!process.stdin.isTTY || !process.stdout.isTTY) {
         command.outputHelp();
+        return;
+      }
+      const target = settings.daemonTarget;
+      if (target.kind === "instance" && (await isNeverSetUp(target.home))) {
+        const { runOnboard } = await import("../commands/onboard.js");
+        await runOnboard({ daemonTarget: target, voice: "ask" });
         return;
       }
       const { runInteractive } = await import("../interactive/session.js");

@@ -3470,7 +3470,6 @@ export const zhCNLocalePorted = {
       model: "模型",
       language: "语言",
       languagePlaceholder: "自动检测",
-      setBy: "由这台电脑上的环境变量设置",
       unknownProvider: "更新应用以配置 {{provider}}",
       sites: {
         dictationStt: "语音转文字",

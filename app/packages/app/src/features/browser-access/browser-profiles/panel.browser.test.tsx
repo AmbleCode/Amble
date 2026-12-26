@@ -292,11 +292,13 @@ it("offers each profile only what it allows and says how to free an open one", a
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="active-profile" />);
   await waitFor(() => expect(view.getByText("Open in 3 tabs or windows")).toBeTruthy());
   expect(
-    view.getByText("Close them to clone this profile, import cookies or delete it."),
+    view.getByText(
+      "Close them to clone this profile, import cookies, clear its data or delete it.",
+    ),
   ).toBeTruthy();
   await page.elementLocator(view.getByTestId("browser-profile-menu-customer")).click();
   await expect.element(page.getByTestId("browser-profile-rename-customer")).toBeVisible();
-  for (const action of ["clone", "import", "delete"])
+  for (const action of ["clone", "import", "clear", "delete"])
     expect(document.querySelector(`[data-testid="browser-profile-${action}-customer"]`)).toBeNull();
   closeMenu(view, "customer");
 
@@ -325,6 +327,17 @@ it("asks before deleting a profile and keeps it when the answer is no", async ()
     destructive: true,
   });
   expect(test.request.mock.calls.some(([input]) => input.action === "delete")).toBe(false);
+});
+
+it("clears a named profile's data only after the question is answered yes", async () => {
+  const test = fixture();
+  confirmations.review.mockResolvedValueOnce(true);
+  const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="clear" />);
+  await chooseAction(view, "customer", "clear");
+  await waitFor(() =>
+    expect(test.request.mock.calls.some(([input]) => input.action === "clear-data")).toBe(true),
+  );
+  expect(confirmations.review.mock.calls[0]?.[0]).toMatchObject({ confirmLabel: "Clear data" });
 });
 
 it.each(["confirmation", "resolve"] as const)(

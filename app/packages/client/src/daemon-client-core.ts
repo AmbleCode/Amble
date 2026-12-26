@@ -5786,10 +5786,13 @@ export class DaemonClientCore extends AmbleClientHost {
     messageId: string,
     mode: "conversation" | "files" | "both",
     reviewToken?: string,
+    // The person chose the provider's own file rewind over a reviewed restore.
+    providerRestore?: boolean,
   ): Promise<AgentRewindResponseMessage["payload"]> {
+    const features = this.getLastServerInfoMessage()?.features;
     if (
       mode !== "conversation" &&
-      this.getLastServerInfoMessage()?.features?.safeRewindPreview !== true
+      (providerRestore ? features?.providerFileRewind : features?.safeRewindPreview) !== true
     ) {
       throw new Error(
         "REWIND_PREVIEW_UNSUPPORTED: Nothing was restored. Update Amble on the connected computer to restore files, or restore the conversation only.",
@@ -5799,6 +5802,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const message = this.codec.parseInbound({
       type: "agent.rewind.request",
       reviewToken,
+      ...(providerRestore ? { providerRestore } : {}),
       requestId,
       agentId,
       messageId,
@@ -8718,6 +8722,19 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId,
       message: { type: "plugin.set_required.request", requestId, pluginId, required },
       responseType: "plugin.set_required.response",
+    });
+    return payload.plugin;
+  }
+
+  /** Lets one plugin read connected accounts, or stops it. The host restarts the plugin. */
+  async setPluginConnectedAccounts(pluginId: string, allowed: boolean): Promise<PluginListItem> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.connected_accounts.set.request", requestId, pluginId, allowed },
+      responseType: "plugin.connected_accounts.set.response",
+      // The answer waits for the plugin to start again, like a reload.
+      timeout: 0,
     });
     return payload.plugin;
   }

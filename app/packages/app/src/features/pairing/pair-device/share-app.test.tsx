@@ -69,6 +69,7 @@ vi.mock("@/stores/session-store", () => ({
   },
 }));
 vi.mock("@/desktop/host", () => ({
+  isElectronRuntime: () => false,
   getDesktopHost: () => ({
     clientPreview: fixture.preview,
     remoteOwner: fixture.owner,

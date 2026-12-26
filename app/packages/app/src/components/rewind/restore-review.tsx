@@ -11,6 +11,8 @@ import {
 } from "@/features/agent-session/checkpoint-coverage";
 import { Button } from "@/components/ui/button";
 import { DiffViewer } from "@/components/diff-viewer";
+import { plainRewindError } from "./plain-rewind-error";
+import { ProviderRestore } from "./provider-restore";
 
 interface Props {
   mode: CheckpointRestoreMode;
@@ -20,13 +22,15 @@ interface Props {
   compact: boolean;
   onRestore: () => void;
   onBack: () => void;
+  /** Set only when the review was refused and this computer can run the provider's own rewind. */
+  onProviderRestore?: () => void;
   onAlternative?: (target: "tab" | "workspace") => void;
 }
 function previewMessage(
   preview: AgentRewindPreview | undefined,
   error: string | undefined,
 ): string {
-  if (error) return error;
+  if (error) return plainRewindError(error);
   if (!preview) return "Checking protected checkpoint coverage...";
   return `Host-owned checkpoint: ${preview.files.length} files. Native preview reports ${preview.insertions ?? "unknown"} insertions / ${preview.deletions ?? "unknown"} deletions. Target bytes below come from Amble's observed checkpoints, not the SDK.`;
 }
@@ -38,6 +42,7 @@ export function RestoreReview({
   compact,
   onRestore,
   onBack,
+  onProviderRestore,
   onAlternative,
 }: Props) {
   const { t } = useTranslation();
@@ -68,6 +73,9 @@ export function RestoreReview({
             Git revision; current uncommitted and untracked files stay in the original workspace.
           </Text>
         </View>
+      ) : null}
+      {onProviderRestore ? (
+        <ProviderRestore busy={busy} compact={compact} onConfirm={onProviderRestore} />
       ) : null}
       {onAlternative ? (
         <>
