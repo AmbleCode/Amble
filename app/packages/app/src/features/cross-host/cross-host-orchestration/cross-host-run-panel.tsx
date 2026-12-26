@@ -53,7 +53,7 @@ import {
   createCrossHostTaskId,
   CROSS_HOST_TASK_COPY,
   describeCrossHostPlanFailure,
-  resolveCrossHostMainModel,
+  resolveCrossHostPlannerModel,
   resolveCrossHostPlannerAvailability,
   resolveCrossHostPrimaryLabel,
   resolveCrossHostRunAssignments,
@@ -174,6 +174,7 @@ function buildDisplayNameMap(
  */
 export function CrossHostRunPanel({
   primaryServerId,
+  agentId,
   workspaceId,
   task,
   onTaskChange,
@@ -249,10 +250,13 @@ export function CrossHostRunPanel({
       }),
     [plannerSnapshot.entries],
   );
-  const orchestratorRef = resolveCrossHostMainModel(
-    mainModelByHost[plannerServerId],
-    plannerConfig?.orchestration?.orchestrator,
-  );
+  const { orchestratorRef, modelToCheck } = resolveCrossHostPlannerModel({
+    selected: mainModelByHost[plannerServerId],
+    sessions,
+    primaryServerId,
+    plannerServerId,
+    agentId,
+  });
   const { canChooseOrchestrator, planningStatusText, mainModelUnavailable } =
     resolveCrossHostPlannerAvailability({
       plannerServerId,
@@ -260,7 +264,7 @@ export function CrossHostRunPanel({
       connectedServerIds,
       eligibleOnlineIds,
       enabled: plannerConfig?.orchestration?.enabled === true,
-      selectedMainModel: mainModelByHost[plannerServerId],
+      selectedMainModel: modelToCheck,
       orchestratorRef,
       providerEntries: plannerSnapshot.entries,
       isLoadingProviders: plannerSnapshot.isLoading,

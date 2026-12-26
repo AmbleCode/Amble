@@ -5999,8 +5999,8 @@ function createToolCatalog(
     {
       title: "Get model orchestration",
       description:
-        "Get the human-configured multi-model orchestration: which model orchestrates and " +
-        "which models act as sub-agents. Copy a selected entry's `createAgentProvider` exactly " +
+        "Get the human-configured multi-model orchestration: which models act as sub-agents. " +
+        "You are the orchestrator; `orchestrator` is always null. Copy a selected entry's `createAgentProvider` exactly " +
         "into create_agent's `provider` argument. It preserves the full model ID, including slashes " +
         "(there are no separate `model` or `orchestrator` parameters). These preferences " +
         "apply to agents on this host and do not switch the current agent's model. Returns " +
@@ -6037,9 +6037,7 @@ function createToolCatalog(
           ...(modelSelectionEnabled(config?.orchestration)
             ? { modelSelection: { guidance: MULTITASK_MODEL_SELECTION_GUIDANCE } }
             : {}),
-          orchestrator: selection.orchestrator
-            ? withCreateAgentProvider(selection.orchestrator)
-            : null,
+          orchestrator: null,
           subAgents: selection.subAgents.map(withCreateAgentProvider),
         }),
       };

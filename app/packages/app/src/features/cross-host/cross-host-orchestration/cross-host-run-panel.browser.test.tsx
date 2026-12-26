@@ -61,7 +61,7 @@ const fixture = vi.hoisted(() => {
     hosts,
     clients,
     config: {
-      orchestration: { enabled: true, orchestrator: { provider: "codex", model: "planner-model" } },
+      orchestration: { enabled: true, orchestrator: { provider: "claude", model: "opus" } },
       features: { peerCoordination: true },
     },
     providerSnapshots: Object.fromEntries(
@@ -93,6 +93,11 @@ const fixture = vi.hoisted(() => {
         {
           workspaces: workspaces(serverId),
           serverInfo: null as { features: { hostRemoteAccessPolicy?: boolean } } | null,
+          agents: new Map(
+            serverId === "primary"
+              ? [["primary-agent", { provider: "codex", model: "planner-model" }]]
+              : [],
+          ),
         },
       ]),
     ),

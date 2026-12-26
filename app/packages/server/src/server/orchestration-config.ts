@@ -17,6 +17,9 @@ export interface ResolvedOrchestrationSelection {
  * (`packages/server/src/server/agent/tools/paseo-tools.ts`), copying the
  * returned pairs as `provider: "provider/model"` in `create_agent`. Disabled
  * selections stay saved in daemon config but are not offered to agents.
+ *
+ * There is no orchestrator model to choose: the agent in use is the orchestrator. A value an
+ * earlier version saved still parses and stays on disk, but is always read as `null`.
  */
 export function resolveOrchestrationSelection(
   daemonConfig: Pick<MutableDaemonConfig, "orchestration"> | null | undefined,
@@ -27,7 +30,7 @@ export function resolveOrchestrationSelection(
   }
   return {
     enabled: true,
-    orchestrator: toValidRef(orchestration?.orchestrator),
+    orchestrator: null,
     subAgents: (orchestration?.subAgents ?? []).flatMap((entry) => {
       const ref = toValidRef(entry);
       return ref ? [ref] : [];

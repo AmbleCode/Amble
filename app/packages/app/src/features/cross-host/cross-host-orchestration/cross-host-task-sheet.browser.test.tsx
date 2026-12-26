@@ -55,7 +55,7 @@ const fixture = vi.hoisted(() => {
     ]),
   );
   const config = {
-    orchestration: { enabled: true, orchestrator: { provider: "codex", model: "planner-model" } },
+    orchestration: { enabled: true, orchestrator: { provider: "claude", model: "opus" } },
     features: { peerCoordination: true },
   };
   return {
@@ -91,6 +91,11 @@ const fixture = vi.hoisted(() => {
         {
           workspaces: workspaces(serverId),
           serverInfo: null as { features: { hostRemoteAccessPolicy?: boolean } } | null,
+          agents: new Map(
+            serverId === "primary"
+              ? [["primary-agent", { provider: "codex", model: "planner-model" }]]
+              : [],
+          ),
         },
       ]),
     ),
@@ -212,7 +217,9 @@ beforeEach(async () => {
   document.body.append(container);
   root = createRegistriesRoot(container);
   await act(async () =>
-    root.render(<CrossHostTaskSheet primaryServerId="primary" onClose={onClose} />),
+    root.render(
+      <CrossHostTaskSheet primaryServerId="primary" agentId="primary-agent" onClose={onClose} />,
+    ),
   );
 });
 
@@ -258,6 +265,7 @@ async function openSeededTaskSheet(props: Partial<CrossHostTaskSheetProps> = {})
     root.render(
       <CrossHostTaskSheet
         primaryServerId="primary"
+        agentId="primary-agent"
         onClose={onClose}
         initialTask="Validate the Windows app from this conversation"
         initialPlanningMode="orchestrate"
@@ -310,6 +318,7 @@ test("changing composer seed props cannot overwrite the task, workspace, or plan
     root.render(
       <CrossHostTaskSheet
         primaryServerId="primary"
+        agentId="primary-agent"
         onClose={onClose}
         initialTask="A later composer draft"
         initialPlanningMode="broadcast"
@@ -515,7 +524,9 @@ test("a v0.1.3 host with peer coordination off preserves work and explains enabl
   fixture.config.features.peerCoordination = false;
   await act(async () => root.render(null));
   await act(async () =>
-    root.render(<CrossHostTaskSheet primaryServerId="primary" onClose={onClose} />),
+    root.render(
+      <CrossHostTaskSheet primaryServerId="primary" agentId="primary-agent" onClose={onClose} />,
+    ),
   );
   await expect
     .element(page.getByTestId("cross-host-approval-unavailable"))
@@ -629,6 +640,7 @@ test("approved connections define task targets without erasing saved selections"
     root.render(
       <CrossHostTaskSheet
         primaryServerId="primary"
+        agentId="primary-agent"
         eligibleServerIds={["worker"]}
         onClose={onClose}
       />,
@@ -639,7 +651,12 @@ test("approved connections define task targets without erasing saved selections"
   await prepareTask(false);
   await act(async () =>
     root.render(
-      <CrossHostTaskSheet primaryServerId="primary" eligibleServerIds={[]} onClose={onClose} />,
+      <CrossHostTaskSheet
+        primaryServerId="primary"
+        agentId="primary-agent"
+        eligibleServerIds={[]}
+        onClose={onClose}
+      />,
     ),
   );
   await expect.element(page.getByTestId("cross-host-target-worker")).toBeVisible();
@@ -662,7 +679,9 @@ test("preserves a pending legacy peer draft but blocks dispatch", async () => {
   });
   await act(async () => root.render(null));
   await act(async () =>
-    root.render(<CrossHostTaskSheet primaryServerId="primary" onClose={onClose} />),
+    root.render(
+      <CrossHostTaskSheet primaryServerId="primary" agentId="primary-agent" onClose={onClose} />,
+    ),
   );
   await expect
     .element(page.getByTestId("cross-host-target-worker"))
@@ -676,7 +695,9 @@ test("modern target policy allows same-account owner dispatch without reciprocal
   fixture.clients.worker.listPeerConnections.mockResolvedValue({ connections: [] });
   await act(async () => root.render(null));
   await act(async () =>
-    root.render(<CrossHostTaskSheet primaryServerId="primary" onClose={onClose} />),
+    root.render(
+      <CrossHostTaskSheet primaryServerId="primary" agentId="primary-agent" onClose={onClose} />,
+    ),
   );
   await prepareTask(false);
   await expect.element(page.getByTestId("cross-host-run")).toBeEnabled();
@@ -695,6 +716,7 @@ test("saving target edits preserves a temporarily ineligible saved planner", asy
     root.render(
       <CrossHostTaskSheet
         primaryServerId="primary"
+        agentId="primary-agent"
         eligibleServerIds={["worker"]}
         onClose={onClose}
       />,
