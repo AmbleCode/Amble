@@ -1524,6 +1524,7 @@ test("a resumed physical link re-admits every logical session under its current 
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./index.js";
 import { SessionDelivery } from "../session/owned-subscriptions/index.js";
 import { sendBoundedPhysicalFrameAndWait } from "../websocket/physical-socket.js";
+import { saveAgentProtections } from "../../features/safety/agent-protections/settings.js";
 
 test("channel output accounts for escaped text, awaits physical drain, and preserves its sibling", async () => {
   const http = createServer();
@@ -2531,6 +2532,8 @@ test(
     // Only the caller's host gives "careful" a tier, and nothing has loaded that catalog yet.
     const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
     const b = await daemon({ agentClients: withCarefulMode() });
+    // Off unless the owner turns it on.
+    await saveAgentProtections(a.paseoHome, { limitHelperFreedom: true });
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });
