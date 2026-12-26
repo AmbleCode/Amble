@@ -105,7 +105,8 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => fixture.hosts,
   useHostRuntimeConnectionStatuses: () => fixture.statuses,
   getHostRuntimeStore: () => ({
@@ -116,6 +117,8 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: fixture.config }),
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (selector: (state: { sessions: typeof fixture.sessions }) => unknown) =>
     selector({ sessions: fixture.sessions }),
 }));

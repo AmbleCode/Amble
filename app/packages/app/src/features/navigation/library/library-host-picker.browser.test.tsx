@@ -38,7 +38,8 @@ vi.mock("@/runtime/host-features", () => ({
   useHostFeature: () => false,
   useHostFeatureMap: () => new Map(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => fixture.hosts,
   useHostRuntimeSnapshot: () => ({ connectionStatus: "online" }),
   useHostRuntimeConnectionStatuses: () => new Map(),

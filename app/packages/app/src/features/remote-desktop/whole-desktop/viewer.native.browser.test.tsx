@@ -92,6 +92,7 @@ vi.mock("react-native-unistyles", async () => {
 vi.mock("@/features/remote-desktop/remote-app", async () => ({
   ...(await import("../remote-app/viewing-store")),
   ...(await import("../remote-app/stream-quality")),
+  ...(await import("../remote-app/signals")),
 }));
 
 interface WebViewStubProps {

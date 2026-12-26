@@ -30,6 +30,8 @@ vi.mock("@/hooks/use-file-picker", () => ({
   useFilePicker: () => ({ pickFiles: fixture.pickFiles }),
 }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useLocalDaemonServerId: () => fixture.localServerId,
+  useIsLocalDaemon: (serverId: string) => serverId === fixture.localServerId,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: fixture.localServerId }),
 }));
 vi.mock("@/contexts/toast-context", () => {
@@ -58,9 +60,10 @@ vi.mock("@/hooks/use-projects", () => ({
     isLoading: false,
   }),
 }));
-vi.mock("react-i18next", async () => {
+vi.mock("react-i18next", async (importOriginal) => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
+    ...(await importOriginal<typeof import("react-i18next")>()),
     useTranslation: () => ({
       t: (key: string) => {
         const value = key
@@ -89,7 +92,8 @@ vi.mock("@/projects/icons", async () => {
   };
 });
 vi.mock("@/navigation/settings-navigation", () => ({ openProjectSettings: vi.fn() }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => ({ setProjectIcon: fixture.setProjectIcon }),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHosts: () => [{ serverId: "host" }],

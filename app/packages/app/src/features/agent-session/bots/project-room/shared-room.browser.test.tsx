@@ -81,7 +81,8 @@ const host = vi.hoisted(() => ({
   calls: [] as BotRoomRequest[],
   pages: [] as Array<BotRoomResult | Error>,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => host.client,
 }));
 
