@@ -156,17 +156,20 @@ import { mergeResources } from "./merge";
 // and short tool approval strings, renames the Bot ball strings to orb strings, rewords the shared
 // content help article and titles, and drops the two shared chat guest page strings. No other
 // Amble naming or older translation changed.
+// Re-pinned again the same day after the 0.2.9 translations: the only served changes are the
+// translated strings for keys that showed in English, the orchestrator wording that now means the
+// agent in use, and the matching shared content help article.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "9341c3391c17dc3613059a543060a1a2c6bb51e3769c06cd7ad39d46cb0a5d5f",
-  en: "f37e3e87935a29c217bfc5408bb7c2478916282a1a6b1986604f082ade64e383",
-  es: "c9b3a22170b054ca73ec40a5fcaca5eba9525747059f688b07de0367681073fe",
-  fr: "29ef7a9298c93b9d03e172a60c44d82030192599c23d6aec1716a862469fb3e1",
-  ja: "fecf1648ff61baa8d8f2563ad25759569a89dc65a74a7656c386d535f670989f",
-  ko: "06f6fdcb4c35751372edb61da65a60adad8f6812328f3136c52d45a6242a531a",
-  "pt-BR": "b809eedc2272a3a205c8f06c8fc7eafe1b6abd63cf92fd6840c19b0cec89811e",
-  ru: "0ddc0c204d3d039604f3ded26983788d2fd6d2c0598e35203a1611865508cc40",
-  "zh-CN": "c2e8845c6a1d3d2c23fd49bd91bfdb2a1e3b372f7fd6fff37c9c3d1190eaf032",
-  uk: "e4fe332cf0981f5d08b171297454a783826a9c71e32363a56b4deeef923297a7",
+  ar: "2fccbafe68e32d6f64a3a2a4ef5d878c6a46c3ac5f9b3b38f43ac05176f06769",
+  en: "af39db65d0dc92a5b701023fa0841035f9bc27a4be01e11071e09050afaf07b1",
+  es: "cee0a4848329b9da8b9039a29bf47b9ebe9a2e6adc136f269a6101b2af638de7",
+  fr: "9ca7807da07e0530e87069d0b4e6107cdc0e6f3a49dc543599ed5c29e098e1a1",
+  ja: "90db80bdcd28a0af9464868a92bd4a1347343e811ef9eb2de39f4892cd66b8cc",
+  ko: "94474377d02205c092a34993e3c4b4f7c58b37c946c987eb7b6fe7b17cce60d9",
+  "pt-BR": "c752d40a7bb78af7121d342fc996aded950804ba65b92b459acd9111f32343a5",
+  ru: "387fef0f874d759e9fcf040732008b6ba35c6d9e7883aa84741a31f6575fc506",
+  "zh-CN": "5d6747901939c4cda73087ed665e0841316f2a3ab4a8e2202bb6223b163c1a55",
+  uk: "7f41f8c5f5b363de6b212e1ca84dc95b75306ca4351ea12f3a94832ffd1430de",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
