@@ -96,12 +96,9 @@ buildNpmPackage {
     # Expo's web build pulls in some pre-bundled assets; ensure it doesn't try
     # to phone home during the build.
     CI = "1";
-    # Metro's worker runs out of heap transforming the generated
-    # ws-outbound.aot.js validator (about 12 MB). Node's default heap limit is
-    # 2 GB on machines with less than 15 GB of memory, such as GitHub's 7 GB
-    # macOS runners, and 4 GB above that. 4096 MB is that 4 GB ceiling, so this
-    # only raises the limit on smaller builders, like desktop-release.yml does.
-    NODE_OPTIONS = "--max-old-space-size=4096";
+    # The server type-check and Metro's transform of the generated validator both run out of
+    # Node's default heap. Matches app/docker/base/Dockerfile.
+    NODE_OPTIONS = "--max-old-space-size=8192";
   };
 
   buildPhase = ''

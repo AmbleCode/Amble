@@ -95,6 +95,9 @@ buildNpmPackage rec {
     stdenv.cc.cc.lib # libstdc++ for sherpa-onnx prebuilt binaries
   ];
 
+  # The server type-check runs out of Node's default heap. Matches app/docker/base/Dockerfile.
+  env.NODE_OPTIONS = "--max-old-space-size=8192";
+
   # Don't use the default npm build hook — we need a custom build sequence
   dontNpmBuild = true;
 
