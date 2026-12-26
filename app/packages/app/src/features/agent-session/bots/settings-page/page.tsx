@@ -15,9 +15,7 @@ import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
-import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
-import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
+import { SignInsSection } from "@/features/connections/service-connections/saved-sections";
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
@@ -192,9 +190,7 @@ function ComputerBotsSettings({
       {/* An administrator has these in Settings > Connections. */}
       {admin ? null : (
         <>
-          <PasswordManagers serverId={serverId} />
-          <SavedSignIns serverId={serverId} />
-          <SavedCheckoutVault serverId={serverId} />
+          <SignInsSection key={serverId} serverId={serverId} />
         </>
       )}
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
