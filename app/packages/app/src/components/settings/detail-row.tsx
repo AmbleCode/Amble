@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { SettingsRowHeader, type SettingsRowHintStatus } from "./row-header";
 
