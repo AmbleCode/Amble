@@ -110,7 +110,9 @@ function setup(
       allowsNative: () => false,
     }),
   });
+  const logger = { warn: vi.fn() };
   const service = createAgentPreviewService({
+    logger,
     previews: host,
     enabled: () => state.enabled,
     decide: () =>
@@ -189,7 +191,18 @@ function setup(
     return control;
   }
 
-  return { device, state, host, service, agent, toolsFor, launched, startMine, startPersons };
+  return {
+    device,
+    state,
+    host,
+    logger,
+    service,
+    agent,
+    toolsFor,
+    launched,
+    startMine,
+    startPersons,
+  };
 }
 
 const data = (result: PaseoToolResult) => result.structuredContent as Record<string, unknown>;
@@ -483,6 +496,25 @@ test("returns the device's diagnostic code and no free text", async () => {
   expect(JSON.stringify(unsafe)).not.toContain("someone");
   expect(previewReason(new Error("outer", { cause: new Error("IOS_CAPTURE_BUSY") }))).toBe(
     "IOS_CAPTURE_BUSY",
+  );
+});
+
+test("logs why an input failed without telling the agent", async () => {
+  const f = setup();
+  const preview = await f.startMine();
+  f.device.state.inputError = new Error("simulator input helper went away");
+  const result = await f.agent.call("preview_tap", { preview, x: 1, y: 1 });
+  expect(data(result)).toMatchObject({ reason: "PREVIEW_ACCESS_DENIED" });
+  expect(JSON.stringify(result)).not.toContain("went away");
+  expect(f.logger.warn).toHaveBeenCalledWith(
+    expect.objectContaining({
+      command: "preview_tap",
+      causes: [
+        "NativePreviewChannelDenied: PREVIEW_ACCESS_DENIED",
+        "Error: simulator input helper went away",
+      ],
+    }),
+    "An agent's preview input failed",
   );
 });
 
