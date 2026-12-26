@@ -1,9 +1,13 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
 import { Button } from "@/components/ui/button";
 import { SettingsCard } from "@/components/settings";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { matchesCatalogSearch } from "@/features/mcp/tools-catalog";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
@@ -14,6 +18,12 @@ import {
   resolveTaskConnection,
   type TaskConnection,
 } from "./catalog";
+
+const ThemedHelp = withUnistyles(CircleHelp);
+const helpProps = (theme: Theme) => ({
+  size: theme.iconSize.md,
+  color: theme.colors.foregroundMuted,
+});
 
 export type TaskConnectionsState =
   | { kind: "loading" | "offline" | "olderHost" | "denied" | "error" }
@@ -101,6 +111,9 @@ function ConnectionRow({
     () => onOpenDocumentation(connection.documentationUrl),
     [connection.documentationUrl, onOpenDocumentation],
   );
+  const guideLabel = t(
+    connection.id === "figma" ? "taskConnections.eligibility" : "taskConnections.guide",
+  );
   return (
     <View style={styles.row} testID={`task-connection-${connection.id}`}>
       <View style={styles.content}>
@@ -138,15 +151,24 @@ function ConnectionRow({
             {t("taskConnections.useConnections", { defaultValue: "Use Connections" })}
           </Button>
         ) : null}
-        <Button
-          variant="ghost"
-          size={size}
-          onPress={openGuide}
-          testID={`task-connection-docs-${connection.id}`}
-        >
-          {t(connection.id === "figma" ? "taskConnections.eligibility" : "taskConnections.guide")}
-        </Button>
       </View>
+      {/* The setup guide sits in the card's top corner, like other connection cards. */}
+      <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
+        <TooltipTrigger asChild>
+          <Pressable
+            onPress={openGuide}
+            accessibilityRole="button"
+            accessibilityLabel={`${guideLabel}: ${connection.name}`}
+            testID={`task-connection-docs-${connection.id}`}
+            style={styles.guide}
+          >
+            <ThemedHelp uniProps={helpProps} />
+          </Pressable>
+        </TooltipTrigger>
+        <TooltipContent side="top">
+          <Text style={styles.tooltip}>{guideLabel}</Text>
+        </TooltipContent>
+      </Tooltip>
     </View>
   );
 }
@@ -168,9 +190,21 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     lineHeight: theme.fontSize.sm * 1.5,
   },
+  guide: {
+    position: "absolute",
+    top: theme.spacing[1],
+    right: theme.spacing[1],
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.md,
+  },
+  tooltip: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
   row: {
     gap: theme.spacing[3],
     padding: theme.spacing[4],
+    paddingRight: theme.spacing[4] + 40,
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",

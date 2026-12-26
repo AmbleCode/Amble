@@ -45,7 +45,7 @@ const NavigationContext = createContext<
   (SettingsSubpageNavigation & { parentLabel: string }) | null
 >(null);
 
-function focusRow(row: View | null | undefined) {
+export function focusSettingsRow(row: View | null | undefined) {
   if (!row) return;
   if (!isWeb) {
     AccessibilityInfo.sendAccessibilityEvent(row, "focus");
@@ -77,7 +77,7 @@ export function useSettingsSubpageState(scope: string | null = null): SettingsSu
     if (openId !== null || !restore.current) return;
     restore.current = false;
     // After the page has been laid out again, or there is nothing to focus yet.
-    const frame = requestAnimationFrame(() => focusRow(opener.current?.current));
+    const frame = requestAnimationFrame(() => focusSettingsRow(opener.current?.current));
     return () => cancelAnimationFrame(frame);
   }, [openId]);
   return useMemo(() => ({ openId, open, close }), [openId, open, close]);

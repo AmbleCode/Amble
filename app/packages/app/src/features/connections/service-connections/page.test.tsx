@@ -66,12 +66,11 @@ vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
     refresh: vi.fn(),
   }),
 }));
-vi.mock("./api-keys", () => ({ ApiKeys: () => null }));
-vi.mock("./password-managers", () => ({
-  PasswordManagers: () => <div data-testid="password-managers" />,
-}));
 vi.mock("./use-connected-items", () => ({ useConnectedItems: () => fixture.others }));
-vi.mock("./saved-sign-ins", () => ({ SavedSignIns: () => null }));
+vi.mock("./saved-sections", () => ({
+  ApiKeysSection: () => null,
+  SignInsSection: () => <div data-testid="password-managers" />,
+}));
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),

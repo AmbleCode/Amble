@@ -1,6 +1,7 @@
 import "@/i18n/test-locales";
 import { describe, expect, it } from "vitest";
 import { chatAppsResources } from "./resources/chat-apps";
+import { connectionListsResources } from "./resources/connection-lists";
 import { i18n } from "./i18next";
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
@@ -66,5 +67,23 @@ describe("chat apps locale strings", () => {
       "2 одобренных канала",
     );
     expect(i18n.getFixedT("es")("chatApps.otherApps")).toBe("Otras apps de chat");
+  });
+});
+
+describe("connection list locale strings", () => {
+  const keys = (resource: object) =>
+    Object.entries(resource)
+      .flatMap(([key, value]) =>
+        typeof value === "string" ? [base(key)] : Object.keys(value).map((sub) => `${key}.${sub}`),
+      )
+      .sort();
+
+  it("supplies the same keys in every supported locale", () => {
+    expect(Object.keys(connectionListsResources)).toHaveLength(10);
+    for (const [locale, resource] of Object.entries(connectionListsResources)) {
+      expect([...new Set(keys(resource))], locale).toEqual([
+        ...new Set(keys(connectionListsResources.en)),
+      ]);
+    }
   });
 });
