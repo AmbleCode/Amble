@@ -71,6 +71,8 @@ You ask for a fix. The agent says checkout works. You read the diff and it looks
 
 Free and open source. **[amblecode.com](https://amblecode.com)**
 
+Amble is also meant to combine a lot of the best features from other existing AI Harness Solutions out there, to create a platform that can support many types of AI Development. 
+
 ## ✨ Features
 
 <table>
