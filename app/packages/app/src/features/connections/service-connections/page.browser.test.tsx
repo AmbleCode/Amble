@@ -288,7 +288,7 @@ function connectionCards(container: HTMLElement): HTMLElement[] {
     const id = element.getAttribute("data-testid") ?? "";
     return (
       element.tagName === "BUTTON" &&
-      catalog.some((connection) => id === `service-connection-${connection.providerId}`)
+      catalog.some((entry) => id === `service-connection-${entry.providerId}`)
     );
   });
 }
