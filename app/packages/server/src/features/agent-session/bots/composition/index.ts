@@ -410,12 +410,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       foreignExecution: agent.owner?.kind === "daemon",
     };
   };
-  // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. Off by default;
-  // snapshots at turn start because the host has no before-write interception point.
+  // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. The feature was
+  // removed from Bot settings, so it is off whatever an earlier version saved.
   const botsCheckpoints = new BotsCheckpointsService({
     shadowRoot: path.join(config.paseoHome, "bot", "bot-checkpoints"),
     otherFolders: botFolderPlaces(config.paseoHome),
-    readSettings: () => daemonConfigStore.getBotCheckpoints(),
+    readSettings: () => ({ enabled: false }),
     saveSettings: (next) => daemonConfigStore.saveBotCheckpoints(next),
     resolveBotWorkspace: async (botId) => {
       const agent = await readMessageAgent(botId);
