@@ -1354,9 +1354,7 @@ describe("DaemonConfigStore", () => {
     });
 
     const persisted = loadPersistedConfig(paseoHome);
-    // A fresh home seeds unmanaged CLIs as disabled until the first availability checks.
     expect(persisted.agents?.providers?.claude).toEqual({
-      enabled: false,
       additionalModels: [
         {
           id: "claude-custom",
