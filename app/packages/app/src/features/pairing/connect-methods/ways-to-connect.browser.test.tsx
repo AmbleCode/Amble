@@ -101,8 +101,8 @@ afterEach(() => {
     dark: true,
     opened: [],
     locale: "en",
-      localDaemon: false,
-      vpnBridge: false,
+    localDaemon: false,
+    vpnBridge: false,
   });
 });
 
