@@ -151,17 +151,22 @@ import { mergeResources } from "./merge";
 // uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
 // zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 // zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
+// Re-pinned 2026-12-25 for all ten locales after comparing the served strings key by key with
+// main: 0.2.9 adds the phone remote desktop viewer, shared chat popover, computer control of Amble
+// and short tool approval strings, renames the Bot ball strings to orb strings, rewords the shared
+// content help article and titles, and drops the two shared chat guest page strings. No other
+// Amble naming or older translation changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "80d22b92775757f377ce4001e7fb5aec75ac72de8309cd98a75d8b98d1129ba5",
-  en: "d21469670b2984d9e13df39244d20aa260b88817502acb3e8686cb2d7a4611b6",
-  es: "8f8b14e299302461ece4f080026b331f9fbdc475cb839fa4c5e129ecdb7972fe",
-  fr: "21f8dab855bfe43c21b3e595a56acdd9b5029a224fdaa789af497b3d410d5869",
-  ja: "8f02288628a93602baa8259fd5a97d4bb525026b3fa642a30df5a0bb2ac99d86",
-  ko: "e940c9e04dac525c58fc2685b2a04e64bd4f3126d8dee1cbfd3c139f168ab0e2",
-  "pt-BR": "3b663ca0c2599c503b2c3824f6feb91920dbb3034957945a4db5a7b9a6088d64",
-  ru: "a8fc643e4bde9139e047c4bf38f130c3740b0093547e7b6d55d62433b7a5e58d",
-  "zh-CN": "3afb43f1b2c78c6ffe39c40239c31540b6c02eb87aa568135ca263791c8a6032",
-  uk: "8cb748f7fbdc4e9803b046f625b35a8d4522114d36ccd509ee65f2bde8a10b31",
+  ar: "9341c3391c17dc3613059a543060a1a2c6bb51e3769c06cd7ad39d46cb0a5d5f",
+  en: "f37e3e87935a29c217bfc5408bb7c2478916282a1a6b1986604f082ade64e383",
+  es: "c9b3a22170b054ca73ec40a5fcaca5eba9525747059f688b07de0367681073fe",
+  fr: "29ef7a9298c93b9d03e172a60c44d82030192599c23d6aec1716a862469fb3e1",
+  ja: "fecf1648ff61baa8d8f2563ad25759569a89dc65a74a7656c386d535f670989f",
+  ko: "06f6fdcb4c35751372edb61da65a60adad8f6812328f3136c52d45a6242a531a",
+  "pt-BR": "b809eedc2272a3a205c8f06c8fc7eafe1b6abd63cf92fd6840c19b0cec89811e",
+  ru: "0ddc0c204d3d039604f3ded26983788d2fd6d2c0598e35203a1611865508cc40",
+  "zh-CN": "c2e8845c6a1d3d2c23fd49bd91bfdb2a1e3b372f7fd6fff37c9c3d1190eaf032",
+  uk: "e4fe332cf0981f5d08b171297454a783826a9c71e32363a56b4deeef923297a7",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
