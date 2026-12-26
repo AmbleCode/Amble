@@ -33,6 +33,7 @@ function putAgent(id: string, patch: Partial<Agent>): void {
       id,
       provider: "codex",
       status: "idle",
+      turn: { phase: "idle", cancellationRequestId: null },
       title: id,
       cwd: "/repo",
       workspaceId: WORKSPACE_ID,
