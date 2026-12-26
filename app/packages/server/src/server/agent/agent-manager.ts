@@ -206,6 +206,7 @@ import {
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
 } from "@getpaseo/protocol/agent-labels";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   isOwnersBotChat,
@@ -1002,6 +1003,8 @@ export interface AgentManagerOptions {
   idleRuntimeScheduleGuard?: (agentId: string) => Promise<() => boolean>;
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
+  /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
+  agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
@@ -2036,6 +2039,7 @@ export class AgentManager {
   >();
 
   private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
+  private readonly agentProtections: AgentManagerOptions["agentProtections"];
   private readonly connectedAccountsCheck: AgentManagerOptions["connectedAccountsCheck"];
   private readonly connectionsPlanCheck: AgentManagerOptions["connectionsPlanCheck"];
 
@@ -2088,6 +2092,7 @@ export class AgentManager {
 
   constructor(options: AgentManagerOptions) {
     this.agentOwnerCheck = options.agentOwnerCheck;
+    this.agentProtections = options.agentProtections;
     this.connectedAccountsCheck = options.connectedAccountsCheck;
     this.connectionsPlanCheck = options.connectionsPlanCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
@@ -5940,6 +5945,10 @@ export class AgentManager {
 
   async leaveRouting(agentId: string): Promise<void> {
     return this.accountSwitch.leaveRouting(agentId);
+  }
+
+  limitsHelperFreedom(): boolean {
+    return this.agentProtections?.().limitHelperFreedom ?? true;
   }
 
   getRoutingModeCeiling(agentId: string): number | undefined {

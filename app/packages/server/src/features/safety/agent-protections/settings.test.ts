@@ -32,43 +32,60 @@ afterEach(async () => {
 
 const file = () => join(home, AGENT_PROTECTIONS_FILE);
 
+const EVERY_ON = Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, true]));
+
 describe("agent protection settings", () => {
   it("protects everything until the saved switches have been read", async () => {
     await writeFile(file(), JSON.stringify({ limitHelperFreedom: false }), "utf8");
-    expect(currentAgentProtections(home)).toEqual(DEFAULT_AGENT_PROTECTIONS);
+    expect(currentAgentProtections(home)).toEqual(EVERY_ON);
     await loadAgentProtections(home);
     expect(currentAgentProtections(home).limitHelperFreedom).toBe(false);
     await saveAgentProtections(home, { limitHelperFreedom: true });
-    expect(currentAgentProtections(home)).toEqual(DEFAULT_AGENT_PROTECTIONS);
+    expect(currentAgentProtections(home).limitHelperFreedom).toBe(true);
   });
 
-  it("protects everything when there is no file", async () => {
+  it("uses the defaults when there is no file", async () => {
     expect(await loadAgentProtections(home)).toEqual(DEFAULT_AGENT_PROTECTIONS);
-    expect(Object.values(DEFAULT_AGENT_PROTECTIONS)).toEqual(AGENT_PROTECTION_KEYS.map(() => true));
+    expect(DEFAULT_AGENT_PROTECTIONS).toEqual({
+      limitHelperFreedom: false,
+      manageOwnAgentsOnly: false,
+      approveOwnAgentsOnly: true,
+      protectOwnerSchedules: false,
+      protectInternalLabels: true,
+    });
   });
 
   it.each(["", "{", "null", "[]", '"off"', "false"])(
     "protects everything when the file holds %j",
     async (content) => {
       await writeFile(file(), content, "utf8");
-      expect(await loadAgentProtections(home)).toEqual(DEFAULT_AGENT_PROTECTIONS);
+      expect(await loadAgentProtections(home)).toEqual(EVERY_ON);
+      // A save over a damaged file does not turn the other switches off.
+      await saveAgentProtections(home, { manageOwnAgentsOnly: false });
+      expect(await loadAgentProtections(home)).toEqual({
+        ...EVERY_ON,
+        manageOwnAgentsOnly: false,
+      });
     },
   );
 
-  it("turns a switch off only for an explicit false", async () => {
+  it("keeps what the Owner saved, on or off", async () => {
     await writeFile(
       file(),
       JSON.stringify({
-        limitHelperFreedom: false,
+        limitHelperFreedom: true,
         manageOwnAgentsOnly: "false",
-        approveOwnAgentsOnly: 0,
+        approveOwnAgentsOnly: false,
         protectOwnerSchedules: null,
       }),
       "utf8",
     );
     expect(await loadAgentProtections(home)).toEqual({
-      ...DEFAULT_AGENT_PROTECTIONS,
-      limitHelperFreedom: false,
+      limitHelperFreedom: true,
+      manageOwnAgentsOnly: true,
+      approveOwnAgentsOnly: false,
+      protectOwnerSchedules: true,
+      protectInternalLabels: true,
     });
   });
 

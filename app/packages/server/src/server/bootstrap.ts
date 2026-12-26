@@ -2393,6 +2393,7 @@ async function assemblePaseoDaemon({
     connectionsPlanCheck: planIncludesConnections,
     imageInputStaging: imageInput.owner,
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
+    agentProtections: () => currentAgentProtections(config.paseoHome),
     connectedAccountsCheck: (owner) =>
       owner.kind !== "device" || remoteOwner.access.allowsConnectedAccounts(owner.principalId),
     idleRuntimeSettings: () => daemonConfigStore.get(),

@@ -1,10 +1,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  AGENT_PROTECTION_KEYS,
-  DEFAULT_AGENT_PROTECTIONS,
-} from "@getpaseo/protocol/agent-protections";
+import { AGENT_PROTECTION_KEYS, type AgentProtections } from "@getpaseo/protocol/agent-protections";
 
 const fixture = vi.hoisted(() => {
   const get = vi.fn();
@@ -157,6 +154,11 @@ vi.mock("@/styles/settings", () => ({
 
 import { AgentProtectionsSettingsSection } from "./settings-section";
 
+/** An Owner with every stricter rule turned on. */
+const EVERY_PROTECTION_ON = Object.fromEntries(
+  AGENT_PROTECTION_KEYS.map((key) => [key, true]),
+) as AgentProtections;
+
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 
@@ -191,9 +193,9 @@ beforeEach(() => {
   fixture.confirm.mockReset();
   fixture.get.mockReset();
   fixture.set.mockReset();
-  fixture.get.mockResolvedValue({ protections: DEFAULT_AGENT_PROTECTIONS });
+  fixture.get.mockResolvedValue({ protections: EVERY_PROTECTION_ON });
   fixture.set.mockImplementation(async (changes: object) => ({
-    protections: { ...DEFAULT_AGENT_PROTECTIONS, ...changes },
+    protections: { ...EVERY_PROTECTION_ON, ...changes },
   }));
 });
 
@@ -234,7 +236,7 @@ describe("agent protections setting", () => {
 
   it("turns a protection back on without a warning", async () => {
     fixture.get.mockResolvedValue({
-      protections: { ...DEFAULT_AGENT_PROTECTIONS, protectOwnerSchedules: false },
+      protections: { ...EVERY_PROTECTION_ON, protectOwnerSchedules: false },
     });
     await render();
     await act(async () => toggle("protectOwnerSchedules").click());
@@ -259,7 +261,7 @@ describe("agent protections setting", () => {
       expect(toggle(key).disabled).toBe(true);
     }
     expect(status()).toBe("agentProtections.status.failed");
-    fixture.get.mockResolvedValue({ protections: DEFAULT_AGENT_PROTECTIONS });
+    fixture.get.mockResolvedValue({ protections: EVERY_PROTECTION_ON });
     await act(async () => {
       container!.querySelector<HTMLButtonElement>("button:not([role=switch])")!.click();
     });
