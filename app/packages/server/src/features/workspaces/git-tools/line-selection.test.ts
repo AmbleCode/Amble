@@ -1,7 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, writeFile, readFile, rm } from "node:fs/promises";
+import { writeFile, readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { GitToolsService, runGitRepositoryMutation } from "./index.js";
 import type {
@@ -9,15 +8,16 @@ import type {
   GitToolsSnapshot,
   GitToolsOperation,
 } from "@getpaseo/protocol/git-tools";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { cwd: string; service: GitToolsService }[] = [];
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     await f.service.dispose();
-    await rm(f.cwd, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(f.cwd);
   }
 });
 async function fixture(content = "one\nold\nend\n") {
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "amble-lines-"));
+  const cwd = await createTempDir("amble-lines-", { cleanup: "manual" });
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;
   await git("init", "-b", "main");
   await git("config", "user.name", "Test");

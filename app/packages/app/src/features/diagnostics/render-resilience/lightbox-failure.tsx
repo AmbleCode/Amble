@@ -1,6 +1,6 @@
 import { Text } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { X } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 

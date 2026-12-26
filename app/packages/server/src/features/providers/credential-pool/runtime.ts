@@ -1,5 +1,8 @@
 import path from "node:path";
-import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
+import type {
+  PoolConnectionSummary,
+  ProviderAuthChangedMessage,
+} from "@getpaseo/protocol/credential-pool";
 import {
   CLAUDE_LOGIN_DIAGNOSTIC_CODES,
   type ClaudeLoginDiagnosticCode,
@@ -107,6 +110,57 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
       : undefined;
   }
 
+  /** Last health pushed per `provider/entry`, so only a change is announced. */
+  private readonly announcedHealth = new Map<string, "healthy" | "stale">();
+  private readonly healthListeners = new Set<
+    (message: ProviderAuthChangedMessage["payload"]) => void
+  >();
+
+  /**
+   * Live sign-in health. Based on Hermes Agent hermes_cli/provider_auth_monitor.py at
+   * NousResearch/hermes-agent 7c55a190c (MIT, Copyright (c) 2025 Nous Research): announce when a
+   * sign-in that was working can no longer refresh, and when it works again. Not told on first
+   * sight of a healthy sign-in, and never carries a token.
+   */
+  onAuthHealth(listener: (change: ProviderAuthChangedMessage["payload"]) => void): () => void {
+    this.healthListeners.add(listener);
+    return () => this.healthListeners.delete(listener);
+  }
+
+  /** Announces the health changes since the last look. Safe to call after any pool change. */
+  announceAuthHealth(): void {
+    const seen = new Set<string>();
+    for (const provider of this.pool.providers()) {
+      for (const entry of this.pool.list(provider)) {
+        if (entry.authType !== "oauth") continue;
+        const key = `${provider}/${entry.id}`;
+        seen.add(key);
+        const status = entry.lastStatus === "dead" ? "stale" : "healthy";
+        const before = this.announcedHealth.get(key);
+        this.announcedHealth.set(key, status);
+        // A healthy sign-in seen for the first time is not news.
+        if (before === status || (before === undefined && status === "healthy")) continue;
+        const change = {
+          provider,
+          entryId: entry.id,
+          label: entry.label,
+          status,
+          ...(status === "stale" && entry.lastErrorReason ? { reason: entry.lastErrorReason } : {}),
+          checkedAt: this.now(),
+        } satisfies ProviderAuthChangedMessage["payload"];
+        for (const listener of this.healthListeners) {
+          try {
+            listener(change);
+          } catch {
+            // one listener must not stop the others
+          }
+        }
+      }
+    }
+    for (const key of this.announcedHealth.keys())
+      if (!seen.has(key)) this.announcedHealth.delete(key);
+  }
+
   /** Ask the Keychain again if the last answer is old, or at once with `fresh`. */
   async refreshKeychain(fresh = false): Promise<void> {
     await this.keychain?.refresh(fresh);
@@ -180,6 +234,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
       ...(credential ? { failedAccessToken: credential.accessToken } : {}),
     });
     this.projectNow();
+    this.announceAuthHealth();
     return outcome.kind === "refreshed" || outcome.kind === "adopted";
   }
 
@@ -194,6 +249,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
     });
     // A dead login must stop being offered right away, not on the next pass.
     if (bench.status === "dead") this.projectNow();
+    this.announceAuthHealth();
     return true;
   }
 
@@ -534,5 +590,6 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
       ...this.externalEnv,
       now: this.now,
     });
+    this.announceAuthHealth();
   }
 }

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { ActionScope } from "@/actions";
 import { navigateMenuKeyboard } from "./keyboard-navigation";
 import { useOverlayRegistration, type KeyboardInputEvent } from "@/keyboard";
 import { Modal } from "@/components/ui/modal";
@@ -28,7 +29,7 @@ import { Keyframe, runOnJS } from "react-native-reanimated";
 import { StyleSheet } from "react-native-unistyles";
 import { FloatingScrollView, FloatingSurface } from "@/components/ui/floating";
 import { isWeb } from "@/constants/platform";
-import type { KeyboardFocusScope } from "@/keyboard/actions";
+import type { KeyboardFocusScope } from "@/keyboard";
 import { getOverlayRoot, OverlayLayerProvider, useOverlayLayer } from "@/lib/overlay-root";
 import {
   computePosition,
@@ -557,7 +558,8 @@ export function MenuOverlay({
     },
     [onClose],
   );
-  const setOverlayScope = useOverlayRegistration({
+  const overlayHandle = useOverlayRegistration({
+    name: "paseo/menu",
     keys: ["Escape"],
     active: visible,
     layer: floatingLayer,
@@ -576,7 +578,7 @@ export function MenuOverlay({
         {...{
           onContextMenu: (event: { preventDefault?: () => void }) => event.preventDefault?.(),
         }}
-        ref={setOverlayScope}
+        ref={overlayHandle.ref}
         collapsable={false}
         style={[
           styles.overlay,
@@ -584,7 +586,7 @@ export function MenuOverlay({
           isWeb ? { zIndex: floatingLayer } : null,
         ]}
       >
-        {children}
+        <ActionScope activation={overlayHandle.actionScope}>{children}</ActionScope>
       </View>
     </OverlayLayerProvider>
   );

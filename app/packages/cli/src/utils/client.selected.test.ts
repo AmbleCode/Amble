@@ -13,7 +13,7 @@ vi.mock("@getpaseo/server/daemon-files", () => ({
   waitForDaemonReady: mocks.ready,
   resolvePaseoHome: () => "default-amble-home",
   readAmbleEnv: () => undefined,
-  readLocalCredentialForTarget: mocks.localCredential,
+  readLegacyLocalCredentialForTarget: mocks.localCredential,
 }));
 vi.mock("./client-id.js", () => ({ getOrCreateCliClientId: mocks.identity }));
 // The command line builds its client through the lean entry point, attaching the

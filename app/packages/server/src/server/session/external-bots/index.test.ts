@@ -1,11 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { ExternalConnectorService } from "../../../features/agent-session/bots/external-connector/service.js";
 import { createExternalBotsSessionHandler } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -15,8 +13,8 @@ afterEach(async () => {
 async function handler(options: { withService?: boolean; current?: () => boolean } = {}) {
   let service: ExternalConnectorService | undefined;
   if (options.withService !== false) {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-external-session-"));
-    cleanups.push(() => rm(directory, { recursive: true, force: true }));
+    const directory = await createTempDir("amble-external-session-", { cleanup: "manual" });
+    cleanups.push(() => removeTempDir(directory));
     service = new ExternalConnectorService({ directory, autoProcessDeliveries: false });
     await service.start();
     cleanups.push(() => service!.dispose());

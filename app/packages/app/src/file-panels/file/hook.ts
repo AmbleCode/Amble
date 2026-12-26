@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -31,11 +32,15 @@ export function useFileHandle(input: {
       setHandle(null);
       return;
     }
-    const session = createDaemonFileSession(client, { workspaceFileEditing, fileByteWrites });
+    const session = createDaemonFileSession(
+      client,
+      { workspaceFileEditing, fileByteWrites },
+      { serverId },
+    );
     const next = new FileHandle(session, { cwd, path }, absolutePath);
     setHandle({ key: `${cwd}:${path}`, handle: next });
     return () => next.dispose();
-  }, [absolutePath, client, cwd, fileByteWrites, path, workspaceFileEditing]);
+  }, [absolutePath, client, cwd, fileByteWrites, path, serverId, workspaceFileEditing]);
 
   const current = handle?.key === key ? handle.handle : null;
   useEffect(() => {

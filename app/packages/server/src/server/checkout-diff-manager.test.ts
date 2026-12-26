@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm, mkdir } from "node:fs/promises";
+import { writeFile, rm, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { DiffOpcode } from "@getpaseo/protocol/binary-frames/index";
 import { CheckoutDiffManager, type CheckoutDiffSnapshotPayload } from "./checkout-diff-manager.js";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import { createFileObserver } from "./file-observer/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 async function withCheckout(
   run: (input: {
@@ -17,7 +17,7 @@ async function withCheckout(
     git(...args: string[]): string;
   }) => Promise<void>,
 ): Promise<void> {
-  const cwd = await mkdtemp(join(tmpdir(), "legacy-diff-adapter-"));
+  const cwd = await createTempDir("legacy-diff-adapter-", { cleanup: "manual" });
   const observer = createFileObserver();
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const manager = new CheckoutDiffManager({
@@ -49,7 +49,7 @@ async function withCheckout(
   } finally {
     await manager.dispose();
     await observer.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }
 
@@ -139,13 +139,24 @@ test("cancelling a legacy subscriber during a shared revision does not revive it
   });
 }, 30_000);
 
+function latestLines(updates: CheckoutDiffSnapshotPayload[], path: string) {
+  return updates.at(-1)?.files.find((file) => file.path === path)?.hunks[0]?.lines;
+}
+
 test("legacy subscribers are not re-sent a snapshot that did not change", async () => {
   await withCheckout(async ({ cwd, manager }) => {
     await writeFile(join(cwd, ".gitignore"), "*.log\n");
     await writeFile(join(cwd, "x.ts"), "const value = 1;\n");
     let revisions = 0;
+    // The same comparison the legacy adapter opens, so a revision seen here has reached it too.
     const modern = await manager.streams.subscribe(
-      { cwd, base: { kind: "rev", rev: "HEAD" }, head: { kind: "worktree" } },
+      {
+        cwd,
+        base: { kind: "rev", rev: "HEAD" },
+        head: { kind: "worktree" },
+        mergeBase: false,
+        review: true,
+      },
       async (frame) => {
         if (frame.opcode === DiffOpcode.End) revisions++;
       },
@@ -158,6 +169,7 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
     try {
       expect(legacy.initial.files.map((file) => file.path)).toEqual([".gitignore", "x.ts"]);
       await waitForSubscriberCount(manager, 2);
+      expect(manager.getMetrics().checkoutDiffTargetCount).toBe(1);
       const before = revisions;
       await writeFile(join(cwd, "app.log"), "ignored\n");
       await writeFile(join(cwd, "README"), "base\n");
@@ -166,11 +178,9 @@ test("legacy subscribers are not re-sent a snapshot that did not change", async 
       await expect.poll(() => revisions, { timeout: 10_000 }).toBeGreaterThan(before);
       expect(updates).toHaveLength(0);
       await writeFile(join(cwd, "x.ts"), "const value = 2;\n");
-      await expect.poll(() => updates.length, { timeout: 10_000 }).toBe(1);
-      const changed = updates[0].files.find((file) => file.path === "x.ts");
-      expect(changed?.hunks[0]?.lines).toContainEqual(
-        expect.objectContaining({ type: "add", content: "const value = 2;" }),
-      );
+      await expect
+        .poll(() => latestLines(updates, "x.ts"), { timeout: 10_000 })
+        .toContainEqual(expect.objectContaining({ type: "add", content: "const value = 2;" }));
     } finally {
       await legacy.unsubscribe();
       await modern.release();

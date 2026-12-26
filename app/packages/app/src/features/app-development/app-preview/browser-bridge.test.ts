@@ -8,7 +8,10 @@ const fixture = vi.hoisted(() => ({
   localHost: vi.fn(() => false),
 }));
 
-vi.mock("@/desktop/host", () => ({ getDesktopHost: () => fixture.desktopHost }));
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
+  getDesktopHost: () => fixture.desktopHost,
+}));
 vi.mock("@/features/remote-routes/remote-access/client", () => ({
   registerRemotePreviewCleanup: vi.fn(),
   resolveNativeRemotePreview: vi.fn(),

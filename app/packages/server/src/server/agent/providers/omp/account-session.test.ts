@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -12,13 +11,14 @@ import {
 } from "./continuation.js";
 import { ompAccountRuntimeError } from "./continuation.js";
 import type { AgentPersistenceHandle } from "../../agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 describe("omp account session recovery", () => {
   let root: string, original: string, selected: string, project: string, file: string;
   const service = "anthropic",
     sessionId = "native-session";
   beforeEach(() => {
-    root = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-omp-switch-fixture-")));
+    root = realpathSync(createTempDirSync("amble-omp-switch-fixture-", { cleanup: "manual" }));
     original = path.join(root, "origin");
     selected = path.join(root, "selected");
     project = path.join(root, "project");
@@ -42,7 +42,7 @@ describe("omp account session recovery", () => {
         .join("\n") + "\n",
     );
   });
-  afterEach(() => rmSync(root, { recursive: true, force: true }));
+  afterEach(() => removeTempDirSync(root));
   function handle(): AgentPersistenceHandle {
     return {
       provider: "omp",

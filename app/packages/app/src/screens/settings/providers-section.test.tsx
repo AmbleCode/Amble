@@ -139,6 +139,10 @@ vi.mock("react-native", () => ({
     select: (values: Record<string, unknown>) => values.web ?? values.default,
   },
   useWindowDimensions: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
+  Dimensions: {
+    get: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
+    addEventListener: () => ({ remove: () => undefined }),
+  },
   View: ({
     children,
     testID,
@@ -235,19 +239,6 @@ vi.mock("react-native-unistyles", () => ({
   },
   useUnistyles: () => ({ theme, rt: { breakpoint: "md" } }),
 }));
-
-vi.mock("lucide-react-native", () => {
-  const icon = (name: string) => {
-    const Icon = () => React.createElement("span", { "data-icon": name });
-    Icon.displayName = `Icon(${name})`;
-    return Icon;
-  };
-  return {
-    ChevronRight: icon("ChevronRight"),
-    MoreHorizontal: icon("MoreHorizontal"),
-    Trash2: icon("Trash2"),
-  };
-});
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),

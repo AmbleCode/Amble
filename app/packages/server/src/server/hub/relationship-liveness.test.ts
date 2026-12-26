@@ -1,18 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer as createHttpServer } from "node:http";
 import { connect, createServer as createTcpServer, type AddressInfo, type Socket } from "node:net";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 import { expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import { HubRelationshipController } from "./relationship-controller.js";
 import { DirectHubRelationshipRemote } from "./relationship-remote.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a silently lost Hub connection leaves connected state and reconnects when the path recovers", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "paseo-hub-liveness-"));
+  const home = await createTempDir("paseo-hub-liveness-", { cleanup: "manual" });
   const hub = createHttpServer(async (request, response) => {
     let body = "";
     for await (const chunk of request) body += chunk;
@@ -139,7 +137,7 @@ test("a silently lost Hub connection leaves connected state and reconnects when 
     for (const peer of peers) peer.terminate();
     webSockets.close();
     await Promise.all([close(proxy), close(hub)]);
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 

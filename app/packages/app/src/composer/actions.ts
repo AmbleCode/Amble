@@ -21,10 +21,8 @@ import type {
   ComposerAttachment,
   UserComposerAttachment,
 } from "@/attachments/types";
-import {
-  isWorkspaceAttachment,
-  userAttachmentsOnly,
-} from "@/attachments/workspace-attachment-utils";
+import { isWorkspaceAttachment } from "@/attachments/workspace-attachment-utils";
+import { forgeItemKey } from "@/composer/attachments/forge-item-key";
 import {
   splitComposerAttachmentsForSubmit,
   type ComposerAttachmentSubmitFormat,
@@ -33,6 +31,7 @@ import {
   createPendingProviderSwitchItem,
   createUserMessage,
   generateMessageId,
+  toDaemonUploadedImageAttachments,
   type ProviderSwitchItem,
   type UserMessageItem,
 } from "@/types/stream";
@@ -248,6 +247,7 @@ export interface DispatchComposerAgentMessageInput {
   currentProvider?: AgentProvider | null;
   currentModel?: string | null;
   stagedProviderSwitch?: StagedProviderSwitch | null;
+  waitForAgentArchiveSettled?: () => Promise<void>;
   onProviderSwitchCommitted?: (agent: AgentSnapshotPayload | undefined) => void | Promise<void>;
   onProviderSwitchQueued?: () => void;
 }
@@ -368,12 +368,13 @@ export async function dispatchComposerAgentMessage(
     activeTurnId: input.activeTurnId,
   };
   const timestamp = new Date();
+  const sent = separateUploadedImages(attachments);
   const userMessage = createUserMessage({
     clientMessageId,
     text,
     timestamp,
-    images: wirePayload.images,
-    attachments,
+    images: [...wirePayload.images, ...sent.images],
+    attachments: sent.attachments,
     ...(activeTurnBehavior === "steer" && activeTurnId && !input.stagedProviderSwitch
       ? { turnId: activeTurnId }
       : {}),
@@ -387,6 +388,7 @@ export async function dispatchComposerAgentMessage(
       pendingProviderSwitch ? { providerSwitch: pendingProviderSwitch } : undefined,
     );
     began = true;
+    await input.waitForAgentArchiveSettled?.();
     const imagePayload = await prepareImagePayload(input, wirePayload.images);
     await deliverComposerMessage({
       request: input,
@@ -415,6 +417,29 @@ async function prepareImagePayload(
     if (input.uploadImages) return { attachments: await input.uploadImages(images) };
     return await prepareImageAttachmentsForSend({ client: input.client, images });
   });
+}
+
+/** Images the host already holds render as images, the way its timeline echo does. */
+function separateUploadedImages(attachments: AgentAttachment[]) {
+  const uploads: UploadedFileAttachment[] = [];
+  const rest: AgentAttachment[] = [];
+  for (const attachment of attachments) {
+    if (attachment.type === "uploaded_file" && attachment.role === "image") {
+      uploads.push(attachment);
+    } else {
+      rest.push(attachment);
+    }
+  }
+  const images = toDaemonUploadedImageAttachments(
+    uploads.map(({ id, fileName, mimeType, size, path }) => ({
+      id,
+      fileName,
+      mimeType,
+      size,
+      path,
+    })),
+  );
+  return { images: images ?? [], attachments: rest };
 }
 
 function buildOptimisticQueueItem(input: {
@@ -506,6 +531,7 @@ export async function enqueueComposerAgentMessage(
       )
     : null;
   try {
+    await input.waitForAgentArchiveSettled?.();
     const imagePayload = await prepareImagePayload(input, wirePayload.images);
     const queued = {
       messageId,
@@ -552,13 +578,15 @@ export function openComposerAttachment(input: OpenComposerAttachmentInput): void
   if (input.attachment.kind === "file" || input.attachment.kind === "workspace_file") {
     return;
   }
-  if (isWorkspaceAttachment(input.attachment)) {
-    input.openWorkspaceAttachment({ attachment: input.attachment });
+  if (input.attachment.kind === "agent_attachment") {
+    // An uploaded image opens through its pill, which holds the downloaded copy.
+    if ("url" in input.attachment.attachment) {
+      input.openExternalUrl(input.attachment.attachment.url);
+    }
     return;
   }
-  if (input.attachment.kind === "agent_attachment") {
-    const wire = input.attachment.attachment;
-    if ("url" in wire && typeof wire.url === "string") input.openExternalUrl(wire.url);
+  if (isWorkspaceAttachment(input.attachment)) {
+    input.openWorkspaceAttachment({ attachment: input.attachment });
     return;
   }
   input.openExternalUrl(input.attachment.item.url);
@@ -570,31 +598,11 @@ export function buildForgeAttachment(item: ForgeSearchItem): UserComposerAttachm
     : { kind: "forge_issue", item };
 }
 
-function isForgeAttachment(
-  attachment: UserComposerAttachment,
-): attachment is Extract<
-  UserComposerAttachment,
-  { kind: "forge_issue" | "forge_change_request" | "github_issue" | "github_pr" }
-> {
-  return (
-    attachment.kind === "forge_issue" ||
-    attachment.kind === "forge_change_request" ||
-    // COMPAT(githubAttachmentKinds): accept legacy persisted attachment kinds
-    // until 2027-01-17, when supported floors are >= v0.2.0 and old drafts no
-    // longer require them.
-    attachment.kind === "github_issue" ||
-    attachment.kind === "github_pr"
-  );
-}
-
 export function toggleForgeAttachment(
   current: UserComposerAttachment[],
   item: ForgeSearchItem,
 ): UserComposerAttachment[] {
-  const matches = (attachment: UserComposerAttachment) =>
-    isForgeAttachment(attachment) &&
-    attachment.item.kind === item.kind &&
-    attachment.item.number === item.number;
+  const matches = (attachment: UserComposerAttachment) => isSameForgeItem(attachment, item);
   if (current.some(matches)) {
     return current.filter((attachment) => !matches(attachment));
   }
@@ -612,12 +620,7 @@ export function toggleForgeAttachmentFromPicker({
   item,
   markForgeAttachmentRemoved,
 }: ToggleForgeAttachmentFromPickerInput): UserComposerAttachment[] {
-  const existingAttachment = current.find(
-    (attachment) =>
-      isForgeAttachment(attachment) &&
-      attachment.item.kind === item.kind &&
-      attachment.item.number === item.number,
-  );
+  const existingAttachment = current.find((attachment) => isSameForgeItem(attachment, item));
   if (existingAttachment) {
     markForgeAttachmentRemoved(existingAttachment);
   }
@@ -635,10 +638,9 @@ export function isAttachmentSelectedForForgeItem(
   current: readonly ComposerAttachment[],
   item: ForgeSearchItem,
 ): boolean {
-  return userAttachmentsOnly(current).some(
-    (attachment) =>
-      isForgeAttachment(attachment) &&
-      attachment.item.kind === item.kind &&
-      attachment.item.number === item.number,
-  );
+  return current.some((attachment) => isSameForgeItem(attachment, item));
+}
+
+function isSameForgeItem(attachment: ComposerAttachment, item: ForgeSearchItem): boolean {
+  return forgeItemKey(attachment) === `${item.kind}:${item.number}`;
 }

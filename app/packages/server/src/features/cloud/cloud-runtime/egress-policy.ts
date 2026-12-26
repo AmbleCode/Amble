@@ -7,8 +7,9 @@ import { z } from "zod";
  * image entrypoint enforces it before the daemon starts:
  *
  * - `full`    no restriction (the behavior of a computer with no policy).
- * - `open`    any public address, except mail submission ports and every private, link-local,
- *             carrier-grade NAT and provider-internal range. See `renderOpenNftRuleset`.
+ * - `open`    any public address, except mail and file-sharing ports and every private, link-local,
+ *             carrier-grade NAT and provider-internal range, at bounded rates.
+ *             See `renderOpenNftRuleset`.
  * - `limited` platform hosts, AI provider APIs, source hosts, package registries and the
  *             operator's extra domains.
  * - `none`    platform hosts and AI provider APIs only. The computer must reach its control
@@ -43,10 +44,12 @@ export type EgressConfig = z.infer<typeof EgressConfigSchema>;
 export const PROVIDER_DOMAINS: readonly string[] = [
   "anthropic.com",
   "claude.ai",
+  "claude.com",
   "openai.com",
   "chatgpt.com",
   "googleapis.com",
   "openrouter.ai",
+  "opencode.ai",
   "x.ai",
   "mistral.ai",
   "deepseek.com",
@@ -190,6 +193,30 @@ export function renderNftRuleset(input: { uid: number; addresses: string[] }): s
  */
 export const OPEN_BLOCKED_TCP_PORTS: readonly number[] = [25, 465, 587, 2465, 2525, 2587];
 
+/** Telnet and Windows file sharing: scanned and abused by worms, not used to build software. */
+export const OPEN_BLOCKED_SCAN_PORTS: readonly number[] = [23, 135, 137, 139, 445];
+
+/** UDP the computer user may send to the public internet: DNS, clock sync and QUIC. Blocking the
+ * rest stops UDP floods and reflection attacks from a rented computer. */
+export const OPEN_ALLOWED_UDP_PORTS: readonly number[] = [53, 123, 443];
+
+/**
+ * Ceilings on what a computer can send. They sit far above ordinary development (package installs,
+ * git, uploads) and far below what a flood, a port scan or password guessing needs.
+ */
+export const OPEN_RATE_LIMITS = {
+  /** Outbound bytes per second, about 32 Mbit/s. */
+  megabytesPerSecond: 4,
+  megabytesBurst: 16,
+  /** New connections of any kind per second. */
+  connectionsPerSecond: 100,
+  connectionsBurst: 1000,
+  /** New SSH connections per minute. */
+  sshPerMinute: 30,
+  sshBurst: 20,
+  icmpPerSecond: 10,
+} as const;
+
 /** IPv4 destinations that are not the public internet, including cloud metadata (169.254/16). */
 export const OPEN_BLOCKED_IPV4: readonly string[] = [
   "0.0.0.0/8",
@@ -248,12 +275,15 @@ export function renderOpenDnsmasqConfig(input: { upstream: string }): string {
 
 /**
  * Rules for the computer user at `open`. Order matters: loopback first (the resolver and the
- * person's own dev servers), mail ports before the established shortcut, then the private ranges.
+ * person's own dev servers), then the mail and scan ports and the rate ceilings before the
+ * established shortcut, so a connection already open cannot escape them, then the private ranges.
  * Replies to connections opened towards the computer are allowed by the established rule.
  */
 export function renderOpenNftRuleset(input: { uid: number }): string {
   if (!Number.isInteger(input.uid) || input.uid < 1) throw new Error("EGRESS_UID_INVALID");
   const user = `meta skuid ${input.uid}`;
+  const rate = OPEN_RATE_LIMITS;
+  const blockedPorts = [...OPEN_BLOCKED_TCP_PORTS, ...OPEN_BLOCKED_SCAN_PORTS];
   return `table inet egress {
   set blocked4 {
     type ipv4_addr
@@ -268,10 +298,15 @@ export function renderOpenNftRuleset(input: { uid: number }): string {
   chain out {
     type filter hook output priority 0; policy accept;
     ${user} oifname "lo" accept
-    ${user} tcp dport { ${OPEN_BLOCKED_TCP_PORTS.join(", ")} } reject with tcp reset
+    ${user} tcp dport { ${blockedPorts.join(", ")} } reject with tcp reset
+    ${user} limit rate over ${rate.megabytesPerSecond} mbytes/second burst ${rate.megabytesBurst} mbytes drop
+    ${user} tcp dport 22 ct state new limit rate over ${rate.sshPerMinute}/minute burst ${rate.sshBurst} packets reject with tcp reset
+    ${user} ct state new limit rate over ${rate.connectionsPerSecond}/second burst ${rate.connectionsBurst} packets drop
+    ${user} meta l4proto { icmp, icmpv6 } limit rate over ${rate.icmpPerSecond}/second drop
     ${user} ct state established,related accept
     ${user} ip daddr @blocked4 reject
     ${user} ip6 daddr @blocked6 reject
+    ${user} udp dport != { ${OPEN_ALLOWED_UDP_PORTS.join(", ")} } reject
   }
 }
 `;

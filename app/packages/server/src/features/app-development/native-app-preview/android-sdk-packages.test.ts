@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { androidSdkPackagesForHost } from "./android-sdk-catalog.js";
@@ -12,6 +11,7 @@ import {
   ANDROID_REVIEWED_SDK_PINS,
   type ReviewedAndroidSdkPin,
 } from "./android-sdk-packages.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const host = { platform: "win32" as const, architecture: "x64" as const };
 const selected = androidSdkPackagesForHost(host).find(
@@ -40,7 +40,7 @@ const acceptance = {
 };
 
 test("full archive hash evidence alone does not enable unreviewed acquisition", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   try {
     const manager = createAndroidSdkPackageManager({
       sdkRoot: path.join(root, "sdk"),
@@ -62,12 +62,12 @@ test("full archive hash evidence alone does not enable unreviewed acquisition", 
       manager.install("platforms;android-36", acceptance, new AbortController().signal),
     ).rejects.toMatchObject({ code: "ANDROID_SDK_PIN_REQUIRED" });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("reviewed host pins offer every selected SDK package without crossing CPU or license scopes", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   try {
     for (const candidate of [
       host,
@@ -104,12 +104,12 @@ test("reviewed host pins offer every selected SDK package without crossing CPU o
       );
     }
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("fixture-pinned package uses shared prepare seam, verifies contents and reuses install", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   const payload = path.join(root, "prepared", "payload", "platform-36");
   await mkdir(payload, { recursive: true });
   await writeFile(
@@ -174,7 +174,7 @@ test("fixture-pinned package uses shared prepare seam, verifies contents and reu
     ).rejects.toBeInstanceOf(AndroidSdkPackageError);
     expect(preparations).toBe(1);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -194,7 +194,7 @@ test("different image licenses and unsupported emulator hosts stay distinct", ()
 });
 
 test("package acquisition rejects stale consent and cancellation before touching the prepare seam", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   let preparations = 0;
   const manager = createAndroidSdkPackageManager({
     sdkRoot: path.join(root, "sdk"),
@@ -221,12 +221,12 @@ test("package acquisition rejects stale consent and cancellation before touching
     ).rejects.toMatchObject({ code: "ANDROID_SDK_CANCELLED" });
     expect(preparations).toBe(0);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a disk-full prepare failure has a recoverable fixed diagnostic", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   const manager = createAndroidSdkPackageManager({
     sdkRoot: path.join(root, "sdk"),
     artifactRoot: path.join(root, "cache"),
@@ -241,7 +241,7 @@ test("a disk-full prepare failure has a recoverable fixed diagnostic", async () 
       manager.install(pin.packageId, acceptance, new AbortController().signal),
     ).rejects.toMatchObject({ code: "ANDROID_SDK_DISK_FULL" });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -255,7 +255,7 @@ const platformAcceptance = (id: string, packagePin: ReviewedAndroidSdkPin) => ({
 });
 
 test("every extra platform and build-tools package is offered with its reviewed archive and licence text", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   try {
     for (const candidate of [
       host,
@@ -297,12 +297,12 @@ test("every extra platform and build-tools package is offered with its reviewed 
       state: "acquisition-blocked",
     });
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a platform installs only after explicit acceptance and the oldest managed platform is evicted past the limit", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-android-sdk-test-"));
+  const root = await createTempDir("amble-android-sdk-test-", { cleanup: "manual" });
   const prepared = path.join(root, "prepared");
   let preparations = 0;
   const payloadFor = async (name: string, revision: string) => {
@@ -319,7 +319,7 @@ test("a platform installs only after explicit acceptance and the oldest managed 
     platformLimit: 2,
     prepare: async ({ artifact }) => {
       preparations++;
-      await rm(path.join(prepared, "payload"), { recursive: true, force: true });
+      await removeTempDir(path.join(prepared, "payload"));
       if (artifact.url.endsWith("platform-35_r02.zip")) await payloadFor("android-35", "2");
       else if (artifact.url.endsWith("platform-34-ext7_r03.zip"))
         await payloadFor("android-34", "3");
@@ -371,6 +371,6 @@ test("a platform installs only after explicit acceptance and the oldest managed 
     expect(state["platforms;android-34"]).toBe("installed");
     expect(state["platforms;android-37.0"]).toBe("installed");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

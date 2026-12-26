@@ -45,7 +45,7 @@ test.each([false, true])(
       );
       const request = await requestReceived;
       expect(server.address()).toBe(socketPath);
-      expect(request.url).toBe("/mcp/agents?callerAgentId=exact-caller");
+      expect(request.url).toBe("/_internal/mcp/agents?callerAgentId=exact-caller");
       expect(request.headers.authorization).toBe(`Bearer ${capability}`);
       if (holdResponse) child.stdin.end();
       // No SDK close()/SIGTERM fallback: the process must retire its own IPC request.

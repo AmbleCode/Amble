@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Button } from "@/components/ui/button";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
-import { AlertTriangle } from "lucide-react-native";
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";

@@ -251,47 +251,76 @@ function descriptorExpression(exportName, sessionCount) {
 
 function validateZodImports(ts, imports) {
   const zodImports = imports.filter((node) => node.moduleSpecifier.text === "zod");
-  assert.ok(zodImports.length <= 1, "Duplicate AOT Zod import");
+  const seen = [];
   for (const node of zodImports) {
     const clause = node.importClause;
     assert.ok(
       clause &&
-        !clause.isTypeOnly &&
         !clause.name &&
         clause.namedBindings &&
         ts.isNamedImports(clause.namedBindings) &&
         !node.attributes,
       "Unexpected AOT Zod import shape",
     );
-    assert.deepEqual(
-      clause.namedBindings.elements.map((binding) => {
-        assert.ok(
-          !binding.isTypeOnly && binding.propertyName && ts.isIdentifier(binding.propertyName),
-        );
-        return [binding.propertyName.text, binding.name.text];
-      }),
-      [
-        ["config", "__zodAotConfig"],
-        ["ZodRealError", "__ZodError"],
-      ],
-      "Unexpected AOT Zod import bindings",
-    );
+    for (const binding of clause.namedBindings.elements) {
+      assert.ok(binding.propertyName && ts.isIdentifier(binding.propertyName));
+      seen.push(`${binding.propertyName.text} as ${binding.name.text}`);
+    }
   }
+  const admitted = new Set([
+    "config as __zodAotConfig",
+    "ZodRealError as __ZodError",
+    "output as __ZodOutput",
+  ]);
+  assert.equal(new Set(seen).size, seen.length, "Duplicate AOT Zod import");
+  assert.ok(
+    seen.every((binding) => admitted.has(binding)),
+    "Unexpected AOT Zod import bindings",
+  );
 }
 
-/** Replace only the admitted emitter import, using the installed TypeScript AST. */
-export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCount, compiled) {
-  assert.ok(Number.isSafeInteger(sessionCount) && sessionCount > 0);
-  const expected = new Set(),
-    exports = new Set();
-  for (const schema of compiled) {
-    descriptorExpression(schema.exportName, sessionCount);
-    assert.ok(!exports.has(schema.exportName), "Duplicate compiled AOT export");
-    exports.add(schema.exportName);
-    assert.ok(Array.isArray(schema.refEntries), "Unexpected AOT runtime references");
-    if (schema.refEntries.length > 0) expected.add(schema.exportName);
+/**
+ * Wrap each lazily initialised validator so a source schema that changed under a
+ * development build validates through current Zod instead of throwing. The
+ * returned parse function carries `__aotFallback`, which the build checks reject.
+ */
+export function guardLazyValidators(generated, exportNames) {
+  // Mark shared setup done only once it succeeds, so every validator sees the same failure.
+  let content = generated.replace(
+    /function __initShared\(\)\{if\(__sInit\)return;__sInit=true;(.*)\}$/m,
+    "function __initShared(){if(__sInit)return;$1__sInit=true;}",
+  );
+  for (const name of exportNames) {
+    const from = content.indexOf(`export const ${name}:`);
+    const opening = "__mkvLazy(() => {\n";
+    const start = content.indexOf(opening, from);
+    const close = `return safeParse_${name};\n}, null)`;
+    const end = content.indexOf(close, start);
+    if (from === -1 || start === -1 || end === -1) {
+      throw new Error(
+        `zod-aot output shape changed for ${name}; update the validator import guard`,
+      );
+    }
+    content = [
+      content.slice(0, start + opening.length),
+      "try {\n",
+      content.slice(start + opening.length, end),
+      `return safeParse_${name};\n`,
+      "} catch (error) {\n",
+      `  const fallback = (input) => __src_${name}.schema.safeParse(input);\n`,
+      "  fallback.__aotFallback = true;\n",
+      '  fallback.__aotFailure = error instanceof Error ? error.message : "Runtime reference unavailable";\n',
+      "  return fallback;\n",
+      "}\n}, null)",
+      content.slice(end + close.length),
+    ].join("");
   }
-  assert.equal(exports.size, sessionCount + 1, "Incomplete compiled AOT exports");
+  return content;
+}
+
+/** Replace only the admitted emitter imports, using the installed TypeScript AST. */
+export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCount) {
+  assert.ok(Number.isSafeInteger(sessionCount) && sessionCount > 0);
   const ast = ts.createSourceFile(
     "ws-outbound.aot.ts",
     generated,
@@ -301,11 +330,6 @@ export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCo
   );
   assert.equal(ast.parseDiagnostics.length, 0, "Invalid zod-aot emitted TypeScript");
   const imports = ast.statements.filter(ts.isImportDeclaration);
-  const runtimeImports = imports.filter(
-    (node) =>
-      ts.isStringLiteral(node.moduleSpecifier) && node.moduleSpecifier.text === runtimeImportPath,
-  );
-  assert.equal(runtimeImports.length, expected.size ? 1 : 0, "Unexpected AOT runtime import count");
   for (const node of imports)
     assert.ok(
       ts.isStringLiteral(node.moduleSpecifier) &&
@@ -313,14 +337,15 @@ export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCo
       "Unexpected AOT import source",
     );
   validateZodImports(ts, imports);
+  // The emitter imports the schemas it reads at run time by value and the rest by type only.
+  const runtimeImports = imports.filter((node) => node.moduleSpecifier.text === runtimeImportPath);
+  assert.ok(runtimeImports.length > 0, "Missing AOT schema imports");
   const admitted = new Set(),
     lines = [];
-  if (runtimeImports.length) {
-    const node = runtimeImports[0],
-      clause = node.importClause;
+  for (const node of runtimeImports) {
+    const clause = node.importClause;
     assert.ok(
       clause &&
-        !clause.isTypeOnly &&
         !clause.name &&
         clause.namedBindings &&
         ts.isNamedImports(clause.namedBindings) &&
@@ -329,8 +354,7 @@ export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCo
     );
     for (const binding of clause.namedBindings.elements) {
       assert.ok(
-        !binding.isTypeOnly &&
-          binding.propertyName &&
+        binding.propertyName &&
           ts.isIdentifier(binding.propertyName) &&
           ts.isIdentifier(binding.name),
         "Unexpected AOT runtime import binding",
@@ -338,61 +362,31 @@ export function inlineSchemaBindings(ts, generated, runtimeImportPath, sessionCo
       const exportName = binding.propertyName.text,
         alias = binding.name.text;
       assert.ok(
-        expected.has(exportName) && alias === `__src_${exportName}` && !admitted.has(alias),
+        alias === `__src_${exportName}` && !admitted.has(alias),
         "Unknown or duplicate AOT runtime binding",
       );
       admitted.add(alias);
       lines.push(`const ${alias} = { schema: ${descriptorExpression(exportName, sessionCount)} };`);
     }
-    assert.equal(admitted.size, expected.size, "Missing AOT runtime schema binding");
   }
+  assert.equal(admitted.size, sessionCount + 1, "Incomplete compiled AOT exports");
   function visit(node) {
-    if (ts.isIdentifier(node) && node.text.startsWith("__src_")) {
+    if (ts.isIdentifier(node) && node.text.startsWith("__src_"))
       assert.ok(admitted.has(node.text), "Unknown AOT runtime alias reference");
-      if (!ts.isImportSpecifier(node.parent)) {
-        // zod-aot's reference table uses (__src_Name as any).schema;
-        // the existing fallback directly uses __src_Name.schema.
-        let expression = node;
-        if (ts.isAsExpression(expression.parent)) {
-          assert.equal(
-            expression.parent.type.kind,
-            ts.SyntaxKind.AnyKeyword,
-            "Unexpected AOT alias assertion",
-          );
-          expression = expression.parent;
-        }
-        while (ts.isParenthesizedExpression(expression.parent)) expression = expression.parent;
-        assert.ok(
-          ts.isPropertyAccessExpression(expression.parent) &&
-            expression.parent.expression === expression &&
-            expression.parent.name.text === "schema",
-          "Unexpected AOT runtime alias use",
-        );
-      }
-    }
     ts.forEachChild(node, visit);
   }
   visit(ast);
-  const statement = runtimeImports[0];
   const replacement = [
     `import { WSOutboundEnvelopeSchema, sessionOutboundMessageOptions } from ${JSON.stringify(runtimeImportPath)};`,
     ...lines,
   ].join("\n");
-  // Put bindings before every emitted validator, retaining the emitter's body
-  // bytes and the existing per-validator transient-schema fallback guards.
-  const firstValidator = ast.statements.find(
-    (node) =>
-      ts.isVariableStatement(node) &&
-      node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword),
-  );
-  assert.ok(firstValidator, "Missing AOT validators");
-  if (!statement)
-    return (
-      generated.slice(0, firstValidator.getStart(ast)) +
-      replacement +
-      "\n" +
-      generated.slice(firstValidator.getStart(ast))
-    );
-  assert.ok(statement.end <= firstValidator.getStart(ast), "AOT bindings must precede validators");
-  return generated.slice(0, statement.getStart(ast)) + replacement + generated.slice(statement.end);
+  // Edit from the end so earlier offsets stay valid.
+  let content = generated;
+  for (const [index, node] of [...runtimeImports.entries()].toReversed()) {
+    content =
+      content.slice(0, node.getStart(ast)) +
+      (index === 0 ? replacement : "") +
+      content.slice(node.end);
+  }
+  return content;
 }

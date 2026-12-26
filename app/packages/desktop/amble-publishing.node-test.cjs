@@ -227,10 +227,15 @@ test("staged desktop configuration resolves no publisher for any platform", asyn
 
 test("the normal desktop build explicitly disables publication", () => {
   const pkg = JSON.parse(readFileSync(path.join(__dirname, "package.json"), "utf8"));
-  assert.match(
-    pkg.scripts.build,
-    /(electron-builder|run-electron-builder\.cjs) .*--publish never$/,
+  // The build runs electron-builder directly or through build:package, which wraps it; either way
+  // the final argument that reaches electron-builder is --publish never.
+  const viaPackage = /(?:^|&& )npm run build:package -- --publish never$/.test(pkg.scripts.build);
+  assert.ok(
+    viaPackage
+      ? /(electron-builder|run-electron-builder\.cjs) /.test(pkg.scripts["build:package"])
+      : /(electron-builder|run-electron-builder\.cjs) .*--publish never$/.test(pkg.scripts.build),
   );
+  assert.doesNotMatch(pkg.scripts["build:package"] ?? "", /--publish (?!never)/);
 });
 
 test("update config pins Amble's public feed on every desktop platform without changing identity", async () => {

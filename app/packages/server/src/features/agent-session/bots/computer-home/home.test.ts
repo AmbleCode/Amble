@@ -1,6 +1,5 @@
 // Adapted from Rakazo (elie222/rakazo), Apache-2.0. See NOTICE.
-import { mkdtemp, readdir, rm } from "node:fs/promises";
-import os from "node:os";
+import { readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -22,12 +21,13 @@ import {
   type BrowserCheckpointRef,
   type HomeCheckpoint,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 
 afterEach(async () => {
   for (const directory of directories.splice(0)) {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
@@ -299,7 +299,7 @@ describe("screen lease", () => {
 
 describe("computer home store", () => {
   test("roundtrips checkpoints under hashed filenames and validates ids", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-computer-home-"));
+    const directory = await createTempDir("amble-computer-home-", { cleanup: "manual" });
     directories.push(directory);
     const store = createComputerHomeStore(directory);
     const checkpoint = makeCheckpoint({ generation: 3 });
@@ -325,7 +325,7 @@ describe("computer home store", () => {
   });
 
   test("load ignores corrupt or mismatched files", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-computer-home-"));
+    const directory = await createTempDir("amble-computer-home-", { cleanup: "manual" });
     directories.push(directory);
     const store = createComputerHomeStore(directory);
     await store.save("home-1", makeCheckpoint());

@@ -48,7 +48,11 @@ export function hostAppBadgeSources(deps: {
   agentStorage: { listActive(): Promise<readonly StoredAgent[]> };
   workspaces: {
     listActive(): Promise<
-      ReadonlyArray<{ workspaceId: string; projectId: string; archivedAt?: string | null }>
+      ReadonlyArray<{
+        workspaceId: string;
+        projectId: string | null;
+        archivedAt?: string | null;
+      }>
     >;
   };
   projects: {
@@ -70,7 +74,11 @@ export function hostAppBadgeSources(deps: {
       );
       return new Set(
         workspaces
-          .filter((workspace) => !workspace.archivedAt && active.has(workspace.projectId))
+          .filter(
+            (workspace) =>
+              !workspace.archivedAt &&
+              (workspace.projectId === null || active.has(workspace.projectId)),
+          )
           .map((workspace) => workspace.workspaceId),
       );
     },

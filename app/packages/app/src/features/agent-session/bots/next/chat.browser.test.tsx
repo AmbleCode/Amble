@@ -3,7 +3,7 @@
 // linked. The composer and panel keep their own suites; these cases prove the frame supplies them
 // the Bot, its text request and the exact conversation, and that each header action stays here.
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { View } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -268,7 +268,7 @@ async function mount(input: {
   container.style.height = "900px";
   container.style.display = "flex";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const showBotPanel = vi.fn();
   const onShownChat = vi.fn();

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
+import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
 import { en as paseoEn } from "@/i18n/resources/en";
 import { es as paseoEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
@@ -132,17 +133,35 @@ import { mergeResources } from "./merge";
 // removal (also removed from the navigation/app-background section). Only that key changed.
 // Re-pinned 2026-12-19 for all ten locales: the voice message strings went with the second composer
 // microphone (owner request), and browserPressGuard gained its two Bypass/Full Access strings.
+// Re-pinned 2026-12-21 for all ten locales, compared key by key with 48c99a131 (which reproduced the
+// previous pins). The new groups mcpServer, simulators and tunnels are excluded below. The reviewed
+// differences left are the removed "Open Bot settings" row (botsSettings.openBotSettings and its
+// hint), settings.integrations.github.tokenHint now saying how to let Bots write to issues, and the
+// Russian and Arabic plural forms for the label removal and project selection counts.
+// Re-pinned 2026-12-21 for all ten locales: the button and hint on an expired connection now say
+// "Sign in again" (serviceConnections.actions.reconnect and serviceConnections.hints.needsReauth).
+// No other string changed.
+// Re-pinned 2026-12-23 for all ten locales: the automatic provider updates hint was reworded when
+// the choice moved under AI & agents (#692). No other string changed.
+// Re-pinned 2026-12-23 for all ten locales after the Paseo 0.22.3 port (#687). Reviewed changes: the
+// upstream catalogs' reworded and added strings now show; the zh-CN and ko overlay kept 445 copies
+// of the old upstream wording that hid the improved upstream translation (removed, so the upstream
+// text shows); ru, ar and uk gained their plural forms (_zero/_one/_two/_few/_many) for the counted
+// labels. No Amble product naming was removed.
+// uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
+// zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
+// zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "0c8010256ecd95ce71718cafca0f609cb25751589ee8f9bc20fb8f4cc5ac6eb6",
-  en: "dc473409b82d57745a985035466f631080ce0895e10ac4464238d2397dc34fbe",
-  es: "c47e7322ef9e077b59e6563548483c74d852f7495ddf65c3fb8a5674ccab8840",
-  fr: "958566dc5a86beb9948fcc33b9dada64dd6ed0712cab0b1167b8672f7ef693d5",
-  ja: "8f00ac26cc14e0ee50d27d580b7531025433338bb069124a0b4f6d1e43b3dc56",
-  ko: "1244d5aa706f19a12eb530d2f43d32562cfe1fc7d4b018758318c69b1b91bcbb",
-  "pt-BR": "01e379124e68aedd4a5db76177bb5cb70e3b0784118e1672dbd6ae5d62b6eab9",
-  ru: "a9b48c82f084f66f6f4a1e7ad99ef717110d9f6c2b9b585fab5ae9a1d8d2f65d",
-  "zh-CN": "176cc12c4f4a16d8ab73164e2a2be2e9a02c04bce6afc6a1bf57f68de872aa61",
-  uk: "bb68ecbc346db4a54267e7d5e6a280c2eb266e9d3897ecf83c60794f45a5aaa4",
+  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
+  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
+  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
+  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
+  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
+  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
+  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
+  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
+  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
+  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -167,14 +186,31 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
+  "mcpServer",
+  "simulators",
+  "tunnels",
+  "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
   "heldQueue",
+  // A connected-app call that failed but may have run.
+  "connectorOutcome",
+  // A Send now whose answer was lost and could not be settled.
+  "queueReceipt",
+  // The retry row's closing wording names its attempts and the time waited.
+  "failedReply.retry.reconnectedAfter",
+  "failedReply.retry.gaveUp",
+  "failedReply.retry.stoppedAfter",
   "voicePreview",
   "appBadge",
   "desktopBackground",
   "desktopKeyBar",
+  "remoteAudioQuality",
+  "desktopCodec",
+  // Remote desktop: wake, resume offers, viewer status, warnings and consent.
+  "remoteDesktopSession",
   "shareIn",
   "documentTools",
   "botsHeadings",
@@ -191,6 +227,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "credentialPool",
   "dangerousCommands",
   "sandboxTools",
+  "toolApprovalRules",
   "agentProtections",
   "botsHandoffCard",
   "botsReviewDelegate",
@@ -285,10 +322,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
   "orchestrationWorkerPermissions",
-  "agentDesktopPreview",
-  "botsReviewDelegate",
-  "deviceList",
-  "devices.addDevice",
   "externalProtocolPrompt",
   "planCard",
   "settings.general.externalAppLinks",
@@ -319,6 +352,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.notifications.tone",
   // Added with the new worktree folder setting, present in all ten locales.
   "worktreeDirectory",
+  // Added with Settings > Worktrees (ADR-0448), present in all ten locales.
+  "worktreeRetention",
   // Work on this computer: new strings in all ten locales.
   "workOnThisComputer",
   // Added with per-agent notification controls, present in all ten locales.
@@ -346,6 +381,158 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "settings.aiAgents.tools.field.toolFilterPlaceholder",
   "settings.aiAgents.tools.launchDiff",
   "settings.aiAgents.tools.validation.toolFilterInvalid",
+  // 0.2.8: approval cards, check-ins, morning brief, move data, memory import, elevated input,
+  // artifact comments and continuing a failed reply.
+  "artifactsLibrary.comment",
+  "artifactsLibrary.commentFailed",
+  "artifactsLibrary.commentHint",
+  "artifactsLibrary.commentNoBot",
+  "artifactsLibrary.commentSendTo",
+  "artifactsLibrary.commentSent",
+  "artifactsLibrary.download",
+  "artifactsLibrary.downloadFailed",
+  "botsApprovalCard.command",
+  "botsApprovalCard.why.credential_change",
+  "botsApprovalCard.why.delete",
+  "botsApprovalCard.why.other",
+  "botsApprovalCard.why.pay",
+  "botsApprovalCard.why.post",
+  "botsApprovalCard.why.rules",
+  "botsApprovalCard.why.send",
+  "botsApprovalCard.why.share",
+  "botsApprovalCard.why.widen",
+  "botsCheckIns.itemNotUseful",
+  "botsCheckIns.itemUseful",
+  "botsCheckIns.learnedEdit",
+  "botsCheckIns.learnedEmpty",
+  "botsCheckIns.learnedSave",
+  "botsCheckIns.learnedTitle",
+  "botsCheckIns.recentFailed",
+  "botsCheckIns.recentNothing",
+  "botsCheckIns.recentRunning",
+  "botsCheckIns.recentTitle",
+  "botsCheckIns.turnOn",
+  "botsCheckIns.unanswered",
+  "botsMorningBrief.covers",
+  "botsMorningBrief.errFailed",
+  "botsMorningBrief.errTime",
+  "botsMorningBrief.hint",
+  "botsMorningBrief.lookFour",
+  "botsMorningBrief.lookHourly",
+  "botsMorningBrief.lookOff",
+  "botsMorningBrief.lookOnce",
+  "botsMorningBrief.lookTwice",
+  "botsMorningBrief.looks",
+  "botsMorningBrief.moves",
+  "botsMorningBrief.next",
+  "botsMorningBrief.outside",
+  "botsMorningBrief.outsideHint",
+  "botsMorningBrief.time",
+  "botsMorningBrief.title",
+  "botsMoveData.action",
+  "botsMoveData.cancel",
+  "botsMoveData.confirm",
+  "botsMoveData.confirmMessage",
+  "botsMoveData.confirmTitle",
+  "botsMoveData.done",
+  "botsMoveData.hint",
+  "botsMoveData.needsChat",
+  "botsMoveData.nothing",
+  "botsMoveData.onlyStaying",
+  "botsMoveData.partly",
+  "botsMoveData.unreadable",
+  "botsPersonMemory.answer",
+  "botsPersonMemory.clearSearch",
+  "botsPersonMemory.copyPrompt",
+  "botsPersonMemory.import",
+  "botsPersonMemory.importAdd",
+  "botsPersonMemory.importFound",
+  "botsPersonMemory.importHint",
+  "botsPersonMemory.importNone",
+  "botsPersonMemory.importUse",
+  "botsPersonMemory.noMatch",
+  "botsPersonMemory.search",
+  "composer.attachments.showPastedText",
+  "elevatedInput.appliesNow",
+  "elevatedInput.approveCode",
+  "elevatedInput.approveTitle",
+  "elevatedInput.enrollBody",
+  "elevatedInput.enrollCancel",
+  "elevatedInput.enrollCode",
+  "elevatedInput.enrollConfirm",
+  "elevatedInput.enrollTitle",
+  "elevatedInput.enrollWaiting",
+  "elevatedInput.failed",
+  "elevatedInput.hint",
+  "elevatedInput.levels.administrator-approval",
+  "elevatedInput.levels.administrator-windows",
+  "elevatedInput.levels.security-prompts",
+  "elevatedInput.levels.standard",
+  "elevatedInput.needsApproval",
+  "elevatedInput.title",
+  "failedReply.continueAction",
+  "failedReply.continueMessage",
+  "importSession.handoff.sources.grok",
+  "artifactsLibrary.publishedKind.dashboard",
+  "botCostHistory.thisWeekEstimate",
+  "botCostHistory.tokensAllBots",
+  "botCostHistory.tokensCache",
+  "botCostHistory.tokensCost",
+  "botCostHistory.tokensExport",
+  "botCostHistory.tokensNone",
+  "botCostHistory.tokensNote",
+  "botCostHistory.tokensSection",
+  "botCostHistory.tokensTotals",
+  "botCostHistory.tokensUnavailable",
+  "botsCheckIns.eventChatModel",
+  "botsCheckIns.eventCheckedBy",
+  "botsCheckIns.eventHeldCondition",
+  "botsCheckIns.eventHeldLimit",
+  "botsCheckIns.eventOnlyIf",
+  "botsCheckIns.eventOnlyIfHint",
+  "botsCheckIns.eventTest",
+  "botsCheckIns.eventTestFailed",
+  "botsCheckIns.eventTestFilters",
+  "botsCheckIns.eventTestNone",
+  "botsCheckIns.eventTestSkip",
+  "botsCheckIns.eventTestWake",
+  "botsCheckIns.eventUnchecked",
+  "botsCheckIns.eventUseChatModel",
+  "botsPersonMemory.everyHint",
+  "botsPersonMemory.everyTitle",
+  "botsSettings.approvals",
+  "botsSettings.approvalsAllConnections",
+  "botsSettings.approvalsAllowed",
+  "botsSettings.approvalsAlways",
+  "botsSettings.approvalsAskFirst",
+  "botsSettings.approvalsConversation",
+  "botsSettings.approvalsDefaults",
+  "botsSettings.approvalsFailed",
+  "botsSettings.approvalsIncomplete",
+  "botsSettings.approvalsKindAllow",
+  "botsSettings.approvalsKindAllowHint",
+  "botsSettings.approvalsKindAsk",
+  "botsSettings.approvalsKindAskHint",
+  "botsSettings.approvalsKindDelete",
+  "botsSettings.approvalsKindOther",
+  "botsSettings.approvalsKindOtherHint",
+  "botsSettings.approvalsKindPost",
+  "botsSettings.approvalsKindSend",
+  "botsSettings.approvalsKindSignIn",
+  "botsSettings.approvalsKindSignInHint",
+  "botsSettings.approvalsNone",
+  "botsSettings.approvalsOpen",
+  "botsSettings.approvalsRuns",
+  "botsSettings.approvalsThisComputer",
+  "botsSettings.approvalsTurnOff",
+  "browserPush.allow",
+  "browserPush.blocked",
+  "browserPush.label",
+  "browserPush.off",
+  "browserPush.on",
+  "browserPush.title",
+  // Remote desktop gamepad passthrough (#694).
+  "gamepad.toggle",
 ];
 
 interface Node {
@@ -396,6 +583,10 @@ describe("Amble i18n overlay", () => {
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
         ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
+      // Sentence keys carry their own full stops, so they are dropped by name, not by path.
+      for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
+        delete comparable[sentence];
+      }
       expect(typeof lookup(bundle, "shareIn.title")).toBe("string");
       const hash = createHash("sha256")
         .update(JSON.stringify(sortKeys(comparable)))

@@ -4,7 +4,7 @@ import type { TFunction } from "i18next";
 import { ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronDown } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import type { AgentSkillCatalogDetail, AgentSkillCatalogItem } from "@getpaseo/protocol/messages";
 import { getProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SearchField } from "@/components/ui/search-field";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 import type { Theme } from "@/styles/theme";
@@ -306,7 +307,7 @@ function CatalogDetail(props: CatalogProps) {
         })}
       </Text>
       {props.editing ? (
-        <EditingTextInput
+        <FormTextInput
           key={`${detail.id}:${detail.revision}`}
           initialValue={props.draft}
           onChangeText={props.onDraft}

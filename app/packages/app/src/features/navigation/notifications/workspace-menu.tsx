@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
-import { Bell, BellOff } from "lucide-react-native";
+import Bell from "lucide-react-native/icons/bell";
+import BellOff from "lucide-react-native/icons/bell-off";
 import { Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {

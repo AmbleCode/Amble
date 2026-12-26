@@ -1,16 +1,14 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 import { afterEach, expect, test } from "vitest";
 import { createBotsProactivityRpc } from "./rpc.js";
 import { ProactivitySettingsStore } from "./settings.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 function setup() {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-proactivity-rpc-"));
+  const dir = createTempDirSync("amble-proactivity-rpc-", { cleanup: "manual" });
   dirs.push(dir);
   return createBotsProactivityRpc(new ProactivitySettingsStore(dir));
 }

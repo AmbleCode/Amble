@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Text, View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobilePanelsProvider } from "@/mobile-panels/provider";
@@ -57,7 +58,7 @@ describe("composer pills position", () => {
   it("floats the pills over the end of the list, or lays them out on top of it", () => {
     container = document.createElement("div");
     document.body.appendChild(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
 
     const bottom = render("bottom");
     const list = element("list");

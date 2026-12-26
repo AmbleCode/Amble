@@ -62,6 +62,15 @@ export const PrincipalSchema = z.object({
    * COMPAT(permissionsManage): added in v0.2.7. An older daemon drops the field.
    */
   permissionSetExplicit: z.literal(true).optional(),
+  /**
+   * Marks a stored Owner permission list as written after Remote Desktop viewing (`desktop.use`)
+   * and controlling (`desktop.control`) became separate grants. Absent on records from earlier
+   * versions, where `desktop.use` meant both, so startup projection keeps what those devices
+   * could do. An explicit edit or a new invitation sets it, and the list is then authoritative.
+   *
+   * COMPAT(desktopControl): added in v0.2.8. An older daemon drops the field.
+   */
+  desktopControlSplit: z.literal(true).optional(),
   // Account this principal was enrolled through, when it was. Optional so pairing
   // storage written by an older daemon still parses; a manually paired owner has
   // no account link and is never retired by an account switch.

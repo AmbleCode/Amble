@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsSlackAssociation } from "./slack-association";
@@ -160,7 +160,7 @@ test("Slack recovery survives refresh and remains available after its channel gr
   state.confirm.mockReset().mockResolvedValue(true);
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsSlackAssociation serverId="host" data={emptyDotsData()} dot={null} />),

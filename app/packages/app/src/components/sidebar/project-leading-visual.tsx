@@ -2,8 +2,9 @@
 import { ActivityIndicator, View, type ViewStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, ChevronRight, CircleAlert } from "lucide-react-native";
-import { ProjectIconView } from "@/components/project-icon-view";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import { archivedMarkStyles, archivedRowRecedes } from "@/components/archived-mark";
+import { projectIconInitial, ProjectIconView } from "@/components/project-icon-view";
 import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { densityIconBox, densityIconProps } from "@/styles/density";
 import type { Theme } from "@/styles/theme";
@@ -13,13 +14,13 @@ import {
   type ProjectStatusBadgeContent,
   type ProjectStatusBadgeDotBucket,
 } from "@/utils/project-status-badge-content";
-import { projectIconPlaceholderLabelFromDisplayName } from "@/utils/project-display-name";
 import { getStatusDotColor } from "@/utils/status-dot-color";
 import {
   STATUS_INDICATOR_ALERT_SIZE,
   STATUS_INDICATOR_FILLED_DOT_SIZE,
 } from "@/utils/status-indicator-geometry";
 import { StatusRing } from "@/components/status-ring";
+import { StatusWaitingRing } from "@/components/status-ring/waiting";
 import { getStatusRingOffset } from "@/components/status-ring/geometry";
 import type { SidebarSurfaceBackdrop } from "@/styles/surface-backdrop";
 
@@ -41,9 +42,6 @@ const STATUS_BADGE_OFFSET = -4;
 // The filled alert occupies the full badge shell so needs-input remains more prominent than
 // the passive status dots.
 const DensityProjectIconView = withUnistyles(ProjectIconView);
-const ThemedChevronDown = withUnistyles(ChevronDown);
-const ThemedChevronRight = withUnistyles(ChevronRight);
-const mutedChevronProps = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 const projectIconProps = densityIconProps("md", () => ({}));
 
 const ThemedActivityIndicator = withUnistyles(ActivityIndicator);
@@ -58,8 +56,8 @@ const needsInputColorMapping = (theme: Theme) => ({
 });
 
 /**
- * Leading slot of a sidebar project row: chevron on hover, archive spinner while removing,
- * otherwise the project icon carrying the project's aggregate workspace status.
+ * Leading slot of a sidebar project row: archive spinner while removing, otherwise the project
+ * icon carrying the project's aggregate workspace status.
  */
 export function ProjectLeadingVisual({
   displayName,
@@ -67,8 +65,6 @@ export function ProjectLeadingVisual({
   statusBucket,
   projectViewKey,
   backdrop,
-  chevron = null,
-  showChevron = false,
   isArchiving = false,
 }: {
   displayName: string;
@@ -78,18 +74,8 @@ export function ProjectLeadingVisual({
   projectViewKey: string;
   /** The row's current background, so the status badge can knock out of it. */
   backdrop: SidebarSurfaceBackdrop;
-  chevron?: "expand" | "collapse" | null;
-  showChevron?: boolean;
   isArchiving?: boolean;
 }) {
-  if (showChevron && chevron !== null) {
-    return (
-      <View style={styles.projectLeadingVisualSlot}>
-        <ProjectInlineChevron chevron={chevron} />
-      </View>
-    );
-  }
-
   if (isArchiving) {
     return (
       <View style={styles.projectLeadingVisualSlot} testID="project-status-indicator-archiving">
@@ -121,6 +107,7 @@ export function ProjectStatusIndicator({
   statusBucket,
   backdrop,
   loading = false,
+  archived = false,
   testID,
 }: {
   iconDataUri: string | null;
@@ -130,11 +117,11 @@ export function ProjectStatusIndicator({
   /** The row's current background, so the status badge can knock out of it. */
   backdrop: SidebarSurfaceBackdrop;
   loading?: boolean;
+  /** An archived workspace has no status: no badge, and the icon recedes with the row. */
+  archived?: boolean;
   testID?: string;
 }) {
-  const placeholderInitial = projectIconPlaceholderLabelFromDisplayName(displayName)
-    .charAt(0)
-    .toUpperCase();
+  const placeholderInitial = projectIconInitial(displayName);
   // A row that's still starting up and a row that's working are both "busy", and at this size
   // there's no room to draw the difference — so `loading` just resolves to the running bucket
   // and they share one badge.
@@ -152,12 +139,14 @@ export function ProjectStatusIndicator({
       }
     >
       <View style={styles.projectIconBox}>
-        <ProjectIcon
-          iconDataUri={iconDataUri}
-          placeholderInitial={placeholderInitial}
-          projectViewKey={projectViewKey}
-        />
-        {badgeContent === null || badgeBucket === null ? null : (
+        <View style={archived && archivedRowRecedes(backdrop) && archivedMarkStyles.receded}>
+          <ProjectIcon
+            iconDataUri={iconDataUri}
+            placeholderInitial={placeholderInitial}
+            projectViewKey={projectViewKey}
+          />
+        </View>
+        {archived || badgeContent === null || badgeBucket === null ? null : (
           <ProjectStatusBadge
             content={badgeContent}
             statusBucket={badgeBucket}
@@ -182,7 +171,7 @@ function ProjectStatusBadge({
   // Running skips the shell. The ring is wider than the 12pt shell and carries its own knockout,
   // so nesting it inside would clip it against the very thing that was meant to separate it from
   // the icon. It anchors to the same corner instead, growing around the centre the dot had.
-  if (content.kind === "dot" && content.bucket === "running") {
+  if (content.kind === "dot" && (content.bucket === "running" || content.bucket === "waiting")) {
     return (
       <View
         role="status"
@@ -190,7 +179,11 @@ function ProjectStatusBadge({
         style={styles.statusRingAnchor}
         testID="project-status-badge"
       >
-        <StatusRing backdrop={backdrop} />
+        {content.bucket === "waiting" ? (
+          <StatusWaitingRing backdrop={backdrop} />
+        ) : (
+          <StatusRing backdrop={backdrop} />
+        )}
       </View>
     );
   }
@@ -247,19 +240,9 @@ function ProjectIcon({
   );
 }
 
-function ProjectInlineChevron({ chevron }: { chevron: "expand" | "collapse" | null }) {
-  if (chevron === null) {
-    return null;
-  }
-  if (chevron === "collapse") {
-    return <ThemedChevronDown size={14} uniProps={mutedChevronProps} />;
-  }
-  return <ThemedChevronRight size={14} uniProps={mutedChevronProps} />;
-}
-
 function getStatusDotColorStyle(bucket: ProjectStatusBadgeDotBucket): ViewStyle {
   if (bucket === "failed") return styles.statusDotFailed;
-  if (bucket === "running") return styles.statusDotRunning;
+  if (bucket === "running" || bucket === "waiting") return styles.statusDotRunning;
   return styles.statusDotAttention;
 }
 

@@ -59,8 +59,8 @@ test("independent devices receive existing and new chats, and a tab close archiv
   const device = await browser.newContext({ storageState, viewport: { width: 900, height: 900 } });
   try {
     const other = await device.newPage();
-    await other.route(/:(6767)\b/, (route) => route.abort());
-    await other.routeWebSocket(/:(6767)\b/, (socket) => socket.close());
+    await other.route(/:(6767|6777)\b/, (route) => route.abort());
+    await other.routeWebSocket(/:(6767|6777)\b/, (socket) => socket.close());
     await other.goto(page.url());
     // A second browser loads the app from nothing before it can show any tab.
     await waitForWorkspaceTabsVisible(other);

@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   NativePreviewOpenedSchema,
@@ -22,11 +19,12 @@ import {
   type NativePreviewChannelAdapter,
   type NativePreviewLease,
 } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 function lease(): NativePreviewLease {
@@ -60,7 +58,7 @@ async function fixture(
   idleSettings?: ConstructorParameters<typeof PrivatePreviewHost>[0]["idleSettings"],
   remoteAccessTime?: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"],
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-native-host-"));
+  const home = await createTempDir("amble-native-host-", { cleanup: "manual" });
   homes.push(home);
   const target = { workspaceId: "workspace-1", scriptName: "app" };
   const pairings = new PairingSnapshot(home);

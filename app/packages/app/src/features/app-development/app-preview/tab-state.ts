@@ -11,7 +11,7 @@ export function usePreviewTabStateWriter() {
   latest.current = pane;
   return useCallback((update: (state: JsonValue | undefined) => JsonValue) => {
     const current = latest.current;
-    const key = buildWorkspaceTabPersistenceKey(current);
+    const key = buildWorkspaceTabPersistenceKey(current.workspace);
     const layout = key ? useWorkspaceLayoutStore.getState().layoutByWorkspace[key] : undefined;
     const tab =
       layout && collectAllTabs(layout.root).find((entry) => entry.tabId === current.tabId);

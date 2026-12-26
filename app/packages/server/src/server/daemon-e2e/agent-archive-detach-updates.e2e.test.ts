@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -6,6 +7,7 @@ import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-11-04T08:00:00.000Z";
 const UPDATED_AT = "2026-11-04T09:00:00.000Z";
@@ -26,7 +28,7 @@ test.each([false, true])(
     try {
       daemon = await createTestPaseoDaemon({
         paseoHomeRoot: fixture.paseoHomeRoot,
-        staticDir: fixture.staticDir,
+        workDir: fixture.workDir,
         cleanup: false,
       });
       const url = `ws://127.0.0.1:${daemon.port}/ws`;
@@ -75,7 +77,7 @@ test.each([false, true])(
       await observer?.close().catch(() => undefined);
       await actor?.close().catch(() => undefined);
       await daemon?.close().catch(() => undefined);
-      for (const target of fixture.cleanupPaths) rmSync(target, { recursive: true, force: true });
+      for (const target of fixture.cleanupPaths) removeTempDirSync(target);
     }
   },
 );
@@ -87,8 +89,8 @@ function seedFixture() {
   const parentCwd = path.join(root, "parent");
   const childCwd = path.join(root, "child");
   const paseoHomeRoot = path.join(root, "home");
-  const staticDir = path.join(root, "static");
-  mkdirSync(staticDir);
+  const workDir = path.join(root, "static");
+  mkdirSync(workDir);
   mkdirSync(parentCwd);
   mkdirSync(childCwd);
   const paseoHome = path.join(paseoHomeRoot, ".paseo");
@@ -154,7 +156,7 @@ function seedFixture() {
     path.join(agentsDir, "child-manual.json"),
     agent("child-manual", childCwd, "ws-child", { [PARENT_AGENT_ID_LABEL]: "parent" }),
   );
-  return { paseoHomeRoot, staticDir, cleanupPaths: [root] };
+  return { paseoHomeRoot, workDir, cleanupPaths: [root] };
 }
 
 function writeJson(filePath: string, value: unknown): void {

@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   readDaemonInstance: vi.fn(),
   readLocalCredentialForTarget: vi.fn(),
 }));
-vi.mock("@getpaseo/server/daemon-control", () => ({
+vi.mock("@getpaseo/server/daemon-files", () => ({
   ...mocks,
   isSameDaemonInstance: (
     a: { pid: number; startedAt: string },

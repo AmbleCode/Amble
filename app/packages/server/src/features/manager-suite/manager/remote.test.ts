@@ -1,4 +1,4 @@
-import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -44,6 +44,7 @@ import {
   sealManagerPeerExecutionPacket,
   type ManagerPeerExecutionReviewDispatch,
 } from "../manager-peer-execution/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const fixtures: Array<Awaited<ReturnType<typeof fixture>>> = [];
 function deferred<T>() {
@@ -64,7 +65,7 @@ interface Run {
 
 /** Real durable Manager stores and existing Queues; only the native provider boundary is a deterministic fixture. */
 async function fixture(targetPrincipalId = "human-B", sourcePrincipalId = "human-A") {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-manager-remote-"));
+  const directory = await createTempDir("amble-manager-remote-", { cleanup: "manual" });
   const runs: Run[] = [];
   const actors: Array<{
     hostId: string;
@@ -760,7 +761,7 @@ afterEach(async () => {
       !path.basename(f.directory).startsWith("amble-manager-remote-")
     )
       throw new Error("Invalid temporary target");
-    await rm(f.directory, { recursive: true, force: true });
+    await removeTempDir(f.directory);
   }
 });
 

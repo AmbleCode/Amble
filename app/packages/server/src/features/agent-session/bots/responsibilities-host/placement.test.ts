@@ -1,4 +1,4 @@
-import { mkdtemp, rm, mkdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -12,6 +12,7 @@ import {
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { createResponsibilityAuthority } from "./authority.js";
 import { fixture, target } from "./fixture.test-support.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 type Scope = "workspace" | "project";
 type Change = "archive" | "remove" | "replace";
@@ -24,7 +25,7 @@ function gate() {
 }
 async function placementFixture() {
   const f = fixture();
-  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-placement-"));
+  const home = await createTempDir("amble-bot-host-placement-", { cleanup: "manual" });
   const replacement = join(home, "replacement");
   await mkdir(replacement);
   let held: { entered: ReturnType<typeof gate>; write: ReturnType<typeof gate> } | undefined;
@@ -119,7 +120,7 @@ async function placementFixture() {
       !basename(home).startsWith("amble-bot-host-placement-")
     )
       throw new Error("Invalid placement fixture target");
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   const mutate = (scope: Scope, change: Change) => {
     if (scope === "workspace") {

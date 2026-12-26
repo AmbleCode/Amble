@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AddRemoteSshHostModal } from "@/hosts/add-host/internal/add-remote-ssh-host-modal";
 import { i18n } from "@/i18n/i18next";

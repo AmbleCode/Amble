@@ -1,5 +1,4 @@
-import { copyFileSync, mkdtempSync, mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, mkdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
@@ -11,10 +10,11 @@ import {
 } from "./windows-launch.js";
 import { execCommand } from "./spawn.js";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 function fixture() {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-windows-launch-"));
+  const root = createTempDirSync("amble-windows-launch-", { cleanup: "manual" });
   directories.push(root);
   const bin = path.join(root, "bin with spaces");
   mkdirSync(bin);
@@ -25,8 +25,7 @@ function nativeShim(target: string) {
   return `@ECHO off\nGOTO start\n:find_dp0\nSET dp0=%~dp0\nEXIT /b\n:start\nSETLOCAL\nCALL :find_dp0\n"%dp0%\\${target}"   %*\n`;
 }
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 describe.runIf(process.platform === "win32")("Windows executable selection", () => {

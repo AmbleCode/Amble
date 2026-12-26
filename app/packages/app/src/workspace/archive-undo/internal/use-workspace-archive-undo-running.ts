@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useSyncExternalStore } from "react";
 import {
   isWorkspaceArchiveUndoPending,
   isWorkspaceArchiveUndoRestoringAgent,
   subscribeWorkspaceArchiveIntents,
 } from "@/contexts/session-workspace-upserts";
+import type { WorkspaceRef } from "@/workspace/ref";
 
 /**
  * True while this client's undo of the workspace's archive is running on the host. Until it
@@ -26,14 +28,20 @@ export function useWorkspaceArchiveUndoRunning(input: {
  * in that workspace when archived (excluding agents that were already archived individually).
  */
 export function useWorkspaceArchiveUndoRestoringAgent(input: {
-  serverId: string;
-  workspaceId: string | null;
+  workspace: WorkspaceRef | null;
   agentId: string | null;
 }): boolean {
-  const { serverId, workspaceId, agentId } = input;
+  const { workspace, agentId } = input;
   const read = useCallback(
-    () => isWorkspaceArchiveUndoRestoringAgent({ serverId, workspaceId, agentId }),
-    [agentId, serverId, workspaceId],
+    () =>
+      workspace
+        ? isWorkspaceArchiveUndoRestoringAgent({
+            serverId: workspace.serverId,
+            workspaceId: workspace.workspaceId,
+            agentId,
+          })
+        : false,
+    [agentId, workspace],
   );
   return useSyncExternalStore(subscribeWorkspaceArchiveIntents, read, read);
 }

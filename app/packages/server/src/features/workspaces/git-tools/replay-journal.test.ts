@@ -1,16 +1,16 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { ReplayJournal } from "./replay-journal.js";
 import type { ValidatedReplayPlan } from "./replay-plans.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
-  await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((home) => removeTempDir(home)));
 });
 async function fixture() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-replay-journal-"));
+  const home = await createTempDir("amble-replay-journal-", { cleanup: "manual" });
   homes.push(home);
   const identity = {
     workspaceId: "workspace",

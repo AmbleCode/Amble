@@ -102,6 +102,14 @@ export function integrationCredentialPath(
   return path.join(paseoHome, "integrations", CREDENTIAL_FILES[provider]);
 }
 
+/** One single-token provider's file, for callers that need no other. */
+export function loadIntegrationCredential(
+  paseoHome: string,
+  provider: "github",
+): CredentialLoadResult<SlackCredentials> {
+  return readCredentialFile(paseoHome, provider, SlackCredentialsSchema);
+}
+
 export function loadIntegrationCredentials(paseoHome: string): IntegrationCredentials {
   return {
     slack: readCredentialFile(paseoHome, "slack", SlackCredentialsSchema),

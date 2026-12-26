@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, Text, View } from "react-native";
-import { Play } from "lucide-react-native";
+import Play from "lucide-react-native/icons/play";
 import { StyleSheet } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useHostFeature } from "@/runtime/host-features";
@@ -496,7 +496,7 @@ export function PreviewStartPanel(props: PreviewStartPanelProps) {
         {services.length === 0 ? (
           <EmptyPreviewActions
             compact={compact}
-            projectId={workspace?.projectId}
+            projectId={workspace?.projectId ?? undefined}
             openSettings={openSettings}
             onShowNative={props.onShowNative}
           />

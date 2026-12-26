@@ -155,16 +155,22 @@ export class ConnectedCliAgentService {
     }
   }
 
+  private async project(projectId: string | null | undefined) {
+    return projectId ? this.options.projectRegistry.get(projectId) : null;
+  }
+
   private async workspace(workspaceId: string) {
     const workspace = await this.options.workspaceRegistry.get(workspaceId);
-    const project = workspace ? await this.options.projectRegistry.get(workspace.projectId) : null;
-    if (!workspace || workspace.archivedAt || !project || project.archivedAt) {
+    // Connections are recorded against a project, so a workspace without one is not offered.
+    const projectId = workspace?.projectId;
+    const project = await this.project(projectId);
+    if (!workspace || workspace.archivedAt || !projectId || !project || project.archivedAt) {
       throw new ConnectedCliAgentError(
         "CLI_AGENT_WORKSPACE_UNAVAILABLE",
         "Choose an active workspace.",
       );
     }
-    return workspace;
+    return { ...workspace, projectId };
   }
 
   private async change<T>(action: () => Promise<T>): Promise<T> {
@@ -469,9 +475,7 @@ export class ConnectedCliAgentService {
     const entries = await Promise.all(
       records.map(async (record) => {
         const workspace = await this.options.workspaceRegistry.get(record.workspaceId);
-        const project = workspace
-          ? await this.options.projectRegistry.get(workspace.projectId)
-          : null;
+        const project = await this.project(workspace?.projectId);
         if (
           !workspace ||
           workspace.archivedAt ||

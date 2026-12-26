@@ -12,7 +12,7 @@ import {
 import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import { selectAgentModelProviderEntries } from "@/composer/agent-controls/utils";
 import { darkTheme } from "@/styles/theme";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import type { FormPreferences } from "@/create-agent-preferences/preferences";
 import { useAgentFormState } from "@/hooks/use-agent-form-state";
 import { useSessionStore } from "@/stores/session-store";
@@ -88,33 +88,6 @@ vi.mock("react-native-unistyles", async () => {
   }
 });
 
-// Draw the shipped controls for appearance checks instead of the global icon stubs.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const load = (name: string) =>
-    vi.importActual<{ default: React.ElementType }>(`lucide-react-native/icons/${name}`);
-  const [up, down, check, chevron, search, warning, plus, remove] = await Promise.all([
-    load("arrow-up"),
-    load("arrow-down"),
-    load("check"),
-    load("chevron-right"),
-    load("search"),
-    load("triangle-alert"),
-    load("plus"),
-    load("x"),
-  ]);
-  return {
-    ...original,
-    ArrowUp: up.default,
-    ArrowDown: down.default,
-    Check: check.default,
-    ChevronRight: chevron.default,
-    Search: search.default,
-    AlertTriangle: warning.default,
-    Plus: plus.default,
-    X: remove.default,
-  };
-});
 vi.mock("react-native-svg", async () => ({
   ...(await vi.importActual<object>("react-native-svg")),
   default: (props: Record<string, unknown>) => React.createElement("svg", props),
@@ -636,7 +609,7 @@ describe.each([
       ) => {
         await act(async () =>
           root.render(
-            <KeyboardActionDispatcherProvider>
+            <CoreRegistriesProvider>
               <CombinedModelSelector
                 providers={currentConnections}
                 autoKeyFailover={automatic}
@@ -646,7 +619,7 @@ describe.each([
                 isLoading={false}
                 onSelect={onSelect}
               />
-            </KeyboardActionDispatcherProvider>,
+            </CoreRegistriesProvider>,
           ),
         );
       };
@@ -1675,7 +1648,7 @@ function AutomaticDraftHarness({ onCreate }: { onCreate: (provider: string | nul
     [setKeyOrderFromUser],
   );
   return (
-    <KeyboardActionDispatcherProvider>
+    <CoreRegistriesProvider>
       <CombinedModelSelector
         providers={form.modelSelectorProviders}
         selectedProvider={form.selectedProvider ?? ""}
@@ -1696,7 +1669,7 @@ function AutomaticDraftHarness({ onCreate }: { onCreate: (provider: string | nul
       <button type="button" onClick={reorder}>
         Prioritize Skylight
       </button>
-    </KeyboardActionDispatcherProvider>
+    </CoreRegistriesProvider>
   );
 }
 
@@ -2040,7 +2013,7 @@ function AmbleRoutingPickerHarness({
     [],
   );
   return (
-    <KeyboardActionDispatcherProvider>
+    <CoreRegistriesProvider>
       {inline ? (
         <InlineModelBrowserSwitcher
           rows={form.modelSelectorProviders}
@@ -2068,7 +2041,7 @@ function AmbleRoutingPickerHarness({
           providers: form.modelSelectorProviders.map((provider) => provider.id),
         })}
       </output>
-    </KeyboardActionDispatcherProvider>
+    </CoreRegistriesProvider>
   );
 }
 

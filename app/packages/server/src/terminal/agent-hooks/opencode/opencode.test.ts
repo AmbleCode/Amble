@@ -1,5 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { addAbortSignal, PassThrough, Readable } from "node:stream";
 import { finished } from "node:stream/promises";
@@ -13,18 +13,19 @@ import {
 } from "../agent-hook-installer.js";
 import { opencodeAgentHookProvider } from "./opencode.js";
 import { OPENCODE_PLUGIN_SOURCE } from "./opencode-plugin.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const temporaryDirs: string[] = [];
 
 afterEach(() => {
   while (temporaryDirs.length > 0) {
     const dir = temporaryDirs.pop();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    if (dir) removeTempDirSync(dir);
   }
 });
 
 function createTempDir(prefix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), prefix));
+  const dir = createTempDirSync(prefix, { cleanup: "manual" });
   temporaryDirs.push(dir);
   return dir;
 }

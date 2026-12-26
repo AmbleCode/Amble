@@ -41,6 +41,8 @@ function placement(overrides: Partial<SidebarWorkspacePlacement>): SidebarWorksp
 function entry(overrides: Partial<SidebarWorkspaceEntry>): SidebarWorkspaceEntry {
   return {
     ...placement({}),
+    createdAt: null,
+    lastUserMessageAt: null,
     workspaceDirectory: "/tmp/lyre",
     workspaceDirectoryLabel: "lyre",
     title: null,
@@ -54,6 +56,8 @@ function entry(overrides: Partial<SidebarWorkspaceEntry>): SidebarWorkspaceEntry
     hasRunningScripts: false,
     statusBucket: "done",
     statusEnteredAt: null,
+    waitingOn: 0,
+    heartbeatCount: 0,
     ...overrides,
   };
 }

@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { createServer } from "node:http";
 import { afterEach, expect, test, vi } from "vitest";
 import { startNearbyClient } from "@getpaseo/relay/nearby-pairing";
@@ -20,6 +17,7 @@ import {
 import { RemoteAccess } from "./access.js";
 import { NearbyOwnerPairing } from "./nearby-pairing.js";
 import { nearbyHttp } from "./nearby-http.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const offer = {
@@ -31,10 +29,10 @@ const offer = {
 afterEach(() => {
   vi.restoreAllMocks();
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-nearby-code-"));
+  const home = createTempDirSync("amble-nearby-code-", { cleanup: "manual" });
   homes.push(home);
   const access = new RemoteAccess(new PairingSnapshot(home), () => {});
   return { access, pairing: new NearbyOwnerPairing(access) };

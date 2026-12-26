@@ -143,6 +143,13 @@ function agentStatus(agent: Agent, hasPending: boolean, working: boolean): Watch
   return "idle";
 }
 
+function workspaceProjectLabel(workspace: {
+  projectCustomName?: string | null;
+  projectDisplayName: string | null;
+}): string {
+  return workspace.projectCustomName || workspace.projectDisplayName || "";
+}
+
 /** Only live, host-filtered development sessions can contribute watch data. */
 export function readPhoneWatchTargets(source: PhoneWatchSource): WatchTarget[] {
   const result: WatchTarget[] = [];
@@ -169,7 +176,7 @@ export function readPhoneWatchTargets(source: PhoneWatchSource): WatchTarget[] {
         identity: JSON.stringify([connection.identity, workspace.id, workspace.projectId]),
         title: agent.title?.trim() || "Untitled agent",
         computer: host.label,
-        project: workspace.projectCustomName || workspace.projectDisplayName,
+        project: workspaceProjectLabel(workspace),
         status: agentStatus(agent, pending.length > 0, source.isWorking(host.serverId, agent)),
         latestReply: latestReply?.kind === "assistant_message" ? latestReply.text : "",
         updatedAt: agent.lastActivityAt.getTime(),

@@ -1,8 +1,8 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile, readdir, rename } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile, readdir, rename } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
 import { VideoThumbnailCache, type VideoThumbnailRequest } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a7uoAAAAASUVORK5CYII=",
@@ -10,10 +10,10 @@ const png = Buffer.from(
 );
 const directories: string[] = [];
 afterEach(async () => {
-  for (const dir of directories.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of directories.splice(0)) await removeTempDir(dir);
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "amble-video-thumbnail-"));
+  const root = await createTempDir("amble-video-thumbnail-", { cleanup: "manual" });
   directories.push(root);
   await writeFile(join(root, "clip.mp4"), "video bytes");
   const directory = join(root, "cache");

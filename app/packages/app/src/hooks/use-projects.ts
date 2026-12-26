@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import equal from "fast-deep-equal";
 import { useStoreWithEqualityFn } from "zustand/traditional";
@@ -12,7 +13,12 @@ import {
   type ProjectDescriptor,
   type WorkspaceDescriptor,
 } from "@/stores/session-store";
-import { buildProjects, type ProjectHost, type ProjectSummary } from "@/utils/projects";
+import {
+  buildProjects,
+  type ProjectHost,
+  type ProjectSummary,
+  type UnownedWorkspaceEntry,
+} from "@/utils/projects";
 
 export interface ProjectHostError {
   serverId: string;
@@ -37,6 +43,7 @@ export interface ProjectHostRuntimeState {
 
 export interface DerivedProjectsResult {
   projects: ProjectSummary[];
+  unownedWorkspaces: UnownedWorkspaceEntry[];
   hostErrors: ProjectHostError[];
   isLoading: boolean;
   isFetching: boolean;
@@ -44,6 +51,7 @@ export interface DerivedProjectsResult {
 
 export interface UseProjectsResult {
   projects: ProjectSummary[];
+  unownedWorkspaces: UnownedWorkspaceEntry[];
   hostErrors: ProjectHostError[];
   isLoading: boolean;
   isFetching: boolean;

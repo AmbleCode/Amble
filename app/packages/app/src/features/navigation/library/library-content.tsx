@@ -1,18 +1,16 @@
 import { useCallback, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import {
-  Activity,
-  CheckCircle2,
-  Circle,
-  CircleAlert,
-  CircleDashed,
-  FolderOpen,
-  Monitor,
-  Play,
-  Plug,
-  Smartphone,
-} from "lucide-react-native";
+import Activity from "lucide-react-native/icons/activity";
+import CheckCircle2 from "lucide-react-native/icons/circle-check";
+import Circle from "lucide-react-native/icons/circle";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleDashed from "lucide-react-native/icons/circle-dashed";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import Monitor from "lucide-react-native/icons/monitor";
+import Play from "lucide-react-native/icons/play";
+import Plug from "lucide-react-native/icons/plug";
+import Smartphone from "lucide-react-native/icons/smartphone";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

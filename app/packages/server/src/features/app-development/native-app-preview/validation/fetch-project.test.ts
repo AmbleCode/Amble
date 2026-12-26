@@ -1,5 +1,4 @@
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -13,14 +12,15 @@ import {
   harnessChildEnvironment,
   scrubProcessEnvironment,
 } from "./harness-env.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const SHA = "d".repeat(40);
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function temporaryRoot(): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "validation-fetch-"));
+  const root = await createTempDir("validation-fetch-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }

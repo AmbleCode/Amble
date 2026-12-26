@@ -7,7 +7,7 @@ import { SettingsCard, SettingsRow } from "./index";
 import { Button } from "@/components/ui/button";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { SPACING } from "@/styles/theme";
-import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { CONTROL_HEIGHTS, resolveLayoutValue } from "@/components/ui/control-geometry";
 
 const fixture = vi.hoisted(() => ({
   compact: true,
@@ -200,9 +200,12 @@ test.each([
     const label = rowElement.firstElementChild!.getBoundingClientRect();
     const outer = viewport.getBoundingClientRect();
     const hit = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2);
+    const controlHeight = resolveLayoutValue(CONTROL_HEIGHTS.md, {
+      compactLayout: fixture.compact,
+    });
     return (
-      a.width >= CONTROL_HEIGHTS.md[fixture.compact ? "xs" : "md"] &&
-      a.height >= CONTROL_HEIGHTS.md[fixture.compact ? "xs" : "md"] - 1 &&
+      a.width >= controlHeight &&
+      a.height >= controlHeight - 1 &&
       a.left >= c.left + SPACING[4] - 1 &&
       a.right <= c.right - SPACING[4] + 1 &&
       a.top >= row.top + SPACING[4] - 1 &&

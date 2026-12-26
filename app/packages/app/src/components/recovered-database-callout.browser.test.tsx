@@ -6,8 +6,6 @@ import { i18n } from "@/i18n/i18next";
 
 void i18n;
 
-// The global native-icon stub is empty; render the matching web glyphs.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {

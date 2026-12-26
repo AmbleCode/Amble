@@ -1,5 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { existsSync, mkdirSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AgentTimelineItem } from "../../../server/agent/agent-sdk-types.js";
@@ -8,6 +7,7 @@ import { openDaemonDatabase, type DaemonDatabase } from "../../../server/databas
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ChatArtifactsService, type ArtifactChat } from "./service.js";
 import { ChatArtifactStore, chatArtifactsSchema } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const AGENT = "agent-1";
 const START = Date.parse("2026-12-01T10:00:00.000Z");
@@ -17,7 +17,7 @@ const databases: DaemonDatabase[] = [];
 
 afterEach(() => {
   for (const database of databases.splice(0)) database.close();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 const write = (filePath: string): AgentTimelineItem => ({
@@ -30,7 +30,7 @@ const write = (filePath: string): AgentTimelineItem => ({
 });
 
 async function setup() {
-  const root = mkdtempSync(path.join(os.tmpdir(), "chat-artifacts-deletion-"));
+  const root = createTempDirSync("chat-artifacts-deletion-", { cleanup: "manual" });
   roots.push(root);
   const home = path.join(root, "home");
   const cwd = path.join(root, "project");
@@ -85,7 +85,7 @@ describe("chat artifact deletion safety", () => {
     expect(existsSync(copyPath)).toBe(true);
 
     // The host's copy is also deleted: listing still works and reports the item as missing.
-    rmSync(path.join(h.home, "chat-artifacts"), { recursive: true, force: true });
+    removeTempDirSync(path.join(h.home, "chat-artifacts"));
     rmSync(copyPath, { force: true });
     const missing = await h.service.list(AGENT);
     expect(missing.artifacts[0]).toMatchObject({

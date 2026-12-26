@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import { MoreVertical, Pin, PinOff } from "lucide-react-native";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Pin from "lucide-react-native/icons/pin";
+import PinOff from "lucide-react-native/icons/pin-off";
 import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

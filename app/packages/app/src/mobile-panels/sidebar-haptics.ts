@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import * as Haptics from "expo-haptics";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePanelStore } from "@/stores/panel-store";
 
 /**
@@ -9,18 +10,16 @@ import { usePanelStore } from "@/stores/panel-store";
  * that arrives with a new layout (launch, rotation, widening, Settings cover) is not a sidebar move.
  */
 export function useSidebarHaptics(enabled: boolean): void {
+  const isCompact = useIsCompactFormFactor();
   useEffect(() => {
     // iOS only: the same call on Android is a 50 ms vibrator buzz rather than a tick.
-    if (!enabled || Platform.OS !== "ios") return;
+    if (!enabled || !isCompact || Platform.OS !== "ios") return;
+    // The subscription restarts with the layout, so a layout change is never counted as a move.
     return usePanelStore.subscribe((state, previous) => {
-      const { layout } = state;
-      if (layout !== previous.layout || !layout.isCompact || layout.leftSidebar !== "overlay") {
-        return;
-      }
       const isOpen = state.mobilePanel.target === "agent-list";
       if (isOpen !== (previous.mobilePanel.target === "agent-list")) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       }
     });
-  }, [enabled]);
+  }, [enabled, isCompact]);
 }

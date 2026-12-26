@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import * as os from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -12,6 +11,7 @@ import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { claudeProjectDirSync } from "./project-dir.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 /**
  * Replay coverage for provider subagents rebuilt from a persisted session.
@@ -275,7 +275,7 @@ describe("ClaudeAgentSession persisted subagent replay", () => {
   }
 
   beforeEach(() => {
-    tempRoot = mkdtempSync(path.join(os.tmpdir(), "claude-subagent-replay-"));
+    tempRoot = createTempDirSync("claude-subagent-replay-", { cleanup: "manual" });
     cwd = path.join(tempRoot, "repo");
     configDir = path.join(tempRoot, "claude-config");
     mkdirSync(cwd, { recursive: true });
@@ -284,7 +284,7 @@ describe("ClaudeAgentSession persisted subagent replay", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    rmSync(tempRoot, { recursive: true, force: true });
+    removeTempDirSync(tempRoot);
   });
 
   test.each(["system", "user", "queue-operation"] as const)(
@@ -1268,7 +1268,7 @@ describe("ClaudeAgentSession persisted subagent replay", () => {
   ])(
     "opens $label with all history under a 256 MB heap",
     ({ mode, generate, expected }) => {
-      const root = mkdtempSync(path.join(os.tmpdir(), "claude-replay-"));
+      const root = createTempDirSync("claude-replay-", { cleanup: "manual" });
       try {
         generate(root);
         const worker = spawnSync(
@@ -1292,7 +1292,7 @@ describe("ClaudeAgentSession persisted subagent replay", () => {
         expect(result).toMatchObject(expected);
         console.log("Claude replay memory:", result);
       } finally {
-        rmSync(root, { recursive: true, force: true });
+        removeTempDirSync(root);
       }
     },
     150_000,

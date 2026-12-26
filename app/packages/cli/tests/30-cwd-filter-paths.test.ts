@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * CWD Filter Path Tests
@@ -28,6 +29,14 @@ console.log("=== CWD Filter Path Tests ===\n");
   assert.equal(shortenHomePath(home, home), "~");
   assert.equal(shortenHomePath(join(home, "repo"), home), `~${sep}repo`);
   assert.equal(shortenHomePath(join(home, "repo"), home + sep), `~${sep}repo`);
+}
+
+{
+  const sibling = "/home/user/project\\archive";
+  assert.equal(isSameOrDescendantPath("/home/user/project", sibling), false);
+  assert.equal(isSameOrDescendantPath(sibling, "/home/user/project/archive"), false);
+  assert.equal(isSameOrDescendantPath(sibling, sibling + "/src"), true);
+  assert.equal(isSameOrDescendantPath("//server/share", "\\\\server\\share\\src"), true);
 }
 
 // Test 1: Unix exact match

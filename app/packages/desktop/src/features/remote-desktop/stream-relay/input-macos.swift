@@ -304,6 +304,49 @@ func mouse(_ value: [String: Any]) {
   event.post(tap: .cghidEventTap)
 }
 
+/**
+ * Relative (captured) mouse: moves the pointer by a delta from where it is now, clamped to this
+ * session's screen, and fills the event's delta fields so apps that read raw movement see it.
+ * A button change carries no movement. Uses CGEvent only: a nil-source event reports the pointer.
+ */
+func mouseRelative(_ value: [String: Any]) {
+  guard let id = string(value["sessionId"]), let rect = screens[id],
+    let dx = number(value["dx"]), let dy = number(value["dy"]),
+    dx >= -2048, dx <= 2048, dy >= -2048, dy <= 2048,
+    rect.width > 0, rect.height > 0 else { return }
+  let action = string(value["action"]) ?? "move"
+  let held = ["left", "right", "middle"].first { (heldButtons[$0] ?? []).contains(id) }
+  let button = string(value["button"]) ?? held ?? "left"
+  let cgButton: CGMouseButton = button == "right" ? .right : button == "middle" ? .center : .left
+  let down = action == "down"
+  let up = action == "up"
+  let current = CGEvent(source: nil)?.location ?? CGPoint(x: rect.x, y: rect.y)
+  let point = CGPoint(x: min(max(current.x + dx, rect.x), rect.x + rect.width - 1),
+                      y: min(max(current.y + dy, rect.y), rect.y + rect.height - 1))
+  lastPoints[button] = point
+  let owns = (heldButtons[button] ?? []).contains(id)
+  var post = true
+  if down { post = holdButton(button, id: id, down: true) }
+  else if up { post = holdButton(button, id: id, down: false) }
+  guard post else { return }
+  let dragging = !down && !up && owns
+  let type: CGEventType
+  if cgButton == .right {
+    type = down ? .rightMouseDown : up ? .rightMouseUp : dragging ? .rightMouseDragged : .mouseMoved
+  } else if cgButton == .center {
+    type = down ? .otherMouseDown : up ? .otherMouseUp : dragging ? .otherMouseDragged : .mouseMoved
+  } else {
+    type = down ? .leftMouseDown : up ? .leftMouseUp : dragging ? .leftMouseDragged : .mouseMoved
+  }
+  guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton) else { return }
+  if down || up || dragging {
+    event.setIntegerValueField(.mouseEventClickState, value: clickState(button, point, down: down))
+  }
+  event.setIntegerValueField(.mouseEventDeltaX, value: Int64(dx))
+  event.setIntegerValueField(.mouseEventDeltaY, value: Int64(dy))
+  event.post(tap: .cghidEventTap)
+}
+
 /** Text belongs to a bound session too; an unbound one inserts nothing. */
 func textForBoundSession(_ value: [String: Any]) {
   let id = string(value["sessionId"]) ?? ""
@@ -367,6 +410,7 @@ while let line = readLine() {
     else if kind == "key" { key(value) }
     else if kind == "text" { textForBoundSession(value) }
     else if kind == "mouse" { mouse(value) }
+    else if kind == "mouse-relative" { mouseRelative(value) }
     else if kind == "wheel", let dx = number(value["dx"]), let dy = number(value["dy"]) {
       CGEvent(scrollWheelEvent2Source: source, units: .line, wheelCount: 2,
               wheel1: Int32(max(-4, min(4, dy))),

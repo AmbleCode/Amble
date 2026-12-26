@@ -1,12 +1,17 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { constants, type Stats } from "node:fs";
-import { open, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
+import { lstat, open, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import pLimit from "p-limit";
 import { withTimeout } from "./promise-timeout.js";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
-import { resolveProjectConfigFilePath as resolvePaseoConfigPath } from "../features/knowledge-and-memory/project-config-files/index.js";
+import {
+  PROJECT_CONFIG_FILE_NAMES,
+  resolveProjectConfigFilePath as resolvePaseoConfigPath,
+} from "../features/knowledge-and-memory/project-config-files/index.js";
+import type { FileVersion } from "@getpaseo/protocol/messages";
 import {
   PaseoConfigRawSchema,
   PaseoConfigSchema,
@@ -43,36 +48,96 @@ export interface WritePaseoConfigForEditInput {
 
 export { resolvePaseoConfigPath };
 
+export interface ProjectConfigFileObserver {
+  subscribe(
+    input: { cwd: string; path: string },
+    listener: (version: FileVersion) => void,
+  ): Promise<{ initial: FileVersion; unsubscribe: () => void }>;
+}
+
+export interface ProjectConfigStoreLogger {
+  warn(obj: Record<string, unknown>, msg: string): void;
+}
+
+export interface ProjectConfigStoreOptions {
+  fileObserver: ProjectConfigFileObserver;
+  logger?: ProjectConfigStoreLogger;
+}
+
+export interface ObserveProjectConfigOptions {
+  repoRoot: string;
+  onChange: () => void;
+}
+
 function revision(stats: Stats): PaseoConfigRevision {
   return { mtimeMs: stats.mtimeMs, size: stats.size };
 }
 
-async function inspect(repoRoot: string): Promise<Stats | null> {
+interface InspectedConfigPath {
+  stats: Stats | null;
+  isSymlink: boolean;
+}
+
+async function inspect(repoRoot: string): Promise<InspectedConfigPath> {
+  const configPath = resolvePaseoConfigPath(repoRoot);
+  let linkStats: Stats;
   try {
-    return await stat(resolvePaseoConfigPath(repoRoot));
+    linkStats = await lstat(configPath);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return { stats: null, isSymlink: false };
+    }
+    throw error;
+  }
+  if (!linkStats.isSymbolicLink()) {
+    return { stats: linkStats, isSymlink: false };
+  }
+  try {
+    return { stats: await stat(configPath), isSymlink: true };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return { stats: null, isSymlink: true };
+    }
     throw error;
   }
 }
 
 export async function statPaseoConfigPath(repoRoot: string): Promise<PaseoConfigRevision | null> {
-  const stats = await inspect(repoRoot);
+  const { stats } = await inspect(repoRoot);
   return stats ? revision(stats) : null;
 }
 
+function isAdmissible(stats: Stats): boolean {
+  return stats.isFile() && stats.size <= MAX_PASEO_CONFIG_BYTES;
+}
+
+function createAdmissionError(configPath: string): Error {
+  return new Error(
+    `${basename(configPath)} must be a regular file of at most ${MAX_PASEO_CONFIG_BYTES} bytes`,
+  );
+}
+
 function admit(stats: Stats, configPath: string): void {
-  if (!stats.isFile() || stats.size > MAX_PASEO_CONFIG_BYTES) {
-    throw new Error(
-      `${basename(configPath)} must be a regular file of at most ${MAX_PASEO_CONFIG_BYTES} bytes`,
-    );
+  if (!isAdmissible(stats)) {
+    throw createAdmissionError(configPath);
   }
 }
 
-function fingerprint(stats: Stats | null): string {
-  return stats
+class RetryableConfigReadError extends Error {}
+
+function fingerprint(options: { stats: Stats | null; isSymlink?: boolean }): string {
+  const { stats, isSymlink = false } = options;
+  const base = stats
     ? `${stats.dev}:${stats.ino}:${stats.size}:${stats.mtimeMs}:${stats.ctimeMs}`
     : "missing";
+  return isSymlink ? `symlink:${base}` : base;
+}
+
+function errorSummary(error: unknown): string {
+  if (error instanceof Error) {
+    return `${error.name}:${error.message}`;
+  }
+  return String(error);
 }
 
 // The record schema validates every script synchronously. Validate bounded groups
@@ -112,26 +177,154 @@ async function validateConfig(json: unknown): Promise<{
 
 interface Snapshot {
   fingerprint: string;
+  isSymlink: boolean;
   edit: ReadPaseoConfigForEditResult;
   runtime: ReadPaseoConfigResult;
+}
+
+interface WatchedRoot {
+  status: "starting" | "ready" | "failed";
+  listeners: Set<() => void>;
+  unsubscribe: (() => void) | null;
+  released: boolean;
+  reloadNeeded: boolean;
+  reloadRunning: boolean;
+}
+
+function snapshotsEffectivelyEqual(options: { previous: Snapshot; next: Snapshot }): boolean {
+  const { previous, next } = options;
+  if (previous === next) return true;
+  if (previous.runtime.ok !== next.runtime.ok) return false;
+  if (previous.edit.ok !== next.edit.ok) return false;
+  if (previous.runtime.ok && next.runtime.ok) {
+    return isDeepStrictEqual(previous.runtime.config, next.runtime.config);
+  }
+  if (!previous.runtime.ok && !next.runtime.ok) {
+    return errorSummary(previous.runtime.error) === errorSummary(next.runtime.error);
+  }
+  return false;
 }
 
 // How long a caller waits for the filesystem, including time queued behind other roots.
 const READ_BUDGET_MS = 5_000;
 // Above the roots a busy daemon lists: a listing that visits more roots than this evicts the next one it needs.
 const MAX_SNAPSHOTS = 1_024;
+const MAX_WATCH_RELOAD_RETRIES = 2;
 const UNAVAILABLE = Symbol("project config unavailable");
 
-/** Owns config admission, snapshots and daemon read/modify/write ordering for every consumer. */
-class ProjectConfigOwner {
+/**
+ * Daemon-scoped owner of `paseo.json` admission, cached snapshots, ref-counted file observation,
+ * and serialized read/modify/write ordering for every consumer.
+ */
+export class ProjectConfigStore {
   // A stalled mount retains its slot until the OS returns; never consume the whole fs pool.
   private readonly filesystemOperations = pLimit(2);
+  private readonly fileObserver: ProjectConfigFileObserver;
+  private readonly logger: ProjectConfigStoreLogger | null;
   private readonly pendingAliases = new Map<string, Promise<string>>();
   private readonly snapshots = new Map<string, Snapshot>();
+  private readonly watches = new Map<string, WatchedRoot>();
+  private readonly changeListeners = new Set<(repoRoot: string) => void>();
   private readonly pending = new Map<
     string,
-    { kind: "read" | "write"; promise: Promise<unknown> }
+    { kind: "read" | "reload" | "write"; promise: Promise<unknown> }
   >();
+  private disposed = false;
+
+  constructor(options: ProjectConfigStoreOptions) {
+    this.fileObserver = options.fileObserver;
+    this.logger = options.logger ?? null;
+  }
+
+  /**
+   * Ref-counted watch for `paseo.json` at `repoRoot`. Attaches the file watch before initial
+   * verification so external creates, edits, and deletes cannot race; fires `onChange` only when
+   * the parsed snapshot actually changes.
+   */
+  observe(options: ObserveProjectConfigOptions): () => void {
+    if (this.disposed) {
+      return () => {};
+    }
+    const { repoRoot, onChange } = options;
+    const root = resolve(repoRoot);
+    let entry = this.watches.get(root);
+    if (!entry) {
+      entry = {
+        status: "starting",
+        listeners: new Set([onChange]),
+        unsubscribe: null,
+        released: false,
+        reloadNeeded: false,
+        reloadRunning: false,
+      };
+      this.watches.set(root, entry);
+      void this.startWatch({ root, entry });
+    } else {
+      entry.listeners.add(onChange);
+    }
+
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      if (this.watches.get(root) !== entry) return;
+      entry.listeners.delete(onChange);
+      if (entry.listeners.size === 0) {
+        this.releaseWatch({ root, entry });
+      }
+    };
+  }
+
+  /**
+   * Passive daemon-wide listener notified whenever any observed or edited `paseo.json`
+   * snapshot changes, without installing additional filesystem watches.
+   */
+  onChanged(listener: (repoRoot: string) => void): () => void {
+    if (this.disposed) {
+      return () => {};
+    }
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  /**
+   * Hot projection read (fetch_workspaces, workspace_update, script_status_update): returns the
+   * in-memory snapshot with 0 disk syscalls while `repoRoot` is actively watched; falls back to
+   * a bounded disk check when unwatched, cold, or if watch setup failed.
+   */
+  async readForProjection(repoRoot: string): Promise<ReadPaseoConfigResult> {
+    const root = resolve(repoRoot);
+    const watch = this.watches.get(root);
+    if (watch?.status === "ready") {
+      const cached = this.snapshots.get(root);
+      if (cached && !cached.isSymlink) {
+        return cached.runtime;
+      }
+    }
+    try {
+      return (await this.readOrLastKnown(root)).runtime;
+    } catch (error) {
+      return { ok: false, configPath: resolvePaseoConfigPath(root), error };
+    }
+  }
+
+  async read(repoRoot: string): Promise<ReadPaseoConfigResult> {
+    try {
+      return (await this.readFresh(repoRoot)).runtime;
+    } catch (error) {
+      return { ok: false, configPath: resolvePaseoConfigPath(repoRoot), error };
+    }
+  }
+
+  async readForEdit(repoRoot: string): Promise<ReadPaseoConfigForEditResult> {
+    try {
+      return (await this.readFresh(repoRoot)).edit;
+    } catch {
+      return { ok: false, error: { code: "invalid_project_config" } };
+    }
+  }
 
   async resolveRoot(repoRoot: string, activeRoots: Set<string>): Promise<string | null> {
     const root = resolve(repoRoot);
@@ -151,11 +344,195 @@ class ProjectConfigOwner {
     }
   }
 
-  private async serialized<T>(
-    root: string,
-    kind: "read" | "write",
-    operation: () => Promise<T>,
-  ): Promise<T> {
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const [root, entry] of Array.from(this.watches.entries())) {
+      this.releaseWatch({ root, entry });
+    }
+    this.watches.clear();
+    this.changeListeners.clear();
+  }
+
+  private releaseWatch(options: { root: string; entry: WatchedRoot }): void {
+    const { root, entry } = options;
+    entry.released = true;
+    entry.listeners.clear();
+    if (this.watches.get(root) === entry) {
+      this.watches.delete(root);
+    }
+    const unsubscribe = entry.unsubscribe;
+    entry.unsubscribe = null;
+    unsubscribe?.();
+  }
+
+  private async startWatch(options: { root: string; entry: WatchedRoot }): Promise<void> {
+    const { root, entry } = options;
+    const listener = () => {
+      if (entry.released || this.disposed || this.watches.get(root) !== entry) return;
+      this.triggerWatchReload({ root, entry });
+    };
+    // Every accepted config name is watched: creating a higher-precedence file changes the config.
+    const settled = await Promise.allSettled(
+      PROJECT_CONFIG_FILE_NAMES.map((name) =>
+        this.fileObserver.subscribe({ cwd: root, path: name }, listener),
+      ),
+    );
+    const unsubscribes = settled.flatMap((result) =>
+      result.status === "fulfilled" ? [result.value.unsubscribe] : [],
+    );
+    const unsubscribeAll = () => {
+      for (const unsubscribe of unsubscribes) unsubscribe();
+    };
+    const failure = settled.find((result) => result.status === "rejected");
+    if (failure) {
+      unsubscribeAll();
+      if (!entry.released && !this.disposed && this.watches.get(root) === entry) {
+        entry.status = "failed";
+        this.logger?.warn({ err: failure.reason, cwd: root }, "Failed to observe project config");
+      }
+      return;
+    }
+
+    if (entry.released || this.disposed || this.watches.get(root) !== entry) {
+      unsubscribeAll();
+      return;
+    }
+
+    entry.unsubscribe = unsubscribeAll;
+    await this.reloadWatchedRoot({ root, entry });
+
+    if (
+      !entry.released &&
+      !this.disposed &&
+      this.watches.get(root) === entry &&
+      entry.reloadNeeded
+    ) {
+      this.triggerWatchReload({ root, entry });
+    }
+  }
+
+  private triggerWatchReload(options: { root: string; entry: WatchedRoot }): void {
+    const { root, entry } = options;
+    entry.reloadNeeded = true;
+    if (entry.reloadRunning) return;
+    entry.reloadRunning = true;
+    void this.drainWatchReloads({ root, entry });
+  }
+
+  private async drainWatchReloads(options: { root: string; entry: WatchedRoot }): Promise<void> {
+    const { root, entry } = options;
+    try {
+      while (
+        entry.reloadNeeded &&
+        !entry.released &&
+        !this.disposed &&
+        this.watches.get(root) === entry
+      ) {
+        entry.reloadNeeded = false;
+        await this.reloadWatchedRoot({ root, entry });
+      }
+    } finally {
+      entry.reloadRunning = false;
+      if (
+        entry.reloadNeeded &&
+        !entry.released &&
+        !this.disposed &&
+        this.watches.get(root) === entry
+      ) {
+        this.triggerWatchReload({ root, entry });
+      }
+    }
+  }
+
+  private async reloadWatchedRoot(options: { root: string; entry: WatchedRoot }): Promise<void> {
+    const { root, entry } = options;
+    for (let attempt = 0; attempt <= MAX_WATCH_RELOAD_RETRIES; attempt += 1) {
+      if (entry.released || this.disposed || this.watches.get(root) !== entry) {
+        return;
+      }
+      try {
+        const checked = await this.check({ root, kind: "reload" });
+        if (checked === UNAVAILABLE) {
+          this.demoteWatchAfterFailedReload({ root, entry, notifyExisting: false });
+        } else {
+          this.updateWatchReadiness({ root, snapshot: checked });
+        }
+        return;
+      } catch (error) {
+        if (error instanceof RetryableConfigReadError && attempt < MAX_WATCH_RELOAD_RETRIES) {
+          continue;
+        }
+        this.logger?.warn({ err: error, cwd: root }, "Failed to reload watched paseo.json");
+        this.demoteWatchAfterFailedReload({ root, entry, notifyExisting: true });
+        return;
+      }
+    }
+  }
+
+  private demoteWatchAfterFailedReload(options: {
+    root: string;
+    entry: WatchedRoot;
+    notifyExisting: boolean;
+  }): void {
+    const { root, entry, notifyExisting } = options;
+    if (entry.released || this.disposed || this.watches.get(root) !== entry) {
+      return;
+    }
+    if (entry.status === "ready") {
+      entry.status = "starting";
+    }
+    if (notifyExisting && this.snapshots.has(root)) {
+      this.notifyObservers(root);
+    }
+  }
+
+  private updateWatchReadiness(options: { root: string; snapshot: Snapshot }): void {
+    const { root, snapshot } = options;
+    const entry = this.watches.get(root);
+    if (!entry || entry.released || entry.unsubscribe === null) {
+      return;
+    }
+    if (snapshot.isSymlink) {
+      // FileObserver resolves symlinks to their target directory, so replacing or retargeting
+      // paseo.json in the workspace root is not observed; retain bounded disk checks instead.
+      entry.status = "failed";
+      return;
+    }
+    if (entry.status === "starting") {
+      entry.status = "ready";
+    }
+  }
+
+  private notifyObservers(root: string): void {
+    if (this.disposed) return;
+    const entry = this.watches.get(root);
+    if (entry && !entry.released && entry.listeners.size > 0) {
+      for (const listener of Array.from(entry.listeners)) {
+        if (entry.released || this.disposed) break;
+        try {
+          listener();
+        } catch (error) {
+          this.logger?.warn({ err: error, cwd: root }, "paseo.json observer callback failed");
+        }
+      }
+    }
+    for (const listener of Array.from(this.changeListeners)) {
+      if (this.disposed) break;
+      try {
+        listener(root);
+      } catch (error) {
+        this.logger?.warn({ err: error, cwd: root }, "paseo.json change listener failed");
+      }
+    }
+  }
+
+  private async serialized<T>(options: {
+    root: string;
+    kind: "read" | "reload" | "write";
+    operation: () => Promise<T>;
+  }): Promise<T> {
+    const { root, kind, operation } = options;
     const previous = this.pending.get(root);
     if (kind === "read" && previous?.kind === "read") return previous.promise as Promise<T>;
     const next = (async () => {
@@ -170,36 +547,62 @@ class ProjectConfigOwner {
     }
   }
 
-  private remember(root: string, snapshot: Snapshot): Snapshot {
+  private remember(options: { root: string; snapshot: Snapshot }): Snapshot {
+    const { root, snapshot } = options;
     this.snapshots.delete(root);
     this.snapshots.set(root, snapshot);
-    // Worktrees come and go; retain only a bounded set of reusable snapshots.
-    if (this.snapshots.size > MAX_SNAPSHOTS)
-      this.snapshots.delete(this.snapshots.keys().next().value!);
+    // Worktrees come and go; retain only a bounded set of reusable unwatched snapshots.
+    if (this.snapshots.size > MAX_SNAPSHOTS) {
+      for (const candidate of this.snapshots.keys()) {
+        if (this.snapshots.size <= MAX_SNAPSHOTS) break;
+        if (candidate === root || this.watches.has(candidate)) continue;
+        this.snapshots.delete(candidate);
+      }
+    }
     return snapshot;
   }
 
-  async read(repoRoot: string): Promise<Snapshot> {
-    const checked = await this.check(resolve(repoRoot));
+  private commitSnapshot(options: {
+    root: string;
+    next: Snapshot;
+    notifyIfCold?: boolean;
+  }): Snapshot {
+    const { root, next, notifyIfCold = false } = options;
+    const previous = this.snapshots.get(root);
+    this.remember({ root, snapshot: next });
+    this.updateWatchReadiness({ root, snapshot: next });
+    const shouldNotify =
+      previous === undefined ? notifyIfCold : !snapshotsEffectivelyEqual({ previous, next });
+    if (shouldNotify) {
+      this.notifyObservers(root);
+    }
+    return next;
+  }
+
+  private async readFresh(repoRoot: string): Promise<Snapshot> {
+    const checked = await this.check({ root: resolve(repoRoot), kind: "read" });
     if (checked === UNAVAILABLE) throw new Error("Project config unavailable");
     return checked;
   }
 
   /** A check the filesystem does not answer in time answers the last config read for that root. */
-  async readOrLastKnown(repoRoot: string): Promise<Snapshot> {
-    const root = resolve(repoRoot);
-    const checked = await this.check(root);
+  private async readOrLastKnown(root: string): Promise<Snapshot> {
+    const checked = await this.check({ root, kind: "read" });
     if (checked !== UNAVAILABLE) return checked;
     const known = this.snapshots.get(root);
     if (!known) throw new Error("Project config unavailable");
     return known;
   }
 
-  private async check(root: string): Promise<Snapshot | typeof UNAVAILABLE> {
+  private async check(options: {
+    root: string;
+    kind: "read" | "reload";
+  }): Promise<Snapshot | typeof UNAVAILABLE> {
+    const { root, kind } = options;
     let budget: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
-        this.serialized(root, "read", () => this.load(root)),
+        this.serialized({ root, kind, operation: () => this.load(root) }),
         new Promise<typeof UNAVAILABLE>((settle) => {
           budget = setTimeout(settle, READ_BUDGET_MS, UNAVAILABLE);
         }),
@@ -209,49 +612,104 @@ class ProjectConfigOwner {
     }
   }
 
+  private async readConfigJson(options: {
+    configPath: string;
+    expectedKey: string;
+    isSymlink: boolean;
+  }): Promise<{ ok: true; json: unknown } | { ok: false; error: unknown }> {
+    const { configPath, expectedKey, isSymlink } = options;
+    const configName = basename(configPath);
+    // O_NONBLOCK prevents a regular-file -> FIFO replacement between stat and open
+    // from waiting for a writer. Check the opened descriptor again before any read.
+    let handle: Awaited<ReturnType<typeof open>>;
+    try {
+      handle = await open(configPath, constants.O_RDONLY | constants.O_NONBLOCK);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        throw new RetryableConfigReadError(`${configName} was removed while reading; retry`);
+      }
+      throw error;
+    }
+    try {
+      const openedStats = await handle.stat();
+      if (!isAdmissible(openedStats)) {
+        if (fingerprint({ stats: openedStats, isSymlink }) !== expectedKey) {
+          throw new RetryableConfigReadError(
+            `${configName} was replaced while reading; retry the operation`,
+          );
+        }
+        return { ok: false, error: createAdmissionError(configPath) };
+      }
+      const bytes = Buffer.alloc(MAX_PASEO_CONFIG_BYTES + 1);
+      let length = 0;
+      while (length < bytes.length) {
+        const { bytesRead } = await handle.read(bytes, length, bytes.length - length, null);
+        if (bytesRead === 0) break;
+        length += bytesRead;
+      }
+      if (length > MAX_PASEO_CONFIG_BYTES) {
+        throw new RetryableConfigReadError(`${configName} exceeds byte limit`);
+      }
+      // Never publish bytes under a revision that did not describe the opened file.
+      if (fingerprint({ stats: await handle.stat() }) !== fingerprint({ stats: openedStats })) {
+        throw new RetryableConfigReadError(
+          `${configName} changed while reading; retry the operation`,
+        );
+      }
+      if (fingerprint({ stats: openedStats, isSymlink }) !== expectedKey) {
+        throw new RetryableConfigReadError(
+          `${configName} was replaced while reading; retry the operation`,
+        );
+      }
+      try {
+        return { ok: true, json: JSON.parse(bytes.toString("utf8", 0, length)) };
+      } catch (error) {
+        return { ok: false, error };
+      }
+    } finally {
+      await handle.close();
+    }
+  }
+
   private async load(root: string): Promise<Snapshot> {
     const configPath = resolvePaseoConfigPath(root);
-    const configName = basename(configPath);
-    const stats = await inspect(root);
-    if (stats) admit(stats, configPath);
-    const key = fingerprint(stats);
+    const { stats, isSymlink } = await inspect(root);
+    const key = fingerprint({ stats, isSymlink });
     const cached = this.snapshots.get(root);
-    if (cached?.fingerprint === key) return this.remember(root, cached);
+    if (cached?.fingerprint === key) {
+      this.updateWatchReadiness({ root, snapshot: cached });
+      return this.remember({ root, snapshot: cached });
+    }
+    if (stats && !isAdmissible(stats)) {
+      return this.commitSnapshot({
+        root,
+        next: {
+          fingerprint: key,
+          isSymlink,
+          edit: { ok: false, error: { code: "invalid_project_config" } },
+          runtime: { ok: false, configPath, error: createAdmissionError(configPath) },
+        },
+      });
+    }
     let json: unknown = null;
     if (stats) {
-      // O_NONBLOCK prevents a regular-file -> FIFO replacement between stat and open
-      // from waiting for a writer. Check the opened descriptor again before any read.
-      const handle = await open(configPath, constants.O_RDONLY | constants.O_NONBLOCK);
-      try {
-        const openedStats = await handle.stat();
-        admit(openedStats, configPath);
-        const bytes = Buffer.alloc(MAX_PASEO_CONFIG_BYTES + 1);
-        let length = 0;
-        while (length < bytes.length) {
-          const { bytesRead } = await handle.read(bytes, length, bytes.length - length, null);
-          if (bytesRead === 0) break;
-          length += bytesRead;
-        }
-        if (length > MAX_PASEO_CONFIG_BYTES) throw new Error(`${configName} exceeds byte limit`);
-        // Never publish bytes under a revision that did not describe the opened file.
-        if (fingerprint(await handle.stat()) !== fingerprint(openedStats)) {
-          throw new Error(`${configName} changed while reading; retry the operation`);
-        }
-        try {
-          json = JSON.parse(bytes.toString("utf8", 0, length));
-        } catch (error) {
-          return this.remember(root, {
+      const parsedFile = await this.readConfigJson({
+        configPath,
+        expectedKey: key,
+        isSymlink,
+      });
+      if (!parsedFile.ok) {
+        return this.commitSnapshot({
+          root,
+          next: {
             fingerprint: key,
+            isSymlink,
             edit: { ok: false, error: { code: "invalid_project_config" } },
-            runtime: { ok: false, configPath, error },
-          });
-        }
-        if (fingerprint(openedStats) !== key) {
-          throw new Error(`${configName} was replaced while reading; retry the operation`);
-        }
-      } finally {
-        await handle.close();
+            runtime: { ok: false, configPath, error: parsedFile.error },
+          },
+        });
       }
+      json = parsedFile.json;
     }
     const validated = json === null ? null : await validateConfig(json);
     const parsed = validated?.edit ?? null;
@@ -261,98 +719,66 @@ class ProjectConfigOwner {
         ? { ok: true, config: parsed.data, revision: stats ? revision(stats) : null }
         : { ok: false, error: { code: "invalid_project_config" } };
     }
-    return this.remember(root, {
-      fingerprint: key,
-      edit,
-      runtime: { ok: true, config: validated?.runtime ?? null },
+    return this.commitSnapshot({
+      root,
+      next: {
+        fingerprint: key,
+        isSymlink,
+        edit,
+        runtime: { ok: true, config: validated?.runtime ?? null },
+      },
     });
   }
 
   async write(input: WritePaseoConfigForEditInput): Promise<WritePaseoConfigForEditResult> {
     const root = resolve(input.repoRoot);
-    return this.serialized(root, "write", async () => {
-      const { edit: parsed, runtime } = await validateConfig(input.config);
-      if (!parsed.success) return { ok: false, error: { code: "invalid_project_config" } };
-      const content = `${JSON.stringify(parsed.data, null, 2)}\n`;
-      if (Buffer.byteLength(content) > MAX_PASEO_CONFIG_BYTES) {
-        return { ok: false, error: { code: "invalid_project_config" } };
-      }
-      // Temporary files use the resolved basename (ADR-0059).
-      const configPath = resolvePaseoConfigPath(root);
-      const tempPath = join(root, `.${basename(configPath)}.${process.pid}.${randomUUID()}.tmp`);
-      try {
-        await writeFile(tempPath, content, { flag: "wx" });
-        const savedStats = await stat(tempPath);
-        const savedRevision = revision(savedStats);
-        const currentStats = await inspect(root);
-        if (currentStats) admit(currentStats, configPath);
-        const currentRevision = currentStats ? revision(currentStats) : null;
-        if (!paseoConfigRevisionsEqual(currentRevision, input.expectedRevision)) {
-          return { ok: false, error: { code: "stale_project_config", currentRevision } };
+    return this.serialized({
+      root,
+      kind: "write",
+      operation: async () => {
+        const { edit: parsed, runtime } = await validateConfig(input.config);
+        if (!parsed.success) return { ok: false, error: { code: "invalid_project_config" } };
+        const content = `${JSON.stringify(parsed.data, null, 2)}\n`;
+        if (Buffer.byteLength(content) > MAX_PASEO_CONFIG_BYTES) {
+          return { ok: false, error: { code: "invalid_project_config" } };
         }
-        // Serialized against daemon edits. External writers still have the existing
-        // optimistic stat/rename race; revision tokens remain mtime + size.
-        await rename(tempPath, configPath);
-        // Remember what was saved without another read, so a late check right after the save
-        // still has a config to show. A rename that changes ctime only costs the next check a reload.
-        this.remember(root, {
-          fingerprint: fingerprint(savedStats),
-          edit: { ok: true, config: parsed.data, revision: savedRevision },
-          runtime: { ok: true, config: runtime },
-        });
-        return { ok: true, config: parsed.data, revision: savedRevision };
-      } catch {
-        return { ok: false, error: { code: "write_failed" } };
-      } finally {
-        await rm(tempPath, { force: true }).catch(() => undefined);
-      }
+        // Temporary files use the resolved basename (ADR-0059).
+        const configPath = resolvePaseoConfigPath(root);
+        const tempPath = join(root, `.${basename(configPath)}.${process.pid}.${randomUUID()}.tmp`);
+        try {
+          await writeFile(tempPath, content, { flag: "wx" });
+          const savedStats = await stat(tempPath);
+          const savedRevision = revision(savedStats);
+          const { stats: currentStats } = await inspect(root);
+          if (currentStats) admit(currentStats, configPath);
+          const currentRevision = currentStats ? revision(currentStats) : null;
+          if (!paseoConfigRevisionsEqual(currentRevision, input.expectedRevision)) {
+            return { ok: false, error: { code: "stale_project_config", currentRevision } };
+          }
+          // Serialized against daemon edits. External writers still have the existing
+          // optimistic stat/rename race; revision tokens remain mtime + size.
+          await rename(tempPath, configPath);
+          // Remember what was saved without another read, so a late check right after the save
+          // still has a config to show. A rename that changes ctime only costs the next check a reload.
+          this.commitSnapshot({
+            root,
+            next: {
+              fingerprint: fingerprint({ stats: savedStats }),
+              isSymlink: false,
+              edit: { ok: true, config: parsed.data, revision: savedRevision },
+              runtime: { ok: true, config: runtime },
+            },
+            notifyIfCold: true,
+          });
+          return { ok: true, config: parsed.data, revision: savedRevision };
+        } catch {
+          return { ok: false, error: { code: "write_failed" } };
+        } finally {
+          await rm(tempPath, { force: true }).catch(() => undefined);
+        }
+      },
     });
   }
-}
-
-const projectConfig = new ProjectConfigOwner();
-
-export function resolveProjectConfigRoot(
-  repoRoot: string,
-  activeRoots: Set<string>,
-): Promise<string | null> {
-  return projectConfig.resolveRoot(repoRoot, activeRoots);
-}
-
-export async function readPaseoConfig(repoRoot: string): Promise<ReadPaseoConfigResult> {
-  try {
-    return (await projectConfig.read(repoRoot)).runtime;
-  } catch (error) {
-    return { ok: false, configPath: resolvePaseoConfigPath(repoRoot), error };
-  }
-}
-
-/**
- * For callers that show a config, such as workspace listings and script status: a slow filesystem
- * answers the last config read instead of none. Edits and execution use readPaseoConfig.
- */
-export async function readPaseoConfigOrLastKnown(repoRoot: string): Promise<ReadPaseoConfigResult> {
-  try {
-    return (await projectConfig.readOrLastKnown(repoRoot)).runtime;
-  } catch (error) {
-    return { ok: false, configPath: resolvePaseoConfigPath(repoRoot), error };
-  }
-}
-
-export async function readPaseoConfigForEdit(
-  repoRoot: string,
-): Promise<ReadPaseoConfigForEditResult> {
-  try {
-    return (await projectConfig.read(repoRoot)).edit;
-  } catch {
-    return { ok: false, error: { code: "invalid_project_config" } };
-  }
-}
-
-export function writePaseoConfigForEdit(
-  input: WritePaseoConfigForEditInput,
-): Promise<WritePaseoConfigForEditResult> {
-  return projectConfig.write(input);
 }
 
 function paseoConfigRevisionsEqual(
@@ -361,4 +787,23 @@ function paseoConfigRevisionsEqual(
 ): boolean {
   if (left === null || right === null) return left === right;
   return left.mtimeMs === right.mtimeMs && left.size === right.size;
+}
+
+// Reads for callers outside the daemon's injected store. Never watched, so each call checks disk.
+const unwatchedStore = new ProjectConfigStore({
+  fileObserver: {
+    subscribe: () => Promise.reject(new Error("This project config store does not watch files")),
+  },
+});
+
+export function readPaseoConfig(repoRoot: string): Promise<ReadPaseoConfigResult> {
+  return unwatchedStore.read(repoRoot);
+}
+
+/**
+ * For callers that show a config, such as workspace listings and script status: a slow filesystem
+ * answers the last config read instead of none. Edits and execution use readPaseoConfig.
+ */
+export function readPaseoConfigOrLastKnown(repoRoot: string): Promise<ReadPaseoConfigResult> {
+  return unwatchedStore.readForProjection(repoRoot);
 }

@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getEventListeners } from "node:events";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
@@ -9,9 +8,10 @@ import { createTestLogger } from "../../../../../test-utils/test-logger.js";
 import { OpenCodeBridge } from "../bridge.js";
 import { provisionLocalBridge } from "./bridge-provisioning.js";
 import { V2Runtime } from "./runtime.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 test("an owned helper uses an installed bridge once and survives catalog refresh", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-owned-opencode-"));
+  const root = await createTempDir("paseo-owned-opencode-", { cleanup: "manual" });
   const config = path.join(root, "config", "opencode");
   const script = path.join(root, "server.cjs");
   const record = path.join(root, "env.json");
@@ -54,12 +54,12 @@ test("an owned helper uses an installed bridge once and survives catalog refresh
   } finally {
     await runtime.shutdown();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 15_000);
 
 test("reports a bridge port change that has not been applied", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-port-"));
+  const root = await createTempDir("paseo-opencode-port-", { cleanup: "manual" });
   const bridge = new OpenCodeBridge({ paseoHome: root, logger: createTestLogger() });
   await bridge.start();
   const actual = Number(new URL(bridge.sharedV2Connection().baseUrl).port);
@@ -74,12 +74,12 @@ test("reports a bridge port change that has not been applied", async () => {
   } finally {
     await runtime.shutdown();
     await bridge.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a wrapped caller gets its own helper behind the wrap, and other callers keep the shared one", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-wrap-"));
+  const root = await createTempDir("paseo-opencode-wrap-", { cleanup: "manual" });
   const script = path.join(root, "server.cjs");
   const launcher = path.join(root, "launcher.cjs");
   const record = path.join(root, "argv.json");
@@ -139,7 +139,7 @@ test("a wrapped caller gets its own helper behind the wrap, and other callers ke
     await sharedAgain.release();
   } finally {
     await runtime.shutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 15_000);
 
@@ -158,7 +158,7 @@ test("refuses to wrap a configured existing server", async () => {
 });
 
 test("owned helper does not accumulate abort listeners across 2000 requests and aborts in-flight work on exit", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "paseo-opencode-abort-"));
+  const root = await createTempDir("paseo-opencode-abort-", { cleanup: "manual" });
   const script = path.join(root, "server.cjs");
   await writeFile(
     script,
@@ -213,6 +213,6 @@ test("owned helper does not accumulate abort listeners across 2000 requests and 
   } finally {
     process.off("warning", onWarning);
     await runtime.shutdown();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30_000);

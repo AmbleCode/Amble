@@ -79,6 +79,7 @@ vi.mock("react-native-unistyles", async (importOriginal) => ({
 vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }));
 vi.mock("@/components/ui/button", () => ({ Button: () => null }));
 vi.mock("@/keyboard/shift", () => ({
+  useKeyboardShift: () => ({ shift: { value: 0 } }),
   useKeyboardStreamInset: () => ({ contentInset: null, contentContainerPaddingBottom: 0 }),
 }));
 vi.mock("./scroll-keyboard-dismiss/use-scroll-keyboard-dismiss", () => ({

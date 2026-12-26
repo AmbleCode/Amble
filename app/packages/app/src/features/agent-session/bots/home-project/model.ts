@@ -41,7 +41,7 @@ export interface ListedProject {
 }
 
 export interface PlacedWorkspace {
-  projectId: string;
+  projectId: string | null;
   workspaceDirectory: string;
 }
 

@@ -91,29 +91,6 @@ vi.mock("./viewer", () => ({
 vi.mock("./settings", () => ({
   DesktopSettings: () => <div data-testid="desktop-settings">Desktop settings controls</div>,
 }));
-// Appearance evidence must draw the shipped icons, not the global null stubs.
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const load = (name: string) =>
-    vi.importActual<{ default: ElementType }>(`lucide-react-native/icons/${name}`);
-  const [app, folder, terminal, monitor, refresh, projectFolder] = await Promise.all([
-    load("app-window"),
-    load("folder-open"),
-    load("square-terminal"),
-    load("monitor"),
-    load("refresh-cw"),
-    load("folder"),
-  ]);
-  return {
-    ...original,
-    AppWindow: app.default,
-    FolderOpen: folder.default,
-    SquareTerminal: terminal.default,
-    Monitor: monitor.default,
-    RefreshCw: refresh.default,
-    Folder: projectFolder.default,
-  };
-});
 vi.mock("react-native-svg", async () => ({
   ...(await import("../../../../test-stubs/react-native-svg-elements")),
   // Project the real Lucide geometry onto browser SVG primitives in this fixture.
@@ -942,7 +919,9 @@ for (const width of [390, 1024]) {
     );
     await expect.poll(() => icon?.naturalWidth).toBeGreaterThan(0);
     await expect.element(page.getByRole("img", { name: "Notes default app icon" })).toBeVisible();
-    expect(container!.querySelector('[aria-label="Notes default app icon"] svg')).not.toBeNull();
+    expect(
+      container!.querySelector('[aria-label="Notes default app icon"] [data-icon="AppWindow"]'),
+    ).not.toBeNull();
     const audioNote = page
       .getByText("Supported Mac hosts include system audio", { exact: false })
       .element();
@@ -985,7 +964,9 @@ test("a corrupt app icon falls back to a visible glyph without losing the app", 
     .element(page.getByRole("img", { name: "Broken icon default app icon" }))
     .toBeVisible();
   expect(
-    container!.querySelector('[aria-label="Broken icon default app icon"] svg'),
+    container!.querySelector(
+      '[aria-label="Broken icon default app icon"] [data-icon="SquareTerminal"]',
+    ),
   ).not.toBeNull();
   await expect.element(page.getByRole("button", { name: "Open Broken icon" })).toBeVisible();
 });

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -111,7 +111,7 @@ function ports(): LiveBrowserPorts {
 async function mount(node: React.ReactElement) {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => root.render(node));
   return async () => {
     await act(async () => root.unmount());

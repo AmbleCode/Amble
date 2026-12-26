@@ -69,7 +69,7 @@ export function PreviewSourcesPanel(
               serverId={props.serverId}
               workspaceId={props.workspaceId}
               workspaceKey={buildWorkspaceTabPersistenceKey(props)}
-              projectName={workspace.projectDisplayName}
+              projectName={workspace.projectDisplayName ?? workspace.name}
               hostLabel={host ? hostDisplayName(host) : "the selected computer"}
               active={props.active && showBuilds}
               providedModel={props.localModel}

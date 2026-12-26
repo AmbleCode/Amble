@@ -13,6 +13,7 @@ import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { samplePdf, protectedPdf, pagedPdf } from "./fixtures";
 import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
+import { workspaceRef } from "@/workspace/ref";
 
 const fixture = vi.hoisted(() => ({
   readFile: vi.fn(),
@@ -89,7 +90,8 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
   LocalVideoViewer: () => null,
   useLocalVideoSource: () => ({ status: "blocked" }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHosts: () => [],
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeConnectionStatus: () => "online",
@@ -151,8 +153,7 @@ function PaneHarness({ children }: { children: ReactNode }) {
   const [state, setState] = useState<JsonValue | undefined>(undefined);
   const value = useMemo<PaneContextValue>(
     () => ({
-      serverId: "test",
-      workspaceId: "workspace",
+      workspace: workspaceRef("test", "workspace"),
       host: "main",
       tabId: "file",
       target: { kind: "file", path: "report.pdf" },

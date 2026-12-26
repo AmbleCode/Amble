@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -15,6 +14,7 @@ import { fixtureAgentIds, fixtureNames, fixtureProjectIds, fixtureWorkspaceIds }
 import type { WebSocketLike, SessionAdmission } from "../../../server/websocket-server.js";
 import type { StoredAgentRecord } from "../../../server/agent/agent-storage.js";
 import { MockLoadTestAgentClient } from "../../../server/agent/providers/mock-load-test-agent.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const disposals: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -24,8 +24,8 @@ async function fixture(
   onAttach?: (socket: WebSocketLike) => void,
   agent: (id: string) => Promise<StoredAgentRecord | null> = async () => null,
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-session-"));
-  disposals.push(() => rm(home, { recursive: true, force: true }));
+  const home = await createTempDir("amble-session-", { cleanup: "manual" });
+  disposals.push(() => removeTempDir(home));
   const logger = pino({ level: "silent" });
   const projectsFile = path.join(home, "projects.json");
   const workspacesFile = path.join(home, "workspaces.json");

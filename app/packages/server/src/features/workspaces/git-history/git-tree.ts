@@ -5,6 +5,11 @@
 import { execFile } from "node:child_process";
 import path from "node:path";
 import type { output as ZodOutput } from "zod";
+import { runGitCommand } from "../../../utils/run-git-command.js";
+import {
+  gitCommandWritesWorkingTree,
+  runGitWithoutFollowingLinks,
+} from "../../../utils/worktree-links.js";
 import {
   commitCompare,
   commitCompareDiff,
@@ -27,6 +32,17 @@ function runGit(
   args: string[],
   timeoutMs = 15_000,
   allowExit: number[] = [],
+): Promise<string> {
+  const run = () => spawnGit(directory, args, timeoutMs, allowExit);
+  if (process.platform !== "win32" || !gitCommandWritesWorkingTree(args)) return run();
+  return runGitWithoutFollowingLinks(args, { cwd: directory, runGit: runGitCommand }, run);
+}
+
+function spawnGit(
+  directory: string,
+  args: string[],
+  timeoutMs: number,
+  allowExit: number[],
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(

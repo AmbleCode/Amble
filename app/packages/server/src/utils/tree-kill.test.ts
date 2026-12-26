@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcess } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { terminateWithTreeKill } from "./tree-kill.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const pollIntervalMs = 50;
 
@@ -133,7 +133,7 @@ afterEach(async () => {
   descendantPid = null;
 
   if (tempDir) {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
     tempDir = null;
   }
 });
@@ -142,7 +142,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform === "win32")(
     "kills Windows descendants through taskkill tree cleanup",
     async () => {
-      tempDir = await mkdtemp(join(tmpdir(), "paseo-server-tree-kill-"));
+      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -168,7 +168,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "force-kills descendants that started their own process group",
     async () => {
-      tempDir = await mkdtemp(join(tmpdir(), "paseo-server-tree-kill-"));
+      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -193,7 +193,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "graceful process scope leaves a shared descendant running when the owner exits",
     async () => {
-      tempDir = await mkdtemp(join(tmpdir(), "paseo-server-tree-kill-"));
+      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({
@@ -226,7 +226,7 @@ describe("terminateWithTreeKill", () => {
   test.runIf(process.platform !== "win32")(
     "process-scoped graceful timeout still force-kills the tree",
     async () => {
-      tempDir = await mkdtemp(join(tmpdir(), "paseo-server-tree-kill-"));
+      tempDir = await createTempDir("paseo-server-tree-kill-", { cleanup: "manual" });
       const childPidPath = join(tempDir, "descendant.pid");
 
       ownerProcess = spawnOwnerWithDescendant({

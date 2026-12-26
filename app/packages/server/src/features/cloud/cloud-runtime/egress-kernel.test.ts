@@ -46,7 +46,7 @@ ip -n $a -6 route add default via 2001:db8:1::2
 ip netns exec $b python3 -c '
 import select, socket
 socks = []
-for port in (80, 443, 25, 465, 587, 2465, 2525, 2587):
+for port in (80, 443, 22, 23, 445, 25, 465, 587, 2465, 2525, 2587):
     s = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
@@ -73,6 +73,8 @@ probe public-443 1000 203.0.113.10 443
 probe public6-443 1000 2001:db8:2::10 443
 for p in 25 465 587 2465 2525 2587; do probe smtp-$p 1000 203.0.113.10 $p; done
 probe smtp6-587 1000 2001:db8:2::10 587
+probe scan-23 1000 203.0.113.10 23
+probe scan-445 1000 203.0.113.10 445
 probe private-10 1000 10.77.0.1 80
 probe private-172 1000 172.16.5.1 80
 probe private-192 1000 192.168.9.1 80
@@ -81,10 +83,21 @@ probe metadata 1000 169.254.169.254 80
 probe fly-private6 1000 fdaa::3 80
 probe root-private 0 10.77.0.1 80
 probe root-smtp 0 203.0.113.10 25
+ip netns exec $a setpriv --reuid=1000 --regid=1000 --clear-groups python3 -c '
+import socket
+opened = 0
+for _ in range(60):
+    try:
+        socket.create_connection(("203.0.113.10", 22), timeout=1).close()
+        opened += 1
+    except OSError:
+        pass
+print("ssh-burst", "limited" if 15 <= opened <= 30 else "opened " + str(opened))
+'
 `;
 
 describe.skipIf(!runnable)("open policy on a real kernel", () => {
-  it("lets the public web through and stops mail, private ranges and metadata", () => {
+  it("lets the public web through and stops mail, scan ports, private ranges, metadata and SSH bursts", () => {
     const script = SCRIPT.replace("__RULES__", renderOpenNftRuleset({ uid: 1000 }).trimEnd());
     const result = spawnSync("sudo", ["-n", "bash", "-s"], {
       input: script,
@@ -106,6 +119,8 @@ describe.skipIf(!runnable)("open policy on a real kernel", () => {
       "smtp-2525 blocked",
       "smtp-2587 blocked",
       "smtp6-587 blocked",
+      "scan-23 blocked",
+      "scan-445 blocked",
       "private-10 blocked",
       "private-172 blocked",
       "private-192 blocked",
@@ -114,6 +129,7 @@ describe.skipIf(!runnable)("open policy on a real kernel", () => {
       "fly-private6 blocked",
       "root-private open",
       "root-smtp open",
+      "ssh-burst limited",
     ]);
   }, 120_000);
 });

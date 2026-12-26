@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { FolderOpen } from "lucide-react-native";
+import FolderOpen from "lucide-react-native/icons/folder-open";
 import { withUnistyles } from "react-native-unistyles";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { ContextMenuItem } from "@/components/ui/context-menu";
@@ -12,13 +12,12 @@ import type { Theme } from "@/styles/theme";
 import { openDesktopTarget, useDesktopOpenTargets } from "@/workspace/desktop-open-targets";
 
 interface OpenInFileManagerMenuItemProps {
-  path?: string | null;
   /**
-   * The host that owns `path`. When given, revealing only makes sense if that host is the local
-   * daemon; a path on a paired or remote host is not in this device's files. Omit it to keep the
-   * earlier behavior (local execution on desktop).
+   * The host that owns `path`. Revealing only makes sense if that host is the local daemon; a path
+   * on a paired or remote host is not in this device's files.
    */
-  serverId?: string | null;
+  serverId: string | null | undefined;
+  path?: string | null;
   testID: string;
   surface?: "context" | "dropdown";
 }
@@ -41,10 +40,9 @@ export function OpenInFileManagerMenuItem({
   const toast = useToast();
   const isElectron = getIsElectron();
   const isLocalDaemon = useIsLocalDaemon(serverId ?? "");
-  const hostAllowsReveal = serverId === undefined || isLocalDaemon;
   const workspacePath = path?.trim() ?? "";
   const { targets } = useDesktopOpenTargets({
-    isLocalExecution: isElectron && hostAllowsReveal && workspacePath.length > 0,
+    isLocalExecution: isLocalDaemon && workspacePath.length > 0,
   });
   const fileManagerTarget = targets.find((target) => target.kind === "file-manager");
 
@@ -59,7 +57,7 @@ export function OpenInFileManagerMenuItem({
     });
   }, [fileManagerTarget, t, toast, workspacePath]);
 
-  if (!isElectron || !hostAllowsReveal || !fileManagerTarget || workspacePath.length === 0) {
+  if (!isElectron || !isLocalDaemon || !fileManagerTarget || workspacePath.length === 0) {
     return null;
   }
 

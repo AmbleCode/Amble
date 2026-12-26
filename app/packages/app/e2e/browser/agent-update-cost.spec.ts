@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import type { Browser, CDPSession, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
@@ -9,6 +10,7 @@ import {
   resetReactRenders,
 } from "../support/helpers/react-renders";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
+import { decodeWsTextFrame } from "../support/helpers/ws-frames";
 
 /*
  * What the app costs per agent update while agents the user is not looking at work.
@@ -196,8 +198,9 @@ function countAgentUpdates(page: Page): AgentUpdateTraffic {
   const previous = new Map<string, Record<string, unknown>>();
   page.on("websocket", (socket) => {
     socket.on("framereceived", ({ payload }) => {
-      if (typeof payload !== "string" || !payload.includes('"type":"agent_update"')) return;
-      const frame = JSON.parse(payload) as {
+      const text = decodeWsTextFrame(payload);
+      if (text === null || !text.includes('"type":"agent_update"')) return;
+      const frame = JSON.parse(text) as {
         message?: { type?: string; payload?: { kind?: string; agent?: Record<string, unknown> } };
       };
       if (frame.message?.type !== "agent_update") return;

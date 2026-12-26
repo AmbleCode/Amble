@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "product": "code-safety",
+  "version": "0.1.0",
+  "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
+  "observedAt": "2026-12-22T03:36:00.165Z",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/code-safety --maxWorkers=1",
+      "cwd": "<repo>/app",
+      "exit": 0,
+      "seconds": 1,
+      "output": "\n RUN  v4.1.12 <repo>/app/extensions/code-safety\n\n\n Test Files  1 passed (1)\n      Tests  42 passed (42)\n   Start at  21:36:01\n   Duration  496ms (transform 83ms, setup 0ms, import 116ms, tests 17ms, environment 0ms)\n\n"
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/code-safety/tsconfig.json",
+      "cwd": "<repo>/app",
+      "exit": 0,
+      "seconds": 2,
+      "output": ""
+    }
+  ],
+  "source": {
+    "repository": "AmbleCode/Amble",
+    "commit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+    "sourceDigest": "2159361e3ea353d37bdca9a0d1d8617efceb577ad5e16c8eb72a9ef5a7542555",
+    "memberCount": 14,
+    "blockers": [],
+    "compatibilityGaps": [],
+    "distributionGaps": []
+  }
+}

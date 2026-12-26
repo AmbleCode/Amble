@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop -- Synthetic fixtures mount the roster with a fresh preference per test. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BotsOverview } from "./panel";
@@ -40,11 +40,6 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-// lucide-react has no `Summary` icon, which the chat stream imports from the native package.
-vi.mock("lucide-react-native", async () => ({
-  ...(await import("lucide-react")),
-  Summary: () => null,
-}));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [
@@ -183,7 +178,7 @@ async function mount(
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column;overflow:auto";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const preference = { look, set: vi.fn() };
   await act(async () =>
     root.render(
@@ -421,7 +416,7 @@ test("status is shape as well as colour and is spoken; only needs are written ou
   expect(text(container)).not.toContain("Working on it");
   expect(spoken(container, "b2")).toContain("Working on it");
   expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
-  expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
+  expect(container.querySelectorAll("svg, [data-icon]").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
 });
 
@@ -538,7 +533,7 @@ test("the look chooser reads the saved look, writes only on choice, and keeps an
   await page.viewport(1024, 900);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const preference = { look: "face", set: vi.fn() };
   await act(async () =>
     root.render(

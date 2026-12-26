@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PluginRuntime } from "./runtime.js";
 import { PluginService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("native runtime invocation requires an advertised action and exact live generation", async () => {
   const plugin = {
@@ -84,7 +84,7 @@ test("service lists additive contribution kinds for loaded plugins", async () =>
 });
 
 test("service reports categories only from readable valid manifests, independently of contributions", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-plugin-categories-"));
+  const root = await createTempDir("amble-plugin-categories-", { cleanup: "manual" });
   try {
     const manifests = {
       addon: JSON.stringify({ id: "addon", category: "addon" }),
@@ -143,7 +143,7 @@ test("service reports categories only from readable valid manifests, independent
       "category",
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 

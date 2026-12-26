@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type { BotDocument } from "@getpaseo/protocol/bots";
 import {
   applyChordsBotAssignment,
+  applyChordsBotMascot,
   ChordsBotAssignmentError,
   chordsBotAssignmentRow,
   removeChordsBotFromDocument,
@@ -41,8 +42,18 @@ function document(): BotDocument {
       { id: "space-archive", name: "Archive", description: "" },
     ],
     projects: [
-      { id: "project-launch", name: "Launch", spaceId: "space-notes", dotIds: [] },
-      { id: "project-research", name: "Research", spaceId: null, dotIds: ["dot-writer"] },
+      {
+        id: "project-launch",
+        name: "Launch",
+        spaceId: "space-notes",
+        dotIds: [],
+      },
+      {
+        id: "project-research",
+        name: "Research",
+        spaceId: null,
+        dotIds: ["dot-writer"],
+      },
     ],
     chats: [
       {
@@ -79,6 +90,7 @@ test("assigning a project and default Space updates only the named bot", () => {
     authorizedSpaceIds: ["space-notes"],
     projectIds: ["project-launch"],
     synced: true,
+    mascot: null,
   });
 });
 
@@ -142,5 +154,15 @@ test("an unsynced bot reports no assignment instead of inventing one", () => {
     authorizedSpaceIds: [],
     projectIds: [],
     synced: false,
+    mascot: null,
   });
+});
+
+test("the assignment row reports a Bot's Pet so set_bot_pet can be checked", () => {
+  const withPet = applyChordsBotMascot(document(), "dot-writer", "yoimiya");
+  expect(chordsBotAssignmentRow(withPet, "dot-writer").mascot).toBe("mypet:yoimiya");
+  expect(chordsBotAssignmentRow(withPet, "dot-researcher").mascot).toBeNull();
+  expect(
+    chordsBotAssignmentRow(applyChordsBotMascot(withPet, "dot-writer", null), "dot-writer").mascot,
+  ).toBeNull();
 });

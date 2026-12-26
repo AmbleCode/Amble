@@ -15,6 +15,12 @@ const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
 
 // The pane toolbar imports the dropdown menu back, so loading the original menu below would
 // wait on itself. Sheet headers draw their buttons with it, so those stay real buttons.
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/components/ui/pane-content-toolbar", async () => {
   const ReactModule = await import("react");
   return {
@@ -43,12 +49,10 @@ vi.mock("@/components/ui/pane-content-toolbar", async () => {
     paneContentToolbarIconButtonStyle: () => null,
   };
 });
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const original = await importOriginal<Record<string, unknown>>();
-  const { Maximize, MonitorX, MoreHorizontal, Minus, Plus } =
-    await vi.importActual<typeof import("lucide-react")>("lucide-react");
-  return { ...original, Maximize, MonitorX, MoreHorizontal, Minus, Plus };
-});
+// The Stop button's insets are measured from the drawn glyph.
+vi.mock("lucide-react-native/icons/monitor-x", async () => ({
+  default: (await import("lucide-react")).MonitorX,
+}));
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   Svg: (props: Record<string, unknown>) => React.createElement("svg", props),
@@ -1292,7 +1296,7 @@ test.each([
         expect(back.getBoundingClientRect().right).toBeLessThanOrEqual(
           stop.getBoundingClientRect().left,
         );
-        expect(options.querySelectorAll("svg circle")).toHaveLength(3);
+        expect(options.querySelectorAll('[data-icon="Ellipsis"]')).toHaveLength(1);
         for (const item of [back, identity, stop, options]) {
           const itemBounds = item.getBoundingClientRect();
           expect(itemBounds.top + itemBounds.height / 2).toBeCloseTo(

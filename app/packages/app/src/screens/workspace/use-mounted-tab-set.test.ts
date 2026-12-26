@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 
 import { renderHook } from "@testing-library/react";
@@ -67,5 +68,26 @@ describe("useMountedTabSet", () => {
     rerender({ activeTabId: "fourth" });
 
     expect(mountedIds(result)).toEqual(["fourth", "modified"]);
+  });
+
+  it("does not count a retained tab twice against the cap", () => {
+    const { result, rerender } = renderHook(
+      ({ activeTabId }) =>
+        useMountedTabSet({
+          activeTabId,
+          allTabIds: ["a", "b", "c"],
+          retainedTabIds: new Set(["a"]),
+          cap: 3,
+        }),
+      { initialProps: { activeTabId: "b" } },
+    );
+
+    expect(mountedIds(result)).toEqual(["b", "a"]);
+
+    rerender({ activeTabId: "a" });
+    expect(mountedIds(result)).toEqual(["a", "b"]);
+
+    rerender({ activeTabId: "c" });
+    expect(mountedIds(result)).toEqual(["c", "a", "b"]);
   });
 });

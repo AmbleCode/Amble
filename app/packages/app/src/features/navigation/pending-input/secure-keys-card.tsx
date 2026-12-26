@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Eye, EyeOff, X } from "lucide-react-native";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { Theme } from "@/styles/theme";
 import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
 import { buildSecureKeysSubmit, type SecureKeyField, type SecureKeysPrompt } from "./secure-keys";
@@ -120,7 +122,7 @@ function KeyField({
       <Text style={styles.name}>{field.name}</Text>
       {field.description ? <Text style={styles.muted}>{field.description}</Text> : null}
       <View style={styles.inputRow}>
-        <EditingTextInput
+        <FormTextInput
           accessibilityLabel={field.name}
           testID={`secure-keys-value-${field.name}`}
           onChangeText={changeText}

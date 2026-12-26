@@ -1,22 +1,21 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, rmSync } from "fs";
-import { tmpdir } from "os";
-import path from "path";
 import { WebSocket } from "ws";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 let ctx: DaemonTestContext;
 let cwd: string;
 
 beforeEach(async () => {
   ctx = await createDaemonTestContext();
-  cwd = mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  cwd = createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 });
 
 afterEach(async () => {
   await ctx.cleanup();
-  rmSync(cwd, { recursive: true, force: true });
+  removeTempDirSync(cwd);
 }, 60000);
 
 describe("a message larger than the daemon accepts", () => {

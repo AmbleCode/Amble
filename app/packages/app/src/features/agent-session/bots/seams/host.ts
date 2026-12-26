@@ -14,6 +14,8 @@ import { ApiError, fromHostError, hostUnavailable, outcomeUnknown } from "./erro
 export const SEAM_CLIENT_METHODS = [
   "getLastServerInfoMessage",
   "fetchAgent",
+  // Read only here: the computer's History search, for words said in a Bot's chats.
+  "fetchAgentHistory",
   "bots",
   "botOwnerApprovals",
   "botRuntime",

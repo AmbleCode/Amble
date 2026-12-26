@@ -1,73 +1,58 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { AttachmentFrame, AttachmentLabel } from "@/components/attachment-pill";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import { toReadableAttachment } from "./model";
 
 /**
- * The card for a sent attachment that has no viewer of its own. Pressing it opens a sheet with
- * what was attached, on phone and desktop. Nothing is cut off or withheld.
+ * The sheet for a sent attachment that has no viewer of its own: what was attached, on phone and
+ * desktop. Nothing is cut off or withheld.
  */
-export function SentAttachmentReader({
+export function SentAttachmentSheet({
   attachment,
-  testID = "user-message-attachment-reader",
+  onClose,
 }: {
   attachment: AgentAttachment;
-  testID?: string;
+  onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const content = getAgentAttachmentPillContent(attachment, t);
   const readable = useMemo(() => toReadableAttachment(attachment, t), [attachment, t]);
-  const handleOpen = useCallback(() => setOpen(true), []);
-  const handleClose = useCallback(() => setOpen(false), []);
   const header = useMemo(
     () => ({ title: content.title, subtitle: content.subtitle }),
     [content.subtitle, content.title],
   );
   return (
-    <>
-      <AttachmentFrame
-        onPress={handleOpen}
-        accessibilityLabel={t("attachmentReader.open", { title: content.title })}
-        testID={testID}
-      >
-        <AttachmentLabel icon={content.icon} title={content.title} subtitle={content.subtitle} />
-      </AttachmentFrame>
-      {open ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={handleClose}
-          header={header}
-          desktopMaxWidth={720}
-          testID="attachment-reader-sheet"
-        >
-          <View style={styles.body}>
-            {readable.cannotPreview ? (
-              <View testID="attachment-reader-cannot-preview">
-                <Text style={styles.notice}>{t("attachmentReader.cannotPreview")}</Text>
-                <Text style={styles.muted}>{t("attachmentReader.cannotPreviewDetail")}</Text>
-              </View>
-            ) : null}
-            {readable.sections.length === 0 ? (
-              <Text style={styles.muted}>{t("attachmentReader.empty")}</Text>
-            ) : null}
-            {readable.sections.map((section) => (
-              <View key={section.key} style={styles.section}>
-                {section.heading ? <Text style={styles.heading}>{section.heading}</Text> : null}
-                <Text selectable style={section.preformatted ? styles.preformatted : styles.text}>
-                  {section.text}
-                </Text>
-              </View>
-            ))}
+    <AdaptiveModalSheet
+      visible
+      onClose={onClose}
+      header={header}
+      desktopMaxWidth={720}
+      testID="attachment-reader-sheet"
+    >
+      <View style={styles.body}>
+        {readable.cannotPreview ? (
+          <View testID="attachment-reader-cannot-preview">
+            <Text style={styles.notice}>{t("attachmentReader.cannotPreview")}</Text>
+            <Text style={styles.muted}>{t("attachmentReader.cannotPreviewDetail")}</Text>
           </View>
-        </AdaptiveModalSheet>
-      ) : null}
-    </>
+        ) : null}
+        {readable.sections.length === 0 ? (
+          <Text style={styles.muted}>{t("attachmentReader.empty")}</Text>
+        ) : null}
+        {readable.sections.map((section) => (
+          <View key={section.key} style={styles.section}>
+            {section.heading ? <Text style={styles.heading}>{section.heading}</Text> : null}
+            <Text selectable style={section.preformatted ? styles.preformatted : styles.text}>
+              {section.text}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </AdaptiveModalSheet>
   );
 }
 

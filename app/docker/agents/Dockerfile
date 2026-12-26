@@ -13,5 +13,5 @@ RUN export HOME=/tmp/h XDG_CONFIG_HOME=/tmp/h XDG_DATA_HOME=/tmp/h XDG_STATE_HOM
 
 # Claude Code installs on first start; see the entrypoint.
 ENV AMBLE_INSTALL_CLAUDE_CODE=true \
-    CLAUDE_CODE_VERSION=2.1.326 \
+    CLAUDE_CODE_VERSION=2.1.354 \
     PATH=$PATH:/home/paseo/.local/amble-cli/bin

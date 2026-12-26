@@ -15,7 +15,6 @@ vi.mock("@/hooks/use-visible-host-scope", () => ({ useVisibleHostScope: () => ({
 vi.mock("./upgrade", () => ({
   useUpgrade: () => ({ known: true, connected: false, currentTier: null }),
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => {

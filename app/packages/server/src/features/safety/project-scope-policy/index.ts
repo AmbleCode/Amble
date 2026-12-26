@@ -58,7 +58,9 @@ export class ProjectScopePolicy {
   async allowsWorkspace(workspaceId: string): Promise<boolean> {
     if (this.revoked) return false;
     const workspace = await this.dependencies.workspaces.get(workspaceId);
-    return !!workspace && !workspace.archivedAt && (await this.allowsProject(workspace.projectId));
+    // A projectless workspace is outside every project scope.
+    if (!workspace?.projectId || workspace.archivedAt) return false;
+    return this.allowsProject(workspace.projectId);
   }
 
   async allowsAgent(agentId: string): Promise<boolean> {

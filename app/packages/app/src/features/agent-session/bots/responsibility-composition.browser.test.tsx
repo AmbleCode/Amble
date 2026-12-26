@@ -1,4 +1,3 @@
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // NEEDS VALIDATION: composition/browser execution remains under the coordinator's HOLD.
 // Real Bot responsibility UI/model; only host/session/device/confirmation boundaries are faked.
 // This covers production composition behavior rather than repeating the form model's unit tests.

@@ -8,6 +8,8 @@ import type {
   StreamVideoPreference,
   StreamBitrateResult,
 } from "@getpaseo/protocol/remote-desktop";
+import type { ElevatedViewerMessage } from "@getpaseo/protocol/desktop-elevated-channel";
+import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
 import type {
   StreamCaptureEndReason,
   StreamCaptureHandle,
@@ -66,6 +68,14 @@ export interface CaptureWindowHandle {
   setInputProtected?(value: boolean): void;
   /** Validated input events received on that channel. */
   onInput?(listener: (event: StreamInputEvent) => void): () => void;
+  /** Bounded elevated-input messages received on that channel (COMPAT(elevatedChannel)). */
+  onElevated?(listener: (message: ElevatedViewerMessage) => void): () => void;
+  /** One elevated-input message for the viewer, on that channel. */
+  sendElevated?(text: string): void;
+  /** Bounded gamepad messages received on that channel (COMPAT(gamepadChannel)). */
+  onGamepad?(listener: (message: GamepadViewerMessage) => void): () => void;
+  /** One gamepad message for the viewer, on that channel. */
+  sendGamepad?(text: string): void;
   /**
    * COMPAT(peerState): optional. Reports the capture page's peer connection
    * state. A factory that does not implement it keeps the legacy behavior in
@@ -219,12 +229,18 @@ function sameSelectedScreen(selected: CaptureTarget, fresh: ConfirmedMapping): b
  */
 function createHeldInputLedger(input: CaptureInputSink, sessionId: string): HeldInputLedger {
   const keys = new Map<string, StreamInputEvent & { kind: "key" }>();
-  const buttons = new Map<string, StreamInputEvent & { kind: "pointer" }>();
+  const buttons = new Map<string, StreamInputEvent & { kind: "pointer" | "pointer-relative" }>();
+  // A pen or touch contact stays down until its own lift, so release ends it with a cancel, which
+  // injects no click and no stroke end that nobody completed.
+  const contacts = new Map<string, StreamInputEvent & { kind: "pen" | "touch" }>();
   const release = () => {
     for (const event of keys.values()) input.applyInput(sessionId, { ...event, down: false });
     for (const event of buttons.values()) input.applyInput(sessionId, { ...event, down: false });
+    for (const event of contacts.values())
+      input.applyInput(sessionId, { ...event, phase: "cancel" });
     keys.clear();
     buttons.clear();
+    contacts.clear();
   };
   const trackKey = (event: StreamInputEvent & { kind: "key" }) => {
     const identity = event.code ?? event.key;
@@ -245,7 +261,18 @@ function createHeldInputLedger(input: CaptureInputSink, sessionId: string): Held
         trackKey(event);
         return;
       }
-      if (event.kind !== "pointer" || event.down === undefined) return;
+      if (event.kind === "pen" || event.kind === "touch") {
+        const identity = event.kind === "pen" ? "pen" : `touch:${event.id}`;
+        if (event.phase === "down") contacts.set(identity, event);
+        else if (event.phase === "up" || event.phase === "cancel") contacts.delete(identity);
+        else if (contacts.has(identity)) contacts.set(identity, event);
+        return;
+      }
+      if (
+        (event.kind !== "pointer" && event.kind !== "pointer-relative") ||
+        event.down === undefined
+      )
+        return;
       const button = event.button ?? "left";
       if (event.down) buttons.set(button, event);
       else buttons.delete(button);
@@ -352,7 +379,17 @@ function prepareDirectInput(captureWindow: CaptureWindowHandle, input: StreamCap
   captureWindow.setDirectInput?.(wanted);
   return (): (() => void) => {
     const off = wanted && input.onInput ? captureWindow.onInput?.(input.onInput) : undefined;
-    return off ?? (() => {});
+    // Elevated messages ride the same channel and the same `wanted` gate.
+    const offElevated =
+      wanted && input.onElevated ? captureWindow.onElevated?.(input.onElevated) : undefined;
+    // Gamepad messages ride the same channel and the same `wanted` gate.
+    const offGamepad =
+      wanted && input.onGamepad ? captureWindow.onGamepad?.(input.onGamepad) : undefined;
+    return () => {
+      off?.();
+      offElevated?.();
+      offGamepad?.();
+    };
   };
 }
 
@@ -361,10 +398,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
 
   supportsLiveBitrate(sourceId: string): boolean {
     const target = this.options.resolveSource(sourceId);
-    return (
-      this.options.windows.liveBitrateUpdate === true &&
-      Boolean(target?.rawSourceId.startsWith("screen:") && !target.portalLeaseId)
-    );
+    if (this.options.windows.liveBitrateUpdate !== true || !target) return false;
+    // A consented portal screen reuses the same sender-ceiling path, but only while
+    // its lease is still the live one; a stale lease never changes a sender.
+    if (target.portalLeaseId !== undefined)
+      return this.options.authorizePortalLease?.(target.portalLeaseId) === true;
+    return target.rawSourceId.startsWith("screen:");
   }
 
   async start(input: StreamCaptureStart): Promise<StreamCaptureHandle> {
@@ -490,6 +529,8 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
           peerConnected = value;
         },
         onFailed: () => endOnce("capture-error"),
+        // A peer that stopped carrying media ends any elevated session on it.
+        onLost: () => input.onElevatedEnd?.(),
       });
       // A topology event may have landed while readiness and the initial
       // binding were still pending, so re-check the resolved target against the
@@ -503,6 +544,11 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
     return {
       updateBitrate: async (maxBitrateKbps) => {
         if (ended || suspended) return { status: "denied", code: "STREAM_REVOKED" };
+        if (
+          target.portalLeaseId !== undefined &&
+          !this.options.authorizePortalLease?.(target.portalLeaseId)
+        )
+          return { status: "denied", code: "STREAM_REVOKED" };
         if (!this.supportsLiveBitrate(input.sourceId) || !captureWindow.updateBitrate)
           return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "unsupported" };
         const fresh = this.options.resolveSource(input.sourceId);
@@ -547,6 +593,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
       releaseInput: () => {
         if (!ended) held.release();
       },
+      sendElevated: (text) => {
+        if (!ended) captureWindow.sendElevated?.(text);
+      },
+      sendGamepad: (text) => {
+        if (!ended) captureWindow.sendGamepad?.(text);
+      },
       stop: async () => {
         if (ended) return;
         ended = true;
@@ -564,7 +616,12 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
   private subscribePeerState(
     captureWindow: CaptureWindowHandle,
     held: HeldInputLedger,
-    control: { isEnded(): boolean; setConnected(value: boolean): void; onFailed(): void },
+    control: {
+      isEnded(): boolean;
+      setConnected(value: boolean): void;
+      onFailed(): void;
+      onLost(): void;
+    },
   ): () => void {
     const off = captureWindow.onPeerState?.((state) => {
       if (control.isEnded()) return;
@@ -578,6 +635,7 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
           // peer reports connected again.
           control.setConnected(false);
           held.release();
+          control.onLost();
           return;
         case "failed":
           control.onFailed();

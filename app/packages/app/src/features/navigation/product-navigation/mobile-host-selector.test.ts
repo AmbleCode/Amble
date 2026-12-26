@@ -48,6 +48,7 @@ function makeSnapshot(input?: {
     agentDirectoryStatus: "idle",
     agentDirectoryError: null,
     hasEverLoadedAgentDirectory: false,
+    hasEverSettledConnection: false,
     probeByConnectionId: new Map(),
     clientGeneration: 0,
     connectionEpoch: 0,

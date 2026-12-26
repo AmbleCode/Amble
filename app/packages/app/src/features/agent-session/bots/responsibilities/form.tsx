@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Field, FormTextInput } from "@/components/ui/form-field";

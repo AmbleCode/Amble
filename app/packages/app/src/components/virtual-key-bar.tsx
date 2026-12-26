@@ -2,7 +2,8 @@ import { useMemo, type ReactNode } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { Keyboard as KeyboardIcon, KeyboardOff as KeyboardOffIcon } from "lucide-react-native";
+import KeyboardIcon from "lucide-react-native/icons/keyboard";
+import KeyboardOffIcon from "lucide-react-native/icons/keyboard-off";
 
 /**
  * The two-row key bar shared by the terminal and Remote Desktop. It draws keys and

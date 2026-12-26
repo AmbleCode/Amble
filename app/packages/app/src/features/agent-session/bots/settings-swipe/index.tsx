@@ -1,9 +1,18 @@
-import { useCallback, useMemo, type ReactNode } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Keyboard, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { measure, useSharedValue } from "react-native-reanimated";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  measure,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { isWeb } from "@/constants/platform";
+import { useHorizontalScrollOptional } from "@/contexts/horizontal-scroll-context";
+import { hasSoftwareKeyboard } from "@/keyboard";
 import { resolveMobilePanelGestureIntent } from "@/mobile-panels/gesture-intent";
 import { canBeginMobilePanelGesture, isMobilePanelGestureCurrent } from "@/mobile-panels/model";
 import {
@@ -11,6 +20,9 @@ import {
   type MobilePanelChromeHost,
 } from "@/mobile-panels/provider";
 import { usePanelStore } from "@/stores/panel-store";
+
+// The mobile sidebar's timing (`mobile-panels/provider.tsx`), so both drawers move alike.
+const SLIDE = { duration: 220, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
 
 function isReservedChromeOrigin(hosts: MobilePanelChromeHost[], x: number, y: number): boolean {
   "worklet";
@@ -31,21 +43,29 @@ function isReservedChromeOrigin(hosts: MobilePanelChromeHost[], x: number, y: nu
 }
 
 /**
- * Lets the open Bot's sidebar be pulled in from the right on a compact screen without touching the
- * shell's explorer gesture or its `rightOpenGestureRef`.
+ * The open Bot's settings as a drawer on a compact screen: pulled in from the right over the chat
+ * and pushed back out, following the finger like the sidebar. It does not touch the shell's
+ * explorer gesture or its `rightOpenGestureRef`.
  */
 export function BotSettingsSwipeSurface({
   children,
+  panel,
+  open,
   enabled,
   onOpen,
+  onClose,
 }: {
   children: ReactNode;
+  /** The settings, mounted only while the drawer is open or moving. */
+  panel: ReactNode;
+  open: boolean;
+  /** Whether a swipe may move the drawer. */
   enabled: boolean;
   onOpen: () => void;
+  onClose: () => void;
 }) {
   const runtime = useMobilePanelsRuntimeOptional();
-  const { width: fallbackWindowWidth } = useWindowDimensions();
-  const windowWidth = runtime?.windowWidth ?? fallbackWindowWidth;
+  const { width: windowWidth } = useWindowDimensions();
   const chromeGestureHosts = runtime?.chromeGestureHosts;
   const openGesturesBlocked = runtime?.openGesturesBlocked;
   const motionState = runtime?.motionState;
@@ -54,23 +74,61 @@ export function BotSettingsSwipeSurface({
   const finishGesture = runtime?.finishGesture;
   const leftOpenGestureRef = runtime?.leftOpenGestureRef;
 
+  const horizontalScroll = useHorizontalScrollOptional();
+
+  // 0 is closed, 1 is open.
+  const progress = useSharedValue(open ? 1 : 0);
+  const [mounted, setMounted] = useState(open);
+  // While settled open the chat underneath is not drawn; its drafts and caret are kept.
+  const [covering, setCovering] = useState(open);
+  const reveal = useCallback(() => {
+    if (hasSoftwareKeyboard) Keyboard.dismiss();
+    setMounted(true);
+    setCovering(false);
+  }, []);
+  const slideTo = useCallback(
+    (toOpen: boolean) => {
+      "worklet";
+      progress.value = withTiming(toOpen ? 1 : 0, SLIDE, (finished) => {
+        if (!finished) return;
+        if (toOpen) scheduleOnRN(setCovering, true);
+        else scheduleOnRN(setMounted, false);
+      });
+    },
+    [progress],
+  );
+  useEffect(() => {
+    if (open) {
+      if (hasSoftwareKeyboard) Keyboard.dismiss();
+      setMounted(true);
+    } else {
+      setCovering(false);
+    }
+    slideTo(open);
+  }, [open, slideTo]);
+
   const startedRevision = useSharedValue(-1);
   const touchStartX = useSharedValue(0);
   const touchStartY = useSharedValue(0);
   const reservedOrigin = useSharedValue(false);
 
+  const change = open ? onClose : onOpen;
   const commit = useCallback(
     (revision: number) => {
       if (usePanelStore.getState().mobilePanel.revision === revision) {
-        onOpen();
+        change();
+      } else {
+        slideTo(open);
       }
     },
-    [onOpen],
+    [change, open, slideTo],
   );
 
   const gesture = useMemo(() => {
+    // Opening pulls right to left; closing pushes left to right.
+    const direction = open ? 1 : -1;
+    // `.enabled()` stays on: Android left a pan inert after it was flipped off and on again.
     const pan = Gesture.Pan()
-      .enabled(enabled)
       .manualActivation(true)
       .onTouchesDown((event, stateManager) => {
         const touch = event.changedTouches[0];
@@ -104,14 +162,20 @@ export function BotSettingsSwipeSurface({
           enabled,
           deltaX,
           deltaY,
-          direction: -1,
-          openGesturesBlocked: openGesturesBlocked ? openGesturesBlocked.value : false,
-          openEdge: isWeb ? { startX: touchStartX.value, windowWidth } : null,
+          direction,
+          openGesturesBlocked: !open && openGesturesBlocked ? openGesturesBlocked.value : false,
+          openEdge: !open && isWeb ? { startX: touchStartX.value, windowWidth } : null,
         });
         if (
           (motionState &&
             position &&
-            !canBeginMobilePanelGesture(motionState.value, "agent", position.value)) ||
+            !canBeginMobilePanelGesture({
+              state: motionState.value,
+              origin: "agent",
+              destination: "file-explorer",
+              position: position.value,
+            })) ||
+          (open && horizontalScroll?.activeGestureStartedScrolled.value) ||
           panIntent === "fail"
         ) {
           stateManager.fail();
@@ -126,61 +190,97 @@ export function BotSettingsSwipeSurface({
           startedRevision.value = -1;
           return;
         }
-        startedRevision.value = beginGesture ? beginGesture({ origin: "agent" }) : 0;
+        startedRevision.value = beginGesture
+          ? beginGesture({ origin: "agent", destination: "file-explorer" })
+          : 0;
+        cancelAnimation(progress);
+        scheduleOnRN(reveal);
+      })
+      .onUpdate((event) => {
+        if (reservedOrigin.value) return;
+        const pulled = (open ? 1 : 0) - event.translationX / windowWidth;
+        progress.value = Math.max(0, Math.min(1, pulled));
       })
       .onEnd((event, success) => {
-        const shouldOpen = event.translationX < -windowWidth / 3 || event.velocityX < -500;
-        const canCommit = Boolean(success && !reservedOrigin.value && shouldOpen);
+        const passed =
+          event.translationX * direction > windowWidth / 3 || event.velocityX * direction > 500;
+        const canCommit = Boolean(success && !reservedOrigin.value && passed);
+        let ownsGesture = true;
         if (motionState && finishGesture) {
-          const ownsGesture = isMobilePanelGestureCurrent(motionState.value, startedRevision.value);
+          ownsGesture = isMobilePanelGestureCurrent(motionState.value, startedRevision.value);
           finishGesture({
             startedRevision: startedRevision.value,
             target: "agent",
             success: success && !reservedOrigin.value,
           });
-          if (ownsGesture && canCommit) {
-            scheduleOnRN(commit, startedRevision.value);
-          }
-          return;
         }
-        if (canCommit) {
-          scheduleOnRN(onOpen);
-        }
+        const commits = ownsGesture && canCommit;
+        slideTo(commits ? !open : open);
+        if (!commits) return;
+        // Without the mobile panels runtime there is no selection that could have moved on.
+        if (motionState) scheduleOnRN(commit, startedRevision.value);
+        else scheduleOnRN(change);
       })
       .onFinalize(() => {
         reservedOrigin.value = false;
       });
     if (leftOpenGestureRef) {
-      pan.simultaneousWithExternalGesture(leftOpenGestureRef);
+      // A push that closes the settings must not also pull in the sidebar.
+      if (open) pan.blocksExternalGesture(leftOpenGestureRef);
+      else pan.simultaneousWithExternalGesture(leftOpenGestureRef);
     }
     return pan;
   }, [
     beginGesture,
+    change,
     chromeGestureHosts,
     commit,
     enabled,
     finishGesture,
+    horizontalScroll?.activeGestureStartedScrolled,
     leftOpenGestureRef,
     motionState,
-    onOpen,
+    open,
     openGesturesBlocked,
     position,
+    progress,
     reservedOrigin,
+    reveal,
+    slideTo,
     startedRevision,
     touchStartX,
     touchStartY,
     windowWidth,
   ]);
 
+  const drawerStyle = useAnimatedStyle(
+    () => ({ transform: [{ translateX: (1 - progress.value) * windowWidth }] }),
+    [windowWidth],
+  );
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }), []);
+
   return (
-    <GestureDetector gesture={gesture} touchAction={isWeb ? "auto" : "pan-y"}>
-      <View collapsable={false} style={styles.fill}>
-        {children}
+    <GestureDetector gesture={gesture} touchAction={isWeb && !open ? "auto" : "pan-y"}>
+      <View collapsable={false} style={styles.root}>
+        <View style={covering ? styles.hidden : styles.fill}>{children}</View>
+        {mounted ? (
+          <>
+            <Animated.View pointerEvents="none" style={[styles.backdrop, backdropStyle]} />
+            <Animated.View style={[styles.drawer, drawerStyle]} testID="bot-settings-drawer">
+              {panel}
+            </Animated.View>
+          </>
+        ) : null}
       </View>
     </GestureDetector>
   );
 }
 
+// Static native styles: Reanimated owns these nodes, so Unistyles must not patch them.
 const styles = StyleSheet.create({
+  root: { flex: 1, minHeight: 0, overflow: "hidden" },
   fill: { flex: 1, minHeight: 0 },
+  hidden: { display: "none" },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: "rgba(0, 0, 0, 0.5)" },
+  drawer: { ...StyleSheet.absoluteFill },
 });

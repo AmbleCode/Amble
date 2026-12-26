@@ -54,6 +54,7 @@ files:
   # never duplicated inside app.asar.
   - "!dist/computer-use/**"
   - "!dist/baguette-*/**"
+  - "!dist/serve-sim-*/**"
   # Compiled add-ons ship as an extraResource beside the app, not inside app.asar.
   - "!dist/bundled-addons/**"
   - "!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*"
@@ -99,8 +100,8 @@ files:
   # (pruneOnnxRuntime), the same way node-pty prebuilds are. asarUnpack stays platform-agnostic.
   - "!node_modules/onnxruntime-node/bin/napi-v6/*/!(${arch})/**"
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**/*"
-  # electron-screenshots declares Electron as a peer dependency, so npm counts it as a
-  # production package. The app already is Electron; never pack a second copy.
+  # A dependency that names Electron as a peer makes npm count it as a production package.
+  # The app already is Electron; never pack a second copy.
   - "!**/node_modules/electron/**"
   - "!**/node_modules/@electron/get/**"
   - "!**/node_modules/@electron-internal/**"
@@ -164,6 +165,8 @@ files:
   - "!node_modules/@getpaseo/**/playwright.config.*"
 asarUnpack:
   - dist/daemon/node-entrypoint-runner.js
+  # Loaded over file://, which cannot read inside app.asar with the privileges fuse off.
+  - dist/features/screen-ask/ui/**
   # Everything below is dlopen'd or spawned as a separate executable, so it has to
   # exist as a real file on disk. Keep this list platform-agnostic: a checkout only
   # has the binaries for the platform it was installed on, so each glob has to
@@ -252,6 +255,9 @@ mac:
     # CarPlay Simulator preview; staged for Apple silicon only.
     - from: dist/baguette-${arch}
       to: baguette
+    # Live Simulator video and touch; staged for Apple silicon only.
+    - from: dist/serve-sim-${arch}
+      to: serve-sim
     - from: dist/native-desktop-audio
       to: native-desktop-audio
       filter:

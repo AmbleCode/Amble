@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { BotImportDraft } from "@getpaseo/protocol/bot-import";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { settingsStyles } from "@/styles/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
 import type { BotsHermesClient } from "./checkpoints-panel";
@@ -44,7 +44,7 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
 
   return (
     <>
-      <EditingTextInput
+      <FormTextInput
         multiline
         initialValue=""
         onChangeText={setText}

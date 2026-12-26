@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { botsStandingResources } from "../../../../i18n/resources/bots-standing";
 import { BotAutoReview } from "./auto-review";
 import type { AutoReviewStatus, BotAutoReviewPort } from "./autoreview-model";
@@ -201,9 +201,9 @@ async function mount(port: BotAutoReviewPort | null, width: number) {
   const root = createRoot(container);
   await act(async () =>
     root.render(
-      <KeyboardActionDispatcherProvider>
+      <CoreRegistriesProvider>
         <BotAutoReview serverId="host" port={port} active />
-      </KeyboardActionDispatcherProvider>,
+      </CoreRegistriesProvider>,
     ),
   );
   return {

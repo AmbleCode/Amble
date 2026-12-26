@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { EventEmitter, once } from "node:events";
 import { afterEach, expect, test, vi } from "vitest";
@@ -13,14 +12,15 @@ import { ViewerAppSelection } from "./viewer-app-selection.js";
 import { PreviewAccess } from "./access.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createViewerAppControl } from "./viewer-app-control.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
   closeTestSnapshots();
-  for (const directory of homes.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of homes.splice(0)) removeTempDirSync(directory);
 });
 function home() {
-  const value = mkdtempSync(path.join(tmpdir(), "amble-viewer-choice-"));
+  const value = createTempDirSync("amble-viewer-choice-", { cleanup: "manual" });
   homes.push(value);
   return value;
 }

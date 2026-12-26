@@ -1,7 +1,5 @@
 // The cross-request switching cap against the real agent manager and Amble Routing.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -16,6 +14,7 @@ import type {
 } from "../../../server/agent/agent-sdk-types.js";
 import { createAmbleRouting, type AmbleRouting } from "../../routing/amble-routing/index.js";
 import type { AutoRestartRequest } from "../../routing/auto-restart/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const MINUTE = 60_000;
 const START = Date.UTC(2026, 10, 29, 18, 0, 0);
@@ -34,7 +33,7 @@ const usageLimit = (wait: string) => `You've hit your usage limit. Resets in ${w
 async function fixture(kind: "routing" | "automatic", wait = "2h") {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(START);
-  const home = mkdtempSync(join(tmpdir(), "amble-switch-loop-"));
+  const home = createTempDirSync("amble-switch-loop-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   await storage.initialize();
@@ -174,7 +173,7 @@ async function fixture(kind: "routing" | "automatic", wait = "2h") {
     await manager.flushForShutdown();
     await storage.flush();
     vi.useRealTimers();
-    rmSync(home, { recursive: true, force: true });
+    removeTempDirSync(home);
   });
 
   const notices = async () =>

@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 
 export function OwnerDeviceInvitationForm({
   label,
@@ -34,7 +34,7 @@ export function OwnerDeviceInvitationForm({
           t(limited ? "deviceList.add.limitedFormText" : "deviceList.add.ownerFormText")}
       </Text>
       <Text style={styles.heading}>{t("deviceList.add.stepName")}</Text>
-      <EditingTextInput
+      <FormTextInput
         accessibilityLabel={t(
           limited ? "deviceList.add.limitedNameLabel" : "deviceList.add.fullNameLabel",
         )}

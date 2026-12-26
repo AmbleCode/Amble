@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -23,6 +24,7 @@ export function WindowLayoutSurface({
   const consumesTop = isWeb && !compact;
   const surfaceStyle = useMemo(
     () => [
+      styles.surface,
       style,
       consumesTop && { paddingTop: insets.top },
       (!compact || usesBar) && { paddingLeft: insets.left, paddingRight: insets.right },
@@ -65,6 +67,11 @@ export function WindowLayoutDivisionGap({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // Establish a stacking context so overlay RegionSlots (`zIndex: 1`) stay below app-level
+  // portals, window controls, and modals rendered after WindowLayoutSurface.
+  surface: {
+    zIndex: 0,
+  },
   divisionGap: {
     backgroundColor: theme.colors.surfaceSidebar,
     borderRightWidth: 1,

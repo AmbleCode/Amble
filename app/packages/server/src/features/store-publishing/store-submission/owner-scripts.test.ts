@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
@@ -11,6 +10,7 @@ import {
   resolvePublishProjectRoot,
   type OwnerPublishConfig,
 } from "./owner-scripts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let base: string;
 let home: string;
@@ -19,14 +19,14 @@ let worktree: string;
 let other: string;
 
 beforeEach(() => {
-  base = mkdtempSync(join(tmpdir(), "amble-owner-scripts-"));
+  base = createTempDirSync("amble-owner-scripts-", { cleanup: "manual" });
   [home, project, worktree, other] = ["home", "project", "worktree", "other"].map((name) => {
     const path = join(base, name);
     mkdirSync(path);
     return path;
   }) as [string, string, string, string];
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(base));
 
 const script = {
   id: "ship",

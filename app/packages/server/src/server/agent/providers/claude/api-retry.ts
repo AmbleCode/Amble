@@ -5,6 +5,7 @@
 import { randomUUID } from "node:crypto";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { AgentStreamEvent, ToolCallTimelineItem } from "../../agent-sdk-types.js";
+import { addAttempt, episodeMetadata, type RetryEpisodeCounts } from "../retry-episode.js";
 
 type Outcome =
   | { status: "running" | "completed" | "canceled" }
@@ -17,6 +18,7 @@ interface Retry {
   delaySeconds: number;
   status: number | null;
   error: string;
+  counts: RetryEpisodeCounts;
 }
 
 function isRateLimited(retry: Retry): boolean {
@@ -47,6 +49,7 @@ function toItem(retry: Retry, outcome: Outcome): ToolCallTimelineItem {
       maxRetries: retry.maxRetries,
       delaySeconds: retry.delaySeconds,
       rateLimited: isRateLimited(retry),
+      ...episodeMetadata(retry.counts, outcome.status),
     },
   };
   if (outcome.status === "failed") return { ...base, status: "failed", error: outcome.error };
@@ -77,6 +80,10 @@ export class ClaudeApiRetryLine {
         delaySeconds: Math.max(1, Math.round(message.retry_delay_ms / 1000)),
         status: message.error_status,
         error: message.error,
+        counts: addAttempt(
+          this.active?.counts,
+          Math.max(1, Math.round(message.retry_delay_ms / 1000)),
+        ),
       };
       return [row(toItem(this.active, { status: "running" }))];
     }

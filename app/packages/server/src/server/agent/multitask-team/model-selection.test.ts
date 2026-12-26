@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   MULTITASK_MODEL_SELECTION_GUIDANCE,
@@ -10,6 +7,7 @@ import {
   modelSelectionEnabled,
   teamAssignmentDigest,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const priced = (id: string, output: number) => ({
   id,
@@ -122,7 +120,7 @@ describe("model choice", () => {
   });
 
   it("records the choice in the saved team and keeps old digests stable", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "team-model-choice-"));
+    const directory = await createTempDir("team-model-choice-", { cleanup: "manual" });
     try {
       const store = new TeamAssignmentStore(directory);
       const assignments = [
@@ -157,7 +155,7 @@ describe("model choice", () => {
         reason: "Production release.",
       });
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     }
   });
 });

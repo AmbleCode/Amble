@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import http from "node:http";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { expect, test } from "vitest";
@@ -9,6 +9,7 @@ import type { AgentStreamEvent } from "../agent-sdk-types.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeServerManager } from "./opencode/server-manager.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function listen(server: http.Server): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -25,7 +26,7 @@ function listen(server: http.Server): Promise<number> {
 }
 
 test("does not fail an active OpenCode provider retry before the advertised retry delay elapses", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-retry-"));
+  const root = await createTempDir("paseo-opencode-retry-", { cleanup: "manual" });
   const projectDir = path.join(root, "project");
   const xdgConfigHome = path.join(root, "config");
   const xdgDataHome = path.join(root, "data");
@@ -151,6 +152,6 @@ test("does not fail an active OpenCode provider retry before the advertised retr
     await session?.close();
     await OpenCodeServerManager.getInstance(logger, runtimeSettings).shutdown();
     providerServer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 45_000);

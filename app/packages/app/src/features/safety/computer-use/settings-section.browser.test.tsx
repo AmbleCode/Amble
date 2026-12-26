@@ -32,7 +32,6 @@ vi.mock("@/desktop/electron/host", () => ({
     remoteOwner: { computerUse: fixture.request },
   }),
 }));
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   // @ts-expect-error Upstream web entry has no subpath declarations.
   const web = await import("react-native-svg/lib/module/elements.web.js");

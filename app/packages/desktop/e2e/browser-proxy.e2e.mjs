@@ -1008,7 +1008,7 @@ async function verifyRegisteredHostNotBorrowed({ page }) {
 }
 
 async function createMcpClient({ daemonPort, password, callerAgentId }) {
-  const url = new URL(`http://127.0.0.1:${daemonPort}/mcp/agents`);
+  const url = new URL(`http://127.0.0.1:${daemonPort}/_internal/mcp/agents`);
   if (callerAgentId) {
     url.searchParams.set("callerAgentId", callerAgentId);
   }

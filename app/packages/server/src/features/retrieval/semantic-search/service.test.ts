@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile, mkdir, readFile, readdir, rm, symlink, link } from "node:fs/promises";
+import { writeFile, mkdir, readFile, readdir, rm, symlink, link } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
@@ -7,6 +7,7 @@ import { createSemanticSearchService } from "./service.js";
 import type { SemanticSearchAccess } from "./contracts.js";
 import { localEmbeddingEndpoint } from "./contracts.js";
 import { normalizedVector, type Embed } from "./embeddings.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const services: ReturnType<typeof createSemanticSearchService>[] = [];
@@ -19,9 +20,9 @@ function meaningVector(text: string) {
 }
 const deterministic = vi.fn<Embed>(async (_config, input) => input.map(meaningVector));
 async function fixture(embed: Embed = deterministic) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-semantic-"));
+  const root = await createTempDir("amble-semantic-", { cleanup: "manual" });
   roots.push(root);
-  const cacheDir = await mkdtemp(path.join(os.tmpdir(), "amble-semantic-cache-"));
+  const cacheDir = await createTempDir("amble-semantic-cache-", { cleanup: "manual" });
   roots.push(cacheDir);
   await runGitCommand(["init", "--quiet"], { cwd: root });
   const access: SemanticSearchAccess = { root, projectId: "project", authorize: async () => true };
@@ -44,7 +45,7 @@ afterEach(async () => {
       !path.basename(root).startsWith("amble-semantic-")
     )
       throw new Error("Unsafe fixture cleanup target");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
   deterministic.mockClear();
 });

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Text, View } from "react-native";
-import { Check, ChevronRight } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -148,6 +149,7 @@ export function LocalModelHelp({ serverId, bordered }: { serverId?: string; bord
           header={header}
           desktopMaxWidth={900}
           scrollable={false}
+          desktopHeight="auto"
           snapPoints={snapPoints}
           contentStyle={styles.sheetBody}
           testID="local-model-guide"

@@ -1,6 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -20,19 +18,20 @@ import { loadOrCreateRoomIdentity, type RoomIdentity } from "./identity.js";
 import { createMailboxServer } from "./server/http.js";
 import { DEFAULT_LIMITS } from "./server/limits.js";
 import { MailboxStore } from "./server/store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 let directory: string;
 let ana: RoomIdentity;
 let ben: RoomIdentity;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "rooms-mailbox-"));
+  directory = await createTempDir("rooms-mailbox-", { cleanup: "manual" });
   ana = await loadOrCreateRoomIdentity(path.join(directory, "ana"));
   ben = await loadOrCreateRoomIdentity(path.join(directory, "ben"));
 });
 
 afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 function seal(body: Record<string, unknown>, at?: number): Buffer {

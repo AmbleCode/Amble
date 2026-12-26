@@ -9,7 +9,7 @@ import {
   type AgentHistoryCacheRecord,
 } from "../../agent-tools/agent-history-cache/index.js";
 import {
-  matchesAgentHistoryQuery,
+  prepareAgentHistoryQuery,
   type AgentHistorySearchScope,
   type AgentHistorySearchCandidate,
 } from "../../../server/agent-history-search.js";
@@ -192,7 +192,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
     abortIfNeeded();
     if (!active()) return null;
     const agentId = candidate.agent.id;
-    const metadata = matchesAgentHistoryQuery(input.query, candidate, input.scope);
+    const metadata = prepareAgentHistoryQuery(input.query, input.scope)(candidate);
     let contentMatch: ConversationContentMatch | undefined;
     let valid: (() => boolean) | undefined;
     let validate: (() => Promise<boolean>) | undefined;
@@ -267,7 +267,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
           readable = true;
           const scanCachedRows = () => {
             const unmatched = new Set(
-              tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate, input.scope)),
+              tokens.filter((token) => !prepareAgentHistoryQuery(token, input.scope)(candidate)),
             );
             for (const row of cached.snapshot.rows) {
               if (

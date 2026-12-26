@@ -55,7 +55,7 @@ describe("withHostMcpServers", () => {
     (type) => {
       const server = {
         type,
-        url: "https://user-selected.invalid/mcp/agents",
+        url: "https://user-selected.invalid/_internal/mcp/agents",
         headers: { Authorization: "fixture-user-owned-secret" },
       };
       const servers = { lyre: server };
@@ -71,7 +71,10 @@ describe("withHostMcpServers", () => {
   );
 
   test("keeps a current per-agent lyre choice ahead of the saved host connection", () => {
-    const perAgent = { type: "http" as const, url: "https://per-agent.invalid/mcp/agents" };
+    const perAgent = {
+      type: "http" as const,
+      url: "https://per-agent.invalid/_internal/mcp/agents",
+    };
     const host = { lyre: stdioServer };
     const config = { mcpServers: { lyre: perAgent } };
     const result = withHostMcpServers({ config, servers: host });
@@ -98,7 +101,7 @@ describe("externalMcpServerNames", () => {
   test.each(["lyre", "paseo"])(
     "does not exempt an unproven %s connection by its name or endpoint",
     (alias) => {
-      const server = { type: "http" as const, url: "http://localhost/mcp/agents" };
+      const server = { type: "http" as const, url: "http://localhost/_internal/mcp/agents" };
       expect(externalMcpServerNames({ mcpServers: { [alias]: server } })).toEqual([alias]);
       expect(projectMcpServers({ [alias]: server }).unresolvedNames).toEqual([alias]);
     },

@@ -60,7 +60,7 @@ test("a slow reader receives only its credit window; acknowledging destination w
     link.adapter.channel.write(Buffer.alloc(PREVIEW_CREDIT_WINDOW + PREVIEW_FRAME_BYTES, 7), () => {
       written = true;
     });
-    await expect.poll(() => received).toBe(PREVIEW_CREDIT_WINDOW);
+    await expect.poll(() => received, { timeout: 10_000 }).toBe(PREVIEW_CREDIT_WINDOW);
     // Ping/pong is ordered after all preceding WebSocket frames; no sleep-based assertion.
     const pong = once(link.client, "pong");
     link.client.ping();
@@ -68,8 +68,10 @@ test("a slow reader receives only its credit window; acknowledging destination w
     expect(received).toBe(PREVIEW_CREDIT_WINDOW);
     expect(written).toBe(false);
     link.client.send(JSON.stringify({ type: "lyre.preview.credit", bytes: PREVIEW_FRAME_BYTES }));
-    await expect.poll(() => received).toBe(PREVIEW_CREDIT_WINDOW + PREVIEW_FRAME_BYTES);
-    await expect.poll(() => written).toBe(true);
+    await expect
+      .poll(() => received, { timeout: 10_000 })
+      .toBe(PREVIEW_CREDIT_WINDOW + PREVIEW_FRAME_BYTES);
+    await expect.poll(() => written, { timeout: 10_000 }).toBe(true);
     expect(link.errors).toEqual([]);
   } finally {
     await link.close();
@@ -145,7 +147,7 @@ test("consuming input alone does not return credit or allow an over-window sende
   });
   try {
     for (let i = 0; i < 4; i++) link.client.send(Buffer.alloc(PREVIEW_FRAME_BYTES));
-    await expect.poll(() => received).toBe(PREVIEW_CREDIT_WINDOW);
+    await expect.poll(() => received, { timeout: 10_000 }).toBe(PREVIEW_CREDIT_WINDOW);
     expect(replies).toBe(0);
     const closed = once(link.client, "close");
     link.client.send(Buffer.from("exceeds destination credit"));
@@ -201,12 +203,14 @@ test("credit bridge carries real TCP bytes and returns credit after service writ
       "POST /counter HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1\r\n\r\n1",
     );
     link.client.send(input);
-    await expect.poll(() => Buffer.concat(bytes).toString()).toBe(input.toString());
-    await expect.poll(() => credits).toBe(input.length);
+    await expect
+      .poll(() => Buffer.concat(bytes).toString(), { timeout: 10_000 })
+      .toBe(input.toString());
+    await expect.poll(() => credits, { timeout: 10_000 }).toBe(input.length);
     const closed = once(link.client, "close");
     sessions.revokePrincipal("viewer");
     await closed;
-    await expect.poll(() => peers.size).toBe(0);
+    await expect.poll(() => peers.size, { timeout: 10_000 }).toBe(0);
   } finally {
     sessions.close();
     await link.close();

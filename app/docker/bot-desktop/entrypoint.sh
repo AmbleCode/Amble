@@ -19,8 +19,8 @@ fi
 
 case "$POLICY" in
   '{"mode":"open"}')
-    # Paid desktops: the public internet. Internal ranges, metadata addresses and mail-sending
-    # ports stay closed. A rule that cannot be installed aborts the start (set -e), and the
+    # Paid desktops: the public internet. Internal ranges, metadata addresses, mail-sending and
+    # scan-prone ports stay closed. A rule that cannot be installed aborts the start (set -e), and the
     # default above is DROP, so a partial policy never opens more.
     for ns in $(awk '/^nameserver/ {print $2}' /etc/resolv.conf); do
       case "$ns" in
@@ -32,7 +32,8 @@ case "$POLICY" in
     done
     for tool in iptables ip6tables; do
       command -v "$tool" >/dev/null 2>&1 || continue
-      for port in 25 465 587 2465 2525 2587; do
+      # Mail, then telnet and Windows file sharing.
+      for port in 25 465 587 2465 2525 2587 23 135 137 139 445; do
         "$tool" -A OUTPUT -p tcp --dport "$port" -j DROP
       done
     done

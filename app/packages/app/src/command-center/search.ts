@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   createArchivedAgentSource,
@@ -34,6 +35,7 @@ export interface CommandCenterArchiveSearch {
 
 interface View {
   tab: CommandCenterTab;
+  inSublist: boolean;
   query: string;
 }
 
@@ -66,9 +68,10 @@ const IDLE: CommandCenterArchiveSearch = {
 
 /**
  * All and Workspaces search the archive once something is typed. Archived lists it, and the open
- * workspace's archived agents, with or without a query. Actions and Files never ask.
+ * workspace's archived agents, with or without a query. Actions and sub-lists never ask.
  */
 function scopeFor(view: View, context: OpenContext): CommandCenterSearchScope | null {
+  if (view.inSublist) return null;
   const typed = view.query.trim() !== "";
   if (view.tab === "archived") {
     // Someone searching for a workspace wants it whether or not it ran in the background.
@@ -82,7 +85,7 @@ function scopeFor(view: View, context: OpenContext): CommandCenterSearchScope | 
 
 /** The view that ends with the archived preview, or null when it shows none. */
 function previewOf(view: View): CommandCenterTab | null {
-  if (view.query.trim() !== "") return null;
+  if (view.inSublist || view.query.trim() !== "") return null;
   return view.tab === "all" || view.tab === "workspaces" ? view.tab : null;
 }
 
@@ -182,13 +185,11 @@ function createCommandCenterSearch() {
   };
 }
 
-function readView(interaction: CommandCenterInteraction, hasWorkspace: boolean): View {
+function readView(interaction: CommandCenterInteraction): View {
   const store = useKeyboardShortcutsStore.getState();
   return {
-    tab: resolveCommandCenterTab(
-      store.commandCenterTab,
-      availableCommandCenterTabs({ hasWorkspace }),
-    ),
+    tab: resolveCommandCenterTab(store.commandCenterTab, availableCommandCenterTabs()),
+    inSublist: store.commandCenterSublist !== null,
     query: interaction.getSnapshot().query,
   };
 }
@@ -211,9 +212,8 @@ export function useCommandCenterArchiveSearch(input: {
   }, [showBackground, workspace]);
   useLayoutEffect(() => {
     if (!open) return;
-    const read = () => readView(interaction, context.current.workspace !== null);
-    model.open(context.current, read());
-    const show = () => model.show(read());
+    model.open(context.current, readView(interaction));
+    const show = () => model.show(readView(interaction));
     const stopQuery = interaction.subscribe(show);
     const stopTab = useKeyboardShortcutsStore.subscribe(show);
     return () => {

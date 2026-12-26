@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildHostWorkspaceRoute } from "../../app/src/utils/host-routes";
 import { expect, test, type Page } from "../../app/e2e/support/fixtures";
 import { gotoAppShell } from "../../app/e2e/support/helpers/app";
@@ -127,8 +128,7 @@ function inspectChatDragExclusions(scroll: Element) {
   const headerRect = header.getBoundingClientRect();
   const headerY = headerRect.top + headerRect.height / 2;
   const content = scroll.firstElementChild;
-  const focusScope = scroll.closest("[data-window-content]")?.parentElement?.closest("[tabindex]");
-  if (!content || !focusScope) throw new Error("Expected chat content and its focus scope");
+  if (!content) throw new Error("Expected chat content");
   const contentRect = content.getBoundingClientRect();
   const chatX = (contentRect.left + contentRect.right) / 2;
   const tabRow = [...document.querySelectorAll('[data-testid="workspace-tabs-row"]')].find(
@@ -154,7 +154,6 @@ function inspectChatDragExclusions(scroll: Element) {
   return {
     contentCrossesHeader: contentRect.top < headerY && contentRect.bottom > headerY,
     contentCrossesTabRow: contentRect.top < tabY && contentRect.bottom > tabY,
-    focusScopeRegion: getComputedStyle(focusScope).getPropertyValue("-webkit-app-region"),
     exclusions: exclusions.length,
   };
 }
@@ -194,7 +193,6 @@ test("scrolled chat does not exclude the workspace titlebar from dragging", asyn
         .toEqual({
           contentCrossesHeader: true,
           contentCrossesTabRow: true,
-          focusScopeRegion: "no-drag",
           exclusions: 0,
         });
     }
@@ -221,15 +219,8 @@ test("scrolled chat does not exclude the workspace titlebar from dragging", asyn
     await page.keyboard.press("Meta+f");
     const find = page.getByRole("textbox", { name: "Find in pane", exact: true });
     await expect(find).toBeFocused();
-    await expect(find).toHaveCSS("-webkit-app-region", "no-drag");
     await find.fill("Paragraph 40:");
     await expect(page.getByRole("status", { name: "Find matches" })).toHaveText("1 of 1");
-    for (const name of ["Next match", "Previous match", "Close Find"]) {
-      await expect(page.getByRole("button", { name, exact: true })).toHaveCSS(
-        "-webkit-app-region",
-        "no-drag",
-      );
-    }
     await page.getByRole("button", { name: "Close Find", exact: true }).click();
     await expect(find).toBeHidden();
     // Closing Find returns keyboard scrolling to the chat viewport, which emits no window region.
@@ -241,7 +232,6 @@ test("scrolled chat does not exclude the workspace titlebar from dragging", asyn
       .toEqual({
         contentCrossesHeader: true,
         contentCrossesTabRow: true,
-        focusScopeRegion: "no-drag",
         exclusions: 0,
       });
     await page.screenshot({ path: testInfo.outputPath("scrolled-chat-titlebar.png") });

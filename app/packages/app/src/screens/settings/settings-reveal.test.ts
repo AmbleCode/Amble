@@ -114,3 +114,24 @@ test("a tab label match requests anchored focus even without matched row copy", 
     settingsSearchRevealRequest({ kind: "host", id: "host", serverId: "host", label: "Studio" }),
   ).toBeNull();
 });
+
+test("a saved-tools reveal that names Tools & prompts lands on the MCP tab", () => {
+  for (const section of ["tools", "amble-tools"]) {
+    const intent = requestSettingsReveal({
+      kind: "host-section",
+      section,
+      serverId: "s1",
+      anchor: "mcp-tools-add",
+    });
+    expect(intent).toMatchObject({ section: "mcp", anchor: "mcp-tools-add", serverId: "s1" });
+  }
+  // Other Tools & prompts controls stay on their page.
+  expect(
+    requestSettingsReveal({
+      kind: "host-section",
+      section: "tools",
+      serverId: "s1",
+      anchor: "host-remote-access-models",
+    }),
+  ).toMatchObject({ section: "tools" });
+});

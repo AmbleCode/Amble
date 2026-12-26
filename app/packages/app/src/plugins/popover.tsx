@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, type ReactNode, type RefObject } from "react";
 import type { View } from "react-native";
 import { MenuSurface, useMenuContext, type MenuSurfaceProps } from "@/components/ui/menu";
 import { ToastApiProvider, type useToast } from "@/contexts/toast-context";
 import type { createPluginClientStateSource } from "./client-state/source";
 import { PluginInstallationProvider } from "./installation-provider";
+import { PluginSurfaceScope } from "./shortcuts";
 import type { InstalledPlugin } from "./types";
 
 export interface PluginEnvironment {
@@ -63,9 +65,10 @@ export function PluginPopoverSurface({ scrollable = false, ...props }: PluginPop
  * Raw canvas boundary inside `PluginPopoverSurface`. Hands spacing and flex sizing directly to
  * the plugin so `<View style={{ flex: 1, minHeight: 0 }}>` + `<ScrollView style={{ flex: 1 }}>`
  * receives the bounded host container without an intermediate wrapper breaking flex sizing.
+ * While open, the popover is the plugin surface the user is in, so its scopes take the keys.
  */
 export function PluginPopoverContent({ children }: { children: ReactNode }) {
-  return children;
+  return <PluginSurfaceScope active>{children}</PluginSurfaceScope>;
 }
 
 function assignRef(ref: RefObject<View | null>, node: View | null) {

@@ -8,6 +8,7 @@ import { PanelVisibilityProvider } from "@/components/settings/panel-visibility"
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
 import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
+import { McpServerSettings } from "@/mcp-server";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
 import {
   ServiceConnectionsPage,
@@ -66,14 +67,15 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
  * Tools & prompts, read top to bottom in the order the controls relate to each other:
  *
  * 1. Agent configuration — Instructions, Agent tools and Skills (`HostToolsPage`).
- * 2. Saved tools — MCP servers with their connection test (`McpToolsSection`).
- * 3. Amble Tools — cross-computer access, browser profile, computer use, continuity,
+ * 2. Amble Tools — cross-computer access, browser profile, computer use, continuity,
  *    AG-UI providers and Metadata generation.
+ * 3. Sandboxed tools.
  * 4. Usage limits — Auto Restart, which continues a chat after a usage limit rather than
  *    changing what the agent can use, so it stays last instead of splitting the tools.
  *
- * Each owner keeps its state and authority. The `mcp` and `amble-tools` slugs open this page so
- * saved links and permission reveals still land here.
+ * Each owner keeps its state and authority. The `amble-tools` slug opens this page so saved
+ * links and permission reveals still land here. Saved MCP tools moved to the MCP tab
+ * (`HostMcpPage`).
  */
 export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
@@ -82,12 +84,28 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
     <>
       <HostToolsPage serverId={serverId} />
       <View style={settingsStyles.section}>
-        <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
         <SandboxToolsSettingsSection serverId={serverId} />
         <AutoRestartSection serverId={serverId} />
       </View>
     </>
+  );
+}
+
+/**
+ * The MCP tab. Amble's MCP Server comes first (the server, its URLs, access and setup guides),
+ * then Amble's own MCP sections built on it: the saved MCP tools agents on this computer can
+ * use, with their connection test. The `mcp` and `mcp-server` slugs open this page.
+ */
+export function HostMcpPage({ serverId }: { serverId: string }) {
+  const host = useHostProfile(serverId);
+  if (!host) return <HostNotFound />;
+  return (
+    <McpServerSettings serverId={serverId}>
+      <View style={settingsStyles.section}>
+        <McpToolsSection serverId={serverId} />
+      </View>
+    </McpServerSettings>
   );
 }
 

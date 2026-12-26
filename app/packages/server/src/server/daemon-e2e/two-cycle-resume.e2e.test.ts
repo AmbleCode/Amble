@@ -1,14 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { createMessageCollector, type MessageCollector } from "../test-utils/message-collector.js";
 import type { PersistenceHandle } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "two-cycle-resume-"));
+  return createTempDirSync("two-cycle-resume-", { cleanup: "manual" });
 }
 
 describe("two-cycle Codex agent resume", () => {
@@ -72,7 +71,7 @@ describe("two-cycle Codex agent resume", () => {
 
       await ctx.client.deleteAgent(resumed2.id);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 });

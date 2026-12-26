@@ -1,5 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import Bot from "lucide-react-native/icons/bot";
+import Sparkles from "lucide-react-native/icons/sparkles";
 import type { AgentMode, AgentProvider, AgentSelectOption } from "@getpaseo/protocol/agent-types";
 import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
 import {
@@ -119,6 +122,8 @@ export function useAgentControlCommandCenterActions(input: {
         provider: controls.provider ?? null,
         labels: buildAgentControlContributionLabels(t),
         icons: {
+          model: getCommandCenterIcon(Bot),
+          profiles: getCommandCenterIcon(Sparkles),
           profile: getProfileCommandCenterIcon,
           provider: (provider) => getCommandCenterIcon(getProviderIcon(provider)),
           thinking: getCommandCenterIcon(ThinkingIcon),

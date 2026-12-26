@@ -50,8 +50,10 @@ const AGENT_TOOL_NAMES = [
   "get_usage_status",
   "inspect_provider",
   "inspect_schedule",
+  "inspect_workspace",
   "kill_agent",
   "kill_terminal",
+  "list_agent_subscriptions",
   "list_agent_switch_targets",
   "list_agents",
   "list_hosts",
@@ -81,8 +83,10 @@ const AGENT_TOOL_NAMES = [
   "set_agent_mode",
   "start_workspace_script",
   "stop_workspace_script",
+  "subscribe_agent",
   "switch_agent_account",
   "unload_agent",
+  "unsubscribe_agent",
   "update_agent",
   "update_schedule",
   // Adopted by default.
@@ -98,6 +102,10 @@ const TOP_LEVEL_TOOL_NAMES = AGENT_TOOL_NAMES.filter(
       "get_multitask_teams",
       "create_heartbeat",
       "delete_heartbeat",
+      // Subscriptions follow the calling agent's own conversation.
+      "list_agent_subscriptions",
+      "subscribe_agent",
+      "unsubscribe_agent",
     ].includes(name),
 );
 

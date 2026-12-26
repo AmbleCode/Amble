@@ -1,22 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach, onTestFinished } from "vitest";
-import {
-  mkdtempSync,
-  writeFileSync,
-  rmSync,
-  mkdirSync,
-  symlinkSync,
-  readdirSync,
-  readlinkSync,
-} from "fs";
-import { rm } from "node:fs/promises";
-import { tmpdir } from "os";
+import { writeFileSync, mkdirSync, symlinkSync, readdirSync, readlinkSync } from "fs";
 import path from "path";
 import { execFileSync } from "node:child_process";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
+import { createTempDirSync, removeTempDir, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  return createTempDirSync("daemon-e2e-", { cleanup: "manual" });
 }
 
 // Use gpt-5.4-mini with low thinking preset for faster test execution
@@ -35,7 +26,7 @@ afterEach(async () => {
 
 describe("checkout discard", () => {
   test.each([".", "apps/web"])(
-    "discards selected Changes from the %s workspace without changing siblings",
+    "discards selected Changes from the %s workspace even when Git hides untracked files",
     async (workspacePath) => {
       const cwd = tmpCwd();
       function git(args: string[]): string {
@@ -46,6 +37,7 @@ describe("checkout discard", () => {
         git(["config", "user.name", "Paseo Test"]);
         git(["config", "user.email", "test@getpaseo.local"]);
         git(["config", "core.autocrlf", "false"]);
+        git(["config", "status.showUntrackedFiles", "no"]);
         const nested = path.join(cwd, "apps", "web");
         mkdirSync(nested, { recursive: true });
         writeFileSync(path.join(nested, "target[ab].txt"), "target base\n");
@@ -96,15 +88,15 @@ describe("checkout discard", () => {
           expect(new TextDecoder().decode(sibling.bytes)).toBe("sibling edited\n");
           await expect(ctx.client.readFile(cwd, "apps/web/staged.txt")).rejects.toThrow(/ENOENT/);
           await expect(ctx.client.readFile(cwd, "apps/web/scratch.txt")).rejects.toThrow(/ENOENT/);
-          expect(git(["status", "--porcelain=v1", "-z"])).toBe(" M apps/web/targeta.txt\0");
+          expect(git(["status", "--porcelain=v1", "-z", "-uall"])).toBe(
+            " M apps/web/targeta.txt\0",
+          );
         } finally {
           await subscription.release();
         }
       } finally {
         // afterEach shuts down the daemon and its repository observers first.
-        onTestFinished(() =>
-          rm(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
-        );
+        onTestFinished(() => removeTempDir(cwd));
       }
     },
   );
@@ -149,7 +141,7 @@ describe("file explorer", () => {
           expect(response.entries).toEqual([entry]);
         }
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -190,7 +182,7 @@ describe("file explorer", () => {
       expect(control.error).toBeNull();
       expect(control.entries).toEqual([{ path: "visible.txt", kind: "file" }]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -255,7 +247,7 @@ describe("file explorer", () => {
       expect(new TextDecoder().decode(final.bytes)).toBe("second payload\n");
       expect(readdirSync(cwd)).toEqual([fileName]);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
 
@@ -297,7 +289,7 @@ describe("file explorer", () => {
           ),
         );
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -399,9 +391,32 @@ describe("file explorer", () => {
         [".notes.txt", "notes.txt", copiedDirectoryName].sort(),
       );
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   });
+
+  test.skipIf(process.platform === "win32")(
+    "keeps whitespace in existing file names distinct",
+    async () => {
+      const cwd = tmpCwd();
+      onTestFinished(() => removeTempDir(cwd));
+      writeFileSync(path.join(cwd, "notes.txt"), "original");
+      writeFileSync(path.join(cwd, " notes.txt"), "draft");
+      writeFileSync(path.join(cwd, "notes.txt "), "copy");
+
+      const { entries } = await ctx.client.listDirectory(cwd, ".");
+      expect(Object.fromEntries(entries.map((entry) => [entry.path, entry.size]))).toEqual({
+        "notes.txt": 8,
+        " notes.txt": 5,
+        "notes.txt ": 4,
+      });
+      const draft = await ctx.client.readFile(cwd, " notes.txt");
+      expect(new TextDecoder().decode(draft.bytes)).toBe("draft");
+      const deleted = await ctx.client.deleteFileEntry({ cwd, path: "notes.txt " });
+      expect(deleted.success).toBe(true);
+      expect(readdirSync(cwd).sort()).toEqual([" notes.txt", "notes.txt"]);
+    },
+  );
 
   test("rejects parent traversal and absolute paths to a sibling workspace", async () => {
     const directory = tmpCwd();
@@ -436,7 +451,7 @@ describe("file explorer", () => {
       }
       expect(readdirSync(outside)).toEqual(["secret.txt"]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -471,7 +486,7 @@ describe("file explorer", () => {
       });
       expect(readdirSync(outside)).toEqual(["secret.txt"]);
     } finally {
-      rmSync(directory, { recursive: true, force: true });
+      removeTempDirSync(directory);
     }
   });
 
@@ -540,7 +555,7 @@ describe("file explorer", () => {
         const survivingAlias = await ctx.client.readFile(cwd, "template copy/alias.txt");
         expect(new TextDecoder().decode(survivingAlias.bytes)).toBe("copy payload\n");
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -564,7 +579,7 @@ describe("file explorer", () => {
         const copy = await ctx.client.readFile(cwd, "alias copy.txt");
         expect(new TextDecoder().decode(copy.bytes)).toBe("absolute target payload\n");
       } finally {
-        rmSync(cwd, { recursive: true, force: true });
+        removeTempDirSync(cwd);
       }
     },
   );
@@ -614,7 +629,7 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 
   test("reads file contents", async () => {
@@ -646,7 +661,7 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 
   test("returns error for non-existent path", async () => {
@@ -668,16 +683,14 @@ describe("file explorer", () => {
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   }, 60000); // 1 minute timeout
 });
 
 describe("commit file diffs", () => {
   test.each([".", "apps/web"])("opens committed files from %s workspaces", async (relativePath) => {
     const cwd = tmpCwd();
-    onTestFinished(() =>
-      rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }),
-    );
+    onTestFinished(() => removeTempDirSync(cwd));
     const workspace = path.join(cwd, relativePath);
     const filePath = "apps/web/notes.txt";
     function git(args: string[]): string {
@@ -687,6 +700,7 @@ describe("commit file diffs", () => {
     git(["config", "user.name", "Test"]);
     git(["config", "user.email", "test@example.com"]);
     git(["config", "core.autocrlf", "false"]);
+    git(["config", "diff.relative", "true"]);
     mkdirSync(path.join(cwd, "apps", "web"), { recursive: true });
     writeFileSync(path.join(cwd, filePath), "before\n");
     writeFileSync(path.join(cwd, "apps/web/untouched.txt"), "unchanged\n");

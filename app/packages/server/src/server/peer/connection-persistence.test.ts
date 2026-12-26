@@ -1,20 +1,20 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadPeerConnections, savePeerConnections } from "./consent-persistence.js";
 import { createPeerRuntime } from "./runtime.js";
 import type { PeerConnectionRecord } from "./consent-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 function connectionFile(): string {
-  const dir = mkdtempSync(path.join(tmpdir(), "paseo-peer-connection-"));
+  const dir = createTempDirSync("paseo-peer-connection-", { cleanup: "manual" });
   tempDirs.push(dir);
   return path.join(dir, "peer-consent.json");
 }
 
 afterEach(() => {
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) removeTempDirSync(dir);
 });
 
 const record: PeerConnectionRecord = {
@@ -93,7 +93,7 @@ describe("connection persistence", () => {
   });
 
   it("persists open, accept and remove through createPeerRuntime", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-peer-runtime-"));
+    const dir = createTempDirSync("paseo-peer-runtime-", { cleanup: "manual" });
     tempDirs.push(dir);
     const file = path.join(dir, "peer-consent.json");
     const runtime = createPeerRuntime({ paseoHome: dir, now: () => 1_000 });
@@ -111,7 +111,7 @@ describe("connection persistence", () => {
   });
 
   it("loads saved connections on runtime construction", () => {
-    const dir = mkdtempSync(path.join(tmpdir(), "paseo-peer-runtime-load-"));
+    const dir = createTempDirSync("paseo-peer-runtime-load-", { cleanup: "manual" });
     tempDirs.push(dir);
     const file = path.join(dir, "peer-consent.json");
     savePeerConnections(file, [record]);

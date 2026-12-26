@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import express from "express";
 import { createServer } from "node:http";
@@ -9,11 +6,11 @@ import type { Chat, Message, Thread } from "chat";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createChatPlatformTransportFactory, splitReply } from "./index.js";
 import { createChannelAgentWebhookRoutes } from "../../features/chat-agents/channel-agent-http/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 const config: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",
@@ -73,7 +70,7 @@ function fixture(connection = config, webhook = "", lifetime = new AbortControll
     initialize: vi.fn(async () => undefined),
     shutdown: vi.fn(async () => undefined),
   };
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-platform-fixture-"));
+  const directory = createTempDirSync("amble-platform-fixture-", { cleanup: "manual" });
   directories.push(directory);
   const fetchWebhook = vi.fn(async () => Response.json({ ok: true, result: { url: webhook } }));
   const transport = createChatPlatformTransportFactory({

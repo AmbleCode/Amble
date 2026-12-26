@@ -1,12 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 
-import { waitForMetro, warmMetro } from "../e2e/support/global-setup";
+import { startStaticWebServer, waitForMetro, warmMetro } from "../e2e/support/global-setup";
 
 const VALIDATOR_CHUNK = "/packages/protocol/dist/validation/ws-outbound.bundle";
 const SETTINGS_ROUTE_CHUNK = "/packages/app/src/app/settings/[section].bundle";
 const SETTINGS_BODY_CHUNK = "/packages/app/src/screens/settings/settings-body.bundle";
+const LAZY_CHUNK = "/packages/app/src/panels/file-panel.bundle";
 
 const chunkReference = (chunk: string) => JSON.stringify(`${chunk}?platform=web`);
 
@@ -47,11 +51,11 @@ class MetroPort {
       status: 200,
       body: '<html><script src="/index.bundle?platform=web"></script></html>',
     });
-    // The app bundle names the protocol validator's async chunk, which warmup compiles too, and
-    // the Settings route, which names the Settings body.
+    // The app bundle names the protocol validator's async chunk, the Settings route, which names
+    // the Settings body, and another lazy screen.
     this.responses.set("/index.bundle", {
       status: 200,
-      body: `compiled bundle ${chunkReference(VALIDATOR_CHUNK)} ${chunkReference(SETTINGS_ROUTE_CHUNK)}`,
+      body: `compiled bundle ${[VALIDATOR_CHUNK, SETTINGS_ROUTE_CHUNK, LAZY_CHUNK].map(chunkReference).join(" ")}`,
     });
     this.responses.set(VALIDATOR_CHUNK, { status: 200, body: "compiled validator" });
     this.responses.set(SETTINGS_ROUTE_CHUNK, {
@@ -59,6 +63,7 @@ class MetroPort {
       body: `compiled route ${chunkReference(SETTINGS_BODY_CHUNK)}`,
     });
     this.responses.set(SETTINGS_BODY_CHUNK, { status: 200, body: "compiled body" });
+    this.responses.set(LAZY_CHUNK, { status: 200, body: "compiled lazy screen" });
   }
 
   async close(): Promise<void> {
@@ -104,7 +109,55 @@ test("Metro warmup compiles the document's same-origin scripts before tests star
     "/",
     "/index.bundle",
     VALIDATOR_CHUNK,
+    VALIDATOR_CHUNK,
+    SETTINGS_ROUTE_CHUNK,
+    LAZY_CHUNK,
+    SETTINGS_BODY_CHUNK,
+  ]);
+});
+
+test("Metro warmup can skip lazy screens and still warm what a connection needs", async () => {
+  endpoint = await MetroPort.listen();
+  endpoint.serveWarmableDocument();
+
+  await warmMetro(endpoint.port, { includeLazyChunks: false });
+
+  expect(endpoint.requests).toEqual([
+    "/",
+    "/index.bundle",
+    VALIDATOR_CHUNK,
     SETTINGS_ROUTE_CHUNK,
     SETTINGS_BODY_CHUNK,
   ]);
+});
+
+test("static web server serves assets, falls back SPA routes to index.html, and rejects missing static chunks", async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "paseo-static-web-test-"));
+  mkdirSync(path.join(dir, "_expo/static/js/web"), { recursive: true });
+  writeFileSync(path.join(dir, "index.html"), "<!doctype html><html><body>app</body></html>");
+  writeFileSync(path.join(dir, "_expo/static/js/web/app.js"), "console.log('ok');");
+  const server = await startStaticWebServer(dir);
+  try {
+    const root = await fetch(`http://127.0.0.1:${server.port}/`);
+    expect(root.status).toBe(200);
+    expect(root.headers.get("content-type")).toContain("text/html");
+    expect(await root.text()).toContain("app");
+
+    const spaRoute = await fetch(`http://127.0.0.1:${server.port}/h/srv_1/workspace/ws_1`);
+    expect(spaRoute.status).toBe(200);
+    expect(await spaRoute.text()).toContain("app");
+
+    const script = await fetch(`http://127.0.0.1:${server.port}/_expo/static/js/web/app.js`);
+    expect(script.status).toBe(200);
+    expect(script.headers.get("content-type")).toContain("application/javascript");
+    expect(await script.text()).toBe("console.log('ok');");
+
+    const missingChunk = await fetch(
+      `http://127.0.0.1:${server.port}/_expo/static/js/web/missing.js`,
+    );
+    expect(missingChunk.status).toBe(404);
+  } finally {
+    await server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

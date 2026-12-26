@@ -72,6 +72,7 @@ describe("SC-G1 to SC-G3 joined shared chats", () => {
     host.ports.open = async () => {
       throw new Error("offline");
     };
+    host.ports.retryMs = [];
     const { ids, left } = await started(
       host,
       chat("old", { expiresAt: Date.now() - 1000 }),

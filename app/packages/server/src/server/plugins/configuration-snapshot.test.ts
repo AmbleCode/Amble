@@ -1,15 +1,15 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { readInstalledPluginConfiguration } from "./configuration-snapshot.js";
 import { scanSelectedConfiguration } from "../../features/safety/configuration-preflight/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 let root: string;
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "amble-preflight-plugin-"));
+  root = await createTempDir("amble-preflight-plugin-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await fs.rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 test("selected installed package snapshot reads bounded actual scripts without running them", async () => {
   await fs.writeFile(

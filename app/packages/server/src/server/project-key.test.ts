@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, symlinkSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 import { deriveProjectGroupingDisplayName, deriveProjectKey } from "./project-key.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 describe("deriveProjectKey", () => {
   const rootPath = path.resolve("repo");
@@ -52,7 +53,7 @@ describe("deriveProjectKey", () => {
   });
 
   test("uses one host-local key for two spellings of the same directory", () => {
-    const tempRoot = mkdtempSync(path.join(tmpdir(), "project-key-identity-"));
+    const tempRoot = createTempDirSync("project-key-identity-", { cleanup: "manual" });
     const projectRoot = path.join(tempRoot, "project");
     const alternateRoot = path.join(tempRoot, "project-alias");
     const deriveLocalProject = (localRootPath: string) =>
@@ -69,7 +70,7 @@ describe("deriveProjectKey", () => {
       symlinkSync(projectRoot, alternateRoot, process.platform === "win32" ? "junction" : "dir");
       expect(deriveLocalProject(alternateRoot)).toBe(deriveLocalProject(projectRoot));
     } finally {
-      rmSync(tempRoot, { recursive: true, force: true });
+      removeTempDirSync(tempRoot);
     }
   });
 

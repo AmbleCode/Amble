@@ -1,3 +1,4 @@
+import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createNativeWorkspaceHost } from "./workspace-host.js";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
@@ -83,6 +84,7 @@ function setup(
     host,
     driver,
     stops,
+    fileObserver,
     workspaceListeners,
     projectListeners,
     observerCallbacks,
@@ -1099,4 +1101,28 @@ test("composes the existing file observer and rebuilds the selected target", asy
   expect(observerUnsubscribes[0]).toHaveBeenCalledTimes(1);
   await host.dispose();
   vi.useRealTimers();
+});
+
+test("keeps the preview running when its source can't be watched", async () => {
+  const { host, fileObserver, stops } = setup();
+  fileObserver.subscribe.mockRejectedValue(new Error("exceeded 250000 entries"));
+  const control = await host.factory.open({
+    workspaceId: "a",
+    signal: new AbortController().signal,
+    authorized: async () => true,
+  });
+  await control.request({ kind: "start", targetId: "android", variant: "debug" });
+  await vi.waitFor(() => expect(control.peekState?.()?.phase).toBe("launched"));
+  expect(control.signal?.aborted).toBe(false);
+  expect(stops.get("android")).not.toHaveBeenCalled();
+  // Bare names would be resolved against the daemon's folder and ignore nothing.
+  const [root, , options] = fileObserver.subscribe.mock.calls[0]! as unknown as [
+    string,
+    unknown,
+    { ignore: string[] },
+  ];
+  expect(options.ignore).toContain(path.join(root, ".claude"));
+  expect(options.ignore).toContain(path.join(root, "node_modules"));
+  await control.dispose();
+  await host.dispose();
 });

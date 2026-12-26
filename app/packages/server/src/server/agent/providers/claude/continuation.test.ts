@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile, rm, symlink, realpath } from "node:fs/promises";
+import { mkdir, writeFile, rm, symlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -12,13 +12,16 @@ import { claudeProjectDir } from "./project-dir.js";
 import { ClaudeAgentClient } from "./agent.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import type { ClaudeQueryFactory } from "./query.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0)) await rm(root, { force: true, recursive: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(tmpdir(), "amble-claude-continuation-")));
+  const root = await realpath(
+    await createTempDir("amble-claude-continuation-", { cleanup: "manual" }),
+  );
   roots.push(root);
   const home = path.join(root, "work"),
     selected = path.join(root, "personal"),

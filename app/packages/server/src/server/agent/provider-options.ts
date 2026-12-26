@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { isDeepStrictEqual } from "node:util";
 import type { z } from "zod";
@@ -19,21 +20,6 @@ export class ProviderOptionsValidationError extends Error {
       .join("; ");
     super(`Invalid providerOptions for '${provider}': ${details}`);
     this.name = "ProviderOptionsValidationError";
-  }
-}
-
-export class ToolPolicyUnsupportedError extends Error {
-  readonly code = "tool_policy_unsupported" as const;
-
-  constructor(
-    readonly provider: string,
-    reason?: string,
-  ) {
-    super(
-      reason ??
-        `Provider '${provider}' cannot preapprove exact MCP tools for unattended execution; select Claude, Codex, or OpenCode`,
-    );
-    this.name = "ToolPolicyUnsupportedError";
   }
 }
 

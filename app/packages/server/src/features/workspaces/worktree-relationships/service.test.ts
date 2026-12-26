@@ -1,5 +1,4 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -19,6 +18,7 @@ import {
 } from "./service.js";
 import { WorktreeRelationshipsStorageError } from "./errors.js";
 import { WorktreeRelationshipsStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 let directory: WorktreeRelationshipsWorkspace[];
@@ -80,7 +80,7 @@ async function add(
 }
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "wt-rel-"));
+  home = createTempDirSync("wt-rel-", { cleanup: "manual" });
   directory = [
     { workspaceId: "a", projectId: "p1" },
     { workspaceId: "b", projectId: "p1" },
@@ -89,7 +89,7 @@ beforeEach(() => {
     { workspaceId: "other", projectId: "p2" },
   ];
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 describe("worktree relationships service", () => {
   it("creates, removes and clears relationships", async () => {

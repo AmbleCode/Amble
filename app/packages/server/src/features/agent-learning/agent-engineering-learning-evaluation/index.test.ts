@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdir, mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -17,11 +17,12 @@ import {
   type LearningEvaluationTransport,
   type LearningEvaluationVersion,
 } from "./index.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 const baseline = { id: "skill", version: "1", digest: "a".repeat(64) },
   candidate = { id: "skill", version: "2", digest: "b".repeat(64) };
 const temporary: string[] = [];
 afterEach(async () => {
-  await Promise.all(temporary.splice(0).map((path) => rm(path, { recursive: true, force: true })));
+  await Promise.all(temporary.splice(0).map((path) => removeTempDir(path)));
 });
 async function fixture() {
   const base = fileURLToPath(new URL("../../../../../../../output/v020-ecc/", import.meta.url));

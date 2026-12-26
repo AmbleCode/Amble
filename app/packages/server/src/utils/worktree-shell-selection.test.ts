@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { type ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const spawnProcessMock = vi.hoisted(() => vi.fn());
 
@@ -51,7 +53,7 @@ describe("worktree shell selection", () => {
       configurable: true,
     });
 
-    const worktreePath = mkdtempSync(join(tmpdir(), "worktree-shell-selection-"));
+    const worktreePath = createTempDirSync("worktree-shell-selection-", { cleanup: "manual" });
     const originalBashEnv = process.env.BASH_ENV;
     process.env.BASH_ENV = "should-not-leak";
     try {
@@ -69,6 +71,7 @@ describe("worktree shell selection", () => {
       const { runWorktreeTeardownCommands } = await import("./worktree.js");
       await runWorktreeTeardownCommands({
         worktreePath,
+        projectConfigStore: createTestProjectConfigStore(),
         repoRootPath: worktreePath,
         branchName: "main",
       });
@@ -94,7 +97,7 @@ describe("worktree shell selection", () => {
       } else {
         process.env.BASH_ENV = originalBashEnv;
       }
-      rmSync(worktreePath, { recursive: true, force: true });
+      removeTempDirSync(worktreePath);
     }
   });
 
@@ -104,7 +107,7 @@ describe("worktree shell selection", () => {
       configurable: true,
     });
 
-    const worktreePath = mkdtempSync(join(tmpdir(), "worktree-shell-selection-"));
+    const worktreePath = createTempDirSync("worktree-shell-selection-", { cleanup: "manual" });
     const originalBashEnv = process.env.BASH_ENV;
     process.env.BASH_ENV = "should-not-leak";
     try {
@@ -122,6 +125,7 @@ describe("worktree shell selection", () => {
       await runWorktreeSetupCommands({
         worktreePath,
         branchName: "main",
+        projectConfigStore: createTestProjectConfigStore(),
         runtimeEnv: {
           PASEO_SOURCE_CHECKOUT_PATH: worktreePath,
           PASEO_ROOT_PATH: worktreePath,
@@ -153,7 +157,7 @@ describe("worktree shell selection", () => {
       } else {
         process.env.BASH_ENV = originalBashEnv;
       }
-      rmSync(worktreePath, { recursive: true, force: true });
+      removeTempDirSync(worktreePath);
     }
   });
 });

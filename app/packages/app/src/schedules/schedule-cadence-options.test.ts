@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { i18n } from "@/i18n/i18next";
 import { describe, expect, it } from "vitest";
 import {
   CADENCE_PRESET_OPTIONS,
@@ -8,7 +9,7 @@ import {
 
 describe("schedule cadence form options", () => {
   it("offers the approved cron preset vocabulary", () => {
-    expect(CADENCE_PRESET_OPTIONS.map((option) => option.label)).toEqual([
+    expect(CADENCE_PRESET_OPTIONS.map((option) => i18n.t(option.labelKey))).toEqual([
       "Every minute",
       "Every hour",
       "Daily 9:00",

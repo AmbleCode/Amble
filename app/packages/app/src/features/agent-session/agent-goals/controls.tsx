@@ -1,6 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
-import { ChevronDown, ChevronUp, Pause, Play, Trash2 } from "lucide-react-native";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Pause from "lucide-react-native/icons/pause";
+import Play from "lucide-react-native/icons/play";
+import Trash2 from "lucide-react-native/icons/trash";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import type { GoalAction } from "./observation";

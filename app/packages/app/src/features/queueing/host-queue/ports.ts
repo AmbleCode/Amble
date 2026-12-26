@@ -5,7 +5,7 @@ import {
   beginStagedProviderSwitch,
   endStagedProviderSwitch,
   getFailedStartupSettings,
-  getStagedProviderSwitch,
+  captureStagedProviderSwitch,
   settleCommittedProviderSwitch,
   settleStagedProviderSwitch,
 } from "@/composer/provider-switch";
@@ -32,12 +32,15 @@ function readSend({ serverId, agentId }: HeldTarget) {
   const features = session.serverInfo?.features;
   const agent = session.agents.get(agentId);
   const pending =
-    features?.providerSwitching === true ? getStagedProviderSwitch(serverId, agentId) : null;
+    features?.providerSwitching === true ? captureStagedProviderSwitch(serverId, agentId) : null;
+  // The captured draft settles the switch; only its snapshot goes to the host.
+  const captured = pending && pending.snapshot.provider !== agent?.provider ? pending : null;
   return {
     client,
     currentProvider: agent?.provider ?? null,
     currentModel: agent?.model ?? null,
-    stagedProviderSwitch: pending && pending.provider !== agent?.provider ? pending : null,
+    captured,
+    stagedProviderSwitch: captured?.snapshot ?? null,
     attachmentSubmitFormat: resolveComposerAttachmentSubmitFormat({
       supportsForgeAttachments: features?.forgeSearch === true,
     }),
@@ -85,8 +88,8 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
         ...outgoing(target, message),
         queuedMessage: queuedDetails(await readDeviceName(), message.edit),
         onProviderSwitchQueued: () => {
-          if (send.stagedProviderSwitch) {
-            settleStagedProviderSwitch(target.serverId, target.agentId, send.stagedProviderSwitch);
+          if (send.captured) {
+            settleStagedProviderSwitch(target.serverId, target.agentId, send.captured);
           }
         },
       });
@@ -95,7 +98,7 @@ export function createHeldPorts(owner: HeldPortsOwner): HeldPorts {
       if (await removedElsewhere(message.id)) return;
       const { serverId, agentId } = target;
       const send = readSend(target);
-      const staged = send.stagedProviderSwitch;
+      const staged = send.captured;
       if (staged) beginStagedProviderSwitch(serverId, agentId);
       try {
         await dispatchComposerAgentMessage({

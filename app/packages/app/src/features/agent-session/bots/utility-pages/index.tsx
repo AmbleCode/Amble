@@ -21,6 +21,7 @@ export interface BotsUtilityPageProps {
   openBot(dotId: string): void;
   restoreBot(dotId: string): void;
   openMemories(dotId: string): void;
+  openRoutines?(dotId: string): void;
   openConnections?(): void;
   clearChatLinks?(): void;
   loadSchedules?: BotsScheduleLoader;
@@ -42,6 +43,7 @@ export function BotsUtilityPage({
   openBot,
   restoreBot,
   openMemories,
+  openRoutines,
   openConnections,
   clearChatLinks,
   loadSchedules,
@@ -66,6 +68,15 @@ export function BotsUtilityPage({
       openMemories(dotId);
     },
     [back, openMemories],
+  );
+  const openBotRoutines = useMemo(
+    () =>
+      openRoutines &&
+      ((dotId: string) => {
+        back();
+        openRoutines(dotId);
+      }),
+    [back, openRoutines],
   );
   const chooseConnections = useMemo(
     () =>
@@ -92,6 +103,7 @@ export function BotsUtilityPage({
             data={data}
             active={active}
             openBot={openBot}
+            openRoutines={openBotRoutines}
             loadSchedules={loadSchedules}
           />
         )}

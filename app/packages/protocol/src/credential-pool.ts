@@ -232,3 +232,23 @@ export type ProviderPoolInput = ProviderPoolRequest extends infer R
     ? Omit<R, "type" | "requestId">
     : never
   : never;
+
+/**
+ * Pushed to a computer-managing session when a signed-in account's health changes: a sign-in
+ * that can no longer refresh becomes `stale`, and `healthy` follows once it works again. Only
+ * a change is pushed; `provider.pool.request` `list` remains the snapshot for a new session.
+ * Never carries a token.
+ */
+export const ProviderAuthChangedMessageSchema = z.object({
+  type: z.literal("provider.auth.changed"),
+  payload: z.object({
+    provider: Provider,
+    entryId: Id,
+    label: z.string().max(200),
+    status: z.enum(["healthy", "stale"]),
+    /** Failure reason code such as `terminal-authentication`; present when stale. */
+    reason: z.string().max(60).optional(),
+    checkedAt: z.number().int().nonnegative(),
+  }),
+});
+export type ProviderAuthChangedMessage = z.infer<typeof ProviderAuthChangedMessageSchema>;

@@ -1,9 +1,9 @@
-import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile, symlink } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { FileBotsAgentSetupPersistence } from "./persistence.js";
 import type { BotsAgentSetupReceipt } from "./setup.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const key = "a".repeat(64);
 const receipt: BotsAgentSetupReceipt = {
@@ -24,7 +24,7 @@ const receipt: BotsAgentSetupReceipt = {
 };
 
 test("exact private setup receipts survive service recreation; invalid keys, corrupt and oversized files deny", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-setup-"));
+  const directory = await createTempDir("amble-bot-setup-", { cleanup: "manual" });
   try {
     const store = new FileBotsAgentSetupPersistence(directory);
     expect(await store.load(key)).toBeNull();
@@ -37,12 +37,12 @@ test("exact private setup receipts survive service recreation; invalid keys, cor
     await writeFile(path.join(directory, `${key}.json`), " ".repeat(128 * 1024 + 1));
     await expect(store.load(key)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 
 test("a linked receipt directory cannot import or replace another location's data", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-bot-linked-"));
+  const root = await createTempDir("amble-bot-linked-", { cleanup: "manual" });
   try {
     const real = path.join(root, "real");
     const linked = path.join(root, "linked");
@@ -51,6 +51,6 @@ test("a linked receipt directory cannot import or replace another location's dat
     const store = new FileBotsAgentSetupPersistence(linked);
     await expect(store.save(key, receipt)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

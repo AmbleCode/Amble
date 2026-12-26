@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { link, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import {
@@ -10,13 +9,14 @@ import {
   createHostMetadataWriteGuard,
 } from "./host-metadata-policy.js";
 import { importExplorerFile } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const windows = process.platform === "win32";
 let base: string;
 let root: string;
 
 beforeEach(async () => {
-  base = await mkdtemp(path.join(tmpdir(), "amble-metadata-guard-"));
+  base = await createTempDir("amble-metadata-guard-", { cleanup: "manual" });
   root = path.join(base, "workspace");
   await mkdir(path.join(root, ".lyre"), { recursive: true });
   await mkdir(path.join(root, "notes"), { recursive: true });
@@ -25,7 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await rm(base, { recursive: true, force: true });
+  await removeTempDir(base);
 });
 
 async function denied(targetPath: string) {
@@ -86,7 +86,7 @@ describe("bot write guard for <workspace>/.lyre", () => {
   test("denies writes when .lyre is itself a link to another directory", async () => {
     const elsewhere = path.join(base, "elsewhere");
     await mkdir(elsewhere);
-    await rm(path.join(root, ".lyre"), { recursive: true, force: true });
+    await removeTempDir(path.join(root, ".lyre"));
     await symlink(elsewhere, path.join(root, ".lyre"), "junction");
     await denied(".lyre/project-brief.json");
     // The daemon's real files live at the link target.

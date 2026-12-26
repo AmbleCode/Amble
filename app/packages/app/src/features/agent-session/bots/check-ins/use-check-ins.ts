@@ -31,10 +31,39 @@ import {
   type CheckInResult,
   type CheckInRow,
   type ExistingCheckIn,
+  isCheckInUnanswered,
+  recentResults,
 } from "./model";
+import { cleanLearned, readLearned, withFeedback, writeLearned } from "./learned";
 
 /** Creates in flight, by chat and subject: a second card for the same subject waits its turn. */
 const inFlightCreates = new Set<string>();
+const RECENT_RUNS = 5;
+
+type ScheduleClient = NonNullable<ReturnType<typeof useHostRuntimeClient>>;
+
+/**
+ * Saves the same answer on every check-in of this chat. `learn` changes the learned points; without
+ * it only the answer time is recorded.
+ */
+async function answerCheckIns(
+  client: ScheduleClient,
+  agentId: string,
+  learn?: (points: string[]) => string[],
+): Promise<void> {
+  const list = await client.scheduleList();
+  if (list.error) throw new Error(list.error);
+  const mine = list.schedules.filter((entry) => isCheckInSchedule(entry, agentId));
+  const points = learn?.(cleanLearned(mine.flatMap((entry) => readLearned(entry.prompt))));
+  for (const schedule of mine) {
+    const updated = await client.scheduleUpdate({
+      id: schedule.id,
+      ...(points ? { prompt: writeLearned(schedule.prompt, points) } : {}),
+      checkInAnswered: true,
+    });
+    if (updated.error) throw new Error(updated.error);
+  }
+}
 
 type Phase = "loading" | "ready" | "unavailable" | "error";
 export interface CheckInEntry {
@@ -43,6 +72,10 @@ export interface CheckInEntry {
   result: CheckInResult | null;
   /** False when the run history could not be read; the row then says so instead of "nothing ran". */
   resultKnown: boolean;
+  /** Paused because nothing it raised was answered for 14 days. */
+  unanswered?: boolean;
+  /** The newest finished runs, newest first. */
+  recent?: CheckInResult[];
 }
 export interface CheckInsModel {
   phase: Phase;
@@ -56,6 +89,13 @@ export interface CheckInsModel {
   /** The outcome of the last Work on it, for the item it was pressed on. */
   itemNote: { key: string; kind: "staged" | "already" | "error"; code?: string } | null;
   workOnIt(item: CheckInItem): void;
+  /** What this chat's check-ins have learned is worth raising. */
+  learned: string[];
+  saveLearned(points: string[]): Promise<boolean>;
+  /** Useful or Not useful on an item: remembered in the check-ins' own instructions. */
+  feedback(item: CheckInItem, useful: boolean): Promise<boolean>;
+  /** The Owner answered an item another way (hidden it), which keeps check-ins from pausing. */
+  answered(): void;
   create(draft: CheckInDraft): Promise<boolean>;
   runNow(id: string): void;
   setPaused(id: string, paused: boolean): void;
@@ -86,6 +126,7 @@ export function useCheckIns(input: {
   const [entries, setEntries] = useState<CheckInEntry[]>([]);
   const [hidden, setHidden] = useState(0);
   const [all, setAll] = useState<ExistingCheckIn[]>([]);
+  const [learned, setLearned] = useState<string[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const [failure, setFailure] = useState<CheckInsModel["failure"]>(null);
   const [itemNote, setItemNote] = useState<CheckInsModel["itemNote"]>(null);
@@ -132,10 +173,14 @@ export function useCheckIns(input: {
           try {
             const logs = await client.scheduleLogs({ id: schedule.id });
             if (logs.error) return { row: checkInRow(schedule), result: null, resultKnown: false };
+            const row = checkInRow(schedule);
             return {
-              row: checkInRow(schedule),
+              row,
               result: latestResult(logs.runs),
               resultKnown: true,
+              unanswered:
+                row.paused && isCheckInUnanswered({ ...schedule, runs: logs.runs }, Date.now()),
+              recent: recentResults(logs.runs, RECENT_RUNS),
             };
           } catch {
             return { row: checkInRow(schedule), result: null, resultKnown: false };
@@ -145,6 +190,7 @@ export function useCheckIns(input: {
       if (cancelled) return;
       setEntries(loaded);
       setHidden(mine.length - shown.length);
+      setLearned(cleanLearned(mine.flatMap((schedule) => readLearned(schedule.prompt))));
       setAll(
         mine.map((schedule) => {
           const row = checkInRow(schedule);
@@ -232,7 +278,12 @@ export function useCheckIns(input: {
           const cron = manual ? "0 9 * * *" : cronForCadence(draft.cadence as RunFrequencyPreset);
           const created = await client.scheduleCreate({
             name: checkInName(draft),
-            prompt: buildCheckInPrompt(draft),
+            prompt: writeLearned(
+              buildCheckInPrompt(draft),
+              current.schedules
+                .filter((entry) => isCheckInSchedule(entry, agentId))
+                .flatMap((entry) => readLearned(entry.prompt)),
+            ),
             taskMode: "ask",
             cadence: { type: "cron", expression: cron, timezone: getDeviceTimeZone() },
             target: { type: "agent", agentId },
@@ -262,6 +313,8 @@ export function useCheckIns(input: {
           const state = await stageWorkOnIt({ serverId, chat, dot, item }, isCurrent);
           if (isCurrent())
             setItemNote({ key: item.key, kind: state === "staged" ? "staged" : "already" });
+          // Best effort: working on an item answers it.
+          if (client) await answerCheckIns(client, agentId).catch(() => undefined);
         } catch (caught) {
           if (isCurrent())
             setItemNote({
@@ -272,8 +325,29 @@ export function useCheckIns(input: {
         }
       })();
     },
-    [chat, dot, isCurrent, serverId],
+    [agentId, chat, client, dot, isCurrent, serverId],
   );
+
+  const saveLearned = useCallback(
+    (points: string[]) =>
+      mutate("learned", async () => {
+        if (client) await answerCheckIns(client, agentId, () => points);
+      }),
+    [agentId, client, mutate],
+  );
+  const feedback = useCallback(
+    (item: CheckInItem, useful: boolean) =>
+      mutate(item.key, async () => {
+        if (client)
+          await answerCheckIns(client, agentId, (points) =>
+            withFeedback(points, useful, item.subject, item.text),
+          );
+      }),
+    [agentId, client, mutate],
+  );
+  const answered = useCallback(() => {
+    if (client && connected) void answerCheckIns(client, agentId).catch(() => undefined);
+  }, [agentId, client, connected]);
 
   const runNow = useCallback(
     (id: string) => {
@@ -314,6 +388,10 @@ export function useCheckIns(input: {
     failure,
     itemNote,
     workOnIt,
+    learned,
+    saveLearned,
+    feedback,
+    answered,
     create,
     runNow,
     setPaused,

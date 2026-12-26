@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync as originalRmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rmSync as originalRmSync } from "node:fs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { RemoteAccess } from "./access.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
@@ -11,12 +9,13 @@ import {
   verifiedTestIdentity,
 } from "../../pairing/client-identity/testing.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const targetA = { workspaceId: "workspace-a", scriptName: "app" };
 const targetB = { workspaceId: "workspace-b", scriptName: "app" };
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-invitation-boundary-"));
+  const home = createTempDirSync("amble-invitation-boundary-", { cleanup: "manual" });
   const store = new PairingSnapshot(home);
   const owner = new RemoteAccess(store, () => {});
   const preview = new PreviewAccess(store, () => {});

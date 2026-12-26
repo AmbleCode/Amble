@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Regression for #3905. Real Codex, synthetic on-disk history, no model turns.
 // Opt in because the oversized cases need approximately 2 GiB of memory and over
@@ -46,7 +48,7 @@ test.runIf(enabled).each([
       expect(result.code, result.stderr).toBe(0);
       expect(result.stdout).toContain(expected);
     } finally {
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
   180_000,

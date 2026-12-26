@@ -2,21 +2,13 @@
 // This file owns only tests; creation and bootstrap implementation are root-owned.
 
 import { execFileSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { resolveGitProcessPolicy } from "../../../utils/git-process-scheduler.js";
 import { configureGitProcessPolicy, runGitCommand } from "../../../utils/run-git-command.js";
 import { computeWorktreePath, createWorktree } from "../../../utils/worktree.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let repoDir: string;
@@ -49,7 +41,7 @@ function createBranchWorktree(options: {
 
 describe("workspace worktree creation admission", () => {
   beforeEach(() => {
-    root = realpathSync(mkdtempSync(join(tmpdir(), "amble-worktree-admission-")));
+    root = realpathSync(createTempDirSync("amble-worktree-admission-", { cleanup: "manual" }));
     repoDir = join(root, "repo");
     paseoHome = join(root, "home");
     mkdirSync(repoDir, { recursive: true });
@@ -64,7 +56,7 @@ describe("workspace worktree creation admission", () => {
   afterEach(() => {
     // The policy is process-global; restore it even when a test fails.
     configureGitProcessPolicy(resolveGitProcessPolicy({ env: process.env }));
-    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeTempDirSync(root);
   });
 
   it("refuses a queued worktree add when admission turns stale before spawn", async () => {

@@ -135,7 +135,12 @@ export function collectLinkedArtifacts(
     }
     if (item.kind !== "user_message") continue;
     for (const image of item.images ?? []) {
-      addScreenshot(accumulator, image);
+      if (image.storageType !== "daemon-upload") {
+        addScreenshot(accumulator, image);
+        continue;
+      }
+      // An image kept on the host has no local bytes; list it as the upload it is.
+      addUpload(accumulator, { ...image, type: "uploaded_file" });
     }
     for (const image of item.inlineImages ?? []) {
       addInlineScreenshot(accumulator, image);

@@ -1,5 +1,6 @@
 import React, { act, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { OrchestrateFooter } from "@/features/cross-host/orchestrate/types";
@@ -307,7 +308,7 @@ beforeEach(async () => {
   });
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await mountPanel();
 });
 

@@ -1,19 +1,19 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import { PluginService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 /** A plugin that records every time the host activates it. */
 async function countingPlugin(id: string): Promise<{ directory: string; log: string }> {
-  const directory = await mkdtemp(path.join(tmpdir(), "single-activation-plugin-"));
+  const directory = await createTempDir("single-activation-plugin-", { cleanup: "manual" });
   roots.push(directory);
   const log = path.join(directory, "activations.log");
   await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
@@ -32,7 +32,7 @@ const activations = async (log: string): Promise<number> =>
   (await readFile(log, "utf8").catch(() => "")).length;
 
 async function service(plugins: Record<string, { source: "directory"; path: string }>) {
-  const home = await mkdtemp(path.join(tmpdir(), "single-activation-home-"));
+  const home = await createTempDir("single-activation-home-", { cleanup: "manual" });
   roots.push(home);
   const store = new DaemonConfigStore(home, {
     mcp: { injectIntoAgents: true },

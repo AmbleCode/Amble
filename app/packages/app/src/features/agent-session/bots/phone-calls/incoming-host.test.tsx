@@ -225,3 +225,44 @@ test("declining, closing the ring screen and letting it expire connect nothing",
   expect(button("incoming-bot-call-answer")).toBeNull();
   expect(f.startVoice).not.toHaveBeenCalled();
 });
+
+test("the Watch is told when the phone rings, and the Watch answering ends the phone ring without audio", async () => {
+  const { onBotCallRing, onBotCallPhoneEnded, announceBotCallWatchHandled } =
+    await import("@/features/mobile-viewer/watch-companion/bot-call-ring");
+  const rings: unknown[] = [];
+  const ended: string[] = [];
+  const stopRing = onBotCallRing((ring) => rings.push(ring));
+  const stopEnded = onBotCallPhoneEnded((id) => ended.push(id));
+  try {
+    await mount("ring");
+    expect(rings).toEqual([
+      {
+        requestId,
+        serverId: "host-a",
+        agentId: "agent-scout",
+        expiresAt: Date.now() + 45_000,
+      },
+    ]);
+    expect(button("incoming-bot-call")).toBeNull();
+    await act(async () => announceBotCallWatchHandled(requestId));
+    // The request is marked handled for the person's other devices, and nothing starts a call.
+    expect(f.updateAgent).toHaveBeenCalledWith("agent-scout", {
+      labels: { [BOT_CALL_REQUEST_LABEL]: `handled:${requestId}` },
+    });
+    expect(f.startVoice).not.toHaveBeenCalled();
+    expect(button("incoming-bot-call-answer")).toBeNull();
+    expect(ended).toEqual([requestId]);
+  } finally {
+    stopRing();
+    stopEnded();
+  }
+});
+
+test("a Watch answer for a request that is not on screen changes nothing", async () => {
+  const { announceBotCallWatchHandled } =
+    await import("@/features/mobile-viewer/watch-companion/bot-call-ring");
+  await mount("ring");
+  await act(async () => announceBotCallWatchHandled("someone-else"));
+  expect(f.updateAgent).not.toHaveBeenCalled();
+  expect(button("incoming-bot-call-answer")).not.toBeNull();
+});

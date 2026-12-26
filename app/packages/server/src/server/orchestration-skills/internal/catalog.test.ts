@@ -1,5 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -10,6 +9,7 @@ import {
   saveSkillCatalogEntry,
 } from "./catalog.js";
 import type { SkillTargets } from "./operations.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const temporaryRoots: string[] = [];
 test("selected catalog package fingerprints real companion changes and respects read authorization", async () => {
@@ -40,7 +40,7 @@ test("selected catalog package fingerprints real companion changes and respects 
 });
 test("project .github skills retain Copilot namespace, editors and companion files", async () => {
   const { targets } = await fixture();
-  const rootPath = await mkdtemp(path.join(tmpdir(), "amble-github-skills-"));
+  const rootPath = await createTempDir("amble-github-skills-", { cleanup: "manual" });
   temporaryRoots.push(rootPath);
   const directory = path.join(rootPath, ".github", "skills", "team");
   await mkdir(directory, { recursive: true });
@@ -69,11 +69,11 @@ test("project .github skills retain Copilot namespace, editors and companion fil
   );
 });
 afterEach(async () => {
-  for (const root of temporaryRoots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of temporaryRoots.splice(0)) await removeTempDir(root);
 });
 
 async function fixture() {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-skill-catalog-"));
+  const root = await createTempDir("amble-skill-catalog-", { cleanup: "manual" });
   temporaryRoots.push(root);
   const targets: SkillTargets = {
     sourceDir: path.join(root, "bundle"),

@@ -140,8 +140,8 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
 test("opens expanded Help & support and returns to the current page", async ({ page }) => {
   await gotoAppShell(page);
-  // Startup settles on the projects page; take the address once it has.
-  await expect(page).toHaveURL(/\/open-project$/);
+  // Startup settles on the new workspace screen; take the address once it has.
+  await expect(page).toHaveURL(/\/new(?:\?.*)?$/);
   const originalUrl = page.url();
   await openHelpMenu(page);
   for (const action of ["shortcuts", "changelog", "diagnostics", "github"]) {

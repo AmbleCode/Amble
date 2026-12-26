@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import type { ShortcutOverrides } from "@/keyboard/keyboard-shortcuts";
+import type { ShortcutOverrides } from "@/keyboard/shortcut-override-store";
 import {
   createShortcutOverrideStore,
   type ShortcutOverrideStore,

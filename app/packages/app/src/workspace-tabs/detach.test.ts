@@ -30,6 +30,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/desktop/host", () => ({
   isElectronRuntime: () => false,
   getInstalledDesktopAppVersion: () => null,
+  getDesktopWindowChromeMode: () => null,
   getDesktopHost: () => ({
     events: {
       on: (_name: string, listener: (payload: unknown) => void) => {

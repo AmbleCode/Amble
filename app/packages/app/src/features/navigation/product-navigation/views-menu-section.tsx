@@ -1,6 +1,7 @@
 import { createElement, useCallback, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
-import { Monitor, MonitorSmartphone } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
+import MonitorSmartphone from "lucide-react-native/icons/monitor-smartphone";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";

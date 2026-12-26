@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -239,8 +240,17 @@ describe("desktop packaging", () => {
     };
     const deps = pkg.dependencies ?? {};
 
-    for (const required of ["@getpaseo/cli", "@getpaseo/server"]) {
-      expect(deps[required], `${required} must be declared in dependencies`).toBe("*");
+    // The workspace packages ship at one pinned version, so the desktop depends on exactly that.
+    for (const [required, directory] of [
+      ["@getpaseo/cli", "cli"],
+      ["@getpaseo/server", "server"],
+    ] as const) {
+      const workspace = JSON.parse(
+        readFileSync(join(packageRoot, "..", directory, "package.json"), "utf8"),
+      ) as { version: string };
+      expect(deps[required], `${required} must be declared in dependencies`).toBe(
+        workspace.version,
+      );
     }
   });
 
@@ -655,4 +665,73 @@ it("installs the Linux helper as root-owned 4755 regardless of root's namespace 
   expect(installer).toContain("chown root:root '/opt/${sanitizedProductName}/chrome-sandbox'");
   expect(installer).toContain("chmod 4755 '/opt/${sanitizedProductName}/chrome-sandbox'");
   expect(installer).not.toContain("chmod 0755");
+});
+
+it("prunes bundled Claude Agent SDK binaries whether hoisted or nested under @getpaseo/server", async () => {
+  // The whole after-pack hook also audits a complete packaged app, so this runs its pruning step.
+  const { pruneNativeModules } = requireFromTest("../../scripts/after-pack.js") as {
+    pruneNativeModules: (
+      appOutDir: string,
+      platform: string,
+      arch: string,
+      productFilename: string,
+    ) => void;
+  };
+
+  const root = mkdtempSync(join(tmpdir(), "paseo-after-pack-claude-sdk-"));
+  try {
+    const appOutDir = join(root, "dist");
+    const unpackedNodeModules = join(
+      appOutDir,
+      "Amble.app",
+      "Contents",
+      "Resources",
+      "app.asar.unpacked",
+      "node_modules",
+    );
+    const roots = [
+      unpackedNodeModules,
+      join(unpackedNodeModules, "@getpaseo", "server", "node_modules"),
+    ];
+
+    const fixtures = roots.map((moduleRoot) => {
+      const bundledDir = join(moduleRoot, "@anthropic-ai", "claude-agent-sdk-darwin-arm64");
+      const bundledBinary = join(bundledDir, "claude");
+      const foreignRipgrepDir = join(
+        moduleRoot,
+        "@anthropic-ai",
+        "claude-agent-sdk",
+        "vendor",
+        "ripgrep",
+        "x64-linux",
+      );
+      const foreignRipgrep = join(foreignRipgrepDir, "rg");
+      const keptRipgrep = join(
+        moduleRoot,
+        "@anthropic-ai",
+        "claude-agent-sdk",
+        "vendor",
+        "ripgrep",
+        "arm64-darwin",
+        "rg",
+      );
+      mkdirSync(dirname(bundledBinary), { recursive: true });
+      mkdirSync(dirname(foreignRipgrep), { recursive: true });
+      mkdirSync(dirname(keptRipgrep), { recursive: true });
+      writeFileSync(bundledBinary, "fake-claude-binary");
+      writeFileSync(foreignRipgrep, "foreign-rg");
+      writeFileSync(keptRipgrep, "kept-rg");
+      return { bundledDir, foreignRipgrepDir, keptRipgrep };
+    });
+
+    pruneNativeModules(appOutDir, "darwin", "arm64", "Amble");
+
+    for (const { bundledDir, foreignRipgrepDir, keptRipgrep } of fixtures) {
+      expect(existsSync(bundledDir)).toBe(false);
+      expect(existsSync(foreignRipgrepDir)).toBe(false);
+      expect(existsSync(keptRipgrep)).toBe(true);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

@@ -40,7 +40,7 @@ struct CarPlayVoiceActionHandlers {
 
 /// An agent's picture file, named by where it is and when it last changed, so a picture replaced
 /// under the same name is drawn again. Kept for the copied CarPlay artwork; Amble currently
-/// passes nil and draws the orb because Bots have no local picture file here.
+/// passes a Bot's Pet picture (a PNG the phone writes) and draws the orb when there is none.
 struct CarPlayVoicePicture: Hashable {
   let url: URL
   let modified: Date?
@@ -64,6 +64,8 @@ struct CarPlayVoiceControls: Equatable {
   /// While the phone places the call, Processing reads "Calling <Bot>…" instead of thinking.
   var isStartingCall: Bool = false
   var errorTitleVariants: [String] = []
+  /// The called Bot's Pet picture; nil draws the orb.
+  var picture: CarPlayVoicePicture? = nil
 
   static let initial = CarPlayVoiceControls(
     isMicrophoneMuted: false, canStopReply: false, chatTitle: nil)
@@ -156,7 +158,7 @@ enum CarPlayVoiceTemplateFactory {
     let voiceControlState = CPVoiceControlState(
       identifier: state.identifier,
       titleVariants: state.titleVariants(controls: controls),
-      image: CarPlayVoiceArtwork.image(for: state, scale: scale),
+      image: CarPlayVoiceArtwork.image(for: state, scale: scale, picture: controls.picture),
       repeats: CarPlayVoiceArtwork.isAnimated(state)
     )
     if #available(iOS 26.4, *) {

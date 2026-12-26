@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 name: Release Mobile
 
 on:
@@ -6,6 +7,8 @@ on:
       - "v*"
       - "!v*-rc.*"
       - "!v*-beta.*"
+      # Nightlies never push a version tag. This keeps a stray one out of production.
+      - "!v*-nightly.*"
   workflow_dispatch: {}
 
 jobs:
@@ -33,6 +36,7 @@ jobs:
       external_groups:
         - Paseo Beta
       submit_beta_review: true
+      wait_processing_timeout_seconds: 3600
 
   submit_android:
     name: Submit Android

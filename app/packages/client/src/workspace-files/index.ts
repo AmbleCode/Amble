@@ -37,7 +37,7 @@ export interface PaseoProjectFileActions {
 
 interface WorkspaceIdentity {
   id: string;
-  projectId: string;
+  projectId: string | null;
   workspaceDirectory: string | null;
   archivingAt?: string | null;
 }

@@ -7,14 +7,12 @@ import {
   type ViewStyle,
 } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import {
-  FolderGit2,
-  FolderTree,
-  GitBranch,
-  ChevronDown,
-  Download,
-  Menu,
-} from "lucide-react-native";
+import FolderGit2 from "lucide-react-native/icons/folder-git-2";
+import FolderTree from "lucide-react-native/icons/folder-tree";
+import GitBranch from "lucide-react-native/icons/git-branch";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import Download from "lucide-react-native/icons/download";
+import Menu from "lucide-react-native/icons/menu";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { useRouter, type Href } from "expo-router";
@@ -228,12 +226,12 @@ function RepositoryPicker({
           style={triggerStyle}
           disabled={!active || !connected}
           testID="repository-project-switcher"
-          accessibilityLabel={`${caption}: ${workspace.projectDisplayName}`}
+          accessibilityLabel={`${caption}: ${workspace.projectDisplayName ?? workspace.name}`}
         >
           {({ hovered, pressed, open }: TriggerState) => (
             <RepositoryPickerLabel
               caption={caption}
-              name={workspace.projectDisplayName}
+              name={workspace.projectDisplayName ?? workspace.name}
               highlighted={Boolean(hovered || pressed || open)}
               compact={compact}
             />

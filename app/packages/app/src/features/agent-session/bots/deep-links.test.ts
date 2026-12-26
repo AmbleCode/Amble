@@ -3,8 +3,10 @@ import {
   buildBotsPageLink,
   emptyDotsData,
   readBotsLocation,
+  readLinkedAsk,
   selectBotsLocation,
   type DotsData,
+  readLinkedAgentAddress,
 } from "./model";
 import { botConversationRouteFor } from "./notification-route";
 
@@ -80,4 +82,32 @@ describe("/dots links", () => {
     expect(readBotsLocation(route!)).toEqual({ dotId: "writer" });
     expect(botConversationRouteFor(data, { serverId: "other", agentId: "agent" })).toBeNull();
   });
+});
+
+describe("links that open a Bot with words ready", () => {
+  it("takes `bot` as another name for the Bot's id", () => {
+    expect(readBotsLocation("/dots?bot=writer&ask=hello")).toEqual({ dotId: "writer" });
+    expect(readBotsLocation("/dots?specialist=a&bot=b")).toEqual({ dotId: "a" });
+  });
+
+  it("keeps the words, up to a limit, and ignores blank ones", () => {
+    expect(readLinkedAsk("Sum up my week")).toBe("Sum up my week");
+    expect(readLinkedAsk("  ")).toBeNull();
+    expect(readLinkedAsk(undefined)).toBeNull();
+    expect(readLinkedAsk("a".repeat(9000))).toHaveLength(8000);
+  });
+});
+
+it("takes only a plain web address for an outside agent", () => {
+  expect(readLinkedAgentAddress(" https://agent.example/run ")).toBe("https://agent.example/run");
+  for (const value of [
+    undefined,
+    "",
+    "agent.example",
+    "javascript:alert(1)",
+    "https://user:secret@agent.example/",
+    "https://agent.example/#x",
+    `https://agent.example/${"a".repeat(2100)}`,
+  ])
+    expect(readLinkedAgentAddress(value), String(value)).toBeNull();
 });

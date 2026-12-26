@@ -1,18 +1,16 @@
 // Cases adapted from Hermes Conduit notifier tests/test_feeds.py (MIT),
 // github.com/kaishi00/hermes-conduit-notifier at e3a0af4, Copyright (c) 2026 Hermes Conduit.
 // Rewritten against Amble's own host reports store.
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { FileBotsReportsStore } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 const make = () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "amble-reports-"));
+  const dir = createTempDirSync("amble-reports-", { cleanup: "manual" });
   dirs.push(dir);
   return new FileBotsReportsStore(dir, () => 1_700_000_000_000);
 };

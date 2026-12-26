@@ -4,7 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { SessionOutboundMessage, PaseoScriptEntryRaw } from "@getpaseo/protocol/messages";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 
@@ -45,7 +45,7 @@ export function ScriptCatalog({
       testID={testID}
       flush
     >
-      <EditingTextInput
+      <FormTextInput
         initialValue={search}
         onChangeText={setSearch}
         accessibilityLabel={t("settings.project.scripts.discovery.search")}

@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -16,6 +13,7 @@ import type {
   ChannelRunInteraction,
   ChannelTransportFactory,
 } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const abortedSignal = (signal: AbortSignal) =>
   new Promise<void>((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
@@ -38,12 +36,12 @@ describe("service registers the author-bound turn", () => {
   let receive: (value: ChannelDelivery) => Promise<void>;
   let broker: ChannelPromptBroker;
   beforeEach(() => {
-    directory = mkdtempSync(path.join(os.tmpdir(), "amble-channel-prompts-"));
+    directory = createTempDirSync("amble-channel-prompts-", { cleanup: "manual" });
     broker = new ChannelPromptBroker();
   });
   afterEach(async () => {
     await service.dispose();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   const surface: ChannelPromptSurface = {
     capabilities: { code: true, approval: true },

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
@@ -18,18 +19,21 @@ export default function NewWorkspaceRoute() {
     name?: string;
     projectId?: string;
     draftId?: string;
+    noProject?: string;
   }>();
   const serverId = typeof params.serverId === "string" ? params.serverId : "";
   const sourceDirectory = typeof params.dir === "string" ? params.dir : undefined;
   const displayName = typeof params.name === "string" ? params.name : undefined;
   const projectId = typeof params.projectId === "string" ? params.projectId : undefined;
   const draftId = typeof params.draftId === "string" ? params.draftId : undefined;
+  const noProject = params.noProject === "1";
   const screenKey = JSON.stringify([
     serverId,
     sourceDirectory ?? null,
     displayName ?? null,
     projectId ?? null,
     draftId ?? null,
+    noProject,
   ]);
 
   // The shell remounts this route when the viewport crosses the compact breakpoint;
@@ -51,6 +55,7 @@ export default function NewWorkspaceRoute() {
             displayName={displayName}
             projectId={projectId}
             draftId={draftId}
+            noProject={noProject}
           />
         </ComposerEditingScope>
       </WorkspaceComposerEditingSessionsProvider>

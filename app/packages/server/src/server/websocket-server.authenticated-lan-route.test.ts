@@ -20,6 +20,7 @@ function serverInfo(): ServerInfoStatusPayload {
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
   stub.passwordStore = new DaemonPasswordStore();
+  stub.frameCodecs = [];
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: true, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
@@ -56,6 +57,7 @@ test.each([
     stub.daemonVersion = "0.0.0-test";
     stub.daemonConfigStore = { get: () => ({}) };
     stub.passwordStore = new DaemonPasswordStore();
+    stub.frameCodecs = [];
     stub.serverCapabilities = {};
     stub.sharedQueueStaging = { available: true, imagesAvailable: false };
     stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
@@ -104,6 +106,7 @@ test.each([
       stub.daemonVersion = "0.0.0-test";
       stub.daemonConfigStore = { get: () => ({}) };
       stub.passwordStore = new DaemonPasswordStore();
+      stub.frameCodecs = [];
       stub.serverCapabilities = {};
       stub.sharedQueueStaging = { available: true, imagesAvailable: false };
       stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };

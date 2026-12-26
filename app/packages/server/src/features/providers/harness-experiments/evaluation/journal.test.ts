@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -7,11 +6,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, expect, test } from "vitest";
 import { createEvaluationJournal, readEvaluationRecovery } from "./journal.js";
 import type { ComparisonCall, ComparisonCheckpoint } from "./runner.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 const freezeId = "a".repeat(64);
 function path() {
-  const directory = mkdtempSync(join(tmpdir(), "amble-evaluation-journal-"));
+  const directory = createTempDirSync("amble-evaluation-journal-", { cleanup: "manual" });
   directories.push(directory);
   return join(directory, "calls.jsonl");
 }
@@ -38,8 +38,7 @@ const checkpoint = {
   report: { calls: [settled] },
 } as unknown as ComparisonCheckpoint;
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 test("a flushed unsettled admission exists before dispatch may proceed", () => {

@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -11,6 +10,7 @@ import {
 import { SandboxToolsConfigSchema } from "./config.js";
 import { createSandboxToolExecutor } from "./executor.js";
 import { SandboxManager } from "./manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /** Needs a running Docker or Podman and the alpine:3 image (pulled on first use). Skips otherwise. */
 function engineAvailable(): boolean {
@@ -29,8 +29,8 @@ function engineAvailable(): boolean {
 }
 
 describe.skipIf(!engineAvailable())("sandbox tools in a real container", () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-home-"));
-  const workspace = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-ws-"));
+  const home = createTempDirSync("amble-sandbox-home-", { cleanup: "manual" });
+  const workspace = createTempDirSync("amble-sandbox-ws-", { cleanup: "manual" });
   const runtime = new ContainerCliRuntime();
   const manager = new SandboxManager({
     home,
@@ -50,8 +50,8 @@ describe.skipIf(!engineAvailable())("sandbox tools in a real container", () => {
 
   afterAll(async () => {
     await manager.recreateAll();
-    rmSync(home, { recursive: true, force: true });
-    rmSync(workspace, { recursive: true, force: true });
+    removeTempDirSync(home);
+    removeTempDirSync(workspace);
   });
 
   it("runs commands with no network and writes through a read-write workspace", async () => {

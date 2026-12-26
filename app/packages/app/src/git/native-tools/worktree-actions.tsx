@@ -38,6 +38,7 @@ function targetRegistered(serverId: string, sourceId: string, targetId: string) 
     !!source &&
     !!target?.workspaceDirectory &&
     !target.archivingAt &&
+    target.projectId !== null &&
     target.projectId === source.projectId &&
     session.projects.has(target.projectId)
   );

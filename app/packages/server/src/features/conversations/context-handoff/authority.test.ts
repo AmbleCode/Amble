@@ -1,17 +1,17 @@
-import { mkdtemp, mkdir, rm, symlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ManagedAgent } from "../../../server/agent/agent-manager.js";
 import type { WorkspaceRegistry, ProjectRegistry } from "../../../server/workspace-registry.js";
 import { ContextHandoffAuthority } from "./authority.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "amble-handoff-authority-"));
+  const root = await createTempDir("amble-handoff-authority-", { cleanup: "manual" });
   roots.push(root);
   const cwd = join(root, "workspace");
   const outside = join(root, "outside");

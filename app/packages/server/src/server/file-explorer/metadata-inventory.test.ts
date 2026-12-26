@@ -1,17 +1,17 @@
 import { afterEach, expect, it } from "vitest";
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { listExplorerMetadataEntriesSync } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 function directory(): string {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-metadata-inventory-"));
+  const root = createTempDirSync("amble-metadata-inventory-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 it("returns bounded names and distinguishes a complete inventory", () => {

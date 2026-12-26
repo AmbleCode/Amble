@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Start on a completed conversation in the connected Android dev client.
 // node android.mjs <session> <daemon-ws-url> <workspace-id> <agent-id> [app-id] [metro-port]
 import assert from "node:assert/strict";
@@ -17,7 +18,10 @@ assert(
 );
 const url = new URL(daemonUrl);
 assert(["127.0.0.1", "localhost"].includes(url.hostname), "Use an isolated loopback daemon");
-assert(!["", "6767", "6768"].includes(url.port), "Do not use the installed or development daemon");
+assert(
+  !["", "6767", "6768", "6777"].includes(url.port),
+  "Do not use the installed or development daemon",
+);
 const directory = await mkdtemp(path.join(tmpdir(), "paseo-composer-overlay-"));
 const artifacts = process.env.PASEO_OVERLAY_ARTIFACTS_DIR ?? path.join(directory, "evidence");
 await mkdir(artifacts, { recursive: true });

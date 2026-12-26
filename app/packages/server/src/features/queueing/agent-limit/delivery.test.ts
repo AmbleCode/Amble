@@ -95,7 +95,9 @@ describe("agent limit and the message queue", () => {
     const t = setup();
     await t.queue("chat", "hello");
     await t.tick();
-    expect(await t.delivery.promote("chat", "hello", "interrupt")).toBe("promoted");
+    expect(await t.delivery.promote("chat", "hello", "interrupt")).toMatchObject({
+      status: "promoted",
+    });
     await t.tick();
     expect(t.sent).toEqual(["chat:hello"]);
   });

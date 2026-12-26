@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "product": "research-marimo",
+  "version": "0.1.4",
+  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "Discovery, start, readiness and stop work with marimo 0.26.1, and the server code is careful (path checks, token on stdin, loopback only). Opening the editor was never exercised, so acceptance covers the run/stop part plus a code read of the three-line open path.",
+  "findings": [
+    "'Open editor on this desktop', the way a user actually edits a notebook, is untested in the installed app (component tests mock openBrowser). Do one desktop check.",
+    "README says hosts >=0.11.2 <0.12.0 and that installed-app acceptance is pending; manifest says <1.0.0. Stale text."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read index.server.ts, server/process.ts, notebooks.ts, paths.ts, the open action in client.",
+    "20 passed, 1 skipped, tsc 0.",
+    "Viewing screenshot hash matches the record.",
+    "Viewed running screenshot."
+  ]
+}

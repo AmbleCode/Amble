@@ -2,12 +2,12 @@ import type { BrowserContext } from "@playwright/test";
 import {
   resolveSidebarNavItems,
   setSidebarNavItemVisible,
-  type BuiltinSidebarNavId,
+  type BuiltinSidebarItemId,
   type SidebarNavPreference,
 } from "@/sidebar-nav/model";
 
 /** The preference Settings > Sidebar saves when a new user turns these rows on. */
-function turnedOn(rows: readonly BuiltinSidebarNavId[]): SidebarNavPreference[] {
+function turnedOn(rows: readonly BuiltinSidebarItemId<"header">[]): SidebarNavPreference[] {
   return rows.reduce<SidebarNavPreference[]>((previous, key) => {
     const items = resolveSidebarNavItems({
       section: "header",
@@ -24,7 +24,7 @@ function turnedOn(rows: readonly BuiltinSidebarNavId[]): SidebarNavPreference[] 
  */
 export async function seedSidebarRows(
   context: BrowserContext,
-  rows: readonly BuiltinSidebarNavId[],
+  rows: readonly BuiltinSidebarItemId<"header">[],
 ): Promise<void> {
   if (rows.length === 0) return;
   await context.addInitScript((sidebarNavItems) => {

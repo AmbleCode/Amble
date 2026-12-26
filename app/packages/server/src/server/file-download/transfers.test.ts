@@ -2,8 +2,7 @@ import { createClientChannel, createDaemonChannel, type Transport } from "@getpa
 import { generateKeyPair, exportPublicKey } from "@getpaseo/relay";
 import { FileDownloadCommandSchema } from "@getpaseo/protocol/file-download";
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { DownloadTransfers } from "./transfers.js";
@@ -12,6 +11,7 @@ import { getDownloadableFileInfo } from "../file-explorer/service.js";
 import { DOWNLOAD_CHUNK_BYTES } from "@getpaseo/protocol/file-download";
 import { transferDownload } from "../../../../app/src/features/file-previews/file-downloads/transfer.js";
 import { DownloadSaves } from "../../../../desktop/src/features/file-previews/file-downloads/saves.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<unknown>)[] = [];
 afterEach(async () => {
@@ -19,8 +19,8 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 async function fixture(size = DOWNLOAD_CHUNK_BYTES * 3 + 19) {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-download-"));
-  cleanups.push(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("amble-download-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(root));
   const bytes = Buffer.alloc(size);
   for (let i = 0; i < size; i++) bytes[i] = i % 251;
   await writeFile(path.join(root, "generated.zip"), bytes);

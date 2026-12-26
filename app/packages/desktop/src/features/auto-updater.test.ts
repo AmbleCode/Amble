@@ -30,6 +30,7 @@ const { autoUpdaterMock, getAllWindowsMock, desktopSettingsMock } = vi.hoisted((
       },
       checkForUpdates: vi.fn(),
       downloadUpdate: vi.fn(),
+      setFeedURL: vi.fn(),
       on: vi.fn((event: string, handler: (value: unknown) => void) => {
         let set = handlers.get(event);
         if (!set) {
@@ -120,6 +121,37 @@ describe("checkForAppUpdate", () => {
       downloading: false,
       currentVersion: "1.2.3",
       latestVersion: "1.2.3",
+      body: null,
+      date: null,
+      errorMessage: null,
+    });
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("treats ERR_UPDATER_NO_PUBLISHED_VERSIONS on beta as an unavailable update", async () => {
+    const error = Object.assign(new Error("No published versions on GitHub"), {
+      code: "ERR_UPDATER_NO_PUBLISHED_VERSIONS",
+    });
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    autoUpdaterMock.checkForUpdates.mockImplementationOnce(async () => {
+      autoUpdaterMock.logger.error(error);
+      autoUpdaterMock.handlers.get("error")?.(error);
+      throw error;
+    });
+
+    const result = await checkForAppUpdate({
+      currentVersion: "0.21.7",
+      releaseChannel: "beta",
+      intent: "manual",
+    });
+
+    expect(result).toEqual({
+      hasUpdate: false,
+      readyToInstall: false,
+      downloading: false,
+      currentVersion: "0.21.7",
+      latestVersion: "0.21.7",
       body: null,
       date: null,
       errorMessage: null,

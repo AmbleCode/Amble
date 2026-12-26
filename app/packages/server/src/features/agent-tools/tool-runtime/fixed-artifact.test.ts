@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, writeFile, mkdir } from "node:fs/promises";
-import os from "node:os";
+import { readFile, readdir, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import * as tar from "tar";
 import { gzipSync } from "node:zlib";
@@ -13,18 +12,17 @@ import {
   prepareFixedArtifact,
   type FixedArtifact,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const folders: string[] = [];
 async function scratch() {
-  const folder = await mkdtemp(path.join(os.tmpdir(), "amble-fixed-artifact-"));
+  const folder = await createTempDir("amble-fixed-artifact-", { cleanup: "manual" });
   folders.push(folder);
   return folder;
 }
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await Promise.all(
-    folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })),
-  );
+  await Promise.all(folders.splice(0).map((folder) => removeTempDir(folder)));
 });
 function fakeFetch(bytes: Buffer, declaredLength = true) {
   const response = new Response(bytes as unknown as BodyInit, {

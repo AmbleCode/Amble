@@ -273,7 +273,8 @@ function CompactRepositoryContext({
 }
 
 export function RepositoryPanel() {
-  const { serverId, workspaceId, host, openPreferredTarget } = usePaneContext();
+  const { workspace: ref, host, openPreferredTarget } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const compact = useIsCompactFormFactor();
   const explorerOpen = usePanelStore(selectIsCompactFileExplorerOpen);
   const [state, setState] = usePanelState(repositoryStateSchema, defaultRepositoryState);

@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/server/daemon-control", () => ({
   readDaemonInstance: mocks.readInstance,
-  daemonLogPath: () => "daemon.log",
+  readDaemonConfigSummary: async () => ({ configuredListen: "test-pipe", logPath: "daemon.log" }),
   isSameDaemonInstance: (a: { pid: number }, b: { pid: number }) => a.pid === b.pid,
   DaemonInstanceError: class extends Error {
     constructor(
@@ -20,11 +20,6 @@ vi.mock("@getpaseo/server/daemon-control", () => ({
       super(message);
     }
   },
-}));
-vi.mock("@getpaseo/server/configuration", () => ({
-  readPersistedConfig: () => ({}),
-  resolveConfigFromPersisted: () => ({ listen: "test-pipe" }),
-  getMainListenAddress: (listen: string) => listen.split(",", 1)[0].trim(),
 }));
 vi.mock("../../utils/client.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../utils/client.js")>()),

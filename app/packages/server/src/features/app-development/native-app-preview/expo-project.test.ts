@@ -1,18 +1,16 @@
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile, readFile } from "node:fs/promises";
+import { mkdir, realpath, rm, symlink, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   createExpoProjectControl,
   createExpoProjectPreparation,
   inspectExpoProject,
 } from "./expo-project.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const roots: string[] = [];
-afterEach(async () =>
-  Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))),
-);
+afterEach(async () => Promise.all(roots.splice(0).map((root) => removeTempDir(root))));
 async function fixture() {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-expo-")));
+  const root = await realpath(await createTempDir("amble-expo-", { cleanup: "manual" }));
   roots.push(root);
   await writeFile(
     path.join(root, "package.json"),

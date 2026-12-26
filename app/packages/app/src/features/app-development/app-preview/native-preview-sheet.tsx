@@ -48,6 +48,7 @@ export function NativePreviewSheet({
       onClose={onClose}
       testID="native-preview-sheet"
       scrollable={false}
+      desktopHeight="auto"
       bodyStyle={NATIVE_PREVIEW_SHEET_BODY_STYLE}
     >
       {visible ? (

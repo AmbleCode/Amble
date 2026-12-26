@@ -3,6 +3,7 @@ import path from "node:path";
 import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
 import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
+import { createServeSim, resolveServeSim } from "./serve-sim.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
@@ -36,17 +37,23 @@ export function createSystemNativePreviewDriver(options: {
     wearEnabled: wearPreviewEnabled(options.environment),
     managedRoot: path.join(options.managedRoot, "android-v1"),
   });
-  const inputBridge = createXCTestInputBridgeFactory({
+  const xctestInput = createXCTestInputBridgeFactory({
     environment: options.environment,
     ipcRoot: path.join(options.managedRoot, "xctest-sessions-v1"),
     prepare: build.prepare,
   });
+  const serveSimAddon = resolveServeSim(options.environment);
+  // The desktop app sets the directory only when the packaged addon is present.
+  const serveSim = serveSimAddon ? createServeSim({ addonPath: serveSimAddon }) : undefined;
+  // Touch and swipe take serve-sim's direct path; text and rotation stay with the XCTest helper.
+  const inputBridge = serveSim ? serveSim.withInput(xctestInput) : xctestInput;
   const baguette = resolveBaguette(options.environment);
   const ios = createSystemIosPreviewDriver({
     ...options,
     watchEnabled: watchPreviewEnabled(options.environment),
     managedRoot: path.join(options.managedRoot, "ios-v1"),
     inputBridge,
+    ...(serveSim ? { serveSim } : {}),
     ...(baguette
       ? {
           carPlay: createCarPlayScreen({

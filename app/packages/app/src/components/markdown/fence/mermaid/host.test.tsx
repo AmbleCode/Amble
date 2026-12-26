@@ -19,10 +19,33 @@ const styles = {};
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+// The host holds the diagram back until its column has a measured width (Gantt charts size
+// themselves from the iframe width), and jsdom lays nothing out, so report one.
+function measureEveryElementAt(width: number) {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private readonly callback: (entries: { target: Element }[]) => void) {}
+      observe(target: Element) {
+        this.callback([{ target }]);
+      }
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(width);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(240);
+}
+
+// React Native Web reports a measured layout from a timer, so let one tick pass.
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 it("keeps source available after a payload failure and lets Retry render the current diagram", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  measureEveryElementAt(600);
   loadHtml
     .mockRejectedValueOnce(new Error("Chunk unavailable"))
     .mockResolvedValue("<html>runtime</html>");
@@ -31,7 +54,7 @@ it("keeps source available after a payload failure and lets Retry render the cur
   const view = render(
     <MermaidFenceHost code={first} phase="complete" inheritedStyles={styles} textStyle={styles} />,
   );
-  await act(async () => {});
+  await settle();
   expect(view.container.querySelector("pre")?.textContent).toBe(first);
   expect(view.container.querySelector("iframe")).toBeNull();
   const retry = view.getByRole("button", { name: "common.actions.retry" });
@@ -40,7 +63,7 @@ it("keeps source available after a payload failure and lets Retry render the cur
     <MermaidFenceHost code={latest} phase="complete" inheritedStyles={styles} textStyle={styles} />,
   );
   fireEvent.click(retry);
-  await act(async () => {});
+  await settle();
   expect(loadHtml).toHaveBeenCalledTimes(2);
   expect(view.queryByRole("button", { name: "common.actions.retry" })).toBeNull();
   const frame = view.container.querySelector("iframe")!;

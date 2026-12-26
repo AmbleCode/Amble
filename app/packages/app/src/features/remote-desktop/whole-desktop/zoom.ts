@@ -29,6 +29,8 @@ export function zoomAroundPoint(
 export function attachDesktopZoom(
   video: HTMLVideoElement,
   onChange: (scale: number) => void,
+  /** True while fingers are sent to the computer as touch, so a pinch is theirs and not a zoom. */
+  isSuspended: () => boolean = () => false,
 ): {
   setScale(scale: number): void;
   focusRegion(region: ViewFocusRegion): number | null;
@@ -56,7 +58,7 @@ export function attachDesktopZoom(
       touches[0]!.clientY - touches[1]!.clientY,
     );
   const start = (event: TouchEvent) => {
-    if (event.touches.length !== 2) return;
+    if (event.touches.length !== 2 || isSuspended()) return;
     gesture = {
       distance: distance(event.touches),
       scale: view.scale,

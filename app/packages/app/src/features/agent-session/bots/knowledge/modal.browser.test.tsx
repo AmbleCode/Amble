@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import type {
@@ -166,7 +166,7 @@ async function mount(policy: BotKnowledgePolicy | "denied", width = 1440) {
   await expect.poll(() => Dimensions.get("window").width).toBe(width);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const ports = portsFor(policy);
   const close = vi.fn();
   const show = (visible: boolean) =>

@@ -14,10 +14,8 @@ const INLINE = String.raw`$\frac{a_b}{c^2}$`;
 async function renderedMathSources(page: Page) {
   return page
     .getByTestId("assistant-message")
-    .locator("[data-paseo-markdown-math-source]:has(svg)")
-    .evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("data-paseo-markdown-math-source")),
-    );
+    .locator("[data-math-source]:has(.katex)")
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute("data-math-source")));
 }
 
 function isFixtureUrl(url: URL) {
@@ -188,6 +186,12 @@ const RESPONSE = [
   .join("\n")
   .replace("Code stays literal: \\(x\\)", "Code stays literal: `\\(x\\)`");
 
+// The engine reads a display body as one line and reports it between `$$` lines.
+function engineSource(source: string) {
+  if (!source.startsWith("$$")) return source;
+  return `$$\n${source.slice(2, -2).trim().split("\n").join(" ")}\n$$`;
+}
+
 for (const width of [1100, 390])
   for (const theme of ["light", "dark"]) {
     test(`math retains streaming, selection and theme at ${width}px in ${theme}`, async ({
@@ -232,17 +236,21 @@ for (const width of [1100, 390])
         if (streaming) {
           await stream.showThrough(RESPONSE.slice(0, RESPONSE.indexOf(INLINE) + 4));
           await expect(page.getByTestId("assistant-message").first()).toContainText("mixed prose");
-          await expect(page.locator("[data-paseo-markdown-math-source]")).toHaveCount(0);
+          await expect(page.locator("[data-math-source]")).toHaveCount(0);
         }
         stream.release();
         await agent.client.waitForFinish(agent.agentId, 90_000);
         const messages = page.getByTestId("assistant-message");
-        const inline = messages.locator("[data-paseo-markdown-math-source]").first();
+        const inline = messages.locator("[data-math-source]").first();
         await expect(inline).toBeVisible({ timeout: 30_000 });
-        await expect(inline).toHaveAttribute("data-paseo-markdown-math-source", INLINE);
+        await expect(inline).toHaveAttribute("data-math-source", INLINE);
+        await expect(inline).toHaveAttribute("role", "math");
+        await expect(inline).toHaveAttribute("aria-label", String.raw`\frac{a_b}{c^2}`);
+        await expect(inline.locator(".katex-mathml math")).toBeAttached();
+        await expect(inline.locator(".katex-html")).toHaveAttribute("aria-hidden", "true");
         await expect(messages.filter({ hasText: "Cost" })).toContainText("Cost $5 and $10.");
         await expect(messages.filter({ hasText: "Invalid" })).toContainText(
-          String.raw`\(\unknownAmbleCommand{a}\)`,
+          String.raw`\unknownAmbleCommand`,
         );
         await expect(messages.filter({ hasText: "Code stays literal" })).toContainText(
           String.raw`\(x\)`,
@@ -250,10 +258,10 @@ for (const width of [1100, 390])
         await expect(messages.locator('[data-paseo-markdown-tag="pre"]')).toContainText(
           String.raw`\(not math\)`,
         );
-        const svg = inline.locator("svg");
-        await expect(svg.locator("path").first()).toBeAttached();
+        const formula = inline.locator(".katex");
+        await expect(formula).toBeAttached();
         const prose = messages.locator("strong").first();
-        expect(await svg.evaluate((el) => getComputedStyle(el).color)).toBe(
+        expect(await formula.evaluate((el) => getComputedStyle(el).color)).toBe(
           await prose.evaluate((el) => {
             // A non-leaf formatting wrapper has no inherited text style; the
             // library supplies body color to its actual text leaves.
@@ -281,15 +289,15 @@ for (const width of [1100, 390])
           .toBe(`Math **mixed prose** ${INLINE} after. Cost $5 and $10. echo $HOME:$PATH`);
         await page.evaluate(() => window.getSelection()?.removeAllRanges());
         for (const source of SCREENSHOT_FORMULAS) {
-          await expect.poll(() => renderedMathSources(page)).toContain(source);
+          await expect.poll(() => renderedMathSources(page)).toContain(engineSource(source));
         }
         await expect(messages.locator("h1")).toHaveCount(0);
-        const matrixSource = SCREENSHOT_FORMULAS.at(-1)!;
+        const matrixSource = engineSource(SCREENSHOT_FORMULAS.at(-1)!);
         const matrix = messages
-          .locator("[data-paseo-markdown-math-source]")
-          .filter({ has: page.locator("svg") })
+          .locator("[data-math-source]")
+          .filter({ has: page.locator(".katex") })
           .last();
-        await expect(matrix).toHaveAttribute("data-paseo-markdown-math-source", matrixSource);
+        await expect(matrix).toHaveAttribute("data-math-source", matrixSource);
         await matrix.scrollIntoViewIfNeeded();
         expect(
           await matrix.evaluate((el) => el.getBoundingClientRect().width <= window.innerWidth),

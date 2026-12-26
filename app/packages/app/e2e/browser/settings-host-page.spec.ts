@@ -34,9 +34,13 @@ import {
   expectHostPageVisible,
   seedSavedSettingsHosts,
   selectSettingsHost,
-  expectHostRejectedWithReAddGuidance,
-  expectNoHostPasswordControls,
-  removeHostFromHostPage,
+  expectNoHostRefusalSheet,
+  expectHostRefusalSheet,
+  dismissHostRefusalSheet,
+  expectHostPasswordRefusalInline,
+  reopenHostPasswordRefusalSheet,
+  submitHostRefusalPassword,
+  expectHostRefusalPasswordError,
   addDirectHostFromSettings,
   expectAddHostFieldDrawnAsInput,
   selectHostConnectionType,
@@ -112,7 +116,7 @@ test.describe("Settings host page", () => {
     await expect(updateButton).toBeEnabled();
   });
 
-  test("a host rejected for its password reconnects after being removed and added again with it", async ({
+  test("a saved host rejected for its password reconnects in place from its settings page", async ({
     page,
   }) => {
     const password = "e2e host password";
@@ -134,16 +138,29 @@ test.describe("Settings host page", () => {
       ]);
       await page.reload();
       await openSettings(page);
-      await openClientHostSettings(page, daemon.serverId);
 
-      await test.step("the host page shows the reason and the re-add guidance, with no password UI", async () => {
-        await expectHostRejectedWithReAddGuidance(page, "Password required");
-        await expectNoHostPasswordControls(page);
+      await test.step("background refusal stays quiet until the host page is opened", async () => {
+        await expectNoHostRefusalSheet(page);
+        await openClientHostSettings(page, daemon.serverId);
+        await expectHostRefusalSheet(page, {
+          title: "Password required",
+          hostLabel: "Password host",
+        });
       });
 
-      await test.step("removing the host and adding it again with the password brings it online", async () => {
-        await removeHostFromHostPage(page, daemon.serverId);
-        await addDirectHostFromSettings(page, { host: "127.0.0.1", port: daemon.port, password });
+      await test.step("dismissing leaves an inline password prompt that reopens the sheet", async () => {
+        await dismissHostRefusalSheet(page);
+        await expectHostPasswordRefusalInline(page, "Password required");
+        await reopenHostPasswordRefusalSheet(page);
+      });
+
+      await test.step("a wrong password stays inline and the right password brings the host online", async () => {
+        await submitHostRefusalPassword(page, "wrong password");
+        await expectHostRefusalPasswordError(page, "Incorrect password");
+        await submitHostRefusalPassword(page, password);
+        await expectNoHostRefusalSheet(page);
+        await expect(page.getByTestId("host-connection-error")).toHaveCount(0);
+        await selectSettingsHost(page, daemon.serverId);
         await openHostSection(page, daemon.serverId, "daemon");
         await expectHostOnlineWithoutError(page);
       });
@@ -313,7 +330,7 @@ test("sidebar Add host preserves its caller and stays closed after theme changes
   page,
 }) => {
   await gotoAppShell(page);
-  await expect(page).toHaveURL(/\/open-project$/);
+  await expect(page).toHaveURL(/\/new(?:\?|$)/);
   const originalUrl = page.url();
   await openSidebarAddHost(page);
   await expect(page).toHaveURL(originalUrl);
@@ -368,7 +385,7 @@ test("Space toggles the focused Use SSL checkbox in the direct host form", async
 
 test("sidebar Add host completes without navigating", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page).toHaveURL(/\/open-project$/);
+  await expect(page).toHaveURL(/\/new(?:\?|$)/);
   const originalUrl = page.url();
   await openSidebarAddHost(page);
   await connectToTestHost(page);
@@ -398,7 +415,7 @@ test("New workspace Add host preserves the prompt after connecting", async ({ pa
 
 async function openNewWorkspaceAddHost(page: import("@playwright/test").Page) {
   await page.getByTestId("host-picker-trigger").click();
-  await page.getByRole("button", { name: "Add host", exact: true }).click();
+  await page.getByRole("option", { name: "Add host", exact: true }).click();
 }
 
 async function connectToTestHost(page: import("@playwright/test").Page) {

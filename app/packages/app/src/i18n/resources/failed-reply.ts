@@ -7,6 +7,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}}h {{minutes}}m",
     inMinutes: "{{minutes}}m",
     retryAction: "Retry",
+    continueAction: "Continue",
+    continueMessage: "Continue from where you stopped. Don't run steps that already finished.",
     switchModel: "Switch model",
     details: "Details",
     copy: "Copy",
@@ -20,6 +22,9 @@ export const failedReplyResources = {
       retrying: "Retrying in {{seconds}}s (attempt {{attempt}}/{{max}})",
       rateLimited: "Rate limited, retrying in {{seconds}}s (attempt {{attempt}}/{{max}})",
       reconnected: "Reconnected",
+      reconnectedAfter: "Reconnected (attempts: {{attempts}}, waited {{seconds}}s)",
+      gaveUp: "Gave up (attempts: {{attempts}}, waited {{seconds}}s)",
+      stoppedAfter: "Stopped (attempts: {{attempts}}, waited {{seconds}}s)",
     },
     kind: {
       limit: {
@@ -65,6 +70,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} س {{minutes}} د",
     inMinutes: "{{minutes}} د",
     retryAction: "إعادة المحاولة",
+    continueAction: "متابعة",
+    continueMessage: "تابع من حيث توقفت. لا تُعد تنفيذ الخطوات التي اكتملت.",
     switchModel: "تغيير النموذج",
     details: "التفاصيل",
     copy: "نسخ",
@@ -78,6 +85,9 @@ export const failedReplyResources = {
       retrying: "إعادة المحاولة خلال {{seconds}} ث (المحاولة {{attempt}}/{{max}})",
       rateLimited: "بلغ حد المعدل، إعادة المحاولة خلال {{seconds}} ث (المحاولة {{attempt}}/{{max}})",
       reconnected: "عاد الاتصال",
+      reconnectedAfter: "عاد الاتصال (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
+      gaveUp: "توقفت المحاولة (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
+      stoppedAfter: "أُوقفت (المحاولات: {{attempts}}، الانتظار {{seconds}} ث)",
     },
     kind: {
       limit: { title: "بلغت حد الاستخدام", body: "حاول بعد بضع دقائق، أو انتقل إلى نموذج آخر." },
@@ -108,6 +118,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} h {{minutes}} min",
     inMinutes: "{{minutes}} min",
     retryAction: "Reintentar",
+    continueAction: "Continuar",
+    continueMessage: "Continúa donde lo dejaste. No repitas los pasos que ya terminaron.",
     switchModel: "Cambiar modelo",
     details: "Detalles",
     copy: "Copiar",
@@ -122,6 +134,9 @@ export const failedReplyResources = {
       rateLimited:
         "Límite de frecuencia, reintentando en {{seconds}} s (intento {{attempt}}/{{max}})",
       reconnected: "Reconectado",
+      reconnectedAfter: "Reconectado (intentos: {{attempts}}, espera de {{seconds}} s)",
+      gaveUp: "Se rindió (intentos: {{attempts}}, espera de {{seconds}} s)",
+      stoppedAfter: "Detenido (intentos: {{attempts}}, espera de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -167,6 +182,9 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} h {{minutes}} min",
     inMinutes: "{{minutes}} min",
     retryAction: "Réessayer",
+    continueAction: "Continuer",
+    continueMessage:
+      "Reprenez là où vous vous êtes arrêté. Ne relancez pas les étapes déjà terminées.",
     switchModel: "Changer de modèle",
     details: "Détails",
     copy: "Copier",
@@ -180,6 +198,9 @@ export const failedReplyResources = {
       retrying: "Nouvel essai dans {{seconds}} s (essai {{attempt}}/{{max}})",
       rateLimited: "Débit limité, nouvel essai dans {{seconds}} s (essai {{attempt}}/{{max}})",
       reconnected: "Reconnecté",
+      reconnectedAfter: "Reconnecté (tentatives : {{attempts}}, attente de {{seconds}} s)",
+      gaveUp: "Abandon (tentatives : {{attempts}}, attente de {{seconds}} s)",
+      stoppedAfter: "Arrêté (tentatives : {{attempts}}, attente de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -225,6 +246,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}}時間{{minutes}}分",
     inMinutes: "{{minutes}}分",
     retryAction: "再試行",
+    continueAction: "続行",
+    continueMessage: "中断したところから続けてください。完了した手順は再実行しないでください。",
     switchModel: "モデルを切り替え",
     details: "詳細",
     copy: "コピー",
@@ -238,6 +261,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}}秒後に再試行します ({{attempt}}/{{max}}回目)",
       rateLimited: "レート制限中。{{seconds}}秒後に再試行します ({{attempt}}/{{max}}回目)",
       reconnected: "再接続しました",
+      reconnectedAfter: "再接続しました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
+      gaveUp: "あきらめました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
+      stoppedAfter: "停止しました（試行 {{attempts}} 回、待機 {{seconds}} 秒）",
     },
     kind: {
       limit: {
@@ -283,6 +309,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}}시간 {{minutes}}분",
     inMinutes: "{{minutes}}분",
     retryAction: "다시 시도",
+    continueAction: "계속",
+    continueMessage: "중단한 곳부터 계속하세요. 이미 끝난 단계는 다시 실행하지 마세요.",
     switchModel: "모델 변경",
     details: "세부 정보",
     copy: "복사",
@@ -296,6 +324,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}}초 후 다시 시도 ({{attempt}}/{{max}}회)",
       rateLimited: "속도 제한, {{seconds}}초 후 다시 시도 ({{attempt}}/{{max}}회)",
       reconnected: "다시 연결됨",
+      reconnectedAfter: "다시 연결됨 (시도 {{attempts}}회, 대기 {{seconds}}초)",
+      gaveUp: "포기함 (시도 {{attempts}}회, 대기 {{seconds}}초)",
+      stoppedAfter: "중지됨 (시도 {{attempts}}회, 대기 {{seconds}}초)",
     },
     kind: {
       limit: {
@@ -338,6 +369,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} h {{minutes}} min",
     inMinutes: "{{minutes}} min",
     retryAction: "Tentar de novo",
+    continueAction: "Continuar",
+    continueMessage: "Continue de onde parou. Não repita as etapas já concluídas.",
     switchModel: "Trocar modelo",
     details: "Detalhes",
     copy: "Copiar",
@@ -352,6 +385,9 @@ export const failedReplyResources = {
       rateLimited:
         "Limite de taxa, tentando de novo em {{seconds}} s (tentativa {{attempt}}/{{max}})",
       reconnected: "Reconectado",
+      reconnectedAfter: "Reconectado (tentativas: {{attempts}}, espera de {{seconds}} s)",
+      gaveUp: "Desistiu (tentativas: {{attempts}}, espera de {{seconds}} s)",
+      stoppedAfter: "Interrompido (tentativas: {{attempts}}, espera de {{seconds}} s)",
     },
     kind: {
       limit: {
@@ -397,6 +433,9 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} ч {{minutes}} мин",
     inMinutes: "{{minutes}} мин",
     retryAction: "Повторить",
+    continueAction: "Продолжить",
+    continueMessage:
+      "Продолжите с того места, где остановились. Не выполняйте повторно завершённые шаги.",
     switchModel: "Сменить модель",
     details: "Подробности",
     copy: "Копировать",
@@ -410,6 +449,9 @@ export const failedReplyResources = {
       retrying: "Повтор через {{seconds}} с (попытка {{attempt}}/{{max}})",
       rateLimited: "Ограничение частоты, повтор через {{seconds}} с (попытка {{attempt}}/{{max}})",
       reconnected: "Подключение восстановлено",
+      reconnectedAfter: "Соединение восстановлено (попыток: {{attempts}}, ожидание {{seconds}} с)",
+      gaveUp: "Попытки прекращены (попыток: {{attempts}}, ожидание {{seconds}} с)",
+      stoppedAfter: "Остановлено (попыток: {{attempts}}, ожидание {{seconds}} с)",
     },
     kind: {
       limit: {
@@ -455,6 +497,9 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} год {{minutes}} хв",
     inMinutes: "{{minutes}} хв",
     retryAction: "Повторити",
+    continueAction: "Продовжити",
+    continueMessage:
+      "Продовжте з того місця, де зупинилися. Не виконуйте повторно завершені кроки.",
     switchModel: "Змінити модель",
     details: "Подробиці",
     copy: "Копіювати",
@@ -468,6 +513,9 @@ export const failedReplyResources = {
       retrying: "Повтор за {{seconds}} с (спроба {{attempt}}/{{max}})",
       rateLimited: "Обмеження частоти, повтор за {{seconds}} с (спроба {{attempt}}/{{max}})",
       reconnected: "З’єднання відновлено",
+      reconnectedAfter: "З’єднання відновлено (спроб: {{attempts}}, очікування {{seconds}} с)",
+      gaveUp: "Спроби припинено (спроб: {{attempts}}, очікування {{seconds}} с)",
+      stoppedAfter: "Зупинено (спроб: {{attempts}}, очікування {{seconds}} с)",
     },
     kind: {
       limit: {
@@ -510,6 +558,8 @@ export const failedReplyResources = {
     inHoursMinutes: "{{hours}} 小时 {{minutes}} 分钟",
     inMinutes: "{{minutes}} 分钟",
     retryAction: "重试",
+    continueAction: "继续",
+    continueMessage: "从中断处继续。不要重新执行已完成的步骤。",
     switchModel: "切换模型",
     details: "详情",
     copy: "复制",
@@ -523,6 +573,9 @@ export const failedReplyResources = {
       retrying: "{{seconds}} 秒后重试（第 {{attempt}}/{{max}} 次）",
       rateLimited: "触发限流，{{seconds}} 秒后重试（第 {{attempt}}/{{max}} 次）",
       reconnected: "已重新连接",
+      reconnectedAfter: "已重新连接（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
+      gaveUp: "已放弃（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
+      stoppedAfter: "已停止（尝试 {{attempts}} 次，等待 {{seconds}} 秒）",
     },
     kind: {
       limit: { title: "已达到用量上限", body: "几分钟后再试，或切换到其他模型。" },

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ProviderQuickStartContent } from "./surface";
@@ -53,7 +53,7 @@ test.each([212, 320, 960])(
     const container = document.createElement("div");
     container.style.width = `${width}px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     dispose = () => {
       act(() => root.unmount());
       container.remove();

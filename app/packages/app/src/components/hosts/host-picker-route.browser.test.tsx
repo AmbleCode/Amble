@@ -19,7 +19,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({}),
 }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => null }));
-vi.mock("@/components/ui/combobox", () => ({
+vi.mock("@/components/ui/combobox", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/ui/combobox")>()),
   Combobox: () => null,
   ComboboxItem: ({ label, description }: { label: string; description?: string }) => (
     <button type="button">

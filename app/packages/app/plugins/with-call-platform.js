@@ -12,7 +12,9 @@ const CARPLAY_DELEGATE = "AmbleCarPlaySceneDelegate";
 const CARPLAY_ENTITLEMENT = "com.apple.developer.carplay-voice-based-conversation";
 
 const settingsFor = (options = {}) => ({
-  backgroundAudio: options.backgroundAudio === true,
+  // A CarPlay call must keep going with the phone locked in the car, so CarPlay brings the audio
+  // background mode with it (Hermes Conduit declares it too).
+  backgroundAudio: options.backgroundAudio === true || options.carplay === true,
   voipPush: options.voipPush === true,
   carplay: options.carplay === true,
 });

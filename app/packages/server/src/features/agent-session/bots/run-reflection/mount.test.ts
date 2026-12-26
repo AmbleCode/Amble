@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_SCHEDULE_GUARD_CONFIG } from "../schedule-guard/index.js";
 import {
@@ -15,6 +12,7 @@ import {
   type ReflectionTurnSignal,
   type RunReflectionConfig,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const BOT = "bot-1";
 const T0 = 1_800_000_000_000;
@@ -150,7 +148,7 @@ async function settle(s: Setup, kind: "completed" | "failed" | "canceled" = "com
 
 const dirs: string[] = [];
 afterEach(async () => {
-  while (dirs.length) await rm(dirs.pop()!, { recursive: true, force: true });
+  while (dirs.length) await removeTempDir(dirs.pop()!);
 });
 
 describe("run reflection mount", () => {
@@ -442,7 +440,7 @@ describe("run reflection mount", () => {
   });
 
   it("keeps the dedupe and rate-limit ledger across a restart", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-reflection-mount-"));
+    const directory = await createTempDir("amble-reflection-mount-", { cleanup: "manual" });
     dirs.push(directory);
     const first = setup({
       ledger: createFileReflectionLedger({ directory, now: () => T0 + 600_000 }),

@@ -1,5 +1,5 @@
 import React, { act, useMemo, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SelectField, type SelectFieldOption } from "./select-field";
@@ -58,7 +58,7 @@ describe("SelectField desktop popover", () => {
     await page.viewport(1100, 700);
     const container = document.createElement("div");
     document.body.appendChild(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<Harness />));
       const trigger = document.querySelector<HTMLElement>(

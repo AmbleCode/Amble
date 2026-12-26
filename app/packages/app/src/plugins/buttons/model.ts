@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginText,
   PluginButtonBehavior,
@@ -98,6 +99,9 @@ export class PluginButtonStore {
     const key = this.nextKey++;
     let sourceButton: PluginButton<PluginText> = input.button;
     const initialButton = validateButton(sourceButton, this.validation, installation.i18n.resolve);
+    if (!initialButton) {
+      return { update() {}, remove() {} };
+    }
     this.publish([
       ...this.entries,
       {
@@ -112,9 +116,10 @@ export class PluginButtonStore {
       },
     ]);
     const unsubscribe = installation.i18n.subscribe(() => {
-      this.replace(key, {
-        button: validateButton(sourceButton, this.validation, installation.i18n.resolve),
-      });
+      const button = validateButton(sourceButton, this.validation, installation.i18n.resolve);
+      if (button) {
+        this.replace(key, { button });
+      }
     });
     return {
       update: (patch) => {
@@ -122,6 +127,7 @@ export class PluginButtonStore {
         if (!entry) return;
         const nextSource = { ...sourceButton, ...patch };
         const button = validateButton(nextSource, this.validation, installation.i18n.resolve);
+        if (!button) return;
         sourceButton = nextSource;
         const keepsOpenPopover =
           entry.button.behavior.kind === "popover" &&

@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Bot, Circle } from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
+import Circle from "lucide-react-native/icons/circle";
 import { useTranslation } from "react-i18next";
 import { ChoiceCard } from "@/components/ui/choice-card";
 import { useBotLook, useLookPreference } from "@/features/agent-session/bots/pets";

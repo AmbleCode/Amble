@@ -1,14 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createPaseoApi } from "@getpaseo/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("an RPC-only plugin receives no agent, project or provider data", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-quiet-plugin-"));
+  const directory = await createTempDir("paseo-quiet-plugin-", { cleanup: "manual" });
   await writeFile(
     path.join(directory, "paseo-plugin.json"),
     JSON.stringify({ id: "quiet", requirements: { paseo: ">=0.8.0" } }),
@@ -94,6 +94,6 @@ export default function contribute(server) {
     await idle.close();
     await client.close();
     await daemon.close();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 }, 60_000);

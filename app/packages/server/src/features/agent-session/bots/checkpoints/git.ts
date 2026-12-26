@@ -1,5 +1,10 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { runGitCommand } from "../../../../utils/run-git-command.js";
+import {
+  gitCommandWritesWorkingTree,
+  runGitWithoutFollowingLinks,
+} from "../../../../utils/worktree-links.js";
 
 const run = promisify(execFile);
 
@@ -22,6 +27,21 @@ export interface GitResult {
  * porcelain commands whose non-zero exit is an answer (`diff --quiet`, `merge-base`).
  */
 export async function runGit(
+  args: readonly string[],
+  options: GitRunOptions & { allowFailure?: boolean },
+): Promise<GitResult> {
+  const { workTree } = options;
+  const spawn = () => spawnGit(args, options);
+  if (process.platform !== "win32" || !workTree || !gitCommandWritesWorkingTree(args))
+    return spawn();
+  return runGitWithoutFollowingLinks(
+    args,
+    { cwd: workTree, workTree, runGit: runGitCommand },
+    spawn,
+  );
+}
+
+async function spawnGit(
   args: readonly string[],
   options: GitRunOptions & { allowFailure?: boolean },
 ): Promise<GitResult> {

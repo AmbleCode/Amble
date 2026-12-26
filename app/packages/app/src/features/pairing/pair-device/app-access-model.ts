@@ -57,7 +57,7 @@ function workspaceName(workspace: WorkspaceDescriptor): string {
 }
 
 function projectName(workspace: WorkspaceDescriptor): string {
-  return workspace.projectCustomName?.trim() || workspace.projectDisplayName;
+  return workspace.projectCustomName?.trim() || workspace.projectDisplayName || "";
 }
 
 export function shareTargetContext(

@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
@@ -11,14 +10,15 @@ import {
   type RegisteredGitWorktree,
 } from "./worktree-details.js";
 import { parseWorktreeObservations } from "./worktree-observations.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const dispose of cleanup.splice(0).toReversed()) await dispose();
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-worktree-details-"));
-  cleanup.push(() => rm(root, { recursive: true, force: true, maxRetries: 5 }));
+  const root = await createTempDir("amble-worktree-details-", { cleanup: "manual" });
+  cleanup.push(() => removeTempDir(root));
   const cwd = path.join(root, "repo"),
     linked = path.join(root, "linked"),
     external = path.join(root, "private-external");

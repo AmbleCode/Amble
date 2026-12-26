@@ -1,7 +1,4 @@
 import express from "express";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
@@ -10,11 +7,12 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createPreviewOwnerRoutes } from "./owner-routes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 async function fixture(
@@ -31,7 +29,7 @@ async function fixture(
   offer: () => unknown = () => ({}),
   streamSources?: () => Promise<readonly { id: string; displayLabel?: string }[]>,
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-native-owner-routes-"));
+  const home = await createTempDir("amble-native-owner-routes-", { cleanup: "manual" });
   homes.push(home);
   const target = { workspaceId: "workspace-1", scriptName: "app" };
   const host = new PrivatePreviewHost({

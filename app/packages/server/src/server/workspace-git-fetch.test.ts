@@ -1,8 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { mkdtemp, readFile, writeFile, rm, chmod } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile, chmod } from "node:fs/promises";
 import { join } from "node:path";
 
 import {
@@ -13,9 +13,14 @@ import {
   isGitFetchAuthError,
   parseWorkspaceGitRefs,
 } from "./workspace-git-fetch.js";
+import { isGitVersionAtLeast, readGitVersion } from "../utils/git-version.js";
 import { runGitCommand, type RunGitCommand } from "../utils/run-git-command.js";
 import { execFileSync } from "node:child_process";
 import { readdir } from "node:fs/promises";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
+
+// Git 2.41 added `fetch --porcelain`, which enables the 1-spawn dry-run no-op fast path.
+const SUPPORTS_FETCH_PORCELAIN = isGitVersionAtLeast(await readGitVersion(), [2, 41]);
 
 describe("buildBackgroundFetchEnvOverlay", () => {
   test("disables terminal and GUI prompts while guarding Linux headless D-Bus autolaunch", async () => {
@@ -141,7 +146,7 @@ describe("buildBackgroundFetchEnvOverlay", () => {
 
 describe("workspace Git remote refs", () => {
   test("runs the complete fetch through the supplied Git runner", async () => {
-    const objectsDir = await mkdtemp(join(tmpdir(), "paseo-fetch-objects-"));
+    const objectsDir = await createTempDir("paseo-fetch-objects-", { cleanup: "manual" });
     const commands: string[][] = [];
     const fetchOverlays: Array<Record<string, string | undefined> | undefined> = [];
     let refRead = 0;
@@ -177,7 +182,7 @@ describe("workspace Git remote refs", () => {
       expect(subcommands[0]).toBe("for-each-ref");
       expect(subcommands.at(-1)).toBe("for-each-ref");
     } finally {
-      await rm(objectsDir, { recursive: true, force: true });
+      await removeTempDir(objectsDir);
     }
   });
 
@@ -262,7 +267,7 @@ async function withAuthenticatedRemote(
     expectedOid: string;
   }) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-fetch-auth-"));
+  const root = await createTempDir("paseo-fetch-auth-", { cleanup: "manual" });
   const cwd = join(root, "checkout");
   const remote = join(root, "remote.git");
   const emptyConfig = join(root, "gitconfig");
@@ -333,7 +338,7 @@ async function withAuthenticatedRemote(
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 
@@ -501,7 +506,7 @@ interface LocalRemoteFixture {
 async function withLocalRemote(
   verify: (fixture: LocalRemoteFixture) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-fetch-local-"));
+  const root = await createTempDir("paseo-fetch-local-", { cleanup: "manual" });
   const config = join(root, "gitconfig");
   await writeFile(
     config,
@@ -529,7 +534,7 @@ async function withLocalRemote(
   try {
     await verify({ root, clone, remote, work, git, run });
   } finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 
@@ -609,7 +614,122 @@ describe("fetchWorkspaceGitRemote against a real remote", () => {
       await expectObjectStoreClean(clone);
     });
   });
+
+  test("warm fetch with memoized objectsDir skips rev-parse and detects subsequent remote updates accurately", async () => {
+    await withLocalRemote(async ({ clone, work, git, run }) => {
+      // Cold fetch resolves objectsDir and warms knownRefs.
+      const coldResult = await fetchWorkspaceGitRemote(clone, { onRefSnapshot() {} }, run);
+      expect(coldResult.error).toBeNull();
+      expect(coldResult.objectsDir).toBeTruthy();
+
+      // Warm no-op fetch reports no changes and skips rev-parse.
+      const noOpCommands: string[][] = [];
+      const countingRun: RunGitCommand = (args, opts) => {
+        noOpCommands.push(args);
+        return run(args, opts);
+      };
+      const noOpResult = await fetchWorkspaceGitRemote(clone, { onRefSnapshot() {} }, countingRun, {
+        objectsDir: coldResult.objectsDir,
+        skipRefSnapshotsWhenNoOp: true,
+      });
+      expect(noOpResult.error).toBeNull();
+      expect(noOpResult.changes).toEqual([]);
+      expect(noOpResult.nonRemoteRefsChanged).toBe(false);
+      expect(noOpCommands.map(gitSubcommand)).not.toContain("rev-parse");
+
+      // Make a local commit on clone (must NOT be misclassified as nonRemoteRefsChanged on the next remote update).
+      await writeFile(join(clone, "local-only.txt"), "local\n");
+      git(clone, ["add", "local-only.txt"]);
+      git(clone, ["commit", "-m", "local commit"]);
+
+      // Advance origin/main on the remote, then run another warm fetch with memoized objectsDir.
+      const beforeOriginMain = git(clone, ["rev-parse", "refs/remotes/origin/main"]);
+      await writeFile(join(work, "remote-advance.txt"), "remote\n");
+      git(work, ["add", "remote-advance.txt"]);
+      git(work, ["commit", "-m", "remote advance"]);
+      git(work, ["push", "origin", "main"]);
+      const expectedAfterOriginMain = git(work, ["rev-parse", "HEAD"]);
+
+      const updateCommands: string[][] = [];
+      const updatePhases: Array<"before" | "after"> = [];
+      const updateRun: RunGitCommand = (args, opts) => {
+        updateCommands.push(args);
+        return run(args, opts);
+      };
+      const updateResult = await fetchWorkspaceGitRemote(
+        clone,
+        {
+          onRefSnapshot(phase) {
+            updatePhases.push(phase);
+          },
+        },
+        updateRun,
+        {
+          objectsDir: coldResult.objectsDir,
+          skipRefSnapshotsWhenNoOp: true,
+        },
+      );
+      expect(updateResult.error).toBeNull();
+      expect(updateResult.nonRemoteRefsChanged).toBe(false);
+      expect(updateResult.changes).toContainEqual({
+        kind: "moved",
+        ref: "origin/main",
+        beforeOid: beforeOriginMain,
+        afterOid: expectedAfterOriginMain,
+      });
+      expect(updatePhases).toEqual(["before", "after"]);
+      // Skipped rev-parse --git-path objects, captured exact before/after snapshots around publishRefs.
+      const updateSubcommands = updateCommands.map(gitSubcommand);
+      expect(updateSubcommands).not.toContain("rev-parse");
+      expect(countGitSubcommand(updateSubcommands, "for-each-ref")).toBe(2);
+      await expectObjectStoreClean(clone);
+    });
+  });
+
+  test.skipIf(!SUPPORTS_FETCH_PORCELAIN)(
+    "warm no-op fetch with memoized objectsDir executes 1 git spawn on Git 2.41+",
+    async () => {
+      await withLocalRemote(async ({ clone, run }) => {
+        const coldResult = await fetchWorkspaceGitRemote(clone, { onRefSnapshot() {} }, run);
+        expect(coldResult.error).toBeNull();
+        expect(coldResult.objectsDir).toBeTruthy();
+
+        const noOpCommands: string[][] = [];
+        const noOpPhases: Array<"before" | "after"> = [];
+        const countingRun: RunGitCommand = (args, opts) => {
+          noOpCommands.push(args);
+          return run(args, opts);
+        };
+        const noOpResult = await fetchWorkspaceGitRemote(
+          clone,
+          {
+            onRefSnapshot(phase) {
+              noOpPhases.push(phase);
+            },
+          },
+          countingRun,
+          {
+            objectsDir: coldResult.objectsDir,
+            skipRefSnapshotsWhenNoOp: true,
+          },
+        );
+        expect(noOpResult.error).toBeNull();
+        expect(noOpResult.changes).toEqual([]);
+        expect(noOpResult.nonRemoteRefsChanged).toBe(false);
+        expect(noOpPhases).toEqual([]);
+        expect(noOpCommands.map(gitSubcommand)).toEqual(["fetch"]);
+      });
+    },
+  );
 });
+
+function countGitSubcommand(subcommands: readonly (string | undefined)[], target: string): number {
+  let count = 0;
+  for (const cmd of subcommands) {
+    if (cmd === target) count += 1;
+  }
+  return count;
+}
 
 function gitSubcommand(args: readonly string[]): string | undefined {
   let index = 0;

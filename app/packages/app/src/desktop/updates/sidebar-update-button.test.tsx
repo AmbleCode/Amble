@@ -43,7 +43,6 @@ vi.mock("react-native-unistyles", () => ({
         : factory,
   },
 }));
-vi.mock("lucide-react-native", () => ({ Download: () => <span /> }));
 vi.mock("@/features/navigation/branding", () => ({
   AmbleLogo: () => <span aria-label="Amble" />,
   LYRE_RELEASES_URL: "https://example.test/releases",

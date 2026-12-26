@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const VALID_WINDOWS_ROOT = String.raw`E:\project\node-ai`;
 const OLD_GIT_PATH_FORMAT_ECHO = `--path-format=absolute\n${VALID_WINDOWS_ROOT}\n`;
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "paseo-checkout-git-"));
+  const dir = createTempDirSync("paseo-checkout-git-", { cleanup: "manual" });
   tempDirs.push(dir);
   return dir;
 }
@@ -36,6 +36,10 @@ async function loadCheckoutGitWithRevParseTopLevelOutput(stdout: string) {
   vi.resetModules();
 
   const runGitCommand = vi.fn(async (args: string[]) => {
+    if (args.join(" ") === "rev-parse --show-toplevel --absolute-git-dir --git-common-dir") {
+      return gitResult(stdout);
+    }
+
     if (args.join(" ") === "rev-parse --show-toplevel") {
       return gitResult(stdout);
     }
@@ -69,7 +73,7 @@ describe("checkout git rev-parse path handling", () => {
     vi.doUnmock("./run-git-command.js");
     vi.resetModules();
     for (const dir of tempDirs.splice(0)) {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   });
 
@@ -100,7 +104,10 @@ describe("checkout git rev-parse path handling", () => {
     const status = await getCheckoutStatus(VALID_WINDOWS_ROOT);
 
     expect(status).toEqual({ isGit: false });
-    expect(runGitCommand).toHaveBeenCalledWith(["rev-parse", "--show-toplevel"], expect.anything());
+    expect(runGitCommand).toHaveBeenCalledWith(
+      ["rev-parse", "--show-toplevel", "--absolute-git-dir", "--git-common-dir"],
+      expect.anything(),
+    );
     expect(runGitCommand).not.toHaveBeenCalledWith(
       ["rev-parse", "--path-format=absolute", "--show-toplevel"],
       expect.anything(),

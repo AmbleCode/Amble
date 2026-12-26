@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
@@ -10,13 +9,14 @@ import {
 } from "../../../server/workspace-registry.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createSubmoduleLifecycle } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const dispose of cleanups.splice(0)) await dispose();
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-submodule-lifecycle-"));
+  const root = await createTempDir("amble-submodule-lifecycle-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   await mkdir(cwd);
   const projects = new FileBackedProjectRegistry(
@@ -50,7 +50,7 @@ async function fixture() {
   const lifecycle = createSubmoduleLifecycle({ projects, workspaces, active: () => active })!;
   cleanups.push(async () => {
     lifecycle.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   return {
     projects,

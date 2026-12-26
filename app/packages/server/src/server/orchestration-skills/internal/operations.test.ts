@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promises as fs } from "node:fs";
 import { createHash } from "node:crypto";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -15,6 +14,7 @@ import {
   uninstallSkills,
   updateSkills,
 } from "./operations";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const ALL_SKILLS: SkillSelection = { mode: "all" };
 
@@ -35,7 +35,7 @@ interface Sandbox {
 }
 
 async function makeSandbox(): Promise<Sandbox> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-skills-"));
+  const root = await createTempDir("paseo-skills-", { cleanup: "manual" });
   const agentsDir = path.join(root, "home", ".agents", "skills");
   const claudeDir = path.join(root, "home", ".claude", "skills");
   const codexDir = path.join(root, "home", ".codex", "skills");
@@ -117,7 +117,7 @@ describe("getSkillsStatus", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("returns not-installed with add ops for every bundled skill when nothing is on disk", async () => {
@@ -365,7 +365,7 @@ describe("custom skill selection", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("installs only the selected skills", async () => {
@@ -495,7 +495,7 @@ describe("installSkills / updateSkills", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("installs into shared, Claude, and Antigravity roots without duplicating Codex discovery", async () => {
@@ -824,7 +824,7 @@ describe("uninstallSkills", () => {
   });
 
   afterEach(async () => {
-    await fs.rm(sandbox.root, { recursive: true, force: true });
+    await removeTempDir(sandbox.root);
   });
 
   it("removes every Paseo skill from all targets and preserves user dirs and symlinks", async () => {

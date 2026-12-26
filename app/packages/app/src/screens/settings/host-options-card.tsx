@@ -2,33 +2,26 @@
 import { View } from "react-native";
 import { SettingsCard } from "@/components/settings";
 import { settingsStyles } from "@/styles/settings";
-import { ProviderUpdatesSettingsSection } from "@/features/providers/provider-updates";
 import { OpenOnStartupSettingsSection } from "@/features/navigation/open-on-startup";
 import { DesktopBackgroundRows } from "@/features/navigation/desktop-background";
 
 export function HostOptionsCard({ serverId }: { serverId: string }) {
   return (
-    <ProviderUpdatesSettingsSection
+    <OpenOnStartupSettingsSection
       serverId={serverId}
-      renderRows={(updates) => (
-        <OpenOnStartupSettingsSection
+      renderRows={(startup) => (
+        <DesktopBackgroundRows
           serverId={serverId}
-          renderRows={(startup) => (
-            <DesktopBackgroundRows
-              serverId={serverId}
-              renderRows={(background) =>
-                startup || background || updates ? (
-                  <View style={settingsStyles.section}>
-                    <SettingsCard testID="host-lifecycle-settings">
-                      {startup}
-                      {background}
-                      {updates}
-                    </SettingsCard>
-                  </View>
-                ) : null
-              }
-            />
-          )}
+          renderRows={(background) =>
+            startup || background ? (
+              <View style={settingsStyles.section}>
+                <SettingsCard testID="host-lifecycle-settings">
+                  {startup}
+                  {background}
+                </SettingsCard>
+              </View>
+            ) : null
+          }
         />
       )}
     />

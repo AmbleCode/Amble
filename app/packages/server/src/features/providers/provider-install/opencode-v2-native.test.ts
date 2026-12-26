@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readdirSync, statSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { materializeOpenCodeV2Native, openCodeNativePackage } from "./opencode-v2-native.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 let tools: string;
@@ -18,7 +18,7 @@ const placeholder = Buffer.from("placeholder is not an executable");
 let binary: Buffer;
 
 beforeEach(async () => {
-  root = await mkdtemp(path.join(tmpdir(), "amble-native-copy-"));
+  root = await createTempDir("amble-native-copy-", { cleanup: "manual" });
   tools = path.join(root, "tools");
   cli = path.join(tools, "node_modules", "@opencode", "cli");
   native = path.join(tools, "node_modules", ...name.split("/"));
@@ -51,7 +51,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 const input = () => ({ tools, lock, signal, target, version: "2.1.2" });
@@ -157,7 +157,7 @@ test("denies missing platform artifact without npm fallback", async () => {
 test("denies a platform package redirected outside the tools tree", async () => {
   const outside = path.join(root, "outside");
   await mkdir(outside);
-  await rm(native, { recursive: true, force: true });
+  await removeTempDir(native);
   await symlink(outside, native, process.platform === "win32" ? "junction" : "dir");
   await expect(materializeOpenCodeV2Native(input())).rejects.toThrow("PROVIDER_INSTALL_BINARY");
   await expectPlaceholder();

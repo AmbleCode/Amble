@@ -30,7 +30,7 @@ function fixture(sources: unknown = ["/project/AGENTS.md", "/private/key.md"]) {
     await;
     handleNotification(method: string, params: unknown): void;
     loadSkills(): Promise<void>;
-    buildCommandPromptInput(name: string): Promise<unknown>;
+    resolveMentionedSkills(prompt: string): Promise<{ prompt: unknown }>;
     observeRuntimeThreadResponse(response: unknown, sessionId: string): void;
     inspectionSkills: unknown;
   };
@@ -264,7 +264,7 @@ test.each([
     const commands = await session.listCommands();
     expect(commands.some((command) => command.name === "usable")).toBe(skills.length > 0);
     if (skills.length > 0)
-      expect(await native.buildCommandPromptInput("usable")).toMatchObject([
+      expect((await native.resolveMentionedSkills("/usable")).prompt).toMatchObject([
         { type: "skill", name: "usable", path: "/project/.agents/skills/usable/SKILL.md" },
         { type: "text", text: "$usable" },
       ]);
@@ -434,7 +434,7 @@ test("same-name native roots retain both inspected states while the enabled skil
   expect(
     (await session.listCommands()).filter((command) => command.name === "review"),
   ).toHaveLength(1);
-  expect(await native.buildCommandPromptInput("review")).toMatchObject([
+  expect((await native.resolveMentionedSkills("/review")).prompt).toMatchObject([
     { type: "skill", name: "review", path: "/project/.agents/skills/review/SKILL.md" },
     { type: "text", text: "$review" },
   ]);

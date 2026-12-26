@@ -54,7 +54,8 @@ first` opens on Chats first;
     offers an approval or destructive action. Picking a chat opens it on the phone and starts the
     ordinary voice call on that chat; New voice call calls the selected Bot; End stops the call
     and CallKit call when one is active; an audio interruption shows Error and returns to the
-    live voice state when audio comes back with `shouldResume`. The phone's Siri “Call a Bot”
+    live voice state when audio comes back with `shouldResume`; one that ends without it stops the
+    call and the car keeps saying Audio interrupted, with Listen to start again. The phone's Siri “Call a Bot”
     intent still starts the same call path and the car follows it. An optional CarPlay-only call
     ends when the car disconnects and the phone screen is not in the foreground.
 
@@ -109,3 +110,10 @@ contract is in the lane report.
    `<bundle id>.voip`, payload = the message above) and pass it to the daemon.
 5. Verify on a Mac with Xcode 26+, an iPhone simulator for layout/compile checks, and a real
    CarPlay-equipped car or CarPlay simulator for voice audio, Siri, interruption and disconnect.
+
+## CarPlay and the audio background mode
+
+A build with CarPlay on also declares the `audio` background mode and turns on the call audio
+keeper, so a call keeps going with the phone locked in the car (Hermes Conduit declares it too).
+`LYRE_CALL_BACKGROUND_AUDIO=1` still adds it to builds without CarPlay. App Review guideline 2.5.4
+is the known risk; the owner accepted it for CarPlay on 2026-12-23.

@@ -1,6 +1,4 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -15,17 +13,18 @@ import {
   type DaemonDatabase,
 } from "../../../server/database/index.js";
 import { DAEMON_DATABASE_RECOVERED, openDaemonDatabaseOrQuarantine } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const databases: DaemonDatabase[] = [];
 const homes: string[] = [];
 
 afterEach(async () => {
   for (const database of databases.splice(0)) database.close();
-  await Promise.all(homes.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 async function makeHome(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "paseo-db-recovery-"));
+  const dir = await createTempDir("paseo-db-recovery-", { cleanup: "manual" });
   homes.push(dir);
   return dir;
 }

@@ -1,15 +1,16 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readDaemonInstance, readLocalCredentialForTarget } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
-  await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((home) => removeTempDir(home)));
 });
 async function fixture(pid: number) {
-  const home = await mkdtemp(join(tmpdir(), "amble-local-client-"));
+  const home = await createTempDir("amble-local-client-", { cleanup: "manual" });
   homes.push(home);
   await writeFile(
     join(home, "lyre.pid"),

@@ -1,5 +1,6 @@
 import { act, type ElementType } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SafeAreaProvider } from "react-native-safe-area-context";

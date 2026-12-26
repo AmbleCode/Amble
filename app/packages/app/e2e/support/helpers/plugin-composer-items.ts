@@ -132,6 +132,7 @@ interface ToolbarFrame {
 declare global {
   interface Window {
     __pluginToolbarFrames?: ToolbarFrame[];
+    __densityFrames: boolean[];
   }
 }
 

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { configurationEnvironment } from "./config-environment.js";
+import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,6 @@ import { readAmbleEnv } from "../utils/amble-env.js";
 import { expandTilde } from "../utils/path.js";
 
 import type { PaseoDaemonConfig } from "./bootstrap.js";
-import { DEFAULT_DAEMON_PORT as DEFAULT_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import {
   loadPersistedConfig,
   LogFormatSchema,
@@ -539,7 +539,7 @@ export function resolveListenAddress(
     cli?.listen ??
     env.PASEO_LISTEN ??
     persisted.daemon?.listen ??
-    `127.0.0.1:${env.PORT ?? DEFAULT_PORT}`
+    `127.0.0.1:${env.PORT ?? DEFAULT_DAEMON_PORT}`
   );
 }
 
@@ -760,7 +760,6 @@ export function resolveConfigFromPersisted(
     mcpDebug: env.MCP_DEBUG === "1",
     isDev: resolvePaseoNodeEnv(env) === "development",
     agentStoragePath: path.join(paseoHome, "agents"),
-    staticDir: "public",
     agentClients: {},
     relayEnabledMutable: relay.enabledMutable,
     relayEndpoint: relay.endpoint,
@@ -950,7 +949,6 @@ function resolveServiceAndWebUiOverridePaths(
   if (env.PASEO_SERVICE_PROXY_PUBLIC_BASE_URL !== undefined || serviceProxyEnabled === false) {
     paths.push("daemon.serviceProxy.publicBaseUrl");
   }
-
   if (cli?.webUiEnabled !== undefined || parseBooleanEnv(env.PASEO_WEB_UI_ENABLED) !== undefined) {
     paths.push("features.webUi.enabled");
   }

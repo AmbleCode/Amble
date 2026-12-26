@@ -21,16 +21,22 @@ import {
 } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { Check, X } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import type { PendingPermission } from "@/types/shared";
 import type { AgentPermissionResponse } from "@getpaseo/protocol/agent-types";
 import { isWeb } from "@/constants/platform";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
-import type { EditingTextInputHandle } from "@/components/ui/text-input/types";
+import { FormTextInput } from "@/components/ui/form-field";
+import { CONTROL_FOCUS_RING_EXTENT } from "@/components/ui/control-geometry";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { ScrollableCodeSurface } from "@/components/ui/scrollable-code-surface";
+import { createAssistantImageOccurrenceKey } from "@/assistant-image/acquisition-cache";
+import {
+  MarkdownOccurrenceContext,
+  useMarkdownOccurrenceContext,
+} from "@/components/markdown/occurrence-context";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
-import { LinkifiedText } from "@/assistant-file-links";
 import {
   areQuestionsAnswered,
   buildQuestionFormAnswers,
@@ -229,15 +235,15 @@ function QuestionNavButton({
         {
           backgroundColor:
             isActive || Boolean(hovered) ? theme.colors.surface2 : theme.colors.surface1,
-          borderColor: isActive ? theme.colors.foregroundMuted : theme.colors.border,
+          borderColor: isActive ? theme.colors.borderFocus : theme.colors.borderAccent,
         },
         pressed && styles.optionItemPressed,
       ];
     },
     [
       isActive,
-      theme.colors.border,
-      theme.colors.foregroundMuted,
+      theme.colors.borderAccent,
+      theme.colors.borderFocus,
       theme.colors.surface1,
       theme.colors.surface2,
     ],
@@ -337,7 +343,6 @@ function QuestionOtherInput({
   onChange,
   onSubmit,
 }: QuestionOtherInputProps) {
-  const { theme } = useUnistyles();
   const committedText = useRef(value);
   useEffect(() => {
     if (committedText.current === value) return;
@@ -351,33 +356,11 @@ function QuestionOtherInput({
     },
     [onChange, qIndex],
   );
-  const otherInputStyle = useMemo(
-    () =>
-      [
-        styles.otherInput,
-        {
-          borderColor: value.length > 0 ? theme.colors.borderAccent : theme.colors.border,
-          color: theme.colors.foreground,
-          backgroundColor: theme.colors.surface2,
-        },
-        IS_WEB ? { outlineStyle: "none", outlineWidth: 0, outlineColor: "transparent" } : null,
-      ] as const,
-    [
-      value.length,
-      theme.colors.borderAccent,
-      theme.colors.border,
-      theme.colors.foreground,
-      theme.colors.surface2,
-    ],
-  );
   return (
-    <TextInput
+    <FormTextInput
       ref={inputRef}
-      // @ts-expect-error - outlineStyle is web-only
-      style={otherInputStyle}
       accessibilityLabel={accessibilityLabel}
       placeholder={placeholder}
-      placeholderTextColor={theme.colors.foregroundMuted}
       initialValue={value}
       onChangeText={handleChange}
       onSubmitEditing={onSubmit}
@@ -387,32 +370,29 @@ function QuestionOtherInput({
   );
 }
 
-export function QuestionFormCard(props: QuestionFormCardProps) {
-  return (
-    <QuestionFormCardContent
-      key={pendingInputIdentity(props.serverId ?? "", props.permission)}
-      {...props}
-    />
+function useQuestionOccurrence(permission: PendingPermission) {
+  const outerOccurrence = useMarkdownOccurrenceContext();
+  return useMemo(
+    () => ({
+      occurrenceKey:
+        outerOccurrence.occurrenceKey ??
+        createAssistantImageOccurrenceKey({
+          agentId: permission.agentId,
+          itemId: `question:${permission.request.id}`,
+        }),
+      itemTimestampMs: outerOccurrence.itemTimestampMs,
+    }),
+    [
+      outerOccurrence.itemTimestampMs,
+      outerOccurrence.occurrenceKey,
+      permission.agentId,
+      permission.request.id,
+    ],
   );
 }
 
-function QuestionFormCardContent({
-  permission,
-  onRespond,
-  isResponding,
-  held = false,
-  draftModel,
-  responseError = null,
-}: QuestionFormCardProps) {
-  const { theme } = useUnistyles();
-  const { t } = useTranslation();
-  const isMobile = useIsCompactFormFactor();
-  const { height: windowHeight } = useWindowDimensions();
-  const questions = useMemo(
-    () => parseQuestionFormQuestions(permission.request.input),
-    [permission.request.input],
-  );
-
+/** The retained draft, or one local to this mount. */
+function useQuestionDraft(draftModel: PendingInputModel | undefined) {
   const [localModel] = useState(() => createPendingInputModel());
   const model = draftModel ?? localModel;
   const { selections, otherTexts, activeQuestionIndex } = useSyncExternalStore(
@@ -441,6 +421,68 @@ function QuestionFormCardContent({
     },
     [model],
   );
+  return {
+    selections,
+    otherTexts,
+    activeQuestionIndex,
+    setSelections,
+    setOtherTexts,
+    setActiveQuestionIndex,
+  };
+}
+
+function resolveActiveQuestion(
+  questions: QuestionFormQuestion[] | null,
+  activeQuestionIndex: number,
+  selections: QuestionSelections,
+  otherTexts: QuestionOtherTexts,
+) {
+  const resolvedActiveQuestionIndex = questions
+    ? Math.min(activeQuestionIndex, questions.length - 1)
+    : 0;
+  const activeQuestion = questions?.[resolvedActiveQuestionIndex];
+  const activeQuestionAnswered = activeQuestion
+    ? isQuestionAnswered(activeQuestion, resolvedActiveQuestionIndex, selections, otherTexts)
+    : false;
+  const isLastQuestion = questions ? resolvedActiveQuestionIndex === questions.length - 1 : true;
+  return { resolvedActiveQuestionIndex, activeQuestion, activeQuestionAnswered, isLastQuestion };
+}
+
+export function QuestionFormCard(props: QuestionFormCardProps) {
+  return (
+    <QuestionFormCardContent
+      key={pendingInputIdentity(props.serverId ?? "", props.permission)}
+      {...props}
+    />
+  );
+}
+
+function QuestionFormCardContent({
+  permission,
+  onRespond,
+  isResponding,
+  held = false,
+  draftModel,
+  responseError = null,
+}: QuestionFormCardProps) {
+  const { theme } = useUnistyles();
+  const { t } = useTranslation();
+  const isMobile = useIsCompactFormFactor();
+  const { height: windowHeight } = useWindowDimensions();
+  const occurrenceContext = useQuestionOccurrence(permission);
+  const questions = useMemo(
+    () => parseQuestionFormQuestions(permission.request.input),
+    [permission.request.input],
+  );
+
+  const {
+    selections,
+    otherTexts,
+    activeQuestionIndex,
+    setSelections,
+    setOtherTexts,
+    setActiveQuestionIndex,
+  } = useQuestionDraft(draftModel);
   const otherInputRef = useRef<EditingTextInputHandle | null>(null);
   const [respondingAction, setRespondingAction] = useState<"submit" | "dismiss" | null>(null);
 
@@ -494,14 +536,8 @@ function QuestionFormCardContent({
   );
 
   const allAnswered = areQuestionsAnswered(questions, selections, otherTexts);
-  const resolvedActiveQuestionIndex = questions
-    ? Math.min(activeQuestionIndex, questions.length - 1)
-    : 0;
-  const activeQuestion = questions?.[resolvedActiveQuestionIndex];
-  const activeQuestionAnswered = activeQuestion
-    ? isQuestionAnswered(activeQuestion, resolvedActiveQuestionIndex, selections, otherTexts)
-    : false;
-  const isLastQuestion = questions ? resolvedActiveQuestionIndex === questions.length - 1 : true;
+  const { resolvedActiveQuestionIndex, activeQuestion, activeQuestionAnswered, isLastQuestion } =
+    resolveActiveQuestion(questions, activeQuestionIndex, selections, otherTexts);
 
   const handleSubmit = useCallback(() => {
     if (!questions || !allAnswered || isResponding || held) return;
@@ -649,108 +685,108 @@ function QuestionFormCardContent({
   const showTextInput = questionShowsTextInput(questions[resolvedActiveQuestionIndex]);
 
   return (
-    <View style={containerStyle} testID="question-form-card">
-      <QuestionNav
-        questions={questions}
-        activeIndex={resolvedActiveQuestionIndex}
-        isAnswered={navIsAnswered}
-        isResponding={isResponding}
-        onSelect={handleSelectQuestion}
-      />
-      <ScrollView
-        key={resolvedActiveQuestionIndex}
-        style={styles.body}
-        contentContainerStyle={styles.bodyContent}
-        nestedScrollEnabled
-        keyboardShouldPersistTaps="handled"
-        testID="question-form-body"
-      >
-        <View style={styles.questionHeader}>
-          <LinkifiedText
-            testID="question-form-current-question"
-            text={activeQuestion?.question ?? ""}
-            style={styles.questionText}
-          />
-        </View>
-
-        {activeQuestion ? (
-          <View key={activeQuestion.question} style={styles.questionBlock}>
-            {activeQuestion.options.length > 0 ? (
-              <View style={styles.optionsWrap} {...optionsGroupAccessibility}>
-                {activeQuestion.options.map((opt, optIndex) => (
-                  <QuestionOptionRow
-                    key={opt.label}
-                    qIndex={resolvedActiveQuestionIndex}
-                    optIndex={optIndex}
-                    option={opt}
-                    isSelected={selected.has(optIndex)}
-                    multiSelect={activeQuestion.multiSelect}
-                    isResponding={isResponding}
-                    onToggle={toggleOption}
-                  />
-                ))}
-              </View>
-            ) : null}
-            {showTextInput ? (
-              <QuestionOtherInput
-                qIndex={resolvedActiveQuestionIndex}
-                inputRef={otherInputRef}
-                accessibilityLabel={activeQuestion.question}
-                value={otherText}
-                placeholder={getQuestionInputPlaceholder({
-                  question: activeQuestion,
-                  answerPlaceholder: t("message.question.answerPlaceholder"),
-                  otherPlaceholder: t("message.question.otherPlaceholder"),
-                })}
-                isResponding={isResponding}
-                onChange={setOtherText}
-                onSubmit={handlePrimaryAction}
-              />
-            ) : null}
+    <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
+      <View style={containerStyle} testID="question-form-card">
+        <QuestionNav
+          questions={questions}
+          activeIndex={resolvedActiveQuestionIndex}
+          isAnswered={navIsAnswered}
+          isResponding={isResponding}
+          onSelect={handleSelectQuestion}
+        />
+        <ScrollView
+          key={resolvedActiveQuestionIndex}
+          style={styles.body}
+          contentContainerStyle={styles.bodyContent}
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
+          testID="question-form-body"
+        >
+          <View style={styles.questionHeader}>
+            <View testID="question-form-current-question" style={styles.questionText}>
+              <MarkdownRenderer text={questions[resolvedActiveQuestionIndex].question} compact />
+            </View>
           </View>
-        ) : null}
 
-        {responseError ? <Alert variant="error" description={responseError} size="sm" /> : null}
-      </ScrollView>
-
-      <View style={actionsContainerStyle}>
-        <Pressable
-          style={dismissButtonStyle}
-          onPress={handleDeny}
-          disabled={isResponding || held}
-          accessibilityRole="button"
-          accessibilityLabel={dismissLabel}
-          testID="question-form-dismiss"
-        >
-          {pendingAction === "dismiss" ? (
-            <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
-          ) : (
-            <View style={styles.actionContent}>
-              <X size={14} color={theme.colors.foregroundMuted} />
-              <Text style={dismissActionTextStyle}>{dismissLabel}</Text>
+          {activeQuestion ? (
+            <View key={activeQuestion.question} style={styles.questionBlock}>
+              {activeQuestion.options.length > 0 ? (
+                <View style={styles.optionsWrap} {...optionsGroupAccessibility}>
+                  {activeQuestion.options.map((opt, optIndex) => (
+                    <QuestionOptionRow
+                      key={opt.label}
+                      qIndex={resolvedActiveQuestionIndex}
+                      optIndex={optIndex}
+                      option={opt}
+                      isSelected={selected.has(optIndex)}
+                      multiSelect={activeQuestion.multiSelect}
+                      isResponding={isResponding}
+                      onToggle={toggleOption}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {showTextInput ? (
+                <QuestionOtherInput
+                  qIndex={resolvedActiveQuestionIndex}
+                  inputRef={otherInputRef}
+                  accessibilityLabel={activeQuestion.question}
+                  value={otherText}
+                  placeholder={getQuestionInputPlaceholder({
+                    question: activeQuestion,
+                    answerPlaceholder: t("message.question.answerPlaceholder"),
+                    otherPlaceholder: t("message.question.otherPlaceholder"),
+                  })}
+                  isResponding={isResponding}
+                  onChange={setOtherText}
+                  onSubmit={handlePrimaryAction}
+                />
+              ) : null}
             </View>
-          )}
-        </Pressable>
+          ) : null}
 
-        <Pressable
-          style={submitButtonStyle}
-          onPress={handlePrimaryAction}
-          disabled={primaryDisabled}
-          accessibilityRole="button"
-          accessibilityLabel={primaryActionLabel}
-          testID="question-form-primary-action"
-        >
-          {pendingAction === "submit" ? (
-            <LoadingSpinner size="small" color={theme.colors.accentForeground} />
-          ) : (
-            <View style={styles.actionContent}>
-              <Check size={14} color={submitActionTextColor} />
-              <Text style={submitActionTextStyle}>{primaryActionLabel}</Text>
-            </View>
-          )}
-        </Pressable>
+          {responseError ? <Alert variant="error" description={responseError} size="sm" /> : null}
+        </ScrollView>
+
+        <View style={actionsContainerStyle}>
+          <Pressable
+            style={dismissButtonStyle}
+            onPress={handleDeny}
+            disabled={isResponding || held}
+            accessibilityRole="button"
+            accessibilityLabel={dismissLabel}
+            testID="question-form-dismiss"
+          >
+            {pendingAction === "dismiss" ? (
+              <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
+            ) : (
+              <View style={styles.actionContent}>
+                <X size={14} color={theme.colors.foregroundMuted} />
+                <Text style={dismissActionTextStyle}>{dismissLabel}</Text>
+              </View>
+            )}
+          </Pressable>
+
+          <Pressable
+            style={submitButtonStyle}
+            onPress={handlePrimaryAction}
+            disabled={primaryDisabled}
+            accessibilityRole="button"
+            accessibilityLabel={primaryActionLabel}
+            testID="question-form-primary-action"
+          >
+            {pendingAction === "submit" ? (
+              <LoadingSpinner size="small" color={theme.colors.accentForeground} />
+            ) : (
+              <View style={styles.actionContent}>
+                <Check size={14} color={submitActionTextColor} />
+                <Text style={submitActionTextStyle}>{primaryActionLabel}</Text>
+              </View>
+            )}
+          </Pressable>
+        </View>
       </View>
-    </View>
+    </MarkdownOccurrenceContext.Provider>
   );
 }
 
@@ -764,9 +800,11 @@ const styles = StyleSheet.create((theme) => ({
   body: {
     flexShrink: 1,
     minHeight: 0,
+    margin: -CONTROL_FOCUS_RING_EXTENT,
   },
   bodyContent: {
     gap: theme.spacing[3],
+    padding: CONTROL_FOCUS_RING_EXTENT,
   },
   questionBlock: {
     gap: theme.spacing[2],
@@ -850,13 +888,6 @@ const styles = StyleSheet.create((theme) => ({
     width: 8,
     height: 8,
     borderRadius: theme.borderRadius.sm,
-  },
-  otherInput: {
-    borderWidth: 1,
-    borderRadius: theme.borderRadius.lg,
-    paddingHorizontal: theme.spacing[3],
-    paddingVertical: theme.spacing[3],
-    fontSize: theme.fontSize.base,
   },
   actionsContainer: {
     gap: theme.spacing[2],

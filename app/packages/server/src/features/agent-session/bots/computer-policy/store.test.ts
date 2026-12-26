@@ -1,17 +1,17 @@
-import { mkdtemp, rm, writeFile, readdir } from "node:fs/promises";
-import os from "node:os";
+import { writeFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { FileComputerPolicyStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 async function directory() {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-policy-"));
+  const dir = await createTempDir("amble-policy-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 }
 afterEach(async () => {
-  while (dirs.length) await rm(dirs.pop()!, { recursive: true, force: true });
+  while (dirs.length) await removeTempDir(dirs.pop()!);
 });
 const rules = [{ effect: "deny" as const, kinds: ["navigate" as const], pattern: "evil.com" }];
 

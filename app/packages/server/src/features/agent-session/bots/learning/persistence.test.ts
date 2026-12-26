@@ -1,12 +1,12 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import os from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { FileBotsLearningPersistence } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 it("retains isolated atomic metadata, never replaces corrupt bytes, and bounds reads", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-learning-"));
+  const temporary = await createTempDir("amble-bot-learning-", { cleanup: "manual" });
   try {
     const store = new FileBotsLearningPersistence(path.join(temporary, "metadata"));
     expect(await store.load("owner")).toBeNull();
@@ -26,6 +26,6 @@ it("retains isolated atomic metadata, never replaces corrupt bytes, and bounds r
     await expect(store.load("owner")).rejects.toThrow("BOT_LEARNING_UNAVAILABLE");
   } finally {
     // The resolved target is the exact disposable mkdtemp directory created above.
-    await rm(temporary, { recursive: true, force: true });
+    await removeTempDir(temporary);
   }
 });

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -28,6 +27,7 @@ import {
   assertManagerSourceTerminal,
   type ManagerSourceTerminal,
 } from "./source-terminal/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let stores: ManagerStore[];
@@ -54,7 +54,7 @@ const open = () => {
   return store;
 };
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-terminal-"));
+  directory = await createTempDir("amble-manager-terminal-", { cleanup: "manual" });
   stores = [];
 });
 afterEach(async () => {
@@ -64,7 +64,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-terminal-")
   )
     throw new Error("Invalid temporary target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 /** Explicit schema/read-only metadata fixtures. No provider/native completion or production terminal writer is claimed. */

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { SidebarWorkspaceSort } from "@/stores/sidebar-view-store";
+import type { SidebarSort } from "../sidebar-sort";
 import { useCallback, useMemo } from "react";
 import {
   useAppSettings,
@@ -27,8 +27,8 @@ export interface SidebarDisplayPreferences {
   showBackground: boolean;
   toggleBackground: () => void;
   grouping: SidebarGroupMode;
-  workspaceSort: SidebarWorkspaceSort;
-  setWorkspaceSort: (sort: SidebarWorkspaceSort) => void;
+  workspaceSort: SidebarSort;
+  setWorkspaceSort: (sort: SidebarSort) => void;
   setGrouping: (mode: SidebarGroupMode) => void;
   titleSource: WorkspaceTitleSource;
   setTitleSource: (source: WorkspaceTitleSource) => void;

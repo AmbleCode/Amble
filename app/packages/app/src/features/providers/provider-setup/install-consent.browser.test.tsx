@@ -7,7 +7,6 @@ import { i18n } from "@/i18n/i18next";
 import { ProviderSetupContent } from "./content";
 import { deriveInstallSteps, type InstallStepId } from "./install-steps";
 import type { ProviderInstallation } from "./use-installation";
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => true) }));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");

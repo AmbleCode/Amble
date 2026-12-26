@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SessionConfigOption } from "@agentclientprotocol/sdk";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, test, vi } from "vitest";
 
@@ -10,6 +10,7 @@ import type { AgentSessionConfig } from "../agent-sdk-types.js";
 import { CURSOR_FAST_FEATURE_OPTION, CursorACPAgentClient } from "./cursor-acp-agent.js";
 import { GenericACPAgentClient } from "./generic-acp-agent.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function captureWarnings(): {
   logger: ReturnType<typeof createTestLogger>;
@@ -472,13 +473,13 @@ describe("CursorACPAgentClient usage session", () => {
 async function withFakeACPAgent(
   run: (command: [string, ...string[]], cwd: string) => Promise<void>,
 ): Promise<void> {
-  const testDir = await mkdtemp(path.join(tmpdir(), "paseo-cursor-usage-"));
+  const testDir = await createTempDir("paseo-cursor-usage-", { cleanup: "manual" });
   try {
     const scriptPath = path.join(testDir, "fake-acp-agent.cjs");
     await writeFile(scriptPath, fakeACPAgentScript, "utf8");
     await run([process.execPath, scriptPath], testDir);
   } finally {
-    await rm(testDir, { recursive: true, force: true });
+    await removeTempDir(testDir);
   }
 }
 

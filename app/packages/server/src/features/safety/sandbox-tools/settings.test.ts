@@ -1,18 +1,18 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { SANDBOX_TOOLS_FILE, readSandboxToolsConfig } from "./config.js";
 import { handleSandboxToolsRequest } from "./settings.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const dir of homes.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of homes.splice(0)) removeTempDirSync(dir);
 });
 
 function setup(canManage = true) {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-set-"));
+  const home = createTempDirSync("amble-sandbox-set-", { cleanup: "manual" });
   homes.push(home);
   const emitted: { type: string; payload: { snapshot?: unknown; code?: string } }[] = [];
   const ports = {

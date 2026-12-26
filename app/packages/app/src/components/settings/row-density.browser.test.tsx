@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { View } from "react-native";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { Button } from "@/components/ui/button";
 import {
   SettingsCard,
@@ -11,13 +11,6 @@ import {
   SettingsRow,
   SettingsSwitch,
 } from "@/components/settings";
-
-vi.mock("lucide-react-native", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("lucide-react-native")>()),
-  ChevronRight: ({ size }: { size: number }) => (
-    <span data-testid="settings-chevron" style={{ display: "block", width: size, height: size }} />
-  ),
-}));
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -30,6 +23,9 @@ afterEach(() => {
 });
 
 function openNothing() {}
+
+const LONG_INSTRUCTIONS =
+  "Write branch names in English. Keep titles under six words. Do not use em dashes ever.";
 function toggleNothing() {}
 
 function mountRows() {
@@ -65,12 +61,6 @@ function mountRows() {
   );
 }
 
-function chevronOf(testID: string): DOMRect {
-  const chevron = element(testID).querySelector('[data-testid="settings-chevron"]');
-  if (!chevron) throw new Error(`Missing chevron in ${testID}`);
-  return chevron.getBoundingClientRect();
-}
-
 function element(testID: string): HTMLElement {
   const found = document.querySelector(`[data-testid="${testID}"]`);
   if (!(found instanceof HTMLElement)) throw new Error(`Nothing rendered as ${testID}`);
@@ -87,6 +77,12 @@ function textNode(rowTestID: string, text: string): HTMLElement {
   );
   if (!found) throw new Error(`No text ${text}`);
   return found;
+}
+
+function chevronOf(rowTestID: string): DOMRect {
+  const glyph = element(rowTestID).querySelector('[data-icon="ChevronRight"]');
+  if (!(glyph?.parentElement instanceof HTMLElement)) throw new Error(`No chevron in ${rowTestID}`);
+  return glyph.parentElement.getBoundingClientRect();
 }
 
 function titleFontSize(rowTestID: string, label: string): number {
@@ -144,6 +140,45 @@ describe("settings row density", () => {
     expect(heightOf("long-summary-toggle")).toBe(heightOf("text-row"));
   });
 
+  it.each([
+    ["a phone", 360],
+    ["a desktop", 960],
+  ])(
+    "keeps a hinted row's chevron on the trailing rail and its summary within half the row on %s",
+    (_screen, width) => {
+      container = document.createElement("div");
+      container.style.width = `${width}px`;
+      document.body.appendChild(container);
+      root = createRoot(container);
+      act(() =>
+        root?.render(
+          <SettingsCard>
+            <SettingsDetailRow label="Plain" onPress={openNothing} testID="plain-row" />
+            <SettingsDetailRow
+              label="Instructions"
+              hint="Applied to all generated metadata on this host"
+              summary={LONG_INSTRUCTIONS}
+              onPress={openNothing}
+              testID="hinted-summary"
+            />
+          </SettingsCard>,
+        ),
+      );
+
+      const rowElement = element("hinted-summary");
+      const row = rowElement.getBoundingClientRect();
+      const rail = row.right - Number.parseFloat(getComputedStyle(rowElement).paddingRight);
+      const summary = textNode("hinted-summary", LONG_INSTRUCTIONS).getBoundingClientRect();
+      // On the rail, give or take the chevron's 4px optical overhang.
+      expect(Math.abs(chevronOf("hinted-summary").right - rail)).toBeLessThanOrEqual(4);
+      expect(summary.width).toBeLessThanOrEqual(row.width / 2);
+      // The label column keeps its room: the title stays on one line.
+      expect(textNode("hinted-summary", "Instructions").getBoundingClientRect().height).toBe(
+        textNode("plain-row", "Plain").getBoundingClientRect().height,
+      );
+    },
+  );
+
   it("keeps a short summary beside the chevron on a wide card", () => {
     container = document.createElement("div");
     container.style.width = "680px";
@@ -200,7 +235,9 @@ describe("settings row density", () => {
     const rowEl = element("model-row");
     const labelTextEl = textNode("model-row", "Model");
     // Walk from the label text up to the PressRow content wrapper (direct child of the row).
-    // A growing label wrapper can reserve the full 75% cap under native Yoga.
+    // Under React Native Yoga (YGErrataAll / Errata::StretchFlexBasis), flexGrow: 1 on
+    // labelColumn inside an auto-basis row with flexShrink: 0 and maxWidth: "75%" inflates
+    // labelContent's computed flex-basis to 75% and squeezes trailingRow into 25%.
     const ancestors: HTMLElement[] = [];
     let current = labelTextEl.parentElement;
     while (current && current !== rowEl) {

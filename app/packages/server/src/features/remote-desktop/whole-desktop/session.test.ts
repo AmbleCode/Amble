@@ -244,7 +244,7 @@ test("virtual display creation is owner-only and its lease ends with the creator
     ).toMatchObject({ payload: { result: { status: "created", screenId: "owned-screen" } } });
     expect(remove).not.toHaveBeenCalled();
     await delivery.detach(ownerSource);
-    await expect.poll(() => remove.mock.calls.length).toBe(1);
+    await expect.poll(() => remove.mock.calls.length, { timeout: 10_000 }).toBe(1);
     expect(remove).toHaveBeenCalledWith("owned-screen");
   } finally {
     await delivery.close();

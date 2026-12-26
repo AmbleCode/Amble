@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -10,6 +9,7 @@ import { CheckoutDiffManager } from "../../../server/checkout-diff-manager.js";
 import { createWorkspaceRuntimeStore } from "../../../server/workspace-runtime-store/index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { handleNativeReviewRequest, type NativeReviewSessionContext } from "./session-handler.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 describe("native review source", () => {
   let cwd: string;
@@ -19,7 +19,7 @@ describe("native review source", () => {
     git("-c", "commit.gpgsign=false", "commit", "-am", message, "--allow-empty");
 
   beforeEach(async () => {
-    cwd = await mkdtemp(join(tmpdir(), "native-review-source-"));
+    cwd = await createTempDir("native-review-source-", { cleanup: "manual" });
     manager = new CheckoutDiffManager({
       logger: pino({ level: "silent" }),
       paseoHome: cwd,
@@ -39,7 +39,7 @@ describe("native review source", () => {
   });
   afterEach(async () => {
     await manager.dispose();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   });
 
   async function start(directory: string, target: NativeReviewTarget) {

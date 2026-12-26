@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { BrowserToolsExecuteInput } from "../../../server/browser-tools/broker.js";
@@ -16,6 +15,7 @@ import {
   luhnValid,
   normalizeCardInput,
 } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const CARD = "4242424242424242";
@@ -48,7 +48,7 @@ const ADDRESS_FORM = [
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function harness(
@@ -58,7 +58,7 @@ function harness(
     now?: () => Date;
   } = {},
 ) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-checkout-vault-"));
+  const home = createTempDirSync("amble-checkout-vault-", { cleanup: "manual" });
   dirs.push(home);
   const calls: BrowserToolsExecuteInput[] = [];
   const events: CheckoutVaultEvent[] = [];
@@ -139,7 +139,7 @@ describe("checkout vault store", () => {
   });
 
   test("saves cards and addresses encrypted, deduplicates, lists safe summaries and removes", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-checkout-store-"));
+    const home = createTempDirSync("amble-checkout-store-", { cleanup: "manual" });
     dirs.push(home);
     const store = createCheckoutVaultStore(home);
     const summary = await store.saveCard({
@@ -401,7 +401,7 @@ describe("checkout vault service", () => {
 
 describe("checkout vault host prompt", () => {
   test("publishes saved summaries, strips form values and keeps the card open on invalid input", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "amble-checkout-host-"));
+    const home = createTempDirSync("amble-checkout-host-", { cleanup: "manual" });
     dirs.push(home);
     const prompts = new Map<string, AgentPermissionRequest>();
     const resolutions: AgentPermissionResponse[] = [];

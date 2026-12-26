@@ -4,9 +4,7 @@
 // repository starts it: `node scripts/local-team-service.mjs <command>`.
 import { randomBytes, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
-import { mkdtempSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -18,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const service = process.env.AMBLE_TEAM_E2E_URL;
 const APP = path.resolve(__dirname, "../../../../../app/src");
@@ -331,7 +330,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
       clientId: `owner-${randomUUID()}`,
     });
     await client.connect();
-    folder = mkdtempSync(path.join(tmpdir(), "team-e2e-"));
+    folder = createTempDirSync("team-e2e-", { cleanup: "manual" });
     const make = async (title: string) => {
       const agent = await client.createAgent({ provider: "codex", cwd: folder, title });
       return agent.id;
@@ -345,7 +344,7 @@ describe.skipIf(!service)("an owner and a teammate", () => {
     await client?.close();
     await daemon?.close();
     await relay?.close();
-    if (folder) rmSync(folder, { recursive: true, force: true });
+    if (folder) removeTempDirSync(folder);
     vi.unstubAllGlobals();
   });
 

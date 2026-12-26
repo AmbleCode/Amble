@@ -7,6 +7,7 @@ import {
   HostExperimentsPage,
   HostTemporaryContainersPage,
   HostPerformancePage,
+  HostMcpPage,
   HostToolsAndPromptsPage,
 } from "@/screens/settings/amble-host-pages";
 import { isExperimentsAvailable } from "@/screens/settings/experiments-availability";
@@ -16,8 +17,8 @@ import { HostBotsAdminPage } from "@/screens/settings/bots-page-access";
 
 /**
  * The rail destination a routed host section presents. Providers, Usage, Model connections,
- * Routing and the former Agents page are tabs of AI & agents; MCP tools and Amble Tools are part
- * of Tools & prompts.
+ * Routing and the former Agents page are tabs of AI & agents; Amble Tools is part of Tools &
+ * prompts, and the MCP Server with the saved MCP tools has its own MCP row.
  */
 export function hostDestinationSlug(section: HostSectionSlug): HostSectionSlug {
   return aiAgentsTabForHostSection(section) ? "ai" : hostRailSlug(section);
@@ -51,9 +52,11 @@ export function renderAmbleHostSection(view: Extract<SettingsView, { kind: "host
       return <HostConnectionsServicesPage serverId={view.serverId} />;
     case "performance":
       return <HostPerformancePage serverId={view.serverId} />;
-    // The Tools & prompts row, with the MCP tools and Amble Tools that were an AI & agents tab.
-    case "tools":
+    // The MCP row: the MCP Server, then the saved MCP tools.
     case "mcp":
+      return <HostMcpPage serverId={view.serverId} />;
+    // The Tools & prompts row, with the Amble Tools that were an AI & agents tab.
+    case "tools":
     case "amble-tools":
       return <HostToolsAndPromptsPage serverId={view.serverId} />;
     default:

@@ -111,7 +111,6 @@ function BotConnections({
             label={t("botsSettings.botConnections")}
             hint={hint}
             error={failure ? t(failure.key, { code: failure.code }) : undefined}
-            stackOnCompact
           >
             <ConnectionModeControl
               value={row.mode}
@@ -152,7 +151,6 @@ export function BotOverridesSheet({
   availability,
   state,
   model,
-  onOpenBot,
   onClose,
 }: {
   row: BotSettingsRow;
@@ -167,14 +165,12 @@ export function BotOverridesSheet({
   availability: BotAccessAvailability;
   state: BotAccessState;
   model: BotAccessModel;
-  onOpenBot(dotId: string): void;
   onClose(): void;
 }) {
   const { t } = useTranslation();
   const header = useMemo(() => ({ title }), [title]);
   const [openPart, setOpenPart] = useState<BotSheetPart | null>(null);
   const reviewTools = useCallback(() => setOpenPart("tools"), []);
-  const openBot = useCallback(() => onOpenBot(row.dotId), [onOpenBot, row.dotId]);
   return (
     <AdaptiveModalSheet visible onClose={onClose} header={header} testID="bot-settings-sheet">
       <View>
@@ -200,16 +196,6 @@ export function BotOverridesSheet({
           <SettingsSection title={t("botsSettings.newChats")}>
             <BotsPolicyControls data={data} actions={policy} dot={dot} />
           </SettingsSection>
-        ) : null}
-        {dot ? (
-          <SettingsCard>
-            <SettingsDetailRow
-              label={t("botsSettings.openBotSettings")}
-              hint={t("botsSettings.openBotSettingsHint")}
-              onPress={openBot}
-              testID="bot-sheet-open-bot"
-            />
-          </SettingsCard>
         ) : null}
       </View>
     </AdaptiveModalSheet>

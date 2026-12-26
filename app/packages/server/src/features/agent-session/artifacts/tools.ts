@@ -3,6 +3,7 @@ import { open, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { z } from "zod";
 import { ARTIFACT_MAX_CONTENT_BYTES } from "@getpaseo/protocol/artifacts";
+import { dashboardContent, parseDashboardJson } from "@getpaseo/protocol/artifact-dashboard";
 import { ensureValidJson } from "../../../server/json-utils.js";
 import type {
   PaseoToolConfig,
@@ -36,7 +37,9 @@ export interface RegisterArtifactsToolsOptions {
 const INPUT = {
   path: z.string().trim().min(1).describe("Path of the document you wrote, inside your workspace."),
   title: z.string().trim().min(1).max(200).describe("Title shown in the artifacts gallery."),
-  kind: z.enum(["markdown", "html", "diagram"]).describe("How the document is rendered."),
+  kind: z
+    .enum(["markdown", "html", "diagram", "dashboard"])
+    .describe("How the document is rendered."),
   artifactId: z
     .string()
     .trim()
@@ -116,14 +119,14 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
     {
       title: "Publish artifact",
       description:
-        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB. To keep a published item up to date, pass the id it returned as artifactId; earlier versions are kept. An html page runs sandboxed with no network, so inline its scripts, styles and images. It can keep its own data across versions with window.amble.storage: get(key), set(key, jsonValue), remove(key) and keys(), each returning a Promise (256 KiB per value, 1 MiB per page).",
+        'Publish a document you wrote (markdown, html, diagram or dashboard) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB. To keep a published item up to date, pass the id it returned as artifactId; earlier versions are kept. An html page runs sandboxed with no network, so inline its scripts, styles and images. It can keep its own data across versions with window.amble.storage: get(key), set(key, jsonValue), remove(key) and keys(), each returning a Promise (256 KiB per value, 1 MiB per page). A dashboard file is JSON: {"blocks": [{"component": "show_metrics", "value": {...}}]}, 1 to 12 blocks, where component is show_metrics, show_bar_chart, show_line_chart, show_pie_chart, show_progress or show_table and value is that tool\'s arguments.',
       inputSchema: INPUT,
     },
     async (
       input: {
         path: string;
         title: string;
-        kind: "markdown" | "html" | "diagram";
+        kind: "markdown" | "html" | "diagram" | "dashboard";
         artifactId?: string;
       },
       context: PaseoToolExecutionContext,
@@ -154,6 +157,11 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
           };
         }
         throw error;
+      }
+      if (input.kind === "dashboard") {
+        const blocks = parseDashboardJson(content);
+        if (typeof blocks === "string") return fail(blocks);
+        content = dashboardContent(content);
       }
       const result = await port.service.handle(
         {

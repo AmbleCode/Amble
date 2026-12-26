@@ -1,22 +1,20 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import {
-  Camera,
-  Keyboard,
-  Maximize,
-  Minimize,
-  RotateCwSquare,
-  RefreshCw,
-  Square,
-  SlidersHorizontal,
-  WandSparkles,
-  MoreHorizontal,
-  FlaskConical,
-  ChevronDown,
-  ChevronUp,
-  House,
-  Zap,
-} from "lucide-react-native";
+import Camera from "lucide-react-native/icons/camera";
+import Keyboard from "lucide-react-native/icons/keyboard";
+import Maximize from "lucide-react-native/icons/maximize";
+import Minimize from "lucide-react-native/icons/minimize";
+import RotateCwSquare from "lucide-react-native/icons/rotate-cw-square";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Square from "lucide-react-native/icons/square";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import FlaskConical from "lucide-react-native/icons/flask-conical";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import House from "lucide-react-native/icons/house";
+import Zap from "lucide-react-native/icons/zap";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";

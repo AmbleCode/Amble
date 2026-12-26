@@ -296,13 +296,14 @@ describe("the Apps seams stay read only", () => {
     // Apps and grants hold no client call of their own: they read through the shared reader.
     expect(source("apps.ts")).not.toMatch(/\bclient\./);
     expect(source("apps.ts")).not.toMatch(/sendToHost|changeBotsDocument/);
-    // Grants send the skill switches and nothing else, and never change the Bots document.
+    // Grants send the skill switches and their keywords and nothing else, and never change the Bots document.
     const requests = [
       ...source("bot-grants.ts").matchAll(/client\.(\w+)\(\{\s*action: "(\w+)"/g),
     ].map((match) => `${match[1]}:${match[2]}`);
     expect(requests.sort()).toEqual([
       "botKnowledge:list_skill_grants",
       "botKnowledge:set_skill_grant",
+      "botKnowledge:set_skill_triggers",
     ]);
     expect(source("bot-grants.ts")).not.toMatch(/changeBotsDocument/);
   });

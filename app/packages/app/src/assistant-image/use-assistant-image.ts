@@ -31,6 +31,7 @@ import {
   createAssistantImageFileAcquisition,
   type AssistantImageAcquisition,
   type AssistantImageFileAcquisitionPort,
+  type LocatedAssistantImage,
 } from "./file-acquisition";
 import {
   createAssistantImageLifecycle,
@@ -102,9 +103,9 @@ interface DataImage {
   cacheKey: string;
 }
 
-const attachmentAcquisitionCache = createAssistantImageAcquisitionCache<AttachmentMetadata>({
+const attachmentAcquisitionCache = createAssistantImageAcquisitionCache<LocatedAssistantImage>({
   capacity: 500,
-  onRetain: (attachment) => retainAttachmentForGarbageCollection(attachment.id),
+  onRetain: ({ attachment }) => retainAttachmentForGarbageCollection(attachment.id),
 });
 
 interface CachedPreviewUrl {
@@ -157,7 +158,7 @@ function useAttachmentAcquisition(
     const cached = acquisitionKey ? attachmentAcquisitionCache.peek(acquisitionKey) : undefined;
     return {
       key: acquisitionKey,
-      state: cached ? { status: "loaded", attachment: cached } : { status: "waiting" },
+      state: cached ? { status: "loaded", attachment: cached.attachment } : { status: "waiting" },
     };
   });
 
@@ -180,7 +181,8 @@ function useAttachmentAcquisition(
     };
     const initial = acquireCurrent();
     if (initial.value) {
-      setEntry({ key: acquisitionKey, state: { status: "loaded", attachment: initial.value } });
+      const { attachment } = initial.value;
+      setEntry({ key: acquisitionKey, state: { status: "loaded", attachment } });
       return () => {
         disposed = true;
         releaseCurrent?.();
@@ -191,7 +193,7 @@ function useAttachmentAcquisition(
     void (async () => {
       let firstAttempt: ReturnType<typeof acquireCurrent> | null = initial;
       try {
-        const attachment = await runAssistantImageOperationWithRetry({
+        const { attachment } = await runAssistantImageOperationWithRetry({
           operation: async () => {
             const retained = firstAttempt ?? acquireCurrent();
             firstAttempt = null;
@@ -219,7 +221,7 @@ function useAttachmentAcquisition(
   }
   const cached = attachmentAcquisitionCache.peek(acquisitionKey);
   if (cached) {
-    return { status: "loaded", attachment: cached };
+    return { status: "loaded", attachment: cached.attachment };
   }
   return entry.key === acquisitionKey ? entry.state : { status: "waiting" };
 }
@@ -234,8 +236,8 @@ function createDataImageAcquisition(input: {
   const { dataImage, source } = input;
   return {
     key: dataImage.cacheKey,
-    locate: async () =>
-      await persistAttachmentFromDataUrl({
+    locate: async () => ({
+      attachment: await persistAttachmentFromDataUrl({
         id: createPreviewAttachmentId({
           mimeType: dataImage.mimeType,
           contentLength: dataImage.base64.length,
@@ -244,6 +246,8 @@ function createDataImageAcquisition(input: {
         dataUrl: source,
         mimeType: dataImage.mimeType,
       }),
+      preDecoded: false,
+    }),
   };
 }
 
@@ -387,7 +391,8 @@ export function useAssistantImage({
   const fileAcquisition = useMemo(() => {
     const port: AssistantImageFileAcquisitionPort | null = client
       ? {
-          readFile: async (cwd, path) => await client.readFile(cwd, path),
+          readFileConditional: async (cwd, path, options) =>
+            await client.readFileConditional(cwd, path, options),
           persist: persistAttachmentFromBytes,
         }
       : null;

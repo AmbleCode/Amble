@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { HANDOFF_STATE } from "../features/conversations/context-handoff/index.js";
@@ -7,6 +7,7 @@ import { loadPersistedConfig } from "./persisted-config.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 /** Reports every finished turn as having filled 95% of the context window. */
 function reportNearlyFull(session: AgentSession): AgentSession {
@@ -76,6 +77,6 @@ test("the running computer hands off a nearly full chat only while the setting i
   } finally {
     await client?.close();
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 });

@@ -26,7 +26,7 @@ describe("desktop cold-start ordering", () => {
 
   it("opens the browser-profile catalog without blocking, and joins it before the first window", () => {
     expect(bootstrap).toContain(
-      "browserProfilesRuntime = await createDesktopBrowserProfilesRuntime",
+      "browserProfilesRuntime = await features.browserProfiles.createDesktopBrowserProfilesRuntime",
     );
     const catalogStarts = at("const browserProfilesStarted = (async () => {");
     const joined = at("await browserProfilesStarted;");

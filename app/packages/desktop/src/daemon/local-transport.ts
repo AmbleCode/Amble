@@ -2,7 +2,8 @@
 import { setTimeout, clearTimeout } from "node:timers";
 import { connect as connectSocket } from "node:net";
 import { validatePort, validateSshHost } from "@getpaseo/protocol/ssh-transport";
-import { BrowserWindow } from "electron";
+import { readDaemonInstance, resolvePaseoHome } from "@getpaseo/server/daemon-files";
+import type { WebContents } from "electron";
 import { WebSocket, type RawData } from "ws";
 import type { OwnerTransportRoute } from "@getpaseo/client/internal/owner-routing";
 import { createViewerDesktopSocket } from "../features/mobile-viewer/client-preview/desktop-transport.js";
@@ -16,6 +17,7 @@ import {
 export interface LocalTransportTarget {
   transportType: "socket" | "pipe";
   transportPath: string;
+  serverId?: string;
 }
 
 export interface SshTransportTarget {
@@ -109,13 +111,8 @@ export interface LocalTransportManager {
   closeAll(): void;
 }
 
+const WS_ENDPOINT_PATH = "/ws";
 export const LOCAL_TRANSPORT_SETUP_TIMEOUT_MS = 30_000;
-
-function emitTransportEvent(payload: TransportEventPayload): void {
-  for (const win of BrowserWindow.getAllWindows()) {
-    win.webContents.send("paseo:event:local-daemon-transport-event", payload);
-  }
-}
 
 function describeTransportTarget(target: TransportTarget): string {
   if (target.transportType === "viewerDesktop") return "granted viewer desktop";
@@ -162,7 +159,15 @@ export function parseTransportTarget(value: unknown): TransportTarget {
     if (!transportPath) {
       throw new Error("Local transport path is required.");
     }
-    return { transportType: value.transportType, transportPath };
+    const serverId =
+      typeof value.serverId === "string" && value.serverId.trim().length > 0
+        ? value.serverId.trim()
+        : undefined;
+    return {
+      transportType: value.transportType,
+      transportPath,
+      ...(serverId ? { serverId } : {}),
+    };
   }
 
   if (value.transportType === "ssh") return parseSshTransportTarget(value);
@@ -214,6 +219,37 @@ export function buildSshArgs(target: SshTransportTarget): string[] {
 
 export { buildSshSpawnEnv, resolveSshFailureDetail };
 
+const WINDOWS_OWNER_PIPE_PREFIX = "\\\\.\\pipe\\paseo-owner-";
+
+/**
+ * Windows workers allocate a fresh random owner pipe on each start. When a
+ * Desktop client reconnects to a saved owner pipe for this home's daemon,
+ * follow the live `ownerEndpoint` published in `paseo.pid` without falling back
+ * to TCP. Custom pipes and other daemon identities dial `transportPath` as-is.
+ */
+export async function resolveLocalTransportSocketPath(
+  target: LocalTransportTarget,
+  readCurrentInstance: () => Promise<{
+    serverId?: string | null;
+    ownerEndpoint?: string;
+  } | null> = () => readDaemonInstance(resolvePaseoHome(process.env)),
+): Promise<string> {
+  if (
+    target.transportType !== "pipe" ||
+    !target.transportPath.startsWith(WINDOWS_OWNER_PIPE_PREFIX)
+  ) {
+    return target.transportPath;
+  }
+  const instance = await readCurrentInstance().catch(() => null);
+  if (!instance?.ownerEndpoint?.startsWith(WINDOWS_OWNER_PIPE_PREFIX)) {
+    return target.transportPath;
+  }
+  if (target.serverId && instance.serverId && instance.serverId !== target.serverId) {
+    return target.transportPath;
+  }
+  return instance.ownerEndpoint;
+}
+
 export async function resolveTransportEndpoint(
   target: TransportTarget,
 ): Promise<TransportEndpoint> {
@@ -237,10 +273,11 @@ export async function resolveTransportEndpoint(
   if (target.transportType === "ssh") {
     return createSshProxy(target);
   }
+  const socketPath = await resolveLocalTransportSocketPath(target);
   return {
     // Keep IPC paths out of URL parsing: spaces and literal percent escapes are filenames.
-    url: "ws://localhost/ws",
-    socketPath: target.transportPath,
+    url: `ws://localhost${WS_ENDPOINT_PATH}`,
+    socketPath,
     close: () => undefined,
     failureDetail: () => null,
   };
@@ -275,7 +312,7 @@ export function createLocalTransportManager(
     try {
       deps.emitEvent(payload);
     } catch {
-      // A renderer may disappear while the main process is broadcasting an event.
+      // A renderer may disappear before its event is delivered.
     }
   }
 
@@ -512,50 +549,60 @@ export function createLocalTransportManager(
   return { open, send, close, closeAll };
 }
 
+const windowTransports = new Map<number, LocalTransportManager>();
+
 // Select the Node overload when React Native timer globals are present.
 const scheduleNodeTimeout: (callback: () => void, delayMs: number) => NodeJS.Timeout = setTimeout;
 
-const localTransportManager = createLocalTransportManager({
-  resolveEndpoint: resolveTransportEndpoint,
-  createWebSocket: (url, socketPath) => {
-    if (url.startsWith("paseo+viewer:")) {
-      return createViewerDesktopSocket(new URL(url).searchParams.get("connectionId") ?? "");
-    }
-    if (url.startsWith("paseo+owner:")) {
-      return createOwnerRelaySocket(
-        new URL(url).searchParams.get("serverId") ?? "",
-        new URL(url).searchParams.get("expectedEndpoint") ?? undefined,
-      );
-    }
-    return new WebSocket(
-      url,
-      socketPath ? { createConnection: () => connectSocket({ path: socketPath }) } : undefined,
+function createTransportSocket(url: string, socketPath?: string): TransportWebSocket {
+  if (url.startsWith("paseo+viewer:")) {
+    return createViewerDesktopSocket(new URL(url).searchParams.get("connectionId") ?? "");
+  }
+  if (url.startsWith("paseo+owner:")) {
+    return createOwnerRelaySocket(
+      new URL(url).searchParams.get("serverId") ?? "",
+      new URL(url).searchParams.get("expectedEndpoint") ?? undefined,
     );
-  },
-  scheduleTimeout: (callback, delayMs) => {
-    const timeout = scheduleNodeTimeout(callback, delayMs);
-    timeout.unref();
-    return () => clearTimeout(timeout);
-  },
-  emitEvent: emitTransportEvent,
-});
-
-export function openLocalTransportSession(rawInput: unknown): void {
-  localTransportManager.open(rawInput);
+  }
+  return new WebSocket(
+    url,
+    socketPath ? { createConnection: () => connectSocket({ path: socketPath }) } : undefined,
+  );
 }
 
-export async function sendLocalTransportMessage(input: {
-  sessionId: string;
-  text?: string;
-  binaryBase64?: string;
-}): Promise<void> {
-  await localTransportManager.send(input);
+export function registerTransportWindow(contents: WebContents): void {
+  const { id } = contents;
+  // Amble registers every app window as it is created, so a repeat call keeps the first manager.
+  if (windowTransports.has(id)) return;
+  const manager = createLocalTransportManager({
+    resolveEndpoint: resolveTransportEndpoint,
+    createWebSocket: createTransportSocket,
+    scheduleTimeout: (callback, delayMs) => {
+      const timeout = scheduleNodeTimeout(callback, delayMs);
+      timeout.unref();
+      return () => clearTimeout(timeout);
+    },
+    emitEvent: (payload) => contents.send("paseo:event:local-daemon-transport-event", payload),
+  });
+  windowTransports.set(id, manager);
+
+  // The main process owns the sockets, but their client lives only as long as this document.
+  contents.on("did-start-navigation", (_event, _url, isSameDocument, isMainFrame) => {
+    if (isMainFrame && !isSameDocument) manager.closeAll();
+  });
+  contents.on("render-process-gone", manager.closeAll);
+  contents.once("destroyed", () => {
+    windowTransports.delete(id);
+    manager.closeAll();
+  });
 }
 
-export function closeLocalTransportSession(sessionId: string): void {
-  localTransportManager.close(sessionId);
+export function windowTransport(id: number | undefined): LocalTransportManager {
+  const manager = id === undefined ? undefined : windowTransports.get(id);
+  if (!manager) throw new Error("Missing desktop transport window.");
+  return manager;
 }
 
 export function closeAllTransportSessions(): void {
-  localTransportManager.closeAll();
+  for (const manager of windowTransports.values()) manager.closeAll();
 }

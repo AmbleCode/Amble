@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useRef } from "react";
 import { Text, View } from "react-native";
-import { Info, LayoutGrid, ArrowUpRight } from "lucide-react-native";
+import Info from "lucide-react-native/icons/info";
+import LayoutGrid from "lucide-react-native/icons/layout-grid";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";

@@ -1,11 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { createBotsPagesHost, type BotsAgentScope } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-host-test-"));
+  const directory = await createTempDir("amble-bot-host-test-", { cleanup: "manual" });
   let owner = true;
   let workspace = true;
   let scope: BotsAgentScope = {
@@ -44,7 +42,7 @@ async function fixture() {
     setWorkspace: (value: boolean) => {
       workspace = value;
     },
-    dispose: () => rm(directory, { recursive: true, force: true }),
+    dispose: () => removeTempDir(directory),
   };
 }
 

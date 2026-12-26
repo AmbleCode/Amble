@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "product": "research-marimo",
+  "version": "0.1.4",
+  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+  "observedAt": "2026-12-22T03:38:36.733Z",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "steps": [
+    {
+      "name": "package tests (vitest)",
+      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --config plugin-examples/research-marimo/vitest.config.mts --maxWorkers=1",
+      "cwd": "<repo>/app",
+      "exit": 0,
+      "seconds": 3,
+      "output": "\n RUN  v4.1.12 <repo>/app\n\n\n Test Files  4 passed (4)\n      Tests  20 passed | 1 skipped (21)\n   Start at  21:38:37\n   Duration  2.07s (transform 146ms, setup 0ms, import 577ms, tests 806ms, environment 0ms)\n\n"
+    },
+    {
+      "name": "TypeScript check (tsc --noEmit)",
+      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/plugin-examples/research-marimo/tsconfig.json",
+      "cwd": "<repo>/app",
+      "exit": 0,
+      "seconds": 3,
+      "output": ""
+    }
+  ],
+  "source": {
+    "repository": "https://github.com/AmbleCode/amble-research-marimo",
+    "commit": "3229a17ff0bdbeb36c1c7c743ab514fb5ec75f0e",
+    "matchesPin": true,
+    "zipMembers": 39,
+    "identicalToCommit": 39,
+    "differFromCommit": [],
+    "builtMembersNotInCommit": 0
+  }
+}

@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -11,6 +9,7 @@ import {
   MOCK_LOAD_TEST_HANDLED_COMMAND,
   MockLoadTestAgentClient,
 } from "./mock-load-test-agent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 type PermissionRequestedEvent = Extract<AgentStreamEvent, { type: "permission_requested" }>;
 
@@ -120,6 +119,28 @@ describe("MockLoadTestAgentClient", () => {
         .length,
     ).toBeGreaterThan(5);
     expect(events.at(-1)).toMatchObject({ type: "turn_completed", provider: "mock" });
+  });
+
+  test("a background shell command outlives the turn that started it", async () => {
+    vi.useFakeTimers();
+    const client = new MockLoadTestAgentClient();
+    const session = await client.createSession({ provider: "mock", cwd: process.cwd() });
+    const events: AgentStreamEvent[] = [];
+    session.subscribe((event) => events.push(event));
+
+    const run = session.run("Please start a background shell command for 5000ms.");
+    await vi.advanceTimersByTimeAsync(1);
+    await run;
+
+    const types = events.map((event) =>
+      event.type === "background_work" ? `background_work:${event.items?.length}` : event.type,
+    );
+    expect(types.indexOf("background_work:1")).toBeGreaterThan(-1);
+    expect(types.indexOf("background_work:1")).toBeLessThan(types.indexOf("turn_completed"));
+    expect(types.at(-1)).toBe("turn_completed");
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(events.at(-1)).toMatchObject({ type: "background_work", items: [] });
   });
 
   test("can withhold the provider user-message echo until an immediate interrupt", async () => {
@@ -383,6 +404,41 @@ describe("MockLoadTestAgentClient", () => {
     ).toEqual(["turn_started", "timeline:user_message"]);
   });
 
+  test("reports a tool permission result", async () => {
+    vi.useFakeTimers();
+    const client = new MockLoadTestAgentClient();
+    const session = await client.createSession({
+      provider: "mock",
+      cwd: process.cwd(),
+      model: "ten-second-stream",
+    });
+    const result = session.run("Emit a synthetic permission with long options.");
+    await vi.advanceTimersByTimeAsync(0);
+    const [request] = session.getPendingPermissions();
+    expect(request?.kind).toBe("tool");
+    await session.respondToPermission(request.id, { behavior: "allow" });
+    await expect(result).resolves.toMatchObject({
+      finalText: "Synthetic tool permission resolved",
+    });
+  });
+
+  test("drops interrupted permissions before the next turn", async () => {
+    vi.useFakeTimers();
+    const client = new MockLoadTestAgentClient();
+    const session = await client.createSession({
+      provider: "mock",
+      cwd: process.cwd(),
+      model: "ten-second-stream",
+    });
+    const result = session.run("Emit a synthetic permission with long options.");
+    await vi.advanceTimersByTimeAsync(0);
+    const [request] = session.getPendingPermissions();
+    expect(request?.kind).toBe("tool");
+    await session.interrupt();
+    await expect(result).resolves.toMatchObject({ canceled: true });
+    expect(session.getPendingPermissions()).toEqual([]);
+  });
+
   test("emits the free-write question scenario selected by prompt", async () => {
     vi.useFakeTimers();
     const client = new MockLoadTestAgentClient();
@@ -571,7 +627,7 @@ describe("MockLoadTestAgentClient", () => {
 
   test("agent manager coalesces adjacent assistant tokens into fewer messages", async () => {
     vi.useFakeTimers();
-    const workdir = mkdtempSync(join(tmpdir(), "paseo-mock-load-test-"));
+    const workdir = createTempDirSync("paseo-mock-load-test-", { cleanup: "manual" });
     try {
       const client = new MockLoadTestAgentClient();
       const manager = new AgentManager({
@@ -631,7 +687,7 @@ describe("MockLoadTestAgentClient", () => {
         .map((item) => (item.type === "tool_call" ? item.name : ""));
       expect(runningTools).toEqual(expect.arrayContaining(["read", "grep", "edit", "bash"]));
     } finally {
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     }
   });
 });

@@ -1,15 +1,5 @@
 import { execFile } from "node:child_process";
-import {
-  chmod,
-  mkdir,
-  mkdtemp,
-  readFile,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chmod, mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -17,13 +7,14 @@ import { HostAppsListResponseSchema, HOST_APPS_MAX } from "@getpaseo/protocol/ho
 import { discoverMacApps } from "./macos.js";
 import { discoverLinuxApps, linuxApplicationRoots } from "./linux.js";
 import { discoveredApp, METADATA_MAX_BYTES, readMetadata } from "./discovery-files.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let root: string;
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "amble-app-discovery-"));
+  root = await createTempDir("amble-app-discovery-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 const signal = () => AbortSignal.timeout(10_000);
 

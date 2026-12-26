@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
@@ -9,9 +7,10 @@ import {
   scheduleWebhookReviewHash,
 } from "./service.js";
 import { createScheduleWebhookStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
-afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
+afterEach(() => roots.splice(0).forEach((root) => removeTempDirSync(root)));
 
 type Outcome = "busy" | "run-in-progress" | "free" | Error;
 
@@ -46,7 +45,7 @@ async function setup(
   outcomes: Outcome[] = [],
   options: { gated?: boolean; bindingTtlMs?: number } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "amble-webhook-busy-"));
+  const root = createTempDirSync("amble-webhook-busy-", { cleanup: "manual" });
   roots.push(root);
   let schedule = task();
   let clock = Date.parse("2026-01-01T00:00:00Z");
@@ -276,7 +275,7 @@ it("stores no payload content while a delivery is deferred", async () => {
 });
 
 it("shutdown aborts a waiting delivery promptly and never runs it afterwards", async () => {
-  const root = mkdtempSync(join(tmpdir(), "amble-webhook-busy-"));
+  const root = createTempDirSync("amble-webhook-busy-", { cleanup: "manual" });
   roots.push(root);
   const schedule = task();
   const run = vi.fn(async (_id: string, authorize: (task: StoredSchedule) => void) => {

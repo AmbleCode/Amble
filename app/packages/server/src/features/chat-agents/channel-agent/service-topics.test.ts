@@ -1,10 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createChannelAgentService } from "./service.js";
 import type { ChannelExecution, ChannelTransport, ChannelTransportFactory } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /** Owner-driven Telegram forum topics (ADR-0205). */
 const base: ChannelAgentConnectionConfig = {
@@ -24,7 +22,7 @@ let service: ReturnType<typeof createChannelAgentService>;
 let topics: NonNullable<ChannelTransport["topics"]>;
 const diagnostics: string[] = [];
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-topics-"));
+  directory = createTempDirSync("amble-topics-", { cleanup: "manual" });
   diagnostics.length = 0;
   topics = {
     list: vi.fn(() => [{ chatId: "-1001", name: "Plans", threadId: 7 }]),
@@ -56,7 +54,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 async function open(patch: Partial<ChannelAgentConnectionConfig> = {}) {
   await service.start();

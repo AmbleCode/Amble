@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -21,6 +19,7 @@ import type {
   AgentRunOptions,
   AgentPersistenceHandle,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const capabilities = {
   supportsStreaming: true,
@@ -45,7 +44,7 @@ async function fixture(
     credentialPoolBridge?: ConstructorParameters<typeof AgentManager>[0]["credentialPoolBridge"];
   } = {},
 ) {
-  const cwd = mkdtempSync(join(tmpdir(), "amble-account-continuation-"));
+  const cwd = createTempDirSync("amble-account-continuation-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(cwd, "agents"), logger);
   const starts: { provider: string; prompt: AgentPromptInput; options?: AgentRunOptions }[] = [];
@@ -63,6 +62,7 @@ async function fixture(
     readonly id: string;
     turnId?: string;
     getIdleRuntimeReleaseSafety?: AgentSession["getIdleRuntimeReleaseSafety"];
+    getAccountFailoverTurnSafety?: AgentSession["getAccountFailoverTurnSafety"];
     constructor(
       readonly provider: string,
       readonly config: AgentSessionConfig,
@@ -238,7 +238,7 @@ async function fixture(
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
     await storage.flush();
-    rmSync(cwd, { recursive: true, force: true });
+    removeTempDirSync(cwd);
   });
   return {
     manager,
@@ -659,6 +659,14 @@ test("provider-owned background work prevents automatic runtime replacement", as
   f.sessions[0].getIdleRuntimeReleaseSafety = async () => "busy";
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.resumes).toEqual([]);
+});
+
+test("background work on the exhausted account does not block replacement once the turn ended", async () => {
+  const f = await fixture();
+  f.sessions[0].getIdleRuntimeReleaseSafety = async () => "busy";
+  f.sessions[0].getAccountFailoverTurnSafety = async () => "safe";
+  await f.manager.runAgent(f.agent.id, "Finish");
+  expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
 });
 
 test("subagents stranded on the exhausted account do not block automatic replacement", async () => {

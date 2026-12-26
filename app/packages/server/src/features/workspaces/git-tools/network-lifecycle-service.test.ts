@@ -1,6 +1,6 @@
 import path from "node:path";
 import os from "node:os";
-import { mkdtemp, realpath, mkdir, rm, readFile, writeFile } from "node:fs/promises";
+import { realpath, mkdir, readFile, writeFile } from "node:fs/promises";
 import { afterEach, expect, test, vi } from "vitest";
 import type { GitToolsOperation, GitToolsSnapshot } from "@getpaseo/protocol/git-tools";
 import {
@@ -21,6 +21,7 @@ import {
   createPersistedProjectRecord,
   createPersistedWorkspaceRecord,
 } from "../../../server/workspace-registry.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -44,7 +45,9 @@ function effectCommand(args: string[]) {
 
 async function fixture(registered = true) {
   const temporaryRoot = await realpath(os.tmpdir());
-  const root = await realpath(await mkdtemp(path.join(temporaryRoot, "amble-network-lifecycle-")));
+  const root = await realpath(
+    await createTempDir("amble-network-lifecycle-", { cleanup: "manual" }),
+  );
   const relative = path.relative(temporaryRoot, root);
   if (!relative || path.isAbsolute(relative) || relative.startsWith(".."))
     throw new Error("NETWORK_FIXTURE_OUTSIDE_PRIVATE_TEMP");
@@ -149,7 +152,7 @@ async function fixture(registered = true) {
     (await service.read("workspace", { kind: "snapshot" })) as GitToolsSnapshot;
   cleanups.push(async () => {
     await service.dispose();
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(root);
   });
   return {
     cwd,

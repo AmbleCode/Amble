@@ -326,3 +326,6 @@ export const Coins = StubIcon;
 export const Filter = StubIcon;
 export const MemoryStick = StubIcon;
 export const Sunrise = StubIcon;
+export const Cable = StubIcon;
+export const GraduationCap = StubIcon;
+export const TabletSmartphone = StubIcon;

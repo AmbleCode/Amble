@@ -3,8 +3,14 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, Pressable, type LayoutChangeEvent } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { X, ArrowUp, RefreshCcw, Check, Mic, Pencil } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import RefreshCcw from "lucide-react-native/icons/refresh-ccw";
+import Check from "lucide-react-native/icons/check";
+import Mic from "lucide-react-native/icons/mic";
+import Pencil from "lucide-react-native/icons/pencil";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { VolumeMeter } from "./volume-meter";
 import { TOOLBAR_CONTROL_HEIGHT } from "@/components/ui/control-geometry";
 import {
@@ -12,7 +18,8 @@ import {
   COMPOSER_PADDING_BOTTOM,
   COMPOSER_PADDING_HORIZONTAL,
 } from "@/composer/input/toolbar-rails";
-import type { DictationStatus } from "@/hooks/use-dictation";
+import { awaitsDictationDecision, type DictationStatus } from "@/hooks/use-dictation";
+import type { DictationEmptyReason } from "@/dictation/result";
 
 interface DictationControlsProps {
   volume: number;
@@ -28,6 +35,28 @@ interface DictationControlsProps {
   onRetry?: () => void;
   onDiscard?: () => void;
   disabled?: boolean;
+}
+
+const EMPTY_REASON_MESSAGE_KEYS = {
+  "no-audio": "message.dictation.empty.noAudio",
+  "no-transcript": "message.dictation.empty.noTranscript",
+} as const satisfies Record<DictationEmptyReason, string>;
+
+function resolveResultText(input: {
+  t: TFunction;
+  status: DictationStatus;
+  errorText?: string;
+}): string | null {
+  const { t, status, errorText } = input;
+  if (status.kind === "empty") {
+    return t(EMPTY_REASON_MESSAGE_KEYS[status.reason]);
+  }
+  if (status.kind !== "failed") {
+    return null;
+  }
+  return errorText
+    ? t("message.dictation.failed", { error: errorText })
+    : t("message.dictation.failedRetry");
 }
 
 function formatDuration(seconds: number): string {
@@ -52,8 +81,8 @@ export function DictationControls({
 }: DictationControlsProps) {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
-  const isFailed = status === "failed";
-  const isWaiting = status === "waiting";
+  const isFailed = status.kind === "failed";
+  const isWaiting = status.kind === "waiting";
   const showActiveState = isRecording || isProcessing || isFailed;
   const actionsDisabled = isProcessing;
   const handleCancel = isFailed && onDiscard ? onDiscard : onCancel;
@@ -95,7 +124,7 @@ export function DictationControls({
         <VolumeMeter volume={volume} isMuted={false} isSpeaking={false} orientation="horizontal" />
       </View>
       <Text style={timerTextStyle}>
-        {status === "paused" ? t("message.dictation.paused") : formatDuration(duration)}
+        {status.kind === "paused" ? t("message.dictation.paused") : formatDuration(duration)}
       </Text>
       <View style={styles.actionGroup}>
         <Pressable
@@ -192,19 +221,15 @@ function DictationWaveform({ volume, active }: { volume: number; active: boolean
   );
 }
 
-function overlayMessage(
-  t: (key: string, options?: { error: string }) => string,
-  status: DictationStatus,
-  errorText: string | undefined,
-): string | null {
-  if (status === "failed") {
-    return errorText
-      ? t("message.dictation.failed", { error: errorText })
-      : t("message.dictation.failedRetry");
-  }
-  if (status === "waiting") return t("agentPanel.states.reconnecting");
-  if (status === "paused") return t("message.dictation.paused");
-  return null;
+function overlayMessage(input: {
+  t: TFunction;
+  status: DictationStatus;
+  errorText?: string;
+}): string | null {
+  const { t, status } = input;
+  if (status.kind === "waiting") return t("agentPanel.states.reconnecting");
+  if (status.kind === "paused") return t("message.dictation.paused");
+  return resolveResultText(input);
 }
 
 /**
@@ -226,10 +251,14 @@ export function DictationOverlay({
   onAcceptAndSend,
   onRetry,
   onDiscard,
-}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript"> & { errorText?: string }) {
+}: Omit<DictationControlsProps, "onStart" | "disabled" | "transcript"> & {
+  errorText?: string;
+}) {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
-  const isFailed = status === "failed";
+  // An empty result is a finished attempt the user has to acknowledge, like a failure.
+  const isFailed = awaitsDictationDecision(status);
+  const canRetry = status.kind !== "empty" || status.reason !== "no-audio";
   const showActiveState = isRecording || isProcessing || isFailed;
   const actionsDisabled = isProcessing;
   const handleCancel = isFailed && onDiscard ? onDiscard : onCancel;
@@ -238,7 +267,7 @@ export function DictationOverlay({
     return null;
   }
 
-  const message = overlayMessage(t, status, errorText);
+  const message = overlayMessage({ t, status, errorText });
   const listening = isRecording && !isProcessing && message === null;
 
   return (
@@ -256,9 +285,9 @@ export function DictationOverlay({
       <View style={overlayStyles.centerContainer}>
         {message ? (
           <Text
-            numberOfLines={2}
+            numberOfLines={status.kind === "empty" ? undefined : 2}
             accessibilityRole={isFailed ? "alert" : "text"}
-            style={isFailed ? overlayStyles.errorText : overlayStyles.messageText}
+            style={status.kind === "failed" ? overlayStyles.errorText : overlayStyles.messageText}
           >
             {message}
           </Text>
@@ -277,7 +306,7 @@ export function DictationOverlay({
             <LoadingSpinner size="small" color={theme.colors.foregroundMuted} />
           </View>
         ) : null}
-        {!actionsDisabled && isFailed ? (
+        {!actionsDisabled && isFailed && canRetry ? (
           <Pressable
             onPress={onRetry}
             accessibilityRole="button"
@@ -322,7 +351,7 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderAccent,
     backgroundColor: theme.colors.surface0,
   },
   activeContainer: {
@@ -353,11 +382,11 @@ const styles = StyleSheet.create((theme) => ({
     borderWidth: theme.borderWidth[1],
   },
   actionButtonCancel: {
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderAccent,
     backgroundColor: theme.colors.surface0,
   },
   actionButtonSecondary: {
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.borderAccent,
     backgroundColor: theme.colors.surface0,
   },
   actionButtonConfirm: {

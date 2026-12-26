@@ -3,15 +3,14 @@ import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identi
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createServer, type Socket } from "node:net";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import express from "express";
 import { afterEach, expect, test, vi } from "vitest";
 import { PreviewAccess } from "./access.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createPreviewOwnerRoutes } from "./owner-routes.js";
 import type { PreviewRuntime } from "./sessions.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void | Promise<unknown>> = [];
 afterEach(async () => {
@@ -81,7 +80,7 @@ async function fixture(
   idle?: { deadline(): number; interaction(): number },
   idleSettings?: () => import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
 ) {
-  const home = await mkdtemp(path.join(tmpdir(), "preview-attach-only-"));
+  const home = await createTempDir("preview-attach-only-", { cleanup: "manual" });
   cleanups.push(() => rm(home, { recursive: true, force: true }));
   const peers = new Set<Socket>();
   const server = createServer((socket) => {

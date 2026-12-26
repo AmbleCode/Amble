@@ -9,13 +9,13 @@ import {
   isServiceScript,
   paseoConfigParseError,
   processCarriageReturns,
-  readWorkspaceScriptConfig,
   runWorktreeSetupCommands,
   type WorktreeConfig,
   type WorktreeSetupCommandResult,
   type WorktreeRuntimeEnv,
 } from "../utils/worktree.js";
-import type { ServiceProxySubsystem } from "./service-proxy.js";
+import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
+import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { allocateWorkspaceServicePort } from "./workspace-service-port-allocator.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import { closeServiceTunnel, type TunnelManager } from "./tunnels/index.js";
@@ -30,6 +30,7 @@ import {
   requirePlannedWorkspaceServicePort,
   refreshWorkspaceServicePort,
 } from "./workspace-service-port-registry.js";
+import type { ServiceProxySubsystem } from "./service-proxy.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
 import { workspaceScriptInput } from "./session/workspace-scripts/terminal-input.js";
 
@@ -327,12 +328,18 @@ export async function runWorktreeAutoTerminals(options: {
   workspaceCwd: string;
   runtimeEnv: WorktreeRuntimeEnv;
   terminalManager: TerminalManager | null;
+  projectConfigStore: Pick<ProjectConfigStore, "read">;
   logger?: Logger;
 }): Promise<void> {
   if (!options.terminalManager) return;
   const terminalManager = options.terminalManager;
   await Promise.all(
-    (await getWorktreeTerminalSpecs(options.workspaceCwd)).map(async (spec) => {
+    (
+      await getWorktreeTerminalSpecs({
+        repoRoot: options.workspaceCwd,
+        projectConfigStore: options.projectConfigStore,
+      })
+    ).map(async (spec) => {
       try {
         const terminal = await terminalManager.createTerminal({
           origin: { source: "worktree", input: spec.command },
@@ -375,6 +382,7 @@ export interface SpawnWorkspaceScriptOptions {
   runtimeStore: WorkspaceScriptRuntimeStore;
   terminalManager: TerminalManager;
   tunnelManager?: Pick<TunnelManager, "close"> | null;
+  projectConfigStore: Pick<ProjectConfigStore, "read">;
   globalServicePorts?: PaseoServicePortAllocation;
   logger?: Logger;
   onLifecycleChanged?: () => void;
@@ -623,6 +631,7 @@ export async function spawnWorkspaceScript(
     runtimeStore,
     terminalManager,
     tunnelManager,
+    projectConfigStore,
     globalServicePorts,
     logger,
     onLifecycleChanged,
@@ -631,7 +640,7 @@ export async function spawnWorkspaceScript(
     serviceProxyPublicBaseUrl,
     serviceProxy,
   } = options;
-  const configResult = await readWorkspaceScriptConfig(repoRoot);
+  const configResult = withDiscoveredScripts(repoRoot, await projectConfigStore.read(repoRoot));
   if (!configResult.ok) {
     throw paseoConfigParseError(configResult);
   }
@@ -729,7 +738,7 @@ export async function spawnWorkspaceScript(
     const stopRuntimeIfCurrent = (input: {
       exitCode: number | null;
       removeRoute: boolean;
-      closeTunnel?: boolean;
+      closeTunnel: boolean;
       outputTail?: string;
     }) => {
       const current = runtimeStore.get({ workspaceId, scriptName });

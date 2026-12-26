@@ -20,6 +20,10 @@ import type {
   PreviewLanState,
 } from "@/features/mobile-viewer/client-preview";
 import { getElectronHost } from "@/desktop/electron/host";
+import type {
+  ElevatedInputDevice,
+  ElevatedRequestResult,
+} from "@/features/remote-desktop/whole-desktop/elevated-input-model";
 import type { BrowserKeyboardPolicy } from "@/keyboard";
 import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -315,6 +319,7 @@ export interface DesktopBrowserNewTabRequestEvent {
 }
 
 export interface DesktopAttachedBrowserRegistration {
+  partition: string;
   browserId: string;
   serverId: string;
   workspaceId: string;
@@ -485,6 +490,35 @@ export interface DesktopStreamRelayBridge {
   /** COMPAT(streamRelayStatus): older desktop builds omit the liveness probe. */
   status?: () => Promise<{ active: boolean }>;
   onMessage?: (handler: (message: unknown) => void) => Promise<() => void> | (() => void);
+}
+
+/**
+ * This computer's elevated-input device key, held by the desktop main process.
+ * The private key never crosses; `signTranscript` accepts only a device session
+ * transcript for an ephemeral key this window was issued.
+ */
+export interface DesktopElevatedViewerBridge {
+  publicKey(): Promise<Uint8Array>;
+  newEphemeral(): Promise<Uint8Array>;
+  signTranscript(transcript: Uint8Array): Promise<Uint8Array>;
+  ecdh(ephemeralPublic: Uint8Array, peerEphemeralPublic: Uint8Array): Promise<Uint8Array>;
+  getPin(computerId: string): Promise<Uint8Array | null>;
+  setPin(computerId: string, serviceKey: Uint8Array): Promise<void>;
+}
+
+/** Presence of the optional Windows elevated input service on this computer. */
+export interface DesktopElevatedInputBridge {
+  available(): Promise<{ available: boolean }>;
+  /**
+   * COMPAT(elevatedInputLevels): no build provides these yet. Settings shows
+   * nothing unless both exist, so the service alone never adds a control that
+   * cannot act.
+   */
+  devices?(): Promise<ElevatedInputDevice[]>;
+  request?(
+    deviceId: string,
+    level: import("@getpaseo/protocol/desktop-permission-levels").DesktopPermissionLevel,
+  ): Promise<ElevatedRequestResult>;
 }
 
 /** Windows one-time virtual display setup, run on this computer after the person asks. */
@@ -1250,6 +1284,10 @@ export interface DesktopHostBridge {
   providerInstallation?: (input: ProviderInstallRequest) => Promise<ProviderInstallSnapshot>;
   clientPreview?: ClientPreviewBridge;
   streamRelay?: DesktopStreamRelayBridge;
+  /** COMPAT(elevatedInput): absent on older desktop builds. */
+  elevatedInput?: DesktopElevatedInputBridge;
+  /** COMPAT(elevatedInput): this computer as a viewing device. Absent on older builds and in browsers. */
+  elevatedViewer?: DesktopElevatedViewerBridge;
   /** COMPAT(virtualDisplaySetup): older desktop builds omit it. */
   virtualDisplay?: DesktopVirtualDisplayBridge;
   previewRtc?: DesktopPreviewRtcBridge;

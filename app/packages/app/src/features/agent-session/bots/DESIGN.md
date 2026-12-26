@@ -28,11 +28,11 @@ screen does not match it yet, the screen moves toward this file; the file does n
 
 Bots has three places. Put new things where they belong instead of adding a fourth.
 
-| Place         | What it holds                                   | Wide window                             | Compact                                   |
-| ------------- | ----------------------------------------------- | --------------------------------------- | ----------------------------------------- |
-| **List**      | Bots, their chats, search, New bot              | The Bot selector beside the app sidebar | The Bots tab                              |
-| **Chat**      | One conversation with one Bot or a room of Bots | The main pane                           | Pushed full screen                        |
-| **Bot panel** | Everything about one Bot                        | The right pane beside the chat          | A sheet, or swipe right-to-left in a chat |
+| Place         | What it holds                                   | Wide window                             | Compact                                      |
+| ------------- | ----------------------------------------------- | --------------------------------------- | -------------------------------------------- |
+| **List**      | Bots, their chats, search, New bot              | The Bot selector beside the app sidebar | The Bots tab                                 |
+| **Chat**      | One conversation with one Bot or a room of Bots | The main pane                           | Pushed full screen                           |
+| **Bot panel** | Everything about one Bot                        | The right pane beside the chat          | A drawer from the right that follows a swipe |
 
 - **Home** is the list's landing state, one centred column (§5). Beside the selector it takes the
   chat's place; on a phone it is the Bots tab. It is not a fourth place.
@@ -78,16 +78,18 @@ Bots has three places. Put new things where they belong instead of adding a four
 Wherever they are listed (a Bot panel, Bots settings, docs), they keep this order. A list shows one
 only when there is something to set.
 
-| #   | Name          | Holds                                                                                    | This Bot                  | Every Bot                  |
-| --- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------- | -------------------------- |
-| 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                   |
-| 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity       |
-| 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research        |
-| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning          |
-| 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections |
-| 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings              |
-| 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings              |
-| 8   | Activity      | Everything allowed, refused and failed                                                   | Bot panel                 | Bots settings              |
+| #   | Name          | Holds                                                                                    | This Bot                  | Every Bot                                                     |
+| --- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------- |
+| 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                                                      |
+| 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity (read only, links to the Bot's Routines) |
+| 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research                                           |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning                                             |
+| 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections                                    |
+| 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings                                                 |
+| 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings                                                 |
+| 8   | Activity      | Everything allowed, refused and failed                                                   | Bot panel                 | Bots settings                                                 |
+
+Each thing has one place where it is changed: the Bot panel. The "Every Bot" pages only read across Bots and link to that place (owner, 2026-12-21).
 
 "Goal", "check-in" and "responsibility" stay as words in a routine's row and in a Bot's replies.
 They are not separate places.

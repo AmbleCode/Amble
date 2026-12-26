@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   PairingSnapshot,
@@ -9,6 +6,7 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createPreviewAccessManagement } from "./access-management.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const hosts: PrivatePreviewHost[] = [];
@@ -16,7 +14,7 @@ afterEach(() => {
   vi.useRealTimers();
   for (const host of hosts.splice(0)) host.close();
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 const target = { workspaceId: "notes", scriptName: "web" };
 const offer = {
@@ -26,7 +24,7 @@ const offer = {
   direct: { kind: "lan-e2ee-v1" as const, address: "192.168.1.8", port: 6791 },
 };
 function fixture() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-preview-access-owner-"));
+  const home = createTempDirSync("amble-preview-access-owner-", { cleanup: "manual" });
   homes.push(home);
   const host = new PrivatePreviewHost({
     home,

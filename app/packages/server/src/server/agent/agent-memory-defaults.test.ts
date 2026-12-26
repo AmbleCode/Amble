@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve as resolvePath } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -24,6 +24,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -104,7 +105,7 @@ class RecordingClient implements AgentClient {
 }
 
 function setup() {
-  const workdir = mkdtempSync(join(tmpdir(), "amble-memory-defaults-"));
+  const workdir = createTempDirSync("amble-memory-defaults-", { cleanup: "manual" });
   const memoryDir = join(workdir, "memory");
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const hostMemory = new HostMemory(memoryDir);
@@ -142,7 +143,7 @@ function setup() {
     await manager.flushForShutdown();
     if (!resolvePath(workdir).startsWith(resolvePath(tmpdir(), "amble-memory-defaults-")))
       throw new Error("Refusing cleanup outside temporary root");
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   });
   return { workdir, memoryDir, hostMemory, client, manager, toolDeps };
 }
@@ -256,4 +257,32 @@ test("a Bot keeps its own memory prompt, tools, and storage when defaults are us
     "Scout saved this.",
   ]);
   expect((await f.hostMemory.state()).stores[0].entries).toEqual([]);
+});
+
+test("every Bot chat of the owner gets the shared facts, however it was started", async () => {
+  const f = setup();
+  f.manager.setOwnerBotPrompt(async () => "Shared: likes metric.");
+  const prompt = () => f.client.launches.at(-1)!.config.pluginAppendSystemPrompt?.join("\n") ?? "";
+  const create = (labels?: Record<string, string>, agentId?: string) =>
+    f.manager.createAgent({ provider: "codex", cwd: f.workdir }, agentId, { labels });
+
+  await create();
+  expect(prompt()).not.toContain("Shared:");
+
+  // Created by an agent: the chat carries the Bot label.
+  const descriptor = {
+    version: 1,
+    dotId: "scout",
+    name: "S",
+    instructions: "Watch.",
+    createdAt: 1,
+  };
+  await create({ [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) });
+  expect(prompt()).toContain("Shared: likes metric.");
+
+  // Started in the app: only announced before creation.
+  const agentId = randomUUID();
+  f.manager.noteBotChat(agentId, "scout");
+  await create(undefined, agentId);
+  expect(prompt()).toContain("Shared: likes metric.");
 });

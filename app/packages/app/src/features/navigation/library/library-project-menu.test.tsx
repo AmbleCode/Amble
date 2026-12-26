@@ -119,13 +119,13 @@ describe("Library project actions", () => {
     fireEvent.click(view.getByTestId(`library-project-menu-new-workspace-${project.viewKey}`));
     expect(router.navigate).toHaveBeenCalledWith(expect.stringContaining("projectId=proj-1"));
     fireEvent.click(view.getByTestId(`library-project-menu-remove-${project.viewKey}`));
+    await act(async () => {});
     expect(confirmation).toHaveBeenCalledWith(
       expect.objectContaining({
         title: "Remove project?",
         destructive: true,
       }),
     );
-    await act(async () => {});
     expect(view.getByTestId(`library-project-menu-remove-${project.viewKey}`)).toBeTruthy();
   });
   it("pins and unpins through the existing sidebar preference", () => {

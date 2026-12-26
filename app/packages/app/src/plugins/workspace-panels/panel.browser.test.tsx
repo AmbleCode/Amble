@@ -10,7 +10,13 @@ import {
 } from "react-native-safe-area-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SheetBottomInset } from "@/components/adaptive-modal-sheet";
-import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
+import {
+  createPaneFocusContextValue,
+  PaneFocusProvider,
+  PaneProvider,
+  type PaneContextValue,
+} from "@/panels/pane-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { pluginRegistry } from "@/plugins/registry";
 import { pluginWorkspaceLayoutSource } from "@/plugins/workspace-layout";
@@ -22,6 +28,7 @@ import {
 import { useSessionStore, type Agent, type WorkspaceDescriptor } from "@/stores/session-store";
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { seedSessionHosts, seedSessionWorkspaces } from "@/test/seed-session";
+import { workspaceRef } from "@/workspace/ref";
 import { pluginPanelRegistration } from "./panel";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -179,8 +186,7 @@ function installPanelPlugin(context: "workspace" | "agent") {
 
 function buildPaneValue(tab: ReturnType<typeof collectAllTabs>[number]): PaneContextValue {
   return {
-    serverId: SERVER_ID,
-    workspaceId: WORKSPACE_ID,
+    workspace: workspaceRef(SERVER_ID, WORKSPACE_ID),
     host: "main",
     tabId: tab.tabId,
     target: tab.target,
@@ -212,9 +218,15 @@ function mountPanel(tabId: string, insets: EdgeInsets, options?: { insideSheet?:
   root = createRoot(container);
 
   const panelNode = (
-    <PaneProvider value={paneValue}>
-      <PanelComponent />
-    </PaneProvider>
+    <CoreRegistriesProvider>
+      <PaneProvider value={paneValue}>
+        <PaneFocusProvider
+          value={createPaneFocusContextValue({ isWorkspaceFocused: true, isPaneFocused: true })}
+        >
+          <PanelComponent />
+        </PaneFocusProvider>
+      </PaneProvider>
+    </CoreRegistriesProvider>
   );
   const body = options?.insideSheet ? (
     <SheetBottomInset style={FILL_STYLE} testID="sheet-body">
@@ -309,6 +321,26 @@ describe("PluginPanel bottom safe-area inset (browser)", () => {
     expect(barRect.bottom).toBeLessThanOrEqual(frameRect.bottom - 48 + 1);
     expect(barRect.bottom).toBeGreaterThanOrEqual(frameRect.bottom - 48 - 1);
     expect(queryEl(host, "panel-descendant-insets").textContent).toBe("24|0");
+  });
+
+  it("offers Allow on a declined plugin's panel through the shared blocked state", async () => {
+    const plugin = installPanelPlugin("workspace");
+    const opened = pluginWorkspaceLayoutSource(plugin).layout(WORKSPACE_ID).open({
+      panelId: "decision",
+    });
+    const host = mountPanel(opened.tabId, INSETS_0);
+    expect(queryEl(host, "panel-bottom-bar")).toBeInstanceOf(HTMLElement);
+
+    await act(async () => {
+      pluginExecutionApprovals.setDecision(SERVER_ID, PLUGIN_ID, "declined");
+      pluginRegistry.pruneDisallowed(SERVER_ID);
+    });
+
+    expect(queryEl(host, "plugin-blocked-state")).toBeInstanceOf(HTMLElement);
+    await act(async () => {
+      queryEl(host, "plugin-blocked-allow").click();
+    });
+    expect(pluginExecutionApprovals.getEffectiveDecision(SERVER_ID, PLUGIN_ID)).toBe("approved");
   });
 
   it("does not double-pad when nested inside SheetBottomInset", () => {

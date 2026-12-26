@@ -61,6 +61,10 @@ export function useDesktopViewerViewingPreferences(hostId: string) {
       setCaptureSystemShortcuts: setter("captureSystemShortcuts"),
       setSwapMouseButtons: setter("swapMouseButtons"),
       setReverseScrolling: setter("reverseScrolling"),
+      setCapturedMouse: setter("capturedMouse"),
+      setSendPenTouch: setter("sendPenTouch"),
+      setPreferModernCodecs: setter("preferModernCodecs"),
+      setSendGamepad: setter("sendGamepad"),
       setShowStats: setter("showStats"),
       setShowCompactStats: setter("showCompactStats"),
       setShowKeyboardTools: setter("showKeyboardTools"),
@@ -68,6 +72,7 @@ export function useDesktopViewerViewingPreferences(hostId: string) {
       setShowLocalCursor: setter("showLocalCursor"),
       setMuteWhenInactive: setter("muteWhenInactive"),
       setAudioMuted: setter("audioMuted"),
+      setAudioQuality: setter("audioQuality"),
     };
   }, [update]);
   return { preference: current.preference, ready: current.seeded, ...setters };

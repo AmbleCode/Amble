@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { Play, RefreshCw } from "lucide-react-native";
+import Play from "lucide-react-native/icons/play";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { StyleSheet } from "react-native-unistyles";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";

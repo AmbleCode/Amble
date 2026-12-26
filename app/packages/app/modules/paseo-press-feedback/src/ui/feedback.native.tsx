@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { requireNativeView } from "expo";
 import { type Ref } from "react";
-import { usePanelStore } from "@/stores/panel-store";
+import { useSettledMobilePanel } from "@/mobile-panels/settled-panel";
 import { withUnistyles } from "react-native-unistyles";
 import { View, StyleSheet, type ViewProps } from "react-native";
 
@@ -25,8 +26,8 @@ export function RowFeedback({
   ref?: Ref<RowFeedbackHandle>;
   selected: boolean;
 }) {
-  const revision = usePanelStore((state) => state.mobilePanel.revision);
-  // Selection takes over the fill; a new panel transition clears it before reopening.
+  const { revision } = useSettledMobilePanel();
+  // Reset after motion. Updating every row during the slide stalls Fabric commits.
   const resetKey = `${selected}:${revision}`;
   return (
     <View pointerEvents="none" style={styles.overlay}>

@@ -1,19 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
 import { describe, expect, it, vi } from "vitest";
 import { createLocalFileAttachmentStore } from "@/attachments/local-file-attachment-store";
-import { garbageCollectAttachments, persistAttachmentFromBytes } from "@/attachments/service";
-import { __setAttachmentStoreForTests, getAttachmentStore } from "@/attachments/store";
+import {
+  garbageCollectAttachments,
+  persistAttachmentFromBytes,
+  readAttachmentBytes,
+} from "@/attachments/service";
+import { __setAttachmentStoreForTests } from "@/attachments/store";
 import { createTestAttachmentFileSystem } from "@/attachments/test-attachment-file-system";
-import type { AttachmentMetadata, UserComposerAttachment } from "@/attachments/types";
+import type { UserComposerAttachment } from "@/attachments/types";
 import { claimProcessing, submitAgentInput } from "./submit";
 
 /** A 1x1 GIF: Amble's image preparation reads real headers, and sends a GIF's own bytes. */
 const gif = (mark: number) => new Uint8Array([71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, mark, 0, 59]);
-
-async function readAttachmentBytes(attachment: AttachmentMetadata): Promise<Uint8Array> {
-  const store = await getAttachmentStore();
-  return Uint8Array.from(Buffer.from(await store.encodeBase64({ attachment }), "base64"));
-}
 
 function createDeferredPromise<T>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -30,6 +30,39 @@ function createDeferredPromise<T>() {
 }
 
 describe("submitAgentInput", () => {
+  it("explains an interrupted send and restores the draft", async () => {
+    let draft = "hello";
+    let sendError: string | null = null;
+    const result = await submitAgentInput({
+      message: draft,
+      attachments: [],
+      isAgentRunning: false,
+      canSubmit: true,
+      queueMessage: async () => {
+        throw new Error("Expected to send directly");
+      },
+      submitMessage: async () => {
+        throw new DaemonConnectionError("Software caused connection abort");
+      },
+      getDraftRevision: () => 0,
+      clearDraft: () => {
+        draft = "";
+      },
+      setUserInput: (text) => {
+        draft = text;
+      },
+      setAttachments: () => {},
+      setSendError: (message) => {
+        sendError = message;
+      },
+      setIsProcessing: () => {},
+    });
+
+    expect(result).toBe("failed");
+    expect(draft).toBe("hello");
+    expect(sendError).toBe("Connection lost. Amble could not confirm that your message was sent.");
+  });
+
   it("sends a forced native command verbatim during a running turn and restores it on denial", async () => {
     const message = "  /goal pause  ";
     const submitMessage = vi.fn().mockRejectedValue(new Error("denied"));

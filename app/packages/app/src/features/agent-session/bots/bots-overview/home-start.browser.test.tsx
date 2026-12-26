@@ -13,7 +13,7 @@ function SafeFrame({
   const frame = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
   return <SafeAreaFrameContext.Provider value={frame}>{children}</SafeAreaFrameContext.Provider>;
 }
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { SafeAreaInsetsContext, SafeAreaFrameContext } from "react-native-safe-area-context";
@@ -44,7 +44,6 @@ vi.mock("react-i18next", () => ({
       ),
   }),
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [
@@ -149,7 +148,7 @@ async function mount(
   const container = document.createElement("div");
   container.style.cssText = `width:${Math.min(width - 32, 700)}px;margin:16px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const home = <HomeStart groups={extra.groups} onNewBot={extra.onNewBot} />;
   await act(async () =>
     root.render(

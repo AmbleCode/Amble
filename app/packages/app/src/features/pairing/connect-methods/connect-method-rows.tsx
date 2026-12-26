@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Monitor, QrCode, Search } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
+import QrCode from "lucide-react-native/icons/qr-code";
+import Search from "lucide-react-native/icons/search";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { SettingsDetailRow } from "@/components/settings";

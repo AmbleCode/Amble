@@ -23,6 +23,7 @@ import {
 import {
   BotsAccessPolicySchema,
   botsAccessAsks,
+  botsAccessAsksKind,
   defaultBotsAccessPolicy,
   type BotsAccessPolicy,
 } from "./access-policy.js";
@@ -36,6 +37,8 @@ import {
   BotAccessRequestSchema,
   type BotAccessRequest,
   type BotAccessResult,
+  type BotAskKindsResult,
+  type BotAskKind,
   type BotAccessSnapshot,
   type BotConnectionMode,
   BotConnectionMonitorSourceSchema,
@@ -159,11 +162,11 @@ const needsApproval = (tool: {
   // A credential an app's own tool rotates asks like the other kinds, even when Ask-first is off.
   return gated || kind === "credential_change";
 };
-const catalogView = ({ dotId: _dot, tools, ...catalog }: StoredCatalog) => ({
+const catalogView = ({ dotId: _dot, tools, ...catalog }: StoredCatalog, ownerOnly: boolean) => ({
   ...catalog,
   tools: tools.map(({ inputSchema: _schema, approvalReviewed: _reviewed, ...tool }) => ({
     ...tool,
-    requiresApproval: needsApproval({ ...tool, approvalReviewed: _reviewed }),
+    requiresApproval: ownerOnly || needsApproval({ ...tool, approvalReviewed: _reviewed }),
   })),
 });
 async function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
@@ -681,6 +684,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       .digest("hex");
     return { config, revision };
   }
+  private ownerOnly(serverName: string): boolean {
+    const config = this.ports.registrySnapshot().servers[serverName];
+    return !!config && this.ports.ownerOnly?.(config) === true;
+  }
   private assertPlan(serverName: string, registry = this.ports.registrySnapshot()): void {
     const config = registry.servers[serverName];
     if (config && this.ports.planRefuses?.(serverName, config))
@@ -739,7 +746,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.assertPrelaunchSource(access, state, parsed.data);
       this.assertUnattendedRead(state, parsed.data);
       // ADR-0360: nobody is there to approve this read, so "ask every time" refuses it.
-      if (await this.asks(access.ownerId, parsed.data.target.dotId)) fail("BOT_CONNECTIONS_DENIED");
+      const { operation, target } = parsed.data;
+      const read =
+        operation.kind === "tool"
+          ? { toolName: operation.name }
+          : { toolName: "__resource_read", resourceUri: operation.uri };
+      if (await this.asks(access.ownerId, target.dotId, read)) fail("BOT_CONNECTIONS_DENIED");
       await this.check(access, signal);
       return this.config(state, parsed.data.serverName).config;
     });
@@ -1474,7 +1486,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const binding = await this.usable(access, state, row.target, signal);
     this.assertPlan(row.serverName);
     await this.assertServerAllowed(access.ownerId, row.serverName);
-    const asks = await this.asks(access.ownerId, row.target.dotId);
+    const asks = await this.asks(access.ownerId, row.target.dotId, row);
     const catalog = this.catalog(state, row.target, row.serverName);
     const current = this.config(state, row.serverName);
     const tool = row.resourceUri
@@ -1495,7 +1507,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       catalog.revision !== row.catalogRevision ||
       !catalog.enabled ||
       !tool?.enabled ||
-      (asks || (row.resourceUri ? false : needsApproval(tool))) !== row.requiresApproval ||
+      (asks ||
+        this.ownerOnly(row.serverName) ||
+        (row.resourceUri ? false : needsApproval(tool))) !== row.requiresApproval ||
       tool.inputSchema !== row.inputSchema ||
       current.revision !== row.configRevision ||
       catalog.configRevision !== row.configRevision
@@ -1575,8 +1589,21 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (!parsed.success) fail("BOT_CONNECTIONS_UNAVAILABLE");
     return parsed.data;
   }
-  private async asks(ownerId: string, dotId: string) {
-    return botsAccessAsks(await this.accessPolicy(ownerId), dotId);
+  /** `action` adds the Owner's per-kind setting; without it only the computer and Bot settings count. */
+  private async asks(
+    ownerId: string,
+    dotId: string,
+    action?: { toolName: string; resourceUri?: string },
+  ) {
+    const kind = action ? this.kindOf(action) : undefined;
+    return botsAccessAsks(await this.accessPolicy(ownerId), dotId, kind);
+  }
+  async askKinds(ownerId: string): Promise<readonly BotAskKind[]> {
+    return (await this.accessPolicy(ownerId)).askKinds ?? [];
+  }
+  /** ADR-0444: the Owner's per-kind setting, for the Bot computer's gate. Unreadable settings throw. */
+  async asksKind(ownerId: string, kind: BotsActionKind): Promise<boolean> {
+    return botsAccessAsksKind(await this.accessPolicy(ownerId), kind);
   }
   private async assertServerAllowed(ownerId: string, serverName: string) {
     if ((await this.accessPolicy(ownerId)).blockedServers.includes(serverName))
@@ -1613,7 +1640,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     access: BotsConnectionsAccess,
     raw: unknown,
     signal?: AbortSignal,
-  ): Promise<BotAccessResult> {
+  ): Promise<BotAccessResult | BotAskKindsResult> {
     await this.check(access, signal);
     this.owner(access);
     if (access.monitor) fail("BOT_CONNECTIONS_DENIED");
@@ -1624,6 +1651,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.check(access, signal);
       const state = await this.load(access.ownerId);
       let policy = await this.accessPolicy(access.ownerId);
+      if (request.action === "access_read_kinds" || request.action === "access_set_kind") {
+        if (request.action === "access_set_kind") {
+          await this.check(access, signal);
+          policy = await this.applyAskKind(access.ownerId, state, policy, request);
+        }
+        await this.check(access, signal);
+        return { type: "bot-ask-kinds", askEveryTime: policy.askKinds ?? [] };
+      }
       if (request.action !== "access_read") {
         if (request.expectedRevision !== this.accessRevision(state, policy))
           fail("BOT_CONNECTIONS_CONFLICT");
@@ -1633,6 +1668,23 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.check(access, signal);
       return { type: "bot-access", access: this.accessView(state, policy) };
     });
+  }
+  private async applyAskKind(
+    ownerId: string,
+    state: BotsConnectionsState,
+    policy: BotsAccessPolicy,
+    request: Extract<BotAccessRequest, { action: "access_set_kind" }>,
+  ) {
+    const others = (policy.askKinds ?? []).filter((kind) => kind !== request.kind);
+    if (request.askEveryTime === botsAccessAsksKind(policy, request.kind)) return policy;
+    const kinds = request.askEveryTime ? [...others, request.kind] : others;
+    const { askKinds: _askKinds, ...rest } = policy;
+    const next = await this.saveAccessPolicy(
+      ownerId,
+      kinds.length ? { ...rest, askKinds: kinds } : rest,
+    );
+    if (request.askEveryTime) this.cancel(this.botAgents(state));
+    return next;
   }
   private accessRevision(state: BotsConnectionsState, policy: BotsAccessPolicy) {
     return hash([
@@ -1679,7 +1731,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     ownerId: string,
     state: BotsConnectionsState,
     policy: BotsAccessPolicy,
-    request: Exclude<BotAccessRequest, { action: "access_read" }>,
+    request: Exclude<
+      BotAccessRequest,
+      { action: "access_read" | "access_read_kinds" | "access_set_kind" }
+    >,
   ): Promise<BotsAccessPolicy> {
     switch (request.action) {
       case "access_set_host":
@@ -2525,11 +2580,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     // The Owner may still review a blocked or ask-first connection; a Bot is held to both.
     if (access.actor === "agent")
       await this.assertServerAllowed(access.ownerId, request.serverName);
-    const asks =
-      access.actor === "agent" && (await this.asks(access.ownerId, request.target.dotId));
+    const policy = access.actor === "agent" ? await this.accessPolicy(access.ownerId) : null;
+    const asks = (toolName: string) =>
+      !!policy && botsAccessAsks(policy, request.target.dotId, this.kindOf({ toolName }));
     if (request.action === "read_catalog") {
       if (access.actor === "agent" && !catalog.enabled) fail("BOT_CONNECTIONS_DENIED");
-      const view = catalogView(catalog);
+      const view = catalogView(catalog, this.ownerOnly(catalog.serverName));
       const scoped = access.monitor
         ? {
             ...view,
@@ -2559,7 +2615,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
                 ...scoped,
                 tools: scoped.tools
                   .filter((row) => row.enabled)
-                  .map((row) => Object.assign({}, row, asks && { requiresApproval: true })),
+                  .map((row) =>
+                    Object.assign({}, row, asks(row.name) && { requiresApproval: true }),
+                  ),
                 resources: scoped.resources?.filter((row) => row.enabled),
               }
             : view,
@@ -2581,7 +2639,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const { inputSchema, approvalReviewed: _reviewed, ...view } = tool;
     return {
       type: "tool",
-      tool: { ...view, requiresApproval: asks || needsApproval(tool) },
+      tool: {
+        ...view,
+        requiresApproval:
+          asks(tool.name) || this.ownerOnly(request.serverName) || needsApproval(tool),
+      },
       inputSchema,
       catalogRevision: catalog.revision,
       configRevision: catalog.configRevision,
@@ -2605,7 +2667,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const tool = catalog.tools.find((row) => row.name === request.toolName);
       if (!tool) fail("BOT_CONNECTIONS_UNAVAILABLE");
       tool.enabled = request.enabled;
-      tool.requiresApproval = request.requiresApproval;
+      tool.requiresApproval = this.ownerOnly(request.serverName) || request.requiresApproval;
       tool.approvalReviewed = true;
       // The Owner changed this tool, so what they allowed before for it ends (removal path).
       await this.ports.standing?.clearTool({
@@ -2637,7 +2699,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         }
       : catalog.tools.find((row) => row.name === toolName);
     if (!catalog.enabled || !tool?.enabled) fail("BOT_CONNECTIONS_DENIED");
-    const requiresApproval = asks || (resourceUri ? false : needsApproval(tool));
+    const requiresApproval =
+      asks || this.ownerOnly(request.serverName) || (resourceUri ? false : needsApproval(tool));
     if (
       catalog.revision !== request.expectedCatalogRevision ||
       selected.revision !== request.expectedConfigRevision ||
@@ -2741,7 +2804,17 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     this.assertPlan(request.serverName);
     await this.assertServerAllowed(access.ownerId, request.serverName);
     const { catalog, selected, resourceUri, toolName, tool, requiresApproval, args } =
-      this.preparationInput(state, request, await this.asks(access.ownerId, request.target.dotId));
+      this.preparationInput(
+        state,
+        request,
+        await this.asks(
+          access.ownerId,
+          request.target.dotId,
+          request.action === "prepare_resource"
+            ? { toolName: "__resource_read", resourceUri: request.uri }
+            : { toolName: request.toolName },
+        ),
+      );
     const source = await this.monitorSource(
       access,
       state,
@@ -2913,9 +2986,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   /** The standing answer that covers this exact action right now, or null. Fails closed. */
   private async standingScope(row: BotConnectionAction): Promise<BotsStandingScope | null> {
     const standing = this.ports.standing;
-    if (!standing || !standingAllowed(this.kindOf(row))) return null;
+    if (!standing || this.ownerOnly(row.serverName) || !standingAllowed(this.kindOf(row)))
+      return null;
     // ADR-0360: under "ask every time" an earlier answer waits until the setting is turned off.
-    if (await this.asks("owner", row.target.dotId)) return null;
+    if (await this.asks("owner", row.target.dotId, row)) return null;
     return standing.matches(this.standingKey(row));
   }
 
@@ -2925,7 +2999,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const row = result.action;
     const kind = this.kindOf(row);
     const standing = row.requiresApproval ? await this.standingScope(row) : null;
-    const asks = await this.asks("owner", row.target.dotId);
+    const asks = await this.asks("owner", row.target.dotId, row);
     // The denial is host state for the card and the decision log; it is never a wire field, so a
     // previous-release client's strict schema does not see it.
     const visible = { ...row };
@@ -2937,7 +3011,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         kind,
         ...(row.status === "pending" && row.requiresApproval
           ? {
-              answers: (row.reviewerDenied || asks
+              answers: (row.reviewerDenied || asks || this.ownerOnly(row.serverName)
                 ? ["once"]
                 : [...offeredAnswers(kind, !!this.ports.standing)]) as (
                 | "once"
@@ -3143,7 +3217,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         check();
         if (this.config(state, request.serverName).revision !== initial.revision)
           fail("BOT_CONNECTIONS_CHANGED");
-        return { type: "catalog", catalog: catalogView(catalog) };
+        return {
+          type: "catalog",
+          catalog: catalogView(catalog, this.ownerOnly(catalog.serverName)),
+        };
       });
     } catch (error) {
       if (error instanceof BotsConnectionsError) throw error;
@@ -3257,7 +3334,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     state: BotsConnectionsState,
   ): Promise<string | null> {
     let allowedBy: "once" | BotsStandingScope = "once";
-    const asks = await this.asks(access.ownerId, row.target.dotId);
+    const asks = await this.asks(access.ownerId, row.target.dotId, row);
+    const ownerOnly = this.ownerOnly(row.serverName);
+    // Only the Owner's answer to this exact call sends it, whatever the gate below concludes.
+    if (ownerOnly && request.action !== "decide_action") fail("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     const standing = await this.standingScope(row);
     const gate = evaluateBotApproval({
       surface: "connection",
@@ -3288,7 +3368,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     // reviewer denial is always one operation.
     if (
       answer &&
-      (asks || allowedAfterDenial || !this.ports.standing || !standingAllowed(this.kindOf(row)))
+      (asks ||
+        ownerOnly ||
+        allowedAfterDenial ||
+        !this.ports.standing ||
+        !standingAllowed(this.kindOf(row)))
     )
       fail("BOT_CONNECTIONS_DENIED");
     if (this.active.size >= 4) fail("BOT_CONNECTIONS_LIMIT");

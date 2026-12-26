@@ -21,7 +21,6 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 const host = vi.hoisted(() => ({
   features: { botHandoffRecovery: true } as Record<string, boolean>,
   permissions: ["daemon.manage"] as string[],

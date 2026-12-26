@@ -1,14 +1,12 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { expect, test } from "vitest";
 import {
   createAgentMessageDelivery,
   createMemoryAgentMessageQueueStore,
 } from "../../../server/agent/agent-messages/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("an edited message goes back where it was, or to the end once that row left", async () => {
-  const home = await mkdtemp(join(tmpdir(), "queue-edit-place-"));
+  const home = await createTempDir("queue-edit-place-", { cleanup: "manual" });
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
     paseoHome: home,
@@ -41,6 +39,6 @@ test("an edited message goes back where it was, or to the end once that row left
     expect(await order()).toEqual(["one", "two-edited", "three", "late"]);
   } finally {
     await delivery.close();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

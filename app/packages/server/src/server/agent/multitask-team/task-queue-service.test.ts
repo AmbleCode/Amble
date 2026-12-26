@@ -1,10 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { TaskQueueStore } from "./task-queue-store.js";
 import { QueuedTaskContractSchema } from "./task-queue-store.js";
 import { TaskQueueBusy, TaskQueueService, type TaskQueuePorts } from "./task-queue-service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -20,7 +19,7 @@ const contracts = (count: number) =>
     objective: `Objective ${index}`,
   }));
 async function fixture(overrides: Partial<TaskQueuePorts> = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "multitask-task-service-"));
+  const directory = await createTempDir("multitask-task-service-", { cleanup: "manual" });
   const store = new TaskQueueStore(path.join(directory, "queue.sqlite"));
   const running: Array<{
     id: string;
@@ -72,7 +71,7 @@ async function fixture(overrides: Partial<TaskQueuePorts> = {}) {
       for (const task of running) task.done.resolve({ success: false });
       await new Promise((resolve) => setImmediate(resolve));
       service.dispose();
-      await rm(directory, { recursive: true, force: true });
+      await removeTempDir(directory);
     },
   };
 }

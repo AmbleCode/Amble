@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import pino from "pino";
 
@@ -12,6 +10,7 @@ import { parsePcm16MonoWav, wordSimilarity } from "../../../../test-utils/dictat
 import { createLocalKokoroTTS, ensureCleanKokoroModel } from "../kokoro/index.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
 import { SherpaOnnxParakeetSTT } from "./sherpa-parakeet-stt.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../../test-utils/temp-dir.js";
 
 const RUN = process.env.PASEO_SPEECH_E2E_DOWNLOAD === "1";
 const downloadTest = RUN ? test : test.skip;
@@ -89,7 +88,7 @@ downloadTest(
   async () => {
     const logger = pino({ level: "silent" });
 
-    const paseoHomeRoot = mkdtempSync(path.join(tmpdir(), "paseo-speech-download-"));
+    const paseoHomeRoot = createTempDirSync("paseo-speech-download-", { cleanup: "manual" });
     const modelsDir = path.join(paseoHomeRoot, ".paseo", "models", "local-speech");
 
     await ensureSherpaOnnxModels({
@@ -168,7 +167,7 @@ downloadTest(
         };
       });
 
-      const voiceCwd = mkdtempSync(path.join(tmpdir(), "speech-download-voice-agent-"));
+      const voiceCwd = createTempDirSync("speech-download-voice-agent-", { cleanup: "manual" });
       const voiceAgent = await ctx.client.createAgent({
         config: {
           provider: "codex",
@@ -189,7 +188,7 @@ downloadTest(
         expect(voiceText).toContain("voice note");
       }
       await ctx.client.setVoiceMode(false);
-      rmSync(voiceCwd, { recursive: true, force: true });
+      removeTempDirSync(voiceCwd);
 
       const ttsText = "This is a voice note.";
       const ttsModelDir = await ensureCleanKokoroModel({ modelsDir });

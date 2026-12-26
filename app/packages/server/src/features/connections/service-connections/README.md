@@ -66,7 +66,7 @@ and `oauth/refresh.ts` exchanges them shortly before expiry.
 `oauth/adapters.ts` composes the reviewed read-only adapters. `connections_read`
 runs exactly one operation on a connected service: it rechecks authorization
 around the provider call, refuses operations the adapter does not declare, and
-returns bounded plain text with no credentials. Sending, modifying, deleting,
+returns bounded plain text with no credentials. Through this tool sending, modifying, deleting,
 monitoring and account identity remain unavailable. Disconnect deletes Amble's
 local credentials; it does not revoke provider consent.
 
@@ -91,6 +91,23 @@ them around the produced result, and denies Developers, app-only viewers,
 foreign-daemon, remote-model, retired and mismatched-placement callers. Existing
 `integrations_get_context` stays registered and reads supported user-shared links
 through its existing owner.
+
+## Writes (ADR-0439)
+
+`actions/` offers a signed-in service's writes to Bots Connections as a host connection, so the
+existing prepare and run machinery holds them; this feature has no approval path of its own. Today
+that is GitHub only: with a saved token, `amble-service-github` offers `create_issue` and
+`add_issue_comment`. Nothing is offered to a Bot until the Owner turns Connections on, refreshes
+and enables that connection.
+
+Every call waits for the Owner and is allowed once. Ask first cannot be switched off, and no
+standing answer or auto-review applies (`ownerOnly` in
+`features/agent-session/bots/connections`). A replaced or removed token voids what was prepared
+with the old one. A read-only token gets a refused write and keeps reading; to write, save a token
+with Issues read and write (fine-grained) or `repo` / `public_repo` (classic).
+
+The gate covers Amble's tools. A shell or file tool that can read this computer's credential files
+is outside it. Google and Microsoft sign-ins stay read-only.
 
 ## Retention map
 

@@ -1,7 +1,6 @@
 // Who may answer a key card, and whose messages may lead to one. Uses the real session
 // authorization with the real per-device toggles.
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, realpathSync, existsSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
@@ -15,6 +14,7 @@ import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
 import { createSecureKeyEntry, mayEnterKeys, noteMessageSender } from "./host.js";
 import { SecureKeyEntry, type SecureKeyPromptManager } from "./service.js";
 import { registerSecureKeyTool } from "./tool.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const CANARY = "sk-device-CANARY-91ab";
 let root: string;
@@ -23,7 +23,7 @@ let manager: SecureKeyPromptManager;
 let service: SecureKeyEntry;
 
 beforeEach(() => {
-  root = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-key-devices-")));
+  root = realpathSync(createTempDirSync("amble-key-devices-", { cleanup: "manual" }));
   cards = new Map();
   manager = {
     getAgent: () => ({ provider: "codex" as never, pendingPermissions: cards }),
@@ -36,7 +36,7 @@ beforeEach(() => {
   };
   service = new SecureKeyEntry({ manager, isProtected: () => false });
 });
-afterEach(() => rmSync(root, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(root));
 
 const limited = (...toggles: DeviceToggle[]) =>
   new SessionAuthorization([], false, undefined, () => new Set(toggles));

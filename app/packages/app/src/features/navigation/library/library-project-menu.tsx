@@ -1,15 +1,13 @@
-import { useCallback, useMemo, useState } from "react";
-import {
-  ExternalLink,
-  FolderMinus,
-  FolderPlus,
-  GitBranch,
-  MoreVertical,
-  Pin,
-  PinOff,
-  Settings,
-  Trash2,
-} from "lucide-react-native";
+import { useCallback, useMemo } from "react";
+import ExternalLink from "lucide-react-native/icons/external-link";
+import FolderMinus from "lucide-react-native/icons/folder-minus";
+import FolderPlus from "lucide-react-native/icons/folder-plus";
+import GitBranch from "lucide-react-native/icons/git-branch";
+import MoreVertical from "lucide-react-native/icons/ellipsis-vertical";
+import Pin from "lucide-react-native/icons/pin";
+import PinOff from "lucide-react-native/icons/pin-off";
+import Settings from "lucide-react-native/icons/settings";
+import Trash2 from "lucide-react-native/icons/trash";
 import { useTranslation } from "react-i18next";
 import { router, type Href } from "expo-router";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -24,13 +22,8 @@ import { useToast } from "@/contexts/toast-context";
 import { getIsElectron, isWeb } from "@/constants/platform";
 import { getDesktopHost } from "@/desktop/host";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
-import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import {
-  getCurrentProjectRemoveReadiness,
-  removeProjectFromHosts,
-} from "@/projects/project-remove";
+import { useRemoveProject } from "@/projects/use-remove-project";
 import { buildNewWorkspaceRoute, buildProjectSettingsRoute } from "@/utils/host-routes";
-import { useConfirmProjectRemoval } from "@/features/navigation/project-removal-schedules";
 import { useSidebarOrderStore } from "@/stores/sidebar-order-store";
 import { resolveProjectGroupName, useProjectGroups } from "@/stores/project-groups-store";
 import {
@@ -106,8 +99,10 @@ export function LibraryProjectMenu({ project }: { project: LibraryProjectView })
   const toggleProjectPinned = useSidebarOrderStore((state) => state.toggleProjectPinned);
   const removeFromGroup = useProjectGroups((state) => state.removeFromGroup);
   const groupMenu = useProjectGroupMenuModel(project.viewKey);
-  const [isRemoving, setIsRemoving] = useState(false);
-  const { confirmRemoval, scheduleSheet } = useConfirmProjectRemoval();
+  const { isRemoving, removeProject, scheduleSheet } = useRemoveProject({
+    displayName: project.name,
+    hosts: project.hosts,
+  });
 
   const isPinned = pinnedProjectKeys.includes(project.viewKey);
   const currentGroup = groupMenu.group;
@@ -155,51 +150,8 @@ export function LibraryProjectMenu({ project }: { project: LibraryProjectView })
   }, [project.iconWorkingDir, t, toast]);
 
   const handleRemoveProject = useCallback(() => {
-    if (isRemoving) return;
-    void (async () => {
-      const confirmed = await confirmRemoval({
-        projectName: project.name,
-        hosts: project.hosts,
-        dialog: {
-          title: t("sidebar.project.confirmations.removeTitle"),
-          message: t("sidebar.project.confirmations.removeMessage", { projectName: project.name }),
-          confirmLabel: t("sidebar.project.confirmations.removeConfirm"),
-          cancelLabel: t("sidebar.project.confirmations.cancel"),
-          destructive: true,
-        },
-      });
-      if (!confirmed) return;
-
-      setIsRemoving(true);
-      const readiness = getCurrentProjectRemoveReadiness({ hosts: project.hosts });
-      if (readiness.kind === "needs_host_update") {
-        toast.error(t("sidebar.project.toasts.updateHostToRemove"));
-        setIsRemoving(false);
-        return;
-      }
-
-      void removeProjectFromHosts({
-        targets: readiness.targets,
-        getClient: (serverId) => getHostRuntimeStore().getClient(serverId),
-      })
-        .then((outcome) => {
-          if (outcome.kind === "host_disconnected") {
-            toast.error(t("sidebar.project.toasts.hostDisconnected"));
-            return null;
-          }
-          if (outcome.kind === "failed") {
-            toast.error(t("sidebar.project.toasts.removeFailed"));
-          }
-          return null;
-        })
-        .catch((error) => {
-          toast.error(
-            error instanceof Error ? error.message : t("sidebar.project.toasts.removeFailed"),
-          );
-        })
-        .finally(() => setIsRemoving(false));
-    })();
-  }, [confirmRemoval, isRemoving, project.hosts, project.name, t, toast]);
+    void removeProject();
+  }, [removeProject]);
 
   const canOpenInNewWindow = getIsElectron() && project.iconWorkingDir.trim().length > 0;
   const triggerAccessibilityRole = useMemo(() => (isWeb ? undefined : ("button" as const)), []);

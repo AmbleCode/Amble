@@ -1,10 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMemo } from "react";
 import { View, Text } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import { SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
-import { settingsStyles } from "@/styles/settings";
 import type { DesktopPermissionStatus } from "@/desktop/permissions/desktop-permissions";
 
 export interface DesktopPermissionRowProps {
@@ -16,7 +15,6 @@ export interface DesktopPermissionRowProps {
     request: string;
     requesting: string;
   };
-  showBorder?: boolean;
   buttonShape?: "block" | "round";
   onRequest: () => void;
 }
@@ -31,7 +29,6 @@ export function DesktopPermissionRow({
   status,
   isRequesting,
   labels,
-  showBorder,
   buttonShape,
   onRequest,
 }: DesktopPermissionRowProps) {
@@ -44,40 +41,23 @@ export function DesktopPermissionRow({
     state !== "prompt" &&
     state !== "not-granted";
 
-  const rowStyle = useMemo(
-    () => [settingsStyles.row, showBorder && settingsStyles.rowBorder],
-    [showBorder],
-  );
-
   return (
-    <View style={rowStyle}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{title}</Text>
-      </View>
-      <View style={styles.permissionRowActions}>
-        {isGranted ? (
-          <View style={styles.permissionStatusPill}>
-            <ThemedCheck />
-            <Text style={styles.permissionStatusText}>{labels.granted}</Text>
-          </View>
-        ) : (
-          <Button variant="outline" shape={buttonShape} onPress={onRequest} disabled={isRequesting}>
-            {isRequesting ? labels.requesting : labels.request}
-          </Button>
-        )}
-        {shouldShowDetail ? (
-          <Text style={styles.permissionDetailText}>{status?.detail}</Text>
-        ) : null}
-      </View>
-    </View>
+    <SettingsRow label={title} hint={shouldShowDetail ? status.detail : undefined}>
+      {isGranted ? (
+        <View style={styles.permissionStatusPill}>
+          <ThemedCheck />
+          <Text style={styles.permissionStatusText}>{labels.granted}</Text>
+        </View>
+      ) : (
+        <Button variant="outline" shape={buttonShape} onPress={onRequest} disabled={isRequesting}>
+          {isRequesting ? labels.requesting : labels.request}
+        </Button>
+      )}
+    </SettingsRow>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  permissionRowActions: {
-    alignItems: "flex-end",
-    gap: theme.spacing[1],
-  },
   permissionStatusPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -94,11 +74,5 @@ const styles = StyleSheet.create((theme) => ({
   permissionStatusText: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
-  },
-  permissionDetailText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    maxWidth: 220,
-    textAlign: "right",
   },
 }));

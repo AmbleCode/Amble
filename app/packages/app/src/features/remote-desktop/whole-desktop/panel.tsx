@@ -1,12 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel, type PanelDescriptor, type PanelPresentation } from "@/panels/panel-registry";
 import { DesktopSurfaceEntry } from "./local-entry";
 import { DesktopAgentReturnScopeProvider } from "./agent-return-web";
 
 function RemoteDesktopPanel() {
-  const { serverId, tabId, workspaceId } = usePaneContext();
+  const { workspace, tabId } = usePaneContext();
+  const { serverId, workspaceId } = workspace;
   return (
     // The pane's own host and workspace are the only destination this viewer may
     // return to; a host-only route publishes no scope.

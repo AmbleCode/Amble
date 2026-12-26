@@ -51,6 +51,10 @@ const videoInbound = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+function unsupported(): never {
+  throw new Error("unsupported");
+}
+
 describe("remote app signaling", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -431,5 +435,101 @@ describe("remote app signaling", () => {
 
   it("fails closed without a WebRTC stack", () => {
     expect(createWebRtcPeer()).toBeNull();
+  });
+
+  describe("codec preference and host stats", () => {
+    const OFFER =
+      "m=video 9 UDP/TLS/RTP/SAVPF 96 98\r\na=rtpmap:96 VP8/90000\r\na=rtpmap:98 AV1/90000\r\n";
+    function stubPeer(extra: Record<string, unknown> = {}) {
+      const setCodecPreferences = vi.fn();
+      const created = { answer: 0 };
+      const native = {
+        remoteDescription: { sdp: OFFER },
+        getTransceivers: () => [{ receiver: { track: { kind: "video" } }, setCodecPreferences }],
+        createAnswer: async () => {
+          created.answer += 1;
+          return { sdp: "answer" };
+        },
+        ondatachannel: null as null | ((event: { channel: unknown }) => void),
+        getStats: async () => new Map<string, unknown>([[videoInbound().id, videoInbound()]]),
+        ...extra,
+      };
+      vi.stubGlobal("RTCPeerConnection", function () {
+        return native;
+      });
+      vi.stubGlobal("RTCRtpReceiver", {
+        getCapabilities: () => ({ codecs: [{ mimeType: "video/VP8" }, { mimeType: "video/AV1" }] }),
+      });
+      return { native, setCodecPreferences, created };
+    }
+
+    it("leaves the negotiation alone unless asked", async () => {
+      const { setCodecPreferences, created } = stubPeer();
+      await createWebRtcPeer()?.createAnswer();
+      expect(setCodecPreferences).not.toHaveBeenCalled();
+      expect(created.answer).toBe(1);
+    });
+
+    it("answers with AV1 first when asked, the host offered it and this device can decode it", async () => {
+      const { setCodecPreferences } = stubPeer();
+      await createWebRtcPeer([], { preferModernCodecs: true })?.createAnswer();
+      expect(setCodecPreferences).toHaveBeenCalledExactlyOnceWith([
+        { mimeType: "video/AV1" },
+        { mimeType: "video/VP8" },
+      ]);
+    });
+
+    it("still answers when codec preferences are unsupported", async () => {
+      const { setCodecPreferences, created } = stubPeer();
+      setCodecPreferences.mockImplementation(unsupported);
+      await expect(
+        createWebRtcPeer([], { preferModernCodecs: true })?.createAnswer(),
+      ).resolves.toEqual({ sdp: "answer" });
+      expect(created.answer).toBe(1);
+    });
+
+    it("keeps the host encoder report from the input channel and adds it to the stats", async () => {
+      const { native } = stubPeer();
+      const peer = createWebRtcPeer()!;
+      expect(peer.hostStats).toBeNull();
+      const listeners: Array<(event: { data: unknown }) => void> = [];
+      native.ondatachannel?.({
+        channel: {
+          label: "amble-input-v1",
+          addEventListener: (_: string, listener: (event: { data: unknown }) => void) =>
+            listeners.push(listener),
+        },
+      });
+      listeners[0]!({ data: JSON.stringify({ type: "input-protected", protected: true }) });
+      listeners[0]!({ data: "{" });
+      expect(peer.hostStats).toBeNull();
+      listeners[0]!({
+        data: JSON.stringify({
+          type: "host-stats",
+          encoder: "hardware",
+          codec: "h264",
+          encodeMs: 3.2,
+          fps: 58,
+          limited: "none",
+        }),
+      });
+      expect(peer.hostStats).toMatchObject({ encoder: "hardware", encodeMs: 3.2 });
+      expect(await peer.getStats?.()).toEqual([
+        expect.objectContaining({
+          encoder: "hardware",
+          hostEncodeMs: 3.2,
+          hostFps: 58,
+          hostLimited: "none",
+        }),
+      ]);
+    });
+
+    it("reports a hardware decoder named by the Windows GPU decoder", () => {
+      const inbound = videoInbound({
+        decoderImplementation: "ExternalDecoder (D3D11VideoDecoder)",
+      });
+      const [stat] = sanitizeInboundVideoStats(new Map([[inbound.id, inbound]]));
+      expect(stat?.decoder).toBe("hardware");
+    });
   });
 });

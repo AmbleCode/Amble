@@ -13,6 +13,7 @@ function serverInfo(
   stub.daemonVersion = "0.0.0-test";
   stub.daemonConfigStore = { get: () => ({}) };
   stub.passwordStore = new DaemonPasswordStore();
+  stub.frameCodecs = [];
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
@@ -84,6 +85,7 @@ test("storePublishWebConnections follows the publish and workspace gate and term
     });
     const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
     host.passwordStore = new DaemonPasswordStore();
+    host.frameCodecs = [];
     host.serverId = "server-test";
     host.daemonVersion = "0.0.0-test";
     host.daemonConfigStore = { get: () => ({}) };
@@ -145,6 +147,7 @@ test("native development flags follow the composed native services", () => {
   const build = (composed: boolean) => {
     const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
     host.passwordStore = new DaemonPasswordStore();
+    host.frameCodecs = [];
     host.serverId = "server-test";
     host.daemonVersion = "0.0.0-test";
     host.daemonConfigStore = { get: () => ({}) };
@@ -190,6 +193,7 @@ test("workspace cleanup is advertised with workspace management", () => {
   });
   const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
   host.passwordStore = new DaemonPasswordStore();
+  host.frameCodecs = [];
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };
@@ -216,6 +220,7 @@ test("server_info advertises manager and managerPeer when their hosts are compos
   };
   const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
   host.passwordStore = new DaemonPasswordStore();
+  host.frameCodecs = [];
   host.serverId = "server-test";
   host.daemonVersion = "0.0.0-test";
   host.daemonConfigStore = { get: () => ({}) };

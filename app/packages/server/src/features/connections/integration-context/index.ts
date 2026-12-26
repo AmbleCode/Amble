@@ -2,6 +2,7 @@ export { readIntegrationContext } from "./read.js";
 export { integrationConnectionGeneration } from "./generation.js";
 export {
   integrationCredentialPath,
+  loadIntegrationCredential,
   loadIntegrationCredentials,
   type CredentialLoadResult,
   type IntegrationCredentialProviderId,

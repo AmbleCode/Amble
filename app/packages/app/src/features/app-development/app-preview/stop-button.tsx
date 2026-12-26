@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Square } from "lucide-react-native";
+import Square from "lucide-react-native/icons/square";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -24,7 +24,8 @@ export function PreviewStopButton({
   onStopped?: () => void;
   scriptName?: string;
 }) {
-  const { serverId, workspaceId } = usePaneContext();
+  const { workspace: ref } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const client = useHostRuntimeClient(serverId);
   const workspace = useWorkspace(serverId, workspaceId);
   const toast = useToast();

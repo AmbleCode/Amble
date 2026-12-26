@@ -36,7 +36,7 @@ import {
 import { listBotApps, listBotGrants } from "./api/bot-grants";
 import { listCheckInItems } from "./api/check-ins";
 import { listConnections } from "./api/connections";
-import { getConversation, listConversations } from "./api/conversations";
+import { getConversation, listConversations, searchConversationContent } from "./api/conversations";
 import { listDestinations } from "./api/destinations";
 import { listDevices } from "./api/devices";
 import { listMemories } from "./api/memory";
@@ -493,6 +493,28 @@ describe("conversations", () => {
     expect((await listConversations("", { q: "launch" })).conversations).toHaveLength(1);
     expect((await getConversation("", "chat-2")).conversation).toMatchObject({ name: "Prices" });
     await expect(getConversation("", "missing")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("find a chat by words said in it and show the line that matched", async () => {
+    const { client } = fakeHost();
+    const fetchAgentHistory = vi.fn(async () => ({
+      entries: [
+        { agent: { id: AGENT_A }, contentMatch: { snippet: "the launch moved to May" } },
+        { agent: { id: "not-a-bot-chat" }, contentMatch: { snippet: "may" } },
+      ],
+    }));
+    bindSeamHost(null);
+    bindSeamHost({
+      serverId: "host",
+      client: { ...client, fetchAgentHistory } as unknown as SeamClient,
+    });
+    expect(await searchConversationContent("m")).toEqual([]);
+    expect(fetchAgentHistory).not.toHaveBeenCalled();
+    const found = await searchConversationContent(" May ");
+    expect(found.map((row) => [row.id, row.lastMessage])).toEqual([
+      ["chat-1", "the launch moved to May"],
+    ]);
+    expect(fetchAgentHistory).toHaveBeenCalledWith({ search: "May", page: { limit: 200 } });
   });
 
   it("mark a chat unread while the app still holds attention for its agent", async () => {

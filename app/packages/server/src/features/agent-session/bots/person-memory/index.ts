@@ -1,4 +1,9 @@
-import type { BotKnowledgeResult, BotPersonMemoryRequest } from "@getpaseo/protocol/bot-knowledge";
+import {
+  EVERY_BOT_INSTRUCTIONS_ID,
+  renderEveryBotInstructions,
+  type BotKnowledgeResult,
+  type BotPersonMemoryRequest,
+} from "@getpaseo/protocol/bot-knowledge";
 import {
   OWNER_FACT_PROJECT,
   UserProfileMemory,
@@ -94,6 +99,12 @@ export function createPersonMemory(deps: {
     facts: (await profile.readForOwner(access)).entries.map(toFact),
     limit: MAX_FACTS,
   });
+  /** What a new conversation may be given; nothing without consent. */
+  const delivered = async (authorize: () => Promise<boolean>): Promise<MemoryEntry[]> => {
+    const view = await profile.readForOwner(accessFor(authorize));
+    if (!view.consent.enabled || !view.consent.sessionSnapshot) return [];
+    return view.entries.filter((entry) => entry.enabled);
+  };
   return {
     /** Owner session only: the caller's `authorize` is the session's own owner check. */
     async execute(
@@ -120,9 +131,21 @@ export function createPersonMemory(deps: {
     /** Reference text for a new conversation; "" when there is nothing to share or on any refusal. */
     async snapshotText(authorize: () => Promise<boolean>): Promise<string> {
       try {
-        const view = await profile.readForOwner(accessFor(authorize));
-        if (!view.consent.enabled || !view.consent.sessionSnapshot) return "";
-        return renderPersonFactsText(view.entries.filter((entry) => entry.enabled)).text;
+        const facts = (await delivered(authorize)).filter(
+          (entry) => entry.id !== EVERY_BOT_INSTRUCTIONS_ID,
+        );
+        return renderPersonFactsText(facts).text;
+      } catch {
+        return "";
+      }
+    },
+    /** The owner's instructions for every Bot; "" when unset or on any refusal. */
+    async instructionsText(authorize: () => Promise<boolean>): Promise<string> {
+      try {
+        const entry = (await delivered(authorize)).find(
+          (row) => row.id === EVERY_BOT_INSTRUCTIONS_ID,
+        );
+        return entry ? renderEveryBotInstructions(entry.text) : "";
       } catch {
         return "";
       }

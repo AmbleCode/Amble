@@ -2,12 +2,10 @@ import {
   existsSync,
   linkSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
@@ -16,6 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { writeStoreCredential } from "./credential-files.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const mocks = vi.hoisted(() => ({ exec: vi.fn() }));
 vi.mock("node:child_process", async (original) => {
@@ -32,14 +31,14 @@ afterEach(() => {
     !path.basename(root).startsWith("amble-store-acl-failure-")
   )
     throw new Error("Unexpected temporary fixture path");
-  rmSync(root, { recursive: true, force: true });
+  removeTempDirSync(root);
   root = undefined;
 });
 
 test.runIf(process.platform === "win32")(
   "ACL failure happens before credential bytes and does not leak native stderr",
   () => {
-    root = realpathSync(mkdtempSync(path.join(temporaryRoot, "amble-store-acl-failure-")));
+    root = realpathSync(createTempDirSync("amble-store-acl-failure-", { cleanup: "manual" }));
     const project = path.join(root, "project");
     const store = path.join(project, ".amble", "store");
     mkdirSync(project);
@@ -72,7 +71,7 @@ test.runIf(process.platform === "win32")(
 test.runIf(process.platform === "win32")(
   "a destination hard link inserted during ACL verification is denied before replacement",
   () => {
-    root = realpathSync(mkdtempSync(path.join(temporaryRoot, "amble-store-acl-failure-")));
+    root = realpathSync(createTempDirSync("amble-store-acl-failure-", { cleanup: "manual" }));
     const project = path.join(root, "project");
     const store = path.join(project, ".amble", "store");
     const external = path.join(root, "untouched");
@@ -103,7 +102,7 @@ test.runIf(process.platform === "win32")(
 test.runIf(process.platform === "win32")(
   "a parent junction inserted during ACL verification is denied before secret bytes",
   () => {
-    root = realpathSync(mkdtempSync(path.join(temporaryRoot, "amble-store-acl-failure-")));
+    root = realpathSync(createTempDirSync("amble-store-acl-failure-", { cleanup: "manual" }));
     const project = path.join(root, "project");
     const store = path.join(project, ".amble", "store");
     const held = path.join(root, "held-store");

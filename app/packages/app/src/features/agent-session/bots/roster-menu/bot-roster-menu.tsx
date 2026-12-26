@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { MoreHorizontal } from "lucide-react-native";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import { useBotsStrings } from "../kit/strings";
 import {
   MenuHint,

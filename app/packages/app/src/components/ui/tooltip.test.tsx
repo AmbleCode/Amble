@@ -12,7 +12,8 @@ vi.mock("@/constants/platform", () => ({
   isNative: false,
 }));
 
-vi.mock("@/constants/layout", () => ({
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
   useIsCompactFormFactor: () => false,
 }));

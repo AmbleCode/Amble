@@ -65,8 +65,4 @@ export function remoteAppBlockReason(input: {
 export const REMOTE_APP_LAN_REQUIRED_MESSAGE =
   "Individual app streaming works only over your local network on iPhone and iPad.";
 
-export const REMOTE_APP_CONSENT_TITLE = "Share this app's screen?";
-export const REMOTE_APP_CONSENT_BODY =
-  "Amble shows the selected app window from your computer here and can send keyboard, pointer and scroll input when the host grants control. The host shows a capture indicator while it is streaming.";
-export const REMOTE_APP_CONSENT_ACTION = "Start viewing";
-export const REMOTE_APP_LIVE_LABEL = "Live";
+// The consent prompt and the live label are localized: `remoteDesktopSession.consent.*`.

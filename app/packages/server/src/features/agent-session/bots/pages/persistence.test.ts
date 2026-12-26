@@ -1,18 +1,17 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { FileBotsPagesPersistence, BotsPagesService, type BotsPagesAccess } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 describe("Bot host metadata persistence", () => {
   it("persists isolated hashed owners and restores links/reviews across service recreation", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
+    const directory = await createTempDir("amble-bot-pages-", { cleanup: "manual" });
     directories.push(directory);
     const persistence = new FileBotsPagesPersistence(directory);
     const owner: BotsPagesAccess = {
@@ -51,7 +50,7 @@ describe("Bot host metadata persistence", () => {
   });
 
   it("preserves invalid JSON bytes and refuses writes instead of silently resetting", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
+    const directory = await createTempDir("amble-bot-pages-", { cleanup: "manual" });
     directories.push(directory);
     const owner: BotsPagesAccess = {
       ownerId: "owner",

@@ -4,6 +4,8 @@ import { withUnistyles } from "react-native-unistyles";
 import { createPdfDocument, type PdfViewerTheme } from "./document";
 import type { Theme } from "@/styles/theme";
 import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+import { resolveLayoutValue } from "@/components/ui/control-sizing";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { pdfViewerRuntime } from "./runtime.gen";
 import { PdfSurface } from "./surface";
 import { isWeb } from "@/constants/platform";
@@ -69,7 +71,7 @@ function PdfViewerDocument({
 }
 
 const ThemedDocument = withUnistyles(PdfViewerDocument);
-const viewerTheme = (theme: Theme) => ({
+const viewerTheme = (compactLayout: boolean) => (theme: Theme) => ({
   theme: {
     background: theme.colors.surface0,
     foreground: theme.colors.foreground,
@@ -86,8 +88,8 @@ const viewerTheme = (theme: Theme) => ({
     disabled: theme.colors.foregroundExtraMuted,
     fontFamily: theme.fontFamily.ui,
     inset: theme.spacing[0.5],
-    controlSize: CONTROL_HEIGHTS.sm.xs,
-    touchSize: CONTROL_HEIGHTS.md.md,
+    controlSize: resolveLayoutValue(CONTROL_HEIGHTS.sm, { compactLayout }),
+    touchSize: resolveLayoutValue(CONTROL_HEIGHTS.md, { compactLayout }),
     iconSize: 16,
   },
 });
@@ -100,12 +102,14 @@ export default function PdfViewer({
   thumbnail?: boolean;
   onDownload?: () => void;
 }) {
+  const compactLayout = useIsCompactFormFactor();
+  const uniProps = useMemo(() => viewerTheme(compactLayout), [compactLayout]);
   return (
     <ThemedDocument
       bytes={bytes}
       thumbnail={thumbnail}
       onDownload={onDownload}
-      uniProps={viewerTheme}
+      uniProps={uniProps}
     />
   );
 }

@@ -25,7 +25,7 @@ function remotePolicyIdentity(
     session?.serverInfo?.permissions,
     session?.serverInfo?.features?.[family],
     session?.serverInfo?.features?.gitTools,
-    workspace ? session?.projects.has(workspace.projectId) : false,
+    sessionHasProject(session, workspace?.projectId),
     workspace?.projectId,
     workspace?.workspaceDirectory,
     workspace?.projectRootPath,
@@ -46,6 +46,13 @@ function remotePolicyDraftScope(
     workspace?.projectRootPath,
   ]);
 }
+function sessionHasProject(
+  session: { projects: ReadonlyMap<string, unknown> } | undefined,
+  projectId: string | null | undefined,
+): boolean {
+  return projectId ? (session?.projects.has(projectId) ?? false) : false;
+}
+
 export function remotePolicyScope(
   serverId: string,
   workspaceId: string,
@@ -59,7 +66,7 @@ export function remotePolicyScope(
   if (
     !workspace?.workspaceDirectory ||
     workspace.archivingAt ||
-    !session?.projects.has(workspace.projectId)
+    !sessionHasProject(session, workspace.projectId)
   )
     unavailable = "GIT_TOOLS_DENIED";
   if (

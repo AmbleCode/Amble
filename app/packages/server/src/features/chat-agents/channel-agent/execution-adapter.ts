@@ -111,7 +111,7 @@ export function createChannelAgentExecutionAdapter(
     }
     if (!owns(connection, message, conversation)) return false;
     const workspace = await deps.workspaces.get(conversation.workspaceId);
-    const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+    const project = workspace?.projectId ? await deps.projects.get(workspace.projectId) : null;
     if (!workspace || workspace.archivedAt || !project || project.archivedAt) return false;
     if (connection.mode === "chat") return true;
     return (

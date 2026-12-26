@@ -4,7 +4,8 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -15,7 +16,6 @@ import { useBotsRosterPreferences } from "./roster-preferences";
 
 const appearance = vi.hoisted(() => ({ mode: "dark" }));
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const names = [
@@ -141,7 +141,7 @@ async function mount(width = 1200, height = 900, mode: "dark" | "light" = "dark"
   document.body.style.margin = "0";
   document.body.style.background = theme.colors.surface0;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 }
 
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };
@@ -196,7 +196,7 @@ const openPage = (name: string) =>
 test("the overview names the Bot above one full-width row per page, with Delete apart", async () => {
   await renderPane(actions());
   await expect.element(page.getByText("Launch scout", { exact: true })).toBeVisible();
-  const rows = ["Profile", "Abilities", "Sharing and work", "Runs on", "Delete bot"];
+  const rows = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings", "Delete bot"];
   const [profile, abilities, sharing, runsOn, deleteBot] = rows.map((name) =>
     page
       .getByRole("button", { name: new RegExp(`^${name}(,|$)`) })
@@ -281,9 +281,7 @@ for (const mode of ["dark", "light"] as const) {
   for (const width of [1200, 1024, 800, 390]) {
     test(`capture bot settings ${mode} ${width}`, async () => {
       await renderPane(
-        actions({
-          renderModelPicker: () => <div style={{ height: 40 }}>Model picker</div>,
-        }),
+        actions(),
         // Tall enough to show every section, so the evidence shows the rows below the fold too.
         { width, mode, height: 2000, placement: width >= 900 ? "bar" : "sheet" },
       );
@@ -331,14 +329,13 @@ function frameOf(node: Element): Element {
 }
 
 for (const width of [1200, 390]) {
-  for (const name of ["Profile", "Abilities", "Sharing and work", "Runs on"]) {
+  for (const name of ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"]) {
     test(`${name} lines its fields up in cards at ${width}`, async () => {
       // A computer that offers call rules and handoff rules, so their rows are checked too.
       const features = { botCallRules: true, botHandoffRules: true };
       useSessionStore.setState({ sessions: { host: { serverInfo: { features } } } as never });
       await renderPane(
         actions({
-          profiles: [{ serverId: "host", id: "careful", name: "Careful" }],
           selectProfileHost: () => undefined,
         }),
         {

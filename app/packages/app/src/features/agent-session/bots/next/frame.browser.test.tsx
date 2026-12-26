@@ -180,23 +180,40 @@ vi.mock("./bot-panel", () => ({
     ),
 }));
 
-// The swipe's own gesture is proved by its suite (settings-swipe/index.test.tsx); here only whether
-// the frame turns it on and what its open does.
+// The drawer's gesture and motion are proved by its suite (settings-swipe/index.test.tsx); here only
+// whether the frame turns it on, what its open and close do, and what it draws.
 vi.mock("../settings-swipe", () => ({
   BotSettingsSwipeSurface: (props: {
+    open: boolean;
     enabled: boolean;
     onOpen(): void;
+    onClose(): void;
+    panel: React.ReactNode;
     children?: React.ReactNode;
   }) =>
     React.createElement(
       "div",
-      { "data-testid": "fake-swipe-surface", "data-enabled": String(props.enabled) },
+      {
+        "data-testid": "fake-swipe-surface",
+        "data-enabled": String(props.enabled),
+        "data-open": String(props.open),
+      },
       React.createElement("button", {
         type: "button",
         "data-testid": "fake-swipe-open",
         onClick: props.onOpen,
       }),
-      props.children,
+      React.createElement("button", {
+        type: "button",
+        "data-testid": "fake-swipe-close",
+        onClick: props.onClose,
+      }),
+      React.createElement(
+        "div",
+        { style: { display: props.open ? "none" : "flex" } },
+        props.children,
+      ),
+      props.open ? props.panel : null,
     ),
 }));
 
@@ -511,17 +528,17 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
   });
 
-  it("390px: a swipe from the right edge opens the pushed chat's Bot panel, and is off while it is open", async () => {
+  it("390px: a swipe from the right edge opens the pushed chat's Bot panel, and a swipe back closes it", async () => {
     await mount({ linkedBotId: "writer" }, 390);
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("true");
     await act(async () => testId("fake-swipe-open")?.click());
     await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
     expect(testId("fake-bot-panel-group")?.textContent).toBe("");
-    expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("false");
-    await page.getByTestId("bots-next-bot-panel-back").click();
+    expect(testId("fake-swipe-surface")?.dataset.open).toBe("true");
+    await act(async () => testId("fake-swipe-close")?.click());
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
-    expect(testId("fake-swipe-surface")?.dataset.enabled).toBe("true");
+    expect(testId("fake-swipe-surface")?.dataset.open).toBe("false");
   });
 
   it("390px: the tabs and the wider layouts have no swipe", async () => {

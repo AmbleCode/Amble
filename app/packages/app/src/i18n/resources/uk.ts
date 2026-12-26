@@ -1,8 +1,12 @@
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
+import { mcpServer } from "./mcp-server";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
 import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setting";
+import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
+import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
+import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -26,15 +30,20 @@ import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
+import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { agentLimitResources } from "./agent-limit";
+import { connectorOutcomeResources } from "./connector-outcome";
+import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
+import { worktreeRetentionResources } from "./worktree-retention";
 import { agentNotificationsResources } from "./agent-notifications";
 import { secureKeysResources } from "./secure-keys";
 import { agentReplyDeliveryResources } from "./agent-reply-delivery";
 import { orchestrationWorkerPermissionsResources } from "./orchestration-worker-permissions";
 import { connectionUsageResources } from "./connection-usage";
 import { deviceListResources } from "./device-list";
+import { simulatorsResources } from "./simulators";
 import { cloudUsageResources } from "./cloud-usage";
 import { quickAccessResources } from "./quick-access";
 import { modelCatalogueResources } from "./model-catalogue";
@@ -45,13 +54,20 @@ import { appBadgeResources } from "./app-badge";
 import { desktopBackgroundResources } from "./desktop-background";
 import { appBackgroundResources } from "./app-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
+import { remoteAudioQualityResources } from "./remote-audio-quality";
+import { desktopCodecResources } from "./desktop-codec";
+import { remoteDesktopSessionResources } from "./remote-desktop-session";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
 import { botsPetsResources } from "./bots-pets";
+import { deviceAccessResources } from "./device-access";
+import { elevatedInputResources } from "./elevated-input";
+import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
 import { botsProactivityResources } from "./bots-proactivity";
+import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
@@ -68,6 +84,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
@@ -95,6 +112,7 @@ import { sideChatResources } from "./side-chat";
 import { dangerousCommandsResources } from "./dangerous-commands";
 import { agentMemoryResources } from "./agent-memory";
 import { sandboxToolsResources } from "./sandbox-tools";
+import { toolApprovalRulesResources } from "./tool-approval-rules";
 import { agentProtectionsResources } from "./agent-protections";
 import { projectRemovalSchedulesResources } from "./project-removal-schedules";
 import { botsStandingResources } from "./bots-standing";
@@ -114,16 +132,20 @@ import {
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
-import { helpCenterForLocale } from "./help-center";
+import { ukRelease028Gaps } from "./uk-release-028-gaps";
+import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
 
-const ukrainianHelp = helpCenterForLocale("uk");
+const ukrainianHelp = helpCenterUkrainian;
 
 const ukBase = {
   extensionDemo: extensionDemoResources["uk"],
   mobileSubscriptionRead: subscriptionStatusResources["uk"],
   remoteViewingAllowance: remoteViewingAllowanceResources["uk"],
   desktopKeyBar: desktopKeyBarResources.uk,
+  remoteAudioQuality: remoteAudioQualityResources.uk,
+  desktopCodec: desktopCodecResources.uk,
+  remoteDesktopSession: remoteDesktopSessionResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
@@ -168,14 +190,19 @@ const ukBase = {
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  connectorOutcome: connectorOutcomeResources.uk,
+  queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,
+  worktreeRetention: worktreeRetentionResources.uk,
   agentNotifications: agentNotificationsResources.uk,
   secureKeys: secureKeysResources.uk,
   agentReplyDelivery: agentReplyDeliveryResources.uk,
   orchestrationWorkerPermissions: orchestrationWorkerPermissionsResources.uk,
   connectionUsage: connectionUsageResources.uk,
   deviceList: deviceListResources.uk,
+  simulators: simulatorsResources.uk,
   cloudUsage: cloudUsageResources.uk,
   quickAccess: quickAccessResources.uk,
   modelCatalogue: modelCatalogueResources.uk,
@@ -186,17 +213,24 @@ const ukBase = {
   computerUseBots: computerUseBotsResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
+  desktopClipboardSync: desktopClipboardSyncResources["uk"],
+  remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
+  remoteDesktopPointerModes: remoteDesktopPointerModesResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsHandoffRules: botsHandoffRulesResources["uk"],
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
+  deviceAccess: deviceAccessResources["uk"],
+  elevatedInput: elevatedInputResources["uk"],
+  gamepad: gamepadInputResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
   botsProactivity: botsProactivityResources["uk"],
+  botsMorningBrief: botsMorningBriefResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
   chatExport: chatExportResources["uk"],
   quotes: quotesResources["uk"],
@@ -212,6 +246,7 @@ const ukBase = {
   workOnThisComputer: workOnThisComputerResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
+  botsMoveData: botsMoveDataResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -221,6 +256,14 @@ const ukBase = {
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
+  // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
+  mcpServer: mcpServer.uk,
+  tunnels: {
+    unavailable: "Unavailable",
+    loadingProviders: "Checking tunnel providers...",
+    noProviders: "No tunnel providers available.",
+    retry: "Retry",
+  },
   publicLinks: publicLinkResources["uk"],
   heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
@@ -242,6 +285,7 @@ const ukBase = {
   sideChat: sideChatResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   sandboxTools: sandboxToolsResources["uk"],
+  toolApprovalRules: toolApprovalRulesResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   agentMemory: agentMemoryResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
@@ -364,7 +408,7 @@ const ukBase = {
   helpCenter: {
     ...ukrainianHelp,
     englishDetails:
-      "Частину докладних посібників ще не перекладено з англійської. Наявні переклади доступні нижче.",
+      "Докладні посібники перекладено з англійської. Якщо щось незрозуміло, орієнтуйтеся на англійський оригінал.",
     articles: {
       ...ukrainianHelp.articles,
       "remote-wake": {
@@ -1088,6 +1132,7 @@ const ukBase = {
     attachments: {
       addImage: "Додати зображення",
       pasteImage: "Вставити зображення",
+      showPastedText: "Показати в полі введення",
       addFile: "Завантажити файл",
       addIssueOrPr: "Додати issue або PR",
       addIssueOrPr_mr: "Додати issue або MR",
@@ -1456,6 +1501,7 @@ const ukBase = {
       sources: {
         claude: "Claude",
         chatgpt: "ChatGPT",
+        grok: "Grok",
         other: "Інший застосунок",
       },
       project: "Проєкт",
@@ -5171,7 +5217,7 @@ const ukBase = {
       providerUpdates: {
         title: "Оновлення CLI провайдерів",
         label: "Автоматично оновлювати CLI провайдерів",
-        hint: "Що 5 годин перевіряти й установлювати підтримувані Amble оновлення на цьому комп’ютері. Поточні сеанси та власні команди CLI не змінюються.",
+        hint: "Перевіряє після ввімкнення, потім кожні 5 годин. CLI, які ви встановили, переходять на новіші випуски провайдера, а копії Amble — на версії з вашої збірки Amble. Відкриті чати та власні команди не змінюються.",
         loading: "Завантаження налаштування оновлень цього комп’ютера…",
         saving: "Збереження…",
         offline: "Підключіться до цього комп’ютера, щоб змінити автоматичні оновлення.",
@@ -5781,7 +5827,7 @@ const ukBase = {
         description: "Читати обговорення задач і запитів на злиття GitHub за вашими посиланнями.",
         tokenLabel: "Особистий токен доступу",
         tokenHint:
-          "Використовуйте токен із точними дозволами для потрібних репозиторіїв, надавши лише читання Issues і Pull requests. Може знадобитися схвалення організації. Це з’єднання незалежне від входу через GitHub CLI.",
+          "Використовуйте токен із точними дозволами для потрібних репозиторіїв, надавши лише читання Issues і Pull requests. Щоб боти могли створювати issues і коментувати після вашого схвалення кожної дії, надайте для Issues читання та запис. Може знадобитися схвалення організації. Це з’єднання незалежне від входу через GitHub CLI.",
       },
       notion: {
         description: "Читати проєктні описи й довідкові сторінки Notion за вашими посиланнями.",
@@ -7228,6 +7274,7 @@ const ukBase = {
       html: "HTML",
       image: "Зображення",
       diagram: "Діаграма",
+      dashboard: "Дашборд",
     },
     showArchived: "Показувати архівні публікації",
     publishedLoadFailed: "Не вдалося завантажити опубліковані матеріали на {{computer}}.",
@@ -7238,8 +7285,16 @@ const ukBase = {
       "Старіших публікацій поза цим періодом: {{count}}. Виберіть «За весь час», щоб побачити їх.",
     publishedOpenFailed: "Не вдалося відкрити цей опублікований матеріал.",
     pageReload: "Перезавантажити",
+    download: "Завантажити",
+    downloadFailed: "Не вдалося завантажити.",
     pageReadOnly: "Лише читання",
     publishedNoReply: "Комп’ютер не відповів. Перевірте цей матеріал перед повторною спробою.",
+    comment: "Коментар",
+    commentHint: "Що змінити?",
+    commentSendTo: "Надіслати {{name}}",
+    commentSent: "Надіслано: {{name}}",
+    commentFailed: "Не надіслано: {{reason}}",
+    commentNoBot: "Тут ще немає Bot із чатом.",
   },
   designContext: {
     retry: "Повторити",
@@ -8034,7 +8089,7 @@ const ukMerged = mergeResources(
   mergeResources(
     mergeResources(
       mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps),
+      mergeResources(mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,

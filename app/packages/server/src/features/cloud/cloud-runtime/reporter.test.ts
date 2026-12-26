@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -9,6 +9,7 @@ import {
 } from "./index.js";
 import * as runtimeState from "./private-state.js";
 import type { CloudRuntimeCommand, CloudRuntimeHeartbeat } from "@getpaseo/protocol/cloud-runtime";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 const reporters: Array<{ close(): Promise<void> }> = [];
@@ -28,11 +29,11 @@ afterEach(async () => {
       !path.basename(directory).startsWith("amble-cloud-runtime-")
     )
       throw new Error("cleanup target denied");
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-"));
+  const directory = await createTempDir("amble-cloud-runtime-", { cleanup: "manual" });
   directories.push(directory);
   const configuration = {
     computerId: "computer",

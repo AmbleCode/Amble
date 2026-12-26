@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentPermissionRequest } from "../../../server/agent/agent-sdk-types.js";
@@ -20,6 +19,7 @@ import {
   type DecisionReceipt,
   type ReceiptStore,
 } from "./contracts.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const NOW = 1_800_000_000_000;
 function request(command = "git status", id = "pending"): AgentPermissionRequest {
@@ -241,13 +241,11 @@ describe("approval receipt analyzer", () => {
 describe("host receipts", () => {
   const directories: string[] = [];
   afterEach(async () => {
-    await Promise.all(
-      directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-    );
+    await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
   });
 
   it("persists only bounded redacted metadata and survives reopening", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-approvals-"));
+    const directory = await createTempDir("amble-approvals-", { cleanup: "manual" });
     directories.push(directory);
     const suggestions = createApprovalSuggestions({
       store: createApprovalReceiptStore(directory),
@@ -276,7 +274,7 @@ describe("host receipts", () => {
   });
 
   it("serializes concurrent writes without dropping receipts", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-approvals-"));
+    const directory = await createTempDir("amble-approvals-", { cleanup: "manual" });
     directories.push(directory);
     const suggestions = createApprovalSuggestions({
       store: createApprovalReceiptStore(directory),
@@ -298,7 +296,7 @@ describe("host receipts", () => {
   });
 
   it("fails closed on malformed or oversized history with sanitized diagnostics", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "amble-approvals-"));
+    const directory = await createTempDir("amble-approvals-", { cleanup: "manual" });
     directories.push(directory);
     const store = createApprovalReceiptStore(directory);
     for (const content of [

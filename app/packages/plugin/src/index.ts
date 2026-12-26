@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Shared SDK entry. Keep runtime-specific imports and re-exports on /client or /server.
 export type {
+  PluginFontSizes,
   PluginTheme,
   PluginWorkspaceSnapshot,
   PluginAgentSnapshot,

@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { MessageCircle, SquareTerminal } from "lucide-react-native";
+import MessageCircle from "lucide-react-native/icons/message-circle";
+import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   DropdownMenu,

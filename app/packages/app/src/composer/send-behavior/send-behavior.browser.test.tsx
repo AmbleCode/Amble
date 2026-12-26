@@ -27,8 +27,16 @@ vi.mock("react-i18next", async () => {
   ]);
   return { useTranslation: () => ({ t: (key: string) => labels[key] ?? key }) };
 });
-// The shared lucide-react-native stub renders nothing; lucide-react draws the same icons as DOM svg.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
+// These checks measure the drawn glyph and its stroke, which the shared stub does not have.
+vi.mock("lucide-react-native/icons/compass", async () => ({
+  default: (await import("lucide-react")).Compass,
+}));
+vi.mock("lucide-react-native/icons/list-plus", async () => ({
+  default: (await import("lucide-react")).ListPlus,
+}));
+vi.mock("lucide-react-native/icons/octagon-x", async () => ({
+  default: (await import("lucide-react")).OctagonX,
+}));
 vi.mock("react-native-svg", () => ({
   default: (props: object) => createElement("svg", props),
   Svg: (props: object) => createElement("svg", props),

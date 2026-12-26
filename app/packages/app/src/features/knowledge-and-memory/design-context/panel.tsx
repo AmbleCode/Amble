@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { CheckSquare, Ellipsis, FileText, FolderOpen, Link2, Square } from "lucide-react-native";
+import CheckSquare from "lucide-react-native/icons/square-check-big";
+import Ellipsis from "lucide-react-native/icons/ellipsis";
+import FileText from "lucide-react-native/icons/file-text";
+import FolderOpen from "lucide-react-native/icons/folder-open";
+import Link2 from "lucide-react-native/icons/link-2";
+import Square from "lucide-react-native/icons/square";
 import type { Theme } from "@/styles/theme";
 import { Button } from "@/components/ui/button";
 import { SettingsCard } from "@/components/settings";

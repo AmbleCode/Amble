@@ -1,5 +1,5 @@
 import React, { act, useCallback, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { View } from "react-native";
@@ -65,7 +65,7 @@ test("a compact picker reopens after its retained panel hides an open sheet", as
   const container = document.createElement("div");
   container.style.cssText = "height:844px;width:390px;display:flex";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (active: boolean) =>
     act(() =>
       root.render(

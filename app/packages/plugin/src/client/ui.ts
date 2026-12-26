@@ -20,6 +20,7 @@ import type {
   TextProps,
 } from "react-native";
 import type { PluginIconProps } from "../icons.js";
+import type { ProjectRef } from "../refs.js";
 import type { PluginIcon, PluginProviderIconProps } from "./contracts.js";
 
 export interface ModalProps {
@@ -63,6 +64,18 @@ export type IconProps = Partial<PluginIconProps> &
 export declare const Icon: ComponentType<IconProps>;
 /** Renders Amble's icon for a built-in, catalog, or plugin-provided agent provider. */
 export declare const ProviderIcon: ComponentType<PluginProviderIconProps>;
+
+export interface ProjectIconProps {
+  project: ProjectRef;
+  /** Width and height in px. Defaults to 16. */
+  size?: number;
+  /** Fallback name for the lettered placeholder. Defaults to the project's name. */
+  displayName?: string;
+  testID?: string;
+}
+
+/** Renders Amble's icon for a project, falling back to a colored initial square. */
+export declare const ProjectIcon: ComponentType<ProjectIconProps>;
 export declare const Modal: ModalComponent;
 export declare function useToast(): ToastApi;
 export interface StreamedTextProps extends Omit<TextProps, "children"> {
@@ -71,6 +84,16 @@ export interface StreamedTextProps extends Omit<TextProps, "children"> {
 }
 /** Plain assistant text with host-owned streaming pacing and typography. */
 export declare const StreamedText: ComponentType<StreamedTextProps>;
+
+export interface ShortcutProps {
+  /** The id of an action this plugin added. */
+  action: string;
+}
+/**
+ * The keys that run `action` on this device, with the user's changes, drawn as Amble draws its own
+ * shortcut badges. Renders nothing when the action has no keys or no hardware keyboard is present.
+ */
+export declare const Shortcut: ComponentType<ShortcutProps>;
 
 export type { PluginIconProps } from "../icons.js";
 export type { PluginProviderIconProps } from "./contracts.js";
@@ -174,6 +197,30 @@ export interface SidebarRowProps {
 }
 /** A sidebar navigation row. Render it from a sidebar item's `Component`. */
 export declare const SidebarRow: ComponentType<SidebarRowProps>;
+export type SidebarFooterIconBadgeTone = "default" | "accent" | "warning" | "danger";
+
+export interface SidebarFooterIconBadge {
+  text: string;
+  tone?: SidebarFooterIconBadgeTone;
+  /** Spoken label appended to the button accessibility label. Defaults to `text`. */
+  accessibilityLabel?: string;
+}
+
+export interface SidebarFooterIconProps {
+  /** A Lucide icon name, inline SVG, or a component. */
+  icon: PluginIcon;
+  /** Tooltip, accessibility label, and overflow menu label. Defaults to the registered title. */
+  label?: string;
+  active?: boolean;
+  badge?: SidebarFooterIconBadge;
+  onPress(): void;
+}
+/**
+ * Action control for an `addSidebarFooterIcon` contribution.
+ * Renders as an icon button inline in the bottom strip and as a menu row
+ * when moved into the overflow menu or compact phone More sheet.
+ */
+export declare const SidebarFooterIcon: ComponentType<SidebarFooterIconProps>;
 /** A line between groups of rows. Render it from a sidebar item's `Component`. */
 export declare const SidebarSeparator: ComponentType;
 
@@ -303,6 +350,31 @@ export interface MarkdownProps {
 
 /** Renders Markdown using Amble’s theme, selection, and link behavior. */
 export declare const Markdown: ComponentType<MarkdownProps>;
+
+export interface AgentChatComposer {
+  /**
+   * `"all"` (default): the agent tab's composer. `"none"`: a text box and Send; everything typed,
+   * slash commands included, goes to the agent as written.
+   */
+  controls?: "all" | "none";
+  /** Replaces the default placeholder. */
+  placeholder?: string;
+}
+
+export interface AgentChatProps {
+  agentId: string;
+  /** The agent's host ID. Defaults to the current plugin installation's host. */
+  hostId?: string;
+  /** The agent tab's composer when omitted. `false` shows the conversation without a composer. */
+  composer?: false | AgentChatComposer;
+  testID?: string;
+}
+
+/**
+ * An agent's conversation as its tab shows it, with a composer, and without the tab's chrome.
+ * Fills its parent. Undefined in apps older than this API.
+ */
+export declare const AgentChat: ComponentType<AgentChatProps>;
 
 export interface ComposerControlProps {
   /** The control's label and tooltip. */

@@ -268,9 +268,9 @@ export function RepositoryWorktrees({
       router.push(
         buildNewWorkspaceRoute({
           serverId,
-          projectId: workspace.projectId,
-          sourceDirectory: workspace.projectRootPath,
-          displayName: workspace.projectDisplayName,
+          projectId: workspace.projectId ?? undefined,
+          sourceDirectory: workspace.projectRootPath ?? workspace.workspaceDirectory,
+          displayName: workspace.projectDisplayName ?? undefined,
         }) as Href,
       ),
     [router, serverId, workspace],

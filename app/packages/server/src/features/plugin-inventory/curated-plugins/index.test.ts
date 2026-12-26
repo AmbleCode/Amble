@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isPermissiveLicense } from "../../../server/plugins/managed-source/license.js";
 import { curatedPluginListings, getCuratedPlugin, getCuratedRelease } from "./index.js";
@@ -11,6 +12,19 @@ describe("curated plugins", () => {
     for (const plugin of listings) {
       expect(plugin.id.startsWith("amble/")).toBe(true);
       expect(isPermissiveLicense(plugin.license)).toBe(true);
+    }
+  });
+
+  it("shows each plugin's current icon", () => {
+    const addons: Array<{ id: string; directory: string }> = JSON.parse(
+      readFileSync(new URL("./built-addons.json", import.meta.url), "utf8"),
+    );
+    for (const plugin of listings) {
+      const addon = addons.find((entry) => `amble/${entry.id}` === plugin.id);
+      const png = readFileSync(
+        new URL(`../../../../../../${addon?.directory}/assets/icon.png`, import.meta.url),
+      );
+      expect(plugin.icon).toBe(`data:image/png;base64,${png.toString("base64")}`);
     }
   });
 

@@ -216,3 +216,22 @@ describe("unreadable commands", () => {
     expect(classifyCommand(command).complete).toBe(false);
   });
 });
+
+describe("repeated find -exec", () => {
+  it.each([
+    ["no terminator", ""],
+    ["one shared terminator", " ;"],
+  ])("finishes quickly with %s and still reads the innermost command", (_name, end) => {
+    const command = `${"find -exec ".repeat(22)}rm -rf /${end}`;
+    const started = performance.now();
+    expect(tier(command)).toBe("hardline");
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  it("finishes quickly for a very long chain", () => {
+    const command = `${"find -exec ".repeat(1500)}rm -rf /`;
+    const started = performance.now();
+    expect(tier(command)).toBe("hardline");
+    expect(performance.now() - started).toBeLessThan(4000);
+  });
+});

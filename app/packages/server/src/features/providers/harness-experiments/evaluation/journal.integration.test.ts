@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { createEvaluationJournal, readEvaluationRecovery } from "./journal.js";
@@ -7,9 +6,10 @@ import { runHarnessComparison } from "./runner.js";
 import { restoreCheckpoint } from "./recovery.js";
 import { createManagedEvaluationAdapter } from "./managed-adapter.js";
 import type { BenchmarkTask, EvaluationAdapter, RepositoryBenchmark } from "./types.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 test("real runner commits admissions before the port, checkpoints and resumes without replay", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "amble-journal-integration-"));
+  const directory = createTempDirSync("amble-journal-integration-", { cleanup: "manual" });
   const freezeId = "d".repeat(64);
   const tasks: BenchmarkTask[] = ["auth/a", "auth/b", "config/a", "config/b"].map((id) => ({
     id,
@@ -91,12 +91,12 @@ test("real runner commits admissions before the port, checkpoints and resumes wi
     expect(resumed.totals.modelCalls).toBe(first.totals.modelCalls);
   } finally {
     journal.close();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });
 
 test("a real managed session cannot dispatch completion when admission fsync fails", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "amble-managed-journal-denial-"));
+  const directory = createTempDirSync("amble-managed-journal-denial-", { cleanup: "manual" });
   let flushes = 0;
   const journal = createEvaluationJournal(join(directory, "calls.jsonl"), "e".repeat(64), {
     sync: () => {
@@ -143,6 +143,6 @@ test("a real managed session cannot dispatch completion when admission fsync fai
     expect(report.accountingComplete).toBe(false);
   } finally {
     journal.close();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 });

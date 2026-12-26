@@ -1,9 +1,7 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserToolsExecuteInput } from "../../../../server/browser-tools/broker.js";
 import { createBotsLiveBrowserWiring } from "./wiring.js";
+import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const frame = (browserId: string) => ({
   requestId: "r",
@@ -60,7 +58,7 @@ function fakeBroker() {
 
 function wiringFor(broker: unknown) {
   return createBotsLiveBrowserWiring({
-    paseoHome: mkdtempSync(path.join(tmpdir(), "live-target-")),
+    paseoHome: createTempDirSync("live-target-", { cleanup: "manual" }),
     broker: broker as never,
     audit: { startRun: vi.fn() },
     turnId: () => "turn-1",

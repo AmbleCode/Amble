@@ -1,17 +1,17 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { compilePlugin } from "../compiler.js";
 import { resolveEntryPaths } from "../entries.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function pluginDirectory(files: Record<string, string>): Promise<string> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-packaged-plugin-"));
+  const root = await createTempDir("paseo-packaged-plugin-", { cleanup: "manual" });
   roots.push(root);
   for (const [name, contents] of Object.entries(files)) {
     const file = path.join(root, name);

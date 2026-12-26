@@ -1,8 +1,8 @@
 import { expect, test, vi } from "vitest";
 import path from "node:path";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { createProviderInstallationHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function fixture() {
   let providers: Record<string, unknown> = { codex: { enabled: true, env: { EXISTING: "kept" } } };
@@ -65,7 +65,7 @@ test("custom commands remain authoritative and never enter managed activation", 
 
 test("inspection distinguishes managed and custom commands without exposing version output", async () => {
   const f = fixture();
-  const destination = await mkdtemp(path.join(tmpdir(), "provider-tools-"));
+  const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
   const root = path.join(destination, "codex-abcdef");
   await mkdir(root);
   const command = path.join(root, "node");
@@ -89,12 +89,12 @@ test("inspection distinguishes managed and custom commands without exposing vers
   expect(await host.inspect?.("codex")).toEqual({ installedVersion: null, source: "custom" });
   await expect(host.configuration("codex")).rejects.toThrow("PROVIDER_INSTALL_CUSTOM_COMMAND");
   expect(runVersion).toHaveBeenCalledOnce();
-  await rm(destination, { recursive: true, force: true });
+  await removeTempDir(destination);
 });
 
 test("a pre-marker managed CLI is recognized only with its exact locked package bin and runtime", async () => {
   const f = fixture();
-  const destination = await mkdtemp(path.join(tmpdir(), "provider-tools-"));
+  const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
   const root = path.join(destination, "codex-abcdef");
   const runtime = path.join(
     root,
@@ -129,7 +129,7 @@ test("a pre-marker managed CLI is recognized only with its exact locked package 
   expect(await host.inspect?.("codex")).toEqual({ installedVersion: "0.100.0", source: "managed" });
   f.set({ codex: { command: [runtime, path.join(root, "other.js")] } });
   expect(await host.inspect?.("codex")).toEqual({ installedVersion: null, source: "custom" });
-  await rm(destination, { recursive: true, force: true });
+  await removeTempDir(destination);
 });
 
 test("an inspection whose PATH search never finishes still answers within its deadline", async () => {
@@ -159,7 +159,7 @@ test.each([
 ])(
   "pre-receipt Pi %s remains updateable only with the exact locked identity, runtime and bin",
   async (packageName, version, entry) => {
-    const destination = await mkdtemp(path.join(tmpdir(), "provider-tools-"));
+    const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
     try {
       const root = path.join(destination, "pi-abcdef");
       const tools = path.join(root, ".lyre", "tools");
@@ -211,7 +211,7 @@ test.each([
       await expect(host.configuration("pi")).rejects.toThrow("PROVIDER_INSTALL_CUSTOM_COMMAND");
       expect(probe).toHaveBeenCalledOnce();
     } finally {
-      await rm(destination, { recursive: true, force: true });
+      await removeTempDir(destination);
     }
   },
 );
@@ -229,7 +229,7 @@ test.each([
 ] as const)(
   "OMP %s reports revision only after exact managed-install recognition",
   async (_label, revision, expectedRevision) => {
-    const destination = await mkdtemp(path.join(tmpdir(), "provider-tools-"));
+    const destination = await createTempDir("provider-tools-", { cleanup: "manual" });
     try {
       const root = path.join(destination, "omp-abcdef");
       const tools = path.join(root, ".lyre/tools");
@@ -303,7 +303,7 @@ test.each([
       await expect(host.configuration("omp")).rejects.toThrow("PROVIDER_INSTALL_CUSTOM_COMMAND");
       expect(probe).toHaveBeenCalledTimes(revision === 1 ? 2 : 1);
     } finally {
-      await rm(destination, { recursive: true, force: true });
+      await removeTempDir(destination);
     }
   },
 );

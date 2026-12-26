@@ -1,9 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DesktopSettingsStore } from "./desktop-settings.js";
 
+export interface DesktopCommandContext {
+  senderWebContentsId?: number;
+  /** The calling page, for commands that answer or authorize that page. */
+  sender?: Electron.WebContents;
+}
+
 export type DesktopCommandHandler = (
   args?: Record<string, unknown>,
-  event?: Electron.IpcMainInvokeEvent,
+  context?: DesktopCommandContext,
 ) => unknown;
 
 export function createDesktopSettingsCommandHandlers({

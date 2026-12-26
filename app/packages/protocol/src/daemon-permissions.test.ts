@@ -27,6 +27,7 @@ test("permission membership and ordering retain the established policy", () => {
     "deploy.manage",
     "deploy.admin",
     "permissions.manage",
+    "desktop.control",
   ]);
   for (const permission of permissions.DAEMON_PERMISSIONS) {
     expect(permissions.DaemonPermissionSchema.parse(permission)).toBe(permission);

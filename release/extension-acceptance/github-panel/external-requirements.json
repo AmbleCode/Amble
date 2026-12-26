@@ -1,15 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "3d2751171858a2cfdd110433d20b15e13b9516dfe23ae002bc2f3c693a854238",
-  "kind": "owner-approval",
-  "statedBy": "Jonathan Bakhit",
-  "recordedOn": "2026-12-06",
-  "statement": "all of them are fine to release",
-  "ownerReportedTrying": "none of the external parts",
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "kind": "test-record",
+  "statedBy": "Claude (testing agent)",
+  "recordedOn": "2026-12-22",
+  "ownerStatement": null,
   "notLookedAt": [
-    "the GitHub panel with a signed-in GitHub account"
-  ],
-  "note": "The owner approved release and did not report trying the external part of this product. Nothing further is recorded."
+    "A signed-in GitHub account: pull requests, checks, push, fetch",
+    "Mac, Linux, phone app"
+  ]
 }

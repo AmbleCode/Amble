@@ -1,16 +1,16 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { checkProviderInstallation } from "./installation.js";
 import { execCommand } from "../../../utils/spawn.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 vi.mock("../../../utils/spawn.js", () => ({ execCommand: vi.fn(), spawnProcess: vi.fn() }));
 
 const roots: string[] = [];
 afterEach(async () => {
   vi.clearAllMocks();
-  for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 
 test("setup discovers a configured launcher without executing it or its arguments", async () => {
@@ -23,7 +23,7 @@ test("setup discovers a configured launcher without executing it or its argument
 });
 
 test("setup reports a definitely missing configured launcher without executing a lookup command", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-setup-discovery-"));
+  const root = await createTempDir("amble-setup-discovery-", { cleanup: "manual" });
   roots.push(root);
   expect(
     await checkProviderInstallation("opencode", {
@@ -34,7 +34,7 @@ test("setup reports a definitely missing configured launcher without executing a
 });
 
 test("setup uses the configured PATH for default launcher discovery", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-setup-discovery-"));
+  const root = await createTempDir("amble-setup-discovery-", { cleanup: "manual" });
   roots.push(root);
   const name = "amble-setup-test-launcher";
   const file = path.join(root, process.platform === "win32" ? `${name}.cmd` : name);

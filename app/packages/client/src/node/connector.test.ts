@@ -36,6 +36,14 @@ test("connector retains per-attempt headers and WebSocket subprotocols", async (
   expect(request.headers.authorization).toBe("Bearer example");
   expect(socket.protocol).toBe("paseo-test");
 });
+test("connector reports a loopback daemon connection as local", async () => {
+  const server = await endpoint();
+  const connected = once(server.wss, "connection");
+  const transport = createHostTransportFactory(server.url)({ url: server.url });
+  cleanup.push(async () => transport.close());
+  await connected;
+  expect(transport.local).toBe(true);
+});
 test("a slow consumer cannot exceed the shared byte budget and close releases reserved bytes", async () => {
   const server = await endpoint();
   const budget = new HostTransportBudget(4 * 1024 * 1024);
@@ -383,4 +391,26 @@ test("a connect that fails synchronously from a timer reports an error and close
   });
   await closed;
   expect(errors).toHaveLength(1);
+});
+
+test("dials IPC directly even when the path contains spaces", async () => {
+  const path =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\paseo-test-${process.pid}`
+      : `/tmp/paseo test-${process.pid}.sock`;
+  const server = createServer();
+  const wss = new WebSocketServer({ server, path: "/ws" });
+  server.listen(path);
+  await once(server, "listening");
+  const connected = once(wss, "connection");
+  const transport = createHostTransportFactory(path)({ url: "ws://host-connector/ws" });
+  cleanup.push(async () => {
+    transport.close();
+    for (const socket of wss.clients) socket.terminate();
+    wss.close();
+    server.close();
+  });
+  const [, request] = await connected;
+  expect(request.headers.authorization).toBeUndefined();
+  expect(request.socket.remoteAddress).toBeUndefined();
 });

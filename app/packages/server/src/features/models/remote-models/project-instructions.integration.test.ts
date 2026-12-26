@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -9,9 +8,10 @@ import {
   RemoteAgentClient,
   type RemoteAgentCompletionRequest,
 } from "../../../server/agent/providers/remote/index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("the existing project Design.md path reaches remote inference without granting authority", async () => {
-  const root = await mkdtemp(join(tmpdir(), "amble-remote-design-"));
+  const root = await createTempDir("amble-remote-design-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, ".agents"), logger);
   const complete = vi.fn(async (_request: RemoteAgentCompletionRequest) => ({
@@ -78,6 +78,6 @@ test("the existing project Design.md path reaches remote inference without grant
   } finally {
     await manager.flush();
     await storage.flush();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

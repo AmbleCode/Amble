@@ -1,5 +1,5 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -10,6 +10,7 @@ import { OpenCodeAgentClient } from "../agent/providers/opencode-agent.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const SLOW_PLUGIN_MS = 20_000;
 
@@ -25,7 +26,7 @@ describe("daemon E2E (real opencode) - slow plugin readiness", () => {
   });
 
   test("a fresh dedicated generation starts while a global plugin initializes slowly", async () => {
-    const root = mkdtempSync(path.join(tmpdir(), "paseo-opencode-slow-plugin-"));
+    const root = createTempDirSync("paseo-opencode-slow-plugin-", { cleanup: "manual" });
     const cwd = path.join(root, "worktree");
     const configHome = path.join(root, "config");
     const dataHome = path.join(root, "data");
@@ -81,7 +82,7 @@ describe("daemon E2E (real opencode) - slow plugin readiness", () => {
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   }, 120_000);
 });

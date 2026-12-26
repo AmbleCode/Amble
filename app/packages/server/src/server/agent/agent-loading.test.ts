@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 
@@ -19,9 +18,10 @@ import type {
 } from "./agent-sdk-types.js";
 import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createDaemonTestContext } from "../test-utils/daemon-test-context.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("loads archived records for history and active records with the interactive default", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "agent-loading-purpose-"));
+  const root = await createTempDir("agent-loading-purpose-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
   const baseClient = createTestAgentClient("pi");
@@ -90,12 +90,12 @@ test("loads archived records for history and active records with the interactive
     ]);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("resuming a stored agent keeps its unread flag and its last-activity time", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "agent-loading-resume-"));
+  const root = await createTempDir("agent-loading-resume-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
   const manager = new AgentManager({
@@ -150,12 +150,12 @@ test("resuming a stored agent keeps its unread flag and its last-activity time",
     await manager.closeAgent(agentId).catch(() => undefined);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("reopening an agent with no resumable session keeps a metadata write that overlaps it", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "agent-loading-handleless-metadata-"));
+  const root = await createTempDir("agent-loading-handleless-metadata-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
   const base = createTestAgentClients().codex!;
@@ -234,12 +234,12 @@ test("reopening an agent with no resumable session keeps a metadata write that o
     await manager.closeAgent(agentId).catch(() => undefined);
     await manager.flush().catch(() => undefined);
     await storage.flush().catch(() => undefined);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("reads stored history without starting or requiring the provider, and imports history that is not stored", async () => {
-  const root = await mkdtemp(path.join(tmpdir(), "agent-loading-history-"));
+  const root = await createTempDir("agent-loading-history-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(path.join(root, "agents"), logger);
   const baseClient = createTestAgentClients().codex;
@@ -337,14 +337,14 @@ test("reads stored history without starting or requiring the provider, and impor
       await manager.flush().catch(() => undefined);
     }
     await storage.flush().catch(() => undefined);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test.each([false, true])(
   "loads history after its working directory is removed (archived: %s)",
   async (archived) => {
-    const root = await mkdtemp(path.join(tmpdir(), "agent-loading-missing-cwd-"));
+    const root = await createTempDir("agent-loading-missing-cwd-", { cleanup: "manual" });
     const worktree = path.join(root, "managed-worktree");
     await mkdir(worktree, { recursive: true });
     const logger = createTestLogger();
@@ -375,7 +375,7 @@ test.each([false, true])(
 
       // Archiving the workspace removes the worktree it owned. The agent's history is
       // persisted and reading it must not depend on that directory still being there.
-      await rm(worktree, { recursive: true, force: true });
+      await removeTempDir(worktree);
 
       const loaded = await ensureAgentLoaded(agentId, {
         agentManager: manager,
@@ -398,14 +398,14 @@ test.each([false, true])(
       await manager.closeAgent(agentId).catch(() => undefined);
       await manager.flush().catch(() => undefined);
       await storage.flush().catch(() => undefined);
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
 
 test("timeline requests read unarchived stored history with a deleted cwd", async () => {
   const ctx = await createDaemonTestContext();
-  const cwd = await mkdtemp(path.join(tmpdir(), "timeline-deleted-cwd-"));
+  const cwd = await createTempDir("timeline-deleted-cwd-", { cleanup: "manual" });
   try {
     const agent = await ctx.client.createAgent({ provider: "codex", cwd });
     await ctx.client.sendMessage(agent.id, "remember this conversation");
@@ -413,7 +413,7 @@ test("timeline requests read unarchived stored history with a deleted cwd", asyn
     const before = await ctx.client.fetchAgentTimeline(agent.id);
     await ctx.daemon.daemon.agentManager.closeAgent(agent.id);
     await ctx.daemon.daemon.agentManager.flush();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
     const after = await ctx.client.fetchAgentTimeline(agent.id);
     expect(after.entries).toEqual(before.entries);
     expect(after.entries.length).toBeGreaterThan(0);
@@ -428,9 +428,79 @@ test("timeline requests read unarchived stored history with a deleted cwd", asyn
     expect((await ctx.client.waitForFinish(agent.id, 15000)).status).toBe("idle");
   } finally {
     await ctx.cleanup();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30000);
+
+test.each([
+  {
+    name: "with a provider session",
+    persistence: { provider: "codex", sessionId: "legacy-session" },
+  },
+  { name: "without a provider session", persistence: null },
+] satisfies Array<{ name: string; persistence: AgentPersistenceHandle | null }>)(
+  "reading a closed agent $name before timeline migration does not broadcast a busy status",
+  async ({ persistence }) => {
+    const root = await createTempDir("timeline-legacy-status-", { cleanup: "manual" });
+    const agentId = "00000000-0000-4000-8000-000000000602";
+    const now = new Date().toISOString();
+    try {
+      const storage = new AgentStorage(path.join(root, ".paseo", "agents"), createTestLogger());
+      await storage.upsert({
+        id: agentId,
+        provider: "codex",
+        cwd: root,
+        createdAt: now,
+        updatedAt: now,
+        labels: {},
+        lastStatus: "closed",
+        archivedAt: null,
+        persistence,
+      });
+      await storage.flush();
+      const ctx = await createDaemonTestContext({
+        paseoHomeRoot: root,
+        agentClients: createTestAgentClients({
+          historyEvents: [
+            {
+              type: "timeline",
+              provider: "codex",
+              item: { type: "user_message", text: "saved question" },
+            },
+          ],
+        }),
+      });
+      try {
+        const statuses = new Set<string>();
+        const stop = ctx.client.on("agent_update", (message) => {
+          if (message.payload.kind === "upsert" && message.payload.agent.id === agentId) {
+            statuses.add(message.payload.agent.status);
+          }
+        });
+        try {
+          const page = await ctx.client.fetchAgentTimeline(agentId, {
+            direction: "tail",
+            limit: 50,
+          });
+          await ctx.client.fetchAgents();
+          expect(page.entries.map(({ item }) => item)).toEqual(
+            persistence
+              ? [expect.objectContaining({ type: "user_message", text: "saved question" })]
+              : [],
+          );
+          expect([...statuses]).toEqual(["idle"]);
+        } finally {
+          stop();
+        }
+      } finally {
+        await ctx.cleanup();
+      }
+    } finally {
+      await removeTempDir(root);
+    }
+  },
+  30000,
+);
 
 test("timeline reads of stored history leave the provider closed until a prompt resumes it interactively", async () => {
   const clients = createTestAgentClients();
@@ -448,7 +518,7 @@ test("timeline reads of stored history leave the provider closed until a prompt 
     isAvailable: () => base.isAvailable(),
   };
   const ctx = await createDaemonTestContext({ agentClients: { codex: client } });
-  const cwd = await mkdtemp(path.join(tmpdir(), "timeline-interactive-"));
+  const cwd = await createTempDir("timeline-interactive-", { cleanup: "manual" });
   try {
     const agent = await ctx.client.createAgent({ provider: "codex", cwd });
     await ctx.daemon.daemon.agentManager.closeAgent(agent.id);
@@ -460,7 +530,7 @@ test("timeline reads of stored history leave the provider closed until a prompt 
     const timeline = await ctx.client.fetchAgentTimeline(agent.id);
     expect(timeline.entries.length).toBeGreaterThan(0);
     await ctx.daemon.daemon.agentManager.closeAgent(agent.id);
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
     await ctx.client.fetchAgentTimeline(agent.id);
     await mkdir(cwd);
     const manager = ctx.daemon.daemon.agentManager;
@@ -473,7 +543,7 @@ test("timeline reads of stored history leave the provider closed until a prompt 
     expect(purposes).toEqual([{ purpose: "interactive" }, { purpose: "interactive" }]);
   } finally {
     await ctx.cleanup();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 30000);
 
@@ -483,7 +553,7 @@ test.each(["mode", "thinking", "rewind"])(
     const { OmpAgentClient } = await import("./providers/omp/agent.js");
     const { FakeOmp } = await import("./providers/omp/test-utils/fake-omp.js");
     const { sendPreparedPromptToAgent } = await import("./agent-prompt.js");
-    const root = await mkdtemp(path.join(tmpdir(), "history-mode-"));
+    const root = await createTempDir("history-mode-", { cleanup: "manual" });
     const cwd = path.join(root, "removed-worktree");
     const sessionFile = path.join(root, "session.jsonl");
     await writeFile(
@@ -586,7 +656,7 @@ test.each(["mode", "thinking", "rewind"])(
       await manager.closeAgent(agentId).catch(() => undefined);
       await manager.flush();
       await storage.flush();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   30000,

@@ -1,4 +1,5 @@
-import { act } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -12,6 +13,14 @@ const fixture = vi.hoisted(() => ({
   supported: true,
 }));
 
+// The voice microphone has its own tests; it needs the app's settings and query providers.
+// The elevated-input setting asks which daemon is local; these screens have no query client.
+vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/features/remote-desktop/agent-voice", () => ({
+  AgentVoiceOverlay: () => null,
+  AgentVoiceSettingRow: () => null,
+  useViewerAgentContext: () => null,
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -26,6 +35,12 @@ vi.mock("@/features/host-presence/update-notices/standing", async (importOrigina
   // A computer that answered without the feature is outdated; one that is offline is not.
   useHostOutdatedFor: () => fixture.connected && !fixture.supported,
 }));
+
+// The card asks whether this computer is the local one, which reads through the app's queries.
+const queries = new QueryClient();
+function inApp(node: ReactElement) {
+  return <QueryClientProvider client={queries}>{node}</QueryClientProvider>;
+}
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -46,7 +61,7 @@ test("native screen leads and no external gateway setup is offered", async () =>
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
-  await act(async () => root!.render(<DesktopSettings serverId="host-1" />));
+  await act(async () => root!.render(inApp(<DesktopSettings serverId="host-1" />)));
 
   await expect.element(page.getByText("Remote Desktop", { exact: true })).toBeVisible();
   await expect
@@ -70,7 +85,7 @@ test("readiness covers permission, missing source, offline, and older host state
     fixture.client.getDesktopStatus.mockResolvedValueOnce({
       availability: { available: false, protocol: null, reason },
     });
-    await act(async () => root!.render(<DesktopSettings key={reason} serverId="host-1" />));
+    await act(async () => root!.render(inApp(<DesktopSettings key={reason} serverId="host-1" />)));
     await expect.element(page.getByText(message, { exact: false })).toBeVisible();
   }
   for (const [nativeHostState, message] of [
@@ -81,7 +96,7 @@ test("readiness covers permission, missing source, offline, and older host state
       availability: { available: false, protocol: null, reason: "not-configured", nativeHostState },
     });
     await act(async () =>
-      root!.render(<DesktopSettings key={nativeHostState} serverId="host-1" />),
+      root!.render(inApp(<DesktopSettings key={nativeHostState} serverId="host-1" />)),
     );
     await expect.element(page.getByText(message, { exact: false })).toBeVisible();
   }
@@ -98,18 +113,20 @@ test("readiness covers permission, missing source, offline, and older host state
       },
     },
   });
-  await act(async () => root!.render(<DesktopSettings key="permission" serverId="host-1" />));
+  await act(async () =>
+    root!.render(inApp(<DesktopSettings key="permission" serverId="host-1" />)),
+  );
   await expect
     .element(page.getByText("Screen Recording permission is needed", { exact: false }))
     .toBeVisible();
   fixture.supported = false;
-  await act(async () => root!.render(<DesktopSettings key="older" serverId="host-1" />));
+  await act(async () => root!.render(inApp(<DesktopSettings key="older" serverId="host-1" />)));
   await expect
     .element(page.getByText("This computer uses an older version", { exact: false }))
     .toBeVisible();
   fixture.supported = true;
   fixture.connected = false;
-  await act(async () => root!.render(<DesktopSettings key="offline" serverId="host-1" />));
+  await act(async () => root!.render(inApp(<DesktopSettings key="offline" serverId="host-1" />)));
   await expect
     .element(page.getByText("Connect to this computer to check its screen."))
     .toBeVisible();

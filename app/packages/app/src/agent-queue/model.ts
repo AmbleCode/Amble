@@ -14,6 +14,14 @@ import {
   optimisticRemoveAgentQueueItem,
 } from "./overlays";
 
+/** Thrown before a queue command is sent: nothing reached the host. */
+export class AgentQueueHostDisconnectedError extends Error {
+  constructor() {
+    super("Host disconnected");
+    this.name = "AgentQueueHostDisconnectedError";
+  }
+}
+
 type AgentQueueClient = SyncClient &
   Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem" | "moveAgentQueueItem">;
 
@@ -80,7 +88,7 @@ export function createAgentQueueModel({
 
   const connected = (): AgentQueueClient => {
     const client = host.getClient();
-    if (!client?.getLastServerInfoMessage()) throw new Error("Host disconnected");
+    if (!client?.getLastServerInfoMessage()) throw new AgentQueueHostDisconnectedError();
     return client;
   };
 
@@ -161,8 +169,14 @@ export function createAgentQueueModel({
         const overlay = optimisticPromoteAgentQueueItem(client, agentId, messageId);
         try {
           const result = await client.promoteAgentQueueItem(agentId, messageId, activeTurnBehavior);
-          if (result.promoted) overlay.commit();
-          else overlay.rollback();
+          // COMPAT(agentQueuePromoteDispatchedIds): added in v0.20.2, remove after 2027-06-01.
+          // Older hosts answer `promote` without `dispatchedIds` before flushing the queue, so keep
+          // the dispatching overlay until the follow-up queue update arrives.
+          if (result.promoted && result.dispatchedIds === undefined) {
+            overlay.commit();
+          } else {
+            overlay.rollback();
+          }
           return result;
         } catch (error) {
           overlay.rollback();

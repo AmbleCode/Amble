@@ -1,12 +1,13 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createDaemonTestContext, type DaemonTestContext } from "../../test-utils/index.js";
 import { getFullAccessConfig } from "../../daemon-e2e/agent-configs.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function tmpDir(prefix: string): string {
-  return mkdtempSync(path.join(tmpdir(), prefix));
+  return createTempDirSync(prefix, { cleanup: "manual" });
 }
 
 describe("codex agent commands E2E", () => {
@@ -88,7 +89,7 @@ describe("codex agent commands E2E", () => {
     } else {
       process.env.CODEX_HOME = prevCodexHome;
     }
-    rmSync(codexHome, { recursive: true, force: true });
+    removeTempDirSync(codexHome);
   }, 30_000);
 
   test("executes a custom prompt via normal sendMessage path (prompts:*)", async () => {
@@ -156,7 +157,7 @@ describe("codex agent commands E2E", () => {
       } else {
         process.env.CODEX_HOME = prevCodexHome;
       }
-      rmSync(codexHome, { recursive: true, force: true });
+      removeTempDirSync(codexHome);
     }
   }, 30_000);
 

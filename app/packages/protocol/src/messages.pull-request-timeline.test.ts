@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 import {
@@ -89,6 +90,25 @@ describe("pull request timeline message schemas", () => {
             reviewState: "commented",
           },
         ],
+        truncated: false,
+        error: null,
+        requestId: "",
+        githubFeaturesEnabled: true,
+      },
+    });
+  });
+
+  test("fills the whole default payload when a response has none", () => {
+    const parsed = PullRequestTimelineResponseSchema.parse({
+      type: "pull_request_timeline_response",
+    });
+
+    expect(parsed).toEqual({
+      type: "pull_request_timeline_response",
+      payload: {
+        cwd: "",
+        prNumber: null,
+        items: [],
         truncated: false,
         error: null,
         requestId: "",

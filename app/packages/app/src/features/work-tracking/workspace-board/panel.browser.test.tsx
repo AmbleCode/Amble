@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -191,7 +191,7 @@ it("catalog Add intent focuses the retained status draft without creating a colu
   f.model.setColumnDraft("__new__", "Keep this column draft");
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const props = {
     model: f.model,
     computerName: "Computer",
@@ -225,7 +225,7 @@ it("operates the board with keyboard/touch controls, retains a draft and opens t
   const container = document.createElement("div");
   container.style.width = "1180px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -298,7 +298,7 @@ it("keeps the compact board readable and its move controls reachable", async () 
   const container = document.createElement("div");
   container.style.width = "390px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -336,7 +336,7 @@ it("adds a host-backed local task before any workspace and preserves a closed dr
   await f.model.load("project");
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const props = {
     model: f.model,
     computerName: "Development computer",

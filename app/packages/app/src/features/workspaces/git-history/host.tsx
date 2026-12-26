@@ -1,18 +1,16 @@
 /** What the Git history panel needs from Amble: the host's Git operations and icons. */
-import {
-  ArrowDownToLine,
-  ArrowRight,
-  ArrowUpFromLine,
-  ChevronDown,
-  ChevronRight,
-  CircleAlert,
-  Filter,
-  GitBranch,
-  RefreshCw,
-  Search,
-  X,
-  type LucideIcon,
-} from "lucide-react-native";
+import ArrowDownToLine from "lucide-react-native/icons/arrow-down-to-line";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import ArrowUpFromLine from "lucide-react-native/icons/arrow-up-from-line";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import Filter from "lucide-react-native/icons/funnel";
+import GitBranch from "lucide-react-native/icons/git-branch";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import Search from "lucide-react-native/icons/search";
+import X from "lucide-react-native/icons/x";
+import type { LucideIcon } from "lucide-react-native";
 import { createContext, useCallback, useContext } from "react";
 import type { z } from "zod";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";

@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { writeFile, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
@@ -38,6 +38,7 @@ import { approveTask, progressTask, proposeTask } from "./task-mutations.js";
 import { assertAcrossCanonicalRead, createManagerEvidence } from "../manager-host/evidence.js";
 import type { ManagerExecutionController } from "./execution.js";
 import type { StoredManagerTask } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let store: ManagerStore;
@@ -75,7 +76,7 @@ function edit(): ManagerProposalEdit {
   return body;
 }
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-approval-"));
+  directory = await createTempDir("amble-manager-approval-", { cleanup: "manual" });
   store = new ManagerStore(path.join(directory, "manager.sqlite"), "host");
   revoked = false;
   nativeChanged = false;
@@ -175,7 +176,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-approval-")
   )
     throw new Error("Invalid temporary target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
   vi.useRealTimers();
 });
 

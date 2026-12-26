@@ -2,11 +2,10 @@
 // the empty and failure states, long names, and the 390px compact layout. Fixtures use the real
 // controller with a fake host client so the saved order is observable.
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 const themeHost = vi.hoisted(() => ({ name: "light" as "light" | "dark" }));
 
@@ -137,7 +136,7 @@ async function mount(options: {
   container.style.boxSizing = "border-box";
   container.style.padding = "24px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   mounted = { root, container };
   const controller = createRoutingController({ client: options.client });
   await act(async () => {

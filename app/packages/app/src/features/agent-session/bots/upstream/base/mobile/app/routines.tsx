@@ -1,4 +1,4 @@
-import { router, Stack } from "@/features/agent-session/bots/kit/compat/expo-router";
+import { router, Stack, useLocalSearchParams } from "@/features/agent-session/bots/kit/compat/expo-router";
 import { useMemo } from "react";
 import { ORGANIZATION_ID, type Routine } from "../src/api";
 import {
@@ -27,6 +27,8 @@ import { usePull } from "../src/use-pull";
 
 /** Routines: the work every Bot starts by itself for you, under the Bot that does it. */
 export default function Routines() {
+  // Opened from a Bot, it lists that Bot's routines only; every Bot's are read in Scheduled & activity.
+  const { botId: onlyBotId = "" } = useLocalSearchParams<{ botId: string }>();
   const { data: session } = authClient.useSession();
   const action = useAction();
   const routines = useLoad(queries.routines(), Boolean(session));
@@ -36,13 +38,15 @@ export default function Routines() {
   useFocusRefresh(routines.refresh);
   const byBot = useMemo(() => {
     const grouped = new Map<string, Routine[]>();
-    for (const routine of routines.data ?? [])
+    for (const routine of routines.data ?? []) {
+      if (onlyBotId && routine.botId !== onlyBotId) continue;
       grouped.set(routine.botId, [
         ...(grouped.get(routine.botId) ?? []),
         routine,
       ]);
+    }
     return [...grouped.entries()];
-  }, [routines.data]);
+  }, [routines.data, onlyBotId]);
   async function setActive(routine: Routine, enabled: boolean) {
     await action.run(routine.id, async () => {
       await (enabled ? resumeRoutine : pauseRoutine)(
@@ -107,7 +111,7 @@ export default function Routines() {
           </Section>
         );
       })}
-      {routines.data?.length === 0 ? (
+      {byBot.length === 0 && routines.data ? (
         <EmptyState
           icon={IconClock}
           title="No routines yet"

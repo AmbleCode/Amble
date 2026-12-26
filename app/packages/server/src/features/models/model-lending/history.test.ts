@@ -1,15 +1,15 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { ModelLendingHistory } from "./history.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(() => {
-  for (const directory of roots.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) removeTempDirSync(directory);
 });
 function root() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-lending-history-"));
+  const directory = createTempDirSync("amble-lending-history-", { cleanup: "manual" });
   roots.push(directory);
   return directory;
 }

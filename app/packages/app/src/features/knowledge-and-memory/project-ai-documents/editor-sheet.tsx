@@ -15,6 +15,7 @@ import {
   createPaneFocusContextValue,
   type PaneContextValue,
 } from "@/panels/pane-context";
+import { workspaceRef } from "@/workspace/ref";
 
 interface EditorProps {
   serverId: string;
@@ -52,8 +53,7 @@ export function DocumentEditorSheet({
   // A scoped pane identity publishes editor attributes without creating a host workspace.
   const context = useMemo<PaneContextValue>(
     () => ({
-      serverId,
-      workspaceId: `project-documents:${projectId}:${cwd}`,
+      workspace: workspaceRef(serverId, `project-documents:${projectId}:${cwd}`),
       tabId: path,
       host: "main",
       target: { kind: "file", path },

@@ -1,6 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   createSigningIdentity,
@@ -23,6 +22,7 @@ import {
 import { PreviewAccess } from "./access.js";
 import type { PreviewSocket } from "./channel.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const TOKEN = "account-token-abcdefghijklmnopqrstuvwxyz";
 const OWNER_ID = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
@@ -37,7 +37,7 @@ const hosts: PrivatePreviewHost[] = [];
 afterEach(() => {
   for (const host of hosts.splice(0)) host.close();
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 interface Setup {
@@ -50,7 +50,7 @@ interface Setup {
 }
 
 function setup(options?: { accountApps?: boolean }): Setup {
-  const home = mkdtempSync(join(tmpdir(), "amble-account-wire-"));
+  const home = createTempDirSync("amble-account-wire-", { cleanup: "manual" });
   homes.push(home);
   const store = new AccountAccessStore(home, "host-a");
   const current = { accountId: USER_ID };

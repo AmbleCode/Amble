@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ARCHIVED_AGENTS_PREVIEW_LIMIT } from "@/archived-agents/limits";
 import type { PlacedRow } from "@/search";
-import type { CommandCenterContribution } from "./contributions";
+import type { CommandCenterContribution, CommandCenterSublist } from "./contributions";
 import {
   buildContributionSections,
   LEADING_SECTION_BAND,
@@ -14,7 +14,7 @@ import {
   type CommandCenterWorkspaceResult,
 } from "./results";
 import type { CommandCenterTab } from "./tabs";
-import type { WorkspaceRanker } from "./workspace-search";
+import type { WorkspaceRanker, WorkspaceVisitOrder } from "./workspace-search";
 
 /**
  * How many workspaces All leads with before anything is typed. Background workspaces are left
@@ -40,8 +40,12 @@ export interface CommandCenterSectionTitles {
 
 export interface CommandCenterSectionsInput {
   tab: CommandCenterTab;
+  /** Active drill-down sub-list, or null when viewing the root tabs. */
+  sublist?: CommandCenterSublist | null;
   query: string;
   rankWorkspaces: WorkspaceRanker;
+  /** The workspaces this device visited, most recent first. Orders Recent and Workspaces. */
+  visitOrder: WorkspaceVisitOrder;
   workspaces: readonly CommandCenterWorkspaceResult[];
   /**
    * The archived rows the search placed, in place order. All and Workspaces list them after
@@ -77,7 +81,7 @@ export interface CommandCenterSectionsInput {
 
 function recentWorkspacesSection(input: CommandCenterSectionsInput): CommandCenterResultSection {
   const recent = input
-    .rankWorkspaces(input.workspaces, "")
+    .rankWorkspaces({ workspaces: input.workspaces, query: "", visitOrder: input.visitOrder })
     .filter((workspace) => workspace.id !== input.currentWorkspaceId && !workspace.background)
     .slice(0, RECENT_WORKSPACE_LIMIT);
   return {
@@ -100,7 +104,11 @@ function workspacesSection(input: CommandCenterSectionsInput): CommandCenterResu
     band: PINNED_SECTION_BAND,
     rank: 2,
     title: input.titles.workspaces,
-    results: input.rankWorkspaces(listed, input.query),
+    results: input.rankWorkspaces({
+      workspaces: listed,
+      query: input.query,
+      visitOrder: input.visitOrder,
+    }),
   };
 }
 
@@ -158,11 +166,11 @@ function archivedSections(input: CommandCenterSectionsInput): CommandCenterResul
     if (last?.source === row.source) last.results.push(row.value);
     else runs.push({ source: row.source, results: [row.value] });
   }
-  const archivedTab = input.tab === "archived";
+  const archivedTab = !input.sublist && input.tab === "archived";
   const titles = input.titles;
   const seen = new Set<string>();
   let agentsAbove = false;
-  return runs.map<CommandCenterResultSection>((run, index) => {
+  const sections = runs.map<CommandCenterResultSection>((run, index) => {
     const first = !seen.has(run.source);
     seen.add(run.source);
     let title: string | undefined;
@@ -186,9 +194,13 @@ function archivedSections(input: CommandCenterSectionsInput): CommandCenterResul
       results,
     };
   });
+  return sections;
 }
 
-function filesSection(input: CommandCenterSectionsInput): CommandCenterResultSection {
+function filesSection(
+  input: CommandCenterSectionsInput,
+  options: { hideTitle?: boolean } = {},
+): CommandCenterResultSection {
   // File rows are matched by the daemon, so they carry no client-side score and cannot be
   // relevance-compared against the rows that do. Pinning them keeps the section comparator
   // total: band is decided before any score is read.
@@ -196,30 +208,39 @@ function filesSection(input: CommandCenterSectionsInput): CommandCenterResultSec
     id: "files",
     band: PINNED_SECTION_BAND,
     rank: 4,
-    title: input.titles.files,
+    title: options.hideTitle ? undefined : input.titles.files,
     results: input.files,
   };
 }
 
+function present(section: CommandCenterResultSection | null): CommandCenterResultSection[] {
+  return section ? [section] : [];
+}
+
 /**
- * The sections a tab shows. All mixes every kind and leads with recent workspaces until
- * something is typed; every other tab lists everything of its one kind.
+ * The sections the current Command Center view shows. When a sub-list is active it owns the
+ * whole list; otherwise All mixes top-level results and leads with recent workspaces until
+ * something is typed, while Workspaces, Archived, and Actions list their own kind.
  */
 export function buildCommandCenterSections(
   input: CommandCenterSectionsInput,
 ): CommandCenterResultSection[] {
+  if (input.sublist) {
+    if (input.sublist.kind === "workspace-files") {
+      return [filesSection(input, { hideTitle: true })];
+    }
+    return buildContributionSections(input.sublist.items, input.query, {
+      includeQueryOnly: true,
+      hideSectionTitle: true,
+    });
+  }
   switch (input.tab) {
     case "all": {
       const actions = buildContributionSections(input.contributions, input.query);
       if (input.query.trim()) {
-        return [
-          ...actions,
-          workspacesSection(input),
-          filesSection(input),
-          ...archivedSections(input),
-        ];
+        return [...actions, workspacesSection(input), ...archivedSections(input)];
       }
-      const preview = archivedPreviewSection({
+      const archivedPreview = archivedPreviewSection({
         workspaces: input.archivedPreview,
         limit: ALL_ARCHIVED_PREVIEW_LIMIT,
         band: LEADING_SECTION_BAND,
@@ -227,11 +248,11 @@ export function buildCommandCenterSections(
         title: input.titles.recentlyArchived,
         showAll: input.showAll.archived,
       });
-      return [recentWorkspacesSection(input), ...(preview ? [preview] : []), ...actions];
+      return [recentWorkspacesSection(input), ...present(archivedPreview), ...actions];
     }
     case "workspaces": {
       if (input.query.trim()) return [workspacesSection(input), ...archivedSections(input)];
-      const preview = archivedPreviewSection({
+      const archivedPreview = archivedPreviewSection({
         workspaces: input.archivedPreview,
         limit: WORKSPACES_ARCHIVED_PREVIEW_LIMIT,
         band: PINNED_SECTION_BAND,
@@ -239,12 +260,10 @@ export function buildCommandCenterSections(
         title: input.titles.archivedWorkspaces,
         showAll: input.showAll.archived,
       });
-      return [workspacesSection(input), ...(preview ? [preview] : [])];
+      return [workspacesSection(input), ...present(archivedPreview)];
     }
     case "archived":
       return archivedSections(input);
-    case "files":
-      return [filesSection(input)];
     case "actions":
       return buildContributionSections(input.contributions, input.query, {
         includeQueryOnly: true,

@@ -39,6 +39,7 @@ function buildSaveRequest(agentId: string, args: Record<string, unknown>): Conne
     ...(delivery ? { delivery } : {}),
     ...(content ? { content } : {}),
     ...(typeof args.enabled === "boolean" ? { enabled: args.enabled } : {}),
+    ...(typeof args.condition === "string" ? { condition: args.condition } : {}),
   };
 }
 async function runConnectorEventTool(
@@ -291,6 +292,13 @@ export function registerBotsKnowledgeToolsInScope(
         delivery: z.enum(["notice", "wake"]).optional(),
         content: z.enum(["excerpt", "full"]).optional(),
         enabled: z.boolean().optional(),
+        condition: z
+          .string()
+          .max(500)
+          .optional()
+          .describe(
+            "Only if: the person's words; an event is checked against them before it wakes.",
+          ),
       }),
     },
     async (raw) => {

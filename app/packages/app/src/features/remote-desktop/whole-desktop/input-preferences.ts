@@ -13,7 +13,8 @@ export function createDesktopInputMapper(getPreference: () => DesktopInputPrefer
     const preference = getPreference();
     if (event.kind === "scroll" && preference.reverseScrolling)
       return { ...event, dx: -event.dx || 0, dy: -event.dy || 0 };
-    if (event.kind !== "pointer" || event.down === undefined) return event;
+    if ((event.kind !== "pointer" && event.kind !== "pointer-relative") || event.down === undefined)
+      return event;
     const physical = event.button ?? "left";
     const swap = heldSwap ?? preference.swapMouseButtons;
     let button = held.get(physical) ?? physical;

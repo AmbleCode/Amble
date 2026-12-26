@@ -1,12 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { resolveDefaultWorktreePath, resolveWorktreeDirectoryTemplate } from "./worktree.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 describe("resolveWorktreeDirectoryTemplate", () => {
@@ -70,7 +70,7 @@ describe("resolveWorktreeDirectoryTemplate", () => {
 
 describe("resolveDefaultWorktreePath with a template", () => {
   test("uses the template and suffixes a colliding folder", async () => {
-    const temp = mkdtempSync(path.join(tmpdir(), "amble-worktree-template-"));
+    const temp = createTempDirSync("amble-worktree-template-", { cleanup: "manual" });
     dirs.push(temp);
     const repoRoot = path.join(temp, "app");
     mkdirSync(repoRoot);
@@ -86,7 +86,7 @@ describe("resolveDefaultWorktreePath with a template", () => {
   });
 
   test("keeps the default worktrees root when no template is set", async () => {
-    const temp = mkdtempSync(path.join(tmpdir(), "amble-worktree-default-"));
+    const temp = createTempDirSync("amble-worktree-default-", { cleanup: "manual" });
     dirs.push(temp);
     const repoRoot = path.join(temp, "app");
     mkdirSync(repoRoot);

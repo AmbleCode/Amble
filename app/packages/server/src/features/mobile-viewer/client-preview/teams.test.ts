@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync as originalrmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync as originalrmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createSigningIdentity } from "@getpaseo/relay/e2ee";
 import { expect, test } from "vitest";
@@ -9,11 +8,12 @@ import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identi
 import { verifiedTestIdentity } from "../../pairing/client-identity/testing.js";
 import { PreviewAccess } from "./access.js";
 import { TeamAccess } from "./teams.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const target = { workspaceId: "notes", scriptName: "dev" };
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-teams-"));
+  const home = createTempDirSync("amble-teams-", { cleanup: "manual" });
   let now = Date.now();
   const store = new PairingSnapshot(home);
   const preview = new PreviewAccess(store, () => undefined);

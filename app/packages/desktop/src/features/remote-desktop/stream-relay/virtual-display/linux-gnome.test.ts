@@ -180,6 +180,25 @@ describe("GNOME portal owner", () => {
     await owner.close();
   });
 
+  test("live bitrate is supported only for the live owner's exact screen", async () => {
+    const run = child("portal-bridges-started", "EIS_READY");
+    const owner = createLinuxGnomeVirtualDisplay({
+      listScreens: async () => [],
+      portalDirectory: "/test",
+      spawnPortal: () => run as unknown as ChildProcess,
+    });
+    expect(owner.portalPipeline?.supportsLiveBitrate?.("virtual-screen-none")).toBe(false);
+    const opened = owner.create({ kind: "automatic" });
+    queueMicrotask(() => (run.stdio[3] as PassThrough).write(videoFrame(1280, 720)));
+    const lease = await opened;
+    expect(owner.portalPipeline?.supportsLiveBitrate?.(lease.screenId)).toBe(true);
+    expect(owner.portalPipeline?.supportsLiveBitrate?.("another-screen")).toBe(false);
+    run.signalCode = "SIGTERM";
+    expect(owner.portalPipeline?.supportsLiveBitrate?.(lease.screenId)).toBe(false);
+    run.emit("exit", null, "SIGTERM");
+    await owner.close();
+  });
+
   test("SIGTERM after bridge readiness cancels media wait with no pipe EOF", async () => {
     vi.useFakeTimers();
     try {

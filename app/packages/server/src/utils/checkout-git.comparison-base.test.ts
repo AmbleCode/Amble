@@ -1,16 +1,16 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { listCheckoutCommits, resolveCheckoutDiffBase } from "./checkout-git.js";
 import { ReviewComparisonBaseError } from "../features/review/review-base/index.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 let cwd: string;
 const run = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 
 beforeEach(async () => {
-  cwd = await mkdtemp(join(tmpdir(), "comparison-base-"));
+  cwd = await createTempDir("comparison-base-", { cleanup: "manual" });
   run("init", "-b", "main");
   run("config", "user.email", "test@example.com");
   run("config", "user.name", "Test");
@@ -27,7 +27,7 @@ beforeEach(async () => {
   run("-c", "commit.gpgsign=false", "commit", "-m", "feature");
 });
 afterEach(async () => {
-  await rm(cwd, { recursive: true, force: true });
+  await removeTempDir(cwd);
 });
 
 test("an explicit comparison branch becomes the diff base and the commit list base", async () => {

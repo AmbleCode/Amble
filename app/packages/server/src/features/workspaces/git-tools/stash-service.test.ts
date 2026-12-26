@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { GitToolsService } from "./index.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
   assertDeveloperSourceAccess,
   assertDeveloperHistoricalSourceAccess,
 } from "../../../server/file-explorer/service.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const fixtures: { root: string; service: GitToolsService }[] = [];
 afterEach(async () => {
   for (const f of fixtures.splice(0)) {
     await f.service.dispose();
-    await rm(f.root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(f.root);
   }
 });
 async function fixture(secret = false) {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-stash-service-"));
+  const root = await createTempDir("amble-stash-service-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   await mkdir(cwd);
   const git = async (...args: string[]) => (await runGitCommand(args, { cwd })).stdout;

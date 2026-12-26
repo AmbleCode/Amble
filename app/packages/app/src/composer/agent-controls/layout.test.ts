@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   composerToolbarGeometry,
@@ -250,8 +251,8 @@ describe("composer control layout", () => {
     expect(TOUCH).toMatchObject({
       controlSize: 36,
       glyphs: {
-        icon: { size: 20, strokeWidth: 1.5, tone: "foreground" },
-        label: { size: 20, strokeWidth: 1.5, tone: "muted" },
+        icon: { size: 20, strokeWidth: 1.75, tone: "foreground" },
+        label: { size: 20, strokeWidth: 1.75, tone: "muted" },
       },
       controlGap: 0,
       labelPadding: 8,

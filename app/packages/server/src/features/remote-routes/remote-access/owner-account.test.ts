@@ -489,9 +489,14 @@ test("a paired owner with the host account manages this host, while another acco
       }),
     );
     await vi.waitFor(() => expect(approving.send).toHaveBeenCalledOnce());
+    // COMPAT(desktopControl): the link never names desktop.control; the saved record carries it.
     expect(JSON.parse(approving.send.mock.calls[0]![0])).toMatchObject({
       action: "approve",
-      invitation: { kind: "lyre-owner-v1", offer, permissions: [...OWNER_PERMISSIONS] },
+      invitation: {
+        kind: "lyre-owner-v1",
+        offer,
+        permissions: OWNER_PERMISSIONS.filter((permission) => permission !== "desktop.control"),
+      },
     });
     approving.emit("close");
 

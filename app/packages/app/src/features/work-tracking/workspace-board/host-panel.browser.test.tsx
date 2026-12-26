@@ -1,5 +1,6 @@
 import React, { act, StrictMode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -186,7 +187,7 @@ it.each(["provider", "local"] as const)(
     const container = document.createElement("div");
     container.style.width = "900px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     mounted.set(root, container);
     const panel = <HostWorkspaceBoardPanel serverId="host" projectId="project" />;
     await act(async () => {

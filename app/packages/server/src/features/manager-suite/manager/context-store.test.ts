@@ -1,10 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { beforeEach, afterEach, expect, test } from "vitest";
 import { ManagerStore, managerDigest } from "./index.js";
 import { fixtureTime } from "./test-fixtures.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 let store: ManagerStore;
@@ -37,7 +37,7 @@ function bind(principalKey = "owner", agentId = "project-anchor", host = false) 
   return store.bindResolution(reserved, { agentId, workspaceId: host ? "chats" : "workspace" });
 }
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "amble-manager-context-"));
+  directory = await createTempDir("amble-manager-context-", { cleanup: "manual" });
   store = new ManagerStore(path.join(directory, "manager.sqlite"), "host", () => fixtureTime);
 });
 
@@ -84,7 +84,7 @@ afterEach(async () => {
     !path.basename(directory).startsWith("amble-manager-context-")
   )
     throw new Error("Invalid temporary target");
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 test("project selections and description are shared with host Manager; host CAS edits and removal propagate back without changing tasks", () => {

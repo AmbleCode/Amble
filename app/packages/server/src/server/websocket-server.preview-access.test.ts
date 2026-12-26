@@ -16,6 +16,7 @@ test.each([
     const server = Object.create(VoiceAssistantWebSocketServer.prototype);
     server.daemonConfigStore = { get: () => ({}) };
     server.passwordStore = new DaemonPasswordStore();
+    server.frameCodecs = [];
     server.sharedQueueStaging = { available: false, imagesAvailable: false };
     server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
     server.previewAccessManagement = mounted ? {} : undefined;

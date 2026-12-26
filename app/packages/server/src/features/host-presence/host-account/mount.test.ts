@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHostAccountAuthorization } from "./authorization.js";
 import {
@@ -11,6 +8,7 @@ import {
 import { createHostCloudEntitlementGate } from "../../account-billing/entitlements/index.js";
 import type { CloudSubscriptionEntitlement } from "../../account-billing/entitlements/index.js";
 import { mountHostAccount } from "./mount.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const JWT = `${"a".repeat(20)}.${"b".repeat(20)}.${"c".repeat(20)}`;
 const env = { LYRE_HOST_ACCOUNT_EMAIL: "host@example.com", LYRE_HOST_ACCOUNT_PASSWORD: "pw" };
@@ -21,7 +19,7 @@ const accountAccess = {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function tokens(): HostAccountTokens {
@@ -45,7 +43,7 @@ function setup(options: {
   env?: NodeJS.ProcessEnv;
   accountAccess?: typeof accountAccess;
 }) {
-  const home = mkdtempSync(path.join(os.tmpdir(), "mount-host-account-"));
+  const home = createTempDirSync("mount-host-account-", { cleanup: "manual" });
   dirs.push(home);
   const authorization = createHostAccountAuthorization();
   const read = vi.fn(

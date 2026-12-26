@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AppLibrary } from "./app-library";
@@ -48,7 +49,7 @@ async function mount(node: React.ReactNode, viewport = WIDE) {
     fontFamily: "sans-serif",
   });
   document.body.append(container);
-  reactRoot = createRoot(container);
+  reactRoot = createRegistriesRoot(container);
   await act(async () => reactRoot.render(node));
   return container;
 }

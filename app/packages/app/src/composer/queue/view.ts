@@ -35,14 +35,26 @@ interface PresentQueueContext {
   /** The current title of an agent this app knows about. */
   agentTitle: (agentId: string, serverId?: string) => string | null;
   providerLabel: (provider: string) => string;
+  /** Accepted message ids already committed to the live timeline (only hides `dispatching` rows). */
+  deliveredIds?: ReadonlySet<string>;
 }
 
 export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueContext): QueueView {
-  const next = queue.items.find((item) => item.state === "queued");
+  let anyDelivered = false;
+  const visibleItems = context.deliveredIds?.size
+    ? queue.items.filter((item) => {
+        if (item.state === "dispatching" && context.deliveredIds!.has(item.id)) {
+          anyDelivered = true;
+          return false;
+        }
+        return true;
+      })
+    : queue.items;
+  const next = visibleItems.find((item) => item.state === "queued");
   const waiting = Boolean(queue.waiting) && !queue.held && next !== undefined;
   return {
     runNowId: waiting && next ? next.id : null,
-    rows: queue.items.map((item) => ({
+    rows: visibleItems.map((item) => ({
       id: item.id,
       ...presentSender(item, context),
       attachmentLabel: item.attachments?.length
@@ -58,15 +70,22 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
       movable: item.state !== "dispatching",
     })),
-    notice: queueNotice(queue, waiting, context.t),
+    notice: queueNotice(
+      queue,
+      { waiting, visible: visibleItems.length > 0 && !anyDelivered },
+      context.t,
+    ),
   };
 }
 
-function queueNotice(queue: AgentQueueSnapshot, waiting: boolean, t: TFunction): string | null {
-  if (queue.held && queue.items.length > 0) return t("composer.queue.paused");
-  return waiting ? t("agentLimit.waiting") : null;
+function queueNotice(
+  queue: AgentQueueSnapshot,
+  state: { waiting: boolean; visible: boolean },
+  t: TFunction,
+): string | null {
+  if (queue.held) return state.visible ? t("composer.queue.paused") : null;
+  return state.waiting ? t("agentLimit.waiting") : null;
 }
-
 function presentSender(
   item: PaseoAgentQueueItem,
   { t, agentTitle }: PresentQueueContext,

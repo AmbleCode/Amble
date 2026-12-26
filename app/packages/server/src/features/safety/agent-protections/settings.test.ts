@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -19,15 +18,16 @@ import {
   loadAgentProtections,
   saveAgentProtections,
 } from "./settings.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 
 beforeEach(async () => {
-  home = await mkdtemp(join(tmpdir(), "agent-protections-"));
+  home = await createTempDir("agent-protections-", { cleanup: "manual" });
 });
 
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const file = () => join(home, AGENT_PROTECTIONS_FILE);

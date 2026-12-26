@@ -1,0 +1,65 @@
+{
+  "observedAt": "2026-12-22T03:40:23.041Z",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "groups": {
+    "all add-ons: download, install and listing": [
+      {
+        "name": "host tests (server)",
+        "command": "vitest run src/features/plugin-inventory/addon-download/install.test.ts src/features/plugin-inventory/curated-plugins/releases.test.ts src/server/plugins/built-extension-candidates.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/server\n\n\n Test Files  3 passed (3)\n      Tests  36 passed (36)\n   Start at  21:40:23\n   Duration  7.91s (transform 1.88s, setup 66ms, import 2.96s, tests 4.40s, environment 0ms)\n\n"
+      },
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/plugin-inventory/extensions/built-catalog.test.ts src/features/plugin-inventory/extensions/release-downloads.test.ts src/features/plugin-inventory/extensions/public-addons.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  3 passed (3)\n      Tests  50 passed (50)\n   Start at  21:41:29\n   Duration  3.92s (transform 2.56s, setup 116ms, import 3.56s, tests 121ms, environment 1ms)\n\n"
+      }
+    ],
+    "github-panel": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/git/repository-panel/plugin-action.test.ts src/workspace-tabs/launcher/index.test.tsx",
+        "exit": 1,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n ❯ |unit| src/workspace-tabs/launcher/index.test.tsx (0 test)\n\n Test Files  1 failed | 1 passed (2)\n      Tests  7 passed (7)\n   Start at  21:41:55\n   Duration  24.95s (transform 20.48s, setup 101ms, import 40ms, tests 5ms, environment 0ms)\n\n(node:24180) [DEP0151] DeprecationWarning: Package <repo>/app/node_modules/react-native-worklets/ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib/module/index.js\", imported from <repo>/app/node_modules/react-native-reanimated/lib/module/initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n\n⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |unit| src/workspace-tabs/launcher/index.test.tsx [ src/workspace-tabs/launcher/index.test.tsx ]\nSyntaxError: Unexpected token 'typeof'\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n"
+      }
+    ],
+    "vscodium-ide": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/plugin-inventory/extensions/vscodium-routing.test.ts src/features/plugin-inventory/extensions/vscodium-remote-failure.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  2 passed (2)\n      Tests  16 passed (16)\n   Start at  21:42:43\n   Duration  515ms (transform 166ms, setup 96ms, import 224ms, tests 8ms, environment 1ms)\n\n"
+      },
+      {
+        "name": "host tests (desktop)",
+        "command": "vitest run src/features/app-development/vscodium/controller.test.ts src/features/app-development/vscodium/view-handlers.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/desktop\n\n\n Test Files  2 passed (2)\n      Tests  18 passed (18)\n   Start at  21:42:44\n   Duration  2.42s (transform 128ms, setup 0ms, import 334ms, tests 1.64s, environment 0ms)\n\n"
+      }
+    ],
+    "terminal-appearance": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/workspaces/terminal-appearance/appearance.test.ts src/features/workspaces/terminal-appearance/extension/extension.test.ts",
+        "exit": 1,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n ❯ |unit| src/features/workspaces/terminal-appearance/appearance.test.ts (0 test)\n ❯ |unit| src/features/workspaces/terminal-appearance/extension/extension.test.ts (0 test)\n\n Test Files  2 failed (2)\n      Tests  no tests\n   Start at  21:43:05\n   Duration  23.60s (transform 33.41s, setup 89ms, import 0ms, tests 0ms, environment 0ms)\n\n(node:42372) [DEP0151] DeprecationWarning: Package <repo>/app/node_modules/react-native-worklets/ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib/module/index.js\", imported from <repo>/app/node_modules/react-native-reanimated/lib/module/initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:42664) [DEP0151] DeprecationWarning: Package <repo>/app/node_modules/react-native-worklets/ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib/module/index.js\", imported from <repo>/app/node_modules/react-native-reanimated/lib/module/initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nstderr | src/features/workspaces/terminal-appearance/appearance.test.ts\n[DraftStore] Attachment garbage collection failed Error: IndexedDB is unavailable in this runtime.\n    at ensureIndexedDb (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:27:11)\n    at <repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:34:21\n    at new Promise (<anonymous>)\n    at openAttachmentDb (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:33:10)\n    at Object.garbageCollect (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:202:24)\n    at <repo>/app/packages/app/src/attachments/service.ts:341:17\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n\nstderr | src/features/workspaces/terminal-appearance/extension/extension.test.ts\n[DraftStore] Attachment garbage collection failed Error: IndexedDB is unavailable in this runtime.\n    at ensureIndexedDb (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:27:11)\n    at <repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:34:21\n    at new Promise (<anonymous>)\n    at openAttachmentDb (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:33:10)\n    at Object.garbageCollect (<repo>/app/packages/app/src/attachments/web/indexeddb-attachment-store.ts:202:24)\n    at <repo>/app/packages/app/src/attachments/service.ts:341:17\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n\n\n⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  |unit| src/features/workspaces/terminal-appearance/appearance.test.ts [ src/features/workspaces/terminal-appearance/appearance.test.ts ]\n FAIL  |unit| src/features/workspaces/terminal-appearance/extension/extension.test.ts [ src/features/workspaces/terminal-appearance/extension/extension.test.ts ]\nSyntaxError: Unexpected token 'typeof'\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n"
+      },
+      {
+        "name": "host tests (server)",
+        "command": "vitest run src/server/plugins/terminal-appearance.test.ts src/server/session.plugin-terminal-appearance.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/server\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  21:43:30\n   Duration  22.19s (transform 15.04s, setup 52ms, import 20.30s, tests 1.50s, environment 0ms)\n\n"
+      }
+    ],
+    "video-editor": [
+      {
+        "name": "host tests (desktop)",
+        "command": "vitest run src/features/plugin-inventory/addon-web/index.test.ts src/features/plugin-inventory/addon-capture/index.test.ts src/features/safety/renderer-security/index.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/desktop\n\n\n Test Files  3 passed (3)\n      Tests  20 passed (20)\n   Start at  21:43:53\n   Duration  2.59s (transform 1.29s, setup 0ms, import 1.45s, tests 585ms, environment 0ms)\n\n"
+      }
+    ]
+  },
+  "note": "The app test files that fail to load (\"Unexpected token 'typeof'\") also fail in CI on release/0.2.8 (full tests at 1853330fa), in many files unrelated to add-ons."
+}

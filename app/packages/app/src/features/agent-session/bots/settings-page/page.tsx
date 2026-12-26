@@ -18,10 +18,11 @@ import { settingsStyles } from "@/styles/settings";
 import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
 import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
+import { BotApprovalsSheet } from "../approvals-settings/sheet";
+import { BotDirectory } from "../bot-directory";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
-import { selectBotsLocation } from "../model";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
 import { BotsRuntimeSettings } from "../runtime-settings";
@@ -105,11 +106,9 @@ function ComputerBotsSettings({
   const [openDot, setOpenDot] = useState(typeof params.bot === "string" ? params.bot : null);
   const close = useCallback(() => setOpenDot(null), []);
   const openBots = useCallback(() => router.push("/dots"), []);
-  const openBot = useCallback((dotId: string) => {
-    setOpenDot(null);
-    dotsRepository.change((current) => selectBotsLocation(current, { dotId }));
-    router.push("/dots");
-  }, []);
+  const [approvals, setApprovals] = useState(false);
+  const openApprovals = useCallback(() => setApprovals(true), []);
+  const closeApprovals = useCallback(() => setApprovals(false), []);
   const { data, ready } = snapshot;
   const access = availability === "ready" ? state.access : null;
   const rows = useMemo(() => botSettingsRows({ data, serverId, access }), [data, serverId, access]);
@@ -133,6 +132,15 @@ function ComputerBotsSettings({
             </SettingsCard>
           </SettingsSection>
           <BotConnectionsSection availability={availability} state={state} model={model} />
+          <SettingsSection title={t("botsSettings.approvals")} testID="bots-settings-approvals">
+            <SettingsCard>
+              <SettingsDetailRow
+                label={t("botsSettings.approvalsOpen")}
+                onPress={openApprovals}
+                testID="bots-approvals-open"
+              />
+            </SettingsCard>
+          </SettingsSection>
           <SettingsSection title={t("botsSettings.computer")} testID="bots-settings-computer">
             <SettingsCard>
               <BotIsolationSetting serverId={serverId} />
@@ -161,6 +169,19 @@ function ComputerBotsSettings({
           {!ready ? <SettingsRow label={t("botsSettings.loading")} /> : null}
         </SettingsCard>
       </SettingsSection>
+      {approvals ? (
+        <BotApprovalsSheet
+          serverId={serverId}
+          data={data}
+          editable={admin}
+          onClose={closeApprovals}
+        />
+      ) : null}
+      {ready && rows.length ? (
+        <View style={settingsStyles.section}>
+          <BotDirectory data={data} />
+        </View>
+      ) : null}
       {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">
           <BotsPolicyControls data={data} actions={policyActions} />
@@ -195,7 +216,6 @@ function ComputerBotsSettings({
           availability={availability}
           state={state}
           model={model}
-          onOpenBot={openBot}
           onClose={close}
         />
       ) : null}

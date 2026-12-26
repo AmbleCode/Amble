@@ -37,6 +37,12 @@ export interface LineageTarget {
   lookupLabels?: (address: AgentAddress) => Promise<Record<string, string> | undefined>;
 }
 
+export interface SelfModeChange {
+  agentId: string;
+  modeId?: string;
+  featurePatch?: ProviderOptions;
+}
+
 export type CeilingTarget =
   | {
       agentId: string;
@@ -81,6 +87,15 @@ export interface AgentCallerPolicy {
 
   /** Enforces the caller's mode and unattended-option ceiling against a target agent or config. */
   assertWithinCeiling(target: CeilingTarget, ownerSelectedMode?: string): Promise<void>;
+
+  /** Rejects the action unless the target is a descendant of the caller (excluding self). */
+  assertDescendant(target: LineageTarget, action: string): Promise<void>;
+
+  /**
+   * When the caller targets itself, rejects a mode or option change that is more permissive
+   * than its current mode. Changes to other agents pass through.
+   */
+  assertSelfWithinCeiling(change: SelfModeChange): Promise<void>;
 }
 
 export function isReservedAgentLabel(label: string): boolean {
@@ -153,6 +168,8 @@ const OWNER_POLICY: AgentCallerPolicy = {
   },
   async assertLineage() {},
   async assertWithinCeiling() {},
+  async assertDescendant() {},
+  async assertSelfWithinCeiling() {},
 };
 
 export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): AgentCallerPolicy {
@@ -443,5 +460,44 @@ export function createAgentCallerPolicy(input: CreateAgentCallerPolicyInput): Ag
     );
   }
 
-  return { assertMutableLabels, isDescendant, assertLineage, assertWithinCeiling };
+  async function assertDescendant(target: LineageTarget, action: string): Promise<void> {
+    await assertLineage(target, "descendant", action);
+  }
+
+  async function assertSelfWithinCeiling(change: SelfModeChange): Promise<void> {
+    if (change.agentId !== callerAgentId) return;
+    if (change.modeId === undefined && change.featurePatch === undefined) return;
+    const caller = await lookupLocalAgent(callerAgentId);
+    if (!caller) throw new PaseoToolInputError(`Agent ${callerAgentId} not found`);
+    const current = classifyAgent(caller, { useDefaultModeFallback: true });
+    if (current.isUnattended) return;
+
+    const providerOptions = applyEffectiveOptionPatch(
+      caller.provider,
+      caller.providerOptions,
+      change.featurePatch,
+    );
+    if (change.modeId !== undefined) {
+      const check = checkModeCeiling(
+        current,
+        classifyAgent(caller, { modeId: change.modeId, providerOptions }),
+      );
+      if (!check.allowed) throw new PaseoToolInputError(check.reason);
+      return;
+    }
+    if (classifyAgent(caller, { providerOptions }).isUnattended) {
+      throw new PaseoToolInputError(
+        `Agent caller in mode '${formatModePrivilegeLabel(current)}' (${caller.provider}) cannot enable unattended options on itself`,
+      );
+    }
+  }
+
+  return {
+    assertMutableLabels,
+    isDescendant,
+    assertLineage,
+    assertWithinCeiling,
+    assertDescendant,
+    assertSelfWithinCeiling,
+  };
 }

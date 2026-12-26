@@ -13,7 +13,8 @@ import {
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check, ChevronDown } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { WebProvider, WebReleaseInspectResponse } from "@getpaseo/protocol/store-submission";
@@ -27,7 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import {
   WEB_PROVIDER_MARK_ICONS,
   webProviderMarkColorMapping,
@@ -658,7 +659,7 @@ function WebTokenEntry({
       </Text>
       {!current.tokenSaved ? (
         <>
-          <EditingTextInput
+          <FormTextInput
             key={current.id}
             initialValue={tokenDraft}
             onChangeText={onTokenChange}
@@ -817,7 +818,7 @@ function WebConnectionCard({
               isWorkspaceFocused={visible}
               isPaneFocused={visible}
               onOpenFileExplorer={ignoreSetupFileAction}
-              onOpenWorkspaceFile={ignoreSetupFileAction}
+              onOpenPath={ignoreSetupFileAction}
             />
           </Suspense>
         </View>

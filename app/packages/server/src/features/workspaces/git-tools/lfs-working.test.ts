@@ -1,18 +1,18 @@
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, realpath, writeFile, rm, mkdir, symlink, rename, link } from "node:fs/promises";
+import { realpath, writeFile, rm, mkdir, symlink, rename, link } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
 import * as gateway from "../../../server/file-explorer/service.js";
 import { observeLfsWorking, LFS_REQUEST_HASH_LIMIT } from "./lfs-working.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: string[] = [];
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const root of cleanups.splice(0)) await rm(root, { recursive: true, force: true });
+  for (const root of cleanups.splice(0)) await removeTempDir(root);
 });
 async function fixture(bytes = Buffer.from("payload")) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-lfs-working-")));
+  const root = await realpath(await createTempDir("amble-lfs-working-", { cleanup: "manual" }));
   cleanups.push(root);
   await writeFile(path.join(root, "safe.txt"), bytes);
   const controller = new AbortController();

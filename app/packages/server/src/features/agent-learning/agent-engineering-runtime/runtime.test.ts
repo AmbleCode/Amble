@@ -76,7 +76,7 @@ function fixture() {
     pendingPermissions: new Map(),
     bufferedPermissionResolutions: new Map(),
     inFlightPermissionResponses: new Set(),
-    pendingReplacement: false,
+    pendingTurnClaim: null,
     persistence: { provider: "codex", sessionId: "native-session" },
     historyPrimed: true,
     lastUserMessageAt: new Date(at),

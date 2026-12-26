@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import { buildToolCallDisplayModel } from "@getpaseo/protocol/tool-call-display";
@@ -594,4 +595,15 @@ describe("opencode tool-call mapper", () => {
 
     expect(item).toBeNull();
   });
+});
+
+it("shows a tool loaded on demand as itself", () => {
+  const item = mapOpencodeToolCall({
+    toolName: "amble_call",
+    callId: "call-1",
+    input: { name: "show_table", arguments: { title: "Totals" } },
+    output: "ok",
+    status: "completed",
+  });
+  expect(item).toMatchObject({ name: "amble_show_table", detail: { input: { title: "Totals" } } });
 });

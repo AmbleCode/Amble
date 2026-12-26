@@ -10,6 +10,7 @@ import {
 } from "../host-capabilities";
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerSettings } from "./computer-settings";
+import { BotDataMoveRows } from "../computer-move/bot-data-rows";
 import { effectiveComputerBinding, resolveDotComputerServerId } from "./resolve-computer";
 import { createBotComputerRulesPort } from "./rules-port";
 import type { BotComputerRulesPort } from "./rules-model";
@@ -165,20 +166,23 @@ export function BotComputerSettingsHost({
     );
   }
   return (
-    <BotsComputerSettings
-      dot={dot}
-      getDot={getDot}
-      chats={data.chats}
-      runsOn={data.runsOn}
-      getChats={getChats}
-      onChange={changeComputer}
-      save={saveBots}
-      onClose={close}
-      onOpenHistory={openHistory}
-      automation={automation}
-      rulesPort={section === "runtime" ? undefined : rulesPort}
-      autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
-      onOpenCompanion={onOpenCompanion}
-    />
+    <>
+      <BotsComputerSettings
+        dot={dot}
+        getDot={getDot}
+        chats={data.chats}
+        runsOn={data.runsOn}
+        getChats={getChats}
+        onChange={changeComputer}
+        save={saveBots}
+        onClose={close}
+        onOpenHistory={openHistory}
+        automation={automation}
+        rulesPort={section === "runtime" ? undefined : rulesPort}
+        autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
+        onOpenCompanion={onOpenCompanion}
+      />
+      <BotDataMoveRows dot={dot} data={data} />
+    </>
   );
 }

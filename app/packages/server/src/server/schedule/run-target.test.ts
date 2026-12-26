@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onTestFinished, test, vi } from "vitest";
 import { expect } from "vitest";
@@ -9,12 +7,13 @@ import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createBotRunTargetService } from "../../features/agent-session/bots/run-target/index.js";
 import { ScheduleService, type ScheduleServiceOptions } from "./service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const AGENT_ID = "11111111-1111-4111-8111-111111111111";
 const CREATED_AT = "2026-11-25T09:00:00.000Z";
 
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-bot-run-target-"));
+  const home = await createTempDir("amble-bot-run-target-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(home, "agents"), logger);
   const services: ScheduleService[] = [];
@@ -31,7 +30,7 @@ async function fixture() {
       for (const service of services) await service.stop();
       await storage.flush();
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
   await storage.initialize();

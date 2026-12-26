@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useComposerHardwareBackExit } from "./hardware-back-exit";
 import { useOverlayRegistration } from "@/keyboard";
 import { useOverlayLayer } from "@/lib/overlay-root";
@@ -23,5 +24,5 @@ export function useComposerFullscreenExit(
       onExit();
       return true;
     },
-  });
+  }).ref;
 }

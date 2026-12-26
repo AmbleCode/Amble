@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { Agent, WorkspaceDescriptor } from "@/stores/session-store";
 import { createFaviconStatusSelector, deriveFaviconStatus } from "./favicon-status";
@@ -41,6 +42,20 @@ describe("deriveFaviconStatus", () => {
         ),
       ),
     ).toBe("running");
+  });
+
+  it("stays quiet for an idle agent that only has background work", () => {
+    expect(
+      deriveFaviconStatus(
+        stateWith(
+          agent({
+            id: "a",
+            status: "idle",
+            backgroundWork: { count: 1, runningCount: 1 },
+          } as Partial<Agent> & { id: string }),
+        ),
+      ),
+    ).toBe("none");
   });
 
   it("needs attention for attention or pending permissions", () => {

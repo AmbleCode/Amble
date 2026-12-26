@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -8,6 +7,7 @@ import {
   type SidebarSyncStorage,
 } from "./index.js";
 import type { SidebarSyncEntries, SidebarSyncEntry } from "@getpaseo/protocol/sidebar-sync";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const entry = (
   value: SidebarSyncEntry["value"],
   clock = 1,
@@ -16,7 +16,7 @@ const entry = (
 const allow = () => true;
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 function memory() {
   let stored: unknown;
@@ -69,7 +69,7 @@ describe("owner sidebar sync service", () => {
     expect(await service.exchange({}, undefined, allow)).toEqual(chunk);
   });
   it("persists atomically through a new service instance and leaves no temporary files", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-sidebar-sync-"));
+    const root = await createTempDir("amble-sidebar-sync-", { cleanup: "manual" });
     roots.push(root);
     const file = join(root, "sidebar-preferences.json");
     const value = { group: entry("project"), filter: entry(null) };
@@ -89,7 +89,7 @@ describe("owner sidebar sync service", () => {
     expect(await readdir(root)).toEqual(["sidebar-preferences.json"]);
   });
   it("withdraws a file mutation before rename and removes the staged private state", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-sidebar-sync-"));
+    const root = await createTempDir("amble-sidebar-sync-", { cleanup: "manual" });
     roots.push(root);
     const file = join(root, "sidebar-preferences.json");
     const storage = createSidebarSyncFileStorage(file);
@@ -103,7 +103,7 @@ describe("owner sidebar sync service", () => {
     expect(await readdir(root)).toEqual(["sidebar-preferences.json"]);
   });
   it("does not replace a corrupt existing file with a seed or expose file errors", async () => {
-    const root = await mkdtemp(join(tmpdir(), "amble-sidebar-sync-"));
+    const root = await createTempDir("amble-sidebar-sync-", { cleanup: "manual" });
     roots.push(root);
     const file = join(root, "sidebar-preferences.json");
     await writeFile(file, "private malformed content");

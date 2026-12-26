@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 type TextAlign = 'auto' | 'left' | 'right' | 'center' | 'justify';
 
 type ImageResizeMode = 'contain' | 'cover' | 'stretch' | 'center' | 'none';

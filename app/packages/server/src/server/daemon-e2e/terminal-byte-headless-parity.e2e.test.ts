@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Terminal as HeadlessTerminal, type IBufferCell, type IBufferLine } from "@xterm/headless";
@@ -10,6 +10,7 @@ import type { TerminalCell, TerminalState } from "@getpaseo/protocol/messages";
 import type { TerminalStreamEvent } from "@getpaseo/client/internal/daemon-client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const BYTE_DONE_MARKER = "__PASEO_BYTE_PACKAGE_LOCK_DONE__";
 const BYTE_TEST_SIZE = { rows: 24, cols: 100 };
@@ -92,7 +93,7 @@ test("byte-stream headless terminal matches daemon state after high-output attac
   } finally {
     await client.close();
     await daemon.close();
-    await rm(terminalCwd.path, { recursive: true, force: true });
+    await removeTempDir(terminalCwd.path);
   }
 }, 30_000);
 
@@ -213,7 +214,7 @@ async function waitForReplayEnd(client: DaemonClient, terminalId: string): Promi
 }
 
 async function createPackageLockTerminalCwd(): Promise<PackageLockTerminalCwd> {
-  const cwd = await mkdtemp(path.join(tmpdir(), "paseo-byte-package-lock-"));
+  const cwd = await createTempDir("paseo-byte-package-lock-", { cleanup: "manual" });
   return {
     path: cwd,
     gatePath: path.join(cwd, "start-package-lock-output"),

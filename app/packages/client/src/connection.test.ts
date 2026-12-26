@@ -70,6 +70,7 @@ function connection(
     browserHost?: { hostKind: string; supportedCommands: string[] };
     acknowledgeTimelineReads?: boolean;
     timelineFreshnessCheck?: boolean;
+    workspaceArchiveWarnings?: boolean;
   } = {},
 ) {
   const sent: Array<{
@@ -111,6 +112,7 @@ function connection(
                   selectiveAgentTimeline: !options.broadcasts,
                   explicitEventSubscriptions: !options.broadcasts,
                   timelineFreshnessCheck: options.timelineFreshnessCheck === true,
+                  ...(options.workspaceArchiveWarnings ? { workspaceArchiveWarnings: true } : {}),
                 },
               },
             },
@@ -217,7 +219,7 @@ function connection(
   };
 }
 
-test("a plain client omits caller-owned browser hosts, People, dictation and appearance bridges", async () => {
+test("a plain client advertises every protocol capability and no host-owned capabilities", async () => {
   const h = connection();
   try {
     const ready = h.client.connect();
@@ -229,9 +231,13 @@ test("a plain client omits caller-owned browser hosts, People, dictation and app
       pluginDictationAudio: _dictation,
       pluginTerminalAppearance: _appearance,
       pluginChords: _chords,
+      frameCodecs: _frameCodecs,
+      projectlessWorkspaces: _projectlessWorkspaces,
+      workspaceArchiveWarnings: _workspaceArchiveWarnings,
+      providerSubagentArchive: _providerSubagentArchive,
       ...protocolCapabilities
     } = CLIENT_CAPS;
-    // Installed protocol support is exhaustive; caller-owned resources stay opt-in.
+    // Every new capability needs a deliberate default or a host-owned exception.
     expect(h.sent).toHaveLength(1);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.browserHost);
     expect(h.sent[0].capabilities).not.toHaveProperty(CLIENT_CAPS.teamsPeople);
@@ -1313,5 +1319,73 @@ test("findWorkspace works across legacy pre-workspaceMultiplicity daemons", asyn
     expect(found).toMatchObject({ id: "/second", workspaceDirectory: "/second" });
   } finally {
     await h.client.close();
+  }
+});
+
+test("inspectWorkspaceArchive gates on features.workspaceArchiveWarnings", async () => {
+  const older = connection({ workspaceArchiveWarnings: false });
+  try {
+    const connecting = older.client.connect();
+    older.open();
+    await connecting;
+    const sentBefore = older.sent.length;
+    await expect(older.client.inspectWorkspaceArchive(["wks_1"])).rejects.toThrow(
+      "Update the host to inspect workspace archive warnings",
+    );
+    expect(older.sent).toHaveLength(sentBefore);
+  } finally {
+    await older.client.close();
+  }
+
+  const capable = connection({ workspaceArchiveWarnings: true });
+  try {
+    const connecting = capable.client.connect();
+    capable.open();
+    await connecting;
+    const inspecting = capable.client.inspectWorkspaceArchive(["wks_1"]);
+    const request = capable.sent.at(-1)!.message!;
+    expect(request).toMatchObject({
+      type: "workspace.archive.inspect.request",
+      workspaceIds: ["wks_1"],
+    });
+    capable.receive({
+      type: "workspace.archive.inspect.response",
+      payload: {
+        requestId: request.requestId,
+        results: [
+          {
+            workspaceId: "wks_1",
+            warnings: [
+              {
+                code: "agents.running",
+                params: { count: 1 },
+                message: "1 agent is still running and will be stopped.",
+              },
+            ],
+            error: null,
+          },
+        ],
+        error: null,
+      },
+    });
+    await expect(inspecting).resolves.toEqual({
+      requestId: request.requestId,
+      results: [
+        {
+          workspaceId: "wks_1",
+          warnings: [
+            {
+              code: "agents.running",
+              params: { count: 1 },
+              message: "1 agent is still running and will be stopped.",
+            },
+          ],
+          error: null,
+        },
+      ],
+      error: null,
+    });
+  } finally {
+    await capable.client.close();
   }
 });

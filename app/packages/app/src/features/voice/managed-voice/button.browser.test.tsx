@@ -1,6 +1,6 @@
 import React from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -11,7 +11,7 @@ import { managedVoiceMessage } from "./access";
 const container = document.createElement("div");
 container.style.cssText = "padding:100px 20px; background:#fafafa";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const style = { width: 36, height: 36, alignItems: "center", justifyContent: "center" } as const;
 const menuIcon = <span>Mic</span>;
 

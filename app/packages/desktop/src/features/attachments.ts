@@ -2,7 +2,7 @@
 import { copyFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { FILE_UPLOAD_CHUNK_BYTES, MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
 import path from "node:path";
-import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
+import { resolvePaseoHome } from "@getpaseo/server/daemon-files";
 
 const ATTACHMENTS_DIRNAME = "desktop-attachments";
 const ATTACHMENT_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
@@ -60,6 +60,10 @@ export interface DesktopAttachmentManager {
     input: { path?: unknown; offset?: unknown; length?: unknown },
     windowId?: number,
   ): Promise<Uint8Array>;
+  findManagedAttachmentFile(
+    input: { attachmentId?: unknown; extension?: unknown; path?: unknown },
+    windowId?: number,
+  ): Promise<AttachmentFileResult | null>;
   readManagedFileBase64(input: { path?: unknown }, windowId?: number): Promise<string>;
   deleteManagedAttachmentFile(input: { path?: unknown }, windowId?: number): Promise<boolean>;
   garbageCollectManagedAttachmentFiles(
@@ -340,6 +344,38 @@ export function createDesktopAttachmentManager(): DesktopAttachmentManager {
       }
     },
 
+    async findManagedAttachmentFile(input, windowId = DEFAULT_WINDOW_ID) {
+      let targetPath: string;
+      let attachmentId: string | null;
+      if (typeof input.path === "string" && input.path.trim().length > 0) {
+        targetPath = resolveManagedAttachmentPath(input.path);
+        attachmentId = parseAttachmentIdFromPath(targetPath);
+      } else {
+        const normalizedId = normalizeAttachmentId(input.attachmentId);
+        const extension = normalizeExtension(input.extension);
+        targetPath = path.join(attachmentsDirPath(), `${normalizedId}${extension}`);
+        attachmentId = normalizedId;
+      }
+      try {
+        const fileInfo = await stat(targetPath);
+        if (!fileInfo.isFile()) {
+          return null;
+        }
+        if (attachmentId) {
+          touchWindowAttachment(windowId, attachmentId);
+        }
+        return {
+          path: targetPath,
+          byteSize: fileInfo.size,
+        };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") {
+          return null;
+        }
+        throw error;
+      }
+    },
+
     async deleteManagedAttachmentFile(input, windowId = DEFAULT_WINDOW_ID) {
       const filePath = resolveManagedAttachmentPath(input.path);
       const attachmentId = parseAttachmentIdFromPath(filePath);
@@ -443,6 +479,13 @@ export function readManagedFileBase64(
   windowId?: number,
 ): Promise<string> {
   return defaultDesktopAttachmentManager.readManagedFileBase64(input, windowId);
+}
+
+export function findManagedAttachmentFile(
+  input: { attachmentId?: unknown; extension?: unknown; path?: unknown },
+  windowId?: number,
+): Promise<AttachmentFileResult | null> {
+  return defaultDesktopAttachmentManager.findManagedAttachmentFile(input, windowId);
 }
 
 export function deleteManagedAttachmentFile(

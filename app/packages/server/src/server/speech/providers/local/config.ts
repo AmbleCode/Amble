@@ -43,7 +43,7 @@ const DEFAULT_LOCAL_MODELS_SUBDIR = path.join("models", "local-speech");
 const DEFAULT_STT_LANGUAGE = "en";
 
 export interface LocalSpeechSttLanguageConfig {
-  dictation: string;
+  dictation: string | undefined;
   voice: string;
 }
 
@@ -64,7 +64,7 @@ const LocalSpeechResolutionSchema = z.object({
   dictationLocalSttModel: LocalSttModelIdSchema.default(DEFAULT_LOCAL_STT_MODEL),
   voiceLocalSttModel: LocalSttModelIdSchema.default(DEFAULT_LOCAL_STT_MODEL),
   voiceLocalTtsModel: LocalTtsModelIdSchema.default(DEFAULT_LOCAL_TTS_MODEL),
-  dictationLanguage: LanguageSchema,
+  dictationLanguage: z.string().trim().min(1).optional(),
   voiceLanguage: LanguageSchema,
   voiceLocalTtsSpeakerId: OptionalIntegerSchema,
   voiceLocalTtsSpeed: OptionalFiniteNumberSchema,
@@ -133,7 +133,6 @@ function buildLocalSpeechLanguageResolutionInput(params: {
     dictationLanguage: firstNonEmptyString([
       readAmbleEnv(env, "DICTATION_LANGUAGE"),
       persisted.features?.dictation?.stt?.language,
-      DEFAULT_STT_LANGUAGE,
     ]),
     voiceLanguage: firstNonEmptyString([
       readAmbleEnv(env, "VOICE_LANGUAGE"),

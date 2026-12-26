@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type {
@@ -14,14 +13,15 @@ import {
   nameBotsHomeProjectsAtStartup,
 } from "./bots-home-project.js";
 import { createAmbleWorkspaceProvisioning } from "./chat-bot-workspaces.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 beforeEach(async () => {
-  home = await realpath(await mkdtemp(join(tmpdir(), "bots-home-")));
+  home = await realpath(await createTempDir("bots-home-", { cleanup: "manual" }));
   await mkdir(join(home, "bot", "Chords"), { recursive: true });
 });
 afterEach(async () => {
-  await rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 const record = (projectId: string, rootPath: string, customName: string | null = null) =>

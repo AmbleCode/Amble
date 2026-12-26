@@ -62,10 +62,21 @@ const PluginManifestSchema = z.object({
       agentUses: z.array(z.string().trim().min(1).max(500)).max(12),
     })
     .optional(),
-  // A misspelled requirement must not silently disable compatibility checks.
-  requirements: PluginRequirementsSchema.strict().optional(),
+  // Unknown requirement keys are dropped with a warning in readPluginManifest.
+  requirements: PluginRequirementsSchema.strip().optional(),
   build: z.array(PluginBuildCommandSchema).min(1).optional(),
+  // Whole web interface the plugin serves from `editor-web/`. Declared, never granted: the desktop
+  // asks the person to approve exactly these capabilities before the page loads.
+  webApp: z
+    .strictObject({
+      isolated: z.boolean().optional(),
+      scriptEval: z.boolean().optional(),
+      midi: z.boolean().optional(),
+    })
+    .optional(),
 });
+
+const KNOWN_REQUIREMENT_KEYS = new Set(Object.keys(PluginRequirementsSchema.shape));
 
 export type PluginManifest = z.infer<typeof PluginManifestSchema>;
 
@@ -81,7 +92,22 @@ export async function readPluginManifest(directory: string): Promise<PluginManif
     }
   }
   if (!found) throw new Error(`Plugin manifest is missing: ${manifestPath}`);
-  const manifest = PluginManifestSchema.parse(JSON.parse(await readFile(manifestPath, "utf8")));
+  const raw: unknown = JSON.parse(await readFile(manifestPath, "utf8"));
+  const rawRequirements =
+    typeof raw === "object" && raw !== null ? Reflect.get(raw, "requirements") : undefined;
+  if (
+    typeof rawRequirements === "object" &&
+    rawRequirements !== null &&
+    !Array.isArray(rawRequirements)
+  ) {
+    const unknown = Object.keys(rawRequirements).filter((key) => !KNOWN_REQUIREMENT_KEYS.has(key));
+    if (unknown.length > 0) {
+      console.warn(
+        `[Plugins] Manifest ${manifestPath} ignored unknown requirements keys: ${unknown.join(", ")}`,
+      );
+    }
+  }
+  const manifest = PluginManifestSchema.parse(raw);
   validatePluginRequirements(manifest.requirements);
   return manifest;
 }

@@ -1,24 +1,28 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, beforeEach, afterEach } from "vitest";
-import {
-  mkdtempSync,
-  writeFileSync,
-  existsSync,
-  rmSync,
-  readFileSync,
-  realpathSync,
-  mkdirSync,
-} from "fs";
+import { writeFileSync, existsSync, readFileSync, realpathSync, mkdirSync } from "fs";
 import { execFileSync } from "node:child_process";
-import { tmpdir } from "os";
 import path from "path";
 import { createDaemonTestContext, type DaemonTestContext } from "../test-utils/index.js";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { deriveWorktreeProjectHash } from "../../utils/worktree.js";
 import { isPlatform } from "../../test-utils/platform.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
+
+// Removed after the daemon stops: while it runs, its workspace watchers and git processes can
+// still hold a project directory, and Windows refuses to remove a directory that is in use.
+const tempDirectories: string[] = [];
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-e2e-"));
+  const directory = createTempDirSync("daemon-e2e-", { cleanup: "manual" });
+  tempDirectories.push(directory);
+  return directory;
+}
+
+function removeTempDirectories(): void {
+  for (const directory of tempDirectories.splice(0)) {
+    removeTempDirSync(directory);
+  }
 }
 
 async function waitForPathExists(options: {
@@ -62,6 +66,72 @@ async function withShell<T>(shell: string, run: () => Promise<T>): Promise<T> {
   }
 }
 
+const IS_WINDOWS = isPlatform("win32");
+
+// paseo.json setup and teardown commands run in PowerShell on Windows and in bash elsewhere;
+// terminal commands are typed into the default terminal shell (cmd.exe on Windows).
+const SETUP_WAIT_FOR_ALLOW =
+  'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done';
+const SETUP_WAIT_FOR_ALLOW_POWERSHELL =
+  'while (-not (Test-Path -LiteralPath "$env:PASEO_WORKTREE_PATH/allow-setup")) { Start-Sleep -Milliseconds 50 }';
+
+function setupCommandWaitingForAllow(options: { recordPort: boolean }): string {
+  if (IS_WINDOWS) {
+    const steps = [
+      SETUP_WAIT_FOR_ALLOW_POWERSHELL,
+      'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-done.txt" -Value done',
+    ];
+    if (options.recordPort) {
+      steps.push(
+        'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-port.txt" -Value $env:PASEO_WORKTREE_PORT',
+      );
+    }
+    return steps.join("; ");
+  }
+  const steps = [SETUP_WAIT_FOR_ALLOW, 'echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"'];
+  if (options.recordPort) {
+    steps.push('echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/setup-port.txt"');
+  }
+  return steps.join("; ");
+}
+
+function failingSetupCommand(): string {
+  if (IS_WINDOWS) {
+    return 'Set-Content -LiteralPath "$env:PASEO_WORKTREE_PATH/setup-start.txt" -Value started; Start-Sleep -Milliseconds 100; [Console]::Error.WriteLine("boom"); exit 7';
+  }
+  return 'echo "started" > "$PASEO_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
+}
+
+/** A terminal command that stays running without touching the worktree's files. */
+function idleTerminalCommand(): string {
+  return IS_WINDOWS ? 'node -e "setInterval(() => {}, 1000)"' : "tail -f /dev/null";
+}
+
+/** A terminal command that writes a marker file, then stays running. */
+function markerTerminalCommand(markerFile: string, text: string): string {
+  return IS_WINDOWS
+    ? `echo ${text}> ${markerFile} & ${idleTerminalCommand()}`
+    : `echo "${text}" > ${markerFile}; ${idleTerminalCommand()}`;
+}
+
+function teardownRecordingCommand(markerPath: string): string {
+  return IS_WINDOWS
+    ? `Set-Content -LiteralPath "${markerPath}" -Value $env:PASEO_WORKTREE_PATH`
+    : `echo "$PASEO_WORKTREE_PATH" > "${markerPath}"`;
+}
+
+/** Typed into the manual terminal: records the runtime port in the worktree. */
+function manualTerminalPortInput(): string {
+  return IS_WINDOWS
+    ? 'echo %PASEO_WORKTREE_PORT%> "%PASEO_WORKTREE_PATH%\\manual-terminal-port.txt"\r'
+    : 'echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/manual-terminal-port.txt"\r';
+}
+
+// createAgent must return while setup is still running. These setups wait for a file the test
+// writes later, so they never finish on their own and any budget below the test timeout proves
+// the call did not wait for them; the budget only has to cover creating a worktree under load.
+const CREATE_AGENT_RETURN_BUDGET_MS = 15000;
+
 // Use gpt-5.4-mini with low thinking preset for faster test execution
 const CODEX_TEST_MODEL = "gpt-5.4-mini";
 const CODEX_TEST_THINKING_OPTION_ID = "low";
@@ -73,7 +143,11 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await ctx.cleanup();
+  try {
+    await ctx.cleanup();
+  } finally {
+    removeTempDirectories();
+  }
 }, 60000);
 
 interface GitCommandOptions {
@@ -108,7 +182,7 @@ async function mergeFeatureIntoBaseWorktree(baseName: string): Promise<void> {
     expect(readFileSync(path.join(base, "feature.txt"), "utf8")).toBe("feature payload\n");
     expect(git({ cwd: feature, args: ["symbolic-ref", "--short", "HEAD"] }).trim()).toBe("feature");
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 }
 
@@ -144,7 +218,6 @@ test("merges into a local base branch without another worktree", async () => {
     expect(git(["rev-parse", "main"]).trim()).toBe(featureCommit);
     expect(git(["symbolic-ref", "--short", "HEAD"]).trim()).toBe("feature");
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
   }
 });
 
@@ -175,7 +248,6 @@ test("returns diff for modified file in git repo", async () => {
   const file = result.files.find((entry) => entry.path === "test.txt");
   expect(file).toBeTruthy();
   expect(file?.hunks.length).toBeGreaterThan(0);
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000); // 1 minute timeout
 
 test("returns empty diff when no changes", async () => {
@@ -200,8 +272,6 @@ test("returns empty diff when no changes", async () => {
 
   expect(result.error).toBeNull();
   expect(result.files).toEqual([]);
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000); // 1 minute timeout
 
 test("returns error for non-git directory", async () => {
@@ -213,8 +283,6 @@ test("returns error for non-git directory", async () => {
   expect(result.files).toEqual([]);
   expect(result.error).toBeTruthy();
   expect(result.error?.code).toBe("NOT_GIT_REPO");
-
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000); // 1 minute timeout
 
 // POSIX-only: asserts repo-root containment across macOS /var symlink normalization.
@@ -266,7 +334,6 @@ test.skipIf(isPlatform("win32"))(
 
     // Cleanup
     await ctx.client.deleteAgent(agent.id);
-    rmSync(cwd, { recursive: true, force: true });
   },
   60000,
 ); // 1 minute timeout
@@ -310,7 +377,6 @@ test("returns clean state when no uncommitted changes", async () => {
 
   // Cleanup
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000); // 1 minute timeout
 
 test("returns isGit false for non-git directory", async () => {
@@ -335,7 +401,6 @@ test("returns isGit false for non-git directory", async () => {
 
   // Cleanup
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000); // 1 minute timeout
 
 test("runs paseo.json setup asynchronously and reports workspace status", async () => {
@@ -357,8 +422,7 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
   });
   execSync("git branch -M main", { cwd: repoRoot, stdio: "pipe" });
 
-  const setupCommand =
-    'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"';
+  const setupCommand = setupCommandWaitingForAllow({ recordPort: false });
   writeFileSync(
     path.join(repoRoot, "paseo.json"),
     JSON.stringify({ worktree: { setup: [setupCommand] } }),
@@ -378,7 +442,7 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
       title: "Async Worktree Setup Test",
       worktree: { mode: "branch-off", newBranch: "async-setup-test", base: "main" },
     }),
-    timeoutMs: 2500,
+    timeoutMs: CREATE_AGENT_RETURN_BUDGET_MS,
     label: "createAgent should not block on setup",
   });
 
@@ -395,7 +459,6 @@ test("runs paseo.json setup asynchronously and reports workspace status", async 
   expect(existsSync(path.join(agent.cwd, "setup-done.txt"))).toBe(true);
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(repoRoot, { recursive: true, force: true });
 }, 60000);
 
 test("bootstraps configured worktree terminals after setup succeeds", async () => {
@@ -418,8 +481,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
     });
     execSync("git branch -M main", { cwd: repoRoot, stdio: "pipe" });
 
-    const setupCommand =
-      'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"; echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/setup-port.txt"';
+    const setupCommand = setupCommandWaitingForAllow({ recordPort: true });
     writeFileSync(
       path.join(repoRoot, "paseo.json"),
       JSON.stringify({
@@ -428,10 +490,10 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
           terminals: [
             {
               name: "Dev Server",
-              command: "tail -f /dev/null",
+              command: idleTerminalCommand(),
             },
             {
-              command: "tail -f /dev/null",
+              command: idleTerminalCommand(),
             },
           ],
         },
@@ -452,7 +514,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
         title: "Async Worktree Setup + Terminals Test",
         worktree: { mode: "branch-off", newBranch: "async-setup-terminals-test", base: "main" },
       }),
-      timeoutMs: 2500,
+      timeoutMs: CREATE_AGENT_RETURN_BUDGET_MS,
       label: "createAgent should not block on setup",
     });
 
@@ -503,7 +565,7 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
     }
     ctx.client.sendTerminalInput(manualTerminalId, {
       type: "input",
-      data: 'echo "$PASEO_WORKTREE_PORT" > "$PASEO_WORKTREE_PATH/manual-terminal-port.txt"\r',
+      data: manualTerminalPortInput(),
     });
     await waitForPathExists({
       targetPath: path.join(agent.cwd, "manual-terminal-port.txt"),
@@ -517,7 +579,6 @@ test("bootstraps configured worktree terminals after setup succeeds", async () =
     expect(manualTerminalPort).toBe(setupPort);
 
     await ctx.client.deleteAgent(agent.id);
-    rmSync(repoRoot, { recursive: true, force: true });
   });
 }, 60000);
 
@@ -540,8 +601,7 @@ test("reports workspace setup failures without deleting the created worktree", a
   });
   execSync("git branch -M main", { cwd: repoRoot, stdio: "pipe" });
 
-  const setupCommand =
-    'echo "started" > "$PASEO_WORKTREE_PATH/setup-start.txt"; sleep 0.1; echo "boom" 1>&2; exit 7';
+  const setupCommand = failingSetupCommand();
   writeFileSync(
     path.join(repoRoot, "paseo.json"),
     JSON.stringify({
@@ -550,7 +610,7 @@ test("reports workspace setup failures without deleting the created worktree", a
         terminals: [
           {
             name: "Should Not Start",
-            command: 'echo "should-not-run" > should-not-run.txt; tail -f /dev/null',
+            command: markerTerminalCommand("should-not-run.txt", "should-not-run"),
           },
         ],
       },
@@ -571,7 +631,7 @@ test("reports workspace setup failures without deleting the created worktree", a
       title: "Async Worktree Setup Failure Test",
       worktree: { mode: "branch-off", newBranch: "async-setup-failure-test", base: "main" },
     }),
-    timeoutMs: 2500,
+    timeoutMs: CREATE_AGENT_RETURN_BUDGET_MS,
     label: "createAgent should not block on failing setup",
   });
 
@@ -591,7 +651,6 @@ test("reports workspace setup failures without deleting the created worktree", a
   }
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(repoRoot, { recursive: true, force: true });
 }, 60000);
 
 test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", async () => {
@@ -628,7 +687,6 @@ test("creates agent in ~/.paseo/worktrees/{hash} when worktree is requested", as
   expect(existsSync(agent.cwd)).toBe(true);
 
   await ctx.client.deleteAgent(agent.id);
-  rmSync(cwd, { recursive: true, force: true });
 }, 60000);
 
 test("archiving a worktree shuts down terminals and removes its final workspace backing", async () => {
@@ -658,10 +716,11 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
         terminals: [
           {
             name: "Dev Server",
-            command: 'echo "dev-server" > dev-terminal.txt; tail -f /dev/null',
+            // Must leave the worktree clean: archive refuses a worktree with uncommitted files.
+            command: idleTerminalCommand(),
           },
         ],
-        teardown: [`echo "$PASEO_WORKTREE_PATH" > "${teardownMarkerPath}"`],
+        teardown: [teardownRecordingCommand(teardownMarkerPath)],
       },
     }),
   );
@@ -680,7 +739,7 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
       title: "Worktree Archive Cleanup Test",
       worktree: { mode: "branch-off", newBranch: "archive-cleanup-test", base: "main" },
     }),
-    timeoutMs: 2500,
+    timeoutMs: CREATE_AGENT_RETURN_BUDGET_MS,
     label: "createAgent should not block on setup",
   });
 
@@ -713,8 +772,6 @@ test("archiving a worktree shuts down terminals and removes its final workspace 
 
   const afterArchiveDirectories = ctx.daemon.daemon.terminalManager.listDirectories();
   expect(afterArchiveDirectories).not.toContain(agent.cwd);
-
-  rmSync(repoRoot, { recursive: true, force: true });
 }, 60000);
 
 async function waitForWorkspaceSetup(workspaceId: string, status: "completed" | "failed") {

@@ -6,7 +6,7 @@ import { runReloadCommand } from "../commands/agent/reload.js";
 
 const client = vi.hoisted(() => ({
   fetchAgents: vi.fn(),
-  // An ambiguous name is then looked up on the host, which refuses it; nothing is found.
+  // The host does not match an ambiguous name; the CLI then lists the directory and refuses it.
   fetchAgent: vi.fn(async () => null),
   archiveAgent: vi.fn(),
   detachAgent: vi.fn(),
@@ -33,15 +33,17 @@ test("ambiguous prefixes and titles never select by inventory order", () => {
   }
 });
 
-test.each([runArchiveCommand, runDetachCommand, runReloadCommand])(
-  "ambiguous input fails before a CLI mutation",
-  async (command) => {
-    client.fetchAgents.mockResolvedValue({ entries: agents.map((agent) => ({ agent })) });
-    await expect(command("abc", {} as never, {} as never)).rejects.toMatchObject({
-      code: "AGENT_NOT_FOUND",
-    });
-    expect(client.archiveAgent).not.toHaveBeenCalled();
-    expect(client.detachAgent).not.toHaveBeenCalled();
-    expect(client.refreshAgent).not.toHaveBeenCalled();
-  },
-);
+test.each([
+  [runArchiveCommand, "ARCHIVE_FAILED"],
+  [runDetachCommand, "DETACH_FAILED"],
+  [runReloadCommand, "RELOAD_FAILED"],
+])("ambiguous input fails before a CLI mutation", async (command, code) => {
+  client.fetchAgents.mockResolvedValue({ entries: agents.map((agent) => ({ agent })) });
+  await expect(command("abc", {} as never, {} as never)).rejects.toMatchObject({
+    code,
+    message: expect.stringContaining('Agent identifier "abc" is ambiguous (abc-1, abc-2)'),
+  });
+  expect(client.archiveAgent).not.toHaveBeenCalled();
+  expect(client.detachAgent).not.toHaveBeenCalled();
+  expect(client.refreshAgent).not.toHaveBeenCalled();
+});

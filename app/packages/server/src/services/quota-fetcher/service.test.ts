@@ -1,7 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProviderUsage } from "../../server/messages.js";
@@ -15,6 +13,7 @@ import { KimiQuotaProvider } from "./providers/kimi.js";
 import { MiniMaxQuotaProvider } from "./providers/minimax.js";
 import { ZaiQuotaProvider } from "./providers/zai.js";
 import { ProviderUsageService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function writeClaudeCredentials(
   dir: string,
@@ -355,9 +354,9 @@ describe("real provider usage fetchers", () => {
   let originalEnv: Record<string, string | undefined>;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "usage-test-claude-"));
-    codexHome = mkdtempSync(join(tmpdir(), "usage-test-codex-"));
-    homeDir = mkdtempSync(join(tmpdir(), "usage-test-home-"));
+    claudeHome = createTempDirSync("usage-test-claude-", { cleanup: "manual" });
+    codexHome = createTempDirSync("usage-test-codex-", { cleanup: "manual" });
+    homeDir = createTempDirSync("usage-test-home-", { cleanup: "manual" });
     fetchApi = mockFetch(new Map());
     originalEnv = { ...process.env };
     process.env["HOME"] = homeDir;
@@ -385,9 +384,9 @@ describe("real provider usage fetchers", () => {
   });
 
   afterEach(() => {
-    rmSync(claudeHome, { recursive: true, force: true });
-    rmSync(codexHome, { recursive: true, force: true });
-    rmSync(homeDir, { recursive: true, force: true });
+    removeTempDirSync(claudeHome);
+    removeTempDirSync(codexHome);
+    removeTempDirSync(homeDir);
     for (const key in originalEnv) {
       process.env[key] = originalEnv[key];
     }
@@ -1389,13 +1388,13 @@ describe("usage bars escalate as they fill", () => {
   let codexHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-tone-claude-"));
-    codexHome = mkdtempSync(join(tmpdir(), "paseo-tone-codex-"));
+    claudeHome = createTempDirSync("paseo-tone-claude-", { cleanup: "manual" });
+    codexHome = createTempDirSync("paseo-tone-codex-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(claudeHome, { recursive: true, force: true });
-    rmSync(codexHome, { recursive: true, force: true });
+    removeTempDirSync(claudeHome);
+    removeTempDirSync(codexHome);
   });
 
   function claudeAt(utilization: number) {
@@ -1465,11 +1464,11 @@ describe("ClaudeQuotaProvider scoped weekly limits", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-claude-limits-"));
+    claudeHome = createTempDirSync("paseo-claude-limits-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(claudeHome, { recursive: true, force: true });
+    removeTempDirSync(claudeHome);
   });
 
   function fableLimit(overrides: Record<string, unknown> = {}) {
@@ -1616,11 +1615,11 @@ describe("ClaudeQuotaProvider scoped limit reconciliation", () => {
   let claudeHome: string;
 
   beforeEach(() => {
-    claudeHome = mkdtempSync(join(tmpdir(), "paseo-claude-matrix-"));
+    claudeHome = createTempDirSync("paseo-claude-matrix-", { cleanup: "manual" });
   });
 
   afterEach(() => {
-    rmSync(claudeHome, { recursive: true, force: true });
+    removeTempDirSync(claudeHome);
   });
 
   const RESETS = "2026-06-04T00:00:00Z";

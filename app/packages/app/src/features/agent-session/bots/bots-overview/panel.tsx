@@ -1,7 +1,7 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { Plus } from "lucide-react-native";
+import Plus from "lucide-react-native/icons/plus";
 import { useBotsStrings, type BotsT } from "../kit/strings";
 import { BotTileDetails } from "../kit/components/bot-tile";
 import { Button } from "@/components/ui/button";
@@ -26,7 +26,6 @@ import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
 import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
 import { useBotsUnread } from "../use-bots-unread";
-import { BotDirectory } from "../bot-directory";
 import { ReportsInbox } from "../reports-inbox";
 
 const ThemedPlus = withUnistyles(Plus);
@@ -244,7 +243,6 @@ export function BotsOverview({
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />}
-      <BotDirectory data={data} />
       <ReportsInbox hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}

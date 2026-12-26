@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type {
   AgentPermissionRequest,
@@ -16,16 +13,17 @@ import {
 } from "./host.js";
 import { SiteLogins } from "./service.js";
 import { createSiteLoginStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const SECRET = "p@ss-secret-value";
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-site-host-"));
+  const home = createTempDirSync("amble-site-host-", { cleanup: "manual" });
   dirs.push(home);
   const prompts = new Map<string, AgentPermissionRequest>();
   const resolutions: Array<{ id: string; resolution: AgentPermissionResponse }> = [];

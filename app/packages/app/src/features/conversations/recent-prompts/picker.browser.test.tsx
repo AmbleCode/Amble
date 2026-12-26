@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { View } from "react-native";
@@ -136,7 +137,7 @@ function mountPicker(
   const container = document.createElement("div");
   container.style.boxSizing = "border-box";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const onSelectPrompt = vi.fn();
   const onToggleStar = vi.fn();
   const onScopeChange = vi.fn();

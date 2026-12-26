@@ -16,6 +16,7 @@ function fixture(available = true) {
   const start = vi.fn(async () => {});
   const stop = vi.fn(async () => {});
   const ring = vi.fn();
+  const declined = vi.fn();
   const queueAfterHangup = vi.fn(() => true);
   const controller = createWatchLiveCallController({
     now: () => now,
@@ -24,6 +25,7 @@ function fixture(available = true) {
     findTarget: (targetKey, identity) =>
       target && target.targetKey === targetKey && target.identity === identity ? target : null,
     ring,
+    declined,
     start,
     stop,
     queueAfterHangup,
@@ -33,6 +35,7 @@ function fixture(available = true) {
     start,
     stop,
     ring,
+    declined,
     queueAfterHangup,
     advance: (ms: number) => {
       now += ms;
@@ -117,6 +120,19 @@ describe("watch live call", () => {
       expect(f.controller.current()).toEqual(newer);
     },
   );
+
+  it("tells the phone when the watch declines a ring, and not when a call ends or expires", async () => {
+    const f = fixture();
+    const ringing = f.controller.ringIncoming('["host","agent"]', "connection:project")!;
+    expect(f.controller.decline(ringing.id)).toBe(true);
+    expect(f.declined).toHaveBeenCalledWith(expect.objectContaining({ id: ringing.id }));
+    // A second decline, an unknown call and an active call are not declines.
+    expect(f.controller.decline(ringing.id)).toBe(false);
+    const active = await f.controller.start('["host","agent"]', "connection:project");
+    expect(f.controller.decline(active!.id)).toBe(false);
+    await f.controller.end(active!.id);
+    expect(f.declined).toHaveBeenCalledTimes(1);
+  });
 
   it("queues one waiting request after hang-up instead of sending it", async () => {
     const f = fixture();

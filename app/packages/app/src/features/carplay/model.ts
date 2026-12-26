@@ -11,6 +11,15 @@ export const CARPLAY_MAX_LIST_ITEMS = 12;
 export const CARPLAY_MAX_CHATS = 11;
 const MAX_TEXT = 80;
 const MAX_ID = 200;
+const MAX_PICTURE_URL = 500;
+
+/** Only a local PNG the phone itself wrote may reach the car; anything else is dropped. */
+export function cleanPictureUrl(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  if (!url || url.length > MAX_PICTURE_URL) return null;
+  return /^file:\/\/\/[^?#]+\.png$/i.test(url) ? url : null;
+}
 
 export type CarPlayVoiceState = "ready" | "listening" | "processing" | "responding" | "error";
 
@@ -39,6 +48,8 @@ export interface CarPlayBotInput {
   serverId: string;
   agentId: string;
   hostName: string;
+  /** A file:// URL of a PNG of the Bot's Pet, when it has one the phone can draw. */
+  picture?: string | null;
 }
 
 export interface CarPlayChatInput {
@@ -65,6 +76,7 @@ export interface CarPlayBotRow {
   agentId: string;
   hostName: string;
   detail: string;
+  picture: string | null;
 }
 
 export interface CarPlayChatRow {
@@ -120,6 +132,7 @@ export interface CarPlaySnapshot {
     canStopReply: boolean;
     starting: boolean;
     activeBotName: string | null;
+    activePicture: string | null;
     chatTitle: string | null;
     errorTitleVariants: string[];
   };
@@ -259,7 +272,10 @@ function chatList(input: CarPlayBuildInput): {
     if (rows.length === CARPLAY_MAX_CHATS) break;
   }
   const pinnedCount = Math.min(pinned.filter((chat) => seen.has(chat.id)).length, rows.length);
-  return { pinned: rows.slice(0, pinnedCount), recent: rows.slice(pinnedCount) };
+  return {
+    pinned: rows.slice(0, pinnedCount),
+    recent: rows.slice(pinnedCount),
+  };
 }
 
 function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
@@ -267,7 +283,11 @@ function hostRows(input: readonly CarPlayHostInput[]): CarPlayHostRow[] {
   for (const host of input) {
     const id = cleanId(host.id);
     if (!id) continue;
-    rows.push({ id, name: cleanText(host.name) || "Computer", online: host.online });
+    rows.push({
+      id,
+      name: cleanText(host.name) || "Computer",
+      online: host.online,
+    });
     if (rows.length === CARPLAY_MAX_LIST_ITEMS) break;
   }
   return rows;
@@ -288,6 +308,7 @@ function botRows(input: readonly CarPlayBotInput[]): CarPlayBotRow[] {
       agentId,
       hostName,
       detail: hostName,
+      picture: cleanPictureUrl(bot.picture),
     });
     if (rows.length === CARPLAY_MAX_LIST_ITEMS) break;
   }
@@ -309,6 +330,14 @@ function chatsPlaceholder(
   const hasChats = input.chats.some((chat) => !chat.archived) && input.chats.length > 0;
   if (input.chatsLoading && !hasChats) return "Loading chats…";
   return null;
+}
+
+function activeBotFields(
+  bots: readonly CarPlayBotRow[],
+  activeBotId: string | null | undefined,
+): { name: string | null; picture: string | null } {
+  const bot = bots.find((row) => row.id === activeBotId);
+  return { name: bot?.name ?? null, picture: bot?.picture ?? null };
 }
 
 export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot {
@@ -340,7 +369,7 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
   const errorTitleVariants =
     voice.state === "error" ? setupIssueTitleVariants(errorIssue ?? "generic") : [];
   const placeholder = chatsPlaceholder(input, hosts);
-  const activeBotName = bots.find((bot) => bot.id === input.voice.activeBotId)?.name ?? null;
+  const active = activeBotFields(bots, input.voice.activeBotId);
   const chatTitle = input.voice.chatTitle ? cleanText(input.voice.chatTitle, 80) : null;
   return {
     hosts,
@@ -356,7 +385,8 @@ export function buildCarPlaySnapshot(input: CarPlayBuildInput): CarPlaySnapshot 
       muted: input.voice.muted === true,
       canStopReply: input.voice.phase === "playing",
       starting: input.voice.active === true && input.voice.phase === "starting",
-      activeBotName,
+      activeBotName: active.name,
+      activePicture: active.picture,
       chatTitle,
       errorTitleVariants,
     },
@@ -390,7 +420,11 @@ export function decideCarPlayStart(input: {
   microphoneDenied: boolean;
 }): CarPlayStartDecision {
   if (input.accessBlocked || !input.admitted)
-    return { kind: "refuse", issue: "accessBlocked", message: "Access is limited on your iPhone." };
+    return {
+      kind: "refuse",
+      issue: "accessBlocked",
+      message: "Access is limited on your iPhone.",
+    };
   if (!input.botsReady) return { kind: "wait", message: "Loading your Bots…" };
   if (!input.target)
     return {
@@ -421,7 +455,11 @@ export function decideCarPlayStart(input: {
       message: "Amble could not reach this Bot's computer.",
     };
   if (input.voiceReadiness)
-    return { kind: "refuse", issue: "hostNotReady", message: input.voiceReadiness };
+    return {
+      kind: "refuse",
+      issue: "hostNotReady",
+      message: input.voiceReadiness,
+    };
   if (input.microphoneDenied)
     return {
       kind: "refuse",
@@ -429,4 +467,43 @@ export function decideCarPlayStart(input: {
       message: "Allow microphone access in iPhone Settings and try again.",
     };
   return { kind: "start", target: input.target };
+}
+
+export interface CarPlayInterruptionState {
+  interrupted: boolean;
+  error: { issue: CarPlaySetupIssue; message?: string } | null;
+}
+
+/**
+ * How the car follows an audio interruption (a phone call, Siri, another app's audio).
+ * `began` shows Error while a call is live; `ended` (the system said to resume) returns to the
+ * live voice state; `blocked` (it ended without a resume) leaves the call stopped, so the car
+ * keeps naming the cause and offers Listen instead of falling back to a silent Ready.
+ */
+export function applyCarPlayInterruption(
+  current: CarPlayInterruptionState,
+  phase: "began" | "ended" | "blocked",
+  callLive: boolean,
+): CarPlayInterruptionState {
+  switch (phase) {
+    case "began":
+      return callLive ? { ...current, interrupted: true } : current;
+    case "ended":
+      return { ...current, interrupted: false };
+    case "blocked":
+      return callLive
+        ? { interrupted: false, error: { issue: "audioInterrupted" } }
+        : { ...current, interrupted: false };
+  }
+}
+
+/**
+ * A call the car started ends when the car disconnects and the phone's screen is not up, so a
+ * call nobody can see or end is not left running. A call the phone started is never ended here.
+ */
+export function endsCallOnCarDisconnect(input: {
+  startedFromCar: boolean;
+  phoneInForeground: boolean | undefined;
+}): boolean {
+  return input.startedFromCar && input.phoneInForeground !== true;
 }

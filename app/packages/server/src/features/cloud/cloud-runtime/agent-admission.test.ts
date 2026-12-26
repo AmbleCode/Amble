@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
@@ -6,6 +5,7 @@ import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { MockLoadTestAgentClient } from "../../../server/agent/providers/mock-load-test-agent.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { CloudRuntimeAdmission } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function assertAgentFixtureCleanup(root: string) {
   if (
@@ -16,7 +16,7 @@ function assertAgentFixtureCleanup(root: string) {
 }
 
 test("existing agents and host-owned continuations cannot start new turns after deadline; history and cancellation remain", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-agent-"));
+  const root = await createTempDir("amble-cloud-runtime-agent-", { cleanup: "manual" });
   let now = Date.parse("2026-10-22T12:00:00Z");
   const client = new MockLoadTestAgentClient();
   const create = vi.spyOn(client, "createSession");
@@ -62,12 +62,12 @@ test("existing agents and host-owned continuations cannot start new turns after 
       await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
     assertAgentFixtureCleanup(root);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("steering rechecks deadline after asynchronous host admission immediately before provider delivery", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-cloud-runtime-agent-"));
+  const root = await createTempDir("amble-cloud-runtime-agent-", { cleanup: "manual" });
   let now = Date.parse("2026-10-22T12:00:00Z");
   const manager = new AgentManager({
     clients: { mock: new MockLoadTestAgentClient() },
@@ -117,6 +117,6 @@ test("steering rechecks deadline after asynchronous host admission immediately b
     await stream?.catch(() => undefined);
     await manager.flushForShutdown();
     assertAgentFixtureCleanup(root);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

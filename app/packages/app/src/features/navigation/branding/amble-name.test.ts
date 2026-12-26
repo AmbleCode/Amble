@@ -24,6 +24,7 @@ const identifierPatterns = [
   // The link menu's translation key; its English text is "Open in Amble".
   /\bopenInPaseo\b/g,
   /\bisPaseoOwnedWorktree\b/g,
+  /\barchivePaseoWorktree\b/g,
   /\bgetPaseoClient\b/g,
   /\bPaseoCalls\b/g,
   /\bPaseoHardwareKeyboard\b/g,

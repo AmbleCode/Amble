@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createOverlayRegistry } from "./overlays";
 
@@ -21,6 +22,7 @@ describe("overlay keyboard ownership", () => {
     const registry = createOverlayRegistry();
     const calls: string[] = [];
     const remove = registry.register({
+      manageFocus: true,
       getLayer: () => 20,
       getKeys: () => ["Escape"],
       onKeyDown: (event) => {
@@ -29,6 +31,7 @@ describe("overlay keyboard ownership", () => {
       },
     });
     const removeMenu = registry.register({
+      manageFocus: true,
       getLayer: () => 30,
       getKeys: () => ["Enter"],
       onKeyDown: (event) => {
@@ -52,6 +55,7 @@ describe("overlay registration lifecycle", () => {
     const registry = createOverlayRegistry();
     const calls: string[] = [];
     const first = registry.register({
+      manageFocus: true,
       getLayer: () => 20,
       getKeys: () => ["Escape"],
       onKeyDown: () => {
@@ -60,6 +64,7 @@ describe("overlay registration lifecycle", () => {
       },
     });
     const second = registry.register({
+      manageFocus: true,
       getLayer: () => 20,
       getKeys: () => ["Enter"],
       onKeyDown: () => {
@@ -82,6 +87,7 @@ describe("overlay registration lifecycle", () => {
     const observed: string[][] = [];
     const unsubscribe = registry.subscribe(() => observed.push([...registry.getKeys()]));
     const release = registry.register({
+      manageFocus: true,
       getLayer: () => 20,
       getKeys: () => ["Enter"],
       onKeyDown: () => false,

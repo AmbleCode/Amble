@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import { Network, Search } from "lucide-react-native";
+import Network from "lucide-react-native/icons/network";
+import Search from "lucide-react-native/icons/search";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type {

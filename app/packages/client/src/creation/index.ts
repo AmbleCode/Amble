@@ -88,14 +88,14 @@ export class CreationClient {
         error: null,
       });
       if (!agent) return workspace;
-      // A chat workspace's directory is allocated host-side, so there is no caller
+      // A chat or managed directory is allocated host-side, so there is no caller
       // directory to rebase and the agent runs in the one the host allocated.
       const cwd =
-        request.source.kind === "chat"
+        request.source.kind === "chat" || request.source.kind === "managed_directory"
           ? requireAllocatedWorkspaceDirectory(workspace.workspace)
           : `${workspace.workspace.workspaceDirectory!.replace(/[\\/]+$/, "")}${
               relativeCwd ??
-              relativeDirectory(agent.config!.cwd, workspace.workspace.projectRootPath)
+              relativeDirectory(agent.config!.cwd, workspace.workspace.projectRootPath ?? "")
             }`;
       const created = await this.legacyAgent({
         ...agent,

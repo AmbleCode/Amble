@@ -3,9 +3,8 @@
 
 import { expect, test, vi } from "vitest";
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { randomBytes, randomUUID } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 
@@ -37,6 +36,7 @@ import {
   InputImageStaging,
   type ImageInputStagingOwner,
 } from "../../features/file-previews/image-input/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
 
@@ -84,7 +84,7 @@ async function imageValidationHarness(
   imageInputStaging?: ImageInputStagingOwner,
   provider = "codex",
 ) {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-image-validation-"));
+  const workdir = createTempDirSync("agent-image-validation-", { cleanup: "manual" });
   const session = new SteeringTestSession({ provider, cwd: workdir });
   const client = new (class extends TestAgentClient {
     override async createSession(): Promise<AgentSession> {
@@ -108,7 +108,7 @@ async function imageValidationHarness(
       manager.prepareForShutdown();
       await manager.closeAgent(agent.id);
       await manager.flushForShutdown();
-      rmSync(workdir, { recursive: true, force: true });
+      removeTempDirSync(workdir);
     },
   };
 }
@@ -939,7 +939,7 @@ class SteeringTestSession extends TestAgentSession {
 }
 
 test("pictures steered into a running turn survive a host restart", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-sent-images-"));
+  const workdir = createTempDirSync("agent-sent-images-", { cleanup: "manual" });
   const root = join(workdir, "sent-attachments");
   const prompt: AgentPromptInput = [
     { type: "image", data: IMAGE_VALIDATION_PNG, mimeType: "image/png" },
@@ -1005,7 +1005,7 @@ test("pictures steered into a running turn survive a host restart", async () => 
     await restarted.manager.closeAgent(agentId);
     await restarted.manager.flushForShutdown();
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });
 
@@ -1035,7 +1035,7 @@ function noisePng(side: number): string {
 }
 
 test("a phone screenshot is stored whole, and one cut by an earlier host is repaired", async () => {
-  const workdir = mkdtempSync(join(tmpdir(), "agent-large-images-"));
+  const workdir = createTempDirSync("agent-large-images-", { cleanup: "manual" });
   const images = [noisePng(400), noisePng(300)].map((data) => ({ data, mimeType: "image/png" }));
   // Like two real phone screenshots: together well past the limit for one row's text.
   expect(images[0]!.data.length).toBeGreaterThan(600_000);
@@ -1100,6 +1100,6 @@ test("a phone screenshot is stored whole, and one cut by an earlier host is repa
     await manager.closeAgent(agentId);
     await manager.flushForShutdown();
   } finally {
-    rmSync(workdir, { recursive: true, force: true });
+    removeTempDirSync(workdir);
   }
 });

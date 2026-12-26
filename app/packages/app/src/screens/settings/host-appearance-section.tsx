@@ -4,7 +4,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Pressable, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Pencil } from "lucide-react-native";
+import Pencil from "lucide-react-native/icons/pencil";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,7 +15,7 @@ import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
 import { WorkspaceMetaRow } from "@/components/sidebar/workspace-meta-row";
 import { useToast } from "@/contexts/toast-context";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import {
   HOST_BADGE_DISPLAYS,
   HOST_COLORS,
@@ -39,7 +39,6 @@ import { useHostMutations, useHosts } from "@/runtime/host-runtime";
 import { useSidebarMetaPreferences } from "@/components/sidebar/display-preferences/model";
 import { useSessionStore } from "@/stores/session-store";
 import { identityColor } from "@/styles/identity-colors";
-import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { hostDisplayName, type HostProfile } from "@/types/host-connection";
 import { useHostIconChoices } from "./host-icon-choices";
@@ -160,48 +159,43 @@ function IconRow({
     [color, detectedIcon],
   );
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={[settingsStyles.rowContent, styles.nameLabel]}>
-        <Text style={settingsStyles.rowTitle}>{t("settings.host.appearance.icon.label")}</Text>
-      </View>
-      <View style={styles.iconValue}>
-        <DropdownMenu>
-          <DropdownTrigger
-            testID="host-appearance-icon"
-            accessibilityRole="button"
-            disabled={amble.uploading}
-            accessibilityState={amble.accessibilityState}
-            accessibilityLabel={t("settings.host.appearance.icon.accessibilityLabel", {
-              value: selectedLabel,
-            })}
-            leading={triggerLeading}
+    <SettingsRow label={t("settings.host.appearance.icon.label")}>
+      <DropdownMenu>
+        <DropdownTrigger
+          testID="host-appearance-icon"
+          accessibilityRole="button"
+          disabled={amble.uploading}
+          accessibilityState={amble.accessibilityState}
+          accessibilityLabel={t("settings.host.appearance.icon.accessibilityLabel", {
+            value: selectedLabel,
+          })}
+          leading={triggerLeading}
+        >
+          {selectedLabel}
+        </DropdownTrigger>
+        <DropdownMenuContent side="bottom" align="end" width={280} scrollable>
+          <DropdownMenuItem
+            selected={icon === null && !amble.chosen}
+            onSelect={handleSelectAuto}
+            leading={autoLeading}
+            labelNumberOfLines={2}
           >
-            {selectedLabel}
-          </DropdownTrigger>
-          <DropdownMenuContent side="bottom" align="end" width={280} scrollable>
-            <DropdownMenuItem
-              selected={icon === null && !amble.chosen}
-              onSelect={handleSelectAuto}
-              leading={autoLeading}
-              labelNumberOfLines={2}
-            >
-              {t("settings.host.appearance.icon.autoSystem")}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {HOST_ICONS.map((option) => (
-              <IconMenuItem
-                key={option}
-                icon={option}
-                color={color}
-                selected={option === icon}
-                onChange={onChange}
-              />
-            ))}
-            {amble.items}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </View>
-    </View>
+            {t("settings.host.appearance.icon.autoSystem")}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {HOST_ICONS.map((option) => (
+            <IconMenuItem
+              key={option}
+              icon={option}
+              color={color}
+              selected={option === icon}
+              onChange={onChange}
+            />
+          ))}
+          {amble.items}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </SettingsRow>
   );
 }
 
@@ -237,10 +231,7 @@ function ColorRow({ color, onChange }: { color: HostColor; onChange: (color: Hos
   const selectedLabel = colorLabel(t, color);
   const leading = useMemo(() => <ColorSwatch color={color} />, [color]);
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{t("settings.host.appearance.color.label")}</Text>
-      </View>
+    <SettingsRow label={t("settings.host.appearance.color.label")}>
       <DropdownMenu>
         <DropdownTrigger
           accessibilityRole="button"
@@ -262,7 +253,7 @@ function ColorRow({ color, onChange }: { color: HostColor; onChange: (color: Hos
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -276,10 +267,7 @@ function BadgeDisplayRow({
   const { t } = useTranslation();
   const selectedLabel = badgeDisplayLabel(t, badgeDisplay);
   return (
-    <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-      <View style={settingsStyles.rowContent}>
-        <Text style={settingsStyles.rowTitle}>{t("settings.host.appearance.badge.label")}</Text>
-      </View>
+    <SettingsRow label={t("settings.host.appearance.badge.label")}>
       <DropdownMenu>
         <DropdownTrigger
           testID="host-appearance-badge-display"
@@ -301,7 +289,7 @@ function BadgeDisplayRow({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-    </View>
+    </SettingsRow>
   );
 }
 
@@ -363,7 +351,7 @@ function BadgePreview({
   // The real sidebar row, so the preview can't drift from what the setting actually does.
   return (
     <View style={styles.preview} testID="host-appearance-preview">
-      <Text style={settingsStyles.rowHint}>{t("settings.host.appearance.preview.label")}</Text>
+      <Text style={styles.previewHint}>{t("settings.host.appearance.preview.label")}</Text>
       <Text style={styles.previewTitle} numberOfLines={1}>
         {t("settings.host.appearance.preview.workspaceName")}
       </Text>
@@ -375,7 +363,7 @@ function BadgePreview({
         serviceSummary={null}
       />
       {note ? (
-        <Text style={settingsStyles.rowHint} testID="host-appearance-preview-note">
+        <Text style={styles.previewHint} testID="host-appearance-preview-note">
           {note}
         </Text>
       ) : null}
@@ -440,19 +428,16 @@ export function HostAppearanceSection({ host }: { host: HostProfile }) {
   );
 
   return (
-    <SettingsSection title={t("settings.host.appearance.title")} testID="host-appearance-section">
-      <View style={settingsStyles.card}>
-        <View style={settingsStyles.row}>
-          <View style={[settingsStyles.rowContent, styles.nameLabel]}>
-            <Text style={settingsStyles.rowTitle}>{t("settings.host.appearance.name.label")}</Text>
-          </View>
+    <SettingsSection title={t("settings.host.appearance.title")}>
+      <SettingsCard>
+        <SettingsRow label={t("settings.host.appearance.name.label")}>
           <View style={styles.nameValue}>
             <Text style={styles.nameText} numberOfLines={1}>
               {hostDisplayName(host)}
             </Text>
             <HostRenameButton host={host} />
           </View>
-        </View>
+        </SettingsRow>
         <IconRow
           key={host.serverId}
           host={host}
@@ -463,13 +448,13 @@ export function HostAppearanceSection({ host }: { host: HostProfile }) {
           onChange={handleIconChange}
         />
         <ColorRow color={host.appearance.color} onChange={handleColorChange} />
-        {badgeDisplay === null ? null : (
-          <>
-            <BadgeDisplayRow badgeDisplay={badgeDisplay} onChange={handleBadgeDisplayChange} />
-            <BadgePreview host={host} resolvedIcon={resolvedIcon} badgeDisplay={badgeDisplay} />
-          </>
-        )}
-      </View>
+        {badgeDisplay !== null ? (
+          <BadgeDisplayRow badgeDisplay={badgeDisplay} onChange={handleBadgeDisplayChange} />
+        ) : null}
+        {badgeDisplay !== null ? (
+          <BadgePreview host={host} resolvedIcon={resolvedIcon} badgeDisplay={badgeDisplay} />
+        ) : null}
+      </SettingsCard>
     </SettingsSection>
   );
 }
@@ -507,14 +492,16 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     flexShrink: 1,
   },
+  previewHint: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
   preview: {
     flexDirection: "column",
     alignItems: "flex-start",
     gap: theme.spacing[1],
     paddingVertical: theme.spacing[3],
     paddingHorizontal: theme.spacing[4],
-    borderTopWidth: theme.borderWidth[1],
-    borderTopColor: theme.colors.border,
     backgroundColor: theme.colors.surfaceSidebar,
   },
   previewTitle: {

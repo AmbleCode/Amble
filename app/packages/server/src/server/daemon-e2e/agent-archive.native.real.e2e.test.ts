@@ -1,16 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
 import { CodexAppServerAgentClient } from "../agent/providers/codex-app-server-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean): Promise<void> {
-  const root = mkdtempSync(path.join(tmpdir(), "paseo-archive-codex-"));
+  const root = createTempDirSync("paseo-archive-codex-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   mkdirSync(cwd);
   execFileSync("git", ["init", "-b", "main", cwd]);
@@ -97,7 +97,7 @@ async function expectContextAfterWorkspaceRestore(legacyNativeArchive: boolean):
   } finally {
     await client?.close();
     await daemon?.close();
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   }
 }
 

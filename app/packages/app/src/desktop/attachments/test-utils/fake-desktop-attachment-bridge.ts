@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentMetadata } from "@/attachments/types";
 import type {
   DesktopAttachmentBridge,
@@ -73,6 +74,16 @@ export function createFakeDesktopAttachmentBridge(): FakeDesktopAttachmentBridge
     async deleteFile({ path }) {
       deletedPaths.push(path);
       return true;
+    },
+    async findFile({ attachmentId, extension, path }) {
+      const targetPath = path ?? buildPath(attachmentId, extension);
+      const match = savedEntries.find(
+        (entry) => entry.path === targetPath || entry.attachmentId === attachmentId,
+      );
+      if (!match || deletedPaths.includes(match.path)) {
+        return null;
+      }
+      return { path: match.path, byteSize: match.byteSize };
     },
     async garbageCollect({ referencedIds }) {
       garbageCollections.push({ referencedIds });

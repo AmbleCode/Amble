@@ -1,16 +1,16 @@
-import { link, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { link, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { preparePiDirectKeyAuth } from "./direct-key-auth.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const created: string[] = [];
 afterEach(async () => {
-  for (const path of created.splice(0)) await rm(path, { recursive: true, force: true });
+  for (const path of created.splice(0)) await removeTempDir(path);
 });
 
 test("named Pi key takes priority through isolated auth without changing global Pi auth or resources", async () => {
-  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  const base = await createTempDir("amble-pi-base-", { cleanup: "manual" });
   created.push(base);
   await mkdir(join(base, "extensions"));
   await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
@@ -35,7 +35,7 @@ test("named Pi key takes priority through isolated auth without changing global 
 });
 
 test("OpenRouter routing isolates Pi models.json while keeping existing providers and settings", async () => {
-  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  const base = await createTempDir("amble-pi-base-", { cleanup: "manual" });
   created.push(base);
   await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
   await writeFile(
@@ -98,7 +98,7 @@ test("OpenRouter routing isolates Pi models.json while keeping existing provider
 });
 
 test("Windows-style file symlink denial uses a hard link and failed linking cleans up", async () => {
-  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  const base = await createTempDir("amble-pi-base-", { cleanup: "manual" });
   created.push(base);
   await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
   const env = {

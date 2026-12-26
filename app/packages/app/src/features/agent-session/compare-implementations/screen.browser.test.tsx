@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -107,7 +108,8 @@ vi.mock("@/features/verification/project-tests", () => ({
     selector({ records: {} }),
   testEvidenceKey: JSON.stringify,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => ({
     client: {},
     connectionStatus: "online",

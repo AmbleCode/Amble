@@ -15,6 +15,7 @@ import { AgentStreamView } from "@/agent-stream/view";
 import type { ToastApi } from "@/components/toast-host";
 import { FloatingPanelPortalHost } from "@/components/ui/floating-panel-portal";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { createPaneFocusContextValue, PaneFocusProvider } from "@/panels/pane-context";
 import { useSessionStore } from "@/stores/session-store";
 import { seedSessionWorkspaces } from "@/test/seed-session";
@@ -44,10 +45,12 @@ function mount(node: ReactNode, toast: ToastApi): HTMLDivElement {
     root.render(
       <QueryClientProvider client={queryClient}>
         <PortalProvider>
-          <ToastApiProvider api={toast}>
-            {node}
-            <FloatingPanelPortalHost />
-          </ToastApiProvider>
+          <CoreRegistriesProvider>
+            <ToastApiProvider api={toast}>
+              {node}
+              <FloatingPanelPortalHost />
+            </ToastApiProvider>
+          </CoreRegistriesProvider>
         </PortalProvider>
       </QueryClientProvider>,
     ),
@@ -93,6 +96,8 @@ function makePlugin(
     composerPillItems: [],
     newWorkspaceItems: [],
     workspacePanels: [],
+    actions: [],
+    keybindings: [],
     commandCenterItems: [],
     clientSlashCommands: [],
     attachmentSources: [],

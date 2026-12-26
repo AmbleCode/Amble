@@ -4,7 +4,15 @@ import type { NativeInteractionSession } from "./interaction.js";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
 import { createIosCaptureAdapter } from "./ios-capture.js";
 import type { CarPlayScreen } from "./carplay.js";
-import { preferHelperFrames, type XCTestFrameSource } from "./xctest-capture.js";
+import type { ServeSim } from "./serve-sim.js";
+import {
+  preferHelperFrames,
+  type XCTestElementSource,
+  type XCTestFrameSource,
+} from "./xctest-capture.js";
+import { iosSnapshot } from "./screen-elements.js";
+import { createLiveTouchRouter } from "./live-touch.js";
+import path from "node:path";
 import {
   createIosPreviewAdapter,
   type IosPreviewPathGateway,
@@ -31,6 +39,8 @@ export interface PreparedIosInput {
   signal?: AbortSignal;
   /** The running helper's own view of this simulator's screen, when it offers one. */
   frames?: XCTestFrameSource;
+  /** The running helper's accessibility tree for the front app. */
+  elements?: XCTestElementSource;
 }
 
 /** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
@@ -74,6 +84,8 @@ export interface SystemIosPreviewSelection {
   companion?: { runtime: string; deviceType: string };
   /** Preview the CarPlay screen of this iPhone Simulator instead of the phone. */
   carPlay?: CarPlayScreen;
+  /** Live video from the simulator's framebuffer, where the host has serve-sim. */
+  serveSim?: ServeSim;
   artifactRoot: string;
   bundleJavaScript?: boolean;
   scratchRoot: string;
@@ -227,6 +239,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
   const bridges = new Map<NativeInteractionSession, BridgeOwner>();
   let stopping: Promise<void> | undefined;
   let preparedInput: PreparedIosInput | undefined;
+  let liveTouch: ReturnType<typeof createLiveTouchRouter> | undefined;
   const releaseLease = async () => {
     if (releasedLease || !heldLease) return;
     await heldLease.release();
@@ -234,6 +247,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
   };
   stop = async (): Promise<void> => {
     if (stopping) return stopping;
+    liveTouch?.stop();
     controller.abort();
     options.signal.removeEventListener("abort", abort);
     preparedInput?.signal?.removeEventListener("abort", abort);
@@ -559,11 +573,43 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           screen.height = frame.height;
           return frame;
         }),
+      describe: ({
+        session,
+      }: Parameters<NonNullable<NativePreviewResolvedTarget["describe"]>>[0]) =>
+        tracked(async () => {
+          const source = preparedInput?.elements;
+          if (!source) throw new Error("IOS_XCTEST_ELEMENTS_UNAVAILABLE");
+          session.assertAuthorized("frame");
+          const owned = async () =>
+            !signal.aborted && options.authorize() && (await target.verifyOwnedTarget(signal));
+          if (!(await owned())) throw new Error("NATIVE_TARGET_DENIED");
+          const helper = await source(session.signal);
+          session.assertAuthorized("frame");
+          if (!(await owned())) throw new Error("NATIVE_TARGET_DENIED");
+          return iosSnapshot(helper, { width: screen.width, height: screen.height });
+        }),
       input: ({
         session,
         envelope,
       }: Parameters<NonNullable<NativePreviewResolvedTarget["input"]>>[0]) =>
         tracked(async () => {
+          session.assertAuthorized("input");
+          // iPhone and iPad pointers move live when the touch helper is ready; everything else,
+          // and any case it cannot take, goes through XCTest as before.
+          if (!options.carPlay && !watch) {
+            liveTouch ??= createLiveTouchRouter({
+              simulatorId,
+              cacheRoot: path.join(options.scratchRoot, "live-touch"),
+              environment: options.env,
+              signal,
+              screen: () => ({ width: screen.width, height: screen.height }),
+            });
+            const raw = (envelope as { input?: unknown }).input;
+            if (liveTouch.handle(raw, () => session.sendInput(envelope) as never)) {
+              session.assertAuthorized("input");
+              return;
+            }
+          }
           const bridge = await getBridge(session);
           session.assertAuthorized("input");
           await bridge.sendInput(envelope);
@@ -571,6 +617,31 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           if (!options.carPlay) rotate(screen, envelope);
           session.assertAuthorized("input");
         }),
+      ...(options.serveSim
+        ? {
+            startEncodedVideo: async ({
+              session,
+              signal: videoSignal,
+              deliver,
+            }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
+              assertAllowed(options, signal);
+              session.assertAuthorized("frame");
+              if (!(await target.verifyOwnedTarget(videoSignal)))
+                throw new Error("NATIVE_TARGET_DENIED");
+              return options.serveSim!.startVideo({
+                simulatorId,
+                screen: options.carPlay ? "carplay" : "device",
+                viewport: { ...screen },
+                signal: AbortSignal.any([signal, videoSignal, session.signal]),
+                deliver: async (unit, producerSignal) => {
+                  assertAllowed(options, signal);
+                  session.assertAuthorized("frame");
+                  await deliver(unit, producerSignal);
+                },
+              });
+            },
+          }
+        : {}),
       stop,
     };
   } catch (error) {

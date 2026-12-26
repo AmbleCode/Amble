@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import type pino from "pino";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -9,6 +7,7 @@ import {
   type PushNotificationCoordination,
 } from "./index.js";
 import { isActiveDeviceFirstKind } from "./active-device-first.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function createLogger(): pino.Logger {
   const logger = {
@@ -21,7 +20,7 @@ function createLogger(): pino.Logger {
   return logger as unknown as pino.Logger;
 }
 
-const HOME = () => mkdtempSync(path.join(tmpdir(), "amble-active-device-first-"));
+const HOME = () => createTempDirSync("amble-active-device-first-", { cleanup: "manual" });
 const AGENT_PAYLOAD = {
   title: "Agent finished",
   body: "Done",
@@ -43,7 +42,7 @@ describe("active device first", () => {
 
   afterEach(() => {
     for (const dispose of disposers.splice(0)) dispose();
-    for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+    for (const home of homes.splice(0)) removeTempDirSync(home);
     vi.useRealTimers();
   });
 

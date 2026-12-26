@@ -4,6 +4,7 @@
 import type { DotChat, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 import type { FrameRoute } from "./frame-model";
+import { lastChatOf } from "./last-chat";
 
 export type ChatRoute = Extract<
   FrameRoute,
@@ -23,13 +24,6 @@ export type ChatRouteOutcome =
       /** The project whose Coordinator has to be made first, or null when it exists. */
       makeCoordinatorFor: string | null;
     };
-
-function newestChatOf(data: DotsData, botId: string): DotChat | null {
-  return (
-    data.chats.filter((row) => row.dotId === botId).sort((a, b) => b.createdAt - a.createdAt)[0] ??
-    null
-  );
-}
 
 export function resolveChatRoute(
   route: ChatRoute,
@@ -60,7 +54,7 @@ export function resolveChatRoute(
   return {
     kind: "show",
     botId: coordinatorId,
-    chat: newestChatOf(data, coordinatorId),
+    chat: lastChatOf(data, coordinatorId),
     makeCoordinatorFor: exists ? null : route.projectId,
   };
 }

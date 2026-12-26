@@ -8,10 +8,6 @@ import { DictationOverlay } from "./dictation-controls";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("lucide-react-native", async () => {
-  const icons = await import("lucide-react");
-  return icons;
-});
 
 const onCancel = vi.fn();
 const noop = () => undefined;
@@ -26,7 +22,7 @@ test("Cancel stays available while a transcription is running", async () => {
         duration={5}
         isRecording={false}
         isProcessing
-        status="uploading"
+        status={{ kind: "uploading" }}
         onCancel={onCancel}
         onAccept={noop}
         onAcceptAndSend={noop}

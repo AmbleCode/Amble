@@ -1,11 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useReducer, useState, type ReactElement } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { CalendarClock } from "lucide-react-native";
+import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import type { ControlSize } from "@/components/ui/control-geometry";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import {
   SelectField,
@@ -18,7 +20,6 @@ import {
   normalizeScheduleFormCadence,
   REPEAT_SHAPE_LABELS,
   repeatShapeHasTime,
-  resolveCronPresetDisplay,
   resolveCronPresetId,
   resolveRepeatSelection,
 } from "@/schedules/schedule-cadence-options";
@@ -43,13 +44,6 @@ export interface CadenceEditorProps {
 }
 
 const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
-
-const PRESET_OPTIONS: SelectFieldOption<string>[] = CADENCE_PRESET_OPTIONS.map((option) => ({
-  id: option.id,
-  value: option.id,
-  label: option.label,
-  testID: `schedule-cadence-preset-${option.id}`,
-}));
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : String(value);
@@ -107,6 +101,7 @@ export interface CadenceController {
   /** A run tied to the connection's usage window: shown, never rewritten here. */
   isReset: boolean;
   presetValue: string | null;
+  presetOptions: SelectFieldOption<string>[];
   presetDisplay: SelectFieldDisplay;
   onPresetChange: (presetId: string) => void;
   showTime: boolean;
@@ -146,6 +141,17 @@ export function useCadenceController({
   error,
   onTimeErrorChange,
 }: CadenceEditorProps): CadenceController {
+  const { t } = useTranslation();
+  const presetOptions = useMemo<SelectFieldOption<string>[]>(
+    () =>
+      CADENCE_PRESET_OPTIONS.map((option) => ({
+        id: option.id,
+        value: option.id,
+        label: t(option.labelKey),
+        testID: `schedule-cadence-preset-${option.id}`,
+      })),
+    [t],
+  );
   const deviceTimeZone = useMemo(getDeviceTimeZone, []);
   const normalizedValue = normalizeScheduleFormCadence(value, deviceTimeZone);
   const isReset = normalizedValue.type === "atReset";
@@ -202,8 +208,9 @@ export function useCadenceController({
   );
   const selectedPresetId = resolveCronPresetId(currentCadence);
   const selectedPresetDisplay = useMemo(() => {
-    if (selectedPresetId !== "custom") {
-      return resolveCronPresetDisplay(currentCadence);
+    const preset = presetOptions.find((option) => option.id === selectedPresetId);
+    if (preset) {
+      return { label: preset.label };
     }
     // A timed expression whose time no longer matches a preset still reads as its shape.
     if (repeatShapeHasTime(selection.shape)) {
@@ -211,8 +218,8 @@ export function useCadenceController({
         label: `${REPEAT_SHAPE_LABELS[selection.shape]} ${formatTime(selection.hour, selection.minute)}`,
       };
     }
-    return { label: "Custom cron" };
-  }, [currentCadence, selectedPresetId, selection.hour, selection.minute, selection.shape]);
+    return { label: t("schedules.custom") };
+  }, [presetOptions, selectedPresetId, selection.hour, selection.minute, selection.shape, t]);
 
   const timeZoneOptions = useMemo<SelectFieldOption<string>[]>(
     () =>
@@ -302,6 +309,7 @@ export function useCadenceController({
     oneShotAt,
     isReset,
     presetValue: selectedPresetId === "custom" ? null : selectedPresetId,
+    presetOptions,
     presetDisplay: selectedPresetDisplay,
     onPresetChange: handlePresetChange,
     showTime,
@@ -334,6 +342,8 @@ export function CadenceFields({
   controller: CadenceController;
   size?: ControlSize;
 }): ReactElement {
+  const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const summaryText = controller.error ?? controller.preview ?? "";
   const timeZoneDisplay = useMemo(() => ({ label: controller.timeZone }), [controller.timeZone]);
   if (controller.oneShotAt !== null) {
@@ -354,16 +364,16 @@ export function CadenceFields({
   }
   return (
     <View style={styles.stack}>
-      <View style={styles.fieldsRow}>
+      <View style={[styles.fieldsRow, compact && styles.fieldsRowCompact]}>
         <View style={styles.fieldItem}>
           <SelectField
             label="Repeat"
             value={controller.presetValue}
             selectedDisplay={controller.presetDisplay}
-            options={PRESET_OPTIONS}
+            options={controller.presetOptions}
             onChange={controller.onPresetChange}
-            placeholder="Select cadence"
-            emptyText="No cadences found"
+            placeholder={t("schedules.selectCadence")}
+            emptyText={t("schedules.noCadences")}
             searchable={false}
             title="Repeat"
             size={size}
@@ -445,6 +455,7 @@ export function CadenceCronEditor({
   controller: CadenceController;
   size?: ControlSize;
 }): ReactElement | null {
+  const { t } = useTranslation();
   const cronToggleState = useMemo(
     () => ({ expanded: controller.cronRevealed }),
     [controller.cronRevealed],
@@ -467,11 +478,11 @@ export function CadenceCronEditor({
       ) : null}
 
       {controller.showCronField ? (
-        <Field label="Cron expression" testID="schedule-cadence-cron-field">
+        <Field label={t("schedules.cron")} testID="schedule-cadence-cron-field">
           <FormTextInput
             size={size}
             testID="cadence-cron-expression"
-            accessibilityLabel="Cron expression"
+            accessibilityLabel={t("schedules.cron")}
             initialValue={controller.cronText}
             resetKey={`cadence-cron-${controller.cronResetKey}`}
             onChangeText={controller.onCronChange}
@@ -504,8 +515,11 @@ const styles = StyleSheet.create((theme) => ({
   },
   // One row of three on desktop; stacked on compact so a phone keeps readable controls.
   fieldsRow: {
-    flexDirection: { xs: "column", md: "row" },
+    flexDirection: "row",
     gap: theme.spacing[3],
+  },
+  fieldsRowCompact: {
+    flexDirection: "column",
   },
   fieldItem: {
     flex: 1,

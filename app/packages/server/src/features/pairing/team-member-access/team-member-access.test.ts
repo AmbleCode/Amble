@@ -1,7 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeTestSnapshots, PairingSnapshot, pairingTestSql } from "../client-identity/testing.js";
 import {
@@ -15,6 +12,7 @@ import {
   type TeamOperation,
 } from "./index.js";
 import type { TeamProofContext } from "@getpaseo/protocol/team-member";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const org = randomUUID();
 const member = randomUUID();
@@ -25,11 +23,11 @@ const homes: string[] = [];
 
 afterEach(() => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function setup() {
-  const home = mkdtempSync(path.join(tmpdir(), "team-access-"));
+  const home = createTempDirSync("team-access-", { cleanup: "manual" });
   homes.push(home);
   const clock = { time: 1_000_000 };
   const store = new TeamAccessStore(new PairingSnapshot(home), () => clock.time);

@@ -1,6 +1,5 @@
 // Below Premium, agents get no connected account and no new app can be connected.
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
@@ -23,6 +22,7 @@ import {
   planAllowedServer,
   planGatedIntegrationContext,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const endpoint = findConnector("github")!.endpoint;
 if (endpoint.kind !== "mcp") throw new Error("fixture needs an MCP connector");
@@ -32,7 +32,7 @@ const hostServers = { "amble-connector-github": connector, mine: manual };
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 describe("which plans include Connections", () => {
@@ -195,7 +195,7 @@ describe("MCP app views", () => {
 
 describe("saving a linked-context token", () => {
   it.each([true, false])("is allowed only when included: %s", async (included) => {
-    const paseoHome = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
+    const paseoHome = await createTempDir("amble-connections-plan-", { cleanup: "manual" });
     dirs.push(paseoHome);
     const emit = vi.fn();
     const session = new HostSettingsSession({
@@ -279,7 +279,7 @@ describe("connecting from the computer", () => {
   it.each(["tools", "test", "refresh"] as const)(
     "blocks connector %s once the plan drops",
     async (operation) => {
-      const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
+      const dir = await createTempDir("amble-connections-plan-", { cleanup: "manual" });
       dirs.push(dir);
       const registry: Record<string, McpServerConfig> = {};
       let included = true;
@@ -305,7 +305,7 @@ describe("connecting from the computer", () => {
   );
 
   it("refuses a new app on Free and keeps what is saved removable", async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-plan-"));
+    const dir = await createTempDir("amble-connections-plan-", { cleanup: "manual" });
     dirs.push(dir);
     const registry: Record<string, McpServerConfig> = {};
     let included = true;
@@ -376,7 +376,7 @@ describe("what the computer remembers about the plan", () => {
   }
 
   async function home() {
-    const dir = await mkdtemp(path.join(tmpdir(), "amble-connections-record-"));
+    const dir = await createTempDir("amble-connections-record-", { cleanup: "manual" });
     dirs.push(dir);
     return dir;
   }

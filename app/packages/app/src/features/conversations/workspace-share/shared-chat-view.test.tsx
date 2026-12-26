@@ -96,7 +96,8 @@ vi.mock("@/components/ui/button", () => ({
     </button>
   ),
 }));
-vi.mock("@/components/ui/control-geometry", () => ({
+vi.mock("@/components/ui/control-geometry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/ui/control-geometry")>()),
   TOOLBAR_CONTROL_HEIGHT: 28,
   TOOLBAR_DISC_SIZE: 28,
 }));

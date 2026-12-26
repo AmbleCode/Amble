@@ -1,19 +1,17 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { watchDirectory } from "./watch-directory.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const parents: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(
-    parents.splice(0).map((parent) => rm(parent, { recursive: true, force: true })),
-  );
+  await Promise.all(parents.splice(0).map((parent) => removeTempDir(parent)));
 });
 
 async function createWatchedDirectory(): Promise<string> {
-  const parent = await mkdtemp(join(tmpdir(), "paseo-watch-directory-"));
+  const parent = await createTempDir("paseo-watch-directory-", { cleanup: "manual" });
   parents.push(parent);
   const directory = join(parent, "watched");
   await mkdir(directory);
@@ -60,7 +58,7 @@ test.each([false, true])(
 test.runIf(process.platform === "darwin")(
   "keeps watching the filesystem root, where children are reported by absolute path",
   async () => {
-    const parent = await mkdtemp(join(tmpdir(), "paseo-watch-directory-"));
+    const parent = await createTempDir("paseo-watch-directory-", { cleanup: "manual" });
     parents.push(parent);
     const marker = join(parent, "marker.txt");
     const filenames: Array<string | null> = [];

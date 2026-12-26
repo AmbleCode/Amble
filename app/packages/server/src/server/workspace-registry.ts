@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { promises as fs } from "node:fs";
+import { constants as fsConstants, promises as fs } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { basename, dirname } from "node:path";
 
 import type { Logger } from "pino";
 import { z } from "zod";
@@ -19,6 +20,13 @@ import {
   type GitToolsRemoteTagProtectionKey,
 } from "@getpaseo/protocol/git-tools";
 
+import {
+  existsWorkspaceRegistryOnDisk,
+  loadWorkspaceRecords,
+  readRegistryRecordsFile,
+  type StoredRecords,
+  WorkspaceRegistryStorageError,
+} from "./workspace-registry-storage.js";
 import { writeJsonFileAtomic, type AtomicWriteOptions } from "./atomic-file.js";
 import { applyRecordPatch } from "./record-patch.js";
 import { areEquivalentPaths } from "../utils/path.js";
@@ -132,7 +140,7 @@ const PersistedProjectRecordSchema = z.object({
 const PersistedWorkspaceRecordSchema = z.object({
   parentWorkspaceId: z.string().optional(),
   workspaceId: z.string(),
-  projectId: z.string(),
+  projectId: z.string().nullable(),
   cwd: z.string(),
   kind: z.enum(["local_checkout", "worktree", "directory"]),
   displayName: z.string(),
@@ -167,6 +175,7 @@ const PersistedWorkspaceRecordSchema = z.object({
     .optional()
     .transform((value) => value ?? null),
   isPaseoOwnedWorktree: z.boolean().default(false),
+  isPaseoOwnedDirectory: z.boolean().default(false),
   mainRepoRoot: z.string().nullable().default(null),
   worktreeManagerPluginId: z.string().min(1).optional(),
   createdAt: z.string(),
@@ -288,9 +297,12 @@ export interface WorkspaceRegistry {
   existsOnDisk(): Promise<boolean>;
   listAll(): Promise<PersistedWorkspaceRecord[]>;
   listActive(): Promise<PersistedWorkspaceRecord[]>;
+  /** True when the file holds records these lists leave out. Optional for legacy registries. */
+  hasSkippedRecords?(): Promise<boolean>;
   get(workspaceId: string): Promise<PersistedWorkspaceRecord | null>;
   /** Invalidated before a placement-changing write, including held or uncertain writes. */
   capturePlacement?(workspaceId: string): Promise<RegistryPlacementGuard<PersistedWorkspaceRecord>>;
+  peekSync?(workspaceId: string): PersistedWorkspaceRecord | null | undefined;
   update(
     workspaceId: string,
     updater: (record: PersistedWorkspaceRecord) => PersistedWorkspaceRecord,
@@ -346,6 +358,8 @@ export interface WorkspaceRegistry {
 
 type RegistryRecord = PersistedProjectRecord | PersistedWorkspaceRecord;
 
+const UNPARSED_SUFFIX = "-unparsed";
+
 function placementIdentity(record: RegistryRecord | undefined): string {
   if (!record) return "missing";
   return "workspaceId" in record
@@ -360,19 +374,29 @@ function placementIdentity(record: RegistryRecord | undefined): string {
 }
 
 class FileBackedRegistry<TRecord extends RegistryRecord> {
-  private readonly filePath: string;
+  protected readonly filePath: string;
   protected readonly logger: Logger;
   private readonly schema: z.ZodType<TRecord, unknown>;
   private readonly getId: (record: TRecord) => string;
   private readonly activeIds = new Set<string>();
   private loaded = false;
+  private loading: Promise<void> | null = null;
+  private readError: unknown = null;
+  /** Some of the file could not be parsed; copy it aside before the first write replaces it. */
+  private damaged = false;
+  /** The file as a whole could not be parsed, so its copy is the only trace of its records. */
+  private unparsed = false;
+  /** An earlier run replaced a file it could not parse, and that copy is still there. */
+  private replacedUnparsed = false;
+  /** Entries that failed the schema, written back as they were so no write loses them. */
+  private skipped: unknown[] = [];
   private readonly cache = new Map<string, TRecord>();
   private mutationQueue: Promise<void> = Promise.resolve();
   private mutationsBlockedUntilRestart = false;
   private readonly placementEpochs = new Map<string, number>();
   private readonly pendingPlacements = new Set<string>();
   private readonly uncertainPlacements = new Set<string>();
-  private readonly writeRecords: (
+  protected readonly writeRecords: (
     filePath: string,
     records: readonly TRecord[],
     options?: AtomicWriteOptions,
@@ -418,6 +442,12 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     return Array.from(this.cache.values());
   }
 
+  /** The lists may be missing records, so absence from them does not prove a record is gone. */
+  async hasSkippedRecords(): Promise<boolean> {
+    await this.load();
+    return !this.loaded || this.skipped.length > 0 || this.unparsed || this.replacedUnparsed;
+  }
+
   async listActive(): Promise<TRecord[]> {
     await this.load();
     return Array.from(this.activeIds, (id) => this.cache.get(id)!);
@@ -426,6 +456,10 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
   async get(id: string): Promise<TRecord | null> {
     await this.load();
     return this.cache.get(id) ?? null;
+  }
+
+  peekSync(id: string): TRecord | null | undefined {
+    return this.loaded ? (this.cache.get(id) ?? null) : undefined;
   }
 
   async capturePlacement(id: string): Promise<RegistryPlacementGuard<TRecord>> {
@@ -510,26 +544,91 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     });
   }
 
+  /**
+   * The records on disk when the registry first loads. A missing file loads empty. Invalid
+   * entries are reported beside the valid ones so that no write loses them. A read failure
+   * throws. A subclass whose file needs different handling (e.g. the legacy workspace
+   * migration) overrides this.
+   */
+  protected async readStoredRecords(): Promise<StoredRecords<TRecord>> {
+    const stored = await readRegistryRecordsFile(this.filePath, this.schema);
+    return stored.found ? stored : { records: [], skipped: [], invalid: null, unparsed: false };
+  }
+
   private async load(): Promise<void> {
     if (this.loaded) {
       return;
     }
+    // A failed load is retried by the next caller.
+    this.loading ??= this.loadFromDisk().finally(() => {
+      this.loading = null;
+    });
+    await this.loading;
+  }
 
+  private async loadFromDisk(): Promise<void> {
     this.cache.clear();
+    this.skipped = [];
+    let stored: StoredRecords<TRecord>;
     try {
-      const raw = await fs.readFile(this.filePath, "utf8");
-      const parsed = z.array(this.schema).parse(JSON.parse(raw));
-      for (const record of parsed) {
-        this.cache.set(this.getId(record), record);
-      }
+      stored = await this.readStoredRecords();
     } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      if (code !== "ENOENT") {
-        this.logger.error({ err: error, filePath: this.filePath }, "Failed to load registry file");
-      }
+      this.logger.error({ err: error, filePath: this.filePath }, "Failed to load registry file");
+      // A failed upgrade to a new file fails loudly; the next caller retries it.
+      if (error instanceof WorkspaceRegistryStorageError) throw error;
+      // The records may be fine. Stay unloaded so the next call reads again.
+      this.readError = error;
+      return;
     }
+    for (const record of stored.records) this.cache.set(this.getId(record), record);
+    this.skipped = stored.skipped;
+    if (stored.unparsed) {
+      this.logger.error(
+        { err: stored.invalid, filePath: this.filePath },
+        "Failed to load registry file",
+      );
+      this.damaged = true;
+      this.unparsed = true;
+    } else if (stored.skipped.length > 0) {
+      this.damaged = true;
+      this.logger.error(
+        { err: stored.invalid, filePath: this.filePath, skipped: stored.skipped.length },
+        "Skipped invalid records in registry file",
+      );
+    }
+    this.replacedUnparsed = await this.hasUnparsedCopy();
     this.rebuildActiveIndex();
     this.loaded = true;
+  }
+
+  /** Read from disk so that a replaced file is still known about after a restart. */
+  private async hasUnparsedCopy(): Promise<boolean> {
+    const prefix = `${basename(this.filePath)}.corrupt-`;
+    try {
+      const names = await fs.readdir(dirname(this.filePath));
+      return names.some((name) => name.startsWith(prefix) && name.endsWith(UNPARSED_SUFFIX));
+    } catch (error) {
+      // Only a missing directory proves there is no copy.
+      return (error as NodeJS.ErrnoException).code !== "ENOENT";
+    }
+  }
+
+  private async loadForMutation(): Promise<void> {
+    await this.load();
+    // Writing now would replace records that were never read.
+    if (!this.loaded) throw this.readError;
+  }
+
+  private async keepDamagedCopy(replacing: boolean): Promise<void> {
+    if (!replacing || !this.damaged) return;
+    const suffix = this.unparsed ? UNPARSED_SUFFIX : "";
+    const copy = `${this.filePath}.corrupt-${Date.now()}${suffix}`;
+    await fs.copyFile(this.filePath, copy, fsConstants.COPYFILE_EXCL);
+    this.damaged = false;
+    this.logger.warn(
+      { filePath: this.filePath, copiedTo: copy },
+      "Kept a copy of the damaged registry file before replacing it",
+    );
   }
 
   protected async mutateMany(
@@ -565,7 +664,7 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     });
     await previous;
     try {
-      await this.load();
+      await this.loadForMutation();
       if (this.mutationsBlockedUntilRestart) {
         throw new Error("Workspace registry mutations are blocked until daemon restart");
       }
@@ -575,6 +674,8 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
       const recordsChanged = !mapsEqual(this.cache, staged);
       if (!recordsChanged && !hooks?.forcePersist?.(result)) return result;
       const records = Array.from(staged.values());
+      // Outside the write itself: a failed copy is a known non-commit.
+      await this.keepDamagedCopy(recordsChanged);
       const finishPlacement = this.stagePlacementChanges(staged);
       let committed = false;
       try {
@@ -607,8 +708,9 @@ class FileBackedRegistry<TRecord extends RegistryRecord> {
     records: readonly TRecord[],
     assertCurrent?: () => void,
   ): Promise<void> {
-    if (assertCurrent) await this.writeRecords(this.filePath, records, { assertCurrent });
-    else await this.writeRecords(this.filePath, records);
+    const contents = [...records, ...(this.skipped as TRecord[])];
+    if (assertCurrent) await this.writeRecords(this.filePath, contents, { assertCurrent });
+    else await this.writeRecords(this.filePath, contents);
   }
 
   protected freezeMutationsUntilRestart(): void {
@@ -1077,10 +1179,17 @@ export class FileBackedWorkspaceRegistry
   private readonly settlingPublicationCounts = new Map<string, number>();
   private readonly deferredWaiters = new Map<string, Set<() => void>>();
 
+  private readonly legacyFilePath: string | null;
+
+  /**
+   * `filePath` is `workspaces.v2.json`. `legacyFilePath` is the `workspaces.json` it replaces,
+   * read once on the first start after an upgrade. See `workspace-registry-storage.ts`.
+   */
   constructor(
     filePath: string,
     logger: Logger,
     options?: {
+      legacyFilePath?: string;
       writeRecords?: (
         filePath: string,
         records: readonly PersistedWorkspaceRecord[],
@@ -1095,6 +1204,24 @@ export class FileBackedWorkspaceRegistry
       getId: (record) => record.workspaceId,
       component: "workspaces",
       writeRecords: options?.writeRecords,
+    });
+    this.legacyFilePath = options?.legacyFilePath ?? null;
+  }
+
+  override existsOnDisk(): Promise<boolean> {
+    return existsWorkspaceRegistryOnDisk({
+      filePath: this.filePath,
+      legacyFilePath: this.legacyFilePath,
+    });
+  }
+
+  protected override readStoredRecords(): Promise<StoredRecords<PersistedWorkspaceRecord>> {
+    return loadWorkspaceRecords({
+      filePath: this.filePath,
+      legacyFilePath: this.legacyFilePath,
+      schema: PersistedWorkspaceRecordSchema,
+      writeRecords: this.writeRecords,
+      logger: this.logger,
     });
   }
 
@@ -1504,7 +1631,7 @@ export function resolveProjectDisplayName(record: PersistedProjectRecord): strin
 export function createPersistedWorkspaceRecord(input: {
   parentWorkspaceId?: string;
   workspaceId: string;
-  projectId: string;
+  projectId: string | null;
   cwd: string;
   kind: PersistedWorkspaceKind;
   displayName: string;
@@ -1513,6 +1640,7 @@ export function createPersistedWorkspaceRecord(input: {
   worktreeRoot?: string | null;
   baseBranch?: string | null;
   isPaseoOwnedWorktree?: boolean;
+  isPaseoOwnedDirectory?: boolean;
   mainRepoRoot?: string | null;
   worktreeManagerPluginId?: string | null;
   createdAt: string;
@@ -1536,6 +1664,7 @@ export function createPersistedWorkspaceRecord(input: {
     worktreeRoot: input.worktreeRoot ?? null,
     baseBranch: input.baseBranch ?? null,
     isPaseoOwnedWorktree: input.isPaseoOwnedWorktree ?? false,
+    isPaseoOwnedDirectory: input.isPaseoOwnedDirectory ?? false,
     mainRepoRoot: input.mainRepoRoot ?? null,
     ...(worktreeManagerPluginId ? { worktreeManagerPluginId } : {}),
     archivedAt: input.archivedAt ?? null,

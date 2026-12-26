@@ -312,45 +312,8 @@ describe("Chords Memory mount", () => {
     ).toBe("");
   });
 
-  test("shared person-level facts follow the Bot's own memory, reach any Bot, and fail closed", async () => {
-    const seen: boolean[] = [];
-    const h = setup({
-      personFactsText: async (authorize) => {
-        seen.push(await authorize());
-        return (await authorize()) ? "Facts the owner keeps.\n\n- Likes metric." : "";
-      },
-    });
-    const bindings = [
-      { projectId: "project", ownerId: "account" },
-      // A different Bot with its own scope still gets the same person-level facts.
-      { projectId: "other-project", ownerId: "account" },
-    ];
-    const first = await h.mount.prepareScopeSnapshotText(bindings[0], async () => true);
-    expect(first.indexOf("Run affected tests.")).toBeGreaterThan(-1);
-    expect(first.indexOf("Run affected tests.")).toBeLessThan(first.indexOf("- Likes metric."));
-    const second = await h.mount.prepareScopeSnapshotText(bindings[1], async () => true);
-    expect(second).toContain("- Likes metric.");
-    // Bot memory off: the person-level facts still reach the Bot, the Bot's own text does not.
-    h.f.memoryEnabled = false;
-    const off = await h.mount.prepareScopeSnapshotText(bindings[0], async () => true);
-    expect(off).toContain("- Likes metric.");
-    expect(off).not.toContain("Run affected tests.");
-    // No Owner authority: nothing from either store.
-    expect(await h.mount.prepareScopeSnapshotText(bindings[0], async () => false)).toBe("");
-    // A throwing person store never blocks the Bot's start.
-    const broken = setup({
-      personFactsText: async () => {
-        throw new Error("boom");
-      },
-    });
-    expect(await broken.mount.prepareScopeSnapshotText(bindings[0], async () => true)).toContain(
-      "Run affected tests.",
-    );
-    expect(seen.length).toBeGreaterThan(0);
-  });
-
   test("an agent cannot read or write the person-level store through any memory tool", async () => {
-    const h = setup({ personFactsText: async () => "Facts.\n\n- Secret fact." });
+    const h = setup();
     for (const [name, input] of [
       ["add_memory", { ...add, scope: "user" }],
       [
@@ -362,11 +325,7 @@ describe("Chords Memory mount", () => {
     ] as const) {
       const result = await h.call(name, input);
       expect(result.isError).toBe(true);
-      expect(JSON.stringify(result.structuredContent)).not.toContain("Secret fact");
     }
-    // The project-scope session snapshot an agent can recall never includes person-level text.
-    const recalled = await h.call("recall_session_memory", {});
-    expect(JSON.stringify(recalled.structuredContent)).not.toContain("Secret fact");
   });
 
   test("disposed mount retires snapshots and denies access", async () => {

@@ -1,13 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createCipheriv, randomBytes } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Webhook } from "standardwebhooks";
 import { afterEach, expect, test } from "vitest";
 import { ExternalConnectorError } from "./contracts.js";
 import { ExternalConnectorService, sanitizeExternalBotText } from "./service.js";
 import type { ExternalWebhookPost, ExternalWebhookRequest } from "./webhooks.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -20,8 +20,8 @@ async function fixture(
     postWebhook?: ExternalWebhookPost;
   } = {},
 ) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-external-bots-"));
-  cleanups.push(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("amble-external-bots-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(directory));
   const service = new ExternalConnectorService({
     directory,
     autoProcessDeliveries: false,
@@ -87,8 +87,8 @@ test("connector is off by default, requires a public address, and stores secrets
 });
 
 test("corrupt encrypted state fails closed instead of resetting", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-external-bots-corrupt-"));
-  cleanups.push(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("amble-external-bots-corrupt-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(directory));
   await writeFile(path.join(directory, "store.key"), randomBytes(32));
   const cipher = createCipheriv("aes-256-gcm", Buffer.alloc(32), Buffer.alloc(12));
   const garbage = Buffer.concat([randomBytes(20), cipher.update("not-json")]);
@@ -193,8 +193,8 @@ test("task lifecycle is idempotent, bounded, and treats Bot output as untrusted"
 
 test("ask_person goes only to the owner Needs you list and answers return once", async () => {
   const raised: string[] = [];
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-external-bots-q-"));
-  cleanups.push(() => rm(directory, { recursive: true, force: true }));
+  const directory = await createTempDir("amble-external-bots-q-", { cleanup: "manual" });
+  cleanups.push(() => removeTempDir(directory));
   const service = new ExternalConnectorService({
     directory,
     autoProcessDeliveries: false,

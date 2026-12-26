@@ -24,8 +24,8 @@ export function createScreenAskCommandHandlers(
 ): Record<string, DesktopCommandHandler> {
   const patch = base.patch_desktop_settings;
   return {
-    patch_desktop_settings: async (args, event) => {
-      const result = (await patch?.(args, event)) as { screenAsk?: ScreenAskSettings };
+    patch_desktop_settings: async (args, context) => {
+      const result = (await patch?.(args, context)) as { screenAsk?: ScreenAskSettings };
       if (result?.screenAsk) control?.apply(result.screenAsk);
       return result;
     },

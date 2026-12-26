@@ -1,11 +1,11 @@
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { createPaseoApi } from "@getpaseo/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // First-party plugins declare `requirements.paseo` against the shipped runtime line (server package version).
 const FIRST_PARTY_FOUNDATION_VERSION = "0.11.2";
@@ -19,7 +19,7 @@ test(
   "Amble Design installs on a 0.1.10 host and serves its design tools",
   { timeout: 240_000 },
   async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-design-acceptance-"));
+    const root = await createTempDir("amble-design-acceptance-", { cleanup: "manual" });
     const workspaceDirectory = path.join(root, "workspace");
     await mkdir(workspaceDirectory);
     const host = await createTestPaseoDaemon({
@@ -118,7 +118,7 @@ test(
       await api.dispose();
       await client.close();
       await host.close();
-      await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      await removeTempDir(root);
     }
   },
 );

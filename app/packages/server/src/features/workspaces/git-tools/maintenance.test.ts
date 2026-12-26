@@ -1,6 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -10,10 +9,11 @@ import {
   RepositoryMaintenance,
   type GitMaintenancePorts,
 } from "./maintenance.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  for (const dir of dirs.splice(0)) await rm(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) await removeTempDir(dir);
 });
 
 function git(cwd: string, ...args: string[]) {
@@ -31,7 +31,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 async function repository(options: { packed?: boolean } = {}) {
-  const base = await realpath(await mkdtemp(path.join(os.tmpdir(), "amble-maint-")));
+  const base = await realpath(await createTempDir("amble-maint-", { cleanup: "manual" }));
   dirs.push(base);
   const root = path.join(base, "repo");
   await mkdir(root);
@@ -248,7 +248,7 @@ describe("repository maintenance", () => {
       (await new RepositoryMaintenance(ports(root)).handle("w", { action: "plan" }))
         .prunableWorktrees,
     ).toBe(0);
-    await rm(path.join(base, "wt"), { recursive: true, force: true });
+    await removeTempDir(path.join(base, "wt"));
     const plan = await new RepositoryMaintenance(ports(root)).handle("w", { action: "plan" });
     expect(plan.prunableWorktrees).toBe(1);
     expect(git(root, "worktree", "list", "--porcelain")).toContain("prunable");

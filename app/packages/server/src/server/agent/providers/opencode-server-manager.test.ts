@@ -1,9 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ChildProcess } from "node:child_process";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
-import os from "node:os";
 import path from "node:path";
 import { Writable } from "node:stream";
 import pino, { type Logger } from "pino";
@@ -30,6 +28,7 @@ import {
   OpenCodeServerUnreachableError,
 } from "./opencode/event-consumer.js";
 import type { ProviderRuntimeSettings } from "../provider-launch-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -712,7 +711,7 @@ describe("OpenCodeServerManager managed process ledger", () => {
   });
 
   test("starts helper server from opencode-home", async () => {
-    const tempDir = mkdtempSync(path.join(os.tmpdir(), "opencode-server-home-"));
+    const tempDir = createTempDirSync("opencode-server-home-", { cleanup: "manual" });
     const opencodeHomeDir = path.join(tempDir, "opencode-home");
     try {
       const { manager, runtime } = createTestManager([4603], { opencodeHomeDir });
@@ -730,7 +729,7 @@ describe("OpenCodeServerManager managed process ledger", () => {
       await acquisition.release();
       await manager.shutdown();
     } finally {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 });
@@ -745,7 +744,7 @@ describe.runIf(process.platform === "win32")(
       );
       expect(path.extname(detectedOpenCode!).toLowerCase()).toBe(".cmd");
 
-      const tempDir = mkdtempSync(path.join(os.tmpdir(), "opencode-real-windows-"));
+      const tempDir = createTempDirSync("opencode-real-windows-", { cleanup: "manual" });
       const opencodeHomeDir = path.join(tempDir, "opencode-home");
       const runtime = new FakeOpenCodeServerRuntime([4604], { autoAnnounce: true });
       const manager = new OpenCodeServerManager({
@@ -773,7 +772,7 @@ describe.runIf(process.platform === "win32")(
         await acquisition.release();
       } finally {
         await manager.shutdown();
-        rmSync(tempDir, { recursive: true, force: true });
+        removeTempDirSync(tempDir);
       }
     });
   },

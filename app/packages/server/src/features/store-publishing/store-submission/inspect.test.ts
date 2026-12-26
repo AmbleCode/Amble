@@ -1,5 +1,4 @@
-import { mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { expect, test, vi } from "vitest";
@@ -13,6 +12,7 @@ import {
   resolveAppIdentifierFromDocument,
   type StoreReleaseEnvironment,
 } from "./inspect.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 interface FakeEnvOptions {
   files?: Record<string, string>;
@@ -159,7 +159,7 @@ const readyEnv = () =>
 test.each(["app.config.js", "app.config.ts"])(
   "readiness never evaluates hostile %s or trusts its static overrides",
   async (file) => {
-    const dir = mkdtempSync(path.join(tmpdir(), "amble-config-inspection-"));
+    const dir = createTempDirSync("amble-config-inspection-", { cleanup: "manual" });
     const marker = path.join(dir, "configuration-executed.txt");
     // This config has an observable, harmless side effect if a process ever loads it.
     const script = `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'executed'); console.log(JSON.stringify({android:{package:'net.untrusted.app'}}));`;
@@ -195,7 +195,7 @@ test.each(["app.config.js", "app.config.ts"])(
       expect(run.mock.calls.some(([command]) => command === "npx")).toBe(false);
       expect(existsSync(marker)).toBe(false);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      removeTempDirSync(dir);
     }
   },
 );

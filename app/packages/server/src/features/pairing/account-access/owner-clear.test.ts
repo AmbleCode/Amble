@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createOwnerAccountAuthorizer } from "../../remote-routes/remote-access/owner-account.js";
 import { createAccountHostBinding } from "./runtime.js";
 import { AccountAccessStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const OLD = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
 const NEW = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
@@ -12,11 +12,11 @@ const roots: string[] = [];
 const bindings: Array<ReturnType<typeof createAccountHostBinding>> = [];
 afterEach(() => {
   for (const binding of bindings.splice(0)) binding.close();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function home() {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-owner-clear-"));
+  const root = createTempDirSync("amble-owner-clear-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }

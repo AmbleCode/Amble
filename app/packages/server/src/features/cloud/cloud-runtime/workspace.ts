@@ -361,6 +361,7 @@ export async function createCloudRuntimeWorkspace(deps: {
         baseBranch: null,
         mainRepoRoot: null,
         isPaseoOwnedWorktree: false,
+        isPaseoOwnedDirectory: false,
         autoArchivedChangeRequestUrl: null,
         pinnedAt: null,
         background: false,

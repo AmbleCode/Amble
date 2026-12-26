@@ -194,7 +194,6 @@ export function BotConnectionsSection({
             label={t("botsSettings.botConnections")}
             hint={saving ? t("botsSettings.saving") : t(HOST_HINTS[access.host.mode])}
             error={failure ? t(failure.key, { code: failure.code }) : undefined}
-            stackOnCompact
           >
             <ConnectionModeControl
               value={access.host.mode}

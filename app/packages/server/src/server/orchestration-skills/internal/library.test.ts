@@ -1,5 +1,4 @@
 import { existsSync, promises as fs, readFileSync } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -10,6 +9,7 @@ import {
   removeLibrarySkill,
 } from "./library.js";
 import { getSkillsStatus, type SkillTargets } from "./operations.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appDir = path.resolve(here, "../../../../../..");
@@ -19,7 +19,7 @@ let home: string;
 let targets: SkillTargets;
 
 beforeEach(async () => {
-  home = await fs.mkdtemp(path.join(os.tmpdir(), "skill-library-"));
+  home = await createTempDir("skill-library-", { cleanup: "manual" });
   targets = {
     sourceDir: path.join(appDir, "skills"),
     libraryDir,
@@ -29,7 +29,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await fs.rm(home, { recursive: true, force: true });
+  await removeTempDir(home);
 });
 
 describe("the shipped library", () => {

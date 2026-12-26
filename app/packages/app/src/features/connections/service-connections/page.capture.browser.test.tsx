@@ -6,10 +6,6 @@ import { page } from "vitest/browser";
 import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
-// PORT: icons render through lucide-react below; the stubbed react-native-svg covers SvgXml and the
-// shapes. Importing the web elements from a factory deadlocks because they import this module again.
-vi.mock("lucide-react-native", async () => import("lucide-react"));
-
 const SHOTS = "../../../../../../../output/connections-visual-20261031";
 
 // The page reads through the shared fetch-query hooks, which need a client.
@@ -89,7 +85,6 @@ vi.mock("@/constants/layout", async (importOriginal) => {
 });
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: vi.fn(async () => true) }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn(async () => undefined) }));
-vi.mock("./access-overview", () => ({ AccessOverview: () => null }));
 vi.mock("@/features/connections/connectors/use-connectors", () => ({
   useConnectorsPort: () => ({}),
 }));

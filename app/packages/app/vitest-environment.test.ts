@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -63,11 +64,12 @@ it.each([
       cwd,
       env: { ...process.env, NODE_ENV: "production" },
       encoding: "utf8",
-      timeout: 30_000,
+      // A whole vitest run starts inside a shard that is already using every worker.
+      timeout: 120_000,
     });
 
     expect(result.error).toBeUndefined();
     expect(result.status, result.stdout + result.stderr).toBe(0);
   },
-  40_000,
+  130_000,
 );

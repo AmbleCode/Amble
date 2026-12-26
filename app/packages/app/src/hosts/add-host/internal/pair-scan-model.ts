@@ -1,4 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { DaemonHelloRejection } from "@getpaseo/client/internal/daemon-client";
+import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
 import type { ConnectionLinkImport, PasswordRequiredPairing } from "@/runtime/host-runtime";
+import { parseRelayConnectionUri } from "@/utils/daemon-endpoints";
+import { getConnectionHelloRejection } from "@/utils/test-daemon-connection";
 
 /**
  * One visit to the QR scan screen. The camera reports every frame that shows
@@ -11,7 +16,12 @@ export type PairScanState =
   | { status: "scanning" }
   | { status: "pairing" }
   | { status: "passwordRequired"; passwordRequired: PasswordRequiredPairing }
-  | { status: "stopped"; error: string | null }
+  | {
+      status: "stopped";
+      error: string | null;
+      helloRejection?: DaemonHelloRejection | null;
+      hostName?: string;
+    }
   | { status: "connected" };
 
 export interface PairScanModel {
@@ -61,7 +71,13 @@ export function openPairScan(deps: PairScanDependencies): PairScanModel {
       }
       publish({ status: "stopped", error: null });
     } catch (error) {
-      publish({ status: "stopped", error: error instanceof Error ? error.message : String(error) });
+      const helloRejection = getConnectionHelloRejection(error);
+      publish({
+        status: "stopped",
+        error: error instanceof Error ? error.message : String(error),
+        helloRejection,
+        hostName: hostNameFromLink(link),
+      });
     }
   }
 
@@ -100,4 +116,15 @@ function pairingLinkFromScan(data: string): string | null {
     return raw;
   }
   return null;
+}
+
+function hostNameFromLink(link: string): string {
+  try {
+    if (link.startsWith("relay://") || link.includes("#connect=")) {
+      return parseRelayConnectionUri(link).offer.serverId;
+    }
+    return parseConnectionOfferFromUrl(link)?.serverId ?? "host";
+  } catch {
+    return "host";
+  }
 }

@@ -1,8 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import { readLocalCredentialForTarget } from "./local-credential.js";
+import {
+  readLegacyLocalCredentialForTarget,
+  readLocalCredentialForTarget,
+} from "./local-credential.js";
+import { createTempDirSync } from "../test-utils/temp-dir.js";
 
 const token = "A".repeat(43);
 
@@ -17,7 +21,7 @@ function removeFixture(home: string) {
 }
 
 function fixture(check: (home: string) => void) {
-  const home = mkdtempSync(path.join(tmpdir(), "lyre credential test-"));
+  const home = createTempDirSync("lyre credential test-", { cleanup: "manual" });
   try {
     writeFileSync(path.join(home, "local-credential"), `${token}\n`);
     check(home);
@@ -112,5 +116,25 @@ test.each([
     lock(home, "lyre.pid", listen);
     expect(readLocalCredentialForTarget(home, target)).toBe(token);
     expect(readLocalCredentialForTarget(home, other)).toBeNull();
+  });
+});
+
+test("a daemon that publishes an owner endpoint gets no legacy credential at its address", () => {
+  fixture((home) => {
+    writeFileSync(
+      path.join(home, "lyre.pid"),
+      JSON.stringify({
+        pid: process.pid,
+        startedAt: new Date().toISOString(),
+        listen: "127.0.0.1:54321",
+        ownerEndpoint: "/tmp/amble-owner-test.sock",
+        hostname: "test",
+        uid: 0,
+      }),
+    );
+    expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBeNull();
+    expect(readLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
+    lock(home, "lyre.pid", "127.0.0.1:54321");
+    expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
   });
 });

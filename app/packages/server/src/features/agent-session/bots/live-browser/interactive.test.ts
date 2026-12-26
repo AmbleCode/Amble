@@ -1,6 +1,3 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   FileLiveFrameStore,
@@ -14,6 +11,7 @@ import {
   type LiveFrame,
 } from "./index.js";
 import { HEADLESS_BROWSER_COMMANDS } from "../../../../server/browser-tools/headless-host.js";
+import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const owner: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };
 const frame = (id = 1): LiveFrame => ({
@@ -23,7 +21,7 @@ const frame = (id = 1): LiveFrame => ({
   width: 1000,
   height: 500,
 });
-const tmp = () => mkdtempSync(path.join(tmpdir(), "live-interactive-"));
+const tmp = () => createTempDirSync("live-interactive-", { cleanup: "manual" });
 const flush = async () => {
   for (let i = 0; i < 200; i += 1) await Promise.resolve();
 };

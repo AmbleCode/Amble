@@ -1,7 +1,10 @@
 import { useCallback } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Maximize, Minimize, SlidersHorizontal, WandSparkles } from "lucide-react-native";
+import Maximize from "lucide-react-native/icons/maximize";
+import Minimize from "lucide-react-native/icons/minimize";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import { Button } from "@/components/ui/button";
 import { usePaneContext } from "@/panels/pane-context";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -28,7 +31,8 @@ export function StudioToolbar({
   onStopped?: () => void;
   serviceScriptName?: string | null;
 }) {
-  const { serverId, workspaceId } = usePaneContext();
+  const { workspace: ref } = usePaneContext();
+  const { serverId, workspaceId } = ref;
   const client = useHostRuntimeClient(serverId);
   const workspace = useWorkspace(serverId, workspaceId);
   const helpLabel = "Ask agent to fix app";
@@ -38,7 +42,7 @@ export function StudioToolbar({
   // the pending request guard with the toolbar, as the native toolbar does.
   const tests = useProjectTestsAction({ serverId, workspaceId });
   const edit = useCallback(() => {
-    if (workspace) openProjectSettings(serverId, workspace.projectId);
+    if (workspace?.projectId) openProjectSettings(serverId, workspace.projectId);
   }, [serverId, workspace]);
   const expandLabel = expanded ? "Restore preview" : "Expand preview";
   return (

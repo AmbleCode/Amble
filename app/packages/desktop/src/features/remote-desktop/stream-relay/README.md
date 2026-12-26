@@ -1,5 +1,59 @@
 # Desktop stream relay (Phase B, Amble-native)
 
+## Video encoder, codec choice and host stats — 2026-12-22
+
+ADR 0450, tier 1. Measured on one Windows 11 machine with an AMD GPU, Electron 44.11.6
+(Chromium 152.0.7977.169), the Electron binary Amble ships, with a 3440x1440 screen. The
+scripts and raw results are in `LyreEngineering/evidence/moonlight-gap/encode-experiment/`.
+Only Windows was measured; macOS and Linux are not covered. These are single runs of about six
+seconds on an idle desktop (so frame rates were low, 4-10 fps): they show which encoder and
+codec Chromium chose, not how fast any of them is.
+
+**What encodes today.** The capture page sends Chromium WebRTC video. On this machine
+`app.getGPUFeatureStatus().video_encode` is `enabled` with no flag from Amble (`main.ts`
+appends none that touch video), and a real screen capture (`getDisplayMedia`) encoded H.264 with
+`encoderImplementation: "MediaFoundationVideoEncodeAccelerator (AMDh264Encoder)"` and
+`powerEfficientEncoder: true`. So H.264, the host's choice in Motion mode, is already a GPU
+encode here. VP8, VP9 and AV1 were software (`libvpx`, `libvpx`, `libaom`). The host still
+advertised `encoders: ["software"]`; that list is what a viewer may request, so it is left
+alone and the measured kind is reported separately as `measuredEncoder`.
+
+**Two facts that change how this is read.**
+
+1. `encoderImplementation` and `powerEfficientEncoder` appear in `outbound-rtp` only while the
+   page is capturing (`getDisplayMedia`). A canvas `captureStream` page, with or without
+   cross-origin isolation, got neither field. The old diagnostic mapped only the string
+   `ExternalEncoder`, so the real name above was logged as `unknown`.
+2. `RTCRtpSender.getCapabilities("video")` listed VP8, H.264, AV1 and VP9 and never H.265, yet the
+   offer contained H.265 and, when the answerer put it first, the sender encoded it with
+   `MediaFoundationVideoEncodeAccelerator (AMDh265Encoder)`. The receiver capabilities list H.265
+   (decode). So the sender capabilities do not predict HEVC encode, and an offer lists H.265 on
+   decode support alone. This is why HEVC is not preferred (below).
+
+**Codec choice.** The answerer's codec order decided what the sender encoded (default order VP8;
+answerer AV1 first gave AV1, H.265 first gave H.265, VP9 first gave VP9). The optional setting
+"Prefer AV1 when both sides support it" (Remote Desktop, Video quality; off by default; read at the
+next connection) therefore reorders the viewer's answer only when the host's offer contains AV1 and
+this device can decode it, and otherwise changes nothing (`codec-preference.ts`). On this machine AV1
+was a software encode (libaom) and decoded in hardware (`D3D11VideoDecoder`), so turning it on
+trades the host's GPU H.264 encode for processor time on the host. The overlay shows which encoder
+is in use. No claim is made that AV1 looks better or is faster here: it was not measured.
+
+**Host stats.** A control session's host sends `host-stats` messages (kind, codec, encode ms,
+fps, size, limitation reason; see `@getpaseo/protocol/desktop-host-stats`) on the existing input
+channel every 5 seconds. The viewer's overlay shows them, and a "computer is too busy" warning
+appears after three samples where the host reports its encoder is CPU limited. View-only sessions
+have no input channel and show none. The kind is classified on the host and the implementation
+string is never sent.
+
+**Not validated, so not changed.** macOS (VideoToolbox) and Linux (VA-API) hardware encode;
+whether any host that decodes H.265 but cannot encode it still lists it in its offer; AV1 hardware
+encode (not present on this GPU); HEVC preference. The experiment for the owner: on each
+platform run `main2.js` with `EXP_DISPLAY=1 EXP_ISO=0` (and `main3.js` for the answerer order),
+read `encoderImplementation` and `powerEfficientEncoder` per codec, and for the HEVC question run it
+on a machine whose GPU decodes but cannot encode H.265 and check whether `framesEncoded` stays above zero
+when the answerer prefers it. Do not add Chromium feature flags until that shows a gap.
+
 ## Direct desktop input — 2026-11-26
 
 A control session may receive input on the `amble-input-v1` data channel of its
@@ -270,6 +324,20 @@ See [native/audio evidence](../../../../../../../docs/releases/history/2026-09-2
 for local real-helper and Electron loopback proof, retained exploration, and
 remaining installed/paired release gates.
 
+### Audio quality and what limits it (measured, Electron 44 / Chromium 152)
+
+The capture page sends one stereo audio track and nothing in this folder sets
+its encoder, so the viewer's answer decides it (see the viewer's
+`tuneOpusAnswer`). Measured with Electron loopback trials:
+
+- Chromium offers only stereo Opus (`opus/48000/2`). It does not offer the
+  multichannel Opus codec, and a six-channel Web Audio destination reaches
+  WebRTC as a two-channel track, so 5.1 and 7.1 cannot be carried here.
+- Windows loopback (`getDisplayMedia` audio) arrives as a one-channel track,
+  so a stereo tier raises quality but keeps a mono picture of the sound until
+  that is changed. macOS (worklet destination) is two-channel.
+- Linux has no system audio capture in this code and none was proven, so none is offered.
+
 ## Optional virtual screen (conditional 0.1.4.1 update)
 
 The owner-only daemon command reaches the trusted local Electron engine. On
@@ -494,7 +562,7 @@ same message shape carries both directions. The viewer half lives in
 
 - The native (Android/iOS) decoder surface for `remote-app`; the base viewer
   fails closed there. Electron/web renders the WebRTC track in the Studio tab.
-- Linux native whole-desktop capture and input. macOS input source and package
+- Linux physical screens and committed text (see Linux host status). macOS input source and package
   hook are implemented; installed permission/control evidence is pending.
 - Extension scaffold (`lyre.remote-desktop` manifest; discovery/catalog entries
   are deferred pending an owner packaging decision — see
@@ -546,3 +614,72 @@ falls back to Electron on failure. Only PNG data crosses to clients.
 The local native check extracted and decoded the actual GitHub Desktop and Unity
 logos. This is icon evidence, not installed remote-stream acceptance; see the
 [implementation record](../../../../../../../docs/implementation/quick-access-apps-20260930.md).
+
+## Linux host status (2026-12-22, unproven on a real desktop)
+
+Nothing in this section has run on a Linux desktop. The author's machine is Windows. Every
+result below comes from unit tests with fake child processes and pipes (TypeScript), plus the
+existing Python and C helper tests that the earlier portal work ran in WSL, which has no
+compositor or portal. A passing test here is not evidence that a Wayland or X11 session works.
+Licence rule for all Linux work: Moonlight, Sunshine and Apollo (GPLv3) are read for behaviour
+only; nothing is copied or translated. Sources are the freedesktop ScreenCast and RemoteDesktop
+portal documents, the libei/EIS documents, the W3C UI Events `code` table and the Linux input
+ABI numbers. The only libraries are PipeWire and libei (both MIT, used by separate helper
+processes; see `virtual-display/portal-helpers-NOTICE.md`). No new dependency was added.
+
+| Piece                                                                         | State                                                                                                                                                                                                       | Where                                                     |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Virtual screen through the ScreenCast `VIRTUAL` source (GNOME/KDE on Wayland) | Built, gated. Off unless the host is qualified or `LYRE_GNOMME_PORTAL_VIRTUAL_DISPLAY=1` (spelling as in the code). Automatic mode only. Not accepted on a real GNOME or KDE session.                       | `virtual-display/linux-gnome.ts`, `linux-gnome-portal.py` |
+| Hyprland virtual screen                                                       | Built, unavailable in production (exact capture and input not qualified).                                                                                                                                   | `virtual-display/linux-hyprland.ts`                       |
+| Frames from PipeWire into WebRTC                                              | Built: bounded RGBA frame pipe, first-frame timeout, ACK per renderer generation. Throughput on real hardware unmeasured.                                                                                   | `linux-portal-media.c`, `linux-portal-frame*.ts`          |
+| Pointer and keyboard through the RemoteDesktop portal and EIS                 | Built for the portal virtual screen: one control session bound to one lease, 12-byte `LEI1` commands to a libei helper, readiness rechecked per event, held keys released on unbind. Never uinput or XTest. | `linux-portal-input.ts`, `linux-portal-eis.c`             |
+| Physical screens                                                              | Missing. Helper layer exists (`monitor` argument, `sourceType: "monitor"`) but nothing opens or registers a physical portal screen, and no capability is advertised. ADR-0154 stays deferred.               | see Decisions                                             |
+| Committed text (`textInput`)                                                  | Missing on purpose: EIS carries keys, not text, so text needs a layout-aware keysym path. Linux rejects the event.                                                                                          | `encodePortalInput`                                       |
+| System audio                                                                  | Missing (`canCaptureSystemAudio` is Windows and macOS only).                                                                                                                                                | `system-audio.ts`                                         |
+| Direct input over the media peer, native clipboard, agent input, stills       | Not advertised on Linux.                                                                                                                                                                                    | `desktop-stream-host.ts`                                  |
+| Live bitrate                                                                  | Added in this change for the portal virtual screen only.                                                                                                                                                    | below                                                     |
+
+### What this change adds
+
+- Physical key codes. `linux-portal-keys.ts` maps `KeyboardEvent.code` to evdev numbers (letters,
+  digits, F1-F24, numpad, left and right modifiers, navigation, `IntlBackslash`, `ContextMenu`).
+  A placed code wins over the layout-dependent key name; an unplaced code falls back to the name
+  table and is never guessed. A key-up that omits the code releases the key its key-down pressed,
+  so a right Shift cannot stay down. Before this, only a small US-layout name table existed.
+- Live bitrate for the portal screen. The capture page already changes the sender ceiling for
+  Electron screens. The same path now serves a portal screen, but only while its lease is the live
+  one: `WindowCapturePipeline.supportsLiveBitrate` requires `authorizePortalLease`, `updateBitrate`
+  rechecks the lease before and after the change, and the Linux owner answers `supportsLiveBitrate`
+  only for its live source. The host advertises `liveBitrateUpdate` on Linux only when a portal
+  pipeline that implements the check is present; Windows and macOS are unchanged. The 8 Mbps relay
+  cap and 50 Mbps direct cap still apply (they live in the capture page, not here).
+- Tests: key table and key-up pairing (`linux-portal-input.test.ts`), lease authorization and
+  revocation for bitrate (`capture-window.test.ts`), live-owner routing (`linux-gnome.test.ts`),
+  host capability and routing (`desktop-stream-host.test.ts`).
+
+### Decisions needed
+
+1. Physical screens. Recommended: the ADR-0154 wiring plan, GNOME on Wayland first. It needs an
+   additive `physicalPortal` capability and `stream.desktop.physical.open|close` messages in
+   `packages/protocol`, owner-only routing in `packages/server` (including the pinned
+   authorization matrix) and a "Share this screen" action in the app. That is a cross-package
+   change that cannot be accepted without a real GNOME session, so it was not started here and no
+   inert half-option was shipped. Rejected alternatives stay as in ADR-0154: switching the virtual
+   bridge to `MONITOR` (wrong ownership), X11 capture with XTest (no consent, global injection), a
+   bundled VNC or RDP server (GPL candidates).
+2. X11 hosts. Recommended: stay unavailable. X11 has no per-session consent and its only input
+   path is global injection, which ADR-0154 forbids. Wayland through the portals is the one path.
+3. Compositors beyond GNOME and KDE. Recommended: unavailable until each has its own adapter and
+   acceptance run (Hyprland has one, not qualified).
+4. uinput. Recommended: never. It needs root or a udev rule and bypasses the portal consent.
+5. Text input. Recommended: keep rejected until a keysym-based path is designed; typing ASCII
+   through a fixed US key table would send the wrong characters on other layouts.
+6. Restore tokens. Recommended: do not use them, so portal consent never becomes a standing grant.
+
+### Acceptance still required on a real Linux desktop
+
+GNOME Wayland packaged build: consent prompt, changing pixels, click, drag, scroll, every key row
+above (including right-hand modifiers and numpad), view-only denial, reconnect, revoke, a live
+bitrate change on a direct and a relayed connection, then the same on KDE Plasma Wayland.
+Until then the virtual screen stays behind its qualification flag and nothing is advertised by
+default.

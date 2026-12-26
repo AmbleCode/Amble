@@ -23,7 +23,8 @@ import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SteppedSlider } from "@/components/ui/stepped-slider";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { appBackgroundResources, type AppBackgroundStrings } from "@/i18n/resources/app-background";
 import { settingsStyles } from "@/styles/settings";
 import {
@@ -101,7 +102,7 @@ function HexField(props: {
   );
   const leave = useCallback(() => input.current?.replaceText(value), [value]);
   return (
-    <EditingTextInput
+    <FormTextInput
       testID={`app-background-${props.id}-hex`}
       accessibilityLabel={props.label}
       ref={input}

@@ -1,14 +1,14 @@
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("a plugin sees the Amble home next to its private data directory", async () => {
-  const root = await realpath(await mkdtemp(path.join(tmpdir(), "plugin-home-")));
-  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const root = await realpath(await createTempDir("plugin-home-", { cleanup: "manual" }));
+  onTestFinished(() => removeTempDir(root));
   const directory = path.join(root, "plugin");
   await mkdir(directory, { recursive: true });
   await writeFile(

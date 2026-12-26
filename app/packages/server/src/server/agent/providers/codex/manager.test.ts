@@ -74,7 +74,6 @@ test.each([false, true])(
           config: {
             mcp_servers: {
               amble: {
-                default_tools_approval_mode: "prompt",
                 tools: { manager_discover_context: { approval_mode: "approve" } },
               },
             },

@@ -1,16 +1,16 @@
 import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
-import { mkdtemp, readFile, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, rm as originalrm } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { PreviewAccess } from "./access.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const target = { workspaceId: "workspace-a", scriptName: "app" };
 const unrelatedTarget = { workspaceId: "workspace-b", scriptName: "app" };
 
 async function makeAccess() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-preview-invitation-lifecycle-"));
+  const home = await createTempDir("amble-preview-invitation-lifecycle-", { cleanup: "manual" });
   return { home, access: new PreviewAccess(new PairingSnapshot(home), () => undefined) };
 }
 

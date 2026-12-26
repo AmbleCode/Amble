@@ -1,20 +1,19 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createSkillAuthoringHost } from "./composition.js";
 import type { SkillOwner } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((d) => removeTempDir(d)));
 });
 
 const owner: SkillOwner = { kind: "owner", ownerId: "owner-1", authorize: async () => true };
 const skill = (body: string) => `---\nname: helper\ndescription: Helps with things\n---\n${body}\n`;
 
 async function host() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "skill-host-"));
+  const home = await createTempDir("skill-host-", { cleanup: "manual" });
   dirs.push(home);
   const saved: string[] = [];
   const project = { projectId: "proj", projectName: "P", rootPath: path.join(home, "proj") };

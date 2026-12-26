@@ -1,142 +1,231 @@
-/** @vitest-environment jsdom */
+// @vitest-environment jsdom
+
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Agent } from "@/stores/session-store";
+import { useSessionStore, type Agent } from "@/stores/session-store";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 import { useOpenAgentTabLabels } from "./use-open-agent-tab-labels";
 
-const fixture = vi.hoisted(() => ({
-  agents: new Map<string, Agent>(),
-  clientId: vi.fn<() => Promise<string>>(),
-}));
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
-      sessions: { host: { agents: fixture.agents, agentDetails: null } },
-    }),
-}));
-vi.mock("@/utils/client-id", () => ({ getOrCreateClientId: () => fixture.clientId() }));
+const SERVER_ID = "server-open-labels";
+const WORKSPACE_ID = "workspace-open-labels";
+const SIBLING_ID = "sibling";
+const noClosingTabs = new Set<string>();
+const TEST_CLIENT_ID = "cid_test";
+const AGENT_TIMESTAMP = new Date("2026-03-08T10:00:00.000Z");
 
-const label = getOpenAgentTabLabel("browser");
-const child: WorkspaceTab = {
-  tabId: "agent_child",
-  target: { kind: "agent", agentId: "child" },
-  createdAt: 1,
+const AGENT_DEFAULTS: Agent = {
+  serverId: SERVER_ID,
+  id: "agent",
+  provider: "codex",
+  status: "idle",
+  turn: { phase: "idle", cancellationRequestId: null },
+  createdAt: AGENT_TIMESTAMP,
+  updatedAt: AGENT_TIMESTAMP,
+  lastUserMessageAt: null,
+  lastActivityAt: AGENT_TIMESTAMP,
+  capabilities: {
+    supportsStreaming: true,
+    supportsSessionPersistence: true,
+    supportsDynamicModes: true,
+    supportsMcpServers: true,
+    supportsReasoningStream: true,
+    supportsToolInvocations: true,
+  },
+  currentModeId: null,
+  availableModes: [],
+  pendingPermissions: [],
+  persistence: null,
+  title: "Agent",
+  cwd: "/tmp/project",
+  workspaceId: WORKSPACE_ID,
+  model: null,
+  thinkingOptionId: undefined,
+  requiresAttention: false,
+  attentionReason: null,
+  attentionTimestamp: null,
+  archivedAt: null,
+  parentAgentId: null,
+  labels: {},
+  projectPlacement: null,
 };
-interface View {
-  tabs: WorkspaceTab[];
-  sheetTabs: WorkspaceTab[];
-  enabled?: boolean;
+
+interface AgentLabelWrite {
+  agentId: string;
+  labels: Record<string, string> | undefined;
 }
-function mount(initial: View) {
-  const updateAgent = vi.fn(async (_id: string, update: { labels: Record<string, string> }) => {
-    Object.assign(fixture.agents.get("child")!.labels, update.labels);
+
+interface LabelHarnessInitial {
+  tabs: WorkspaceTab[];
+  closingTabIds: ReadonlySet<string>;
+}
+
+function agentTab(agentId: string): WorkspaceTab {
+  return {
+    tabId: `agent_${agentId}`,
+    target: { kind: "agent", agentId },
+    createdAt: 1,
+  };
+}
+
+function makeAgent(id: string, input: { parentAgentId: string | null }): Agent {
+  return {
+    ...AGENT_DEFAULTS,
+    serverId: SERVER_ID,
+    id,
+    workspaceId: WORKSPACE_ID,
+    parentAgentId: input.parentAgentId,
+  };
+}
+
+function seedAgent(agent: Agent): void {
+  useSessionStore
+    .getState()
+    .setAgents(SERVER_ID, (current) => new Map(current).set(agent.id, agent));
+}
+
+function createClient(updateAgent: DaemonClient["updateAgent"]) {
+  return { updateAgent };
+}
+
+function recordAgentLabelWrite(
+  writes: AgentLabelWrite[],
+  agentId: string,
+  patch: Parameters<DaemonClient["updateAgent"]>[1],
+): void {
+  writes.push({ agentId, labels: patch.labels });
+  if (!patch.labels) return;
+  useSessionStore.getState().setAgents(SERVER_ID, (current) => {
+    const agent = current.get(agentId);
+    if (!agent) return current;
+    const next = new Map(current);
+    next.set(agentId, { ...agent, labels: { ...agent.labels, ...patch.labels } });
+    return next;
   });
-  const client = { updateAgent } as unknown as DaemonClient;
-  const hook = renderHook(
-    (view: View) =>
+}
+
+function setupLabelHarness(initial: LabelHarnessInitial) {
+  seedAgent(makeAgent("parent", { parentAgentId: null }));
+  seedAgent(makeAgent("child", { parentAgentId: "parent" }));
+  seedAgent(makeAgent(SIBLING_ID, { parentAgentId: "parent" }));
+  const writes: AgentLabelWrite[] = [];
+  const updateAgent = vi.fn<DaemonClient["updateAgent"]>(async (agentId, patch) => {
+    recordAgentLabelWrite(writes, agentId, patch);
+  });
+  const client = createClient(updateAgent);
+  const lookup = Promise.withResolvers<string>();
+  const getClientId = vi.fn(() => lookup.promise);
+  const { rerender } = renderHook(
+    (props: LabelHarnessInitial) =>
       useOpenAgentTabLabels({
-        ...view,
         client,
-        serverId: "host",
-        enabled: view.enabled ?? true,
+        serverId: SERVER_ID,
+        workspaceId: WORKSPACE_ID,
+        tabs: props.tabs,
+        closingTabIds: props.closingTabIds,
+        enabled: true,
+        isConnected: true,
+        getClientId,
       }),
     { initialProps: initial },
   );
-  return { ...hook, updateAgent };
-}
-async function flush() {
-  await act(async () => {
-    await Promise.resolve();
-  });
+  return {
+    rerender,
+    writes,
+    updateAgent,
+    resolveLookup: () => lookup.resolve(TEST_CLIENT_ID),
+  };
 }
 
 beforeEach(() => {
-  fixture.agents.clear();
-  fixture.agents.set("child", { id: "child", parentAgentId: "parent", labels: {} } as Agent);
-  fixture.clientId.mockReset().mockResolvedValue("browser");
+  useSessionStore.getState().initializeSession(SERVER_ID, null);
 });
+
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
-  vi.restoreAllMocks();
+  useSessionStore.getState().clearSession(SERVER_ID);
 });
 
-describe("open child conversation protection", () => {
-  it("marks a visible sheet and releases it after implicit dismissal", async () => {
-    const hook = mount({ tabs: [child], sheetTabs: [child] });
+describe("useOpenAgentTabLabels", () => {
+  it("ignores closing tabs until the close is canceled", async () => {
+    const childTab = agentTab("child");
+    const siblingTab = agentTab(SIBLING_ID);
+    const label = getOpenAgentTabLabel(TEST_CLIENT_ID);
+    const { rerender, writes, resolveLookup } = setupLabelHarness({
+      tabs: [childTab, siblingTab],
+      closingTabIds: new Set([childTab.tabId]),
+    });
+    resolveLookup();
     await waitFor(() =>
-      expect(hook.updateAgent).toHaveBeenCalledWith("child", { labels: { [label]: "true" } }),
+      expect(writes).toContainEqual({
+        agentId: SIBLING_ID,
+        labels: { [label]: "true" },
+      }),
     );
-    hook.rerender({ tabs: [], sheetTabs: [] });
+    expect(writes).toEqual([{ agentId: SIBLING_ID, labels: { [label]: "true" } }]);
+    rerender({ tabs: [childTab, siblingTab], closingTabIds: noClosingTabs });
     await waitFor(() =>
-      expect(hook.updateAgent).toHaveBeenCalledWith("child", { labels: { [label]: "false" } }),
+      expect(writes).toEqual([
+        { agentId: SIBLING_ID, labels: { [label]: "true" } },
+        { agentId: "child", labels: { [label]: "true" } },
+      ]),
     );
   });
 
-  it("keeps a promoted sheet protected while the child remains in a pane", async () => {
-    const hook = mount({ tabs: [child], sheetTabs: [child] });
-    await waitFor(() => expect(hook.updateAgent).toHaveBeenCalledTimes(1));
-    hook.rerender({ tabs: [child], sheetTabs: [] });
-    await flush();
-    expect(hook.updateAgent).toHaveBeenCalledTimes(1);
-    expect(fixture.agents.get("child")?.labels[label]).toBe("true");
-  });
-
-  it("does not mark a sheet open after its delayed client identity resolves", async () => {
-    let resolveId!: (id: string) => void;
-    fixture.clientId.mockImplementation(
-      () =>
-        new Promise<string>((resolve) => {
-          resolveId = resolve;
-        }),
+  it("does not mark a tab that disappears before its client id resolves and marks it when reopened", async () => {
+    const childTab = agentTab("child");
+    const siblingTab = agentTab(SIBLING_ID);
+    const label = getOpenAgentTabLabel(TEST_CLIENT_ID);
+    const { rerender, writes, resolveLookup } = setupLabelHarness({
+      tabs: [childTab, siblingTab],
+      closingTabIds: noClosingTabs,
+    });
+    rerender({ tabs: [siblingTab], closingTabIds: noClosingTabs });
+    resolveLookup();
+    await waitFor(() =>
+      expect(writes).toContainEqual({
+        agentId: SIBLING_ID,
+        labels: { [label]: "true" },
+      }),
     );
-    const hook = mount({ tabs: [child], sheetTabs: [child] });
-    const opening = resolveId;
-    hook.rerender({ tabs: [], sheetTabs: [] });
-    const closing = resolveId;
-    await act(async () => {
-      opening("browser");
-      closing("browser");
-    });
-    expect(hook.updateAgent.mock.calls).toEqual([["child", { labels: { [label]: "false" } }]]);
-  });
-
-  it("retries a failed dismissal without losing the pending release", async () => {
-    vi.useFakeTimers();
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const hook = mount({ tabs: [child], sheetTabs: [child] });
-    await flush();
-    hook.updateAgent.mockRejectedValueOnce(new Error("offline"));
-    hook.rerender({ tabs: [], sheetTabs: [] });
-    await flush();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(2000);
-    });
-    expect(hook.updateAgent).toHaveBeenLastCalledWith("child", { labels: { [label]: "false" } });
-    expect(fixture.agents.get("child")?.labels[label]).toBe("false");
-  });
-
-  it("cancels a pending release if the child reopens before identity resolution", async () => {
-    const hook = mount({ tabs: [child], sheetTabs: [child] });
-    await waitFor(() => expect(hook.updateAgent).toHaveBeenCalledTimes(1));
-    let resolveId!: (id: string) => void;
-    fixture.clientId.mockImplementation(
-      () =>
-        new Promise<string>((resolve) => {
-          resolveId = resolve;
-        }),
+    expect(writes).toEqual([{ agentId: SIBLING_ID, labels: { [label]: "true" } }]);
+    rerender({ tabs: [childTab, siblingTab], closingTabIds: noClosingTabs });
+    await waitFor(() =>
+      expect(writes).toEqual([
+        { agentId: SIBLING_ID, labels: { [label]: "true" } },
+        { agentId: "child", labels: { [label]: "true" } },
+      ]),
     );
-    hook.rerender({ tabs: [], sheetTabs: [] });
-    const closing = resolveId;
-    hook.rerender({ tabs: [child], sheetTabs: [child] });
-    const reopening = resolveId;
-    await act(async () => {
-      closing("browser");
-      reopening("browser");
+  });
+
+  it("marks only open child subagent tabs and ignores root agents", async () => {
+    const label = getOpenAgentTabLabel(TEST_CLIENT_ID);
+    const writes: AgentLabelWrite[] = [];
+    const getClientId = vi.fn(async () => TEST_CLIENT_ID);
+    const updateAgent = vi.fn<DaemonClient["updateAgent"]>(async (agentId, patch) => {
+      recordAgentLabelWrite(writes, agentId, patch);
     });
-    expect(hook.updateAgent).toHaveBeenCalledTimes(1);
+    const client = createClient(updateAgent);
+    seedAgent(makeAgent("parent", { parentAgentId: null }));
+    seedAgent(makeAgent("root", { parentAgentId: null }));
+    seedAgent(makeAgent("child", { parentAgentId: "parent" }));
+    renderHook(() =>
+      useOpenAgentTabLabels({
+        client,
+        serverId: SERVER_ID,
+        workspaceId: WORKSPACE_ID,
+        tabs: [agentTab("root"), agentTab("child")],
+        closingTabIds: noClosingTabs,
+        enabled: true,
+        isConnected: true,
+        getClientId,
+      }),
+    );
+    await waitFor(() =>
+      expect(writes).toEqual([{ agentId: "child", labels: { [label]: "true" } }]),
+    );
+    expect(updateAgent).toHaveBeenCalledTimes(1);
+    expect(updateAgent).not.toHaveBeenCalledWith("root", expect.anything());
   });
 });

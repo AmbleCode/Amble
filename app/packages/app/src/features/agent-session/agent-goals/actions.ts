@@ -1,4 +1,5 @@
 import type { SendMessageOptions } from "@getpaseo/client/internal/daemon-client";
+import type { AgentGoalEdit } from "@getpaseo/protocol/agent-goal";
 import { goalActions, type GoalAction, type GoalObservation } from "./observation";
 
 export interface GoalActionContext {
@@ -10,10 +11,12 @@ export interface GoalActionContext {
 export interface GoalActionDependencies {
   read: () => GoalActionContext;
   send: (agentId: string, text: string, options?: SendMessageOptions) => Promise<void>;
+  /** Saves a new objective in place; it never starts a turn. Absent on hosts that cannot. */
+  edit?: (agentId: string, edit: AgentGoalEdit) => Promise<void>;
 }
 
 export interface GoalActionState {
-  pending: GoalAction | null;
+  pending: GoalAction | "edit" | null;
   error: string | null;
 }
 
@@ -71,6 +74,26 @@ function sameGoalRequest(
     current.goal.objective === initial.goal.objective &&
     current.goal.createdAt === initial.goal.createdAt &&
     current.goal.goalId === initial.goal.goalId
+  );
+}
+
+const GOAL_EDIT_MESSAGES: Record<string, string> = {
+  AGENT_GOAL_CHANGED:
+    "Goal changed. Reopen the editor to see the current goal. (AGENT_GOAL_CHANGED)",
+  AGENT_GOAL_EDIT_UNSUPPORTED: "This goal cannot be edited here. (AGENT_GOAL_EDIT_UNSUPPORTED)",
+  AGENT_GOAL_ALREADY_COMPLETE: "This goal is already complete. (AGENT_GOAL_ALREADY_COMPLETE)",
+  AGENT_GOAL_INVALID_OBJECTIVE:
+    "The goal text is empty or too long. (AGENT_GOAL_INVALID_OBJECTIVE)",
+};
+
+/** Whether the observed goal can have its objective edited in place. */
+export function canEditGoalObjective(observation: GoalObservation): boolean {
+  return (
+    observation.availability === "ready" &&
+    observation.engine === "managed" &&
+    Boolean(observation.workflowGoalId) &&
+    Boolean(observation.goal) &&
+    observation.goal?.status !== "complete"
   );
 }
 
@@ -153,6 +176,44 @@ export function openGoalActions(deps: GoalActionDependencies) {
       };
     },
     observe,
+    async edit(objective: string): Promise<boolean> {
+      if (closed || state.pending || !deps.edit) return false;
+      const context = deps.read();
+      const observed = context.observation;
+      const next = objective.trim();
+      if (
+        !context.canAct ||
+        !canEditGoalObjective(observed) ||
+        !("threadId" in observed) ||
+        !observed.goal ||
+        !observed.workflowGoalId ||
+        !next
+      )
+        return false;
+      if (next === observed.goal.objective) return true;
+      const requestGeneration = generation;
+      const requestTicket = ++ticket;
+      publish({ pending: "edit", error: null });
+      try {
+        await deps.edit(context.agentId, {
+          threadId: observed.threadId,
+          goalId: observed.workflowGoalId,
+          expectedObjective: observed.goal.objective,
+          objective: next,
+        });
+        if (!isCurrentRequest(requestGeneration, requestTicket)) return false;
+        settle(null);
+        return true;
+      } catch (error) {
+        if (!isCurrentRequest(requestGeneration, requestTicket)) return false;
+        const code = error instanceof Error ? error.message : "";
+        settle(
+          GOAL_EDIT_MESSAGES[code] ??
+            "Could not save the goal. Check the connection and retry. (AGENT_GOAL_EDIT_FAILED)",
+        );
+        return false;
+      }
+    },
     async request(action: GoalAction) {
       if (closed || state.pending) return;
       const initial = admitGoalRequest(deps.read(), action);

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
 
@@ -21,7 +21,6 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   lightHighlightColors: {},
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-native-svg")>()),
   default: ({
@@ -139,7 +138,7 @@ test.each([
     const container = document.createElement("div");
     Object.assign(container.style, { width: "100%", maxWidth: "760px", margin: "0 auto" });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(

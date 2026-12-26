@@ -1,6 +1,6 @@
 // RECEIVING-ONLY PROPOSAL: execute after matching MTC-01 owner delta and existing
 // receiving assertAdmissionCurrent hook. Never patch Original manager/SDK for it.
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -22,6 +22,7 @@ import {
   type RestartRecoveryGuard,
   RESTART_RECOVERY_PROMPT,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 function deferred() {
   let resolve!: () => void;
@@ -34,7 +35,7 @@ function deferred() {
 test.each(["unchanged", "retarget", "workspace-archive", "project-archive"])(
   "actual receiving manager final admission rejects %s drift or starts unchanged exactly once",
   async (mutation) => {
-    const root = await mkdtemp(path.join(tmpdir(), "amble-restart-receiving-"));
+    const root = await createTempDir("amble-restart-receiving-", { cleanup: "manual" });
     const a = path.join(root, "a");
     await mkdir(a);
     const logger = createTestLogger();
@@ -64,7 +65,7 @@ test.each(["unchanged", "retarget", "workspace-archive", "project-archive"])(
         !path.basename(absolute).startsWith("amble-restart-receiving-")
       )
         throw new Error("Receiving fixture cleanup boundary changed");
-      await rm(absolute, { recursive: true, force: true });
+      await removeTempDir(absolute);
     });
     const timestamp = new Date().toISOString();
     for (const projectId of ["project-a", "project-b"])

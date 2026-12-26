@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import {
   focusTerminalSurface,
@@ -10,6 +11,7 @@ import { buildCreateAgentPreferences, buildSeededHost } from "../support/helpers
 import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon";
 import type { MockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace } from "../support/helpers/seed-client";
+import { parseWsJsonFrame } from "../support/helpers/ws-frames";
 import {
   expectFoldedTurnAtReadingPosition,
   expectOldestLoadedTurnPartial,
@@ -88,11 +90,13 @@ test("loads history across browser reconnection while retaining old-daemon conne
   const observationSockets = new Set<unknown>();
   page.on("websocket", (socket) => {
     socket.on("framesent", ({ payload }) => {
-      if (typeof payload !== "string") return;
-      const frame = JSON.parse(payload);
+      const frame = parseWsJsonFrame<{
+        type?: unknown;
+        message?: { type?: unknown; subscribe?: unknown };
+      }>(payload);
       if (
-        frame.type === "session" &&
-        frame.message.type === "fetch_agents_request" &&
+        frame?.type === "session" &&
+        frame.message?.type === "fetch_agents_request" &&
         frame.message.subscribe
       )
         observationSockets.add(socket);

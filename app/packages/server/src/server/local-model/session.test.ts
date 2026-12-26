@@ -1,7 +1,4 @@
 import { expect, test, vi } from "vitest";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { MutableDaemonConfigSchema } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import * as hostDistribution from "../../features/host-presence/host-distribution/index.js";
@@ -15,6 +12,7 @@ import {
   buildLocalModelProfile,
   localModelProviderId,
 } from "../../features/models/local-model/index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 test.each([
   "https://openrouter.ai/api/v1",
@@ -23,7 +21,7 @@ test.each([
 ])(
   "Store local add/Test cannot send to withheld gateway %s or rewrite its saved profile",
   async (baseUrl) => {
-    const home = await mkdtemp(join(tmpdir(), "amble-store-router-session-"));
+    const home = await createTempDir("amble-store-router-session-", { cleanup: "manual" });
     const edition = vi
       .spyOn(hostDistribution, "resolveHostDistribution")
       .mockReturnValue({ edition: "mac-app-store-host", resourcesPath: null });
@@ -88,13 +86,13 @@ test.each([
       session.revoke();
       vi.unstubAllGlobals();
       edition.mockRestore();
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   },
 );
 
 test("Store local model add and Test use the in-process runtime and exact recipient scopes without a CLI", async () => {
-  const home = await mkdtemp(join(tmpdir(), "amble-store-model-session-"));
+  const home = await createTempDir("amble-store-model-session-", { cleanup: "manual" });
   const edition = vi
     .spyOn(hostDistribution, "resolveHostDistribution")
     .mockReturnValue({ edition: "mac-app-store-host", resourcesPath: null });
@@ -188,7 +186,7 @@ test("Store local model add and Test use the in-process runtime and exact recipi
     session.revoke();
     vi.unstubAllGlobals();
     edition.mockRestore();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 

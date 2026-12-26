@@ -65,10 +65,10 @@ test("recovery dispatches without waiting for animation frames and retains pendi
   let finish!: () => void;
   fixture.restore.mockImplementation(() => new Promise<void>((resolve) => (finish = resolve)));
   const view = setup();
-  await act(async () => view.result.current.restore());
+  await act(async () => view.result.current.unarchive());
   expect(fixture.restore).toHaveBeenCalledExactlyOnceWith("workspace");
   expect(frame).not.toHaveBeenCalled();
-  await waitFor(() => expect(view.result.current.state).toMatchObject({ phase: "restoring" }));
+  await waitFor(() => expect(view.result.current.state).toMatchObject({ phase: "unarchiving" }));
   await act(async () => finish());
   await waitFor(() => expect(view.result.current.state).toMatchObject({ phase: "ready" }));
 });
@@ -76,14 +76,14 @@ test("recovery dispatches without waiting for animation frames and retains pendi
 test("a refused restore retains the host error and can retry immediately", async () => {
   fixture.restore.mockRejectedValueOnce(new Error("Host refused recovery")).mockResolvedValue();
   const view = setup();
-  await act(async () => view.result.current.restore());
+  await act(async () => view.result.current.unarchive());
   await waitFor(() =>
     expect(view.result.current.state).toMatchObject({
       phase: "failed",
       error: "Host refused recovery",
     }),
   );
-  await act(async () => view.result.current.restore());
+  await act(async () => view.result.current.unarchive());
   await waitFor(() =>
     expect(view.result.current.state).toMatchObject({ phase: "ready", error: null }),
   );
@@ -94,6 +94,6 @@ test("disconnect before recovery refuses to send a restore request", async () =>
   const view = setup();
   fixture.connected = false;
   view.rerender();
-  await act(async () => view.result.current.restore());
+  await act(async () => view.result.current.unarchive());
   expect(fixture.restore).not.toHaveBeenCalled();
 });

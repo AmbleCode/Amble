@@ -1,10 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 test.each([
   { name: "another archive", closeOnly: false, failChildClose: false, running: false },
@@ -52,7 +54,7 @@ test.each([
     try {
       daemon = await createTestPaseoDaemon({
         paseoHomeRoot: path.join(cwd, "home"),
-        staticDir: path.join(cwd, "static"),
+        workDir: path.join(cwd, "static"),
         pluginsEnabled: false,
         agentClients: { codex: provider },
       });
@@ -105,7 +107,7 @@ test.each([
       releaseClose.resolve();
       await Promise.all(clients.map((client) => client.close()));
       await daemon?.close();
-      rmSync(cwd, { force: true, recursive: true });
+      removeTempDirSync(cwd);
     }
   },
 );

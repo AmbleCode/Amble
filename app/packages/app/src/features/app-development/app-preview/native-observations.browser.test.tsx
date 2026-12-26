@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { NativeRuntimeConsoleView } from "./native-runtime-console";
@@ -105,7 +105,7 @@ test.each([320, 1280])(
     const container = document.createElement("div");
     container.style.cssText = `width:100%;box-sizing:border-box;padding:16px;min-height:100vh;background:${captureTheme.colors.surface0}`;
     document.body.append(container);
-    const root = createRoot(container),
+    const root = createRegistriesRoot(container),
       open = vi.fn();
     try {
       await act(async () =>

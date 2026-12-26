@@ -2,7 +2,11 @@ import { spawn, type ChildProcessByStdio } from "node:child_process";
 import type { Writable, Readable } from "node:stream";
 import { join } from "node:path";
 import { app } from "electron";
-import type { StreamInputEvent, StreamInputOutcome } from "@getpaseo/protocol/remote-desktop";
+import type {
+  StreamInputEvent,
+  StreamInputOutcome,
+  StreamPointerMode,
+} from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
 import { INPUT_SHUTDOWN_GRACE_MS, toWindowsInputCommand } from "./input-windows.js";
@@ -428,6 +432,10 @@ export function createMacInputSink(options?: {
     },
     applyInput(sessionId: string, event: StreamInputEvent): StreamInputOutcome {
       if (!bound.has(sessionId) || !ready) return { status: "denied", code: "STREAM_UNAVAILABLE" };
+      // Pen and touch have no safe public injection path on macOS (CGEvent carries tablet fields for
+      // synthetic mouse events only), so the host never advertises them and refuses them here.
+      if (event.kind === "pen" || event.kind === "touch")
+        return { status: "denied", code: "STREAM_INPUT_DENIED" };
       const policy = applyHostInputPolicy(ownership, sessionId, event, canonicalMacKey);
       if (policy.kind === "deny") return { status: "denied", code: policy.code };
       if (policy.kind === "drop") return { status: "accepted" };
@@ -460,3 +468,6 @@ export function createMacInputSink(options?: {
     },
   };
 }
+
+/** What this macOS host offers: relative mouse through CGEvent. Pen and touch are off here. */
+export const MAC_POINTER_MODES: readonly StreamPointerMode[] = ["relative"];

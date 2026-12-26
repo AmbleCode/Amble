@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { AgentProfile } from "@getpaseo/protocol/messages";
-import { Share2 } from "lucide-react-native";
+import Share2 from "lucide-react-native/icons/share-2";
 import { Button } from "@/components/ui/button";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected, useHostRuntimeSnapshot } from "@/runtime/host-runtime";

@@ -1,6 +1,6 @@
-import os from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -11,6 +11,7 @@ import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { FileBackedProjectRegistry, FileBackedWorkspaceRegistry } from "./workspace-registry.js";
 import { bootstrapWorkspaceRegistries } from "./workspace-registry-bootstrap.js";
 import { deriveProjectKey } from "./project-key.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 let NON_GIT_PROJECT: string;
 let ARCHIVED_PROJECT: string;
@@ -27,7 +28,7 @@ describe("bootstrapWorkspaceRegistries", () => {
   const logger = createTestLogger();
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(path.join(os.tmpdir(), "workspace-bootstrap-"));
+    tmpDir = createTempDirSync("workspace-bootstrap-", { cleanup: "manual" });
     NON_GIT_PROJECT = path.join(tmpDir, "non-git-project");
     ARCHIVED_PROJECT = path.join(tmpDir, "archived-project");
     GIT_PROJECT = path.join(tmpDir, "legacy-git-project");
@@ -49,7 +50,7 @@ describe("bootstrapWorkspaceRegistries", () => {
   });
 
   afterEach(() => {
-    rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDirSync(tmpDir);
   });
 
   test("skips a legacy agent whose directory no longer exists", async () => {
@@ -576,5 +577,167 @@ describe("bootstrapWorkspaceRegistries", () => {
     const projects = await projectRegistry.list();
     expect(projects).toHaveLength(1);
     expect(projects[0]?.projectId).toBe(NON_GIT_PROJECT);
+  });
+
+  test("preserves projectless managed workspaces and creates zero projects across daemon restarts when projects.json does not exist", async () => {
+    const managedId = "wks_1111111111111111";
+    const managedCwd = path.join(paseoHome, "workspaces", managedId);
+    mkdirSync(managedCwd, { recursive: true });
+
+    await workspaceRegistry.initialize();
+    await workspaceRegistry.upsert({
+      workspaceId: managedId,
+      projectId: null,
+      cwd: managedCwd,
+      kind: "directory",
+      displayName: "New workspace",
+      title: "Standalone task",
+      metadata: { notes: "keep-me" },
+      isPaseoOwnedDirectory: true,
+      createdAt: "2026-07-01T00:00:00.000Z",
+      updatedAt: "2026-07-01T00:00:00.000Z",
+      archivedAt: null,
+    });
+
+    await agentStorage.initialize();
+    await agentStorage.upsert({
+      id: "agent-projectless",
+      provider: "codex",
+      cwd: managedCwd,
+      workspaceId: managedId,
+      createdAt: "2026-07-01T00:00:00.000Z",
+      updatedAt: "2026-07-01T00:00:00.000Z",
+      lastActivityAt: "2026-07-01T00:00:00.000Z",
+      lastUserMessageAt: null,
+      title: null,
+      labels: {},
+      lastStatus: "idle",
+      lastModeId: null,
+      config: null,
+      runtimeInfo: { provider: "codex", sessionId: null },
+      persistence: null,
+      archivedAt: null,
+    });
+
+    // Simulate a fresh daemon boot reloading from disk with no projects.json.
+    const rebootProjects = new FileBackedProjectRegistry(
+      path.join(paseoHome, "projects", "projects.json"),
+      logger,
+    );
+    const rebootWorkspaces = new FileBackedWorkspaceRegistry(
+      path.join(paseoHome, "projects", "workspaces.json"),
+      logger,
+    );
+    const rebootAgents = new AgentStorage(path.join(paseoHome, "agents"), logger);
+    await rebootAgents.initialize();
+
+    await bootstrapWorkspaceRegistries({
+      paseoHome,
+      agentStorage: rebootAgents,
+      projectRegistry: rebootProjects,
+      workspaceRegistry: rebootWorkspaces,
+      workspaceGitService,
+      logger,
+    });
+
+    expect(await rebootProjects.list()).toEqual([]);
+    expect(await rebootProjects.existsOnDisk()).toBe(false);
+    expect(await rebootWorkspaces.get(managedId)).toMatchObject({
+      workspaceId: managedId,
+      projectId: null,
+      cwd: managedCwd,
+      isPaseoOwnedDirectory: true,
+      title: "Standalone task",
+      metadata: { notes: "keep-me" },
+    });
+  });
+
+  test("never fabricates a project or overwrites managed workspaces for unstamped agents inside PASEO_HOME/workspaces", async () => {
+    const managedId = "wks_2222222222222222";
+    const managedCwd = path.join(paseoHome, "workspaces", managedId);
+    mkdirSync(managedCwd, { recursive: true });
+    await agentStorage.initialize();
+    await agentStorage.upsert({
+      id: "agent-unstamped-managed",
+      provider: "codex",
+      cwd: managedCwd,
+      createdAt: "2026-07-01T00:00:00.000Z",
+      updatedAt: "2026-07-01T00:00:00.000Z",
+      lastActivityAt: "2026-07-01T00:00:00.000Z",
+      lastUserMessageAt: null,
+      title: null,
+      labels: {},
+      lastStatus: "idle",
+      lastModeId: null,
+      config: null,
+      runtimeInfo: { provider: "codex", sessionId: null },
+      persistence: null,
+      archivedAt: null,
+    });
+
+    await bootstrapWorkspaceRegistries({
+      paseoHome,
+      agentStorage,
+      projectRegistry,
+      workspaceRegistry,
+      workspaceGitService,
+      logger,
+    });
+
+    expect(await projectRegistry.list()).toEqual([]);
+    expect(await workspaceRegistry.listAll()).toEqual([]);
+  });
+
+  test("recovers a missing projects.json entry for project-owned workspaces whose active agents already have workspaceId", async () => {
+    await workspaceRegistry.initialize();
+    await workspaceRegistry.upsert({
+      workspaceId: "ws-owned",
+      projectId: NON_GIT_PROJECT,
+      cwd: NON_GIT_PROJECT,
+      kind: "directory",
+      displayName: "non-git-project",
+      title: "Recovered workspace title",
+      createdAt: "2026-03-01T00:00:00.000Z",
+      updatedAt: "2026-03-01T00:00:00.000Z",
+      archivedAt: null,
+    });
+
+    await agentStorage.initialize();
+    await agentStorage.upsert({
+      id: "agent-owned",
+      provider: "codex",
+      cwd: NON_GIT_PROJECT,
+      workspaceId: "ws-owned",
+      createdAt: "2026-03-02T00:00:00.000Z",
+      updatedAt: "2026-03-02T00:00:00.000Z",
+      lastActivityAt: "2026-03-02T00:00:00.000Z",
+      lastUserMessageAt: null,
+      title: null,
+      labels: {},
+      lastStatus: "idle",
+      lastModeId: null,
+      config: null,
+      runtimeInfo: { provider: "codex", sessionId: null },
+      persistence: null,
+      archivedAt: null,
+    });
+
+    await bootstrapWorkspaceRegistries({
+      paseoHome,
+      agentStorage,
+      projectRegistry,
+      workspaceRegistry,
+      workspaceGitService,
+      logger,
+    });
+
+    const projects = await projectRegistry.list();
+    expect(projects).toHaveLength(1);
+    expect(projects[0]?.projectId).toBe(NON_GIT_PROJECT);
+    expect(await workspaceRegistry.get("ws-owned")).toMatchObject({
+      workspaceId: "ws-owned",
+      projectId: NON_GIT_PROJECT,
+      title: "Recovered workspace title",
+    });
   });
 });

@@ -1,3 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ToolCallDetail } from "../agent-sdk-types.js";
+
 export type NormalizedToolCallStatus = "running" | "completed" | "failed" | "canceled";
 
 const FAILED_STATUS_VOCAB = new Set([
@@ -268,4 +271,16 @@ export function coerceToolCallId(params: {
   }
 
   return `${params.providerPrefix}-${hashText(`${params.toolName}:${serialized}`)}`;
+}
+
+export function failedToolDetail(detail: ToolCallDetail, errorText: unknown): ToolCallDetail {
+  if (
+    detail.type === "search" &&
+    detail.content &&
+    typeof errorText === "string" &&
+    detail.content.trim() === errorText.trim()
+  ) {
+    return { ...detail, content: undefined };
+  }
+  return detail;
 }

@@ -1,13 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import os from "node:os";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -17,12 +8,13 @@ import { CredentialPool } from "./pool.js";
 import { poolAccountHome, projectPool, type ProfileStore } from "./projection.js";
 import { CredentialPoolRuntime } from "./runtime.js";
 import type { FetchLike } from "./oauth.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), "pool-project-"));
+  dir = createTempDirSync("pool-project-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(dir, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(dir));
 
 function fakeStore(): ProfileStore & { providers: Record<string, Record<string, unknown>> } {
   const providers: Record<string, Record<string, unknown>> = {};

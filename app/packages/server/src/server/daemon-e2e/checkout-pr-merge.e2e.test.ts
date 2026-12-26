@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { execSync } from "child_process";
-import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
+import { existsSync, realpathSync, writeFileSync } from "fs";
 import path from "path";
 import { z } from "zod";
 
@@ -13,6 +12,7 @@ import {
 } from "../test-utils/index.js";
 import { createWorktree as createWorktreePrimitive } from "../../utils/worktree.js";
 import type { PullRequestMergeable } from "@getpaseo/protocol/messages";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const GhPrViewSchema = z.object({
   state: z.string(),
@@ -26,7 +26,7 @@ const CODEX_TEST_MODEL = "gpt-5.4-mini";
 const CODEX_TEST_THINKING_OPTION_ID = "low";
 
 function tmpCwd(prefix: string): string {
-  return realpathSync(mkdtempSync(path.join(tmpdir(), prefix)));
+  return realpathSync(createTempDirSync(prefix, { cleanup: "manual" }));
 }
 
 function hasGitHubCliAuth(): boolean {
@@ -308,7 +308,7 @@ describe("daemon checkout PR merge loop", () => {
         } catch (error) {
           repoCleanupError = error;
         }
-        rmSync(repoDir, { recursive: true, force: true });
+        removeTempDirSync(repoDir);
       }
       if (repoCleanupError) {
         throw repoCleanupError;

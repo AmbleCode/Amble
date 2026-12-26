@@ -10,7 +10,7 @@ import {
 } from "../support/helpers/usage-reports";
 import {
   openUsageAccounts,
-  openUsageFromIcon,
+  openUsageFromItem,
   refreshAllUsage,
   showUsageAs,
 } from "../support/helpers/usage-sidebar-item";
@@ -109,7 +109,7 @@ test.describe("usage settings", () => {
     await expect(page.getByTestId("usage-options-menu")).toBeVisible();
     const hostUsageUrl = page.url();
     await gotoAppShell(page);
-    await openUsageFromIcon(page);
+    await openUsageFromItem(page);
     await showUsageAs(page, "remaining");
     await page.goto(hostUsageUrl);
     await openUsageAccounts(card);

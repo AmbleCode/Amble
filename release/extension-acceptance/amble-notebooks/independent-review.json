@@ -1,15 +1,23 @@
 {
   "schemaVersion": 1,
   "product": "amble-notebooks",
-  "version": "0.1.0-preview.1",
-  "archiveSha256": "d5d5bc174a9fb98677f202ab30a4f406183700219fa778de67b383854f7161d0",
-  "kind": "owner-approval",
-  "reviewer": "Jonathan Bakhit",
-  "reviewerRole": "owner",
-  "recordedOn": "2026-12-06",
-  "reviewerStatement": "all of them are fine to release",
-  "interpretation": "The owner is a person who did not author or package this product. This records the owner's release approval as stated. It does not record that the owner installed the product or looked at any specific surface.",
-  "knownFindingsAccepted": [
-    "The TypeScript check fails against the host plugin types (client/index.tsx lacks revision and tab on the workspace panel props). Package tests pass. The archive is unchanged for 0.2.4; the fix is tracked for 0.2.5."
+  "version": "0.1.0-preview.2",
+  "archiveSha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
+  "kind": "agent-review",
+  "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
+  "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
+  "recordedOn": "2026-12-22",
+  "verdict": "accept",
+  "reviewerStatement": "Notes, folders, autosave, reading view and search work; storage is atomic, revision-checked and keeps damaged files. The remaining type error is in props the panel does not read.",
+  "findings": [
+    "Mapped tsc still exits 2: client/index.tsx(97) omits revision and tab. No runtime effect found (NotebookPanel does not use them).",
+    "Unmapped test failures (3 of 5 files) are only @lyre/plugin resolution; mapped, 27/27 pass.",
+    "A real model reading a referenced note is untested."
+  ],
+  "checked": [
+    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
+    "Read server/store.ts, service.ts, index.server.ts, client/model.ts, markdown.tsx (no HTML execution).",
+    "Viewing screenshot hash matches the record.",
+    "Viewed reading screenshot."
   ]
 }

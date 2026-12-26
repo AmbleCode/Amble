@@ -12,9 +12,16 @@ interface StatusBadgeProps {
   leading?: ReactNode;
   /** `xs` fits compact metadata; `md` matches a small row action button. */
   size?: "sm" | "xs" | "md";
+  testID?: string;
 }
 
-export function StatusBadge({ label, variant = "muted", leading, size = "sm" }: StatusBadgeProps) {
+export function StatusBadge({
+  label,
+  variant = "muted",
+  leading,
+  size = "sm",
+  testID,
+}: StatusBadgeProps) {
   const pillStyle = useMemo(
     () => [
       styles.pill,
@@ -38,7 +45,7 @@ export function StatusBadge({ label, variant = "muted", leading, size = "sm" }: 
   );
 
   return (
-    <View style={pillStyle}>
+    <View style={pillStyle} testID={testID}>
       {leading}
       <Text style={textStyle}>{label}</Text>
     </View>

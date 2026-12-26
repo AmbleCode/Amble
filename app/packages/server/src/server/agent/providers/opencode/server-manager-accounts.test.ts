@@ -4,15 +4,15 @@ import type { ChildProcess } from "node:child_process";
 import { Writable } from "node:stream";
 import pino from "pino";
 import path from "node:path";
-import { tmpdir } from "node:os";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { OpenCodeServerManager } from "./server-manager.js";
 import type { OpenCodeEventConsumer } from "./event-consumer.js";
 import { openCodeAccountEnv } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 describe("OpenCode account process diagnostics", () => {
   test("managed startup failures and stderr never expose native paths, tokens or process output", async () => {
-    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "ocp-")));
+    const root = realpathSync(createTempDirSync("ocp-", { cleanup: "manual" }));
     const records: string[] = [];
     const logger = pino(
       { level: "debug" },
@@ -66,7 +66,7 @@ describe("OpenCode account process diagnostics", () => {
       expect(serialized).not.toContain("fixture-native-stderr");
     } finally {
       await manager.shutdown();
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 });

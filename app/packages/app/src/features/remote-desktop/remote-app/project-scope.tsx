@@ -1,4 +1,4 @@
-import { Folder } from "lucide-react-native";
+import Folder from "lucide-react-native/icons/folder";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";

@@ -1,14 +1,11 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  rmSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { SessionOutboundMessageSchema } from "@getpaseo/protocol/messages";
@@ -25,6 +22,7 @@ import { ChatArtifactsService, type ArtifactChat } from "./service.js";
 import { ChatArtifactsSession } from "./session.js";
 import { ChatArtifactStore, chatArtifactsSchema } from "./store.js";
 import { createChatArtifactsToolBinding } from "./tool.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const AGENT = "agent-1";
 const DAY = 24 * 60 * 60 * 1000;
@@ -35,11 +33,11 @@ const databases: DaemonDatabase[] = [];
 
 afterEach(() => {
   for (const database of databases.splice(0)) database.close();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 function host() {
-  const root = mkdtempSync(path.join(os.tmpdir(), "chat-artifacts-"));
+  const root = createTempDirSync("chat-artifacts-", { cleanup: "manual" });
   roots.push(root);
   const home = path.join(root, "home");
   const cwd = path.join(root, "project");

@@ -1,19 +1,20 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { writeFileSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { createFileObserver, type FileChange } from "../index.js";
 import { createNativeRecursiveBackend } from "./native-recursive.js";
 import { createObserverPaths } from "./paths.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 // Native watchers may coalesce file removals into change notifications. Keep the
 // filesystem real while controlling which notifications reach reconciliation.
 test.each(["existing", "new"])(
   "shallow scans recover coalesced deletes of %s files in nested scopes",
   async (population) => {
-    const root = await mkdtemp(join(tmpdir(), "native-scopes-"));
+    const root = await createTempDir("native-scopes-", { cleanup: "manual" });
     const paths = createObserverPaths(process.platform);
     const removed = [
       join(root, "root.txt"),
@@ -77,13 +78,13 @@ test.each(["existing", "new"])(
       active = false;
       await backend.close();
       await observer.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
 );
 
 test("a file announced only as changed remains visible to coalesced deletion scans", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-change-only-"));
+  const root = await createTempDir("native-change-only-", { cleanup: "manual" });
   const directory = join(root, "nested");
   await mkdir(directory);
   const paths = createObserverPaths(process.platform);
@@ -130,12 +131,12 @@ test("a file announced only as changed remains visible to coalesced deletion sca
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("a native ignore update drains classifications queued below the new excluded root", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-ignore-queue-"));
+  const root = await createTempDir("native-ignore-queue-", { cleanup: "manual" });
   const ignored = join(root, "generated");
   await mkdir(ignored);
   const tracked = join(root, "tracked.txt");
@@ -185,14 +186,14 @@ test("a native ignore update drains classifications queued below the new exclude
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 // One fs.stat per native event is how a single dependency install pins the
 // libuv threadpool and the daemon stops answering.
 test("a rename burst does not spawn one stat per event", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-classify-"));
+  const root = await createTempDir("native-classify-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const notifications = new EventEmitter();
   const observer = createFileObserver();
@@ -228,7 +229,7 @@ test("a rename burst does not spawn one stat per event", async () => {
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -236,7 +237,7 @@ test("a rename burst does not spawn one stat per event", async () => {
 // inventory to diff against. Prove it does the work: force a shed onto an
 // already-tracked directory and confirm the create still surfaces.
 test("a classification shed onto the scoped audit still recovers the file", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-shed-"));
+  const root = await createTempDir("native-shed-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const shedDirectory = join(root, "shed");
   await mkdir(shedDirectory);
@@ -305,7 +306,7 @@ test("a classification shed onto the scoped audit still recovers the file", asyn
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -321,7 +322,7 @@ test.each([
 ])(
   "a recursive-scope reconcile preserves nested deletions announced by $notification",
   async ({ deletedPath }) => {
-    const root = await mkdtemp(join(tmpdir(), "native-relink-"));
+    const root = await createTempDir("native-relink-", { cleanup: "manual" });
     const paths = createObserverPaths(process.platform);
     const deepDirectory = join(root, "a", "b", "c");
     const deepFile = join(deepDirectory, "deep.txt");
@@ -390,7 +391,7 @@ test.each([
 
       // An ancestor notification must walk the re-linked subtree. A file-only
       // notification must also recover the missing directory from its scoped scan.
-      await rm(join(root, "a"), { recursive: true, force: true });
+      await removeTempDir(join(root, "a"));
       notifications.emit("change", "rename", join(root, ...deletedPath));
       await settled();
 
@@ -403,14 +404,14 @@ test.each([
       active = false;
       await backend.close();
       await observer.close();
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   15_000,
 );
 
 test("a full native inventory audit reports a removed directory", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-full-audit-"));
+  const root = await createTempDir("native-full-audit-", { cleanup: "manual" });
   const directory = join(root, "removed");
   await mkdir(directory);
   await writeFile(join(directory, "tracked.txt"), "before");
@@ -435,13 +436,13 @@ test("a full native inventory audit reports a removed directory", async () => {
   );
   try {
     await backend.start();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
     await backend.updateIgnore(); // Uses the same full inventory diff as the safety audit.
     expect(events).toContainEqual({ type: "delete", path: directory });
   } finally {
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
@@ -452,7 +453,7 @@ test("a full native inventory audit reports a removed directory", async () => {
 // retract -- no future scan can rediscover a path that is already gone from
 // disk to emit its matching delete.
 test("a file classified with no parent bucket yet still gets its delete emitted", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-orphan-"));
+  const root = await createTempDir("native-orphan-", { cleanup: "manual" });
   const paths = createObserverPaths(process.platform);
   const newDirectory = join(root, "newdir");
   const events: FileChange[] = [];
@@ -500,7 +501,7 @@ test("a file classified with no parent bucket yet still gets its delete emitted"
     // Remove the whole directory before any audit ever scans it. Nothing
     // will see filePath as "on disk and gone from a known listing" through
     // the normal directory-scan diff, since newdir never had one.
-    await rm(newDirectory, { recursive: true, force: true });
+    await removeTempDir(newDirectory);
 
     await expect
       .poll(() => events.some((event) => event.type === "delete" && event.path === filePath), {
@@ -512,12 +513,12 @@ test("a file classified with no parent bucket yet still gets its delete emitted"
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("scanTree yields to the event loop and aborts mid-directory when the observation closes", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-scan-yield-"));
+  const root = await createTempDir("native-scan-yield-", { cleanup: "manual" });
   const totalFiles = 700;
   await Promise.all(
     Array.from({ length: totalFiles }, (_, index) =>
@@ -572,12 +573,12 @@ test("scanTree yields to the event loop and aborts mid-directory when the observ
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("readDirectory yields mid-directory and emits no deletes if the directory becomes ignored while yielded", async () => {
-  const root = await mkdtemp(join(tmpdir(), "native-readdir-yield-"));
+  const root = await createTempDir("native-readdir-yield-", { cleanup: "manual" });
   const sub = join(root, "sub");
   const childDir = join(sub, "child-dir");
   await mkdir(childDir, { recursive: true });
@@ -665,6 +666,6 @@ test("readDirectory yields mid-directory and emits no deletes if the directory b
     active = false;
     await backend.close();
     await observer.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

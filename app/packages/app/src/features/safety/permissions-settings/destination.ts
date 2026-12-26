@@ -5,7 +5,7 @@ import { buildSettingsHostSectionRoute, type HostSectionSlug } from "@/utils/hos
 export const CROSS_COMPUTER_CAPABILITIES = ["models", "orchestration", "files"] as const;
 export type CrossComputerCapability = (typeof CROSS_COMPUTER_CAPABILITIES)[number];
 
-/** The Tools & prompts row. The older `mcp` and `amble-tools` routes open the same page. */
+/** The Tools & prompts row. The older `amble-tools` route opens the same page. Saved MCP tools moved to the MCP row (`mcp`). */
 export const PERMISSIONS_SECTION: HostSectionSlug = "tools";
 
 const ANCHOR_PREFIX = "host-remote-access-";

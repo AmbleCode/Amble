@@ -125,6 +125,7 @@ export function BotToolsAndSkills({
           onPress={tools}
           testID="bot-sheet-review-tools"
         />
+        <SettingsDetailRow label={t("Skills")} onPress={skills} testID="bot-sheet-skills" />
       </SettingsCard>
       {open === "tools" ? (
         <View style={styles.body}>
@@ -136,9 +137,6 @@ export function BotToolsAndSkills({
           ) : null}
         </View>
       ) : null}
-      <SettingsCard>
-        <SettingsDetailRow label={t("Skills")} onPress={skills} testID="bot-sheet-skills" />
-      </SettingsCard>
       {open === "skills" && skillsReady ? <Skills botId={dot.id} /> : null}
     </View>
   );

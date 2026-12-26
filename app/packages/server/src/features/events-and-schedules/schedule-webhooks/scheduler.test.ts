@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { ScheduleService } from "../../../server/schedule/service.js";
@@ -8,13 +6,14 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { ScheduleWebhookService, scheduleWebhookReviewHash } from "./service.js";
 import { createScheduleWebhookStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 async function setup(agentManager: object = {}, target?: StoredSchedule["target"]) {
-  const root = await mkdtemp(join(tmpdir(), "amble-webhook-scheduler-"));
+  const root = await createTempDir("amble-webhook-scheduler-", { cleanup: "manual" });
   roots.push(root);
   const logger = createTestLogger();
   let clock = new Date();

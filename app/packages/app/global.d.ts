@@ -5,3 +5,7 @@ declare module "*.png" {
   export default value;
 }
 declare module "@gorhom/bottom-sheet/lib/module/index.js";
+declare module "*.woff2" {
+  const src: string;
+  export default src;
+}

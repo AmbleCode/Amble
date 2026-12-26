@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
@@ -13,6 +12,7 @@ import {
   ScriptedOpenCodeService,
   scriptedCall,
 } from "./opencode/test-utils/v2-scripted-server.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface Fixture {
   root: string;
@@ -23,7 +23,7 @@ interface Fixture {
 let fixture: Fixture | undefined;
 
 beforeEach(async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-opencode-v2-pending-approval-"));
+  const root = await createTempDir("paseo-opencode-v2-pending-approval-", { cleanup: "manual" });
   const service = await ScriptedOpenCodeService.start();
   const client = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
@@ -39,7 +39,7 @@ afterEach(async () => {
   if (!fixture) return;
   await fixture.client.shutdown();
   await fixture.service.stop();
-  await rm(fixture.root, { recursive: true, force: true });
+  await removeTempDir(fixture.root);
   fixture = undefined;
 }, 60_000);
 

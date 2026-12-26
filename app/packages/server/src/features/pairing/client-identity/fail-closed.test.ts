@@ -1,12 +1,10 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { PreviewAccess } from "../../mobile-viewer/client-preview/access.js";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
 import type { PairingFaults } from "./snapshot.js";
 import { PairingSnapshot, closeTestSnapshots, enrollTest } from "./testing.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const REPAIR = "PAIRING_STORAGE_REPAIR_REQUIRED";
 const OLD_ACCOUNT = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
@@ -14,7 +12,7 @@ const APP = { workspaceId: "workspace", scriptName: "web" };
 const roots: string[] = [];
 afterEach(() => {
   closeTestSnapshots();
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 const sqliteError = (errcode: number) => Object.assign(new Error("sqlite failure"), { errcode });
@@ -25,7 +23,7 @@ interface Database {
 }
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "amble-fail-closed-"));
+  const root = createTempDirSync("amble-fail-closed-", { cleanup: "manual" });
   roots.push(root);
   const faults: PairingFaults = {};
   const store = new PairingSnapshot(root, faults);

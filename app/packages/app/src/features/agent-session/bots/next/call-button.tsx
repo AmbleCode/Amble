@@ -1,7 +1,8 @@
 // The Call button for a Bot in the new layout, in its chat header and its panel. The call is the
 // existing one (`../use-bot-call`) and its screen is the existing call panel, with mute and hang up.
 // During a call the button reopens that screen and a second one ends the call.
-import { Phone, PhoneOff } from "lucide-react-native";
+import Phone from "lucide-react-native/icons/phone";
+import PhoneOff from "lucide-react-native/icons/phone-off";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";

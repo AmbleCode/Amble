@@ -274,19 +274,6 @@ vi.mock("@/components/provider-icons", async (importOriginal) => ({
   useProviderIcon: () => () => null,
 }));
 
-vi.mock("lucide-react-native", async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  return {
-    ...actual,
-    Monitor: ({ size, color }: { size: number; color: string }) => (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color}>
-        <rect x="3" y="4" width="18" height="14" rx="2" />
-        <path d="M8 22h8m-4-4v4" />
-      </svg>
-    ),
-  };
-});
-
 vi.mock("@/contexts/toast-context", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
@@ -649,7 +636,9 @@ describe("RemoteModelsSection", () => {
         ?.getBoundingClientRect().width,
     ).toBe(20);
     expect(
-      container.querySelector('[data-testid="remote-model-source-icon-source"] svg'),
+      container.querySelector(
+        '[data-testid="remote-model-source-icon-source"] [data-icon="Monitor"]',
+      ),
     ).not.toBeNull();
     await page.screenshot({
       path: "../../../../.vitest-screenshots/remote-model-source-320.png",

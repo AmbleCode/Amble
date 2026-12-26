@@ -9,7 +9,8 @@ import { StyleSheet } from "react-native-unistyles";
 import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
 import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
@@ -630,7 +631,7 @@ export function ConnectedCliAgentsSection({
           {mode !== "start" || profileId ? (
             <>
               <Text style={styles.label}>{t("settings.host.cliAgents.summary")}</Text>
-              <EditingTextInput
+              <FormTextInput
                 key={serverId}
                 ref={summaryInput}
                 initialValue={taskSummary}

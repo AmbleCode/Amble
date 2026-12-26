@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { Minimize } from "lucide-react-native";
+import Minimize from "lucide-react-native/icons/minimize";
 import { useStudioExpansion } from "./presentation";
 import { PreviewActionHint } from "./toolbar-layout";
 

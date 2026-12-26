@@ -1,16 +1,16 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { RoutingUsageStore, modelScopeKey } from "./usage-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 let home: string;
 let clock = 1_000_000;
 beforeEach(() => {
-  home = mkdtempSync(path.join(os.tmpdir(), "amble-routing-usage-"));
+  home = createTempDirSync("amble-routing-usage-", { cleanup: "manual" });
   clock = 1_000_000;
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 const open = () => new RoutingUsageStore({ home, now: () => clock });
 
 test("a limit with a reset time cools the connection down until that time, then expires", () => {

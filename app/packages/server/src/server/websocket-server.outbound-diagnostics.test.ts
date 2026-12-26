@@ -8,8 +8,8 @@ test("outbound rejection reports type and UTF-8 frame bytes without message cont
   const server = Object.assign(Object.create(VoiceAssistantWebSocketServer.prototype), {
     sessions: new Map(),
     socketIdentities: new Map(),
-    // Structural base: outbound frames pass through a per-socket chunked transport.
-    chunkedSockets: new WeakMap(),
+    // Structural base: outbound frames pass through a per-socket frame transport.
+    frameSockets: new WeakMap(),
     applicationSocketLease: { release: vi.fn() },
     runtimeMetrics: { recordOutboundMessage: vi.fn() },
     logger: { warn },

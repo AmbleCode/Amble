@@ -3,7 +3,9 @@ import { useCallback, useState, type ComponentType, type ReactElement } from "re
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ArrowDownToLine, Monitor, Network } from "lucide-react-native";
+import ArrowDownToLine from "lucide-react-native/icons/arrow-down-to-line";
+import Monitor from "lucide-react-native/icons/monitor";
+import Network from "lucide-react-native/icons/network";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { ChoiceCard } from "@/components/ui/choice-card";

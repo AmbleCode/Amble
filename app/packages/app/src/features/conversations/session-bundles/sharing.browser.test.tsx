@@ -9,15 +9,6 @@ import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({ dark: false, uiBase: null as number | null }));
-// The shared harness stubs lucide-react-native to render nothing. For visual evidence this
-// file draws the same-named icons from lucide-react (the web build of the same icon set,
-// already installed). Every name keeps the stub's export list; a name the web package
-// lacks stays the empty stub. Product code and the shared config are unchanged.
-vi.mock("lucide-react-native", async () => {
-  const stub = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-  const web = (await import("lucide-react")) as unknown as Record<string, unknown>;
-  return Object.fromEntries(Object.keys(stub).map((name) => [name, web[name] ?? stub[name]]));
-});
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;

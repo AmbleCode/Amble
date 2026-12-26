@@ -1,7 +1,5 @@
 // A Bot's or a service's chat is never shared, and a share ends when its chat becomes one. The real
 // agent manager, storage, share service and host adapter; only the records Bots keep are stand-ins.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
@@ -15,6 +13,7 @@ import { guestPort } from "./fixtures.js";
 import { createWorkspaceShareHost, ownerPrincipals } from "./host-adapter.js";
 import { createWorkspaceShareService } from "./service.js";
 import { createShareStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const MANAGED = "WORKSPACE_SHARE_AGENT_MANAGED";
 const WORKSPACE = "workspace-shared";
@@ -60,7 +59,7 @@ function client(): AgentClient {
 }
 
 async function fixture(options: { owner?: { kind: "daemon" } } = {}) {
-  const directory = await mkdtemp(join(tmpdir(), "amble-share-service-chat-"));
+  const directory = await createTempDir("amble-share-service-chat-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(directory, "agents"), logger);
   const manager = new AgentManager({ clients: { codex: client() }, registry: storage, logger });
@@ -128,7 +127,7 @@ async function fixture(options: { owner?: { kind: "daemon" } } = {}) {
     await manager.closeAgent(agent.id).catch(() => undefined);
     await manager.flushForShutdown();
     await storage.flush();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   const label = (key: string, value: string) =>
     manager.updateAgentMetadata(agent.id, { labels: { [key]: value } });

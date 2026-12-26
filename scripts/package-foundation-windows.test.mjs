@@ -91,6 +91,7 @@ test('app-only packaging omits runtime production and retains mandatory preparat
           };
         if (/^\.\/build-(?:native-|linux-portal)/.test(name)) return {};
         if (name === './vendor-baguette.cjs') return { vendorBaguette: async () => {} };
+        if (name === './vendor-serve-sim.cjs') return { vendorServeSim: async () => {} };
         if (name === './stage-computer-use.cjs')
           return {
             stageComputerUse: async (options) => calls.push(['computer-use', options.platform]),

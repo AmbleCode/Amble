@@ -22,6 +22,8 @@ import { DesktopChooserToolbar } from "./chooser-toolbar";
 import { useVirtualDisplay } from "./use-virtual-display";
 import { useVirtualDisplaySetup } from "./use-virtual-display-setup";
 import { setRemoteDesktopHandoff } from "./handoff";
+import { DesktopSessionPrompts } from "./session-experience/session-prompts";
+import { resumeIntents } from "./session-experience/use-resume-intent";
 import { HostIdlePreview } from "@/features/preview-lifecycle/preview-idle";
 
 export function RemoteDesktopScreen({
@@ -30,12 +32,15 @@ export function RemoteDesktopScreen({
   autoOpen,
   panelInstanceId,
   watchAgentId,
+  linkedScreenId,
 }: {
   serverId: string;
   embedded?: boolean;
   autoOpen?: AutoOpenTarget;
   panelInstanceId?: string;
   watchAgentId?: string;
+  /** A deep link named this screen: offered with one tap, never opened by itself. */
+  linkedScreenId?: string;
 }) {
   const [activeTarget, setActiveTarget] = useState<
     | { serverId: string; kind: "desktop"; source: DesktopSource | null }
@@ -84,6 +89,7 @@ export function RemoteDesktopScreen({
   );
   const start = useCallback(
     (next: DesktopSource) => {
+      resumeIntents.remember(serverId, next.id);
       if (panelInstanceId)
         setRemoteDesktopHandoff(serverId, panelInstanceId, { kind: "desktop", screenId: next.id });
       setActiveTarget((current) =>
@@ -259,6 +265,13 @@ export function RemoteDesktopScreen({
           <ScrollView style={styles.sourceScroll}>
             {showSources && (
               <>
+                <DesktopSessionPrompts
+                  serverId={serverId}
+                  connected={connected}
+                  availability={availability}
+                  linkedScreenId={linkedScreenId}
+                  onOpen={start}
+                />
                 {autoError ? (
                   <Text style={styles.feedback} accessibilityRole="alert">
                     {autoError}

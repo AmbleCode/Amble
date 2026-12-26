@@ -18,6 +18,8 @@ interface ConfirmProjectRemovalInput {
   hosts: readonly { serverId: string; projectId: string }[];
   /** The ordinary removal prompt, used when no schedule is affected. */
   dialog: ConfirmDialogInput;
+  /** The prompt names work at risk, so it is asked even when the schedule sheet follows. */
+  askFirst?: boolean;
 }
 
 interface SheetState {
@@ -79,7 +81,7 @@ export function useConfirmProjectRemoval(): {
   }, [finish]);
 
   const askToRemove = useCallback(
-    async ({ projectName, hosts, dialog }: ConfirmProjectRemovalInput) => {
+    async ({ projectName, hosts, dialog, askFirst }: ConfirmProjectRemovalInput) => {
       // A computer that cannot remove the project must not have its schedules changed. The
       // caller reports why after the ordinary prompt.
       const readiness = getCurrentProjectRemoveReadiness({ hosts });
@@ -107,6 +109,8 @@ export function useConfirmProjectRemoval(): {
             : dialog,
         );
       }
+      if (askFirst && !(await confirmDialog(dialog))) return false;
+      if (!mountedRef.current || resolveRef.current) return false;
       return new Promise<boolean>((resolve) => {
         resolveRef.current = resolve;
         setSheet({ projectName, ...check, pending: null, failedNames: [] });

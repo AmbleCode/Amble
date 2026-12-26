@@ -11,7 +11,8 @@
  */
 import React, { act } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AppLibrary } from "./app-library";
@@ -123,7 +124,7 @@ function mount(node: React.ReactNode, viewportWidth: number) {
     fontFamily: "sans-serif",
   });
   document.body.append(host);
-  reactRoot = createRoot(host);
+  reactRoot = createRegistriesRoot(host);
   act(() => reactRoot.render(node));
   return host;
 }

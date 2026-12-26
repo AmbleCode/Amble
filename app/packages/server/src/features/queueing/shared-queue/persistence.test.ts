@@ -1,12 +1,12 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { SharedQueuePersistence } from "./persistence.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 describe("SharedQueuePersistence", () => {
   test("preserves malformed state for recovery instead of overwriting it", () => {
-    const root = mkdtempSync(join(tmpdir(), "queue-state-invalid-"));
+    const root = createTempDirSync("queue-state-invalid-", { cleanup: "manual" });
     const path = join(root, "queue.json");
     const onError = vi.fn();
     try {
@@ -26,7 +26,7 @@ describe("SharedQueuePersistence", () => {
         payloadKeys: [],
       });
     } finally {
-      rmSync(root, { recursive: true, force: true });
+      removeTempDirSync(root);
     }
   });
 });

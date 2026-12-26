@@ -111,7 +111,8 @@ export interface PublishProjectRef {
 }
 
 export interface PublishWorkspaceRef {
-  projectId: string;
+  /** Null for a projectless workspace, whose scripts belong to its own folder. */
+  projectId: string | null;
   cwd: string;
 }
 

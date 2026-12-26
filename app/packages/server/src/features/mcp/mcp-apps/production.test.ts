@@ -178,3 +178,93 @@ test("production owner gate denies app-only and cleaned-up sessions and follows 
   session.isCleanedUp = true;
   expect(session.allowsOwnerAdmin()).toBe(false);
 });
+
+test("invalidating the handler aborts an in-flight list with MCP_APPS_DENIED", async () => {
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let reached!: () => void;
+  const requestReached = new Promise<void>((resolve) => (reached = resolve));
+  const fixture = createServer(async (request, response) => {
+    for await (const _chunk of request);
+    reached();
+    await held;
+    response.writeHead(500).end();
+  });
+  await new Promise<void>((resolve) => fixture.listen(0, "127.0.0.1", resolve));
+  const { port } = fixture.address() as { port: number };
+  const messages: SessionOutboundMessage[] = [];
+  const handler = createMcpAppsSessionHandler({
+    sessionId: "session",
+    allowed: () => true,
+    server: () => ({ type: "http", url: `http://127.0.0.1:${port}/mcp` }),
+    emit: (message) => messages.push(message),
+  });
+  try {
+    const pending = handler.handle({
+      type: "mcp.apps.list.request",
+      requestId: "list",
+      operationId: "operation",
+      serverName: "slow",
+    });
+    await requestReached;
+    handler.invalidate();
+    await pending;
+    expect(messages).toContainEqual(
+      expect.objectContaining({
+        type: "rpc_error",
+        payload: expect.objectContaining({ requestId: "list", code: "MCP_APPS_DENIED" }),
+      }),
+    );
+  } finally {
+    release();
+    handler.dispose();
+    fixture.closeAllConnections();
+    await new Promise<void>((resolve) => fixture.close(() => resolve()));
+  }
+});
+
+test("daemon config changes outside the MCP Apps scope leave in-flight requests alone", () => {
+  let config: Record<string, unknown> = {
+    mcp: { servers: { fixture: { type: "http", url: "http://127.0.0.1:1/mcp" } } },
+    features: { remoteAccess: { models: "owner" } },
+  };
+  let connections = true;
+  let invalidations = 0;
+  const session = Object.assign(Object.create(Session.prototype), {
+    isRemote: false,
+    daemonConfigStore: { get: () => config },
+    agentManager: { connectionsIncluded: () => connections },
+    mcpAppsSession: { invalidate: () => invalidations++ },
+    retireEventResponsibilities: () => {},
+  }) as unknown as {
+    mcpAppsScopeSignature: string;
+    readMcpAppsScopeSignature(): string;
+    invalidateMcpAppsSession(options?: { onlyIfScopeChanged?: boolean }): void;
+  };
+  session.mcpAppsScopeSignature = session.readMcpAppsScopeSignature();
+  const onConfigChange = () => session.invalidateMcpAppsSession({ onlyIfScopeChanged: true });
+
+  config = { ...config, relay: { enabled: true }, providers: { x: { enabled: true } } };
+  onConfigChange();
+  expect(invalidations).toBe(0);
+
+  config = {
+    ...config,
+    mcp: { servers: { fixture: { type: "http", url: "http://127.0.0.1:2/mcp" } } },
+  };
+  onConfigChange();
+  expect(invalidations).toBe(1);
+  onConfigChange();
+  expect(invalidations).toBe(1);
+
+  config = { ...config, features: { remoteAccess: { models: "none" } } };
+  onConfigChange();
+  expect(invalidations).toBe(2);
+
+  connections = false;
+  onConfigChange();
+  expect(invalidations).toBe(3);
+
+  session.invalidateMcpAppsSession();
+  expect(invalidations).toBe(4);
+});

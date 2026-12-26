@@ -1,7 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import path from "node:path";
-import os from "node:os";
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
@@ -10,6 +9,7 @@ import {
 } from "../../../server/workspace-registry.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createRemoteProtectionStore } from "./remote-protection-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanups: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 const key = { remote: "origin", destinationIdentity: "a".repeat(64), ref: "refs/heads/topic" };
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-remote-policy-source-"));
+  const root = await createTempDir("amble-remote-policy-source-", { cleanup: "manual" });
   const cwd = path.join(root, "repo");
   await mkdir(cwd);
   const projects = new FileBackedProjectRegistry(
@@ -57,7 +57,7 @@ async function fixture() {
   })!;
   cleanups.push(async () => {
     store.dispose();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   return {
     projects,

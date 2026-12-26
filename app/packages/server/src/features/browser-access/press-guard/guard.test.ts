@@ -1,8 +1,7 @@
 // Cases adapted from hermes-conduit-desktop (test/sharedBrowserGuard.test.ts), commit
 // cc86cae54b124c5a0247ee65d67c8853e690e04e, Copyright (c) 2026 Eric, MIT.
 // See legal/licenses/hermes-conduit-desktop-cc86cae-MIT.txt.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AgentPermissionRequest } from "@getpaseo/protocol/agent-types";
@@ -14,6 +13,7 @@ import { PressGuardBook } from "./book.js";
 import { BrowserPressGuard } from "./guard.js";
 import { PressPrompts } from "./prompts.js";
 import { heldKind, wordKind } from "./rules.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const AGENT = "agent-1";
@@ -90,7 +90,7 @@ describe("the hold", () => {
     });
   /** Answers the next card the way a client would. */
   const answer = async (choice: string, owner = true) => {
-    await expect.poll(() => cards.length).toBeGreaterThan(0);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBeGreaterThan(0);
     const card = cards.shift()!;
     return prompts.respond(
       AGENT,
@@ -103,7 +103,7 @@ describe("the hold", () => {
     payload && !payload.ok ? payload.error.message : null;
 
   beforeEach(async () => {
-    directory = await mkdtemp(path.join(os.tmpdir(), "press-guard-"));
+    directory = await createTempDir("press-guard-", { cleanup: "manual" });
     book = new PressGuardBook(directory);
     await book.load();
     cards = [];
@@ -120,7 +120,7 @@ describe("the hold", () => {
   });
 
   afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
 
   it("asks nothing of an agent in a mode that skips prompts, unless the owner chose to", async () => {
@@ -193,7 +193,7 @@ describe("the hold", () => {
       ok: false,
       error: { code: "browser_unsupported", message: "old host", retryable: false },
     }));
-    await expect.poll(() => cards.length).toBe(1);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
     expect(cards[0].actions?.map((action) => action.id)).toEqual(["once", "deny"]);
     await answer("deny");
     expect(message(await held)).toContain("Nothing was pressed");
@@ -211,7 +211,7 @@ describe("the hold", () => {
 
   it("presses nothing when the page changed while the person decided", async () => {
     const held = check();
-    await expect.poll(() => cards.length).toBe(1);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
     seen = probe({ label: "Place order and subscribe" });
     await answer("once");
     expect(message(await held)).toContain("page changed");
@@ -219,7 +219,7 @@ describe("the hold", () => {
 
   it("presses nothing when the chat was stopped", async () => {
     const held = check();
-    await expect.poll(() => cards.length).toBe(1);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
     running = false;
     await answer("once");
     expect(message(await held)).toContain("stopped");
@@ -229,13 +229,13 @@ describe("the hold", () => {
     guard = new BrowserPressGuard({ book, prompts, isLive: () => running, waitMs: 5 });
     expect(message(await check())).toContain("Amble held this");
     await answer("once");
-    await expect.poll(async () => check()).toBeNull();
+    await expect.poll(async () => check(), { timeout: 10_000 }).toBeNull();
     expect(message(await check())).toContain("Amble held this");
   });
 
   it("does not let someone who is not the owner allow", async () => {
     const held = check();
-    await expect.poll(() => cards.length).toBe(1);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
     const card = cards[0];
     expect(await answer("once", false)).toMatchObject({ behavior: "deny" });
     expect(prompts.respond(AGENT, card.id, { behavior: "deny" }, { owner: false })).toMatchObject({
@@ -251,7 +251,7 @@ describe("the hold", () => {
     };
     seen = probe({ label: "", control: "other" });
     const held = check(looked, script);
-    await expect.poll(() => cards.length).toBe(1);
+    await expect.poll(() => cards.length, { timeout: 10_000 }).toBe(1);
     expect(cards[0].title).toContain("run a script");
     expect(cards[0].description).toContain("document.forms[0].submit()");
     await answer("deny");

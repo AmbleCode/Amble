@@ -1,13 +1,11 @@
-import { mkdtemp } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createA2AService, type A2AService } from "./service.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 const admission = { assertCurrent() {} };
 
 async function setup(): Promise<{ service: A2AService; token: string; second: string }> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "a2a-service-"));
+  const directory = await createTempDir("a2a-service-", { cleanup: "manual" });
   const service = createA2AService({
     directory,
     execution: {
@@ -65,7 +63,7 @@ const send = (token: string, messageId: string, text = "hello", extra = {}) =>
 
 describe("A2A service", () => {
   it("serves a card only after the owner enables it, with no peer names or tokens", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "a2a-card-"));
+    const directory = await createTempDir("a2a-card-", { cleanup: "manual" });
     const service = createA2AService({
       directory,
       execution: {
@@ -209,7 +207,7 @@ describe("A2A service", () => {
   });
 
   it("refuses to add a peer before an A2A address exists", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "a2a-noaddr-"));
+    const directory = await createTempDir("a2a-noaddr-", { cleanup: "manual" });
     const service = createA2AService({
       directory,
       execution: {

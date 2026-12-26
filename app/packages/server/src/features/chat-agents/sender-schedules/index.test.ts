@@ -1,9 +1,7 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createSenderScheduleGuard } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const CONNECTION = "connection-1";
 const config = (allowedUserIds: string[]) =>
@@ -17,10 +15,10 @@ const chat = (id: string) => ({ id, labels: { "lyre.channel.connection": CONNECT
 
 let directory: string;
 beforeEach(() => {
-  directory = mkdtempSync(path.join(tmpdir(), "sender-schedules-"));
+  directory = createTempDirSync("sender-schedules-", { cleanup: "manual" });
 });
 afterEach(() => {
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 
 function host() {

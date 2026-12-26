@@ -11,7 +11,6 @@ void i18n;
 
 const mode = vi.hoisted(() => ({ before: false, dark: false }));
 
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const theme = () => (mode.dark ? darkTheme : lightTheme);

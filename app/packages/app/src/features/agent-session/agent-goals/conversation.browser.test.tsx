@@ -43,11 +43,6 @@ vi.mock("@/constants/layout", async () => ({
   ...(await vi.importActual("@/constants/layout")),
   useIsCompactFormFactor: () => fixture.width < 720,
 }));
-vi.mock("lucide-react-native", async () => {
-  const original = await vi.importActual("lucide-react-native");
-  const { ChevronDown, ChevronUp, Pause, Play, Trash2 } = await import("lucide-react");
-  return { ...original, ChevronDown, ChevronUp, Pause, Play, Trash2 };
-});
 // Replace native registration only; render shipped controls with shipped palettes/tokens.
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme: nativeLightTheme, darkTheme: nativeDarkTheme } =

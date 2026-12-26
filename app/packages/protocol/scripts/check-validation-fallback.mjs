@@ -77,16 +77,21 @@ try {
       ]),
     ),
   };
+  let fallbacks = 0;
   for (const name of importNames) {
     const validator = validators[name];
+    // Validators initialise on first use; ones without schema references never fall back.
+    validator.safeParse(probe);
+    if (!validator.safeParse.__aotFallback) continue;
+    fallbacks += 1;
     if (
-      validator.__aotFallback !== true ||
       validator.safeParse(probe).data !== probe ||
       validator.safeParse({ type: "invalid" }).success !== false
     ) {
       throw new Error(`AOT mismatch did not validate ${name} through the current source schema`);
     }
   }
+  if (fallbacks === 0) throw new Error("AOT mismatch did not reach the source-schema fallback");
 } finally {
   await fs.rm(temporary, { recursive: true, force: true });
 }

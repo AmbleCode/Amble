@@ -9,8 +9,10 @@ import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-previe
 
 const MAX_BYTES = 16 * 1024;
 const MAX_FRAME_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
-const NAME = /^(?:request|response|ready|capture-request|capture-response)\.json$/u;
-const WRITABLE = new Set(["request.json", "capture-request.json"]);
+const MAX_ELEMENTS_BYTES = 512 * 1024;
+const NAME =
+  /^(?:request|response|ready|capture-request|capture-response|elements-request|elements-response)\.json$/u;
+const WRITABLE = new Set(["request.json", "capture-request.json", "elements-request.json"]);
 const FRAME = "frame.png";
 
 export interface XCTestIpcFilesystemOptions {
@@ -69,7 +71,11 @@ export async function createXCTestIpcFilesystem(
     const file = fixedPath(name).file;
     const bytes = await readBoundedExplorerFile(
       { root: directory, relativePath: path.basename(file) },
-      Math.min(maxBytes, MAX_BYTES),
+      // Only the element list may be larger than a request.
+      Math.min(
+        maxBytes,
+        path.basename(file) === "elements-response.json" ? MAX_ELEMENTS_BYTES : MAX_BYTES,
+      ),
     );
     await revalidate();
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);

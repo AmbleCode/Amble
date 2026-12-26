@@ -1,12 +1,13 @@
-import { mkdtemp, mkdir, rm, rmdir, symlink } from "node:fs/promises";
+import { mkdir, rmdir, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { assertRestartExecution, captureRestartPlacement } from "./placement.js";
 import { startPathContainmentMetrics, stopPathResolutionMetrics } from "../../../utils/path.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function directories() {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-placement-proof-"));
+  const root = await createTempDir("amble-placement-proof-", { cleanup: "manual" });
   onTestFinished(async () => {
     stopPathResolutionMetrics();
     if (
@@ -14,7 +15,7 @@ async function directories() {
       !path.basename(root).startsWith("amble-placement-proof-")
     )
       throw new Error("Owned placement fixture boundary changed");
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   });
   const inside = path.join(root, "inside");
   const outside = path.join(root, "outside");
@@ -62,7 +63,7 @@ test("does not reuse a prior synchronous proof after a junction is retargeted", 
   const snapshot = captureRestartPlacement(registered(link));
   const live = { workspaceId: "workspace", cwd: link, config: { cwd: link } };
   assertRestartExecution(snapshot, live);
-  await rm(link, { recursive: true, force: true });
+  await removeTempDir(link);
   await symlink(h.outside, link, process.platform === "win32" ? "junction" : "dir");
   expect(() => assertRestartExecution(snapshot, live)).toThrow("DEVELOPER_ACCESS_DENIED");
 });

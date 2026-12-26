@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -168,7 +168,7 @@ async function mount(f: ReturnType<typeof fixture>, width: number, chooseServer:
   };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(<BotsConnectionsPanel {...f} onClose={() => undefined} ports={ports} />),
   );

@@ -28,7 +28,6 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = ["Svg", "Path", "Circle", "G", "Line", "Rect", "Polyline", "Polygon"].map(

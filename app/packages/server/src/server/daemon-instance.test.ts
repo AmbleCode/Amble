@@ -1,17 +1,20 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir, uptime } from "node:os";
+import { chmodSync, existsSync, realpathSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import { uptime } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   readDaemonInstance,
+  startDaemonInstance,
   stopDaemonInstance,
   waitForDaemonInstanceExit,
 } from "./daemon-instance.js";
 import { acquirePidLock, getPidLockInfo, isLocked, type PidLockInfo } from "./pid-lock.js";
+import { publishWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 // A process cannot have started before the machine booted, so a lock stamped
 // before this boot names a PID that some unrelated process now holds.
@@ -40,13 +43,13 @@ describe("daemon instance identity across a reboot", () => {
   let bystander: ChildProcess | undefined;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     bystander?.kill("SIGKILL");
     bystander = undefined;
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("a lock stamped before this boot has no running owner", async () => {
@@ -100,6 +103,66 @@ describe("daemon instance identity across a reboot", () => {
   });
 });
 
+// COMPAT(legacySupervisorOwnerEndpoint): added in v0.22.0, remove after 2027-06-15.
+describe("stopping a worker whose supervisor does not publish ownerEndpoint", () => {
+  let paseoHome: string;
+  let supervisor: ChildProcess | undefined;
+
+  beforeEach(async () => {
+    paseoHome = await createTempDir("paseo-daemon-instance-", { cleanup: "manual" });
+  });
+
+  afterEach(async () => {
+    supervisor?.kill("SIGKILL");
+    supervisor = undefined;
+    await removeTempDir(paseoHome);
+  });
+
+  test("asks for shutdown over the owner endpoint the worker published", async () => {
+    supervisor = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120_000)"], {
+      stdio: "ignore",
+    });
+    const supervisorPid = supervisor.pid!;
+    await writeLock(paseoHome, { ...lockFor(supervisorPid, new Date()), serverId: "srv_a" });
+    const ownerEndpoint = "/run/user/1000/paseo/owner-0123456789abcdef.sock";
+    await publishWorkerOwnerEndpoint(paseoHome, {
+      ownerEndpoint,
+      serverId: "srv_a",
+      supervisorPid,
+    });
+
+    let requested: string | undefined;
+    await stopDaemonInstance(paseoHome, {
+      keepTerminals: true,
+      requestShutdown: async (instance) => {
+        requested = instance.ownerEndpoint ?? instance.listen;
+        supervisor?.kill("SIGKILL");
+      },
+    });
+
+    expect(requested).toBe(ownerEndpoint);
+  });
+
+  test.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
+    "an unreadable worker record does not block a signal stop",
+    async () => {
+      supervisor = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120_000)"], {
+        stdio: "ignore",
+      });
+      const supervisorPid = supervisor.pid!;
+      await writeLock(paseoHome, { ...lockFor(supervisorPid, new Date()), serverId: "srv_a" });
+      const recordPath = join(paseoHome, "worker-owner-endpoint.json");
+      await writeFile(recordPath, "{}");
+      chmodSync(recordPath, 0o000);
+
+      await expect(stopDaemonInstance(paseoHome, { force: true })).resolves.toMatchObject({
+        action: "stopped",
+        pid: supervisorPid,
+      });
+    },
+  );
+});
+
 // Linux keeps a boot's id while a VM is paused for a host sleep, though the VM's wall clock
 // runs ahead of its uptime once it resumes. A sleep longer than the time between boot and
 // the supervisor's start puts the wall-clock boot instant after the lock's startedAt.
@@ -107,12 +170,12 @@ describe.runIf(process.platform === "linux")("daemon instance identity on Linux"
   let paseoHome: string;
 
   beforeEach(async () => {
-    paseoHome = await mkdtemp(join(tmpdir(), "paseo-daemon-instance-linux-"));
+    paseoHome = await createTempDir("paseo-daemon-instance-linux-", { cleanup: "manual" });
   });
 
   afterEach(async () => {
     vi.useRealTimers();
-    await rm(paseoHome, { recursive: true, force: true });
+    await removeTempDir(paseoHome);
   });
 
   test("a supervisor still holds the lock after its paused VM resumes", async () => {
@@ -143,13 +206,13 @@ describe("wait-only daemon exit confirmation", () => {
   let home: string;
   let child: ChildProcess | undefined;
   beforeEach(async () => {
-    home = await mkdtemp(join(tmpdir(), "amble-daemon-wait-"));
+    home = await createTempDir("amble-daemon-wait-", { cleanup: "manual" });
   });
   afterEach(async () => {
     vi.restoreAllMocks();
     child?.kill("SIGKILL");
     child = undefined;
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   function capturedChild() {
     child = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], { stdio: "ignore" });
@@ -192,5 +255,48 @@ describe("wait-only daemon exit confirmation", () => {
     await expect(
       waitForDaemonInstanceExit(home, { instance, signal: AbortSignal.abort() }),
     ).rejects.toThrow();
+  });
+});
+
+describe("background daemon working directory", () => {
+  let paseoHome: string;
+  let callerCwd: string;
+  const originalCwd = process.cwd();
+
+  beforeEach(async () => {
+    paseoHome = await createTempDir("paseo-daemon-cwd-", { cleanup: "manual" });
+    callerCwd = await createTempDir("paseo-daemon-caller-", { cleanup: "manual" });
+  });
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    await removeTempDir(paseoHome);
+    await removeTempDir(callerCwd);
+  });
+
+  test("a background daemon starts in the Amble home, not in the directory it was launched from", async () => {
+    const reportPath = join(paseoHome, "daemon-cwd.txt");
+    const reportCwd = `
+      const { writeFileSync } = require("node:fs");
+      let cwd;
+      try { cwd = require("node:fs").realpathSync.native(process.cwd()); } catch (error) { cwd = "ERROR " + error.code; }
+      writeFileSync(${JSON.stringify(reportPath)}, cwd);
+    `;
+    process.chdir(callerCwd);
+
+    await expect(
+      startDaemonInstance({
+        home: paseoHome,
+        command: process.execPath,
+        args: ["-e", reportCwd],
+        env: process.env,
+        mode: "managed",
+        timeoutMs: 10_000,
+      }),
+    ).rejects.toMatchObject({ code: "DAEMON_START_FAILED" });
+
+    const daemonCwd = await readFile(reportPath, "utf8");
+    expect(daemonCwd).not.toBe(realpathSync.native(callerCwd));
+    expect(daemonCwd).toBe(realpathSync.native(paseoHome));
   });
 });

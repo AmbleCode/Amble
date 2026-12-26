@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
@@ -9,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { settingsStyles } from "@/styles/settings";
 import {
   AGENT_TOOL_GROUP_ORDER,
   createAgentToolGroupPatch,
@@ -203,7 +203,7 @@ export function AgentToolsRow({
         />
       ))}
       <View style={styles.noteRow}>
-        <Text style={settingsStyles.rowHint}>
+        <Text style={styles.noteText}>
           {supportsGroupControls
             ? t("settings.host.tools.pluginNote")
             : t("settings.host.tools.updateHostForGroups")}
@@ -268,5 +268,9 @@ const styles = StyleSheet.create((theme) => ({
   noteRow: {
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[2],
+  },
+  noteText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
   },
 }));

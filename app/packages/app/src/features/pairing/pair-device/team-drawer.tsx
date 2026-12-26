@@ -1,4 +1,5 @@
-import { Check, Square } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Square from "lucide-react-native/icons/square";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";

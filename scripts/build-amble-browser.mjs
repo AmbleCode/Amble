@@ -174,10 +174,13 @@ export async function buildAmbleBrowser({
           'robots.txt',
           'pwa-icon-512.png',
           'pwa-icon-192.png',
+          'pwa-icon-maskable-512.png',
+          'pwa-icon-maskable-192.png',
           'manifest.json',
           'fonts/source-sans-3.woff2',
           'fonts/source-sans-3-italic.woff2',
           'apple-touch-icon.png',
+          'amble-push-worker.js',
         ].map((output) => ({ file: path.join(foundation, 'packages/app/public', output), output })),
         {
           file: path.join(foundation, 'packages/app/public/amble-media-worker.js'),

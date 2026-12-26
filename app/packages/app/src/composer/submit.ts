@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { DaemonConnectionError } from "@getpaseo/client/internal/daemon-client";
 import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention";
 import { i18n } from "@/i18n/i18next";
 import { composerSubmissionText } from "./provider-commands";
@@ -83,12 +84,6 @@ function restoreUnsent<TAttachment>(
   }
 }
 
-function submissionErrorMessage(error: unknown, fallback?: string): string {
-  return error instanceof Error
-    ? error.message
-    : (fallback ?? i18n.t("composer.errors.failedToSend"));
-}
-
 /**
  * A processing setter owned by one submission: once a newer one has claimed the composer, the
  * older one can no longer unlock it.
@@ -157,7 +152,7 @@ export async function submitAgentInput<TAttachment>(
         restoreUnsent(input, { message: trimmedMessage, attachments }, submittedRevision);
       }
       if (input.isCurrent?.() !== false) {
-        input.setSendError(submissionErrorMessage(error, input.failedToSendMessage));
+        input.setSendError(describeSendError(error, input.failedToSendMessage));
       }
       input.setIsProcessing(false);
       return "failed";
@@ -167,4 +162,13 @@ export async function submitAgentInput<TAttachment>(
       release();
     }
   }
+}
+
+function describeSendError(error: unknown, fallback?: string): string {
+  if (error instanceof DaemonConnectionError && error.code === "DAEMON_CONNECTION_LOST") {
+    return i18n.t("composer.errors.sendConnectionLost");
+  }
+  return error instanceof Error
+    ? error.message
+    : (fallback ?? i18n.t("composer.errors.failedToSend"));
 }

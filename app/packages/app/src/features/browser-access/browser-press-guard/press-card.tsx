@@ -5,7 +5,7 @@
 // See legal/licenses/hermes-conduit-desktop-cc86cae-MIT.txt. Amble draws it with its own theme and controls.
 import { useCallback } from "react";
 import { View } from "react-native";
-import { TriangleAlert } from "lucide-react-native";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import type { AgentPermissionAction } from "@getpaseo/protocol/agent-types";

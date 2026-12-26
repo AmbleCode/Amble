@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
-import { canonicalMacKey, createMacInputSink } from "./input-macos.js";
+import { canonicalMacKey, createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
 import { INPUT_SHUTDOWN_GRACE_MS } from "./input-windows.js";
 
 function helper() {
@@ -291,6 +291,58 @@ describe("macOS desktop input", () => {
       status: "accepted",
     });
     expect(lines).toEqual(['{"kind":"wheel","dx":-2,"dy":3,"sessionId":"desktop"}\n']);
+    sink.close?.();
+  });
+});
+
+describe("macOS relative mouse, pen and touch", () => {
+  it("offers relative mouse only", () => {
+    expect([...MAC_POINTER_MODES]).toEqual(["relative"]);
+  });
+
+  it("sends relative motion to the bound screen and refuses pen and touch", async () => {
+    const { child, lines } = captured();
+    const sink = createMacInputSink({ spawnHelper: () => child as never });
+    const pending = sink.startSession?.("desktop", {
+      screenBounds: { x: 0, y: 0, width: 800, height: 600 },
+    });
+    child.stdout.emit("data", Buffer.from("ready\n"));
+    expect(await pending).toBe(true);
+    expect(sink.applyInput("desktop", { kind: "pointer-relative", dx: 6, dy: -2 })).toEqual({
+      status: "accepted",
+    });
+    expect(
+      sink.applyInput("desktop", {
+        kind: "pointer-relative",
+        dx: 0,
+        dy: 0,
+        button: "left",
+        down: true,
+      }),
+    ).toEqual({ status: "accepted" });
+    for (const event of [
+      { kind: "pen", phase: "hover", x: 1, y: 1, space: "normalized" } as const,
+      { kind: "touch", phase: "down", id: 0, x: 1, y: 1, space: "normalized" } as const,
+    ])
+      expect(sink.applyInput("desktop", event)).toEqual({
+        status: "denied",
+        code: "STREAM_INPUT_DENIED",
+      });
+    await new Promise((resolve) => setImmediate(resolve));
+    const sent = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(sent.filter((command) => command.kind === "mouse-relative")).toEqual([
+      { kind: "mouse-relative", action: "move", dx: 6, dy: -2, sessionId: "desktop" },
+      {
+        kind: "mouse-relative",
+        action: "down",
+        dx: 0,
+        dy: 0,
+        button: "left",
+        sessionId: "desktop",
+      },
+    ]);
+    // Nothing for pen or touch ever reached the helper.
+    expect(sent.some((command) => command.kind === "pen" || command.kind === "touch")).toBe(false);
     sink.close?.();
   });
 });

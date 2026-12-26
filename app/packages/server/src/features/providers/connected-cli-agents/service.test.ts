@@ -1,16 +1,16 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConnectedCliAgentError, ConnectedCliAgentService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  await Promise.all(directories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(directories.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 async function harness(overrides?: { write?: () => Promise<void> }) {
-  const paseoHome = await mkdtemp(join(tmpdir(), "amble-connected-cli-test-"));
+  const paseoHome = await createTempDir("amble-connected-cli-test-", { cleanup: "manual" });
   directories.push(paseoHome);
   const workspace = {
     workspaceId: "w1",

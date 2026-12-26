@@ -1,15 +1,13 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { PluginUpdatePreview, PluginUpdateResult } from "@getpaseo/protocol/messages";
 import { DaemonConfigStore } from "../daemon-config-store.js";
 import { PluginService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
-  await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((home) => removeTempDir(home)));
 });
 
 type Sources = Record<
@@ -18,7 +16,7 @@ type Sources = Record<
 >;
 
 async function service(plugins: Sources) {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-trusted-update-"));
+  const home = await createTempDir("amble-trusted-update-", { cleanup: "manual" });
   homes.push(home);
   const store = new DaemonConfigStore(home, {
     mcp: { injectIntoAgents: true },

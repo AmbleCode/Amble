@@ -1,18 +1,18 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { resolveOpenCodeShimTarget } from "./windows-shim.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 let npm: string;
 
 beforeEach(async () => {
-  npm = await mkdtemp(path.join(tmpdir(), "amble-opencode-shim-"));
+  npm = await createTempDir("amble-opencode-shim-", { cleanup: "manual" });
 });
 
 afterEach(async () => {
-  await rm(npm, { recursive: true, force: true });
+  await removeTempDir(npm);
 });
 
 async function writeShim(line: string): Promise<string> {

@@ -1,6 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,6 +9,7 @@ import {
   getCommitFileDiff,
   listCheckoutCommits,
 } from "./checkout-git.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const repos: string[] = [];
 
@@ -34,7 +35,7 @@ const EDITED_TEXT_DIFF = {
 
 afterEach(() => {
   vi.unstubAllEnvs();
-  for (const repo of repos.splice(0)) rmSync(repo, { recursive: true, force: true });
+  for (const repo of repos.splice(0)) removeTempDirSync(repo);
 });
 
 it.skipIf(process.platform === "win32")(
@@ -253,7 +254,9 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 function createChangedRepo(config: string): string {
-  const cwd = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-patch-format-")));
+  const cwd = realpathSync.native(
+    createTempDirSync("checkout-patch-format-", { cleanup: "manual" }),
+  );
   repos.push(cwd);
   git(cwd, "init", "-b", "main");
   git(cwd, "config", "user.name", "Test");
@@ -267,7 +270,9 @@ function createChangedRepo(config: string): string {
 }
 
 function createExternalDiffCommand() {
-  const directory = realpathSync.native(mkdtempSync(join(tmpdir(), "checkout-external-diff-")));
+  const directory = realpathSync.native(
+    createTempDirSync("checkout-external-diff-", { cleanup: "manual" }),
+  );
   repos.push(directory);
   const script = join(directory, "external-diff.cjs");
   const marker = join(directory, "invoked");
@@ -414,3 +419,68 @@ describe.each(["diff.mnemonicPrefix=true", "color.diff=always"])(
     });
   },
 );
+
+describe("diff.suppressBlankEmpty=true", () => {
+  it("preserves blank context lines and highlighting in uncommitted, base, and commit diffs", async () => {
+    const cwd = createChangedRepo("diff.suppressBlankEmpty=true");
+    writeFileSync(join(cwd, "file.txt"), "before\n");
+    writeFileSync(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 2;\nconst c = 3;\n");
+    git(cwd, "add", "app.ts");
+    git(cwd, "-c", "commit.gpgsign=false", "commit", "-m", "add app.ts");
+    git(cwd, "checkout", "-b", "feature");
+    writeFileSync(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 10;\nconst c = 3;\n");
+    git(cwd, "add", "app.ts");
+    git(cwd, "-c", "commit.gpgsign=false", "commit", "-m", "update app.ts");
+    const commitSha = git(cwd, "rev-parse", "HEAD").trim();
+    writeFileSync(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 99;\nconst c = 3;\n");
+
+    const uncommitted = await getCheckoutDiff(cwd, {
+      mode: "uncommitted",
+      includeStructured: true,
+    });
+    const uncommittedFile = uncommitted.structured?.find((file) => file.path === "app.ts");
+    expect(
+      uncommittedFile?.hunks[0]?.lines.map(({ type, content }) => ({ type, content })),
+    ).toEqual([
+      { type: "header", content: "@@ -1,4 +1,4 @@" },
+      { type: "context", content: "const a = 1;" },
+      { type: "context", content: "" },
+      { type: "remove", content: "const b = 10;" },
+      { type: "add", content: "const b = 99;" },
+      { type: "context", content: "const c = 3;" },
+    ]);
+    expect(
+      uncommittedFile?.hunks[0]?.lines.find((line) => line.type === "add")?.tokens?.length,
+    ).toBeGreaterThan(0);
+
+    const baseDiff = await getCheckoutDiff(cwd, {
+      mode: "base",
+      baseRef: "main",
+      includeStructured: true,
+    });
+    const baseFile = baseDiff.structured?.find((file) => file.path === "app.ts");
+    expect(baseFile?.hunks[0]?.lines.map(({ type, content }) => ({ type, content }))).toEqual([
+      { type: "header", content: "@@ -1,4 +1,4 @@" },
+      { type: "context", content: "const a = 1;" },
+      { type: "context", content: "" },
+      { type: "remove", content: "const b = 2;" },
+      { type: "add", content: "const b = 10;" },
+      { type: "context", content: "const c = 3;" },
+    ]);
+
+    expect(baseFile?.hunks[0]?.lines[4].tokens?.length).toBeGreaterThan(0);
+
+    const commitFile = await getCommitFileDiff({ cwd, sha: commitSha, path: "app.ts" });
+    expect(commitFile?.hunks[0]?.lines.map(({ type, content }) => ({ type, content }))).toEqual([
+      { type: "header", content: "@@ -1,4 +1,4 @@" },
+      { type: "context", content: "const a = 1;" },
+      { type: "context", content: "" },
+      { type: "remove", content: "const b = 2;" },
+      { type: "add", content: "const b = 10;" },
+      { type: "context", content: "const c = 3;" },
+    ]);
+    expect(
+      commitFile?.hunks[0]?.lines.find((line) => line.type === "add")?.tokens?.length,
+    ).toBeGreaterThan(0);
+  });
+});

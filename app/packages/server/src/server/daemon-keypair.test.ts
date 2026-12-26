@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { chmodSync, mkdtempSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -10,12 +9,13 @@ import {
   loadOrCreateDaemonKeyPair,
 } from "./daemon-keypair.js";
 import { PRIVATE_FILE_MODE } from "./private-files.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
 
 function createTempHome(): string {
-  return mkdtempSync(path.join(tmpdir(), "paseo-keypair-"));
+  return createTempDirSync("paseo-keypair-", { cleanup: "manual" });
 }
 
 function modeOf(filePath: string): number {
@@ -30,7 +30,7 @@ describe.skipIf(process.platform === "win32")("daemon keypair file permissions",
 
       expect(modeOf(path.join(home, "daemon-keypair.json"))).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
@@ -46,7 +46,7 @@ describe.skipIf(process.platform === "win32")("daemon keypair file permissions",
       expect(loaded.publicKeyB64).toBe(created.publicKeyB64);
       expect(modeOf(keypairPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -68,8 +68,8 @@ describe("daemonKeyFingerprint", () => {
       expect(isDaemonKeyFingerprint(fpA1)).toBe(true);
       expect(isDaemonKeyFingerprint(a.publicKeyB64)).toBe(false);
     } finally {
-      rmSync(homeA, { recursive: true, force: true });
-      rmSync(homeB, { recursive: true, force: true });
+      removeTempDirSync(homeA);
+      removeTempDirSync(homeB);
     }
   });
 });

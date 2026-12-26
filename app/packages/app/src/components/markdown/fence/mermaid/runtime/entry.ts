@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import mermaid from "mermaid";
 import {
   parseMermaidRuntimeRenderMessage,

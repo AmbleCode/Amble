@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
@@ -15,14 +14,15 @@ import {
 import { resolveConfigFromPersisted } from "../../../server/config.js";
 import { ProviderSnapshotManager } from "../../../server/agent/provider-snapshot-manager.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function fixture() {
-  const home = mkdtempSync(join(tmpdir(), "amble-provider-defaults-"));
+  const home = createTempDirSync("amble-provider-defaults-", { cleanup: "manual" });
   homes.push(home);
   loadPersistedConfig(home);
   const read = () => readPersistedConfig(home);

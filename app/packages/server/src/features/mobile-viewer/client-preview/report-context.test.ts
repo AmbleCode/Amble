@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { expect, test } from "vitest";
 import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
 import {
@@ -10,9 +7,10 @@ import {
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("actual host status projects exact lease facts and rejects sibling, retired and extra authority", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-report-context-"));
+  const home = await createTempDir("amble-report-context-", { cleanup: "manual" });
   const target = { workspaceId: "private-workspace-path", scriptName: "web" };
   let runtimeId = "secret-terminal-id";
   const host = new PrivatePreviewHost({
@@ -81,6 +79,6 @@ test("actual host status projects exact lease facts and rejects sibling, retired
   } finally {
     await host.close();
     closeTestSnapshots();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

@@ -1,18 +1,17 @@
 import { enrollTest } from "../../pairing/client-identity/testing.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { once } from "node:events";
-import { mkdtemp, rm as originalrm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
+import { rm as originalrm } from "node:fs/promises";
 import { WebSocket, WebSocketServer } from "ws";
 import { expect, test } from "vitest";
 import { PrivatePreviewHost } from "./host.js";
 import { PREVIEW_CREDIT_WINDOW } from "@getpaseo/protocol/client-preview";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 test.each([false, true])(
   "unissued lease delivers denial before actual socket closes (credit=%s)",
   async (credit) => {
-    const home = await mkdtemp(path.join(tmpdir(), "preview-denial-network-"));
+    const home = await createTempDir("preview-denial-network-", { cleanup: "manual" });
     const host = new PrivatePreviewHost({
       pairings: new PairingSnapshot(home),
       serverId: "host",

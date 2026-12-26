@@ -1,11 +1,10 @@
-import { mkdtemp } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createA2APeerStore } from "./peers.js";
+import { createTempDir } from "../../../test-utils/temp-dir.js";
 
 async function storeAt(now: () => number = () => 0) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "a2a-peers-"));
+  const directory = await createTempDir("a2a-peers-", { cleanup: "manual" });
   const file = path.join(directory, "peers.json");
   const store = createA2APeerStore({ file, now });
   await store.load();

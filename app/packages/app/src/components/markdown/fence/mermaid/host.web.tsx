@@ -1,12 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
-import {
-  Pressable,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type ViewStyle,
-} from "react-native";
+import { Pressable, Text, View, type LayoutChangeEvent, type ViewStyle } from "react-native";
 import Code from "lucide-react-native/icons/code";
 import Maximize2 from "lucide-react-native/icons/maximize-2";
 import Workflow from "lucide-react-native/icons/workflow";

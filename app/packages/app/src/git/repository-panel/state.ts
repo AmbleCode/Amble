@@ -78,10 +78,12 @@ export function filterRepositoryHistory<
 }
 
 export function isRepositoryWorkspace<
-  T extends { projectId: string; status: string; archivingAt?: string | null },
->(workspace: T | null, projectId: string): workspace is T {
+  T extends { projectId: string | null; status: string; archivingAt?: string | null },
+>(workspace: T | null, projectId: string | null): workspace is T {
   return (
     workspace !== null &&
+    // Workspaces without a project are unrelated to one another.
+    projectId !== null &&
     workspace.projectId === projectId &&
     workspace.status !== "archived" &&
     !workspace.archivingAt

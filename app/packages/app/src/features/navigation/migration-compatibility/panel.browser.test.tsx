@@ -6,7 +6,10 @@ import { MigrationCompatibilityPanel, type MigrationCompatibilityPanelProps } fr
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({ theme: "light", fontScale: 1.5, width: 390 }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => fixture.width < 700 }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => fixture.width < 700,
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const { StyleSheet: NativeStyleSheet } = await import("react-native");

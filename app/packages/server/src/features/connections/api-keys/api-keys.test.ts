@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type {
@@ -11,6 +10,7 @@ import { createSecretsManager } from "./bws.js";
 import { buildApiCall, redact } from "./request.js";
 import { ApiKeys } from "./service.js";
 import { createApiKeyStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const TOKEN = "0.bws-access-token-value";
 const SECRET = "sk-live-super-secret-value";
@@ -24,11 +24,11 @@ const DEFINITION = {
 };
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup(answer: "approved" | "declined" = "approved") {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-api-keys-"));
+  const home = createTempDirSync("amble-api-keys-", { cleanup: "manual" });
   dirs.push(home);
   const execs: string[][] = [];
   const sent: Array<{ url: string; init: RequestInit }> = [];

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, onTestFinished, test } from "vitest";
 
@@ -10,6 +9,7 @@ import { OmpAgentClient } from "./agent.js";
 import { ompReplyStep, ompSessionMetrics } from "./metrics.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
+import { createTempDir } from "../../../../test-utils/temp-dir.js";
 
 // The fields OMP records on an assistant message, which Amble's message schema leaves untyped.
 function reply(fields: Record<string, unknown> = {}): OmpAgentMessage {
@@ -192,7 +192,7 @@ describe("OMP metrics through the session", () => {
 
 describe("OMP history metrics", () => {
   async function sessionFile(messages: Record<string, unknown>[]) {
-    const directory = await mkdtemp(join(tmpdir(), "paseo-omp-metrics-"));
+    const directory = await createTempDir("paseo-omp-metrics-", { cleanup: "manual" });
     const file = join(directory, "session.jsonl");
     const entries = [
       { type: "session", id: "root", parentId: null },

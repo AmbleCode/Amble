@@ -43,6 +43,24 @@ function fakeDevice(options: { viewOnly?: boolean } = {}) {
           throw new Error("ANDROID_INTERACTION_FRAME_INVALID");
         return session.authorizeFrame({ ...request, codec: "png", bytes: new Uint8Array([1, 2]) });
       },
+      describe: async () => ({
+        width: 320,
+        height: 640,
+        truncated: false,
+        elements: [
+          {
+            ref: 0,
+            role: "Button",
+            label: "Go",
+            x: 160,
+            y: 320,
+            width: 100,
+            height: 40,
+            enabled: true,
+            interactive: true,
+          },
+        ],
+      }),
       input: async ({ session, envelope }) => {
         const input = session.sendInput(envelope);
         if (state.inputError) throw state.inputError;
@@ -188,6 +206,7 @@ test("registers only for a bound agent caller with a service", () => {
     "preview_start",
     "preview_stop",
     "preview_screenshot",
+    "preview_elements",
     "preview_tap",
     "preview_swipe",
     "preview_type",
@@ -477,4 +496,15 @@ test("rejects arguments outside the schema without reaching the device", async (
     "preview_unsupported",
   );
   expect(f.device.inputs).toEqual([]);
+});
+
+test("preview_elements lists the screen's elements with tap centers", async () => {
+  const f = setup();
+  const preview = await f.startMine();
+  expect(data(await f.agent.call("preview_elements", { preview }))).toMatchObject({
+    preview,
+    width: 320,
+    height: 640,
+    elements: [{ ref: 0, role: "Button", label: "Go", x: 160, y: 320 }],
+  });
 });

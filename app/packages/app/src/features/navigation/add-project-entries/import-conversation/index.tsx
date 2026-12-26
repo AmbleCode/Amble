@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Download } from "lucide-react-native";
+import Download from "lucide-react-native/icons/download";
 import { Button } from "@/components/ui/button";
 
 /**

@@ -1,4 +1,5 @@
-import type { KeyboardShortcutInput } from "../../keyboard-shortcuts";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { KeyboardShortcutInput } from "../key-event";
 export interface HardwareKeyboardEvent extends KeyboardShortcutInput {
   isComposing: boolean;
   phase: "down" | "up";

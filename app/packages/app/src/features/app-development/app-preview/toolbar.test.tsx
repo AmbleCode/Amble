@@ -15,8 +15,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@/panels/pane-context", () => ({
   usePaneContext: () => ({
-    serverId: "host-1",
-    workspaceId: "workspace-1",
+    workspace: { serverId: "host-1", workspaceId: "workspace-1" },
   }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => state.client }));

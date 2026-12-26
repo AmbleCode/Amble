@@ -210,7 +210,7 @@ function defineHistoryCase(width: number, test: typeof historyTest) {
         !metroPort ||
         !daemonPort ||
         [metroPort, daemonPort].some(
-          (value) => !/^\d+$/.test(value) || ["6767", "6768"].includes(value),
+          (value) => !/^\d+$/.test(value) || ["6767", "6768", "6777"].includes(value),
         )
       )
         throw new Error("HISTORY_FIXTURE_PORT_NOT_ISOLATED");

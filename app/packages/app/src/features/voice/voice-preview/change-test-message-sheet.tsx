@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import {
   parseTestMessageDraft,
   resolveTestMessage,
@@ -111,7 +112,7 @@ function ChangeTestMessageEditor({ onClose }: { onClose: () => void }) {
       testID="voice-test-message-sheet"
     >
       <View style={styles.body}>
-        <EditingTextInput
+        <FormTextInput
           ref={input}
           testID="voice-test-message-input"
           accessibilityLabel={t("voicePreview.testMessage.field")}

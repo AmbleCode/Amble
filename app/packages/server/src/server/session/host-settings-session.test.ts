@@ -1,14 +1,13 @@
-import { mkdtemp } from "node:fs/promises";
 import { readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { McpOauthService, McpOauthStore } from "../../features/mcp/mcp-oauth/index.js";
 import { HostSettingsSession } from "./host-settings-session.js";
 import type { SessionOutboundMessage } from "../messages.js";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 
 async function setup(options: { canManage: boolean; oauth?: boolean }) {
-  const dir = await mkdtemp(path.join(tmpdir(), "host-settings-"));
+  const dir = await createTempDir("host-settings-", { cleanup: "manual" });
   const store = new McpOauthStore(path.join(dir, "tokens.json"));
   const opened: string[] = [];
   const mcpOauth =

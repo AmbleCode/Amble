@@ -4,15 +4,27 @@ import {
   type DirectInputLease,
 } from "./direct-input.js";
 import {
+  isValidNativeClipboardRequest,
   isValidNativeClipboardText,
   NativeSnapshotResultSchema,
+  type NativeClipboardExtras,
   type NativeClipboardResult,
   type NativeSnapshotResult,
   type NativeAgentInputResult,
 } from "@getpaseo/protocol/whole-desktop";
+import {
+  decodeNativeClipboardBase64,
+  inspectNativeClipboardPng,
+  isValidNativeClipboardPng,
+} from "@getpaseo/protocol/native-clipboard-image";
+import type { NativeClipboardSyncRead } from "./native-clipboard.js";
 import { randomBytes } from "node:crypto";
 import {
+  hostSupportsPointerMode,
+  isPointerMotionEvent,
   normalizeStreamText,
+  pointerModeOfEvent,
+  POINTER_MOTION_MAX_EVENTS_PER_SECOND,
   StreamBitrateKbpsSchema,
   type StreamBitrateResult,
 } from "@getpaseo/protocol/remote-desktop";
@@ -34,6 +46,13 @@ import type {
   StreamVideoPreference,
 } from "@getpaseo/protocol/remote-desktop";
 import { StreamWindowSizeRequestSchema } from "@getpaseo/protocol/remote-desktop";
+import {
+  encodeElevatedMessage,
+  type ElevatedViewerMessage,
+} from "@getpaseo/protocol/desktop-elevated-channel";
+import type { ElevatedHostLink } from "../elevated-input/channel-bridge.js";
+import type { GamepadViewerMessage } from "@getpaseo/protocol/desktop-gamepad-channel";
+import type { GamepadHostLink } from "../gamepad/host-link.js";
 
 /**
  * Amble-native host engine (Phase B, primary path). Lives in the Electron main
@@ -73,6 +92,12 @@ export interface StreamCaptureStart {
   /** Open a direct input channel to this viewer. Events arrive at `onInput`. */
   directInput?: boolean;
   onInput?: (event: StreamInputEvent) => void;
+  /** Elevated-input messages from the same channel (COMPAT(elevatedChannel)). */
+  onElevated?: (message: ElevatedViewerMessage) => void;
+  /** The peer carrying the channel stopped; an elevated session on it must end. */
+  onElevatedEnd?: () => void;
+  /** Gamepad messages from the same channel (COMPAT(gamepadChannel)). */
+  onGamepad?: (message: GamepadViewerMessage) => void;
 }
 
 export type StreamCaptureEndReason = "source-ended" | "capture-error";
@@ -88,6 +113,10 @@ export interface StreamCaptureHandle {
   signal(signal: StreamSignal): boolean;
   /** Lifts every key and button the session holds down. */
   releaseInput?(): void;
+  /** One elevated-input message for the viewer on the direct input channel. */
+  sendElevated?(text: string): void;
+  /** One gamepad message for the viewer on the direct input channel. */
+  sendGamepad?(text: string): void;
   stop(): Promise<void>;
 }
 
@@ -109,6 +138,17 @@ export interface DesktopStreamEngineOptions {
   capabilities: StreamHostCapabilities;
   /** A source-bound input mapper may override host-wide pointer coordinates. */
   pointerSpaceForSource?: (sourceId: string) => "screen" | "normalized" | undefined;
+  /**
+   * Elevated input messages from a viewer's direct channel (COMPAT(elevatedChannel)).
+   * Absent means elevated input is not offered: an open request is answered
+   * `unavailable` and ordinary input is untouched.
+   */
+  elevated?: ElevatedHostLink;
+  /**
+   * Gamepad messages from a viewer's direct channel (COMPAT(gamepadChannel)).
+   * Absent means gamepads are not offered: the messages are dropped unanswered.
+   */
+  gamepad?: GamepadHostLink;
   /** Final local OS lock check before any input reaches a capture handle. */
   inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   resizeAllowed?: () => boolean;
@@ -116,6 +156,9 @@ export interface DesktopStreamEngineOptions {
   clipboard?: {
     readText(): string | Promise<string>;
     writeText(text: string): void | Promise<void>;
+    /** COMPAT(nativeClipboardSync): present only on adapters that detect concealed items and carry PNG. */
+    readSync?(images: boolean): Promise<NativeClipboardSyncRead>;
+    writePng?(png: Uint8Array): void | Promise<void>;
   };
   clipboardAllowed?: (sourceId: string, operation: "read" | "write") => boolean;
   /** One still frame of a listed screen for an Owner-approved agent session (ADR-0158). */
@@ -158,6 +201,8 @@ interface EngineSession {
   readonly nativeClipboard: boolean;
   clipboardBusy?: boolean;
   textBudget?: { startedAtMs: number; count: number; units: number };
+  /** One-second window of pointer motion events (relative, pen hover and move, touch move). */
+  motionBudget?: { startedAtMs: number; count: number };
   readonly sessionId: string;
   readonly deviceId: string;
   readonly sourceId: string;
@@ -180,8 +225,18 @@ export class DesktopStreamEngine implements StreamEngineHost {
   private readonly revokedDevices = new Set<string>();
   private nextSession = 1;
   private closed = false;
+  private measuredEncoder: "hardware" | "software" | undefined;
 
   constructor(private readonly options: DesktopStreamEngineOptions) {}
+
+  /**
+   * Records what Chromium reported for a running stream's encoder. It appears in
+   * the capabilities from the next registration on and never alters `encoders`,
+   * the list a viewer may request.
+   */
+  noteMeasuredEncoder(kind: "hardware" | "software"): void {
+    this.measuredEncoder = kind;
+  }
 
   /**
    * Host-side per-session caps: a viewer can ask for less than the advertised
@@ -290,6 +345,10 @@ export class DesktopStreamEngine implements StreamEngineHost {
       ...(this.options.stills ? { nativeSnapshot: true } : {}),
       ...(this.options.agentInput ? { nativeAgentInput: true } : {}),
       encoders: [...this.options.capabilities.encoders],
+      ...(this.options.capabilities.pointerModes
+        ? { pointerModes: [...this.options.capabilities.pointerModes] }
+        : {}),
+      ...(this.measuredEncoder ? { measuredEncoder: this.measuredEncoder } : {}),
       ...(this.options.capabilities.videoPreferences
         ? { videoPreferences: [...this.options.capabilities.videoPreferences] }
         : {}),
@@ -352,6 +411,54 @@ export class DesktopStreamEngine implements StreamEngineHost {
     const session = this.sessions.get(sessionId);
     if (!session || session.closing || this.revokedDevices.has(session.deviceId)) return;
     session.directInput?.lease(lease);
+    // The daemon withdrew control: no elevated frame outlives it.
+    if (lease.ttlMs <= 0) {
+      this.options.elevated?.end(sessionId);
+      this.options.gamepad?.end(sessionId);
+    }
+  }
+
+  /**
+   * True only for a live control session whose direct channel the daemon has
+   * confirmed within its lease and that this host would still let type. The
+   * elevated relay asks this before it opens and for every frame, so a view
+   * session, an ended or revoked session, or a stalled daemon reaches nothing.
+   */
+  elevatedAuthorized(sessionId: string): boolean {
+    const session = this.sessions.get(sessionId);
+    if (
+      !session ||
+      session.closing ||
+      this.closed ||
+      session.grant !== "control" ||
+      this.revokedDevices.has(session.deviceId) ||
+      session.directInput?.leased() !== true
+    )
+      return false;
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+  }
+
+  /** The same live-control test the elevated relay uses, asked for every gamepad state. */
+  gamepadAuthorized(sessionId: string): boolean {
+    return this.elevatedAuthorized(sessionId);
+  }
+
+  private handleGamepad(session: EngineSession, message: GamepadViewerMessage): void {
+    this.options.gamepad?.message(session.sessionId, message, (text) =>
+      session.handle?.sendGamepad?.(text),
+    );
+  }
+
+  private handleElevated(session: EngineSession, message: ElevatedViewerMessage): void {
+    const send = (text: string) => session.handle?.sendElevated?.(text);
+    const link = this.options.elevated;
+    if (link) {
+      link.message(session.sessionId, message, send);
+      return;
+    }
+    // Nothing to offer: answer the one question a new viewer asks, ignore the rest.
+    if (message.type === "elevated-open")
+      send(encodeElevatedMessage({ type: "elevated-open-result", status: "unavailable" }));
   }
 
   private directInputGate(
@@ -434,7 +541,34 @@ export class DesktopStreamEngine implements StreamEngineHost {
       session.textBudget = budget;
       return session.handle.applyInput({ kind: "text", text });
     }
+    if (!this.pointerModeAllowed(session, event)) return denied("STREAM_INPUT_DENIED");
     return session.handle.applyInput(event);
+  }
+
+  /**
+   * COMPAT(pointerModes): only a mode this host advertised is ever injected, so a viewer that
+   * guessed, or an old viewer on a new route, cannot reach an injection path the host withheld.
+   */
+  private pointerModeAllowed(session: EngineSession, event: StreamInputEvent): boolean {
+    const mode = pointerModeOfEvent(event);
+    if (mode === null) return true;
+    if (!hostSupportsPointerMode(this.options.capabilities.pointerModes, mode)) return false;
+    return !isPointerMotionEvent(event) || this.takeMotionBudget(session);
+  }
+
+  /** Counts one motion event against this session's one-second window. Presses and lifts never call it. */
+  private takeMotionBudget(session: EngineSession): boolean {
+    const now = (this.options.nowMs ?? Date.now)();
+    if (!Number.isFinite(now)) return false;
+    const previous = session.motionBudget;
+    const budget =
+      previous && now >= previous.startedAtMs && now - previous.startedAtMs < 1000
+        ? previous
+        : { startedAtMs: now, count: 0 };
+    session.motionBudget = budget;
+    if (budget.count >= POINTER_MOTION_MAX_EVENTS_PER_SECOND) return false;
+    budget.count += 1;
+    return true;
   }
 
   private clipboardRequestDenial(
@@ -442,13 +576,57 @@ export class DesktopStreamEngine implements StreamEngineHost {
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): StreamDenialCode | undefined {
     if (authorized !== true) return "STREAM_ACCESS_DENIED";
     if (operation !== "read" && operation !== "write") return "STREAM_INPUT_DENIED";
-    if (operation === "write" && session.grant !== "control") return "STREAM_INPUT_DENIED";
-    if (operation === "write" ? !isValidNativeClipboardText(text) : text !== undefined)
+    if ((operation === "write" || extras?.sync === true) && session.grant !== "control")
       return "STREAM_INPUT_DENIED";
+    if (!isValidNativeClipboardRequest(operation, text, extras)) return "STREAM_INPUT_DENIED";
+    if (
+      (extras?.png !== undefined || extras?.sync === true) &&
+      (this.options.capabilities.nativeClipboardSync !== true ||
+        !this.options.clipboard?.readSync ||
+        !this.options.clipboard.writePng)
+    )
+      return "STREAM_UNAVAILABLE";
     return undefined;
+  }
+
+  /** Only content that passes the same text and PNG checks as a write leaves the host. */
+  private syncReadResult(read: NativeClipboardSyncRead, images: boolean): NativeClipboardResult {
+    if (read.kind === "concealed") return { status: "concealed" };
+    if (read.kind === "text" && isValidNativeClipboardText(read.text) && read.text !== "")
+      return { status: "read", text: read.text };
+    if (read.kind === "png" && images && isValidNativeClipboardPng(read.base64))
+      return { status: "image", format: "png", base64: read.base64 };
+    return { status: "empty" };
+  }
+
+  private async performClipboard(
+    operation: "read" | "write",
+    text: string | undefined,
+    extras: NativeClipboardExtras | undefined,
+  ): Promise<NativeClipboardResult> {
+    const adapter = this.options.clipboard!;
+    if (operation === "write") {
+      if (extras?.png === undefined) await adapter.writeText(text!);
+      else {
+        const bytes = decodeNativeClipboardBase64(extras.png);
+        if (!bytes || !inspectNativeClipboardPng(bytes)) return denied("STREAM_INPUT_DENIED");
+        await adapter.writePng!(bytes);
+      }
+      return { status: "written" };
+    }
+    if (extras?.sync === true)
+      return this.syncReadResult(
+        await adapter.readSync!(extras.images === true),
+        extras.images === true,
+      );
+    const value = await adapter.readText();
+    return isValidNativeClipboardText(value)
+      ? { status: "read", text: value }
+      : denied("STREAM_UNAVAILABLE");
   }
 
   async clipboard(
@@ -456,11 +634,12 @@ export class DesktopStreamEngine implements StreamEngineHost {
     operation: "read" | "write",
     authorized: boolean,
     text?: string,
+    extras?: NativeClipboardExtras,
   ): Promise<NativeClipboardResult> {
     const session = this.sessions.get(sessionId);
     if (!session || session.closing || this.revokedDevices.has(session.deviceId))
       return denied("STREAM_REVOKED");
-    const rejection = this.clipboardRequestDenial(session, operation, authorized, text);
+    const rejection = this.clipboardRequestDenial(session, operation, authorized, text, extras);
     if (rejection) return denied(rejection);
     const fresh = () =>
       this.sessions.get(sessionId) === session &&
@@ -479,18 +658,10 @@ export class DesktopStreamEngine implements StreamEngineHost {
       return denied("STREAM_UNAVAILABLE");
     session.clipboardBusy = true;
     try {
-      if (operation === "write") {
-        await this.options.clipboard.writeText(text!);
-        return fresh() && this.options.capabilities.nativeClipboard === true
-          ? { status: "written" }
-          : denied("STREAM_REVOKED");
-      }
-      const value = await this.options.clipboard.readText();
-      if (!fresh() || this.options.capabilities.nativeClipboard !== true)
-        return denied("STREAM_REVOKED");
-      return isValidNativeClipboardText(value)
-        ? { status: "read", text: value }
-        : denied("STREAM_UNAVAILABLE");
+      const result = await this.performClipboard(operation, text, extras);
+      return fresh() && this.options.capabilities.nativeClipboard === true
+        ? result
+        : denied("STREAM_REVOKED");
     } catch {
       return denied("STREAM_UNAVAILABLE");
     } finally {
@@ -601,6 +772,17 @@ export class DesktopStreamEngine implements StreamEngineHost {
           ? {
               directInput: true,
               onInput: (event: StreamInputEvent) => session.directInput?.input(event),
+              onElevated: (message: ElevatedViewerMessage) => this.handleElevated(session, message),
+              onElevatedEnd: () => {
+                this.options.elevated?.end(session.sessionId);
+                this.options.gamepad?.end(session.sessionId);
+              },
+              ...(this.options.gamepad
+                ? {
+                    onGamepad: (message: GamepadViewerMessage) =>
+                      this.handleGamepad(session, message),
+                  }
+                : {}),
             }
           : {}),
       });
@@ -624,6 +806,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
     if (!session || session.closing) return;
     this.sessions.delete(sessionId);
     session.directInput?.dispose();
+    this.options.elevated?.end(sessionId);
+    this.options.gamepad?.end(sessionId);
     const handle = session.handle;
     if (handle) void handle.stop().catch(() => undefined);
     this.options.onSessionRetired?.(sessionId, reason);
@@ -638,6 +822,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
   private async releaseSession(session: EngineSession): Promise<void> {
     session.closing = true;
     session.directInput?.dispose();
+    this.options.elevated?.end(session.sessionId);
+    this.options.gamepad?.end(session.sessionId);
     this.sessions.delete(session.sessionId);
     const handle = session.handle;
     session.handle = null;

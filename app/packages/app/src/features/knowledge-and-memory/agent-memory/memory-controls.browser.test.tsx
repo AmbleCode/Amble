@@ -52,7 +52,10 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  useHostFeatureAvailabilityMap: (serverIds: readonly string[]) =>
+    new Map(serverIds.map((serverId) => [serverId, true])),
   useHostFeature: () => true,
   useHostFeatureMap: () => new Map(),
 }));

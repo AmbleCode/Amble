@@ -2,7 +2,7 @@
 // restore keeps its review before anything is changed, Clear chat links asks first and only a yes
 // clears them, and the import goes to Amble's own import for the computer chosen.
 import React, { act, useSyncExternalStore } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -171,7 +171,7 @@ async function mount(width = 1200, withChat = true) {
     display: "flex",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <>

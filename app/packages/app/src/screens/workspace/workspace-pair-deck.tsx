@@ -2,19 +2,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useSessionStore } from "@/stores/session-store";
+import { parseWorkspaceRef, type WorkspaceRef } from "@/workspace/ref";
+import type { WorkspaceScreenModel } from "@/workspace/screen-model";
 import { selectWorkspaceExists } from "@/stores/session-store-hooks/selectors";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isNative, isWeb } from "@/constants/platform";
-import {
-  type ActiveWorkspaceSelection,
-  useActiveWorkspaceSelection,
-} from "@/stores/navigation-active-workspace-store";
+import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { useHasHydratedWorkspaces, useWorkspaceExists } from "@/stores/session-store-hooks";
-import {
-  areWorkspaceSelectionsEqual,
-  canShowSecondaryWorkspace,
-  getWorkspaceSelectionKey,
-} from "./workspace-deck-retention";
+import { areWorkspaceSelectionsEqual, canShowSecondaryWorkspace } from "./workspace-deck-retention";
 import { WorkspacePairDeckEntry } from "./workspace-pair-deck-entry";
 import { canDragWorkspaceBeside } from "./workspace-pair-drag-source";
 import {
@@ -30,10 +25,10 @@ import { useWorkspacePairStore, type WorkspacePairSide } from "./workspace-pair-
 
 /** The second workspace, when there is room for it and it is not the one already shown. */
 function selectVisibleSecondary(
-  primary: ActiveWorkspaceSelection | null,
-  secondary: ActiveWorkspaceSelection | null,
+  primary: WorkspaceRef | null,
+  secondary: WorkspaceRef | null,
   canShow: boolean,
-): ActiveWorkspaceSelection | null {
+): WorkspaceRef | null {
   if (!canShow || !primary || areWorkspaceSelectionsEqual(primary, secondary)) return null;
   return secondary;
 }
@@ -43,14 +38,16 @@ function selectVisibleSecondary(
  * next to it on wide web layouts. The route deck keeps Paseo's retention; this hook supplies
  * the second selection to retain, the pane order, each pane and the divider.
  */
-export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection | null) {
+export function useWorkspacePairDeck(activeSelection: WorkspaceRef | null) {
   const isCompact = useIsCompactFormFactor();
   const [deckWidth, setDeckWidth] = useState(0);
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => setDeckWidth(event.nativeEvent.layout.width),
     [],
   );
-  const secondary = useWorkspacePairStore((state) => state.secondary);
+  const storedSecondary = useWorkspacePairStore((state) => state.secondary);
+  // Interned, so the deck can compare it with its own refs by identity.
+  const secondary = storedSecondary ? parseWorkspaceRef(storedSecondary) : null;
   const secondarySide = useWorkspacePairStore((state) => state.secondarySide);
   const focusedSide = useWorkspacePairStore((state) => state.focusedSide);
   const focus = useWorkspacePairStore((state) => state.focus);
@@ -71,11 +68,9 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   }, [closeBeside, secondary, secondaryAvailable]);
 
   // Navigating the primary pane to another workspace moves focus back to it.
-  const priorPrimaryKey = useRef(
-    activeSelection ? getWorkspaceSelectionKey(activeSelection) : null,
-  );
+  const priorPrimaryKey = useRef(activeSelection?.key ?? null);
   useEffect(() => {
-    const key = activeSelection ? getWorkspaceSelectionKey(activeSelection) : null;
+    const key = activeSelection?.key ?? null;
     if (priorPrimaryKey.current !== key) {
       priorPrimaryKey.current = key;
       focus("primary");
@@ -95,7 +90,7 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
   const { deckRef, dragSide } = useWorkspacePairDropTarget(activeSelection, fitsPair);
   const paired = Boolean(visibleSecondary);
 
-  const rank = (selection: ActiveWorkspaceSelection) => {
+  const rank = (selection: WorkspaceRef) => {
     if (!visibleSecondary) return 0;
     if (areWorkspaceSelectionsEqual(selection, activeSelection))
       return secondarySide === "left" ? 1 : 0;
@@ -104,14 +99,15 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
     return 2;
   };
 
-  function orderEntries<T extends { selection: ActiveWorkspaceSelection }>(entries: T[]): T[] {
+  function orderEntries<T extends { selection: WorkspaceRef }>(entries: T[]): T[] {
     return paired ? [...entries].sort((a, b) => rank(a.selection) - rank(b.selection)) : entries;
   }
 
   function renderEntry(input: {
-    selection: ActiveWorkspaceSelection;
+    selection: WorkspaceRef;
+    model: WorkspaceScreenModel;
     active: boolean;
-    onUnmountInactive: (selection: ActiveWorkspaceSelection) => void;
+    onUnmountInactive: (selection: WorkspaceRef) => void;
   }): ReactNode {
     const beside = areWorkspaceSelectionsEqual(input.selection, visibleSecondary);
     const visible = input.active || beside;
@@ -119,8 +115,9 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
     const onLeft = beside ? secondarySide === "left" : secondarySide === "right";
     return (
       <WorkspacePairDeckEntry
-        key={getWorkspaceSelectionKey(input.selection)}
+        key={input.selection.key}
         selection={input.selection}
+        model={input.model}
         visible={visible}
         focused={visible && (paired ? focusedSide === side : input.active)}
         side={side}
@@ -154,10 +151,7 @@ export function useWorkspacePairDeck(activeSelection: ActiveWorkspaceSelection |
 }
 
 /** Dropping a sidebar row on either edge of the deck opens that workspace beside. */
-function useWorkspacePairDropTarget(
-  activeSelection: ActiveWorkspaceSelection | null,
-  fits: boolean,
-) {
+function useWorkspacePairDropTarget(activeSelection: WorkspaceRef | null, fits: boolean) {
   const deckRef = useRef<View>(null);
   const [dragSide, setDragSide] = useState<WorkspacePairDropSide | null>(null);
   useEffect(() => {

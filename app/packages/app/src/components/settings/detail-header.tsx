@@ -1,4 +1,5 @@
-import { ArrowLeft } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

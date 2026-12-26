@@ -54,6 +54,7 @@ import {
 } from "@/utils/agent-initialization";
 import { derivePendingPermissionKey } from "@/utils/agent-snapshots";
 import { useToast } from "@/contexts/toast-context";
+import { useProviderAuthHealthToasts } from "@/features/providers/credential-pool/auth-health-toast";
 import { toErrorMessage } from "@/utils/error-messages";
 import { showProviderNoticeToast } from "@/utils/provider-notice-toast";
 import { applyCheckoutStatusUpdateFromEvent } from "@/git/checkout-status-cache";
@@ -151,6 +152,8 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
     useHostFeature(serverId, "pluginNotifications") ||
     client.getLastServerInfoMessage()?.features?.pluginNotifications === true;
   const toast = useToast();
+  const supportsCredentialPool = useHostFeature(serverId, "credentialPool");
+  useProviderAuthHealthToasts(client, supportsCredentialPool);
 
   // Zustand store actions
   const setIsPlayingAudio = useSessionStore((state) => state.setIsPlayingAudio);
@@ -354,7 +357,7 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           ? { epoch: timeline.range.epoch, endSeq: timeline.range.endSeq }
           : undefined;
       },
-      fetchPage: async (agentId, request) => {
+      fetchPage: async (agentId, request, options) => {
         const session = useSessionStore.getState().sessions[serverId];
         const initKey = getInitKey(serverId, agentId);
         const shouldInitialize = selectAgentTimelineState(session, agentId).status !== "synced";
@@ -371,11 +374,16 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           setAgentInitializing(agentId, true);
         }
         try {
-          const page = await getHostRuntimeStore().fetchAgentTimeline(serverId, agentId, request);
+          const { page, outcome } = await getHostRuntimeStore().fetchAgentTimelinePage(
+            serverId,
+            agentId,
+            request,
+            options,
+          );
           if (shouldInitialize && getInitDeferred(initKey)) {
             refreshAgentInitializationTimeout({ key: initKey, agentId, setAgentInitializing });
           }
-          return page;
+          return { hasNewer: page.hasNewer, endCursor: page.endCursor, outcome };
         } catch (error) {
           if (shouldInitialize) {
             setAgentInitializing(agentId, false);
@@ -384,8 +392,9 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           throw error;
         }
       },
-      fetchLatestTail: (agentId) =>
-        getHostRuntimeStore().fetchAgentTimeline(serverId, agentId, planTimelineTailFetch()),
+      fetchLatestTail: async (agentId) => {
+        await getHostRuntimeStore().fetchAgentTimeline(serverId, agentId, planTimelineTailFetch());
+      },
       reportError: (error) => {
         console.warn("[Session] viewed timeline synchronization failed", { serverId, error });
       },

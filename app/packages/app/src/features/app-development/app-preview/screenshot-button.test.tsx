@@ -39,8 +39,7 @@ vi.mock("./screenshot-crop-sheet", () => ({
 }));
 vi.mock("@/panels/pane-context", () => ({
   usePaneContext: () => ({
-    serverId: "host",
-    workspaceId: mocks.workspaceId,
+    workspace: { serverId: "host", workspaceId: mocks.workspaceId },
     target: { kind: "browser", browserId: mocks.browserId },
   }),
 }));

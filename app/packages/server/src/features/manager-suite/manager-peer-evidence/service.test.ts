@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -33,6 +33,7 @@ import {
   type ManagerPeerEvidenceAuthority,
 } from "./index.js";
 import { managerPeerExecutionRef } from "../manager-peer-execution/index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const disposals: Array<() => void> = [];
 afterEach(() => {
@@ -83,14 +84,14 @@ async function fixture(
     extraStep?: "no-output" | "identical-objective";
   } = {},
 ) {
-  const directory = mkdtempSync(path.join(tmpdir(), "amble-peer-evidence-"));
+  const directory = createTempDirSync("amble-peer-evidence-", { cleanup: "manual" });
   disposals.push(() => {
     if (
       path.dirname(path.resolve(directory)) !== path.resolve(tmpdir()) ||
       !path.basename(directory).startsWith("amble-peer-evidence-")
     )
       throw new Error("Invalid fixture directory");
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   const file = path.join(directory, "report.txt");
   writeFileSync(file, options.content ?? "Year 2025: 12\nYear 2026: 24");

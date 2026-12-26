@@ -1,19 +1,17 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { ProactiveNudges } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup(
   quietHours: { start: string; end: string } | null = null,
   now = new Date(2026, 11, 18, 12, 0),
 ) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-nudges-"));
+  const home = createTempDirSync("amble-nudges-", { cleanup: "manual" });
   dirs.push(home);
   const notifications: Array<{ agentId: string; title: string; body: string }> = [];
   let clock = now;

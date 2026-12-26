@@ -1,16 +1,16 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { renderMemoryPrompt } from "./prompt.js";
 import { HostMemory } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 let directory: string;
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-host-memory-"));
+  directory = await createTempDir("amble-host-memory-", { cleanup: "manual" });
 });
 afterEach(async () => {
-  await fs.rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 test("defaults all switches to off for ordinary agents and leaves existing entries untouched", async () => {

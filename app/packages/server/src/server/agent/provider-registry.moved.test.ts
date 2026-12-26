@@ -15,7 +15,6 @@ function derivedPlugin(resolve: () => Promise<never>): RegisteredProviderDefinit
     description: "d",
     defaultModeId: null,
     modes: [],
-    supportsExactMcpPreapproval: true,
     createClient: () => {
       throw new Error("a derived provider never uses its own connection client");
     },

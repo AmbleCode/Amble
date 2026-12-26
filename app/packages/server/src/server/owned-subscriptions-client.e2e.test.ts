@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WebSocket } from "ws";
 import {
   DaemonClient as PublicDaemonClient,
@@ -23,7 +24,7 @@ test("two SDK facades own combined agent lists and disposal preserves the other 
     await client.connect();
     const agent = await admin.createAgent({
       provider: "codex",
-      cwd: daemon.staticDir,
+      cwd: daemon.workDir,
       title: "Before",
     });
     const appUpdates: unknown[] = [];
@@ -130,7 +131,7 @@ test("a restored public SDK timeline leaves missed history to the consumer", asy
     await observer.connect();
     const agent = await actor.createAgent({
       provider: "codex",
-      cwd: daemon.staticDir,
+      cwd: daemon.workDir,
       title: "Reconnect review",
     });
     const handle = api.agents.ref(agent.id);

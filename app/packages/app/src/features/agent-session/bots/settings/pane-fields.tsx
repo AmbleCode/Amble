@@ -19,7 +19,7 @@ export function PaneInset({ children }: { children: ReactNode }) {
 export function PaneNote({ children }: { children: string }) {
   return (
     <View style={styles.inset}>
-      <Text style={styles.note}>{children}</Text>
+      <Text style={[settingsStyles.rowHint, styles.note]}>{children}</Text>
     </View>
   );
 }
@@ -69,5 +69,5 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[3],
     gap: theme.spacing[3],
   },
-  note: { ...settingsStyles.rowHint, marginTop: 0 },
+  note: { marginTop: 0 },
 }));

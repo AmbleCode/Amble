@@ -17,13 +17,17 @@ export interface CheckInDismissals {
   getSnapshot(): ReadonlySet<string>;
   subscribe(listener: () => void): () => void;
   add(key: string): Promise<void>;
+  remove(key: string): Promise<void>;
   whenReady(): Promise<void>;
 }
 
 export const offerDismissalKey = (agentId: string, subjectKey: string) =>
   `offer:${agentId}:${subjectKey}`.slice(0, 400);
 
-export function createCheckInDismissals(storage: StateStorage): CheckInDismissals {
+export function createCheckInDismissals(
+  storage: StateStorage,
+  storageKey: string = CHECK_IN_DISMISSALS_KEY,
+): CheckInDismissals {
   let keys: string[] = [];
   let snapshot: ReadonlySet<string> = new Set();
   const listeners = new Set<() => void>();
@@ -34,7 +38,7 @@ export function createCheckInDismissals(storage: StateStorage): CheckInDismissal
   };
   const ready = (async () => {
     try {
-      const raw = await storage.getItem(CHECK_IN_DISMISSALS_KEY);
+      const raw = await storage.getItem(storageKey);
       if (raw === null) return;
       const parsed = documentSchema.safeParse(JSON.parse(raw));
       if (parsed.success) publish([...new Set([...parsed.data.keys, ...keys])]);
@@ -42,6 +46,14 @@ export function createCheckInDismissals(storage: StateStorage): CheckInDismissal
       // Unreadable storage leaves everything showing.
     }
   })();
+  const save = async () => {
+    await ready;
+    try {
+      await storage.setItem(storageKey, JSON.stringify({ keys }));
+    } catch {
+      // Remembered for this run only.
+    }
+  };
   return {
     getSnapshot: () => snapshot,
     subscribe: (listener) => {
@@ -52,12 +64,13 @@ export function createCheckInDismissals(storage: StateStorage): CheckInDismissal
     },
     add: async (key) => {
       if (!snapshot.has(key)) publish([...keys, key]);
+      await save();
+    },
+    remove: async (key) => {
       await ready;
-      try {
-        await storage.setItem(CHECK_IN_DISMISSALS_KEY, JSON.stringify({ keys }));
-      } catch {
-        // Remembered for this run only.
-      }
+      if (!snapshot.has(key)) return;
+      publish(keys.filter((entry) => entry !== key));
+      await save();
     },
     whenReady: () => ready,
   };

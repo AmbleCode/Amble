@@ -1,6 +1,5 @@
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, expect, test } from "vitest";
 import {
   PairingSnapshot,
@@ -10,15 +9,16 @@ import {
 import { TeamAccess } from "./teams.js";
 import { PreviewAccess } from "./access.js";
 import { TeamBuildDownloads } from "./team-downloads.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 const target = { workspaceId: "workspace", scriptName: "amble-local-publish:app" };
 const homeForTest = () => {
-  const home = mkdtempSync(path.join(os.tmpdir(), "amble-team-downloads-"));
+  const home = createTempDirSync("amble-team-downloads-", { cleanup: "manual" });
   homes.push(home);
   return home;
 };

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseHostTarget, type HostTransportSpec } from "@getpaseo/protocol/host-target";
 
 /** Two targets are equal when they dial the same daemon with the same credentials. */
@@ -7,7 +8,12 @@ export function targetsEqual(left: HostTransportSpec, right: HostTransportSpec):
 
 function targetIdentity(target: HostTransportSpec): string {
   if (typeof target === "string") return JSON.stringify([target]);
-  return JSON.stringify([target.via, target.serverId, target.originPassword ?? null]);
+  return JSON.stringify([
+    target.via,
+    target.serverId,
+    target.originServerId ?? null,
+    target.originPassword ?? null,
+  ]);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -30,10 +36,19 @@ export function parseBrowserProxyTarget(raw: unknown): HostTransportSpec | null 
   const via = readConnection(raw.via);
   const serverId = typeof raw.serverId === "string" ? raw.serverId.trim() : "";
   if (!via || !serverId) return null;
+  const originServerId =
+    typeof raw.originServerId === "string" && raw.originServerId.trim().length > 0
+      ? raw.originServerId.trim()
+      : null;
   // Daemon passwords are compared verbatim, so surrounding whitespace is significant.
   const originPassword =
     typeof raw.originPassword === "string" && raw.originPassword.length > 0
       ? raw.originPassword
       : null;
-  return { via, serverId, ...(originPassword ? { originPassword } : {}) };
+  return {
+    via,
+    serverId,
+    ...(originServerId ? { originServerId } : {}),
+    ...(originPassword ? { originPassword } : {}),
+  };
 }

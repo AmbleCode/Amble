@@ -5,7 +5,7 @@ import { withUnistyles } from "react-native-unistyles";
 import { getIsElectron, isNative } from "@/constants/platform";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { useHostMutations } from "@/runtime/host-runtime";
 import {
   getOwnerEnrollmentClient,
@@ -30,7 +30,7 @@ import { pairingFailure } from "./pairing-failure";
 import { phonePairingStyles as styles } from "./phone-pairing-styles";
 import { NearbyHostRow } from "./nearby-host-row";
 
-const TextInput = withUnistyles(EditingTextInput, (theme) => ({
+const TextInput = withUnistyles(FormTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foreground,
 }));
 const barcodeSettings = { barcodeTypes: ["qr"] as ["qr"] };

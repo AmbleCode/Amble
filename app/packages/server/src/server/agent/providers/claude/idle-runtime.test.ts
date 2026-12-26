@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -9,6 +8,7 @@ import {
   hasClaudeIdleRuntimeTranscript,
   observeClaudeQueryOperations,
 } from "./idle-runtime.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 function safeState(): ClaudeIdleRuntimeState {
   const state = new ClaudeIdleRuntimeState();
@@ -23,8 +23,7 @@ function safeState(): ClaudeIdleRuntimeState {
 }
 const directories: string[] = [];
 afterEach(() => {
-  for (const directory of directories.splice(0))
-    fs.rmSync(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) removeTempDirSync(directory);
 });
 
 describe("Claude idle runtime observations", () => {
@@ -224,7 +223,7 @@ describe("Claude idle runtime observations", () => {
 });
 
 test("native persistence must contain the latest primary assistant UUID with a complete valid write", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "claude-idle-transcript-"));
+  const directory = createTempDirSync("claude-idle-transcript-", { cleanup: "manual" });
   directories.push(directory);
   const file = path.join(directory, "session.jsonl");
   const entry = JSON.stringify({ uuid: "latest", sessionId: "session", type: "assistant" });

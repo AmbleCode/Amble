@@ -3,10 +3,28 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { WebSocketServer } from "ws";
-import { expect, it, vi } from "vitest";
+import { beforeAll, expect, it, vi } from "vitest";
 import { createRuntimeClient, createRuntimeTransport } from "./runtime-client";
 import type { HostConnectionInput } from "./contracts";
 import { createHostService } from "./host";
+
+// The client's 15 s connect deadline also covers loading its message validator on the first
+// connect in a process. A cold CI runner can spend most of that deadline there, so load it once
+// here, with room, and let each test measure only its own handshake.
+beforeAll(async () => {
+  const f = await fixture();
+  const client = createRuntimeClient({
+    url: f.url,
+    reconnect: { enabled: false },
+    connectTimeoutMs: 120_000,
+  });
+  try {
+    await client.connect();
+  } finally {
+    await client.close();
+    await f.close();
+  }
+}, 150_000);
 
 it("uses the public SDK over an admitted paired channel without TCP fallback or password auth", async () => {
   const f = await fixture();

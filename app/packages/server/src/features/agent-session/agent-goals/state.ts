@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   AgentGoalSchema,
+  type AgentGoalEdit,
   type AgentGoalModeChange,
   type AgentGoalSnapshot,
 } from "@getpaseo/protocol/agent-goal";
@@ -113,6 +114,38 @@ export function changeManagedGoalMode(
     ...updated,
     workflowMode: change.mode,
     workflowNeedsUserTurn: planBoundary || state.workflowNeedsUserTurn,
+  };
+}
+
+/**
+ * Edit the objective of an active or paused goal without changing its status, mode, judge or
+ * evidence. Based on Hermes Agent hermes_cli/goals/manager.py GoalManager.edit at 613a54a30
+ * (MIT, Copyright (c) 2025 Nous Research). Saving changes the next continuation, not the turn
+ * already running; a report from that turn names the old revision and is set aside.
+ */
+export function editManagedGoalObjective(
+  agentId: string,
+  state: ManagedGoal,
+  edit: AgentGoalEdit,
+): ManagedGoal {
+  if (
+    edit.threadId !== agentId ||
+    edit.goalId !== state.id ||
+    edit.expectedObjective !== state.goal.objective
+  )
+    throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.CHANGED);
+  if (state.goal.status === "complete")
+    throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.ALREADY_COMPLETE);
+  const objective = edit.objective.trim();
+  if (!objective || Array.from(objective).length > 4000)
+    throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.INVALID_OBJECTIVE);
+  if (objective === state.goal.objective) return state;
+  return {
+    ...state,
+    goal: { ...state.goal, objective, updatedAt: Date.now() },
+    judgeAttempts: 0,
+    judgeFeedback: undefined,
+    revision: state.revision + 1,
   };
 }
 

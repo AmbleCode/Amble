@@ -14,7 +14,6 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/features/account-billing/account", async () => ({
   ...(await import("../../../../test-stubs/account")),
   getAccountSessionGeneration: () => 1,

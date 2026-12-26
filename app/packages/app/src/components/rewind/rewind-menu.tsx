@@ -2,7 +2,10 @@
 import { memo, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { FileText, Layers, MessageSquare, Undo2 } from "lucide-react-native";
+import FileText from "lucide-react-native/icons/file-text";
+import Layers from "lucide-react-native/icons/layers";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import Undo2 from "lucide-react-native/icons/undo-2";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";

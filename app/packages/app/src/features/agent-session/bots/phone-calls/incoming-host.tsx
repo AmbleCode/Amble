@@ -13,6 +13,11 @@ import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import { isSystemCallRinging } from "@/native/call-platform";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import {
+  announceBotCallPhoneEnded,
+  announceBotCallRing,
+  onBotCallWatchHandled,
+} from "@/features/mobile-viewer/watch-companion/bot-call-ring";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import { dotsRepository } from "../device-store";
 import {
@@ -129,6 +134,29 @@ export function IncomingBotCalls() {
       })
       .catch(() => {});
   }, []);
+
+  // The Watch rings for the same request, and the first device to answer or decline ends the other.
+  useEffect(() => {
+    if (!ringing) return undefined;
+    announceBotCallRing({
+      requestId: ringing.requestId,
+      serverId: ringing.serverId,
+      agentId: ringing.agentId,
+      expiresAt: ringing.expiresAt,
+    });
+    return () => announceBotCallPhoneEnded(ringing.requestId);
+  }, [ringing]);
+  const ringingRef = useRef(ringing);
+  ringingRef.current = ringing;
+  useEffect(
+    () =>
+      onBotCallWatchHandled((requestId) => {
+        // The Watch answered or declined: mark it handled as the phone does, and stop ringing.
+        const current = ringingRef.current;
+        if (current?.requestId === requestId) finish(current);
+      }),
+    [finish],
+  );
 
   // Haptics while ringing.
   useEffect(() => {

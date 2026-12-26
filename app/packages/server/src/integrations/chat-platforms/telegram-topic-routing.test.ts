@@ -1,5 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +8,7 @@ import {
   telegramSendRoute,
   type TopicFollowInput,
 } from "./telegram-topic-routing.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const msg = (patch: Partial<TopicFollowInput> & { messageId: number }): TopicFollowInput => ({
   chatId: "100",
@@ -85,10 +84,10 @@ describe("send routing", () => {
 describe("forum topic store", () => {
   const dirs: string[] = [];
   afterEach(() => {
-    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+    for (const dir of dirs.splice(0)) removeTempDirSync(dir);
   });
   async function make(call: (method: string, params: Record<string, unknown>) => Promise<unknown>) {
-    const dir = mkdtempSync(path.join(tmpdir(), "topics-"));
+    const dir = createTempDirSync("topics-", { cleanup: "manual" });
     dirs.push(dir);
     const file = path.join(dir, "topics.json");
     return { file, store: await createTelegramTopicStore({ file, call }) };

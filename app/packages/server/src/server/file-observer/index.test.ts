@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createWatcherLivenessCanary } from "../watcher-liveness-canary.js";
@@ -14,6 +13,7 @@ import {
 } from "./index.js";
 import { createObserverPaths } from "./internal/paths.js";
 import { FileObserverService } from "./internal/service.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots = new Set<string>();
 const observers = new Set<FileObserver>();
@@ -22,7 +22,7 @@ afterEach(async () => {
   vi.useRealTimers();
   await Promise.all([...observers].map((observer) => observer.close()));
   observers.clear();
-  await Promise.all([...roots].map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all([...roots].map((root) => removeTempDir(root)));
   roots.clear();
 });
 
@@ -308,7 +308,7 @@ test("delivers no callbacks after unsubscribe resolves", async () => {
 test("deleting a watched root cannot wedge idempotent unsubscription", async () => {
   const root = await createRoot();
   const subscription = await subscribeToFileChanges(root, () => undefined);
-  await rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
   await expect(subscription.unsubscribe()).resolves.toBeUndefined();
   await expect(subscription.unsubscribe()).resolves.toBeUndefined();
 });
@@ -332,7 +332,7 @@ test.runIf(process.platform === "win32").each(["exact", "changes"] as const)(
       { precision },
     );
 
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
     const error = await failure.promise;
 
     expect("code" in error ? error.code : undefined).toBe("ENOENT");
@@ -406,7 +406,7 @@ test("observes a thousand concurrent writes and remains healthy after delete and
 
   await Promise.all(moves.map(({ from, to }) => rename(from, to)));
   await movedFiles.complete;
-  await Promise.all(moves.map(({ to }) => rm(to, { recursive: true, force: true })));
+  await Promise.all(moves.map(({ to }) => removeTempDir(to)));
   await writeFile(sentinel, "alive");
   await recovery.complete;
   await subscription.unsubscribe();
@@ -602,7 +602,7 @@ function createObserver(): FileObserver {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), "paseo-file-observer-"));
+  const root = await createTempDir("paseo-file-observer-", { cleanup: "manual" });
   roots.add(root);
   return root;
 }

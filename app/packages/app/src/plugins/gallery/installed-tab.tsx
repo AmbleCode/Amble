@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -17,11 +17,10 @@ import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { usePluginEvaluationError } from "@/plugins/registry";
 import { usePluginExecutionDecision } from "@/plugins/execution-approval";
 import { pluginDisplayName } from "@/plugins/plugin-list";
-import { settingsStyles } from "@/styles/settings";
 import { usePluginActions } from "./actions";
 import { listingAuthor, listingAuthorAvatar, installedListingId, listingText } from "./listing";
 import { updatePlugins, usePluginOperation } from "./operations";
-import { PluginRow } from "./plugin-row";
+import { hostIcon, PluginRow } from "./plugin-row";
 import { usePluginUpdates, usePrefetchPluginListing } from "./queries";
 import { buildPluginPageRoute } from "./routes";
 
@@ -133,7 +132,7 @@ function UpdateRow({
   return (
     <PluginRow
       name={name}
-      icon={listing?.icon}
+      icon={listing?.icon ?? hostIcon(plugin.icon)}
       installedId={plugin.id}
       description={installedPluginDescription(plugin, listing, i18n.language)}
       meta={current && target ? `${current} → ${target}` : target}
@@ -181,24 +180,42 @@ function InstalledRow({
   );
   const toggle = useCallback((enabled: boolean) => onToggle(plugin, enabled), [onToggle, plugin]);
   const badge = useMemo(() => {
-    if (failed) {
-      return <StatusBadge label={t("settings.plugins.status.failed")} variant="error" size="xs" />;
-    }
-    if (clientBlocked) {
-      return (
+    const badges: ReactNode[] = [];
+    if (plugin.required) {
+      badges.push(
         <StatusBadge
+          key="required"
+          label={t("settings.plugins.status.required")}
+          variant="muted"
+          size="xs"
+        />,
+      );
+    }
+    if (failed) {
+      badges.push(
+        <StatusBadge
+          key="failed"
+          label={t("settings.plugins.status.failed")}
+          variant="error"
+          size="xs"
+        />,
+      );
+    } else if (clientBlocked) {
+      badges.push(
+        <StatusBadge
+          key="blocked"
           label={t("settings.plugins.clientExecution.blockedBadge")}
           variant="warning"
           size="xs"
-        />
+        />,
       );
     }
-    return null;
-  }, [clientBlocked, failed, t]);
+    return badges.length > 0 ? badges : null;
+  }, [clientBlocked, failed, plugin.required, t]);
   return (
     <PluginRow
       name={name}
-      icon={listing?.icon}
+      icon={listing?.icon ?? hostIcon(plugin.icon)}
       installedId={plugin.id}
       badge={badge}
       description={installedPluginDescription(plugin, listing, i18n.language)}
@@ -309,7 +326,7 @@ export function InstalledTab({
             ))
           ) : (
             <View style={styles.empty}>
-              <Text style={settingsStyles.rowHint}>
+              <Text style={styles.emptyText}>
                 {normalizedQuery
                   ? t("settings.plugins.gallery.empty.noMatches")
                   : t("settings.plugins.states.empty")}
@@ -329,4 +346,5 @@ export function InstalledTab({
 
 const styles = StyleSheet.create((theme) => ({
   empty: { padding: theme.spacing[6], alignItems: "center", gap: theme.spacing[3] },
+  emptyText: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));

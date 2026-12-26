@@ -4,7 +4,7 @@
 // permission can never be allowed from here.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -339,7 +339,7 @@ async function mountAtNeedsYou(
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const data = options.data ?? device();
   const render = (loading: boolean) =>

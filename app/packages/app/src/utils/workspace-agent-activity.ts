@@ -2,6 +2,7 @@
 import { getWorkspaceStateBucketPriority } from "@getpaseo/protocol/agent-state-bucket";
 import type { Agent, WorkspaceDescriptor } from "@/stores/session-store";
 import { isTopLevelActivityAgent, topLevelAgentActivityBucket } from "./top-level-agent-activity";
+import { aggregateSidebarStateBuckets, deriveSidebarStateBucket } from "./sidebar-agent-state";
 import type { StreamItem } from "@/types/stream";
 
 export interface WorkspaceAgentActivity {
@@ -83,7 +84,7 @@ export function updateWorkspaceAgentActivityPrompt(input: {
 }
 
 export function workspaceAgentStatus(agent: Agent): Agent["status"] {
-  if (agent.turn.phase === "open") return "running";
+  if (agent.turn.phase !== "idle") return "running";
   return agent.status === "running" ? "idle" : agent.status;
 }
 
@@ -108,7 +109,18 @@ export function buildWorkspaceAgentActivityIndex(
     }
 
     const enteredAt = agent.attentionTimestamp ?? agent.updatedAt;
-    const status = topLevelAgentActivityBucket(agent, agents);
+    // Amble rolls children up into the root; a root waiting on agents it started shows waiting.
+    const status = aggregateSidebarStateBuckets([
+      topLevelAgentActivityBucket(agent, agents),
+      deriveSidebarStateBucket({
+        status: workspaceAgentStatus(agent),
+        backgroundWork: agent.backgroundWork,
+        waitingOn: agent.waitingOn,
+        pendingPermissionCount: agent.pendingPermissions.length,
+        requiresAttention: agent.requiresAttention,
+        attentionReason: agent.attentionReason,
+      }),
+    ]);
     const current = activityByWorkspaceId.get(agent.workspaceId);
     if (!outranks(status, enteredAt, current)) {
       continue;

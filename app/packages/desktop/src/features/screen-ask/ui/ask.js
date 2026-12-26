@@ -1,4 +1,4 @@
-// The ask window. Every value from the screen or the model is written with textContent or
+// The capture overlay. Every value from the screen or the model is written with textContent or
 // a canvas: nothing is parsed as HTML or Markdown, so it cannot load or open anything.
 (() => {
   const bridge = window.screenAsk;
@@ -14,7 +14,6 @@
     "capture-failed": "Unable to capture the screen",
     "window-unchecked": "Amble could not check this window for password fields",
     "hidden-areas": "Excluded apps and password fields are blacked out",
-    "no-windows": "No windows to pick",
     "no-model": "No model can answer this yet. Add a Claude account or an OpenAI API key",
     "host-unavailable": "Amble's background service on this computer is not available",
     "answer-failed": "Unable to get an answer",
@@ -26,6 +25,7 @@
   let pictureUrl = null;
   let textShown = null;
   let drag = null;
+  let mode = "region";
 
   const canvas = byId("canvas");
   const context = canvas.getContext("2d");
@@ -97,13 +97,37 @@
     image.src = capture.dataUrl;
   }
 
+  function place(element, rect) {
+    element.style.left = `${rect.x}px`;
+    element.style.top = `${rect.y}px`;
+    element.style.width = `${rect.width}px`;
+    element.style.height = `${rect.height}px`;
+  }
+
+  // Under the selection; above it, or over its bottom edge, when there is no room.
+  function placeCard() {
+    const card = byId("card");
+    if (card.hidden) return;
+    const picked = state.capture?.kind === "picture" ? state.capture.rect : null;
+    const anchor = picked || { ...state.cursor, width: 0, height: 16 };
+    const gap = 10;
+    const { offsetWidth: width, offsetHeight: height } = card;
+    let top = anchor.y + anchor.height + gap;
+    if (top + height > window.innerHeight - 8) top = anchor.y - height - gap;
+    if (top < 8) top = window.innerHeight - height - 8;
+    const left = anchor.x + anchor.width / 2 - width / 2;
+    card.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+    card.style.top = `${Math.max(8, top)}px`;
+  }
+
   function renderCapture() {
     const capture = state.capture;
-    byId("preview").hidden = !capture;
-    byId("empty").hidden = Boolean(capture) || Boolean(state.windows);
+    const isPicture = capture?.kind === "picture";
+    byId("card").hidden = !capture;
+    byId("selection").hidden = !isPicture;
+    byId("surface").classList.toggle("picked", isPicture);
     byId("text").hidden = capture?.kind !== "text";
-    byId("picture").hidden = capture?.kind !== "picture";
-    if (capture?.kind !== "picture") {
+    if (!isPicture) {
       picture = null;
       pictureUrl = null;
       canvas.width = canvas.height = 0;
@@ -121,19 +145,30 @@
         ? "The selection was too long and has been cut. Delete anything you do not want to send"
         : "Delete anything you do not want to send";
     } else {
+      place(byId("selection"), capture.rect);
       renderPicture(capture);
-      byId("hint").textContent = "Drag over the picture to black out anything private";
+      byId("hint").textContent = "Drag over the selection to black out anything private";
     }
   }
 
+  function renderMode() {
+    const text = state.capture?.kind === "text";
+    byId("use-text").setAttribute("aria-pressed", String(text));
+    byId("region").setAttribute("aria-pressed", String(!text && mode === "region"));
+    byId("window").setAttribute("aria-pressed", String(!text && mode === "window"));
+    if (mode !== "window" || state.capture?.kind === "picture") byId("hover").hidden = true;
+  }
+
   function render(next) {
+    const hadCard = !byId("card").hidden;
     state = next;
     const busy = Boolean(state.busy);
+    const frozen = byId("frozen");
+    frozen.hidden = !state.frozen;
+    if (state.frozen && frozen.getAttribute("src") !== state.frozen) frozen.src = state.frozen;
     byId("use-text").disabled = busy || !state.textAvailable;
-    byId("region").disabled = busy;
-    byId("windows").disabled = busy;
-    byId("use-text").setAttribute("aria-pressed", String(state.capture?.kind === "text"));
-    byId("region").setAttribute("aria-pressed", String(state.capture?.kind === "picture"));
+    byId("region").disabled = busy || !state.frozen;
+    byId("window").disabled = busy || !state.windows.length;
 
     const notice = state.busy === "capturing" ? "Capturing..." : NOTICES[state.notice];
     byId("notice").hidden = !notice;
@@ -148,24 +183,16 @@
       ),
     );
 
-    byId("window-list").hidden = !state.windows;
-    byId("window-list").replaceChildren(
-      ...(state.windows || []).map((entry) => {
-        const item = document.createElement("li");
-        item.append(
-          button(`${entry.app} — ${entry.title}`, () => act({ type: "window", id: entry.id })),
-        );
-        return item;
-      }),
-    );
-
     renderCapture();
+    renderMode();
     renderTargets();
     byId("remove").disabled = busy;
     byId("send").disabled = busy || !state.capture || !state.targets.length;
     byId("send").textContent = state.busy === "sending" ? "Sending..." : "Send";
     byId("answer").hidden = !state.answer;
     byId("answer-text").textContent = state.answer || "";
+    placeCard();
+    if (!hadCard && state.capture) byId("question").focus();
   }
 
   function point(event) {
@@ -176,32 +203,83 @@
     };
   }
 
-  canvas.addEventListener("pointerdown", (event) => {
-    if (state?.busy) return;
-    canvas.setPointerCapture(event.pointerId);
-    const start = point(event);
-    drag = { start, x: start.x, y: start.y, width: 0, height: 0 };
+  function between(start, end) {
+    return {
+      x: Math.min(start.x, end.x),
+      y: Math.min(start.y, end.y),
+      width: Math.abs(end.x - start.x),
+      height: Math.abs(end.y - start.y),
+    };
+  }
+
+  // The topmost window under the pointer.
+  function windowAt(event) {
+    return state.windows.find(
+      ({ rect }) =>
+        event.clientX >= rect.x &&
+        event.clientX < rect.x + rect.width &&
+        event.clientY >= rect.y &&
+        event.clientY < rect.y + rect.height,
+    );
+  }
+
+  // A drag on the selection blacks out part of it; a drag anywhere else picks a new region.
+  const surface = byId("surface");
+  surface.addEventListener("pointerdown", (event) => {
+    if (!state || state.busy || event.button !== 0) return;
+    surface.setPointerCapture(event.pointerId);
+    if (event.target === canvas) {
+      const start = point(event);
+      drag = { kind: "black-out", start, x: start.x, y: start.y, width: 0, height: 0 };
+    } else if (mode === "window") {
+      const found = windowAt(event);
+      if (found) act({ type: "window", id: found.id });
+    } else if (state.frozen) {
+      const start = { x: event.clientX, y: event.clientY };
+      drag = { kind: "region", start, ...between(start, start) };
+    }
   });
-  canvas.addEventListener("pointermove", (event) => {
+  surface.addEventListener("pointermove", (event) => {
+    if (drag?.kind === "black-out") {
+      Object.assign(drag, between(drag.start, point(event)));
+      drawPicture();
+    } else if (drag) {
+      Object.assign(drag, between(drag.start, { x: event.clientX, y: event.clientY }));
+      byId("marquee").hidden = false;
+      place(byId("marquee"), drag);
+    } else if (state && mode === "window" && state.capture?.kind !== "picture") {
+      const found = state.busy ? null : windowAt(event);
+      byId("hover").hidden = !found;
+      if (!found) return;
+      place(byId("hover"), found.rect);
+      byId("hover-label").textContent = `${found.app} — ${found.title}`;
+    }
+  });
+  surface.addEventListener("pointerup", () => {
     if (!drag) return;
-    const end = point(event);
-    drag.x = Math.min(drag.start.x, end.x);
-    drag.y = Math.min(drag.start.y, end.y);
-    drag.width = Math.abs(end.x - drag.start.x);
-    drag.height = Math.abs(end.y - drag.start.y);
+    const { kind, x, y, width, height } = drag;
+    drag = null;
+    byId("marquee").hidden = true;
+    const least = kind === "region" ? 4 : 2;
+    if (width >= least && height >= least) act({ type: kind, rect: { x, y, width, height } });
+    else if (kind === "black-out") drawPicture();
+  });
+  surface.addEventListener("pointercancel", () => {
+    drag = null;
+    byId("marquee").hidden = true;
     drawPicture();
   });
-  canvas.addEventListener("pointerup", () => {
-    if (!drag) return;
-    const { x, y, width, height } = drag;
-    drag = null;
-    if (width >= 2 && height >= 2) act({ type: "black-out", rect: { x, y, width, height } });
-    else drawPicture();
-  });
+
+  function choose(next) {
+    mode = next;
+    if (state.capture) act({ type: "remove" });
+    renderMode();
+  }
 
   byId("use-text").addEventListener("click", () => act({ type: "use-text" }));
-  byId("region").addEventListener("click", () => act({ type: "region" }));
-  byId("windows").addEventListener("click", () => act({ type: "windows" }));
+  byId("region").addEventListener("click", () => choose("region"));
+  byId("window").addEventListener("click", () => choose("window"));
+  byId("close").addEventListener("click", () => act({ type: "close" }));
   byId("remove").addEventListener("click", () => act({ type: "remove" }));
   byId("copy").addEventListener("click", () => act({ type: "copy" }));
   byId("provider").addEventListener("change", () => renderModels(null));
@@ -230,6 +308,7 @@
     if (event.key === "Escape") act({ type: "close" });
   });
 
+  new ResizeObserver(() => state && placeCard()).observe(byId("card"));
   bridge.onState(render);
   bridge.ready().then(render);
 })();

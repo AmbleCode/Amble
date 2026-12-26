@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { existsSync, mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { afterEach, expect, test } from "vitest";
 import { resolveOmpUsageReference } from "./usage-reference.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite") as {
   DatabaseSync: new (path: string) => {
@@ -31,7 +31,7 @@ const OMP_AUTH_SCHEMA = `
 const dirs: string[] = [];
 const future = Date.now() + 3_600_000;
 function fixture() {
-  const home = mkdtempSync(join(tmpdir(), "omp-usage-"));
+  const home = createTempDirSync("omp-usage-", { cleanup: "manual" });
   dirs.push(home);
   const agentDir = join(home, "agent");
   mkdirSync(agentDir);
@@ -72,7 +72,7 @@ function fixture() {
   return { db, dbFile, agentDir, row, sticky, read };
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 test("sticky id selects the right OAuth row and leaves SQLite byte-identical", () => {
   const f = fixture();
@@ -224,7 +224,7 @@ test("Anthropic OAuth maps to Claude and changes are read on each request", () =
 test("named profile ignores agent override and uses existing XDG profile data", () => {
   const f = fixture();
   f.db.close();
-  const root = mkdtempSync(join(tmpdir(), "omp-profile-"));
+  const root = createTempDirSync("omp-profile-", { cleanup: "manual" });
   dirs.push(root);
   const data = join(root, "xdg", "omp", "profiles", "work");
   mkdirSync(data, { recursive: true });
@@ -262,7 +262,7 @@ test("named profile ignores agent override and uses existing XDG profile data", 
 });
 
 test("missing database returns null without creating a file", () => {
-  const home = mkdtempSync(join(tmpdir(), "omp-missing-db-"));
+  const home = createTempDirSync("omp-missing-db-", { cleanup: "manual" });
   dirs.push(home);
   const agentDir = join(home, "agent");
   mkdirSync(agentDir);

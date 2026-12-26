@@ -5,7 +5,7 @@
 // controls. The form is Amble's own schedule form.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -156,7 +156,8 @@ vi.mock("@/components/schedules/schedule-form-sheet", () => ({
       ),
     ),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => world.client,
     getSnapshot: () => ({}),
@@ -431,7 +432,7 @@ async function mount(width = 1440) {
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const data = device();
   await act(async () =>

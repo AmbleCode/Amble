@@ -1,16 +1,16 @@
 import type { AgentTimelineItem } from "@getpaseo/protocol/agent-types";
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MAX_REACTIONS_PER_AGENT, MessageReactionsService } from "./service.js";
 import { MessageReactionsSession } from "./session.js";
 import { createMessageReactionToolBinding } from "./tool.js";
 import { withReactionNotes } from "./turn-note.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 const conversation = (): AgentTimelineItem[] => [
@@ -22,7 +22,7 @@ const conversation = (): AgentTimelineItem[] => [
 ];
 
 async function harness() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "amble-reactions-"));
+  const directory = await createTempDir("amble-reactions-", { cleanup: "manual" });
   roots.push(directory);
   let items = conversation();
   const warn = vi.fn();

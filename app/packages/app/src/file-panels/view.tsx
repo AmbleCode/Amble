@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PluginClientStateProvider } from "@getpaseo/plugin/client/host";
 import { createPluginClientStateSource } from "@/plugins/client-state/source";
 import { useMemo } from "react";
@@ -40,7 +41,8 @@ function FilePanelHost({
   theme,
   ...input
 }: Props & { theme: PluginTheme }) {
-  const { workspaceId, serverId } = usePaneContext();
+  const { workspace } = usePaneContext();
+  const { workspaceId, serverId } = workspace;
   const compact = useIsCompactFormFactor();
   const hosts = useHosts();
   const label = hosts.find((host) => host.serverId === serverId)?.label ?? serverId;

@@ -1,6 +1,7 @@
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { Alert } from "react-native";
@@ -52,7 +53,8 @@ vi.mock("@/runtime/host-features", () => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeSnapshot: () => ({ activeConnection: { type: "directTcp" } }),
   useHostRuntimeClient: () => ({ listStreamApps: fixture.listStreamApps }),
@@ -211,7 +213,7 @@ describe("RemoteDesktopSection app browsing", () => {
     patchConfig.mockClear();
     container = document.createElement("div");
     document.body.appendChild(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
   });
 
   afterEach(() => {

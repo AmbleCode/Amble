@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { measureMainThreadWork } from "../test-utils/main-thread-work.js";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, test } from "vitest";
@@ -13,16 +12,17 @@ import {
   resolveReloadableConfig,
 } from "./config.js";
 import { loadPersistedConfig } from "./persisted-config.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 describe("server config", () => {
   afterEach(async () => {
-    await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+    await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
   test("resolves reloadable settings without resolving the startup password", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-auth-reload-"));
+    const paseoHome = await createTempDir("paseo-config-auth-reload-", { cleanup: "manual" });
     roots.push(paseoHome);
     const env = { PASEO_PASSWORD: "synthetic-audit-password" };
     const persisted = loadPersistedConfig(paseoHome);
@@ -44,7 +44,7 @@ describe("server config", () => {
   test.each([undefined, false, true])(
     "restart recovery stays on unless turned off (%s)",
     async (enabled) => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-recovery-"));
+      const paseoHome = await createTempDir("paseo-config-recovery-", { cleanup: "manual" });
       roots.push(paseoHome);
       await writeFile(
         path.join(paseoHome, "config.json"),
@@ -60,7 +60,7 @@ describe("server config", () => {
   );
 
   test("records when the daemon is managed by Paseo Desktop", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-desktop-managed-"));
+    const paseoHome = await createTempDir("paseo-config-desktop-managed-", { cleanup: "manual" });
     roots.push(paseoHome);
 
     const desktopConfig = loadConfig(paseoHome, {
@@ -73,7 +73,7 @@ describe("server config", () => {
   });
 
   test("terminal survival defaults on and supports config and environment off switches", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-terminal-survival-"));
+    const paseoHome = await createTempDir("paseo-config-terminal-survival-", { cleanup: "manual" });
     roots.push(paseoHome);
     expect(loadConfig(paseoHome, { env: {} }).terminalSurvival).toBe(true);
     expect(loadConfig(paseoHome, { env: { AMBLE_TERMINAL_SURVIVAL: "0" } }).terminalSurvival).toBe(
@@ -93,7 +93,7 @@ describe("server config", () => {
   });
 
   test("idle runtime cleanup defaults on and supports a host-wide opt-out", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-idle-cleanup-"));
+    const paseoHome = await createTempDir("paseo-config-idle-cleanup-", { cleanup: "manual" });
     roots.push(paseoHome);
     expect(loadConfig(paseoHome, { env: {} }).idleRuntimeCleanup).toBe(true);
     await writeFile(
@@ -104,7 +104,7 @@ describe("server config", () => {
   });
 
   test("loads the provider catalog refresh timeout", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-provider-timeout-"));
+    const paseoHome = await createTempDir("paseo-config-provider-timeout-", { cleanup: "manual" });
     roots.push(paseoHome);
     await writeFile(
       path.join(paseoHome, "config.json"),
@@ -117,7 +117,7 @@ describe("server config", () => {
   });
 
   test("resolves reload state from the supplied validated snapshot", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-snapshot-"));
+    const paseoHome = await createTempDir("paseo-config-snapshot-", { cleanup: "manual" });
     roots.push(paseoHome);
     const snapshot = loadPersistedConfig(paseoHome);
     await writeFile(
@@ -135,7 +135,7 @@ describe("server config", () => {
   });
 
   test("records mutable and startup launch overrides by persisted leaf", async () => {
-    const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-config-overrides-"));
+    const paseoHome = await createTempDir("paseo-config-overrides-", { cleanup: "manual" });
     roots.push(paseoHome);
     const config = loadConfig(paseoHome, {
       env: {
@@ -245,7 +245,7 @@ describe("server config", () => {
   });
 
   test("resolves bundled web UI path from globally installed compiled modules", async () => {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-config-compiled-"));
+    const packageRoot = await createTempDir("paseo-config-compiled-", { cleanup: "manual" });
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "dist", "server", "web-ui"), { recursive: true });
 
@@ -257,7 +257,7 @@ describe("server config", () => {
   });
 
   test("resolves packaged desktop web UI path from resources app-dist", async () => {
-    const packageRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-config-packaged-"));
+    const packageRoot = await createTempDir("paseo-config-packaged-", { cleanup: "manual" });
     roots.push(packageRoot);
     await mkdir(path.join(packageRoot, "app-dist"), { recursive: true });
 
@@ -283,7 +283,7 @@ describe("server config", () => {
 });
 
 test("loads private plugin registry settings through the configuration boundary", async () => {
-  const home = await mkdtemp(path.join(os.tmpdir(), "paseo-registry-config-"));
+  const home = await createTempDir("paseo-registry-config-", { cleanup: "manual" });
   try {
     const pluginRegistries = { "plugins.example.test": { authorization: "Bearer fixture" } };
     await writeFile(path.join(home, "config.json"), JSON.stringify({ pluginRegistries }));
@@ -293,13 +293,13 @@ test("loads private plugin registry settings through the configuration boundary"
     expect(config.pluginRegistryUrl).toBe("https://plugins.example.test/internal");
     expect(config.pluginRegistries).toEqual(pluginRegistries);
   } finally {
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 describe("Amble Cloud computer speech default", () => {
   test("the resolved daemon config leaves local dictation off, so no model is downloaded at boot", async () => {
-    const home = await mkdtemp(path.join(os.tmpdir(), "paseo-config-cloud-speech-"));
+    const home = await createTempDir("paseo-config-cloud-speech-", { cleanup: "manual" });
     try {
       const persisted = loadPersistedConfig(home);
       const cloud = resolveConfigFromPersisted(home, persisted, {
@@ -309,7 +309,7 @@ describe("Amble Cloud computer speech default", () => {
       const ordinary = resolveConfigFromPersisted(home, persisted, { env: {} });
       expect(ordinary.speech?.providers.dictationStt.enabled).toBe(true);
     } finally {
-      await rm(home, { recursive: true, force: true });
+      await removeTempDir(home);
     }
   });
 });

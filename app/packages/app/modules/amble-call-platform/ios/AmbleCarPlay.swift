@@ -149,7 +149,8 @@ final class AmbleCarPlay {
       chatTitle: snapshot.voice.chatTitle,
       activeBotName: snapshot.voice.activeBotName,
       isStartingCall: snapshot.voice.starting == true,
-      errorTitleVariants: snapshot.voice.errorTitleVariants ?? []
+      errorTitleVariants: snapshot.voice.errorTitleVariants ?? [],
+      picture: CarPlayVoicePicture.at(snapshot.voice.activePicture.flatMap { URL(string: $0) })
     )
   }
 
@@ -175,7 +176,8 @@ final class AmbleCarPlay {
     let handlers = makeBrowseHandlers()
     let chat = activeChat()
     home.talk.updateSections(
-      CarPlayBrowseTemplateFactory.talkSections(continuing: chat, handlers: handlers))
+      CarPlayBrowseTemplateFactory.talkSections(
+        continuing: chat, bots: snapshot.bots, handlers: handlers))
     home.chats.updateSections(
       CarPlayBrowseTemplateFactory.chatSections(
         chats: snapshot,

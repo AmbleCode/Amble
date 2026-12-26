@@ -393,6 +393,7 @@ function ProviderSetupSession({
       header={header}
       desktopMaxWidth={520}
       scrollable={!ready}
+      desktopHeight="auto"
       snapPoints={setupSnapPoints}
       testID="provider-setup-sheet"
     >

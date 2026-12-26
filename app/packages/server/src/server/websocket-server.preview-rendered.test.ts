@@ -19,6 +19,7 @@ interface FeatureStub {
   pluginRuntime?: { routeLegacyMessage: (type: string) => { kind: string } };
   daemonConfigStore?: { get: () => unknown };
   passwordStore?: DaemonPasswordStore;
+  frameCodecs?: readonly never[];
   sharedQueueStaging: { available: boolean; imagesAvailable: boolean };
   providerSnapshotManager: { supportsConfigRequiredProvider: (provider: string) => boolean };
   buildServerInfoStatusPayload(connection: unknown): {
@@ -55,6 +56,7 @@ function featureServer() {
   const server = Object.create(VoiceAssistantWebSocketServer.prototype) as FeatureStub;
   server.daemonConfigStore = { get: () => ({}) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server;
@@ -105,6 +107,7 @@ function features(rendered: object | undefined, relay = false) {
   };
   server.daemonConfigStore = { get: () => ({}) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   server.sharedQueueStaging = { available: false, imagesAvailable: false };
   server.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
   return server.buildServerInfoStatusPayload({ session }).features;
@@ -250,6 +253,7 @@ test.each([false, true])("retains persisted peer coordination opt-in: %s", (enab
   const server = featureServer();
   server.daemonConfigStore = { get: () => ({ features: { peerCoordination: enabled } }) };
   server.passwordStore = new DaemonPasswordStore();
+  server.frameCodecs = [];
   expect(server.buildServerInfoStatusPayload({ session }).features.peerCoordination).toBe(
     enabled ? true : undefined,
   );

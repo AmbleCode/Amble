@@ -26,7 +26,6 @@ vi.mock("@/features/host-presence/host-distribution", () => ({
   isMacAppStoreDesktop: () => true,
 }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", () => import("lucide-react"));
 const fixture = vi.hoisted(() => ({ mode: "dark" }));
 // Real product palettes and RN-web layout; native Unistyles registration is a device gate.
 vi.mock("react-native-unistyles", async () => {

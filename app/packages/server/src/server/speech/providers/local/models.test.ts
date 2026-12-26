@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test, vi } from "vitest";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   getLocalSpeechModelDir,
@@ -9,16 +8,17 @@ import {
   isLocalSpeechModelReady,
   listMissingLocalSpeechModels,
 } from "./models.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 vi.mock("./kokoro/index.js", () => ({
   isCleanKokoroModelReady: vi.fn(async () => true),
   ensureCleanKokoroModel: vi.fn(),
 }));
 const roots: string[] = [];
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 function fixture() {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-parakeet-readiness-"));
+  const root = createTempDirSync("amble-parakeet-readiness-", { cleanup: "manual" });
   roots.push(root);
   return root;
 }

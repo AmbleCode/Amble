@@ -2,8 +2,9 @@ import { useCallback, useState, type ReactNode } from "react";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Text } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Flag } from "lucide-react-native";
+import Flag from "lucide-react-native/icons/flag";
 import { StyleSheet } from "react-native-unistyles";
+import { bySizing } from "@/components/ui/control-geometry";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SafetyReportForm } from "./form";
 import { isSafetyReportingEnabled } from "./config";
@@ -70,8 +71,8 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    minWidth: { xs: 44, md: 32 },
-    minHeight: { xs: 44, md: 32 },
+    minWidth: bySizing({ touch: 44, pointer: 32 }),
+    minHeight: bySizing({ touch: 44, pointer: 32 }),
     justifyContent: "center",
     borderRadius: theme.borderRadius.sm,
   },

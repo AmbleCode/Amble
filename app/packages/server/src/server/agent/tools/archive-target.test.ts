@@ -104,7 +104,9 @@ test.each([
   await expect(f.catalog.executeTool("archive_agent", { agentId: target })).resolves.toMatchObject({
     structuredContent: { success: true },
   });
-  expect(f.archiveAgent).toHaveBeenCalledWith(target);
+  // The archive is attributed to the agent that asked for it.
+  const actor = caller ? [{ actorAgentId: caller }] : [];
+  expect(f.archiveAgent).toHaveBeenCalledWith(target, ...actor);
   expect(f.records.get(target)?.archivedAt).toBeTruthy();
 });
 

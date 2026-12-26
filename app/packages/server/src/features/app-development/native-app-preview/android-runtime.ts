@@ -397,6 +397,10 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
       },
       capture: ({ session, request }: Parameters<NativePreviewResolvedTarget["capture"]>[0]) =>
         tracked(() => interaction(session).captureFrame(request)),
+      describe: ({
+        session,
+      }: Parameters<NonNullable<NativePreviewResolvedTarget["describe"]>>[0]) =>
+        tracked(() => interaction(session).describeScreen()),
       input: ({
         session,
         envelope,

@@ -14,6 +14,7 @@ import {
   buildManagerPermissionRules,
 } from "../options.js";
 
+import { preapprovedMcpTools } from "../../../tool-policy.js";
 import { modelRef } from "./mapping.js";
 import { STRUCTURED_OUTPUT_TOOL } from "./structured-output.js";
 import { openCodeMcpToolName } from "./session-mcp.js";
@@ -38,19 +39,23 @@ export function permissionRules(config: AgentSessionConfig): PermissionRuleset {
       OpenCodeProviderOptionsSchema.parse(config.providerOptions ?? {}),
       undefined,
     ) ?? [];
-  const grants: PermissionRuleset = (config.toolPolicy?.preapproved ?? []).map((grant) => ({
+  const authored: PermissionRuleset = rules.map((rule) => ({
+    action: nativePermissionAction(rule.permission),
+    resource: rule.pattern,
+    effect: rule.action,
+  }));
+  // V2 names MCP tools differently from V1, so the grants are built here. The last match wins.
+  const grants: PermissionRuleset = preapprovedMcpTools(config.toolPolicy).map((grant) => ({
     action: openCodeMcpToolName(grant.server, grant.tool),
     resource: "*",
     effect: "allow",
   }));
-  return [
-    ...grants,
-    ...rules.map((rule) => ({
-      action: nativePermissionAction(rule.permission),
-      resource: rule.pattern,
-      effect: rule.action,
-    })),
-  ];
+  // Cancelling an open question ends the turn, so when nobody can answer, it cannot ask.
+  const noQuestions: PermissionRuleset =
+    config.toolPolicy?.unmatched === "deny"
+      ? [{ action: "question", resource: "*", effect: "deny" }]
+      : [];
+  return [...authored, ...grants, ...noQuestions];
 }
 function nativePermissionAction(action: string): string {
   if (action === "bash") return "shell";

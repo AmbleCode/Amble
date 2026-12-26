@@ -15,6 +15,13 @@ import type { AgentRunOptions } from "../../../../server/agent/agent-sdk-types.j
 import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt.js";
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
+import {
+  AWAY_OUTPUT,
+  composeBriefFacts,
+  isChiefRun,
+  withBriefChoices,
+  type BriefAgent,
+} from "../morning-brief/index.js";
 
 const RESPONSIBILITY_SCHEDULE_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
@@ -66,6 +73,10 @@ export interface ScheduleBotsCoordinatorHost {
   readonly logger: Logger;
   isTargetBusy(schedule: StoredSchedule): boolean;
   listSchedules(): Promise<StoredSchedule[]>;
+  /** True after 14 days without a person on this computer. */
+  personAway(): Promise<boolean>;
+  /** Live conversations, Bots or not, with what each waits on. */
+  listAgents(): BriefAgent[];
   createReservedSchedule(
     id: string,
     requestDigest: string,
@@ -121,6 +132,54 @@ export class ScheduleBotsCoordinator {
     if (!checklist || !this.botAdmission) return null;
     const verdict = await this.botAdmission(agentId).catch(() => "ordinary" as const);
     return verdict === "ordinary" ? null : checklist;
+  }
+
+  /**
+   * A Bot's morning brief also carries what is waiting across the person's Bots, for this run
+   * only. Anything that cannot be read leaves the brief as written.
+   */
+  async withMorningBrief(
+    asWritten: { schedule: StoredSchedule; outsideContent: boolean },
+    now: Date,
+    manual = false,
+  ): Promise<{ schedule: StoredSchedule; outsideContent: boolean; skipped?: string }> {
+    const { schedule } = asWritten;
+    const admit = this.botAdmission;
+    if (!admit || !isChiefRun(schedule) || schedule.target.type !== "agent") return asWritten;
+    const isBot = async (agentId: string) =>
+      (await admit(agentId).catch(() => "ordinary" as const)) !== "ordinary";
+    try {
+      if (!(await isBot(schedule.target.agentId))) return asWritten;
+      // A person pressing Run now is not away.
+      if (!manual && (await this.host.personAway())) return { ...asWritten, skipped: AWAY_OUTPUT };
+      const schedules = await this.host.listSchedules();
+      const scheduled = new Set(
+        schedules.flatMap((entry) => (entry.target.type === "agent" ? [entry.target.agentId] : [])),
+      );
+      const candidates = this.host
+        .listAgents()
+        .filter((agent) => agent.waiting.length || agent.working || scheduled.has(agent.agentId));
+      const agents: BriefAgent[] = [];
+      for (const agent of candidates) {
+        // The brief's own run is not news to itself.
+        if (!(await isBot(agent.agentId))) continue;
+        agents.push(
+          agent.agentId === schedule.target.agentId ? { ...agent, working: false } : agent,
+        );
+      }
+      const brief = withBriefChoices(schedule, schedules);
+      const facts = composeBriefFacts({ brief, schedules, agents, now });
+      return {
+        schedule: { ...schedule, prompt: `${schedule.prompt}\n\n${facts.text}` },
+        outsideContent: asWritten.outsideContent || facts.outsideContent,
+      };
+    } catch (error) {
+      this.host.logger.warn(
+        { err: error, scheduleId: schedule.id },
+        "The morning brief ran without its list of what is waiting",
+      );
+      return asWritten;
+    }
   }
 
   /**

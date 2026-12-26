@@ -51,9 +51,9 @@ test("two independent devices sync sidebar choices, replay offline edits and hon
       const origin = origins.find((item) => item.origin === location.origin);
       for (const item of origin?.localStorage ?? []) localStorage.setItem(item.name, item.value);
     }, seed);
-    await second.route(/:(6767)\b/, (route) => route.abort());
+    await second.route(/:(6767|6777)\b/, (route) => route.abort());
     await second.routeWebSocket(/.*/, (socket) => {
-      if (offline || /:(6767)\b/.test(socket.url())) {
+      if (offline || /:(6767|6777)\b/.test(socket.url())) {
         void socket.close({ code: 1008 });
         return;
       }

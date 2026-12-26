@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync, rmSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,6 +56,7 @@ import {
   type ManagerPeerExecutionReviewDispatch,
   type ManagerPeerExecutionControlPacket,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dispose: Array<() => void> = [];
 afterEach(() => {
@@ -104,14 +105,14 @@ async function fixture(
   policy: "block" | "continue" = "continue",
   extraLocal = false,
 ) {
-  const root = mkdtempSync(path.join(tmpdir(), "amble-peer-execution-"));
+  const root = createTempDirSync("amble-peer-execution-", { cleanup: "manual" });
   dispose.push(() => {
     if (
       path.dirname(path.resolve(root)) !== path.resolve(tmpdir()) ||
       !path.basename(root).startsWith("amble-peer-execution-")
     )
       throw new Error("Invalid fixture root");
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
   const file = path.join(root, "report.csv");
   writeFileSync(file, "year,value\n2025,12\n2026,24\n");

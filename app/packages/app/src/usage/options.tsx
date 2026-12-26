@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { Settings } from "lucide-react-native";
+import Settings from "lucide-react-native/icons/settings";
 import { withUnistyles } from "react-native-unistyles";
 import { useCallback, useMemo } from "react";
 import {

@@ -47,7 +47,6 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/desktop/host")>()),
   isElectronRuntime: () => true,
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) =>

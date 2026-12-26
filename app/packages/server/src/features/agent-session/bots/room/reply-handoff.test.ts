@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { BotDocument } from "@getpaseo/protocol/bots";
 import { coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createChordsBotHardening } from "../agent-tools/hardening.js";
 import { ROOM_MENTION_RATE_MAX, createReplyHandoff } from "./reply-handoff.js";
+import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const label = (dotId: string) => ({
   [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
@@ -82,7 +80,7 @@ function fixture(
   const subscriptions: { callerAgentId: string; childAgentId: string }[] = [];
   const runs = new Map<string, string>();
   const hardening = createChordsBotHardening({
-    paseoHome: mkdtempSync(path.join(tmpdir(), "room-reply-")),
+    paseoHome: createTempDirSync("room-reply-", { cleanup: "manual" }),
     env,
     now: options.now,
     readIsolationPreference: async () => undefined,

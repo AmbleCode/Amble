@@ -50,20 +50,6 @@ export interface WorkerCreateTerminalOptions {
 // worker running untouched. See docs/terminal-worker.md.
 export const TERMINAL_WORKER_PROTOCOL_VERSION = 8;
 
-/**
- * Returns true when a request carries a v7-only command that a draining v6
- * worker does not support and must not receive over its socket.
- */
-export function isUnsupportedForWorkerProtocol(
-  request: { type: TerminalWorkerRequest["type"]; message?: ClientMessage },
-  workerProtocolVersion: number,
-): boolean {
-  if (workerProtocolVersion >= 7) {
-    return false;
-  }
-  return request.type === "send" && request.message?.type === "palette";
-}
-
 // Test-only: the protocol version a worker reports, so tests can stand up older and newer
 // workers from one build.
 export const TERMINAL_WORKER_PROTOCOL_OVERRIDE_ENV = "PASEO_TERMINAL_WORKER_PROTOCOL_OVERRIDE";
@@ -124,6 +110,12 @@ export type TerminalWorkerRequest =
       requestId: string;
       terminalId: string;
       state: TerminalActivityState;
+    }
+  | {
+      type: "setTitle";
+      requestId: string;
+      terminalId: string;
+      title: string;
     }
   | {
       type: "clearAttention";

@@ -22,6 +22,7 @@ import {
   type CheckInDraftError,
   type CheckInFailure,
   type CheckInItem,
+  type CheckInResult,
   type CheckInTrigger,
 } from "./model";
 import { getDeviceCheckInDismissals, useCheckInDismissals } from "./dismissals";
@@ -61,7 +62,7 @@ export interface EventTriggerEditorSlot {
   /** This Bot's event triggers. */
   list: ReactNode;
   /** The create form; `done` closes the picker. */
-  form(done: () => void): ReactNode;
+  form?(done: () => void): ReactNode;
 }
 
 export function CheckInsSection({
@@ -116,6 +117,7 @@ export function CheckInsSection({
           <CheckInCard key={entry.row.id} entry={entry} model={model} busy={busy} />
         ))}
       {eventTriggers?.list}
+      <CheckInHistory model={model} />
       {model.hidden > 0 && (
         <Button size="sm" variant="ghost" style={styles.start} onPress={onManage}>
           {tx(t, "more", { count: model.hidden })}
@@ -166,10 +168,24 @@ function CheckInItemList({ model }: { model: CheckInsModel }) {
 function CheckInItemRow({ item, model }: { item: CheckInItem; model: CheckInsModel }) {
   const { t } = useTranslation();
   const work = useCallback(() => model.workOnIt(item), [model, item]);
-  const hide = useCallback(
-    () => void getDeviceCheckInDismissals().add(itemDismissalKey(item.key)),
-    [item.key],
-  );
+  const hidden = useCheckInDismissals();
+  const liked = hidden.has(usefulKey(item.key));
+  const hide = useCallback(() => {
+    void getDeviceCheckInDismissals().add(itemDismissalKey(item.key));
+    model.answered();
+  }, [item.key, model]);
+  const useful = useCallback(() => {
+    void model.feedback(item, true).then((saved) => {
+      if (saved) void getDeviceCheckInDismissals().add(usefulKey(item.key));
+      return saved;
+    });
+  }, [item, model]);
+  const notUseful = useCallback(() => {
+    void model.feedback(item, false).then((saved) => {
+      if (saved) void getDeviceCheckInDismissals().add(itemDismissalKey(item.key));
+      return saved;
+    });
+  }, [item, model]);
   const note = model.itemNote?.key === item.key ? model.itemNote : null;
   return (
     <View style={styles.entry} testID={`bot-check-in-item-${item.scheduleId}`}>
@@ -180,6 +196,17 @@ function CheckInItemRow({ item, model }: { item: CheckInItem; model: CheckInsMod
       <View style={styles.row}>
         <Button size="sm" variant="outline" onPress={work}>
           {tx(t, "itemWork")}
+        </Button>
+        <Button
+          size="sm"
+          variant={liked ? "secondary" : "ghost"}
+          disabled={model.pending !== null || liked}
+          onPress={useful}
+        >
+          {tx(t, "itemUseful")}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={model.pending !== null} onPress={notUseful}>
+          {tx(t, "itemNotUseful")}
         </Button>
         <Button size="sm" variant="ghost" onPress={hide}>
           {tx(t, "itemHide")}
@@ -198,6 +225,97 @@ function CheckInItemRow({ item, model }: { item: CheckInItem; model: CheckInsMod
       )}
     </View>
   );
+}
+
+const usefulKey = (key: string) => `useful:${key}`.slice(0, 400);
+function resumeLabel(paused: boolean, unanswered: boolean | undefined): string {
+  if (!paused) return "pause";
+  return unanswered ? "turnOn" : "resume";
+}
+
+/** The points every check-in on this chat reads; editable, one a line. */
+function LearnedPoints({ model }: { model: CheckInsModel }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = model.learned.join("\n");
+  const edit = useCallback(() => setDraft(text), [text]);
+  const cancel = useCallback(() => setDraft(null), []);
+  const save = useCallback(() => {
+    if (draft === null) return;
+    void model.saveLearned(draft.split("\n")).then((saved) => {
+      if (saved) setDraft(null);
+      return saved;
+    });
+  }, [draft, model]);
+  return (
+    <View style={styles.entry} testID="bot-check-in-learned">
+      <Text style={styles.subject}>{tx(t, "learnedTitle")}</Text>
+      {draft === null ? (
+        <>
+          <Text selectable style={text ? styles.excerpt : styles.hint}>
+            {text || tx(t, "learnedEmpty")}
+          </Text>
+          <Button size="sm" variant="ghost" style={styles.start} onPress={edit}>
+            {tx(t, "learnedEdit")}
+          </Button>
+        </>
+      ) : (
+        <>
+          <FormTextInput
+            accessibilityLabel={tx(t, "learnedTitle")}
+            initialValue={text}
+            onChangeText={setDraft}
+            size="sm"
+            multiline
+          />
+          <View style={styles.row}>
+            <Button size="sm" disabled={model.pending !== null} onPress={save}>
+              {tx(t, "learnedSave")}
+            </Button>
+            <Button size="sm" variant="ghost" onPress={cancel}>
+              {tx(t, "cancel")}
+            </Button>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+
+/** What was learned and what the last checks found, once the check-ins are read. */
+function CheckInHistory({ model }: { model: CheckInsModel }) {
+  if (model.phase !== "ready" || model.entries.length === 0) return null;
+  return (
+    <>
+      <LearnedPoints model={model} />
+      <RecentChecks entries={model.entries} />
+    </>
+  );
+}
+
+/** The last few checks across this chat's check-ins, newest first. */
+function RecentChecks({ entries }: { entries: CheckInEntry[] }) {
+  const { t } = useTranslation();
+  const rows = entries
+    .flatMap((entry) => (entry.recent ?? []).map((run) => ({ run, row: entry.row })))
+    .sort((a, b) => Date.parse(b.run.at) - Date.parse(a.run.at))
+    .slice(0, 5);
+  if (rows.length === 0) return null;
+  return (
+    <View style={styles.entry} testID="bot-check-in-recent">
+      <Text style={styles.subject}>{tx(t, "recentTitle")}</Text>
+      {rows.map(({ run, row }) => (
+        <Text key={`${row.id}:${run.at}`} style={styles.hint} numberOfLines={2}>
+          {`${timeLabel(run.at) ?? ""} · ${row.subject} · ${recentOutcome(t, run)}`}
+        </Text>
+      ))}
+    </View>
+  );
+}
+function recentOutcome(t: T, run: CheckInResult): string {
+  if (run.status === "running") return tx(t, "recentRunning");
+  if (run.status === "failed") return tx(t, "recentFailed");
+  return run.needs ?? tx(t, "recentNothing");
 }
 
 function CheckInCard({
@@ -254,6 +372,11 @@ function CheckInCard({
         {row.trigger === "schedule" && next ? ` · ${tx(t, "next", { when: next })}` : ""}
       </Text>
       <Text style={styles.hint}>{last}</Text>
+      {entry.unanswered ? (
+        <Text accessibilityRole="alert" style={styles.hint}>
+          {tx(t, "unanswered")}
+        </Text>
+      ) : null}
       {result?.excerpt ? (
         <Text selectable style={styles.excerpt}>
           {result.excerpt}
@@ -276,7 +399,7 @@ function CheckInCard({
           </Button>
           {row.trigger === "schedule" && (
             <Button size="sm" variant="ghost" disabled={busy} onPress={toggle}>
-              {tx(t, row.paused ? "resume" : "pause")}
+              {tx(t, resumeLabel(row.paused, entry.unanswered))}
             </Button>
           )}
           <Button size="sm" variant="ghost" disabled={busy} onPress={ask}>
@@ -299,7 +422,7 @@ function CheckInForm({
   onSave(draft: CheckInDraft): Promise<void>;
   onCancel(): void;
   onOpenTasks(): void;
-  eventForm?: EventTriggerEditorSlot["form"];
+  eventForm?: NonNullable<EventTriggerEditorSlot["form"]>;
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<CheckInDraft>(emptyCheckInDraft);

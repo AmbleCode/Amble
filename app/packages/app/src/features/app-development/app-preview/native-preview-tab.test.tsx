@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PaneProvider, type PaneContextValue } from "@/panels/pane-context";
+import { workspaceRef } from "@/workspace/ref";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { nativePreviewPanelRegistration } from "./native-preview-tab";
 
@@ -83,8 +84,7 @@ let currentState: JsonValue = {};
 
 function paneContext(): PaneContextValue {
   return {
-    serverId: "host-a",
-    workspaceId: "workspace-a",
+    workspace: workspaceRef("host-a", "workspace-a"),
     host: "main",
     tabId: "tab-1",
     target: { kind: "native_preview", previewId: "screen-1" },

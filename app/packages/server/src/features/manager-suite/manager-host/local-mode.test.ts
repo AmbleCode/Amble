@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
@@ -11,9 +9,10 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { proposal } from "../manager/test-fixtures.js";
 import { captureManagerAuthority } from "./authority.js";
 import { createLocalManagerHost, type LocalManagerPorts } from "./local.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("human-approved Manager worker creation uses the approving connection actor (F14b)", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "amble-manager-local-mode-"));
+  const directory = await createTempDir("amble-manager-local-mode-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(directory, "agents"), logger);
   const agents = new AgentManager({ clients: createTestAgentClients(), registry: storage, logger });
@@ -166,6 +165,6 @@ test("human-approved Manager worker creation uses the approving connection actor
     await Promise.all(agents.listAgents().map((agent) => agents.closeAgent(agent.id)));
     await agents.flushForShutdown();
     await storage.flush();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   }
 });

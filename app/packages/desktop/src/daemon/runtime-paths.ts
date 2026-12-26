@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { sourceLoaderExecArgv } from "@getpaseo/server/source-loader";
 import { app } from "electron";
 import {
   appBundleForExecutable,
@@ -61,6 +62,13 @@ export function resolvePackagedBaguetteDir(): string | null {
   return existsSync(path.join(dir, "Baguette")) ? dir : null;
 }
 
+/** The bundled live Simulator video addon; absent when unpackaged and on Intel Macs. */
+export function resolvePackagedServeSimDir(): string | null {
+  if (!app.isPackaged) return null;
+  const dir = path.join(process.resourcesPath, "serve-sim");
+  return existsSync(path.join(dir, "serve-sim-native.node")) ? dir : null;
+}
+
 export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
   if (app.isPackaged) {
     return {
@@ -89,13 +97,11 @@ export function resolveDaemonRunnerEntrypoint(): NodeEntrypointSpec {
     };
   }
 
-  return {
-    entryPath: assertPathExists({
-      label: "Daemon runner source",
-      filePath: path.join(serverPackage.root, "scripts", "supervisor-entrypoint.ts"),
-    }),
-    execArgv: ["--import", "tsx"],
-  };
+  const sourceRunner = assertPathExists({
+    label: "Daemon runner source",
+    filePath: path.join(serverPackage.root, "scripts", "supervisor-entrypoint.ts"),
+  });
+  return { entryPath: sourceRunner, execArgv: sourceLoaderExecArgv(sourceRunner) };
 }
 
 export function resolveNodeExecPath(): string {

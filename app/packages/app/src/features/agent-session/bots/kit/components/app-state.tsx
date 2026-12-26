@@ -1,4 +1,7 @@
-import { Check, Clock, Plug, Plus } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Clock from "lucide-react-native/icons/clock";
+import Plug from "lucide-react-native/icons/plug";
+import Plus from "lucide-react-native/icons/plus";
 import { useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";

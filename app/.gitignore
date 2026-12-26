@@ -1,3 +1,4 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Dependencies
 node_modules/
 
@@ -99,3 +100,5 @@ app.json
 
 # Project-local Serena configuration and memories.
 .serena/
+
+!packages/app/gpui/app.json

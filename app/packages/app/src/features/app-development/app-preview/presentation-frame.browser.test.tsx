@@ -1,5 +1,5 @@
 import { act, createElement, useMemo, useCallback, useState, type ElementType } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -117,7 +117,6 @@ vi.mock("react-i18next", async (importOriginal) => {
     useTranslation: () => ({ t: (key: string) => labels[key] ?? key }),
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme: theme } = await import("@/styles/theme");
   const { useWindowDimensions } = await import("react-native");
@@ -141,7 +140,7 @@ vi.mock("react-native-unistyles", async () => {
 const container = document.createElement("div");
 container.id = "root";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const queryClient = new QueryClient();
 const noop = () => {};
 const sidebarStyle = { width: 280, flexShrink: 0, color: darkTheme.colors.foregroundMuted };

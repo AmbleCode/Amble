@@ -9,7 +9,7 @@ import { createValidatedPersistStorage } from "@/storage/validated-persist-stora
  *
  * App Review 2.5.14 asks for explicit consent and a visible indicator while a
  * screen is being captured. This store records the consent; the indicator renders
- * while a session is open (`REMOTE_APP_LIVE_LABEL`). `serverId` is the host
+ * while a session is open (`remoteDesktopSession.consent.live`). `serverId` is the host
  * identity, so a renamed host keeps its grant.
  */
 const schema = z.object({ acceptedServerIds: z.array(z.string().min(1)).max(256) });

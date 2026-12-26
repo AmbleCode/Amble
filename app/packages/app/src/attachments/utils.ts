@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { generateMessageId } from "@/types/stream";
 import { isAbsolutePath } from "@/utils/path";
 import { isRasterImageMimeType } from "./file-types";
@@ -199,4 +200,13 @@ export function getFileExtensionFromName(fileName: string | null | undefined): s
     return "";
   }
   return fileName.slice(idx);
+}
+
+export function buildDaemonUploadAttachmentId(
+  serverId: string | undefined,
+  uploadId: string,
+): string {
+  const safeServer = (serverId ?? "local").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const safeUpload = uploadId.replace(/[^a-zA-Z0-9_-]/g, "_");
+  return `daemon-upload-${safeServer}-${safeUpload}`;
 }

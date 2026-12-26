@@ -1,5 +1,6 @@
 interface AppCandidate {
-  projectId: string;
+  /** Null for a projectless workspace, which counts as its own app. */
+  projectId: string | null;
   workspaceId: string;
   kind: string;
   title: string;
@@ -34,12 +35,13 @@ export function selectViewerApps(
       .find(Boolean);
     const service = preferred ?? (services.length === 1 ? services[0] : undefined);
     if (!service) continue;
-    const current = apps.get(candidate.projectId);
+    const key = candidate.projectId ?? candidate.workspaceId;
+    const current = apps.get(key);
     if (
       !current ||
       (current.candidate.kind !== "local_checkout" && candidate.kind === "local_checkout")
     ) {
-      apps.set(candidate.projectId, { candidate, scriptName: service.scriptName });
+      apps.set(key, { candidate, scriptName: service.scriptName });
     }
   }
   const result = [...apps.values()].map(({ candidate, scriptName }) => ({

@@ -52,6 +52,8 @@ export interface BotsComputerPolicyRpcPorts {
   diagnose?(refusal: BotsComputerRefusal): void;
   /** ADR-0160: the Owner's saved computer answers, listed and removable here. */
   standing?: Pick<BotsComputerStandingAnswers, "list" | "revoke" | "clearStale">;
+  /** ADR-0444: the kinds set to ask every time, so "What if" says what will happen. */
+  askKinds?(): Promise<readonly string[]>;
   /** Best-effort row for a removal; the answer is already off, so a failure never turns it back on. */
   audit?: BotsRunAuditWriter;
   /** The Bot's display name for the approval summary; never trusted from the request. */
@@ -216,6 +218,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
           url: request.url,
           label: request.label,
           protectedPorts,
+          askKinds: await ports.askKinds?.(),
         }),
       };
     }

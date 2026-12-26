@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type {
   AgentSnapshotPayload,
@@ -12,10 +13,7 @@ import type {
   OwnedAgentSnapshot,
 } from "./daemon-executions.js";
 import { HubExecutionController } from "./execution-controller.js";
-import {
-  ProviderOptionsValidationError,
-  ToolPolicyUnsupportedError,
-} from "../agent/provider-options.js";
+import { ProviderOptionsValidationError } from "../agent/provider-options.js";
 
 interface Deferred<T> {
   promise: Promise<T>;
@@ -201,10 +199,6 @@ describe("HubExecutionController", () => {
           },
         ],
       },
-    },
-    {
-      error: new ToolPolicyUnsupportedError("pi"),
-      expected: { code: "tool_policy_unsupported", provider: "pi" },
     },
   ])("returns structured $expected.code create feedback", async ({ error, expected }) => {
     const messages: SessionOutboundMessage[] = [];

@@ -1,4 +1,5 @@
-import { chmodSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { chmodSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type pino from "pino";
@@ -11,6 +12,7 @@ import {
 import { PRIVATE_FILE_MODE } from "../private-files.js";
 import { createPushNotifications } from "./index.js";
 import { PushTokenStore } from "./token-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const MODE_MASK = 0o777;
 const PERMISSIVE_FILE_MODE = 0o644;
@@ -32,7 +34,7 @@ function modeOf(filePath: string): number {
 
 describe.skipIf(process.platform === "win32")("PushTokenStore file permissions", () => {
   test("persists push tokens with private permissions", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-tokens-"));
+    const home = createTempDirSync("paseo-push-tokens-", { cleanup: "manual" });
     const tokenPath = path.join(home, "push-tokens.json");
     try {
       const pushNotifications = createPushNotifications({
@@ -44,12 +46,12 @@ describe.skipIf(process.platform === "win32")("PushTokenStore file permissions",
 
       expect(modeOf(tokenPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
   test("repairs existing push token file permissions when loading", async () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-tokens-"));
+    const home = createTempDirSync("paseo-push-tokens-", { cleanup: "manual" });
     const tokenPath = path.join(home, "push-tokens.json");
     try {
       writeFileSync(tokenPath, JSON.stringify({ tokens: ["ExponentPushToken[test]"] }));
@@ -66,7 +68,7 @@ describe.skipIf(process.platform === "win32")("PushTokenStore file permissions",
       expect(deliveries).toEqual([["ExponentPushToken[test]"]]);
       expect(modeOf(tokenPath)).toBe(PRIVATE_FILE_MODE);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });
@@ -107,7 +109,7 @@ describe("PushTokenStore persistence", () => {
   });
 
   test("persists preference updates immediately even within the half-lease throttle window and reloads them from disk", () => {
-    const home = mkdtempSync(path.join(tmpdir(), "paseo-push-token-prefs-"));
+    const home = createTempDirSync("paseo-push-token-prefs-", { cleanup: "manual" });
     const tokenPath = path.join(home, "push-tokens.json");
     let now = Date.parse("2026-08-10T00:00:00.000Z");
     const leaseMs = 48 * 60 * 60 * 1000;
@@ -183,7 +185,7 @@ describe("PushTokenStore persistence", () => {
         },
       ]);
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 });

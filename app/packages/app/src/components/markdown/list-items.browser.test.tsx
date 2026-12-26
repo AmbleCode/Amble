@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
@@ -85,4 +86,16 @@ it("keeps a one-paragraph item and its marker on one line", async () => {
   const items = container.querySelectorAll("ol > li");
   expect(Array.from(items, (item) => linesOf(item))).toEqual([["Only line."], ["Another."]]);
   expect(items[0]!.querySelector("p")).toBeNull();
+});
+
+it.each([
+  ["ltr", "normal"],
+  ["rtl", "embed"],
+])("keeps inline code left-to-right in a %s list", (direction, embedding) => {
+  container.dir = direction;
+  render("- `config.json`");
+  const code = container.querySelector("li code")!;
+  const style = getComputedStyle(code);
+  expect(style.direction).toBe("ltr");
+  expect(style.unicodeBidi).toBe(embedding);
 });

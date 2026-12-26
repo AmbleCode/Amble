@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import { isNative } from "@/constants/platform";
-import { Check, CircleAlert, Play, WandSparkles, type LucideIcon } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import Play from "lucide-react-native/icons/play";
+import WandSparkles from "lucide-react-native/icons/wand-sparkles";
+import type { LucideIcon } from "lucide-react-native";
 import { Text, View, type GestureResponderEvent } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
@@ -179,7 +183,7 @@ export function MobileDevelopmentIndicatorNative({
           setStatus("Preparing app preview...");
           const prepared = await prepareProjectPreview({
             client,
-            repoRoot: workspace.projectRootPath,
+            repoRoot: workspace.projectRootPath ?? workspace.workspaceDirectory,
             scripts: workspace.scripts,
             isActive,
             onStatus: setStatus,

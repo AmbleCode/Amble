@@ -1,11 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
+import { removeTempDir } from "../../test-utils/temp-dir.js";
 
 test("an attended MCP caller can discover and supply a cross-provider child mode", async () => {
   const artifacts = path.join(process.cwd(), ".artifacts");
@@ -22,7 +23,9 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
     });
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${parent.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${parent.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx.daemon.mcpAuthorization(parent.id) } } },
       ),
     );
@@ -65,7 +68,7 @@ test("an attended MCP caller can discover and supply a cross-provider child mode
   } finally {
     await mcp.close();
     await ctx.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30_000);
 
@@ -131,11 +134,13 @@ test("constrained callers create Antigravity agents only within their mode ceili
     clients.push(mcp);
     await mcp.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
-    return async (modeId: string, extraArgs: Record<string, unknown> = {}) => {
+    const createAs = async (modeId: string, extraArgs: Record<string, unknown> = {}) => {
       const result = await mcp.callTool({
         name: "create_agent",
         arguments: {
@@ -148,6 +153,16 @@ test("constrained callers create Antigravity agents only within their mode ceili
       });
       return result.isError ? result.content : result.structuredContent;
     };
+    // The wire mode shape carries no permission tier, so the tiers are read from the daemon's
+    // own provider inspection, which is where the mode ceiling is enforced.
+    const inspectModes = async () => {
+      const inspected = await mcp.callTool({
+        name: "inspect_provider",
+        arguments: { provider: "antigravity" },
+      });
+      return (inspected.structuredContent as { modes: unknown[] }).modes;
+    };
+    return Object.assign(createAs, { inspectModes });
   }
 
   const refusal = (modeId: string) => [
@@ -183,6 +198,18 @@ test("constrained callers create Antigravity agents only within their mode ceili
     const { agentId } = planChild as { agentId: string };
     const availableModes = (await ctx.client.fetchAgent(agentId))?.agent.availableModes;
     expect(availableModes).toEqual([
+      expect.objectContaining({ id: "default", icon: "Shield" }),
+      expect.objectContaining({ id: "accept-edits", icon: "ShieldPlus" }),
+      expect.objectContaining({ id: "auto", isUnattended: false, icon: "ShieldAlert" }),
+      expect.objectContaining({ id: "plan", icon: "ShieldEllipsis" }),
+      expect.objectContaining({
+        id: "full-access",
+        colorTier: "dangerous",
+        isUnattended: true,
+        icon: "ShieldOff",
+      }),
+    ]);
+    expect(await alwaysAsk.inspectModes()).toEqual([
       expect.objectContaining({ id: "default", permissionTier: "safe", icon: "Shield" }),
       expect.objectContaining({
         id: "accept-edits",
@@ -221,7 +248,7 @@ test("constrained callers create Antigravity agents only within their mode ceili
   } finally {
     await Promise.all(clients.map((client) => client.close()));
     await ctx.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -257,7 +284,9 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     clients.push(mcp1);
     await mcp1.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx1.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx1.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx1.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
@@ -283,7 +312,9 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     clients.push(mcp2);
     await mcp2.connect(
       new StreamableHTTPClientTransport(
-        new URL(`http://127.0.0.1:${ctx2.daemon.port}/mcp/agents?callerAgentId=${caller.id}`),
+        new URL(
+          `http://127.0.0.1:${ctx2.daemon.port}/_internal/mcp/agents?callerAgentId=${caller.id}`,
+        ),
         { requestInit: { headers: { Authorization: ctx2.daemon.mcpAuthorization(caller.id) } } },
       ),
     );
@@ -334,6 +365,6 @@ test("constrained callers can change the mode of a stored Antigravity descendant
     await Promise.all(clients.map((client) => client.close()));
     await ctx1?.cleanup();
     await ctx2?.cleanup();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);

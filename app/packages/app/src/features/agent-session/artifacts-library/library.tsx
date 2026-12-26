@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { FlatList, Text, View, type LayoutChangeEvent, type ViewToken } from "react-native";
-import { Star, MessageSquare, RefreshCw, SlidersHorizontal } from "lucide-react-native";
+import Star from "lucide-react-native/icons/star";
+import MessageSquare from "lucide-react-native/icons/message-square";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import { ARTIFACT_KINDS } from "@getpaseo/protocol/artifacts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -114,6 +117,7 @@ const PUBLISHED_FILE_NAMES = {
   html: "published.html",
   image: "published.png",
   diagram: "published.mmd",
+  dashboard: "published.csv",
 } as const;
 
 /** A published item. Its content is read only when it opens, so the card shows its type. */
@@ -694,13 +698,15 @@ function LibraryControls({
   );
   const projectOptions = [
     ...new Map(
-      scopeEntries.map((entry) => [
-        artifactScopeKey(entry.serverId, entry.projectId),
-        {
-          value: artifactScopeKey(entry.serverId, entry.projectId),
-          label: `${entry.projectName} · ${entry.serverName}`,
-        },
-      ]),
+      scopeEntries
+        .filter((entry) => entry.projectId)
+        .map((entry) => [
+          artifactScopeKey(entry.serverId, entry.projectId),
+          {
+            value: artifactScopeKey(entry.serverId, entry.projectId),
+            label: `${entry.projectName} · ${entry.serverName}`,
+          },
+        ]),
     ).values(),
   ].sort((a, b) => a.label.localeCompare(b.label));
   const workspaceOptions = [
@@ -715,7 +721,9 @@ function LibraryControls({
           artifactScopeKey(entry.serverId, entry.workspaceId),
           {
             value: artifactScopeKey(entry.serverId, entry.workspaceId),
-            label: `${entry.workspaceName} · ${entry.projectName} · ${entry.serverName}`,
+            label: [entry.workspaceName, entry.projectName, entry.serverName]
+              .filter(Boolean)
+              .join(" · "),
           },
         ]),
     ).values(),

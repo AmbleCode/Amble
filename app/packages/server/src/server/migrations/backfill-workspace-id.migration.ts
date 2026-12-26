@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // COMPAT(workspaceIdBackfill): one-time legacy backfill, delete after 2026-12-16
 // once floor >= the release that always stamps workspaceId at create time.
 //
@@ -65,20 +66,21 @@ function oldestWorkspace(workspaces: PersistedWorkspaceRecord[]): PersistedWorks
 
 export async function backfillWorkspaceIdForLegacyAgents(options: {
   agentStorage: AgentStorage;
-  workspaceRegistry: WorkspaceRegistry;
+  workspaceRegistry: Pick<WorkspaceRegistry, "listAll">;
   logger: Logger;
 }): Promise<number> {
+  // One-time migration updates archived agents as well as active agents.
+  const unownedRecords = (await options.agentStorage.listAll()).filter(
+    (record) => !record.workspaceId,
+  );
+  if (unownedRecords.length === 0) {
+    return 0;
+  }
   // One-time migration resolves ownership against archived workspace history.
   const workspaceRecords = await options.workspaceRegistry.listAll();
-  // One-time migration updates archived agents as well as active agents.
-  const records = await options.agentStorage.listAll();
   let migrated = 0;
 
-  for (const record of records) {
-    if (record.workspaceId) {
-      continue;
-    }
-
+  for (const record of unownedRecords) {
     const workspaceId = resolveLegacyWorkspaceOwner(record.cwd, workspaceRecords, {
       includeArchived: record.archivedAt != null,
     });

@@ -83,33 +83,6 @@ vi.mock("react-native-svg", async () => {
     Circle: host("circle"),
   };
 });
-vi.mock("lucide-react-native", async (original) => {
-  const stub = await original<Record<string, unknown>>();
-  const names = {
-    Camera: "camera",
-    Keyboard: "keyboard",
-    Maximize: "maximize",
-    Minimize: "minimize",
-    RotateCwSquare: "rotate-cw-square",
-    RefreshCw: "refresh-cw",
-    Square: "square",
-    SlidersHorizontal: "sliders-horizontal",
-    WandSparkles: "wand-sparkles",
-    MoreHorizontal: "ellipsis",
-    FlaskConical: "flask-conical",
-    X: "x",
-    ChevronDown: "chevron-down",
-  };
-  const icons = await Promise.all(
-    Object.entries(names).map(async ([name, file]) => {
-      const icon = await vi.importActual<{ default: React.ElementType }>(
-        `lucide-react-native/icons/${file}`,
-      );
-      return [name, icon.default];
-    }),
-  );
-  return { ...stub, ...Object.fromEntries(icons) };
-});
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme: mockDarkTheme, lightTheme: mockLightTheme } = await import("@/styles/theme");
   const current = () => {

@@ -76,6 +76,7 @@ export function pairCommand(): Command {
     .option("--relay", "Enable relay without prompting")
     .option("--full-host", "Approve all projects, agents, terminals, files and host settings")
     .option("--device-name <name>", "Name of the approved owner device")
+    .allowExcessArguments(false)
     .action(
       withGlobalOptions((options: PairOptions, _command: Command) => runPairCommand(options)),
     );

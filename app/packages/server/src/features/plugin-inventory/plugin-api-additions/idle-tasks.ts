@@ -70,8 +70,11 @@ export class IdleTaskScheduler {
   private timer: ReturnType<typeof setInterval> | null = null;
   private stopped = false;
   private readonly now: () => number;
+  private readonly options: IdleTaskSchedulerOptions;
 
-  constructor(private readonly options: IdleTaskSchedulerOptions) {
+  // No parameter property: the plugin process loads this file with Node's type stripping.
+  constructor(options: IdleTaskSchedulerOptions) {
+    this.options = options;
     this.now = options.now ?? Date.now;
   }
 

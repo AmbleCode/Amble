@@ -2,7 +2,8 @@
  * @vitest-environment jsdom
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import React, { useCallback } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as Clipboard from "expo-clipboard";

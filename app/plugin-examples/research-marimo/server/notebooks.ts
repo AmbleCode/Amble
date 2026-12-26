@@ -251,6 +251,7 @@ export function registerNotebooks(
     }),
   );
   const removeArchive = server.on("workspace.archived", async ({ workspace }) => {
+    if (!workspace.projectId) return;
     const scope = { projectId: workspace.projectId, workspaceId: workspace.id };
     await exclusive(scope, async () => {
       await sessions.get(key(scope))?.process.stop();

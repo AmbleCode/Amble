@@ -41,6 +41,13 @@ import {
 import { createComparisonPorts } from "./runtime";
 import { ComparisonDiff } from "./diff";
 
+function hasProject(
+  projectId: string | null | undefined,
+  projects: Map<string, unknown> | undefined,
+) {
+  return Boolean(projectId && projects?.has(projectId));
+}
+
 export function ComparisonScreen({
   serverId,
   workspaceId,
@@ -56,7 +63,7 @@ export function ComparisonScreen({
   const workspace = session?.workspaces.get(workspaceId);
   const comparisonTarget = useMemo(
     () =>
-      workspace
+      workspace?.projectId
         ? {
             workspace,
             scope: {
@@ -72,7 +79,7 @@ export function ComparisonScreen({
   const allowed = comparisonAccess({
     connected: runtime?.connectionStatus === "online" && !runtime.authFailureReason,
     workspacePresent: Boolean(workspace && !workspace.archivingAt),
-    projectPresent: Boolean(workspace && session?.projects.has(workspace.projectId)),
+    projectPresent: hasProject(workspace?.projectId, session?.projects),
     permissions: session?.serverInfo?.permissions,
     features: session?.serverInfo?.features,
   });
@@ -496,11 +503,13 @@ function ComparisonRunView({
   );
   const changes = useCallback(() => {
     if (!run.cwd || !runReadable) return;
+    const workspaceKey = buildWorkspaceTabPersistenceKey({
+      serverId: scope.serverId,
+      workspaceId: run.workspaceId,
+    });
+    if (!workspaceKey) return;
     openWorkspaceChanges({
-      workspaceKey: buildWorkspaceTabPersistenceKey({
-        serverId: scope.serverId,
-        workspaceId: run.workspaceId,
-      }),
+      workspaceKey,
       isCompact: compact,
       preferences: settings.openInSidePane,
     });

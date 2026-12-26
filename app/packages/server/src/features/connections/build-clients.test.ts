@@ -1,17 +1,17 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { readBuildClients } from "./build-clients.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const scripts = fileURLToPath(new URL("../../../scripts/", import.meta.url));
 
 /** A throwaway copy of the scripts, so nothing is written into the real `dist`. */
 function sandbox() {
-  const root = mkdtempSync(join(tmpdir(), "amble-build-clients-"));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const root = createTempDirSync("amble-build-clients-", { cleanup: "manual" });
+  onTestFinished(() => removeTempDirSync(root));
   mkdirSync(join(root, "scripts"));
   const file = join(root, "dist/server/features/connections/build-client-values.js");
   mkdirSync(join(root, "dist/server/features/connections"), { recursive: true });

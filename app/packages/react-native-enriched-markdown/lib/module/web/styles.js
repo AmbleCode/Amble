@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 const normalizeFontFamily = value => value || undefined;
@@ -280,8 +281,7 @@ function codeStyle(style) {
     border: `1px solid ${code.borderColor}`,
     borderRadius: 3,
     padding: '1px 4px',
-    direction: 'ltr',
-    unicodeBidi: 'embed'
+    direction: 'ltr'
   };
 }
 function linkStyle(style) {

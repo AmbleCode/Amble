@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { FileBotsUsageHoldStore } from "./usage-hold-store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const HOLD = {
   agentId: "11111111-1111-4111-8111-111111111111",
@@ -17,10 +17,10 @@ let home: string;
 const file = () => path.join(home, "bots-usage-holds.json");
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "amble-bots-usage-hold-"));
+  home = createTempDirSync("amble-bots-usage-hold-", { cleanup: "manual" });
 });
 afterEach(() => {
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 test("holds are written and read back", () => {

@@ -133,3 +133,23 @@ test("an idle streamed engine stops after the last view is released, not while o
     vi.useRealTimers();
   }
 });
+
+test("the engine can only be held while idle, and cannot start while held", async () => {
+  const stop = vi.fn().mockResolvedValue(undefined);
+  startIdeEngine.mockResolvedValue({ origin, token: "token", stop });
+  const runtime = new IdeViewRuntime("/ide-data", IDE_VIEW_PARTITION, async () => {});
+  const folder = process.platform === "win32" ? "C:\\work" : "/work";
+
+  const release = runtime.holdIdle()!;
+  await expect(runtime.open("/node", folder)).rejects.toThrow("TOOL_RUNTIME_SETUP");
+  release();
+
+  const opening = runtime.open("/node", folder);
+  expect(runtime.holdIdle()).toBeNull();
+  await opening;
+  expect(runtime.holdIdle()).toBeNull();
+  expect(stop).not.toHaveBeenCalled();
+
+  await runtime.stop();
+  expect(runtime.holdIdle()).not.toBeNull();
+});

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "product": "code-safety",
+  "version": "0.1.0",
+  "archive": "code-safety-0.1.0.zip",
+  "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
+  "observedAt": "2026-12-22T03:46:42.056Z",
+  "cliVersion": "0.19.0-beta.1",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "daemon": "isolated test home, loopback, relay off",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <test>\\install-code-safety\\code-safety --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"code-safety\",\n  \"path\": \"<test>\\\\install-code-safety\\\\code-safety\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"name\": \"Code Safety Warnings\",\n  \"description\": \"Warns an agent when it writes risky code, so it can fix it in the same reply.\",\n  \"icon\": \"data:image/png;base64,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\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<test>\\\\install-code-safety\\\\code-safety\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"code-safety\",\n    \"path\": \"<test>\\\\install-code-safety\\\\code-safety\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"name\": \"Code Safety Warnings\",\n    \"description\": \"Warns an agent when it writes risky code, so it can fix it in the same reply.\",\n    \"icon\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAIm0lEQVR42u1da2xURRS+CQoI/hL8IWpIlPSx3ZbHUth7d8uFAu3emT4xCwaNEUNCagJYBaJBRJ4BIo0goA1WBUVt5VGrCD9MREnUBEFMfESRloeCpS3vH+Cfcc5eFhfYbXfbe3fvnTmTfMm23e7e+c43c86dc+6MoljcdF2/KzdIxntU4wWPSrbmqcY3/HUrx3mPRv7N0whDdAfjeoQrzpnJHdkKXAKnwK3ixObxhPt7/bTaoxm7+UVfRiPahktcDLtyVaMKOM+44UcFQ/fzC1rJVduJxkn7TNHJB9yKLL1saPpHvK7fyy9gDZ+erqIhMouIDVSyuqBg6uC0GD8y/ajkFJLvMKjGyVyNVNpm+OG6PpBPORuQbIfPCJqx3ecrG2Sp8fPHhR7ivv4oEuwaHMnWKoZZYvw8LfQon/L/RFJdFySeyNdKs/tkfK9alsONfw7JdKs7IO05QSOrV8Yf6acP8g9pQyJdL4LTeUUlD6ce8KHPF8kdHB4RCg1Iwe8b9UiacNiUnN/nS7pIlqAIhMq7NT7cP6LfF3uxqNsVQ1jeRaJEXzo2VsY1fk5h1RC+pnwFSRI/dxA3gcT/sAoJksYVLLsjn48pXakE0HFLPUFegExDYmRbIKIV/88AUMmDpMi2ONR0s4YPSo2QEOnuBi6Ew+F+Sk4g5EdC5IRXM8YqUHEqW8fHFxO2eC5hh96l7KcPKFuzkLDAFCkTRbUggLdl6Gx+gLBZTxLWtI6yjs8ou7z/VnTupWzfRsrmzSasIChNHFCv8MWfgyJ3sjhkjvDfP77T6Ilw/BPKNi+hrLSMij4DHFBEXPsfM4FERvKXWyi7tC95w8cDuAlwF2MnUhEDwVYQQJcoHZr2GGENyyn7a0/fjB4PZz+lEfcBbsQbEGdBCBJA193cCXWyGdAd3ma90RPh5x2mW5lQ4nYBkGuKmwO6PXWUnd+bPsPfjovcvYCbAXczssidInCVAIxyEgnO2nZmzuiJAG5n+yrKqqpRAJZi3CTCFtRQSwK6dAECx2W1NOKeUAB9COhgRLW3EFcYPR46PqcRN+XkwNFRAphYSiLB1a8futfoiXCsyXRfUwgK4BaM5sHTnKfNkXLhCyqc4RMFjuDWxugSC6C80lxtO7VbfKMnwplmM3AEdyedAGQ1eiKgAFAAKAAUAAoABYACsB+Q939qppnhA8Br+B0KQAIBrFuUmGz4GwpAYAHAKO/pujI1E6AA0gCY6nu6LngPCkBQASRT1QPvQQEIKgARrg0FgAJAAaAAUAAoABQACgAFgAJAAaAAUAAoABQACgAFgAJAAaAAUAAoABQACgAFgAJAAaAAUAAoABQACsCxAsjExg5OFQBwIZ0AzjajAGKfEZROAK07UQCx29JJJ4DfPkIBRPHLDgkF8F0DCiCKbxskFMDu9QQFcAO7XpNQAFteQQFEsellCQWwZB66gCiAC+kE8MTjOANEMXOGhAKADZLSvSlU4cTk9iVM96ZRPl3SXcLSub+vUx8O/eE9Ku82cbBDluyPh29bJbEAnn2GSL9BRM0siTeKBN8H26nKukUM9D2T/t8RO4Xu3yTvhlH736C4VezCGnkFAH2XXgBwvs/fzVTKbWKl3is4Fu+skG8WgLONcLfwmI2j3XIYhBWAvkKfUQAxaHk9PeTDAZEw+qaHzbsQALyG33WmqUytuQ7PC4g7C1zcZ3/lTXdn+lRPI5H32D36K6spCiBujUCdvSM/mQOdQAR2zgTQRzwxJAGKDcLOtWQ+6LIrKIUzi/HImB6wdpE95IfDyV/DjLA91wDnIeGhUT0ADmA8+j7JyC6hdu4W+uN26sjDJR15bFxFlfU5glQEYHVNAMQUEFvgsXEpYOl8cVzA0vl4cGTG1wYyFQRCH/Dk0D6UjX3fkN5pGN7Ttde6I2RTcT0ogDjQ+RHtxxqtWwjqTgRWLgTB50wK4dnBlgWFpy06YBJGN0zx4OejBSEzppvTvlUjH64VrjkPTw+3DrCKd2qP8xM9kNrO5EmgwgoAQCsJa9vpXOPDMbhOWucXTgAAUpGZJ4t7AlyTUe4uLl0pAIA2hbCv651jfHi6NzjVfTy6VgDRUrLGtZmvJIJrgGtxK4+uFUAUC2qobRnEnkq6l9VS5nb+XC+AaDEJJFvSZXz4LqeUdKEAYrKIkG61s5gDdvPavISy0UVicHZDAMZ1UToTXTSyY/sZ+Ey3LO4kDZVcgxmgS6hOcXgDhM2bTdgfjdYs6S6eS1h+QDDjRwRgdIAA2oTrWMyzh3UvUfZPL4JE+B/430w/u2cnPKrRqvBp4KCoHYxCnWwK4UwSTyC1t5gl4kUlYnMSEYBGDigelWwVvaNR+IsJW/8ijbtJJfwO/gbvkYUPHv+9pXg043l5OmxiFI/ia+eYwSIAXo8qkouDCPyh55TcIBkvXccREeQHqU/Rdf0u/sMlJEQu8ADwQjgc7qdA4z/sQlKkE0CjEm1eP61GUiRDIFR+UwAeT7g/jwg7kRhZRj855/P57lZiG78bWIHkSALVeFW5veUUVg3hi0JXkCDhR//VLL1sqBKvcQGsRpKEx3IlUfP5ygaJnBvAqd84WVAwdbDSXcvVSCWSJSa8KqFKMo37iTeRMOFG/0Yl2TZc1wfyfzqCxAkT+B0aEQoNUFJp2VrFMIwHxMj55xSVPqD0puVrpdk8Z9yORLo239+eEzSylL40njF6hH/YMSTUdWiDAaxY0Ux3YBxGUt3j83s97SdqEETw5eINSLDjq3zqUw74UmmQReJfcgKJdl6wl/R9fl8brBjyL1yJuQNH3N9fhuVdvz98j5LuFkkg8S+H+nI0RvpTupDV8/hL7lMy3aCewKPRCu4amqDUCA1k2zR/Hip5wA3fkc93SoM6szw1VMjvQWshIIHac37Rx80nkMR6DM2mIA446gLOOL4CDqF616sZY2/W8FnY/gMq6SjKLpa/iwAAAABJRU5ErkJggg==\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<test>\\\\install-code-safety\\\\code-safety\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs code-safety",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:46:43.054Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:46:47.094Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload code-safety",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                       REVISION          DIRECTORY                                                                                    ERROR                                   \ncode-safety           running     yes       <test>\\install-code-safety\\code-safety  -                 <test>\\install-code-safety\\code-safety                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable code-safety",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                       REVISION          DIRECTORY                                                                                    ERROR                                   \ncode-safety           disabled    no        <test>\\install-code-safety\\code-safety  -                 <test>\\install-code-safety\\code-safety                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable code-safety",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                       REVISION          DIRECTORY                                                                                    ERROR                                   \ncode-safety           running     yes       <test>\\install-code-safety\\code-safety  -                 <test>\\install-code-safety\\code-safety                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove code-safety",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                       REVISION          DIRECTORY                                                                                    ERROR                                   \ncode-safety           disabled    no        <test>\\install-code-safety\\code-safety  -                 <test>\\install-code-safety\\code-safety                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

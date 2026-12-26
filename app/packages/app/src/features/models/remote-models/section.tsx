@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
-import { AlertTriangle, Check, X } from "lucide-react-native";
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
+import Check from "lucide-react-native/icons/check";
+import X from "lucide-react-native/icons/x";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";

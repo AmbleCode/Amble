@@ -1,6 +1,5 @@
-import os from "node:os";
 import path from "node:path";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
@@ -19,6 +18,7 @@ import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
 } from "./workspace-registry.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const NOW = new Date("2026-11-07T12:00:00.000Z");
 const OLD = "2026-09-01T00:00:00.000Z";
@@ -35,7 +35,7 @@ describe("archiveStaleDuplicateWorkspaces", () => {
   const logger = createTestLogger();
 
   beforeEach(async () => {
-    tmpDir = mkdtempSync(path.join(os.tmpdir(), "workspace-dedupe-"));
+    tmpDir = createTempDirSync("workspace-dedupe-", { cleanup: "manual" });
     cwd = path.join(tmpDir, "project");
     mkdirSync(cwd, { recursive: true });
     paseoHome = path.join(tmpDir, ".paseo");
@@ -65,7 +65,7 @@ describe("archiveStaleDuplicateWorkspaces", () => {
 
   afterEach(() => {
     delete process.env[WORKSPACE_DEDUPE_DISABLE_ENV];
-    rmSync(tmpDir, { recursive: true, force: true });
+    removeTempDirSync(tmpDir);
   });
 
   async function addWorkspace(

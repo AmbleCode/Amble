@@ -14,6 +14,7 @@ import {
 } from "@/desktop/host";
 import {
   ensureResidentBrowserWebview as ensureResidentBrowserWebviewDefault,
+  waitForGuestViewport,
   removeResidentBrowserWebview,
   resizeResidentBrowserWebview,
 } from "@/desktop/browser/resident-webviews";
@@ -327,7 +328,9 @@ async function handleBrowserAutomationRequest(params: {
       type: "browser.automation.execute.response",
       payload:
         (await resizeRealProfileTab(request, getHost()?.invoke)) ??
-        (await resizeBrowserTabForRequest({ request, serverId, browserHost })),
+        (await resizeBrowserTabForRequest({ request, serverId, browserHost }).catch((error) =>
+          normalizeThrownBridgeError(request.requestId, error),
+        )),
     });
     return;
   }
@@ -495,6 +498,14 @@ async function resizeBrowserTabForRequest(params: {
   // A size-only resize ends device emulation so the page does not keep a phone identity.
   if (wasEmulating) {
     await applyDeviceEmulation(browserHost, browserId, null, dimensions.width, dimensions.height);
+  }
+
+  if (!(await waitForGuestViewport(browserId, dimensions))) {
+    return browserAutomationFailure({
+      requestId: request.requestId,
+      code: "browser_timeout",
+      message: "The browser page did not reach the requested viewport size.",
+    });
   }
 
   return {

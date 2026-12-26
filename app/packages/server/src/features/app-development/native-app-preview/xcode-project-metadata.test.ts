@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, vi } from "vitest";
 import { createSystemIosSelectionGateway } from "./ios-filesystem.js";
 import { inspectXcodeSchemePlatform, readXcodeProjectMetadata } from "./xcode-project-metadata.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const targetId = "A".repeat(24);
 const scheme = {
@@ -78,13 +78,13 @@ test("keeps prototype keys inert", () => {
 });
 
 test("classifies through the real explorer gateway within its read ceiling", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-watch-meta-"));
+  const root = await createTempDir("amble-watch-meta-", { cleanup: "manual" });
   try {
     await mkdir(path.join(root, "App.xcodeproj"), { recursive: true });
     await writeFile(path.join(root, "App.xcodeproj", "project.pbxproj"), project("watchos"));
     const systemGateway = createSystemIosSelectionGateway(() => true);
     expect(await inspectXcodeSchemePlatform(systemGateway, root, scheme)).toBe("watchos");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });

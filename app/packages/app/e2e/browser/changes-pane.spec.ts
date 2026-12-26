@@ -1,16 +1,23 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Locator, type Page } from "@playwright/test";
 import { buildHostWorkspaceRoute, buildSettingsSectionRoute } from "../../src/utils/host-routes";
 import { test, expect } from "../support/fixtures";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
+import {
+  createWsFrameAssembler,
+  parseWsJsonFrame,
+  sendWsFrames,
+} from "../support/helpers/ws-frames";
 import { getServerId } from "../support/helpers/server-id";
 import { connectSeedClient } from "../support/helpers/seed-client";
-import { createTempGitRepo } from "../support/helpers/workspace";
+import { createTempGitRepo, resolveTempRoot } from "../support/helpers/workspace";
+import { openFileExplorer, openFileFromExplorer } from "../support/helpers/file-explorer";
 import {
+  createAgentTabFromMenu,
   openChangesPanel,
   openChangesTreePanel,
   waitForWorkspaceTabsVisible,
@@ -23,6 +30,8 @@ interface DirtyWorkspace {
 }
 
 interface WorkspaceFixtureOptions {
+  workspaceSubdirectory?: string;
+  openViaSymlink?: boolean;
   includeDeletedFile?: boolean;
   includeNestedFolders?: boolean;
   includeRenamedFile?: boolean;
@@ -30,6 +39,7 @@ interface WorkspaceFixtureOptions {
   // zz-untracked.txt cannot stand in for it: "src" < "zz", so that file lands
   // last whether paths are compared whole or segment by segment.
   includeRootFileSortingFirst?: boolean;
+  includeOutsideNestedFile?: boolean;
   includeUntrackedFile?: boolean;
 }
 
@@ -63,27 +73,25 @@ async function failNextDiscardRequest(page: Page): Promise<void> {
   await page.routeWebSocket(daemonWsRoutePattern(), (browserSocket) => {
     const serverSocket = browserSocket.connectToServer();
     browserSocket.onMessage((message) => {
-      if (typeof message === "string") {
-        const envelope = JSON.parse(message) as {
-          message?: { type?: string; cwd?: string; requestId?: string };
-        };
-        if (envelope.message?.type === "checkout.discard_changes.request") {
-          browserSocket.send(
-            JSON.stringify({
-              type: "session",
-              message: {
-                type: "checkout.discard_changes.response",
-                payload: {
-                  cwd: envelope.message.cwd,
-                  success: false,
-                  error: { code: "UNKNOWN", message: "Injected revert failure" },
-                  requestId: envelope.message.requestId,
-                },
+      const envelope = parseWsJsonFrame<{
+        message?: { type?: string; cwd?: string; requestId?: string };
+      }>(message);
+      if (envelope?.message?.type === "checkout.discard_changes.request") {
+        browserSocket.send(
+          JSON.stringify({
+            type: "session",
+            message: {
+              type: "checkout.discard_changes.response",
+              payload: {
+                cwd: envelope.message.cwd,
+                success: false,
+                error: { code: "UNKNOWN", message: "Injected revert failure" },
+                requestId: envelope.message.requestId,
               },
-            }),
-          );
-          return;
-        }
+            },
+          }),
+        );
+        return;
       }
       serverSocket.send(message);
     });
@@ -365,14 +373,14 @@ async function holdDiffCompletion(page: Page) {
   await page.routeWebSocket(daemonWsRoutePattern(), (browserSocket) => {
     connections++;
     const serverSocket = browserSocket.connectToServer();
+    const assembleServer = createWsFrameAssembler();
     browserSocket.onMessage((message) => serverSocket.send(message));
-    serverSocket.onMessage((message) => {
-      if (
-        typeof message !== "string" &&
-        message[0] >= DiffOpcode.Begin &&
-        message[0] <= DiffOpcode.End
-      ) {
-        const frame = decodeDiffFrame(message);
+    serverSocket.onMessage((raw) => {
+      const assembled = assembleServer(raw);
+      if (!assembled) return;
+      const binary = assembled.binary;
+      if (binary && binary[0] >= DiffOpcode.Begin && binary[0] <= DiffOpcode.End) {
+        const frame = decodeDiffFrame(binary);
         if (frame.opcode === DiffOpcode.Begin) bodyCounts.set(frame.slot, 0);
         else if (frame.opcode === DiffOpcode.Bodies)
           bodyCounts.set(frame.slot, (bodyCounts.get(frame.slot) ?? 0) + frame.files.length);
@@ -381,11 +389,11 @@ async function holdDiffCompletion(page: Page) {
           changedBodies.push(bodyCounts.get(frame.slot) ?? 0);
         }
       }
-      if (holding && typeof message !== "string" && message[0] === DiffOpcode.End) {
-        completions.push(() => browserSocket.send(message));
+      if (holding && binary && binary[0] === DiffOpcode.End) {
+        completions.push(() => sendWsFrames(browserSocket, assembled.frames));
         return;
       }
-      browserSocket.send(message);
+      sendWsFrames(browserSocket, assembled.frames);
     });
   });
   return {
@@ -569,13 +577,13 @@ test("Changes selects exact local and remote bases and retains the selection aft
   const picker = tree.getByTestId("workspace-base-branch-trigger");
   await expect(picker).toBeVisible();
   await picker.click();
-  await expect(page.getByRole("button", { name: "release", exact: true })).toBeVisible();
+  await expect(page.getByRole("option", { name: "release", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("base-picker.png") });
-  await page.getByRole("button", { name: "release", exact: true }).click();
+  await page.getByRole("option", { name: "release", exact: true }).click();
   await expect(picker).toContainText("release");
   await expect(tree.getByText("No changes to display", { exact: true })).toBeVisible();
   await picker.click();
-  await page.getByRole("button", { name: "upstream/release", exact: true }).click();
+  await page.getByRole("option", { name: "upstream/release", exact: true }).click();
   await expect(picker).toContainText("upstream/release");
   await expect(tree.getByText("committed-only.ts", { exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("base-selected.png") });
@@ -638,7 +646,7 @@ test("Changes shows a failed base selection and lets the user retry", async ({ p
     .filter({ visible: true })
     .first();
   await picker.click();
-  const option = page.getByRole("button", { name: "release", exact: true });
+  const option = page.getByRole("option", { name: "release", exact: true });
   await expect(option).toBeVisible();
   execFileSync("git", ["branch", "-D", "release"], { cwd: workspace.repoPath });
   await option.click();
@@ -659,23 +667,19 @@ test("Changes shows the base as text on a host without the base-branch capabilit
   await page.routeWebSocket(daemonWsRoutePattern(), (browser) => {
     const server = browser.connectToServer();
     browser.onMessage((frame) => {
-      if (typeof frame === "string") {
-        const envelope = JSON.parse(frame) as { message?: { type?: string } };
-        if (envelope.message?.type === "workspace.base_branch.set.request") baseRequests += 1;
-      }
+      const envelope = parseWsJsonFrame<{ message?: { type?: string } }>(frame);
+      if (envelope?.message?.type === "workspace.base_branch.set.request") baseRequests += 1;
       server.send(frame);
     });
     server.onMessage((frame) => {
-      if (typeof frame === "string") {
-        const envelope = JSON.parse(frame) as {
-          message?: { payload?: { status?: string; features?: Record<string, unknown> } };
-        };
-        const payload = envelope.message?.payload;
-        if (payload?.status === "server_info" && payload.features) {
-          delete payload.features.workspaceBaseBranch;
-          browser.send(JSON.stringify(envelope));
-          return;
-        }
+      const envelope = parseWsJsonFrame<{
+        message?: { payload?: { status?: string; features?: Record<string, unknown> } };
+      }>(frame);
+      const payload = envelope?.message?.payload;
+      if (payload?.status === "server_info" && payload.features) {
+        delete payload.features.workspaceBaseBranch;
+        browser.send(JSON.stringify(envelope));
+        return;
       }
       browser.send(frame);
     });
@@ -774,13 +778,16 @@ async function useLegacyDiffHost(page: Page): Promise<void> {
     const serverSocket = browserSocket.connectToServer();
     browserSocket.onMessage((message) => serverSocket.send(message));
     serverSocket.onMessage((message) => {
-      if (typeof message === "string") {
-        const envelope = JSON.parse(message);
-        if (envelope.message?.payload?.status === "server_info") {
-          delete envelope.message.payload.features.diffSubscription;
-          browserSocket.send(JSON.stringify(envelope));
-          return;
-        }
+      const envelope = parseWsJsonFrame<{
+        message?: { payload?: { status?: string; features?: Record<string, unknown> } };
+      }>(message);
+      if (
+        envelope?.message?.payload?.status === "server_info" &&
+        envelope.message.payload.features
+      ) {
+        delete envelope.message.payload.features.diffSubscription;
+        browserSocket.send(JSON.stringify(envelope));
+        return;
       }
       browserSocket.send(message);
     });
@@ -835,6 +842,277 @@ test("changes file actions open below the right-click without a reserved kebab",
   await expect(page.getByTestId("workspace-file-pane")).toBeVisible();
   await expect(page.getByTestId("workspace-tab-file_src/use-mounted-tab-set.ts")).toBeVisible();
 });
+
+for (const {
+  workspaceSubdirectory,
+  filePath,
+  content,
+  visibleContent,
+  expectedRelativeCopyPath,
+  expectedChatTarget,
+} of [
+  {
+    workspaceSubdirectory: ".",
+    filePath: "src/use-mounted-tab-set.ts",
+    content: AFTER,
+    visibleContent: "interface DeriveRenderMountedTabIdsInput",
+    expectedRelativeCopyPath: "src/use-mounted-tab-set.ts",
+    expectedChatTarget: "src/use-mounted-tab-set.ts",
+  },
+  {
+    workspaceSubdirectory: "src",
+    filePath: "src/use-mounted-tab-set.ts",
+    content: AFTER,
+    visibleContent: "interface DeriveRenderMountedTabIdsInput",
+    expectedRelativeCopyPath: "use-mounted-tab-set.ts",
+    expectedChatTarget: "use-mounted-tab-set.ts",
+  },
+  {
+    workspaceSubdirectory: "src",
+    filePath: "a-root-note.txt",
+    content: "root note\n",
+    visibleContent: "root note",
+    expectedRelativeCopyPath: "a-root-note.txt",
+    expectedChatTarget: null,
+  },
+  {
+    workspaceSubdirectory: "src",
+    filePath: "packages/other/outside.ts",
+    content: "export const outside = true;\n",
+    visibleContent: "outside",
+    expectedRelativeCopyPath: "packages/other/outside.ts",
+    expectedChatTarget: null,
+  },
+]) {
+  test(`changes file actions resolve ${filePath} from project ${workspaceSubdirectory}`, async ({
+    page,
+    context,
+  }, testInfo) => {
+    const workspace = await createWorkspaceWithMountedTabDiff({
+      workspaceSubdirectory,
+      includeRootFileSortingFirst: filePath === "a-root-note.txt",
+      includeOutsideNestedFile: filePath === "packages/other/outside.ts",
+    });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openWorkspaceChanges(page, workspace);
+    const header = changedFileToggle(page, filePath);
+
+    await header.click({ button: "right" });
+    await testInfo.attach("changes-file-menu", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+    await test.step("Duplicate creates a copy next to the source", async () => {
+      const file = path.parse(filePath);
+      const copyPath = path.join(workspace.repoPath, file.dir, `${file.name} copy${file.ext}`);
+      await page.getByRole("menuitem", { name: "Duplicate", exact: true }).click();
+      await expect
+        .poll(() => readFileIfPresent(copyPath), { message: `Expected duplicate at ${copyPath}` })
+        .toBe(content);
+    });
+
+    await expectCopiedMenuTarget(page, header, "Copy relative path", expectedRelativeCopyPath);
+    await expectCopiedMenuTarget(
+      page,
+      header,
+      "Copy path",
+      path.join(workspace.repoPath, filePath),
+    );
+    await expectChangedFileDownload(page, header, path.basename(filePath), content);
+
+    await openChangedFile(page, filePath, visibleContent);
+    await testInfo.attach("opened-changed-file", {
+      body: await page.screenshot(),
+      contentType: "image/png",
+    });
+
+    await addTreeFileToChat(
+      page,
+      path.basename(filePath),
+      expectedChatTarget ?? path.join(workspace.repoPath, filePath),
+    );
+  });
+}
+
+test("changes folder actions and drag-to-chat resolve without doubling prefix in a subfolder project", async ({
+  page,
+  context,
+}) => {
+  const workspace = await createWorkspaceWithMountedTabDiff({
+    workspaceSubdirectory: "src",
+    includeNestedFolders: true,
+  });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.id));
+  await waitForWorkspaceTabsVisible(page);
+  await createAgentTabFromMenu(page);
+  await openChangesTreePanel(page);
+
+  const tree = changesTree(page);
+  const folderToggle = tree.getByTestId("diff-folder-src/zz-folder-toggle");
+  await expectCopiedMenuTarget(page, folderToggle, "Copy relative path", "zz-folder");
+  await expectCopiedMenuTarget(
+    page,
+    folderToggle,
+    "Copy path",
+    path.join(workspace.repoPath, "src/zz-folder"),
+  );
+
+  await chooseChangesMenuAction(page, folderToggle, "Duplicate");
+  await expect
+    .poll(() =>
+      readFileIfPresent(path.join(workspace.repoPath, "src/zz-folder copy/nested/changed.ts")),
+    )
+    .toBe("export const nested = 2;\n");
+
+  const fileDragSource = tree
+    .getByTestId(/^diff-tree-file-\d+$/)
+    .filter({ hasText: "use-mounted-tab-set.ts" })
+    .locator('[draggable="true"]')
+    .first();
+  const composerDropTarget = page
+    .locator("textarea[data-composer-input]")
+    .filter({ visible: true })
+    .first();
+  await fileDragSource.dragTo(composerDropTarget);
+  const attachment = page.getByTestId("composer-workspace-file-attachment-pill");
+  await expect(attachment).toContainText("use-mounted-tab-set.ts");
+  await expect(attachment).not.toContainText("src/use-mounted-tab-set.ts");
+});
+
+test("Changes and Files reuse a retained file tab in a subfolder project", async ({ page }) => {
+  const workspace = await createWorkspaceWithMountedTabDiff({ workspaceSubdirectory: "src" });
+  await openWorkspaceChanges(page, workspace);
+  await openChangedFile(page, "src/use-mounted-tab-set.ts");
+  await editAndSaveChangedFile(page, workspace);
+  await openChangesPanel(page);
+  await openFileExplorer(page);
+  await openFileFromExplorer(page, "use-mounted-tab-set.ts");
+
+  await expect(page.getByTestId(/^workspace-tab-file_/).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByTestId("workspace-tab-file_use-mounted-tab-set.ts")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(visibleFileEditor(page)).toContainText("// retained file tab");
+});
+
+test("Changes and Files reuse one file tab when a repository root is opened through a symlink", async ({
+  page,
+  context,
+}) => {
+  const workspace = await createWorkspaceWithMountedTabDiff({ openViaSymlink: true });
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await navigateToWorkspaceChanges(page, workspace);
+
+  await openFileExplorer(page);
+  await openFileFromExplorer(page, "src");
+  await openFileFromExplorer(page, "use-mounted-tab-set.ts");
+  await expect(visibleFileEditor(page)).toContainText("interface DeriveRenderMountedTabIdsInput");
+
+  await openChangesPanel(page);
+  const header = changedFileToggle(page, "src/use-mounted-tab-set.ts");
+  await expectCopiedMenuTarget(page, header, "Copy relative path", "src/use-mounted-tab-set.ts");
+  await expectCopiedMenuTarget(
+    page,
+    header,
+    "Copy path",
+    path.join(workspace.repoPath, "src/use-mounted-tab-set.ts"),
+  );
+  await openChangedFile(page, "src/use-mounted-tab-set.ts");
+
+  await expect(page.getByTestId(/^workspace-tab-file_/).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByTestId("workspace-tab-file_src/use-mounted-tab-set.ts")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  await addTreeFileToChat(page, "use-mounted-tab-set.ts", "src/use-mounted-tab-set.ts");
+});
+
+function changedFileToggle(page: Page, filePath: string): Locator {
+  const panel = page.getByTestId("working-diff-panel").filter({ visible: true });
+  return diffHeaderForPath(panel, filePath).getByTestId(/^diff-file-\d+-toggle$/);
+}
+
+async function chooseChangesMenuAction(
+  page: Page,
+  target: Locator,
+  actionName: string,
+): Promise<void> {
+  await target.click({ button: "right" });
+  await page.getByRole("menuitem", { name: actionName, exact: true }).click();
+}
+
+async function expectCopiedMenuTarget(
+  page: Page,
+  target: Locator,
+  actionName: string,
+  expectedText: string,
+): Promise<void> {
+  await chooseChangesMenuAction(page, target, actionName);
+  await expectClipboardText(page, expectedText);
+}
+
+async function expectChangedFileDownload(
+  page: Page,
+  target: Locator,
+  fileName: string,
+  expectedContent: string,
+): Promise<void> {
+  await target.click({ button: "right" });
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Download", exact: true }).click();
+  const download = await downloaded;
+  expect(download.suggestedFilename()).toBe(fileName);
+  expect(await readFile((await download.path())!, "utf8")).toBe(expectedContent);
+}
+
+async function addTreeFileToChat(
+  page: Page,
+  fileName: string,
+  expectedTarget: string,
+): Promise<void> {
+  await createAgentTabFromMenu(page);
+  await expect(
+    page.locator("textarea[data-composer-input]").filter({ visible: true }),
+  ).toBeVisible();
+  await openChangesTreePanel(page);
+  const treeHeader = changesTree(page)
+    .getByTestId(/^diff-tree-file-\d+$/)
+    .filter({ hasText: fileName })
+    .getByTestId(/^diff-tree-file-\d+-toggle$/)
+    .first();
+  await chooseChangesMenuAction(page, treeHeader, "Add to chat");
+  const attachment = page.getByTestId("composer-workspace-file-attachment-pill");
+  await expect(attachment).toContainText(fileName);
+  await attachment.click();
+  await expect(page.getByTestId("attachment-list")).toContainText(expectedTarget);
+  await page.keyboard.press("Escape");
+}
+
+async function openChangedFile(
+  page: Page,
+  filePath: string,
+  expectedText = "interface DeriveRenderMountedTabIdsInput",
+): Promise<void> {
+  await chooseChangesMenuAction(page, changedFileToggle(page, filePath), "Open file");
+  await expect(visibleFileEditor(page)).toContainText(expectedText);
+}
+
+function visibleFileEditor(page: Page): Locator {
+  return page.getByTestId("workspace-file-pane").filter({ visible: true }).locator(".cm-content");
+}
+
+async function editAndSaveChangedFile(page: Page, workspace: DirtyWorkspace): Promise<void> {
+  const content = `${AFTER}\n// retained file tab\n`;
+  await visibleFileEditor(page).fill(content);
+  await expect(visibleFileEditor(page)).toContainText("// retained file tab");
+  await expect
+    .poll(() => readFile(path.join(workspace.repoPath, "src/use-mounted-tab-set.ts"), "utf8"))
+    .toBe(content);
+}
 
 test("canvas file headers select without toggling for context menu and long press", async ({
   page,
@@ -2242,6 +2520,13 @@ async function createWorkspaceWithMountedTabDiff(
   if (options.includeRootFileSortingFirst) {
     await writeFile(path.join(repo.path, "a-root-note.txt"), "root note\n");
   }
+  if (options.includeOutsideNestedFile) {
+    await mkdir(path.join(repo.path, "packages/other"), { recursive: true });
+    await writeFile(
+      path.join(repo.path, "packages/other/outside.ts"),
+      "export const outside = true;\n",
+    );
+  }
   if (options.includeDeletedFile) {
     await unlink(path.join(repo.path, "src/zz-deleted.ts"));
   }
@@ -2257,8 +2542,20 @@ async function createWorkspaceWithMountedTabDiff(
       "export const nested = 2;\n",
     );
   }
+  let workspaceDir = path.join(repo.path, options.workspaceSubdirectory ?? ".");
+  if (options.openViaSymlink) {
+    const symlinkParent = await mkdtemp(path.join(await resolveTempRoot(), "changes-symlink-"));
+    const symlinkPath = path.join(symlinkParent, "linked-workspace");
+    await symlink(workspaceDir, symlinkPath);
+    workspaceDir = symlinkPath;
+    cleanupTasks.push({
+      run: async () => {
+        await rm(symlinkParent, { recursive: true, force: true }).catch(() => undefined);
+      },
+    });
+  }
   const createdWorkspace = await client.createWorkspace({
-    source: { kind: "directory", path: repo.path },
+    source: { kind: "directory", path: workspaceDir },
   });
   if (!createdWorkspace.workspace) {
     throw new Error(createdWorkspace.error ?? `Failed to create workspace ${repo.path}`);
@@ -2340,7 +2637,7 @@ async function chooseBase(page: Page, picker: Locator, label: string): Promise<v
   await picker.click();
   await page
     .getByTestId("combobox-desktop-container")
-    .getByRole("button", { name: label, exact: true })
+    .getByRole("option", { name: label, exact: true })
     .click();
 }
 

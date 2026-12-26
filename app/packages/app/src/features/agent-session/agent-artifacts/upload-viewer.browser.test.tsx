@@ -35,6 +35,7 @@ import {
   normalizeWorkspaceTabTarget,
   buildDeterministicWorkspaceTabId,
 } from "@/workspace-tabs/identity";
+import { workspaceRef } from "@/workspace/ref";
 
 const fixture = vi.hoisted(() => ({
   token: vi.fn(),
@@ -336,8 +337,7 @@ function ArtifactTabs({
   }, []);
   const context = useMemo<PaneContextValue>(
     () => ({
-      serverId: "server",
-      workspaceId: "workspace",
+      workspace: workspaceRef("server", "workspace"),
       host: "main",
       tabId: target ? buildDeterministicWorkspaceTabId(target) : "agent",
       target: target ?? { kind: "agent", agentId: "agent" },

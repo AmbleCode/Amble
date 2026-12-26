@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { SwitcherWorkspaceCandidate } from "./candidates";
 import {
@@ -51,10 +52,7 @@ function item(id: string): SwitcherWorkspaceCandidate {
     workspaceKey: `host-a:${id}`,
     name: `Workspace ${id}`,
     title: `Workspace ${id}`,
-    projectViewKey: "proj-1",
-    projectName: "paseo",
-    projectId: "proj-1",
-    repoRoot: "/repo",
+    project: { viewKey: "proj-1", name: "paseo", id: "proj-1", repoRoot: "/repo" },
     currentBranch: `feat/${id}`,
     prHint: null,
     changeRequestNumber: null,

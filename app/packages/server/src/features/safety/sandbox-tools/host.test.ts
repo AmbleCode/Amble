@@ -1,11 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { SANDBOX_TOOLS_FILE, SandboxToolsConfigSchema } from "./config.js";
 import { createSandboxToolsHost } from "./host.js";
 import type { SandboxManager } from "./manager.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const session = { agentId: "a", sessionId: "a", isMain: true, workspaceDir: "/w" };
 
@@ -54,7 +54,7 @@ describe("sandbox tools host", () => {
     ["invalid", (file: string) => writeFileSync(file, '{"enabled":true,"mode":"sometimes"}')],
     ["unreadable", (file: string) => mkdirSync(file)],
   ])("refuses every sandboxed tool when the settings file is %s", async (_name, damage) => {
-    const home = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-host-"));
+    const home = createTempDirSync("amble-sandbox-host-", { cleanup: "manual" });
     try {
       damage(path.join(home, SANDBOX_TOOLS_FILE));
       const ensure = vi.fn();
@@ -84,17 +84,17 @@ describe("sandbox tools host", () => {
       }
       expect(ensure).not.toHaveBeenCalled();
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 
   it("stays off when there is no settings file", () => {
-    const home = mkdtempSync(path.join(os.tmpdir(), "amble-sandbox-host-"));
+    const home = createTempDirSync("amble-sandbox-host-", { cleanup: "manual" });
     try {
       const host = createSandboxToolsHost({ home, manager: {} as SandboxManager });
       expect(host.forSession(session)).toBeNull();
     } finally {
-      rmSync(home, { recursive: true, force: true });
+      removeTempDirSync(home);
     }
   });
 

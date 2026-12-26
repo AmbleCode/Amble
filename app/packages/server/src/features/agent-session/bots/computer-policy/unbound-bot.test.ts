@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBotsComputerHost, createRecordedBotLookup } from "../computer-actions-host/index.js";
@@ -7,6 +5,7 @@ import { BotsPagesService } from "../pages/index.js";
 import { BotsRuntimeService } from "../runtime/index.js";
 import { createBotsComputerPolicyRpc } from "./rpc.js";
 import { FileComputerPolicyStore } from "./store.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const target = { serverId: "host", agentId: "nahida", dotId: "bot", workspaceId: "workspace" };
 const owner = {
@@ -17,13 +16,12 @@ const owner = {
 };
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 
 /** A computer as in the 0.2.2 report: an enrolled Bot chat and no Pages store at all. */
 async function computer() {
-  const directory = await mkdtemp(path.join(tmpdir(), "computer-rules-"));
+  const directory = await createTempDir("computer-rules-", { cleanup: "manual" });
   directories.push(directory);
   let runtimeState: unknown = null;
   let fence: unknown = null;

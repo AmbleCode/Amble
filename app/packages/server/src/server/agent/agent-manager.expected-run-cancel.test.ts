@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -14,6 +12,7 @@ import type {
   AgentStreamEvent,
   AgentPromptInput,
 } from "./agent-sdk-types.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function gate() {
   let resolve!: () => void;
@@ -40,7 +39,7 @@ interface Internals {
 }
 
 async function fixture(holdStart = false) {
-  const directory = await mkdtemp(join(tmpdir(), "amble-expected-run-cancel-"));
+  const directory = await createTempDir("amble-expected-run-cancel-", { cleanup: "manual" });
   const logger = createTestLogger();
   const storage = new AgentStorage(join(directory, "agents"), logger);
   const listeners = new Set<(event: AgentStreamEvent) => void>();
@@ -142,7 +141,7 @@ async function fixture(holdStart = false) {
     await manager.flushForShutdown();
     unsubscribe();
     await storage.flush();
-    await rm(directory, { recursive: true, force: true });
+    await removeTempDir(directory);
   });
   return {
     manager,

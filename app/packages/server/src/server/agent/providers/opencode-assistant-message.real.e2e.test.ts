@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterAll, beforeAll, beforeEach, describe, test, expect } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import { OpenCodeServerManager } from "./opencode/server-manager.js";
@@ -11,6 +9,7 @@ import {
   createRealProviderClient,
   getRealProviderConfig,
 } from "../../daemon-e2e/real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const OPENCODE_REAL_TEST_MODEL = getRealProviderConfig("opencode").model;
 
@@ -33,7 +32,7 @@ describe("OpenCode assistant message", () => {
   });
 
   test("assistant_message appears in live stream", async () => {
-    const cwd = mkdtempSync(path.join(tmpdir(), "opencode-msg-"));
+    const cwd = createTempDirSync("opencode-msg-", { cleanup: "manual" });
     const client = createRealProviderClient("opencode", logger);
 
     try {
@@ -50,12 +49,12 @@ describe("OpenCode assistant message", () => {
       expect(assistantItems.length).toBeGreaterThan(0);
       expect(result.finalText.length).toBeGreaterThan(0);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 60_000);
 
   test("streamHistory returns assistant_message after a completed turn", async () => {
-    const cwd = mkdtempSync(path.join(tmpdir(), "opencode-history-"));
+    const cwd = createTempDirSync("opencode-history-", { cleanup: "manual" });
     const client = createRealProviderClient("opencode", logger);
 
     try {
@@ -79,7 +78,7 @@ describe("OpenCode assistant message", () => {
       );
       expect(historyAssistant.length).toBeGreaterThan(0);
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 60_000);
 });

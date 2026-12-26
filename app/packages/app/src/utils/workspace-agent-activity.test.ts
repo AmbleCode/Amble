@@ -16,6 +16,7 @@ function agent(input: {
   archivedAt?: string | null;
   parentAgentId?: string | null;
   background?: boolean;
+  waitingOn?: number;
 }): Agent {
   return {
     serverId: "host-a",
@@ -64,6 +65,7 @@ function agent(input: {
     archivedAt: input.archivedAt ? new Date(input.archivedAt) : null,
     parentAgentId: input.parentAgentId ?? null,
     background: input.background ?? false,
+    waitingOn: input.waitingOn,
     labels: {},
   };
 }

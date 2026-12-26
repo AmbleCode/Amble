@@ -1,6 +1,7 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop -- Test-only host and callback seams. */
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { HostApp } from "@getpaseo/protocol/host-apps";
@@ -41,7 +42,8 @@ const fixture = vi.hoisted(() => ({
   patchConfig: vi.fn(async () => {}),
   streamApps: [] as unknown[],
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));
@@ -81,7 +83,6 @@ vi.mock("@/components/adaptive-modal-sheet-layout", async (original) => ({
   ...(await original<typeof import("@/components/adaptive-modal-sheet-layout")>()),
   presentsAsCompactSheet: () => false,
 }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet } = await import("react-native");
   const { darkTheme } = await import("@/styles/theme");
@@ -119,7 +120,7 @@ beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
   document.body.style.background = "#101213";
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -209,7 +210,9 @@ for (const width of [390, 1280]) {
     expect(fixture.patchConfig).not.toHaveBeenCalled();
     await page.getByTestId("stream-app-project-game").click();
     await page.getByTestId("stream-app-project-tools").click();
-    expect(document.querySelector('[data-testid="stream-app-project-game"] svg')).not.toBeNull();
+    expect(
+      document.querySelector('[data-testid="stream-app-project-game"] [data-icon="Check"]'),
+    ).not.toBeNull();
     await page.getByRole("button", { name: "All projects", exact: true }).click();
     await page.getByRole("button", { name: "Selected projects", exact: true }).click();
     await expect

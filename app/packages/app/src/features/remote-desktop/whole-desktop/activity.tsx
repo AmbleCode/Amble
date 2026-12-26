@@ -3,6 +3,7 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useRemoteViewingStatus } from "@/features/remote-desktop/remote-app/viewing-store";
+import { i18n } from "@/i18n/i18next";
 
 /** The host keeps the existing persistent remote-viewing callout for desktop sessions too. */
 export function DesktopActivityReporter() {
@@ -21,7 +22,11 @@ export function DesktopActivityReporter() {
         if (disposed) return;
         const store = useRemoteViewingStatus.getState();
         if ((status.activeSessions ?? 0) > 0)
-          store.start({ serverId: key, label: "this desktop", role: "host" });
+          store.start({
+            serverId: key,
+            label: i18n.t("remoteDesktopSession.session.thisDesktop"),
+            role: "host",
+          });
         else store.stop(key);
       } catch {
         /* Retain the last indication until the connection owner reports disconnect. */

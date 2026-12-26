@@ -21,10 +21,10 @@ custom command has no automatic update action. An explicit `start` with `update:
 rechecks eligibility and prepares the bundled version. For a system CLI this installs
 a separate Amble-managed copy and selects it for new sessions; it does not overwrite
 the system binary or stop running sessions. A Amble-managed override may be replaced.
-The Claude Code recipe is pinned to 2.1.326, the version the pinned Claude Agent SDK
-bundles and the oldest that can take MCP servers from the host
-(`CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION`). `recipes.test.ts` fails when the pin
-falls below that minimum. It also retains native Mods and Opus 5.5 support. The Claude model
+The Claude Code recipe is pinned to 2.1.354, the version the pinned Claude Agent SDK
+bundles and the oldest that runs Opus 5.6 and Sonnet 5.6. `recipes.test.ts` fails when
+the pin falls below the oldest version that can take MCP servers from the host
+(`CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION`, 2.1.326). It also retains native Mods and Opus 5.5 support. The Claude model
 manifest gates Opus 5.5 by the selected host's CLI version. Updating a CLI alone
 does not add a model to an older Amble host's catalog; the host build must include
 that manifest entry.
@@ -33,7 +33,8 @@ The sidebar keeps update progress and the verified result visible. Its UI retent
 map and source validation limits are in the
 [progress record](../../../../../../docs/implementation/cli-update-progress-20261018.md).
 
-Overview also offers **Automatically update provider CLIs**, an owner-only boolean
+Each computer's **Settings > AI & agents > Providers** page offers **Automatically update
+provider CLIs** (its only place in the app; Overview no longer shows it), an owner-only boolean
 saved as `daemon.autoUpdateProviderClis`, defaulting to true (owner decision 2026-11-16; an
 explicit false is kept). It is a host preference in `daemon-config-store.ts`, so it is
 reported, patched and reloaded there. Its optional mutable
@@ -64,6 +65,9 @@ It uses two paths, chosen per installation:
   the pinned recipe queue with download verification and rollback. The pin only moves
   forward. OpenCode v1 (managed or system) stays on its fixed legacy recipe and never moves to
   v2 automatically.
+
+So the setting keeps Amble's own copies at the build's pin. Moving them to the provider's newest
+release is approved (ADR-0446 decision 3, 2026-12-22) and not built yet.
 
 Missing, disabled and custom installations are left out. An available update waits while the
 CLI has a loaded session, including one of a custom provider that extends it, and is listed as

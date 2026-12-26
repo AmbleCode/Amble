@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type { BrowserToolsExecuteInput } from "../../../server/browser-tools/broker.js";
@@ -7,12 +6,13 @@ import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/
 import { canonicalOrigin } from "./origin.js";
 import { SiteLogins, type SiteLoginEvent } from "./service.js";
 import { createSiteLoginStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const SECRET = "hunter2-very-secret";
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 const FORM = '- textbox "Email or username" [ref=@e1]\n- textbox "Password" [ref=@e2]';
@@ -25,7 +25,7 @@ function harness(
     now?: () => number;
   } = {},
 ) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-site-logins-"));
+  const home = createTempDirSync("amble-site-logins-", { cleanup: "manual" });
   dirs.push(home);
   const calls: BrowserToolsExecuteInput[] = [];
   const events: SiteLoginEvent[] = [];

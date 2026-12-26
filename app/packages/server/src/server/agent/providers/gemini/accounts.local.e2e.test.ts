@@ -1,19 +1,19 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mkdtemp, mkdir, realpath, rm } from "node:fs/promises";
+import { mkdir, realpath } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { geminiHomeKey, transferGeminiHistory } from "./accounts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 // Explicit pinned native reader/writer qualification. No authentication or inference.
 const core = process.env.LYRE_GEMINI_FIXTURE_CORE;
 test.skipIf(!core)(
   "Gemini's native reader/writer retains context after account transfer and reopen",
   async () => {
-    const root = await realpath(await mkdtemp(path.join(tmpdir(), "amble-gemini-native-")));
+    const root = await realpath(await createTempDir("amble-gemini-native-", { cleanup: "manual" }));
     try {
       const cwd = path.join(root, "project"),
         source = path.join(root, "source"),
@@ -92,7 +92,7 @@ test.skipIf(!core)(
         "Continue with the next task.",
       );
     } finally {
-      await rm(root, { recursive: true, force: true });
+      await removeTempDir(root);
     }
   },
   90_000,

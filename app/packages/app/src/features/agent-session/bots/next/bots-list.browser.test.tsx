@@ -4,7 +4,7 @@
 // project open in a modal, and nothing is made until Create.
 import React, { act, useSyncExternalStore, type ComponentProps } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -204,7 +204,7 @@ async function mount(
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const frame = {
     hostId: "host",
@@ -624,8 +624,12 @@ describe("New bot and New project in the new layout", () => {
     await openNewBot();
     await page.getByTestId("bot-template-browse").click();
     await expect.element(page.getByTestId("bot-template-list")).toBeVisible();
-    await expect.element(page.getByRole("radio", { name: /Plan My Day/ })).toBeVisible();
+    await page.getByTestId("bot-template-search").fill("plan");
+    await expect.element(page.getByTestId("bot-template-deep-research")).not.toBeInTheDocument();
     await page.getByTestId("bot-template-plan-my-day").click();
+    await expect.element(page.getByTestId("bot-template-details")).toBeVisible();
+    await expect.element(page.getByText("Plan my day.", { exact: true })).toBeVisible();
+    await page.getByTestId("bot-template-use").click();
     await expect
       .element(page.getByTestId("bot-template-selected"))
       .toHaveTextContent("Plan My Day");
@@ -654,6 +658,7 @@ describe("New bot and New project in the new layout", () => {
     await openNewBot();
     await page.getByTestId("bot-template-browse").click();
     await page.getByTestId("bot-template-deep-research").click();
+    await page.getByTestId("bot-template-use").click();
     await page.getByPlaceholder("Research").fill("My researcher");
     await page.getByTestId("bot-template-change").click();
     await page.getByTestId("bot-template-blank").click();

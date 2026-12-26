@@ -1,7 +1,9 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
-import { Archive, Bell, Settings } from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import Bell from "lucide-react-native/icons/bell";
+import Settings from "lucide-react-native/icons/settings";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";

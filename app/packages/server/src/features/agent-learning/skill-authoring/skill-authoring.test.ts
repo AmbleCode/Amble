@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -23,6 +22,7 @@ import {
 } from "./index.js";
 import { sha256 } from "./contracts.js";
 import { admitted } from "../../../server/orchestration-skills/setup-import-validation.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const skill = (name: string, body = "Do the thing carefully.") =>
   `---\nname: ${name}\ndescription: Helps with ${name}\n---\n${body}\n`;
@@ -542,11 +542,11 @@ describe("diff and folder creation", () => {
 
   let dir: string | undefined;
   afterEach(async () => {
-    if (dir) await rm(dir, { recursive: true, force: true });
+    if (dir) await removeTempDir(dir);
     dir = undefined;
   });
   it("creates exclusively and reports an existing skill", async () => {
-    dir = await mkdtemp(path.join(os.tmpdir(), "skill-authoring-"));
+    dir = await createTempDir("skill-authoring-", { cleanup: "manual" });
     const root = path.join(dir, "skills");
     expect(
       await createSkillFolder(root, "fresh", skill("fresh"), [

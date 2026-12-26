@@ -1,10 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createChannelAgentService } from "./service.js";
 import type { ChannelDelivery, ChannelExecution, ChannelTransportFactory } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /** Standing intents: the reminder block is placed before the reply, never blocks it. */
 const config: ChannelAgentConnectionConfig = {
@@ -59,7 +57,7 @@ async function open() {
   await service.configure(config, management);
 }
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-channel-intents-"));
+  directory = createTempDirSync("amble-channel-intents-", { cleanup: "manual" });
   order.length = 0;
   end.mockClear();
   beginTurn.mockReset();
@@ -75,7 +73,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 
 describe("standing intents before a chat reply", () => {

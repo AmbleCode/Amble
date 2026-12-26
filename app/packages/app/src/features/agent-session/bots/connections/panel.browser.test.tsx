@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -197,7 +197,7 @@ test.each([false, true])(
     const ports = panelPortsWithSources(f.request, confirm, sourcesSupported);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(<BotsConnectionsPanel {...f} onClose={closePanel} ports={ports} />),
@@ -271,7 +271,7 @@ test("Responsibilities opens the in-panel conversation and ignores retained hidd
   const ports = panelPorts(f.request, async () => true);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = (active: boolean) =>
     act(async () =>
       root.render(
@@ -449,7 +449,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
   let data = f.data;
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const onClose = vi.fn();
   let ports = panelPorts(
     f.request,
@@ -619,7 +619,7 @@ test("requires both inherited and explicit activity and rejects a confirmation f
   );
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const ports = panelPorts(f.request, confirm);
   const render = () =>
     root.render(
@@ -673,7 +673,7 @@ test("retains independent Enabled and Ask first decisions using real switches", 
   const container = document.createElement("div");
   container.style.padding = "12px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const ports = panelPorts(f.request, confirm);
   try {
     await act(async () =>
@@ -719,7 +719,7 @@ test("reports unsupported native sessions explicitly and cannot enable or discov
   const manageTools = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const ports = panelPorts(f.request, confirm, supported, { manageTools });
   try {
     await act(async () =>
@@ -799,7 +799,7 @@ test("a fresh revoked conversation can review metadata and clear its exact grant
   const confirm = vi.fn(async () => true);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const ports = panelPorts(request, confirm);
   try {
     await act(async () =>
@@ -959,7 +959,7 @@ test.each([
     container.style.minHeight = "100vh";
     container.style.padding = "12px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const ports = panelPorts(request, confirm, supported, { continueConversation });
     try {
       await act(async () =>

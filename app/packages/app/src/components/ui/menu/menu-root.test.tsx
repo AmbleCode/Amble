@@ -3,7 +3,8 @@
  * @vitest-environment jsdom
  */
 import React, { createRef, useEffect, useImperativeHandle, useState } from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/render-with-registries";
 import { Platform, Text, type View } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MenuRoot, MenuTrigger } from "./menu-root";

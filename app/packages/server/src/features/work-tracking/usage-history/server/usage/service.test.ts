@@ -1,5 +1,4 @@
 import * as NodeFS from "node:fs/promises";
-import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import { zstdCompressSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -13,6 +12,7 @@ import {
 } from "./antigravity.fixtures.js";
 import type { FetchApi } from "./cursor.js";
 import { createUsageService as createService } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../../../test-utils/temp-dir.js";
 
 const started: { flush(): Promise<void> }[] = [];
 const createUsageService: typeof createService = (options) => {
@@ -26,7 +26,7 @@ let root: string;
 let home: string;
 let dataDir: string;
 beforeEach(async () => {
-  root = await NodeFS.mkdtemp(NodePath.join(NodeOS.tmpdir(), "usage-service-"));
+  root = await createTempDir("usage-service-", { cleanup: "manual" });
   home = NodePath.join(root, "home");
   dataDir = NodePath.join(root, "data");
   await NodeFS.mkdir(home, { recursive: true });
@@ -34,7 +34,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await flushAll();
   started.length = 0;
-  await NodeFS.rm(root, { recursive: true, force: true });
+  await removeTempDir(root);
 });
 
 const rates = {
@@ -502,7 +502,7 @@ describe("usage service", () => {
     });
 
     // Delete the worktree and restart the service: cached cwd + project memory must survive.
-    await NodeFS.rm(worktreeB, { recursive: true, force: true });
+    await removeTempDir(worktreeB);
     const second = await service().readSummary(input, paseo);
     expect(second.buckets.every((bucket) => bucket.project !== null)).toBe(true);
     expect(Object.keys(second.projects ?? {}).sort()).toEqual([

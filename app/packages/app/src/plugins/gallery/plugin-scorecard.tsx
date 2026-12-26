@@ -1,4 +1,9 @@
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Info } from "lucide-react-native";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AlertTriangle from "lucide-react-native/icons/triangle-alert";
+import CheckCircle2 from "lucide-react-native/icons/circle-check";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Info from "lucide-react-native/icons/info";
 import type { TFunction } from "i18next";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";

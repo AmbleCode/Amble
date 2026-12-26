@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import {
   buildWorkspaceScriptPayloads,
@@ -13,18 +12,18 @@ import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
 import { buildServiceTunnelExposureId } from "./tunnels/index.js";
 import type { ScriptHealthState } from "./script-health-monitor.js";
 import { TunnelManager, type RegisteredTunnelProvider } from "./tunnels/index.js";
-import { ScriptRouteStore } from "./script-proxy.js";
+import { ScriptRouteStore } from "./service-proxy.js";
 import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
-import { readPaseoConfig } from "../utils/worktree.js";
-import { readPaseoConfigForEdit, writePaseoConfigForEdit } from "../utils/paseo-config-file.js";
+import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import { createTestLogger } from "../test-utils/test-logger.js";
+import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
 
 function createWorkspaceRepo(options?: {
   branchName?: string;
   paseoConfig?: Record<string, unknown>;
 }): { tempDir: string; repoDir: string; cleanup: () => void } {
-  const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-")));
+  const tempDir = realpathSync(createTempDirSync("script-projection-", { cleanup: "manual" }));
   const repoDir = path.join(tempDir, "repo");
   mkdirSync(repoDir, { recursive: true });
   execFileSync("git", ["init", "-b", options?.branchName ?? "main"], {
@@ -50,13 +49,13 @@ function createWorkspaceRepo(options?: {
     tempDir,
     repoDir,
     cleanup: () => {
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     },
   };
 }
 
 async function loadConfig(repoRoot: string): Promise<PaseoConfig | null> {
-  const result = await readPaseoConfig(repoRoot);
+  const result = await createTestProjectConfigStore().read(repoRoot);
   return result.ok ? result.config : null;
 }
 
@@ -291,7 +290,7 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("overlays runtime, route, and health state for running services", async () => {
+  it("overlays runtime port, health, and active tunnel state onto running services", async () => {
     const workspaceId = "workspace-running-service";
     const workspace = createWorkspaceRepo({
       paseoConfig: {
@@ -534,7 +533,7 @@ describe("script-status-projection", () => {
     }
   });
 
-  it("readPaseoConfig fails with configPath and error when paseo.json is malformed", async () => {
+  it("ProjectConfigStore.read fails with configPath and error when paseo.json is malformed", async () => {
     const workspace = createWorkspaceRepo();
     const configPath = path.join(workspace.repoDir, "paseo.json");
     writeFileSync(
@@ -543,7 +542,7 @@ describe("script-status-projection", () => {
     );
 
     try {
-      const result = await readPaseoConfig(workspace.repoDir);
+      const result = await createTestProjectConfigStore().read(workspace.repoDir);
       expect(result.ok).toBe(false);
       if (result.ok) throw new Error("unreachable");
       expect(result.configPath).toBe(configPath);
@@ -554,7 +553,9 @@ describe("script-status-projection", () => {
   });
 
   it("keeps every workspace's scripts when a listing's paseo.json checks do not finish in time", async () => {
-    const tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "script-projection-many-")));
+    const tempDir = realpathSync(
+      createTempDirSync("script-projection-many-", { cleanup: "manual" }),
+    );
     const workspaces = Array.from({ length: 300 }, (_, index) => {
       const directory = path.join(tempDir, `workspace-${index}`);
       mkdirSync(directory);
@@ -565,22 +566,36 @@ describe("script-status-projection", () => {
       return directory;
     });
     const logger = createTestLogger();
+    const projectConfigStore = createTestProjectConfigStore();
     try {
       await Promise.all(
-        workspaces.map((directory) => readPaseoConfigForProjection(directory, logger)),
+        workspaces.map((directory) =>
+          readPaseoConfigForProjection({
+            workspaceDirectory: directory,
+            logger,
+            projectConfigStore,
+          }),
+        ),
       );
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       const listing = Promise.all(
-        workspaces.map((directory) => readPaseoConfigForProjection(directory, logger)),
+        workspaces.map((directory) =>
+          readPaseoConfigForProjection({
+            workspaceDirectory: directory,
+            logger,
+            projectConfigStore,
+          }),
+        ),
       );
       vi.advanceTimersByTime(5_000);
       const configs = await listing;
 
       expect(configs.filter((config) => config?.scripts?.api === undefined)).toEqual([]);
     } finally {
+      projectConfigStore.dispose();
       vi.useRealTimers();
-      rmSync(tempDir, { recursive: true, force: true });
+      removeTempDirSync(tempDir);
     }
   });
 
@@ -589,10 +604,11 @@ describe("script-status-projection", () => {
       paseoConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
     });
     const logger = createTestLogger();
+    const projectConfigStore = createTestProjectConfigStore();
     try {
-      const current = await readPaseoConfigForEdit(workspace.repoDir);
+      const current = await projectConfigStore.readForEdit(workspace.repoDir);
       if (!current.ok) throw new Error("expected a readable paseo.json");
-      const saved = await writePaseoConfigForEdit({
+      const saved = await projectConfigStore.write({
         repoRoot: workspace.repoDir,
         config: { scripts: { web: { type: "service", command: "npm run web" } } },
         expectedRevision: current.revision,
@@ -600,11 +616,16 @@ describe("script-status-projection", () => {
       expect(saved.ok).toBe(true);
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      const listing = readPaseoConfigForProjection(workspace.repoDir, logger);
+      const listing = readPaseoConfigForProjection({
+        workspaceDirectory: workspace.repoDir,
+        logger,
+        projectConfigStore,
+      });
       vi.advanceTimersByTime(5_000);
 
       expect(Object.keys((await listing)?.scripts ?? {})).toEqual(["web"]);
     } finally {
+      projectConfigStore.dispose();
       vi.useRealTimers();
       workspace.cleanup();
     }
@@ -614,17 +635,27 @@ describe("script-status-projection", () => {
     const workspace = createWorkspaceRepo({
       paseoConfig: { scripts: { api: { type: "service", command: "npm run dev" } } },
     });
+    const projectConfigStore = createTestProjectConfigStore();
     try {
-      await readPaseoConfigForProjection(workspace.repoDir, createTestLogger());
+      await readPaseoConfigForProjection({
+        workspaceDirectory: workspace.repoDir,
+        logger: createTestLogger(),
+        projectConfigStore,
+      });
       writeFileSync(
         path.join(workspace.repoDir, "paseo.json"),
         JSON.stringify({ scripts: { web: { type: "service", command: "npm run web" } } }),
       );
 
-      const config = await readPaseoConfigForProjection(workspace.repoDir, createTestLogger());
+      const config = await readPaseoConfigForProjection({
+        workspaceDirectory: workspace.repoDir,
+        logger: createTestLogger(),
+        projectConfigStore,
+      });
 
       expect(Object.keys(config?.scripts ?? {})).toEqual(["web"]);
     } finally {
+      projectConfigStore.dispose();
       workspace.cleanup();
     }
   });
@@ -717,6 +748,7 @@ describe("script-status-projection", () => {
     const emitUpdate = createScriptStatusEmitter({
       sessions: () => [session],
       runtimeStore,
+      projectConfigStore: createTestProjectConfigStore(),
       tunnelManager,
       resolveWorkspaceDirectory: async (requestedWorkspaceId) =>
         requestedWorkspaceId === "workspace-emitter" ? workspace.repoDir : null,

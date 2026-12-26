@@ -2,7 +2,7 @@
 import path from "node:path";
 import type { Command } from "commander";
 import { isCancel, password as passwordPrompt } from "@clack/prompts";
-import { DaemonRpcError } from "@getpaseo/client";
+import { DaemonRpcError } from "@getpaseo/client/internal/daemon-client-core";
 import { DAEMON_PASSWORD_MAX_UTF8_BYTES, hashDaemonPassword } from "@getpaseo/server/auth";
 import {
   readPersistedConfig,
@@ -212,7 +212,10 @@ async function tryConnectLiveClient(
     });
     return {
       client,
-      connectedPassword: instance.listen ? resolveDaemonPassword(instance.listen) : undefined,
+      connectedPassword:
+        !instance.ownerEndpoint && instance.listen
+          ? resolveDaemonPassword(instance.listen)
+          : undefined,
     };
   }
   const client = await connectToDaemon({

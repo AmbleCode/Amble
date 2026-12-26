@@ -1,7 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import pino from "pino";
 
 import type { AgentTimelineItem } from "../agent/agent-sdk-types.js";
@@ -11,9 +9,10 @@ import { createMessageCollector } from "../test-utils/message-collector.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import type { SessionOutboundMessage } from "../messages.js";
 import { canRunRealProvider } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function tmpCwd(): string {
-  return mkdtempSync(path.join(tmpdir(), "daemon-real-codex-tool-interrupt-"));
+  return createTempDirSync("daemon-real-codex-tool-interrupt-", { cleanup: "manual" });
 }
 
 function sleep(ms: number): Promise<void> {
@@ -379,7 +378,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
         resources.client?.close() ?? Promise.resolve(),
         resources.daemon?.close() ?? Promise.resolve(),
       ]);
-      if (resources.cwd) rmSync(resources.cwd, { recursive: true, force: true });
+      if (resources.cwd) removeTempDirSync(resources.cwd);
       const failures = cleanup.flatMap((result) =>
         result.status === "rejected" ? [result.reason] : [],
       );
@@ -462,7 +461,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
       collector?.unsubscribe();
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 
@@ -539,7 +538,7 @@ describe("daemon E2E (real codex) - send message during tool call", () => {
       collector?.unsubscribe();
       await client.close();
       await daemon.close();
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 });

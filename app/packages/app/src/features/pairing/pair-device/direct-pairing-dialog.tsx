@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { X } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
+import { ActionScope } from "@/actions";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";
 import { Button } from "@/components/ui/button";
 import { isWeb } from "@/constants/platform";
@@ -75,7 +76,7 @@ export function DirectPairingDialog({
     },
     [close],
   );
-  const setWebOverlayScope = useOverlayRegistration({
+  const overlayHandle = useOverlayRegistration({
     keys: ["Escape"],
     active: isWeb,
     layer: overlayLayer,
@@ -203,38 +204,40 @@ export function DirectPairingDialog({
   }
   return (
     <Modal transparent visible animationType="fade" onRequestClose={close} statusBarTranslucent>
-      <KeyboardAvoidingView
-        style={[styles.overlay, safeOverlay]}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <Pressable
-          style={styles.backdrop}
-          onPress={close}
-          accessibilityRole="button"
-          accessibilityLabel="Dismiss pairing code"
-          testID="direct-pairing-backdrop"
-        />
-        <View
-          ref={setWebOverlayScope}
-          style={styles.card}
-          accessibilityViewIsModal
-          accessibilityLabel="Pair with computer"
-          testID="direct-pairing-dialog"
+      <ActionScope activation={overlayHandle.actionScope}>
+        <KeyboardAvoidingView
+          style={[styles.overlay, safeOverlay]}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
-          <View style={styles.header}>
-            <Text style={styles.title}>Pair with {host.name}</Text>
-            <Pressable
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel="Close pairing code"
-              style={styles.close}
-            >
-              <CloseIcon size={20} />
-            </Pressable>
+          <Pressable
+            style={styles.backdrop}
+            onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss pairing code"
+            testID="direct-pairing-backdrop"
+          />
+          <View
+            ref={overlayHandle.ref}
+            style={styles.card}
+            accessibilityViewIsModal
+            accessibilityLabel="Pair with computer"
+            testID="direct-pairing-dialog"
+          >
+            <View style={styles.header}>
+              <Text style={styles.title}>Pair with {host.name}</Text>
+              <Pressable
+                onPress={close}
+                accessibilityRole="button"
+                accessibilityLabel="Close pairing code"
+                style={styles.close}
+              >
+                <CloseIcon size={20} />
+              </Pressable>
+            </View>
+            {body}
           </View>
-          {body}
-        </View>
-      </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </ActionScope>
     </Modal>
   );
 }

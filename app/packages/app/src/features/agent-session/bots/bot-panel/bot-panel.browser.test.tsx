@@ -7,7 +7,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { expect, test, vi, type Mock } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
-import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { i18n } from "@/i18n/i18next";
 import { BotPanel } from "./index";
 import type {
@@ -25,7 +25,6 @@ const DAY = 24 * 60 * MIN;
 
 // The shared native-only alias renders no modal; the narrow picker is a sheet, so use the web one.
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async (importOriginal) => {
   // The composer picker draws provider glyphs, which need more of the SVG set than the panel does.
   const original = await importOriginal<Record<string, unknown>>();
@@ -669,7 +668,7 @@ async function mount(
       <SafeAreaInsetsContext.Provider value={SAFE_INSETS}>
         <SafeAreaFrameContext.Provider value={frame}>
           <GestureHandlerRootView style={FILL}>
-            <KeyboardActionDispatcherProvider>
+            <CoreRegistriesProvider>
               <BottomSheetModalProvider>
                 <ReducedMotionConfig
                   mode={scenario.motion === "full" ? ReduceMotion.Never : ReduceMotion.Always}
@@ -677,7 +676,7 @@ async function mount(
                 {compact ? null : <ChatStandIn dark={mode === "dark"} />}
                 <BotPanel {...props} />
               </BottomSheetModalProvider>
-            </KeyboardActionDispatcherProvider>
+            </CoreRegistriesProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>
       </SafeAreaInsetsContext.Provider>
@@ -793,7 +792,7 @@ test("pending shows a spinner, or a static glyph under reduced motion", async ()
   try {
     await expect.element(page.getByTestId("combined-model-selector")).toBeDisabled();
     expect(full.container.querySelector("[role='progressbar']")).not.toBeNull();
-    expect(full.container.querySelector(".lucide-loader")).toBeNull();
+    expect(full.container.querySelector('[data-icon="Loader"]')).toBeNull();
   } finally {
     await full.cleanup();
   }
@@ -802,7 +801,7 @@ test("pending shows a spinner, or a static glyph under reduced motion", async ()
   });
   try {
     await expect.element(page.getByTestId("combined-model-selector")).toBeDisabled();
-    await expect.poll(() => reduced.container.querySelector(".lucide-loader")).not.toBeNull();
+    await expect.poll(() => reduced.container.querySelector('[data-icon="Loader"]')).not.toBeNull();
     expect(reduced.container.querySelector("[role='progressbar']")).toBeNull();
   } finally {
     await reduced.cleanup();

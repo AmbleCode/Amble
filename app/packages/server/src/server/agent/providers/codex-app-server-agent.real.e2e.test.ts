@@ -1,6 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, test } from "vitest";
 
 import type { AgentStreamEvent } from "../agent-sdk-types.js";
@@ -11,6 +9,7 @@ import {
   getRealProviderConfig,
 } from "../../daemon-e2e/real-provider-test-config.js";
 import { CodexAppServerAgentClient } from "./codex-app-server-agent.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 describe("Codex app-server provider (real)", () => {
   let canRunOpenRouter = false;
@@ -24,7 +23,7 @@ describe("Codex app-server provider (real)", () => {
       context.skip();
     }
     const client = createRealProviderClient("codex", createTestLogger());
-    const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-app-server-e2e-"));
+    const cwd = createTempDirSync("codex-app-server-e2e-", { cleanup: "manual" });
     try {
       const { models } = await client.fetchCatalog({ scope: "workspace", cwd, force: false });
       expect(models.length).toBeGreaterThan(0);
@@ -46,13 +45,13 @@ describe("Codex app-server provider (real)", () => {
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 30_000);
 
   test("keeps a real MultiAgentV2 child inside its parent turn", async () => {
     const client = new CodexAppServerAgentClient(createTestLogger());
-    const cwd = mkdtempSync(path.join(os.tmpdir(), "codex-multi-agent-v2-e2e-"));
+    const cwd = createTempDirSync("codex-multi-agent-v2-e2e-", { cleanup: "manual" });
     try {
       const { models } = await client.fetchCatalog({ scope: "workspace", cwd, force: false });
       const model = models.find((candidate) => candidate.isDefault) ?? models[0];
@@ -126,7 +125,7 @@ CHILD_SENTINEL in your own response.
         await session.close();
       }
     } finally {
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   }, 300_000);
 });

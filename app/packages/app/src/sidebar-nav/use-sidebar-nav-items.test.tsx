@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { useSidebarNavItems } from "./use-sidebar-nav-items";
+import { useSidebarArrangement, useSidebarNavItems } from "./use-sidebar-arrangement";
 import type { SidebarNavPreference } from "./model";
 
 interface FixtureSettings {
@@ -50,6 +50,16 @@ beforeEach(() => {
   });
 });
 
+/** Reorders a wide-layout header item through the arrangement, the way Settings › Sidebar does. */
+function useHeaderMover() {
+  const { arrangement, move } = useSidebarArrangement("wide");
+  return (key: string, direction: "up" | "down") => {
+    const item = arrangement.header.entries.find((entry) => entry.item.key === key)?.item;
+    if (!item) throw new Error(`No header item ${key}`);
+    move(arrangement.header, item, direction);
+  };
+}
+
 function itemKeys(items: readonly { key: string }[]) {
   return items.map((item) => item.key);
 }
@@ -75,26 +85,32 @@ test("a saved order that lists manager loads without a Manager row and keeps the
       { key: "library", visible: true },
     ],
   };
-  const { result, rerender } = renderHook(() => useSidebarNavItems("header"));
-  expect(itemKeys(result.current.items)).not.toContain("manager");
-  expect(itemKeys(result.current.items).slice(0, 2)).toEqual(["search", "library"]);
-  await act(async () => result.current.move("library", "up"));
+  const { result, rerender } = renderHook(() => ({
+    nav: useSidebarNavItems("header"),
+    moveHeader: useHeaderMover(),
+  }));
+  expect(itemKeys(result.current.nav.items)).not.toContain("manager");
+  expect(itemKeys(result.current.nav.items).slice(0, 2)).toEqual(["search", "library"]);
+  await act(async () => result.current.moveHeader("library", "up"));
   rerender();
-  expect(itemKeys(result.current.items).slice(0, 2)).toEqual(["library", "search"]);
+  expect(itemKeys(result.current.nav.items).slice(0, 2)).toEqual(["library", "search"]);
   expect(state.settings.sidebarNavItems.map((item) => item.key)).toContain("manager");
 });
 
 test("moving a row keeps Bots in its saved position", async () => {
-  const { result, rerender } = renderHook(() => useSidebarNavItems("header"));
-  expect(itemKeys(result.current.items)).toContain("dots");
+  const { result, rerender } = renderHook(() => ({
+    nav: useSidebarNavItems("header"),
+    moveHeader: useHeaderMover(),
+  }));
+  expect(itemKeys(result.current.nav.items)).toContain("dots");
 
   await act(async () => {
-    result.current.move("library", "up");
+    result.current.moveHeader("library", "up");
     await Promise.resolve();
   });
   rerender();
 
-  expect(itemKeys(result.current.items).slice(0, 3)).toEqual(["search", "library", "dots"]);
+  expect(itemKeys(result.current.nav.items).slice(0, 3)).toEqual(["search", "library", "dots"]);
 });
 
 test("changing visibility keeps the Bots saved entry", async () => {

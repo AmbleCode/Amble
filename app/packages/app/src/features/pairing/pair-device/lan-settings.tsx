@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { getDesktopHost } from "@/desktop/host";
@@ -216,7 +216,7 @@ function LanSettingsView({ model }: { model: ReturnType<typeof usePreviewLanSett
           {state?.choices.length === 0 ? (
             <Text style={styles.text}>No eligible local network address is available.</Text>
           ) : null}
-          <TextInput
+          <FormTextInput
             ref={portInput}
             accessibilityLabel="LAN preview port"
             initialValue={port}

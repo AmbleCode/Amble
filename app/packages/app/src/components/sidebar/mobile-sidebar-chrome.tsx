@@ -22,21 +22,19 @@ import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from "expo-glass-effect";
 import type { BottomSheetBackgroundProps } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
-import {
-  Archive,
-  CircleGauge,
-  CircleHelp,
-  FolderPlus,
-  House,
-  Import,
-  MoreHorizontal,
-  Plus,
-  Server,
-  Settings,
-  Settings2,
-  UserRound,
-  X,
-} from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import CircleGauge from "lucide-react-native/icons/circle-gauge";
+import CircleHelp from "lucide-react-native/icons/circle-question-mark";
+import FolderPlus from "lucide-react-native/icons/folder-plus";
+import House from "lucide-react-native/icons/house";
+import Import from "lucide-react-native/icons/import";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Plus from "lucide-react-native/icons/plus";
+import Server from "lucide-react-native/icons/server";
+import Settings from "lucide-react-native/icons/settings";
+import Settings2 from "lucide-react-native/icons/settings-2";
+import UserRound from "lucide-react-native/icons/user-round";
+import X from "lucide-react-native/icons/x";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { MenuItem, MenuLabel, MenuRoot, MenuSubTrigger, MenuSurface } from "@/components/ui/menu";
@@ -45,7 +43,7 @@ import { PressHighlight } from "@/components/ui/press-highlight";
 import type { Theme } from "@/styles/theme";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
-import { useSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
+import { useSidebarNavItems } from "@/sidebar-nav";
 import { useOpenSidebarUsage } from "@/usage/sidebar-item";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { hexColorWithAlpha } from "@/utils/color";
@@ -295,6 +293,7 @@ export function MobileSidebarNavigation({
   handleOpenProject,
   handleImportSession,
   handleAddHost,
+  handleManageHosts,
   handleOpenHostSettings,
   hostsLabel,
   moreOpen,
@@ -306,6 +305,7 @@ export function MobileSidebarNavigation({
   handleOpenProject: () => void;
   handleImportSession: () => void;
   handleAddHost: () => void;
+  handleManageHosts: () => void;
   handleOpenHostSettings: (serverId: string) => void;
   hostsLabel: string;
 }) {
@@ -332,12 +332,16 @@ export function MobileSidebarNavigation({
         id: "computers",
         title: hostsLabel,
         content: (
-          <HostsPage onAddHost={handleAddHost} onOpenHostSettings={handleOpenHostSettings} />
+          <HostsPage
+            onAddHost={handleAddHost}
+            onManageHosts={handleManageHosts}
+            onOpenHostSettings={handleOpenHostSettings}
+          />
         ),
       },
       { id: "help", title: helpLabel, content: <SidebarHelpMenuItems /> },
     ],
-    [handleAddHost, handleOpenHostSettings, helpLabel, hostsLabel],
+    [handleAddHost, handleManageHosts, handleOpenHostSettings, helpLabel, hostsLabel],
   );
   const visibleBots = items.some((item) => item.key === "dots" && item.visible);
   const leave = useCallback(
@@ -353,7 +357,10 @@ export function MobileSidebarNavigation({
 
   const openDisplay = useCallback(() => setDisplayOpen(true), []);
   const openArchived = useCallback(
-    () => leave(() => useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived")),
+    () =>
+      leave(() =>
+        useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, { tab: "archived" }),
+      ),
     [leave],
   );
   const closeMore = useCallback(() => setMoreOpen(false), [setMoreOpen]);

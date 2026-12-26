@@ -6,7 +6,8 @@ import {
   openCompactSettings,
   openSettingsSection,
 } from "../support/helpers/settings";
-import { buildOpenProjectRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
+import { buildNewWorkspaceRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
+import { getServerId } from "../support/helpers/server-id";
 
 // Substitute Electron IPC only; navigation, settings owners and persistence use
 // the real themed app. The same spec can run against the retained dev preview.
@@ -55,7 +56,7 @@ async function openGeneral(page: Page, width: number) {
   if (width > 800) {
     await openSettings(page);
   } else {
-    await openCompactSettings(page, buildOpenProjectRoute());
+    await openCompactSettings(page, buildNewWorkspaceRoute({ serverId: getServerId() }));
     const general = visibleId(page, "settings-sidebar").getByRole("button", {
       name: "General",
       exact: true,

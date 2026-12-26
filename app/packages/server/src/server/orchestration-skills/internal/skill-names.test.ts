@@ -1,15 +1,13 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { DaemonConfigStore } from "../../daemon-config-store";
 import { loadPersistedConfig } from "../../persisted-config";
 import { createSkillSelectionStore } from "./selection-store";
 import { currentSkillName, RENAMED_SKILLS } from "./skill-names.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 describe("renamed skill ids", () => {
@@ -36,7 +34,7 @@ describe("renamed skill ids", () => {
     expect(Object.keys(RENAMED_SKILLS)).toContain("lyre-help");
   });
   it("keeps a saved selection under the Lyre-branded ids enabled under the Amble names", async () => {
-    const root = await mkdtemp(path.join(os.tmpdir(), "amble-skill-alias-"));
+    const root = await createTempDir("amble-skill-alias-", { cleanup: "manual" });
     roots.push(root);
     const config = new DaemonConfigStore(root, {
       mcp: { injectIntoAgents: false },

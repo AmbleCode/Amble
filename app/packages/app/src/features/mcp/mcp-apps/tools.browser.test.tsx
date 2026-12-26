@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { commands, page } from "vitest/browser";
@@ -104,7 +104,7 @@ test.each([
     const query = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const host = document.createElement("div");
     document.body.append(host);
-    const root = createRoot(host);
+    const root = createRegistriesRoot(host);
     const render = async (visible = true) =>
       act(async () =>
         root.render(

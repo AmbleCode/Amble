@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import path from "node:path";
 import type { BrowserAutomationExecuteRequest } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -80,6 +81,6 @@ test("an agent opens the browser on the computer the person wrote from", async (
   } finally {
     await Promise.all(clients.map((client) => client.close()));
     await daemon?.close();
-    rmSync(cwd, { force: true, recursive: true });
+    removeTempDirSync(cwd);
   }
 });

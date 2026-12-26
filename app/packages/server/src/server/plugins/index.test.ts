@@ -1,17 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import {
-  cp,
-  rename,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { cp, rename, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import pino from "pino";
@@ -31,6 +21,7 @@ import {
   npmPluginPackages,
 } from "../../../../../scripts/test-support/npm-registry.mjs";
 import { runGitCommand } from "../../utils/run-git-command.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 type TestPluginRuntime = NonNullable<ConstructorParameters<typeof PluginService>[3]["runtime"]>;
@@ -48,7 +39,7 @@ const emptyUsageRuntime = {
 >;
 
 async function createPlugin(id: string, source: string): Promise<string> {
-  const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-service-"));
+  const directory = await createTempDir("paseo-plugin-service-", { cleanup: "manual" });
   roots.push(directory);
   await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }));
   await writeFile(path.join(directory, "index.server.ts"), source);
@@ -63,7 +54,7 @@ function catalogIds(service: PluginService): string[] {
 }
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 function createPausedRuntime() {
@@ -192,7 +183,7 @@ describe("PluginService", () => {
   ])(
     "publishes status and launch metadata through $runtime despite a configured provider (extends: $shadow)",
     async ({ shadow, runtime }) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
       roots.push(home);
       const directory = await createPlugin(
         "provider-status",
@@ -208,6 +199,10 @@ describe("PluginService", () => {
       return () => {};
     }`,
       );
+      await writeFile(
+        path.join(directory, "paseo-plugin.json"),
+        JSON.stringify({ id: "provider-status", requirements: { paseo: "*" } }),
+      );
       const store = createStore(home);
       await store.patch({
         providers: {
@@ -219,7 +214,12 @@ describe("PluginService", () => {
       const builtinRoot = path.join(home, "builtins");
       if (runtime === "builtin") {
         await mkdir(builtinRoot);
-        await cp(directory, path.join(builtinRoot, "provider-status"), { recursive: true });
+        const builtinDirectory = path.join(builtinRoot, "provider-status");
+        await cp(directory, builtinDirectory, { recursive: true });
+        await writeFile(
+          path.join(builtinDirectory, "paseo-plugin.json"),
+          JSON.stringify({ id: "provider-status", requirements: { paseo: ">=0.4.0" } }),
+        );
       }
       const builtinPlugins = new BuiltinPluginLoader(
         builtinRoot,
@@ -259,7 +259,7 @@ describe("PluginService", () => {
   it.each(["subprocess", "builtin"] as const)(
     "carries a provider update's output and result through the %s plugin runtime",
     async (runtime) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
       roots.push(home);
       const directory = await createPlugin(
         "provider-update",
@@ -286,13 +286,21 @@ describe("PluginService", () => {
       if (runtime === "builtin") {
         await mkdir(builtinRoot);
         await cp(directory, path.join(builtinRoot, "provider-update"), { recursive: true });
+        // Built-in compilation checks the shipped package version, not this fixture's daemon.
+        await writeFile(
+          path.join(builtinRoot, "provider-update", "paseo-plugin.json"),
+          JSON.stringify({ id: "provider-update", requirements: { paseo: ">=0.8.0" } }),
+        );
       }
       const builtinPlugins = new BuiltinPluginLoader(
         builtinRoot,
         runtime === "builtin" ? ["provider-update"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins }),
+        new PluginService(pino({ level: "debug" }), store, "0.4.0", {
+          builtinPlugins,
+          foundationVersion: "0.4.0",
+        }),
       );
       await service.start();
       try {
@@ -334,7 +342,7 @@ describe("PluginService", () => {
   it.each(["subprocess", "builtin"] as const)(
     "carries provider installation links, inspect and update checks through the %s plugin runtime",
     async (runtime) => {
-      const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
       roots.push(home);
       const directory = await createPlugin(
         "provider-installation",
@@ -367,13 +375,20 @@ describe("PluginService", () => {
       if (runtime === "builtin") {
         await mkdir(builtinRoot);
         await cp(directory, path.join(builtinRoot, "provider-installation"), { recursive: true });
+        await writeFile(
+          path.join(builtinRoot, "provider-installation", "paseo-plugin.json"),
+          JSON.stringify({ id: "provider-installation", requirements: { paseo: ">=0.8.0" } }),
+        );
       }
       const builtinPlugins = new BuiltinPluginLoader(
         builtinRoot,
         runtime === "builtin" ? ["provider-installation"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins }),
+        new PluginService(pino({ level: "silent" }), store, "0.4.0", {
+          builtinPlugins,
+          foundationVersion: "0.4.0",
+        }),
       );
       await service.start();
       try {
@@ -427,7 +442,7 @@ describe("PluginService", () => {
   );
 
   it("resolves a provider icon path to sanitized inline SVG", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "provider-icon",
@@ -463,7 +478,7 @@ describe("PluginService", () => {
   });
 
   it("fails a plugin whose provider docs link is not an http(s) page", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "provider-docs-link",
@@ -490,7 +505,7 @@ describe("PluginService", () => {
   });
 
   it("carries a provider's launch-wrap declaration from the plugin process to its definition", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "provider-launch-wrap",
@@ -519,7 +534,7 @@ export default function contribute(server) {
   });
 
   it("publishes provider registrations only while their plugin is running", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "provider-lifecycle",
@@ -545,7 +560,7 @@ export default function contribute(server) {
   });
 
   it("retains logs when disabled and clears them only when removed", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const entries = [
       {
@@ -588,7 +603,7 @@ export default function contribute(server) {
   });
 
   it("publishes each configured plugin after its startup state settles", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const first = await createPlugin(
       "startup-first",
@@ -618,7 +633,7 @@ export default function contribute(server) {
   }, 20_000);
 
   it("starts configured plugins concurrently and publishes them in config order", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const gated = createGatedRuntime();
     const service = createService(
@@ -655,7 +670,7 @@ export default function contribute(server) {
   });
 
   it("starts the other configured plugins when one fails while they are still starting", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const gated = createGatedRuntime();
     const service = createService(
@@ -687,7 +702,7 @@ export default function contribute(server) {
   });
 
   it("keeps a provider ID with the plugin listed first when both start at once", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const gated = createGatedRuntime({
       first: [{ id: "shared-agent", label: "First agent" }],
@@ -724,7 +739,7 @@ export default function contribute(server) {
   });
 
   it("loads configured plugins whose usage sources name built-in providers without granting configured host launches", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const seenScopes: Array<{ sourceId: string; scope: unknown }> = [];
     const gated = createGatedRuntime();
@@ -803,7 +818,7 @@ export default function contribute(server) {
   });
 
   it("attaches resolved global launch for built-in and self-registered usage sources declaring provider", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const seenScopes: Array<{ sourceId: string; scope: unknown }> = [];
     const gated = createGatedRuntime();
@@ -891,7 +906,7 @@ export default function contribute(server) {
   });
 
   it("uses an explicit config key, exposes reload failure, and retries from disk", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "manifest-default",
@@ -929,7 +944,7 @@ export default function contribute(server) {
   }, 20_000);
 
   it("lists manifest metadata for running and disabled plugins without hiding malformed entries", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const running = await createPlugin("running", "export default () => () => {};");
     const disabled = await createPlugin("disabled", "export default () => () => {};");
@@ -944,6 +959,7 @@ export default function contribute(server) {
         media: ["screenshot.png", "https://example.com/demo.mp4"],
       }),
     );
+    await writeFile(path.join(running, "icon.png"), "png");
     await writeFile(
       path.join(disabled, "paseo-plugin.json"),
       JSON.stringify({ id: "disabled", description: "Waits until enabled" }),
@@ -972,7 +988,8 @@ export default function contribute(server) {
         id: "running",
         description: "Runs checks",
         name: "Checks",
-        icon: "icon.png",
+        // The list carries the PNG itself, so clients on another computer can draw it.
+        icon: "data:image/png;base64,cG5n",
         media: ["screenshot.png", "https://example.com/demo.mp4"],
       },
     ]);
@@ -980,7 +997,7 @@ export default function contribute(server) {
   });
 
   it("names a missing explicit directory instead of trying a managed source", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = path.join(home, "missing");
     const service = createService(home);
@@ -990,9 +1007,9 @@ export default function contribute(server) {
   });
 
   it("installs an explicit directory and its selected plugin subdirectory", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
-    const repository = await mkdtemp(path.join(tmpdir(), "owner-repository-"));
+    const repository = await createTempDir("owner-repository-", { cleanup: "manual" });
     roots.push(repository);
     const pluginDirectory = path.join(repository, "plugins", "review");
     await mkdir(pluginDirectory, { recursive: true });
@@ -1029,9 +1046,9 @@ export default function contribute(server) {
     // Build the legacy installation before the migration workflow deadline starts.
     // These seven real Git launches have their own fixture setup budget.
     beforeEach(async () => {
-      home = await mkdtemp(path.join(tmpdir(), "paseo-legacy-layout-"));
+      home = await createTempDir("paseo-legacy-layout-", { cleanup: "manual" });
       roots.push(home);
-      repository = await mkdtemp(path.join(tmpdir(), "paseo-legacy-remote-"));
+      repository = await createTempDir("paseo-legacy-remote-", { cleanup: "manual" });
       roots.push(repository);
       await mkdir(path.join(repository, pluginPath), { recursive: true });
       await writeFile(
@@ -1193,9 +1210,9 @@ export default function contribute(server: PluginServerContext) {
 
     // Prepare the installed revision and its broken update before the update deadline.
     beforeEach(async () => {
-      home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+      home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
       roots.push(home);
-      const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+      const repository = await createTempDir("paseo-plugin-repository-", { cleanup: "manual" });
       roots.push(repository);
       await runGitCommand(["init", "-b", "main"], { cwd: repository });
       await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
@@ -1262,10 +1279,38 @@ export default function contribute(server: PluginServerContext) {
     }, 30_000);
   });
 
-  it("runs Git build commands in staging before validation and activation on install and update", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+  it("installs a Git plugin turned off without starting it", async () => {
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
-    const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+    const repository = await createTempDir("paseo-plugin-repository-", { cleanup: "manual" });
+    roots.push(repository);
+    await runGitCommand(["init", "-b", "main"], { cwd: repository });
+    await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
+    await runGitCommand(["config", "user.email", "paseo@example.test"], { cwd: repository });
+    await writeFile(path.join(repository, "amble-plugin.json"), JSON.stringify({ id: "off" }));
+    await writeFile(path.join(repository, "index.server.ts"), "export default () => () => {};\n");
+    await runGitCommand(["add", "-A"], { cwd: repository });
+    await runGitCommand(["commit", "-m", "initial"], { cwd: repository });
+    const service = bindTestSessionHost(
+      new PluginService(pino({ level: "silent" }), createStore(home), "0.4.0", {
+        managedSources: new ManagedPluginSources(home),
+      }),
+    );
+    await service.start();
+
+    const installed = await service.installSource({
+      source: pathToFileURL(repository).href,
+      enabled: false,
+    });
+
+    expect(installed).toMatchObject({ id: "off", enabled: false, status: "disabled" });
+    expect(catalogIds(service)).toEqual([]);
+  });
+
+  it("runs Git build commands in staging before validation and activation on install and update", async () => {
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
+    roots.push(home);
+    const repository = await createTempDir("paseo-plugin-repository-", { cleanup: "manual" });
     roots.push(repository);
     await runGitCommand(["init", "-b", "main"], { cwd: repository });
     await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
@@ -1349,9 +1394,9 @@ export default function contribute(server: PluginServerContext) {
   }, 30_000);
 
   it("activates an update when the enabled plugin previously failed to start", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
-    const repository = await mkdtemp(path.join(tmpdir(), "paseo-plugin-repository-"));
+    const repository = await createTempDir("paseo-plugin-repository-", { cleanup: "manual" });
     roots.push(repository);
     await runGitCommand(["init", "-b", "main"], { cwd: repository });
     await runGitCommand(["config", "user.name", "Paseo Tests"], { cwd: repository });
@@ -1433,7 +1478,7 @@ export default function contribute(server: PluginServerContext) {
 
       // Installing the prior revision and publishing an update have their own fixture budget.
       beforeEach(async () => {
-        home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-recovery-"));
+        home = await createTempDir("paseo-plugin-recovery-", { cleanup: "manual" });
         roots.push(home);
         const repository = await createPlugin("recovery", "export default () => () => {};\n");
         for (const args of [
@@ -1512,7 +1557,7 @@ export default function contribute(server: PluginServerContext) {
   );
 
   it("disables and removes a plugin without touching its source directory", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const cleanupFile = path.join(home, "cleanup.txt");
     const directory = await createPlugin(
@@ -1541,8 +1586,8 @@ export default function contribute(plugin: unknown) {
     await service.stopAllPlugins();
   }, 20_000);
 
-  it("detaches every plugin synchronously when the global switch turns off and recovers", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+  it("keeps add-ons running when an older client patches the retired global switch off", async () => {
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const first = await createPlugin(
       "first",
@@ -1552,94 +1597,31 @@ export default function contribute(plugin: unknown) {
       "second",
       `export default function contribute(plugin: unknown) { void plugin; return () => undefined; }`,
     );
-    // Hold cleanup open so synchronous detach and queued recovery are tested
-    // independently of compiler/process startup speed on the runner.
-    let finishCleanup = () => undefined;
-    const cleanup = new Promise<void>((resolve) => {
-      finishCleanup = resolve;
-    });
-    const running = new Set<string>();
-    const runtime: TestPluginRuntime = {
-      ...emptyUsageRuntime,
-      catalog: () => [...running].map((id) => ({ id, clientBundle: "bundle" })),
-      invoke: async (pluginId) => {
-        if (!running.has(pluginId)) throw new Error(`Plugin is not available: ${pluginId}`);
-        return pluginId;
-      },
-      getLogs: () => [],
-      clearLogs: () => undefined,
-      startPlugin: async (pluginId, _path, canPublish) => {
-        if (!canPublish()) throw new Error(`Plugin start cancelled: ${pluginId}`);
-        running.add(pluginId);
-      },
-      stopPluginById: async (pluginId) => {
-        const existed = running.delete(pluginId);
-        await cleanup;
-        return existed;
-      },
-      stopAll: async () => running.clear(),
-      subscribe: () => () => undefined,
-      bindPaseoSessionHost: () => undefined,
-    };
     const store = createStore(home);
     const service = bindTestSessionHost(
-      new PluginService(pino({ level: "silent" }), store, "0.4.0", { runtime }),
+      new PluginService(pino({ level: "silent" }), store, "0.4.0"),
     );
-    try {
-      await service.start();
-      await service.installDirectory({ path: first });
-      await service.installDirectory({ path: second });
-      expect(catalogIds(service)).toEqual(["first", "second"]);
-      await store.patch({ pluginsEnabled: false });
+    await service.start();
+    await service.installDirectory({ path: first });
+    await service.installDirectory({ path: second });
 
-      expect(service.catalog()).toEqual([]);
-      await expect(service.invokePluginRpc("second", "anything", {})).rejects.toThrow(
-        "Plugin is not available",
-      );
-      await store.patch({ pluginsEnabled: true });
-      expect(service.catalog()).toEqual([]);
-      finishCleanup();
-      // Observe recovery itself. Reloading here restarts a healthy plugin and
-      // would also conceal a failure to restart it after the global enable.
-      await expect
-        .poll(() => service.listPlugins(), { timeout: 10_000 })
-        .toMatchObject([
-          { id: "first", status: "running" },
-          { id: "second", status: "running" },
-        ]);
-    } finally {
-      finishCleanup();
-      await service.stopAllPlugins();
-    }
+    store.patch({ pluginsEnabled: false });
+
+    expect(
+      service
+        .catalog()
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(["first", "second"]);
+    expect((await service.listPlugins()).map(({ id, status }) => ({ id, status }))).toEqual([
+      { id: "first", status: "running" },
+      { id: "second", status: "running" },
+    ]);
+    await service.stopAllPlugins();
   }, 20_000);
 
-  it("does not publish an in-flight start after a later global disable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
-    roots.push(home);
-    const store = createStore(home, {
-      slow: { source: "directory", path: "/plugins/slow", enabled: true },
-    });
-    await store.patch({ pluginsEnabled: false });
-    const paused = createPausedRuntime();
-    const service = new PluginService(pino({ level: "silent" }), store, "0.4.0", {
-      runtime: paused.runtime,
-    });
-    await service.start();
-
-    await store.patch({ pluginsEnabled: true });
-    await paused.started;
-    await store.patch({ pluginsEnabled: false });
-    paused.releaseStart();
-    await service.stopAllPlugins();
-
-    expect(service.catalog()).toEqual([]);
-    expect(await service.listPlugins()).toMatchObject([
-      { id: "slow", path: "/plugins/slow", enabled: true, status: "disabled" },
-    ]);
-  });
-
   it("persists overlapping enable and disable without losing either source mutation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       a: { source: "directory", path: "/plugins/a", enabled: false },
@@ -1659,7 +1641,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("clears a failed disable intent so the previous enabled state can publish", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       slow: { source: "directory", path: "/plugins/slow", enabled: false },
@@ -1680,7 +1662,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("does not publish an in-flight enable after a later plugin disable", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       slow: { source: "directory", path: "/plugins/slow", enabled: false },
@@ -1704,7 +1686,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("keeps a later disable authoritative over an enable waiting behind another plugin", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       occupier: { source: "directory", path: "/plugins/occupier", enabled: false },
@@ -1738,7 +1720,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("notifies exactly once after successful and failed configured installs", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const successful = await createPlugin(
       "successful-install",
@@ -1763,7 +1745,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("reports invalid manifests, missing entries, and startup failures", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const invalid = await createPlugin("valid-before-corruption", "export default () => () => {};");
     await writeFile(path.join(invalid, "paseo-plugin.json"), JSON.stringify({}));
@@ -1784,7 +1766,7 @@ export default function contribute(plugin: unknown) {
       "Plugin entry points are missing",
     );
     await expect(service.installDirectory({ path: legacy })).rejects.toThrow(
-      "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+      "This plugin uses an older foundation entry point and cannot run in Amble. Ask its author to migrate to index.client.tsx and/or index.server.ts entry points. Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-migration",
     );
     await expect(service.installDirectory({ path: startupFailure })).rejects.toThrow(
       "startup exploded",
@@ -1794,7 +1776,7 @@ export default function contribute(plugin: unknown) {
         id: "legacy-plugin",
         status: "failed",
         error:
-          "This plugin was made for an older version of Paseo and cannot run on Paseo v0.8. Ask its author to update it. Plugin authors can follow the migration guide: https://paseo.sh/docs/plugins/migration",
+          "This plugin uses an older foundation entry point and cannot run in Amble. Ask its author to migrate to index.client.tsx and/or index.server.ts entry points. Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-migration",
       }),
       expect.objectContaining({
         id: "missing-entry",
@@ -1811,7 +1793,7 @@ export default function contribute(plugin: unknown) {
   });
 
   it("contains cleanup errors and invokes server cleanup once per stopped installation", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const cleanupFile = path.join(home, "cleanups.txt");
     const directory = await createPlugin(
@@ -1849,7 +1831,7 @@ describe("PluginService registry source resolution", () => {
   // Prepare the real Git fixture before the install deadline starts. On Windows,
   // these four Git launches can consume much of the test’s 30-second budget.
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     owner = path.join(process.cwd(), `registry-shadow-${randomUUID()}`);
     await mkdir(owner);
     roots.push(home, owner);
@@ -1908,7 +1890,6 @@ describe("PluginService registry source resolution", () => {
     if (!address || typeof address === "string") throw new Error("Missing registry address");
     const url = `http://127.0.0.1:${address.port}`;
     const store = createStore(home);
-    await store.patch({ pluginsEnabled: false });
     const service = bindTestSessionHost(
       new PluginService(pino({ level: "silent" }), store, "0.4.0", {
         managedSources: new ManagedPluginSources(home, { defaultUrl: url }),
@@ -1918,7 +1899,7 @@ describe("PluginService registry source resolution", () => {
       await service.start();
       await expect(service.installSource({ source })).resolves.toMatchObject({
         id: "registry-example",
-        status: "disabled",
+        status: "running",
         installation: {
           identity: { kind: "git", registry: { url, id: source } },
           currentRevision: revision,
@@ -2017,7 +1998,7 @@ export default function contribute() {
   let previousPath: string | undefined;
 
   beforeEach(async () => {
-    home = await mkdtemp(path.join(tmpdir(), "paseo-npm-service-"));
+    home = await createTempDir("paseo-npm-service-", { cleanup: "manual" });
     previousConfig = process.env.npm_config_userconfig;
     previousPath = process.env.PATH;
     process.env.npm_config_userconfig = registry.userconfig;
@@ -2039,7 +2020,7 @@ export default function contribute() {
     else process.env.npm_config_userconfig = previousConfig;
     registry.setTag("paseo-fixture-plugin", "latest", "1.1.0");
     await service.stopAllPlugins();
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
 
   afterAll(async () => {
@@ -2239,7 +2220,7 @@ export default function contribute() {
 
 describe("PluginService required plugin concurrency", () => {
   it("blocks before and openSession while a required plugin reloads, and fails closed if reload fails", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-gate-"));
+    const home = await createTempDir("paseo-req-reload-gate-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2337,7 +2318,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown if a plugin exits while setPluginRequired saves", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-save-race-"));
+    const home = await createTempDir("paseo-req-save-race-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true },
@@ -2398,7 +2379,7 @@ describe("PluginService required plugin concurrency", () => {
 
   it("does not trigger fail-closed shutdown when disabling or removing a required plugin during reload", async () => {
     for (const action of ["disable", "remove"] as const) {
-      const home = await mkdtemp(path.join(tmpdir(), `paseo-req-reload-${action}-`));
+      const home = await createTempDir(`paseo-req-reload-${action}-`, { cleanup: "manual" });
       roots.push(home);
       const store = createStore(home, {
         guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2460,7 +2441,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown if a concurrent disable fails to save during reload", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-reload-disable-fail-"));
+    const home = await createTempDir("paseo-req-reload-disable-fail-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },
@@ -2530,7 +2511,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   async function setupUpdateWithFailedDisableSave(failRestore: boolean) {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-update-disable-fail-"));
+    const home = await createTempDir("paseo-req-update-disable-fail-", { cleanup: "manual" });
     const repository = path.join(home, "repo");
     roots.push(home);
     await mkdir(repository, { recursive: true });
@@ -2672,7 +2653,7 @@ describe("PluginService required plugin concurrency", () => {
   }, 30_000);
 
   it("blocks launches while enabling a disabled required plugin until it is running", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-enable-gate-"));
+    const home = await createTempDir("paseo-req-enable-gate-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: false, required: true },
@@ -2724,7 +2705,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("triggers fail-closed shutdown when enabling a disabled required plugin fails and rollback cannot save", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-req-enable-rollback-fail-"));
+    const home = await createTempDir("paseo-req-enable-rollback-fail-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: false, required: true },
@@ -2779,7 +2760,7 @@ describe("PluginService required plugin concurrency", () => {
   });
 
   it("keeps already-running optional and required plugins enabled on repeated or concurrent enablePlugin calls", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-enable-idempotent-"));
+    const home = await createTempDir("paseo-enable-idempotent-", { cleanup: "manual" });
     roots.push(home);
     const store = createStore(home, {
       guard: { source: "directory", path: "/plugins/guard", enabled: true, required: true },

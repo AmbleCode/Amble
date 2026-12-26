@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -10,10 +9,11 @@ import {
   createPairingStore,
   type PairingRequestResult,
 } from "./pairing.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 function make() {
-  const dir = mkdtempSync(path.join(tmpdir(), "pairing-"));
+  const dir = createTempDirSync("pairing-", { cleanup: "manual" });
   dirs.push(dir);
   const clock = { t: 1_000_000 };
   const file = path.join(dir, "pairing.json");
@@ -21,7 +21,7 @@ function make() {
   return { clock, file, build, store: build() };
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 const issued = (result: PairingRequestResult) => {
   if (result.kind !== "issued") throw new Error(`expected a code, got ${result.kind}`);

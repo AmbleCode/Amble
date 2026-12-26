@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   buildWorktreeSetupCalloutPolicy,
@@ -26,6 +27,16 @@ describe("selectActiveGitWorkspaceProject", () => {
         projectId: "project",
         projectKind: "directory",
         projectRootPath: "/repo",
+      }),
+    ).toBeNull();
+  });
+
+  it("ignores a workspace that belongs to no project", () => {
+    expect(
+      selectActiveGitWorkspaceProject("server-1", {
+        projectId: null,
+        projectKind: null,
+        projectRootPath: null,
       }),
     ).toBeNull();
   });

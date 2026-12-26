@@ -2,7 +2,7 @@
 // the message box, what needs the person, every Bot as a pet card under its project, then the team
 // chats. Beside the selector it takes the chat's place; on a phone it is the Bots tab. Needs you,
 // the shared screen, takes the page's place when the person asks for it or a notification does.
-import { ArrowLeft } from "lucide-react-native";
+import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";

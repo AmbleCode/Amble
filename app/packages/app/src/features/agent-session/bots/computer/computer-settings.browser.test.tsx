@@ -1,5 +1,5 @@
 import React, { act, useCallback } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -79,6 +79,7 @@ vi.mock("@/desktop/browser/store", () => ({
   },
 }));
 vi.mock("@/stores/workspace-layout-store", () => ({
+  FOCUSED_PANE_PLACEMENT: { mode: "focused" },
   collectAllPanes: () => undefined,
   findPaneContainingTab: () => undefined,
   createWorkspaceLayoutWithExplorerSidebar: () => undefined,
@@ -292,7 +293,7 @@ test.each(scenarios)(
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const openButton = () =>
       page.getByRole("button", { name: "Open Amble browser on this device", exact: true });
     const settleOld = async () => {
@@ -405,7 +406,7 @@ test.each([
   };
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

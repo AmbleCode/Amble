@@ -1,7 +1,8 @@
 import { OWNER_LAN_ENROLLMENT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
-import { Check, Copy } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Copy from "lucide-react-native/icons/copy";
 import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
@@ -16,10 +17,8 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { OwnerInvitationQr, ownerLanInvitationLink } from "@/features/remote-routes/remote-access";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  EditingTextInput as TextInput,
-  type EditingTextInputHandle,
-} from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { phonePairingStyles as styles } from "./phone-pairing-styles";
 
 interface OwnPhonePairingProps {
@@ -267,7 +266,7 @@ function PairingOffer({
       </View>
       <View style={offerStyles.linkRow}>
         <View style={offerStyles.inputWrapper}>
-          <TextInput
+          <FormTextInput
             ref={inputRef}
             style={offerStyles.linkInput}
             initialValue={invitation.link}

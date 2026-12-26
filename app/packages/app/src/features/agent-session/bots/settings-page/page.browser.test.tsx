@@ -4,7 +4,8 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BotAccessRequest, BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
@@ -71,7 +72,8 @@ vi.mock("expo-router", () => ({
   useNavigation: () => null,
   useFocusEffect: () => undefined,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Studio PC", connections: [] }],
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => null,
@@ -195,7 +197,7 @@ beforeEach(async () => {
   document.body.style.margin = "0";
   document.body.style.background = darkTheme.colors.surface0;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());

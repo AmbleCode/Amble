@@ -22,6 +22,7 @@ function fixture(delivery: Promise<void> = Promise.resolve()) {
   Object.assign(session, {
     unsubscribeSetupObservation: vi.fn(),
     botSession: { dispose: mark("bots") },
+    credentialPoolPort: { dispose: mark("credentials") },
     messageReactionsSession: { dispose: mark("reactions") },
     chatShellSession: { dispose: mark("shell") },
     workspaceEnvironmentsSession: { dispose: mark("environments") },
@@ -82,7 +83,7 @@ function fixture(delivery: Promise<void> = Promise.resolve()) {
     providerCatalogSession: { dispose: mark("catalog") },
     terminalController: { dispose: mark("terminal") },
     checkoutSession: { cleanup: mark("checkout") },
-    workspaceGitObserver: { dispose: mark("observer") },
+    workspaceObservation: { dispose: mark("observer") },
   });
   return { session, git, events };
 }

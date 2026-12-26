@@ -65,7 +65,7 @@ function WorkspaceToolsPanelContent({
   const workspace = session?.workspaces.get(workspaceId);
   const projectId = workspace?.projectId;
   const valid = Boolean(
-    workspace && !workspace.archivingAt && session?.projects.has(workspace.projectId),
+    workspace?.projectId && !workspace.archivingAt && session?.projects.has(workspace.projectId),
   );
   const notice = workspaceToolNotice(tool, session?.serverInfo, connected, valid);
   const current = useMemo<VisitedPanel | null>(

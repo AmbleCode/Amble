@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
+import {
+  ProviderAuthChangedMessageSchema,
+  ProviderPoolRequestSchema,
+  ProviderPoolResponseSchema,
+} from "./credential-pool.js";
 import { SessionInboundMessageSchema, WSOutboundMessageSchema } from "./messages.js";
 
 describe("provider.pool wire contract", () => {
@@ -64,5 +68,34 @@ describe("provider.pool wire contract", () => {
       ProviderPoolResponseSchema.shape.payload.shape.entries.element.shape,
     );
     expect(shape).not.toMatch(/accessToken|refreshToken|apiKey|idToken/);
+  });
+});
+
+describe("sign-in health push (hermes-conduit)", () => {
+  it("carries a state change and never a token", () => {
+    const parsed = ProviderAuthChangedMessageSchema.safeParse({
+      type: "provider.auth.changed",
+      payload: {
+        provider: "anthropic",
+        entryId: "e1",
+        label: "Work",
+        status: "stale",
+        reason: "terminal-authentication",
+        checkedAt: 1,
+      },
+    });
+    expect(parsed.success).toBe(true);
+    expect(
+      ProviderAuthChangedMessageSchema.safeParse({
+        type: "provider.auth.changed",
+        payload: {
+          provider: "anthropic",
+          entryId: "e1",
+          label: "Work",
+          status: "absent",
+          checkedAt: 1,
+        },
+      }).success,
+    ).toBe(false);
   });
 });

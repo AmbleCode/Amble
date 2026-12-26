@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { expect, it, describe, vi } from "vitest";
 import { createChatPlatformTransportFactory } from "./index.js";
@@ -11,6 +8,7 @@ import {
   isPrivateTelegramChat,
   senderAllowedHere,
 } from "./telegram-topics.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 describe("telegram topic helpers", () => {
   it("recognises only topic-gone wording", () => {
@@ -54,7 +52,7 @@ async function run(options: {
   failSend?: (body: Record<string, unknown>) => string | undefined;
   expectSends: number;
 }) {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-telegram-topics-"));
+  const directory = createTempDirSync("amble-telegram-topics-", { cleanup: "manual" });
   const requests: { method: string; body: Record<string, unknown> }[] = [];
   const delivered: ChannelDelivery["message"][] = [];
   let sent = false;
@@ -137,7 +135,7 @@ async function run(options: {
   } finally {
     await transport.stop();
     vi.unstubAllGlobals();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   }
 }
 

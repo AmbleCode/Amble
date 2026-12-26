@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, rmdir, symlink, writeFile } from "node:fs/promises";
+import { mkdir, rmdir, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -10,9 +10,10 @@ import {
   type RestartRecoveryExecution,
 } from "./index.js";
 import { normalizePathForIdentity } from "../../../utils/path.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 async function harness() {
-  const root = await mkdtemp(path.join(tmpdir(), "amble-restart-placement-"));
+  const root = await createTempDir("amble-restart-placement-", { cleanup: "manual" });
   onTestFinished(async () => {
     const absolute = path.resolve(root);
     if (
@@ -21,7 +22,7 @@ async function harness() {
       !path.basename(absolute).startsWith("amble-restart-placement-")
     )
       throw new Error("Temporary placement cleanup boundary changed");
-    await rm(absolute, { recursive: true, force: true });
+    await removeTempDir(absolute);
   });
   const a = path.join(root, "project-a");
   const b = path.join(root, "project-b");

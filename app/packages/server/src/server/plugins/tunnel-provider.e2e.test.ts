@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type {
   SessionInboundMessage,
@@ -13,11 +12,12 @@ import { resolveDaemonVersion } from "../daemon-version.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
+  await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
 });
 
 async function writeTunnelPlugin(options: {
@@ -25,7 +25,7 @@ async function writeTunnelPlugin(options: {
   providerId: string;
   markerFile: string;
 }): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), `paseo-${options.pluginId}-`));
+  const dir = await createTempDir(`paseo-${options.pluginId}-`, { cleanup: "manual" });
   roots.push(dir);
   await writeFile(
     path.join(dir, "paseo-plugin.json"),
@@ -118,7 +118,7 @@ function sendRpc<TResponseType extends SessionOutboundMessage["type"]>(
 
 describe("pluggable tunnel providers E2E", () => {
   test("runs a custom tunnel provider in a plugin subprocess, streams lifecycle events, aborts cleanly, and tears down on reload and disable", async () => {
-    const markerDir = await mkdtemp(path.join(tmpdir(), "paseo-tunnel-markers-"));
+    const markerDir = await createTempDir("paseo-tunnel-markers-", { cleanup: "manual" });
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 
@@ -279,7 +279,7 @@ describe("pluggable tunnel providers E2E", () => {
   }, 60_000);
 
   test("enforces tunnel.manage for mutating tunnel RPCs and daemon.read for read RPCs", async () => {
-    const markerDir = await mkdtemp(path.join(tmpdir(), "paseo-tunnel-auth-"));
+    const markerDir = await createTempDir("paseo-tunnel-auth-", { cleanup: "manual" });
     roots.push(markerDir);
     const markerFile = path.join(markerDir, "events.log");
 

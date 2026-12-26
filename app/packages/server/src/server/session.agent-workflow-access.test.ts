@@ -24,6 +24,7 @@ function fixture() {
     "publish.manage",
     "access.manage",
     "daemon.manage",
+    "desktop.use",
   ];
   let principal: { permissions: string[] } | undefined = { permissions: ownerPermissions };
   const workspace = { projectId: "project", cwd: agent.config.cwd };
@@ -64,7 +65,12 @@ test("actual Session keeps original desktop admission separate from receiving Ow
   Object.assign(receiver.session, {
     principalId: "receiving-owner",
     developerPolicy: undefined,
-    authorization: new SessionAuthorization(["workspace.read", "workspace.write", "daemon.manage"]),
+    authorization: new SessionAuthorization([
+      "workspace.read",
+      "workspace.write",
+      "daemon.manage",
+      "desktop.use",
+    ]),
   });
   expect(receiver.session["desktopViewingAllowed"]()).toBe(true);
   // Saved host rules are retained for older peers but no longer gate (COMPAT(hostRulesRetired)).

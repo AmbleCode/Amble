@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { BotAskKindSchema, type BotAskKind } from "@getpaseo/protocol/bot-connections";
 import { z } from "zod";
 import { BotsConnectionsError } from "./contracts.js";
 
@@ -20,6 +21,11 @@ export const BotsAccessPolicySchema = z.strictObject({
   blockedServers: z.array(z.string().min(1).max(100)).max(128),
   /** Bots whose connection use waits for the Owner, whatever the computer setting says. */
   askBots: z.array(z.string().min(1).max(120)).max(128),
+  /**
+   * ADR-0444: kinds of action that wait for the Owner every time, over any saved answer or tool
+   * setting. Written only when not empty, so an older build still reads a file without it.
+   */
+  askKinds: z.array(BotAskKindSchema).max(4).optional(),
 });
 export type BotsAccessPolicy = z.infer<typeof BotsAccessPolicySchema>;
 
@@ -37,8 +43,17 @@ export const defaultBotsAccessPolicy = (): BotsAccessPolicy => ({
   askBots: [],
 });
 
-export const botsAccessAsks = (policy: BotsAccessPolicy, dotId: string) =>
-  policy.askEveryTime || policy.askBots.includes(dotId);
+/**
+ * Kinds with no switch of their own (`pay`, `share`, `credential_change`) already always ask, so
+ * nothing here applies to them.
+ */
+export const botsAccessAsksKind = (policy: BotsAccessPolicy, kind: string) =>
+  policy.askKinds?.includes(kind as BotAskKind) ?? false;
+
+export const botsAccessAsks = (policy: BotsAccessPolicy, dotId: string, kind?: string) =>
+  policy.askEveryTime ||
+  policy.askBots.includes(dotId) ||
+  (kind !== undefined && botsAccessAsksKind(policy, kind));
 
 const MAX_BYTES = 256 * 1024;
 const unavailable = () => new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");

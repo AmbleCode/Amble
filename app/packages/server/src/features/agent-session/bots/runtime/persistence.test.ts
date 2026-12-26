@@ -1,18 +1,17 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { FileBotsRuntimePersistence } from "./persistence.js";
 import { BotsRuntimeService } from "./service.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  for (const directory of directories.splice(0))
-    await rm(directory, { recursive: true, force: true });
+  for (const directory of directories.splice(0)) await removeTempDir(directory);
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-runtime-"));
+  const directory = await createTempDir("amble-bot-runtime-", { cleanup: "manual" });
   directories.push(directory);
   const persistence = new FileBotsRuntimePersistence(directory);
   const file = (kind: string) =>

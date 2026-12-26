@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   aggregateSidebarStateBuckets,
@@ -76,6 +77,12 @@ describe("aggregateSidebarStateBuckets", () => {
 
   it("prefers running over ready-to-review so a working project keeps its loader", () => {
     expect(aggregateSidebarStateBuckets(["attention", "running"])).toBe("running");
+  });
+
+  it("ranks waiting below running and above ready-to-review", () => {
+    expect(aggregateSidebarStateBuckets(["waiting", "running"])).toBe("running");
+    expect(aggregateSidebarStateBuckets(["attention", "waiting"])).toBe("waiting");
+    expect(aggregateSidebarStateBuckets(["done", "waiting"])).toBe("waiting");
   });
 
   it("prefers ready-to-review over done", () => {

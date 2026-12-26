@@ -256,6 +256,38 @@ describe("Android Bold text opt-out", () => {
   }, 30_000);
 });
 
+describe("app icons", () => {
+  it("points every native icon at an Amble asset that exists", async () => {
+    const { existsSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
+    // Amble ships a flat iOS icon, not an Icon Composer bundle.
+    expect(exp.ios?.icon).toBeUndefined();
+    const adaptive = exp.android?.adaptiveIcon;
+    for (const icon of [
+      exp.icon,
+      adaptive?.foregroundImage,
+      adaptive?.backgroundImage,
+      adaptive?.monochromeImage,
+    ]) {
+      expect(existsSync(resolve(__dirname, icon as string))).toBe(true);
+    }
+  });
+
+  it("declares separate any and maskable PWA icons that exist on disk", async () => {
+    const { existsSync, readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const manifest = JSON.parse(readFileSync(resolve(__dirname, "public/manifest.json"), "utf8"));
+    const purposes = manifest.icons.map((icon: { purpose: string }) => icon.purpose);
+    expect(purposes).toContain("any");
+    expect(purposes).toContain("maskable");
+    expect(purposes).not.toContain("any maskable");
+    for (const icon of manifest.icons) {
+      expect(existsSync(resolve(__dirname, "public", icon.src.replace(/^\//, "")))).toBe(true);
+    }
+  });
+});
+
 describe("F-Droid shared-root Android autolinking", () => {
   const EXCLUDED_ANDROID_MODULES = [
     "expo-camera",

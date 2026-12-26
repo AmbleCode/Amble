@@ -19,7 +19,8 @@ vi.mock("./transport", () => ({
 vi.mock("@/features/account-billing/account", () => ({
   AccountSection: () => <div>In-app account sign-in</div>,
 }));
-vi.mock("react-native", () => ({
+vi.mock("react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native")>()),
   Platform: {
     OS: "web",
     select: (options: Record<string, unknown>) => options.web ?? options.default,

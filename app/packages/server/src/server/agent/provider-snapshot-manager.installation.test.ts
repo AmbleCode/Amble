@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import pino from "pino";
@@ -19,6 +18,7 @@ import type {
 } from "./agent-sdk-types.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CAPABILITIES = {
   supportsStreaming: false,
@@ -519,7 +519,7 @@ describe("provider installation checks", () => {
 
   /** A first host run that saves codex's model list, as the daemon does before a restart. */
   async function savedCatalogHost(): Promise<{ cachePath: string; dispose: () => Promise<void> }> {
-    const dir = await mkdtemp(path.join(tmpdir(), "amble-last-good-catalog-"));
+    const dir = await createTempDir("amble-last-good-catalog-", { cleanup: "manual" });
     const cachePath = path.join(dir, "provider-catalogs.json");
     const first = new ProviderSnapshotManager({
       logger: pino({ level: "silent" }),
@@ -530,7 +530,7 @@ describe("provider installation checks", () => {
     await first.warmUpSnapshotForCwd({ providers: ["codex"] });
     await vi.waitFor(async () => expect(await readFile(cachePath, "utf8")).toContain('"codex"'));
     first.destroy();
-    return { cachePath, dispose: () => rm(dir, { recursive: true, force: true }) };
+    return { cachePath, dispose: () => removeTempDir(dir) };
   }
 
   const refreshedCatalog = async () => ({

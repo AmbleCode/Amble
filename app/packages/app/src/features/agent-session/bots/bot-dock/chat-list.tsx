@@ -2,15 +2,13 @@ import { memo, useCallback } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import {
-  Archive,
-  ChevronDown,
-  ChevronUp,
-  Folder,
-  GitBranch,
-  Trash2,
-  type LucideIcon,
-} from "lucide-react-native";
+import Archive from "lucide-react-native/icons/archive";
+import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ChevronUp from "lucide-react-native/icons/chevron-up";
+import Folder from "lucide-react-native/icons/folder";
+import GitBranch from "lucide-react-native/icons/git-branch";
+import Trash2 from "lucide-react-native/icons/trash";
+import type { LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

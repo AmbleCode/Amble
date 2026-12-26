@@ -197,8 +197,17 @@ function readDatabase(sqlite: Sqlite, path: string, sinceMs: number): UsageRecor
       const seq =
         table === "session_message" && forks.size > 0 && columns.has("seq") ? "seq" : "NULL";
       // OpenCode 2 records a compaction request's spend on its compaction message.
-      const predicates = table === "session_message" ? ["type IN ('assistant', 'compaction')"] : [];
-      if (timestamp !== "NULL") predicates.push("time_created >= ?");
+      // The unary + keeps SQLite from choosing an index on the type over one on the time.
+      const predicates =
+        table === "session_message" ? ["+type IN ('assistant', 'compaction')"] : [];
+      if (timestamp !== "NULL") {
+        predicates.push("time_created >= ?");
+        // `message` is indexed by (session_id, time_created) only. Naming the sessions lets SQLite
+        // seek to the window in each one instead of reading a database that can exceed 100 GB.
+        if (table === "message" && tables.has("session") && columns.has("session_id")) {
+          predicates.push("session_id IN (SELECT id FROM session)");
+        }
+      }
       // Filter and project in SQLite: user diffs and assistant bodies can be hundreds of MB.
       const validAssistant = `CASE WHEN typeof(data) = 'text' AND json_valid(data)
         THEN json_type(data, '$.role') IS NULL OR data ->> '$.role' = 'assistant' END`;
@@ -212,7 +221,7 @@ function readDatabase(sqlite: Sqlite, path: string, sinceMs: number): UsageRecor
            ) AS data
            FROM ${table}
            WHERE ${[...predicates, validAssistant].join(" AND ")}
-           ORDER BY rowid`,
+           ORDER BY +rowid`,
         )
         .all(...(timestamp === "NULL" ? [] : [sinceMs])) as Row[];
       for (const row of rows) {

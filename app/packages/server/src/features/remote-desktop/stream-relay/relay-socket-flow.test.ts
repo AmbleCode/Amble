@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createServer, type Server } from "node:http";
@@ -18,6 +17,7 @@ import {
 import type { PreviewSocket } from "../../mobile-viewer/client-preview/channel.js";
 import { StreamGrants } from "./grants.js";
 import { PrivateStreamRelayHost } from "./host.js";
+import { removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 /**
  * Real-socket relay flow: two paired devices on their own WebSocket
@@ -33,7 +33,7 @@ const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).toReversed()) await cleanup();
   closeTestSnapshots();
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 const SOURCE = "unity-my-game";

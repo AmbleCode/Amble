@@ -4,7 +4,7 @@ import { GIT_ACTION_ICONS } from "@/git/action-icons";
 import { useGitActions, useGitActionRunner } from "@/git/use-actions";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Shortcut } from "@/components/ui/shortcut";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import { useCallback, useMemo } from "react";
 
 interface WorkspaceActionsProps {
@@ -46,7 +46,7 @@ export function WorkspaceArchiveMenuItem({ serverId, workspaceId, cwd }: Workspa
     icons: GIT_ACTION_ICONS,
   });
   const run = useGitActionRunner();
-  const shortcutKeys = useShortcutKeys("archive-workspace");
+  const shortcutKeys = useShortcutKeys("paseo/workspace.archive");
   const archive = useMemo(
     () =>
       [gitActions.primary, ...gitActions.secondary, ...gitActions.menu].find(

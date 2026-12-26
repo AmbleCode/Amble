@@ -4,8 +4,7 @@ import {
   type MatchScore,
 } from "@getpaseo/protocol/search/text-match";
 import type { SearchBatches, SearchHit, SearchSource } from "@/search";
-import { selectHostFeature } from "@/runtime/host-features";
-import { onOnlineHostFeaturesChange } from "@/runtime/online-host-features";
+import { onOnlineHostFeaturesChange, selectHostFeature } from "@/runtime/host-features";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { toErrorMessage } from "@/utils/error-messages";

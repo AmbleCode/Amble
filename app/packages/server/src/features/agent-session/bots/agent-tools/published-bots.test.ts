@@ -1,18 +1,18 @@
-import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createBotsAgentSetups } from "./published-bots.js";
 import { FileBotsAgentSetupPersistence } from "./persistence.js";
 import type { BotsAgentSetupPorts, BotsAgentSetupReceipt } from "./setup.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(async () => {
-  await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((home) => removeTempDir(home)));
 });
 
 async function computer() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "amble-published-bots-"));
+  const home = await createTempDir("amble-published-bots-", { cleanup: "manual" });
   homes.push(home);
   const receipts = new FileBotsAgentSetupPersistence(path.join(home, "bot", "agent-setups"));
   const file = path.join(home, "bot", "published-bots.json");

@@ -68,7 +68,7 @@ export function botsComputerClient(
           .map((entry) => ({
             id: entry.id,
             name: entry.name,
-            projectName: entry.projectDisplayName,
+            projectName: entry.projectDisplayName ?? "",
           })),
         nextCursor: result.pageInfo.hasMore ? result.pageInfo.nextCursor : null,
       };

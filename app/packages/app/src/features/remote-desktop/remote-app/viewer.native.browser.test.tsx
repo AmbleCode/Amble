@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -144,7 +144,6 @@ vi.mock("react-native-unistyles", async () => {
     },
   };
 });
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 // Only the native sheet presenter is adapted to DOM. The real viewer, picker,
 // AdaptiveModalSheet, header, form controls and transport admission remain in use.
@@ -328,7 +327,7 @@ async function render(element: React.ReactElement) {
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () => {
     root.render(element);
   });

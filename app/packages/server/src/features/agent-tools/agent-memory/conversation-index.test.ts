@@ -1,5 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -8,6 +7,7 @@ import {
   type ConversationMemoryIndexPorts,
 } from "./index.js";
 import { memoryFixture } from "./memory.fixture.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
@@ -15,8 +15,8 @@ afterEach(async () => {
 });
 async function setup() {
   const h = memoryFixture();
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-memory-index-"));
-  cleanup.push(() => rm(root, { recursive: true, force: true }));
+  const root = await createTempDir("amble-memory-index-", { cleanup: "manual" });
+  cleanup.push(() => removeTempDir(root));
   const file = path.join(root, "projection.sqlite");
   let now = 0;
   let listed = ["a"];

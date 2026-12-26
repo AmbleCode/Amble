@@ -1,6 +1,6 @@
 # Tools (MCP servers)
 
-**Tools & prompts** connects another application to the agents on one computer. Each
+**MCP** (computer settings) connects another application to the agents on one computer. Each
 row is an MCP server: a program the host runs, or a URL it connects to, whose functions
 agents can call. A CLI that speaks MCP over stdio is the Local command type, so this is
 also how a command-line tool is connected.

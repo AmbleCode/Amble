@@ -61,7 +61,8 @@ export function ProjectToolsEntry(props: Props) {
     (state) =>
       state.sessions[props.serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
   );
-  if (!workspace) return null;
+  // Project tools are saved per project, so a workspace without one has none.
+  if (!workspace?.projectId) return null;
   const enabled =
     props.active !== false &&
     retainedActive &&
@@ -85,8 +86,10 @@ export function ProjectToolsEntry(props: Props) {
       root={workspace.workspaceDirectory}
       projectName={
         props.reviewVisible === undefined
-          ? workspace.projectDisplayName
-          : [...new Set([workspace.projectDisplayName, workspace.name])].join(" · ")
+          ? (workspace.projectDisplayName ?? workspace.name)
+          : [...new Set([workspace.projectDisplayName ?? workspace.name, workspace.name])].join(
+              " · ",
+            )
       }
     />
   );

@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { allowsPublishCwd, isWithinAnyRoot } from "./publish-cwd.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 test("accepts the registered root itself and a path inside it", () => {
   expect(isWithinAnyRoot(["/projects/app"], "/projects/app")).toBe(true);
@@ -30,7 +30,7 @@ test("allows an absent cwd but refuses a blank or undeclared one", () => {
 });
 
 test("refuses a symlink inside a root that points outside it", () => {
-  const base = mkdtempSync(join(tmpdir(), "amble-publish-cwd-"));
+  const base = createTempDirSync("amble-publish-cwd-", { cleanup: "manual" });
   try {
     const root = join(base, "project");
     const outside = join(base, "outside");
@@ -50,6 +50,6 @@ test("refuses a symlink inside a root that points outside it", () => {
     // A real child inside the root is accepted.
     expect(isWithinAnyRoot([root], join(root, "child"))).toBe(true);
   } finally {
-    rmSync(base, { recursive: true, force: true });
+    removeTempDirSync(base);
   }
 });

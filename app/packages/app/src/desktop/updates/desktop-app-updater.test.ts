@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import {
@@ -601,7 +602,7 @@ describe("formatStatusText", () => {
           formatVersion,
           formatLastCheckedAt,
         }),
-      ).toBe("正在检查 app 更新...");
+      ).toBe("正在检查应用更新...");
       expect(
         formatStatusText({
           status: "available",

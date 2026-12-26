@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Logger } from "pino";
 import type { ProviderRuntimeSettings } from "../../../provider-launch-config.js";
-import type { OpenCodeBridge } from "../bridge.js";
+import { wantsFullToolList, type OpenCodeBridge } from "../bridge.js";
 import { AbortGroup } from "./abort-scope.js";
 import { resolveOpenCodeHomeDir } from "../paths.js";
 import { openCodeConfigDirectory, provisionLocalBridge } from "./bridge-provisioning.js";
@@ -118,6 +118,7 @@ export async function connectSharedService(
     exited,
     ...bridgeBindings(client, bridge, advertised, pluginDirectory, {
       compactTools: options.compactTools,
+      fullToolList: !options.compactTools && wantsFullToolList(options.settings?.env),
     }),
   };
   logger.info({ url: server.url }, "Using existing OpenCode v2 server");
@@ -163,7 +164,7 @@ export function bridgeBindings(
   bridge: OpenCodeBridge | undefined,
   advertised?: string,
   pluginDirectory?: string,
-  presentation?: { compactTools?: boolean },
+  presentation?: { compactTools?: boolean; fullToolList?: boolean },
 ): Pick<SharedService, "bindSession" | "unbindSession" | "refreshLocation"> {
   return {
     bindSession: async (sessionId, cwd) => {

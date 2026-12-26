@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
 import { createChannelAgentService } from "./service.js";
@@ -10,6 +7,7 @@ import type {
   ChannelTransportFactory,
 } from "./contracts.js";
 import { createUnknownSenderMemory, unknownSenderNotice } from "./unknown-sender.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const base: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",
@@ -51,7 +49,7 @@ const execution: ChannelExecution = {
   cancel: async () => undefined,
 };
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-unknown-"));
+  directory = createTempDirSync("amble-unknown-", { cleanup: "manual" });
   diagnostics.length = 0;
   notify = vi.fn(async () => undefined);
   service = createChannelAgentService({
@@ -63,7 +61,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 async function open(patch: Partial<ChannelAgentConnectionConfig> = {}) {
   await service.start();

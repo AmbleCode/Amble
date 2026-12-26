@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile, type FileHandle } from "node:fs/promises";
+import { readFile, writeFile, type FileHandle } from "node:fs/promises";
 import { existsSync, promises as fs } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -19,6 +19,9 @@ import {
   type EnvironmentAccess,
   type EnvironmentRunner,
 } from "./index.js";
+import { captureProcessIdentity } from "../../../test-utils/capture-process-identity.js";
+import { waitForProcessExit } from "../../../test-utils/process-probe.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const scope = { projectId: "project-a", workspaceId: "workspace-a" };
 const isTemporaryRuntimeFile = (file: string) => file.endsWith(".tmp");
@@ -83,7 +86,7 @@ async function fixture(overrideRunner?: EnvironmentRunner) {
     throw new Error(
       "ENVIRONMENT_FIXTURE_NATIVE_HELPER_UNAVAILABLE: prepare the existing owned-process helper in the isolated workspace.",
     );
-  const dir = await mkdtemp(join(tmpdir(), "amble-environment-"));
+  const dir = await createTempDir("amble-environment-", { cleanup: "manual" });
   const script = join(dir, "recipe.cjs");
   await writeFile(script, fixtureScript);
   const command = (action: string) => ({
@@ -186,7 +189,7 @@ afterEach(async () => {
     await resource.service.dispose();
     // Only the resolved, explicitly created temporary fixture root is removed.
     expect(resource.dir.startsWith(join(tmpdir(), "amble-environment-"))).toBe(true);
-    await rm(resource.dir, { recursive: true, force: true });
+    await removeTempDir(resource.dir);
   }
   vi.restoreAllMocks();
 });
@@ -430,8 +433,9 @@ describe("reviewed workspace environment lifecycle", () => {
       },
       { timeout: 14000 },
     );
+    const recipeProcesses = await Promise.all(pids.map(captureProcessIdentity));
     expect((await f.service.cancel(f.access, scope, "cancel-me")).state).toBe("unknown");
-    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
+    for (const target of recipeProcesses) await waitForProcessExit(target, { timeoutMs: 5_000 });
     expect((await f.store.read(scope))?.runtime.operationId).toBe("cancel-me");
   });
 

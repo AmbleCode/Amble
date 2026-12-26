@@ -1,8 +1,8 @@
 import { promises as fs } from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { searchWorkspaceFiles, type SourceReadPolicy } from "./workspace-search.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 // A stand-in for any narrower caller. The walker stays caller-neutral: it takes the
 // bound and the decisions from the caller and imports no role's rules.
@@ -16,7 +16,7 @@ const policyFor = (denied: RegExp, maxBytes = 1024): SourceReadPolicy => ({
 const createdRoots: string[] = [];
 
 async function createWorkspace(files: Record<string, string | Buffer>): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "paseo-search-"));
+  const root = await createTempDir("paseo-search-", { cleanup: "manual" });
   createdRoots.push(root);
   for (const [relativePath, contents] of Object.entries(files)) {
     const absolutePath = path.join(root, relativePath);
@@ -27,9 +27,7 @@ async function createWorkspace(files: Record<string, string | Buffer>): Promise<
 }
 
 afterEach(async () => {
-  await Promise.all(
-    createdRoots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })),
-  );
+  await Promise.all(createdRoots.splice(0).map((root) => removeTempDir(root)));
 });
 
 describe("searchWorkspaceFiles", () => {

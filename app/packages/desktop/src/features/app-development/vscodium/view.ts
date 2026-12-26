@@ -95,6 +95,8 @@ export class IdeViewRuntime {
   private starting: AbortController | null = null;
   private pendingEngine: Promise<IdeEngine> | null = null;
   private remoteHolds = 0;
+  private stopping = 0;
+  private held = false;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -116,6 +118,7 @@ export class IdeViewRuntime {
   }
 
   private async ensureEngine(engineNode: string): Promise<IdeEngine> {
+    if (this.held) throw new Error("TOOL_RUNTIME_SETUP");
     this.clearIdleStop();
     if (this.engine) return this.engine;
     this.pendingEngine ??= (async () => {
@@ -244,7 +247,23 @@ export class IdeViewRuntime {
     this.starting?.abort();
     const current = this.engine;
     this.reset();
-    if (current) await current.stop();
+    if (!current) return;
+    this.stopping++;
+    // A failed stop may leave the process alive, so it keeps counting as in use.
+    await current.stop();
+    this.stopping--;
+  }
+
+  /**
+   * Keeps the engine from starting while its files are deleted. Returns the release
+   * function, or null while an engine is starting, running or stopping.
+   */
+  holdIdle(): (() => void) | null {
+    if (this.held || this.engine || this.pendingEngine || this.stopping > 0) return null;
+    this.held = true;
+    return () => {
+      this.held = false;
+    };
   }
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { createXCTestCapture, preferHelperFrames } from "./xctest-capture.js";
+import { createXCTestCapture, createXCTestElements, preferHelperFrames } from "./xctest-capture.js";
 
 const token = "a".repeat(64);
 const simulatorId = "123e4567-e89b-12d3-a456-426614174000";
@@ -138,4 +138,35 @@ test("falls back to simctl only for another simulator or no helper frame", async
   await expect(preferred.screenshot("other", options)).resolves.toBe(fallback);
   expect(frames).not.toHaveBeenCalled();
   expect(preferHelperFrames(operations, simulatorId, undefined)).toBe(operations);
+});
+
+test("elements: asks the helper and returns its answer", async () => {
+  const reply = { token, sequence: 1, ok: true, width: 10, height: 20, elements: [] };
+  const filesystem = {
+    writeAtomic: vi.fn(async (name: string) => {
+      expect(name).toBe("elements-request.json");
+    }),
+    read: vi.fn(async (name: string) => {
+      expect(name).toBe("elements-response.json");
+      return JSON.stringify(reply);
+    }),
+  };
+  const elements = createXCTestElements({
+    filesystem,
+    token,
+    signal: new AbortController().signal,
+    busy: () => false,
+    pollMs: 1,
+  });
+  await expect(elements(live())).resolves.toMatchObject({ width: 10, height: 20 });
+});
+
+test("elements: refuses while an input action holds the helper", async () => {
+  const elements = createXCTestElements({
+    filesystem: { writeAtomic: vi.fn(), read: vi.fn() },
+    token,
+    signal: new AbortController().signal,
+    busy: () => true,
+  });
+  await expect(elements(live())).rejects.toThrow("IOS_XCTEST_ELEMENTS_BUSY");
 });

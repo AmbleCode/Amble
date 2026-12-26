@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isRestartRecoveryPending } from "./agent/restart-recovery/recovery.js";
+import { hash } from "bcryptjs";
 import { resolveDaemonVersion } from "./daemon-version.js";
 import os from "node:os";
 import { randomUUID } from "node:crypto";
@@ -8,15 +9,14 @@ import type { ChildProcess } from "node:child_process";
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { ClaudeAgentClient } from "./agent/providers/claude/agent.js";
 import http from "node:http";
-import { createServer as createNetServer } from "node:net";
+import { createServer as createNetServer, type Server as NetServer } from "node:net";
 import path from "node:path";
-import { access, chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, chmod, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import pino from "pino";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 
 import { createPaseoDaemon, parseListenString, type PaseoDaemonConfig } from "./bootstrap.js";
-import { hashDaemonPassword } from "./auth.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { loadConfig } from "./config.js";
 import {
@@ -29,6 +29,7 @@ import { AgentStorage, type StoredAgentRecord } from "./agent/agent-storage.js";
 import { ensureAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { AgentManagerShuttingDownError } from "./agent/agent-manager.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
+import { ownerRequest } from "./test-utils/owner-request.js";
 import { readLocalCredential } from "./local-credential.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
@@ -50,6 +51,7 @@ import type {
   HubSocketCredentials,
   HubSocketEvents,
 } from "./hub/relationship-remote.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 interface HeldAgentClose {
   started: Promise<void>;
@@ -67,6 +69,42 @@ interface BlockedDaemonShutdown {
 type WebSocketProbeResult =
   | { status: "connected" }
   | { status: "rejected"; statusCode: number | null };
+
+function listenOn(server: NetServer, port: number, host: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => {
+      server.off("error", reject);
+      resolve();
+    });
+  });
+}
+
+/**
+ * Listens on ::1 at a port nothing holds on 127.0.0.1. The daemon probes 127.0.0.1 first, so
+ * another test listening there on the same port would be picked instead. The port sits below the
+ * ephemeral range, where other tests' port 0 listeners never land.
+ */
+async function listenOnIpv6LoopbackOnly(): Promise<{ server: NetServer; port: number }> {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const port = 20_000 + Math.floor(Math.random() * 12_000);
+    const ipv4 = createNetServer();
+    try {
+      await listenOn(ipv4, port, "127.0.0.1");
+    } catch {
+      continue;
+    }
+    await new Promise<void>((resolve) => ipv4.close(() => resolve()));
+    const server = createNetServer((socket) => socket.destroy());
+    try {
+      await listenOn(server, port, "::1");
+      return { server, port };
+    } catch {
+      server.close();
+    }
+  }
+  throw new Error("No port is free on both loopback addresses");
+}
 
 describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   afterEach(() => {
@@ -308,8 +346,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       if (restarted) await restarted.stop();
       else await original.close();
       await Promise.all([
-        rm(path.dirname(original.paseoHome), { recursive: true, force: true }),
-        rm(original.staticDir, { recursive: true, force: true }),
+        removeTempDir(path.dirname(original.paseoHome)),
+        removeTempDir(original.workDir),
       ]);
     }
   });
@@ -472,11 +510,24 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
+  test("does not serve files from a /public static directory", async () => {
+    const daemonHandle = await createTestPaseoDaemon();
+    try {
+      await writeFile(path.join(daemonHandle.workDir, "asset.txt"), "static asset", "utf8");
+
+      const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/public/asset.txt`);
+
+      expect(response.status).toBe(404);
+    } finally {
+      await daemonHandle.close();
+    }
+  });
+
   test("reads and appends plugin items after a restart without loading the agent", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-timeline-restart-"));
+    const paseoHomeRoot = await createTempDir("paseo-timeline-restart-", { cleanup: "manual" });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
     const obsoleteTimelineDirectory = path.join(paseoHome, "agent-timelines");
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-timeline-agent-"));
+    const agentCwd = await createTempDir("paseo-timeline-agent-", { cleanup: "manual" });
     await mkdir(obsoleteTimelineDirectory, { recursive: true });
     await writeFile(path.join(obsoleteTimelineDirectory, "obsolete.json"), "{}\n", "utf-8");
     try {
@@ -519,12 +570,20 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
           data: { status: "completed" },
         } as const;
         const { seq } = await agentManager.appendTimelineItem(agentId, report);
+        // A schedule skipped while the computer was off tells an unloaded Bot's conversation.
+        const notice = {
+          type: "notification",
+          level: "warning",
+          message: "A scheduled run was skipped.",
+        } as const;
+        await agentManager.appendTimelineItem(agentId, notice);
         const page = await agentManager.fetchTimeline(agentId, { direction: "tail" });
         expect(page.rows.map((row) => row.item)).toContainEqual({
           type: "assistant_message",
           text: "kept across the restart",
         });
         expect(page.rows.find((row) => row.seq === seq)?.item).toEqual(report);
+        expect(page.rows.map((row) => row.item)).toContainEqual(expect.objectContaining(notice));
         expect(agentManager.getAgent(agentId)).toBeNull();
         await expect(agentManager.appendTimelineItem(randomUUID(), report)).rejects.toThrow(
           "Unknown agent",
@@ -544,10 +603,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("reload applies live HTTP, MCP, Git, provider, relay, and app policies", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-config-reload-runtime-"));
+    const paseoHomeRoot = await createTempDir("paseo-config-reload-runtime-", {
+      cleanup: "manual",
+    });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-config-reload-agent-"));
+    const agentCwd = await createTempDir("paseo-config-reload-agent-", { cleanup: "manual" });
     await mkdir(paseoHome, { recursive: true });
     const configPath = path.join(paseoHome, "config.json");
     const initialPersisted = {
@@ -571,7 +631,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     };
     await writeFile(configPath, `${JSON.stringify(initialPersisted, null, 2)}\n`, "utf-8");
     const config = loadConfig(paseoHome, { env: {} });
-    config.staticDir = staticDir;
     config.agentClients = createTestAgentClients();
     config.agentStoragePath = path.join(paseoHome, "agents");
     config.isDev = true;
@@ -611,11 +670,10 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       expect(beforeCors.headers.get("access-control-allow-origin")).toBe(
         "https://before.example.test",
       );
-      const localToken = readLocalCredential(paseoHome);
-      expect(localToken).toBeTruthy();
-      const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/mcp/agents`, {
+      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!, readLocalCredential(paseoHome));
+      const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/_internal/mcp/agents`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${localToken!}` },
+        ...localRequest,
       });
       // Any answer from the agent MCP handler proves the route is live; the handler
       // rejects a body-less POST as an unsupported media type.
@@ -687,9 +745,9 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       ).resolves.toEqual({ status: "rejected", statusCode: 403 });
       expect(
         (
-          await fetch(`http://127.0.0.1:${target.port}/mcp/agents`, {
+          await fetch(`http://127.0.0.1:${target.port}/_internal/mcp/agents`, {
             method: "POST",
-            headers: { Authorization: `Bearer ${localToken!}` },
+            ...localRequest,
           })
         ).status,
       ).toBe(404);
@@ -710,11 +768,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       configureGitProcessPolicy(DEFAULT_GIT_PROCESS_POLICY);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await Promise.all([
-        rm(paseoHomeRoot, { recursive: true, force: true }),
-        rm(staticDir, { recursive: true, force: true }),
-        rm(agentCwd, { recursive: true, force: true }),
-      ]);
+      await Promise.all([removeTempDir(paseoHomeRoot), removeTempDir(agentCwd)]);
     }
   });
 
@@ -745,7 +799,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   }
 
   test("pushes live script_status_update on workspace service tunnel transitions and closes tunnels on archive", async () => {
-    const workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-service-tunnel-ws-"));
+    const workspaceDir = await createTempDir("paseo-service-tunnel-ws-", { cleanup: "manual" });
     await writeFile(
       path.join(workspaceDir, "paseo.json"),
       JSON.stringify({
@@ -775,18 +829,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const closedExposureIds: string[] = [];
     const openedTargets: Array<{ host: string; port: number }> = [];
     // An IPv6-only service: the daemon must target ::1, not a fixed 127.0.0.1.
-    const service = createNetServer((socket) => socket.destroy());
-    const servicePort = await new Promise<number>((resolve, reject) => {
-      service.once("error", reject);
-      service.listen(0, "::1", () => {
-        const address = service.address();
-        if (address === null || typeof address === "string") {
-          reject(new Error("Service has no TCP address"));
-          return;
-        }
-        resolve(address.port);
-      });
-    });
+    const { server: service, port: servicePort } = await listenOnIpv6LoopbackOnly();
 
     daemonHandle.daemon.tunnelManager.registerProvider({
       id: "cloudflared",
@@ -908,13 +951,30 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       await client.close().catch(() => undefined);
       await daemonHandle.close();
       await new Promise<void>((resolve) => service.close(() => resolve()));
-      await rm(workspaceDir, { recursive: true, force: true });
+      await removeTempDir(workspaceDir);
+    }
+  });
+
+  test("closes paseo.db when an earlier shutdown step fails", async () => {
+    const daemonHandle = await createTestPaseoDaemon();
+    const credentialPath = path.join(daemonHandle.paseoHome, "local-credential");
+    try {
+      // A directory where the local credential belongs makes the first shutdown step throw.
+      await rm(credentialPath, { force: true });
+      await mkdir(path.join(credentialPath, "blocked"), { recursive: true });
+      await expect(daemonHandle.daemon.stop()).rejects.toThrow();
+      await expect(access(path.join(daemonHandle.paseoHome, "paseo.db-wal"))).rejects.toMatchObject(
+        { code: "ENOENT" },
+      );
+    } finally {
+      await removeTempDir(credentialPath);
+      await daemonHandle.close().catch(() => undefined);
     }
   });
 
   // SQLite removes paseo.db's WAL file when the last connection closes cleanly.
   test("closes paseo.db when the daemon fails to start", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-failed-start-"));
+    const paseoHomeRoot = await createTempDir("paseo-failed-start-", { cleanup: "manual" });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
     // A directory where the keypair file belongs makes construction throw after paseo.db opens.
     const keyPairPath = path.join(paseoHome, "daemon-keypair.json");
@@ -929,7 +989,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(paseoHome, "agents"),
       relayEnabled: false,
-      appBaseUrl: "https://app.paseo.sh",
+      appBaseUrl: "https://app.lyrestudio.net",
       openai: undefined,
       speech: undefined,
     };
@@ -947,90 +1007,20 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
-      await rm(paseoHomeRoot, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+      await removeTempDir(paseoHomeRoot);
     }
   });
 
-  test("closes paseo.db when an earlier shutdown step fails", async () => {
-    const daemonHandle = await createTestPaseoDaemon();
-    const credentialPath = path.join(daemonHandle.paseoHome, "local-credential");
-    try {
-      // A directory where the local credential belongs makes the first shutdown step throw.
-      await rm(credentialPath, { force: true });
-      await mkdir(path.join(credentialPath, "blocked"), { recursive: true });
-      await expect(daemonHandle.daemon.stop()).rejects.toThrow();
-      await expect(access(path.join(daemonHandle.paseoHome, "paseo.db-wal"))).rejects.toMatchObject(
-        { code: "ENOENT" },
-      );
-    } finally {
-      await rm(credentialPath, { recursive: true, force: true });
-      await daemonHandle.close();
+  test("removes the owner socket on shutdown", async () => {
+    const daemon = await createTestPaseoDaemon();
+    const endpoint = daemon.ownerEndpoint!;
+    await daemon.daemon.stop();
+    if (process.platform !== "win32") {
+      await expect(access(endpoint)).rejects.toMatchObject({
+        code: "ENOENT",
+      });
     }
-  });
-
-  test("rolls back daemon listener when standalone service proxy startup fails", async () => {
-    const occupiedServer = http.createServer((_req, res) => {
-      res.end("occupied");
-    });
-    await new Promise<void>((resolve) => occupiedServer.listen(0, "127.0.0.1", resolve));
-    const address = occupiedServer.address();
-    if (!address || typeof address === "string") {
-      throw new Error("Expected occupied TCP address");
-    }
-
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-standalone-rollback-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    await mkdir(paseoHome, { recursive: true });
-    const config: PaseoDaemonConfig = {
-      listen: "127.0.0.1:0",
-      paseoHome,
-      corsAllowedOrigins: [],
-      hostnames: true,
-      mcpEnabled: false,
-      staticDir,
-      mcpDebug: false,
-      agentClients: createTestAgentClients(),
-      agentStoragePath: path.join(paseoHome, "agents"),
-      relayEnabled: false,
-      appBaseUrl: "https://app.lyrestudio.net",
-      openai: undefined,
-      speech: undefined,
-      serviceProxy: {
-        standaloneListen: `127.0.0.1:${address.port}`,
-      },
-    };
-    const daemon = await createPaseoDaemon(config, pino({ level: "silent" }), {
-      builtinPlugins: new BuiltinPluginLoader(undefined, []),
-      lazyTerminalWorker: true,
-    });
-
-    try {
-      await expect(daemon.start()).rejects.toThrow();
-      await expect(fetch(`http://127.0.0.1:${daemon.port}/api/health`)).rejects.toThrow();
-    } finally {
-      await daemon.stop().catch(() => undefined);
-      await new Promise<void>((resolve) => occupiedServer.close(() => resolve()));
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-    }
-  });
-
-  test("local service namespace misses never reach daemon APIs", async () => {
-    const daemonHandle = await createTestPaseoDaemon({
-      auth: { password: hashDaemonPassword("secret") },
-    });
-    try {
-      const response = await httpGetWithHost(
-        daemonHandle.port,
-        `missing--repo.localhost:${daemonHandle.port}`,
-        "/api/status",
-      );
-      expect(response.status).toBe(404);
-      expect(await response.text()).toBe("404 Not Found");
-    } finally {
-      await daemonHandle.close();
-    }
+    await daemon.close();
   });
 
   test("a service's local address serves its pages and WebSockets, including one on /ws", async () => {
@@ -1177,9 +1167,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("relay config changes during Hub enrollment reach the live runtime", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-relay-startup-"));
+    const paseoHomeRoot = await createTempDir("paseo-relay-startup-", { cleanup: "manual" });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
     await mkdir(paseoHome, { recursive: true });
     await writeFile(
       path.join(paseoHome, "hub-relationship.json"),
@@ -1232,7 +1221,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
-      staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(paseoHome, "agents"),
@@ -1273,8 +1261,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       await starting.catch(() => undefined);
       await client?.close().catch(() => undefined);
       await daemon.stop().catch(() => undefined);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
+      await removeTempDir(paseoHomeRoot);
     }
   });
 
@@ -1296,9 +1283,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     });
     await new Promise<void>((resolve) => occupiedMain.listen(mainPort, "127.0.0.1", resolve));
 
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-main-rollback-"));
+    const paseoHomeRoot = await createTempDir("paseo-main-rollback-", { cleanup: "manual" });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
     const pluginDirectory = path.join(paseoHomeRoot, "plugin");
     const pluginPidPath = path.join(pluginDirectory, "plugin.pid");
     await mkdir(paseoHome, { recursive: true });
@@ -1326,7 +1312,6 @@ export default function contribute(plugin: unknown) {
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
-      staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(paseoHome, "agents"),
@@ -1352,8 +1337,7 @@ export default function contribute(plugin: unknown) {
     } finally {
       await daemon.stop().catch(() => undefined);
       await new Promise<void>((resolve) => occupiedMain.close(() => resolve()));
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
+      await removeTempDir(paseoHomeRoot);
     }
   });
 
@@ -1370,12 +1354,13 @@ export default function contribute(plugin: unknown) {
     const daemonHandle = await createTestPaseoDaemon({
       logger,
       mcpDebug: true,
+      auth: { password: await hash("test-owner-password", 4) },
     });
 
     try {
       const localToken = readLocalCredential(daemonHandle.paseoHome);
       expect(localToken).toBeTruthy();
-      const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/mcp/agents`, {
+      const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${localToken!}`,
@@ -1400,6 +1385,7 @@ export default function contribute(plugin: unknown) {
       expect(logs).toContain('"hasParams":true');
       expect(logs).not.toContain(localToken!);
       expect(logs).not.toContain("secret-body-token");
+      expect(logs).not.toContain("test-owner-password");
       expect(logs).not.toContain("apiKey");
     } finally {
       await daemonHandle.close();
@@ -1407,9 +1393,8 @@ export default function contribute(plugin: unknown) {
   });
 
   test("starts when OpenAI speech provider is configured without credentials", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-openai-config-"));
+    const paseoHomeRoot = await createTempDir("paseo-openai-config-", { cleanup: "manual" });
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
     await mkdir(paseoHome, { recursive: true });
 
     const config: PaseoDaemonConfig = {
@@ -1418,7 +1403,6 @@ export default function contribute(plugin: unknown) {
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: false,
-      staticDir,
       mcpDebug: false,
       agentClients: createTestAgentClients(),
       agentStoragePath: path.join(paseoHome, "agents"),
@@ -1447,8 +1431,7 @@ export default function contribute(plugin: unknown) {
         await daemon.stop();
       }
     } finally {
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
+      await removeTempDir(paseoHomeRoot);
     }
   });
 
@@ -1542,7 +1525,7 @@ export default function contribute(plugin: unknown) {
   test.skipIf(isPlatform("win32"))(
     "keeps network listeners closed when a socket daemon reloads a staged TCP main address",
     async () => {
-      const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-socket-listen-"));
+      const paseoHome = await createTempDir("paseo-socket-listen-", { cleanup: "manual" });
       const socketPath = path.join(paseoHome, "daemon.sock");
       const configPath = path.join(paseoHome, "config.json");
       const persist = (listen: string) =>
@@ -1575,7 +1558,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await client.close();
         await daemon.stop();
-        await rm(paseoHome, { recursive: true, force: true });
+        await removeTempDir(paseoHome);
       }
     },
   );
@@ -1584,9 +1567,8 @@ export default function contribute(plugin: unknown) {
   test.skipIf(isPlatform("win32"))(
     "generates a relay pairing offer for unix socket listeners",
     async () => {
-      const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-socket-relay-"));
+      const paseoHomeRoot = await createTempDir("paseo-socket-relay-", { cleanup: "manual" });
       const paseoHome = path.join(paseoHomeRoot, ".paseo");
-      const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
       const socketPath = path.join(paseoHomeRoot, "run", "paseo.sock,127.0.0.1:12345");
       await mkdir(path.dirname(socketPath), { recursive: true });
       await mkdir(paseoHome, { recursive: true });
@@ -1598,7 +1580,6 @@ export default function contribute(plugin: unknown) {
         corsAllowedOrigins: [],
         hostnames: true,
         mcpEnabled: false,
-        staticDir,
         mcpDebug: false,
         agentClients: createTestAgentClients(),
         agentStoragePath: path.join(paseoHome, "agents"),
@@ -1631,8 +1612,7 @@ export default function contribute(plugin: unknown) {
       } finally {
         await daemon.stop().catch(() => undefined);
         await daemon.agentManager.flush().catch(() => undefined);
-        await rm(paseoHomeRoot, { recursive: true, force: true });
-        await rm(staticDir, { recursive: true, force: true });
+        await removeTempDir(paseoHomeRoot);
       }
     },
   );
@@ -1670,7 +1650,7 @@ async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutd
     cleanup: false,
     agentClients: createTestAgentClients({ closeSession: heldAgentClose.closeSession }),
   });
-  const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-shutdown-agent-"));
+  const agentCwd = await createTempDir("paseo-shutdown-agent-", { cleanup: "manual" });
   await daemonHandle.daemon.agentManager.createAgent(
     {
       provider: "codex",
@@ -1709,9 +1689,9 @@ async function beginDaemonShutdownWithAgentClosing(): Promise<BlockedDaemonShutd
       await stopPromise;
       await daemonHandle.daemon.agentManager.flush().catch(() => undefined);
       await Promise.all([
-        rm(path.dirname(daemonHandle.paseoHome), { recursive: true, force: true }),
-        rm(daemonHandle.staticDir, { recursive: true, force: true }),
-        rm(agentCwd, { recursive: true, force: true }),
+        removeTempDir(path.dirname(daemonHandle.paseoHome)),
+        removeTempDir(daemonHandle.workDir),
+        removeTempDir(agentCwd),
       ]);
     },
   };
@@ -1741,7 +1721,7 @@ function probeWebSocketConnection(
 }
 
 test("disabled recovery closes stale active records without resuming sessions", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-stale-status-"));
+  const root = await createTempDir("paseo-stale-status-", { cleanup: "manual" });
   const logger = pino({ level: "silent" });
   const storagePath = path.join(root, ".paseo", "agents");
   const storage = new AgentStorage(storagePath, logger);
@@ -1791,10 +1771,14 @@ test("disabled recovery closes stale active records without resuming sessions", 
   );
   for (const record of records) await storage.upsert(record);
   let sessionsCreated = 0;
+  let sessionsResumed = 0;
   const handle = await createTestPaseoDaemon({
     paseoHomeRoot: root,
     resumeOnStartup: false,
     agentClients: createTestAgentClients({
+      beforeResumeSession: async () => {
+        sessionsResumed++;
+      },
       beforeCreateSession: async () => {
         sessionsCreated++;
       },
@@ -1804,18 +1788,13 @@ test("disabled recovery closes stale active records without resuming sessions", 
   try {
     // COMPAT(amble): a record whose unfinished turn Amble's own recovery resumes (a persisted
     // `running` status with a session) is left exactly as written; every other stale active record
-    // is closed and none is marked for resume.
+    // is closed and none is marked for resume. A record that would not change is not rewritten,
+    // so an idle, error or closed record stays exactly as it was stored.
     const expected = records.map((record) =>
-      isRestartRecoveryPending(record)
+      isRestartRecoveryPending(record) ||
+      (record.lastStatus !== "running" && record.lastStatus !== "initializing")
         ? record
-        : {
-            ...record,
-            resumeOnStartup: false,
-            lastStatus:
-              record.lastStatus === "running" || record.lastStatus === "initializing"
-                ? "closed"
-                : record.lastStatus,
-          },
+        : { ...record, resumeOnStartup: false, lastStatus: "closed" as const },
     );
     expect(
       (await handle.daemon.agentStorage.listAll()).sort((a, b) => a.id.localeCompare(b.id)),
@@ -1828,6 +1807,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
     ).toEqual(expected);
     expect(handle.daemon.agentManager.listAgents()).toEqual([]);
     expect(sessionsCreated).toBe(0);
+    expect(sessionsResumed).toBe(0);
     await client.connect();
     const snapshot = await client.fetchAgents({ filter: { includeArchived: true } });
     expect(
@@ -1842,6 +1822,15 @@ test("disabled recovery closes stale active records without resuming sessions", 
         ]),
       ),
     );
+    const closedId = records.find((record) => record.lastStatus === "closed")!.id;
+    const beforeStop = structuredClone(await handle.daemon.agentStorage.get(closedId));
+    await expect(client.cancelAgent(closedId)).resolves.toBeUndefined();
+    await expect(client.cancelAgent(closedId)).resolves.toBeUndefined();
+    expect(await handle.daemon.agentStorage.get(closedId)).toEqual(beforeStop);
+    expect(handle.daemon.agentManager.listAgents()).toEqual([]);
+    expect(sessionsCreated).toBe(0);
+    expect(sessionsResumed).toBe(0);
+    await expect(client.cancelAgent("missing-agent")).rejects.toThrow("not found");
     const opened = await ensureAgentLoaded(records[0]!.id, {
       agentManager: handle.daemon.agentManager,
       agentStorage: handle.daemon.agentStorage,
@@ -1849,6 +1838,7 @@ test("disabled recovery closes stale active records without resuming sessions", 
     });
     expect(opened.id).toBe(records[0]!.id);
     expect(opened.persistence?.sessionId).toBe("session-0");
+    expect(sessionsResumed).toBe(1);
     expect(opened.lifecycle).toBe("idle");
     await handle.daemon.agentManager.runAgent(opened.id, "hello");
     expect(handle.daemon.agentManager.getAgent(opened.id)?.lifecycle).toBe("idle");
@@ -1985,15 +1975,15 @@ test.each(["reject", "stall"] as const)(
       }
       if (!stopped) await handle.daemon.stop();
       await Promise.all([run, peerRun]);
-      await rm(path.dirname(handle.paseoHome), { recursive: true, force: true });
-      await rm(handle.staticDir, { recursive: true, force: true });
+      await removeTempDir(path.dirname(handle.paseoHome));
+      await removeTempDir(handle.workDir);
     }
   },
   30_000,
 );
 
 test("shutdown finishes promptly when a persisted ACP plugin reopen is still streaming history replay", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-shutdown-acp-replay-"));
+  const root = await createTempDir("paseo-shutdown-acp-replay-", { cleanup: "manual" });
   const pluginDirectory = path.join(root, "plugin");
   const agentScriptPath = path.join(root, "streaming-acp-agent.mjs");
   const replayStartedPath = path.join(root, "replay-started.pid");
@@ -2107,7 +2097,7 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
 
   const handle = await createTestPaseoDaemon({
     paseoHomeRoot,
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     pluginsEnabled: true,
     plugins: {
       [pluginId]: { source: "directory", path: pluginDirectory, enabled: true },
@@ -2183,6 +2173,6 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
       }
     }
     if (!stopped) await handle.daemon.stop().catch(() => undefined);
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 30_000);

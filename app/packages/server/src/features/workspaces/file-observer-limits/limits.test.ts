@@ -1,5 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import { createFileObserver } from "../../../server/file-observer/index.js";
@@ -13,6 +12,7 @@ import {
   retainUnchangedEntries,
   SCAN_DIRECTORY_LIMIT_CODE,
 } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const paths = createObserverPaths(process.platform);
 
@@ -39,7 +39,7 @@ function observe(root: string, maxScanDirectories?: number, ignore: string[] = [
 }
 
 test("a root past the scan limit fails with the diagnostic code", async () => {
-  const root = await mkdtemp(join(tmpdir(), "observer-limit-"));
+  const root = await createTempDir("observer-limit-", { cleanup: "manual" });
   const { observation, metrics } = observe(root, 2);
   try {
     await mkdir(join(root, "a", "b", "c"), { recursive: true });
@@ -47,12 +47,12 @@ test("a root past the scan limit fails with the diagnostic code", async () => {
     expect(metrics.directoryLimitFailureCount).toBe(1);
   } finally {
     await observation.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 
 test("an ignore change is applied without a second full scan", async () => {
-  const root = await mkdtemp(join(tmpdir(), "observer-scoped-"));
+  const root = await createTempDir("observer-scoped-", { cleanup: "manual" });
   const build = join(root, "build");
   await mkdir(build);
   await writeFile(join(build, "out.txt"), "x");
@@ -68,7 +68,7 @@ test("an ignore change is applied without a second full scan", async () => {
     expect(metrics.scopedReconciliationCount).toBe(2);
   } finally {
     await observation.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 });
 

@@ -1,18 +1,16 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAccessTokenProvider } from "./refresh.js";
 import { createOAuthCredentialStore } from "./storage.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 function home(): string {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-refresh-"));
+  const directory = createTempDirSync("amble-refresh-", { cleanup: "manual" });
   homes.push(directory);
   return directory;
 }
 afterEach(() => {
-  for (const directory of homes.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of homes.splice(0)) removeTempDirSync(directory);
 });
 
 const NOW = 1_700_000_000_000;

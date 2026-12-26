@@ -85,7 +85,8 @@ vi.mock("@/features/remote-routes/remote-access/client", () => ({
   updateOwnerSavedPairings: fixture.updateOwner,
 }));
 vi.mock("expo-clipboard", () => fixture.clipboard);
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   isElectronRuntime: () => false,
   getInstalledDesktopAppVersion: () => null,
   getDesktopHost: () => ({ remoteOwner: fixture.owner }),

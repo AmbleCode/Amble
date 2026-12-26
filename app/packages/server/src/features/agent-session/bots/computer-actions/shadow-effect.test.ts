@@ -1,6 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
@@ -13,6 +10,7 @@ import type {
   BotsAutoReviewShadowObserver,
   ShadowComputerObservation,
 } from "../autoreview-shadow/contracts.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 /**
  * Auto-review shadow mode must have ZERO effect on a real action (ADR-0180). The same scripted run is
@@ -211,14 +209,14 @@ describe("shadow mode has no effect on the real action", () => {
       it("is identical with the observer off, recording, and misbehaving", async () => {
         const off = await scenario(policy);
         // The real recorder, on a real directory.
-        const dir = await mkdtemp(path.join(tmpdir(), "shadow-effect-"));
+        const dir = await createTempDir("shadow-effect-", { cleanup: "manual" });
         try {
           const recorder = createBotsAutoReviewShadow({ enabled: true, directory: dir });
           const on = await scenario(policy, recorder.observer);
           await recorder.dispose();
           expect(on).toEqual(off);
         } finally {
-          await rm(dir, { recursive: true, force: true });
+          await removeTempDir(dir);
         }
         for (const [, make] of hostile) expect(await scenario(policy, make())).toEqual(off);
       });

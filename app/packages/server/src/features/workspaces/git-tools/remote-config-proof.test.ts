@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from "vitest";
 import { createHash } from "node:crypto";
-import { link, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { link, mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveGitCommandEnvironment, runGitCommand } from "../../../utils/run-git-command.js";
 import { captureRemoteConfig, confirmRemoteConfig } from "./remote-config-proof.js";
+import { removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const parent = fileURLToPath(
   new URL(
@@ -18,7 +19,7 @@ afterEach(async () => {
     const relative = path.relative(parent, root);
     if (!relative || relative.startsWith("..") || path.isAbsolute(relative))
       throw new Error("FIXTURE_CLEANUP_SCOPE");
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+    await removeTempDir(root);
   }
 });
 

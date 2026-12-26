@@ -1,19 +1,18 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import { writeJsonFileAtomic } from "./atomic-file.js";
 import { createPersistedProjectRecord, FileBackedProjectRegistry } from "./workspace-registry.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 afterEach(async () => {
-  for (const root of roots.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of roots.splice(0)) await removeTempDir(root);
 });
 const key = { remote: "origin", destinationIdentity: "a".repeat(64), ref: "refs/tags/release+é" };
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-remote-tag-policy-"));
+  const root = await createTempDir("amble-remote-tag-policy-", { cleanup: "manual" });
   roots.push(root);
   const file = path.join(root, "projects.json");
   const tagFile = `${file}.remote-tag-protection.json`;

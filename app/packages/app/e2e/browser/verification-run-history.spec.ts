@@ -117,7 +117,7 @@ async function closeReview(page: Page) {
 async function privateTransport(page: Page) {
   const daemon = getE2EDaemonPort();
   const metro = process.env.E2E_METRO_PORT;
-  if (!metro || !/^\d+$/u.test(metro) || ["6767", "6768", "6770"].includes(metro))
+  if (!metro || !/^\d+$/u.test(metro) || ["6767", "6768", "6770", "6777"].includes(metro))
     throw new Error("VERIFICATION_HISTORY_REQUIRES_ISOLATED_PREVIEW");
   const ownEndpoint = (url: URL) =>
     ["localhost", "127.0.0.1"].includes(url.hostname) && [daemon, metro].includes(url.port);
@@ -126,7 +126,7 @@ async function privateTransport(page: Page) {
   const privateBroker = (url: URL) =>
     /^[a-f0-9]{48}\.localhost$/u.test(url.hostname) &&
     /^\d+$/u.test(url.port) &&
-    !["6767", "6768", "6770"].includes(url.port);
+    !["6767", "6768", "6770", "6777"].includes(url.port);
   await page.route(
     (url) => url.protocol !== "http:" || !(ownEndpoint(url) || privateBroker(url)),
     (route) => route.abort(),

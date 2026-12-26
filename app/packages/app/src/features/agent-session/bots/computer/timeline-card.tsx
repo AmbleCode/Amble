@@ -206,9 +206,12 @@ export function BotsComputerActionCard({
   // never polls the host.
   const helpOpen = help && (status === "running" || status === "executing");
   const showLive = !!live && (helpOpen || (!help && watching));
-  // A waiting help request opens the Bot's own browser, not its settings page, when that exists.
-  const openBrowser = help && !!live && onOpenBrowser ? onOpenBrowser : undefined;
-  const openComputer = openBrowser ? undefined : onOpenComputer;
+  // A help request opens the Bot's own browser beside the chat, not its settings page, whenever
+  // the chat has that pane. The live-view flag only decides whether the view is embedded here:
+  // a device browser has no live view yet still has the pane.
+  // While the live view is embedded, its Take control / Cancel request replace Open browser.
+  const openBrowser = help && onOpenBrowser && !showLive ? onOpenBrowser : undefined;
+  const openComputer = help && showLive ? undefined : openBrowser ? undefined : onOpenComputer;
   if (handoff)
     return (
       <View style={styles.section} testID="bot-credential-handoff-card">

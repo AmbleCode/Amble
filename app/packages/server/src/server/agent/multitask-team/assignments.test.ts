@@ -1,18 +1,16 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TeamAssignmentStore, teamAssignmentDigest } from "./index.js";
 import * as atomicFile from "../../atomic-file.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const directories: string[] = [];
 afterEach(async () => {
-  await Promise.all(
-    directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  await Promise.all(directories.splice(0).map((directory) => removeTempDir(directory)));
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "team-assignments-"));
+  const directory = await createTempDir("team-assignments-", { cleanup: "manual" });
   directories.push(directory);
   const store = new TeamAssignmentStore(directory);
   const assignments = Array.from({ length: 2 }, (_, index) => ({

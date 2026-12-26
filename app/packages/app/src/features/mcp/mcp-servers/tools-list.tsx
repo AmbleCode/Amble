@@ -5,7 +5,11 @@ import { Text, View, type PressableStateCallbackType } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Check, Globe, MoreHorizontal, Terminal, X } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Globe from "lucide-react-native/icons/globe";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Terminal from "lucide-react-native/icons/terminal";
+import X from "lucide-react-native/icons/x";
 import type { McpServerSummary } from "@getpaseo/protocol/mcp-registry";
 
 import { Button } from "@/components/ui/button";

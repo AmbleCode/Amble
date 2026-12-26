@@ -1,12 +1,12 @@
-import { mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
-import os from "node:os";
 import { expect, it } from "vitest";
 import { FileBotsKnowledgePersistence, BotsKnowledgeService } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 it("atomically retains isolated metadata, rejects corrupt bytes without reset, and bounds disk reads", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-knowledge-"));
+  const temporary = await createTempDir("amble-bot-knowledge-", { cleanup: "manual" });
   try {
     const directory = path.join(temporary, "metadata");
     const persistence = new FileBotsKnowledgePersistence(directory);
@@ -55,6 +55,6 @@ it("atomically retains isolated metadata, rejects corrupt bytes without reset, a
     );
     await mkdir(path.join(temporary, "unrelated"));
   } finally {
-    await rm(temporary, { recursive: true, force: true });
+    await removeTempDir(temporary);
   }
 });

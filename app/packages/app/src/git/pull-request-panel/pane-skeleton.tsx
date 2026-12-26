@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -57,13 +58,13 @@ const styles = StyleSheet.create((theme) => ({
     width: "75%",
     height: 16,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   subtitle: {
     width: "40%",
     height: 12,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   toolbar: {
     flexDirection: "row",
@@ -75,7 +76,7 @@ const styles = StyleSheet.create((theme) => ({
     width: 96,
     height: 24,
     borderRadius: theme.borderRadius.lg,
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   section: {
     paddingVertical: theme.spacing[2],
@@ -101,12 +102,12 @@ const styles = StyleSheet.create((theme) => ({
     width: 14,
     height: 14,
     borderRadius: theme.borderRadius.full,
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
   checkName: {
     width: "60%",
     height: 12,
     borderRadius: theme.borderRadius.sm,
-    backgroundColor: theme.colors.surface2,
+    backgroundColor: theme.colors.surfaceSidebarSelected,
   },
 }));

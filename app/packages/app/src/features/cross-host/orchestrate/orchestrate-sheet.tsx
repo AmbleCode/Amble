@@ -12,9 +12,8 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/form-field";
+import { Field, FormTextInput } from "@/components/ui/form-field";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { EditingTextInput as TextInput } from "@/components/ui/text-input";
 import { useHosts } from "@/runtime/host-runtime";
 import { OrchestrateErrorBoundary } from "./error-boundary";
 import { OrchestrateLocalPanel } from "./local-panel";
@@ -224,7 +223,7 @@ export function OrchestrateSheetBody({
       />
       <Field label={t("orchestrate.taskLabel")}>
         <View style={styles.taskSurface}>
-          <TextInput
+          <FormTextInput
             initialValue={task}
             onChangeText={handleTaskChange}
             placeholder={t(TASK_PLACEHOLDERS[mode])}

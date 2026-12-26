@@ -11,7 +11,12 @@ import type {
   DiffScrollState,
 } from "./types";
 
-export type { DiffDocumentProps, DiffScrollState, WorkingDiffMode } from "./types";
+export type {
+  DiffDocumentProps,
+  DiffScrollState,
+  WorkingDiffMode,
+  WorkingDiffWorkspaceFileDragScope,
+} from "./types";
 
 function createEmptyScrollState(): DiffScrollState {
   return { verticalOffset: 0, horizontalOffsets: {} };

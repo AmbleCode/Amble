@@ -29,6 +29,8 @@ import {
 import { SPACING } from "@/styles/theme";
 
 const ViewportSizing = createContext<SharedValue<ComposerCapacity | undefined> | null>(null);
+// Set while the composer is content-sized inside Library, where an input cap would shrink it.
+const UncappedInput = createContext(false);
 
 interface ComposerViewportProps extends ViewProps {
   bottomInset?: number;
@@ -84,13 +86,12 @@ function ComposerViewport({
   );
 }
 
-/** Bound the complete composer (including its controls), not just the text input. */
+/** Bound the complete composer slot (tracks and input) to the visible viewport capacity. */
 function ComposerViewportContent({
   style,
   contentSized = false,
   ...props
 }: ViewProps & { contentSized?: boolean }) {
-  const compact = useIsCompactFormFactor();
   const sizing = useContext(ViewportSizing);
   if (!sizing) throw new Error("ComposerViewportContent requires ComposerViewport");
   const constraint = useAnimatedStyle(() => ({
@@ -99,13 +100,62 @@ function ComposerViewportContent({
     // Fullscreen styles override it with a static minHeight instead of feeding the mode
     // in here: Reanimated applies a dependency change frames after the React commit,
     // so the fullscreen slot would paint clamped to the inline cap first.
-    maxHeight: contentSized
-      ? undefined
-      : resolveInlineComposerCapacity(sizing.value?.capacity, compact),
+    // Content-sized inside Library: the Library scrolls the composer instead of the dock.
+    maxHeight: contentSized ? undefined : sizing.value?.capacity,
   }));
 
   return (
     <Animated.View testID="composer-viewport-content" {...props} style={[style, constraint]} />
+  );
+}
+
+interface ComposerInputCapProps {
+  fullscreen?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Cap the inline editing box below the dock's viewport capacity so tracks above it
+ * (like the queued message list) keep room instead of collapsing when an attachment pill
+ * or multi-line draft grows the input.
+ */
+export function ComposerInputCap({ fullscreen = false, children }: ComposerInputCapProps) {
+  const compact = useIsCompactFormFactor();
+  const sizing = useContext(ViewportSizing);
+  const uncapped = useContext(UncappedInput);
+  if (!sizing || uncapped) {
+    return (
+      <View style={fullscreen ? dockStyles.fullscreenFill : dockStyles.composer}>{children}</View>
+    );
+  }
+  return (
+    <ConstrainedComposerInputCap sizing={sizing} compact={compact} fullscreen={fullscreen}>
+      {children}
+    </ConstrainedComposerInputCap>
+  );
+}
+
+function ConstrainedComposerInputCap({
+  sizing,
+  compact,
+  fullscreen,
+  children,
+}: {
+  sizing: SharedValue<ComposerCapacity | undefined>;
+  compact: boolean;
+  fullscreen: boolean;
+  children: ReactNode;
+}) {
+  const constraint = useAnimatedStyle(() => ({
+    maxHeight: resolveInlineComposerCapacity(sizing.value?.capacity, compact),
+  }));
+
+  return (
+    <Animated.View
+      style={[fullscreen ? dockStyles.fullscreenSurface : dockStyles.composer, constraint]}
+    >
+      {children}
+    </Animated.View>
   );
 }
 
@@ -302,7 +352,7 @@ export function ComposerDock({
                   : [slots.composer, { paddingBottom: placement.restingPadding }]
               }
             >
-              {composer}
+              <UncappedInput.Provider value={embeddedInline}>{composer}</UncappedInput.Provider>
             </View>
           </ComposerViewportContent>
         </KeyboardTranslateView>
@@ -325,6 +375,7 @@ const dockStyles = StyleSheet.create({
   // Yoga applies minHeight after maxHeight, so this fills the viewport over the
   // inline cap that ComposerViewportContent keeps animating.
   fullscreenSurface: { flex: 1, minHeight: "100%" },
+  fullscreenFill: { flex: 1, minHeight: 0, width: "100%" },
   centeredViewport: { flex: 1, alignItems: "center", justifyContent: "center" },
   centered: { flexShrink: 1, width: "100%" },
   // Reserve the composer's own capped height before the setup scroll view shrinks.

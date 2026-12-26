@@ -1,19 +1,17 @@
 import { memo, useCallback } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Check,
-  Circle,
-  CircleAlert,
-  CircleOff,
-  Clock,
-  KeyRound,
-  Route,
-  TriangleAlert,
-} from "lucide-react-native";
+import ArrowDown from "lucide-react-native/icons/arrow-down";
+import ArrowRight from "lucide-react-native/icons/arrow-right";
+import ArrowUp from "lucide-react-native/icons/arrow-up";
+import Check from "lucide-react-native/icons/check";
+import Circle from "lucide-react-native/icons/circle";
+import CircleAlert from "lucide-react-native/icons/circle-alert";
+import CircleOff from "lucide-react-native/icons/circle-off";
+import Clock from "lucide-react-native/icons/clock";
+import KeyRound from "lucide-react-native/icons/key-round";
+import Route from "lucide-react-native/icons/route";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import type { LucideIcon } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";

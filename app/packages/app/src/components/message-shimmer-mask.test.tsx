@@ -36,9 +36,7 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(), getStringAsync: vi.fn() }));
 vi.mock("@/components/attachment-lightbox", () => ({ AttachmentLightbox: () => null }));
 vi.mock("@/features/agent-session/agent-artifacts", () => ({
-  SentFileAttachment: () => {
-    throw new Error("Sent attachments are outside the shimmer fixture");
-  },
+  useSentUploadViewer: () => ({ open: () => {}, sheet: null }),
 }));
 vi.mock("./tool-call-sheet", () => ({ useToolCallSheet: () => ({}) }));
 vi.mock("./tool-call-details", () => ({

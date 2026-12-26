@@ -1,8 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
-import { WSHelloRejectedMessageSchema } from "@getpaseo/protocol/messages";
-import { HELLO_REJECTED_REASONS } from "@getpaseo/protocol/validation/message-defaults";
+import { KNOWN_HELLO_REJECTED_REASONS } from "@getpaseo/protocol/messages";
 import {
   exportPublicKey,
   generateKeyPair,
@@ -170,18 +169,41 @@ describe("leanProtocolCodec", () => {
     }
   });
 
-  it("validates outbound WS envelopes and rejects malformed frames", () => {
-    expect([...HELLO_REJECTED_REASONS]).toEqual(WSHelloRejectedMessageSchema.shape.reason.options);
+  it("validates outbound WS envelopes and matches strictProtocolCodec on open hello.rejected frames", () => {
     expect(leanProtocolCodec.validateOutbound({ type: "pong" }).success).toBe(true);
-    for (const reason of WSHelloRejectedMessageSchema.shape.reason.options) {
-      expect(
-        leanProtocolCodec.validateOutbound({
-          type: "hello.rejected",
-          reason,
-          accepts: ["password"],
-        }).success,
-      ).toBe(true);
+    const validHelloRejectedFrames: unknown[] = [
+      ...KNOWN_HELLO_REJECTED_REASONS.map((reason) => ({
+        type: "hello.rejected",
+        reason,
+        accepts: reason === "incompatible_protocol" ? [] : ["password"],
+      })),
+      {
+        type: "hello.rejected",
+        reason: "pairing_required",
+        accepts: ["invite"],
+        message: "Pair again.",
+      },
+      { type: "hello.rejected", reason: "maintenance", accepts: [] },
+      { type: "hello.rejected", reason: "rate_limited" },
+    ];
+    for (const frame of validHelloRejectedFrames) {
+      expect(leanProtocolCodec.validateOutbound(frame).success).toBe(true);
+      expect(strictProtocolCodec.validateOutbound(frame).success).toBe(true);
     }
+
+    const invalidHelloRejectedFrames: unknown[] = [
+      { type: "hello.rejected" },
+      { type: "hello.rejected", reason: "" },
+      { type: "hello.rejected", reason: 42 },
+      { type: "hello.rejected", reason: "pairing_required", accepts: "invite" },
+      { type: "hello.rejected", reason: "pairing_required", accepts: [""] },
+      { type: "hello.rejected", reason: "pairing_required", message: 123 },
+    ];
+    for (const frame of invalidHelloRejectedFrames) {
+      expect(leanProtocolCodec.validateOutbound(frame).success).toBe(false);
+      expect(strictProtocolCodec.validateOutbound(frame).success).toBe(false);
+    }
+
     expect(
       leanProtocolCodec.validateOutbound({
         type: "session",
@@ -191,9 +213,6 @@ describe("leanProtocolCodec", () => {
     expect(leanProtocolCodec.validateOutbound({ type: "session", message: {} }).success).toBe(
       false,
     );
-    expect(
-      leanProtocolCodec.validateOutbound({ type: "hello.rejected", reason: "bogus" }).success,
-    ).toBe(false);
     expect(leanProtocolCodec.validateOutbound({ type: "unknown" }).success).toBe(false);
   });
 
@@ -212,10 +231,6 @@ describe("leanProtocolCodec", () => {
                 status: "ready",
                 models: [],
                 modes: [],
-                thinkingOptions: [],
-                supportsRuntimeModeChange: true,
-                supportsRuntimeModelChange: true,
-                supportsRuntimeThinkingChange: true,
               },
             ],
           },
@@ -251,12 +266,11 @@ describe("leanProtocolCodec", () => {
                 status: "done",
                 activityAt: "2026-01-01T00:00:00.000Z",
                 gitRuntime: {
-                  isGit: true,
                   currentBranch: "main",
                   isDirty: false,
                 },
                 githubRuntime: {
-                  pr: null,
+                  pullRequest: null,
                 },
                 project: {
                   projectKey: "repo",
@@ -290,12 +304,11 @@ describe("leanProtocolCodec", () => {
                   },
                 ],
                 gitRuntime: {
-                  isGit: false,
                   currentBranch: null,
                   isDirty: false,
                 },
                 githubRuntime: {
-                  pr: null,
+                  pullRequest: null,
                 },
                 project: {
                   projectKey: "repo-scripts",
@@ -335,7 +348,6 @@ describe("leanProtocolCodec", () => {
                   status: "idle",
                   createdAt: "2026-01-01T00:00:00.000Z",
                   updatedAt: "2026-01-01T00:00:00.000Z",
-                  lastActivityAt: "2026-01-01T00:00:00.000Z",
                   lastUserMessageAt: null,
                   capabilities: {
                     supportsStreaming: true,
@@ -588,6 +600,47 @@ describe("createLeanHostClient", () => {
     try {
       await client.connect();
       expect(client.getLastServerInfoMessage()?.serverId).toBe("srv_relay_lean");
+    } finally {
+      await client.close();
+      await new Promise<void>((resolve) => wss.close(() => resolve()));
+    }
+  });
+
+  it("dials routeId from relay://?route= without logging rt-* as serverId", async () => {
+    const daemonKeys = generateKeyPair();
+    const daemonPublicKeyB64 = exportPublicKey(daemonKeys.publicKey);
+    const routeId = "rt-2nrmx77olntinarpfhkhs7win5pheswrd3tjcup6foc3uqkiz4dq";
+    const dialedUrls: string[] = [];
+    const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
+    await new Promise<void>((resolve) => wss.once("listening", () => resolve()));
+    const address = wss.address();
+    if (!address || typeof address === "string") throw new Error("Expected TCP address");
+    wss.on("connection", (ws, req) => {
+      dialedUrls.push(req.url ?? "");
+      void handleRelayServerConnection(ws, daemonKeys);
+    });
+
+    const loggedLines: string[] = [];
+    const logger = {
+      debug: (obj: object) => loggedLines.push(JSON.stringify(obj)),
+      info: (obj: object) => loggedLines.push(JSON.stringify(obj)),
+      warn: (obj: object) => loggedLines.push(JSON.stringify(obj)),
+      error: (obj: object) => loggedLines.push(JSON.stringify(obj)),
+      child: () => logger,
+    };
+
+    const offerUrl = `relay://127.0.0.1:${address.port}/srv_relay_lean?key=${encodeURIComponent(daemonPublicKeyB64)}&route=${routeId}`;
+    const client = createLeanHostClient(offerUrl, {
+      clientId: "cid_relay_route_test",
+      clientType: "cli",
+      reconnect: { enabled: false },
+      logger: logger as unknown as Parameters<typeof createLeanHostClient>[1]["logger"],
+    });
+    try {
+      await client.connect();
+      expect(client.getLastServerInfoMessage()?.serverId).toBe("srv_relay_lean");
+      expect(dialedUrls[0]).toContain(`serverId=${routeId}`);
+      expect(loggedLines.join("\n")).not.toContain(routeId);
     } finally {
       await client.close();
       await new Promise<void>((resolve) => wss.close(() => resolve()));

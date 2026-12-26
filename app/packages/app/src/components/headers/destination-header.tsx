@@ -46,8 +46,9 @@ const styles = StyleSheet.create((theme) => ({
     flexWrap: "wrap",
     gap: theme.spacing[3],
   },
+  // The header renders only in the wide layout, so it has no compact gutter.
   padded: {
-    paddingHorizontal: { xs: theme.spacing[3], md: theme.spacing[6] },
+    paddingHorizontal: theme.spacing[6],
     paddingTop: theme.spacing[4],
   },
   copy: { flex: 1, minWidth: 200, gap: theme.spacing[1] },

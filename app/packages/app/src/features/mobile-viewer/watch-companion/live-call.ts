@@ -31,6 +31,8 @@ export interface WatchLiveCallPorts {
   findTarget(targetKey: string, identity: string): WatchCallTarget | null;
   /** Tell the watch it is ringing. A no-op for a foreground-only build. */
   ring?(call: WatchCall): void;
+  /** The watch declined a call that was ringing. */
+  declined?(call: WatchCall): void;
   start(call: WatchCall): Promise<void>;
   stop(call: WatchCall): Promise<void>;
   /** One waiting request may be queued after hang-up; it is never sent directly. */
@@ -152,7 +154,9 @@ export function createWatchLiveCallController(ports: WatchLiveCallPorts): WatchL
     decline(callId) {
       expire();
       if (!call || call.id !== callId || call.phase !== "ringing") return false;
+      const declined = call;
       call = null;
+      ports.declined?.(declined);
       return true;
     },
     mute(callId, muted) {

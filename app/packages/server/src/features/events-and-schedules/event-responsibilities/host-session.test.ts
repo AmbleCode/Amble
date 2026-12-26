@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -15,13 +14,14 @@ import {
   createResponsibilityPersistence,
   type EventResponsibilityHostSessionOptions,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {
   while (cleanups.length) cleanups.pop()!();
 });
 async function fixture() {
-  const directory = mkdtempSync(join(tmpdir(), "amble-event-session-"));
+  const directory = createTempDirSync("amble-event-session-", { cleanup: "manual" });
   mkdirSync(join(directory, "project"));
   const projects = new FileBackedProjectRegistry(
     join(directory, "projects.json"),
@@ -108,7 +108,7 @@ async function fixture() {
   cleanups.push(() => {
     session.dispose();
     source.dispose();
-    rmSync(directory, { recursive: true, force: true });
+    removeTempDirSync(directory);
   });
   return {
     session,

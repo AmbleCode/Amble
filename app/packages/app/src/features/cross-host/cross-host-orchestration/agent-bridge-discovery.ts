@@ -177,17 +177,26 @@ class HostDiscovery {
     const result: CrossHostAgentDiscoveryHost = {
       ...this.empty,
       status: "ok",
-      workspaces: visibleWorkspaces.slice(0, limit).map((workspace) => ({
-        projectId: workspace.projectId,
-        projectName: compact(workspace.projectDisplayName),
-        workspaceId: workspace.id,
-        name: compact(workspace.name),
-      })),
+      // Project-less workspaces (plain chats) have no project to address them by here.
+      workspaces: visibleWorkspaces.slice(0, limit).flatMap((workspace) =>
+        workspace.projectId
+          ? [
+              {
+                projectId: workspace.projectId,
+                projectName: compact(workspace.projectDisplayName ?? ""),
+                workspaceId: workspace.id,
+                name: compact(workspace.name),
+              },
+            ]
+          : [],
+      ),
       agents: agents.entries
         .flatMap(({ agent, project: placement }) => {
           if (!agent.workspaceId || agent.internal || agent.archivedAt) return [];
           const workspace = byId.get(agent.workspaceId);
-          const projectId = workspace?.projectId ?? byProjectKey.get(placement.projectKey);
+          const projectId =
+            workspace?.projectId ??
+            (placement ? byProjectKey.get(placement.projectKey) : undefined);
           if (this.request.projectId && projectId !== this.request.projectId) return [];
           if (this.request.workspaceId && agent.workspaceId !== this.request.workspaceId) return [];
           return [
@@ -213,7 +222,7 @@ class HostDiscovery {
           !agent.archivedAt &&
           agent.workspaceId &&
           !byId.has(agent.workspaceId) &&
-          !byProjectKey.has(placement.projectKey),
+          !(placement && byProjectKey.has(placement.projectKey)),
       )
         ? { code: "CROSS_HOST_DISCOVERY_PARTIAL" }
         : {}),

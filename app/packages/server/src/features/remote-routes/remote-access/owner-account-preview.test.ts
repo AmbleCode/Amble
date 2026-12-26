@@ -6,13 +6,12 @@ import {
 } from "@getpaseo/relay/e2ee";
 import { EventEmitter } from "node:events";
 import { createServer, type Server } from "node:net";
-import { mkdtempSync, rmSync as originalrmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { rmSync as originalrmSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 import { RemoteOwnerAdmission } from "./index.js";
 import { createOwnerAccountAuthorizer } from "./owner-account.js";
 import { PrivatePreviewHost } from "../../mobile-viewer/client-preview/host.js";
+import { createTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const OWNER_ID = "10fbfcd2-6ca8-4c2a-911d-75ecb191897c";
 const OTHER_ID = "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
@@ -59,7 +58,7 @@ function admission(
 
 describe("account-admitted owner preview", () => {
   test("the account that owns the host enrols and immediately reaches a preview lease", async () => {
-    const home = mkdtempSync(join(tmpdir(), "amble-account-preview-"));
+    const home = createTempDirSync("amble-account-preview-", { cleanup: "manual" });
     cleanups.push(() => rmSync(home, { recursive: true, force: true }));
     const { instance, peer } = admission(home, OWNER_ID, () => ({
       userId: OWNER_ID,
@@ -157,7 +156,7 @@ describe("account-admitted owner preview", () => {
   });
 
   test("a session for any other account cannot enrol, so it never reaches preview", async () => {
-    const home = mkdtempSync(join(tmpdir(), "amble-account-preview-other-"));
+    const home = createTempDirSync("amble-account-preview-other-", { cleanup: "manual" });
     cleanups.push(() => rmSync(home, { recursive: true, force: true }));
     const { instance, peer } = admission(home, OWNER_ID, () => ({
       userId: OTHER_ID,

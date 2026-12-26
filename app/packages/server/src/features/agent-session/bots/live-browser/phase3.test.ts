@@ -1,6 +1,3 @@
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   FileLiveFrameStore,
@@ -15,6 +12,7 @@ import {
   type LiveBrowserAccess,
   type LiveFrame,
 } from "./index.js";
+import { createTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const frame = (id = 1): LiveFrame => ({
   frameId: id,
@@ -24,7 +22,7 @@ const frame = (id = 1): LiveFrame => ({
   height: 10,
 });
 const owner: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };
-const tmp = () => mkdtempSync(path.join(tmpdir(), "live-browser-"));
+const tmp = () => createTempDirSync("live-browser-", { cleanup: "manual" });
 
 function control(now: () => number = () => Date.now()) {
   return new LiveBrowserControl({

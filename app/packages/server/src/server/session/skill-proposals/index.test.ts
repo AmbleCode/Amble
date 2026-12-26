@@ -1,20 +1,19 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { createSkillAuthoringHost } from "../../../features/agent-learning/skill-authoring/index.js";
 import { createSkillProposalsSessionHandler } from "./index.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
 afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })));
+  await Promise.all(dirs.splice(0).map((d) => removeTempDir(d)));
 });
 const skill = (body: string) => `---\nname: helper\ndescription: Helps with things\n---\n${body}\n`;
 
 async function setup() {
-  const home = await mkdtemp(path.join(os.tmpdir(), "skill-rpc-"));
+  const home = await createTempDir("skill-rpc-", { cleanup: "manual" });
   dirs.push(home);
   const saved: string[] = [];
   const project = { projectId: "proj", projectName: "P", rootPath: path.join(home, "proj") };

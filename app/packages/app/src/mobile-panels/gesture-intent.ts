@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type MobilePanelGestureDirection = -1 | 1;
 export type MobilePanelGestureIntent = "activate" | "fail" | "wait";
 
@@ -11,6 +12,25 @@ export const MOBILE_PANEL_OPEN_EDGE_WIDTH = 32;
 export interface MobilePanelOpenEdge {
   startX: number;
   windowWidth: number;
+}
+
+export interface MobilePanelBottomInset {
+  startY: number;
+  windowHeight: number;
+  bottomInset: number;
+}
+
+/**
+ * Returns true when a touch starts inside the bottom safe-area strip (e.g. the iOS home indicator),
+ * where horizontal swipes belong to the OS app switcher rather than opening a drawer.
+ */
+export function isTouchInBottomSafeArea(input: MobilePanelBottomInset): boolean {
+  "worklet";
+  return (
+    input.bottomInset > 0 &&
+    input.windowHeight > 0 &&
+    input.startY >= input.windowHeight - input.bottomInset
+  );
 }
 
 function startsAtOpenEdge(edge: MobilePanelOpenEdge, direction: MobilePanelGestureDirection) {

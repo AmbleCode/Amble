@@ -22,10 +22,12 @@ describe("compact sidebar footer layout", () => {
       fixedSlots: FIXED_SLOTS,
     });
 
-  it("keeps Usage and Settings inline on a wide phone", () => {
+  // Archived outranks Usage and Help for an inline place (the sidebar's own Usage item and the
+  // overflow menu both reach Usage), so a wide phone keeps Archived and Settings inline.
+  it("keeps Archived and Settings inline on a wide phone", () => {
     expect(compact(430)).toEqual({
-      inline: ["usage", "settings"],
-      overflow: ["archived", "help"],
+      inline: ["archived", "settings"],
+      overflow: ["usage", "help"],
     });
   });
 

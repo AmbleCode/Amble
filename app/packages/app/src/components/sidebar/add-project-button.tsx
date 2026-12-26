@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { FolderPlus } from "lucide-react-native";
+import FolderPlus from "lucide-react-native/icons/folder-plus";
 import { Text, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -7,7 +7,7 @@ import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
-import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
+import { useShortcutKeys } from "@/keyboard";
 import type { Theme } from "@/styles/theme";
 
 const ThemedFolderPlus = withUnistyles(FolderPlus);
@@ -17,7 +17,7 @@ const mutedIcon = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 export function SidebarAddProjectButton() {
   const { t } = useTranslation();
   const openAddProject = useOpenAddProject();
-  const shortcutKeys = useShortcutKeys("new-agent");
+  const shortcutKeys = useShortcutKeys("paseo/project.open");
   const handlePress = useCallback(() => {
     void openAddProject();
   }, [openAddProject]);

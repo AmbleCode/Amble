@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -92,7 +92,7 @@ test("failed load is recoverable, confirmation is serialized and clipboard failu
     .mockResolvedValue(true);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PublicLinkControls serverId="s1" workspaceId="w" scriptName="dev" />),
@@ -157,7 +157,7 @@ test("saved access expiry refreshes the open controls and allows a new grant", a
   fixture.copy.mockReset().mockResolvedValue(undefined);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PublicLinkControls serverId="s1" workspaceId="w" scriptName="expiring" />),
@@ -211,7 +211,7 @@ test.each([320, 900])(
     const container = document.createElement("div");
     container.style.width = `${width}px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -278,7 +278,7 @@ test("a not-mounted host explains the real configuration reason", async () => {
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<PublicLinkControls serverId="s1" workspaceId="w" scriptName="dev" />),
@@ -304,7 +304,7 @@ test("a computer with no public address set up shows nothing", async () => {
   });
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(

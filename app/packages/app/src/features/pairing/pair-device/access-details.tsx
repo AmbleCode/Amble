@@ -1,4 +1,7 @@
-import { Check, Minus, Square, SquareCheck } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Minus from "lucide-react-native/icons/minus";
+import Square from "lucide-react-native/icons/square";
+import SquareCheck from "lucide-react-native/icons/square-check";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -123,11 +126,14 @@ function AccessGrid({ items, editing }: { items: readonly AccessItem[]; editing?
 
 export function AccessDetails({
   access,
+  picker,
   facts,
   editing,
   actions,
 }: {
   access?: readonly AccessItem[];
+  /** Replaces the plain grid with the grouped permission picker. */
+  picker?: ReactNode;
   /** Present while the cells can be ticked and unticked. */
   editing?: CellEditing;
   /** Buttons drawn under the grid. */
@@ -137,7 +143,12 @@ export function AccessDetails({
   const { t } = useTranslation();
   return (
     <View style={styles.block}>
-      {access ? (
+      {picker ? (
+        <View style={styles.section}>
+          {picker}
+          {actions}
+        </View>
+      ) : access ? (
         <View style={styles.section}>
           <Text style={styles.heading}>{t("deviceList.access")}</Text>
           <AccessGrid items={access} editing={editing} />

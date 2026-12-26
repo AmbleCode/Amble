@@ -15,7 +15,7 @@ interface ChosenWorkspace {
 }
 
 interface WorkspaceChoice extends ChosenWorkspace {
-  project: string;
+  project: string | null;
 }
 
 /** Screen entry: opens the given workspace, or asks which existing workspace to use. */
@@ -100,13 +100,13 @@ function WorkspacePicker({
               key={workspace.id}
               first={index === 0}
               value={workspace.id}
-              label={`${workspace.name}, ${workspace.project}`}
+              label={workspace.project ? `${workspace.name}, ${workspace.project}` : workspace.name}
               hint="Opens Teams for this workspace"
               onPress={pick}
             >
               <View style={L.fill}>
                 <Text style={s.text}>{workspace.name}</Text>
-                <Text style={s.small}>{workspace.project}</Text>
+                {workspace.project ? <Text style={s.small}>{workspace.project}</Text> : null}
               </View>
               <Chevron />
             </PressRow>

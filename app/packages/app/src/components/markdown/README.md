@@ -15,17 +15,14 @@ consumers supply Markdown and its scoped workspace or document location.
 | `image-acquisition.ts`, `image-source.ts` | Bounded image acquisition, pending/ready leases, cancellation and transient retry                            |
 | `renderers.web.tsx`, `renderers.tsx`      | Semantic web code blocks, tables, links and Mermaid composition; platform fallback exports                   |
 | `streaming.ts`                            | A conservative closed-head/growing-tail boundary over completed lines; document-context blocks stay together |
-| `math/`                                   | Formulas: source rewrite, MathJax typesetting and the source fallback                                        |
+| `math.ts`, `katex-styles.web.ts`          | Formulas: source adaptation for the engine's math parser and the lazy KaTeX stylesheet                       |
 | `fence/mermaid/`                          | The existing isolated diagram runtime, source, retry and fullscreen actions                                  |
 
 ## Formulas
 
-The enriched engine draws no formulas (`latexMath` stays off), but it lets the app draw links and
-code blocks. `math/source.ts` finds formulas with the rules below and leaves one of those in their
-place: a link for a formula inside a line, an `amble-math` fence for one on its own lines.
-`renderers.web.tsx` turns both into `math/formula.tsx`, which loads MathJax on first use and shows
-the source until it arrives, when it fails and for input it refuses. Native shows the source.
-A formula inside a link label also stays as source.
+The enriched engine draws formulas (`latexMath` is on): KaTeX on web with `trust: false`, loaded on
+the first formula, and the engine's own renderer on native. `math.ts` adapts formula source before
+parsing, so literal dollars such as prices stay text.
 
 ## Message identity, measurement and selection
 
@@ -108,24 +105,3 @@ formula failure and import/assertion attempts remain recorded. These checks and
 the passing receiving App types establish their stated source/browser scopes;
 full workflows, performance and native acceptance remain separate. See the
 internal feature coverage record.
-
-## Math source and parsing
-
-The shared parser and assistant block splitter compose `utils/markdown-math.ts`.
-Closed `\(...\)`, `\[...\]` and `$$...$$` retain their existing rules.
-Unambiguous same-line `$...$` now produces inline math: delimiters sit outside
-words, enclose non-whitespace edges and contain no newline or backtick. Bare
-numeric currency, shell variables, escaped or unfinished dollars, and code remain
-literal. Link destinations retain the normal link parser; closed formulas can
-render within link labels. A closing dollar immediately before `{` or `(` stays
-literal to preserve adjacent shell substitutions; enclosed math groups still
-work. For ambiguous numeric or adjacent-word expressions,
-use the existing backslash delimiters.
-
-Closed display rules run before Setext headings so a standalone equals-sign line
-inside a matrix remains TeX. Code, quote and list rules retain their order and
-container ownership; ordinary headings and unclosed displays retain normal
-Markdown behavior. Tokens preserve delimiter-inclusive `markup` for source copy,
-accessibility and native selectable fallback. MathJax and SVG limits are unchanged.
-See the [October 18 correction record](../../../../../../docs/implementation/math-rendering-20261018.md)
-for retention, regression evidence and installed-acceptance limits.

@@ -16,7 +16,7 @@ if (!socketPath || !agentId || !capability) {
   );
   process.exitCode = 1;
 } else {
-  const endpoint = new URL("http://localhost/mcp/agents");
+  const endpoint = new URL("http://localhost/_internal/mcp/agents");
   endpoint.searchParams.set("callerAgentId", agentId);
   const requests = new Set();
   const stdio = new StdioServerTransport();

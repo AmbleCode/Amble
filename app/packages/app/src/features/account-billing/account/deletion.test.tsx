@@ -5,7 +5,8 @@ import { expect, test, vi } from "vitest";
 import { Linking } from "react-native";
 import type { AccountBridge } from "@/desktop/host";
 import { AccountDeletionSection } from "./deletion";
-vi.mock("react-native", () => ({
+vi.mock("react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native")>()),
   Platform: { OS: "web", select: (spec: Record<string, unknown>) => spec.web ?? spec.default },
   Linking: { openURL: vi.fn().mockResolvedValue(undefined) },
   View: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,

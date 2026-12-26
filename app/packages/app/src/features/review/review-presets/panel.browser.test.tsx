@@ -1,5 +1,6 @@
 import React, { act, createElement, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReviewPresetsPanel } from "./panel";
@@ -160,7 +161,7 @@ function mount(client: ProjectReviewClient | null, source: "worktree" | "base") 
   container.style.background = fixture.theme === "dark" ? "#18181b" : "#ffffff";
   document.body.style.margin = "0";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   const onUse = vi.fn(async () => undefined);
   act(() =>
     root!.render(

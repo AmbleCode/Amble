@@ -17,6 +17,12 @@ import {
 } from "@/features/app-development/vscode-studio/composition/index";
 import { StudioPresentationBoundary } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 
+import { KeyboardRoot } from "@/keyboard";
+import { hydrateLastWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
+
+// Startup routing waits for the remembered workspace; start reading it before the first render.
+void hydrateLastWorkspaceSelection();
+
 const studioBoot =
   typeof window === "undefined" ? null : takeStudioBoot(window as Window & StudioBootWindow);
 const studio = studioBoot ? createStudioComposition(studioBoot) : null;
@@ -31,7 +37,9 @@ export function RootApp() {
     <RenderProfile id="App">
       <StudioCompositionContext.Provider value={studio}>
         <StudioPresentationBoundary>
-          <RootRouter context={context} />
+          <KeyboardRoot>
+            <RootRouter context={context} />
+          </KeyboardRoot>
         </StudioPresentationBoundary>
       </StudioCompositionContext.Provider>
     </RenderProfile>
@@ -56,7 +64,7 @@ export function RootRouter({ context: routes }: Pick<ComponentProps<typeof ExpoR
               {/* Recreate the router at a safe destination before a failed route can mount. */}
               <ExpoRoot
                 context={routes}
-                location={generation === 0 ? studio?.boot.initial.route : "/open-project"}
+                location={generation === 0 ? studio?.boot.initial.route : "/new"}
               />
             </Head.Provider>
           </RootErrorBoundary>

@@ -25,7 +25,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     },
   },
 }));
-vi.mock("@/runtime/host-runtime", () => {
+vi.mock("@/runtime/host-runtime", async () => {
   const empty: never[] = [];
   const statuses = new Map();
   const mutations = {};
@@ -63,6 +63,7 @@ vi.mock("@/runtime/host-runtime", () => {
     subscribeAll: () => () => {},
   };
   return {
+    ...(await import("../../../../../test-stubs/host-runtime")),
     getHostRuntimeStore: () => store,
     hasConfiguredLocalDaemonOverride: () => false,
     isHostRuntimeConnected: () => true,
@@ -166,6 +167,8 @@ vi.mock("@/contexts/voice-context", () => ({
   useVoiceAudioEngineOptional: () => null,
 }));
 vi.mock("@/hooks/use-dictation", () => ({
+  awaitsDictationDecision: (status: { kind: string }) =>
+    status.kind === "failed" || status.kind === "empty",
   useDictation: () => ({
     isRecording: false,
     isRecordingActive: () => false,

@@ -1,16 +1,15 @@
-import { mkdtemp, mkdir, readFile, writeFile, rm, rename, symlink } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rm, rename, symlink } from "node:fs/promises";
 import path from "node:path";
-import os from "node:os";
 import { afterEach, expect, test } from "vitest";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { admitSubmoduleMetadata, type SubmoduleMetadataPorts } from "./submodule-metadata.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 const cleanup: string[] = [];
 afterEach(async () => {
-  for (const root of cleanup.splice(0))
-    await rm(root, { recursive: true, force: true, maxRetries: 5 });
+  for (const root of cleanup.splice(0)) await removeTempDir(root);
 });
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-submodule-metadata-"));
+  const root = await createTempDir("amble-submodule-metadata-", { cleanup: "manual" });
   cleanup.push(root);
   const cwd = path.join(root, "parent"),
     dependency = path.join(root, "dependency");

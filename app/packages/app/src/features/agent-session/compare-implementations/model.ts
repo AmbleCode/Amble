@@ -220,12 +220,11 @@ export function openComparisonModel(scope: ComparisonScope, ports: ComparisonPor
       await work();
     } catch (error) {
       // RPC details stay in their owning workspace. Never render arbitrary host paths/output.
-      publish({
-        error:
-          error instanceof Error && /^COMPARE_[A-Z_]+$/.test(error.message)
-            ? error.message
-            : "COMPARE_OPERATION_UNAVAILABLE",
-      });
+      // A blocked archive is the exception: its message says what archiving would lose.
+      const shown =
+        error instanceof Error &&
+        (error.name === "WorkspaceArchiveBlockedError" || /^COMPARE_[A-Z_]+$/.test(error.message));
+      publish({ error: shown ? error.message : "COMPARE_OPERATION_UNAVAILABLE" });
     } finally {
       publish({ busy: false });
     }

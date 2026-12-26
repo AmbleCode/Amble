@@ -116,12 +116,6 @@ export class VoiceSessions {
     return [...this.sources.values()].some((source) => !source.closing);
   }
 
-  isActiveForAgent(agentId: string): boolean {
-    return [...this.sources.values()].some(
-      (source) => !source.closing && source.voice.isActiveForAgent(agentId),
-    );
-  }
-
   handleMessage(message: VoiceMessage): Promise<void> {
     if (this.deny(message)) return Promise.resolve();
     const source = this.delivery.currentSource;

@@ -1,5 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import os from "node:os";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelAgentConnectionConfig } from "@getpaseo/protocol/channel-agent";
@@ -10,6 +9,7 @@ import type {
   ChannelPairingInbox,
   ChannelTransportFactory,
 } from "./contracts.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const base: ChannelAgentConnectionConfig = {
   connectionId: "bot-1",
@@ -63,7 +63,7 @@ const factory: ChannelTransportFactory = (options) => {
   };
 };
 beforeEach(() => {
-  directory = mkdtempSync(path.join(os.tmpdir(), "amble-access-"));
+  directory = createTempDirSync("amble-access-", { cleanup: "manual" });
   diagnostics.length = 0;
   execution = {
     authorize: vi.fn(async () => true),
@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await service.dispose();
-  rmSync(directory, { recursive: true, force: true });
+  removeTempDirSync(directory);
 });
 async function open(patch: Partial<ChannelAgentConnectionConfig>) {
   await service.start();

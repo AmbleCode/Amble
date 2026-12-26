@@ -1,8 +1,10 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE=node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
-FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS source-pack
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
+# Build the workspace packages once, on the build host. The output is plain JS and is
+# the same for every target architecture.
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
 
 ARG PASEO_VERSION
 # Headless hosts (the cloud image) set this to false: the web UI bundle needs a repository-root
@@ -43,24 +45,56 @@ RUN set -eux; \
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN set -eux; \
     cd -P /tmp/paseo-app; \
-    mkdir -p /tmp/paseo-packs; \
-    # Point every internal dependency at the tarball built here. Left as versions, the final install
-    # would fetch whatever the registry holds under those names instead of this source.
-    node -e 'const fs=require("node:fs"); const dirs=["highlight","relay","protocol","client","document-readers","plugin","server","cli"]; const read=(d)=>JSON.parse(fs.readFileSync("packages/"+d+"/package.json","utf8")); const packs=new Map(dirs.map((d)=>{const p=read(d); return [p.name,"file:/tmp/paseo-packs/"+p.name.replace("@","").replace("/","-")+"-"+p.version+".tgz"];})); packs.set("@getpaseo/plugin",packs.get("@amble/plugin")); for (const d of dirs) { const p=read(d); for (const name of Object.keys(p.dependencies||{})) if (packs.has(name)) p.dependencies[name]=packs.get(name); fs.writeFileSync("packages/"+d+"/package.json", JSON.stringify(p,null,2)+"\n"); }'; \
     npm run build:clean --workspace=@getpaseo/document-readers; \
-    npm pack --workspace=@getpaseo/document-readers --pack-destination /tmp/paseo-packs; \
-    npm pack --workspace=@getpaseo/highlight --pack-destination /tmp/paseo-packs; \
-    npm pack --workspace=@getpaseo/relay --pack-destination /tmp/paseo-packs; \
-    npm pack --workspace=@getpaseo/protocol --pack-destination /tmp/paseo-packs; \
-    npm pack --workspace=@getpaseo/client --pack-destination /tmp/paseo-packs; \
-    npm pack --workspace=@amble/plugin --pack-destination /tmp/paseo-packs; \
-    if [ "${INCLUDE_WEB_UI}" = "false" ]; then \
-      npm run build:clean --workspace=@getpaseo/server; \
-      npm pack --ignore-scripts --workspace=@getpaseo/server --pack-destination /tmp/paseo-packs; \
-    else \
-      npm pack --workspace=@getpaseo/server --pack-destination /tmp/paseo-packs; \
-    fi; \
-    npm pack --workspace=@getpaseo/cli --pack-destination /tmp/paseo-packs
+    npm run build:server; \
+    if [ "${INCLUDE_WEB_UI}" != "false" ]; then \
+      npm run build:daemon-web-ui; \
+    fi
+
+# Assemble the daemon's runtime closure on the target platform, from the root
+# package-lock.json, root overrides and root patches/, the way the Nix package does.
+# Only the daemon workspaces are installed, so native packages (node-pty, the sherpa
+# speech runtime) resolve for the architecture the image runs on.
+FROM ${NODE_IMAGE} AS closure
+
+ARG INCLUDE_WEB_UI=true
+ENV ONNXRUNTIME_NODE_INSTALL=skip
+
+RUN npm install -g npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+WORKDIR /tmp/paseo-src
+COPY . .
+
+RUN set -eux; \
+    if [ -f app/package.json ]; then app_dir=app; else app_dir=.; fi; \
+    ln -s "/tmp/paseo-src/$app_dir" /tmp/paseo-app; \
+    cd -P /tmp/paseo-app; \
+    npm ci --ignore-scripts --include-workspace-root \
+      --workspace=@getpaseo/server \
+      --workspace=@getpaseo/cli; \
+    PATH="$PWD/node_modules/.bin:$PATH" node scripts/postinstall-patches.mjs
+
+# The build stage's sources, so the built output is copied from one place for either context.
+COPY --from=build /tmp/paseo-src /tmp/paseo-built
+
+RUN set -eux; \
+    if [ -f app/package.json ]; then built=/tmp/paseo-built/app; else built=/tmp/paseo-built; fi; \
+    cd -P /tmp/paseo-app; \
+    for package in highlight relay protocol client document-readers plugin server cli; do \
+      cp -r "$built/packages/$package/dist" "packages/$package/"; \
+    done; \
+    mkdir -p /opt/paseo; \
+    node scripts/trace-daemon.mjs > daemon-files.txt; \
+    grep -v '^$' daemon-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C /opt/paseo; \
+    cp package.json /opt/paseo/; \
+    # The trace follows imports only. Keep every file the server build copies beside its modules.
+    for package in highlight relay protocol client document-readers plugin server cli; do \
+      mkdir -p "/opt/paseo/packages/$package"; \
+      cp -r "packages/$package/dist" "packages/$package/package.json" "/opt/paseo/packages/$package/"; \
+    done; \
+    if [ "${INCLUDE_WEB_UI}" != "false" ]; then \
+      cp -r packages/server/dist/server/web-ui /opt/paseo/packages/server/dist/server/; \
+    fi
 
 FROM ${NODE_IMAGE}
 
@@ -92,15 +126,15 @@ RUN set -eux; \
       tini; \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=source-pack /tmp/paseo-packs /tmp/paseo-packs
+COPY --from=closure /opt/paseo /opt/paseo
 RUN set -eux; \
-	npm install -g --@getpaseo:registry=http://127.0.0.1:9/ --@amble:registry=http://127.0.0.1:9/ /tmp/paseo-packs/*.tgz; \
-    rm -rf /tmp/paseo-packs; \
-    npm cache clean --force; \
-    server_entry="$(npm root -g)/@getpaseo/server/dist/scripts/supervisor-entrypoint.js"; \
+    chmod +x /opt/paseo/packages/cli/bin/paseo; \
+    for name in paseo amble amble-foundation; do ln -s /opt/paseo/packages/cli/bin/paseo "/usr/local/bin/$name"; done; \
+    server_entry=/opt/paseo/packages/server/dist/scripts/supervisor-entrypoint.js; \
     test -f "$server_entry"; \
     printf '%s\n' "$server_entry" > /etc/paseo-server-entry; \
-    node --check "$server_entry"
+    node --check "$server_entry"; \
+    paseo --version
 
 RUN set -eux; \
     existing_group="$(getent group 1000 | cut -d: -f1 || true)"; \
@@ -126,7 +160,7 @@ RUN set -eux; \
       "$XDG_CACHE_HOME"; \
     chown -R paseo:paseo /home/paseo /workspace
 
-COPY --from=source-pack /tmp/rootfs/ /
+COPY --from=build /tmp/rootfs/ /
 RUN chmod +x /usr/local/bin/paseo-docker-entrypoint
 
 WORKDIR /workspace

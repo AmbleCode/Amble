@@ -209,8 +209,8 @@ export async function setCloudProjectSyncForSource(input: {
   const workspaces = input.enabled
     ? selectCloudProjectSyncWorkspaces(all)
     : all
-        .filter((workspace) => !workspace.archivingAt && workspace.projectId)
-        .map((workspace) => ({ workspaceId: workspace.id, projectId: workspace.projectId }));
+        .filter((workspace) => !workspace.archivingAt)
+        .flatMap(({ id, projectId }) => (projectId ? [{ workspaceId: id, projectId }] : []));
   const current = () =>
     input.isCurrent() && supported() && runtime.getClient(input.sourceServerId) === source;
   const options = {

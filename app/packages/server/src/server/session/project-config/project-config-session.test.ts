@@ -1,26 +1,29 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { afterEach, describe, expect, test } from "vitest";
 import pino from "pino";
 import { ProjectConfigSession, type ProjectConfigSessionHost } from "./project-config-session.js";
 import { statPaseoConfigPath } from "../../../utils/paseo-config-file.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import type { PersistedProjectRecord } from "../../workspace-registry.js";
 import type { SessionOutboundMessage } from "../../messages.js";
 import { startGitCommandMetrics, stopGitCommandMetrics } from "../../../utils/run-git-command.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
+    removeTempDirSync(dir);
   }
 });
 
 function makeRoot(): string {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "project-config-session-test-")));
+  const root = realpathSync(
+    createTempDirSync("project-config-session-test-", { cleanup: "manual" }),
+  );
   tempDirs.push(root);
   return root;
 }
@@ -43,6 +46,7 @@ function makeSubsystem(records: PersistedProjectRecord[]) {
   const subsystem = new ProjectConfigSession({
     host,
     projectRegistry: { list: async () => records },
+    projectConfigStore: createTestProjectConfigStore(),
     logger: pino({ level: "silent" }),
   });
   return { subsystem, emitted };
@@ -343,6 +347,7 @@ describe("ProjectConfigSession", () => {
           return [projectRecord(repoRoot)];
         },
       },
+      projectConfigStore: createTestProjectConfigStore(),
       logger: pino({ level: "silent" }),
     });
 

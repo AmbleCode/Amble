@@ -1,7 +1,8 @@
 // The computer-control pill with Stop, inside the real composer track bar, in a real browser.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, type ElementType, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Text, View } from "react-native";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -85,12 +86,14 @@ vi.mock("react-i18next", async () => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => true,
   useHostRuntimeClient: () => fixture.client,
 }));
 
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -122,7 +125,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   container.style.cssText = "height: 480px; width: 100%;";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await page.viewport(1200, 700);
 });
 afterEach(async () => {

@@ -49,7 +49,7 @@ export function createGitPolicySource(
     admit();
     const workspace = await workspaces.get(workspaceId);
     admit();
-    if (!workspace || workspace.archivedAt) unavailable();
+    if (!workspace || workspace.archivedAt || !workspace.projectId) unavailable();
     const project = await projects.get(workspace.projectId);
     admit();
     if (!project || project.archivedAt || project.kind !== "git") unavailable();

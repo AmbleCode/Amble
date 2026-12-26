@@ -19,16 +19,6 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,
 }));
-vi.mock("lucide-react-native", async () => {
-  try {
-    const stub = await vi.importActual<Record<string, unknown>>("lucide-react-native");
-    const web = (await import("lucide-react")) as unknown as Record<string, unknown>;
-    return Object.fromEntries(Object.keys(stub).map((name) => [name, web[name] ?? stub[name]]));
-  } catch (error) {
-    console.error("[mock-factory lucide-react-native]", (error as Error)?.stack ?? error);
-    throw error;
-  }
-});
 // Real sheet presentation and controls in a browser-hosted Electron viewport.
 // Host/storage adapters supply fixture data; they grant no real computer access.
 vi.mock("@/constants/platform", async (importOriginal) => ({

@@ -1,5 +1,6 @@
 import React, { act, useMemo, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -132,7 +133,7 @@ function renderFixture(element: React.ReactNode) {
   container = document.createElement("div");
   container.style.width = `${appearance.width}px`;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   act(() =>
     root!.render(
       <GestureHandlerRootView>

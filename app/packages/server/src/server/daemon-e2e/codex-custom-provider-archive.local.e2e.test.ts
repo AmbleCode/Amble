@@ -1,7 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { once } from "node:events";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import os from "node:os";
 import path from "node:path";
 
 import { afterEach, describe, expect, test } from "vitest";
@@ -9,6 +9,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 // Runs the real `codex` binary against a local Responses endpoint standing in
 // for a custom provider's OPENAI_BASE_URL, so no login is needed.
@@ -90,8 +91,8 @@ describe("Codex custom provider archive", () => {
   });
 
   test("archiving hides the session from Import session and unarchiving lists it again", async () => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "codex-custom-archive-"));
-    cleanups.push(() => rmSync(root, { recursive: true, force: true }));
+    const root = createTempDirSync("codex-custom-archive-", { cleanup: "manual" });
+    cleanups.push(() => removeTempDirSync(root));
     const codexHome = path.join(root, "codex-home");
     mkdirSync(codexHome);
     const cwd = path.join(root, "project");

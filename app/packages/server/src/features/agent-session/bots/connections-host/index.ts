@@ -4,6 +4,8 @@ import {
   BotsConnectionsError,
   FileBotsConnectionsPersistence,
   FileBotsAccessPolicyPersistence,
+  withBotsHostActions,
+  type BotsHostActions,
   type BotsConnectionToolPort,
   type BotsConnectionsPorts,
 } from "../connections/index.js";
@@ -14,6 +16,8 @@ export interface BotsConnectionsHostPorts {
   prelaunchMcpQualified?: BotsConnectionsPorts["prelaunchMcpQualified"];
   monitorContext?: BotsConnectionsPorts["monitorContext"];
   planRefuses?: BotsConnectionsPorts["planRefuses"];
+  /** Signed-in services' write actions; each call is Owner-only (ADR-0439). */
+  hostActions?: BotsHostActions;
   agentCeiling?: BotsConnectionsPorts["agentCeiling"];
   directory: string;
   pages: Pick<BotsPagesService, "execute">;
@@ -61,7 +65,7 @@ export function createBotsConnectionsHost(ports: BotsConnectionsHostPorts) {
         }
       : null;
   };
-  const service = new BotsConnectionsService({
+  const connectionPorts: BotsConnectionsPorts = {
     prelaunchMcpQualified: ports.prelaunchMcpQualified,
     monitorContext: ports.monitorContext,
     planRefuses: ports.planRefuses,
@@ -77,7 +81,10 @@ export function createBotsConnectionsHost(ports: BotsConnectionsHostPorts) {
     audit: ports.audit,
     standing: ports.standing,
     reviewer: ports.reviewer,
-  });
+  };
+  const service = new BotsConnectionsService(
+    ports.hostActions ? withBotsHostActions(connectionPorts, ports.hostActions) : connectionPorts,
+  );
   const tools: BotsConnectionToolPort = {
     service,
     resolveAccess: async (agentId) =>

@@ -1,9 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, vi } from "vitest";
-import { mkdtemp, rm, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-import os from "node:os";
 import path from "node:path";
 import { loadConfig } from "../config.js";
 import { findExecutable } from "../../executable-resolution/executable-resolution.js";
@@ -11,8 +10,10 @@ import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { execFileSync } from "node:child_process";
+import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
 import { createDaemonTestContext } from "../test-utils/index.js";
-import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
+import { createTestAgentClient, createTestAgentClients } from "../test-utils/fake-agent-client.js";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 function isBinaryInstalled(binary: string): boolean {
   try {
@@ -115,7 +116,7 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
     skip("agy is not resolvable");
     return;
   }
-  const cwd = await mkdtemp(path.join(os.tmpdir(), "paseo-antigravity-e2e-"));
+  const cwd = await createTempDir("paseo-antigravity-e2e-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     agentClients: {},
     mcpEnabled: false,
@@ -164,7 +165,7 @@ test("Antigravity creates an agent and answers a prompt with real agy", async ({
   } finally {
     await client.close();
     await daemon.close();
-    await rm(cwd, { recursive: true, force: true });
+    await removeTempDir(cwd);
   }
 }, 120000);
 
@@ -211,7 +212,7 @@ test.each(["one page", "two pages"])(
 );
 
 test("Antigravity returns a late full page before Import Session times out", async () => {
-  const controlDir = await mkdtemp(path.join(os.tmpdir(), "paseo-antigravity-listing-"));
+  const controlDir = await createTempDir("paseo-antigravity-listing-", { cleanup: "manual" });
   const command = [
     process.execPath,
     path.resolve(import.meta.dirname, "antigravity-session-list-fixture.cjs"),
@@ -271,7 +272,7 @@ test("Antigravity returns a late full page before Import Session times out", asy
     }
     await client.close();
     await daemon.close();
-    await rm(controlDir, { recursive: true, force: true });
+    await removeTempDir(controlDir);
   }
 });
 
@@ -284,8 +285,53 @@ async function waitForFixture(condition: () => boolean, description: string): Pr
   }
 }
 
+test("answers a directory the client never asked about with a hash it already holds", async () => {
+  const root = await createTempDir("paseo-known-hashes-", { cleanup: "manual" });
+  const agentClients = createTestAgentClients();
+  const daemon = await createTestPaseoDaemon({
+    mcpEnabled: false,
+    agentClients,
+    // Keep host-installed provider CLIs out of a snapshot test that only checks hash reuse.
+    providerOverrides: Object.fromEntries(
+      BUILTIN_PROVIDER_IDS.map((id) => [id, { enabled: id in agentClients }]),
+    ),
+  });
+  const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
+  const settled = (cwd: string) =>
+    vi.waitFor(
+      async () => {
+        const snapshot = await client.getProvidersSnapshot({ cwd });
+        expect(snapshot.entries.map((entry) => entry.status)).not.toContain("loading");
+        return snapshot;
+      },
+      { timeout: 30_000 },
+    );
+  try {
+    await client.connect();
+    const repo = await settled(path.join(root, "repo"));
+    expect(repo.entries.some((entry) => entry.status === "ready")).toBe(true);
+    const worktree = path.join(root, "worktree");
+    // The daemon discovers the worktree on its own; this client has no hash recorded for it.
+    expect((await settled(worktree)).snapshotHash).toBe(repo.snapshotHash);
+
+    const reply = await client.getProvidersSnapshot({
+      cwd: worktree,
+      knownHashes: ["another-held-hash", repo.snapshotHash!],
+    });
+    expect(reply).toMatchObject({
+      notModified: true,
+      snapshotHash: repo.snapshotHash,
+      entries: [],
+    });
+  } finally {
+    await client.close();
+    await daemon.close();
+    await removeTempDir(root);
+  }
+}, 60000);
+
 test("bundled fx requires a config entry and lists models instead of its providers", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-fx-optin-"));
+  const root = await createTempDir("paseo-fx-optin-", { cleanup: "manual" });
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
   const daemon = await createTestPaseoDaemon({
@@ -320,12 +366,12 @@ test("bundled fx requires a config entry and lists models instead of its provide
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60000);
 
 test("bundled Hoplite requires a config entry and removal survives restart", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-hoplite-optin-"));
+  const root = await createTempDir("paseo-hoplite-optin-", { cleanup: "manual" });
   const record = path.join(root, "launches.txt");
   await writeFile(record, "");
   const options = {
@@ -409,7 +455,7 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     await daemon.close();
     daemon = await createTestPaseoDaemon({
       ...options,
-      staticDir: daemon.staticDir,
+      workDir: daemon.workDir,
       providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
     });
     client = await connect();
@@ -431,7 +477,7 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
     await daemon.close();
     daemon = await createTestPaseoDaemon({
       ...options,
-      staticDir: daemon.staticDir,
+      workDir: daemon.workDir,
       providerOverrides: loadConfig(daemon.paseoHome, { env: {} }).providerOverrides,
     });
     client = await connect();
@@ -449,8 +495,8 @@ test("bundled Hoplite requires a config entry and removal survives restart", asy
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
-    await rm(daemon.staticDir, { recursive: true, force: true });
+    await removeTempDir(root);
+    await removeTempDir(daemon.workDir);
   }
 }, 60000);
 
@@ -641,7 +687,7 @@ test("a provider update outlives the client that started it and a new client rea
 }, 60000);
 
 test("bundled goose lists configured providers and switches models across providers", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-goose-models-"));
+  const root = await createTempDir("paseo-goose-models-", { cleanup: "manual" });
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot: root,
     cleanup: false,
@@ -693,7 +739,7 @@ test("bundled goose lists configured providers and switches models across provid
   } finally {
     await client.close();
     await daemon.close();
-    await rm(root, { recursive: true, force: true });
+    await removeTempDir(root);
   }
 }, 60_000);
 
@@ -702,10 +748,10 @@ async function withRestartedThinkingChat(
   { loadModel, savedMode }: { loadModel: string; savedMode?: string },
   run: (client: DaemonClient, agentId: string) => Promise<void>,
 ): Promise<void> {
-  const root = await mkdtemp(path.join(os.tmpdir(), "paseo-acp-thinking-resume-"));
+  const root = await createTempDir("paseo-acp-thinking-resume-", { cleanup: "manual" });
   const options = {
     paseoHomeRoot: root,
-    staticDir: path.join(root, "static"),
+    workDir: path.join(root, "static"),
     cleanup: false,
     mcpEnabled: false,
     pluginsEnabled: false,
@@ -750,7 +796,7 @@ async function withRestartedThinkingChat(
       await restarted.cleanup();
     }
   } finally {
-    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    await removeTempDir(root);
   }
 }
 
@@ -784,7 +830,7 @@ test.each([
   60_000,
 );
 
-test("publishes the thinking level returned by a live ACP mode switch", async () => {
+test("publishes the thinking level returned by live ACP mode and model switches", async () => {
   await withRestartedThinkingChat(
     { loadModel: "second-model", savedMode: "plan" },
     async (client, agentId) => {
@@ -799,10 +845,15 @@ test("publishes the thinking level returned by a live ACP mode switch", async ()
 
       await client.setAgentThinkingOption(agentId, "low");
       await client.setAgentModel(agentId, "startup-model");
-      await client.setAgentModel(agentId, "second-model");
       expect((await client.fetchAgent(agentId))?.agent).toMatchObject({
         thinkingOptionId: "low",
-        runtimeInfo: { model: "second-model", thinkingOptionId: "low" },
+        runtimeInfo: { model: "startup-model", thinkingOptionId: "low" },
+      });
+
+      await client.setAgentModel(agentId, "second-model");
+      expect((await client.fetchAgent(agentId))?.agent).toMatchObject({
+        thinkingOptionId: "high",
+        runtimeInfo: { model: "second-model", thinkingOptionId: "high" },
       });
     },
   );

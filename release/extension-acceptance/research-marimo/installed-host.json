@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "product": "research-marimo",
+  "version": "0.1.4",
+  "archive": "research-marimo-0.1.4.zip",
+  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+  "observedAt": "2026-12-22T03:48:16.659Z",
+  "cliVersion": "0.19.0-beta.1",
+  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
+  "daemon": "isolated test home, loopback, relay off",
+  "steps": [
+    {
+      "name": "install from the extracted folder",
+      "args": "plugin add <test>\\install-research-marimo\\research-marimo --json",
+      "exit": 0,
+      "stdout": "{\n  \"id\": \"research-marimo\",\n  \"path\": \"<test>\\\\install-research-marimo\\\\research-marimo\",\n  \"enabled\": true,\n  \"status\": \"running\",\n  \"kinds\": [\n    \"interface\"\n  ],\n  \"category\": \"plugin\",\n  \"icon\": \"data:image/png;base64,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\",\n  \"installation\": {\n    \"identity\": {\n      \"kind\": \"directory\",\n      \"path\": \"<test>\\\\install-research-marimo\\\\research-marimo\"\n    }\n  }\n}\n",
+      "stderr": "Trusting plugin code: server code and preparation commands run unsandboxed on the daemon host; client code runs inside Amble. Dependencies and future updates are part of the codebase you trust.\n"
+    },
+    {
+      "name": "list after install",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[\n  {\n    \"id\": \"research-marimo\",\n    \"path\": \"<test>\\\\install-research-marimo\\\\research-marimo\",\n    \"enabled\": true,\n    \"status\": \"running\",\n    \"kinds\": [\n      \"interface\"\n    ],\n    \"category\": \"plugin\",\n    \"icon\": \"data:image/png;base64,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\",\n    \"installation\": {\n      \"identity\": {\n        \"kind\": \"directory\",\n        \"path\": \"<test>\\\\install-research-marimo\\\\research-marimo\"\n      }\n    }\n  }\n]\n",
+      "stderr": ""
+    },
+    {
+      "name": "plugin logs",
+      "args": "plugin logs research-marimo",
+      "exit": 0,
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-22T03:48:17.738Z  stdout    [amble] Loading plugin                                                          \n2026-12-22T03:48:21.148Z  stdout    [amble] Plugin ready                                                            \n",
+      "stderr": ""
+    },
+    {
+      "name": "reload",
+      "args": "plugin reload research-marimo",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                               REVISION          DIRECTORY                                                                                            ERROR                                   \nresearch-marimo       running     yes       <test>\\install-research-marimo\\research-marimo  -                 <test>\\install-research-marimo\\research-marimo                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "disable",
+      "args": "plugin disable research-marimo",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                               REVISION          DIRECTORY                                                                                            ERROR                                   \nresearch-marimo       disabled    no        <test>\\install-research-marimo\\research-marimo  -                 <test>\\install-research-marimo\\research-marimo                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "enable",
+      "args": "plugin enable research-marimo",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                               REVISION          DIRECTORY                                                                                            ERROR                                   \nresearch-marimo       running     yes       <test>\\install-research-marimo\\research-marimo  -                 <test>\\install-research-marimo\\research-marimo                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "remove",
+      "args": "plugin remove research-marimo",
+      "exit": 0,
+      "stdout": "PLUGIN                STATUS      ENABLED   SOURCE                                                                                               REVISION          DIRECTORY                                                                                            ERROR                                   \nresearch-marimo       disabled    no        <test>\\install-research-marimo\\research-marimo  -                 <test>\\install-research-marimo\\research-marimo                                          \n",
+      "stderr": ""
+    },
+    {
+      "name": "list after remove",
+      "args": "plugin ls --json",
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": ""
+    }
+  ]
+}

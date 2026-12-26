@@ -1,4 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
@@ -10,13 +9,14 @@ import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
 } from "./workspace-registry.js";
+import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-placement-proof-"));
+  const home = await createTempDir("amble-placement-proof-", { cleanup: "manual" });
   onTestFinished(async () => {
     if (dirname(home) !== resolve(tmpdir()) || !basename(home).startsWith("amble-placement-proof-"))
       throw new Error("Invalid temporary registry target");
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   });
   let beforeWrite: () => Promise<void> = async () => {};
   const writer = async (file: string, records: readonly unknown[]) => {

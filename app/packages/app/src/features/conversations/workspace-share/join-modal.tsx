@@ -113,7 +113,7 @@ function JoinSharedChatModalContent({
       <View style={styles.field}>
         <Text style={styles.label}>{t("sharedChat.joinPlaceholder")}</Text>
         <AdaptiveTextInput
-          initialValue={initialLink}
+          initialValue={link}
           testID="shared-chat-join-input"
           nativeID="shared-chat-join-input"
           accessibilityLabel={t("sharedChat.joinPlaceholder")}

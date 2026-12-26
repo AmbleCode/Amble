@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import type {
   AgentPermissionRequest,
@@ -20,16 +17,17 @@ import {
 } from "./host.js";
 import { SiteLogins, type SiteLoginEvent } from "./service.js";
 import { createSiteLoginStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const CODE = "483920";
 const BROWSER_ID = "11111111-1111-4111-8111-111111111111";
 const dirs: string[] = [];
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) removeTempDirSync(dir);
 });
 
 function setup(options: { url?: string; snapshot?: string; chat?: ChannelPromptBroker } = {}) {
-  const home = mkdtempSync(path.join(tmpdir(), "amble-site-code-"));
+  const home = createTempDirSync("amble-site-code-", { cleanup: "manual" });
   dirs.push(home);
   const state = {
     url: options.url ?? "https://bank.example.com/verify",

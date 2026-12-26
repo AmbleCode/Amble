@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isAbsolutePath } from "./path";
 
 interface BuildAbsoluteExplorerPathInput {
@@ -7,10 +8,9 @@ interface BuildAbsoluteExplorerPathInput {
 
 export function buildAbsoluteExplorerPath({
   workspaceRoot,
-  entryPath,
+  entryPath: entry,
 }: BuildAbsoluteExplorerPathInput): string {
   const root = workspaceRoot.trim();
-  const entry = entryPath.trim();
   if (!root || isAbsolutePath(entry)) {
     return entry;
   }

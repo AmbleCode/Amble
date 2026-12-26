@@ -4,22 +4,22 @@ const testEligibility = () =>
     allowed: true,
     reason: "Fake policy for grant and limit tests",
   }));
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import os from "node:os";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { ModelLendingStore } from "./store.js";
 import { ModelLendingDailyCounter } from "./daily-counter.js";
 import { ModelLendingService } from "./service.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 const root = () => {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-model-lending-"));
+  const directory = createTempDirSync("amble-model-lending-", { cleanup: "manual" });
   roots.push(directory);
   return directory;
 };
 afterEach(() => {
-  for (const directory of roots.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of roots.splice(0)) removeTempDirSync(directory);
 });
 
 test("first start grants enabled definitions to existing Developers only", () => {

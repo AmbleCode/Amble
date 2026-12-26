@@ -6,10 +6,8 @@ import { parseOwnerInvitation } from "@getpaseo/protocol/connection-offer";
 import { OwnerInvitationQr } from "./owner-invitation-qr";
 import { getOwnerEnrollmentClient } from "./client";
 import { Button } from "@/components/ui/button";
-import {
-  EditingTextInput as TextInput,
-  type EditingTextInputHandle,
-} from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { getDesktopHost } from "@/desktop/host";
 import { useHostMutations } from "@/runtime/host-runtime";
 import { permissionName } from "@/devices/permission-names";
@@ -171,7 +169,7 @@ export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
               .map((permission) => permissionName(permission, t))
               .join(", ")}
           </Text>
-          <TextInput
+          <FormTextInput
             accessibilityLabel="Full Access device name"
             maxLength={80}
             editable={!busy}
@@ -202,7 +200,7 @@ export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
           ))}
         </View>
       )}
-      <TextInput
+      <FormTextInput
         accessibilityLabel="Full Access invitation"
         ref={invitationInput}
         maxLength={4096}

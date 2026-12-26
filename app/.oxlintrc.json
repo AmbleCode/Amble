@@ -109,10 +109,11 @@
             "allow": {
               // TODO: literal executableExists is a synchronous public capability; move its callers and Windows existence predicates to async together.
               "executable-resolution/executable-resolution.ts": ["existsSync"],
-              // TODO: winget enumeration shares synchronous existence predicates with literal lookup; convert the executable-resolution boundary together.
-              "executable-resolution/windows.ts": ["readdirSync"],
               // Amble: the daemon home is resolved synchronously by every entry point; the probe only chooses an existing pre-rename home and never writes.
               "server/amble-home.ts": ["existsSync"],
+              // Amble: the owner-pipe credential is read synchronously by the CLI and desktop at startup (owner decision by proxy 2026-12-22).
+              // TODO: make readLocalCredential and readLocalCredentialForTarget async and move their ~10 callers together.
+              "server/local-credential.ts": ["readFileSync"],
               // TODO: live file-change classification is a synchronous event mapper; move the probe to async event ingestion.
               "server/agent/providers/claude/agent.ts": ["existsSync"],
               // TODO: new-session construction still resolves its project directory synchronously; move preparation before construction.
@@ -141,8 +142,6 @@
               ],
               // Provider child process: Pi loads this extension outside the daemon; it reads child-agent status there.
               "server/agent/providers/pi/extensions/pi-subagents/index.ts": ["readFileSync"],
-              // Startup/shutdown only: remove stale Unix listening sockets before bind and during disposal.
-              "server/bootstrap.ts": ["existsSync", "unlinkSync"],
               // Startup configuration resolution: detect the bundled app distribution before the daemon listens.
               "server/config.ts": ["existsSync"],
               // Startup identity: load or create the daemon keypair before accepting connections.
@@ -158,8 +157,6 @@
                 "renameSync",
                 "rmSync"
               ],
-              // Local client bootstrap: reads the local credential and pid lock to select/authenticate a daemon connection.
-              "server/local-credential.ts": ["readFileSync"],
               // Startup logger construction: create the log directory before opening the logging destination.
               "server/logger.ts": ["mkdirSync"],
               // TODO: runtime skill commands resolve their bundled source through a synchronous targets capability; migrate the capability and controller together.
@@ -199,8 +196,6 @@
               "server/session/daemon/install-origin.ts": ["existsSync", "readFileSync"],
               // TODO: npm self-update inspection probes the reported install path; move the probe into bounded async installation inspection.
               "server/session/daemon/npm-global-cli.ts": ["lstatSync"],
-              // Speech child process: model-file validation runs in the worker-backed local speech provider.
-              "server/speech/providers/local/sherpa/sherpa-offline-recognizer.ts": ["existsSync"],
               // Speech child process: native addon discovery and patchelf run outside the daemon.
               "server/speech/providers/local/sherpa/sherpa-onnx-node-loader.ts": [
                 "existsSync",
@@ -208,6 +203,8 @@
               ],
               // Speech child process: model-file validation runs in the worker-backed local speech provider.
               "server/speech/providers/local/sherpa/sherpa-tts.ts": ["existsSync"],
+              // Speech child process: modelsDir directory creation and model-file validation run outside the daemon.
+              "server/speech/providers/local/worker-paths.ts": ["existsSync", "mkdirSync"],
               // TODO: static request selection and index injection need bounded async serving with response/error ownership; keep this as a separate request-path conversion.
               "server/web-ui.ts": ["readFileSync", "statSync"],
               // Startup registry hydration: check persisted workspace directories before the runtime reconciliation service starts.
@@ -279,6 +276,276 @@
       ],
       "rules": { "paseo/no-sync-io": "off" }
     },
+    // Windows CI flake burn-down allowlists for legacy server tests. New tests and migrated files must stay off these lists.
+    {
+      "files": ["packages/server/src/**/*.test.ts"],
+      "rules": {
+        "paseo/no-raw-temp-fs": [
+          "error",
+          {
+            "allow": {
+              // Amble files that existed at the Paseo 0.22.3 intake (owner decision by proxy 2026-12-22, option A).
+              // Tracked burn-down to zero in evidence/green-up; never add new files here.
+              "features/agent-learning/agent-engineering-learning-evaluation/index.test.ts": [
+                "mkdtemp"
+              ],
+              "features/agent-learning/skill-authoring/wire.test.ts": ["mkdtemp"],
+              "features/agent-session/bots/folder-move/host.test.ts": ["rm"],
+              "features/agent-session/bots/folder-move/moved-bots.test.ts": ["rm"],
+              "features/agent-session/bots/folder-move/other-places.test.ts": ["rm"],
+              "features/agent-session/safe-rewind/write-authorization.test.ts": ["mkdtemp", "rm"],
+              "features/app-development/native-app-preview/local-viewer.test.ts": ["rm"],
+              "features/app-development/native-app-preview/xctest-build.test.ts": ["rm"],
+              "features/cloud/cloud-workspace-checkpoints/filesystem-store.test.ts": ["mkdtemp"],
+              "features/cloud/cloud-workspace-checkpoints/restore-gateway-fence.test.ts": [
+                "mkdtemp",
+                "rm"
+              ],
+              "features/file-previews/image-input/darwin-staging-files.posix.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "features/file-previews/image-input/darwin-worker.native.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "features/file-previews/image-input/staging-files.native.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "features/file-previews/image-input/worker-process.native.test.ts": ["mkdtemp"],
+              "features/knowledge-and-memory/setup-import-session/wire.test.ts": ["mkdtemp"],
+              "features/mobile-viewer/client-preview/access.test.ts": ["mkdtemp"],
+              "features/native-builds/connected-build/service.test.ts": ["rm"],
+              "features/providers/credential-pool/claude-code-lock.test.ts": ["rmSync"],
+              "features/providers/credential-pool/seed.test.ts": ["rmSync"],
+              "features/providers/provider-keys/usage.test.ts": ["mkdtemp", "rm"],
+              "features/remote-routes/public-links/public-links.test.ts": ["rmSync"],
+              "features/remote-routes/remote-access/access.test.ts": ["mkdtempSync"],
+              "features/remote-routes/remote-access/owner-account.test.ts": ["mkdtempSync"],
+              "features/review/project-review/index.test.ts": ["rm"],
+              "features/store-publishing/store-submission/credential-files.finalization.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "features/workspaces/git-tools/remote-config-proof.test.ts": ["mkdtemp"],
+              "features/workspaces/git-tools/remote-publication.test.ts": ["mkdtemp"],
+              "features/workspaces/git-tools/replay-artifact-hash.test.ts": ["mkdtemp", "rm"],
+              "features/workspaces/git-tools/replay-editor.test.ts": ["rm"],
+              "features/workspaces/workspace-cleanup/directory-size.test.ts": ["mkdtemp", "rm"],
+              "features/workspaces/workspace-management/registry-commit.test.ts": ["mkdtemp", "rm"],
+              "server/agent/providers/claude/continuation.test.ts": ["rm"],
+              "server/agent/providers/copilot/continuation.test.ts": ["rm"],
+              "server/agent/providers/opencode/accounts.local.e2e.test.ts": ["mkdtempSync"],
+              "server/agent/restart-recovery/placement-proof.test.ts": ["rmdir"],
+              "server/agent/restart-recovery/placement.test.ts": ["rmdir"],
+              "server/bootstrap-host-wiring.test.ts": ["mkdtempSync"],
+              "server/bootstrap-image-input.test.ts": ["mkdtempSync"],
+              "server/context-handoff-wiring.test.ts": ["mkdtempSync"],
+              "server/corrupt-file-quarantine.test.ts": ["mkdtemp", "rm"],
+              "server/daemon-e2e/browser-requester.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/finished-subagent-cleanup.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/orchestration-settings.e2e.test.ts": ["mkdtempSync"],
+              "server/local-credential.test.ts": ["rmSync"],
+              "server/plugins/list-icon.test.ts": ["mkdtemp"],
+              "server/speech/providers/local/kokoro/model-transport.test.ts": ["mkdtemp", "rm"],
+              "server/speech/providers/local/sherpa/parakeet-model-admission.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "server/workspace-registry.damaged-file.test.ts": ["mkdtemp", "rm", "rmdir"],
+              "utils/git-links.test.ts": ["rmSync"],
+              "utils/worktree-links.test.ts": ["mkdtempSync", "rmSync"],
+              "executable-resolution/executable-resolution.probe.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "executable-resolution/executable-resolution.test.ts": ["mkdtempSync", "rmSync"],
+              "git-metadata/git-metadata.parity.test.ts": ["mkdtempSync", "rmSync"],
+              "git-metadata/internal/primitives.test.ts": ["mkdtempSync", "rmSync"],
+              "process-launcher/process-launcher.crash.test.ts": ["mkdtempSync", "rmSync"],
+              "process-launcher/process-launcher.test.ts": ["mkdtempSync", "rmSync"],
+              "server/agent/agent-manager.test.ts": ["mkdtempSync"],
+              "server/agent/agent-mcp.e2e.test.ts": ["rm"],
+              "server/agent/change-request-watches/watches.test.ts": ["mkdtemp"],
+              "server/agent/mcp-parity.e2e.test.ts": ["mkdtemp"],
+              "server/agent/mcp-server.test.ts": ["mkdtemp", "rm"],
+              "server/agent/provider-snapshot-manager.test.ts": ["rmSync"],
+              "server/agent/providers/acp-agent.mode-namespace.test.ts": ["mkdtemp"],
+              "server/agent/providers/acp-agent.test.ts": ["mkdtemp"],
+              "server/agent/providers/claude/agent.context-usage.local.e2e.test.ts": ["mkdtemp"],
+              "server/agent/providers/claude/agent.history-load.test.ts": ["mkdtempSync", "rmSync"],
+              "server/agent/providers/claude/agent.plugin-prompt.real.e2e.test.ts": ["mkdtemp"],
+              "server/agent/providers/claude/rewind.test.ts": ["mkdtempSync"],
+              "server/agent/providers/codex-app-server-agent.local.e2e.test.ts": ["mkdtempSync"],
+              "server/agent/providers/codex-app-server-agent.test.ts": ["mkdtemp"],
+              "server/agent/providers/codex-custom-provider-import.local.e2e.test.ts": [
+                "mkdtempSync"
+              ],
+              "server/agent/providers/codex-history-string-limit.real.e2e.test.ts": ["mkdtemp"],
+              "server/agent/providers/opencode-agent-custom-command.real.e2e.test.ts": ["rmdir"],
+              "server/agent/providers/opencode-v2-shared-service.local.e2e.test.ts": ["rm"],
+              "server/agent/providers/opencode/runtime-client.test.ts": ["mkdtemp", "rm"],
+              "server/agent/providers/pi/cli-runtime.test.ts": ["mkdtemp"],
+              "server/agent/providers/provider-image-output.posix.test.ts": ["rmSync"],
+              "server/agent/respectful-acp-probing.test.ts": ["mkdtemp", "rm"],
+              "server/bootstrap.smoke.test.ts": ["rm"],
+              "server/daemon-client.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/agent-archive-detach-updates.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/agent-archive-overlap.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/agent-message-behaviors.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/agent-unarchive.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/change-request-watch.github.real.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/cli-logs-follow.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/codex-catalog-version-timeout.real.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/codex-model-reset.real.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/create-agent-mode.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/daemon-shutdown.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/file-download.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/open-project-missing-directory.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/peer-message-permissions.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/persisted-creation-caller.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/pi-rewind.real.e2e.test.ts": ["mkdtemp"],
+              "server/daemon-e2e/provider-subagent-archive.e2e.test.ts": ["mkdtempSync"],
+              "server/daemon-e2e/stop-unresponsive-pi-omp.real.e2e.test.ts": ["mkdtempSync"],
+              "server/file-explorer/service.posix.test.ts": ["mkdtemp", "rm"],
+              "server/file-explorer/service.test.ts": ["mkdtemp", "rm"],
+              "server/file-observer/index.test.ts": ["rm"],
+              "server/hub/relationship-remote.test.ts": ["rm"],
+              "server/orchestration-skills/internal/controller.test.ts": ["mkdtemp", "rm"],
+              "server/owner-ipc.test.ts": ["mkdtemp"],
+              "server/paseo-home.test.ts": ["mkdtempSync", "rmSync"],
+              "server/plugins/compiler.test.ts": ["rm"],
+              "server/plugins/lifecycle.e2e.test.ts": ["rm"],
+              "server/plugins/manifest.test.ts": ["rm"],
+              "server/plugins/runtime.test.ts": ["rm"],
+              "server/speech/providers/local/sherpa/model-downloader.test.ts": [
+                "mkdtempSync",
+                "rmSync"
+              ],
+              "server/speech/providers/local/sherpa/sherpa-tts.test.ts": ["mkdtempSync", "rmSync"],
+              "server/workspace-archive-service.test.ts": ["mkdtempSync", "rmSync"],
+              "server/workspace-archive-undo.e2e.test.ts": ["mkdtempSync"],
+              "server/workspace-git-service.primitive.test.ts": ["rmdirSync"],
+              "server/worktree-admin-stamp.test.ts": ["rmSync"],
+              "services/gitea-change-requests.test.ts": ["mkdtemp"],
+              "services/github-service.test.ts": ["mkdtempSync"],
+              "tasks/task-store.test.ts": ["mkdtemp", "rm"],
+              "terminal/terminal-worker-runtime.test.ts": ["rmSync"],
+              "terminal/terminal-worker-socket-path.test.ts": ["mkdtempSync"],
+              "utils/checkout-git.test.ts": ["mkdtempSync"],
+              "utils/spawn.test.ts": ["mkdtempSync", "rmSync"],
+              "utils/watch-directory.test.ts": ["rm"],
+              "utils/worktree.posix.test.ts": ["rmSync"]
+            }
+          }
+        ],
+        "paseo/no-raw-pid-liveness-assert": [
+          "error",
+          {
+            "allow": [
+              "executable-resolution/executable-resolution.probe.test.ts",
+              "server/agent/plugin-provider.test.ts",
+              "server/agent/providers/acp-agent.test.ts",
+              "server/agent/providers/generic-acp-agent.archived-history.test.ts",
+              "server/agent/providers/omp/mcp-bridge.test.ts",
+              "server/agent/providers/opencode-v2-shared-service.local.e2e.test.ts",
+              "server/bootstrap.smoke.test.ts",
+              "terminal/terminal-worker-reaper.test.ts"
+            ]
+          }
+        ],
+        "paseo/require-poll-timeout": [
+          "error",
+          {
+            "allow": [
+              "server/agent/agent-manager-stream-coalescing.test.ts",
+              "server/agent/agent-manager.test.ts",
+              "server/agent/agent-mcp.e2e.test.ts",
+              "server/agent/plugin-provider.test.ts",
+              "server/agent/projected-timeline-contract.test.ts",
+              "server/agent/provider-snapshot-manager.test.ts",
+              "server/agent/providers/claude/agent.background-subagent.test.ts",
+              "server/agent/providers/claude/agent.runtime-exit.test.ts",
+              "server/agent/providers/claude/metrics.test.ts",
+              "server/agent/providers/codex-app-server-agent.process-exit.test.ts",
+              "server/agent/providers/codex-app-server-agent.test.ts",
+              "server/agent/providers/generic-acp-agent.permission-turn-failure.test.ts",
+              "server/agent/providers/omp/metrics.test.ts",
+              "server/agent/providers/opencode-v2-shared-service.local.e2e.test.ts",
+              "server/agent/providers/opencode/v2/agent.test.ts",
+              "server/agent/providers/opencode/v2/children.test.ts",
+              "server/agent/providers/opencode/v2/permissions.test.ts",
+              "server/agent/providers/opencode/v2/streaming.test.ts",
+              "server/agent/providers/opencode/v2/usage.test.ts",
+              "server/agent/providers/pi/agent.test.ts",
+              "server/agent/providers/pi/extensions/gotgenes-pi-subagents/index.test.ts",
+              "server/agent/providers/pi/extensions/index.test.ts",
+              "server/agent/providers/pi/extensions/pi-subagents/index.test.ts",
+              "server/agent/providers/pi/metrics.test.ts",
+              "server/auto-archive-on-merge/behavior.test.ts",
+              "server/bootstrap.smoke.test.ts",
+              "server/connected-hosts/link.test.ts",
+              "server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts",
+              "server/daemon-e2e/agent-archive-detach-updates.e2e.test.ts",
+              "server/daemon-e2e/agent-message-behaviors.test.ts",
+              "server/daemon-e2e/agent-rpc-durability.e2e.test.ts",
+              "server/daemon-e2e/agent-unarchive.e2e.test.ts",
+              "server/daemon-e2e/checkout-diff-content.e2e.test.ts",
+              "server/daemon-e2e/checkout-diff-subscription.e2e.test.ts",
+              "server/daemon-e2e/creation-status.e2e.test.ts",
+              "server/daemon-e2e/daemon-restart-resume.e2e.test.ts",
+              "server/daemon-e2e/file-download.e2e.test.ts",
+              "server/daemon-e2e/models.e2e.test.ts",
+              "server/daemon-e2e/peer-message-permissions.test.ts",
+              "server/daemon-e2e/permissions-claude.e2e.test.ts",
+              "server/daemon-e2e/permissions-codex.e2e.test.ts",
+              "server/daemon-e2e/provider-subagent-archive.e2e.test.ts",
+              "server/daemon-e2e/relay-transport.e2e.test.ts",
+              "server/daemon-e2e/terminal-workspace-sdk.e2e.test.ts",
+              "server/diff/subscriptions.test.ts",
+              "server/file-observer/index.test.ts",
+              "server/file-observer/internal/linux.test.ts",
+              "server/file-observer/internal/native-recursive.test.ts",
+              "server/hub/daemon-executions.test.ts",
+              "server/hub/relationship-liveness.test.ts",
+              "server/hub/relationship-remote.test.ts",
+              "server/listeners.test.ts",
+              "server/mcp-server/index.test.ts",
+              "server/owned-subscriptions-client.e2e.test.ts",
+              "server/owned-subscriptions.e2e.test.ts",
+              "server/plugins/agent-tools.e2e.test.ts",
+              "server/plugins/connection-demand.e2e.test.ts",
+              "server/plugins/index.test.ts",
+              "server/plugins/internal-seam.e2e.test.ts",
+              "server/plugins/lifecycle-archive-before.e2e.test.ts",
+              "server/plugins/lifecycle-archive.e2e.test.ts",
+              "server/plugins/lifecycle.e2e.test.ts",
+              "server/plugins/lifecycle.real.e2e.test.ts",
+              "server/plugins/plugin-notifications.e2e.test.ts",
+              "server/plugins/plugin-subscriptions.e2e.test.ts",
+              "server/plugins/required.e2e.test.ts",
+              "server/plugins/runtime.test.ts",
+              "server/plugins/settings.e2e.test.ts",
+              "server/plugins/subscription-handlers.test.ts",
+              "server/plugins/usage-sources.e2e.test.ts",
+              "server/plugins/usage-sources/index.test.ts",
+              "server/session.create-agent-worktree-autoarchive.e2e.test.ts",
+              "server/session.test.ts",
+              "server/session.workspaces.test.ts",
+              "server/session/agent-updates/agent-updates-service.test.ts",
+              "server/session/files/workspace-files-session.test.ts",
+              "server/session/workspace-scripts/workspace-scripts-service.test.ts",
+              "server/sync/sync.test.ts",
+              "server/watcher-liveness-canary.test.ts",
+              "server/workspace-create-worktree-source.e2e.test.ts",
+              "utils/watch-directory.test.ts"
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": [
         "plugins/*-provider/server/**/*.ts",
@@ -344,9 +611,18 @@
           {
             "paths": [
               {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              },
+              {
                 "name": "react-native",
                 "importNames": ["TextInput"],
-                "message": "Use EditingTextInput from @/components/ui/text-input. Raw TextInput bypasses editing-surface authority and IME safety."
+                "message": "Use FormTextInput from @/components/ui/form-field (or SearchField from @/components/ui/search-field). Raw TextInput bypasses form chrome, editing-surface authority, and IME safety."
               },
               {
                 "name": "@tanstack/react-query",
@@ -375,9 +651,18 @@
           {
             "paths": [
               {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              },
+              {
                 "name": "react-native",
                 "importNames": ["TextInput"],
-                "message": "Use EditingTextInput from @/components/ui/text-input. Raw TextInput bypasses editing-surface authority and IME safety."
+                "message": "Use FormTextInput from @/components/ui/form-field (or SearchField from @/components/ui/search-field). Raw TextInput bypasses form chrome, editing-surface authority, and IME safety."
               },
               {
                 "name": "react-native-unistyles",
@@ -427,9 +712,18 @@
           {
             "paths": [
               {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              },
+              {
                 "name": "react-native",
                 "importNames": ["TextInput"],
-                "message": "Use EditingTextInput from @/components/ui/text-input. Raw TextInput bypasses editing-surface authority and IME safety."
+                "message": "Use FormTextInput from @/components/ui/form-field (or SearchField from @/components/ui/search-field). Raw TextInput bypasses form chrome, editing-surface authority, and IME safety."
               },
               {
                 "name": "react-native-unistyles",
@@ -471,7 +765,6 @@
         "packages/app/src/components/realtime-voice-overlay.tsx",
         "packages/app/src/components/resize-handle.tsx",
         "packages/app/src/components/rewind/rewind-menu.tsx",
-        "packages/app/src/components/settings-textarea.tsx",
         "packages/app/src/components/sidebar-callout.tsx",
         "packages/app/src/components/split-container.tsx",
         "packages/app/src/components/split-drop-zone.tsx",
@@ -497,9 +790,7 @@
         "packages/app/src/desktop/updates/update-callout-source.tsx",
         "packages/app/src/git/actions-split-button.tsx",
         "packages/app/src/hooks/use-web-scrollbar-style.web.ts",
-        "packages/app/src/hosts/host-chooser.tsx",
         "packages/app/src/screens/open-project-screen.tsx",
-        "packages/app/src/screens/projects-screen.tsx",
         "packages/app/src/screens/sessions-screen.tsx",
         "packages/app/src/screens/settings-screen.tsx",
         "packages/app/src/screens/settings/host-page.tsx",
@@ -514,9 +805,18 @@
           {
             "paths": [
               {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              },
+              {
                 "name": "react-native",
                 "importNames": ["TextInput"],
-                "message": "Use EditingTextInput from @/components/ui/text-input. Raw TextInput bypasses editing-surface authority and IME safety."
+                "message": "Use FormTextInput from @/components/ui/form-field (or SearchField from @/components/ui/search-field). Raw TextInput bypasses form chrome, editing-surface authority, and IME safety."
               },
               {
                 "name": "@tanstack/react-query",
@@ -544,9 +844,18 @@
           {
             "paths": [
               {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              },
+              {
                 "name": "react-native",
                 "importNames": ["TextInput"],
-                "message": "Use EditingTextInput from @/components/ui/text-input. Raw TextInput bypasses editing-surface authority and IME safety."
+                "message": "Use FormTextInput from @/components/ui/form-field (or SearchField from @/components/ui/search-field). Raw TextInput bypasses form chrome, editing-surface authority, and IME safety."
               }
             ]
           }
@@ -556,8 +865,31 @@
     {
       "files": [
         "packages/app/src/components/ui/text-input/**/*.{ts,tsx}",
-        "packages/app/src/agent-stream/scroll-keyboard-dismiss/use-scroll-keyboard-dismiss.ts"
+        "packages/app/src/keyboard/flick-dismiss/internal/use-flick-keyboard-dismiss.ts"
       ],
+      "rules": {
+        // These files may import raw TextInput; the Lucide rule still applies.
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "lucide-react-native",
+                "allowTypeImports": true,
+                "message": "Import one icon from lucide-react-native/icons/<file> and LucideProvider from lucide-react-native/context. The barrel evaluates all 1,858 icons at startup. Plugin-named icons load through @/plugins/lucide-catalog."
+              },
+              {
+                "name": "lucide-react-native/icons",
+                "message": "Import one icon from lucide-react-native/icons/<file>. The icons index evaluates all 1,858 icons."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    // The one module that loads the whole Lucide barrel, on demand, for plugin-named icons.
+    {
+      "files": ["packages/app/src/plugins/lucide-catalog/catalog.ts"],
       "rules": {
         "no-restricted-imports": "off"
       }
@@ -565,11 +897,164 @@
     {
       "files": ["packages/app/src/**/*.{ts,tsx}"],
       "rules": {
-        "paseo/no-raw-pressable": "error"
+        "paseo/no-raw-pressable": "error",
+        "paseo/no-raw-settings-row": "error",
+        "paseo/no-raw-text-input": "error"
+      }
+    },
+    // Amble settings screens that existed at the Paseo 0.22.3 intake (owner decision by proxy 2026-12-22,
+    // option A). Tracked burn-down to zero in evidence/green-up; never add new files here.
+    {
+      "files": [
+        "packages/app/src/styles/settings.ts",
+        "packages/app/src/components/settings/owner-only-access.tsx",
+        "packages/app/src/components/settings/settings-disclosure.tsx",
+        "packages/app/src/components/settings/text-file-selection.tsx",
+        "packages/app/src/desktop/components/desktop-notification-controls.tsx",
+        "packages/app/src/desktop/updates/sidebar-update-button.tsx",
+        "packages/app/src/features/account-billing/account-list-sync/setting.tsx",
+        "packages/app/src/features/account-billing/account-usage/usage-row.tsx",
+        "packages/app/src/features/agent-learning/skill-proposals/section.tsx",
+        "packages/app/src/features/agent-session/bots/external-connector/settings-section.tsx",
+        "packages/app/src/features/agent-session/bots/hermes/checkpoints-panel.tsx",
+        "packages/app/src/features/agent-session/bots/hermes/curator-panel.tsx",
+        "packages/app/src/features/agent-session/bots/hermes/import-panel.tsx",
+        "packages/app/src/features/agent-session/bots/kit/components/rows.tsx",
+        "packages/app/src/features/agent-session/bots/person-memory/panel.tsx",
+        "packages/app/src/features/agent-session/bots/run-audit/ask.tsx",
+        "packages/app/src/features/agent-session/bots/run-audit/panel.tsx",
+        "packages/app/src/features/agent-session/bots/settings-page/advanced.tsx",
+        "packages/app/src/features/agent-session/bots/settings-page/bot-tools.tsx",
+        "packages/app/src/features/agent-session/bots/settings-page/connections.tsx",
+        "packages/app/src/features/agent-session/bots/settings-page/page.tsx",
+        "packages/app/src/features/agent-session/bots/settings/key-sheet.tsx",
+        "packages/app/src/features/agent-session/bots/settings/manage-section.tsx",
+        "packages/app/src/features/agent-session/bots/settings/pane-fields.tsx",
+        "packages/app/src/features/agent-session/bots/standing-intents/panel.tsx",
+        "packages/app/src/features/agent-session/bots/utility-pages/activity-page.tsx",
+        "packages/app/src/features/agent-session/bots/utility-pages/memories-page.tsx",
+        "packages/app/src/features/app-development/app-preview/preview-errors.tsx",
+        "packages/app/src/features/app-development/simulators/device-settings.tsx",
+        "packages/app/src/features/app-development/simulators/index.tsx",
+        "packages/app/src/features/browser-access/browser-agent-access/settings-section.tsx",
+        "packages/app/src/features/browser-access/browser-press-guard/settings-section.tsx",
+        "packages/app/src/features/browser-access/browser-profiles/panel.tsx",
+        "packages/app/src/features/browser-access/web-access/settings-section.tsx",
+        "packages/app/src/features/chat-agents/a2a-channel/settings-section.tsx",
+        "packages/app/src/features/chat-agents/channel-agent/bot-fields.tsx",
+        "packages/app/src/features/chat-agents/channel-agent/settings-section.tsx",
+        "packages/app/src/features/chat-agents/channel-rooms/editor.tsx",
+        "packages/app/src/features/chat-agents/slack-agent/settings-section.tsx",
+        "packages/app/src/features/cloud/amble-cloud/subscription.tsx",
+        "packages/app/src/features/cloud/cloud-usage/section.tsx",
+        "packages/app/src/features/cloud/cloud-workspaces/checkpoint-controls.tsx",
+        "packages/app/src/features/cloud/cloud-workspaces/export-section.tsx",
+        "packages/app/src/features/cloud/cloud-workspaces/restore-section.tsx",
+        "packages/app/src/features/cloud/cloud-workspaces/settings.tsx",
+        "packages/app/src/features/cloud/cloud-workspaces/transfer-chooser.tsx",
+        "packages/app/src/features/cloud/temporary-containers/create-panel.tsx",
+        "packages/app/src/features/cloud/temporary-containers/page.tsx",
+        "packages/app/src/features/connections/direct-provider-connections/key-form.tsx",
+        "packages/app/src/features/connections/direct-provider-connections/multi-account-notice.tsx",
+        "packages/app/src/features/connections/direct-provider-connections/native-accounts.tsx",
+        "packages/app/src/features/cross-host/cross-host-orchestration/cross-host-section.tsx",
+        "packages/app/src/features/cross-host/cross-host-orchestration/cross-host-targets-editor.tsx",
+        "packages/app/src/features/cross-host/peer-coordination/peer-connection-section.tsx",
+        "packages/app/src/features/host-presence/host-wake/settings-section.tsx",
+        "packages/app/src/features/host-presence/host-wake/wake-card.tsx",
+        "packages/app/src/features/host-presence/host-wake/wake-setup.tsx",
+        "packages/app/src/features/host-presence/hosts/repair-connection-card.tsx",
+        "packages/app/src/features/host-presence/locked-host/settings-section.tsx",
+        "packages/app/src/features/knowledge-and-memory/agent-import/section.tsx",
+        "packages/app/src/features/knowledge-and-memory/agent-memory/memory-controls.tsx",
+        "packages/app/src/features/knowledge-and-memory/project-ai-documents/panel.tsx",
+        "packages/app/src/features/knowledge-and-memory/project-scripts/script-catalog.tsx",
+        "packages/app/src/features/knowledge-and-memory/setup-import/form-parts.tsx",
+        "packages/app/src/features/models/remote-models/computer-card.tsx",
+        "packages/app/src/features/models/remote-models/disclosure.tsx",
+        "packages/app/src/features/models/remote-models/lending-section.tsx",
+        "packages/app/src/features/models/remote-models/section.tsx",
+        "packages/app/src/features/navigation/product-help/help-center-sheet.tsx",
+        "packages/app/src/features/navigation/product-help/section.tsx",
+        "packages/app/src/features/navigation/product-navigation/workspace-tools.tsx",
+        "packages/app/src/features/pairing/pair-device/app-access-list.tsx",
+        "packages/app/src/features/pairing/pair-device/connection-settings.tsx",
+        "packages/app/src/features/pairing/pair-device/owner-overlay-adapter.tsx",
+        "packages/app/src/features/pairing/pair-device/page.tsx",
+        "packages/app/src/features/pairing/pair-device/remote-app-access.tsx",
+        "packages/app/src/features/providers/credential-pool/credential-pool-section.tsx",
+        "packages/app/src/features/providers/credential-pool/external-rows.tsx",
+        "packages/app/src/features/providers/credential-pool/pool-row.tsx",
+        "packages/app/src/features/providers/credential-pool/rotation-row.tsx",
+        "packages/app/src/features/providers/harness-experiments/section.tsx",
+        "packages/app/src/features/providers/provider-setup/local-model-guide.tsx",
+        "packages/app/src/features/queueing/send-later/waiting-row.tsx",
+        "packages/app/src/features/remote-desktop/agent-remote-desktop/setting.tsx",
+        "packages/app/src/features/remote-desktop/agent-voice/setting.tsx",
+        "packages/app/src/features/remote-desktop/whole-desktop/settings.tsx",
+        "packages/app/src/features/remote-routes/host-remote-access-policy/section.tsx",
+        "packages/app/src/features/remote-routes/host-remote-access-policy/viewer-grants.tsx",
+        "packages/app/src/features/remote-routes/public-links/settings.tsx",
+        "packages/app/src/features/routing/amble-routing/routing-row.tsx",
+        "packages/app/src/features/safety/computer-use/bot-list.tsx",
+        "packages/app/src/features/safety/computer-use/settings-section.tsx",
+        "packages/app/src/features/safety/computer-use/talk-control.tsx",
+        "packages/app/src/features/safety/sandbox-tools/settings-section.tsx",
+        "packages/app/src/features/safety/third-party-ai-consent/store-recipients.tsx",
+        "packages/app/src/features/store-publishing/store-publish/store-publish-toolkit.tsx",
+        "packages/app/src/features/work-on-this-computer/settings-section.tsx",
+        "packages/app/src/features/workspaces/workspace-cleanup/host-panel.tsx",
+        "packages/app/src/features/workspaces/workspace-cleanup/panel.tsx",
+        "packages/app/src/plugins/gallery/community/community-tab.tsx",
+        "packages/app/src/screens/settings/ai-agents-page.tsx",
+        "packages/app/src/screens/settings/amble-host-pages.tsx",
+        "packages/app/src/screens/settings/amble-tools-page.tsx",
+        "packages/app/src/screens/settings/host-connection-status.tsx",
+        "packages/app/src/screens/settings/orchestration-agent-settings.tsx",
+        "packages/app/src/screens/settings/orchestration-concurrency.tsx",
+        "packages/app/src/screens/settings/orchestration-model-selection.tsx",
+        "packages/app/src/screens/settings/orchestration-page.tsx",
+        "packages/app/src/screens/settings/orchestration-section.tsx",
+        "packages/app/src/screens/settings/orchestration-worker-limit.tsx",
+        "packages/app/src/screens/settings/provider-catalog-boundary.tsx",
+        "packages/app/src/screens/settings/providers-section.tsx",
+        "packages/app/src/screens/settings/real-browser-profile-card.tsx",
+        "packages/app/src/screens/settings/remote-desktop-section.tsx",
+        "packages/app/src/screens/settings/screen-ask-card.tsx",
+        "packages/app/src/screens/settings/settings-body.tsx",
+        "packages/app/src/screens/settings/voice/settings-detail-row.tsx",
+        "packages/app/src/screens/settings/voice/voice-section.tsx",
+        "packages/app/src/screens/settings/workspaces-section.tsx"
+      ],
+      "rules": { "paseo/no-raw-settings-row": "off" }
+    },
+    // Styled input chrome and focus rings are owned by FormTextInput / SearchField in
+    // components/ui. Only UI primitives, tests, and the small bespoke editor allowlist below may
+    // import raw EditingTextInput directly.
+    {
+      "files": [
+        "packages/app/src/components/ui/**/*.{ts,tsx}",
+        "packages/app/src/**/*.{test,spec}.{ts,tsx}",
+        "packages/app/src/command-center/command-center.tsx",
+        "packages/app/src/components/adaptive-modal-sheet.tsx",
+        "packages/app/src/components/file-explorer-pane.tsx",
+        "packages/app/src/composer/input/input.tsx",
+        // Amble (owner decision by proxy 2026-12-22): Bots kit stand-in for React Native TextInput, a UI primitive.
+        "packages/app/src/features/agent-session/bots/kit/compat/react-native.tsx",
+        // Amble (owner decision by proxy 2026-12-22): code editor surface; the form frame would add padding and a focus background.
+        "packages/app/src/file-pane/editor/native-view.tsx",
+        "packages/app/src/desktop/browser/pane/index.electron.tsx",
+        "packages/app/src/pane-find/index.tsx",
+        "packages/app/src/plugins/react-native/text-input.tsx",
+        "packages/app/src/terminal/native-renderer/terminal-input.native.tsx",
+        "packages/app/src/workspace-rename/internal/inline-title-field.tsx"
+      ],
+      "rules": {
+        "paseo/no-raw-text-input": "off"
       }
     },
     // Press feedback is owned by the primitives in components/ui. Raw pressable burn-down:
-    // 85 files. They may only leave this list.
+    // 80 files. They may only leave this list.
     {
       "files": [
         "packages/app/src/components/ui/**/*.{ts,tsx}",
@@ -586,7 +1071,7 @@
         "packages/app/src/components/combined-model-selector.tsx",
         "packages/app/src/components/compact-explorer-sidebar.tsx",
         "packages/app/src/components/context-window-meter.tsx",
-        "packages/app/src/components/desktop/window-controls.tsx",
+        "packages/app/src/components/desktop/caption-button.tsx",
         "packages/app/src/components/dictation-controls.tsx",
         "packages/app/src/components/download-toast.tsx",
         "packages/app/src/components/file-explorer-pane.tsx",
@@ -610,8 +1095,6 @@
         "packages/app/src/components/sidebar-resize-handle.tsx",
         "packages/app/src/components/sidebar-workspace-list.tsx",
         "packages/app/src/components/sidebar/sidebar-group-toggle-row.tsx",
-        "packages/app/src/components/sidebar/sidebar-header-row.tsx",
-        "packages/app/src/components/sidebar/sidebar-section-header.tsx",
         "packages/app/src/components/sidebar/sidebar-status-list.tsx",
         "packages/app/src/components/sidebar/workspace-meta-row/index.tsx",
         "packages/app/src/components/terminal-copy-paste-actions.tsx",
@@ -644,7 +1127,6 @@
         "packages/app/src/review/surface.tsx",
         "packages/app/src/screens/open-project-screen.tsx",
         "packages/app/src/screens/project-settings-screen.tsx",
-        "packages/app/src/screens/projects-screen.tsx",
         "packages/app/src/screens/settings-screen.tsx",
         "packages/app/src/screens/settings/host-appearance-section.tsx",
         "packages/app/src/screens/settings/host-page.tsx",
@@ -654,7 +1136,6 @@
         "packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx",
         "packages/app/src/screens/workspace/workspace-tab-presentation.tsx",
         "packages/app/src/usage/sidebar-item.tsx",
-        "packages/app/src/usage/window-bar.tsx",
         "packages/app/src/workspace-labels/manager-modal.tsx",
         "packages/app/src/workspace-labels/swatch.tsx",
         "packages/app/src/workspace/open-in-editor/button.tsx"

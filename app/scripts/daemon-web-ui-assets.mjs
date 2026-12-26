@@ -20,11 +20,14 @@ export const WEB_UI_PUBLIC_FILES = [
   "robots.txt",
   "pwa-icon-512.png",
   "pwa-icon-192.png",
+  "pwa-icon-maskable-512.png",
+  "pwa-icon-maskable-192.png",
   "manifest.json",
   "fonts/source-sans-3.woff2",
   "fonts/source-sans-3-italic.woff2",
   "apple-touch-icon.png",
   "amble-media-worker.js",
+  "amble-push-worker.js",
   "archive-preview/decoder.js",
   "archive-preview/libarchive.wasm",
   "archive-preview/native-decoder.html",
@@ -53,6 +56,7 @@ export function webUiPublicCopies(directory) {
       {
         "archive-preview/decoder.js": "archive-preview-script",
         "amble-media-worker.js": "client-media-script",
+        "amble-push-worker.js": "client-push-script",
       }[output] ?? "reviewed-copy",
   }));
 }

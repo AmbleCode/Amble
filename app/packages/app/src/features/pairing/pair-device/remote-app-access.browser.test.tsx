@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -75,7 +75,6 @@ vi.mock("./share-app", () => ({
   useShareAppSheet: () => ({ canShare: true, openSheet: () => undefined, sheet: null }),
 }));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -138,7 +137,7 @@ test.each([
     const container = document.createElement("div");
     Object.assign(container.style, { width: "100%", maxWidth: "720px", margin: "0 auto" });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<RemoteAppAccessSection serverId="host" />));
       await expect.element(page.getByTestId("remote-app-access-apps")).toBeVisible();

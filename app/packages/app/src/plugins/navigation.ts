@@ -1,13 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildPluginSettingsRoute } from "./settings/routes";
 import { router } from "expo-router";
-import { useCallback } from "react";
+import { createContext, createElement, useCallback, useContext, type ReactNode } from "react";
 import type {
   PluginOpenScreenInput,
   PluginPanelLocation,
   PluginScreenParams,
 } from "@lyre/plugin/client";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import { usePanelStore } from "@/stores/panel-store";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { pluginScreensHostKey, rememberPluginContributionHost } from "./contribution-host";
 import { buildPluginSurfaceRoute } from "./routes";
@@ -28,11 +29,22 @@ function pushPluginScreenRoute(input: {
     pluginId,
     screenId,
     params,
-    navigate = router.push,
+    navigate,
     rememberHost = rememberPluginContributionHost,
   } = input;
   rememberHost(pluginScreensHostKey(pluginId), serverId);
-  navigate(buildPluginSurfaceRoute(serverId, pluginId, { kind: "surface", id: screenId }, params));
+  usePanelStore.getState().showMobileAgent();
+  const route = buildPluginSurfaceRoute(
+    serverId,
+    pluginId,
+    { kind: "surface", id: screenId },
+    params,
+  );
+  if (navigate) {
+    navigate(route);
+  } else {
+    router.push(route);
+  }
 }
 
 export function openPluginScreen(input: {
@@ -55,23 +67,51 @@ export function openPluginScreen(input: {
   });
 }
 
+const PluginNavigateContext = createContext<((route: string) => void) | undefined>(undefined);
+
+/** Supplies a boundary navigation handler for tests or hosts outside the root router. */
+export function PluginNavigateProvider({
+  navigate,
+  children,
+}: {
+  navigate?: (route: string) => void;
+  children: ReactNode;
+}) {
+  return createElement(PluginNavigateContext.Provider, { value: navigate }, children);
+}
+
+export function usePluginNavigate(): ((route: string) => void) | undefined {
+  return useContext(PluginNavigateContext);
+}
+
 export function usePluginOpenScreen(
   plugin: InstalledPlugin | null,
 ): (input: PluginOpenScreenInput) => void {
+  const navigate = usePluginNavigate();
   return useCallback(
     (screen: PluginOpenScreenInput) => {
       if (!plugin) throw new Error("Plugin is unavailable");
-      openPluginScreen({ plugin, screen });
+      openPluginScreen({ plugin, screen, navigate });
     },
-    [plugin],
+    [navigate, plugin],
   );
 }
 
-export function createPluginNavigation(input: {
-  serverId: string;
-  workspaceId: string | null;
-}): PluginNavigation {
+export type PluginNavigationRoute = string | ReturnType<typeof buildPluginSettingsRoute>;
+
+export function createPluginNavigation(
+  input: {
+    serverId: string;
+    workspaceId: string | null;
+  },
+  deps?: {
+    navigate?: (route: PluginNavigationRoute) => void;
+    rememberHost?: (contributionId: string, serverId: string) => void;
+  },
+): PluginNavigation {
   const { serverId, workspaceId } = input;
+  const navigate = deps?.navigate;
+  const rememberHost = deps?.rememberHost;
   function placement(location: PluginPanelLocation) {
     if (location !== "explorer") return undefined;
     if (!workspaceId) throw new Error("No active workspace");
@@ -82,10 +122,23 @@ export function createPluginNavigation(input: {
   }
   return {
     openSettings(pluginId, screenId) {
-      router.push(buildPluginSettingsRoute(serverId, pluginId, screenId));
+      usePanelStore.getState().showMobileAgent();
+      const route = buildPluginSettingsRoute(serverId, pluginId, screenId);
+      if (navigate) {
+        navigate(route);
+      } else {
+        router.push(route);
+      }
     },
     openSurface(pluginId, surfaceId, params) {
-      pushPluginScreenRoute({ serverId, pluginId, screenId: surfaceId, params });
+      pushPluginScreenRoute({
+        serverId,
+        pluginId,
+        screenId: surfaceId,
+        params,
+        navigate,
+        rememberHost,
+      });
     },
     openWorkspacePanel(pluginId, panelId, location, resolved) {
       if (!workspaceId) throw new Error("No active workspace");

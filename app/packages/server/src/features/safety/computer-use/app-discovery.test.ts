@@ -1,13 +1,13 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import * as os from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { discoverInstalledApps } from "./app-discovery.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
 function makeRoot(files: string[], dirs: string[] = []): string {
-  const root = mkdtempSync(path.join(os.tmpdir(), "amble-apps-"));
+  const root = createTempDirSync("amble-apps-", { cleanup: "manual" });
   roots.push(root);
   for (const dir of dirs) mkdirSync(path.join(root, dir), { recursive: true });
   for (const file of files) {
@@ -18,7 +18,7 @@ function makeRoot(files: string[], dirs: string[] = []): string {
 }
 
 afterEach(() => {
-  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  for (const root of roots.splice(0)) removeTempDirSync(root);
 });
 
 describe("discoverInstalledApps", () => {

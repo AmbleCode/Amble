@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SurfaceBackdrop } from "@/styles/surface-backdrop";
 
 /** The surface a tab rail paints: a pane header or the Explorer sidebar. */
@@ -8,9 +9,9 @@ export type WorkspaceTabRailSurface = "surface" | "sidebar";
  * knocking out of it (the running-status ring, the trailing-action scrim) agree.
  *
  * Each rail climbs its own ladder: resting, filled (hovered, or active in an unfocused pane),
- * selected. The sidebar rail uses the sidebar hover/selected tokens rather than the plain surface
- * steps because light themes paint `surfaceSidebar` with `surface2`, so a `surface2` chip vanishes
- * on it.
+ * selected. The sidebar rail uses the sidebar hover/selected tokens rather than the page surface
+ * steps (`surfaceHover` / `surfaceSelected`), because light themes paint `surfaceSidebar` darker
+ * than `surface0`.
  */
 export function resolveWorkspaceTabChipBackdrop({
   rail,
@@ -25,6 +26,6 @@ export function resolveWorkspaceTabChipBackdrop({
     if (isActiveFocused) return "surfaceSidebarSelected";
     return isFilled ? "surfaceSidebarHover" : "surfaceSidebar";
   }
-  if (isActiveFocused) return "surface2";
-  return isFilled ? "surface1" : "surface0";
+  if (isActiveFocused) return "surfaceSelected";
+  return isFilled ? "surfaceHover" : "surface0";
 }

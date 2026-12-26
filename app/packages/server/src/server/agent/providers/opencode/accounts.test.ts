@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { mkdtempSync, mkdirSync, rmSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   openCodeAccountEnv,
@@ -12,14 +11,14 @@ import {
   checkedOpenCodeSession,
   openCodeAccountFailure,
 } from "./index.js";
+import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
 const fixtures: string[] = [];
 afterEach(() => {
-  for (const fixtureRoot of fixtures.splice(0))
-    rmSync(fixtureRoot, { recursive: true, force: true });
+  for (const fixtureRoot of fixtures.splice(0)) removeTempDirSync(fixtureRoot);
 });
 function fixture() {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "amble-opencode-accounts-")));
+  const root = realpathSync(createTempDirSync("amble-opencode-accounts-", { cleanup: "manual" }));
   fixtures.push(root);
   const project = path.join(root, "project");
   mkdirSync(project);

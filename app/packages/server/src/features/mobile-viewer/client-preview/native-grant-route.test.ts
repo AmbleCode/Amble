@@ -1,7 +1,4 @@
 import express from "express";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
   PairingSnapshot,
@@ -13,6 +10,7 @@ import { createOwnerNativePreviewAuthority } from "../../app-development/native-
 import { createNativeViewerAuthorization } from "../../app-development/native-app-preview/viewer-authorization.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createPreviewOwnerRoutes } from "./owner-routes.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 /**
  * The grant route is the only way a developer regains native preview after F5,
@@ -25,7 +23,7 @@ import { createPreviewOwnerRoutes } from "./owner-routes.js";
 const homes: string[] = [];
 afterEach(async () => {
   closeTestSnapshots();
-  for (const home of homes.splice(0)) await rm(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) await removeTempDir(home);
 });
 
 const SCOPE = {
@@ -49,7 +47,7 @@ function pairedDeveloper(store: PairingSnapshot) {
 }
 
 async function fixture() {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-native-grant-route-"));
+  const home = await createTempDir("amble-native-grant-route-", { cleanup: "manual" });
   homes.push(home);
   const pairings = new PairingSnapshot(home);
   const principalId = pairedDeveloper(pairings);

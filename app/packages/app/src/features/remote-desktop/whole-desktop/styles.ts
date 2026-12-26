@@ -95,8 +95,11 @@ export const styles = StyleSheet.create((theme) => ({
     maxWidth: 720,
     alignSelf: "center",
     gap: theme.spacing[6],
-    paddingHorizontal: { xs: theme.spacing[4], md: theme.spacing[6] },
+    paddingHorizontal: theme.spacing[6],
     paddingVertical: theme.spacing[6],
+  },
+  startCompact: {
+    paddingHorizontal: theme.spacing[4],
   },
   computerHeader: {
     flexDirection: "row",

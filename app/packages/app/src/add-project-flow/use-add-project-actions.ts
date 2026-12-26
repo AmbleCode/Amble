@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { router } from "expo-router";
 import type { WorkspaceProjectDescriptorPayload } from "@getpaseo/protocol/messages";
@@ -83,7 +84,7 @@ export function useAddProjectActions(input: {
       }
       onClose();
       usePanelStore.getState().showMobileAgent();
-      router.push(
+      router.navigate(
         buildNewWorkspaceRoute({
           serverId,
           projectId: outcome.project.projectId,

@@ -94,6 +94,13 @@ interface OpenCodePluginOptions {
   token: string;
   /** Present the caller catalog behind amble_tools/amble_call instead of one tool per entry. */
   compactTools?: boolean;
+  /** One definition per tool instead of loading them on demand. */
+  fullToolList?: boolean;
+}
+
+/** `AMBLE_OPENCODE_TOOL_LIST=full` in the provider's environment: every tool schema up front. */
+export function wantsFullToolList(env: Record<string, string | undefined> | undefined): boolean {
+  return env?.["AMBLE_OPENCODE_TOOL_LIST"] === "full";
 }
 
 interface OpenCodeConfig {
@@ -180,6 +187,7 @@ export class OpenCodeBridge {
       baseUrl: this.requireBaseUrl(),
       token: this.token,
       ...(presentation?.compactTools ? { compactTools: true } : {}),
+      ...(!presentation?.compactTools && wantsFullToolList(env) ? { fullToolList: true } : {}),
     };
     const config = parseOpenCodeConfig(env.OPENCODE_CONFIG_CONTENT);
     const plugins = config.plugin ?? [];
@@ -203,12 +211,13 @@ export class OpenCodeBridge {
 
   sharedV2Connection(
     baseUrl = this.requireBaseUrl(),
-    presentation?: { compactTools?: boolean },
+    presentation?: { compactTools?: boolean; fullToolList?: boolean },
   ): OpenCodePluginOptions {
     return {
       baseUrl,
       token: this.token,
       ...(presentation?.compactTools ? { compactTools: true } : {}),
+      ...(presentation?.fullToolList ? { fullToolList: true } : {}),
     };
   }
 

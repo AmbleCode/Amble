@@ -2,7 +2,8 @@ import { act, createElement, type ElementType } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type {
   WorkspaceCleanupCandidate,
@@ -41,7 +42,6 @@ const REVIEW_FRAMES = {
   },
 } as const;
 const appearance = vi.hoisted(() => ({ mode: "dark" as "dark" | "light", compact: false }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => null,
   isElectronRuntime: () => false,

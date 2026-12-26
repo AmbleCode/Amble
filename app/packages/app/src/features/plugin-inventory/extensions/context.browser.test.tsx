@@ -13,14 +13,6 @@ import { Icon as HostIcon } from "@/plugins/icons";
 
 const openScreen = () => undefined;
 
-// Project the host's actual Lucide geometry onto browser SVG primitives.
-vi.mock("lucide-react-native", async () => {
-  const icon = await vi.importActual<{ default: React.ElementType }>(
-    "lucide-react-native/icons/layers",
-  );
-  // Every other icon the host imports keeps the shared stand-in.
-  return { ...(await vi.importActual<object>("lucide-react-native")), Layers: icon.default };
-});
 vi.mock("react-native-svg", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => React.createElement("svg", props),

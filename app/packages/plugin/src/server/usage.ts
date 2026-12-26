@@ -29,6 +29,11 @@ export interface UsageWindow {
 export interface UsageBalance {
   id: string;
   label: string;
+  /**
+   * A few characters naming the balance where space is tight, e.g. "cr" or "extra". An empty
+   * string shows the amount alone; leaving it out shows `label`.
+   */
+  shortLabel?: string;
   used?: number | null;
   remaining?: number | null;
   limit?: number | null;
@@ -82,6 +87,12 @@ export interface UsageAccount {
   provider?: string;
   /** Store locator, opaque to the daemon. */
   input: JsonValue;
+  /**
+   * Optional usage report already obtained during discovery (for CLI-backed sources whose
+   * discovery command returns full quota data). Consumed only by the current discovery-to-fetch
+   * pass; standalone refreshes still call `fetch` live.
+   */
+  report?: UsageReport;
 }
 
 export const UsageScopeSchema = z.discriminatedUnion("kind", [
@@ -92,6 +103,8 @@ export const UsageScopeSchema = z.discriminatedUnion("kind", [
     model: z.string().optional(),
     env: z.record(z.string(), z.string()),
     launch: ProviderLaunchSchema.optional(),
+    /** When true, discovery must stay offline and avoid vendor network calls (e.g. live observation routing). */
+    offline: z.boolean().optional(),
   }),
 ]);
 export type UsageScope = z.infer<typeof UsageScopeSchema>;
@@ -104,6 +117,11 @@ export interface UsageSourceRegistration {
   provider?: string;
   /** Provider IDs associated with this source, used as a hint for default visibility. */
   providers?: readonly string[];
+  /**
+   * Non-secret config-directory or credential-store locator environment variable names
+   * forwarded to `discover` for configured providers matching `providers`.
+   */
+  locatorEnvKeys?: readonly string[];
   input: ZodType;
   /**
    * When Amble calls `fetch`. "automatic" (the default) fetches when a client lists usage and
@@ -112,6 +130,11 @@ export interface UsageSourceRegistration {
    * not retried. Use it when each fetch costs the user something, such as a vendor's quota check.
    */
   refresh?: "automatic" | "manual";
+  /**
+   * How long Amble caches a successful automatic fetch before calling `fetch` again, in
+   * milliseconds. Defaults to five minutes (`300_000`). Ignored when `refresh` is `"manual"`.
+   */
+  cacheTtlMs?: number;
   /** Accounts for this scope only; old sources may ignore the scope. */
   discover?(scope: UsageScope): Promise<UsageAccount[] | unknown[]>;
   /** COMPAT(usageIdentity): added in v0.10.0, remove after 2027-04-02. */

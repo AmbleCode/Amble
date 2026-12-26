@@ -11,7 +11,9 @@ interface AgentIdentity {
 export interface UnloadAuthorityDependencies {
   getAgent(id: string): AgentIdentity | null;
   getStoredAgent(id: string): Promise<AgentIdentity | null>;
-  getWorkspace(id: string): Promise<{ projectId: string; archivedAt?: string | null } | null>;
+  getWorkspace(
+    id: string,
+  ): Promise<{ projectId: string | null; archivedAt?: string | null } | null>;
   getProject(id: string): Promise<{ archivedAt?: string | null } | null>;
   requirePrincipal(id: string): {
     permissions: readonly string[];
@@ -73,10 +75,11 @@ export function createUnloadAgentAuthorizer(deps: UnloadAuthorityDependencies) {
     const workspace = await deps.getWorkspace(workspaceId);
     if (!workspace || workspace.archivedAt) denied();
     const workspaceIdentity = JSON.stringify(workspace);
-    const project = await deps.getProject(workspace.projectId);
-    if (!project || project.archivedAt) denied();
-    const projectIdentity = JSON.stringify(project);
     const projectId = workspace.projectId;
+    // A projectless workspace has no project that could be archived.
+    const project = projectId ? await deps.getProject(projectId) : null;
+    if (projectId && (!project || project.archivedAt)) denied();
+    const projectIdentity = JSON.stringify(project);
     const assertCurrent: UnloadAgentAdmission = () => {
       if (deps.placementRevision() !== revision) denied();
       const current = deps.getAgent(callerId);
@@ -95,12 +98,17 @@ export function createUnloadAgentAuthorizer(deps: UnloadAuthorityDependencies) {
       )
         denied();
       const principal = principalForCaller();
-      if (principal?.developer && !principal.developer.projectIds.includes(projectId)) denied();
+      if (
+        principal?.developer &&
+        (!projectId || !principal.developer.projectIds.includes(projectId))
+      )
+        denied();
     };
     assertCurrent.assertPlacementCurrent = async () => {
       assertCurrent();
       if (JSON.stringify(await deps.getWorkspace(workspaceId)) !== workspaceIdentity) denied();
-      if (JSON.stringify(await deps.getProject(projectId)) !== projectIdentity) denied();
+      if (projectId && JSON.stringify(await deps.getProject(projectId)) !== projectIdentity)
+        denied();
       assertCurrent();
     };
     assertCurrent();

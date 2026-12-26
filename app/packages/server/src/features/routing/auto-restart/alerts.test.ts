@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { describeAutoRestartAlert } from "./host.js";
@@ -17,15 +14,16 @@ import {
   type AutoRestartSchedules,
 } from "./service.js";
 import { AutoRestartStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const NOW = Date.UTC(2026, 10, 28, 20, 0, 0);
 const HOUR = 3_600_000;
 let home: string;
 
 beforeEach(() => {
-  home = mkdtempSync(join(tmpdir(), "amble-auto-restart-alerts-"));
+  home = createTempDirSync("amble-auto-restart-alerts-", { cleanup: "manual" });
 });
-afterEach(() => rmSync(home, { recursive: true, force: true }));
+afterEach(() => removeTempDirSync(home));
 
 function scheduleFixture() {
   const stored: StoredSchedule[] = [];

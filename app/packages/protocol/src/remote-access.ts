@@ -44,6 +44,9 @@ export const DEVICE_TOGGLES = [
   "files.read",
   "files.write",
   "terminal",
+  // An Apple Watch asking the computer for a call grant, call memory and start receipts
+  // (ADR-0460). It carries no chat, file or terminal access of its own.
+  "watch.calls",
 ] as const;
 export type DeviceToggle = (typeof DEVICE_TOGGLES)[number];
 export const DEVICE_TOGGLE_RULES: Record<
@@ -55,6 +58,7 @@ export const DEVICE_TOGGLE_RULES: Record<
   "files.read": { fullControl: false },
   "files.write": { fullControl: true, requires: "files.read" },
   terminal: { fullControl: true },
+  "watch.calls": { fullControl: false, requires: "chats.read" },
 };
 export const DeviceTogglesSchema = z.array(z.string().min(1).max(40)).min(1).max(32);
 export const OwnerLimitedApprovalSchema = z

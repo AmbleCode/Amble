@@ -46,7 +46,7 @@ behavior remains unverified.
 - `admitRemotePrompt(isRemote)` refuses (`LOCKED_HOST_REMOTE_DISABLED`) when a remote caller
   prompts while the opt-in is off and the host was positively observed locked. When the opt-in
   is on it returns `unattended: true`; the session then forces the agent's create config
-  unattended so the existing provider and Hub fail-closed paths apply. This service adds no
+  unattended so the existing unattended provider and Hub paths apply. This service adds no
   capability of its own and no fallback.
 - Local (non-remote) callers are never gated.
 - Native whole-desktop capture uses the same host-owned opt-in. A reported lock
@@ -104,8 +104,6 @@ on `config.features.lockedHost`.
   unattended; local callers ungated; unobserved/stale/future observations read as not locked.
 - `owner-routes.test.ts`: host-local IPC accepts the strict body; TCP/paired is denied with
   `PREVIEW_LOCAL_OWNER_REQUIRED` before parsing; invalid body is rejected.
-- `hub-refusal.test.ts`: an unsupported provider under an unattended create is refused by the
-  existing Hub path with no fallback.
 - `entitlement.test.ts`: an enabled locked-host unattended decision does not widen managed
   entitlement; the managed runtime still returns `MANAGED_PROVIDER_NOT_ENTITLED`.
 - Desktop source: `app/packages/desktop/src/features/host-presence/lock-state/reporter.test.ts` drives a fake

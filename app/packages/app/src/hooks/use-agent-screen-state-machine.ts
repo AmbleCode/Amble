@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useRef } from "react";
 import type { AgentCapabilityFlags, AgentProvider } from "@getpaseo/protocol/agent-types";
 import type { Agent } from "@/stores/session-store";
@@ -43,6 +44,7 @@ export interface AgentScreenMachineInput {
   isArchived: boolean;
   missingAgentState: AgentScreenMissingState;
   isConnected: boolean;
+  isConnectionRefused?: boolean;
   isArchivingCurrentAgent: boolean;
   isHistorySyncing: boolean;
   needsAuthoritativeSync: boolean;
@@ -179,6 +181,9 @@ function resolveAgentScreenSync(args: {
     input.visibilityCatchUpStatus !== "error" &&
     input.visibilityCatchUpStatus !== "retrying"
   ) {
+    return { status: "idle" };
+  }
+  if (input.isConnectionRefused) {
     return { status: "idle" };
   }
   // A reconnected chat is not back until the daemon answers whether it is current.

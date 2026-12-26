@@ -110,6 +110,7 @@ export const protocolValidationNativeFiles = [
   "manager.js",
   "mcp-apps.js",
   "mcp-registry.js",
+  "mcp-server.js",
   "media-relay.js",
   "message-reactions.js",
   "messages.js",
@@ -244,6 +245,10 @@ export const protocolValidationNativeFiles = [
   "notification-sound.js",
   "openrouter-routing.js",
   "usage-history.js",
+  "watch-calls.js",
+  "preapproved-chats.js",
+  "tool-approval-rules.js",
+  "native-clipboard-image.js",
 ] as const;
 
 /** Match only the reviewed compiled files, never source, tests or arbitrary subpaths. */

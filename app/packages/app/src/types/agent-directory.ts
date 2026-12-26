@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Agent } from "@/stores/session-store";
 
 export type AgentDirectoryEntry = Pick<
@@ -7,6 +8,7 @@ export type AgentDirectoryEntry = Pick<
   | "title"
   | "status"
   | "backgroundWork"
+  | "waitingOn"
   | "turn"
   | "lastActivityAt"
   | "cwd"

@@ -4,7 +4,7 @@ import path from "node:path";
 import { spawnOwnedPipedProcess, type OwnedPipedProcess } from "../../../utils/project-process.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";
-import { createXCTestCapture } from "./xctest-capture.js";
+import { createXCTestCapture, createXCTestElements } from "./xctest-capture.js";
 import { createXCTestInputBridge, type XCTestInputBridge } from "./xctest-input.js";
 import { createXCTestIpcFilesystem } from "./xctest-filesystem.js";
 import type {
@@ -292,7 +292,13 @@ export function createXCTestInputBridgeFactory(
         signal: controller.signal,
         busy: () => owned.inputPending,
       });
-      return { stop, signal: controller.signal, frames };
+      const elements = createXCTestElements({
+        filesystem: ipcFilesystem,
+        token,
+        signal: controller.signal,
+        busy: () => owned.inputPending,
+      });
+      return { stop, signal: controller.signal, frames, elements };
     } catch (error) {
       if (resource) await resource.stop();
       else if (cleanup) await cleanup();

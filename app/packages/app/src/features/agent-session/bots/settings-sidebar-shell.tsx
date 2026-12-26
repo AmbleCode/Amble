@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { ChevronLeft } from "lucide-react-native";
+import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import { Button } from "@/components/ui/button";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
 

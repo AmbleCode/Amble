@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import os from "node:os";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { afterEach, describe, expect, test } from "vitest";
@@ -12,6 +11,7 @@ import {
   type OpenCodeSessionMigrationClient,
 } from "./index.js";
 import { readSharedSession, SHARED_SESSION_SQL, writePrivateTodos } from "./shared-store.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 interface Database {
   exec(sql: string): void;
@@ -31,7 +31,7 @@ const fixtureDirs: string[] = [];
 const fakeToken = "sk-fixture-must-never-migrate";
 
 afterEach(async () => {
-  await Promise.all(fixtureDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  await Promise.all(fixtureDirs.splice(0).map((dir) => removeTempDir(dir)));
 });
 
 function schema(database: Database) {
@@ -164,7 +164,7 @@ function insertPart(
 }
 
 async function fixture() {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-opencode-migration-"));
+  const root = await createTempDir("amble-opencode-migration-", { cleanup: "manual" });
   fixtureDirs.push(root);
   const sourceDataHome = path.join(root, "shared");
   const destinationDataHome = path.join(root, "private");
@@ -178,9 +178,9 @@ async function fixture() {
     database: path.join(destinationDataHome, "opencode", "opencode.db"),
   };
   await Promise.all([
-    rm(source.dataHome, { recursive: true, force: true }),
-    rm(destination.dataHome, { recursive: true, force: true }),
-    rm(cwd, { recursive: true, force: true }),
+    removeTempDir(source.dataHome),
+    removeTempDir(destination.dataHome),
+    removeTempDir(cwd),
   ]);
   const fs = await import("node:fs/promises");
   await fs.mkdir(source.dataHome, { recursive: true });

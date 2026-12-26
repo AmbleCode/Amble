@@ -1,6 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { createSigningIdentity } from "@getpaseo/relay/e2ee";
 import { RemoteAccess } from "../../remote-routes/remote-access/access.js";
@@ -9,11 +8,12 @@ import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import { resolveLiveClientIdentity } from "./live-identity.js";
 import { PairingSnapshot, closeTestSnapshots, verifiedTestIdentity } from "./testing.js";
 import type { Family } from "./schema.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 const target = { workspaceId: "workspace", scriptName: "dev" };
 function home() {
-  const value = mkdtempSync(path.join(tmpdir(), "amble-live-identity-"));
+  const value = createTempDirSync("amble-live-identity-", { cleanup: "manual" });
   homes.push(value);
   return value;
 }
@@ -33,7 +33,7 @@ function enroll() {
 }
 afterEach(() => {
   closeTestSnapshots();
-  for (const directory of homes.splice(0)) rmSync(directory, { recursive: true, force: true });
+  for (const directory of homes.splice(0)) removeTempDirSync(directory);
 });
 
 test("one proven installation deduplicates independent owner and app grants", () => {

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
-import { Eye, EyeOff, UserRound } from "lucide-react-native";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import Eye from "lucide-react-native/icons/eye";
+import EyeOff from "lucide-react-native/icons/eye-off";
+import UserRound from "lucide-react-native/icons/user-round";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
 import { Button } from "@/components/ui/button";
@@ -451,7 +454,7 @@ const mutedIconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted 
 const accountInputColors = (theme: Theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
 });
-const AccountTextInput = withUnistyles(EditingTextInput);
+const AccountTextInput = withUnistyles(FormTextInput);
 const ThemedEye = withUnistyles(Eye);
 const ThemedEyeOff = withUnistyles(EyeOff);
 const ThemedUserRound = withUnistyles(UserRound);
@@ -683,7 +686,7 @@ function EmailSignIn({ account }: { account: ReturnType<typeof useAccount> }) {
       {!usePassword && signingIn ? (
         <>
           <Text style={styles.description}>Enter the verification code from your email.</Text>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel="Email verification code"
             testID="account-code"
             ref={codeInput}

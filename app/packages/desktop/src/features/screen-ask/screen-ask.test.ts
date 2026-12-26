@@ -62,10 +62,7 @@ function setup(
     },
     selection,
     capture: () => capture,
-    pickRegion: async (render) => {
-      await render({ id: 1, x: 0, y: 0, width: 100, height: 100, scaleFactor: 1 });
-      return Buffer.from("picked");
-    },
+    display: () => ({ x: 0, y: 0, width: 100, height: 100, cursor: { x: 5, y: 5 } }),
     capturePoint: () => ({ x: 50, y: 50 }),
     hideOwnWindows: async () => restore,
     images: {
@@ -90,6 +87,7 @@ function setup(
 }
 
 const open = (controller: ScreenAskController) => controller.open(async () => undefined);
+const whole = { x: 0, y: 0, width: 100, height: 100 };
 const send = (controller: ScreenAskController, extra: { text?: string } = {}) =>
   controller.send({ question: "What is this?", provider: "claude", model: "m1", ...extra });
 
@@ -151,14 +149,38 @@ describe("pictures", () => {
         ]),
     });
     await open(controller);
-    await controller.pickRegion();
     const overlay = seen.overlay!;
     expect(pixel(overlay, 10, 10)).toBe(BLACK); // excluded app
     expect(pixel(overlay, 47, 52)).toBe(BLACK); // password field
     expect(pixel(overlay, 80, 10)).toBe(BLACK); // could not be checked
     expect(pixel(overlay, 30, 10)).toBe(UNTOUCHED);
     expect(restore).toHaveBeenCalled();
-    expect(controller.state().capture).toMatchObject({ kind: "picture" });
+    expect(controller.state().windows.map((entry) => entry.id)).toEqual([3, 4]);
+  });
+
+  it("freezes the screen before the overlay shows, and hands it over only blacked out", async () => {
+    const { controller, restore } = setup({ windows: [window_(2, "Bitwarden", 0)] });
+    await controller.open(async () => {
+      expect(restore).toHaveBeenCalled();
+      expect(controller.state()).toMatchObject({ frozen: null, busy: "capturing" });
+    });
+    expect(controller.state()).toMatchObject({
+      frozen: "data:image/png;base64,AA==",
+      busy: null,
+      notice: "hidden-areas",
+    });
+  });
+
+  it("sends only the region that was dragged", async () => {
+    const { controller } = setup();
+    await open(controller);
+    controller.selectRegion({ x: 10, y: 20, width: 30, height: 40 });
+    expect(controller.state().capture).toMatchObject({
+      kind: "picture",
+      width: 30,
+      height: 40,
+      rect: { x: 10, y: 20, width: 30, height: 40 },
+    });
   });
 
   it("offers no excluded window and refuses one it cannot check", async () => {
@@ -167,9 +189,7 @@ describe("pictures", () => {
       fields: async () => new Map([[3, null]]),
     });
     await open(controller);
-    controller.listWindows();
-    await vi.waitFor(() => expect(controller.state().windows).toHaveLength(1));
-    await vi.waitFor(() => expect(controller.state().busy).toBeNull());
+    expect(controller.state().windows.map((entry) => entry.id)).toEqual([3]);
     await controller.pickWindow(3);
     expect(controller.state()).toMatchObject({ capture: null, notice: "window-unchecked" });
     await send(controller);
@@ -177,15 +197,16 @@ describe("pictures", () => {
   });
 
   it("applies the person's black-out to what is sent", async () => {
-    const { controller, ask, frozen } = setup({ windows: [] });
+    const { controller, ask } = setup({ windows: [] });
     await open(controller);
-    await controller.pickRegion();
+    controller.selectRegion(whole);
     controller.blackOut({ x: 0, y: 0, width: 10, height: 10 });
-    expect(pixel(frozen, 5, 5)).toBe(BLACK);
+    const sent = blank();
+    blackOut(sent, [{ x: 0, y: 0, width: 10, height: 10 }]);
     await send(controller);
     expect(ask).toHaveBeenCalledWith(
       expect.objectContaining({
-        image: { mimeType: "image/png", data: frozen.data.toString("base64") },
+        image: { mimeType: "image/png", data: sent.data.toString("base64") },
       }),
       expect.anything(),
     );
@@ -194,7 +215,7 @@ describe("pictures", () => {
   it("captures nothing without the system permissions", async () => {
     const { controller, restore } = setup({ missing: () => ["screen"] });
     await open(controller);
-    await controller.pickRegion();
+    controller.selectRegion(whole);
     expect(restore).not.toHaveBeenCalled();
     expect(controller.state()).toMatchObject({ capture: null, notice: "permissions" });
   });

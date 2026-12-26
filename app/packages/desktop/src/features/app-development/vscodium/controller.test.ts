@@ -14,6 +14,7 @@ function fixture(overrides: Partial<IdeDependencies> = {}) {
     confirmRemove: vi.fn().mockResolvedValue(true),
     confirmStop: vi.fn().mockResolvedValue(true),
     remove: vi.fn().mockResolvedValue(undefined),
+    holdViewEngine: vi.fn(() => () => {}),
     runtime: {
       open: vi.fn().mockResolvedValue(undefined),
       stop: vi.fn().mockResolvedValue(undefined),
@@ -235,5 +236,36 @@ test("installing over a damaged download clears it before downloading again", as
   expect(vi.mocked(f.deps.remove).mock.invocationCallOrder[0]).toBeLessThan(
     vi.mocked(f.deps.prepare).mock.invocationCallOrder[0]!,
   );
+  await f.controller.close();
+});
+
+test("removal is refused while either engine runs, and never stops one", async () => {
+  const release = vi.fn();
+  const holdViewEngine = vi.fn<IdeDependencies["holdViewEngine"]>(() => null);
+  const f = fixture({
+    inspect: vi.fn().mockResolvedValue({ state: "verified", executable: "/managed/node" }),
+    holdViewEngine,
+  });
+  await vi.waitFor(() => expect(f.controller.get().installed).toBe(true));
+
+  expect(f.controller.request("remove")).toMatchObject({
+    phase: "installed",
+    code: "IDE_IN_USE",
+  });
+  holdViewEngine.mockReturnValue(release);
+  f.controller.request("open");
+  expect(f.controller.request("remove").code).toBe("IDE_IN_USE");
+  await vi.waitFor(() => expect(f.controller.get().phase).toBe("running"));
+  expect(f.controller.request("remove").code).toBe("IDE_IN_USE");
+  expect(f.deps.confirmRemove).not.toHaveBeenCalled();
+  expect(f.deps.runtime.stop).not.toHaveBeenCalled();
+  expect(f.deps.remove).not.toHaveBeenCalled();
+
+  f.controller.request("stop");
+  await vi.waitFor(() => expect(f.controller.get().phase).toBe("installed"));
+  f.controller.request("remove");
+  await vi.waitFor(() => expect(f.controller.get().installed).toBe(false));
+  expect(f.deps.remove).toHaveBeenCalledOnce();
+  expect(release).toHaveBeenCalledOnce();
   await f.controller.close();
 });

@@ -1,5 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, beforeEach, expect, test } from "vitest";
 import pino from "pino";
@@ -13,6 +13,7 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "./real-provider-test-config.js";
+import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 process.env.PASEO_SUPERVISED = "0";
 
@@ -65,7 +66,7 @@ async function waitForFile(file: string, timeoutMs: number): Promise<void> {
 test(
   "real Pi daemon delivers a steer sent before Pi reports a run it started itself",
   async () => {
-    const cwd = mkdtempSync(path.join(tmpdir(), "pi-autonomous-send-"));
+    const cwd = createTempDirSync("pi-autonomous-send-", { cleanup: "manual" });
     const extensionPath = path.join(cwd, "background.ts");
     const startedMarker = path.join(cwd, "background-run-started");
     writeFileSync(extensionPath, backgroundExtension(startedMarker));
@@ -133,7 +134,7 @@ test(
     } finally {
       await client.close().catch(() => undefined);
       await daemon.close().catch(() => undefined);
-      rmSync(cwd, { recursive: true, force: true });
+      removeTempDirSync(cwd);
     }
   },
   TIMEOUT_MS * 2,

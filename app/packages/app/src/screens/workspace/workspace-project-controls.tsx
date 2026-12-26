@@ -1,6 +1,6 @@
 import { type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
-import { Monitor } from "lucide-react-native";
+import Monitor from "lucide-react-native/icons/monitor";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";

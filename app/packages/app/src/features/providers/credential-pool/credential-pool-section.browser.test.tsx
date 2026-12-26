@@ -2,14 +2,14 @@
 // the same-account warning, the row menu on a phone width, and a move request. The client is a
 // fake host so the requests the UI sends are observable.
 import React, { act, createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import type { PoolPayload } from "./pool-controller";
 
-vi.mock("lucide-react-native", async () => import("lucide-react"));
 // The native asset registry is unavailable in Vite; shipped SVG marks remain real.
 vi.mock("expo-asset", () => ({ Asset: { fromModule: (uri: string) => ({ uri }) } }));
 // Replace only the native SVG hosts, so the shipped provider paths are drawn and photographed.
@@ -196,7 +196,7 @@ async function mount(width: number, theme: "dark" | "light") {
   container.style.boxSizing = "border-box";
   container.style.padding = "16px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   mounted = { root, container };
   await act(async () => root.render(<CredentialPoolSection serverId="host" />));
 }
@@ -489,11 +489,11 @@ test.each([
     expect(row.textContent, id).toContain(title);
     expect(row.textContent, id).toContain(hint);
     // A provider's own mark, or the key; never the generic fallback agent.
-    const mark = row.querySelector("svg");
-    expect(mark?.querySelector("path"), id).toBeTruthy();
-    expect(row.querySelector(".lucide-bot"), id).toBeNull();
-    expect(Boolean(row.querySelector(".lucide-key-round")), id).toBe(id === "key");
-    marks.add(mark!.innerHTML);
+    const mark = row.querySelector("svg, [data-icon]");
+    if (id !== "key") expect(mark?.querySelector("path"), id).toBeTruthy();
+    expect(row.querySelector('[data-icon="Bot"]'), id).toBeNull();
+    expect(Boolean(row.querySelector('[data-icon="KeyRound"]')), id).toBe(id === "key");
+    marks.add(mark!.outerHTML);
     const rect = row.getBoundingClientRect();
     expect(rect.height, id).toBeGreaterThanOrEqual(44);
     expect(rect.top, id).toBeGreaterThanOrEqual(0);
@@ -537,7 +537,7 @@ async function mountMac(adoptExternalLogins: boolean, answers: boolean[], width 
       return snapshot({ adoptExternalLogins, keychainCopy: "needs-approval" });
     },
   };
-  const root = createRoot(mounted!.container);
+  const root = createRegistriesRoot(mounted!.container);
   mounted = { root, container: mounted!.container };
   await act(async () => root.render(<CredentialPoolSection serverId="host" />));
 }

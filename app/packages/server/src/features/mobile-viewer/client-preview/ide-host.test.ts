@@ -1,7 +1,4 @@
 import { EventEmitter } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { createServer } from "node:net";
 import { expect, test, vi } from "vitest";
 import {
@@ -11,9 +8,10 @@ import {
 } from "../../pairing/client-identity/testing.js";
 import { PrivatePreviewHost } from "./host.js";
 import { createIdePreviewAdapters, IdeStreamRuntimes, IDE_PREVIEW_SCRIPT } from "./ide-stream.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("only a remote Owner or Developer session leases the IDE, on a host-chosen folder", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-ide-host-"));
+  const home = await createTempDir("amble-ide-host-", { cleanup: "manual" });
   const target = { workspaceId: "workspace-one", scriptName: IDE_PREVIEW_SCRIPT };
   const service = createServer((socket) => socket.end());
   await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
@@ -115,12 +113,12 @@ test("only a remote Owner or Developer session leases the IDE, on a host-chosen 
     host.close();
     closeTestSnapshots();
     await new Promise<void>((resolve) => service.close(() => resolve()));
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });
 
 test("the host refuses an app-only lease on the IDE target even when its sources would allow it", async () => {
-  const home = await mkdtemp(path.join(tmpdir(), "amble-ide-guard-"));
+  const home = await createTempDir("amble-ide-guard-", { cleanup: "manual" });
   const target = { workspaceId: "workspace-one", scriptName: IDE_PREVIEW_SCRIPT };
   const service = createServer((socket) => socket.end());
   await new Promise<void>((resolve) => service.listen(0, "127.0.0.1", resolve));
@@ -156,6 +154,6 @@ test("the host refuses an app-only lease on the IDE target even when its sources
     host.close();
     closeTestSnapshots();
     await new Promise<void>((resolve) => service.close(() => resolve()));
-    await rm(home, { recursive: true, force: true });
+    await removeTempDir(home);
   }
 });

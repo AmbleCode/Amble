@@ -1,8 +1,8 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { AutoRestartStore } from "./store.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const NOW = Date.UTC(2026, 11, 4, 18, 0, 0);
 let home: string;
@@ -10,10 +10,10 @@ const file = () => path.join(home, "auto-restart.json");
 const read = () => JSON.parse(readFileSync(file(), "utf8"));
 
 beforeEach(() => {
-  home = mkdtempSync(path.join(tmpdir(), "amble-auto-restart-store-"));
+  home = createTempDirSync("amble-auto-restart-store-", { cleanup: "manual" });
 });
 afterEach(() => {
-  rmSync(home, { recursive: true, force: true });
+  removeTempDirSync(home);
 });
 
 test("a chat waiting on its own account is remembered across a restart", () => {

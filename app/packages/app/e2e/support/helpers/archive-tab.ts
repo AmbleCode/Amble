@@ -4,7 +4,6 @@ import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { getE2EDaemonPort } from "./daemon-port";
 import { getServerId } from "./server-id";
-import { expectAppRoute } from "./route-assertions";
 import { waitForWorkspaceTabsVisible } from "./workspace-tabs";
 import {
   buildHostAgentDetailRoute,
@@ -12,6 +11,7 @@ import {
   buildSessionsRoute,
 } from "@/utils/host-routes";
 import { openSidebarHistory } from "./quick-access";
+import { expectAppRoute } from "./route-assertions";
 
 export interface ArchiveTabAgent {
   id: string;
@@ -134,9 +134,9 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
   const seedNonce = randomUUID();
   const { daemon, preferences } = buildSeededStoragePayload();
 
-  await page.route(/:(6767)\b/, (route) => route.abort());
-  await page.routeWebSocket(/:(6767)\b/, async (ws) => {
-    await ws.close({ code: 1008, reason: "Blocked connection to localhost:6767 during e2e." });
+  await page.route(/:(6767|6777)\b/, (route) => route.abort());
+  await page.routeWebSocket(/:(6767|6777)\b/, async (ws) => {
+    await ws.close({ code: 1008, reason: "Blocked connection to a developer daemon during e2e." });
   });
   await page.addInitScript(
     ({ daemon: seededDaemon, preferences: seededPreferences, seedNonce: nonce }) => {
@@ -181,7 +181,7 @@ export async function resetSeededPageState(page: Page): Promise<void> {
 
 export async function openWorkspaceWithAgents(
   page: Page,
-  agents: [ArchiveTabAgent, ArchiveTabAgent],
+  agents: readonly ArchiveTabAgent[],
 ): Promise<void> {
   const serverId = getServerId();
   for (const agent of agents) {
@@ -221,6 +221,12 @@ export async function expectWorkspaceArchiveOutcome(
 ): Promise<void> {
   await expectWorkspaceTabHidden(page, input.archivedAgentId);
   await expectWorkspaceTabVisible(page, input.survivingAgentId);
+}
+
+export async function selectWorkspaceAgentTab(page: Page, agentId: string): Promise<void> {
+  const tab = page.getByTestId(`workspace-tab-agent_${agentId}`).filter({ visible: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
 }
 
 export async function closeActiveAgentWithShortcut(page: Page, agentId: string): Promise<void> {
@@ -323,4 +329,20 @@ export async function archiveAgentFromSessions(
   }
 
   await expectSessionRowArchived(page, input.title);
+}
+
+export async function openArchivedAgent(
+  page: Page,
+  input: { serverId?: string; agentId: string; inApp?: boolean },
+): Promise<void> {
+  const route = buildHostAgentDetailRoute(input.serverId ?? getServerId(), input.agentId);
+  if (input.inApp) {
+    await page.evaluate((url) => {
+      window.history.pushState(null, "", url);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, route);
+  } else {
+    await page.goto(route);
+  }
+  await expectArchivedAgentFocused(page, input.agentId);
 }

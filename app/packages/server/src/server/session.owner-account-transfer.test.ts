@@ -79,6 +79,7 @@ test("capability is additive and advertised only when composed and currently aut
   Object.assign(server, {
     daemonConfigStore: { get: () => ({}) },
     passwordStore: new DaemonPasswordStore(),
+    frameCodecs: [],
     sharedQueueStaging: { available: false, imagesAvailable: false },
     providerSnapshotManager: { supportsConfigRequiredProvider: () => false },
   });

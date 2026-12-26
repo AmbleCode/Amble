@@ -1,5 +1,4 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import os from "node:os";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -7,16 +6,17 @@ import {
   REFLECTION_LEDGER_RETENTION_MS,
   createFileReflectionLedger,
 } from "./ledger-file.js";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
 const NOW = 1_800_000_000_000;
 const dirs: string[] = [];
 async function tmp(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), "amble-reflection-ledger-"));
+  const dir = await createTempDir("amble-reflection-ledger-", { cleanup: "manual" });
   dirs.push(dir);
   return dir;
 }
 afterEach(async () => {
-  while (dirs.length) await rm(dirs.pop()!, { recursive: true, force: true });
+  while (dirs.length) await removeTempDir(dirs.pop()!);
 });
 
 describe("file reflection ledger", () => {
