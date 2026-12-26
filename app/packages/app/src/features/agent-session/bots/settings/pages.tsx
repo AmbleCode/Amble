@@ -1,8 +1,6 @@
 import { useState, type ReactNode, type Ref } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import ChartNoAxesColumn from "lucide-react-native/icons/chart-no-axes-column";
-import Cpu from "lucide-react-native/icons/cpu";
 import Share2 from "lucide-react-native/icons/share-2";
 import Trash2 from "lucide-react-native/icons/trash";
 import User from "lucide-react-native/icons/user";
@@ -14,12 +12,12 @@ import { Button } from "@/components/ui/button";
 import { DotMascot } from "../mascot";
 import type { Dot } from "../model";
 
-const pages = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"] as const;
+const pages = ["Profile", "Abilities", "Sharing and work"] as const;
 export type BotSettingsPage = (typeof pages)[number];
 
 export const botSettingsPageFor = {
-  models: "Settings",
-  computer: "Settings",
+  models: "Abilities",
+  computer: "Abilities",
   capabilities: "Abilities",
   spaces: "Sharing and work",
   conversations: "Sharing and work",
@@ -32,14 +30,10 @@ const muted = (theme: { colors: { foregroundMuted: string }; iconSize: { md: num
 const ProfileIcon = withUnistyles(User, muted);
 const AbilitiesIcon = withUnistyles(Wrench, muted);
 const SharingIcon = withUnistyles(Share2, muted);
-const UsageIcon = withUnistyles(ChartNoAxesColumn, muted);
-const SettingsIcon = withUnistyles(Cpu, muted);
 const pageMeta: Record<BotSettingsPage, { icon: ReactNode; hint: string }> = {
   Profile: { icon: <ProfileIcon />, hint: "Name, look, voice" },
-  Abilities: { icon: <AbilitiesIcon />, hint: "Rules and connections" },
+  Abilities: { icon: <AbilitiesIcon />, hint: "Rules, connections and computer" },
   "Sharing and work": { icon: <SharingIcon />, hint: "Spaces and chats" },
-  Usage: { icon: <UsageIcon />, hint: "Cost by day" },
-  Settings: { icon: <SettingsIcon />, hint: "Computer" },
 };
 
 export function BotSettingsPages({

@@ -10,7 +10,6 @@ import { useBotsStrings } from "../kit/strings";
 import { Button } from "../kit/compat/heroui/button";
 import {
   Icon,
-  Monogram,
   PressRow,
   Screen,
   ScrollScreen,
@@ -19,6 +18,8 @@ import {
   Text,
 } from "../kit/components";
 import { BOT_TEMPLATES, botTemplate, type BotTemplate } from "./bot-templates";
+import { GradientBall } from "../pets/look/gradient-ball";
+import { templateBallColors } from "./template-ball";
 
 function TemplateRow({
   template,
@@ -39,7 +40,7 @@ function TemplateRow({
       style={[styles.card, chosen && styles.cardChosen]}
       testID={`bot-template-${template.id}`}
     >
-      <Monogram name={t(template.templateName)} size={36} />
+      <GradientBall colors={templateBallColors(template)} size={36} still />
       <View style={styles.cardText}>
         <Text variant="label" numberOfLines={1}>
           {t(template.templateName)}

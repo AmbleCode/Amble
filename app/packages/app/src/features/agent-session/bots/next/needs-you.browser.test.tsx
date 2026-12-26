@@ -896,9 +896,9 @@ describe("Home: team chats", () => {
     await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
   }
 
-  it("opens the team chat from its card, and sends and answers nothing", async () => {
+  it("opens the team chat from its row in the list, and sends and answers nothing", async () => {
     await mountAtHome(withTeam(true));
-    await page.getByTestId("bot-overview-project-launch").click();
+    await page.getByTestId("bot-board-project-launch").click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     expect(answered()).toEqual([]);
   });

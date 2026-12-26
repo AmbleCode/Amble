@@ -463,6 +463,50 @@ function useChatExtras({
 }
 
 /**
+ * The header's computer, Files and chat tools: in the row on a wide screen, behind More on a narrow
+ * one, where More is offered only when it has something in it.
+ */
+function HeaderExtras({
+  compact,
+  watch,
+  more,
+  moreOpen,
+  openMore,
+  children,
+}: {
+  compact: boolean;
+  watch: ReturnType<typeof useChatCompanion>;
+  /** The chat tools have something to offer. */
+  more: unknown;
+  moreOpen: boolean;
+  openMore(): void;
+  children: ReactNode;
+}) {
+  const { t } = useBotsStrings();
+  const expanded = useMemo(() => ({ expanded: moreOpen }), [moreOpen]);
+  if (!compact) {
+    return (
+      <>
+        <ChatCompanionButtons watch={watch} />
+        {children}
+      </>
+    );
+  }
+  if (![watch.started, watch.hasWorkspace, more].some(Boolean)) return null;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      leftIcon={MoreIcon}
+      onPress={openMore}
+      accessibilityLabel={t("More")}
+      accessibilityState={expanded}
+      testID="bots-next-chat-more"
+    />
+  );
+}
+
+/**
  * One Bot's chat: its header, then the canonical composer or agent panel. The panel is keyed by
  * the draft it shows, so a new chat starts from a clean editor while an
  * open chat keeps its own caret and fullscreen state.
@@ -739,9 +783,10 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
+  const openMore = useCallback(() => setMoreOpen(true), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
-  const { linkedChat, coordinated, move } = useChatExtras({
+  const { linkedChat, coordinator, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
@@ -786,22 +831,15 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
-          {size === "compact" ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              leftIcon={MoreIcon}
-              onPress={() => setMoreOpen(true)}
-              accessibilityLabel={t("More")}
-              accessibilityState={{ expanded: moreOpen }}
-              testID="bots-next-chat-more"
-            />
-          ) : (
-            <>
-              <ChatCompanionButtons watch={watch} />
-              <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />
-            </>
-          )}
+          <HeaderExtras
+            compact={size === "compact"}
+            watch={watch}
+            more={linkedChat || coordinator}
+            moreOpen={moreOpen}
+            openMore={openMore}
+          >
+            <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />
+          </HeaderExtras>
           <Button
             size="sm"
             variant="ghost"

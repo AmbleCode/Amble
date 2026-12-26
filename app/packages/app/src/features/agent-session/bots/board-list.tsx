@@ -237,11 +237,14 @@ function BoardRow({
   onRowHeight,
   roster,
   team,
+  divided,
 }: {
   entry: BoardEntry;
   data: DotsData;
   /** The team is listed as rows under each project. */
   team?: boolean;
+  /** The row follows the last Bot of a project. */
+  divided?: boolean;
   selected: boolean;
   open(entry: BoardEntry): void;
   drag?(): void;
@@ -312,7 +315,7 @@ function BoardRow({
   return (
     <View
       onLayout={layout}
-      style={[styles.cell, member && styles.memberCell]}
+      style={[styles.cell, divided && styles.dividedCell]}
       role={team ? "listitem" : undefined}
       testID={`bot-board-row-${rowTestSuffix(entry)}`}
     >
@@ -426,6 +429,16 @@ export function BotsBoardList({
       }),
     [t],
   );
+  // Bots inside a project are not indented, so a rule marks where each project's Bots end.
+  const startsAfterProject = useMemo(() => {
+    const keys = new Set<string>();
+    entries.forEach((entry, index) => {
+      const previous = entries[index - 1];
+      const inside = entry.kind === "bot" && Boolean(entry.under);
+      if (!inside && previous?.kind === "bot" && previous.under) keys.add(boardEntryKey(entry));
+    });
+    return keys;
+  }, [entries]);
   const renderRow = useCallback(
     ({ item, drag, isActive }: DraggableRenderItemInfo<BoardEntry>) => (
       <BoardRow
@@ -443,9 +456,10 @@ export function BotsBoardList({
         onRowHeight={rowHeight}
         roster={roster}
         team={listing?.team}
+        divided={startsAfterProject.has(boardEntryKey(item))}
       />
     ),
-    [data, destination, listing, open, rowHeight, roster],
+    [data, destination, listing, open, rowHeight, roster, startsAfterProject],
   );
   return (
     <View style={styles.list} testID="bot-board" onLayout={listLayout}>
@@ -541,7 +555,12 @@ const styles = StyleSheet.create((theme) => ({
   },
   addIcon: { color: theme.colors.foregroundMuted },
   cell: { paddingBottom: theme.spacing[0.5] },
-  memberCell: { paddingLeft: theme.spacing[6] },
+  dividedCell: {
+    marginTop: theme.spacing[1],
+    paddingTop: theme.spacing[1.5],
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",

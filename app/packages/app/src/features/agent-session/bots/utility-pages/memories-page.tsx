@@ -342,13 +342,6 @@ export function BotsMemoriesPage({
             </View>
           ))
         : null}
-      {memoryServerIds.map((serverId) => (
-        <AgentMemoryControls
-          key={serverId}
-          serverId={serverId}
-          computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
-        />
-      ))}
       <MemoriesGrid
         data={data}
         active={active}
@@ -356,10 +349,10 @@ export function BotsMemoriesPage({
         loadMemories={loadMemories}
         query={query}
       />
-      <SettingsSection title={t("Previous bots")}>
-        <View style={settingsStyles.card}>
-          {removed.length ? (
-            removed.map((entry, index) => (
+      {removed.length ? (
+        <SettingsSection title={t("Previous bots")}>
+          <View style={settingsStyles.card}>
+            {removed.map((entry, index) => (
               <RemovedBotRow
                 key={entry.dot.id}
                 dot={entry.dot}
@@ -367,21 +360,22 @@ export function BotsMemoriesPage({
                 restore={restoreBot}
                 first={index === 0}
               />
-            ))
-          ) : (
-            <View style={settingsStyles.row}>
-              <Text style={settingsStyles.rowHint}>
-                {t("No removed bots. A bot you remove appears here so you can restore it.")}
-              </Text>
-            </View>
-          )}
-        </View>
-      </SettingsSection>
+            ))}
+          </View>
+        </SettingsSection>
+      ) : null}
       {data.dots.length ? (
         <SettingsSection title={t("Memories & research by bot")} flush>
           <View style={settingsStyles.card}>
             {data.dots.map((dot, index) => (
               <MemoriesBotRow key={dot.id} dot={dot} open={openMemories} first={index === 0} />
+            ))}
+            {memoryServerIds.map((serverId) => (
+              <AgentMemoryControls
+                key={serverId}
+                serverId={serverId}
+                computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
+              />
             ))}
           </View>
         </SettingsSection>

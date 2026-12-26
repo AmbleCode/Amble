@@ -130,6 +130,7 @@ export function BotsHomePage({
           handoffs={handoffs}
           tools={tools}
           footer={footer}
+          listBeside={!alone}
         />
       </BotMentionProvider>
     </ScrollView>

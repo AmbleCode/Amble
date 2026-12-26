@@ -68,6 +68,8 @@ export interface BotsOverviewProps {
    */
   tools?: BotsNavigationTools;
   /** What follows the team chats, such as the hidden Bots. */
+  /** The Bots list stands beside this page, so it need not list the Bots itself. */
+  listBeside?: boolean;
   footer?: ReactNode;
 }
 
@@ -75,6 +77,11 @@ function hubSubtitle(t: BotsT, needs: number, working: number): string {
   if (needs > 0) return t("{{count}} waiting on you", { count: needs });
   if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
   return t("Nothing needs you right now");
+}
+
+/** Nothing where the Bots list stands beside the page and already shows what `section` would. */
+function unlessBeside(listBeside: boolean, listed: boolean, section: ReactNode): ReactNode {
+  return listBeside && listed ? null : section;
 }
 
 /**
@@ -101,6 +108,7 @@ export function BotsOverview({
   handoffs,
   tools,
   footer,
+  listBeside = false,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
   const { t } = useBotsStrings();
@@ -175,6 +183,26 @@ export function BotsOverview({
     },
     [data.dots, setSchedulePaused, t],
   );
+  const roster = bots.length ? (
+    <PetsRoster
+      data={rosterData}
+      hub={hub}
+      facts={facts}
+      selectedDotId={selectedDotId}
+      unreadBotIds={unreadBotIds}
+      selectDot={selectDot}
+      editDot={editDot}
+      assignProject={assignProject}
+      toggleSchedule={toggleSchedule}
+      headingActions={headingActions}
+    />
+  ) : (
+    <View style={rosterStyles.empty} testID="bot-roster-empty">
+      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
+      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
+      <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
+    </View>
+  );
   return (
     <View style={[styles.botsOverview, hubStyles.column]} testID="bots-overview">
       <View style={styles.between}>
@@ -220,29 +248,13 @@ export function BotsOverview({
         openProject={openProject}
       />
       {handoffs}
-      {bots.length ? (
-        <PetsRoster
-          data={rosterData}
-          hub={hub}
-          facts={facts}
-          selectedDotId={selectedDotId}
-          unreadBotIds={unreadBotIds}
-          selectDot={selectDot}
-          editDot={editDot}
-          assignProject={assignProject}
-          toggleSchedule={toggleSchedule}
-          headingActions={headingActions}
-        />
-      ) : (
-        <View style={rosterStyles.empty} testID="bot-roster-empty">
-          <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
-          <Text style={[styles.text, rosterStyles.centered]}>
-            {t("Your bots will appear here.")}
-          </Text>
-          <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
-        </View>
+      {/* Beside the Bots list, the same Bots and teams are not drawn a second time. */}
+      {unlessBeside(listBeside, bots.length > 0, roster)}
+      {unlessBeside(
+        listBeside,
+        true,
+        openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />,
       )}
-      {openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />}
       <ReportsInbox hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}
