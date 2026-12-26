@@ -30,6 +30,17 @@ test("configured durations and Never follow the retained route without inventing
   expect(reconnect).toMatchObject({ confirmedRoute: "relay", timeoutMs: 10 * 60_000 });
 });
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = { localMinutes: 120, relayMinutes: 30 } as const;
+
+test("with nothing saved, only a confirmed Relay preview has an inactivity limit", () => {
+  const observe = (establishedRoute: "local" | "relay" | null) =>
+    resolvePreviewInactivityPolicy({ ownerIdentity: "viewer", establishedRoute }).timeoutMs;
+  expect(observe("local")).toBeNull();
+  expect(observe(null)).toBeNull();
+  expect(observe("relay")).toBe(PREVIEW_RELAY_IDLE_TIMEOUT_MS);
+});
+
 function fixture() {
   let now = 0;
   let nextId = 0;
@@ -54,7 +65,10 @@ function fixture() {
     closed,
     tasks,
     observe(establishedRoute: "local" | "relay" | null, ownerIdentity = "viewer") {
-      policy = resolvePreviewInactivityPolicy({ ownerIdentity, establishedRoute }, policy);
+      policy = resolvePreviewInactivityPolicy(
+        { ownerIdentity, establishedRoute, idleSettings: TWO_HOURS_LOCAL },
+        policy,
+      );
       controller.sync(
         policy.timeoutMs === null
           ? []

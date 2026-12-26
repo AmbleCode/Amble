@@ -4,8 +4,8 @@
 
 Settings > Performance edits the selected computer through the existing authorized
 daemon configuration owner. LAN and Relay each offer 5, 10, 15, 20, 25, 30 and
-45 minutes; 1, 2, 3, 4 and 5 hours; Never. Defaults remain two hours on LAN and
-thirty minutes on Relay. `settings.tsx` owns these controls; `host-policy.tsx`
+45 minutes; 1, 2, 3, 4 and 5 hours; Never. Defaults are Never on LAN and thirty
+minutes on Relay; a saved choice is kept. `settings.tsx` owns these controls; `host-policy.tsx`
 observes the existing config replica for developer surfaces and persisted tabs.
 The shared contract is `@getpaseo/protocol/preview-idle`.
 
@@ -25,9 +25,9 @@ This is source-only, with all affected qualification pending. See the
 settings contract and retention record.
 The following describes the retained default behavior.
 
-A Local/direct preview closes after two hours without interaction; Relay retains
-its thirty-minute limit. An unresolved first route defaults to two hours without
-claiming Relay. The same retained viewer keeps its confirmed route through reconnect.
+A Local/direct preview stays open by default; a person can choose a limit. Relay
+retains its thirty-minute limit. An unresolved first route uses the Local setting
+without claiming Relay. The same retained viewer keeps its confirmed route through reconnect.
 Hidden previews retain their clocks. Route changes adjust the period from the last
 interaction, never from the observation, and do not remount the viewer.
 Pointer movement, clicks, typing, touch, wheel input and Keep running extend only
@@ -54,9 +54,9 @@ accepts it only from an iframe it owns; native WebViews use their existing messa
 handler. Desktop guests and native viewers report input through their existing
 local bridges. No protocol, capture permission, invitation lifetime or host app
 authority changes. The host process clock uses the existing authorized lease owner:
-Amble-owned shared, per-client and native apps use two hours locally and thirty
-minutes on Relay. A current exact-runtime Local contributor selects the longer
-period for a shared process. Losing that contributor uses the last interaction
+Amble-owned shared, per-client and native apps use the Local setting (Never by
+default) and thirty minutes on Relay. A current exact-runtime Local contributor
+selects the Local setting for a shared process. Losing that contributor uses the last interaction
 time for the shorter Relay period.
 Accepted scoped input or Keep running renews the exact runtime, including before
 a queued stop commits; route changes and read-only status do not. A process whose

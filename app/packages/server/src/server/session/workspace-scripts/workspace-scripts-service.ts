@@ -35,7 +35,6 @@ import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../..
 import { deriveProjectServiceSlug, deriveProjectSlug } from "../../workspace-git-metadata.js";
 import type { ServiceProxySubsystem } from "../../service-proxy.js";
 import type { PaseoServicePortAllocation } from "@getpaseo/protocol/paseo-config-schema";
-import { withDiscoveredScripts } from "../../../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../../../utils/worktree.js";
 
 type WorkspaceScriptsPayload = WorkspaceDescriptorPayload["scripts"];
@@ -579,17 +578,14 @@ export function createWorkspaceScriptsService(deps: {
     isConfiguredService: async (target) => {
       requireAvailable();
       const workspace = await getWorkspace(target.workspaceId);
-      // Explicit scripts override discovered defaults. Admission needs their live
-      // type, not the task catalog, service URLs, health or idle presentation.
-      const saved = withDiscoveredScripts(
-        workspace.cwd,
-        await projectConfigStore.read(workspace.cwd),
-      );
+      // Admission needs the saved script's live type, not service URLs, health or
+      // idle presentation.
+      const saved = await projectConfigStore.read(workspace.cwd);
       if (saved.ok) {
         const declared = getScriptConfigs(saved.config).get(target.scriptName);
         if (declared) return isServiceScript(declared);
       }
-      // Preserve discovered services and running orphan runtime eligibility.
+      // Preserve running orphan runtime eligibility.
       return (await list(target.workspaceId)).some(
         (script) => script.scriptName === target.scriptName && script.type === "service",
       );

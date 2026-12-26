@@ -9,10 +9,6 @@ import type { WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import type { SessionDelivery } from "../../../server/session/owned-subscriptions/index.js";
 import type { SessionInboundMessage, AgentSnapshotPayload } from "@getpaseo/protocol/messages";
-import {
-  discoverProjectScripts,
-  selectDefaultProjectScripts,
-} from "../../knowledge-and-memory/project-scripts/index.js";
 import type { ResponsibilityScope } from "../event-responsibilities/index.js";
 import { getScriptConfigs, readPaseoConfig } from "../../../utils/worktree.js";
 import { createWorkflowPersistence } from "./persistence.js";
@@ -64,22 +60,7 @@ export function createEventWorkflowPorts(options: WorkflowCompositionPorts): Omi
   // synchronous run-time checks compare against the latest admitted script configuration.
   let scriptConfig: Awaited<ReturnType<typeof readPaseoConfig>> | undefined;
   const refreshScriptConfig = async (cwd: string) => {
-    const saved = await readPaseoConfig(cwd);
-    if (!saved.ok) {
-      scriptConfig = saved;
-      return;
-    }
-    const allowPreview = !Object.values(saved.config?.scripts ?? {}).some(
-      (entry) => entry.type === "service",
-    );
-    const discovered = selectDefaultProjectScripts(discoverProjectScripts(cwd, { allowPreview }));
-    scriptConfig =
-      Object.keys(discovered).length === 0
-        ? saved
-        : {
-            ok: true,
-            config: { ...saved.config, scripts: { ...discovered, ...saved.config?.scripts } },
-          };
+    scriptConfig = await readPaseoConfig(cwd);
   };
   const liveConfiguration = (conversationId: string) => {
     const agent = options.agentManager.getAgent(conversationId);

@@ -1,17 +1,16 @@
 # Project script discovery
 
 Public entry: `features/knowledge-and-memory/project-scripts/index.ts` exposes
-`discoverProjectScripts(root)` and `selectDefaultProjectScripts(catalog)`. The caller supplies an already authorized project
+`discoverProjectScripts(root)`. The caller supplies an already authorized project
 root. Discovery reads metadata through the existing file-explorer gateway; it
 never runs a task runner, imports project code, expands remote includes, installs
 dependencies or starts an app.
 
-`utils/worktree.ts::readWorkspaceScriptConfig` combines these defaults with the
-saved `amble.json` or `paseo.json` for script status and launch. Both the workspace Scripts menu
-and `script list/start` use this same effective configuration. Discoveries refresh
-at the next explicit list/snapshot or launch, including for projects added before this
-feature. Root package scripts retain their names; nested scripts use names such
-as `apps/web:dev`. Other task runners use names such as `make:dev` and `task:test`.
+Only scripts saved in `amble.json` or `paseo.json` appear in the workspace Scripts
+menu, in `script list/start` and in preview and workflow admission. Discoveries are
+offered in project settings. Root package scripts retain their names; nested
+scripts use names such as `apps/web:dev`. Other task runners use names such as
+`make:dev` and `task:test`.
 
 The daemon injects one `createScriptDefinitionSource` into workspace display
 consumers. Passive workspace/script updates may reuse definitions for at most
@@ -22,21 +21,14 @@ Lifecycle, health, URLs and idle state are projected live. Execution and admissi
 never use passive definitions. No watcher or polling timer is added. See the
 [host demand work record](../../../../../../docs/implementation/host-demand-work-20261015.md).
 
-Catalogs of at most five scripts remain intact. Larger catalogs contribute up to
-five defaults: root preview services and conventional dev/start/serve/run,
-build/test/lint/typecheck/check/format names precede variants and nested tasks.
-Unknown maintenance names do not fill unused slots. The full bounded catalog is
-still available to project settings through the optional `scriptDiscovery` field
-on the existing authorized config read response.
+The full bounded catalog reaches project settings through the optional
+`scriptDiscovery` field on the existing authorized config read response.
+`suggestedNames` stays empty: older apps hide the names it lists.
 
-Saved entries take precedence, including an empty entry used to suppress a
-discovered command. Discovery does not rewrite config or expose defaults as saved
-editor drafts. Project settings shows the searchable, scrollable catalog alongside
-saved scripts and in Add script. Selecting one creates an editable draft; only
-the existing project Save writes it. Default entries are labeled and can be
-customized there. Explicit saved entries are never subject to the five-default
-limit. A saved service prevents inferred
-preview services from replacing the person's existing app choice. The raw config
+Discovery does not rewrite config. Project settings shows the searchable,
+scrollable catalog alongside saved scripts and in Add script. Selecting one
+creates an editable draft; only the existing project Save writes it. A saved
+service prevents inferred preview services from being offered. The raw config
 reader, revision checks, worktree setup/teardown and terminal hooks are unchanged.
 
 Each discovery uses one bounded directory inventory per visited directory to skip

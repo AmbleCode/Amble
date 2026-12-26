@@ -15,7 +15,6 @@ import {
   type WorktreeRuntimeEnv,
 } from "../utils/worktree.js";
 import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
-import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { allocateWorkspaceServicePort } from "./workspace-service-port-allocator.js";
 import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 import { closeServiceTunnel, type TunnelManager } from "./tunnels/index.js";
@@ -640,7 +639,7 @@ export async function spawnWorkspaceScript(
     serviceProxyPublicBaseUrl,
     serviceProxy,
   } = options;
-  const configResult = withDiscoveredScripts(repoRoot, await projectConfigStore.read(repoRoot));
+  const configResult = await projectConfigStore.read(repoRoot);
   if (!configResult.ok) {
     throw paseoConfigParseError(configResult);
   }

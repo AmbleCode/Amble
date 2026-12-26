@@ -126,11 +126,11 @@ describe("DaemonConfigStore", () => {
     const paseoHome = createTempDirSync("amble-preview-idle-config-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, reloadableConfig({ version: 1 }));
-    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 30 });
-    await store.patch({ previewIdle: { localMinutes: 0 } });
     expect(store.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 30 });
+    await store.patch({ previewIdle: { localMinutes: 120 } });
+    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 30 });
     expect(loadPersistedConfig(paseoHome).daemon?.previewIdle).toEqual({
-      localMinutes: 0,
+      localMinutes: 120,
       relayMinutes: 30,
     });
     await store.patch({ previewIdle: { relayMinutes: 300 } });
@@ -138,9 +138,9 @@ describe("DaemonConfigStore", () => {
       paseoHome,
       reloadableConfig(loadPersistedConfig(paseoHome)),
     );
-    expect(reloaded.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 300 });
+    expect(reloaded.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 300 });
     await expect(store.patch({ previewIdle: { localMinutes: 1 } } as never)).rejects.toThrow();
-    expect(store.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 300 });
+    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 300 });
   });
 
   test("host-record reads parse the config file only when it changes", () => {
