@@ -705,6 +705,9 @@ function FrameBody({
       setHome(null);
       setChatsOpen(false);
       setNotice("");
+      if (route.kind === "open-bot" && route.fresh) {
+        setChatRequest({ dotId: route.botId, key: nextChatKey(), action: "new" });
+      }
       if (route.kind === "bot-panel") {
         panelSequence.current += 1;
         setPanel({ dotId: route.botId, key: panelSequence.current });

@@ -141,14 +141,6 @@ Search neither broadens host reads nor persists a new field. Opening a match
 revalidates its saved binding and selects its specialist before the existing
 exact-chat opener. Tasks, sources and canonical conversations retain their owners.
 
-A bound conversation's Save to Space action explicitly prepares a proposal in an
-allowed Space linked to that conversation's computer. Open Space navigates to the
-existing library; Review proposed pages loads it, and Save page or Decline decides
-it. Preparation is never reported as a saved page. The Screen-owned transient
-model retains pending and uncertain outcomes across header unmounts, preventing
-automatic replay. These new source paths still require fresh behavioral, type,
-style and real-UI verification; prior recorded passes do not qualify the new inputs.
-
 Owner decision (2026-11-18): the chat header has one sidebar button, the PanelRight icon that
 opens Bot settings. On a compact screen, pulling right-to-left opens the same Bot settings
 (`settings-swipe/`). Bot settings keeps Memories & research (Memories and Research rows) as a

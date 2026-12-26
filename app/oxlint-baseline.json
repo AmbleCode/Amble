@@ -222,12 +222,6 @@
     "packages/app/src/features/agent-session/bots/computer/rules-editor.tsx": {
       "eslint(complexity)": 2
     },
-    "packages/app/src/features/agent-session/bots/conversation-export-control.tsx": {
-      "eslint(complexity)": 1
-    },
-    "packages/app/src/features/agent-session/bots/conversation-export.ts": {
-      "eslint(complexity)": 1
-    },
     "packages/app/src/features/agent-session/bots/host-sync/controller.ts": {
       "eslint(complexity)": 1
     },

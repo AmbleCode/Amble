@@ -50,6 +50,12 @@ describe("the new Bots layout", () => {
       kind: "open-bot",
       botId: "writer",
     });
+    // New chat with one Bot asks for an empty chat, not the Bot's newest.
+    expect(frameRoute([at("bots"), at("bot", { botId: "writer", fresh: "1" })])).toEqual({
+      kind: "open-bot",
+      botId: "writer",
+      fresh: true,
+    });
     expect(frameRoute([at("bots"), at("new-bot")])).toEqual({ kind: "new-bot" });
     // A Bot's setup is its Bot panel; with no Bot named it is not a place.
     expect(frameRoute([at("bots"), at("bot-setup", { botId: "writer" })])).toEqual({

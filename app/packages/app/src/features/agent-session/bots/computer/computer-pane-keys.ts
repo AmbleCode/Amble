@@ -104,6 +104,7 @@ export const botsComputerPaneKeys = {
     check: `${root}.action.check`,
     retry: `${root}.action.retry`,
     settings: `${root}.action.settings`,
+    allow: `${root}.action.allow`,
   },
   activity: {
     title: `${root}.activity.title`,

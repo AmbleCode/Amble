@@ -36,7 +36,7 @@ export const FRAME_TABS: readonly FrameTab[] = [
 export type FrameRoute =
   | { kind: "stay" }
   | { kind: "tab"; view: SharedView }
-  | { kind: "open-bot"; botId: string }
+  | { kind: "open-bot"; botId: string; fresh?: boolean }
   | { kind: "bot-panel"; botId: string }
   | { kind: "new-bot" }
   /** The routines list, one routine, or the form that makes or changes one: shown in place. */
@@ -127,7 +127,12 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (NEEDS_YOU_VIEWS.has(top.view)) {
     return { kind: "needs-you", requestId: top.params.requestId ?? null };
   }
-  if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
+  if (top.view === "bot" && top.params.botId) {
+    // New chat's choice of one Bot asks for an empty chat, not the Bot's newest.
+    return top.params.fresh === "1"
+      ? { kind: "open-bot", botId: top.params.botId, fresh: true }
+      : { kind: "open-bot", botId: top.params.botId };
+  }
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
   const chat = top.view === "conversation" ? conversationRoute(top.params) : null;
