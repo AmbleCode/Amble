@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Fix workspace-local lockfile entries and update the Nix dependency hash.
 # Requires: node, npm, nix
 #
