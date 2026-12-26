@@ -69,6 +69,7 @@ Paths are relative to `app/`. Keep this list current with
 - `knip.json`
 - `nix/desktop-package.nix`
 - `nix/module.nix`
+- `nix/npm-deps.hash`
 - `nix/package.nix`
 - `package-lock.json`
 - `package.json`
@@ -3635,6 +3636,7 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/sync-workspace-versions.mjs`
 - `scripts/trace-daemon-dist.test.mjs`
 - `scripts/trace-daemon.mjs`
+- `scripts/update-nix.sh`
 - `vitest.config.ts`
 
 ## Moved or extracted, and changed
