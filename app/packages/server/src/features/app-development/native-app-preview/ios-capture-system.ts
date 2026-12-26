@@ -93,7 +93,11 @@ export async function createSystemIosCaptureOperations(options: IosCaptureSystem
       );
     if (options.external) return capture(["--display=external"]);
     let command = await capture([]);
-    const primary = command.exitCode !== 0 && PRIMARY_DISPLAY.exec(command.stderr)?.[1];
+    // Some simulators reject a capture that names no display without listing the displays.
+    const primary =
+      command.exitCode !== 0 &&
+      (PRIMARY_DISPLAY.exec(command.stderr)?.[1] ??
+        (command.stderr.includes("Invalid argument") ? "1" : undefined));
     if (primary && !signal.aborted) {
       const active = await activeDisplay(simulatorId, directory, signal, timeoutMs);
       if (!signal.aborted) command = await capture([`--display=${active ?? primary}`]);
