@@ -255,7 +255,7 @@ export function BotsOverview({
         true,
         openProject && <TeamChats teams={teams} open={openProject} unreadRoomIds={unreadRoomIds} />,
       )}
-      <ReportsInbox hostId={hostId} />
+      <ReportsInbox key={hostId} hostId={hostId} />
       {footer}
       {tools && <BotsNavigationFooter tools={tools} />}
     </View>
