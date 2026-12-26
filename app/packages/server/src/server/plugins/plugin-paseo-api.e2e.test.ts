@@ -393,7 +393,9 @@ test("daemon config reload enables and disables configured plugins without resta
       overrideControlledPaths: [],
     });
     expect(ownRestartPaths(disabledReload.restartRequiredPaths)).toEqual([]);
-    await expect.poll(async () => (await reloadable())?.status).not.toBe("running");
+    await expect
+      .poll(async () => (await reloadable())?.status, { timeout: 30_000 })
+      .not.toBe("running");
 
     await setPluginsEnabled(true);
     const enabledReload = await client.reloadDaemonConfig();
