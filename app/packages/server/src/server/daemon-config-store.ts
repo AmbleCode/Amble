@@ -432,25 +432,19 @@ function foldConfigProfiles<T extends { agentProfiles?: AgentProfile[] }>(input:
 
 /** The config API boundary: the unchanged app reads profile options from `featureValues`. */
 export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonConfig {
-  // COMPAT(addOnsAlwaysOn): added in v0.1.10, remove after 2027-02-01. Add-ons are always on, so
-  // the saved `pluginsEnabled` is retained but never reported as off; older clients keep
-  // working and current Settings > Plugins hides its retired global switch.
-  const reported = {
-    ...config,
-    pluginsEnabled: true,
-    ...(config.orchestration
-      ? {
-          orchestration: {
-            ...config.orchestration,
-            workerPermissionLevel: config.orchestration.workerPermissionLevel ?? null,
-          },
-        }
-      : {}),
-  };
+  const reported = config.orchestration
+    ? {
+        ...config,
+        orchestration: {
+          ...config.orchestration,
+          workerPermissionLevel: config.orchestration.workerPermissionLevel ?? null,
+        },
+      }
+    : config;
   if (!reported.agentProfiles) return reported;
   return {
-    ...reported,
-    agentProfiles: reported.agentProfiles.map(withLegacyProfileFeatureValues),
+    ...config,
+    agentProfiles: config.agentProfiles.map(withLegacyProfileFeatureValues),
   };
 }
 
