@@ -5,6 +5,7 @@ import { inspectNativeProjectStructure } from "./discovery.js";
 import { runNativeCommand } from "./command.js";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
 import { startExpoMetro } from "./expo-metro.js";
+import { resolveExpoCli } from "./expo-cli.js";
 
 const IDS = { android: "expo_android", ios: "expo_ios" } as const;
 const EXPO_TARGET_IDS = new Set<string>(Object.values(IDS));
@@ -74,7 +75,7 @@ export async function inspectExpoProject(input: Input) {
     ...metadata.dependencies,
   };
   if (typeof dependencies.expo !== "string") return null;
-  const cli = await fs.realpath(path.join(input.root, "node_modules", "expo", "bin", "cli"));
+  const cli = await resolveExpoCli(input);
   allowed(input);
   return {
     cli,

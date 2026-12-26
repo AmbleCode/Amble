@@ -67,6 +67,9 @@ image, ABI and shape. Missing images never fall back to a phone emulator. Initia
 viewing is view-only and has no native or paired-client acceptance yet. See the
 [Wear source and retained companion assignment](../../../../../../docs/implementation/wearos-remote-preview-20261017.md).
 
+The Expo CLI is found as Node finds it, from the app folder upward, so a hoisted monorepo
+install counts. It never comes from outside the app's repository (or package workspace).
+
 Expo package metadata is inspected passively. Hosts advertising `nativeProjectSetup`
 offer an explicit, workspace-authorized preparation action for a missing iOS or Android
 folder. It runs only the project's installed Expo CLI, preserves existing native folders,
