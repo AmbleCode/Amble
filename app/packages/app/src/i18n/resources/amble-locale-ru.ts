@@ -4066,7 +4066,6 @@ export const ruLocalePorted = {
       model: "Модель",
       language: "Язык",
       languagePlaceholder: "Автоопределение",
-      setBy: "Задано переменной среды на этом компьютере",
       unknownProvider: "Обновите приложение, чтобы настроить {{provider}}",
       sites: {
         dictationStt: "Распознавание речи",

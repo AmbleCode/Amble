@@ -686,7 +686,6 @@ export const enDelta = {
     },
     voice: {
       speed: "Speed",
-      setBy: "Set by an environment variable on this computer",
       localVoice: {
         option: "{{name}} · {{language}}, {{gender}}",
         languages: {

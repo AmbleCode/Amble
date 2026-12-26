@@ -19,6 +19,7 @@ const requestSchema = z.discriminatedUnion("action", [
     confirmCookiesOnly: z.literal(true),
   }),
   z.strictObject({ action: z.literal("delete"), profileId: id, confirm: z.literal(true) }),
+  z.strictObject({ action: z.literal("clear-data"), profileId: id, confirm: z.literal(true) }),
   z.strictObject({ action: z.literal("review-import"), profileId: id }),
   z.strictObject({
     action: z.literal("apply-import"),
@@ -106,6 +107,9 @@ export function installBrowserProfilesIpc<Event>(
           case "delete":
             await manager.delete(request.profileId, authorize);
             return { ok: true, data: { kind: "deleted", profileId: request.profileId } };
+          case "clear-data":
+            await manager.clearData(request.profileId, authorize);
+            return { ok: true, data: { kind: "cleared", profileId: request.profileId } };
           case "review-import": {
             manager.getProfile(request.profileId);
             const path = await options.chooseCookieFile(event);

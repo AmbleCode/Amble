@@ -148,7 +148,6 @@ export const ptBRDelta = {
     },
     voice: {
       speed: "Velocidade",
-      setBy: "Definido por uma variável de ambiente neste computador",
       localVoice: {
         option: "{{name}} · {{language}}, {{gender}}",
         languages: {
