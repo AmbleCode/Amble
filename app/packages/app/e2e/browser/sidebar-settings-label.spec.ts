@@ -4,7 +4,8 @@ import { gotoAppShell } from "../support/helpers/app";
 test("keeps Settings labeled and the bar in place during sidebar resizing", async ({
   page,
 }, testInfo) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  // Below 1100pt the Quick Access Bar holds Usage and the account.
+  await page.setViewportSize({ width: 1000, height: 800 });
   await gotoAppShell(page);
   const handle = page.getByTestId("left-sidebar-resize-handle");
   const settings = page.getByTestId("sidebar-settings").filter({ visible: true });

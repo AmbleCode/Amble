@@ -1,6 +1,6 @@
 import React, { act, StrictMode } from "react";
-import type { Root } from "react-dom/client";
-import { createRegistriesRoot } from "@/core-actions/testing";
+import { createRoot, type Root } from "react-dom/client";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
@@ -187,17 +187,21 @@ it.each(["provider", "local"] as const)(
     const container = document.createElement("div");
     container.style.width = "900px";
     document.body.append(container);
-    const root = createRegistriesRoot(container);
+    const root = createRoot(container);
     mounted.set(root, container);
     const panel = <HostWorkspaceBoardPanel serverId="host" projectId="project" />;
     await act(async () => {
       root.render(
+        // Strict Mode is outermost, as at the app root: nested under another provider it does
+        // not replay effects on the first mount.
         <StrictMode>
-          {owner === "provider" ? (
-            <WorkspaceBoardHostModelsProvider>{panel}</WorkspaceBoardHostModelsProvider>
-          ) : (
-            panel
-          )}
+          <CoreRegistriesProvider>
+            {owner === "provider" ? (
+              <WorkspaceBoardHostModelsProvider>{panel}</WorkspaceBoardHostModelsProvider>
+            ) : (
+              panel
+            )}
+          </CoreRegistriesProvider>
         </StrictMode>,
       );
       await Promise.resolve();

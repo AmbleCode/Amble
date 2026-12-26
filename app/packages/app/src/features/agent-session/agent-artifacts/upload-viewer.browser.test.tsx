@@ -1,6 +1,7 @@
 import { createElement, useState, useMemo, useCallback, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, commands } from "vitest/browser";
 import { toByteArray } from "base64-js";
@@ -195,7 +196,7 @@ const buckets = projectAgentArtifacts(
     "/repo",
   ),
 );
-let root: ReturnType<typeof createRoot>;
+let root: Root;
 let container: HTMLDivElement;
 
 beforeEach(async () => {
@@ -230,7 +231,7 @@ beforeEach(async () => {
   document.body.style.background = artifactTheme.colors.surface1;
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 
 afterEach(() => {
@@ -545,7 +546,8 @@ test("a sent PDF opens in the existing compact sheet without tab navigation", as
     path: "../../../../../../../output/android-desktop-preview-20261011/preview-relay-qualification46/browser-fixture-captures/upload-viewer/artifact-picker-dismissal-20261009/sent-pdf/sent-pdf-sheet-390.png",
   });
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  expect(document.querySelector("iframe")).toBeNull();
+  // The sheet animates out before it unmounts the reader.
+  await expect.poll(() => document.querySelector("iframe")).toBeNull();
 });
 
 for (const width of [1200, 390]) {

@@ -68,7 +68,8 @@ test.each([1280, 390])(
     const beforeTabId = actions.openTab({
       workspaceKey,
       target: { kind: "file", path: "/repo/before.ts" },
-      intent: "reveal",
+      // A file revealed on a compact layout opens in a sheet; this one has to be a pane tab.
+      intent: "background",
     });
     const draftTabId = actions.openTab({
       workspaceKey,

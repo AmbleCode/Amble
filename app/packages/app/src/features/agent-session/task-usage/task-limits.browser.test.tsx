@@ -35,7 +35,10 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
     },
   },
 }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => window.innerWidth < 600 }));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsCompactFormFactor: () => window.innerWidth < 600,
+}));
 vi.mock("@/constants/platform", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   isNative: false,

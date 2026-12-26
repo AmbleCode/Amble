@@ -79,6 +79,7 @@ vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
 }));
 vi.mock("@/components/ui/dropdown-menu", () => ({
   useDropdownMenuClose: () => () => {},
+  DropdownMenuSeparator: () => <hr />,
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuItem: ({

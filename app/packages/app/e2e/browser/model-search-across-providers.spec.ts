@@ -21,6 +21,7 @@ import {
   seedAgentProfiles,
   seedModelProvider,
   expectSearchResultsVirtualized,
+  BUILTIN_PROVIDERS_OFF_CONFIG,
 } from "../support/helpers/agent-profiles";
 import {
   blurComposerInput,
@@ -64,6 +65,9 @@ const LARGE_CATALOG = {
     description: `Bulk search result ${index}`,
   })),
 };
+
+// Only the seeded providers and the mock one, each on a row of its own.
+test.use({ e2eDaemonConfig: BUILTIN_PROVIDERS_OFF_CONFIG });
 
 test.describe("Cross-provider model search", () => {
   test("one query reaches every provider and names each result's provider", async ({ page }) => {

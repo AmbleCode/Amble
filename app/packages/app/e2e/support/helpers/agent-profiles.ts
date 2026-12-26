@@ -135,6 +135,21 @@ export async function seedModelProvider(input: {
   };
 }
 
+/**
+ * A daemon home with the built-in providers off. A new home has them on, which would file a seeded
+ * Claude-based provider under "Claude" beside the built-in connection and the computer's own CLI.
+ */
+export const BUILTIN_PROVIDERS_OFF_CONFIG = {
+  version: 1,
+  agents: {
+    providers: Object.fromEntries(
+      ["claude", "codex", "copilot", "opencode", "pi", "omp", "antigravity", "hoplite", "muse"].map(
+        (id) => [id, { enabled: false }],
+      ),
+    ),
+  },
+};
+
 // ─── Settings: navigation ──────────────────────────────────────────────────
 
 /** Reach agent profiles through the same visible Settings path a person uses. */

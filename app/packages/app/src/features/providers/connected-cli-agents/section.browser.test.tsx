@@ -85,6 +85,7 @@ vi.mock("@/runtime/host-runtime", async () => {
   };
 });
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureAvailabilityMap: () => new Map(),
   useHostFeatureMap: (serverIds: readonly string[]) =>
     new Map(serverIds.map((serverId) => [serverId, state.feature])),
   useHostFeature: (_serverId: string, feature: string) => {
