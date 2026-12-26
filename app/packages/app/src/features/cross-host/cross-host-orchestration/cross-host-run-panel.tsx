@@ -171,6 +171,7 @@ function buildDisplayNameMap(
 export function CrossHostRunPanel({
   primaryServerId,
   agentId,
+  draftModel = null,
   workspaceId,
   task,
   onTaskChange,
