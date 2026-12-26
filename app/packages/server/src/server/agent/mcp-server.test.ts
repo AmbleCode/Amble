@@ -48,6 +48,10 @@ import {
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
 import {
+  DEFAULT_AGENT_PROTECTIONS,
+  type AgentProtections,
+} from "@getpaseo/protocol/agent-protections";
+import {
   AgentPermissionRequestPayloadSchema,
   AgentSnapshotPayloadSchema,
 } from "@getpaseo/protocol/messages";
@@ -7052,6 +7056,7 @@ describe("account switch MCP tools", () => {
 
   async function setup(options?: {
     callerAgentId?: string;
+    agentProtections?: () => AgentProtections;
     routingUsageForProvider?: (providerId: string) => {
       usedPct: number | null;
       backAt: string | null;
@@ -7148,7 +7153,10 @@ describe("account switch MCP tools", () => {
   });
 
   it("refuses to move an agent the caller did not start", async () => {
-    const { server, managerSpies } = await setup({ callerAgentId: "caller-1" });
+    const { server, managerSpies } = await setup({
+      callerAgentId: "caller-1",
+      agentProtections: () => ({ ...DEFAULT_AGENT_PROTECTIONS, manageOwnAgentsOnly: true }),
+    });
     managerSpies.getAgent.mockImplementation((id: string) => ({ ...agent(), id }));
 
     await expect(

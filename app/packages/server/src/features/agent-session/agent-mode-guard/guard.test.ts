@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENT_MODE_ESCALATION_DENIED,
+  assertActorMayChangeMode,
+  assertActorMayCreateWith,
   assertAgentModeChangeAllowed,
   callerCeiling,
   ceilingForNewSchedule,
@@ -262,5 +264,32 @@ describe("auto-accept held in provider options", () => {
     expect(agent("build", false)).toBe(3);
     expect(agent("build", true, false)).toBe(3);
     expect(agent("plan", true)).toBe(4);
+  });
+});
+
+describe("with the Owner's helper limit off", () => {
+  const agents = {
+    caller: { provider: "claude", currentModeId: "plan", availableModes: MODES },
+    helper: { provider: "claude", currentModeId: "plan", availableModes: MODES },
+  };
+  const lookup = {
+    getAgent: (id: string) => agents[id as keyof typeof agents] ?? null,
+    limitsHelperFreedom: () => false,
+  };
+  const actor = { kind: "agent", callerAgentId: "caller" } as const;
+
+  it("lets an agent give another agent a freer mode", () => {
+    expect(() =>
+      assertActorMayChangeMode(actor, lookup, "helper", "bypassPermissions"),
+    ).not.toThrow();
+    expect(() =>
+      assertActorMayCreateWith({ actor, lookup, provider: "claude", modeId: "bypassPermissions" }),
+    ).not.toThrow();
+  });
+
+  it("still refuses a freer mode for the agent itself", () => {
+    expect(() => assertActorMayChangeMode(actor, lookup, "caller", "bypassPermissions")).toThrow(
+      AGENT_MODE_ESCALATION_DENIED,
+    );
   });
 });
