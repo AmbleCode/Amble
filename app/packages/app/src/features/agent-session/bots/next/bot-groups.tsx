@@ -5,6 +5,8 @@
 // fold store (the ones Bots has always used), so there is no second grouping: a heading is a
 // project. With no Bot at rest in a project the list is the plain list of Bots.
 import { useCallback, useContext, useMemo, type ReactNode } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { BotListArrangement, BotTileDetails, type BotListEntry } from "../kit/components";
 import { dotsRepository as repository } from "../device-store";
 import type { HubItem } from "../bots-overview/hub-model";
@@ -73,13 +75,16 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
             kind: "heading",
             key: `heading/${heading.key}`,
             node: (
-              <ProjectHeadingRow
-                heading={heading}
-                folded={isFolded}
-                toggle={toggle}
-                shown={shown}
-                actions={actions}
-              />
+              // The same side inset as a Bot's tile, so a project's Bots line up under its name.
+              <View style={styles.heading}>
+                <ProjectHeadingRow
+                  heading={heading}
+                  folded={isFolded}
+                  toggle={toggle}
+                  shown={shown}
+                  actions={actions}
+                />
+              </View>
             ),
           });
           if (isFolded) continue;
@@ -93,3 +98,7 @@ export function BotGroups({ data, openTeamChat, editProject, children }: BotGrou
   );
   return <BotListArrangement.Provider value={arrange}>{children}</BotListArrangement.Provider>;
 }
+
+const styles = StyleSheet.create((theme) => ({
+  heading: { paddingLeft: theme.spacing[4], paddingRight: theme.spacing[2] },
+}));
