@@ -13,7 +13,7 @@ export const PreviewIdleSettingsSchema = z
   .strict();
 export type PreviewIdleSettings = z.infer<typeof PreviewIdleSettingsSchema>;
 export const DEFAULT_PREVIEW_IDLE_SETTINGS: Readonly<PreviewIdleSettings> = {
-  localMinutes: 120,
+  localMinutes: 0,
   relayMinutes: 30,
 };
 
