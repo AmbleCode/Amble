@@ -42,6 +42,15 @@ describe("label shimmer sweep", () => {
     });
   });
 
+  test("reaches the end of the longer label when the two are stacked", () => {
+    const sweep = getTextSweep({
+      labelSpan: { x: 0, width: 200 },
+      secondarySpan: { x: 0, width: 60 },
+    });
+
+    expect(sweep.toX).toBe(200);
+  });
+
   test("keeps the band between 42 and 120 wide on text", () => {
     const wide = getTextSweep({ labelSpan: { x: 0, width: 2000 }, secondarySpan: null });
     const unmeasured = getTextSweep({ labelSpan: { x: 0, width: 0 }, secondarySpan: null });
