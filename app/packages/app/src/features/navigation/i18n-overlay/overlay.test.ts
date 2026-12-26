@@ -533,6 +533,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "browserPush.title",
   // Remote desktop gamepad passthrough (#694).
   "gamepad.toggle",
+  // Added with the VPN row in Ways to connect.
+  "phoneAudit.connect.ownVpn",
+  "phoneAudit.connect.ownVpnHint",
 ];
 
 interface Node {
