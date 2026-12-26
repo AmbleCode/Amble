@@ -1098,7 +1098,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     resumeOnStartup: config.resumeOnStartup !== false,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
-    pluginsEnabled: config.pluginsEnabled ?? false,
+    pluginsEnabled: config.pluginsEnabled ?? true,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
     orchestration: resolveInitialOrchestrationConfig(config),
@@ -5378,8 +5378,8 @@ async function assemblePaseoDaemon({
                   if (live && live.config.provider !== "mock") return null;
                   return agentStorage.get(id);
                 },
-                // Add-ons are always on, so the fixture session is refused while any
-                // installed add-on is configured to run.
+                // The plugin switch does not stop Amble's own add-ons, so the fixture session is
+                // refused while any installed add-on is configured to run.
                 pluginsEnabled: () =>
                   Object.values(daemonConfigStore.get().plugins ?? {}).some(
                     (source) => source.enabled !== false,

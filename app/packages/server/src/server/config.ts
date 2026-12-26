@@ -808,7 +808,7 @@ export function resolveReloadableConfig(
     terminalSurvival: resolveTerminalSurvival(env, persisted),
     skillSelection: persisted.agents?.skills?.selection,
     orchestration: persisted.agents?.orchestration,
-    pluginsEnabled: persisted.pluginsEnabled ?? false,
+    pluginsEnabled: persisted.pluginsEnabled ?? true,
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,
     relayRequireProtectedSecurity: relay.requireProtectedSecurity,

@@ -3460,6 +3460,12 @@ export const PluginSetRequiredRequestSchema = z.object({
   required: z.boolean(),
 });
 export const PluginRemoveRequestSchema = pluginIdRequest("plugin.remove.request");
+export const PluginConnectedAccountsSetRequestSchema = z.object({
+  type: z.literal("plugin.connected_accounts.set.request"),
+  requestId: z.string(),
+  pluginId: PluginIdSchema,
+  allowed: z.boolean(),
+});
 
 export const PluginRpcInvokeRequestSchema = z.object({
   type: z.literal("plugin.rpc.invoke.request"),
@@ -6155,6 +6161,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PluginTrustRequestSchema,
   PluginSetRequiredRequestSchema,
   PluginRemoveRequestSchema,
+  PluginConnectedAccountsSetRequestSchema,
   PluginRpcInvokeRequestSchema,
   PluginRpcSubscribeRequestSchema,
   AgentTimelineAppendRequestSchema,
@@ -7549,6 +7556,12 @@ export const ServerInfoStatusPayloadSchema = z
         pluginSourceInstallation: z.boolean().optional(),
         // COMPAT(pluginAddonDownload): added in v0.2.0; remove gate after 2027-11-02.
         pluginAddonDownload: z.boolean().optional(),
+        // COMPAT(pluginSwitchRestored): added in v0.2.5, remove gate after 2027-06-07. The host
+        // honours `pluginsEnabled` again, for third-party plugins only. Earlier hosts ignore it.
+        pluginGlobalSwitch: z.boolean().optional(),
+        // COMPAT(pluginConnectedAccounts): added in v0.2.5, remove gate after 2027-06-07. A
+        // plugin reads connected accounts only when the owner allows that plugin.
+        pluginConnectedAccounts: z.boolean().optional(),
         // COMPAT(pluginSourceUpdates): added in v0.8.0; remove gate after 2027-03-16 once daemon floor supports reviewed updates.
         pluginSourceUpdates: z.boolean().optional(),
         // COMPAT(pluginTrustedUpdates): added in v0.2.5; remove gate after 2027-12-06.
@@ -11694,6 +11707,9 @@ export const PluginListItemSchema = z.object({
   // Additive (ADR-0408): the version an official add-on download can update from, reported only
   // for a bundled add-on's shipped copy and for the host's own release installs. Old hosts omit it.
   addonVersion: z.string().max(64).optional(),
+  // Additive: present for a plugin with a server part; whether the owner lets it read
+  // connected accounts. Old hosts omit it.
+  connectedAccounts: z.boolean().optional(),
   path: z.string(),
   enabled: z.boolean(),
   // Additive: the owner lets this plugin apply its reviewed update pin automatically.
@@ -11842,6 +11858,9 @@ export const PluginEnableResponseSchema = pluginActionResponse("plugin.enable.re
 export const PluginDisableResponseSchema = pluginActionResponse("plugin.disable.response");
 export const PluginTrustResponseSchema = pluginActionResponse("plugin.trust.response");
 export const PluginSetRequiredResponseSchema = pluginActionResponse("plugin.set_required.response");
+export const PluginConnectedAccountsSetResponseSchema = pluginActionResponse(
+  "plugin.connected_accounts.set.response",
+);
 export const PluginRemoveResponseSchema = z.object({
   type: z.literal("plugin.remove.response"),
   payload: z.object({ requestId: z.string() }),
@@ -12209,6 +12228,7 @@ type SessionOutboundMessageOptions = [
   typeof PluginDisableResponseSchema,
   typeof PluginTrustResponseSchema,
   typeof PluginSetRequiredResponseSchema,
+  typeof PluginConnectedAccountsSetResponseSchema,
   typeof PluginRemoveResponseSchema,
   typeof PluginRpcInvokeResponseSchema,
   typeof PluginRpcSubscribeResponseSchema,
@@ -12916,6 +12936,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   PluginDisableResponseSchema,
   PluginTrustResponseSchema,
   PluginSetRequiredResponseSchema,
+  PluginConnectedAccountsSetResponseSchema,
   PluginRemoveResponseSchema,
   PluginRpcInvokeResponseSchema,
   PluginRpcSubscribeResponseSchema,

@@ -1142,6 +1142,7 @@ export interface SessionOptions {
       required: boolean,
     ): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     removePlugin(pluginId: string): Promise<void>;
+    setConnectedAccounts: import("./plugins/index.js").PluginService["setConnectedAccounts"];
     subscribe(listener: (pluginId: string) => void): () => void;
     inspectInstalledConfiguration?: import("./plugins/index.js").PluginService["inspectInstalledConfiguration"];
     subscribeSettings?(listener: (pluginId: string, settingsId: string) => void): () => void;
@@ -7982,6 +7983,19 @@ export class Session {
       return this.pluginRuntime.setPluginTrusted(msg.pluginId, msg.trusted).then((plugin) => {
         this.emit({
           type: "plugin.trust.response",
+          payload: { requestId: msg.requestId, plugin },
+        });
+        return undefined;
+      });
+    }
+    if (msg.type === "plugin.connected_accounts.set.request") {
+      if (!this.pluginRuntime) throw new Error("Plugin service is unavailable");
+      // The owner's choice only: a plugin's own session cannot make it.
+      if (parsePluginClientId(this.clientId))
+        throw new Error("Plugins cannot change connected account access");
+      return this.pluginRuntime.setConnectedAccounts(msg.pluginId, msg.allowed).then((plugin) => {
+        this.emit({
+          type: "plugin.connected_accounts.set.response",
           payload: { requestId: msg.requestId, plugin },
         });
         return undefined;

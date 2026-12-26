@@ -686,6 +686,7 @@ test("routes plugin requests and releases its owned catalog subscription on clea
     disablePlugin: async () => ({ ...plugin, enabled: false, status: "disabled" }),
     setPluginRequired: async (_id, required) => ({ ...plugin, required }),
     removePlugin: async () => undefined,
+    setConnectedAccounts: async () => plugin,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => releasePluginSubscription(listener);
@@ -883,6 +884,7 @@ test("leaves out the client bundles a catalog request already holds", async () =
       throw new Error("Unexpected disable");
     },
     removePlugin: async () => undefined,
+    setConnectedAccounts: async () => plugin,
     subscribe: () => () => {},
     catalog: () => [
       { id: "cached", clientBundle: "cached bundle", clientBundleHash: "hash-cached" },
@@ -1826,6 +1828,38 @@ test("a plugin connection with daemon management cannot set orchestration permis
       payload: expect.objectContaining({ requestId: "plugin-permissions" }),
     }),
   );
+});
+
+describe("plugin connected account access", () => {
+  const request = {
+    type: "plugin.connected_accounts.set.request",
+    pluginId: "review",
+    allowed: true,
+  } as const;
+  const plugin = { id: "review", path: "/plugins/review", enabled: true, status: "running" };
+
+  test("is changed by a person and never by a plugin session", async () => {
+    const setConnectedAccounts = vi.fn().mockResolvedValue(plugin);
+    const pluginRuntime = {
+      subscribe: () => () => {},
+      setConnectedAccounts,
+    } as unknown as NonNullable<SessionOptions["pluginRuntime"]>;
+
+    const own = createSessionForTest({ clientId: "plugin:review", pluginRuntime, messages: [] });
+    await own.handleMessage({ ...request, requestId: "self" }).catch(() => undefined);
+    expect(setConnectedAccounts).not.toHaveBeenCalled();
+
+    const messages: SessionOutboundMessage[] = [];
+    const person = createSessionForTest({ pluginRuntime, messages });
+    await person.handleMessage({ ...request, requestId: "owner" });
+    expect(setConnectedAccounts).toHaveBeenCalledWith("review", true);
+    expect(messages).toContainEqual({
+      type: "plugin.connected_accounts.set.response",
+      payload: { requestId: "owner", plugin },
+    });
+    await own.cleanup();
+    await person.cleanup();
+  });
 });
 
 describe("plugin timeline append RPC", () => {
