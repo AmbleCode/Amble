@@ -192,6 +192,7 @@ async function createWorktreeAtRepositoryRoot(
       paseoHome: input.paseoHome,
       worktreesRoot: input.worktreesRoot,
       worktreeDirectory: input.worktreeDirectory,
+      untrusted: Boolean(untrustedSource),
     }));
   if (untrustedSource) {
     await setPaseoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);

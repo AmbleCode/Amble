@@ -1,7 +1,7 @@
 // The Bot look picker. Adapted from OpenBot (MIT, Copyright (c) 2026 CopilotKit,
 // github.com/CopilotKit/OpenBot, upstream revision 1348fc64834d249a711eb61d65c734ff38500386):
 // app/src/skins/skin-picker.tsx (an appearance choice is a named option with a one-line
-// description and one selected state). Redrawn with Amble's controls for a Bot's Orb or Pet.
+// description and one selected state). Redrawn with Amble's controls for a Bot's Ball or Pet.
 import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -16,7 +16,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { LookOrb, PetGallery, isPetChoice, useBotLook } from "@/features/agent-session/bots/pets";
+import {
+  GradientBall,
+  PetGallery,
+  isPetChoice,
+  useBotLook,
+} from "@/features/agent-session/bots/pets";
 import {
   ballChoiceId,
   ballSeedColors,
@@ -30,11 +35,9 @@ const MENU_HEIGHT = 560;
 const MENU_WIDTH = 320;
 const SELECTED = { selected: true };
 const UNSELECTED = { selected: false };
-const STOP_SLOTS = ["first", "second", "third", "fourth"] as const;
-const MIN_STOPS = 2;
-const MAX_STOPS = 4;
+const STOP_SLOTS = ["start", "middle", "end"] as const;
 
-/** The colours the orb currently shows: saved custom stops, else the seeded palette. */
+/** The colours the ball currently shows: saved custom stops, else the seeded palette. */
 function shownBallColors(choice: string | undefined, dotId: string): BallColors {
   const custom = parseBallChoice(choice);
   if (custom) return custom;
@@ -71,7 +74,7 @@ function LookOption({
     >
       <View style={styles.optionPreview}>
         {preview === "ball" ? (
-          <LookOrb colors={ballColors ?? ORB_PALETTES[0]!} size={32} still />
+          <GradientBall colors={ballColors ?? ORB_PALETTES[0]!} size={32} still />
         ) : (
           <PawPrint size={20} color={styles.muted.color} />
         )}
@@ -111,7 +114,7 @@ function PresetTile({
       style={[styles.preset, selected && styles.presetSelected]}
       testID={testID}
     >
-      <LookOrb colors={colors} size={28} still />
+      <GradientBall colors={colors} size={28} still />
     </PressHighlight>
   );
 }
@@ -127,8 +130,7 @@ function BallPanel({
   onChoosePreset,
   onSetEditing,
   onChangeColor,
-  onAddColor,
-  onRemoveColor,
+  onToggleThird,
 }: {
   choice: string | undefined;
   colors: BallColors;
@@ -140,17 +142,17 @@ function BallPanel({
   onChoosePreset(preset: BallColors): void;
   onSetEditing(index: number): void;
   onChangeColor(hex: string): void;
-  onAddColor(): void;
-  onRemoveColor(): void;
+  onToggleThird(): void;
 }) {
   const { t } = useTranslation();
+  const threeColors = colors.length === 3;
   const samePreset = (preset: BallColors) =>
     customColors !== null &&
     customColors.length === preset.length &&
     customColors.every((color, index) => color === preset[index]);
   return (
     <View style={styles.panel} testID="bot-look-ball-panel">
-      <Text style={styles.sectionLabel}>{t("Orb colours")}</Text>
+      <Text style={styles.sectionLabel}>{t("Ball colours")}</Text>
       <View style={styles.presets}>
         <PresetTile
           label={t("Default")}
@@ -187,28 +189,15 @@ function BallPanel({
             />
           </PressHighlight>
         ))}
-        {colors.length < MAX_STOPS ? (
-          <PressHighlight
-            accessibilityRole="button"
-            accessibilityLabel={t("Add a colour")}
-            onPress={onAddColor}
-            style={styles.countButton}
-            testID="bot-look-colour-add"
-          >
-            <Text style={styles.countText}>{t("Add colour")}</Text>
-          </PressHighlight>
-        ) : null}
-        {colors.length > MIN_STOPS ? (
-          <PressHighlight
-            accessibilityRole="button"
-            accessibilityLabel={t("Remove the last colour")}
-            onPress={onRemoveColor}
-            style={styles.removeButton}
-            testID="bot-look-colour-remove"
-          >
-            <Text style={styles.countText}>{t("Remove")}</Text>
-          </PressHighlight>
-        ) : null}
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityLabel={threeColors ? t("Use two colours") : t("Use three colours")}
+          onPress={onToggleThird}
+          style={styles.countButton}
+          testID="bot-look-colour-count"
+        >
+          <Text style={styles.countText}>{threeColors ? t("Use 2") : t("Use 3")}</Text>
+        </PressHighlight>
       </View>
       <ColorPicker
         id={`bot-ball-colour-${activeStop}`}
@@ -225,7 +214,7 @@ function BallPanel({
  * The look and pet picker for one Bot. The Bot's picture sits beside a palette button that opens
  * a compact panel (attached on a wide screen, a bottom sheet on a compact one); choosing saves for
  * this Bot straight away. Two look options, laid out like OpenBot's appearance picker, switch
- * between an orb (default, seeded, a preset or 2-4 custom colours) and the pet gallery.
+ * between a gradient ball (default, seeded, a preset or 2-3 custom colours) and the pet gallery.
  */
 export function BotLookPicker({
   dotId,
@@ -265,17 +254,15 @@ export function BotLookPicker({
     },
     [activeStop, colors, onChange],
   );
-  const addColor = useCallback(() => {
-    if (colors.length >= MAX_STOPS) return;
-    const extra = ballSeedColors(seed)[colors.length % 3] ?? colors[0]!;
-    onChange(ballChoiceId([...colors, extra] as unknown as BallColors));
-    setEditing(colors.length);
+  const toggleThird = useCallback(() => {
+    if (colors.length === 3) {
+      setEditing((current) => Math.min(current, 1));
+      onChange(ballChoiceId([colors[0]!, colors[1]!]));
+      return;
+    }
+    const third = ballSeedColors(seed)[2] ?? colors[1]!;
+    onChange(ballChoiceId([colors[0]!, colors[1]!, third]));
   }, [colors, onChange, seed]);
-  const removeColor = useCallback(() => {
-    if (colors.length <= MIN_STOPS) return;
-    setEditing((current) => Math.min(current, colors.length - 2));
-    onChange(ballChoiceId(colors.slice(0, -1) as unknown as BallColors));
-  }, [colors, onChange]);
 
   return (
     <View style={styles.outer}>
@@ -302,8 +289,8 @@ export function BotLookPicker({
             <View style={styles.body}>
               <View accessibilityRole="radiogroup" style={styles.options}>
                 <LookOption
-                  title={t("Orb")}
-                  description={t("An animated orb with your colours.")}
+                  title={t("Ball")}
+                  description={t("A gradient ball with your colours.")}
                   preview="ball"
                   ballColors={petChosen ? defaultColors : colors}
                   selected={panel === "ball"}
@@ -331,8 +318,7 @@ export function BotLookPicker({
                   onChoosePreset={choosePreset}
                   onSetEditing={setEditing}
                   onChangeColor={changeColor}
-                  onAddColor={addColor}
-                  onRemoveColor={removeColor}
+                  onToggleThird={toggleThird}
                 />
               ) : null}
               {panel === "pet" ? (
@@ -346,7 +332,7 @@ export function BotLookPicker({
       </View>
       {orbLook ? (
         <Text style={styles.note} testID="bot-icon-orb-note">
-          {t("Bots show as orbs on this device.")}
+          {t("Bots show as balls on this device.")}
         </Text>
       ) : null}
     </View>
@@ -427,13 +413,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   swatchActive: { borderColor: theme.colors.accent },
   swatchFill: { width: "100%", height: "100%", borderRadius: 13 },
-  removeButton: {
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[1],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
   countButton: {
     marginLeft: "auto",
     paddingHorizontal: theme.spacing[2],

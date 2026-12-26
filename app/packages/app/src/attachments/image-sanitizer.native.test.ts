@@ -88,3 +88,20 @@ it("downscales an oversized rendition until it fits instead of failing the send"
   expect(native.remove).toHaveBeenCalledWith("file:///too-large.png", { idempotent: true });
   expect(native.remove).toHaveBeenCalledWith("file:///fits.png", { idempotent: true });
 });
+
+it("shrinks a 24 MP photo instead of refusing it", async () => {
+  native.render.mockResolvedValueOnce({
+    width: 6000,
+    height: 4000,
+    saveAsync: native.save,
+    release: native.releaseImage,
+  });
+  const data = btoa(
+    String.fromCharCode(255, 216, 255, 192, 0, 11, 8, 15, 160, 23, 112, 1, 1, 17, 0, 255, 217),
+  );
+  await expect(sanitizeImageForSend({ data, mimeType: "image/jpeg" })).resolves.toEqual({
+    data: "encoded",
+    mimeType: "image/png",
+  });
+  expect(native.resize).toHaveBeenCalledWith({ width: 2000, height: 1333 });
+});

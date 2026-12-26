@@ -112,7 +112,7 @@ async function createPaseoWorktreeWithPriority(
       throw new Error(`Selected project directory is missing from the worktree: ${workspaceCwd}`);
     }
 
-    if (createdWorktree.created) {
+    if (createdWorktree.created && !createdWorktree.untrustedSource) {
       await seedPaseoConfigFile({
         sourceCwd: workspaceCwdPlan.inputCwd,
         targetCwd: workspaceCwd,

@@ -4,7 +4,7 @@ import { useMascotChoice } from "./mascot-choice";
 import { useMascotState } from "./mascot-status";
 import {
   AnimatedPet,
-  LookOrb,
+  GradientBall,
   useBotLookSource,
   type DrawableBotLookId,
 } from "@/features/agent-session/bots/pets";
@@ -26,13 +26,13 @@ export function DotMascot({
   identity: string;
   small?: boolean;
   size?: number;
-  /** An explicit saved choice; otherwise the bot's saved choice, then its default orb. */
+  /** An explicit saved choice; otherwise the bot's saved choice, then its default ball. */
   choice?: string;
   /** Draw with this look instead of the global one (the picker previews the Bot's own look). */
   look?: DrawableBotLookId;
   /** Hold the resting frame: for small icons in long lists. */
   still?: boolean;
-  /** Live voice amplitude (0–1) during a call, forwarded to the orb. */
+  /** Live voice amplitude (0–1) during a call, forwarded to the gradient ball. */
   voiceLevel?: SharedValue<number>;
 }) {
   const saved = useMascotChoice(identity);
@@ -52,7 +52,7 @@ export function DotMascot({
     );
   }
   return (
-    <LookOrb
+    <GradientBall
       colors={source.colors}
       size={style.width}
       seed={source.seed}
