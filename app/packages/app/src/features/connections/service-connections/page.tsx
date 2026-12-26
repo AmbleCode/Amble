@@ -28,6 +28,9 @@ import { ExternalBotsSection } from "@/features/agent-session/bots/external-conn
 import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
 import {
   AppMarkTile,
+  CARD_ACTION_SIZE,
+  ConnectionCardActions,
+  ConnectionToolsSheet,
   ConnectorSheet,
   SignInCard,
   useContinueWithLabel,
@@ -47,7 +50,6 @@ import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { openExternalUrl } from "@/utils/open-external-url";
 import {
   CONNECTION_VIEWS,
   isInstalledConnection,
@@ -76,7 +78,11 @@ import {
   connectedApplicationTokenCopy,
   connectedApplicationVendor,
 } from "./providers";
-import { useServiceConnections, type ServiceConnectionAttempt } from "./use-service-connections";
+import {
+  useServiceConnections,
+  type ServiceConnectionAgentTools,
+  type ServiceConnectionAttempt,
+} from "./use-service-connections";
 
 /** Cards need room for a name, two description lines and a trailing action. */
 const MIN_CARD_WIDTH = 340;
@@ -138,6 +144,15 @@ interface ConnectionCardProps {
   onOpen: (entry: ConnectionEntry) => void;
   /** The suggested row repeats cards; its own prefix keeps every test id unique. */
   testIDPrefix?: string;
+  /** Opens the card's tool list; absent for a card that has nothing to list. */
+  onShowTools?: (entry: ConnectionEntry) => void;
+}
+
+/** The setup guide of the side of an app being shown, or of its other side if it has none. */
+function guideUrlFor(entry: ConnectionEntry, surface: "agent" | "account"): string | null {
+  const account = entry.connection ? connectedApplicationSetupUrl(entry.id) : null;
+  const agent = entry.agentApp?.definition.docsUrl || null;
+  return surface === "account" ? (account ?? agent) : (agent ?? account);
 }
 
 /** The chip an app earns: never "connected" unless its owner reports it. */
@@ -157,6 +172,7 @@ function ConnectionCard({
   width,
   onOpen,
   testIDPrefix = "service-connection",
+  onShowTools,
 }: ConnectionCardProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
@@ -169,13 +185,24 @@ function ConnectionCard({
   const cardStyle = useCallback(
     ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
       styles.card,
-      { width },
       Boolean(hovered || pressed) && styles.cardActive,
     ],
-    [width],
+    [],
   );
+  const frameStyle = useMemo(() => ({ width }), [width]);
   const badge = entryBadge(entry, t);
-  return (
+  const guideUrl = guideUrlFor(entry, initialSurface(entry));
+  const showTools = useMemo(
+    () => (onShowTools ? () => onShowTools(entry) : undefined),
+    [entry, onShowTools],
+  );
+  const actionCount = Number(Boolean(guideUrl)) + Number(Boolean(showTools));
+  const actionSpace = useMemo(
+    () => [styles.actionSpace, { width: actionCount * CARD_ACTION_SIZE - 12 }],
+    [actionCount],
+  );
+  // The corner buttons are the card's sibling, not its child: a press never does both.
+  const card = (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={entry.name}
@@ -199,6 +226,7 @@ function ConnectionCard({
         ) : null}
       </View>
       <View style={styles.cardTrailing}>
+        {actionCount > 0 ? <View style={actionSpace} /> : null}
         {badge ? (
           <StatusBadge label={badge.label} variant={badge.variant} />
         ) : (
@@ -219,6 +247,25 @@ function ConnectionCard({
       </View>
     </Pressable>
   );
+  return (
+    <View style={frameStyle}>
+      {card}
+      <View style={styles.cardCorner}>
+        <ConnectionCardActions
+          name={entry.name}
+          guideUrl={guideUrl}
+          onShowTools={showTools}
+          testIDPrefix={`${testIDPrefix}-${entry.id}`}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** Which cards have a tool list, and how to open it. */
+interface ToolListAccess {
+  has: (entry: ConnectionEntry) => boolean;
+  show: (entry: ConnectionEntry) => void;
 }
 
 function CardGrid({
@@ -226,11 +273,13 @@ function CardGrid({
   onOpen,
   testIDPrefix,
   testID = "service-connections-grid",
+  tools,
 }: {
   entries: readonly ConnectionEntry[];
   onOpen: (entry: ConnectionEntry) => void;
   testIDPrefix?: string;
   testID?: string;
+  tools: ToolListAccess;
 }) {
   const [gridWidth, setGridWidth] = useState(0);
   const measure = useCallback(
@@ -248,6 +297,7 @@ function CardGrid({
           width={cardWidth}
           onOpen={onOpen}
           testIDPrefix={testIDPrefix}
+          onShowTools={tools.has(entry) ? tools.show : undefined}
         />
       ))}
     </View>
@@ -453,6 +503,7 @@ interface AccountSignInCardProps {
   onRemove: () => void;
   onReopen: () => void;
   onConnect: () => void;
+  corner: ReactNode;
 }
 
 function accountSignInError(
@@ -477,6 +528,7 @@ function AccountSignInCard({
   onRemove,
   onReopen,
   onConnect,
+  corner,
 }: AccountSignInCardProps) {
   const { t } = useTranslation();
   const id = connection.providerId;
@@ -535,6 +587,7 @@ function AccountSignInCard({
       }
       secondary={secondary}
       destructive={installed}
+      corner={corner}
     >
       {installed && !waiting ? (
         <Button
@@ -811,73 +864,23 @@ interface ConnectionSheetProps {
   tokenEditorAvailable: boolean;
   canStartOAuthOnThisDevice: boolean;
   signInRoute: SignInRoute;
-  /** Present when this app also has agent tools. */
-  onOpenAgentTools?: () => void;
+  /** The sheet's card corner: its tool list, when it has one, and its setup guide. */
+  help: CardHelp;
 }
 
-function AgentToolsLink({ size, onPress }: { size: "sm" | "md"; onPress?: () => void }) {
-  const { t } = useTranslation();
-  if (!onPress) return null;
-  return (
-    <View style={styles.sheetGuide}>
-      <Button variant="ghost" size={size} onPress={onPress}>
-        {connectorText(t, "openAgentTools")}
-      </Button>
-    </View>
-  );
-}
-
-function SetupGuideButton({
-  connection,
-  size,
-}: {
-  connection: ServiceConnectionSummary;
-  size: "sm" | "md";
-}) {
-  const { t } = useTranslation();
-  const url = connectedApplicationSetupUrl(connection.providerId);
-  const open = useCallback(() => {
-    if (url) void openExternalUrl(url);
-  }, [url]);
-  if (!url) return null;
-  return (
-    <Button
-      variant="ghost"
-      size={size}
-      onPress={open}
-      accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
-        provider: connection.displayName,
-      })}
-    >
-      {t("settings.integrations.connection.setupGuide")}
-    </Button>
-  );
-}
-
-/** Token apps that are not connected show the guide inside their form instead. */
-function SheetGuideRow({
-  connection,
-  size,
-  installed,
-}: {
-  connection: ServiceConnectionSummary;
-  size: "sm" | "md";
-  installed: boolean;
-}) {
-  if (!installed && connection.authKind !== "oauth") return null;
-  return (
-    <View style={styles.sheetGuide}>
-      <SetupGuideButton connection={connection} size={size} />
-    </View>
-  );
+interface CardHelp {
+  guideUrl: string | null;
+  onShowTools?: () => void;
 }
 
 function SheetIdentity({
   connection,
   waiting,
+  corner,
 }: {
   connection: ServiceConnectionSummary;
   waiting: boolean;
+  corner: ReactNode;
 }) {
   const { t } = useTranslation();
   const vendor = connectedApplicationVendor(connection.providerId);
@@ -891,6 +894,7 @@ function SheetIdentity({
         </Text>
         <StatusBadge label={t(badge.labelKey)} variant={badge.variant} />
       </View>
+      <View style={styles.sheetCorner}>{corner}</View>
     </View>
   );
 }
@@ -908,18 +912,35 @@ function AccountSheetHead({
   card,
   errorShownInForm,
   signInAction,
+  help,
   ...props
-}: AccountSignInCardProps & {
+}: Omit<AccountSignInCardProps, "corner"> & {
   card: boolean;
   errorShownInForm: boolean;
   signInAction: ReactNode;
+  help: CardHelp;
 }) {
   const { t } = useTranslation();
-  if (card) return <AccountSignInCard {...props} />;
   const { connection, pending, error } = props;
+  const corner = useMemo(
+    () => (
+      <ConnectionCardActions
+        name={connection.displayName}
+        guideUrl={help.guideUrl}
+        onShowTools={help.onShowTools}
+        testIDPrefix={`service-connection-card-${connection.providerId}`}
+      />
+    ),
+    [connection, help],
+  );
+  if (card) return <AccountSignInCard {...props} corner={corner} />;
   return (
     <>
-      <SheetIdentity connection={connection} waiting={pending?.kind === "waiting"} />
+      <SheetIdentity
+        connection={connection}
+        waiting={pending?.kind === "waiting"}
+        corner={corner}
+      />
       <ConnectionSheetNotes
         connection={connection}
         description={t(connectedApplicationDescriptionKey(connection.providerId), {
@@ -938,7 +959,7 @@ function AccountSheetHead({
 }
 
 function ConnectionSheet({
-  onOpenAgentTools,
+  help,
   connection,
   attempt,
   startingProviderId,
@@ -1114,6 +1135,7 @@ function ConnectionSheet({
           onReopen={handleReopenPress}
           onConnect={handleConnectPress}
           signInAction={signingIn ? footer : null}
+          help={help}
         />
         <OAuthClientSetup
           connection={connection}
@@ -1156,14 +1178,11 @@ function ConnectionSheet({
                 testID={`service-connection-${connection.providerId}-token-input`}
               />
             </Field>
-            <SetupGuideButton connection={connection} size={controlSize} />
           </View>
         ) : null}
         {!installed && connection.authKind === "token" && !canEditToken ? (
           <Text style={styles.sheetNote}>{t("settings.integrations.connection.updateHost")}</Text>
         ) : null}
-        <SheetGuideRow connection={connection} size={controlSize} installed={installed} />
-        <AgentToolsLink size={controlSize} onPress={onOpenAgentTools} />
       </View>
     </AdaptiveModalSheet>
   );
@@ -1273,6 +1292,7 @@ function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsVi
           onView={onView}
           connections={NO_CONNECTIONS}
           agentApps={agentApps}
+          agentTools={NO_AGENT_TOOLS}
         />
       ) : null}
     </View>
@@ -1280,11 +1300,12 @@ function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsVi
 }
 
 const NO_CONNECTIONS: readonly ServiceConnectionSummary[] = [];
+const NO_AGENT_TOOLS: ServiceConnectionAgentTools = {};
 
 interface AccountSheetInput {
   connection: ServiceConnectionSummary;
   onClose: () => void;
-  onOpenAgentTools?: () => void;
+  help: CardHelp;
 }
 
 function DirectoryToolbar({
@@ -1363,12 +1384,14 @@ function AgentSheet({
   onClose,
   onOpenAccount,
   accountOneClick,
+  onShowTools,
 }: {
   row: NonNullable<ConnectionEntry["agentApp"]>;
   agentApps: AgentApps;
   onClose: () => void;
   onOpenAccount?: () => void;
   accountOneClick: boolean;
+  onShowTools: () => void;
 }) {
   const { manage, feedback } = agentApps;
   const handleManage = useCallback(
@@ -1378,7 +1401,7 @@ function AgentSheet({
   return (
     <ConnectorSheet
       row={row}
-      serverId={agentApps.serverId}
+      onShowTools={onShowTools}
       computerName={agentApps.computerName}
       oauthOptions={agentApps.oauthOptions}
       active={agentApps.active}
@@ -1397,9 +1420,11 @@ function AgentSheet({
 function PopularRow({
   entries,
   onOpen,
+  tools,
 }: {
   entries: readonly ConnectionEntry[];
   onOpen: (entry: ConnectionEntry) => void;
+  tools: ToolListAccess;
 }) {
   const { t } = useTranslation();
   if (entries.length === 0) return null;
@@ -1410,6 +1435,7 @@ function PopularRow({
         onOpen={onOpen}
         testIDPrefix="service-connection-popular"
         testID="service-connections-popular-grid"
+        tools={tools}
       />
     </SettingsSection>
   );
@@ -1420,7 +1446,9 @@ function DirectoryGroups({
   emptyText,
   collapsible,
   onOpen,
+  tools,
 }: {
+  tools: ToolListAccess;
   groups: readonly ConnectionEntryGroup[];
   /** Shown instead of the groups when the view has nothing at all to list. */
   emptyText: string | null;
@@ -1439,7 +1467,13 @@ function DirectoryGroups({
     );
   }
   return groups.map((group) => (
-    <DirectoryGroup key={group.key} group={group} collapsible={collapsible} onOpen={onOpen} />
+    <DirectoryGroup
+      key={group.key}
+      group={group}
+      collapsible={collapsible}
+      onOpen={onOpen}
+      tools={tools}
+    />
   ));
 }
 
@@ -1447,7 +1481,9 @@ function DirectoryGroup({
   group,
   collapsible,
   onOpen,
+  tools,
 }: {
+  tools: ToolListAccess;
   group: ConnectionEntryGroup;
   collapsible: boolean;
   onOpen: (entry: ConnectionEntry) => void;
@@ -1465,7 +1501,7 @@ function DirectoryGroup({
       title={group.category ? t(`serviceConnections.categories.${group.category}`) : group.title}
       testID={`service-connections-group-${group.key}`}
     >
-      <CardGrid entries={shown} onOpen={onOpen} />
+      <CardGrid entries={shown} onOpen={onOpen} tools={tools} />
       {shown.length < group.entries.length ? (
         <View style={styles.sheetGuide}>
           <Button
@@ -1488,15 +1524,15 @@ function SelectedSheet({
   surface,
   agentApps,
   onClose,
-  onShowAgent,
   onShowAccount,
   renderAccountSheet,
+  onShowTools,
 }: {
+  onShowTools?: () => void;
   entry: ConnectionEntry;
   surface: "agent" | "account";
   agentApps: AgentApps;
   onClose: () => void;
-  onShowAgent: () => void;
   onShowAccount: () => void;
   renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
 }) {
@@ -1510,6 +1546,7 @@ function SelectedSheet({
         onClose={onClose}
         onOpenAccount={connection && renderAccountSheet ? onShowAccount : undefined}
         accountOneClick={connection !== null && serviceSignInIsOneClick(connection)}
+        onShowTools={onShowTools ?? noop}
       />
     ) : null;
   }
@@ -1517,8 +1554,71 @@ function SelectedSheet({
   return renderAccountSheet?.({
     connection,
     onClose,
-    onOpenAgentTools: agentApp ? onShowAgent : undefined,
+    help: { guideUrl: guideUrlFor(entry, "account"), onShowTools },
   });
+}
+
+function noop() {}
+
+/** The tool list opened from a card's "i" button, over the list or over that app's sheet. */
+function useToolList({
+  entries,
+  agentTools,
+}: {
+  entries: readonly ConnectionEntry[];
+  agentTools: ServiceConnectionAgentTools;
+}) {
+  const [id, setId] = useState<string | null>(null);
+  const has = useCallback(
+    (entry: ConnectionEntry) =>
+      entry.agentApp !== null ||
+      (entry.connection !== null && (agentTools[entry.id]?.length ?? 0) > 0),
+    [agentTools],
+  );
+  const show = useCallback((entry: ConnectionEntry) => setId(entry.id), []);
+  const close = useCallback(() => setId(null), []);
+  const access = useMemo(() => ({ has, show }), [has, show]);
+  const entry = entries.find((candidate) => candidate.id === id) ?? null;
+  return { access, entry, close };
+}
+
+/** Draws the tool list over whatever is showing, with the way on to the app's own sheet. */
+function ToolListSheet({
+  entry,
+  agentTools,
+  agentApps,
+  openSheet,
+  onOpenAgentApp,
+  onClose,
+}: {
+  entry: ConnectionEntry | null;
+  agentTools: ServiceConnectionAgentTools;
+  agentApps: AgentApps;
+  openSheet: { id: string; surface: "agent" | "account" } | null;
+  onOpenAgentApp: (id: string) => void;
+  onClose: () => void;
+}) {
+  const openAgentApp = useCallback(() => {
+    if (!entry) return;
+    onOpenAgentApp(entry.id);
+    onClose();
+  }, [entry, onClose, onOpenAgentApp]);
+  if (!entry) return null;
+  const { connection, agentApp } = entry;
+  const underneath = openSheet?.id === entry.id && openSheet.surface === "agent";
+  return (
+    <ConnectionToolsSheet
+      id={entry.id}
+      name={entry.name}
+      accountTools={connection ? (agentTools[entry.id] ?? []) : []}
+      accountInstalled={Boolean(connection && isInstalledConnection(connection))}
+      agentApp={agentApp}
+      serverId={agentApps.serverId}
+      computerName={agentApps.computerName}
+      onOpenAgentApp={agentApp && !underneath ? openAgentApp : undefined}
+      onClose={onClose}
+    />
+  );
 }
 
 /** Which app's sheet is open, and on which of its two surfaces. */
@@ -1530,10 +1630,7 @@ function useSheetSelection() {
     setSelection({ id: entry.id, surface: initialSurface(entry) });
   }, []);
   const close = useCallback(() => setSelection(null), []);
-  const showAgent = useCallback(
-    () => setSelection((current) => (current ? { ...current, surface: "agent" } : current)),
-    [],
-  );
+  const showAgent = useCallback((id: string) => setSelection({ id, surface: "agent" }), []);
   const showAccount = useCallback(
     () => setSelection((current) => (current ? { ...current, surface: "account" } : current)),
     [],
@@ -1567,7 +1664,10 @@ function AppDirectory({
   others,
   accountChecking = false,
   accountUnchecked = false,
+  agentTools,
 }: {
+  /** What each account connection gives agents, by providerId. */
+  agentTools: ServiceConnectionAgentTools;
   connections: readonly ServiceConnectionSummary[];
   agentApps: AgentApps;
   renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
@@ -1604,6 +1704,12 @@ function AppDirectory({
   );
   const popular = useMemo(() => popularEntries(entries), [entries]);
   const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
+  const toolList = useToolList({ entries, agentTools });
+  const { show: showTools } = toolList.access;
+  const showSelectedTools = useMemo(
+    () => (selected && toolList.access.has(selected) ? () => showTools(selected) : undefined),
+    [selected, showTools, toolList.access],
+  );
 
   const emptyKey = emptyListKey({
     listed: groups.length + shownItems.length,
@@ -1636,7 +1742,7 @@ function AppDirectory({
       ) : null}
 
       {view === "all" && !query.trim() && installedCount === 0 ? (
-        <PopularRow entries={popular} onOpen={open} />
+        <PopularRow entries={popular} onOpen={open} tools={toolList.access} />
       ) : null}
 
       <DirectoryGroups
@@ -1644,6 +1750,7 @@ function AppDirectory({
         emptyText={emptyKey ? t(emptyKey) : null}
         collapsible={view === "all" && !query.trim()}
         onOpen={open}
+        tools={toolList.access}
       />
 
       <ConnectedList items={shownItems} onManage={manage} />
@@ -1654,11 +1761,20 @@ function AppDirectory({
           surface={selection.surface}
           agentApps={agentApps}
           onClose={close}
-          onShowAgent={showAgent}
           onShowAccount={showAccount}
           renderAccountSheet={renderAccountSheet}
+          onShowTools={showSelectedTools}
         />
       ) : null}
+
+      <ToolListSheet
+        entry={toolList.entry}
+        agentTools={agentTools}
+        agentApps={agentApps}
+        openSheet={selection}
+        onOpenAgentApp={showAgent}
+        onClose={toolList.close}
+      />
     </>
   );
 }
@@ -1669,6 +1785,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
   const controlSize = isCompact ? "md" : "sm";
   const {
     connections,
+    agentTools,
     isLoading,
     isError,
     isConnected,
@@ -1752,7 +1869,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
 
   // Called as a function so the sheet keeps its identity while this page re-renders.
   const renderAccountSheet = useCallback(
-    ({ connection, onClose, onOpenAgentTools }: AccountSheetInput) => (
+    ({ connection, onClose, help }: AccountSheetInput) => (
       <ConnectionSheet
         key={connection.providerId}
         connection={connection}
@@ -1768,7 +1885,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
         tokenEditorAvailable={tokenConnections.supported}
         canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
         signInRoute={signInRoute}
-        onOpenAgentTools={onOpenAgentTools}
+        help={help}
       />
     ),
     [
@@ -1855,6 +1972,7 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
         agentApps={agentApps}
         renderAccountSheet={renderAccountSheet}
         others={others}
+        agentTools={agentTools}
         accountChecking={supported && isLoading}
         accountUnchecked={supported && (isError || !isConnected)}
       />
@@ -1908,6 +2026,7 @@ const styles = StyleSheet.create((theme) => ({
   hidden: { display: "none" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GRID_GAP },
   card: {
+    flexGrow: 1,
     flexDirection: "row",
     alignItems: "flex-start",
     gap: theme.spacing[3],
@@ -1918,6 +2037,9 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface1,
   },
   cardActive: { backgroundColor: theme.colors.surface2 },
+  // Clear of the corner buttons, which sit over the card's top right.
+  actionSpace: { height: 32 },
+  cardCorner: { position: "absolute", top: theme.spacing[1], right: theme.spacing[1] },
   cardBody: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
   cardName: {
     color: theme.colors.foreground,
@@ -1936,7 +2058,7 @@ const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.fontFamily.ui,
     fontSize: theme.fontSize.sm,
   },
-  cardTrailing: { alignItems: "center", justifyContent: "flex-start" },
+  cardTrailing: { alignItems: "flex-end", justifyContent: "flex-start" },
   addAffordance: {
     minWidth: 32,
     height: 32,
@@ -1960,6 +2082,7 @@ const styles = StyleSheet.create((theme) => ({
   sheetBody: { gap: theme.spacing[3] },
   sheetIdentity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   sheetIdentityText: { gap: theme.spacing[2], alignItems: "flex-start" },
+  sheetCorner: { marginLeft: "auto", alignSelf: "flex-start" },
   sheetVendor: {
     color: theme.colors.foregroundMuted,
     fontFamily: theme.fontFamily.ui,

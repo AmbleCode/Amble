@@ -49,6 +49,8 @@ export type ServiceConnectionAttempt =
 
 interface UseServiceConnectionsResult {
   connections: ServiceConnectionSummary[] | null;
+  /** What each connection gives agents, by providerId; empty on a host that does not say. */
+  agentTools: ServiceConnectionAgentTools;
   isLoading: boolean;
   isError: boolean;
   isConnected: boolean;
@@ -75,6 +77,9 @@ interface UseServiceConnectionsResult {
   disconnect: (connection: ServiceConnectionSummary) => Promise<void>;
   refresh: () => Promise<void>;
 }
+
+export type ServiceConnectionAgentTools = Readonly<Record<string, ServiceConnectionAgentTool[]>>;
+const NO_AGENT_TOOLS: ServiceConnectionAgentTools = {};
 
 const OAUTH_POLL_INTERVAL_MS = 3000;
 const OAUTH_FIRST_POLL_DELAY_MS = 1200;
@@ -116,7 +121,7 @@ export function useServiceConnections(serverId: string | null): UseServiceConnec
         throw new Error(t("workspace.terminal.hostDisconnected"));
       }
       const result = await client.listServiceConnections();
-      return result.connections;
+      return { connections: result.connections, agentTools: result.agentTools ?? NO_AGENT_TOOLS };
     },
   });
 
@@ -296,7 +301,8 @@ export function useServiceConnections(serverId: string | null): UseServiceConnec
   }, [query]);
 
   return {
-    connections: query.data ?? null,
+    connections: query.data?.connections ?? null,
+    agentTools: query.data?.agentTools ?? NO_AGENT_TOOLS,
     isLoading: query.isLoading,
     isError: query.isError,
     isConnected,

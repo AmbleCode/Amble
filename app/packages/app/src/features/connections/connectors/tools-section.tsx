@@ -42,7 +42,7 @@ export function ConnectorTools({
   return (
     <View style={styles.block} testID={`connector-tools-${definition.id}`}>
       <Text style={styles.heading} accessibilityRole="header">
-        {tx(t, "toolsHeading")}
+        {tx(t, "appToolsHeading", { name })}
       </Text>
       <Text style={styles.muted}>{tx(t, "toolsListOnly", { name })}</Text>
       {state.kind === "offline" ? (
@@ -98,17 +98,14 @@ export function ConnectorTools({
   );
 }
 
-function ToolRow({ tool }: { tool: ConnectorToolSummary }) {
+/** One tool: a readable name, its real name when that differs, and its own description. */
+export function ToolRow({ tool }: { tool: ConnectorToolSummary }) {
   const label = tool.title ?? readableToolName(tool.name);
   return (
     <View style={styles.tool} testID={`connector-tool-${tool.name}`}>
       <Text style={styles.toolName}>{label}</Text>
       {label !== tool.name ? <Text style={styles.toolId}>{tool.name}</Text> : null}
-      {tool.description ? (
-        <Text style={styles.muted} numberOfLines={3}>
-          {tool.description}
-        </Text>
-      ) : null}
+      {tool.description ? <Text style={styles.muted}>{tool.description}</Text> : null}
     </View>
   );
 }

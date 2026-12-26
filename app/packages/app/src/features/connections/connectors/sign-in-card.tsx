@@ -39,6 +39,7 @@ export function SignInCard({
   primary,
   secondary,
   destructive = false,
+  corner,
   children,
 }: {
   id: string;
@@ -57,6 +58,8 @@ export function SignInCard({
   secondary?: SignInCardAction | null;
   /** The secondary action removes access. */
   destructive?: boolean;
+  /** The buttons of the card's top corner, above the badge. */
+  corner?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -67,7 +70,10 @@ export function SignInCard({
           <Text style={styles.name}>{name}</Text>
           {caption ? <Text style={styles.muted}>{caption}</Text> : null}
         </View>
-        <StatusBadge label={badge.label} variant={badge.variant} />
+        <View style={styles.cornerColumn}>
+          {corner ? <View style={styles.corner}>{corner}</View> : null}
+          <StatusBadge label={badge.label} variant={badge.variant} />
+        </View>
       </View>
       {account ? (
         <Text selectable style={styles.account}>
@@ -137,6 +143,9 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface1,
   },
   identity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  cornerColumn: { alignItems: "flex-end", gap: theme.spacing[1] },
+  // Pulls the buttons into the card's padding, so they sit in its corner.
+  corner: { marginTop: -theme.spacing[3], marginRight: -theme.spacing[3] },
   identityText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
   name: {
     color: theme.colors.foreground,

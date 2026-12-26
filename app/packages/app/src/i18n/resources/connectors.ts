@@ -52,7 +52,6 @@ export const connectorsResources = {
     openAccount: "Account and shared links",
     openAgentTools: "Agent tools",
     showAll: "Show all {{count}}",
-    docs: "Vendor setup guide",
     appCommandTag: "App",
     appCommandHint: "<what to do>",
     appCommandReady: "Use {{name}} in this chat",
@@ -62,7 +61,6 @@ export const connectorsResources = {
       "This chat started before {{name}} was connected. Reload the agent from its tab menu, then send again. Your message is kept. ({{code}})",
     appCommandNotRunningError:
       "This chat isn't running, so Amble can't tell whether it has {{name}}. Send any message to start it, then use /{{command}} again. Your message is kept. ({{code}})",
-    toolsHeading: "Tools",
     toolsListOnly:
       "What {{name}}'s server offers agents. This list runs nothing and changes no approvals.",
     toolsSearch: "Search tools",
@@ -147,6 +145,20 @@ export const connectorsResources = {
     callbackPortInvalid: "Use a whole number from 1024 to 65535.",
     keptClient: "Using the client {{clientId}} you entered before.",
     useDifferentClient: "Use a different client",
+    toolsTitle: "{{name}} agent tools",
+    toolsButton: "Agent tools for {{name}}",
+    appToolsHeading: "From {{name}}'s server",
+    accountToolsHeading: "With your account",
+    accountToolsNote:
+      "These read from your connected account. They can't send, change or delete anything.",
+    linkToolsHeading: "Shared links",
+    botToolsHeading: "For Bots",
+    botToolsNote:
+      "Only Bots can use these, after you turn the connection on for them. Each use waits for your approval.",
+    toolsAfterConnect: "Agents can use these once {{name}} is connected.",
+    appToolsConnectFirst: "Connect its app tools to see what {{name}}'s server offers.",
+    setUpAppTools: "Set up app tools",
+    manageAppTools: "Manage app tools",
     errors_MCP_OAUTH_PORT_BUSY:
       "That return port is already in use. Close what is using it, or choose another port and update the address with the vendor.",
     errors_MCP_OAUTH_PORT_INVALID: "The return port must be a whole number from 1024 to 65535.",
@@ -201,7 +213,6 @@ export const connectorsResources = {
     openAccount: "Cuenta y enlaces compartidos",
     openAgentTools: "Herramientas para agentes",
     showAll: "Mostrar las {{count}}",
-    docs: "Guía de configuración del proveedor",
     appCommandTag: "App",
     appCommandHint: "<qué hacer>",
     appCommandReady: "Usar {{name}} en este chat",
@@ -211,7 +222,6 @@ export const connectorsResources = {
       "Este chat empezó antes de conectar {{name}}. Recarga el agente desde el menú de su pestaña y vuelve a enviar. Tu mensaje se conserva. ({{code}})",
     appCommandNotRunningError:
       "Este chat no está en marcha, así que Amble no puede saber si tiene {{name}}. Envía cualquier mensaje para iniciarlo y vuelve a usar /{{command}}. Tu mensaje se conserva. ({{code}})",
-    toolsHeading: "Herramientas",
     toolsListOnly:
       "Lo que el servidor de {{name}} ofrece a los agentes. Esta lista no ejecuta nada ni cambia aprobaciones.",
     toolsSearch: "Buscar herramientas",
@@ -299,6 +309,20 @@ export const connectorsResources = {
     callbackPortInvalid: "Usa un número entero entre 1024 y 65535.",
     keptClient: "Se usa el cliente {{clientId}} que introdujiste antes.",
     useDifferentClient: "Usar otro cliente",
+    toolsTitle: "Herramientas de agente de {{name}}",
+    toolsButton: "Herramientas de agente para {{name}}",
+    appToolsHeading: "Del servidor de {{name}}",
+    accountToolsHeading: "Con tu cuenta",
+    accountToolsNote: "Leen de tu cuenta conectada. No pueden enviar, cambiar ni borrar nada.",
+    linkToolsHeading: "Enlaces compartidos",
+    botToolsHeading: "Para Bots",
+    botToolsNote:
+      "Solo los Bots pueden usarlas, después de que actives la conexión para ellos. Cada uso espera tu aprobación.",
+    toolsAfterConnect: "Los agentes podrán usarlas cuando {{name}} esté conectado.",
+    appToolsConnectFirst:
+      "Conecta sus herramientas de app para ver lo que ofrece el servidor de {{name}}.",
+    setUpAppTools: "Configurar herramientas de app",
+    manageAppTools: "Gestionar herramientas de app",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ese puerto de retorno ya está en uso. Cierra lo que lo usa, o elige otro puerto y actualiza la dirección con el proveedor.",
     errors_MCP_OAUTH_PORT_INVALID:
@@ -355,7 +379,6 @@ export const connectorsResources = {
     openAccount: "Compte et liens partagés",
     openAgentTools: "Outils des agents",
     showAll: "Tout afficher ({{count}})",
-    docs: "Guide de configuration du fournisseur",
     appCommandTag: "App",
     appCommandHint: "<que faire>",
     appCommandReady: "Utiliser {{name}} dans cette discussion",
@@ -365,7 +388,6 @@ export const connectorsResources = {
       "Cette discussion a commencé avant la connexion de {{name}}. Rechargez l'agent depuis le menu de son onglet, puis renvoyez. Votre message est conservé. ({{code}})",
     appCommandNotRunningError:
       "Cette discussion n'est pas en cours, donc Amble ne peut pas savoir si elle a {{name}}. Envoyez un message pour la démarrer, puis utilisez à nouveau /{{command}}. Votre message est conservé. ({{code}})",
-    toolsHeading: "Outils",
     toolsListOnly:
       "Ce que le serveur de {{name}} propose aux agents. Cette liste n'exécute rien et ne modifie aucune approbation.",
     toolsSearch: "Rechercher des outils",
@@ -454,6 +476,21 @@ export const connectorsResources = {
     callbackPortInvalid: "Saisissez un nombre entier entre 1024 et 65535.",
     keptClient: "Le client {{clientId}} saisi précédemment est utilisé.",
     useDifferentClient: "Utiliser un autre client",
+    toolsTitle: "Outils d’agent de {{name}}",
+    toolsButton: "Outils d’agent pour {{name}}",
+    appToolsHeading: "Du serveur de {{name}}",
+    accountToolsHeading: "Avec votre compte",
+    accountToolsNote:
+      "Ils lisent dans votre compte connecté. Ils ne peuvent rien envoyer, modifier ni supprimer.",
+    linkToolsHeading: "Liens partagés",
+    botToolsHeading: "Pour les Bots",
+    botToolsNote:
+      "Seuls les Bots peuvent les utiliser, une fois la connexion activée pour eux. Chaque utilisation attend votre accord.",
+    toolsAfterConnect: "Les agents pourront les utiliser une fois {{name}} connecté.",
+    appToolsConnectFirst:
+      "Connectez ses outils d’application pour voir ce que propose le serveur de {{name}}.",
+    setUpAppTools: "Configurer les outils d’application",
+    manageAppTools: "Gérer les outils d’application",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ce port de retour est déjà utilisé. Fermez ce qui l'utilise, ou choisissez un autre port et mettez à jour l'adresse auprès de l'éditeur.",
     errors_MCP_OAUTH_PORT_INVALID:
@@ -508,7 +545,6 @@ export const connectorsResources = {
     openAccount: "Conta e links compartilhados",
     openAgentTools: "Ferramentas dos agentes",
     showAll: "Mostrar todos ({{count}})",
-    docs: "Guia de configuração do fornecedor",
     appCommandTag: "App",
     appCommandHint: "<o que fazer>",
     appCommandReady: "Usar {{name}} neste chat",
@@ -518,7 +554,6 @@ export const connectorsResources = {
       "Este chat começou antes de {{name}} ser conectado. Recarregue o agente pelo menu da aba dele e envie de novo. Sua mensagem foi mantida. ({{code}})",
     appCommandNotRunningError:
       "Este chat não está em execução, então o Amble não consegue saber se ele tem {{name}}. Envie qualquer mensagem para iniciá-lo e use /{{command}} de novo. Sua mensagem foi mantida. ({{code}})",
-    toolsHeading: "Ferramentas",
     toolsListOnly:
       "O que o servidor de {{name}} oferece aos agentes. Esta lista não executa nada nem muda aprovações.",
     toolsSearch: "Buscar ferramentas",
@@ -604,6 +639,21 @@ export const connectorsResources = {
     callbackPortInvalid: "Use um número inteiro de 1024 a 65535.",
     keptClient: "Usando o cliente {{clientId}} que você informou antes.",
     useDifferentClient: "Usar outro cliente",
+    toolsTitle: "Ferramentas de agente de {{name}}",
+    toolsButton: "Ferramentas de agente para {{name}}",
+    appToolsHeading: "Do servidor de {{name}}",
+    accountToolsHeading: "Com sua conta",
+    accountToolsNote:
+      "Elas leem da sua conta conectada. Não podem enviar, alterar nem excluir nada.",
+    linkToolsHeading: "Links compartilhados",
+    botToolsHeading: "Para Bots",
+    botToolsNote:
+      "Só os Bots podem usá-las, depois que você ativar a conexão para eles. Cada uso aguarda sua aprovação.",
+    toolsAfterConnect: "Os agentes poderão usá-las quando {{name}} estiver conectado.",
+    appToolsConnectFirst:
+      "Conecte as ferramentas do app para ver o que o servidor de {{name}} oferece.",
+    setUpAppTools: "Configurar ferramentas do app",
+    manageAppTools: "Gerenciar ferramentas do app",
     errors_MCP_OAUTH_PORT_BUSY:
       "Essa porta de retorno já está em uso. Feche o que a está usando, ou escolha outra porta e atualize o endereço com o fornecedor.",
     errors_MCP_OAUTH_PORT_INVALID:
@@ -660,7 +710,6 @@ export const connectorsResources = {
     openAccount: "Аккаунт и общие ссылки",
     openAgentTools: "Инструменты агентов",
     showAll: "Показать все ({{count}})",
-    docs: "Руководство поставщика",
     appCommandTag: "Приложение",
     appCommandHint: "<что сделать>",
     appCommandReady: "Использовать {{name}} в этом чате",
@@ -670,7 +719,6 @@ export const connectorsResources = {
       "Этот чат начался до подключения {{name}}. Перезагрузите агента через меню его вкладки и отправьте снова. Сообщение сохранено. ({{code}})",
     appCommandNotRunningError:
       "Этот чат не запущен, поэтому Amble не может определить, есть ли у него {{name}}. Отправьте любое сообщение, чтобы запустить его, и снова используйте /{{command}}. Сообщение сохранено. ({{code}})",
-    toolsHeading: "Инструменты",
     toolsListOnly:
       "Что сервер {{name}} предлагает агентам. Этот список ничего не запускает и не меняет разрешения.",
     toolsSearch: "Поиск инструментов",
@@ -757,6 +805,21 @@ export const connectorsResources = {
     callbackPortInvalid: "Введите целое число от 1024 до 65535.",
     keptClient: "Используется клиент {{clientId}}, который вы ввели ранее.",
     useDifferentClient: "Другой клиент",
+    toolsTitle: "Инструменты агентов: {{name}}",
+    toolsButton: "Инструменты агентов для {{name}}",
+    appToolsHeading: "С сервера {{name}}",
+    accountToolsHeading: "Через ваш аккаунт",
+    accountToolsNote:
+      "Читают данные подключённого аккаунта. Они не могут ничего отправить, изменить или удалить.",
+    linkToolsHeading: "Присланные ссылки",
+    botToolsHeading: "Для Ботов",
+    botToolsNote:
+      "Использовать их могут только Боты, когда вы включите для них это подключение. Каждый вызов ждёт вашего одобрения.",
+    toolsAfterConnect: "Агенты смогут использовать их после подключения {{name}}.",
+    appToolsConnectFirst:
+      "Подключите инструменты приложения, чтобы увидеть, что предлагает сервер {{name}}.",
+    setUpAppTools: "Настроить инструменты приложения",
+    manageAppTools: "Управлять инструментами приложения",
     errors_MCP_OAUTH_PORT_BUSY:
       "Этот порт возврата уже занят. Закройте то, что его использует, или выберите другой порт и обновите адрес у поставщика.",
     errors_MCP_OAUTH_PORT_INVALID: "Порт возврата должен быть целым числом от 1024 до 65535.",
@@ -811,7 +874,6 @@ export const connectorsResources = {
     openAccount: "Обліковий запис і спільні посилання",
     openAgentTools: "Інструменти агентів",
     showAll: "Показати всі ({{count}})",
-    docs: "Посібник постачальника",
     appCommandTag: "Застосунок",
     appCommandHint: "<що зробити>",
     appCommandReady: "Використати {{name}} у цьому чаті",
@@ -821,7 +883,6 @@ export const connectorsResources = {
       "Цей чат почався до підключення {{name}}. Перезавантажте агента через меню його вкладки й надішліть знову. Повідомлення збережено. ({{code}})",
     appCommandNotRunningError:
       "Цей чат не запущено, тому Amble не може визначити, чи має він {{name}}. Надішліть будь-яке повідомлення, щоб запустити його, і знову використайте /{{command}}. Повідомлення збережено. ({{code}})",
-    toolsHeading: "Інструменти",
     toolsListOnly:
       "Що сервер {{name}} пропонує агентам. Цей список нічого не запускає й не змінює дозволів.",
     toolsSearch: "Пошук інструментів",
@@ -908,6 +969,21 @@ export const connectorsResources = {
     callbackPortInvalid: "Введіть ціле число від 1024 до 65535.",
     keptClient: "Використовується клієнт {{clientId}}, який ви ввели раніше.",
     useDifferentClient: "Інший клієнт",
+    toolsTitle: "Інструменти агентів: {{name}}",
+    toolsButton: "Інструменти агентів для {{name}}",
+    appToolsHeading: "Із сервера {{name}}",
+    accountToolsHeading: "Через ваш обліковий запис",
+    accountToolsNote:
+      "Читають дані підключеного облікового запису. Вони не можуть нічого надіслати, змінити чи видалити.",
+    linkToolsHeading: "Надіслані посилання",
+    botToolsHeading: "Для Ботів",
+    botToolsNote:
+      "Користуватися ними можуть лише Боти, коли ви ввімкнете для них це підключення. Кожне використання чекає на ваше схвалення.",
+    toolsAfterConnect: "Агенти зможуть користуватися ними після підключення {{name}}.",
+    appToolsConnectFirst:
+      "Підключіть інструменти застосунку, щоб побачити, що пропонує сервер {{name}}.",
+    setUpAppTools: "Налаштувати інструменти застосунку",
+    manageAppTools: "Керувати інструментами застосунку",
     errors_MCP_OAUTH_PORT_BUSY:
       "Цей порт повернення вже зайнятий. Закрийте те, що його використовує, або виберіть інший порт і оновіть адресу в постачальника.",
     errors_MCP_OAUTH_PORT_INVALID: "Порт повернення має бути цілим числом від 1024 до 65535.",
@@ -959,7 +1035,6 @@ export const connectorsResources = {
     openAccount: "الحساب والروابط المشتركة",
     openAgentTools: "أدوات الوكلاء",
     showAll: "عرض الكل ({{count}})",
-    docs: "دليل إعداد المزوّد",
     appCommandTag: "تطبيق",
     appCommandHint: "<ما المطلوب>",
     appCommandReady: "استخدام {{name}} في هذه المحادثة",
@@ -969,7 +1044,6 @@ export const connectorsResources = {
       "بدأت هذه المحادثة قبل ربط {{name}}. أعد تحميل الوكيل من قائمة علامة التبويب الخاصة به، ثم أرسل مرة أخرى. تم الاحتفاظ برسالتك. ({{code}})",
     appCommandNotRunningError:
       "هذه المحادثة لا تعمل، لذا لا يستطيع Amble معرفة ما إذا كانت تملك {{name}}. أرسل أي رسالة لبدئها، ثم استخدم /{{command}} مرة أخرى. تم الاحتفاظ برسالتك. ({{code}})",
-    toolsHeading: "الأدوات",
     toolsListOnly: "ما يقدّمه خادم {{name}} للوكلاء. لا تشغّل هذه القائمة أي شيء ولا تغيّر أي موافقات.",
     toolsSearch: "البحث في الأدوات",
     toolsSearchClear: "مسح البحث في الأدوات",
@@ -1052,6 +1126,18 @@ export const connectorsResources = {
     callbackPortInvalid: "استخدم عددًا صحيحًا من 1024 إلى 65535.",
     keptClient: "يُستخدم العميل {{clientId}} الذي أدخلته من قبل.",
     useDifferentClient: "استخدام عميل آخر",
+    toolsTitle: "أدوات الوكلاء في {{name}}",
+    toolsButton: "أدوات الوكلاء لتطبيق {{name}}",
+    appToolsHeading: "من خادم {{name}}",
+    accountToolsHeading: "عبر حسابك",
+    accountToolsNote: "تقرأ من حسابك المتصل، ولا يمكنها إرسال أي شيء أو تغييره أو حذفه.",
+    linkToolsHeading: "الروابط المشاركة",
+    botToolsHeading: "للـ Bots",
+    botToolsNote: "لا يستخدمها إلا الـ Bots بعد تفعيل الاتصال لهم، وكل استخدام ينتظر موافقتك.",
+    toolsAfterConnect: "يمكن للوكلاء استخدامها بعد ربط {{name}}.",
+    appToolsConnectFirst: "اربط أدوات التطبيق لترى ما يقدمه خادم {{name}}.",
+    setUpAppTools: "إعداد أدوات التطبيق",
+    manageAppTools: "إدارة أدوات التطبيق",
     errors_MCP_OAUTH_PORT_BUSY:
       "منفذ العودة هذا مستخدم بالفعل. أغلق ما يستخدمه، أو اختر منفذًا آخر وحدّث العنوان لدى المورّد.",
     errors_MCP_OAUTH_PORT_INVALID: "يجب أن يكون منفذ العودة عددًا صحيحًا من 1024 إلى 65535.",
@@ -1105,7 +1191,6 @@ export const connectorsResources = {
     openAccount: "アカウントと共有リンク",
     openAgentTools: "エージェント用ツール",
     showAll: "すべて表示（{{count}}）",
-    docs: "提供元の設定ガイド",
     appCommandTag: "アプリ",
     appCommandHint: "<やりたいこと>",
     appCommandReady: "このチャットで{{name}}を使う",
@@ -1115,7 +1200,6 @@ export const connectorsResources = {
       "このチャットは{{name}}を接続する前に始まりました。タブのメニューからエージェントを再読み込みしてから、もう一度送信してください。メッセージは残っています。({{code}})",
     appCommandNotRunningError:
       "このチャットは実行中ではないため、Amble は{{name}}を使えるか判断できません。何かメッセージを送って開始してから、もう一度 /{{command}} を使ってください。メッセージは残っています。({{code}})",
-    toolsHeading: "ツール",
     toolsListOnly:
       "{{name}}のサーバーがエージェントに提供するもの。この一覧は何も実行せず、承認も変更しません。",
     toolsSearch: "ツールを検索",
@@ -1204,6 +1288,20 @@ export const connectorsResources = {
     callbackPortInvalid: "1024 から 65535 までの整数を入力してください。",
     keptClient: "以前に入力したクライアント {{clientId}} を使用します。",
     useDifferentClient: "別のクライアントを使う",
+    toolsTitle: "{{name}} のエージェントツール",
+    toolsButton: "{{name}} のエージェントツール",
+    appToolsHeading: "{{name}} のサーバーから",
+    accountToolsHeading: "アカウントを使用",
+    accountToolsNote: "接続したアカウントから読み取ります。送信、変更、削除はできません。",
+    linkToolsHeading: "共有リンク",
+    botToolsHeading: "Bot 向け",
+    botToolsNote:
+      "接続を Bot に対してオンにすると、Bot だけが使用できます。使用のたびに承認が必要です。",
+    toolsAfterConnect: "{{name}} を接続すると、エージェントがこれらを使用できます。",
+    appToolsConnectFirst:
+      "アプリツールを接続すると、{{name}} のサーバーが提供するものを確認できます。",
+    setUpAppTools: "アプリツールを設定",
+    manageAppTools: "アプリツールを管理",
     errors_MCP_OAUTH_PORT_BUSY:
       "その戻りポートはすでに使用中です。使用しているものを閉じるか、別のポートを選んでベンダー側のアドレスを更新してください。",
     errors_MCP_OAUTH_PORT_INVALID: "戻りポートは 1024 から 65535 までの整数にしてください。",
@@ -1255,7 +1353,6 @@ export const connectorsResources = {
     openAccount: "계정 및 공유 링크",
     openAgentTools: "에이전트 도구",
     showAll: "모두 보기({{count}})",
-    docs: "공급업체 설정 가이드",
     appCommandTag: "앱",
     appCommandHint: "<할 일>",
     appCommandReady: "이 채팅에서 {{name}} 사용",
@@ -1265,7 +1362,6 @@ export const connectorsResources = {
       "이 채팅은 {{name}}이(가) 연결되기 전에 시작되었습니다. 탭 메뉴에서 에이전트를 다시 로드한 뒤 다시 보내세요. 메시지는 유지됩니다. ({{code}})",
     appCommandNotRunningError:
       "이 채팅이 실행 중이 아니어서 Amble이 {{name}}이(가) 있는지 확인할 수 없습니다. 아무 메시지나 보내 채팅을 시작한 뒤 /{{command}}을(를) 다시 사용하세요. 메시지는 유지됩니다. ({{code}})",
-    toolsHeading: "도구",
     toolsListOnly:
       "{{name}} 서버가 에이전트에 제공하는 기능입니다. 이 목록은 아무것도 실행하지 않으며 승인을 변경하지 않습니다.",
     toolsSearch: "도구 검색",
@@ -1352,6 +1448,19 @@ export const connectorsResources = {
     callbackPortInvalid: "1024에서 65535 사이의 정수를 입력하세요.",
     keptClient: "이전에 입력한 클라이언트 {{clientId}}을(를) 사용합니다.",
     useDifferentClient: "다른 클라이언트 사용",
+    toolsTitle: "{{name}} 에이전트 도구",
+    toolsButton: "{{name}}의 에이전트 도구",
+    appToolsHeading: "{{name}} 서버 제공",
+    accountToolsHeading: "계정 사용",
+    accountToolsNote: "연결한 계정에서 읽습니다. 아무것도 보내거나 바꾸거나 삭제할 수 없습니다.",
+    linkToolsHeading: "공유한 링크",
+    botToolsHeading: "Bot용",
+    botToolsNote:
+      "Bot에 대해 연결을 켠 뒤에는 Bot만 사용할 수 있습니다. 사용할 때마다 승인이 필요합니다.",
+    toolsAfterConnect: "{{name}}을(를) 연결하면 에이전트가 사용할 수 있습니다.",
+    appToolsConnectFirst: "앱 도구를 연결하면 {{name}} 서버가 제공하는 도구를 볼 수 있습니다.",
+    setUpAppTools: "앱 도구 설정",
+    manageAppTools: "앱 도구 관리",
     errors_MCP_OAUTH_PORT_BUSY:
       "이 반환 포트는 이미 사용 중입니다. 사용 중인 항목을 닫거나, 다른 포트를 고르고 공급업체의 주소를 업데이트하세요.",
     errors_MCP_OAUTH_PORT_INVALID: "반환 포트는 1024에서 65535 사이의 정수여야 합니다.",
@@ -1403,7 +1512,6 @@ export const connectorsResources = {
     openAccount: "账户和共享链接",
     openAgentTools: "智能体工具",
     showAll: "显示全部（{{count}}）",
-    docs: "供应商设置指南",
     appCommandTag: "应用",
     appCommandHint: "<要做什么>",
     appCommandReady: "在此对话中使用 {{name}}",
@@ -1413,7 +1521,6 @@ export const connectorsResources = {
       "此对话在连接 {{name}} 之前就已开始。请从其标签页菜单重新加载智能体，然后再次发送。你的消息已保留。({{code}})",
     appCommandNotRunningError:
       "此对话未在运行，因此 Amble 无法判断它是否拥有 {{name}}。发送任意消息启动它，然后再次使用 /{{command}}。你的消息已保留。({{code}})",
-    toolsHeading: "工具",
     toolsListOnly:
       "{{name}} 的服务器向智能体提供的内容。此列表不会运行任何东西，也不会更改任何批准。",
     toolsSearch: "搜索工具",
@@ -1493,6 +1600,18 @@ export const connectorsResources = {
     callbackPortInvalid: "请输入 1024 到 65535 之间的整数。",
     keptClient: "正在使用你之前输入的客户端 {{clientId}}。",
     useDifferentClient: "使用其他客户端",
+    toolsTitle: "{{name}} 的智能体工具",
+    toolsButton: "{{name}} 的智能体工具",
+    appToolsHeading: "来自 {{name}} 的服务器",
+    accountToolsHeading: "使用你的账号",
+    accountToolsNote: "从你已连接的账号中读取，无法发送、更改或删除任何内容。",
+    linkToolsHeading: "分享的链接",
+    botToolsHeading: "供 Bot 使用",
+    botToolsNote: "为 Bot 开启该连接后，仅 Bot 可以使用。每次使用都需等待你批准。",
+    toolsAfterConnect: "连接 {{name}} 后，智能体即可使用这些工具。",
+    appToolsConnectFirst: "连接其应用工具，即可查看 {{name}} 服务器提供的内容。",
+    setUpAppTools: "设置应用工具",
+    manageAppTools: "管理应用工具",
     errors_MCP_OAUTH_PORT_BUSY:
       "该返回端口已被占用。请关闭占用它的程序，或选择其他端口并在服务商处更新地址。",
     errors_MCP_OAUTH_PORT_INVALID: "返回端口必须是 1024 到 65535 之间的整数。",
