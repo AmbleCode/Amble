@@ -359,6 +359,10 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "phoneAudit.share.appsUnreachable",
   "phoneAudit.share.projectUnavailable",
   "phoneAudit.share.projectsUnreachable",
+  // Added with verified replacement of local speech models, in all ten locales.
+  "settings.voice.models.replace",
+  "settings.voice.models.replaceTitle",
+  "settings.voice.models.replaceMessage",
   // The memory page no longer carries its long info line; its removal changes every pin, so the
   // hashes were re-pinned on 2026-12-15 with the groups above excluded.
   "agentMemory.info",
