@@ -25,9 +25,12 @@ const chevronMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted 
 export function NewChatRow({
   collapseControl,
   onBeforeNavigate,
+  rowsFollow,
 }: {
   collapseControl: ReactElement | null;
   onBeforeNavigate: () => void;
+  /** More sidebar rows come straight after, so New Chat keeps their spacing. */
+  rowsFollow: boolean;
 }) {
   const { t } = useTranslation();
   const route = useNewChatRoute();
@@ -40,7 +43,7 @@ export function NewChatRow({
     else router.push(route);
   }, [onBeforeNavigate, pathname, route]);
   return (
-    <View style={styles.newChatRow}>
+    <View style={[styles.newChatRow, rowsFollow && styles.newChatAmongRows]}>
       <View style={styles.newChat}>
         <SidebarHeaderRow
           icon={Plus}
@@ -130,6 +133,8 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     paddingBottom: theme.spacing[2],
   },
+  // The same 2 between rows as the list below.
+  newChatAmongRows: { paddingBottom: 2 },
   newChat: { flex: 1, minWidth: 0 },
   pluginRows: { gap: 2, paddingBottom: theme.spacing[1.5] },
   projectsLink: {

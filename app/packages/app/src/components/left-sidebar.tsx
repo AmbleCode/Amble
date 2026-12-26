@@ -570,6 +570,7 @@ function DesktopSidebarContent({
       <NewChatRow
         collapseControl={hasTopLeftWindowControls ? null : desktopCloseButton}
         onBeforeNavigate={closeSidebar}
+        rowsFollow={mergesQuickAccess ? hasDestinationRows : hasPluginRows}
       />
       {mergesQuickAccess && hasDestinationRows ? (
         <SidebarNavScroll>
