@@ -1757,6 +1757,54 @@ describe("create_agent MCP tool", () => {
     expect(ok.success).toBe(true);
   });
 
+  it.each([
+    ["no provider", {}],
+    ["a provider without a model", { provider: "codex" }],
+  ])("lets a subagent inherit the caller's model given %s", async (_name, providerInput) => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      labels: {},
+      config: { title: "Parent", model: "gpt-5.4" },
+    } as unknown as ManagedAgent);
+    spies.agentManager.createAgent.mockResolvedValue({
+      id: "child-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      config: { title: "Helper" },
+    } as unknown as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+    const tool = registeredTool(server, "create_agent");
+
+    await invokeToolWithParsedInput(tool, {
+      title: "Helper",
+      initialPrompt: "Do work",
+      ...providerInput,
+    });
+
+    expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "codex", model: "gpt-5.4" }),
+      undefined,
+      expect.anything(),
+    );
+  });
+
   it("requires initialPrompt", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const server = await createAgentMcpServer({
