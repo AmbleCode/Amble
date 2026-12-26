@@ -442,6 +442,24 @@ const StatusIcon = withUnistyles(
   (theme) => ({ color: theme.colors.foregroundMuted, size: theme.iconSize.md }),
 );
 
+/** Nothing sits on the page while the person is using it. */
+function StageChip({
+  dotId,
+  name,
+  kind,
+}: {
+  dotId: string;
+  name: string;
+  kind: ComputerScreenKind;
+}) {
+  if (kind === "you_have_control") return null;
+  return (
+    <View style={styles.chipOverlay} pointerEvents="none">
+      <BotChip dotId={dotId} name={name} />
+    </View>
+  );
+}
+
 function ScreenView({
   dotId,
   botName,
@@ -487,9 +505,7 @@ function ScreenView({
         {hasSurface ? (
           <View style={styles.stage}>
             {children}
-            <View style={styles.chipOverlay} pointerEvents="none">
-              <BotChip dotId={dotId} name={botName} />
-            </View>
+            <StageChip dotId={dotId} name={botName} kind={model.kind} />
           </View>
         ) : (
           <View style={styles.chipRow}>

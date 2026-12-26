@@ -198,21 +198,91 @@ function mouseButtonMask(button: MouseButton): number {
   return 1;
 }
 
+/**
+ * What a person holds down in a live session. Each event arrives on its own, so without this a
+ * Shift or Control would not reach the next key, and a drag would move with no button down.
+ */
+export interface LiveInputState {
+  modifiers: Set<InputModifier>;
+  button: MouseButton | null;
+  click: { at: number; x: number; y: number; button: MouseButton; count: number } | null;
+}
+
+export const createLiveInputState = (): LiveInputState => ({
+  modifiers: new Set(),
+  button: null,
+  click: null,
+});
+
+const DOUBLE_CLICK_MS = 500;
+const DOUBLE_CLICK_SLOP = 4;
+
+function isModifier(key: string): key is InputModifier {
+  return Object.hasOwn(MODIFIER_MASKS, key);
+}
+
 /** One key phase for a live (human) session. Printable keys also send a char on key down. */
 export function dispatchTrustedKeyPhase(
   send: KeyboardInputSender,
+  state: LiveInputState,
   key: string,
   phase: "down" | "up",
 ): void {
+  if (isModifier(key)) {
+    if (phase === "down") state.modifiers.add(key);
+    else state.modifiers.delete(key);
+  }
   const keyCode = ELECTRON_KEY_CODE_ALIASES[key] ?? key;
+  const held = [...state.modifiers].map(
+    (modifier) => modifier.toLowerCase() as NonNullable<KeyboardInputEvent["modifiers"]>[number],
+  );
+  const common = { skipIfUnhandled: true as const, ...(held.length ? { modifiers: held } : {}) };
   if (phase === "up") {
-    send({ type: "keyUp", keyCode, skipIfUnhandled: true });
+    send({ type: "keyUp", keyCode, ...common });
     return;
   }
-  send({ type: "keyDown", keyCode, skipIfUnhandled: true });
+  send({ type: "keyDown", keyCode, ...common });
+  // A shortcut types nothing. Alt with Control is AltGr, which does.
+  const shortcut =
+    (state.modifiers.has("Control") && !state.modifiers.has("Alt")) || state.modifiers.has("Meta");
+  if (shortcut) return;
   let character: string | null = null;
   if (key === "Space") character = " ";
   else if (key === "Enter") character = "\r";
   else if (key.length === 1) character = key;
-  if (character !== null) send({ type: "char", keyCode: character, skipIfUnhandled: true });
+  if (character !== null) send({ type: "char", keyCode: character, ...common });
+}
+
+/** One mouse phase for a live session: drags keep their button and a quick second press doubles. */
+export async function dispatchTrustedMousePhase(
+  send: CdpCommandSender,
+  state: LiveInputState,
+  event: { action: "move" | "down" | "up"; x: number; y: number; button?: MouseButton },
+  now: number = Date.now(),
+): Promise<void> {
+  const { action, x, y } = event;
+  const button = action === "move" ? state.button : (event.button ?? "left");
+  if (action === "down" && button) {
+    const last = state.click;
+    const again =
+      !!last &&
+      last.button === button &&
+      now - last.at <= DOUBLE_CLICK_MS &&
+      Math.abs(last.x - x) <= DOUBLE_CLICK_SLOP &&
+      Math.abs(last.y - y) <= DOUBLE_CLICK_SLOP;
+    state.click = { at: now, x, y, button, count: again ? last.count + 1 : 1 };
+    state.button = button;
+  } else if (action === "up") {
+    state.button = null;
+  }
+  const pressed = action !== "up" && button;
+  await send("Input.dispatchMouseEvent", {
+    type: { move: "mouseMoved", down: "mousePressed", up: "mouseReleased" }[action],
+    x,
+    y,
+    button: button ?? "none",
+    buttons: pressed ? mouseButtonMask(button) : 0,
+    clickCount: action === "move" ? 0 : (state.click?.count ?? 1),
+    modifiers: modifierMask([...state.modifiers]),
+  });
 }

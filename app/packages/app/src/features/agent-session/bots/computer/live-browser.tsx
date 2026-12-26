@@ -1,12 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Image,
-  Text,
-  View,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
-} from "react-native";
-import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { Image, Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
@@ -16,40 +9,31 @@ import type {
   BotTeachDraftSummary,
 } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
-import { FormTextInput } from "@/components/ui/form-field";
-import type { EditingTextInputHandle } from "@/components/ui/text-input";
-import { botsComputerLiveKeys, botsComputerPaneKeys } from "./computer-pane-keys";
+import { botsComputerPaneKeys } from "./computer-pane-keys";
+import { createInputQueue } from "./live-input";
+import { LiveSurface } from "./live-surface";
 import { styles } from "../styles";
 import {
   frameUnavailable,
   liveViewModel,
   nextFrameFailureCount,
   pollIntervalMs,
-  pointToPage,
   reconnectDelayMs,
   type LiveViewAction,
   type LiveViewKind,
 } from "./live-browser-model";
 
 export type LiveInputEvent =
-  | { type: "mouse"; action: "down" | "up"; x: number; y: number }
+  | {
+      type: "mouse";
+      action: "move" | "down" | "up";
+      x: number;
+      y: number;
+      button?: "left" | "middle" | "right";
+    }
   | { type: "wheel"; x: number; y: number; deltaX: number; deltaY: number }
   | { type: "key"; action: "down" | "up"; key: string; code: string }
   | { type: "text"; text: string };
-
-/**
- * Editing and navigation keys a phone or desktop can send without a hardware keyboard.
- */
-const LIVE_KEYBOARD_KEYS = [
-  { key: "Backspace", text: "⌫", label: botsComputerLiveKeys.backspace },
-  { key: "Enter", text: "⏎", label: botsComputerLiveKeys.enter },
-  { key: "Tab", text: "⇥", label: botsComputerLiveKeys.tab },
-  { key: "Escape", text: "Esc", label: botsComputerLiveKeys.escape },
-  { key: "ArrowLeft", text: "←", label: botsComputerLiveKeys.arrowLeft },
-  { key: "ArrowUp", text: "↑", label: botsComputerLiveKeys.arrowUp },
-  { key: "ArrowRight", text: "→", label: botsComputerLiveKeys.arrowRight },
-  { key: "ArrowDown", text: "↓", label: botsComputerLiveKeys.arrowDown },
-] as const;
 
 /** `frame` is null while capture is paused because a secret field has focus. */
 export interface LiveFrameUpdate {
@@ -293,10 +277,7 @@ export function useLiveBrowser({
     () => void run("check", ports.acknowledgeRecovery),
     [run, ports.acknowledgeRecovery],
   );
-  const send = useCallback(
-    (event: LiveInputEvent) => void portsRef.current.sendInput(event).catch(() => undefined),
-    [],
-  );
+  const send = useMemo(() => createInputQueue((event) => portsRef.current.sendInput(event)), []);
   return {
     result,
     model,
@@ -468,111 +449,55 @@ export function LivePage({
   send(event: LiveInputEvent): void;
 }) {
   const { t } = useTranslation();
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  const inputRef = useRef<EditingTextInputHandle>(null);
+  const { height: windowHeight } = useWindowDimensions();
   const imageSource = useMemo(
     () => ({ uri: frame ? `data:${frame.mimeType};base64,${frame.dataBase64}` : "" }),
     [frame],
   );
-  const onLayout = useCallback((event: LayoutChangeEvent) => {
-    setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height });
-  }, []);
-  const press = useCallback(
-    (action: "down" | "up", e: GestureResponderEvent) => {
-      if (!frame) return;
-      const p = pointToPage({
-        x: e.nativeEvent.locationX,
-        y: e.nativeEvent.locationY,
-        viewWidth: size.width,
-        viewHeight: size.height,
-        pageWidth: frame.width,
-        pageHeight: frame.height,
-      });
-      if (p) send({ type: "mouse", action, ...p });
-    },
-    [frame, size, send],
-  );
-  const onPressIn = useCallback((e: GestureResponderEvent) => press("down", e), [press]);
-  const onPressOut = useCallback((e: GestureResponderEvent) => press("up", e), [press]);
-  const onText = useCallback(
-    (text: string) => {
-      if (!text) return;
-      send({ type: "text", text });
-      // The page owns the text; the box only relays what was just typed.
-      inputRef.current?.reset();
-    },
-    [send],
-  );
-  // Same authority path as text: the host refuses every event unless this connection holds control.
-  const onKey = useCallback(
-    (key: string) => {
-      send({ type: "key", action: "down", key, code: key });
-      send({ type: "key", action: "up", key, code: key });
-    },
-    [send],
-  );
-  // The page keeps the frame's own proportions, so pointer mapping has no letterbox on wide frames.
+  // The page keeps the frame's own proportions and takes what height the window leaves it.
   const ratio = frame ? frame.width / frame.height : 16 / 10;
   const pageStyle = useMemo(
-    () => [cardStyles.page, compact && cardStyles.pageCompact, { aspectRatio: ratio }],
-    [compact, ratio],
+    () => [
+      cardStyles.page,
+      compact ? cardStyles.pageCompact : { maxHeight: Math.max(320, windowHeight - 260) },
+      { aspectRatio: ratio },
+    ],
+    [compact, ratio, windowHeight],
   );
+  let picture: ReactElement;
   if (paused)
-    return (
+    picture = (
       <View style={cardStyles.placeholder}>
         <Text style={styles.muted}>{t("Paused while a password or secret field is focused.")}</Text>
       </View>
     );
-  // The stage keeps a real height so the footer and the Bot chip never collapse onto it.
-  if (!frame)
-    return (
+  else if (!frame)
+    // The stage keeps a real height so the footer and the Bot chip never collapse onto it.
+    picture = (
       <View style={cardStyles.placeholder} testID="bot-live-browser-placeholder">
         <Text style={styles.muted}>
           {unavailable ? t("Browser view is unavailable.") : t("Waiting for the first frame")}
         </Text>
       </View>
     );
-  return (
-    <>
-      <Pressable
-        accessibilityLabel={t("Browser page")}
-        disabled={!inputEnabled}
-        onLayout={onLayout}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
-        style={pageStyle}
-      >
+  else
+    picture = (
+      <View style={pageStyle}>
         <Image
           accessibilityLabel={t("Browser screenshot")}
           source={imageSource}
           style={cardStyles.image}
           resizeMode="contain"
         />
-      </Pressable>
-      {inputEnabled && (
-        <>
-          <FormTextInput
-            accessibilityLabel={t("Type into the page")}
-            placeholder={t("Type into the page")}
-            ref={inputRef}
-            onChangeText={onText}
-          />
-          <View style={cardStyles.keys} accessibilityLabel={t(botsComputerLiveKeys.keys)}>
-            {LIVE_KEYBOARD_KEYS.map((entry) => (
-              <Button
-                key={entry.key}
-                size="sm"
-                variant="outline"
-                accessibilityLabel={t(entry.label)}
-                onPress={() => onKey(entry.key)}
-              >
-                {entry.text}
-              </Button>
-            ))}
-          </View>
-        </>
-      )}
-    </>
+      </View>
+    );
+  // Kept while the picture is withheld for a password field: the person has to type and leave it.
+  return inputEnabled ? (
+    <LiveSurface frame={paused ? null : frame} send={send}>
+      {picture}
+    </LiveSurface>
+  ) : (
+    picture
   );
 }
 
@@ -587,5 +512,4 @@ const cardStyles = StyleSheet.create({
     padding: 16,
   },
   image: { width: "100%", height: "100%" },
-  keys: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingTop: 8 },
 });
