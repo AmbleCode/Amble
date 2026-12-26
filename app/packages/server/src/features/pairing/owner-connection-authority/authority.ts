@@ -3,6 +3,8 @@ import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 export interface MessageAgent {
   workspaceId?: string | null;
   archivedAt?: string | null;
+  /** A hidden helper agent, which tools never show. */
+  internal?: boolean;
   owner?: AgentOwner;
   restartRecovery?: { principalId?: string } | null;
   provider?: string;
@@ -43,6 +45,11 @@ export interface AgentMessageAuthorityDependencies<A extends MessageAgent = Mess
   workspaceActive(workspaceId: string): Promise<boolean>;
   requirePrincipal(principalId: string): Principal;
   /**
+   * Whether the sender may learn about this agent. Only decides how a refused send is worded;
+   * it never allows one. Absent when nothing narrows what a sender may see.
+   */
+  mayRead?(sourceAgentId: string, targetAgentId: string): Promise<boolean>;
+  /**
    * Records a live Owner as an agent's stored owner. Only called for an agent whose stored
    * owner credential is revoked or unknown, after the Owner was re-checked live. The host
    * decides whether the record may change (for example, it never touches the local owner)
@@ -54,6 +61,7 @@ export interface AgentMessageAuthorityDependencies<A extends MessageAgent = Mess
 }
 
 const CREDENTIAL_DENIED = "OWNER_CREDENTIAL_DENIED";
+const ACCESS_DENIED = "DEVELOPER_ACCESS_DENIED";
 const isCredentialDenied = (error: unknown): boolean =>
   error instanceof Error && error.message === CREDENTIAL_DENIED;
 
@@ -185,6 +193,19 @@ export function createAgentMessageAuthority<A extends MessageAgent>(
       check.adoptions.set(agentId, { principalId: actor.principalId, storedOwner });
   };
 
+  /** The live principal an agent may send under; throws when it has none. */
+  const requireSender = (ids: readonly string[]): LivePrincipal => {
+    const live = firstLivePrincipal(ids, dependencies.requirePrincipal);
+    if ("denied" in live) throw live.denied;
+    if (
+      !live.principal.permissions.some(
+        (permission) => permission === "workspace.write" || permission === "hub.execute",
+      )
+    )
+      throw new Error(ACCESS_DENIED);
+    return live;
+  };
+
   /** Agent-originated call: the agent acts under its stored owner, or its live driver. */
   const authorizeStoredPrincipal = async (
     check: Check<A>,
@@ -192,15 +213,8 @@ export function createAgentMessageAuthority<A extends MessageAgent>(
     agent: MessageAgent,
     ids: readonly string[],
   ): Promise<void> => {
-    const live = firstLivePrincipal(ids, dependencies.requirePrincipal);
-    if ("denied" in live) throw live.denied;
+    const live = requireSender(ids);
     const { principal } = live;
-    if (
-      !principal.permissions.some(
-        (permission) => permission === "workspace.write" || permission === "hub.execute",
-      )
-    )
-      throw new Error("DEVELOPER_ACCESS_DENIED");
     // The stored owner was dead and a live Owner is driving this agent: record that Owner.
     if (live.index > 0 && agent.owner?.kind === "device" && isOwnerPrincipal(principal))
       check.adoptions.set(agentId, { principalId: live.id, storedOwner: ids[0] });
@@ -249,6 +263,46 @@ export function createAgentMessageAuthority<A extends MessageAgent>(
     await adoptDeadOwners(check, emit);
   };
 
+  /** Whether the sender, checked as for any send, may be told about the recipient. */
+  const mayExplain = async (
+    sourceAgentId: string,
+    targetAgentId: string,
+    source: MessageAgent,
+    actor: OwnerConnectionActor | undefined,
+  ): Promise<boolean> => {
+    if (source.workspaceId && !(await dependencies.workspaceActive(source.workspaceId)))
+      return false;
+    if (dependencies.mayRead && !(await dependencies.mayRead(sourceAgentId, targetAgentId)))
+      return false;
+    // Checked after the awaits, so a revocation during them is seen.
+    const ids = messagePrincipalIds(source);
+    const asOwner = actor !== undefined && actorIsOwner(actor);
+    if (!asOwner && ids.length > 0) requireSender(ids);
+    return true;
+  };
+
+  /**
+   * The refusal for a missing or archived recipient. The send is refused either way; a sender
+   * that fails any of its own checks, or asks about a hidden agent, is not told which.
+   */
+  const unavailableRecipient = async (
+    sourceAgentId: string,
+    targetAgentId: string,
+    source: MessageAgent,
+    target: MessageAgent | null | undefined,
+    actor: OwnerConnectionActor | undefined,
+  ): Promise<Error> => {
+    const explain =
+      !target?.internal &&
+      (await mayExplain(sourceAgentId, targetAgentId, source, actor).catch(() => false));
+    if (!explain) return new Error(ACCESS_DENIED);
+    return new Error(
+      target
+        ? `Agent ${targetAgentId} is archived and cannot receive messages. Start a new agent for this work.`
+        : `Agent ${targetAgentId} not found. Check the ID, or start a new agent for this work.`,
+    );
+  };
+
   return async (
     sourceAgentId: string,
     targetAgentId: string,
@@ -256,7 +310,9 @@ export function createAgentMessageAuthority<A extends MessageAgent>(
   ): Promise<void> => {
     const source = await dependencies.read(sourceAgentId);
     const target = await dependencies.read(targetAgentId);
-    if (!source || !target || target.archivedAt) throw new Error("DEVELOPER_ACCESS_DENIED");
+    if (!source) throw new Error(ACCESS_DENIED);
+    if (!target || target.archivedAt)
+      throw await unavailableRecipient(sourceAgentId, targetAgentId, source, target, actor);
     // Re-read the live record on every check: revocation or downgrade ends it at once.
     const ownerActor = actor && actorIsOwner(actor) ? actor : undefined;
     const check: Check<A> = {
@@ -272,7 +328,7 @@ export function createAgentMessageAuthority<A extends MessageAgent>(
       [targetAgentId, target],
     ] as const) {
       if (agent.workspaceId && !(await dependencies.workspaceActive(agent.workspaceId)))
-        throw new Error("DEVELOPER_ACCESS_DENIED");
+        throw new Error(ACCESS_DENIED);
       const ids = messagePrincipalIds(agent);
       if (ids.length === 0) continue;
       if (ownerActor) applyActorAuthority(check, ownerActor, agentId, agent, ids[0]);

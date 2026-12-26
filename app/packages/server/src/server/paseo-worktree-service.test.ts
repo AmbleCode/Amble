@@ -21,7 +21,11 @@ import {
   type CreatePaseoWorktreeDeps,
 } from "./paseo-worktree-service.js";
 import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
-import { createWorktree, getPaseoWorktreesRoot } from "../utils/worktree.js";
+import {
+  createWorktree,
+  getPaseoWorktreesRoot,
+  setBranchUntrustedSource,
+} from "../utils/worktree.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { areEquivalentPaths, createRealpathAwarePathMatcher } from "../utils/path.js";
 import { deriveProjectKey } from "./project-key.js";
@@ -235,6 +239,54 @@ test("creates a worktree workspace at the selected project subdirectory", async 
     worktreeRoot: result.worktree.worktreePath,
     kind: "worktree",
   });
+});
+
+test.each([
+  { trusted: true, name: "a trusted branch gets local files, shared directories and config" },
+  { trusted: false, name: "an untrusted branch gets no local files, shared directories or config" },
+])("$name", async ({ trusted }) => {
+  const { repoDir, tempDir } = createGitRepo();
+  cleanupPaths.push(tempDir);
+  writeFileSync(path.join(repoDir, ".gitignore"), ".env\ncache/\n");
+  writeFileSync(path.join(repoDir, ".worktreeinclude"), ".env\n");
+  commitAll(repoDir, "add include list");
+  execFileSync("git", ["branch", "contribution"], { cwd: repoDir, stdio: "pipe" });
+  writeFileSync(path.join(repoDir, ".env"), "LOCAL=1\n");
+  mkdirSync(path.join(repoDir, "cache"));
+  writeFileSync(path.join(repoDir, "cache", "entry"), "local\n");
+  writeFileSync(
+    path.join(repoDir, "paseo.json"),
+    JSON.stringify({ worktree: { sharedDirectories: ["cache"] } }),
+  );
+  if (!trusted) {
+    await setBranchUntrustedSource({
+      cwd: repoDir,
+      branchName: "contribution",
+      untrustedSource: {
+        kind: "change_request",
+        forge: "github",
+        number: 7,
+        headRepository: "someone/repo",
+      },
+    });
+  }
+
+  const result = await createPaseoWorktree(
+    {
+      cwd: repoDir,
+      action: "checkout",
+      refName: "contribution",
+      worktreeSlug: "contribution",
+      paseoHome: path.join(tempDir, ".paseo"),
+    },
+    createDeps(),
+  );
+
+  const { worktreePath } = result.worktree;
+  expect(Boolean(result.workspace.untrustedSource)).toBe(!trusted);
+  expect(existsSync(path.join(worktreePath, ".env"))).toBe(trusted);
+  expect(existsSync(path.join(worktreePath, "cache", "entry"))).toBe(trusted);
+  expect(existsSync(path.join(worktreePath, "paseo.json"))).toBe(trusted);
 });
 
 test("seeds an uncommitted exact-project config into the mapped worktree directory", async () => {

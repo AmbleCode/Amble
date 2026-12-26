@@ -12,20 +12,19 @@ The feature audit
 and completion record
 distinguish source implementation, pending checks and live acceptance.
 
-A Bot's default look is an animated orb (0.2.9, owner decision; it replaces the gradient
-ball of 0.2.7). The phone draws the shader from the `react-native-magic-orb` package
-(MIT); the web and desktop app draw the same shader with WebGL from a small in-tree port
-(`pets/look/orb-shader.ts`), so the web build does not load CanvasKit. The eight seeded
-palettes are adapted from OpenBot's MIT orb; the seed is the Bot's id. Only the largest
-orb in a window moves at a time, and the orb holds still for reduced motion, a hidden
-app, a panel that is not showing and small list icons; during a live call it swells
-with the voice level. A Bot can switch to a pet or save two to four custom colours in
-its existing `mascot` field as `ball:#RRGGBB,#RRGGBB[,#RRGGBB[,#RRGGBB]]` (the `ball:`
-prefix is the saved name from before the rename and stays, so existing Bots keep their
-look). The built-in 2D character images were removed; saved character ids stay
-untouched and seed a stable orb. `pets/look/bot-look.ts` owns the look resolution,
-`pets/look/look-orb.tsx` draws the orb, and `bot-look-picker.tsx` is the picker. See the
-Bots design guide for the picker rules.
+A Bot's default look is an animated gradient ball (0.2.7, owner decision). The eight
+seeded palettes and the ball drawing are adapted from OpenBot's MIT orb; the seed is
+the Bot's id. At larger sizes the ball breathes, its inner colour currents drift, and
+a soft halo pulses; during a live call the currents swell with the voice level. Reduced
+motion and small list icons hold still. A Bot can switch
+to a pet or save two or three custom gradient colours in its existing `mascot` field
+as `ball:#RRGGBB,#RRGGBB[,#RRGGBB]`. The built-in 2D character images were removed;
+saved character ids stay untouched and seed a stable ball. `pets/look/bot-look.ts`
+owns the look resolution, `pets/look/gradient-ball.tsx` draws the ball, and
+`bot-look-picker.tsx` is the picker. See the Bots design guide for the picker rules.
+
+The animated orb (`pets/look/look-orb.tsx` and `orb-*`) is shelved (owner, 2026-12-26): its
+code stays in the tree, but no screen draws it.
 
 The landing uses Amble's canonical composer exclusively: `screen.tsx` supplies
 `BotsStartComposer`, which composes `NewWorkspaceScreen` and the shared Composer.

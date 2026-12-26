@@ -292,13 +292,7 @@ test("reduced motion is honoured by the orb and the level meter", async () => {
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(bars.length).toBe(5);
     for (const bar of bars) expect(Math.round(bar.getBoundingClientRect().height)).toBe(4);
-    const canvas = view.container.querySelector<HTMLCanvasElement>(
-      '[data-testid="bot-orb-canvas"]',
-    );
-    expect(canvas).not.toBeNull();
-    const first = canvas!.toDataURL();
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    expect(canvas!.toDataURL()).toBe(first);
+    expect(view.container.querySelector('[data-testid="bot-gradient-ball-flow"]')).toBeNull();
   } finally {
     view.cleanup();
     motion.reduced = false;
@@ -321,33 +315,14 @@ test("full motion drives the level meter from the voice level", async () => {
     ).toBe("full");
     const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
     expect(Math.round(bars[2]!.getBoundingClientRect().height)).toBeGreaterThan(4);
-    const canvas = view.container.querySelector<HTMLCanvasElement>(
-      '[data-testid="bot-orb-canvas"]',
+    const flow = view.container.querySelector<HTMLElement>(
+      '[data-testid="bot-gradient-ball-flow"]',
     );
-    expect(canvas).not.toBeNull();
-    const first = canvas!.toDataURL();
-    await vi.waitFor(() => expect(canvas!.toDataURL()).not.toBe(first));
-  } finally {
-    view.cleanup();
-  }
-});
-
-// Review screenshots of the call panel's orb, written only when a folder is given.
-const SHOT_DIR = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
-test.skipIf(!SHOT_DIR).each([
-  ["desktop", 420, 760],
-  ["phone", 390, 800],
-] as const)("the call orb screenshot (%s)", async (name, width, height) => {
-  voiceState.value = {
-    ...voiceState.value,
-    phase: "playing",
-    isMuted: false,
-    callStartedAt: 1_000,
-  };
-  const view = await render(width, height);
-  try {
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    await page.screenshot({ path: `${SHOT_DIR}/call-panel-orb-${name}.png` });
+    expect(flow).not.toBeNull();
+    await vi.waitFor(() => {
+      const matrix = new DOMMatrix(getComputedStyle(flow!).transform);
+      expect(Math.hypot(matrix.a, matrix.b)).toBeGreaterThan(1.1);
+    });
   } finally {
     view.cleanup();
   }

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRegistriesRoot } from "@/core-actions/testing";
+import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
@@ -113,7 +113,7 @@ test.each([
       background: dark ? "#111111" : "#ffffff",
     });
     document.body.append(container);
-    const root = createRegistriesRoot(container);
+    const root = createRoot(container);
     const props = {
       dotId: "researcher",
       name: "Researcher with a long specialist name",
@@ -129,7 +129,7 @@ test.each([
     await act(async () => root.render(<BotsPersonaStatus {...props} />));
     await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
     await vi.waitFor(() =>
-      expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull(),
+      expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
     );
     await act(async () => {
       host = { ...host, agents: ["working"] };
@@ -162,7 +162,7 @@ test.each([
       element: container,
     });
     await act(async () => root.render(<BotsPersonaStatus {...props} compact showName={false} />));
-    expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull();
     await act(async () => {
       host = { ...host, online: false };
       for (const listener of listeners) listener();
@@ -224,7 +224,7 @@ test.each([
     background: dark ? "#111111" : "#ffffff",
   });
   document.body.append(container);
-  const root = createRegistriesRoot(container);
+  const root = createRoot(container);
   const render = (readOnly = false) =>
     root.render(
       <BotsConversationPersona
@@ -243,7 +243,9 @@ test.each([
   await act(async () => render());
   await expect.element(page.getByText("Idle", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Amble Research", { exact: true })).toBeVisible();
-  await vi.waitFor(() => expect(container.querySelector('[data-testid="bot-orb"]')).not.toBeNull());
+  await vi.waitFor(() =>
+    expect(container.querySelector('[data-testid="bot-gradient-ball"]')).not.toBeNull(),
+  );
   const checkCentered = () => {
     const bounds = container.getBoundingClientRect();
     const identity = container
@@ -294,7 +296,7 @@ test("activity not checked is a quiet icon with a tooltip and keeps the bot cent
     background: "#ffffff",
   });
   document.body.append(container);
-  const root = createRegistriesRoot(container);
+  const root = createRoot(container);
   onTestFinished(async () => {
     await act(async () => root.unmount());
     container.remove();

@@ -177,12 +177,14 @@ function writeLoginFiles(
         null,
         2,
       )}\n`,
+      { keepPrivate: true },
     );
     return;
   }
   writePrivateFileAtomicSync(
     path.join(home, "config.toml"),
     'cli_auth_credentials_store = "file"\n',
+    { keepPrivate: true },
   );
   writePrivateFileAtomicSync(
     path.join(home, "auth.json"),
@@ -200,6 +202,7 @@ function writeLoginFiles(
       null,
       2,
     )}\n`,
+    { keepPrivate: true },
   );
 }
 

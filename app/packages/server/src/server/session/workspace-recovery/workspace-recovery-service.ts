@@ -379,6 +379,7 @@ export function createWorkspaceRecoveryService(deps: {
       cwd: sourceRepoRoot,
       worktreeSlug: basename(previousWorktreePath),
       source,
+      untrusted,
       paseoHome: deps.paseoHome,
       worktreesRoot: deps.worktreesRoot,
       ...(hasRecordedWorktreePath ? { worktreePath: previousWorktreePath } : {}),
