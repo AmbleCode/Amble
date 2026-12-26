@@ -368,6 +368,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Цієї частини ще немає в новому макеті.",
   "Bot limit reached. Delete a bot before adding another.":
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} не в мережі. Це останній відомий список ботів. Підключіться знову, щоб оновити його.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
   "{{count}} need you": "Потребують вашої уваги: {{count}}",

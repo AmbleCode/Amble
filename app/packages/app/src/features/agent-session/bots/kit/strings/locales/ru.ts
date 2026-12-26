@@ -368,6 +368,8 @@ export const ru: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Этой части пока нет в новом макете.",
   "Bot limit reached. Delete a bot before adding another.":
     "Достигнут предел числа ботов. Удалите бота, прежде чем добавлять нового.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} не в сети. Это последний известный список ботов. Подключитесь снова, чтобы обновить его.",
   "Connect a computer that keeps Bots to see them here.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь.",
   "{{count}} need you": "Требуют вашего внимания: {{count}}",

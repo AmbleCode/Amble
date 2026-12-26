@@ -12,7 +12,6 @@ import { assignProjectBot } from "../actions";
 import { BotsOverview } from "../bots-overview";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { dotsRepository as repository } from "../device-store";
-import { Notice } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
 import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
@@ -25,6 +24,7 @@ import { useNeedsYouCount } from "./answer-in-chat";
 import { HiddenBots } from "./hidden-bots";
 import { chooseReportsHost } from "./host-binding";
 import { useDeviceRoster } from "./selector";
+import { BotsRosterConnectionNotice } from "./roster-notice";
 
 const BACK = buttonGlyph(ArrowLeft);
 
@@ -121,10 +121,7 @@ export function BotsHomePage({
     >
       {alone && !hostId ? (
         <View style={styles.notice}>
-          <Notice
-            tone="warning"
-            message={t("Connect a computer that keeps Bots to see them here.")}
-          />
+          <BotsRosterConnectionNotice data={data} />
         </View>
       ) : null}
       <BotMentionProvider router={router}>

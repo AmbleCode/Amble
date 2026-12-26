@@ -357,6 +357,8 @@ export const ar: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "هذا الجزء ليس في التخطيط الجديد بعد.",
   "Bot limit reached. Delete a bot before adding another.":
     "تم الوصول إلى الحد الأقصى لـ Bots. احذف Bot قبل إضافة آخر.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} غير متصل. هذه آخر قائمة معروفة من Bots. أعد الاتصال لتحديث القائمة.",
   "Connect a computer that keeps Bots to see them here.": "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا.",
   "{{count}} need you": "{{count}} بحاجة إليك",
   "New project": "مشروع جديد",

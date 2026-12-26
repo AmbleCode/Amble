@@ -362,6 +362,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "이 부분은 아직 새 레이아웃에 없습니다.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}}이(가) 오프라인입니다. 마지막으로 확인된 Bot 목록입니다. 다시 연결하면 목록이 업데이트됩니다.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
   "{{count}} need you": "{{count}}건이 응답을 기다림",
