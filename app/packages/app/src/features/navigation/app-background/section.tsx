@@ -26,7 +26,6 @@ import { SteppedSlider } from "@/components/ui/stepped-slider";
 import { FormTextInput } from "@/components/ui/form-field";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { appBackgroundResources, type AppBackgroundStrings } from "@/i18n/resources/app-background";
-import { settingsStyles } from "@/styles/settings";
 import {
   BACKGROUND_KINDS,
   BLUR_MAX,
@@ -629,9 +628,10 @@ function Section({ windowMode }: { windowMode: Mode }) {
   const mode = kind === "solid" || kind === "gradient" ? editing : windowMode;
   return (
     <SettingsSection title={words("title")} testID="settings-appearance-background">
-      <View style={[settingsStyles.card, styles.card]}>
+      <View style={styles.card}>
         <SegmentedControl<BackgroundKind>
           testID="app-background-kind"
+          style={styles.kindControl}
           size="sm"
           value={kind}
           onValueChange={setChoice}
@@ -665,7 +665,8 @@ export function AppBackgroundSection() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  card: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "stretch" },
+  card: { gap: theme.spacing[3], alignItems: "stretch" },
+  kindControl: { backgroundColor: "transparent" },
   controls: { gap: theme.spacing[3] },
   field: { gap: theme.spacing[2], alignItems: "stretch" },
   inline: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
