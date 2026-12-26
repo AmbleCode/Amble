@@ -1,11 +1,11 @@
 import {
   BUILTIN_TOOL_METADATA,
-  type PaseoToolMetadata,
+  type AmbleToolMetadata,
 } from "../../../server/agent/tools/tool-metadata.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 
 /**
@@ -17,13 +17,13 @@ import type {
  * Folding them into Amble's groups is the "One Enable-tools switch" follow-up, not this module.
  * A restricted caller needs workspace write authority, the same bar Amble sets for plugin tools.
  */
-export const AMBLE_TOOL_METADATA: PaseoToolMetadata = {
+export const AMBLE_TOOL_METADATA: AmbleToolMetadata = {
   group: "amble",
   scope: "both",
   permission: "workspace.write",
 };
 
-export function resolveToolMetadata(name: string): PaseoToolMetadata {
+export function resolveToolMetadata(name: string): AmbleToolMetadata {
   return Object.hasOwn(BUILTIN_TOOL_METADATA, name)
     ? BUILTIN_TOOL_METADATA[name as keyof typeof BUILTIN_TOOL_METADATA]
     : AMBLE_TOOL_METADATA;
@@ -35,7 +35,7 @@ export function resolveToolMetadata(name: string): PaseoToolMetadata {
  */
 export type AmbleRegisterTool = (
   name: string,
-  config: PaseoToolConfig,
+  config: AmbleToolConfig,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
-  handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+  handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
 ) => void;

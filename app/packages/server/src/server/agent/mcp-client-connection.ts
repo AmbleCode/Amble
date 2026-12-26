@@ -8,7 +8,7 @@ import {
 } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { CallToolResultSchema, type Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { McpServerConfig } from "./agent-sdk-types.js";
-import type { PaseoToolResult } from "./tools/types.js";
+import type { AmbleToolResult } from "./tools/types.js";
 import {
   createMcpAdmittedFetch,
   filterMcpStdioEnv,
@@ -33,7 +33,7 @@ export interface McpClientConnection {
     name: string,
     args: Record<string, unknown>,
     signal?: AbortSignal,
-  ): Promise<PaseoToolResult>;
+  ): Promise<AmbleToolResult>;
   close(): Promise<void>;
 }
 

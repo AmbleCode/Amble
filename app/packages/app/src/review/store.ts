@@ -2,7 +2,7 @@
 // Modified by Amble, 2026-10-16: Apache-2.0 Paseito 7ae97fcc/018d9cde
 // review artifacts; retain ordinary comment persistence and attachment transport.
 import { useMemo } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ComposerAttachment } from "@/attachments/types";
@@ -178,7 +178,7 @@ export const useReviewDraftStore = create<ReviewDraftStore>()(
       },
     }),
     {
-      name: "@paseo:review-draft-store",
+      name: "@amble:review-draft-store",
       version: STORE_VERSION,
       storage: createValidatedPersistStorage(AsyncStorage, SerializedReviewDraftStateSchema),
       partialize: (state) => serializeReviewDraftState(state),

@@ -75,8 +75,8 @@ import type {
 import { createWorktree } from "../utils/worktree.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import {
-  readPaseoWorktreeMetadata,
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
+  readAmbleWorktreeMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
   writePaseoWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import {
@@ -3225,7 +3225,7 @@ test("workspace placements preserve checkout facts independently from the projec
     createdAt: "2026-03-01T12:00:00.000Z",
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
-  const paseoSubdirectory = createPersistedWorkspaceRecord({
+  const ambleSubdirectory = createPersistedWorkspaceRecord({
     workspaceId: "ws-paseo-subdirectory",
     projectId: "proj-manual-worktree",
     cwd: "/tmp/paseo-worktree/packages/app",
@@ -3245,12 +3245,12 @@ test("workspace placements preserve checkout facts independently from the projec
     updatedAt: "2026-03-01T12:00:00.000Z",
   });
   session.workspaceRegistry.get = async (workspaceId: string) =>
-    [manualWorktree, explicitDirectory, paseoSubdirectory].find(
+    [manualWorktree, explicitDirectory, ambleSubdirectory].find(
       (workspace) => workspace.workspaceId === workspaceId,
     ) ?? null;
   session.projectRegistry.get = async () => project;
   session.workspaceRuntimeStore.get = (cwd: string) =>
-    cwd === paseoSubdirectory.cwd
+    cwd === ambleSubdirectory.cwd
       ? createWorkspaceRuntimeSnapshot(cwd, {
           git: { repoRoot: "/tmp/paseo-worktree" },
         })
@@ -3279,11 +3279,11 @@ test("workspace placements preserve checkout facts independently from the projec
     }),
   );
   await expect(
-    session.buildProjectPlacementForWorkspaceId(paseoSubdirectory.workspaceId),
+    session.buildProjectPlacementForWorkspaceId(ambleSubdirectory.workspaceId),
   ).resolves.toEqual(
     expect.objectContaining({
       checkout: expect.objectContaining({
-        cwd: paseoSubdirectory.cwd,
+        cwd: ambleSubdirectory.cwd,
         worktreeRoot: "/tmp/paseo-worktree",
       }),
     }),
@@ -11554,7 +11554,7 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
   execFileSync("git", ["commit", "-m", "initial"], { cwd: repoDir, stdio: "pipe" });
   execFileSync("git", ["branch", "-M", "placeholder-branch"], { cwd: repoDir, stdio: "pipe" });
   await writePaseoWorktreeMetadata(repoDir, { baseRefName: "main" });
-  await writePaseoWorktreeFirstAgentBranchAutoNameMetadata(repoDir, {
+  await writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(repoDir, {
     placeholderBranchName: "placeholder-branch",
   });
   const workspaceCwd = path.join(repoDir, "packages", "app");
@@ -11626,7 +11626,7 @@ test("workspace auto-name uses the backing root for a nested worktree", async ()
         .toString()
         .trim(),
     ).toBe("placeholder-branch");
-    expect(await readPaseoWorktreeMetadata(repoDir)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(repoDir)).toMatchObject({
       version: 2,
       firstAgentBranchAutoName: {
         status: "attempted",

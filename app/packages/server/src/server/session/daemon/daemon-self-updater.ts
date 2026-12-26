@@ -12,7 +12,7 @@ import {
   resolveDesktopUpdateBridgeClient,
   type DesktopUpdateBridgeClient,
 } from "./desktop-update-bridge-client.js";
-import { npmGlobalPaseoCli, type NpmDistTag, type NpmGlobalPaseoCli } from "./npm-global-cli.js";
+import { npmGlobalAmbleCli, type NpmDistTag, type NpmGlobalAmbleCli } from "./npm-global-cli.js";
 
 export type DaemonSelfUpdatePhase = "starting" | "downloading" | "installing" | "complete";
 
@@ -37,7 +37,7 @@ export interface DaemonSelfUpdateLogger {
 }
 
 export interface DaemonSelfUpdateRuntime {
-  npm: NpmGlobalPaseoCli;
+  npm: NpmGlobalAmbleCli;
   installOrigin: DaemonInstallOriginRuntime;
   /** Resolved per request: present only when this daemon was launched by Amble Desktop. */
   desktop: () => DesktopUpdateBridgeClient | null;
@@ -51,7 +51,7 @@ export class DaemonSelfUpdateInProgressError extends Error {
 }
 
 const defaultRuntime: DaemonSelfUpdateRuntime = {
-  npm: npmGlobalPaseoCli,
+  npm: npmGlobalAmbleCli,
   installOrigin: daemonInstallOriginRuntime,
   desktop: () => resolveDesktopUpdateBridgeClient(),
 };

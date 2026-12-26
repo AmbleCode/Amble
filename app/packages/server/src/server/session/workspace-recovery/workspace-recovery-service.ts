@@ -14,12 +14,12 @@ import {
 } from "../../../utils/managed-workspace.js";
 import { createRealpathAwarePathMatcher } from "../../../utils/path.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
-import { setPaseoWorktreeUntrustedSource } from "../../../utils/worktree-metadata.js";
+import { setAmbleWorktreeUntrustedSource } from "../../../utils/worktree-metadata.js";
 import {
   createWorktree,
   isPaseoOwnedWorktreeCwd,
   mapWorkspaceCwdToWorktree,
-  rollbackCreatedPaseoWorktree,
+  rollbackCreatedAmbleWorktree,
   runPluginWorktreeManagerCheckout,
   type WorktreeSource,
 } from "../../../utils/worktree.js";
@@ -297,7 +297,7 @@ export function createWorkspaceRecoveryService(deps: {
         });
       }
     } catch (error) {
-      return rollbackCreatedPaseoWorktree(
+      return rollbackCreatedAmbleWorktree(
         {
           cwd: sourceRepoRoot,
           worktreePath: recreatedWorktreePath,
@@ -313,7 +313,7 @@ export function createWorkspaceRecoveryService(deps: {
       );
     }
     if (workspace.untrustedSource) {
-      await setPaseoWorktreeUntrustedSource(recreatedWorktreePath, workspace.untrustedSource);
+      await setAmbleWorktreeUntrustedSource(recreatedWorktreePath, workspace.untrustedSource);
     }
     return { worktreePath: recreatedWorktreePath, pluginId: restoredByPluginId };
   }

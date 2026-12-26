@@ -1,6 +1,6 @@
 import type {
-  HostSectionSlug as PaseoHostSectionSlug,
-  SettingsSectionSlug as PaseoSettingsSectionSlug,
+  HostSectionSlug as AmbleHostSectionSlug,
+  SettingsSectionSlug as AmbleSettingsSectionSlug,
 } from "@/utils/host-routes";
 
 /**
@@ -9,13 +9,13 @@ import type {
  * `task-groups.ts`; this file owns only the presentation access action.
  */
 export type SettingsSectionSlug =
-  | PaseoSettingsSectionSlug
+  | AmbleSettingsSectionSlug
   | "shared-apps"
   | "voice"
   | "layout"
   | "pair-device"
   | "dev-validation";
-export type HostSectionSlug = PaseoHostSectionSlug | "permissions" | "orchestration";
+export type HostSectionSlug = AmbleHostSectionSlug | "permissions" | "orchestration";
 
 /** Presentation gates only; the host remains the authorization boundary. */
 export const SETTINGS_ACTION_PERMISSIONS = {

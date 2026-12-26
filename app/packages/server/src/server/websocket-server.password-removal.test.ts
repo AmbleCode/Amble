@@ -7,7 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
-import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestPaseoDaemon, DaemonClient, type TestAmbleDaemon } from "./test-utils/index.js";
 import { hashDaemonPassword } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
@@ -101,7 +101,7 @@ async function startDaemon(passwordStore?: DaemonPasswordStore) {
       captured.push(this);
       return bind.call(this);
     });
-  const daemon: TestPaseoDaemon = await createTestPaseoDaemon({
+  const daemon: TestAmbleDaemon = await createTestPaseoDaemon({
     relayEnabled: false,
     lazyTerminalWorker: true,
     auth: passwordStore

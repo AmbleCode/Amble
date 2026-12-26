@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PaseoToolConfig, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolConfig, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import type { UnloadAgentAdmission } from "./authority.js";
 
 export interface UnloadAgentToolPort {
@@ -16,8 +16,8 @@ export interface UnloadAgentToolPort {
 export function registerUnloadAgentTool(options: {
   registerTool(
     name: string,
-    config: PaseoToolConfig,
-    handler: (input: { agentId: string }) => Promise<PaseoToolResult>,
+    config: AmbleToolConfig,
+    handler: (input: { agentId: string }) => Promise<AmbleToolResult>,
   ): void;
   port?: UnloadAgentToolPort;
   callerId?: string;

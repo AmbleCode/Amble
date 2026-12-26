@@ -86,7 +86,7 @@ import {
   isConventionalDefaultBranch,
   type CheckoutBaseBranch,
 } from "../utils/worktree-base-ref.js";
-import { listPaseoWorktrees, type PaseoWorktreeInfo } from "../utils/worktree.js";
+import { listPaseoWorktrees, type AmbleWorktreeInfo } from "../utils/worktree.js";
 import { READ_ONLY_GIT_ENV } from "./checkout-git-utils.js";
 import { classifyGitMetadataPath, getPrunedGitMetadataPaths } from "./git-metadata-event-rules.js";
 import {
@@ -472,7 +472,7 @@ export interface WorkspaceGitStashEntry {
 
 export type WorkspaceGitBranchValidationResult = BranchCheckoutResolution;
 export type WorkspaceGitBranchSuggestion = BranchSuggestion;
-export type WorkspaceGitWorktreeInfo = PaseoWorktreeInfo;
+export type WorkspaceGitWorktreeInfo = AmbleWorktreeInfo;
 
 export type WorkspaceGitLocalSnapshotOptions =
   | {

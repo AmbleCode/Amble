@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { afterEach, describe, expect, test } from "vitest";
 
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const expectedHostName =
@@ -64,7 +64,7 @@ function readInjectedConnectionHint(html: string): InitialDaemonConnectionHint {
 
 describe("daemon web UI bootstrap", () => {
   let tempRoot: string | null = null;
-  let daemonHandle: TestPaseoDaemon | null = null;
+  let daemonHandle: TestAmbleDaemon | null = null;
 
   async function createWebUiDist(): Promise<string> {
     tempRoot = await createTempDir("paseo-bootstrap-web-ui-", { cleanup: "manual" });

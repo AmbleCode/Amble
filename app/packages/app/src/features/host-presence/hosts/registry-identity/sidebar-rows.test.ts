@@ -70,7 +70,7 @@ describe("sidebar rows for a computer saved more than once", () => {
   it("lists each of its workspaces once after the saved list loads", async () => {
     const store = new HostRuntimeStore({
       storage: memoryStorage({
-        "@paseo:daemon-registry": JSON.stringify([
+        "@amble:daemon-registry": JSON.stringify([
           savedEntry("Studio PC", "lan-a:6767", "2026-01-01T00:00:00.000Z"),
           savedEntry(SERVER_ID, "lan-b:6767", "2026-01-02T00:00:00.000Z"),
           savedEntry(SERVER_ID, "lan-c:6767", "2026-01-03T00:00:00.000Z"),

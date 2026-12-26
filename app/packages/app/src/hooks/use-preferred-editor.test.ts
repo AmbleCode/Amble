@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -36,7 +37,7 @@ describe("resolvePreferredEditorId", () => {
 describe("project editor preferences", () => {
   it("changing one project leaves another project's cached and persisted choice unchanged", async () => {
     await AsyncStorage.clear();
-    await AsyncStorage.setItem("@paseo:preferred-editor", "vscode");
+    await AsyncStorage.setItem("@amble:preferred-editor", "vscode");
     const queryClient = new QueryClient();
     const projectA = createPreferredEditorPreference({
       scope: { serverId: "host", projectId: "project-a" },
@@ -56,7 +57,7 @@ describe("project editor preferences", () => {
     queryClient.clear();
     expect(await queryClient.fetchQuery(projectA.queryOptions)).toBe("cursor");
     expect(await queryClient.fetchQuery(projectB.queryOptions)).toBe("vscode");
-    expect(await AsyncStorage.getItem("@paseo:preferred-editor")).toBe("vscode");
+    expect(await AsyncStorage.getItem("@amble:preferred-editor")).toBe("vscode");
     queryClient.clear();
   });
   it("shares a choice across workspaces of the same project while isolating hosts", async () => {
@@ -88,7 +89,7 @@ describe("project editor preferences", () => {
 
   it("preserves the previous choice when saving fails", async () => {
     await AsyncStorage.clear();
-    await AsyncStorage.setItem("@paseo:preferred-editor", "vscode");
+    await AsyncStorage.setItem("@amble:preferred-editor", "vscode");
     const queryClient = new QueryClient();
     const preference = createPreferredEditorPreference({
       scope: { serverId: "host", projectId: "project" },

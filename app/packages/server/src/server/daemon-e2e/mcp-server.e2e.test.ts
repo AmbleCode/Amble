@@ -21,7 +21,7 @@ import { openDaemonDatabase } from "../database/index.js";
 import { mcpServerSchema } from "../mcp-server/index.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 async function connectMcp(url: string, token?: string): Promise<McpClient> {
@@ -152,7 +152,7 @@ async function createInspectingHostWire(targetPort: number, cleanup: Array<() =>
 }
 
 describe("MCP Server", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
   const cleanup: Array<() => Promise<void>> = [];
 
@@ -719,7 +719,7 @@ async function finishSignInWithCode(
 }
 
 describe("MCP Server sign-in", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
 
   beforeEach(async () => {
@@ -922,7 +922,7 @@ const INITIALIZE = {
 };
 
 describe("MCP Server daemon routes", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let owner: DaemonClient;
 
   beforeAll(async () => {

@@ -10,7 +10,7 @@ import { ClaudeAgentClient } from "../agent/providers/claude/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import type { AgentClient, AgentSessionConfig } from "../agent/agent-sdk-types.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const claudeInstalled = await isCommandAvailable("claude");
@@ -119,7 +119,7 @@ test("Claude sends the current plugin system prompt after refreshing a session",
     );
   }
 
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
   try {
     await writeFile(
@@ -230,7 +230,7 @@ test.skipIf(!claudeInstalled)(
 
     // Daemon work dirs outlive their daemons and are removed at the end.
     const workDirs: string[] = [];
-    let daemon: TestPaseoDaemon | undefined;
+    let daemon: TestAmbleDaemon | undefined;
     let client: DaemonClient | undefined;
 
     // Both daemons share one Paseo home, so the second one reopens what the first stored.

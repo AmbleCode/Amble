@@ -82,7 +82,7 @@ import type {
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { DaemonConfigStore } from "./daemon-config-store.js";
 import type { ServiceProxySubsystem } from "./service-proxy.js";
-import { readPaseoConfigForProjection } from "./script-status-projection.js";
+import { readAmbleConfigForProjection } from "./script-status-projection.js";
 import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
 import { deriveProjectServiceSlug, deriveProjectSlug } from "./workspace-git-metadata.js";
 import type { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -228,7 +228,7 @@ function createPerClientTargetResolver(
   return async (target) => {
     const workspace = await deps.workspaceRegistry.get(target.workspaceId);
     if (!workspace || workspace.archivedAt) return null;
-    const projectConfig = await readPaseoConfigForProjection({
+    const projectConfig = await readAmbleConfigForProjection({
       workspaceDirectory: workspace.cwd,
       logger: deps.logger,
       projectConfigStore: deps.projectConfigStore,

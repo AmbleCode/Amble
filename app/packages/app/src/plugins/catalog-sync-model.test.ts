@@ -684,7 +684,7 @@ it("still installs the plugin catalog when provider icon hydration fails", async
 function memoryApprovalStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@amble:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {

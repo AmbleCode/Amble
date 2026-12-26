@@ -7,8 +7,8 @@ import { RoutingUsageStore } from "./usage-store.js";
 
 export { describeRoutingConnection, type RoutingProviderDefinition } from "./catalog.js";
 export {
-  LYRE_ROUTING_ENTRY_LABEL,
-  LYRE_ROUTING_LABEL_PREFIX,
+  AMBLE_ROUTING_ENTRY_LABEL,
+  AMBLE_ROUTING_LABEL_PREFIX,
   routingCreationLabels,
   routingLabels,
   stripRoutingLabels,

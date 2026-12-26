@@ -1,5 +1,5 @@
 // Whether the watch may start and answer live calls. Saved on this iPhone, on by default.
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 

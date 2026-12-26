@@ -19,9 +19,9 @@ for (const theme of ["dark", "light"] as const) {
     });
     try {
       await page.addInitScript((appearance) => {
-        const settings = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
+        const settings = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             ...settings,
             theme: appearance,

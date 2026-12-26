@@ -86,7 +86,7 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
           },
         },
       };
-      const settingsKey = "@paseo:app-settings";
+      const settingsKey = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(settingsKey) ?? "{}");
       localStorage.setItem(
         settingsKey,

@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { expect, type Page } from "../fixtures";
 import { drillIntoProvider, openModelPicker } from "./agent-profiles";
 
 export async function startWithoutRememberedModel(page: Page) {
-  await page.addInitScript(() => localStorage.removeItem("@paseo:create-agent-preferences"));
+  await page.addInitScript(() => localStorage.removeItem("@amble:create-agent-preferences"));
 }
 
 export async function chooseModel(page: Page, provider: string, label: string) {
@@ -34,7 +35,7 @@ export async function expectSavedSelection(page: Page, provider: string, model: 
   await expect
     .poll(() =>
       page.evaluate(() =>
-        JSON.parse(localStorage.getItem("@paseo:create-agent-preferences") ?? "null"),
+        JSON.parse(localStorage.getItem("@amble:create-agent-preferences") ?? "null"),
       ),
     )
     .toMatchObject({ provider, providerPreferences: { [provider]: { model } } });

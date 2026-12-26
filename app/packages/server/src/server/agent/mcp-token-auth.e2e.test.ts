@@ -10,7 +10,7 @@ import { PasswordAttemptLimiter } from "../auth/password-attempt-limiter.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
 import { readLocalCredential } from "../local-credential.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -47,7 +47,7 @@ async function connectMcpClient(url: string, token?: string | RequestInit): Prom
 }
 
 describe("Agent MCP per-agent capability token authentication", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestAmbleDaemon[] = [];
   const tempDirs: string[] = [];
 
   afterEach(async () => {

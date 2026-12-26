@@ -28,9 +28,9 @@ export async function seedSidebarRows(
 ): Promise<void> {
   if (rows.length === 0) return;
   await context.addInitScript((sidebarNavItems) => {
-    if (localStorage.getItem("@paseo:app-settings")) return;
+    if (localStorage.getItem("@amble:app-settings")) return;
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "full", sidebarNavItems }),
     );
   }, turnedOn(rows));

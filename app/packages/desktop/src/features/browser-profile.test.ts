@@ -7,14 +7,14 @@ import { getBrowserPartition, PASEO_BROWSER_PROFILE_PARTITION } from "./browser-
 import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
-  getLegacyPaseoBrowserProfileSession,
-  getPaseoBrowserProfileSession,
+  getLegacyAmbleBrowserProfileSession,
+  getAmbleBrowserProfileSession,
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
   listPaseoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
-  readLegacyPaseoBrowserIds,
+  readLegacyAmbleBrowserIds,
 } from "./browser-profile.js";
 
 function getHostBrowserProxyPartition(serverId: string, profileSlug = "default"): string {
@@ -205,11 +205,11 @@ describe("getPaseoBrowserProfileSessions", () => {
   });
 
   it("reads host proxy and legacy browser IDs safely", () => {
-    expect(getPaseoBrowserProfileSession({ fromPartition: (p) => ({ p }) as never })).toEqual({
+    expect(getAmbleBrowserProfileSession({ fromPartition: (p) => ({ p }) as never })).toEqual({
       p: PASEO_BROWSER_PROFILE_PARTITION,
     });
     expect(
-      readLegacyPaseoBrowserIds([
+      readLegacyAmbleBrowserIds([
         "11111111-1111-4111-8111-111111111111",
         "not-a-valid-id",
         "11111111-1111-4111-8111-111111111111",
@@ -222,9 +222,9 @@ describe("getPaseoBrowserProfileSessions", () => {
   it("opens legacy tab sessions only when their directory exists on disk", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     const fromPartition = vi.fn(() => createFakeSession());
-    expect(getLegacyPaseoBrowserProfileSession({ fromPartition }, id, [])).toBeNull();
+    expect(getLegacyAmbleBrowserProfileSession({ fromPartition }, id, [])).toBeNull();
     expect(
-      getLegacyPaseoBrowserProfileSession({ fromPartition }, id, [`paseo-browser-${id}`]),
+      getLegacyAmbleBrowserProfileSession({ fromPartition }, id, [`paseo-browser-${id}`]),
     ).not.toBeNull();
   });
 });

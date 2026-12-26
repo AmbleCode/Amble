@@ -37,7 +37,7 @@ import {
   sendWsFrames,
 } from "../support/helpers/ws-frames";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 /** The widest window that still has the phone navigation. */
 const NARROW = { width: 599, height: 900 };
 

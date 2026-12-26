@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getDesktopHost } from "@/desktop/host";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { BrowserRecordSchema } from "@/desktop/browser/store/state";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { createFileDraftStorage, DraftSchema } from "@/file-pane/editor/draft-persistence";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { WorkspaceTabStorageSchema } from "@/stores/workspace-layout-storage";

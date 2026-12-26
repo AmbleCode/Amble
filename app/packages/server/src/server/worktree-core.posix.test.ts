@@ -15,13 +15,13 @@ import {
   pushCurrentBranch,
 } from "../utils/checkout-git.js";
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import { validateBeforeRequest, validateBeforeResult } from "./plugins/lifecycle/index.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import {
-  deletePaseoWorktree,
+  deleteAmbleWorktree,
   createWorktree,
   isPaseoOwnedWorktreeCwd,
   listGitWorktrees,
@@ -774,7 +774,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
         createCoreDeps(),
       );
       expect(result.worktree.comparisonBaseRef).toBe("refs/remotes/origin/main");
-      expect(await readPaseoWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
         baseRef: "refs/remotes/origin/main",
       });
     });
@@ -792,7 +792,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
         createCoreDeps(),
       );
       expect(result.worktree.comparisonBaseRef).toBe("main");
-      expect(await readPaseoWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
         baseRefName: "main",
       });
     });
@@ -1031,7 +1031,7 @@ describe.skipIf(isPlatform("win32"))("worktree-core POSIX-only", () => {
         second.worktree.worktreePath,
         `branch.${second.worktree.branchName}.pushRemote`,
       );
-      const metadata = await readPaseoWorktreeMetadata(second.worktree.worktreePath);
+      const metadata = await readAmbleWorktreeMetadata(second.worktree.worktreePath);
       const facts = await getCheckoutSnapshotFacts(second.worktree.worktreePath, { paseoHome });
 
       expect(second.worktree.branchName).toBe("feature/gitlab-mr-1");
@@ -1410,7 +1410,7 @@ printf 'setup' > "$repo-pr-checkout/.worktrunk-setup"
         createCoreDeps({ github }),
       );
       writeFileSync(
-        await getPaseoWorktreeMetadataPath(second.worktree.worktreePath),
+        await getAmbleWorktreeMetadataPath(second.worktree.worktreePath),
         `${JSON.stringify({ version: 1, baseRefName: "main" }, null, 2)}\n`,
         "utf8",
       );
@@ -2029,7 +2029,7 @@ exec "${realGit}" "$@"
       ).rejects.toThrow("already-existing worktree");
 
       expect(readFileSync(path.join(newlineWorktree, "keep.txt"), "utf8")).toBe("uncommitted\n");
-      expect(await readPaseoWorktreeMetadata(newlineWorktree)).toBeNull();
+      expect(await readAmbleWorktreeMetadata(newlineWorktree)).toBeNull();
 
       // A newly created managed worktree inside a directory containing a line break must remain
       // visible to discovery and marker-based ownership checks.
@@ -2540,7 +2540,7 @@ exit 1
       expect(result.worktree.branchName).toBe("follow-up");
       expect(readme.replace(/\r\n/g, "\n")).toBe("fork pr main branch\n");
       expect(getBranchUpstream(result.worktree.worktreePath)).toBeNull();
-      expect((await readPaseoWorktreeMetadata(result.worktree.worktreePath))?.baseRefName).toBe(
+      expect((await readAmbleWorktreeMetadata(result.worktree.worktreePath))?.baseRefName).toBe(
         "main",
       );
       expect(git(repoDir, "branch", "--list", "therainisme/main")).toBe("");
@@ -2627,7 +2627,7 @@ exit 1
         createCoreDeps({ github }),
       );
       expect(result.worktree.comparisonBaseRef).toBe("refs/remotes/upstream/main");
-      expect(await readPaseoWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(result.worktree.worktreePath)).toMatchObject({
         baseRef: "refs/remotes/upstream/main",
       });
     });
@@ -2791,7 +2791,7 @@ exit 1
       expect(remoteConfig ? JSON.parse(remoteConfig) : null).toEqual(expectedSource);
 
       // Delete the PR worktree while keeping the local fork branch and synthetic PR remote.
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: repoDir,
         worktreePath: prWorktree.worktree.worktreePath,
         paseoHome,
@@ -2812,7 +2812,7 @@ exit 1
       );
       expect(rechecked.untrustedSource).toEqual(expectedSource);
       expect(
-        (await readPaseoWorktreeMetadata(rechecked.worktree.worktreePath))?.untrustedSource,
+        (await readAmbleWorktreeMetadata(rechecked.worktree.worktreePath))?.untrustedSource,
       ).toEqual(expectedSource);
 
       // Concurrent checkout-branch of the already checked-out fork branch creates a suffixed branch
@@ -2849,7 +2849,7 @@ exit 1
       );
       expect(branchedOff.untrustedSource).toEqual(expectedSource);
       expect(
-        (await readPaseoWorktreeMetadata(branchedOff.worktree.worktreePath))?.untrustedSource,
+        (await readAmbleWorktreeMetadata(branchedOff.worktree.worktreePath))?.untrustedSource,
       ).toEqual(expectedSource);
       const followupConfig = getGitConfigValue(
         repoDir,
@@ -2963,7 +2963,7 @@ exit 1
 
       // 9. Deleting the fork branch automatically cleans up its provenance config, so a newly
       // created branch of the same name from main is trusted.
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: repoDir,
         worktreePath: rechecked.worktree.worktreePath,
         paseoHome,

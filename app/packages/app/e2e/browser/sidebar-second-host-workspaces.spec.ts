@@ -68,7 +68,7 @@ test("a computer registered on a connected host is not reached through it", asyn
     await reloadPreservingHostRegistry(page);
     await waitForSidebarHydration(page);
     await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
-    const registry = await page.evaluate(() => localStorage.getItem("@paseo:daemon-registry"));
+    const registry = await page.evaluate(() => localStorage.getItem("@amble:daemon-registry"));
     expect(registry).toContain(secondaryHost.serverId);
     expect(registry).not.toContain('"routed"');
   } finally {

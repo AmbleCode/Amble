@@ -18,7 +18,7 @@ for (const [width, colorScheme] of [
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme });
     await page.addInitScript((theme) => {
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme }));
+      localStorage.setItem("@amble:app-settings", JSON.stringify({ theme }));
     }, colorScheme);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const daemonPort = getE2EDaemonPort();

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
-import { readPaseoWorktreeMetadata } from "../../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../../utils/worktree-metadata.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
@@ -205,7 +205,7 @@ export default function contribute(server) {
     expect(git(worktreePath, ["branch", "--show-current"])).toBe("team/feat-one");
     expect(await readFile(path.join(worktreePath, ".wt-hook-ran"), "utf8")).toBe("pre-start");
 
-    const metadata = await readPaseoWorktreeMetadata(worktreePath);
+    const metadata = await readAmbleWorktreeMetadata(worktreePath);
     expect(metadata).toMatchObject({
       baseRefName: "release",
       baseRef: "refs/heads/release",
@@ -229,7 +229,7 @@ export default function contribute(server) {
     });
     expect(checkedOutMain.error).toBeNull();
     expect(
-      (await readPaseoWorktreeMetadata(checkedOutMain.workspace!.workspaceDirectory))
+      (await readAmbleWorktreeMetadata(checkedOutMain.workspace!.workspaceDirectory))
         ?.worktreeManagerPluginId,
     ).toBeUndefined();
     await client.archiveWorkspace(checkedOutMain.workspace!.id);
@@ -298,7 +298,7 @@ export default function contribute(server) {
     await client.restoreWorkspace(workspaceId);
     expect(git(worktreePath, ["branch", "--show-current"])).toBe("team/feat-one");
     expect(await readFile(path.join(worktreePath, ".wt-hook-ran"), "utf8")).toBe("reopen");
-    expect(await readPaseoWorktreeMetadata(worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktreePath)).toMatchObject({
       worktreeManagerPluginId: "worktrunk",
       baseRefName: "release",
     });
@@ -448,7 +448,7 @@ export default function contribute(server) {
       source: { kind: "worktree", cwd: repository, branchName: "decline-me" },
     });
     expect(declined.error).toBeNull();
-    const declinedMeta = await readPaseoWorktreeMetadata(declined.workspace!.workspaceDirectory);
+    const declinedMeta = await readAmbleWorktreeMetadata(declined.workspace!.workspaceDirectory);
     expect(declinedMeta?.worktreeManagerPluginId).toBeUndefined();
 
     // 2. Failure in worktree.create.after rolls back through the manager's remove(reason: "rollback").
@@ -606,7 +606,7 @@ export default function contribute(server) {
     }
 
     // The pre-existing manual worktree must stay untouched and un-owned by Amble.
-    expect(await readPaseoWorktreeMetadata(existingManual)).toBeNull();
+    expect(await readAmbleWorktreeMetadata(existingManual)).toBeNull();
     expect((await stat(existingManual)).isDirectory()).toBe(true);
     // The newly created detached worktree failed adoption and must be rolled back cleanly.
     await expect(stat(path.join(root, "detached-wt"))).rejects.toMatchObject({ code: "ENOENT" });

@@ -1284,7 +1284,7 @@ async function openSmokeWorkspace({ appPath, env, page, daemonHome }) {
   });
   // The fresh daemon had no projects at launch, so first-run setup is open over the sidebar.
   await page.evaluate(() =>
-    localStorage.setItem("@paseo:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
+    localStorage.setItem("@amble:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
   );
   await page.reload();
   await page.getByRole("button", { name: "Sandbox smoke workspace", exact: true }).click();

@@ -79,7 +79,7 @@ export async function pruneOrphanedBrowserProfilePartitions(
   return [...orphanedSlugs];
 }
 
-const PASEO_BROWSER_STORAGE_TYPES = [
+const AMBLE_BROWSER_STORAGE_TYPES = [
   "cookies",
   "filesystem",
   "indexdb",
@@ -91,7 +91,7 @@ const PASEO_BROWSER_STORAGE_TYPES = [
 
 interface BrowserProfileSession {
   clearStorageData(options: {
-    storages: Array<(typeof PASEO_BROWSER_STORAGE_TYPES)[number]>;
+    storages: Array<(typeof AMBLE_BROWSER_STORAGE_TYPES)[number]>;
   }): Promise<void>;
   clearCache(): Promise<void>;
   clearAuthCache(): Promise<void>;
@@ -134,13 +134,13 @@ function isLegacyDirectory(name: string): boolean {
   );
 }
 
-export function getPaseoBrowserProfileSession<S extends BrowserProfileSession>(sessions: {
+export function getAmbleBrowserProfileSession<S extends BrowserProfileSession>(sessions: {
   fromPartition(partition: string): S;
 }): S {
   return sessions.fromPartition(PASEO_BROWSER_PROFILE_PARTITION);
 }
 
-export function readLegacyPaseoBrowserIds(input: unknown): string[] {
+export function readLegacyAmbleBrowserIds(input: unknown): string[] {
   if (!Array.isArray(input)) {
     return [];
   }
@@ -233,7 +233,7 @@ export function getPaseoBrowserProfileSessions<S extends BrowserProfileSession>(
   return [...result];
 }
 
-export function getLegacyPaseoBrowserProfileSession(
+export function getLegacyAmbleBrowserProfileSession(
   sessions: ElectronSessions,
   browserId: string,
   directories: readonly string[],
@@ -262,7 +262,7 @@ export function listPaseoBrowserProfileGuests<W extends BrowserProfileWebContent
 export async function clearPaseoBrowserProfile(input: ClearBrowserProfileInput): Promise<void> {
   await Promise.all(
     input.profileSessions.flatMap((profileSession) => [
-      profileSession.clearStorageData({ storages: [...PASEO_BROWSER_STORAGE_TYPES] }),
+      profileSession.clearStorageData({ storages: [...AMBLE_BROWSER_STORAGE_TYPES] }),
       profileSession.clearCache(),
       profileSession.clearAuthCache(),
     ]),

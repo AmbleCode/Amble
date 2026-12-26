@@ -31,7 +31,7 @@ for (const experienceMode of ["developer"] as const) {
       await gotoAppShell(page);
       await page.evaluate(
         (preferences) => {
-          const key = "@paseo:app-settings";
+          const key = "@amble:app-settings";
           const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
           localStorage.setItem(key, JSON.stringify({ ...settings, ...preferences }));
         },

@@ -10,7 +10,7 @@ import pino from "pino";
 import { OpenCodeAgentClient } from "../agent/providers/opencode-agent.js";
 import { OpenCodeServerManager } from "../agent/providers/opencode/server-manager.js";
 import { terminateWithTreeKill } from "../../utils/tree-kill.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 const PINNED_OPENCODE_VERSION = "1.18.9";
@@ -46,7 +46,7 @@ interface CommandInput {
 
 export interface OpenCodeOmoRealRuntime {
   client: DaemonClient;
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
   model: string;
   workspace: string;
   artifacts: string;
@@ -148,11 +148,11 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
     });
   }
 
-  const previousPaseoHome = process.env.PASEO_HOME;
+  const previousAmbleHome = process.env.PASEO_HOME;
   let traceDestination: ReturnType<typeof pino.destination> | null = null;
   let closeTrace: (() => void) | null = null;
   let serverManager: OpenCodeServerManager | null = null;
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
   try {
     process.env.PASEO_HOME = path.join(paths.paseoHomeRoot, ".paseo");
@@ -206,7 +206,7 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
             rmSync(paths.root, { recursive: true, force: true });
           }
         } finally {
-          restoreEnvironment("PASEO_HOME", previousPaseoHome);
+          restoreEnvironment("PASEO_HOME", previousAmbleHome);
         }
       },
     };
@@ -221,7 +221,7 @@ export async function createOpenCodeOmoRealRuntime(): Promise<OpenCodeOmoRealRun
         traceDestination?.end();
       }
     } finally {
-      restoreEnvironment("PASEO_HOME", previousPaseoHome);
+      restoreEnvironment("PASEO_HOME", previousAmbleHome);
     }
     throw withArtifactLocation(error, paths.artifacts);
   }

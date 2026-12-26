@@ -20,7 +20,7 @@ import type {
   TerminalExitInfo,
   TerminalSession,
 } from "./terminal.js";
-import { resolvePaseoCliExecutablePath } from "./paseo-cli-path.js";
+import { resolveAmbleCliExecutablePath } from "./paseo-cli-path.js";
 import type { CaptureTerminalLinesResult } from "./terminal-capture.js";
 import { connectTerminalWorker, type TerminalWorkerConnection } from "./terminal-worker-client.js";
 import { launchTerminalWorker } from "./terminal-worker-launch.js";
@@ -147,7 +147,7 @@ function createActivityToken(): string {
 function resolveDaemonTerminalCreateEnvironment(): TerminalCreateEnvironment {
   return {
     baseEnv: createExternalProcessEnv(process.env),
-    paseoCliPath: resolvePaseoCliExecutablePath(),
+    paseoCliPath: resolveAmbleCliExecutablePath(),
   };
 }
 

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, test, vi } from "vitest";
 import { OmpHarness } from "./test-utils/omp-harness.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import { createTempDir } from "../../../../test-utils/temp-dir.js";
 
 const fixture = fileURLToPath(new URL("./test-utils/echo-mcp-server.mjs", import.meta.url));
@@ -250,7 +250,7 @@ describe("OMP MCP host tools", () => {
 
   test("registers Paseo and MCP tools in the same replacement set", async () => {
     await mkdir("/tmp/paseo-omp-agent-test", { recursive: true });
-    const paseoTools: PaseoToolCatalog = {
+    const paseoTools: AmbleToolCatalog = {
       tools: new Map([
         [
           "create_agent",

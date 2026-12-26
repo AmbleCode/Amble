@@ -2,10 +2,10 @@ import { z } from "zod";
 import { AMBLE_TOOL_METADATA } from "../../agent-tools/amble-tool-metadata/index.js";
 import { ManagerInputSchema, type ManagerInput } from "@getpaseo/protocol/manager";
 import type {
-  PaseoToolCatalog,
+  AmbleToolCatalog,
   PaseoToolDefinition,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { ManagerService, type ManagerAuthority } from "./service.js";
 import { ManagerError } from "./errors.js";
@@ -25,7 +25,7 @@ const RequestId = z.string().min(1).max(256);
 const Empty = z.object({ requestId: RequestId }).strict();
 const Action = (action: ManagerInput["action"]) =>
   ManagerInputSchema.options.find((option) => option.shape.action.value === action)!;
-function result(value: unknown): PaseoToolResult {
+function result(value: unknown): AmbleToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value };
 }
 interface ToolInput {
@@ -44,7 +44,7 @@ interface Bound {
 export function createManagerToolCatalog(
   ports: ManagerToolPorts | undefined,
   callerAgentId: string | undefined,
-): PaseoToolCatalog {
+): AmbleToolCatalog {
   const tools = new Map<string, PaseoToolDefinition>();
   const register = (
     name: string,
@@ -154,7 +154,7 @@ export function createManagerToolCatalog(
   return {
     tools,
     getTool: (name) => tools.get(name),
-    async executeTool(name, input, context: PaseoToolExecutionContext = {}) {
+    async executeTool(name, input, context: AmbleToolExecutionContext = {}) {
       const tool = tools.get(name);
       if (!tool) throw new ManagerError("MANAGER_ACCESS_DENIED");
       return tool.handler(input, context);

@@ -34,7 +34,7 @@ for (const mode of ["developer"] as const) {
       });
     try {
       await page.addInitScript((experienceMode) => {
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(key, JSON.stringify({ ...settings, experienceMode, theme: "dark" }));
       }, mode);

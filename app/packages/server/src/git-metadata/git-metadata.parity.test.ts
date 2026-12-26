@@ -798,15 +798,15 @@ describe("git-metadata parity matrix", () => {
     it("enforces managed workspace ceiling and keeps multiple reader instances completely isolated", async () => {
       const outerRepo = join(tempDir, "outer-managed");
       initCommitRepo(outerRepo, "main");
-      const paseoHomeA = join(outerRepo, ".paseo-a");
-      const paseoHomeB = join(outerRepo, ".paseo-b");
-      const managedWsA = join(paseoHomeA, "workspaces", "wks_aaaaaaaaaaaaaaaa");
+      const ambleHomeA = join(outerRepo, ".paseo-a");
+      const ambleHomeB = join(outerRepo, ".paseo-b");
+      const managedWsA = join(ambleHomeA, "workspaces", "wks_aaaaaaaaaaaaaaaa");
       const repoB = join(tempDir, "repo-b");
       mkdirSync(managedWsA, { recursive: true });
       initCommitRepo(repoB, "main");
 
-      const readerA = createGitMetadataReader({ paseoHome: paseoHomeA });
-      const readerB = createGitMetadataReader({ paseoHome: paseoHomeB });
+      const readerA = createGitMetadataReader({ paseoHome: ambleHomeA });
+      const readerB = createGitMetadataReader({ paseoHome: ambleHomeB });
 
       // Managed workspace under outerRepo must not discover outerRepo.
       expect(await readerA.readTopology(managedWsA, { runGit: runGitCommand })).toBeNull();

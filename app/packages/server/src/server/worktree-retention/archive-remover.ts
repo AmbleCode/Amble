@@ -7,7 +7,7 @@ import type { RemoveWorktreeOutcome } from "./run-cleanup.js";
 
 /**
  * Removal for cleanup goes through the one archive path: its uncommitted-changes guard, its
- * ownership proof and deletePaseoWorktree (which unlinks outside-pointing links first). Never
+ * ownership proof and deleteAmbleWorktree (which unlinks outside-pointing links first). Never
  * forced, and Git is asked to refuse late edits.
  */
 export function createArchiveWorktreeRemover(

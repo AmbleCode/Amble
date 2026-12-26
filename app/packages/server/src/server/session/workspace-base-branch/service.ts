@@ -2,8 +2,8 @@
 import { resolve } from "node:path";
 import { getCheckoutSnapshotFacts, setCheckoutBaseBranch } from "../../../utils/checkout-git.js";
 import {
-  readPaseoWorktreeMetadata,
-  setPaseoWorktreeBaseRef,
+  readAmbleWorktreeMetadata,
+  setAmbleWorktreeBaseRef,
 } from "../../../utils/worktree-metadata.js";
 import type { WorkspaceRegistry } from "../../workspace-registry.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
@@ -57,7 +57,7 @@ export function createWorkspaceBaseBranchService(deps: Dependencies) {
           resolve(record.worktreeRoot ?? record.cwd) === root,
       );
       await deps.workspaceGitService.getGitSnapshot(root);
-      const metadata = await readPaseoWorktreeMetadata(root);
+      const metadata = await readAmbleWorktreeMetadata(root);
       const baseRef = await setCheckoutBaseBranch({
         cwd: root,
         baseRef: input.baseRef,
@@ -74,7 +74,7 @@ export function createWorkspaceBaseBranchService(deps: Dependencies) {
         }
       } catch (error) {
         if (metadata)
-          await setPaseoWorktreeBaseRef({
+          await setAmbleWorktreeBaseRef({
             worktreeRoot: root,
             baseRef: metadata.baseRef ?? metadata.baseRefName,
           });

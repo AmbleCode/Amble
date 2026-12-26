@@ -63,7 +63,7 @@ export {
   findDefaultCodexBinary,
 } from "./codex/launch.js";
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers.
-import { PASEO_MCP_SERVER_NAME, stripInternalPaseoMcpServer } from "../runtime-mcp-config.js";
+import { PASEO_MCP_SERVER_NAME, stripInternalAmbleMcpServer } from "../runtime-mcp-config.js";
 import {
   declareExternalMcpServers,
   projectMcpServers,
@@ -4745,7 +4745,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       // The manager registers the caller after connect/history succeeds. Its
       // required post-registration activation loads the thread with the current
       // run-scoped MCP config; earlier initialization is correctly denied.
-      const deferMcpThread = stripInternalPaseoMcpServer(this.config) !== this.config;
+      const deferMcpThread = stripInternalAmbleMcpServer(this.config) !== this.config;
       if (this.accountContextPending && this.accountHistory.length) {
         this.currentThreadId = null;
         if (deferMcpThread) this.deferredMcpThreadStart = true;
@@ -4844,13 +4844,13 @@ export class CodexAppServerAgentSession implements AgentSession {
    * config, so Amble's instructions carry the configured ones ahead of them.
    */
   private threadDeveloperInstructions(): string | undefined {
-    const paseoInstructions = composeSystemPromptParts(
+    const ambleInstructions = composeSystemPromptParts(
       composeAgentSystemPrompt(this.config),
       codexAccountHistoryInstructions(this.accountHistory),
       this.goalObserver.instructions(this.currentThreadId),
     );
-    if (!paseoInstructions) return undefined;
-    return composeSystemPromptParts(this.configuredDeveloperInstructions, paseoInstructions);
+    if (!ambleInstructions) return undefined;
+    return composeSystemPromptParts(this.configuredDeveloperInstructions, ambleInstructions);
   }
 
   private rememberResolvedSandboxPolicy(response: unknown): void {
@@ -7740,7 +7740,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         thinkingOptionId,
         toolPolicy: this.config.toolPolicy,
         systemPrompt: this.config.systemPrompt,
-        mcpServers: stripInternalPaseoMcpServer(this.config).mcpServers,
+        mcpServers: stripInternalAmbleMcpServer(this.config).mcpServers,
         asyncQuestions: this.asyncQuestions.serialize(),
         ...(this.instructionSnapshot.describe(threadId)
           ? { paseoInstructionReceipt: this.instructionSnapshot.describe(threadId) }
@@ -11790,7 +11790,7 @@ export class CodexAppServerAgentClient implements AgentClient {
     // that actual projection first, including an explicitly empty/cleared map.
     // Opaque metadata never declares its own origin or authorizes a connection.
     declareExternalMcpServers(overrides?.mcpServers);
-    const storedConfig = stripInternalPaseoMcpServer({
+    const storedConfig = stripInternalAmbleMcpServer({
       ...metadata,
       ...(overrides && Object.hasOwn(overrides, "mcpServers")
         ? { mcpServers: overrides.mcpServers }
