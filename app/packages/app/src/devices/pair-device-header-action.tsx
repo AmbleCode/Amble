@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { requestAddDevice } from "@/features/pairing/pair-device";
+import { ConnectionSettingsPanel, requestAddDevice } from "@/features/pairing/pair-device";
 import type { Theme } from "@/styles/theme";
 import { PairDeviceSection } from "./pair-device-section";
 import { DaemonPasswordFormContent } from "./daemon-password-sheet";
@@ -20,7 +20,7 @@ const iconProps = (theme: Theme) => ({
 });
 const plusIcon = <ThemedPlus uniProps={iconProps} />;
 
-type PairStep = "ways" | "relay" | "password";
+type PairStep = "ways" | "relay" | "password" | "vpn";
 
 export function PairDeviceHeaderAction({ serverId }: { serverId: string }) {
   const disabled = useOperatorFeatureDisabled(serverId, "devices.pair");
@@ -44,6 +44,7 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
     setStep("ways");
   }, []);
   const handleOpenRelay = useCallback(() => setStep("relay"), []);
+  const handleOpenVpn = useCallback(() => setStep("vpn"), []);
   const handleBackToWays = useCallback(() => setStep("ways"), []);
   // The Devices page under this sheet owns Add a device.
   const handleAddDevice = useCallback(() => {
@@ -63,9 +64,9 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
         },
       };
     }
-    if (step === "relay") {
+    if (step === "relay" || step === "vpn") {
       return {
-        title: t("devices.relay.title"),
+        title: step === "relay" ? t("devices.relay.title") : t("phoneAudit.connect.ownVpn"),
         back: {
           onPress: handleBackToWays,
           label: t("common.actions.back"),
@@ -80,6 +81,7 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
   let sheetTestID = "devices-pair-sheet";
   if (step === "relay") sheetTestID = "devices-relay-pairing";
   else if (step === "password") sheetTestID = "devices-pair-password-step";
+  else if (step === "vpn") sheetTestID = "devices-own-vpn-sheet";
 
   let sheetContent: React.ReactNode;
   if (step === "password") {
@@ -92,6 +94,8 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
         onCompleted={handleBackToRelay}
       />
     );
+  } else if (step === "vpn") {
+    sheetContent = <ConnectionSettingsPanel />;
   } else if (step === "relay") {
     sheetContent = (
       <PairDeviceSection
@@ -105,6 +109,7 @@ function PairDeviceHeaderActionEnabled({ serverId }: { serverId: string }) {
       <WaysToConnect
         serverId={serverId}
         onOpenRelay={handleOpenRelay}
+        onOpenVpn={handleOpenVpn}
         onAddDevice={handleAddDevice}
       />
     );
