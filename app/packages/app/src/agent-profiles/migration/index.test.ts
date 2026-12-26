@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { AgentProfile } from "@getpaseo/protocol/messages";
 import { LegacyFavoriteProfileMigration } from ".";
@@ -97,7 +98,7 @@ class FakeProfileHost {
   }
 }
 
-const PREFERENCES_KEY = "@paseo:create-agent-preferences";
+const PREFERENCES_KEY = "@amble:create-agent-preferences";
 
 function migrationStorage() {
   return new MemoryStorage({

@@ -88,7 +88,7 @@ function minLogLevel(levels: LogLevel[]): LogLevel {
   return minLevel;
 }
 
-function resolveConfiguredPaseoHome(options: ResolveLogConfigOptions | undefined): string {
+function resolveConfiguredAmbleHome(options: ResolveLogConfigOptions | undefined): string {
   if (options?.paseoHome) {
     return options.paseoHome;
   }
@@ -142,7 +142,7 @@ export function resolveLogConfig(
   options?: ResolveLogConfigOptions,
 ): ResolvedLogConfig {
   const persistedConfig = normalizeLoggerConfigInput(configInput);
-  const paseoHome = resolveConfiguredPaseoHome(options);
+  const paseoHome = resolveConfiguredAmbleHome(options);
   const persistedLog = persistedConfig?.log;
 
   const { consoleLevel, fileLevel, consoleFormat } = resolveLogLevelsAndFormat(persistedLog);

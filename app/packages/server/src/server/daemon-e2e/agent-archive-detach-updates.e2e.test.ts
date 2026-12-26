@@ -6,7 +6,7 @@ import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/pro
 import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-11-04T08:00:00.000Z";
@@ -22,7 +22,7 @@ test.each([false, true])(
   "parent archive preserves a stored survivor for subscribers (filtered=%s)",
   async (filtered) => {
     const fixture = seedFixture();
-    let daemon: TestPaseoDaemon | null = null;
+    let daemon: TestAmbleDaemon | null = null;
     let observer: DaemonClient | null = null;
     let actor: DaemonClient | null = null;
     try {

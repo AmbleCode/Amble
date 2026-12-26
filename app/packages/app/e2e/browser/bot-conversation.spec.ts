@@ -161,7 +161,7 @@ for (const [width, theme] of [
         if (localStorage.getItem("lyre.bot-continuity.e2e")) return;
         localStorage.setItem("lyre.bot-continuity.e2e", "seeded");
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             botEnabled: true,
             theme: appearance,

@@ -225,7 +225,7 @@ test.describe("Workspace model regressions", () => {
 
       await page.addInitScript(() => {
         localStorage.setItem(
-          "@paseo:create-agent-preferences",
+          "@amble:create-agent-preferences",
           JSON.stringify({
             provider: "mock",
             providerPreferences: {

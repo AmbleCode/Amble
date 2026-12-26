@@ -9,7 +9,7 @@ import { wantsFullToolList, type OpenCodeBridge } from "../bridge.js";
 import { AbortGroup } from "./abort-scope.js";
 import { resolveOpenCodeHomeDir } from "../paths.js";
 import { openCodeConfigDirectory, provisionLocalBridge } from "./bridge-provisioning.js";
-import { awaitPaseoPlugin } from "./readiness.js";
+import { awaitAmblePlugin } from "./readiness.js";
 import {
   compatibleVersion,
   isLocalOpenCodeHost,
@@ -172,7 +172,7 @@ export function bridgeBindings(
       const location = { directory: cwd };
       let result: Awaited<ReturnType<typeof client.rpc.call>>;
       try {
-        await awaitPaseoPlugin({ client, location });
+        await awaitAmblePlugin({ client, location });
         result = await client.rpc.call({
           location,
           rpcID: "paseo.bridge",
@@ -208,7 +208,7 @@ export function bridgeBindings(
     refreshLocation: async (cwd, signal) => {
       if (!bridge) return;
       const location = { directory: cwd };
-      await awaitPaseoPlugin({ client, location, signal });
+      await awaitAmblePlugin({ client, location, signal });
       await client.rpc.call(
         { location, rpcID: "paseo.bridge", method: "refresh", input: {} },
         { signal },

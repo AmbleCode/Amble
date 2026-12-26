@@ -129,11 +129,11 @@ import { ukCurrent } from "./uk-current";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
-  ukPaseo0175Gaps,
-  ukPaseo0181Gaps,
-  ukPaseo0182Gaps,
+  ukAmble0175Gaps,
+  ukAmble0181Gaps,
+  ukAmble0182Gaps,
 } from "./uk-catalog-gaps";
-import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
+import { ukAmble019Gaps } from "./uk-paseo-019-gaps";
 import { ukRelease028Gaps } from "./uk-release-028-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
@@ -8090,8 +8090,8 @@ const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps), ukRelease028Gaps),
+      mergeResources(mergeResources(ukIntakeGaps, ukAmble0175Gaps), ukAmble0181Gaps),
+      mergeResources(mergeResources(ukAmble0182Gaps, ukAmble019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,

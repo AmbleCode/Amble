@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { z } from "zod";
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolOutputSchema,
+  serializeAmbleToolOutputSchema,
 } from "./paseo-tool-serialization.js";
 import { BUILTIN_TOOL_METADATA } from "./tool-metadata.js";
 import type { PaseoToolDefinition } from "./types.js";
@@ -40,9 +40,9 @@ test("emits compact JSON without duplicate *_ids= header lines", () => {
 });
 
 test("serializes outputSchema to draft-2020-12 JSON Schema when present and undefined when absent", () => {
-  expect(serializePaseoToolOutputSchema(createTool(undefined))).toBeUndefined();
+  expect(serializeAmbleToolOutputSchema(createTool(undefined))).toBeUndefined();
 
-  const serialized = serializePaseoToolOutputSchema(
+  const serialized = serializeAmbleToolOutputSchema(
     createTool({
       profiles: z.array(z.object({ id: z.string(), name: z.string() })),
       total: z.number().optional(),

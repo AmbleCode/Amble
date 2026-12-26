@@ -259,7 +259,7 @@ const gitCommandMocks = vi.hoisted(() => ({
   runGitCommand: vi.fn(),
 }));
 
-const paseoWorktreeServiceMocks = vi.hoisted(() => ({
+const ambleWorktreeServiceMocks = vi.hoisted(() => ({
   createPaseoWorktree: vi.fn(),
 }));
 
@@ -315,7 +315,7 @@ vi.mock("./paseo-worktree-service.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./paseo-worktree-service.js")>();
   return {
     ...actual,
-    createPaseoWorktree: paseoWorktreeServiceMocks.createPaseoWorktree,
+    createPaseoWorktree: ambleWorktreeServiceMocks.createPaseoWorktree,
   };
 });
 
@@ -5509,7 +5509,7 @@ describe("session paseo worktree creation handling", () => {
       getSnapshot: vi.fn().mockResolvedValue({}),
     };
     const session = createSessionForTest({ workspaceGitService });
-    paseoWorktreeServiceMocks.createPaseoWorktree.mockResolvedValue({
+    ambleWorktreeServiceMocks.createPaseoWorktree.mockResolvedValue({
       repoRoot: "/tmp/repo",
       worktree: {
         branchName: "feature/new-worktree",

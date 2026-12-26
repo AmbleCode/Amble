@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** Storage keys live here so `storage` and `migrations` can share them without importing each other. */
 
-export const APP_SETTINGS_KEY = "@paseo:app-settings";
-export const LEGACY_SETTINGS_KEY = "@paseo:settings";
+export const APP_SETTINGS_KEY = "@amble:app-settings";
+export const LEGACY_SETTINGS_KEY = "@amble:settings";
 
 /**
  * The applied-migration marker deliberately sits outside the settings blob:
@@ -10,4 +11,4 @@ export const LEGACY_SETTINGS_KEY = "@paseo:settings";
  * Keeping the marker as a list of ids also means the next migration is a new entry rather than
  * a schema change.
  */
-export const SETTINGS_MIGRATIONS_KEY = "@paseo:settings-migrations";
+export const SETTINGS_MIGRATIONS_KEY = "@amble:settings-migrations";

@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useCallback, useEffect, useState } from "react";
 import type { AgentArtifactBucket, AgentArtifactItem } from "./projection";
 import { splitArtifactName } from "./row-details";

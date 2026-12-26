@@ -17,24 +17,24 @@ import {
 } from "../workspace-archive/index.js";
 import type {
   CreatePaseoWorktreeInput,
-  CreatePaseoWorktreeResult,
+  CreateAmbleWorktreeResult,
 } from "../paseo-worktree-service.js";
 import { toWireError, type WireError } from "../wire-error.js";
 import { notifyWorktreeChanged } from "../worktree-retention/trigger.js";
 import type { WorkspaceGitService, WorkspaceGitWorktreeInfo } from "../workspace-git-service.js";
 
-export interface ListPaseoWorktreesCommandDependencies {
+export interface ListAmbleWorktreesCommandDependencies {
   workspaceGitService: Pick<WorkspaceGitService, "listWorktrees">;
 }
 
-export interface ListPaseoWorktreesCommandInput {
+export interface ListAmbleWorktreesCommandInput {
   cwd: string;
   reason?: string;
 }
 
-export async function listPaseoWorktreesCommand(
-  dependencies: ListPaseoWorktreesCommandDependencies,
-  input: ListPaseoWorktreesCommandInput,
+export async function listAmbleWorktreesCommand(
+  dependencies: ListAmbleWorktreesCommandDependencies,
+  input: ListAmbleWorktreesCommandInput,
 ): Promise<WorkspaceGitWorktreeInfo[]> {
   if (input.reason) {
     return dependencies.workspaceGitService.listWorktrees(input.cwd, { reason: input.reason });
@@ -42,24 +42,24 @@ export async function listPaseoWorktreesCommand(
   return dependencies.workspaceGitService.listWorktrees(input.cwd);
 }
 
-type CreatePaseoWorktreeWorkflow<Result extends CreatePaseoWorktreeResult> = (
+type CreateAmbleWorktreeWorkflow<Result extends CreateAmbleWorktreeResult> = (
   input: CreatePaseoWorktreeInput,
 ) => Promise<Result>;
 
-export interface CreatePaseoWorktreeCommandDependencies<
-  Result extends CreatePaseoWorktreeResult = CreatePaseoWorktreeResult,
+export interface CreateAmbleWorktreeCommandDependencies<
+  Result extends CreateAmbleWorktreeResult = CreateAmbleWorktreeResult,
 > {
   paseoHome?: string;
   worktreesRoot?: string;
-  createPaseoWorktreeWorkflow?: CreatePaseoWorktreeWorkflow<Result>;
+  createPaseoWorktreeWorkflow?: CreateAmbleWorktreeWorkflow<Result>;
 }
 
-export type CreatePaseoWorktreeCommandInput = Omit<CreatePaseoWorktreeInput, "paseoHome"> & {
+export type CreateAmbleWorktreeCommandInput = Omit<CreatePaseoWorktreeInput, "paseoHome"> & {
   paseoHome?: string;
   worktreesRoot?: string;
 };
 
-export type CreatePaseoWorktreeCommandResult<Result extends CreatePaseoWorktreeResult> =
+export type CreateAmbleWorktreeCommandResult<Result extends CreateAmbleWorktreeResult> =
   | {
       ok: true;
       createdWorktree: Result;
@@ -70,10 +70,10 @@ export type CreatePaseoWorktreeCommandResult<Result extends CreatePaseoWorktreeR
       cause: unknown;
     };
 
-export async function createPaseoWorktreeCommand<Result extends CreatePaseoWorktreeResult>(
-  dependencies: CreatePaseoWorktreeCommandDependencies<Result>,
-  input: CreatePaseoWorktreeCommandInput,
-): Promise<CreatePaseoWorktreeCommandResult<Result>> {
+export async function createAmbleWorktreeCommand<Result extends CreateAmbleWorktreeResult>(
+  dependencies: CreateAmbleWorktreeCommandDependencies<Result>,
+  input: CreateAmbleWorktreeCommandInput,
+): Promise<CreateAmbleWorktreeCommandResult<Result>> {
   try {
     if (!dependencies.createPaseoWorktreeWorkflow) {
       throw new Error("Amble worktree service is not configured");

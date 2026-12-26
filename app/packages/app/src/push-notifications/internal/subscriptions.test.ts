@@ -80,12 +80,12 @@ test("a native token rotation installs the replacement before retiring the old t
   expect(client.registerPushToken.mock.invocationCallOrder.at(-1)).toBeLessThan(
     client.unregisterPushToken.mock.invocationCallOrder.at(-1)!,
   );
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[rotated]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[rotated]");
 });
 
 test("a failed token fetch registers cached delivery then retries without a reconnect", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   fixture.token.mockRejectedValueOnce(new Error("offline"));
   const { client } = host();
   await vi.advanceTimersByTimeAsync(0);
@@ -97,7 +97,7 @@ test("a failed token fetch registers cached delivery then retries without a reco
 
 test("failed old-token revocation retries and reconnect preserves the replacement", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   const { client, connect } = host();
   client.unregisterPushToken.mockRejectedValueOnce(new Error("temporary disconnect"));
   await vi.advanceTimersByTimeAsync(0);
@@ -154,13 +154,13 @@ test("disposal during token resolution prevents registration and stale cache wri
   stop?.();
   resolve({ data: "ExponentPushToken[late]" });
   await new Promise((done) => setTimeout(done, 0));
-  expect(fixture.storage.has("@paseo:expo-push-token:host")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host")).toBe(false);
   expect(client.registerPushToken).not.toHaveBeenCalled();
 });
 
 test("a preference arriving during failed revocation is applied before retry backoff", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   const { client } = host();
   let reject!: (error: Error) => void;
   client.unregisterPushToken.mockImplementationOnce(
@@ -178,20 +178,20 @@ test("a preference arriving during failed revocation is applied before retry bac
 
 test("a failed cache write cannot retire the previous token before a durable replacement", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   fixture.save.mockResolvedValueOnce().mockRejectedValueOnce(new Error("storage unavailable"));
   const { client } = host();
   await vi.advanceTimersByTimeAsync(0);
   expect(client.unregisterPushToken).not.toHaveBeenCalled();
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[cached]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[cached]");
   await vi.advanceTimersByTimeAsync(1000);
   expect(client.registerPushToken).toHaveBeenCalledWith("ExponentPushToken[phone]", "all", {});
   expect(client.unregisterPushToken).toHaveBeenCalledWith("ExponentPushToken[cached]");
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[phone]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[phone]");
 });
 
 test("permission denial silences and revokes a cached subscription without enabling delivery", async () => {
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   fixture.permission.mockResolvedValue({ status: "denied", canAskAgain: false });
   const { client } = host();
   await vi.waitFor(() =>
@@ -199,7 +199,7 @@ test("permission denial silences and revokes a cached subscription without enabl
   );
   expect(client.registerPushToken.mock.calls).toEqual([["ExponentPushToken[cached]", "off", {}]]);
   expect(fixture.token).not.toHaveBeenCalled();
-  expect(fixture.storage.has("@paseo:expo-push-token:host")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host")).toBe(false);
 });
 
 test("a token event while disconnected refreshes on reconnect using the latest mute", async () => {
@@ -223,12 +223,12 @@ test("a token event while disconnected refreshes on reconnect using the latest m
 
 test("pending retirement survives restart and Off silences both old and current leases", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
   const old = host();
   old.client.unregisterPushToken.mockRejectedValue(new Error("offline"));
   await vi.advanceTimersByTimeAsync(0);
   expect(
-    JSON.parse(fixture.storage.get("@paseo:expo-push-token:host:pending-revocations")!),
+    JSON.parse(fixture.storage.get("@amble:expo-push-token:host:pending-revocations")!),
   ).toEqual(["ExponentPushToken[old]"]);
   expect(old.client.registerPushToken).toHaveBeenCalledWith("ExponentPushToken[old]", "off", {});
   stop?.();
@@ -246,12 +246,12 @@ test("pending retirement survives restart and Off silences both old and current 
     {},
   );
   expect(current.client.unregisterPushToken).toHaveBeenCalledWith("ExponentPushToken[old]");
-  expect(fixture.storage.has("@paseo:expo-push-token:host:pending-revocations")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host:pending-revocations")).toBe(false);
 });
 
 test("Off applies while an old unregister acknowledgement is held", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
   const { client } = host();
   let release!: () => void;
   client.unregisterPushToken.mockImplementationOnce(
@@ -270,7 +270,7 @@ test("Off applies while an old unregister acknowledgement is held", async () => 
 
 test("an old stopped subscription cannot overwrite a remount's retirement intent", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[A]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[A]");
   const first = host();
   let release!: () => void;
   first.client.unregisterPushToken.mockImplementationOnce(
@@ -285,33 +285,33 @@ test("an old stopped subscription cannot overwrite a remount's retirement intent
   const second = host();
   second.client.unregisterPushToken.mockRejectedValue(new Error("offline"));
   await vi.advanceTimersByTimeAsync(0);
-  const pending = fixture.storage.get("@paseo:expo-push-token:host:pending-revocations");
+  const pending = fixture.storage.get("@amble:expo-push-token:host:pending-revocations");
   expect(JSON.parse(pending!)).toContain("ExponentPushToken[phone]");
   release();
   await vi.advanceTimersByTimeAsync(0);
-  expect(fixture.storage.get("@paseo:expo-push-token:host:pending-revocations")).toBe(pending);
+  expect(fixture.storage.get("@amble:expo-push-token:host:pending-revocations")).toBe(pending);
 });
 
 test("retirement capacity preserves every old token and the current cache", async () => {
   vi.useFakeTimers();
   const pending = Array.from({ length: 31 }, (_, i) => `ExponentPushToken[old-${i}]`);
-  fixture.storage.set("@paseo:expo-push-token:host:pending-revocations", JSON.stringify(pending));
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[current]");
+  fixture.storage.set("@amble:expo-push-token:host:pending-revocations", JSON.stringify(pending));
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[current]");
   const { client } = host();
   client.revocation = false;
   await vi.runAllTimersAsync();
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[current]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[current]");
   expect(
-    JSON.parse(fixture.storage.get("@paseo:expo-push-token:host:pending-revocations")!),
+    JSON.parse(fixture.storage.get("@amble:expo-push-token:host:pending-revocations")!),
   ).toEqual(pending);
   expect(client.unregisterPushToken).not.toHaveBeenCalled();
   expect(fixture.token).toHaveBeenCalledTimes(4);
 });
 
 test("host removal revokes current and durable pending tokens", async () => {
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[current]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[current]");
   fixture.storage.set(
-    "@paseo:expo-push-token:host:pending-revocations",
+    "@amble:expo-push-token:host:pending-revocations",
     JSON.stringify(["ExponentPushToken[old]"]),
   );
   const client = {
@@ -324,13 +324,13 @@ test("host removal revokes current and durable pending tokens", async () => {
     ["ExponentPushToken[old]"],
     ["ExponentPushToken[current]"],
   ]);
-  expect(fixture.storage.has("@paseo:expo-push-token:host")).toBe(false);
-  expect(fixture.storage.has("@paseo:expo-push-token:host:pending-revocations")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host:pending-revocations")).toBe(false);
 });
 
 test("host removal stops a late token rotation before awaiting an old unregister", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
   let resolveToken!: (value: { data: string }) => void;
   fixture.token.mockImplementationOnce(
     () =>
@@ -360,8 +360,8 @@ test("host removal stops a late token rotation before awaiting an old unregister
   await removal;
   expect(client.registerPushToken).not.toHaveBeenCalled();
   expect(client.unregisterPushToken.mock.calls).toEqual([["ExponentPushToken[old]"]]);
-  expect(fixture.storage.has("@paseo:expo-push-token:host")).toBe(false);
-  expect(fixture.storage.has("@paseo:expo-push-token:host:pending-revocations")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host:pending-revocations")).toBe(false);
 });
 
 test("a remount stays inert during removal and an explicit later re-add can register", async () => {
@@ -438,11 +438,11 @@ test("failed removal persistence releases the remount barrier without forgetting
   const original = host();
   await vi.advanceTimersByTimeAsync(0);
   original.client.unregisterPushToken.mockRejectedValue(new Error("offline"));
-  fixture.failedWrites.add("@paseo:expo-push-token:host:pending-revocations");
+  fixture.failedWrites.add("@amble:expo-push-token:host:pending-revocations");
   await expect(
     revokeSubscription({ client: original.client as unknown as DaemonClient, serverId: "host" }),
   ).rejects.toThrow("storage write unavailable");
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[phone]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[phone]");
   const reAdded = host();
   await vi.advanceTimersByTimeAsync(0);
   expect(reAdded.callbacks.size).toBe(1);
@@ -484,13 +484,13 @@ test("removal and stale cleanup preserve other hosts and the current owner", asy
 
 test("failed retirement-intent persistence keeps a known token across restart", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
-  fixture.failedWrites.add("@paseo:expo-push-token:host:pending-revocations");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.failedWrites.add("@amble:expo-push-token:host:pending-revocations");
   const first = host();
   await vi.advanceTimersByTimeAsync(0);
   expect(first.client.registerPushToken).not.toHaveBeenCalled();
   expect(first.client.unregisterPushToken).not.toHaveBeenCalled();
-  expect(fixture.storage.get("@paseo:expo-push-token:host")).toBe("ExponentPushToken[old]");
+  expect(fixture.storage.get("@amble:expo-push-token:host")).toBe("ExponentPushToken[old]");
   stop?.();
   useNotificationPreferences.getState().setMode("off");
   const restarted = host();
@@ -509,13 +509,13 @@ test("failed retirement-intent persistence keeps a known token across restart", 
 
 test("failed retirement cleanup replays acknowledged tokens safely after restart", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
-  fixture.failedRemovals.add("@paseo:expo-push-token:host:pending-revocations");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.failedRemovals.add("@amble:expo-push-token:host:pending-revocations");
   const first = host();
   await vi.advanceTimersByTimeAsync(0);
   expect(first.client.unregisterPushToken).toHaveBeenCalledWith("ExponentPushToken[old]");
   expect(
-    JSON.parse(fixture.storage.get("@paseo:expo-push-token:host:pending-revocations")!),
+    JSON.parse(fixture.storage.get("@amble:expo-push-token:host:pending-revocations")!),
   ).toEqual(["ExponentPushToken[old]"]);
   stop?.();
   useNotificationPreferences.getState().setMode("off");
@@ -527,12 +527,12 @@ test("failed retirement cleanup replays acknowledged tokens safely after restart
     "off",
     {},
   );
-  expect(fixture.storage.has("@paseo:expo-push-token:host:pending-revocations")).toBe(false);
+  expect(fixture.storage.has("@amble:expo-push-token:host:pending-revocations")).toBe(false);
 });
 
 test("rotation leaves Session heartbeat metadata on the current token and preference", async () => {
   vi.useFakeTimers();
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[old]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[old]");
   useNotificationPreferences.getState().setMode("mine");
   useNotificationPreferences.getState().muteWorkspace("host", "workspace", null);
   const { client, metadata } = host();
@@ -665,7 +665,7 @@ test("My prompts registers on first connection and renews the saved preference a
 
 test("Off updates a cached token without requesting permission", async () => {
   useNotificationPreferences.getState().setMode("off");
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   const { client } = host();
   await vi.waitFor(() =>
     expect(client.registerPushToken).toHaveBeenCalledWith("ExponentPushToken[cached]", "off", {}),
@@ -675,7 +675,7 @@ test("Off updates a cached token without requesting permission", async () => {
 
 test("an older host revokes cached push delivery until it supports the preference", async () => {
   useNotificationPreferences.getState().setMode("mine");
-  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  fixture.storage.set("@amble:expo-push-token:host", "ExponentPushToken[cached]");
   const { client, connect } = host(true, false);
   await vi.waitFor(() =>
     expect(client.unregisterPushToken).toHaveBeenCalledWith("ExponentPushToken[cached]"),

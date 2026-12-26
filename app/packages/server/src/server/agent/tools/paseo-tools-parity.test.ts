@@ -1,12 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
-  createPaseoAgentToolManifest,
-  createPaseoToolCatalog,
-  type PaseoToolHostDependencies,
+  createAmbleAgentToolManifest,
+  createAmbleToolCatalog,
+  type AmbleToolHostDependencies,
 } from "./paseo-tools.js";
 
-function options(extra: Partial<PaseoToolHostDependencies> = {}) {
+function options(extra: Partial<AmbleToolHostDependencies> = {}) {
   return {
     agentManager: {
       getAgent: () => ({ id: "agent", workspaceId: "workspace", labels: {} }),
@@ -16,7 +16,7 @@ function options(extra: Partial<PaseoToolHostDependencies> = {}) {
     providerSnapshotManager: {},
     logger: createTestLogger(),
     ...extra,
-  } as unknown as PaseoToolHostDependencies;
+  } as unknown as AmbleToolHostDependencies;
 }
 
 const AGENT_ONLY = [
@@ -32,24 +32,24 @@ const AGENT_ONLY = [
 ];
 
 test("an agent-scoped catalog registers the Multitask, orchestration and peer tools", () => {
-  const catalog = createPaseoToolCatalog(options({ callerAgentId: "agent" }));
+  const catalog = createAmbleToolCatalog(options({ callerAgentId: "agent" }));
   for (const name of AGENT_ONLY) expect(catalog.getTool(name), name).toBeDefined();
 });
 
 test("a top-level catalog does not offer the agent-only team launch", () => {
-  const catalog = createPaseoToolCatalog(options());
+  const catalog = createAmbleToolCatalog(options());
   expect(catalog.getTool("create_agents")).toBeUndefined();
   expect(catalog.getTool("get_multitask_teams")).toBeUndefined();
   expect(catalog.getTool("get_orchestration")).toBeDefined();
 });
 
 test("the provider manifest describes the agent schemas without a caller", () => {
-  const manifest = createPaseoAgentToolManifest(options());
+  const manifest = createAmbleAgentToolManifest(options());
   expect(manifest.tools.has("create_agents")).toBe(true);
 });
 
 test("create_agents rejects a missing worker list and a non-positive requestedCount", async () => {
-  const catalog = createPaseoToolCatalog(options({ callerAgentId: "agent" }));
+  const catalog = createAmbleToolCatalog(options({ callerAgentId: "agent" }));
   await expect(
     catalog.executeTool("create_agents", { requestedCount: 0, workers: [] }),
   ).rejects.toThrow();
@@ -58,7 +58,7 @@ test("create_agents rejects a missing worker list and a non-positive requestedCo
 
 test("create_agents refuses an unbound session before any team is admitted", async () => {
   const getAgent = vi.fn(() => undefined);
-  const catalog = createPaseoToolCatalog(
+  const catalog = createAmbleToolCatalog(
     options({
       callerAgentId: "agent",
       agentManager: { getAgent, getPluginTools: () => [] } as never,

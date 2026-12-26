@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import {
   createFirstLoadWalkthroughOffer,
   FIRST_LOAD_WALKTHROUGH_KEY,

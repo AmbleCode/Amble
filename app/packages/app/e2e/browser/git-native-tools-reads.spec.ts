@@ -147,7 +147,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     const before = await repositoryBytes();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       localStorage.setItem(
         key,
         JSON.stringify({

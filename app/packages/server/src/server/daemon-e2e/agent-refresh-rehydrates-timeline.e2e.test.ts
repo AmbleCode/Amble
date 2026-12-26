@@ -16,7 +16,7 @@ import {
   MockLoadTestAgentSession,
 } from "../agent/providers/mock-load-test-agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function sanitizeClaudeProjectPath(cwd: string): string {
@@ -70,7 +70,7 @@ describe("daemon E2E - Reload agent brings in what the on-disk session added", (
   let prevClaudeConfigDir: string | undefined;
   let cwd: string;
   let sessionFile: string;
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
 
   const sessionId = "external-edits-session";
@@ -253,7 +253,7 @@ class ChildReportingProvider extends MockLoadTestAgentClient {
 }
 
 describe("daemon E2E - an archived agent's history reads without its provider", () => {
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
   let cwd: string;
 

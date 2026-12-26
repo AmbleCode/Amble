@@ -12,7 +12,7 @@ import { resolveAppVersion } from "@/utils/app-version";
 import { createPluginClientRuntime } from "./client-runtime";
 import {
   createMutableServerChannel,
-  createServerPaseoApi,
+  createServerAmbleApi,
   createServerPluginInvoke,
   type MutableServerChannel,
   type ServerChannel,
@@ -320,7 +320,7 @@ export class PluginRegistry {
         lifetime,
         locale: this.dependencies.localeSource.getLocale(),
         i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-        paseo: createServerPaseoApi({ channel, signal: lifetime.signal }),
+        paseo: createServerAmbleApi({ channel, signal: lifetime.signal }),
         invoke: createServerPluginInvoke({
           channel,
           pluginId: entry.id,

@@ -1,4 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { queryClient as appQueryClient } from "@/data/query-client";
 import { createDeviceSettings } from "./device";
 import type { SettingsState } from "@getpaseo/plugin/client";

@@ -4,7 +4,7 @@ import {
   type BotComputerTarget as BotsComputerTarget,
 } from "@getpaseo/protocol/bot-computer";
 import type {
-  PaseoToolCatalog,
+  AmbleToolCatalog,
   PaseoToolDefinition,
 } from "../../../../server/agent/tools/types.js";
 import { BotsComputerError, type BotsComputerAccess } from "./contracts.js";
@@ -29,10 +29,10 @@ export const BOT_BROWSER_TOOL_PREFIX = "bot_browser_";
  * still enforces its own grant.
  */
 export async function hideBotBrowserToolsFromOrdinaryAgent(
-  catalog: PaseoToolCatalog,
+  catalog: AmbleToolCatalog,
   port: BotsComputerToolPort | undefined,
   callerAgentId: string | undefined,
-): Promise<PaseoToolCatalog> {
+): Promise<AmbleToolCatalog> {
   if (!callerAgentId || !port) return catalog;
   let specialist = true;
   try {

@@ -1,8 +1,9 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { z } from "zod";
 import { readValidatedString } from "@/storage/validated-storage";
 
-const CLIENT_ID_STORAGE_KEY = "@paseo:client-id-v1";
+const CLIENT_ID_STORAGE_KEY = "@amble:client-id-v1";
 
 export interface ClientIdStorage {
   getItem(key: string): Promise<string | null>;

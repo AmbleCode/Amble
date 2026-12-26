@@ -15,7 +15,7 @@ import { openClientSecureChannel, type SecureChannel } from "@getpaseo/relay/e2e
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const service = process.env.AMBLE_TEAM_E2E_URL;
@@ -169,7 +169,7 @@ async function until(check: () => boolean | Promise<boolean>, ms = 15_000) {
   }
 }
 
-async function deliverPaidLease(computer: TestPaseoDaemon) {
+async function deliverPaidLease(computer: TestAmbleDaemon) {
   const { requestLocalOwnerForCapturedDaemon } = (await load(
     `${DESKTOP}/daemon/local-owner-http.ts`,
   )) as {
@@ -193,7 +193,7 @@ async function deliverPaidLease(computer: TestPaseoDaemon) {
 }
 
 describe.skipIf(!service)("an owner and a teammate", () => {
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let relay: Awaited<ReturnType<typeof startRelay>>;
   let client: DaemonClient;
   let folder: string;

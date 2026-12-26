@@ -32,4 +32,4 @@ export function shippedOAuthClients(
   };
 }
 
-export const LYRE_OAUTH_CLIENTS: OAuthClients = shippedOAuthClients(process.env);
+export const AMBLE_OAUTH_CLIENTS: OAuthClients = shippedOAuthClients(process.env);

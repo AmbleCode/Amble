@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../tools/types.js";
 import { QueuedTaskContractSchema } from "./task-queue-store.js";
 import type { TaskQueueService } from "./task-queue-service.js";
@@ -11,10 +11,10 @@ export function registerTaskQueueTools(input: {
   service: TaskQueueService;
   register<T>(
     name: string,
-    config: PaseoToolConfig,
-    handler: (args: T, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    config: AmbleToolConfig,
+    handler: (args: T, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ): void;
-  caller(context: PaseoToolExecutionContext): { parentId: string; assertActive(): void };
+  caller(context: AmbleToolExecutionContext): { parentId: string; assertActive(): void };
 }): void {
   input.register(
     "queue_agent_tasks",

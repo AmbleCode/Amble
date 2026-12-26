@@ -1,12 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
-import type { PaseoToolDefinition, PaseoToolResult } from "./types.js";
+import type { PaseoToolDefinition, AmbleToolResult } from "./types.js";
 
 // Identity-owned host metadata only: result objects carry no authority properties.
-const outputGuards = new WeakMap<PaseoToolResult, () => void>();
-export function retainPaseoToolOutputGuard(
-  result: PaseoToolResult,
+const outputGuards = new WeakMap<AmbleToolResult, () => void>();
+export function retainAmbleToolOutputGuard(
+  result: AmbleToolResult,
   assertCurrent: () => void,
 ): void {
   const prior = outputGuards.get(result);
@@ -21,7 +21,7 @@ export function retainPaseoToolOutputGuard(
       : captured,
   );
 }
-export function assertPaseoToolOutputCurrent(result: PaseoToolResult): void {
+export function assertAmbleToolOutputCurrent(result: AmbleToolResult): void {
   outputGuards.get(result)?.();
 }
 
@@ -52,13 +52,13 @@ function formatStructuredContentForModel(structuredContent: unknown): string {
   return summary.length > 0 ? `${summary.join("\n")}\n\n${json}` : json;
 }
 
-export function addModelVisibleStructuredContent(result: PaseoToolResult): PaseoToolResult {
-  assertPaseoToolOutputCurrent(result);
+export function addModelVisibleStructuredContent(result: AmbleToolResult): AmbleToolResult {
+  assertAmbleToolOutputCurrent(result);
   if (result.structuredContent === undefined || result.content.length > 0) {
     return result;
   }
 
-  const visible: PaseoToolResult = {
+  const visible: AmbleToolResult = {
     ...result,
     content: [
       {
@@ -68,14 +68,14 @@ export function addModelVisibleStructuredContent(result: PaseoToolResult): Paseo
     ],
   };
   const guard = outputGuards.get(result);
-  if (guard) retainPaseoToolOutputGuard(visible, guard);
+  if (guard) retainAmbleToolOutputGuard(visible, guard);
   return visible;
 }
 
 // Native host tools must advertise the schema the agent MCP endpoint serves.
 // @modelcontextprotocol/server converts tool input schemas with zod's
 // standard JSON Schema hook at the draft 2020-12 target, so do the same here.
-export function serializePaseoToolInputParameters(
+export function serializeAmbleToolInputParameters(
   tool: PaseoToolDefinition,
 ): Record<string, unknown> {
   if (tool.inputSchema === undefined) {
@@ -89,7 +89,7 @@ export function serializePaseoToolInputParameters(
   };
 }
 
-export function serializePaseoToolOutputSchema(
+export function serializeAmbleToolOutputSchema(
   tool: PaseoToolDefinition,
 ): Record<string, unknown> | undefined {
   if (tool.outputSchema === undefined) {

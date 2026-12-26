@@ -7,12 +7,12 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 
 function agentCommand(
   action: "logs" | "wait",
-  { daemon, agentId }: { daemon: TestPaseoDaemon; agentId: string },
+  { daemon, agentId }: { daemon: TestAmbleDaemon; agentId: string },
 ) {
   const cliArgs = [
     "--conditions=source",

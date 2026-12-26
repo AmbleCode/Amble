@@ -26,10 +26,10 @@ import { createPiExtensionHost } from "./extensions/index.js";
 import { PiExtensionHost } from "./extensions/host.js";
 import type { PiModel, PiThinkingLevel } from "./rpc-types.js";
 import type { PiUsagePollScheduler } from "./usage-poller.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../test-utils/isolated-paseo-home.js";
 import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 // A run Pi starts by itself carries the id the session assigns to it.
 const AUTONOMOUS_TURN_ID = expect.stringMatching(/^autonomous-/);
@@ -125,7 +125,7 @@ function readUtf8File(pathname: string): string {
   }
 }
 
-type PaseoExtensionListener = (event: unknown, context?: unknown) => unknown;
+type AmbleExtensionListener = (event: unknown, context?: unknown) => unknown;
 
 interface PiSessionEntry {
   type: "message";
@@ -153,18 +153,18 @@ function parseEntryCapture(notification: string): unknown {
   return JSON.parse(notification.slice(prefix.length));
 }
 
-async function loadPaseoExtensionListeners(
+async function loadAmbleExtensionListeners(
   extensionPath: string,
   registerMcpServer: ((name: string, config: unknown) => void) | null = () => undefined,
 ): Promise<{
-  listeners: Map<string, PaseoExtensionListener>;
+  listeners: Map<string, AmbleExtensionListener>;
   commands: string[];
 }> {
-  const listeners = new Map<string, PaseoExtensionListener>();
+  const listeners = new Map<string, AmbleExtensionListener>();
   const commands: string[] = [];
   const extension = (await import(pathToFileURL(extensionPath).href)) as {
     default: (piApi: {
-      on: (event: string, listener: PaseoExtensionListener) => void;
+      on: (event: string, listener: AmbleExtensionListener) => void;
       events: { on: () => void };
       registerCommand: (name: string) => void;
       registerMcpServer?: (name: string, config: unknown) => void;
@@ -181,7 +181,7 @@ async function loadPaseoExtensionListeners(
 
 async function readRegisteredMcpServers(extensionPath: string): Promise<Record<string, unknown>> {
   const servers: Record<string, unknown> = {};
-  await loadPaseoExtensionListeners(extensionPath, (name, config) => {
+  await loadAmbleExtensionListeners(extensionPath, (name, config) => {
     servers[name] = config;
   });
   return servers;
@@ -190,11 +190,11 @@ async function readRegisteredMcpServers(extensionPath: string): Promise<Record<s
 // Pi 1.2+ passes the structured prompt inputs and diffs `sections` after the handlers run, so an
 // extension that edits `sections` composes with the sections later extensions write. Returning
 // `systemPrompt` instead makes Pi replace the whole prompt for the run and drop those sections.
-async function runPaseoExtensionBeforeAgentStart(
+async function runAmbleExtensionBeforeAgentStart(
   extensionPath: string,
   systemPrompt: string,
 ): Promise<{ forcedSystemPrompt: string | undefined; sections: Record<string, string> }> {
-  const { listeners } = await loadPaseoExtensionListeners(extensionPath);
+  const { listeners } = await loadAmbleExtensionListeners(extensionPath);
   const sections: Record<string, string> = { cwd: "<cwd>\n/workspace\n</cwd>" };
   const result = await listeners.get("before_agent_start")?.({
     systemPrompt,
@@ -207,11 +207,11 @@ async function runPaseoExtensionBeforeAgentStart(
 }
 
 // Pi releases before `systemPromptOptions` only accept the whole prompt back.
-async function applyPaseoExtensionSystemPromptToLegacyPi(
+async function applyAmbleExtensionSystemPromptToLegacyPi(
   extensionPath: string,
   systemPrompt: string,
 ): Promise<string | undefined> {
-  const { listeners } = await loadPaseoExtensionListeners(extensionPath);
+  const { listeners } = await loadAmbleExtensionListeners(extensionPath);
   const result = await listeners.get("before_agent_start")?.({ systemPrompt });
   return (result as { systemPrompt?: string } | undefined)?.systemPrompt;
 }
@@ -2524,7 +2524,7 @@ describe("PiRpcAgentSession", () => {
     const session = await client.createSession(createConfig());
     const extensionPath = pi.recordedLaunches[0]?.extensionPaths[0];
     expect(extensionPath).toBeDefined();
-    const { listeners } = await loadPaseoExtensionListeners(extensionPath!);
+    const { listeners } = await loadAmbleExtensionListeners(extensionPath!);
     const submittedMessage = { role: "user", content: "new prompt" };
     const entries: Array<{
       type: string;
@@ -2568,7 +2568,7 @@ describe("PiRpcAgentSession", () => {
     const pi = new FakePi();
     const session = await createClient(pi).createSession(createConfig());
     onTestFinished(() => session.close());
-    const { listeners } = await loadPaseoExtensionListeners(
+    const { listeners } = await loadAmbleExtensionListeners(
       pi.recordedLaunches[0]!.extensionPaths[0]!,
     );
     // "abandoned" was rewound; "two" was sent from the same parent afterwards.
@@ -2630,7 +2630,7 @@ describe("PiRpcAgentSession", () => {
     ]);
 
     await expect(
-      runPaseoExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      runAmbleExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toEqual({
       forcedSystemPrompt: undefined,
       sections: {
@@ -2639,7 +2639,7 @@ describe("PiRpcAgentSession", () => {
       },
     });
     await expect(
-      applyPaseoExtensionSystemPromptToLegacyPi(
+      applyAmbleExtensionSystemPromptToLegacyPi(
         actualLaunch.extensionPaths[0]!,
         "Pi project prompt",
       ),
@@ -2693,7 +2693,7 @@ describe("PiRpcAgentSession", () => {
       actualLaunch.extensionPaths[0],
     ]);
     await expect(
-      runPaseoExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
+      runAmbleExtensionBeforeAgentStart(actualLaunch.extensionPaths[0]!, "Pi project prompt"),
     ).resolves.toMatchObject({
       forcedSystemPrompt: undefined,
       sections: {
@@ -4675,7 +4675,7 @@ describe("PiRpcAgentClient", () => {
     onTestFinished(() => session.close());
 
     const extensionPath = pi.recordedLaunches[0]!.extensionPaths![0]!;
-    const loaded = await loadPaseoExtensionListeners(extensionPath, null);
+    const loaded = await loadAmbleExtensionListeners(extensionPath, null);
     expect(loaded.listeners.has("session_start")).toBe(true);
     expect(loaded.commands).toEqual(["paseo_capture_entries", "paseo_tree"]);
   });
@@ -5022,7 +5022,7 @@ describe("PiRpcAgentClient history resume", () => {
     source: "extension",
     sourceInfo: { path: "builtin:mcp" },
   } as const;
-  const PASEO_MCP_SERVERS = {
+  const AMBLE_MCP_SERVERS = {
     paseo: { type: "http", url: "http://127.0.0.1:6767/_internal/mcp/agents" },
   } as const;
 
@@ -5274,7 +5274,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     pi.queueCommands([BUILTIN_MCP_COMMAND]);
 
     const session = await resumeArchived(createClient(pi), archived, "history", {
-      mcpServers: PASEO_MCP_SERVERS,
+      mcpServers: AMBLE_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 
@@ -5315,7 +5315,7 @@ readline.createInterface({ input: process.stdin }).on("line", (line) => {
     });
 
     const session = await resumeArchived(client, archived, "history", {
-      mcpServers: PASEO_MCP_SERVERS,
+      mcpServers: AMBLE_MCP_SERVERS,
     });
     onTestFinished(() => session.close());
 

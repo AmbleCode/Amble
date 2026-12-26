@@ -38,7 +38,7 @@ import type { ChangeRequestCheckoutSource, FirstAgentContext } from "@getpaseo/p
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { runWithRepositoryRoot } from "../utils/git-repository-discovery.js";
 import { runGitCommand, runWithGitCommandPriority } from "../utils/run-git-command.js";
-import { setPaseoWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
+import { setAmbleWorktreeUntrustedSource } from "../utils/worktree-metadata.js";
 import { assertWorktreeDiskSpace } from "../utils/worktree-disk-space.js";
 
 import type { UntrustedWorkspaceSource } from "./workspace-automation-gate.js";
@@ -194,7 +194,7 @@ async function createWorktreeAtRepositoryRoot(
       worktreeDirectory: input.worktreeDirectory,
     }));
   if (untrustedSource) {
-    await setPaseoWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
+    await setAmbleWorktreeUntrustedSource(createdWorktree.worktreePath, untrustedSource);
     if (createdWorktree.branchName) {
       await setBranchUntrustedSource({
         cwd: repoRoot,

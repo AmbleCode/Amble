@@ -12,7 +12,7 @@ import type {
   AgentStreamEvent,
   AgentTimelineItem,
 } from "../../../agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../../../tools/types.js";
+import type { AmbleToolCatalog } from "../../../tools/types.js";
 import {
   OmpAgentClient,
   OmpAgentSession,
@@ -116,7 +116,7 @@ export class OmpHarness {
 
   async start(
     config: Partial<AgentSessionConfig> = {},
-    paseoTools?: PaseoToolCatalog,
+    paseoTools?: AmbleToolCatalog,
     env?: Record<string, string>,
   ): Promise<void> {
     const session = await this.client.createSession(

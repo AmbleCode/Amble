@@ -137,7 +137,7 @@ test("Settings > Chat & panes offers Source in place of a panel no host has, and
   // A key no built-in panel claims; .pdf has Amble's own panel, which leaves no room for Source.
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ filePanelAssociations: { "ext:log": "plugin:none/none" } }),
     );
   });

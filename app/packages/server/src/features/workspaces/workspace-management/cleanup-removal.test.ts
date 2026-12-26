@@ -10,7 +10,7 @@ import {
   startGitCommandMetrics,
   stopGitCommandMetrics,
 } from "../../../utils/run-git-command.js";
-import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
+import { createWorktree, deleteAmbleWorktree } from "../../../utils/worktree.js";
 import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
@@ -123,7 +123,7 @@ describe("cleanup canonical worktree removal preserves uncommitted changes", () 
       writeFileSync(edit.path, edit.bytes);
 
       await expect(
-        deletePaseoWorktree({
+        deleteAmbleWorktree({
           cwd: f.repo,
           paseoHome: f.paseoHome,
           worktreePath: f.path,
@@ -139,7 +139,7 @@ describe("cleanup canonical worktree removal preserves uncommitted changes", () 
     const f = await fixture();
 
     await expect(
-      deletePaseoWorktree({
+      deleteAmbleWorktree({
         cwd: f.repo,
         paseoHome: f.paseoHome,
         worktreePath: f.path,
@@ -166,7 +166,7 @@ describe("cleanup canonical worktree removal preserves uncommitted changes", () 
       metricsStarted = true;
 
       await expect(
-        deletePaseoWorktree({
+        deleteAmbleWorktree({
           cwd: f.repo,
           paseoHome: f.paseoHome,
           worktreePath: f.path,
@@ -205,7 +205,7 @@ describe("cleanup canonical worktree removal preserves uncommitted changes", () 
     git(f.repo, ["worktree", "lock", f.path, "--reason", "fixture protection"]);
 
     await expect(
-      deletePaseoWorktree({
+      deleteAmbleWorktree({
         cwd: f.repo,
         paseoHome: f.paseoHome,
         worktreePath: f.path,
@@ -221,7 +221,7 @@ describe("cleanup canonical worktree removal preserves uncommitted changes", () 
     const f = await fixture();
 
     await expect(
-      deletePaseoWorktree({
+      deleteAmbleWorktree({
         cwd: null,
         paseoHome: f.paseoHome,
         worktreePath: f.path,

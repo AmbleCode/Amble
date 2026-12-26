@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { WebSocket } from "ws";
 import { DaemonRpcError } from "@getpaseo/client";
-import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestPaseoDaemon, DaemonClient, type TestAmbleDaemon } from "./test-utils/index.js";
 import { hashDaemonPassword } from "./auth.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { PasswordAttemptLimiter } from "./auth/password-attempt-limiter.js";
@@ -73,7 +73,7 @@ const INITIAL_TEST_PASSWORD = ["initial", "password", "123"].join("-");
 const INITIAL_SECRET_TEST_PASSWORD = ["initial", "secret", "123"].join("-");
 
 describe("live daemon password management and session eviction", () => {
-  const daemons: TestPaseoDaemon[] = [];
+  const daemons: TestAmbleDaemon[] = [];
 
   afterEach(async () => {
     while (daemons.length > 0) {

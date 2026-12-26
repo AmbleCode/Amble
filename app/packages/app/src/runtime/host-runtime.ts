@@ -65,7 +65,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import equal from "fast-deep-equal/es6";
 import {
   DaemonClient,
@@ -2369,7 +2369,7 @@ export class HostRuntimeController {
   }
 }
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
 /**
  * Replace only the relay route that belongs to the repaired account identity.
  * Manual sockets, SSH routes and other paired relays keep their saved order and

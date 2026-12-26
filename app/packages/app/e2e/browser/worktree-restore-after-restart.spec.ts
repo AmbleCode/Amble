@@ -69,9 +69,9 @@ test.describe("Worktree restore after daemon restart", () => {
     await page.addInitScript(
       ({ host, preferences }) => {
         localStorage.setItem("@paseo:e2e", "1");
-        localStorage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
-        localStorage.removeItem("@paseo:settings");
-        localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+        localStorage.setItem("@amble:daemon-registry", JSON.stringify([host]));
+        localStorage.removeItem("@amble:settings");
+        localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
       },
       {
         host: buildSeededHost({

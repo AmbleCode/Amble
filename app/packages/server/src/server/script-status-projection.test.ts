@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import {
   buildWorkspaceScriptPayloads,
   createScriptStatusEmitter,
-  readPaseoConfigForProjection,
+  readAmbleConfigForProjection,
 } from "./script-status-projection.js";
 import { WorkspaceScriptPayloadSchema } from "@getpaseo/protocol/messages";
 import { buildServiceTunnelExposureId } from "./tunnels/index.js";
@@ -570,7 +570,7 @@ describe("script-status-projection", () => {
     try {
       await Promise.all(
         workspaces.map((directory) =>
-          readPaseoConfigForProjection({
+          readAmbleConfigForProjection({
             workspaceDirectory: directory,
             logger,
             projectConfigStore,
@@ -581,7 +581,7 @@ describe("script-status-projection", () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       const listing = Promise.all(
         workspaces.map((directory) =>
-          readPaseoConfigForProjection({
+          readAmbleConfigForProjection({
             workspaceDirectory: directory,
             logger,
             projectConfigStore,
@@ -616,7 +616,7 @@ describe("script-status-projection", () => {
       expect(saved.ok).toBe(true);
 
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      const listing = readPaseoConfigForProjection({
+      const listing = readAmbleConfigForProjection({
         workspaceDirectory: workspace.repoDir,
         logger,
         projectConfigStore,
@@ -637,7 +637,7 @@ describe("script-status-projection", () => {
     });
     const projectConfigStore = createTestProjectConfigStore();
     try {
-      await readPaseoConfigForProjection({
+      await readAmbleConfigForProjection({
         workspaceDirectory: workspace.repoDir,
         logger: createTestLogger(),
         projectConfigStore,
@@ -647,7 +647,7 @@ describe("script-status-projection", () => {
         JSON.stringify({ scripts: { web: { type: "service", command: "npm run web" } } }),
       );
 
-      const config = await readPaseoConfigForProjection({
+      const config = await readAmbleConfigForProjection({
         workspaceDirectory: workspace.repoDir,
         logger: createTestLogger(),
         projectConfigStore,

@@ -14,7 +14,7 @@ test.use({ viewport: { width: 1280, height: 860 }, e2eInjectPaseoTools: true });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ experienceMode: "developer", theme: "dark" }),
     );
   });

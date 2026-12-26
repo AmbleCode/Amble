@@ -25,7 +25,7 @@ const RUNTIME_CONTROL_ENV_KEYS = [
  * Daemon-owned secrets that no external process needs. The daemon loads these
  * itself; a project script, terminal or agent child that inherited them could
  * forward them to a model or remote build. Internal daemon children
- * (`createPaseoInternalEnv`) keep the full environment.
+ * (`createAmbleInternalEnv`) keep the full environment.
  */
 const DAEMON_SECRET_ENV_KEYS = [
   "AMBLE_CALLS_GATEWAY_TOKEN",
@@ -58,7 +58,7 @@ const APPIMAGE_PATH_LIST_VARS = [
   { key: "GSETTINGS_SCHEMA_DIR", splitRegex: /:/ },
 ] as const;
 
-export type PaseoNodeEnv = "development" | "production" | "test";
+export type AmbleNodeEnv = "development" | "production" | "test";
 export type ProcessEnvRecord = Record<string, string | undefined>;
 export type ExternalProcessEnv = NodeJS.ProcessEnv & Record<string, string>;
 
@@ -193,7 +193,7 @@ function buildExternalProcessEnv(
   return sanitized as ExternalProcessEnv;
 }
 
-export function createPaseoInternalEnv(baseEnv: ProcessEnvRecord): NodeJS.ProcessEnv {
+export function createAmbleInternalEnv(baseEnv: ProcessEnvRecord): NodeJS.ProcessEnv {
   return buildInternalProcessEnv(baseEnv) as NodeJS.ProcessEnv;
 }
 
@@ -232,7 +232,7 @@ export function buildSelfNodeCommand(
   };
 }
 
-export function resolvePaseoNodeEnv(env: NodeJS.ProcessEnv): PaseoNodeEnv | undefined {
+export function resolveAmbleNodeEnv(env: NodeJS.ProcessEnv): AmbleNodeEnv | undefined {
   const value = env[PASEO_NODE_ENV];
   return value === "development" || value === "production" || value === "test" ? value : undefined;
 }

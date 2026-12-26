@@ -20,7 +20,7 @@ import {
 // Real isolated daemons; the same fixture the server's e2e suites use.
 import {
   createTestPaseoDaemon,
-  type TestPaseoDaemon,
+  type TestAmbleDaemon,
 } from "../../../../../server/src/server/test-utils/paseo-daemon.js";
 import { hashDaemonPassword } from "../../../../../server/src/server/auth.js";
 import { loadOrCreateDaemonKeyPair } from "../../../../../server/src/server/daemon-keypair.js";
@@ -51,7 +51,7 @@ function closeServer(server: { close(callback: () => void): unknown }): Promise<
 
 async function daemon(
   options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
+): Promise<TestAmbleDaemon> {
   const instance = await createTestPaseoDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
@@ -70,7 +70,7 @@ async function client(connection: string, password?: string): Promise<DaemonClie
   return result;
 }
 
-async function ticketFor(instance: TestPaseoDaemon, password?: string): Promise<string> {
+async function ticketFor(instance: TestAmbleDaemon, password?: string): Promise<string> {
   const owner = await client(`127.0.0.1:${instance.port}`, password);
   return (await owner.createNetworkTunnelTicket()).ticket;
 }

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentManager } from "./agent/agent-manager.js";
-import { stripInternalPaseoMcpServer } from "./agent/runtime-mcp-config.js";
+import { stripInternalAmbleMcpServer } from "./agent/runtime-mcp-config.js";
 import { declareExternalMcpServers } from "../features/mcp/mcp-servers/index.js";
 import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
@@ -97,7 +97,7 @@ export function buildConfigOverrides(record: StoredAgentRecord): Partial<AgentSe
   // This declaration never reads record.persistence or rewrites the saved data.
   const storedMcpServers = stripLegacyInternalMcpServers(record.config?.mcpServers);
   declareExternalMcpServers(storedMcpServers);
-  return stripInternalPaseoMcpServer({
+  return stripInternalAmbleMcpServer({
     provider: record.provider,
     cwd: record.cwd,
     // lastModeId is the last live mode — it also covers provider-side switches
@@ -123,7 +123,7 @@ export function buildSessionConfig(
     return null;
   }
   const overrides = buildConfigOverrides(record);
-  return stripInternalPaseoMcpServer({
+  return stripInternalAmbleMcpServer({
     provider: record.provider,
     cwd: record.cwd,
     modeId: overrides.modeId,

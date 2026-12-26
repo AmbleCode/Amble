@@ -1,14 +1,14 @@
 import { z } from "zod";
 import type { AgentRunOptions } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
+  serializeAmbleToolInputParameters,
 } from "../../tools/paseo-tool-serialization.js";
 import type { HarnessToolDefinition } from "./harness/vendor-client.js";
 import type { HarnessWorkspaceToolResult } from "./harness/workspace-tools.js";
 
-export const REMOTE_LYRE_TOOLS_GUIDANCE =
+export const REMOTE_AMBLE_TOOLS_GUIDANCE =
   "Amble tools run on this execution computer through amble_tools and amble_call. Search or page amble_tools to discover the permitted catalog, then request the exact input schema by name before calling amble_call with that name and arguments. Use create_agents or create_agent for Amble-managed workers and list_profiles/list_models/get_orchestration for model selection. Follow this session's mode, approvals and current host authority.";
 
 const discoverySchema = z
@@ -40,7 +40,7 @@ export function canonicalRemoteAmbleToolName(name: string): "amble_tools" | "amb
 
 /** Keep the whole existing catalog reachable inside the 32-schema paired bound. */
 export function createRemoteAmbleTools(options: {
-  catalog: PaseoToolCatalog;
+  catalog: AmbleToolCatalog;
   authorize(actor?: AgentRunOptions["remoteExecutionActor"]): Promise<void>;
 }) {
   const definitions: HarnessToolDefinition[] = [
@@ -85,7 +85,7 @@ export function createRemoteAmbleTools(options: {
             JSON.stringify({
               name: tool.name,
               description: tool.description,
-              inputSchema: serializePaseoToolInputParameters(tool),
+              inputSchema: serializeAmbleToolInputParameters(tool),
             }),
           );
         }

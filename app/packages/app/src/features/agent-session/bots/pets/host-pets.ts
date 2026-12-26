@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { createHostPetsStore, type HostPetsDependencies } from "./host-pets-store";
 import { useCustomPetsStore } from "./custom-pets-store";
 import { createPetSheetUrl, revokePetSheetUrl } from "./pet-sheet-blobs";

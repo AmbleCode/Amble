@@ -6,7 +6,7 @@ import { deflateSync } from "node:zlib";
 import { afterEach, beforeAll, expect, test } from "vitest";
 import type { ImageInputStagingOwner } from "../features/file-previews/image-input/index.js";
 import { pngCrc } from "../features/file-previews/image-input/preflight.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 // Linux has no private image-input helper: startup still succeeds and staging denies.
@@ -20,7 +20,7 @@ const helper = path.join(
 );
 
 const homes: string[] = [];
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 
 beforeAll(() => {
   if (!supported || fs.existsSync(helper)) return;
@@ -66,7 +66,7 @@ function pngImage() {
 }
 
 // The owner the daemon's own startup handed to its agent manager, not one a test composed.
-function startedStaging(started: TestPaseoDaemon): ImageInputStagingOwner {
+function startedStaging(started: TestAmbleDaemon): ImageInputStagingOwner {
   return Reflect.get(started.daemon.agentManager, "imageInputStaging") as ImageInputStagingOwner;
 }
 

@@ -31,7 +31,7 @@ import type {
   ProviderUpdateReport,
   ProviderUpdateResult,
 } from "@getpaseo/plugin/server/provider";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 
 export { AGENT_MODE_PERMISSION_TIERS };
 export type {
@@ -1000,7 +1000,7 @@ export interface AgentLaunchContext {
    * Runtime-only internal Amble tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
-  paseoTools?: PaseoToolCatalog;
+  paseoTools?: AmbleToolCatalog;
   /** True while Amble voice mode is active for this session launch (never persisted). */
   voiceToolsEnabled?: boolean;
 }

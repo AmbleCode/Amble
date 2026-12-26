@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import type { TestPaseoDaemon } from "./paseo-daemon.js";
+import type { TestAmbleDaemon } from "./paseo-daemon.js";
 
 interface CliOptions {
-  daemon: Pick<TestPaseoDaemon, "port" | "paseoHome">;
+  daemon: Pick<TestAmbleDaemon, "port" | "paseoHome">;
   args: string[];
   agentId?: string;
   cwd?: string;

@@ -44,14 +44,14 @@ interface BuildWorkspaceScriptPayloadsOptions {
   };
 }
 
-export interface ReadPaseoConfigForProjectionOptions {
+export interface ReadAmbleConfigForProjectionOptions {
   workspaceDirectory: string;
   logger: Logger;
   projectConfigStore: Pick<ProjectConfigStore, "readForProjection">;
 }
 
-export async function readPaseoConfigForProjection(
-  options: ReadPaseoConfigForProjectionOptions,
+export async function readAmbleConfigForProjection(
+  options: ReadAmbleConfigForProjectionOptions,
 ): Promise<PaseoConfig | null> {
   const { workspaceDirectory, logger, projectConfigStore } = options;
   const result = withDiscoveredScripts(
@@ -368,7 +368,7 @@ export function createScriptStatusEmitter({
         daemonPort: daemonPort?.() ?? null,
         serviceProxyPublicBaseUrl,
         serviceProxy,
-        paseoConfig: await readPaseoConfigForProjection({
+        paseoConfig: await readAmbleConfigForProjection({
           workspaceDirectory,
           logger,
           projectConfigStore,

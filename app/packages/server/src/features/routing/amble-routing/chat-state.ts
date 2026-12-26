@@ -9,11 +9,11 @@ import {
  * services hold its history live in `RoutingChatStore` (host storage); no decision reads a label,
  * because any client with write access can set a label.
  */
-export const LYRE_ROUTING_LABEL_PREFIX = "lyre.routing.";
+export const AMBLE_ROUTING_LABEL_PREFIX = "lyre.routing.";
 /** Entry the chat is on now. */
-export const LYRE_ROUTING_ENTRY_LABEL = "lyre.routing.entry";
+export const AMBLE_ROUTING_ENTRY_LABEL = "lyre.routing.entry";
 /** Doc-specified label naming the list; this host has one list, so its value is "default". */
-export const LYRE_ROUTING_LIST_LABEL = "lyre.routing.list";
+export const AMBLE_ROUTING_LIST_LABEL = "lyre.routing.list";
 /** Existing Automatic same-service failover. A chat uses it or Amble Routing, never both. */
 const AUTO_FAILOVER_LABEL = "lyre.keys.autoFailover";
 
@@ -40,7 +40,7 @@ export function stripRoutingLabels<T extends Record<string, string> | undefined>
   if (!labels) return labels;
   return Object.fromEntries(
     Object.entries(labels).filter(
-      ([key]) => !key.startsWith(LYRE_ROUTING_LABEL_PREFIX) || key === LYRE_ROUTING_BACKUPS_LABEL,
+      ([key]) => !key.startsWith(AMBLE_ROUTING_LABEL_PREFIX) || key === LYRE_ROUTING_BACKUPS_LABEL,
     ),
   ) as T;
 }
@@ -49,8 +49,8 @@ export function stripRoutingLabels<T extends Record<string, string> | undefined>
 export function routingLabels(input: { entryId: string }): Record<string, string> {
   return {
     [LYRE_ROUTING_ENABLED_LABEL]: "true",
-    [LYRE_ROUTING_LIST_LABEL]: "default",
-    [LYRE_ROUTING_ENTRY_LABEL]: input.entryId,
+    [AMBLE_ROUTING_LIST_LABEL]: "default",
+    [AMBLE_ROUTING_ENTRY_LABEL]: input.entryId,
   };
 }
 

@@ -86,7 +86,7 @@ import type {
   ImportProviderSessionContext,
   ResolveAgentDefaultModeInput,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 import { buildProviderRegistry, type ProviderDefinition } from "./provider-registry.js";
 import { mergeProviderOptions } from "./provider-options.js";
 
@@ -5118,7 +5118,7 @@ test("createAgent passes native Paseo tools through launch context without inter
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
-  const paseoTools: PaseoToolCatalog = {
+  const paseoTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5200,7 +5200,7 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
   const storagePath = join(workdir, "agents");
   const storage = new AgentStorage(storagePath, logger);
 
-  const paseoTools: PaseoToolCatalog = {
+  const paseoTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5318,19 +5318,19 @@ test("createAgent and resumeAgent mint zero MCP tokens for native Paseo tools, c
     expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
 
     // User-configured mcpServers.amble suppresses native Amble tools and stays intact.
-    const customPaseoServer = { type: "http" as const, url: "http://127.0.0.1:9999/custom-paseo" };
-    const withCustomPaseo = await manager.createAgent(
+    const customAmbleServer = { type: "http" as const, url: "http://127.0.0.1:9999/custom-paseo" };
+    const withCustomAmble = await manager.createAgent(
       {
         provider: "claude",
         cwd: workdir,
-        mcpServers: { amble: customPaseoServer },
+        mcpServers: { amble: customAmbleServer },
       },
       undefined,
       { workspaceId: undefined },
     );
     expect(client.launchContexts[1]?.paseoTools).toBeUndefined();
-    expect(client.configs[1]?.mcpServers).toEqual({ amble: customPaseoServer });
-    expect(manager.getAgentMcpToken(withCustomPaseo.id)).toBeNull();
+    expect(client.configs[1]?.mcpServers).toEqual({ amble: customAmbleServer });
+    expect(manager.getAgentMcpToken(withCustomAmble.id)).toBeNull();
     expect(mcpTokenRegistry.issuedAgentIds).toEqual([]);
 
     const internal = await manager.createAgent(
@@ -5540,7 +5540,7 @@ test("uses each provider's current policy for new sessions and snapshots it by a
   const codex = new CaptureClient("codex");
   const claude = new CaptureClient("claude");
   const policyInputs: Array<{ callerAgentId?: string; paseoToolPolicy?: unknown }> = [];
-  const paseoTools: PaseoToolCatalog = {
+  const paseoTools: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {
@@ -5736,7 +5736,7 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     };
   }
 
-  const speakCatalog: PaseoToolCatalog = {
+  const speakCatalog: AmbleToolCatalog = {
     tools: new Map([
       [
         "speak",

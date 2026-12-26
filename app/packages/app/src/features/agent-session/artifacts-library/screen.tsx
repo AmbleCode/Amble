@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";

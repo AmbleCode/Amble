@@ -25,7 +25,7 @@ import type { HarnessWorkspaceToolResult } from "./harness/workspace-tools.js";
 import {
   canonicalRemoteAmbleToolName,
   createRemoteAmbleTools,
-  REMOTE_LYRE_TOOLS_GUIDANCE,
+  REMOTE_AMBLE_TOOLS_GUIDANCE,
 } from "./amble-tools.js";
 import {
   createRemoteTerminalTools,
@@ -372,7 +372,7 @@ export class RemoteAgentClient implements AgentClient {
         : null;
     const systemPrompt = [
       REMOTE_AGENT_OPERATING_INSTRUCTIONS,
-      ...(ambleTools ? [REMOTE_LYRE_TOOLS_GUIDANCE] : []),
+      ...(ambleTools ? [REMOTE_AMBLE_TOOLS_GUIDANCE] : []),
       config.systemPrompt,
       config.daemonAppendSystemPrompt,
     ]

@@ -20,7 +20,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
-import { createPaseoToolCatalog } from "../../../server/agent/tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "../../../server/agent/tools/paseo-tools.js";
 import type { ToolHosts } from "../../../server/agent/host-operations/index.js";
 import type { ScheduleService } from "../../../server/schedule/service.js";
 import { CROSS_HOST_CHILD_LABEL_PREFIX } from "../../cross-host/cross-host-agent-bridge/composition.js";
@@ -237,7 +237,7 @@ async function createHarness() {
     off: AgentProtectionKey[] = [],
     scheduleService?: ScheduleService,
   ) =>
-    createPaseoToolCatalog({
+    createAmbleToolCatalog({
       agentManager,
       agentStorage,
       providerSnapshotManager: providers.manager,

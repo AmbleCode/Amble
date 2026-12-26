@@ -454,7 +454,7 @@ describe("runWorktreeAutoTerminals", () => {
     });
   }
 
-  function commitPaseoScripts(
+  function commitAmbleScripts(
     scripts: Record<string, { command: string; type?: "script" | "service" }>,
     message = "add script config",
   ): void {
@@ -467,7 +467,7 @@ describe("runWorktreeAutoTerminals", () => {
   }
 
   it("spawns plain scripts in persistent shell terminals without env injection", async () => {
-    commitPaseoScripts({
+    commitAmbleScripts({
       web: {
         command: "npm run dev",
       },
@@ -506,7 +506,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("records plain script exit codes from shell command completion without terminal exit", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         typecheck: {
           command: 'node -e "process.exit(7)"',
@@ -544,7 +544,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("reuses a live terminal when rerunning after plain script completion", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -605,7 +605,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("tracks command completion when reusing a live terminal from a stopped plain script entry", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -657,7 +657,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("uses terminal exit as a fallback before shell command completion", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         typecheck: {
           command: "npm run typecheck",
@@ -692,7 +692,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("rejects duplicate plain script starts while running", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         typecheck: {
           command: 'node -e "setTimeout(() => {}, 30000)"',
@@ -730,7 +730,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("spawns services with allocated ports and injected peer service env vars", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         api: {
           type: "service",
@@ -778,7 +778,7 @@ describe("runWorktreeAutoTerminals", () => {
       type: "service" as const,
       command: "uv run uvicorn app.main:app --reload --port $PASEO_PORT",
     };
-    commitPaseoScripts({ "backend-dev": backend });
+    commitAmbleScripts({ "backend-dev": backend });
 
     const runtimeStore = new WorkspaceScriptRuntimeStore();
     const createTerminalCalls: CreateTerminalCall[] = [];
@@ -822,7 +822,7 @@ describe("runWorktreeAutoTerminals", () => {
   });
 
   it("spawns services with public aliases and public service URLs", async () => {
-    commitPaseoScripts(
+    commitAmbleScripts(
       {
         api: {
           type: "service",

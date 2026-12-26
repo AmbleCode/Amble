@@ -752,7 +752,7 @@ export class ProjectConfigStore {
           const { stats: currentStats } = await inspect(root);
           if (currentStats) admit(currentStats, configPath);
           const currentRevision = currentStats ? revision(currentStats) : null;
-          if (!paseoConfigRevisionsEqual(currentRevision, input.expectedRevision)) {
+          if (!ambleConfigRevisionsEqual(currentRevision, input.expectedRevision)) {
             return { ok: false, error: { code: "stale_project_config", currentRevision } };
           }
           // Serialized against daemon edits. External writers still have the existing
@@ -781,7 +781,7 @@ export class ProjectConfigStore {
   }
 }
 
-function paseoConfigRevisionsEqual(
+function ambleConfigRevisionsEqual(
   left: PaseoConfigRevision | null,
   right: PaseoConfigRevision | null,
 ): boolean {

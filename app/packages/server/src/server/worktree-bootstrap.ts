@@ -7,7 +7,7 @@ import {
   getScriptConfigs,
   getWorktreeTerminalSpecs,
   isServiceScript,
-  paseoConfigParseError,
+  ambleConfigParseError,
   processCarriageReturns,
   runWorktreeSetupCommands,
   type WorktreeConfig,
@@ -642,7 +642,7 @@ export async function spawnWorkspaceScript(
   } = options;
   const configResult = withDiscoveredScripts(repoRoot, await projectConfigStore.read(repoRoot));
   if (!configResult.ok) {
-    throw paseoConfigParseError(configResult);
+    throw ambleConfigParseError(configResult);
   }
   const scriptConfigs = getScriptConfigs(configResult.config);
   const config = scriptConfigs.get(scriptName);

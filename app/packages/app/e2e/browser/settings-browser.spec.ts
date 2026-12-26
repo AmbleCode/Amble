@@ -57,7 +57,7 @@ async function desktopBrowserSettings(
       };
       if (!sessionStorage.getItem("browser-settings-seeded")) {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             theme: enlarged ? "light" : "dark",
             uiBaseFontSize: enlarged ? 21 : 14,

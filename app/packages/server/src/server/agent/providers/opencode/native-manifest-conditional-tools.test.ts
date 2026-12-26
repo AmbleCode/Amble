@@ -10,8 +10,8 @@ import { registerBotsResearchToolsInScope } from "../../../../features/agent-ses
 import * as publicPages from "../../../../integrations/public-pages/index.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { asInternals } from "../../../test-utils/class-mocks.js";
-import { serializePaseoToolInputParameters } from "../../tools/paseo-tool-serialization.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../../tools/types.js";
+import { serializeAmbleToolInputParameters } from "../../tools/paseo-tool-serialization.js";
+import type { AmbleToolCatalog, PaseoToolDefinition } from "../../tools/types.js";
 import { OpenCodeBridge } from "./bridge.js";
 
 interface Scope {
@@ -151,7 +151,7 @@ function fixture() {
   function catalog(
     scope: Scope,
     options: { noPorts?: boolean; topicSearch?: boolean; defaultReader?: boolean } = {},
-  ): PaseoToolCatalog {
+  ): AmbleToolCatalog {
     const tools = new Map<string, PaseoToolDefinition>();
     const register: Register = (name, config, handler) => {
       expect(tools.has(name)).toBe(false);
@@ -212,7 +212,7 @@ function denialFor(name: string) {
   return "BOT_KNOWLEDGE_DENIED";
 }
 
-function manifest(catalog: PaseoToolCatalog) {
+function manifest(catalog: AmbleToolCatalog) {
   const bridge = new OpenCodeBridge({
     paseoHome: "unused-inert-manifest",
     logger: createTestLogger(),
@@ -232,8 +232,8 @@ describe("conditional tools in the OpenCode process manifest", () => {
     expect([...bound.tools.keys()].sort()).toEqual(expectedNames);
     expect([...schemas.tools.keys()].sort()).toEqual(expectedNames);
     for (const name of expectedNames) {
-      expect(serializePaseoToolInputParameters(schemas.getTool(name)!)).toEqual(
-        serializePaseoToolInputParameters(bound.getTool(name)!),
+      expect(serializeAmbleToolInputParameters(schemas.getTool(name)!)).toEqual(
+        serializeAmbleToolInputParameters(bound.getTool(name)!),
       );
     }
     expect(

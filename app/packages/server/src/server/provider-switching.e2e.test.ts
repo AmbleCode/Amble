@@ -9,7 +9,7 @@ import {
   type WebSocketLike,
 } from "@getpaseo/client/internal/daemon-client";
 import { WebSocket } from "ws";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import type {
   AgentClient,
   AgentPersistenceHandle,
@@ -232,7 +232,7 @@ async function connectClient(
 }
 
 describe("Provider switching WebSocket RPC, receipts, and capability gating", () => {
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
 
   afterEach(async () => {
     await daemon?.close();
@@ -855,7 +855,7 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 describe("Provider switching with the daemon message queue", () => {
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
 
   afterEach(async () => {
     await daemon?.close();

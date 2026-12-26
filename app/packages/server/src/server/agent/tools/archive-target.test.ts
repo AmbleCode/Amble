@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
 
 function fixture(callerAgentId: string | undefined = "child") {
   const entries: Array<[string, Record<string, string>]> = [
@@ -38,7 +38,7 @@ function fixture(callerAgentId: string | undefined = "child") {
   const cancelAgentRun = vi.fn(async () => ({ status: "settled" }));
   const clearAgentAttention = vi.fn(async () => {});
   const getStoredAgent = vi.fn(async (id: string) => records.get(id) ?? null);
-  const catalog = createPaseoToolCatalog({
+  const catalog = createAmbleToolCatalog({
     ...(callerAgentId ? { callerAgentId } : {}),
     agentManager: {
       getPluginTools: () => [],
@@ -58,7 +58,7 @@ function fixture(callerAgentId: string | undefined = "child") {
     },
     providerSnapshotManager: {},
     logger: createTestLogger(),
-  } as unknown as PaseoToolHostDependencies);
+  } as unknown as AmbleToolHostDependencies);
   return {
     catalog,
     records,

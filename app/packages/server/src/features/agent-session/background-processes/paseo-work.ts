@@ -10,7 +10,7 @@ import { backgroundDisplayLabel, knownCommandName } from "./labels.js";
  * projection that previous releases still request; that projection keeps its restricted labels.
  */
 
-export interface PaseoBackgroundWorkItem {
+export interface AmbleBackgroundWorkItem {
   id: string;
   kind: string;
   description: string | null;
@@ -27,7 +27,7 @@ const publicId = (agentId: string, itemId: string) =>
 
 export interface CompatObservation {
   snapshot: BackgroundProcessesSnapshot;
-  byPublicId: Map<string, PaseoBackgroundWorkItem>;
+  byPublicId: Map<string, AmbleBackgroundWorkItem>;
 }
 
 /**
@@ -38,10 +38,10 @@ export interface CompatObservation {
 export function observeBackgroundProcesses(input: {
   agentId: string;
   provider: string;
-  items: readonly PaseoBackgroundWorkItem[];
+  items: readonly AmbleBackgroundWorkItem[];
 }): CompatObservation {
   const shells = input.items.filter((item) => item.kind === "shell").slice(0, 100);
-  const byPublicId = new Map<string, PaseoBackgroundWorkItem>();
+  const byPublicId = new Map<string, AmbleBackgroundWorkItem>();
   const items = shells.map((item) => {
     const id = publicId(input.agentId, item.id);
     byPublicId.set(id, item);

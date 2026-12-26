@@ -23,17 +23,17 @@ const visible = (page: Page, id: string) => page.locator(`[data-testid="${id}"]:
 
 async function defaults(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const cur = JSON.parse(window.localStorage.getItem(key) ?? "{}") as Record<string, unknown>;
     cur.theme = "dark";
     cur.experienceMode = "developer";
     window.localStorage.setItem(key, JSON.stringify(cur));
-    const reg = window.localStorage.getItem("@paseo:daemon-registry");
+    const reg = window.localStorage.getItem("@amble:daemon-registry");
     if (!reg) return;
     try {
       const r = JSON.parse(reg) as Array<{ label?: string }>;
       if (r[0]) r[0].label = "Studio Mac";
-      window.localStorage.setItem("@paseo:daemon-registry", JSON.stringify(r));
+      window.localStorage.setItem("@amble:daemon-registry", JSON.stringify(r));
     } catch {
       /* fixture-owned */
     }

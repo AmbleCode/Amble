@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
 import { TerminalE2EHarness, withTerminalInApp } from "../support/helpers/terminal-dsl";
 import { waitForTerminalContent } from "../support/helpers/terminal-perf";
@@ -21,8 +22,8 @@ test("terminal text keeps the code font when an interface font is set", async ({
   });
   await page.addInitScript(
     (fonts) => {
-      const saved = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ ...saved, ...fonts }));
+      const saved = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
+      localStorage.setItem("@amble:app-settings", JSON.stringify({ ...saved, ...fonts }));
     },
     { monoFontFamily: CODE_FONT, uiFontFamily: INTERFACE_FONT },
   );

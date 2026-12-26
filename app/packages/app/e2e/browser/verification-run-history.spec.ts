@@ -285,7 +285,7 @@ for (const scenario of scenarios) {
       expect(created.workspace, created.error ?? "Workspace creation failed").toBeTruthy();
       projectId = created.workspace!.projectId;
       await page.addInitScript((theme) => {
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         localStorage.setItem(
           key,
           JSON.stringify({
@@ -394,7 +394,7 @@ for (const scenario of scenarios) {
       projectId = workspace.projectId;
       const workspaceRoute = buildHostWorkspaceRoute(getServerId(), workspace.id);
       await page.addInitScript((theme) => {
-        const key = "@paseo:app-settings";
+        const key = "@amble:app-settings";
         const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
         localStorage.setItem(key, JSON.stringify({ ...saved, theme, experienceMode: "developer" }));
       }, scenario.theme);

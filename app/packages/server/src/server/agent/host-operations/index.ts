@@ -39,8 +39,8 @@ import {
 import { applyRecordPatch } from "../../record-patch.js";
 import {
   PaseoToolInputError,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "../tools/types.js";
 import type { AgentCallerPolicy } from "../agent-caller-policy.js";
 import type { AgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
@@ -61,7 +61,7 @@ function isAmbiguousPromptFailure(error: unknown): boolean {
   if (error instanceof DaemonConnectionError) return true;
   return error instanceof Error && error.message.startsWith("Timeout waiting for message");
 }
-export interface HostOperationContext extends PaseoToolExecutionContext {
+export interface HostOperationContext extends AmbleToolExecutionContext {
   /** The calling agent as the remote host cannot see it; absent for callers with no agent. */
   remoteCaller?: {
     canSteer: boolean;
@@ -71,7 +71,7 @@ export interface HostOperationContext extends PaseoToolExecutionContext {
 export type HostOperation = (
   input: Record<string, unknown>,
   context: HostOperationContext,
-) => Promise<PaseoToolResult>;
+) => Promise<AmbleToolResult>;
 export interface HostOperations {
   createAgent: HostOperation;
   createWorkspace: HostOperation;
@@ -236,7 +236,7 @@ const remoteCreate = z
       .optional(),
   })
   .strict();
-const result = (structuredContent: unknown): PaseoToolResult => ({
+const result = (structuredContent: unknown): AmbleToolResult => ({
   content: [],
   structuredContent,
 });

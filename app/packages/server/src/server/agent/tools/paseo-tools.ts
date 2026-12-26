@@ -21,7 +21,7 @@ import {
   type SkillAuthoringToolPort,
 } from "../../../features/agent-learning/skill-authoring/index.js";
 import { assertAgentArchiveTarget } from "./archive-target.js";
-import { resolvePaseoNodeEnv } from "../../paseo-env.js";
+import { resolveAmbleNodeEnv } from "../../paseo-env.js";
 import {
   createComputerUseToolBindings,
   type ComputerUseService,
@@ -40,8 +40,8 @@ import {
   type IntegrationContextService,
 } from "../../../features/connections/integration-context/index.js";
 import {
-  assertPaseoToolOutputCurrent,
-  retainPaseoToolOutputGuard,
+  assertAmbleToolOutputCurrent,
+  retainAmbleToolOutputGuard,
 } from "./paseo-tool-serialization.js";
 import {
   registerServiceConnectionToolsInScope,
@@ -295,7 +295,7 @@ import {
 } from "../../../terminal/terminal-authority.js";
 import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
-import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowFn } from "../../worktree-session.js";
 import { computeNextRunAt, validateScheduleCadence } from "../../schedule/cron.js";
 import {
   InvalidScheduleIdError,
@@ -359,8 +359,8 @@ import { resolveWorktreeSourceCwd } from "../../workspace-source.js";
 import type { WorkspaceScriptsService } from "../../session/workspace-scripts/workspace-scripts-service.js";
 import {
   type ArchiveCommandDependencies,
-  type CreatePaseoWorktreeCommandInput,
-  createPaseoWorktreeCommand,
+  type CreateAmbleWorktreeCommandInput,
+  createAmbleWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
 import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
@@ -381,16 +381,16 @@ import {
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import {
   PaseoToolInputError,
-  type PaseoToolCatalog,
-  type PaseoToolConfig,
+  type AmbleToolCatalog,
+  type AmbleToolConfig,
   type PaseoToolDefinition,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "./types.js";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+import { isAmbleToolEnabled } from "../paseo-tool-policy.js";
 
-export interface PaseoToolHostDependencies {
+export interface AmbleToolHostDependencies {
   routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
@@ -590,7 +590,7 @@ export interface PaseoToolHostDependencies {
   markWorkspaceArchiving?: ArchiveDependencies["markWorkspaceArchiving"];
   clearWorkspaceArchiving?: ArchiveDependencies["clearWorkspaceArchiving"];
   lifecycle?: ArchiveDependencies["lifecycle"];
-  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  createPaseoWorktree?: CreateAmbleWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
   ensureWorkspaceForCreate?: (
     cwd: string,
@@ -723,7 +723,7 @@ interface WorkspaceWorktreeOptions {
 }
 
 type WorkspaceWorktreeTarget = Pick<
-  CreatePaseoWorktreeCommandInput,
+  CreateAmbleWorktreeCommandInput,
   "action" | "branchName" | "refName" | "checkoutSource"
 >;
 
@@ -1119,13 +1119,13 @@ function resolveTerminalKeyToken({ key, literal, preamble }: TerminalKeyTokenInp
 }
 
 export function shouldThrowOnDuplicateRegistration(env: NodeJS.ProcessEnv): boolean {
-  const mode = resolvePaseoNodeEnv(env) ?? env.NODE_ENV;
+  const mode = resolveAmbleNodeEnv(env) ?? env.NODE_ENV;
   return mode === "test" || mode === "development";
 }
 
 /** COMPAT(botToolNames): former Bot/Chords tool names still resolve; see legacy-bot-tool-names.ts. */
-export function createPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
-  const catalog = withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+export function createAmbleToolCatalog(options: AmbleToolHostDependencies): AmbleToolCatalog {
+  const catalog = withLegacyBotToolNames(createCurrentAmbleToolCatalog(options));
   const { callerAgentId, agentManager } = options;
   return callerAgentId
     ? refuseDuringGuestTurn(catalog, () => agentManager.isGuestTurn?.(callerAgentId) === true)
@@ -1138,9 +1138,9 @@ export function createPaseoToolCatalog(options: PaseoToolHostDependencies): Pase
  * The tool objects are made fresh for each catalog, so wrapping them here touches no other chat.
  */
 function refuseDuringGuestTurn(
-  catalog: PaseoToolCatalog,
+  catalog: AmbleToolCatalog,
   guestTurn: () => boolean,
-): PaseoToolCatalog {
+): AmbleToolCatalog {
   for (const tool of catalog.tools.values()) {
     const run = tool.handler;
     tool.handler = async (...args: Parameters<typeof run>) => {
@@ -1154,7 +1154,7 @@ function refuseDuringGuestTurn(
   return catalog;
 }
 
-function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
+function createCurrentAmbleToolCatalog(options: AmbleToolHostDependencies): AmbleToolCatalog {
   if (options.callerAgentId && options.agentManager.isManagerCoordinator?.(options.callerAgentId))
     return createManagerToolCatalog(options.manager, options.callerAgentId);
   const catalog = createToolCatalog(
@@ -1178,17 +1178,17 @@ function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): Pase
   return catalog;
 }
 
-export function createPaseoAgentToolManifest(
-  options: PaseoToolHostDependencies,
-): Pick<PaseoToolCatalog, "tools"> {
+export function createAmbleAgentToolManifest(
+  options: AmbleToolHostDependencies,
+): Pick<AmbleToolCatalog, "tools"> {
   // Plugins register before a caller exists, but every execution uses an agent-bound catalog.
-  return { tools: createPaseoToolCatalog({ ...options, schemaScope: "agent" }).tools };
+  return { tools: createAmbleToolCatalog({ ...options, schemaScope: "agent" }).tools };
 }
 
 function createToolCatalog(
-  options: PaseoToolHostDependencies,
+  options: AmbleToolHostDependencies,
   scope: "agent" | "top-level",
-): PaseoToolCatalog {
+): AmbleToolCatalog {
   const {
     agentManager,
     agentStorage,
@@ -1334,7 +1334,7 @@ function createToolCatalog(
     name: string,
     destination: string | undefined,
     input: Record<string, unknown>,
-    response: PaseoToolResult,
+    response: AmbleToolResult,
   ): Promise<{ detached: boolean; subscribed: boolean; guidance: string } | undefined> {
     if (name !== "create_agent" || destination === options.serverId || response.isError) {
       return undefined;
@@ -1416,9 +1416,9 @@ function createToolCatalog(
   };
   const registerTool = (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool handlers are schema-validated at registration boundaries.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => {
     // Check attempts before provider filtering; a disabled tool must not mask a namespace collision.
     if (builtinNames.has(name)) {
@@ -1447,7 +1447,7 @@ function createToolCatalog(
     if (options.allowedPermissions && !options.allowedPermissions.has(metadata.permission)) {
       return;
     }
-    if (!isPaseoToolEnabled(options.paseoToolPolicy, name)) {
+    if (!isAmbleToolEnabled(options.paseoToolPolicy, name)) {
       return;
     }
     const operation = hostTools.get(name as Parameters<typeof hostTools.get>[0]);
@@ -1546,11 +1546,11 @@ function createToolCatalog(
           const result = await handler(input, {
             ...context,
             signal: lease?.signal ?? context.signal,
-            retainOutputGuard: retainPaseoToolOutputGuard,
+            retainOutputGuard: retainAmbleToolOutputGuard,
           });
           await lease?.assertCurrent();
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          assertPaseoToolOutputCurrent(result);
+          assertAmbleToolOutputCurrent(result);
           return result;
         } finally {
           lease?.release();
@@ -1558,7 +1558,7 @@ function createToolCatalog(
       }) as PaseoToolDefinition["handler"],
     });
   };
-  const toCatalog = (): PaseoToolCatalog => ({
+  const toCatalog = (): AmbleToolCatalog => ({
     tools,
     getTool(name: string): PaseoToolDefinition | undefined {
       return tools.get(name);
@@ -1566,8 +1566,8 @@ function createToolCatalog(
     async executeTool(
       name: string,
       input: unknown,
-      context: PaseoToolExecutionContext = {},
-    ): Promise<PaseoToolResult> {
+      context: AmbleToolExecutionContext = {},
+    ): Promise<AmbleToolResult> {
       if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
         throw new ManagerError("MANAGER_ACCESS_DENIED");
       if (callerAgentId) await options.botRuntime?.assertAgentAllowed(callerAgentId);
@@ -1576,7 +1576,7 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Amble tool not found: ${name}`);
       }
       const result = await tool.handler(await parseToolInput(tool, input), context);
-      assertPaseoToolOutputCurrent(result);
+      assertAmbleToolOutputCurrent(result);
       return result;
     },
   });
@@ -2616,7 +2616,7 @@ function createToolCatalog(
           prNumber,
           forge,
         });
-        const result = await createPaseoWorktreeCommand(
+        const result = await createAmbleWorktreeCommand(
           {
             paseoHome: options.paseoHome,
             worktreesRoot: options.worktreesRoot,
@@ -3190,7 +3190,7 @@ function createToolCatalog(
     const ownServerId = options.serverId;
     // Where the cross-computer tool is turned off, the listing stays on this computer.
     if (!bridge || !ownServerId) return {};
-    if (!isPaseoToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
+    if (!isAmbleToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
     return {
       botsElsewhere: async (agentId: string) => {
         const caller = resolveCallerAgent();
@@ -3345,7 +3345,7 @@ function createToolCatalog(
       (Boolean(callerAgentId) || scope === "agent") &&
       options.multitaskTaskQueue &&
       tools.has("create_agent") &&
-      isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt")
+      isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt")
     ) {
       registerTaskQueueTools({
         service: options.multitaskTaskQueue,
@@ -3364,7 +3364,7 @@ function createToolCatalog(
 
   function captureTeamAccess(
     parent: NonNullable<ReturnType<typeof resolveCallerAgent>>,
-    context: PaseoToolExecutionContext,
+    context: AmbleToolExecutionContext,
   ): () => void {
     const turnId = parent.activeForegroundTurnId;
     const session = parent.session;
@@ -3469,8 +3469,8 @@ function createToolCatalog(
             digest,
             initialDispatch:
               options.multitaskTaskQueue &&
-              isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
-              isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
+              isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
+              isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
               (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
                 parent.labels["lyre.dispatch.max-workers"] !== undefined)
                 ? "queued"
@@ -3502,8 +3502,8 @@ function createToolCatalog(
           if (
             deferInitialPrompt &&
             (!options.multitaskTaskQueue ||
-              !isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") ||
-              !isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt"))
+              !isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") ||
+              !isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt"))
           )
             throw new Error(
               "AGENT_MULTITASK_DISPATCH_INVALID: Initial assignment queueing is unavailable under current tool policy.",
@@ -6543,7 +6543,7 @@ interface ArchiveWorktreeCommandContext {
 }
 
 function archiveWorktreeDependencies(
-  options: PaseoToolHostDependencies,
+  options: AmbleToolHostDependencies,
   context: ArchiveWorktreeCommandContext,
 ): ArchiveCommandDependencies {
   if (!options.github) {

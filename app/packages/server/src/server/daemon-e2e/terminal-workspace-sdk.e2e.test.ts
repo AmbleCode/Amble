@@ -5,11 +5,11 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createPaseoClient, type PaseoClient } from "@getpaseo/client";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { runPaseoCli } from "../test-utils/cli.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 let client: DaemonClient;
 let cwd: string;
 let sdk: PaseoClient;

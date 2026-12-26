@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DaemonClient } from "./test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const git = (cwd: string, ...args: string[]) =>
@@ -21,7 +21,7 @@ describe("clone from any git host", () => {
   let serveRoot: string;
   let server: http.Server;
   let port: number;
-  let daemon: TestPaseoDaemon;
+  let daemon: TestAmbleDaemon;
   let client: DaemonClient;
 
   async function makeServedRepository(name: string): Promise<void> {

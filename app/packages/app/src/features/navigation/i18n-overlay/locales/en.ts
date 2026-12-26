@@ -36,7 +36,7 @@ import { enWiringPorted } from "@/i18n/resources/amble-wiring-ported";
 import { enRestored } from "@/i18n/resources/amble-restored-ported";
 import { enOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { enRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
-import { en as paseoEn } from "@/i18n/resources/en";
+import { en as ambleEn } from "@/i18n/resources/en";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
@@ -1895,7 +1895,7 @@ export const enDelta = {
 };
 
 // Widened so a base literal never intersects a differing ported literal into `never`.
-const enBase = mergeResources(paseoEn as Widen<typeof paseoEn>, enDelta);
+const enBase = mergeResources(ambleEn as Widen<typeof ambleEn>, enDelta);
 
 export const en = brandResources(
   mergeResources(

@@ -4,8 +4,8 @@ import { chmodSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
   writePaseoWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import {
@@ -131,20 +131,20 @@ describe("workspace automation gate", () => {
 
     expect(cleared).toBe(true);
     expect(records.get("ws-1")?.untrustedSource).toBeUndefined();
-    expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
+    expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
   });
 
   it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
     "fails without clearing workspace records when worktree metadata cannot be written",
     async () => {
       const { worktreeDir, source, records, registry } = await createUntrustedWorktreeFixture(43);
-      const metadataDir = path.dirname(await getPaseoWorktreeMetadataPath(worktreeDir));
+      const metadataDir = path.dirname(await getAmbleWorktreeMetadataPath(worktreeDir));
 
       chmodSync(metadataDir, 0o555);
       try {
         await expect(clearWorkspaceAutomationBlock(registry, "ws-1")).rejects.toThrow();
         expect(records.get("ws-1")?.untrustedSource).toEqual(source);
-        expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toEqual(source);
+        expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toEqual(source);
       } finally {
         chmodSync(metadataDir, 0o755);
       }
@@ -152,7 +152,7 @@ describe("workspace automation gate", () => {
       const retried = await clearWorkspaceAutomationBlock(registry, "ws-1");
       expect(retried).toBe(true);
       expect(records.get("ws-1")?.untrustedSource).toBeUndefined();
-      expect((await readPaseoWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
+      expect((await readAmbleWorktreeMetadata(worktreeDir))?.untrustedSource).toBeUndefined();
     },
   );
 });

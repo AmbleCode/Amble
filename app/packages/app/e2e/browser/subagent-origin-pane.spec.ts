@@ -18,7 +18,7 @@ import {
 
 test.use({ e2eInjectPaseoTools: true, e2eAgentMcpRoot: E2E_AGENT_MCP_ROOT });
 
-const SETTINGS_KEY = "@paseo:app-settings";
+const SETTINGS_KEY = "@amble:app-settings";
 
 async function openParentInRightPane(page: Page, parentId: string, workspaceId: string) {
   await page.setViewportSize({ width: 1400, height: 900 });

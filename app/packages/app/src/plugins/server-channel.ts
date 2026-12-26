@@ -496,7 +496,7 @@ function createServerAgentQueueStore(
  * Creates a server-anchored `PaseoApi` whose calls resolve `channel.getClient()` at call time
  * and whose subscriptions survive `C1 -> null -> C2` and `C1 -> C2` client swaps.
  */
-export function createServerPaseoApi(input: {
+export function createServerAmbleApi(input: {
   channel: ServerChannel;
   signal: AbortSignal;
   requireOnline?: boolean;

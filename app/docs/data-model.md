@@ -664,7 +664,7 @@ These live in React Native `AsyncStorage` or browser `IndexedDB`, not on the dae
 Right-sidebar client state splits on whether it is determined by the directory or owned by the workspace (two workspaces can share one `cwd`). The split is enforced by the cache key, so changing a key changes the sharing semantics — see [architecture.md](architecture.md#right-sidebar-boundary-directory-backed-vs-workspace-owned) for the full table.
 
 - **Directory-backed** (shared by same-`cwd` workspaces): keyed by `(serverId, cwd)`. Git status/diff, GitHub PR status, PR timeline, file preview content. These are TanStack Query caches, not persisted stores.
-- **Workspace-owned** (independent per workspace): keyed by `workspaceId`, with `cwd` used only as a fallback when no `workspaceId` is present. Review draft comments (`@paseo:review-draft-store`), diff-mode overrides (in-memory), workspace composer attachments, and file-explorer nav/expand state. The `workspaceId` part of these keys is **opaque** — never parse it back into a path.
+- **Workspace-owned** (independent per workspace): keyed by `workspaceId`, with `cwd` used only as a fallback when no `workspaceId` is present. Review draft comments (`@amble:review-draft-store`), diff-mode overrides (in-memory), workspace composer attachments, and file-explorer nav/expand state. The `workspaceId` part of these keys is **opaque** — never parse it back into a path.
 
 ### Replica row store
 
@@ -706,13 +706,13 @@ source code, prompts, and tool output; encrypted-at-rest storage is a separate s
 
 ### Saved hosts
 
-**AsyncStorage key:** `@paseo:daemon-registry`, an array of host profiles.
+**AsyncStorage key:** `@amble:daemon-registry`, an array of host profiles.
 
 Every app build on a device shares this key, including an older build after a downgrade and a newer
 one that saves a connection kind this build doesn't know. The key holds every saved host and its
 password, so never remove it. Read each host and connection on its own, skip the ones this build
 can't read, and write them back on every save. A value that isn't a JSON array is copied to
-`@paseo:daemon-registry:unreadable` before the next save overwrites it.
+`@amble:daemon-registry:unreadable` before the next save overwrites it.
 
 ### Draft Store
 

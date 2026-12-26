@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsFocused } from "expo-router/react-navigation";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";

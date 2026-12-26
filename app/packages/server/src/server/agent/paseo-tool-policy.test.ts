@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 
-import { isPaseoToolEnabled, resolvePaseoToolPolicy } from "./paseo-tool-policy.js";
+import { isAmbleToolEnabled, resolvePaseoToolPolicy } from "./paseo-tool-policy.js";
 
 describe("Paseo tool policy", () => {
   test("defaults to all Paseo tools and resolves only the exact provider ID", () => {
@@ -20,17 +20,17 @@ describe("Paseo tool policy", () => {
     expect(resolvePaseoToolPolicy("other-custom", { claude: { paseoTools: customPolicy } })).toBe(
       undefined,
     );
-    expect(isPaseoToolEnabled(undefined, "list_agents")).toBe(true);
+    expect(isAmbleToolEnabled(undefined, "list_agents")).toBe(true);
   });
 
   test("applies the provider gate and sparse disabled tools without filtering speak", () => {
-    expect(isPaseoToolEnabled({ enabled: false }, "list_agents")).toBe(false);
-    expect(isPaseoToolEnabled({ enabled: false }, "speak")).toBe(true);
+    expect(isAmbleToolEnabled({ enabled: false }, "list_agents")).toBe(false);
+    expect(isAmbleToolEnabled({ enabled: false }, "speak")).toBe(true);
     expect(
-      isPaseoToolEnabled({ enabled: true, disabledTools: ["list_agents"] }, "list_agents"),
+      isAmbleToolEnabled({ enabled: true, disabledTools: ["list_agents"] }, "list_agents"),
     ).toBe(false);
     expect(
-      isPaseoToolEnabled({ enabled: true, disabledTools: ["list_agents"] }, "create_agent"),
+      isAmbleToolEnabled({ enabled: true, disabledTools: ["list_agents"] }, "create_agent"),
     ).toBe(true);
   });
 
@@ -39,10 +39,10 @@ describe("Paseo tool policy", () => {
       enabled: true,
       disabledTools: ["desktop_click", "desktop_scroll", "desktop_request_app_access"],
     };
-    expect(isPaseoToolEnabled(policy, "desktop_click")).toBe(false);
-    expect(isPaseoToolEnabled(policy, "desktop_scroll")).toBe(false);
-    expect(isPaseoToolEnabled(policy, "desktop_request_app_access")).toBe(false);
-    expect(isPaseoToolEnabled(policy, "bot_browser_click")).toBe(true);
-    expect(isPaseoToolEnabled(policy, "bot_browser_scroll")).toBe(true);
+    expect(isAmbleToolEnabled(policy, "desktop_click")).toBe(false);
+    expect(isAmbleToolEnabled(policy, "desktop_scroll")).toBe(false);
+    expect(isAmbleToolEnabled(policy, "desktop_request_app_access")).toBe(false);
+    expect(isAmbleToolEnabled(policy, "bot_browser_click")).toBe(true);
+    expect(isAmbleToolEnabled(policy, "bot_browser_scroll")).toBe(true);
   });
 });

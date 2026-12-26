@@ -75,7 +75,7 @@ function mountStream(node: ReactNode): HTMLDivElement {
 }
 
 afterEach(() => {
-  localStorage.removeItem("@paseo:app-settings");
+  localStorage.removeItem("@amble:app-settings");
   if (root) {
     act(() => root.unmount());
   }
@@ -197,7 +197,7 @@ async function sampleFrames<T>(action: () => void, measure: () => T, frames = 8)
 describe("AgentStreamView flat live turn", () => {
   beforeEach(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "collapseTurns", autoExpandReasoning: false }),
     );
   });
@@ -394,7 +394,7 @@ describe("AgentStreamView flat live turn", () => {
     };
 
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "collapseToolCalls", autoExpandReasoning: false }),
     );
     mountStream(<AgentStreamView {...baseProps("agent-plan-1", [prompt, planTool], [], false)} />);
@@ -409,7 +409,7 @@ describe("AgentStreamView flat live turn", () => {
 describe("AgentStreamView completed turn collapse with a scrolled reader", () => {
   beforeEach(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "collapseTurns", autoExpandReasoning: false }),
     );
   });

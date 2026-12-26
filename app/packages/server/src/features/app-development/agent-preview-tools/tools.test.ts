@@ -5,7 +5,7 @@ import {
   createNativeWorkspaceHost,
   type NativeWorkspaceDriver,
 } from "../native-app-preview/index.js";
-import type { PaseoToolDefinition, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { PaseoToolDefinition, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import {
   connectAgentPreviewLifecycle,
   createAgentPreviewService,
@@ -155,7 +155,7 @@ function setup(
     );
     return {
       names: [...tools.keys()],
-      call: (name: string, args: object = {}): Promise<PaseoToolResult> =>
+      call: (name: string, args: object = {}): Promise<AmbleToolResult> =>
         tools.get(name)!(args, {}),
     };
   }
@@ -205,8 +205,8 @@ function setup(
   };
 }
 
-const data = (result: PaseoToolResult) => result.structuredContent as Record<string, unknown>;
-const errorCode = async (result: Promise<PaseoToolResult>) => {
+const data = (result: AmbleToolResult) => result.structuredContent as Record<string, unknown>;
+const errorCode = async (result: Promise<AmbleToolResult>) => {
   const value = await result;
   expect(value.isError).toBe(true);
   return data(value).code;
