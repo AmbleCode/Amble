@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Alert, Text, View } from "react-native";
+import { Alert, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
@@ -32,7 +32,9 @@ export function HostWorkspacesPage({ serverId }: { serverId: string }) {
       <View key={serverId} testID="host-workspaces-page">
         {!connected ? (
           <View style={settingsStyles.section} testID="host-workspaces-offline">
-            <Text style={settingsStyles.rowHint}>{t("settings.host.workspaces.unavailable")}</Text>
+            <SettingsCard>
+              <SettingsRow label={t("settings.host.workspaces.unavailable")} />
+            </SettingsCard>
           </View>
         ) : null}
         <RetainedPanel active={connected} testID="host-workspaces-content">

@@ -61,12 +61,7 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("autoContextHandoff-switch")).toHaveCount(0);
     // The computer's switches and the sharing permissions are both on the Permissions tab.
     await expect(page.getByTestId("host-options-settings")).toBeVisible();
-    for (const capability of [
-      "desktop",
-      "desktopControl",
-      "shareApp",
-      "publish",
-    ]) {
+    for (const capability of ["desktop", "desktopControl", "shareApp", "publish"]) {
       await expect(page.getByTestId(`host-remote-access-enabled-${capability}`)).toHaveCount(0);
     }
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
