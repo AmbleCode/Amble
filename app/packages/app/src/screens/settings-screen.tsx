@@ -661,15 +661,7 @@ function SettingsSidebar({
             hostScopeLabel: t("settings.groups.computer"),
           })
         : null,
-    [
-      activeHostServerId,
-      hasSearch,
-      hostGroups,
-      isDesktopApp,
-      items,
-      sortedHosts,
-      t,
-    ],
+    [activeHostServerId, hasSearch, hostGroups, isDesktopApp, items, sortedHosts, t],
   );
   const searchResults = useMemo(
     () => (searchIndex ? searchSettings(searchIndex, normalizedSearch) : []),
