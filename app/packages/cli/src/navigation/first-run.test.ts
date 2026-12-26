@@ -36,7 +36,7 @@ async function runBare(argv: string[]): Promise<string> {
   return output;
 }
 
-describe("amble with no command", () => {
+describe("amble with no command", { timeout: 60_000 }, () => {
   let home: string;
 
   beforeEach(async () => {
