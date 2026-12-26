@@ -8,6 +8,7 @@ user-invocable: true
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
 > Modified by Amble on 2026-09-30: skill names and references use Amble; runtime API identifiers remain compatible.
+> Modified by Amble on 2026-12-25: tool parameters match the current schemas.
 
 # Handoff Skill
 
@@ -62,9 +63,9 @@ The receiving agent has zero context. Include:
 Prepare the handoff in a dedicated workspace:
 
 1. Select the current workspace or call `create_workspace` with the requested isolation.
-2. Call `create_agent` with a `[Handoff] <task>` title, the briefing as initial prompt, and the selected `workspaceId` when explicit placement is needed. Follow **Agent delegation** in the **paseo** skill to verify parentage before returning the agent.
+2. Call `create_agent` with a `[Handoff] <task>` title, the briefing as initial prompt, and the selected `workspaceId` when explicit placement is needed. Follow **Agent delegation** in the **amble** skill to verify parentage before returning the agent.
 3. Return the agent and workspace to the user, explaining that it remains in your subagent track until they detach it manually.
 
-Do not encode independence as a create mode and do not invoke CLI or wire-level detach operations. Detach is a user gesture in the subagents track.
+Leave `detached` unset so the agent stays your subagent, unless the user asks for an independent agent. Do not invoke CLI or wire-level detach operations. Detaching an existing subagent is a user gesture in the subagents track.
 
 Do not wait or poll for the agent to finish.
