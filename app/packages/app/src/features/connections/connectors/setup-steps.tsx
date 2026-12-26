@@ -248,12 +248,9 @@ function StepContent({
   switch (step.id) {
     case "vendor":
       return (
-        <>
-          <Text style={styles.body}>
-            {tx(t, definition.availability === "preview" ? "preview" : "appRegistration", { name })}
-          </Text>
-          <LinkButton label={tx(t, "docs")} url={definition.docsUrl} testID="connector-guide" />
-        </>
+        <Text style={styles.body}>
+          {tx(t, definition.availability === "preview" ? "preview" : "appRegistration", { name })}
+        </Text>
       );
     case "client": {
       const consoleUrl = connectorClientConsoleUrl(definition);

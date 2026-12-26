@@ -1,5 +1,12 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../../server/messages.js";
+import { listServiceConnectionAgentTools } from "./agent-tool-list.js";
 import type { ServiceConnectionsService } from "./service.js";
+
+function listPayload(service: ServiceConnectionsService, requestId: string) {
+  const connections = service.list();
+  const providerIds = connections.map((connection) => connection.providerId);
+  return { requestId, connections, agentTools: listServiceConnectionAgentTools(providerIds) };
+}
 
 export function dispatchServiceConnectionMessage(
   service: ServiceConnectionsService,
@@ -11,7 +18,7 @@ export function dispatchServiceConnectionMessage(
       return Promise.resolve().then(() =>
         emit({
           type: "connections.list.response",
-          payload: { requestId: message.requestId, connections: service.list() },
+          payload: listPayload(service, message.requestId),
         }),
       );
     case "connections.oauth.start.request":

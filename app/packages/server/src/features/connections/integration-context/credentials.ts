@@ -92,6 +92,9 @@ const CREDENTIAL_FILES: Record<IntegrationCredentialProviderId, string> = {
   figma: "figma.json",
 };
 
+/** Every service whose shared links `integrations_get_context` can read. */
+export const LINKED_CONTEXT_PROVIDER_IDS: readonly string[] = Object.keys(CREDENTIAL_FILES);
+
 /**
  * Owner-only credential file written by Settings or a headless host owner.
  */

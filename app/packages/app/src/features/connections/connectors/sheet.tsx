@@ -7,6 +7,7 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AppMarkTile } from "./icons";
+import { ConnectionCardActions } from "./card-actions";
 import {
   connectorAuthModes,
   connectorClientKept,
@@ -36,7 +37,6 @@ import { ConnectorDeviceCode, ConnectorRepositoryAccess } from "./device-sign-in
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
-import { ConnectorTools } from "./tools-section";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
@@ -84,7 +84,6 @@ function ConnectorStatusNotices({
  */
 export function ConnectorSheet({
   row,
-  serverId,
   computerName,
   oauthOptions = false,
   active,
@@ -95,10 +94,9 @@ export function ConnectorSheet({
   onRecheck,
   onOpenAccount,
   accountOneClick = false,
+  onShowTools,
 }: {
   row: ConnectorRow;
-  /** The selected computer; its tool list is shown once the app is connected (ADR-0334). */
-  serverId?: string;
   computerName: string;
   /**
    * COMPAT(connectorOauthOptions): the host takes a fixed return port and reuses the client it
@@ -116,6 +114,8 @@ export function ConnectorSheet({
   onOpenAccount?(): void;
   /** That account connection signs in with one click, so it is the main action here. */
   accountOneClick?: boolean;
+  /** Opens the app's tool list, from the card's "i" button. */
+  onShowTools?(): void;
 }) {
   const { t } = useTranslation();
   const { definition, account } = row;
@@ -293,6 +293,18 @@ export function ConnectorSheet({
   const error =
     feedback && !feedback.ok && feedback.code ? connectorErrorText(t, feedback.code) : null;
 
+  const corner = useMemo(
+    () => (
+      <ConnectionCardActions
+        name={definition.name}
+        guideUrl={definition.docsUrl || null}
+        onShowTools={onShowTools}
+        testIDPrefix={`connector-card-${definition.id}`}
+      />
+    ),
+    [definition, onShowTools],
+  );
+
   return (
     <AdaptiveModalSheet
       header={header}
@@ -317,6 +329,7 @@ export function ConnectorSheet({
             onPrimary={runPrimary}
             onDisconnect={disconnect}
             disabled={busy}
+            corner={corner}
           />
         ) : (
           <>
@@ -326,6 +339,7 @@ export function ConnectorSheet({
                 <StatusBadge label={tx(t, status.key)} variant={status.tone} />
                 <Text style={styles.body}>{definition.description}</Text>
               </View>
+              {corner}
             </View>
             <ConnectorStatusNotices
               feedback={feedback}
@@ -367,9 +381,6 @@ export function ConnectorSheet({
           </ConnectorAdvanced>
         ) : null}
         <ConnectorPermissions definition={definition} />
-        {serverId && stage === "connected" ? (
-          <ConnectorTools serverId={serverId} row={row} computerName={computerName} />
-        ) : null}
         <ConnectorDetails definition={definition} onOpenAccount={onOpenAccount} />
       </View>
     </AdaptiveModalSheet>
