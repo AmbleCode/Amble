@@ -750,6 +750,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/schedules/schedules-table.tsx`
 - `packages/app/src/components/settings/add-row.tsx`
 - `packages/app/src/components/settings/detail-header.tsx`
+- `packages/app/src/components/settings/detail-row.tsx`
 - `packages/app/src/components/settings/headings/heading-trailing.tsx`
 - `packages/app/src/components/settings/headings/settings-group.tsx`
 - `packages/app/src/components/settings/headings/settings-info-tip.tsx`

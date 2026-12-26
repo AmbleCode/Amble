@@ -56,7 +56,11 @@ export function ToolSetupSection({ serverId }: { serverId: string }) {
 
   return (
     <>
-      <SettingsSection title={t("settings.aiAgents.readOnlyToolSetup")} testID="tool-setup">
+      <SettingsSection
+        title={t("settings.aiAgents.readOnlyToolSetup")}
+        subtitle={t("connectionLists.readOnlyScope")}
+        testID="tool-setup"
+      >
         <TaskConnectionsPicker
           computerName={computerName}
           state={state}

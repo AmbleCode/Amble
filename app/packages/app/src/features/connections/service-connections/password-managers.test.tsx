@@ -11,7 +11,9 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("react-native", () => ({
   Text: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
+  View: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
 }));
+vi.mock("react-native-unistyles", () => ({ StyleSheet: { create: () => ({}) } }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }));
 vi.mock("@/components/settings/panel-visibility", () => ({ usePanelVisible: () => true }));
 vi.mock("@/components/settings", () => {

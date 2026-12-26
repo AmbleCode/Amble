@@ -27,6 +27,8 @@ import { HostPicker as SharedHostPicker } from "@/components/hosts/host-picker";
 import { HostStatusIcon } from "@/hosts/host-status-icon";
 import type { SurfaceBackdrop } from "@/styles/surface-backdrop";
 import { AppearanceText as Text } from "@/appearance/text";
+import { SettingsSubpageChromeContext } from "@/components/settings/subpage";
+import { useSettingsSubpageShell } from "@/screens/settings/use-subpage-shell";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { useHostFeature } from "@/runtime/host-features";
 import { useAddHost } from "@/hosts/add-host";
@@ -1020,6 +1022,13 @@ function SettingsDetailPane({
       ? undefined
       : detailTitle;
 
+  const shell = useSettingsSubpageShell({
+    isCompactLayout,
+    title: pageTitle,
+    onBack,
+    actions: detailActions,
+  });
+
   return (
     <WindowChromeRegion corners={isCompactLayout ? "both" : "top-right"}>
       <View
@@ -1036,18 +1045,21 @@ function SettingsDetailPane({
             />
           </Suspense>
         ) : (
-          <PageLayout
-            // A project or provider page draws its own title on desktop, naming the list it came from.
-            title={pageTitle}
-            onBack={isCompactLayout ? onBack : undefined}
-            actions={detailActions}
-            width={detailWidth}
-            wide={wide}
-            titleTestID={isCompactLayout ? undefined : "settings-detail-header-title"}
-            testID={isCompactLayout ? undefined : "settings-detail-scroll-body"}
-          >
-            {renderContent()}
-          </PageLayout>
+          <SettingsSubpageChromeContext.Provider value={shell.setSubpage}>
+            <PageLayout
+              // A project or provider page draws its own title on desktop, naming the list it came from.
+              title={shell.title}
+              onBack={shell.onBack}
+              actions={shell.actions}
+              width={detailWidth}
+              wide={wide}
+              scrollKey={shell.scrollKey}
+              titleTestID={isCompactLayout ? undefined : "settings-detail-header-title"}
+              testID={isCompactLayout ? undefined : "settings-detail-scroll-body"}
+            >
+              {renderContent()}
+            </PageLayout>
+          </SettingsSubpageChromeContext.Provider>
         )}
       </View>
     </WindowChromeRegion>
