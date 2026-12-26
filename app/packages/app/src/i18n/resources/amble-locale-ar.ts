@@ -3998,7 +3998,6 @@ export const arLocalePorted = {
       model: "النموذج",
       language: "اللغة",
       languagePlaceholder: "اكتشاف تلقائي",
-      setBy: "يحددها متغير بيئة على هذا الكمبيوتر",
       unknownProvider: "حدّث التطبيق لإعداد {{provider}}",
       sites: {
         dictationStt: "تحويل الكلام إلى نص",

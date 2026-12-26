@@ -2177,8 +2177,8 @@ describe("DaemonConfigStore speech settings", () => {
       { PASEO_DICTATION_LANGUAGE: "fr", PASEO_VOICE_LANGUAGE: "de" },
     );
     expect(store.get().envOverrides).toMatchObject({
-      "features.dictation.stt.language": "PASEO_DICTATION_LANGUAGE",
-      "features.voiceMode.stt.language": "PASEO_VOICE_LANGUAGE",
+      "features.dictation.stt.language": "AMBLE_DICTATION_LANGUAGE",
+      "features.voiceMode.stt.language": "AMBLE_VOICE_LANGUAGE",
     });
   });
 
