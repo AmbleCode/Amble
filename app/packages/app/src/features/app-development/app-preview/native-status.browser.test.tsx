@@ -88,11 +88,13 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
 // Render lucide icons as real SVG so captures show the status icons.
 vi.mock("react-native-svg", async () => {
   const { createElement } = await import("react");
+  const elements = await import("../../../../test-stubs/react-native-svg-elements");
   const host =
     (tag: string) =>
     ({ children, ...props }: React.PropsWithChildren<object>) =>
       createElement(tag, props, children);
   return {
+    ...elements,
     default: host("svg"),
     Svg: host("svg"),
     Path: host("path"),
@@ -101,6 +103,7 @@ vi.mock("react-native-svg", async () => {
     Polyline: host("polyline"),
     Circle: host("circle"),
     SvgXml: host("svg"),
+    Defs: host("defs"),
   };
 });
 vi.mock("react-native-unistyles", async () => {

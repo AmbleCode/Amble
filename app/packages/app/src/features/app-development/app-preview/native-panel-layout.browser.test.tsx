@@ -331,6 +331,10 @@ test.each([320, 390, 720])(
               />,
             ),
           );
+          // The previous round's sheet stays in the page while it animates closed.
+          await expect
+            .poll(() => document.querySelectorAll('[data-testid="native-preview-sheet"]').length)
+            .toBe(1);
           await expect.element(page.getByRole("alert")).toHaveTextContent("NATIVE_PREVIEW_BUSY");
           const panel = document.querySelector<HTMLElement>(
             '[data-testid="native-preview-start-panel"]',

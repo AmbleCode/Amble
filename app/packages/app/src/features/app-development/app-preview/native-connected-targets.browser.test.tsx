@@ -231,11 +231,13 @@ test.each([
           .element(
             page
               .getByRole("option", {
-                name: /iPhone 16 Pro \/ iOS 27\.0\s*Apple \/ App · MacBook Pro/,
+                name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
+                exact: true,
               })
               .or(
                 page.getByRole("button", {
-                  name: /iPhone 16 Pro \/ iOS 27\.0\s*Apple \/ App · MacBook Pro/,
+                  name: "Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro",
+                  exact: true,
                 }),
               ),
           )
@@ -244,11 +246,13 @@ test.each([
           .element(
             page
               .getByRole("option", {
-                name: /iPhone 17 Pro \/ iOS 27\.0\s*Apple \/ App · Studio Mac/,
+                name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
+                exact: true,
               })
               .or(
                 page.getByRole("button", {
-                  name: /iPhone 17 Pro \/ iOS 27\.0\s*Apple \/ App · Studio Mac/,
+                  name: "Apple / App / iPhone 17 Pro / iOS 27.0 · Studio Mac",
+                  exact: true,
                 }),
               ),
           )
