@@ -4,6 +4,7 @@ export {
   integrationCredentialPath,
   loadIntegrationCredential,
   loadIntegrationCredentials,
+  LINKED_CONTEXT_PROVIDER_IDS,
   type CredentialLoadResult,
   type IntegrationCredentialProviderId,
   type IntegrationCredentials,
@@ -31,6 +32,7 @@ export {
   type IntegrationContextService,
 } from "./service.js";
 export {
+  INTEGRATIONS_GET_CONTEXT_DEFINITION,
   INTEGRATIONS_GET_CONTEXT_TOOL,
   registerIntegrationContextTools,
   type RegisterIntegrationContextToolsOptions,

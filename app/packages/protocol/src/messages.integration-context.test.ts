@@ -215,3 +215,21 @@ describe("service connections", () => {
     expect(validateWSOutboundMessage(frame).success).toBe(false);
   });
 });
+
+describe("connection agent tools", () => {
+  const listed = (payload: object) => ({
+    type: "session",
+    message: {
+      type: "connections.list.response",
+      payload: { requestId: "r", connections: [], ...payload },
+    },
+  });
+
+  test("keeps the tools a host lists and accepts a host that lists none", () => {
+    const agentTools = { gmail: [{ name: "get_mail", source: "account" }] };
+    for (const message of [listed({ agentTools }), listed({})]) {
+      expect(WSOutboundMessageSchema.parse(message)).toEqual(message);
+      expect(validateWSOutboundMessage(message).success).toBe(true);
+    }
+  });
+});
