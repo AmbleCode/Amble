@@ -60,7 +60,7 @@ function reloadableConfig(
       maxProcessConcurrency: git.maxProcessConcurrency ?? 8,
     },
     app: { baseUrl: "https://app.lyrestudio.net" },
-    pluginsEnabled: persisted.pluginsEnabled ?? false,
+    pluginsEnabled: persisted.pluginsEnabled ?? true,
     plugins: persisted.plugins ?? {},
   };
 }
@@ -1897,13 +1897,13 @@ describe("DaemonConfigStore reload", () => {
     expect(changes).toEqual([true, false]);
   });
 
-  test("reports the retained global plugin switch as on at the wire boundary", () => {
+  test("reports a saved off plugin switch at the wire boundary", () => {
     const { store } = createReloadableStore({
       initialPersisted: { version: 1, pluginsEnabled: false },
     });
 
     expect(store.get().pluginsEnabled).toBe(false);
-    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(true);
+    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(false);
   });
 
   test("classifies every leaf when a parent subtree is added", async () => {

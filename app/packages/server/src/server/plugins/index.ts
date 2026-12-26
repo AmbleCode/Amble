@@ -37,6 +37,9 @@ import { runPluginBuild } from "./preparation.js";
 import { PluginRuntime, type PluginWorktreeManagerRuntime } from "./runtime.js";
 import type { PluginRuntimeSubscription } from "./runtime-subscription.js";
 import { BuiltinPluginLoader, retiredBuiltinPlugins, type BuiltinPlugin } from "./builtin/index.js";
+import { adoptPluginSwitch } from "./global-switch.js";
+import { ConnectedAccountGrants } from "./connected-accounts.js";
+import { resolveEntryPaths } from "./entries.js";
 import {
   bundledAddonVersion,
   dropUnbundledAddonEntries,
@@ -155,9 +158,10 @@ export type LegacyMessageRoute = { access: LegacyMessageAccess } & (
 
 function resolvePluginStatus(input: {
   enabled: boolean;
+  allowed: boolean;
   running: boolean;
 }): PluginListItem["status"] {
-  if (!input.enabled) return "disabled";
+  if (!input.enabled || !input.allowed) return "disabled";
   return input.running ? "running" : "failed";
 }
 
@@ -176,6 +180,7 @@ export class PluginService {
   private readonly restarts = new Set<Promise<void>>();
   /** Restarts of required plugins in progress; pre-launch hooks wait so launches never skip a required plugin. */
   private readonly requiredRestarts = new Set<Promise<void>>();
+  private readonly connectedAccounts: ConnectedAccountGrants;
   private readonly listeners = new Set<(pluginId: string) => void>();
   private readonly providers = new Map<string, ProviderRegistration>();
   private readonly usageSources: UsageSourceRegistry;
@@ -219,12 +224,14 @@ export class PluginService {
       { forcedMinIntervalMs: 60_000, serveExpired: true },
     );
     this.tunnelManager = dependencies.tunnelManager ?? null;
+    this.connectedAccounts = new ConnectedAccountGrants(dependencies.home);
     this.runtime =
       dependencies.runtime ??
       new PluginRuntime(logger, daemonVersion, {
         foundationVersion: this.foundationVersion,
         migratedFeatures: this.migratedFeatures,
         settingsDirectory: dependencies.settingsDirectory,
+        connectedAccountsAllowed: (pluginId) => this.connectedAccounts.has(pluginId),
         onSettingsChanged: (pluginId, settingsId) => {
           this.usageSources.invalidateDiscovery();
           for (const listener of this.settingsListeners) listener(pluginId, settingsId);
@@ -532,6 +539,12 @@ export class PluginService {
   }
 
   private async runStart(): Promise<void> {
+    await this.connectedAccounts.load();
+    if (this.dependencies.home) {
+      await adoptPluginSwitch(this.dependencies.home, this.configStore, this.logger).catch(
+        (error: unknown) => this.logger.error({ err: error }, "Failed to adopt the plugin switch"),
+      );
+    }
     try {
       await this.registerBundledAddons();
     } catch (error) {
@@ -540,8 +553,8 @@ export class PluginService {
     // A changed provider setting can change which accounts a usage source finds.
     this.configStore.onFieldChange("providers", () => this.usageSources.invalidateDiscovery());
     const config = this.configStore.get();
-    // Add-ons are always on: the retired per-computer `pluginsEnabled` switch no longer
-    // gates installed plugins. Each plugin's own `enabled` state still applies.
+    // `pluginsEnabled` off stops third-party plugins only; see allowedByGlobalSwitch. Each
+    // plugin's own `enabled` state still applies.
     this.globalStartsBlocked = false;
     const enabledRequired = Object.entries(config.plugins ?? {})
       .filter(([, source]) => source.enabled !== false && source.required === true)
@@ -587,6 +600,55 @@ export class PluginService {
       }
     }
     this.startupComplete = true;
+    this.configStore.onFieldChange("pluginsEnabled", (value) => {
+      this.handleGlobalSwitch(value !== false);
+    });
+    // The switch can be turned off while the plugins above are still starting.
+    if (config.pluginsEnabled !== false && this.configStore.get().pluginsEnabled === false) {
+      this.handleGlobalSwitch(false);
+    }
+    this.startupComplete = true;
+  }
+
+  /** Amble's own add-ons: a copy that ships with the app, or the add-on installer's folder. */
+  private isAmbleAddon(pluginId: string, sourcePath: string): boolean {
+    if (this.bundledAddonCopy(pluginId, sourcePath)) return true;
+    const home = this.dependencies.home;
+    return home !== undefined && releaseInstallVersion(sourcePath, home, pluginId) !== null;
+  }
+
+  /**
+   * The per-computer switch stops third-party plugins. Built-in plugins never pass through it,
+   * and a plugin the owner marked required stays on.
+   */
+  private allowedByGlobalSwitch(pluginId: string, sourcePath: string): boolean {
+    return (
+      this.configStore.get().pluginsEnabled !== false ||
+      this.isEnabledRequired(pluginId) ||
+      this.isAmbleAddon(pluginId, sourcePath)
+    );
+  }
+
+  private handleGlobalSwitch(enabled: boolean): void {
+    const thirdParty = Object.entries(this.configStore.get().plugins ?? {}).filter(
+      ([pluginId, source]) =>
+        !this.isAmbleAddon(pluginId, source.path) && !this.isEnabledRequired(pluginId),
+    );
+    if (!enabled) {
+      const stopping = Promise.all(thirdParty.map(([pluginId]) => this.stopPlugin(pluginId)));
+      for (const [pluginId] of thirdParty) this.notify(pluginId);
+      void this.enqueue(async () => {
+        await stopping;
+      }).catch((error) => this.logger.error({ err: error }, "Failed to turn plugins off"));
+      return;
+    }
+    void this.enqueue(async () => {
+      const running = new Set(this.runtime.catalog().map((plugin) => plugin.id));
+      for (const [pluginId] of thirdParty) {
+        if (!running.has(pluginId)) await this.startConfigured(pluginId);
+        this.notify(pluginId);
+      }
+    }).catch((error) => this.logger.error({ err: error }, "Failed to turn plugins on"));
   }
 
   /**
@@ -627,7 +689,11 @@ export class PluginService {
           path: source.path,
           enabled,
           required: source.required === true,
-          status: resolvePluginStatus({ enabled, running: running.has(id) }),
+          status: resolvePluginStatus({
+            enabled,
+            allowed: this.allowedByGlobalSwitch(id, source.path),
+            running: running.has(id),
+          }),
           trusted: source.trusted || undefined,
         };
         if (kinds.length) item.kinds = kinds;
@@ -640,6 +706,8 @@ export class PluginService {
           item.icon = await readPluginListIcon(source.path, manifest.icon);
           item.media = manifest.media;
         }
+        const entries = await resolveEntryPaths(path.resolve(source.path)).catch(() => null);
+        if (entries?.server) item.connectedAccounts = this.connectedAccounts.has(id);
         item.installation = await this.managedSources
           ?.describe(id, source.path)
           .catch(() => undefined);
@@ -688,10 +756,12 @@ export class PluginService {
   getAgentTools(): ReturnType<PluginRuntime["getAgentTools"]> {
     const config = this.configStore.get();
     if (this.globalStartsBlocked) return [];
-    return (this.runtime.getAgentTools?.() ?? []).filter(
-      (extension) =>
-        config.plugins?.[extension.id] && config.plugins[extension.id]!.enabled !== false,
-    );
+    return (this.runtime.getAgentTools?.() ?? []).filter((extension) => {
+      const source = config.plugins?.[extension.id];
+      return (
+        source && source.enabled !== false && this.allowedByGlobalSwitch(extension.id, source.path)
+      );
+    });
   }
 
   isAgentToolCurrent(id: string, generation: string): boolean {
@@ -700,6 +770,7 @@ export class PluginService {
       !this.globalStartsBlocked &&
       !!config.plugins?.[id] &&
       config.plugins[id]!.enabled !== false &&
+      this.allowedByGlobalSwitch(id, config.plugins[id]!.path) &&
       this.runtime.isAgentToolCurrent?.(id, generation) === true
     );
   }
@@ -746,6 +817,8 @@ export class PluginService {
           `Plugin ID "${pluginId}" is already configured; choose another ID with --id`,
         );
       }
+      // A new install starts without anything an earlier plugin of this name was allowed.
+      await this.connectedAccounts.set(pluginId, false);
       await this.patchSource(pluginId, { source: "directory", path: directory, enabled: true });
       if (this.canPublish(pluginId)) await this.startConfigured(pluginId);
       this.notify(pluginId);
@@ -894,6 +967,7 @@ export class PluginService {
         throw error;
       }
       const enabled = input.enabled !== false;
+      await this.connectedAccounts.set(pluginId, false);
       await this.patchSource(pluginId, {
         source: "directory",
         path: candidate.directory,
@@ -1119,6 +1193,9 @@ export class PluginService {
   async reloadPlugin(pluginId: string): Promise<PluginListItem> {
     return this.enqueue(async () => {
       const source = this.requireEnabledSource(pluginId);
+      if (!this.allowedByGlobalSwitch(pluginId, source.path)) {
+        throw new Error("Plugins are globally disabled");
+      }
       const required = source.required === true;
       if (required && this.runtime.validatePlugin) {
         await this.runtime.validatePlugin(source.path);
@@ -1200,7 +1277,11 @@ export class PluginService {
         // Cancellation persistence uses the store queue, so it never waits behind a blocked start.
         await this.waitForPendingOperations(pluginId);
         const current = this.requireSource(pluginId);
-        if (current.enabled !== false && !this.isPluginRunning(pluginId)) {
+        if (
+          current.enabled !== false &&
+          this.allowedByGlobalSwitch(pluginId, current.path) &&
+          !this.isPluginRunning(pluginId)
+        ) {
           try {
             await this.startExplicit(pluginId, current.path);
           } catch (error) {
@@ -1260,6 +1341,7 @@ export class PluginService {
     await this.enqueue(async () => {
       await stopping;
       this.runtime.clearLogs(pluginId);
+      await this.connectedAccounts.set(pluginId, false);
       this.errors.delete(pluginId);
       this.notify(pluginId);
       await this.managedSources?.remove(pluginId);
@@ -1280,6 +1362,43 @@ export class PluginService {
       source.enabled !== false &&
       this.runtime.catalog().some((plugin) => plugin.id === pluginId)
     );
+  }
+
+  /**
+   * The owner's choice to let a plugin read connected accounts. The plugin process is told only
+   * when it starts, so a change stops it at once and starts it again.
+   */
+  async setConnectedAccounts(pluginId: string, allowed: boolean): Promise<PluginListItem> {
+    this.requireSource(pluginId);
+    await this.start();
+    if (this.connectedAccounts.has(pluginId) !== allowed) {
+      await this.connectedAccounts.set(pluginId, allowed);
+      const required = this.requireSource(pluginId).required === true;
+      const restartPlugin = async () => {
+        const stopping = this.stopPlugin(pluginId);
+        await this.enqueue(async () => {
+          await stopping;
+          // A start that was already queued may have run in between.
+          await this.stopPlugin(pluginId);
+          this.errors.delete(pluginId);
+          if (!this.canPublish(pluginId)) return;
+          try {
+            await this.startExplicit(pluginId, this.requireSource(pluginId).path);
+          } catch (error) {
+            if (await this.shouldFailClosedAfterRestartError(pluginId)) {
+              this.reportRequiredPluginFailure(
+                pluginId,
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+            throw error;
+          }
+        });
+      };
+      await this.restart(restartPlugin, { required });
+      this.notify(pluginId);
+    }
+    return this.requireItem(pluginId);
   }
 
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown> {
@@ -1334,8 +1453,9 @@ export class PluginService {
     return (
       !this.pendingOperations.has(pluginId) &&
       !this.globalStartsBlocked &&
-      config.plugins?.[pluginId]?.enabled !== false &&
-      config.plugins?.[pluginId] !== undefined
+      config.plugins?.[pluginId] !== undefined &&
+      config.plugins[pluginId]!.enabled !== false &&
+      this.allowedByGlobalSwitch(pluginId, config.plugins[pluginId]!.path)
     );
   }
 
@@ -1779,7 +1899,8 @@ export class PluginService {
 
     const current = this.requireSource(pluginId);
     const isRunning = this.runtime.catalog().some((plugin) => plugin.id === pluginId);
-    const shouldActivate = current.enabled !== false;
+    const shouldActivate =
+      current.enabled !== false && this.allowedByGlobalSwitch(pluginId, current.path);
     await this.restart(
       async () => {
         if (shouldActivate && isRunning) await this.stopPlugin(pluginId);

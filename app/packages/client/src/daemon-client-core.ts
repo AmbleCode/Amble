@@ -8722,6 +8722,19 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.plugin;
   }
 
+  /** Lets one plugin read connected accounts, or stops it. The host restarts the plugin. */
+  async setPluginConnectedAccounts(pluginId: string, allowed: boolean): Promise<PluginListItem> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.connected_accounts.set.request", requestId, pluginId, allowed },
+      responseType: "plugin.connected_accounts.set.response",
+      // The answer waits for the plugin to start again, like a reload.
+      timeout: 0,
+    });
+    return payload.plugin;
+  }
+
   async removePlugin(pluginId: string): Promise<void> {
     const requestId = this.createRequestId();
     await this.sendCorrelatedSessionRequest({

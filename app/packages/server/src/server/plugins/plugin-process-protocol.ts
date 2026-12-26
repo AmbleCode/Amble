@@ -177,6 +177,8 @@ export type PluginProcessRequest =
       dataDirectory?: string;
       homeDirectory?: string;
       ownedFeatures?: string[];
+      /** The owner lets this plugin read connected accounts. Absent means no. */
+      connectedAccounts?: boolean;
     }
   | {
       type: "provider.catalog_key";
@@ -420,6 +422,7 @@ export const PluginProcessRequestSchema: z.ZodType<PluginProcessRequest> = z.dis
         dataDirectory: z.string().optional(),
         homeDirectory: z.string().optional(),
         ownedFeatures: z.array(z.string()).optional(),
+        connectedAccounts: z.boolean().optional(),
       })
       .strict(),
     z
