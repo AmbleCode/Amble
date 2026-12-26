@@ -5,7 +5,7 @@
 export const botsLearningResources = {
   en: {
     switch: "Learn from my chats",
-    hint: "Off by default. When on, a separate learning conversation runs on the schedule below and proposes memories and skills for you to review under Reviewed learning. It never approves anything itself.",
+    hint: "Off by default. When on, a separate learning conversation runs on the schedule below and proposes memories and skills for you to review. It never approves anything itself.",
     needsSetup:
       "To turn this on, choose a learning conversation and a schedule below, then save the setup.",
     confirmTitle: "Learn from my chats?",
@@ -16,7 +16,7 @@ export const botsLearningResources = {
   },
   ar: {
     switch: "التعلّم من محادثاتي",
-    hint: "متوقف افتراضيًا. عند التشغيل، تعمل محادثة تعلّم منفصلة وفق الجدول أدناه وتقترح ذكريات ومهارات لتراجعها ضمن «التعلّم المُراجَع». ولا توافق على أي شيء بنفسها.",
+    hint: "متوقف افتراضيًا. عند التشغيل، تعمل محادثة تعلّم منفصلة وفق الجدول أدناه وتقترح ذكريات ومهارات لتراجعها. ولا توافق على أي شيء بنفسها.",
     needsSetup: "لتشغيل هذا الخيار، اختر محادثة تعلّم وجدولًا أدناه ثم احفظ الإعداد.",
     confirmTitle: "التعلّم من محادثاتي؟",
     confirmMessage:
@@ -26,7 +26,7 @@ export const botsLearningResources = {
   },
   es: {
     switch: "Aprender de mis chats",
-    hint: "Desactivado por defecto. Si lo activas, una conversación de aprendizaje independiente se ejecuta según el horario de abajo y propone recuerdos y habilidades para que los revises en Aprendizaje revisado. Nunca aprueba nada por sí misma.",
+    hint: "Desactivado por defecto. Si lo activas, una conversación de aprendizaje independiente se ejecuta según la programación de abajo y propone recuerdos y habilidades para que los revises. Nunca aprueba nada por sí sola.",
     needsSetup:
       "Para activarlo, elige una conversación de aprendizaje y un horario abajo y guarda la configuración.",
     confirmTitle: "¿Aprender de mis chats?",
@@ -37,7 +37,7 @@ export const botsLearningResources = {
   },
   fr: {
     switch: "Apprendre de mes conversations",
-    hint: "Désactivé par défaut. Une fois activé, une conversation d'apprentissage distincte s'exécute selon le planning ci-dessous et propose des souvenirs et des compétences à examiner dans Apprentissage examiné. Elle n'approuve jamais rien elle-même.",
+    hint: "Désactivé par défaut. Une fois activé, une conversation d'apprentissage distincte s'exécute selon la planification ci-dessous et propose des souvenirs et des compétences à examiner. Elle n'approuve jamais rien elle-même.",
     needsSetup:
       "Pour l'activer, choisissez une conversation d'apprentissage et un planning ci-dessous, puis enregistrez la configuration.",
     confirmTitle: "Apprendre de mes conversations ?",
@@ -48,7 +48,7 @@ export const botsLearningResources = {
   },
   ja: {
     switch: "チャットから学習する",
-    hint: "初期設定ではオフです。オンにすると、別の学習用の会話が下のスケジュールで実行され、「レビュー済みの学習」で確認できる記憶とスキルを提案します。自分で承認することはありません。",
+    hint: "初期設定ではオフです。オンにすると、別の学習用の会話が下のスケジュールで実行され、確認用の記憶とスキルを提案します。自分で承認することはありません。",
     needsSetup: "オンにするには、下で学習用の会話とスケジュールを選び、設定を保存してください。",
     confirmTitle: "チャットから学習しますか?",
     confirmMessage:
@@ -58,7 +58,7 @@ export const botsLearningResources = {
   },
   ko: {
     switch: "내 채팅에서 학습",
-    hint: "기본값은 꺼짐입니다. 켜면 별도의 학습 대화가 아래 일정에 따라 실행되어 '검토된 학습'에서 확인할 수 있는 기억과 스킬을 제안합니다. 스스로 승인하는 일은 없습니다.",
+    hint: "기본값은 꺼짐입니다. 켜면 별도의 학습 대화가 아래 일정에 따라 실행되어 검토할 기억과 스킬을 제안합니다. 스스로 승인하지 않습니다.",
     needsSetup: "켜려면 아래에서 학습 대화와 일정을 고른 뒤 설정을 저장하세요.",
     confirmTitle: "내 채팅에서 학습할까요?",
     confirmMessage:
@@ -68,7 +68,7 @@ export const botsLearningResources = {
   },
   "pt-BR": {
     switch: "Aprender com meus chats",
-    hint: "Desativado por padrão. Quando ativado, uma conversa de aprendizado separada roda no horário abaixo e propõe memórias e habilidades para você revisar em Aprendizado revisado. Ela nunca aprova nada sozinha.",
+    hint: "Desativado por padrão. Quando ativado, uma conversa de aprendizado separada roda na programação abaixo e propõe memórias e habilidades para você revisar. Ela nunca aprova nada sozinha.",
     needsSetup:
       "Para ativar, escolha uma conversa de aprendizado e um horário abaixo e salve a configuração.",
     confirmTitle: "Aprender com meus chats?",
@@ -79,7 +79,7 @@ export const botsLearningResources = {
   },
   ru: {
     switch: "Учиться на моих чатах",
-    hint: "По умолчанию выключено. Когда включено, отдельная обучающая беседа запускается по расписанию ниже и предлагает воспоминания и навыки, которые вы проверяете в разделе «Проверенное обучение». Сама она ничего не одобряет.",
+    hint: "По умолчанию выключено. При включении отдельная обучающая беседа запускается по расписанию ниже и предлагает воспоминания и навыки на проверку. Сама она ничего не одобряет.",
     needsSetup:
       "Чтобы включить, выберите ниже обучающую беседу и расписание и сохраните настройку.",
     confirmTitle: "Учиться на моих чатах?",
@@ -90,7 +90,7 @@ export const botsLearningResources = {
   },
   uk: {
     switch: "Вчитися з моїх чатів",
-    hint: "За замовчуванням вимкнено. Коли ввімкнено, окрема навчальна розмова запускається за розкладом нижче та пропонує спогади й навички, які ви перевіряєте в розділі «Перевірене навчання». Сама вона нічого не схвалює.",
+    hint: "Типово вимкнено. Коли ввімкнено, окрема навчальна розмова запускається за розкладом нижче й пропонує спогади та навички на перегляд. Сама вона нічого не схвалює.",
     needsSetup:
       "Щоб увімкнути, виберіть нижче навчальну розмову та розклад і збережіть налаштування.",
     confirmTitle: "Вчитися з моїх чатів?",
@@ -101,7 +101,7 @@ export const botsLearningResources = {
   },
   "zh-CN": {
     switch: "从我的聊天中学习",
-    hint: "默认关闭。开启后,一个独立的学习对话会按下方日程运行,并提出记忆和技能供你在“已审核的学习”中查看。它自己绝不会批准任何内容。",
+    hint: "默认关闭。开启后，单独的学习对话会按下方计划运行，提出记忆和技能供你审核。它绝不会自行批准任何内容。",
     needsSetup: "要开启,请先在下方选择学习对话和日程,然后保存设置。",
     confirmTitle: "从我的聊天中学习?",
     confirmMessage:
