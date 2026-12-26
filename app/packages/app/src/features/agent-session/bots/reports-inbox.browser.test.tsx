@@ -6,7 +6,12 @@ import type { BotKnowledgeAnyRequest, BotReport } from "@getpaseo/protocol/bot-k
 import { REPORTS_REFRESH_MS, ReportsInbox } from "./reports-inbox";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
-const host = vi.hoisted(() => ({ connected: true, supported: true, failing: false }));
+const host = vi.hoisted(() => ({
+  connected: true,
+  status: null as string | null,
+  supported: true,
+  failing: false,
+}));
 const store = vi.hoisted(() => ({
   feeds: [] as { id: string; name: string }[],
   reports: [] as BotReport[],
@@ -19,7 +24,10 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => host.connected }));
+vi.mock("@/runtime/host-runtime", () => ({
+  useHostRuntimeConnectionStatus: () => host.status ?? (host.connected ? "online" : "offline"),
+  useHosts: () => [{ serverId: "host", label: "Studio Mac" }],
+}));
 vi.mock("@/components/settings/headings/settings-info-tip", () => ({
   SettingsInfoTip: () => null,
 }));
@@ -155,7 +163,7 @@ const press = (testId: string) => act(async () => page.getByTestId(testId).click
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  Object.assign(host, { connected: true, supported: true, failing: false });
+  Object.assign(host, { connected: true, status: null, supported: true, failing: false });
   store.feeds = [];
   store.reports = [];
   container = document.createElement("div");
@@ -228,7 +236,21 @@ test("a failed read is shown and Refresh recovers; offline keeps what was read",
   host.connected = false;
   host.supported = false;
   await act(async () => root.render(<ReportsInbox hostId="host" />));
-  await expect.element(page.getByTestId("reports-offline")).toBeVisible();
+  await expect
+    .element(page.getByTestId("reports-offline"))
+    .toHaveTextContent("Studio Mac is offline. Reconnect it to see new reports.");
+  // Another feed could not be read now, so what was read cannot be filtered away.
+  await expect.element(page.getByTestId("reports-feed-f_0")).toBeDisabled();
   await expect.element(page.getByTestId("report-r_1")).toBeVisible();
   expect(find("reports-refresh")).toBeNull();
+});
+
+test("a computer already offline says so, but not while it is first connecting", async () => {
+  Object.assign(host, { connected: false, supported: false, status: "connecting" });
+  await draw();
+  expect(find("reports-inbox")).toBeNull();
+  host.status = "offline";
+  await draw();
+  await expect.element(page.getByTestId("reports-offline")).toBeVisible();
+  expect(find("reports-empty")).toBeNull();
 });

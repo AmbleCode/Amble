@@ -5,6 +5,7 @@ import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
 import {
   answerKeyOf,
   chooseFrameHost,
+  chooseReportsHost,
   deviceBotOrder,
   deviceRooms,
   seamAgentsOf,
@@ -219,5 +220,27 @@ describe("team chats", () => {
         createdAt: 5,
       },
     ]);
+  });
+});
+
+describe("the computer the reports inbox is shown for", () => {
+  const saved = data({
+    dots: [dot("writer")],
+    chats: [chat("writer", "laptop", 1)],
+    selectedDotId: "writer",
+  });
+  const offline = (serverId: string) => ({ serverId, online: false });
+
+  it("stays on Bots' own computer while it is offline, whatever the rest of Home reads", () => {
+    expect(chooseReportsHost(saved, [offline("laptop")], null)).toBe("laptop");
+    expect(chooseReportsHost(saved, [online("desk"), offline("laptop")], "desk")).toBe("laptop");
+    expect(chooseReportsHost(data({}), [offline("desk")], null)).toBe("desk");
+  });
+
+  it("is the one Home reads otherwise", () => {
+    expect(chooseReportsHost(saved, [online("desk"), online("laptop")], "laptop")).toBe("laptop");
+    expect(chooseReportsHost(data({}), [offline("laptop"), online("desk")], "desk")).toBe("desk");
+    expect(chooseReportsHost(saved, [online("desk")], "desk")).toBe("desk");
+    expect(chooseReportsHost(data({}), [], null)).toBeNull();
   });
 });

@@ -239,7 +239,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Reports inbox",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.",
-    "Reconnect this computer to see new reports.": "Reconnect this computer to see new reports.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} is offline. Reconnect it to see new reports.",
     "Mark all read": "Mark all read",
     "Refresh reports": "Refresh reports",
     "New feed name": "New feed name",
@@ -520,8 +521,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "صندوق التقارير",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "يحتفظ بالنتائج التي ترسلها Bots والجداول، مثل نتائج النسخ الاحتياطي أو الموجزات اليومية. لاستخدامه، أنشئ خلاصة، ثم اطلب من Bot نشر تقاريره فيها، مرة واحدة أو وفق جدول. افتح التقرير لقراءته وتعليمه كمقروء.",
-    "Reconnect this computer to see new reports.":
-      "أعد توصيل هذا الكمبيوتر لرؤية التقارير الجديدة.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} غير متصل. أعد توصيله لرؤية التقارير الجديدة.",
     "Mark all read": "تعليم الكل كمقروء",
     "Refresh reports": "تحديث التقارير",
     "New feed name": "اسم الخلاصة الجديدة",
@@ -804,8 +805,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Bandeja de informes",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Guarda los resultados que registran tus Bots y programaciones, como resultados de copias de seguridad o resúmenes diarios. Para usarlo, crea un canal y pide a un Bot que publique allí sus informes, una vez o de forma programada. Abre un informe para leerlo y marcarlo como leído.",
-    "Reconnect this computer to see new reports.":
-      "Vuelve a conectar este ordenador para ver los informes nuevos.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} está sin conexión. Vuelve a conectarlo para ver los informes nuevos.",
     "Mark all read": "Marcar todo como leído",
     "Refresh reports": "Actualizar informes",
     "New feed name": "Nombre del nuevo canal",
@@ -1092,8 +1093,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Boîte des rapports",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Conserve les résultats déposés par vos Bots et vos planifications, comme les résultats de sauvegarde ou les points quotidiens. Pour l’utiliser, créez un fil, puis demandez à un Bot d’y publier ses rapports, une fois ou selon une planification. Ouvrez un rapport pour le lire et le marquer comme lu.",
-    "Reconnect this computer to see new reports.":
-      "Reconnectez cet ordinateur pour voir les nouveaux rapports.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} est hors ligne. Reconnectez-le pour voir les nouveaux rapports.",
     "Mark all read": "Tout marquer comme lu",
     "Refresh reports": "Actualiser les rapports",
     "New feed name": "Nom du nouveau fil",
@@ -1377,8 +1378,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "レポート受信箱",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "バックアップの結果や毎日の要約など、Botsやスケジュールが提出した結果を保管します。使うには、フィードを作成し、そのフィードにレポートを投稿するようBotに依頼します（1回だけ、または定期的に）。レポートを開くと内容を読んで既読にできます。",
-    "Reconnect this computer to see new reports.":
-      "新しいレポートを表示するには、このコンピュータを再接続してください。",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} はオフラインです。再接続すると新しいレポートが表示されます。",
     "Mark all read": "すべて既読にする",
     "Refresh reports": "レポートを更新",
     "New feed name": "新しいフィード名",
@@ -1656,8 +1657,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "보고서함",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "백업 결과나 일일 브리핑처럼 Bots과 일정이 제출한 결과를 보관합니다. 사용하려면 피드를 만든 다음 Bot에게 그 피드에 한 번 또는 일정에 따라 보고서를 게시하도록 요청하세요. 보고서를 열어 읽고 읽음으로 표시하세요.",
-    "Reconnect this computer to see new reports.":
-      "새 보고서를 보려면 이 컴퓨터를 다시 연결하세요.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}}이(가) 오프라인입니다. 다시 연결하면 새 보고서를 볼 수 있습니다.",
     "Mark all read": "모두 읽음으로 표시",
     "Refresh reports": "보고서 새로고침",
     "New feed name": "새 피드 이름",
@@ -1937,8 +1938,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Caixa de relatórios",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Guarda os resultados que seus Bots e agendamentos registram, como resultados de backup ou resumos diários. Para usar, crie um feed e peça a um Bot que publique os relatórios nele, uma vez ou de forma agendada. Abra um relatório para lê-lo e marcá-lo como lido.",
-    "Reconnect this computer to see new reports.":
-      "Reconecte este computador para ver novos relatórios.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} está offline. Reconecte-o para ver novos relatórios.",
     "Mark all read": "Marcar tudo como lido",
     "Refresh reports": "Atualizar relatórios",
     "New feed name": "Nome do novo feed",
@@ -2218,8 +2219,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Входящие отчёты",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Хранит результаты, которые присылают ваши Bots и расписания, например итоги резервного копирования или ежедневные сводки. Создайте ленту и попросите Bot публиковать в неё отчёты — один раз или по расписанию. Откройте отчёт, чтобы прочитать его и отметить прочитанным.",
-    "Reconnect this computer to see new reports.":
-      "Подключите этот компьютер снова, чтобы увидеть новые отчёты.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} не в сети. Подключите его снова, чтобы увидеть новые отчёты.",
     "Mark all read": "Отметить всё прочитанным",
     "Refresh reports": "Обновить отчёты",
     "New feed name": "Название новой ленты",
@@ -2500,8 +2501,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "Вхідні звіти",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "Зберігає результати, які надсилають ваші Bots і розклади, наприклад підсумки резервного копіювання чи щоденні зведення. Створіть стрічку й попросіть Bot публікувати в ній звіти — один раз або за розкладом. Відкрийте звіт, щоб прочитати його та позначити прочитаним.",
-    "Reconnect this computer to see new reports.":
-      "Підключіть цей комп’ютер знову, щоб побачити нові звіти.",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} не в мережі. Підключіть його знову, щоб побачити нові звіти.",
     "Mark all read": "Позначити все прочитаним",
     "Refresh reports": "Оновити звіти",
     "New feed name": "Назва нової стрічки",
@@ -2774,7 +2775,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Reports inbox": "报告收件箱",
     "Keeps the results your Bots and schedules file, such as backup results or daily briefs. To use it, make a feed, then ask a Bot to post its reports to that feed, once or on a schedule. Open a report to read it and mark it read.":
       "保存 Bots 和计划任务提交的结果，例如备份结果或每日简报。使用方法：先创建一个订阅源，然后让某个 Bot 一次性或按计划把报告发布到该订阅源。打开报告即可阅读并标记为已读。",
-    "Reconnect this computer to see new reports.": "重新连接这台电脑以查看新报告。",
+    "{{computer}} is offline. Reconnect it to see new reports.":
+      "{{computer}} 已离线。重新连接后可查看新报告。",
     "Mark all read": "全部标为已读",
     "Refresh reports": "刷新报告",
     "New feed name": "新订阅源名称",

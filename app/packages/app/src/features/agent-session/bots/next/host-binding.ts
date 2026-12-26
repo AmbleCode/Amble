@@ -37,6 +37,23 @@ export function chooseFrameHost(
     : (usable[0]?.serverId ?? null);
 }
 
+/**
+ * The computer whose reports inbox Home shows. It stays on Bots' own computer while that one is
+ * unreachable, so the inbox can say so; otherwise it is the computer the rest of Home reads.
+ */
+export function chooseReportsHost(
+  data: Pick<DotsData, "selectedDotId" | "dots" | "chats" | "runsOn">,
+  hosts: readonly Pick<FrameHostCandidate, "serverId" | "online">[],
+  frameHostId: string | null,
+): string | null {
+  const own = resolveBotsSettingsServerId(
+    data,
+    null,
+    hosts.map((host) => ({ serverId: host.serverId, available: host.online })),
+  );
+  return hosts.some((host) => host.serverId === own && !host.online) ? own : frameHostId;
+}
+
 /** The loaded agents in the seams' shape. Background agents are not a Bot's chats. */
 export function seamAgentsOf(agents: ReadonlyMap<string, Agent>): SeamAgent[] {
   const found: SeamAgent[] = [];

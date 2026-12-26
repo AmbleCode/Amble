@@ -18,7 +18,8 @@ import { PressHighlight } from "@/components/ui/press-highlight";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useAppVisible } from "@/hooks/use-app-visible";
-import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { hostDisplayName } from "@/hosts/host-display-name";
+import { useHostRuntimeConnectionStatus, useHosts } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
 import { hubStyles } from "./bots-overview/hub-styles";
 import { requestBotsKnowledge, supportsBotsKnowledge } from "./host-capabilities";
@@ -36,7 +37,11 @@ const ThemedSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
 /** The inbox's state: what the computer last said, and the changes the person asks of it. */
 function useReportsInbox(hostId: string | null) {
   const { t } = useTranslation();
-  const connected = useHostRuntimeIsConnected(hostId ?? "");
+  const status = useHostRuntimeConnectionStatus(hostId ?? "");
+  const connected = status === "online";
+  // Until the first attempt ends, the computer is neither online nor known to be offline.
+  const [tried, setTried] = useState(false);
+  if (!tried && status !== "idle" && status !== "connecting") setTried(true);
   const visible = useAppVisible();
   const supported = connected && Boolean(hostId) && supportsBotsKnowledge(hostId!);
   const [feeds, setFeeds] = useState<BotReportFeed[]>([]);
@@ -174,6 +179,7 @@ function useReportsInbox(hostId: string | null) {
 
   return {
     connected,
+    tried,
     supported,
     feeds,
     feedId,
@@ -199,16 +205,23 @@ type Inbox = ReturnType<typeof useReportsInbox>;
 export function ReportsInbox({ hostId }: { hostId: string | null }) {
   const { t } = useTranslation();
   const inbox = useReportsInbox(hostId);
-  const { connected, supported, feeds, feedId, error, pickFeed } = inbox;
+  const { connected, tried, supported, feeds, feedId, error, pickFeed } = inbox;
+  const host = useHosts().find((entry) => entry.serverId === hostId);
   // No computer, or one that answers and has no Reports inbox: no section at all.
-  if (!hostId || (connected && !supported)) return null;
+  if (!hostId || !tried || (connected && !supported)) return null;
   return (
     <View style={hubStyles.section} testID="reports-inbox">
       <Header inbox={inbox} />
       {inbox.naming && supported ? <NewFeed inbox={inbox} /> : null}
       {feeds.length > 0 ? (
         <View style={styles.filters}>
-          <FeedFilter id={null} label={t("All")} current={feedId} pick={pickFeed} />
+          <FeedFilter
+            id={null}
+            label={t("All")}
+            current={feedId}
+            pick={pickFeed}
+            disabled={!connected}
+          />
           {feeds.map((feed) => (
             <FeedFilter
               key={feed.id}
@@ -216,13 +229,16 @@ export function ReportsInbox({ hostId }: { hostId: string | null }) {
               label={feed.unread > 0 ? `${feed.name} (${feed.unread})` : feed.name}
               current={feedId}
               pick={pickFeed}
+              disabled={!connected}
             />
           ))}
         </View>
       ) : null}
       {!connected ? (
         <Text style={hubStyles.factsWarning} testID="reports-offline">
-          {t("Reconnect this computer to see new reports.")}
+          {t("{{computer}} is offline. Reconnect it to see new reports.", {
+            computer: host ? hostDisplayName(host) : hostId,
+          })}
         </Text>
       ) : null}
       {error && connected ? (
@@ -377,11 +393,14 @@ function FeedFilter({
   label,
   current,
   pick,
+  disabled,
 }: {
   id: string | null;
   label: string;
   current: string | null;
   pick(id: string | null): void;
+  /** Offline, another feed could not be read, so what was read stays. */
+  disabled: boolean;
 }) {
   const compact = useIsCompactFormFactor();
   const selected = current === id;
@@ -392,6 +411,7 @@ function FeedFilter({
       variant={selected ? "secondary" : "ghost"}
       style={compact ? hubStyles.touch : undefined}
       onPress={press}
+      disabled={disabled}
       accessibilityState={selected ? SELECTED : NOT_SELECTED}
       testID={id ? `reports-feed-${id}` : "reports-feed-all"}
     >
