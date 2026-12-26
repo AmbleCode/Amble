@@ -7,7 +7,7 @@ import {
   type ToolCallItem,
   type ThoughtItem,
 } from "@/types/stream";
-import { keepsToolCallOutOfGroups } from "@/features/agent-session/bots/generative-results/tool-names/index";
+import { isGenerativeToolName } from "@/features/agent-session/bots/generative-results/tool-names/index";
 
 export interface ToolCallDescriptor {
   detail: ToolCallDetail;
@@ -83,8 +83,10 @@ export function isGroupableToolCall(
     return false;
   }
   const descriptor = describeToolCall(item);
-  // Amble: a Bot's card stays visible instead of folding into a group (ADR-0347).
-  if (keepsToolCallOutOfGroups(descriptor.name)) return false;
+  // Amble: a card a Bot draws stays visible instead of folding into a group (ADR-0347).
+  if (isGenerativeToolName(descriptor.name)) return false;
+  // Amble: the browser help card is how the Owner takes over, and a grouped row draws no card.
+  if (/(?:^|__|[.:/])request_browser_help$/.test(descriptor.name)) return false;
   return descriptor.detail.type !== "plan" && descriptor.name.trim().toLowerCase() !== "speak";
 }
 

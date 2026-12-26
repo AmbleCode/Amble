@@ -6,10 +6,3 @@ import { isGenerativeResultTool } from "@getpaseo/protocol/bot-generative-result
  */
 export const isGenerativeToolName = (toolName: string) =>
   isGenerativeResultTool(toolName.split(/__|[.:/]/).pop() ?? toolName);
-
-/**
- * Whether a call has a card under its row that has to be on screen: a drawing, or a Bot asking for
- * help in its browser, whose card is how the Owner takes over. A grouped row draws no card.
- */
-export const keepsToolCallOutOfGroups = (toolName: string) =>
-  isGenerativeToolName(toolName) || /(?:^|__|[.:/])request_browser_help$/.test(toolName);
