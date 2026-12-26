@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
     throw new Error("OWNER_APPROVAL_REQUIRED");
   }),
   direct: vi.fn(),
+  pair: vi.fn(async () => {}),
+  confirm: vi.fn(),
+  text: vi.fn(),
 }));
 vi.mock("@getpaseo/server/configuration", () => ({
   readPersistedConfig: () => ({ features: { voiceMode: { enabled: false } } }),
@@ -33,10 +36,12 @@ vi.mock("./daemon/pair.js", () => ({
   resolveLocalPairingOffer: mocks.offer,
   confirmRelayPairing: vi.fn(async () => false),
   printDirectConnectionGuidance: mocks.direct,
+  runPairCommand: mocks.pair,
 }));
 vi.mock("@clack/prompts", () => ({
   cancel: vi.fn(),
-  confirm: vi.fn(),
+  confirm: mocks.confirm,
+  text: mocks.text,
   intro: vi.fn(),
   isCancel: () => false,
   log: { message: mocks.message, error: vi.fn() },
@@ -86,4 +91,45 @@ test("onboarding retains the selected running supervisor without issuing an invi
   expect(mocks.reload).toHaveBeenCalledOnce();
   expect(mocks.close).toHaveBeenCalledOnce();
   expect(mocks.offer).not.toHaveBeenCalled();
+});
+
+async function atTerminal(interactive: boolean, run: () => Promise<void>): Promise<void> {
+  const streams = [process.stdin, process.stdout];
+  const original = streams.map((stream) => Object.getOwnPropertyDescriptor(stream, "isTTY"));
+  for (const stream of streams)
+    Object.defineProperty(stream, "isTTY", { value: interactive, configurable: true });
+  try {
+    await run();
+  } finally {
+    streams.forEach((stream, index) => {
+      const descriptor = original[index];
+      if (descriptor) Object.defineProperty(stream, "isTTY", descriptor);
+      else Reflect.deleteProperty(stream, "isTTY");
+    });
+  }
+}
+
+test("setup at a terminal runs the ordinary owner approval only when asked to", async () => {
+  mocks.confirm.mockResolvedValueOnce(true);
+  mocks.text.mockResolvedValueOnce("Sam's phone");
+  await atTerminal(true, () => runOnboard({ daemonTarget }));
+  expect(mocks.pair).toHaveBeenCalledExactlyOnceWith({
+    daemonTarget,
+    fullHost: true,
+    deviceName: "Sam's phone",
+    relay: undefined,
+  });
+
+  mocks.pair.mockClear();
+  mocks.confirm.mockResolvedValueOnce(false);
+  await atTerminal(true, () => runOnboard({ daemonTarget }));
+  expect(mocks.pair).not.toHaveBeenCalled();
+});
+
+test("setup without a terminal never asks or creates a pairing code", async () => {
+  await atTerminal(false, () => runOnboard({ daemonTarget, voice: "disable" }));
+  expect(mocks.confirm).not.toHaveBeenCalled();
+  expect(mocks.pair).not.toHaveBeenCalled();
+  expect(mocks.offer).not.toHaveBeenCalled();
+  expect(mocks.message.mock.calls.flat().join("\n")).toContain("To pair a phone");
 });

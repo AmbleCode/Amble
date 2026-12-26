@@ -1176,6 +1176,13 @@ export interface AgentSession {
     deletions?: number;
   }>;
   invalidateRewindCoverage?(): void;
+  /** The files the provider's own rewind would change, where it can say. */
+  listProviderRewindFiles?(input: { messageId: string }): Promise<string[]>;
+  /**
+   * The provider's own file rewind, for a provider whose `revertFiles` refuses. Called only after
+   * the person chose it over a reviewed restore.
+   */
+  revertFilesWithProvider?(input: { messageId: string }): Promise<void>;
   completeRewindFiles?(input: {
     messageId: string;
     files: { path: string; target: string }[];

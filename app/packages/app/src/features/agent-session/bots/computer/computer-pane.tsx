@@ -80,7 +80,7 @@ export interface BotsComputerPaneProps {
   /** Opens the Bot settings sidebar at its Computer section, where browser access is granted. */
   onOpenSettings?(): void;
   /** Grants the Bot browser access for this chat straight from the pane (owner-checked on the host). */
-  onAllowBrowser?(): Promise<void>;
+  onAllowBrowser?(drivenBrowserId?: string): Promise<unknown>;
   /** True while this person holds control, so the host panel can widen the column to browser size. */
   onControlChange?(heldByYou: boolean): void;
 }
@@ -263,7 +263,7 @@ function useGrantlessWatch(props: BotsComputerPaneProps, noGrant: boolean) {
   let watched: "frame" | "paused" | null = null;
   if (view?.paused === "secret") watched = "paused";
   else if (view?.frame) watched = "frame";
-  return { watched, frame: view?.frame ?? null };
+  return { watched, frame: view?.frame ?? null, browserId: view?.browserId };
 }
 
 /** The live controller: one state machine shared with the transcript card. */
@@ -290,22 +290,27 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
     watched: grantless?.watched ?? null,
   });
   const [allowing, setAllowing] = useState(false);
+  const [allowFailure, setAllowFailure] = useState<string | null>(null);
   const { onAllowBrowser } = props;
+  const drivenBrowserId = grantless?.browserId;
   const refreshLive = live.refresh;
   const onAllow = useMemo(
     () =>
       onAllowBrowser
         ? () => {
             setAllowing(true);
-            onAllowBrowser()
-              .catch(() => undefined)
+            setAllowFailure(null);
+            onAllowBrowser(drivenBrowserId)
+              .catch((error: unknown) =>
+                setAllowFailure(error instanceof Error ? error.message : ""),
+              )
               .finally(() => {
                 setAllowing(false);
                 refreshLive();
               });
           }
         : undefined,
-    [onAllowBrowser, refreshLive],
+    [onAllowBrowser, drivenBrowserId, refreshLive],
   );
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
@@ -315,6 +320,11 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
   let viewError: string | null = null;
   if (otherBrowser) viewError = t("The Bot is using a browser this view cannot show.");
   else if (live.result) viewError = live.error;
+  if (grantless && allowFailure !== null)
+    viewError =
+      allowFailure === "BOT_COMPUTER_SOURCE_UNAVAILABLE"
+        ? t(K.allowError.tabClosed)
+        : t(K.allowError.failed, { code: allowFailure });
   const recorder = props.ports.recorder;
   const recorderControls = useMemo(
     () => (

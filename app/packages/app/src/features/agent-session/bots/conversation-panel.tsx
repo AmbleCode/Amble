@@ -17,6 +17,8 @@ import { useBotsFileModal } from "./file-modal";
 import { TreeRail } from "@/components/tree-rail";
 import { createLiveBrowserPorts, BotsComputerPane, getBotCloudDesktopPort } from "./computer";
 import { computerPaneRailWidth } from "./computer/live-browser-model";
+import { allowBotBrowserAccess } from "./computer/allow-browser-access";
+import { useBrowserOnThisDevice } from "./computer/device-browser";
 import {
   requestBotDesktop,
   requestBotsComputer,
@@ -504,8 +506,9 @@ function BotsWorkspaceConversation({
       createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: interactive }),
     [interactive],
   );
-  // "Allow browser access" in the Computer pane: the same grant the settings panel makes, for this
-  // chat's own tab (or the computer's own browser when the Bot has no tab here). Owner-checked on the host.
+  const browserHere = useBrowserOnThisDevice(deviceBrowser);
+  // "Allow browser access" in the Computer pane: the same grant the settings panel makes, for the tab
+  // the Bot is using, else its saved tab, else the computer's own browser. Owner-checked on the host.
   const allowBrowserAccess = useMemo(() => {
     if (!agentId) return undefined;
     const request = {
@@ -514,19 +517,12 @@ function BotsWorkspaceConversation({
       agentId,
       dotId: selection.dotId,
     };
-    return async () => {
-      const status = await requestBotsComputer(selection.serverId, {
-        ...request,
-        action: "status",
+    return (drivenBrowserId?: string) =>
+      allowBotBrowserAccess({
+        target: request,
+        browserIds: runsInCloud ? [] : [drivenBrowserId, deviceBrowser?.browserId],
+        request: (next) => requestBotsComputer(selection.serverId, next),
       });
-      const expectedRevision = status.grant?.revision ?? 0;
-      await requestBotsComputer(
-        selection.serverId,
-        deviceBrowser && !runsInCloud
-          ? { ...request, action: "grant", browserId: deviceBrowser.browserId, expectedRevision }
-          : { ...request, action: "grant_host_browser", expectedRevision },
-      );
-    };
   }, [agentId, selection.serverId, selection.dotId, workspaceId, deviceBrowser, runsInCloud]);
   const companionView = showComputer ? (
     <BotsComputerPane
@@ -540,7 +536,7 @@ function BotsWorkspaceConversation({
       ports={livePorts}
       // A Bot running in Amble Cloud has its browser on that computer: never mount this device's
       // webview for it. The pane then uses the host's live stream, the cloud view.
-      deviceBrowser={runsInCloud ? undefined : deviceBrowser}
+      deviceBrowser={runsInCloud ? undefined : browserHere}
       // The live view shows the screen the Bot is using, on this computer or in Amble Cloud.
       hasBrowser={hasBrowser || livePorts !== null}
       cloudDesktop={cloudDesktop}

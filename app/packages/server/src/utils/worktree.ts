@@ -417,16 +417,10 @@ export class InvalidGitBranchNameError extends Error {
 }
 
 import { type ReadPaseoConfigResult } from "./paseo-config-file.js";
-import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 
 export { readPaseoConfig, type ReadPaseoConfigResult };
 
 export type WorktreeProjectConfigReader = Pick<ProjectConfigStore, "read">;
-
-/** Script defaults are read live; saved config, editing and worktree hooks stay authoritative. */
-export async function readWorkspaceScriptConfig(repoRoot: string): Promise<ReadPaseoConfigResult> {
-  return withDiscoveredScripts(repoRoot, await readPaseoConfig(repoRoot));
-}
 
 export function paseoConfigParseError(failure: { configPath: string; error: unknown }): Error {
   const detail = failure.error instanceof Error ? failure.error.message : String(failure.error);

@@ -179,8 +179,8 @@ export const ukCurrent = {
         disable: "Вимкнено {{name}}",
         remove: "Вилучено {{name}}",
         kept: "Залишено {{name}}",
-        globalEnabled: "Плагіни увімкнено",
-        globalDisabled: "Плагіни вимкнено",
+        globalEnabled: "Сторонні плагіни увімкнено",
+        globalDisabled: "Сторонні плагіни вимкнено",
       },
       removeConfirmTitle: "Вилучити {{name}}?",
       removeConfirmMessage:

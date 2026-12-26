@@ -50,6 +50,8 @@ const settingsKeys = {
   savedWorkspace: `${root}.settings.savedWorkspace`,
   noWorkspace: `${root}.settings.noWorkspace`,
   savedSource: `${root}.settings.savedSource`,
+  browserElsewhere: `${root}.settings.browserElsewhere`,
+  openBotScreen: `${root}.settings.openBotScreen`,
   noSource: `${root}.settings.noSource`,
   saveRequired: `${root}.settings.saveRequired`,
   actionFailed: `${root}.settings.actionFailed`,
@@ -105,6 +107,10 @@ export const botsComputerPaneKeys = {
     retry: `${root}.action.retry`,
     settings: `${root}.action.settings`,
     allow: `${root}.action.allow`,
+  },
+  allowError: {
+    tabClosed: `${root}.allowError.tabClosed`,
+    failed: `${root}.allowError.failed`,
   },
   activity: {
     title: `${root}.activity.title`,

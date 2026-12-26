@@ -12,6 +12,7 @@ import {
 } from "./model-catalog.js";
 import { readKokoroSource, assertKokoroSource } from "../kokoro/model-assets.js";
 import { isKokoroModelId, kokoroModelProfile, KOKORO_STYLE_DIM } from "../kokoro/model-inputs.js";
+import { PARAKEET_V2_MEMBERS } from "./parakeet-model-admission.js";
 
 describe("local speech model catalog", () => {
   test("every admitted model carries the presentation the Voice page shows", () => {
@@ -47,6 +48,39 @@ describe("local speech model catalog", () => {
     );
     // Held pending legal review: SenseVoice uses a custom FunASR model license.
     expect(LOCAL_STT_MODEL_IDS).not.toContain("sense-voice-int8");
+  });
+
+  test("every model names one download source with a full SHA-256 for what it fetches", () => {
+    for (const spec of listSherpaOnnxModels()) {
+      expect([spec.archiveUrl, spec.pinnedFiles].filter(Boolean)).toHaveLength(1);
+      const hashes = spec.pinnedFiles?.files.map((file) => file.sha256) ?? [spec.sha256];
+      for (const hash of hashes) expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  // The GitHub release archives of these models are overwritten under the same name.
+  test.each([
+    "parakeet-tdt-0.6b-v2-int8",
+    "parakeet-tdt-0.6b-v3-int8",
+    "parakeet-tdt-ctc-0.6b-ja-int8",
+  ] as const)("%s is pinned to one publisher revision, file by file", (id) => {
+    const spec = getSherpaOnnxModelSpec(id);
+    expect(spec.pinnedFiles?.baseUrl).toMatch(
+      /^https:\/\/huggingface\.co\/csukuangfj\/[^/]+\/resolve\/[0-9a-f]{40}$/,
+    );
+    const files = spec.pinnedFiles!.files;
+    expect(files.map((file) => file.name).sort()).toEqual([...spec.requiredFiles].sort());
+    expect(spec.downloadSizeBytes).toBe(files.reduce((total, file) => total + file.sizeBytes, 0));
+  });
+
+  test("the v2 files downloaded are exactly the ones admission accepts", () => {
+    const files = getSherpaOnnxModelSpec("parakeet-tdt-0.6b-v2-int8").pinnedFiles!.files;
+    expect(files.map(({ sizeBytes, sha256 }) => ({ size: sizeBytes, sha256 }))).toEqual([
+      PARAKEET_V2_MEMBERS.encoder,
+      PARAKEET_V2_MEMBERS.decoder,
+      PARAKEET_V2_MEMBERS.joiner,
+      PARAKEET_V2_MEMBERS.tokens,
+    ]);
   });
 
   test("every voice model matches its pinned release record", async () => {

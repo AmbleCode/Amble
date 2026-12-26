@@ -11,6 +11,7 @@ import {
   resolveGitDirsFromAncestors,
 } from "../../../git-metadata/index.js";
 import { READ_ONLY_GIT_ENV } from "../../checkout-git-utils.js";
+import { parseConfigText } from "../../daemon-config-layout.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import {
   PROJECT_CONFIG_FILE_NAMES,
@@ -70,7 +71,7 @@ async function readCommittedSetupFromGit(
       cwd: repoRoot,
       envOverlay: GIT_SHOW_ENV,
     });
-    const parsed = PaseoConfigRawSchema.parse(JSON.parse(stdout));
+    const parsed = PaseoConfigRawSchema.parse(parseConfigText(stdout));
     return normalizeLifecycleCommands(parsed.worktree?.setup);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

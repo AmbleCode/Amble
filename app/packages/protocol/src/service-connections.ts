@@ -74,6 +74,16 @@ export const ServiceConnectionSummarySchema = z.object({
 });
 export type ServiceConnectionSummary = z.infer<typeof ServiceConnectionSummarySchema>;
 
+/** One tool or read operation a connection gives agents, as the host defines it. */
+export const ServiceConnectionAgentToolSchema = z.object({
+  name: z.string().min(1).max(100),
+  title: z.string().max(120).optional(),
+  description: z.string().max(1000).optional(),
+  /** `account` reads, `link` reads a shared link, `bot` is Bot-only and approved per use. */
+  source: z.string().max(20),
+});
+export type ServiceConnectionAgentTool = z.infer<typeof ServiceConnectionAgentToolSchema>;
+
 export const ServiceConnectionOAuthStartResultSchema = z.discriminatedUnion("status", [
   z.object({
     status: z.literal("started"),
@@ -213,7 +223,13 @@ export const IntegrationsConnectionRemoveResponseMessageSchema = z.object({
 export const ConnectionsListResponseMessageSchema = z.object({
   type: z.literal("connections.list.response"),
   payload: z
-    .object({ requestId: z.string(), connections: z.array(ServiceConnectionSummarySchema) })
+    .object({
+      requestId: z.string(),
+      connections: z.array(ServiceConnectionSummarySchema),
+      // COMPAT(serviceConnectionAgentTools): added 2026-12-25, keyed by providerId. Older hosts
+      // omit it and clients then list no tools for account connections.
+      agentTools: z.record(z.string(), z.array(ServiceConnectionAgentToolSchema)).optional(),
+    })
     .passthrough(),
 });
 

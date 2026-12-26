@@ -136,7 +136,7 @@ describe("ProjectConfigSession", () => {
           config: null,
           scriptDiscovery: {
             scripts: expect.objectContaining({ migrate: { command: "npm run migrate" } }),
-            suggestedNames: ["dev", "build", "test", "lint", "typecheck"],
+            suggestedNames: [],
           },
         }),
       },

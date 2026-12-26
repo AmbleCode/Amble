@@ -6,6 +6,9 @@ import { IdlePreview } from "./idle-preview";
 import { usePreviewActivity } from "./activity";
 import { PREVIEW_IDLE_TIMEOUT_MS, PREVIEW_RELAY_IDLE_TIMEOUT_MS } from "./controller";
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = { localMinutes: 120, relayMinutes: 30 } as const;
+
 let root: Root | null;
 let container: HTMLDivElement;
 afterEach(async () => {
@@ -54,7 +57,12 @@ test("closing the preview unmounts its local viewer at two hours and leaves othe
       <>
         <textarea aria-label="Agent draft" defaultValue="Keep this draft" />
         {visible && (
-          <IdlePreview inactivityRoute="local" identity="app" onIdle={close}>
+          <IdlePreview
+            idleSettings={TWO_HOURS_LOCAL}
+            inactivityRoute="local"
+            identity="app"
+            onIdle={close}
+          >
             <Viewer />
           </IdlePreview>
         )}
@@ -76,10 +84,20 @@ test("pointer, wheel, keyboard and forwarded native input extend only their own 
   const second = vi.fn();
   await open(
     <>
-      <IdlePreview inactivityRoute="local" identity="first" onIdle={first}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        inactivityRoute="local"
+        identity="first"
+        onIdle={first}
+      >
         <NativeInputProbe />
       </IdlePreview>
-      <IdlePreview inactivityRoute="local" identity="second" onIdle={second}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        inactivityRoute="local"
+        identity="second"
+        onIdle={second}
+      >
         <input aria-label="Second preview" />
       </IdlePreview>
     </>,
@@ -105,7 +123,12 @@ test("hidden retained previews still expire and refuse hidden activity", async (
   const close = vi.fn();
   await open(
     <RetainedPanel active={false}>
-      <IdlePreview inactivityRoute="local" identity="hidden" onIdle={close}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        inactivityRoute="local"
+        identity="hidden"
+        onIdle={close}
+      >
         <button type="button">Hidden</button>
       </IdlePreview>
     </RetainedPanel>,
@@ -121,7 +144,12 @@ test("hidden retained previews still expire and refuse hidden activity", async (
 test("isolated-frame activity is accepted only from that preview's iframe", async () => {
   const close = vi.fn();
   await open(
-    <IdlePreview inactivityRoute="local" identity="pdf" onIdle={close}>
+    <IdlePreview
+      idleSettings={TWO_HOURS_LOCAL}
+      inactivityRoute="local"
+      identity="pdf"
+      onIdle={close}
+    >
       <iframe title="PDF" sandbox="allow-scripts" />
     </IdlePreview>,
   );
@@ -147,14 +175,19 @@ test("changing the selected preview cancels its old timer and polling does not e
   const old = vi.fn();
   const next = vi.fn();
   await open(
-    <IdlePreview inactivityRoute="local" identity="old" onIdle={old}>
+    <IdlePreview idleSettings={TWO_HOURS_LOCAL} inactivityRoute="local" identity="old" onIdle={old}>
       <div>Old</div>
     </IdlePreview>,
   );
   await advance(PREVIEW_IDLE_TIMEOUT_MS * 0.8);
   await act(async () =>
     root?.render(
-      <IdlePreview inactivityRoute="local" identity="new" onIdle={next}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        inactivityRoute="local"
+        identity="new"
+        onIdle={next}
+      >
         <div>New</div>
       </IdlePreview>,
     ),
@@ -163,7 +196,12 @@ test("changing the selected preview cancels its old timer and polling does not e
   expect(old).not.toHaveBeenCalled();
   await act(async () =>
     root?.render(
-      <IdlePreview inactivityRoute="local" identity="new" onIdle={next}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        inactivityRoute="local"
+        identity="new"
+        onIdle={next}
+      >
         <div>Fresh status</div>
       </IdlePreview>,
     ),
@@ -178,6 +216,7 @@ test("unmount cancels callbacks and removes external interaction subscriptions",
   const subscribe = vi.fn(() => unsubscribe);
   await open(
     <IdlePreview
+      idleSettings={TWO_HOURS_LOCAL}
       inactivityRoute="local"
       identity="viewer"
       onIdle={close}
@@ -199,7 +238,12 @@ test.each([undefined, "local", "relay"] as const)(
   async (route) => {
     const close = vi.fn();
     await open(
-      <IdlePreview identity="app" inactivityRoute={route} onIdle={close}>
+      <IdlePreview
+        idleSettings={TWO_HOURS_LOCAL}
+        identity="app"
+        inactivityRoute={route}
+        onIdle={close}
+      >
         <textarea defaultValue="preserved" />
       </IdlePreview>,
     );
@@ -214,7 +258,12 @@ test.each([undefined, "local", "relay"] as const)(
 test("Local, Relay and unresolved reconnect retain the same viewer deadline", async () => {
   const close = vi.fn();
   const frame = (route?: "local" | "relay") => (
-    <IdlePreview identity="same-owner" inactivityRoute={route} onIdle={close}>
+    <IdlePreview
+      idleSettings={TWO_HOURS_LOCAL}
+      identity="same-owner"
+      inactivityRoute={route}
+      onIdle={close}
+    >
       <span>App</span>
     </IdlePreview>
   );
@@ -254,6 +303,7 @@ test.each([undefined, "local"] as const)(
       }, []);
       return visible ? (
         <IdlePreview
+          idleSettings={TWO_HOURS_LOCAL}
           identity="same-admitted-owner"
           inactivityRoute={route}
           enabled={enabled}
@@ -310,3 +360,14 @@ test.each([undefined, "local"] as const)(
     expect(container.querySelector("iframe")).toBeNull();
   },
 );
+
+test("with nothing saved, a Local viewer is never closed for inactivity", async () => {
+  const close = vi.fn();
+  await open(
+    <IdlePreview identity="app" inactivityRoute="local" onIdle={close}>
+      <span>App</span>
+    </IdlePreview>,
+  );
+  await advance(24 * 60 * 60_000);
+  expect(close).not.toHaveBeenCalled();
+});

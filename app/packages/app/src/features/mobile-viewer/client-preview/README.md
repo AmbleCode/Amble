@@ -3,8 +3,8 @@
 ## Inactivity policy and authorization (October 17 source candidate)
 
 Supported private viewers consume the selected host's advertised inactivity
-settings. Settings > Performance changes host cleanup policy; defaults remain LAN
-two hours and Relay thirty minutes. Never disables only inactivity. Renewable
+settings. Settings > Performance changes host cleanup policy; defaults are LAN
+Never and Relay thirty minutes. Never disables only inactivity. Renewable
 five-minute web authorization uses the existing authenticated status path and
 requires the new optional expiry setter in rebuilt iOS/Android bridge modules.
 Old native modules retain their original authorization deadline.
@@ -124,11 +124,11 @@ iPhone availability record.
 
 ## Two-hour preview inactivity (2026-10-14)
 
-Private apps and shared simulators close after two hours without interaction on
+Private apps and shared simulators follow the Local setting (Never by default) on
 Local/direct connections; Relay retains its thirty-minute limit. Route changes
 adjust the period from the last interaction, without renewing it. Unresolved
 same-owner reconnects retain the last confirmed route; unknown first routes use
-two hours without claiming Relay.
+the Local setting without claiming Relay.
 The admitted transport owner still supplies route metadata; saved connection
 labels do not establish it.
 

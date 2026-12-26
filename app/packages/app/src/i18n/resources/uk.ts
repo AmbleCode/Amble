@@ -4880,7 +4880,7 @@ const ukBase = {
       model: "Модель",
       language: "Мова",
       languagePlaceholder: "Автовизначення",
-      setBy: "Задано змінною середовища на цьому комп’ютері",
+      setBy: "Задано через {{name}}",
       unknownProvider: "Оновіть застосунок, щоб налаштувати {{provider}}",
       sites: {
         dictationStt: "Перетворення мовлення на текст",
@@ -4926,6 +4926,10 @@ const ukBase = {
         deleteMessage: "Це звільнить {{size}}. Ви зможете завантажити це знову пізніше.",
         languages: "Мови: {{label}}",
         moreLanguages: "{{languages}} та ще {{count}}",
+        replace: "Завантажити перевірену копію",
+        replaceTitle: "Замінити {{label}}?",
+        replaceMessage:
+          "Amble завантажить нову копію ({{size}}) і перевірить її. Установлені зараз файли не видаляються, а зберігаються в окремій папці.",
       },
       modeSection: "Голосовий режим",
       dictationSection: "Диктування",

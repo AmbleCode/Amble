@@ -245,6 +245,18 @@ export function openBrowserProfilesForm(
         await refresh();
       });
     },
+    clearData(confirm: (name: string) => Promise<boolean>) {
+      return run(async () => {
+        const profileId = state.selectedId;
+        const name = state.profiles.find((item) => item.id === profileId)?.name ?? profileId;
+        const opened = revision;
+        if (!(await confirm(name)) || closed || revision !== opened) return;
+        await requestBrowserProfiles(bridge, { action: "clear-data", profileId, confirm: true });
+        revision++;
+        publish({ review: null, domains: [], status: `Cleared data for ${name}.` });
+        await refresh();
+      });
+    },
     remove(confirm: () => Promise<boolean>) {
       return run(async () => {
         const profileId = state.selectedId;

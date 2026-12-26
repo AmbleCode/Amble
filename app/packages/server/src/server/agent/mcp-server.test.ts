@@ -48,6 +48,10 @@ import {
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
 import {
+  DEFAULT_AGENT_PROTECTIONS,
+  type AgentProtections,
+} from "@getpaseo/protocol/agent-protections";
+import {
   AgentPermissionRequestPayloadSchema,
   AgentSnapshotPayloadSchema,
 } from "@getpaseo/protocol/messages";
@@ -1755,6 +1759,54 @@ describe("create_agent MCP tool", () => {
       initialPrompt: "test",
     });
     expect(ok.success).toBe(true);
+  });
+
+  it.each([
+    ["no provider", {}],
+    ["a provider without a model", { provider: "codex" }],
+  ])("lets a subagent inherit the caller's model given %s", async (_name, providerInput) => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      labels: {},
+      config: { title: "Parent", model: "gpt-5.4" },
+    } as unknown as ManagedAgent);
+    spies.agentManager.createAgent.mockResolvedValue({
+      id: "child-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      config: { title: "Helper" },
+    } as unknown as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+    const tool = registeredTool(server, "create_agent");
+
+    await invokeToolWithParsedInput(tool, {
+      title: "Helper",
+      initialPrompt: "Do work",
+      ...providerInput,
+    });
+
+    expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "codex", model: "gpt-5.4" }),
+      undefined,
+      expect.anything(),
+    );
   });
 
   it("requires initialPrompt", async () => {
@@ -7004,6 +7056,7 @@ describe("account switch MCP tools", () => {
 
   async function setup(options?: {
     callerAgentId?: string;
+    agentProtections?: () => AgentProtections;
     routingUsageForProvider?: (providerId: string) => {
       usedPct: number | null;
       backAt: string | null;
@@ -7100,7 +7153,10 @@ describe("account switch MCP tools", () => {
   });
 
   it("refuses to move an agent the caller did not start", async () => {
-    const { server, managerSpies } = await setup({ callerAgentId: "caller-1" });
+    const { server, managerSpies } = await setup({
+      callerAgentId: "caller-1",
+      agentProtections: () => ({ ...DEFAULT_AGENT_PROTECTIONS, manageOwnAgentsOnly: true }),
+    });
     managerSpies.getAgent.mockImplementation((id: string) => ({ ...agent(), id }));
 
     await expect(
