@@ -1,5 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import {
@@ -10,14 +9,15 @@ import {
 import { resolveConfigFromPersisted } from "../../../server/config.js";
 import { ProviderSnapshotManager } from "../../../server/agent/provider-snapshot-manager.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const homes: string[] = [];
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const home of homes.splice(0)) removeTempDirSync(home);
 });
 
 function homeWith(saved?: unknown): string {
-  const directory = mkdtempSync(join(tmpdir(), "amble-provider-defaults-"));
+  const directory = createTempDirSync("amble-provider-defaults-", { cleanup: "manual" });
   homes.push(directory);
   if (saved) writeFileSync(join(directory, "config.json"), JSON.stringify(saved));
   return directory;
