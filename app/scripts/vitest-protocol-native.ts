@@ -188,6 +188,7 @@ export const protocolValidationNativeFiles = [
   "bot-owner-approvals.js",
   "bot-pages.js",
   "bot-pets.js",
+  "bot-proactivity.js",
   "bot-research.js",
   "bot-responsibilities.js",
   "bot-room-transcript.js",
