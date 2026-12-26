@@ -1,5 +1,6 @@
-import { useMemo, type ComponentProps } from "react";
+import { useCallback, useMemo, useState, type ComponentProps } from "react";
 import { AdaptiveModalSheet, FULL_SHEET_SNAP_POINTS } from "@/components/adaptive-modal-sheet";
+import { BotSkillsSection } from "./bot-skills-section";
 import { BotsKnowledgePanel } from "./panel";
 import { useBotsKnowledgeText } from "./strings";
 
@@ -19,6 +20,8 @@ export function BotsKnowledgeModal({
   const name = panel.dot?.name.trim();
   const place = k(panel.initialTab === "learning" ? "placeLearning" : "placeMemories");
   const header = useMemo(() => ({ title: name ? `${name} · ${place}` : place }), [name, place]);
+  const [accessGiven, setAccessGiven] = useState(0);
+  const onAccessChanged = useCallback(() => setAccessGiven((count) => count + 1), []);
   return (
     <AdaptiveModalSheet
       visible={visible}
@@ -29,7 +32,16 @@ export function BotsKnowledgeModal({
       snapPoints={FULL_SHEET_SNAP_POINTS}
       testID="bot-knowledge-modal"
     >
-      <BotsKnowledgePanel {...panel} active={visible} />
+      {panel.initialTab === "learning" && panel.dot && (
+        <BotSkillsSection
+          bot={panel.dot}
+          chats={panel.data.chats}
+          ports={panel.ports}
+          active={visible}
+          revision={accessGiven}
+        />
+      )}
+      <BotsKnowledgePanel {...panel} active={visible} onAccessChanged={onAccessChanged} />
     </AdaptiveModalSheet>
   );
 }

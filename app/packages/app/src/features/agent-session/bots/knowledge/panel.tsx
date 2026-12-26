@@ -53,6 +53,8 @@ import { prepareBotsResearchTask } from "./research-task";
 import { botToolRef } from "../bot-tool-names";
 import { BotsSkillPublication } from "./skill-publication";
 import { BotsTeachSection } from "./teach";
+import { SpaceAccessNotice } from "./space-access-notice";
+import type { BotsSpaceAccessPorts } from "./space-access";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
 import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
@@ -97,6 +99,8 @@ export interface BotsKnowledgePanelPorts {
   /** Legacy exact-scope callers only. A conversation picker must prefer reviewProjectMemory. */
   projectMemory?: ProjectMemoryModel;
   learning?: BotsLearningPanelPorts;
+  /** Why a refused conversation has no access, and the Owner's way to give it. */
+  spaceAccess?: BotsSpaceAccessPorts;
   renderResearch?(target: BotsKnowledgeTarget, active: boolean, onCaptured: () => void): ReactNode;
 }
 const disabledPolicy: BotKnowledgePolicy = {
@@ -136,6 +140,7 @@ export function BotsKnowledgePanel({
   ports,
   active = true,
   initialTab = "research",
+  onAccessChanged,
 }: {
   data: DotsData;
   chat: DotChat | null;
@@ -143,6 +148,8 @@ export function BotsKnowledgePanel({
   ports: BotsKnowledgePanelPorts;
   active?: boolean;
   initialTab?: "research" | "memories" | "learning";
+  /** The Owner gave a conversation access from here. */
+  onAccessChanged?(): void;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
@@ -230,6 +237,7 @@ export function BotsKnowledgePanel({
               supported={ports.supports(entry.target.serverId)}
               active={active && selectedInstance && ports.supports(entry.target.serverId)}
               initialTab={initialTab}
+              onAccessChanged={onAccessChanged}
             />
           </View>
         );
@@ -246,7 +254,9 @@ function KnowledgeContent({
   supported,
   initialTab,
   data,
+  onAccessChanged,
 }: {
+  onAccessChanged?(): void;
   data: DotsData;
   target: BotsKnowledgeTarget;
   dot: Dot;
@@ -339,6 +349,10 @@ function KnowledgeContent({
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
+  const accessGiven = useCallback(() => {
+    refresh();
+    onAccessChanged?.();
+  }, [refresh, onAccessChanged]);
   const enabled = Object.values(policy).filter(Boolean).length;
   const allOff = !!state.snapshot && enabled === 0;
   // Nothing was read at all: the notice and the switches are all there is to show.
@@ -376,15 +390,15 @@ function KnowledgeContent({
         </Button>
       </View>
       {blocked ? (
-        <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
-          <View style={styles.noticeText}>
-            <Text style={styles.text}>{k(stateHeadline(state.error ?? "", false))}</Text>
-            <Text style={styles.muted}>
-              {k(stateNextStep(state.error ?? "", false))} ({state.error})
-            </Text>
-          </View>
+        <BlockedRecords
+          error={state.error ?? ""}
+          target={target}
+          botName={dot.name.trim()}
+          ports={ports}
+          onAccessGiven={accessGiven}
+        >
           {switches}
-        </View>
+        </BlockedRecords>
       ) : (
         <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
       )}
@@ -512,6 +526,49 @@ function KnowledgeContent({
         />
       </View>
     </View>
+  );
+}
+
+/** Nothing could be read. A refusal for lack of a Space offers the way to give one. */
+function BlockedRecords({
+  error,
+  target,
+  botName,
+  ports,
+  onAccessGiven,
+  children,
+}: {
+  error: string;
+  target: BotsKnowledgeTarget;
+  botName: string;
+  ports: BotsKnowledgePanelPorts;
+  onAccessGiven(): void;
+  /** The switches, unusable until the records can be read. */
+  children: ReactNode;
+}) {
+  const k = useBotsKnowledgeText();
+  const notice = (
+    <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
+      <View style={styles.noticeText}>
+        <Text style={styles.text}>{k(stateHeadline(error, false))}</Text>
+        <Text style={styles.muted}>
+          {k(stateNextStep(error, false))} ({error})
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+  if (error !== "BOT_KNOWLEDGE_DENIED" || !ports.spaceAccess) return notice;
+  return (
+    <SpaceAccessNotice
+      target={target}
+      botName={botName}
+      access={ports.spaceAccess}
+      confirm={ports.confirm}
+      onGranted={onAccessGiven}
+    >
+      {notice}
+    </SpaceAccessNotice>
   );
 }
 

@@ -263,6 +263,11 @@ set there (chats, computer, approvals) is in its section; what has a place of it
 activity, memory, skills, apps) is a row of the section it belongs to, one step away. Edits save as you make them; there is no Save button. Delete bot is the last
 row, confirmed, and names the running work it stops.
 
+**Skills & learning** starts with the Bot's own skills: installed skills switched on for it, learned
+skills published for it and approved ones not yet in use. It reads them through the Bot's linked
+conversations, so nothing has to be picked first. A list that could not be read is never shown as
+empty. A refusal for lack of a Space says so and offers the way to give one, confirmed first.
+
 ## 6. Words
 
 - Product wording is **Amble**; the feature is **Bots**, one is a **Bot**. Identifiers keep their

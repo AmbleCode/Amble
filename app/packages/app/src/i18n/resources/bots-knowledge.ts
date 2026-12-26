@@ -153,6 +153,41 @@ export const botsKnowledgeResources = {
       "Approving saves this exact text as a memory on this computer. Rejecting saves nothing.",
     approveSkillConsequence:
       "Approving only accepts this draft. Applying it opens the skill reviewer. Rejecting saves nothing.",
+    skillsHeading: "Skills",
+    skillsHint:
+      "What {{bot}} uses in its conversations. Skills your AI provider loads on its own are not listed.",
+    skillsRefresh: "Refresh skills",
+    skillsReading: "Loading skills…",
+    skillsNone: "No skills yet",
+    skillsNoneHint: "Turn on an installed skill in {{bot}}'s Apps, or approve a skill it proposes.",
+    skillsNotStarted: "{{bot}} has no conversation yet. Start one, then choose its skills.",
+    skillsNoAccess: "No skills in use",
+    skillsNoAccessHint:
+      "{{bot}}'s conversations have no access to a Space, and skills are only used with that access.",
+    skillsUnread: "Could not read skills on {{computer}}. Check that it is online, then refresh.",
+    skillInstalled: "Installed",
+    skillLearned: "Learned",
+    skillProject: "This project",
+    skillChanged:
+      "Changed since you turned it on. It is not used until you turn it on again in Apps.",
+    skillTriggers: "Offered only when a chat's first message has: {{words}}",
+    skillPublished: "Used in conversations where Apply approved skills is on.",
+    skillNotInUse: "Approved, not in use yet. Apply or publish it under Learning.",
+    accessNoSpaceTitle: "{{bot}} has no Space",
+    accessElsewhereTitle: "{{bot}} has no Space on this computer",
+    accessChatTitle: "This conversation has no Space access",
+    accessBotHint: "Skills and records are kept with a Space. Give {{bot}} one to use them.",
+    accessChatHint: "Give it access to use {{bot}}'s skills and records here.",
+    accessNoSpaceHere:
+      "There is no Space on this computer yet. Create one under Spaces, then refresh.",
+    accessUnnamedSpace: "Unnamed Space",
+    accessGive: "Give access to {{space}}",
+    accessGiveChat: "Give this conversation access",
+    accessConfirmTitle: "Give {{bot}} access?",
+    accessConfirmMessage:
+      "{{bot}}'s conversations on this computer will be able to read and write pages in {{space}}. You can take this back in the Bot's settings.",
+    accessConfirm: "Give access",
+    accessFailed: "Access could not be given. Check that the computer is online, then try again.",
   },
   ar: {
     accessOffTitle: "الوصول متوقف",
@@ -293,6 +328,39 @@ export const botsKnowledgeResources = {
       "تؤدي الموافقة إلى حفظ هذا النص بالضبط كذاكرة على هذا الكمبيوتر. الرفض لا يحفظ شيئًا.",
     approveSkillConsequence:
       "الموافقة تقبل هذه المسودة فقط. يفتح تطبيقها مراجِع المهارات. الرفض لا يحفظ شيئًا.",
+    skillsHeading: "المهارات",
+    skillsHint:
+      "ما يستخدمه {{bot}} في محادثاته. المهارات التي يحمّلها مزوّد الذكاء الاصطناعي من تلقاء نفسه غير مدرجة.",
+    skillsRefresh: "تحديث المهارات",
+    skillsReading: "جارٍ تحميل المهارات…",
+    skillsNone: "لا توجد مهارات بعد",
+    skillsNoneHint: "شغّل مهارة مثبّتة من تطبيقات {{bot}}، أو وافق على مهارة يقترحها.",
+    skillsNotStarted: "ليست لدى {{bot}} محادثة بعد. ابدأ واحدة ثم اختر مهاراته.",
+    skillsNoAccess: "لا توجد مهارات قيد الاستخدام",
+    skillsNoAccessHint:
+      "محادثات {{bot}} لا تملك وصولًا إلى أي مساحة، والمهارات لا تُستخدم إلا بهذا الوصول.",
+    skillsUnread: "تعذّرت قراءة المهارات على {{computer}}. تأكد من أنه متصل ثم حدّث.",
+    skillInstalled: "مثبّتة",
+    skillLearned: "متعلَّمة",
+    skillProject: "هذا المشروع",
+    skillChanged: "تغيّرت منذ أن شغّلتها. لن تُستخدم حتى تشغّلها مرة أخرى من التطبيقات.",
+    skillTriggers: "تُعرض فقط عندما تتضمن الرسالة الأولى في المحادثة: {{words}}",
+    skillPublished: "تُستخدم في المحادثات التي يكون فيها تطبيق المهارات الموافق عليها قيد التشغيل.",
+    skillNotInUse: "تمت الموافقة عليها وليست قيد الاستخدام بعد. طبّقها أو انشرها من قسم التعلّم.",
+    accessNoSpaceTitle: "ليست لدى {{bot}} أي مساحة",
+    accessElsewhereTitle: "ليست لدى {{bot}} مساحة على هذا الكمبيوتر",
+    accessChatTitle: "هذه المحادثة لا تملك وصولًا إلى المساحة",
+    accessBotHint: "تُحفظ المهارات والسجلات مع مساحة. امنح {{bot}} مساحة لاستخدامها.",
+    accessChatHint: "امنحها الوصول لاستخدام مهارات {{bot}} وسجلاته هنا.",
+    accessNoSpaceHere: "لا توجد مساحة على هذا الكمبيوتر بعد. أنشئ واحدة من المساحات ثم حدّث.",
+    accessUnnamedSpace: "مساحة بلا اسم",
+    accessGive: "منح الوصول إلى {{space}}",
+    accessGiveChat: "منح هذه المحادثة الوصول",
+    accessConfirmTitle: "منح {{bot}} الوصول؟",
+    accessConfirmMessage:
+      "ستتمكن محادثات {{bot}} على هذا الكمبيوتر من قراءة الصفحات وكتابتها في {{space}}. يمكنك سحب ذلك من إعدادات الـ Bot.",
+    accessConfirm: "منح الوصول",
+    accessFailed: "تعذّر منح الوصول. تأكد من أن الكمبيوتر متصل ثم أعد المحاولة.",
   },
   es: {
     accessOffTitle: "El acceso está desactivado",
@@ -445,6 +513,45 @@ export const botsKnowledgeResources = {
       "Aprobar guarda este texto exacto como recuerdo en este equipo. Rechazar no guarda nada.",
     approveSkillConsequence:
       "Aprobar solo acepta este borrador. Aplicarlo abre el revisor de habilidades. Rechazar no guarda nada.",
+    skillsHeading: "Habilidades",
+    skillsHint:
+      "Lo que {{bot}} usa en sus conversaciones. No se muestran las habilidades que tu proveedor de IA carga por su cuenta.",
+    skillsRefresh: "Actualizar habilidades",
+    skillsReading: "Cargando habilidades…",
+    skillsNone: "Todavía no hay habilidades",
+    skillsNoneHint:
+      "Activa una habilidad instalada en las apps de {{bot}} o aprueba una que proponga.",
+    skillsNotStarted:
+      "{{bot}} aún no tiene ninguna conversación. Inicia una y elige sus habilidades.",
+    skillsNoAccess: "Ninguna habilidad en uso",
+    skillsNoAccessHint:
+      "Las conversaciones de {{bot}} no tienen acceso a ningún espacio, y las habilidades solo se usan con ese acceso.",
+    skillsUnread:
+      "No se pudieron leer las habilidades en {{computer}}. Comprueba que esté en línea y actualiza.",
+    skillInstalled: "Instalada",
+    skillLearned: "Aprendida",
+    skillProject: "Este proyecto",
+    skillChanged: "Cambió desde que la activaste. No se usa hasta que vuelvas a activarla en Apps.",
+    skillTriggers: "Solo se ofrece cuando el primer mensaje de un chat contiene: {{words}}",
+    skillPublished: "Se usa en las conversaciones con Aplicar habilidades aprobadas activado.",
+    skillNotInUse: "Aprobada, aún sin usar. Aplícala o publícala en Aprendizaje.",
+    accessNoSpaceTitle: "{{bot}} no tiene ningún espacio",
+    accessElsewhereTitle: "{{bot}} no tiene ningún espacio en este ordenador",
+    accessChatTitle: "Esta conversación no tiene acceso al espacio",
+    accessBotHint:
+      "Las habilidades y los registros se guardan con un espacio. Dale uno a {{bot}} para usarlos.",
+    accessChatHint: "Dale acceso para usar aquí las habilidades y los registros de {{bot}}.",
+    accessNoSpaceHere:
+      "Todavía no hay ningún espacio en este ordenador. Crea uno en Espacios y actualiza.",
+    accessUnnamedSpace: "Espacio sin nombre",
+    accessGive: "Dar acceso a {{space}}",
+    accessGiveChat: "Dar acceso a esta conversación",
+    accessConfirmTitle: "¿Dar acceso a {{bot}}?",
+    accessConfirmMessage:
+      "Las conversaciones de {{bot}} en este ordenador podrán leer y escribir páginas en {{space}}. Puedes retirarlo en los ajustes del Bot.",
+    accessConfirm: "Dar acceso",
+    accessFailed:
+      "No se pudo dar acceso. Comprueba que el ordenador esté en línea e inténtalo de nuevo.",
   },
   fr: {
     accessOffTitle: "L’accès est désactivé",
@@ -597,6 +704,48 @@ export const botsKnowledgeResources = {
       "Approuver enregistre ce texte exact comme souvenir sur cet ordinateur. Rejeter n'enregistre rien.",
     approveSkillConsequence:
       "Approuver accepte seulement ce brouillon. L'appliquer ouvre le relecteur de compétences. Rejeter n'enregistre rien.",
+    skillsHeading: "Compétences",
+    skillsHint:
+      "Ce que {{bot}} utilise dans ses conversations. Les compétences que votre fournisseur d’IA charge de lui-même ne sont pas listées.",
+    skillsRefresh: "Actualiser les compétences",
+    skillsReading: "Chargement des compétences…",
+    skillsNone: "Aucune compétence pour le moment",
+    skillsNoneHint:
+      "Activez une compétence installée dans les applications de {{bot}}, ou approuvez-en une qu’il propose.",
+    skillsNotStarted:
+      "{{bot}} n’a pas encore de conversation. Commencez-en une, puis choisissez ses compétences.",
+    skillsNoAccess: "Aucune compétence utilisée",
+    skillsNoAccessHint:
+      "Les conversations de {{bot}} n’ont accès à aucun espace, et les compétences ne sont utilisées qu’avec cet accès.",
+    skillsUnread:
+      "Impossible de lire les compétences sur {{computer}}. Vérifiez qu’il est en ligne, puis actualisez.",
+    skillInstalled: "Installée",
+    skillLearned: "Apprise",
+    skillProject: "Ce projet",
+    skillChanged:
+      "Modifiée depuis son activation. Elle n’est pas utilisée tant que vous ne la réactivez pas dans Applications.",
+    skillTriggers: "Proposée seulement si le premier message d’une discussion contient : {{words}}",
+    skillPublished:
+      "Utilisée dans les conversations où Appliquer les compétences approuvées est activé.",
+    skillNotInUse: "Approuvée, pas encore utilisée. Appliquez-la ou publiez-la dans Apprentissage.",
+    accessNoSpaceTitle: "{{bot}} n’a aucun espace",
+    accessElsewhereTitle: "{{bot}} n’a aucun espace sur cet ordinateur",
+    accessChatTitle: "Cette conversation n’a pas accès à l’espace",
+    accessBotHint:
+      "Les compétences et les enregistrements sont conservés avec un espace. Donnez-en un à {{bot}} pour les utiliser.",
+    accessChatHint:
+      "Donnez-lui accès pour utiliser ici les compétences et les enregistrements de {{bot}}.",
+    accessNoSpaceHere:
+      "Il n’y a pas encore d’espace sur cet ordinateur. Créez-en un dans Espaces, puis actualisez.",
+    accessUnnamedSpace: "Espace sans nom",
+    accessGive: "Donner accès à {{space}}",
+    accessGiveChat: "Donner accès à cette conversation",
+    accessConfirmTitle: "Donner accès à {{bot}} ?",
+    accessConfirmMessage:
+      "Les conversations de {{bot}} sur cet ordinateur pourront lire et écrire des pages dans {{space}}. Vous pouvez retirer cet accès dans les réglages du Bot.",
+    accessConfirm: "Donner accès",
+    accessFailed:
+      "L’accès n’a pas pu être donné. Vérifiez que l’ordinateur est en ligne, puis réessayez.",
   },
   ja: {
     accessOffTitle: "アクセスはオフです",
@@ -745,6 +894,44 @@ export const botsKnowledgeResources = {
       "承認すると、このテキストそのままがこのコンピューターにメモリーとして保存されます。却下しても何も保存されません。",
     approveSkillConsequence:
       "承認はこの下書きを受け入れるだけです。適用するとスキルのレビューが開きます。却下しても何も保存されません。",
+    skillsHeading: "スキル",
+    skillsHint:
+      "{{bot}} が会話で使うものです。AI プロバイダーが独自に読み込むスキルは表示されません。",
+    skillsRefresh: "スキルを更新",
+    skillsReading: "スキルを読み込み中…",
+    skillsNone: "スキルはまだありません",
+    skillsNoneHint:
+      "{{bot}} のアプリでインストール済みのスキルをオンにするか、提案されたスキルを承認してください。",
+    skillsNotStarted: "{{bot}} にはまだ会話がありません。会話を始めてからスキルを選んでください。",
+    skillsNoAccess: "使用中のスキルはありません",
+    skillsNoAccessHint:
+      "{{bot}} の会話にはどのスペースへのアクセス権もありません。スキルはそのアクセス権がある場合にのみ使われます。",
+    skillsUnread:
+      "{{computer}} のスキルを読み取れませんでした。オンラインであることを確認して更新してください。",
+    skillInstalled: "インストール済み",
+    skillLearned: "学習済み",
+    skillProject: "このプロジェクト",
+    skillChanged: "オンにした後に変更されました。アプリでもう一度オンにするまで使われません。",
+    skillTriggers: "チャットの最初のメッセージに次の語があるときだけ提示されます: {{words}}",
+    skillPublished: "「承認済みスキルを適用」がオンの会話で使われます。",
+    skillNotInUse: "承認済みですが未使用です。「学習」で適用するか公開してください。",
+    accessNoSpaceTitle: "{{bot}} にはスペースがありません",
+    accessElsewhereTitle: "{{bot}} にはこのコンピューターのスペースがありません",
+    accessChatTitle: "この会話にはスペースへのアクセス権がありません",
+    accessBotHint:
+      "スキルと記録はスペースと一緒に管理されます。使うには {{bot}} にスペースを割り当ててください。",
+    accessChatHint: "ここで {{bot}} のスキルと記録を使うには、アクセス権を付与してください。",
+    accessNoSpaceHere:
+      "このコンピューターにはまだスペースがありません。「スペース」で作成してから更新してください。",
+    accessUnnamedSpace: "名前のないスペース",
+    accessGive: "{{space}} へのアクセスを許可",
+    accessGiveChat: "この会話にアクセスを許可",
+    accessConfirmTitle: "{{bot}} にアクセスを許可しますか？",
+    accessConfirmMessage:
+      "このコンピューターの {{bot}} の会話が {{space}} のページを読み書きできるようになります。Bot の設定で取り消せます。",
+    accessConfirm: "アクセスを許可",
+    accessFailed:
+      "アクセスを許可できませんでした。コンピューターがオンラインであることを確認して、もう一度お試しください。",
   },
   ko: {
     accessOffTitle: "액세스가 꺼져 있음",
@@ -894,6 +1081,41 @@ export const botsKnowledgeResources = {
       "승인하면 이 텍스트가 그대로 이 컴퓨터에 메모리로 저장됩니다. 거절하면 아무것도 저장되지 않습니다.",
     approveSkillConsequence:
       "승인은 이 초안을 수락하기만 합니다. 적용하면 스킬 검토가 열립니다. 거절하면 아무것도 저장되지 않습니다.",
+    skillsHeading: "스킬",
+    skillsHint:
+      "{{bot}}이(가) 대화에서 사용하는 항목입니다. AI 제공업체가 자체적으로 불러오는 스킬은 표시되지 않습니다.",
+    skillsRefresh: "스킬 새로고침",
+    skillsReading: "스킬을 불러오는 중…",
+    skillsNone: "아직 스킬이 없습니다",
+    skillsNoneHint: "{{bot}}의 앱에서 설치된 스킬을 켜거나 제안된 스킬을 승인하세요.",
+    skillsNotStarted: "{{bot}}에는 아직 대화가 없습니다. 대화를 시작한 다음 스킬을 선택하세요.",
+    skillsNoAccess: "사용 중인 스킬이 없습니다",
+    skillsNoAccessHint:
+      "{{bot}}의 대화에는 어떤 스페이스에도 접근 권한이 없으며, 스킬은 이 권한이 있어야만 사용됩니다.",
+    skillsUnread: "{{computer}}의 스킬을 읽지 못했습니다. 온라인인지 확인한 뒤 새로고침하세요.",
+    skillInstalled: "설치됨",
+    skillLearned: "학습됨",
+    skillProject: "이 프로젝트",
+    skillChanged: "켠 이후에 변경되었습니다. 앱에서 다시 켜기 전에는 사용되지 않습니다.",
+    skillTriggers: "채팅의 첫 메시지에 다음 단어가 있을 때만 제공됩니다: {{words}}",
+    skillPublished: "승인된 스킬 적용이 켜진 대화에서 사용됩니다.",
+    skillNotInUse: "승인되었지만 아직 사용되지 않습니다. 학습에서 적용하거나 게시하세요.",
+    accessNoSpaceTitle: "{{bot}}에는 스페이스가 없습니다",
+    accessElsewhereTitle: "{{bot}}에는 이 컴퓨터의 스페이스가 없습니다",
+    accessChatTitle: "이 대화에는 스페이스 접근 권한이 없습니다",
+    accessBotHint:
+      "스킬과 기록은 스페이스와 함께 보관됩니다. 사용하려면 {{bot}}에 스페이스를 지정하세요.",
+    accessChatHint: "여기에서 {{bot}}의 스킬과 기록을 사용하려면 접근 권한을 주세요.",
+    accessNoSpaceHere:
+      "이 컴퓨터에는 아직 스페이스가 없습니다. 스페이스에서 만든 다음 새로고침하세요.",
+    accessUnnamedSpace: "이름 없는 스페이스",
+    accessGive: "{{space}} 접근 권한 주기",
+    accessGiveChat: "이 대화에 접근 권한 주기",
+    accessConfirmTitle: "{{bot}}에 접근 권한을 줄까요?",
+    accessConfirmMessage:
+      "이 컴퓨터의 {{bot}} 대화가 {{space}}의 페이지를 읽고 쓸 수 있게 됩니다. Bot 설정에서 취소할 수 있습니다.",
+    accessConfirm: "접근 권한 주기",
+    accessFailed: "접근 권한을 주지 못했습니다. 컴퓨터가 온라인인지 확인한 뒤 다시 시도하세요.",
   },
   "pt-BR": {
     accessOffTitle: "O acesso está desativado",
@@ -1045,6 +1267,42 @@ export const botsKnowledgeResources = {
       "Aprovar salva este texto exato como memória neste computador. Rejeitar não salva nada.",
     approveSkillConsequence:
       "Aprovar apenas aceita este rascunho. Aplicá-lo abre o revisor de habilidades. Rejeitar não salva nada.",
+    skillsHeading: "Habilidades",
+    skillsHint:
+      "O que {{bot}} usa nas conversas dele. Habilidades que seu provedor de IA carrega por conta própria não aparecem.",
+    skillsRefresh: "Atualizar habilidades",
+    skillsReading: "Carregando habilidades…",
+    skillsNone: "Ainda não há habilidades",
+    skillsNoneHint:
+      "Ative uma habilidade instalada nos apps de {{bot}} ou aprove uma que ele propuser.",
+    skillsNotStarted: "{{bot}} ainda não tem conversa. Comece uma e depois escolha as habilidades.",
+    skillsNoAccess: "Nenhuma habilidade em uso",
+    skillsNoAccessHint:
+      "As conversas de {{bot}} não têm acesso a nenhum espaço, e as habilidades só são usadas com esse acesso.",
+    skillsUnread:
+      "Não foi possível ler as habilidades em {{computer}}. Verifique se está on-line e atualize.",
+    skillInstalled: "Instalada",
+    skillLearned: "Aprendida",
+    skillProject: "Este projeto",
+    skillChanged: "Mudou desde que você a ativou. Não é usada até você ativá-la de novo em Apps.",
+    skillTriggers: "Oferecida só quando a primeira mensagem de um chat tem: {{words}}",
+    skillPublished: "Usada em conversas com Aplicar habilidades aprovadas ativado.",
+    skillNotInUse: "Aprovada, ainda sem uso. Aplique ou publique em Aprendizado.",
+    accessNoSpaceTitle: "{{bot}} não tem nenhum espaço",
+    accessElsewhereTitle: "{{bot}} não tem espaço neste computador",
+    accessChatTitle: "Esta conversa não tem acesso ao espaço",
+    accessBotHint: "Habilidades e registros ficam com um espaço. Dê um a {{bot}} para usá-los.",
+    accessChatHint: "Dê acesso para usar aqui as habilidades e os registros de {{bot}}.",
+    accessNoSpaceHere: "Ainda não há espaço neste computador. Crie um em Espaços e atualize.",
+    accessUnnamedSpace: "Espaço sem nome",
+    accessGive: "Dar acesso a {{space}}",
+    accessGiveChat: "Dar acesso a esta conversa",
+    accessConfirmTitle: "Dar acesso a {{bot}}?",
+    accessConfirmMessage:
+      "As conversas de {{bot}} neste computador poderão ler e escrever páginas em {{space}}. Você pode retirar isso nas configurações do Bot.",
+    accessConfirm: "Dar acesso",
+    accessFailed:
+      "Não foi possível dar acesso. Verifique se o computador está on-line e tente de novo.",
   },
   ru: {
     accessOffTitle: "Доступ выключен",
@@ -1195,6 +1453,45 @@ export const botsKnowledgeResources = {
       "Одобрение сохранит именно этот текст как воспоминание на этом компьютере. Отклонение ничего не сохраняет.",
     approveSkillConsequence:
       "Одобрение лишь принимает этот черновик. Применение открывает проверку навыка. Отклонение ничего не сохраняет.",
+    skillsHeading: "Навыки",
+    skillsHint:
+      "То, что {{bot}} использует в своих беседах. Навыки, которые ваш поставщик ИИ загружает сам, здесь не показаны.",
+    skillsRefresh: "Обновить навыки",
+    skillsReading: "Загрузка навыков…",
+    skillsNone: "Навыков пока нет",
+    skillsNoneHint:
+      "Включите установленный навык в приложениях {{bot}} или одобрите предложенный им.",
+    skillsNotStarted: "У {{bot}} пока нет бесед. Начните беседу, затем выберите навыки.",
+    skillsNoAccess: "Навыки не используются",
+    skillsNoAccessHint:
+      "У бесед {{bot}} нет доступа ни к одному пространству, а навыки используются только при таком доступе.",
+    skillsUnread:
+      "Не удалось прочитать навыки на {{computer}}. Проверьте, что он в сети, и обновите.",
+    skillInstalled: "Установлен",
+    skillLearned: "Изучен",
+    skillProject: "Этот проект",
+    skillChanged:
+      "Изменён после включения. Не используется, пока вы снова не включите его в разделе приложений.",
+    skillTriggers: "Предлагается, только если в первом сообщении чата есть: {{words}}",
+    skillPublished: "Используется в беседах, где включено применение одобренных навыков.",
+    skillNotInUse:
+      "Одобрен, но пока не используется. Примените или опубликуйте его в разделе обучения.",
+    accessNoSpaceTitle: "У {{bot}} нет пространства",
+    accessElsewhereTitle: "У {{bot}} нет пространства на этом компьютере",
+    accessChatTitle: "У этой беседы нет доступа к пространству",
+    accessBotHint:
+      "Навыки и записи хранятся вместе с пространством. Дайте {{bot}} пространство, чтобы их использовать.",
+    accessChatHint: "Дайте доступ, чтобы использовать здесь навыки и записи {{bot}}.",
+    accessNoSpaceHere:
+      "На этом компьютере ещё нет пространства. Создайте его в разделе пространств и обновите.",
+    accessUnnamedSpace: "Пространство без названия",
+    accessGive: "Дать доступ к {{space}}",
+    accessGiveChat: "Дать доступ этой беседе",
+    accessConfirmTitle: "Дать доступ {{bot}}?",
+    accessConfirmMessage:
+      "Беседы {{bot}} на этом компьютере смогут читать и изменять страницы в {{space}}. Это можно отменить в настройках Bot.",
+    accessConfirm: "Дать доступ",
+    accessFailed: "Не удалось дать доступ. Проверьте, что компьютер в сети, и повторите попытку.",
   },
   uk: {
     accessOffTitle: "Доступ вимкнено",
@@ -1346,6 +1643,45 @@ export const botsKnowledgeResources = {
       "Схвалення збереже саме цей текст як спогад на цьому комп’ютері. Відхилення нічого не зберігає.",
     approveSkillConsequence:
       "Схвалення лише приймає цю чернетку. Застосування відкриває перевірку навички. Відхилення нічого не зберігає.",
+    skillsHeading: "Навички",
+    skillsHint:
+      "Те, що {{bot}} використовує у своїх розмовах. Навички, які ваш постачальник ШІ завантажує сам, тут не показані.",
+    skillsRefresh: "Оновити навички",
+    skillsReading: "Завантаження навичок…",
+    skillsNone: "Навичок поки немає",
+    skillsNoneHint:
+      "Увімкніть установлену навичку в застосунках {{bot}} або схваліть запропоновану ним.",
+    skillsNotStarted: "У {{bot}} ще немає розмов. Почніть розмову, а потім виберіть навички.",
+    skillsNoAccess: "Навички не використовуються",
+    skillsNoAccessHint:
+      "Розмови {{bot}} не мають доступу до жодного простору, а навички використовуються лише з таким доступом.",
+    skillsUnread:
+      "Не вдалося прочитати навички на {{computer}}. Перевірте, що він у мережі, та оновіть.",
+    skillInstalled: "Установлена",
+    skillLearned: "Вивчена",
+    skillProject: "Цей проєкт",
+    skillChanged:
+      "Змінена після ввімкнення. Не використовується, доки ви знову не ввімкнете її в застосунках.",
+    skillTriggers: "Пропонується, лише якщо перше повідомлення чату містить: {{words}}",
+    skillPublished: "Використовується в розмовах, де ввімкнено застосування схвалених навичок.",
+    skillNotInUse:
+      "Схвалена, але ще не використовується. Застосуйте або опублікуйте її в розділі навчання.",
+    accessNoSpaceTitle: "У {{bot}} немає простору",
+    accessElsewhereTitle: "У {{bot}} немає простору на цьому комп’ютері",
+    accessChatTitle: "Ця розмова не має доступу до простору",
+    accessBotHint:
+      "Навички та записи зберігаються разом із простором. Надайте {{bot}} простір, щоб користуватися ними.",
+    accessChatHint: "Надайте доступ, щоб використовувати тут навички та записи {{bot}}.",
+    accessNoSpaceHere:
+      "На цьому комп’ютері ще немає простору. Створіть його в розділі просторів та оновіть.",
+    accessUnnamedSpace: "Простір без назви",
+    accessGive: "Надати доступ до {{space}}",
+    accessGiveChat: "Надати доступ цій розмові",
+    accessConfirmTitle: "Надати доступ {{bot}}?",
+    accessConfirmMessage:
+      "Розмови {{bot}} на цьому комп’ютері зможуть читати й змінювати сторінки в {{space}}. Це можна скасувати в налаштуваннях Bot.",
+    accessConfirm: "Надати доступ",
+    accessFailed: "Не вдалося надати доступ. Перевірте, що комп’ютер у мережі, і повторіть спробу.",
   },
   "zh-CN": {
     accessOffTitle: "访问已关闭",
@@ -1479,5 +1815,36 @@ export const botsKnowledgeResources = {
     kindSkill: "技能草稿",
     approveMemoryConsequence: "批准会将这段文本原样保存为这台电脑上的记忆。拒绝不会保存任何内容。",
     approveSkillConsequence: "批准只是接受此草稿。应用时会打开技能审核。拒绝不会保存任何内容。",
+    skillsHeading: "技能",
+    skillsHint: "{{bot}} 在其对话中使用的内容。AI 提供商自行加载的技能不在此列出。",
+    skillsRefresh: "刷新技能",
+    skillsReading: "正在加载技能…",
+    skillsNone: "还没有技能",
+    skillsNoneHint: "在 {{bot}} 的应用中开启已安装的技能，或批准它提出的技能。",
+    skillsNotStarted: "{{bot}} 还没有对话。请先开始一个对话，再选择它的技能。",
+    skillsNoAccess: "没有正在使用的技能",
+    skillsNoAccessHint: "{{bot}} 的对话没有任何空间的访问权限，技能只有在具备该权限时才会使用。",
+    skillsUnread: "无法读取 {{computer}} 上的技能。请确认它在线，然后刷新。",
+    skillInstalled: "已安装",
+    skillLearned: "已学习",
+    skillProject: "此项目",
+    skillChanged: "开启后内容已更改。在应用中重新开启之前不会使用。",
+    skillTriggers: "仅当聊天的第一条消息包含以下词语时提供：{{words}}",
+    skillPublished: "在开启了“应用已批准的技能”的对话中使用。",
+    skillNotInUse: "已批准，尚未使用。请在“学习”中应用或发布。",
+    accessNoSpaceTitle: "{{bot}} 没有空间",
+    accessElsewhereTitle: "{{bot}} 在这台电脑上没有空间",
+    accessChatTitle: "此对话没有空间访问权限",
+    accessBotHint: "技能和记录随空间保存。给 {{bot}} 一个空间即可使用。",
+    accessChatHint: "授予访问权限后，即可在此使用 {{bot}} 的技能和记录。",
+    accessNoSpaceHere: "这台电脑上还没有空间。请在“空间”中创建一个，然后刷新。",
+    accessUnnamedSpace: "未命名空间",
+    accessGive: "授予对 {{space}} 的访问权限",
+    accessGiveChat: "授予此对话访问权限",
+    accessConfirmTitle: "要授予 {{bot}} 访问权限吗？",
+    accessConfirmMessage:
+      "{{bot}} 在这台电脑上的对话将能够读取和编写 {{space}} 中的页面。你可以在 Bot 设置中撤销。",
+    accessConfirm: "授予访问权限",
+    accessFailed: "无法授予访问权限。请确认电脑在线，然后重试。",
   },
 } as const;
