@@ -97,7 +97,9 @@ function HeartbeatRow({ heartbeat }: { heartbeat: AggregatedSchedule }): ReactEl
     useScheduleMutations({ serverId: heartbeat.serverId });
   const paused = heartbeat.status === "paused";
   const title = resolveScheduleTitle(heartbeat);
-  const facts = [formatCadence(heartbeat.cadence), whenText(t, paused, heartbeat.nextRunAt)]
+  // A one-time run's cadence already says when it is, so "next" would repeat it.
+  const nextRunAt = heartbeat.cadence.type === "at" ? null : heartbeat.nextRunAt;
+  const facts = [formatCadence(heartbeat.cadence), whenText(t, paused, nextRunAt)]
     .filter(Boolean)
     .join(" · ");
   const runNow = useCallback(() => {

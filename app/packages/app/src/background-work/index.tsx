@@ -116,7 +116,7 @@ function BackgroundWorkRow({
   );
   let detail = t("message.backgroundWork.notRunning");
   if (stopStatus === "pending") detail = t("message.backgroundWork.stopping");
-  const { title, command } = backgroundWorkText(item, kind);
+  const { title } = backgroundWorkText(item, kind);
   const action = item.canStop && ready && live;
   const heartbeat = live && item.kind === "heartbeat";
   const elapsed = <LiveElapsed startedAt={new Date(item.startedAt)} active style={styles.facts} />;
@@ -137,9 +137,10 @@ function BackgroundWorkRow({
             {elapsed}
           </HeartbeatSummary>
         ) : (
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
         )}
-        {command ? <Text style={styles.facts}>{command}</Text> : null}
         {heartbeat ? null : (
           <Text style={styles.facts}>
             {kind} · {live ? elapsed : detail}
