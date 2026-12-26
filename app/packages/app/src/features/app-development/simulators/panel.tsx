@@ -248,6 +248,7 @@ export function SimulatorsDock({
       showCloseButton={false}
       presentation="replace"
       scrollable={false}
+      contentStyle={styles.sheetContent}
       desktopHeight="80%"
       snapPoints={FULL_SHEET_SNAP_POINTS}
       testID="simulators-sheet"
@@ -330,6 +331,8 @@ const styles = StyleSheet.create((theme) => ({
   fill: { flex: 1, minHeight: 0 },
   hidden: { display: "none" },
   scrollContent: { padding: theme.spacing[4] },
+  // The panel pads its own scroll area, the same in a sheet as in the side column.
+  sheetContent: { padding: 0 },
   heading: { gap: theme.spacing[1], marginBottom: theme.spacing[4] },
   titleRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   spacer: { flex: 1 },
