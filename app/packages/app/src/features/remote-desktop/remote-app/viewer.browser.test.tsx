@@ -18,6 +18,7 @@ import { RemoteAppViewer } from "./viewer.web";
 import type { RemotePeer } from "./signals";
 import { useKeyboardShortcuts } from "@/keyboard/use-shortcuts";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
+import { useActionHandler } from "@/actions";
 
 vi.mock("expo-router", () => ({
   usePathname: () => "/remote-desktop",
@@ -34,6 +35,8 @@ vi.mock("@/stores/navigation-active-workspace-store", () => ({
 }));
 
 function ShortcutSubscriber() {
+  // The viewer fixture has no app shell; register its real shortcuts-dialog action here.
+  useActionHandler("paseo/shortcuts-dialog.toggle", toggleShortcutHelp);
   useKeyboardShortcuts({
     enabled: true,
     isMobile: false,
@@ -44,6 +47,11 @@ function ShortcutSubscriber() {
     handled: () => {},
   });
   return null;
+}
+
+function toggleShortcutHelp() {
+  const state = useKeyboardShortcutsStore.getState();
+  state.setShortcutsDialogOpen(!state.shortcutsDialogOpen);
 }
 
 /**
