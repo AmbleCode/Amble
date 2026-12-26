@@ -75,7 +75,6 @@ ed71713f31af419f0bd688bc5664c1a0dbce648893dbb3329dc2744610dcbc60  app/packages/a
 024d8001772d555c3c853335dfc1a09646e3a5e46ee4f7cb9e33f3db989c26ef  app/packages/app/e2e/browser/new-workspace-live-pin.spec.ts
 20d1a6306282d85ca5c7d1c6f4393efc2408697f081bdb002cb1cf80a4505f24  app/packages/app/e2e/browser/new-workspace-model-memory.real.spec.ts
 4770474110240e2e9132f956c36b6a49353bffafdd7e26334f700d2ffbc849d6  app/packages/app/e2e/browser/new-workspace-model-memory.spec.ts
-d26432b05b1e276c29f4ba87b6187a2a709ba8bf6de3aa79ce6617522a7718c6  app/packages/app/e2e/browser/new-workspace-model-recovery.spec.ts
 accde2b02dfa1b104cf15053f4edf7911b27ed2c3cd181f81b99e5a01481b4e2  app/packages/app/e2e/browser/new-workspace-navigation-guard.spec.ts
 3a1e5c3f7015c5a1c12c8f44c048686740ee3af113d14a7456477c85b1b867e8  app/packages/app/e2e/browser/new-workspace-preselect.spec.ts
 5d2fa35fdcc838dbc81065add7a080c937347a8230b1fe3b6322a5fec1ec75b0  app/packages/app/e2e/browser/offline-draft.spec.ts

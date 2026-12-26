@@ -181,6 +181,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/new-workspace-launch-terminal.spec.ts`
 - `packages/app/e2e/browser/new-workspace-meta-row-layout.spec.ts`
 - `packages/app/e2e/browser/new-workspace-mode-cycle-safety.spec.ts`
+- `packages/app/e2e/browser/new-workspace-model-recovery.spec.ts`
 - `packages/app/e2e/browser/new-workspace.spec.ts`
 - `packages/app/e2e/browser/notification-settings.spec.ts`
 - `packages/app/e2e/browser/onboarding.spec.ts`
