@@ -104,6 +104,7 @@ import {
 import { returnFromSettings, type SettingsView } from "@/navigation/settings-navigation";
 import {
   HOST_SECTION_ITEMS,
+  HOST_SHORTCUT_ITEMS,
   SIDEBAR_SECTION_ITEMS,
   isSectionAvailable,
 } from "@/screens/settings/settings-catalog";
@@ -519,6 +520,19 @@ interface SettingsSidebarProps {
   layout: "desktop" | "mobile";
 }
 
+function useAvailableHostSections(serverId: string | null) {
+  const remoteApp = useHostFeature(serverId, "streamRemoteApp");
+  const wholeDesktop = useHostFeature(serverId, "streamWholeDesktop");
+  const containers = useHostFeature(serverId, "temporaryContainers");
+  const experiments = useMemo(() => isExperimentsAvailable(), []);
+  return HOST_SECTION_ITEMS.filter(
+    (item) =>
+      (item.id !== "remote-desktop" || remoteApp || wholeDesktop) &&
+      (item.id !== "containers" || containers) &&
+      (item.id !== "experiments" || experiments),
+  );
+}
+
 function SettingsSidebar({
   view,
   onSelectSection,
@@ -544,16 +558,7 @@ function SettingsSidebar({
   const items = SIDEBAR_SECTION_ITEMS.filter((item) =>
     isSectionAvailable(item, isDesktopApp, hardwareKeyboardPresent, watchCompanionAvailable),
   );
-  const remoteAppAvailable = useHostFeature(activeHostServerId, "streamRemoteApp");
-  const wholeDesktopAvailable = useHostFeature(activeHostServerId, "streamWholeDesktop");
-  const containersAvailable = useHostFeature(activeHostServerId, "temporaryContainers");
-  const experimentsAvailable = useMemo(() => isExperimentsAvailable(), []);
-  const hostSectionItems = HOST_SECTION_ITEMS.filter(
-    (item) =>
-      (item.id !== "remote-desktop" || remoteAppAvailable || wholeDesktopAvailable) &&
-      (item.id !== "containers" || containersAvailable) &&
-      (item.id !== "experiments" || experimentsAvailable),
-  );
+  const hostSectionItems = useAvailableHostSections(activeHostServerId);
   // This device's preferences, account services and Support are separate groups; the
   // computer's pages are grouped by task. Rows a platform or computer lacks are dropped.
   const railItems = useMemo(() => orderRailItems(items), [items]);
@@ -612,7 +617,7 @@ function SettingsSidebar({
     // highlights that destination; a retained Experiments link on an official build presents
     // Overview. The sidebar must highlight what the page shows.
     selectedHostSection = hostDestinationSlug(view.section);
-    if (view.section === "experiments" && !experimentsAvailable) selectedHostSection = "daemon";
+    if (view.section === "experiments" && !isExperimentsAvailable()) selectedHostSection = "daemon";
   }
   if (view.kind === "project") selectedHostSection = "projects";
   if (view.kind === "provider") selectedHostSection = "providers";
@@ -643,9 +648,10 @@ function SettingsSidebar({
         ? buildSettingsSearchIndex({
             t,
             appDestinations: items,
-            hostDestinations: hostSectionItems.filter((item) =>
-              hostGroups.some((group) => group.items.some((entry) => entry.id === item.id)),
-            ),
+            hostDestinations: [
+              ...hostGroups.flatMap((group) => group.items),
+              ...HOST_SHORTCUT_ITEMS,
+            ],
             hosts: sortedHosts.map((host) => ({
               serverId: host.serverId,
               label: hostDisplayName(host),
@@ -657,16 +663,7 @@ function SettingsSidebar({
             hostScopeLabel: t("settings.groups.computer"),
           })
         : null,
-    [
-      activeHostServerId,
-      hasSearch,
-      hostGroups,
-      hostSectionItems,
-      isDesktopApp,
-      items,
-      sortedHosts,
-      t,
-    ],
+    [activeHostServerId, hasSearch, hostGroups, isDesktopApp, items, sortedHosts, t],
   );
   const searchResults = useMemo(
     () => (searchIndex ? searchSettings(searchIndex, normalizedSearch) : []),
@@ -695,7 +692,7 @@ function SettingsSidebar({
       const item =
         result.kind === "app"
           ? items.find((entry) => entry.id === result.id)
-          : HOST_SECTION_ITEMS.find((entry) => entry.id === result.id);
+          : [...HOST_SECTION_ITEMS, ...HOST_SHORTCUT_ITEMS].find((entry) => entry.id === result.id);
       if (!item) return null;
       const Icon = item.icon;
       return <Icon size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
@@ -1419,7 +1416,10 @@ export default function SettingsScreen({
     if (pluginPage) return undefined;
     if (view.kind === "host") {
       // A slug that opens another destination's page is titled for that destination.
-      const item = HOST_SECTION_ITEMS.find((s) => s.id === hostDestinationSlug(view.section));
+      // A shortcut page keeps its own name, though no sidebar row carries it.
+      const item =
+        HOST_SHORTCUT_ITEMS.find((s) => s.id === view.section) ??
+        HOST_SECTION_ITEMS.find((s) => s.id === hostDestinationSlug(view.section));
       return item ? t(item.labelKey) : undefined;
     }
     if (view.kind === "section") {

@@ -142,6 +142,13 @@ export const HOST_SECTION_ITEMS: HostSectionItem[] = [
   { id: "performance", labelKey: "settings.hostSections.performance", icon: Gauge },
   { id: "remote-desktop", labelKey: "workspace.tabs.fallback.remoteDesktop", icon: Monitor },
   { id: "devices", labelKey: "devices.title", icon: Smartphone },
-  { id: "simulators", labelKey: "simulators.title", icon: TabletSmartphone },
   { id: "daemon", labelKey: "settings.hostSections.daemon", icon: Server },
+];
+
+/**
+ * Computer pages with no sidebar row of their own, reached by search and by their link. Simulators
+ * lives in the Native preview; this opens the same panel for a computer.
+ */
+export const HOST_SHORTCUT_ITEMS: HostSectionItem[] = [
+  { id: "simulators", labelKey: "simulators.title", icon: TabletSmartphone },
 ];
