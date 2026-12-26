@@ -1,5 +1,17 @@
 # Whole desktop
 
+## Screen privacy curtain — 2026-12-24
+
+Optional `privacyCurtain` in owner availability, offered only to an Owner when the registered
+engine advertises it (macOS with the bundled helper) and the host-local *Hide this computer's
+screen* setting is on. `privacyCurtain` requests need an attached native session that holds
+`desktop-control` and passes the same owner, policy, lock and revoke gates as input. Person-only:
+no agent path exists. One session holds the cover at a time; the daemon renews it every five
+seconds and the host lifts it by itself when renewal stops. Session end, revoke, source loss,
+setting off, engine loss and service close all release it. Capture is unaffected. Nothing is
+logged about the screen. See [the guide](../../../../../../docs/remote-desktop-privacy-curtain.md)
+for limits and the checks still needed on a real Mac.
+
 ## Live bitrate — 2026-10-23
 
 `stream.desktop.bitrate.request` updates the ceiling of an already attached

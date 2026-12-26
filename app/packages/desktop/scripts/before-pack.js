@@ -11,6 +11,7 @@ const desktop = path.resolve(__dirname, "..");
 const PUBLIC_CONFIG = path.join(desktop, "dist", "marketplace-public.json");
 const { buildNativeDesktopAudio } = require("./build-native-desktop-audio.cjs");
 const { buildNativeDesktopInput } = require("./build-native-desktop-input.cjs");
+const { buildNativePrivacyCurtain } = require("./build-native-privacy-curtain.cjs");
 const { buildNativeVirtualDisplay } = require("./build-native-virtual-display.cjs");
 const { buildNativeScreenGuard } = require("./build-native-screen-guard.cjs");
 const { buildLinuxPortal } = require("./build-linux-portal.cjs");
@@ -86,6 +87,7 @@ exports.default = async function beforePack(context) {
     buildNativeDesktopInput(arch, path.join(desktop, "dist", "native-desktop-input"));
     buildNativeDesktopAudio(arch, path.join(desktop, "dist", "native-desktop-audio"));
     buildNativeVirtualDisplay(arch, path.join(desktop, "dist", "native-virtual-display"));
+    buildNativePrivacyCurtain(arch, path.join(desktop, "dist", "native-privacy-curtain"));
     buildNativeScreenGuard(arch, path.join(desktop, "dist", "native-screen-guard"));
   }
   if (context.electronPlatformName === "linux") buildLinuxPortal(arch);

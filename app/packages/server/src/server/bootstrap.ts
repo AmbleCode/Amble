@@ -1503,6 +1503,9 @@ async function assemblePaseoDaemon({
     isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
+    // Amble's own app-access cards are counted by the service itself.
+    hasPendingOwnerApproval: () =>
+      agentManager.hasPendingOwnerPrompts((request) => request.name === "computer_use_app_access"),
     logger,
   });
   const computerUseTalk = new TalkService({ service: computerUse });
@@ -2115,6 +2118,15 @@ async function assemblePaseoDaemon({
         enabled: () => daemonConfigStore.getAgentDesktopControl(),
         available: () => streamEngineRegistry.nativeAgentInputAvailable(),
         save: (enabled) => daemonConfigStore.saveAgentDesktopControl(enabled),
+      },
+      privacyCurtain: {
+        enabled: () => daemonConfigStore.getRemoteDesktopPrivacyCurtain(),
+        available: () => streamEngineRegistry.privacyCurtainAvailable(),
+        save: (enabled) => {
+          daemonConfigStore.saveRemoteDesktopPrivacyCurtain(enabled);
+          // Turning the setting off lifts a cover that is already up, at once.
+          wholeDesktop?.reconcilePrivacyCurtain();
+        },
       },
     }),
   );
@@ -4422,12 +4434,14 @@ async function assemblePaseoDaemon({
       resolveHostDistribution().edition !== "mac-app-store-host" &&
       privatePreview.entitlement.limits().virtualDisplays,
     allowLockedDesktopControl: () => lockedHost.allowsLockedDesktopControl(),
+    privacyCurtainEnabled: () => daemonConfigStore.getRemoteDesktopPrivacyCurtain(),
     store: createDesktopConfigStore(config.paseoHome, process.platform),
     native: streamEngineRegistry,
     nativeIceServers: () =>
       privatePreview.entitlement.allows() ? mediaRelay.getTurnServers() : Promise.resolve([]),
   });
   wholeDesktop = wholeDesktopService;
+  streamEngineRegistry.onChange(() => wholeDesktopService.reconcilePrivacyCurtain());
   wholeDesktopService.agentDesktop = createAgentRemoteDesktopService({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),

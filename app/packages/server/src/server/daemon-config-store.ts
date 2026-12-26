@@ -40,6 +40,7 @@ import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas"
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import { resolveWorktreeRetentionSettings } from "./worktree-retention/settings.js";
 import {
+  normalizeAmbleControl,
   normalizeComputerUseSettings,
   type ComputerUseSettings,
 } from "../features/safety/computer-use/index.js";
@@ -1087,7 +1088,11 @@ export class DaemonConfigStore {
       ...current,
       daemon: {
         ...current.daemon,
-        computerUse: { enabled: settings.enabled, appAllowlist: settings.appAllowlist },
+        computerUse: {
+          enabled: settings.enabled,
+          appAllowlist: settings.appAllowlist,
+          ambleControl: normalizeAmbleControl(settings.ambleControl),
+        },
       },
     });
   }
@@ -1102,6 +1107,19 @@ export class DaemonConfigStore {
     this.saveHostRecord({
       ...current,
       daemon: { ...current.daemon, agentRemoteDesktop: { enabled } },
+    });
+  }
+
+  /** Hide this computer's screen during a person's Remote Desktop session. Only an explicit `true` allows. */
+  public getRemoteDesktopPrivacyCurtain(): boolean {
+    return this.readPersisted().daemon?.remoteDesktopPrivacyCurtain?.enabled === true;
+  }
+
+  public saveRemoteDesktopPrivacyCurtain(enabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      daemon: { ...current.daemon, remoteDesktopPrivacyCurtain: { enabled } },
     });
   }
 

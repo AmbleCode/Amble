@@ -5,6 +5,7 @@ import type { SupportedLocale } from "../locales";
 // translated.
 const en = {
   title: "Tool approval rules",
+  short: "Choose which tools Amble allows, asks about or refuses.",
   hint: "Choose which tools Amble always allows, always asks about, or always refuses, on this computer. The strictest matching rule wins: refuse, then ask, then allow.",
   examples:
     "A rule is a tool name or a pattern with *, such as Bash or mcp__mail__*. Narrow it to one value with the tool(argument=pattern) form, such as send_email(to=*@example.com).",
@@ -69,5 +70,57 @@ export const toolApprovalRulesResources: Record<SupportedLocale, Copy> = {
   "pt-BR": en,
   ru: en,
   uk: en,
-  "zh-CN": en,
+  "zh-CN": {
+    title: "工具批准规则",
+    short: "选择 Amble 允许、询问或拒绝哪些工具。",
+    hint: "选择在这台电脑上，Amble 始终允许、始终询问或始终拒绝哪些工具。最严格的匹配规则优先：先拒绝，再询问，最后允许。",
+    examples:
+      "规则可以是工具名称，或带 * 的模式，例如 Bash 或 mcp__mail__*。使用 tool(argument=pattern) 形式可将其限定到某个值，例如 send_email(to=*@example.com)。",
+    empty: "还没有规则。Amble 会像现在一样先询问。",
+    verb: { allow: "允许", ask: "询问", deny: "拒绝" },
+    remove: "移除规则 {{rule}}",
+    removeAction: "移除",
+    retry: "重试",
+    status: {
+      loading: "正在加载这台电脑的规则…",
+      failed: "无法读取这台电脑的规则。请重新连接后重试。",
+      unreadable: "Amble 无法读取这台电脑上的规则文件，因此匹配的工具会被拒绝，文件不会被更改。",
+      invalid: "这不是有效的规则。请使用工具名称或模式，或 tool(argument=pattern) 形式。",
+      saveFailed: "无法保存。之前的规则仍然有效。",
+      saved: "规则已保存。",
+    },
+    add: {
+      label: "新规则",
+      hint: "对下一个匹配的请求生效。",
+      placeholder: "mcp__mail__send(to=*@example.com)",
+      action: "添加规则",
+    },
+    expired: {
+      title: "未经回答就结束的请求",
+      hint: "保存后会添加一条允许规则，供下次使用。不会执行之前的请求。",
+      proposal: "将添加的规则：{{rule}}",
+      save: "保存为允许规则",
+      status: {
+        saved: "规则已保存，供下次使用。",
+        already_covered: "已有规则涵盖此请求。",
+        unknown: "该请求已不在列表中。",
+        not_allowed: "此请求无法转为允许规则。",
+        not_saved: "无法保存规则。之前的规则仍然有效。",
+      },
+    },
+    test: {
+      title: "试用工具调用",
+      hint: "查看规则会如何处理某次调用，而不实际执行它。",
+      tool: "工具名称",
+      args: "参数",
+      argsHint: "每行一个 name=value。可选。",
+      argsInvalid: "请将每个参数写成 name=value。",
+      action: "检查",
+      verdict: {
+        allow: "无需询问，直接允许。",
+        ask: "Amble 会询问。",
+        deny: "已拒绝。",
+      },
+    },
+  },
 };

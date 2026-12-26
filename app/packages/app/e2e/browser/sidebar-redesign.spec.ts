@@ -46,7 +46,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   test.setTimeout(120_000);
   await withWorkspace({ prefix: "Harbor-kitchen-" });
   await withWorkspace({ prefix: "A-very-long-project-name-that-should-truncate-gracefully-" });
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 900 });
   await gotoAppShell(page);
   // Startup lands on the New workspace screen; Projects marks itself current once opened.
   await visible(page, "sidebar-library").click();

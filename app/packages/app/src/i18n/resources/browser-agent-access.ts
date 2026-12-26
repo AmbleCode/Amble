@@ -185,12 +185,12 @@ export const browserAgentAccessResources = {
     hintListed: "只有下方列出的智能体和工作区可以使用 Amble 浏览器。",
     listLabel: "允许的智能体和工作区",
     listHelp:
-      "每行一项，格式为 agent:ID 或 workspace:ID。由其他智能体创建的智能体不被允许，除非它本身或其工作区在列表中。",
-    placeholder: "workspace:my-workspace-id",
+      "每行一项，格式为 {agent:ID} 或 {workspace:ID}（不含花括号）。由其他智能体创建的智能体不被允许，除非它本身或其工作区在列表中。",
+    placeholder: "{workspace:my-workspace-id}",
     confirmTitle: "允许所有智能体使用浏览器？",
     confirmMessage: "这台电脑上的所有智能体都将能使用 Amble 浏览器，包括由其他智能体创建的智能体。",
     confirmAction: "允许所有智能体",
-    invalid: "无法读取：{{lines}}。请使用 agent:ID 或 workspace:ID。",
+    invalid: "无法读取：{{lines}}。请使用 {agent:ID} 或 {workspace:ID}（不含花括号）。",
     status: {
       loading: "正在加载…",
       saved: "已保存。",

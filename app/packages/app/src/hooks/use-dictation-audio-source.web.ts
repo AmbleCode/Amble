@@ -249,7 +249,9 @@ export function useDictationAudioSource(config: DictationAudioSourceConfig): Dic
       gain.gain.value = 0;
 
       const outputRate = 16000;
-      const chunkSamples = outputRate; // ~1s
+      // ~200 ms. One-second chunks delayed every word by up to a second and made
+      // the server's pause detection too coarse to find a short pause.
+      const chunkSamples = outputRate / 5;
 
       refs.current.started = true;
       refs.current.mode = "pcm";

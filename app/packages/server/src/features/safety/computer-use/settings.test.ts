@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  ambleControlOf,
   isAppAllowlisted,
+  normalizeAmbleControl,
+  widensAmbleControl,
   MAX_ALLOWED_APPS,
   normalizeAppName,
   normalizeComputerUseSettings,
@@ -11,6 +14,7 @@ describe("computer-use settings", () => {
     expect(normalizeComputerUseSettings(undefined)).toEqual({
       enabled: false,
       appAllowlist: [],
+      ambleControl: { enabled: false, mode: "ask", bots: false },
     });
   });
 
@@ -59,5 +63,76 @@ describe("computer-use settings", () => {
     expect(isAppAllowlisted(settings, "Code*")).toBe(false);
     expect(isAppAllowlisted(settings, "Visual Studio Code")).toBe(false);
     expect(normalizeAppName("  A   B  ")).toBe("a b");
+  });
+});
+
+describe("Amble control setting", () => {
+  const isAmble = (name: string) => normalizeAppName(name) === "amble";
+
+  it("stays off for an older stored config that has no such field", () => {
+    const settings = normalizeComputerUseSettings({ enabled: true, appAllowlist: ["Amble"] });
+    expect(settings.ambleControl).toEqual({ enabled: false, mode: "ask", bots: false });
+    expect(ambleControlOf({ enabled: true, appAllowlist: [] })).toEqual({
+      enabled: false,
+      mode: "ask",
+      bots: false,
+    });
+  });
+
+  it("turns on only for an explicit true and falls back to the stricter mode", () => {
+    expect(normalizeAmbleControl({ enabled: "yes", mode: "allowed_apps" }).enabled).toBe(false);
+    expect(normalizeAmbleControl({ enabled: true, mode: "anything" })).toEqual({
+      enabled: true,
+      mode: "ask",
+      bots: false,
+    });
+    expect(normalizeAmbleControl({ enabled: true, mode: "allowed_apps" })).toEqual({
+      enabled: true,
+      mode: "allowed_apps",
+      bots: false,
+    });
+    expect(normalizeAmbleControl("on")).toEqual({ enabled: false, mode: "ask", bots: false });
+  });
+
+  it("turns the Bots switch on only for an explicit true", () => {
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask", bots: "yes" }).bots).toBe(false);
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask" }).bots).toBe(false);
+    expect(normalizeAmbleControl({ enabled: true, mode: "ask", bots: true }).bots).toBe(true);
+  });
+
+  it("calls newly allowing Bots a widening", () => {
+    const state = (bots: boolean) =>
+      normalizeComputerUseSettings({
+        enabled: true,
+        ambleControl: { enabled: true, mode: "ask", bots },
+      });
+    expect(widensAmbleControl(state(false), state(true), (n) => n === "Amble")).toBe(true);
+    expect(widensAmbleControl(state(true), state(false), (n) => n === "Amble")).toBe(false);
+  });
+
+  it("drops unknown keys and keeps the mode while the switch is off", () => {
+    expect(normalizeAmbleControl({ enabled: false, mode: "allowed_apps", extra: 1 })).toEqual({
+      enabled: false,
+      mode: "allowed_apps",
+      bots: false,
+    });
+  });
+
+  it("calls only more reach over Amble widening", () => {
+    const base = normalizeComputerUseSettings({ enabled: true, appAllowlist: [] });
+    const on = (mode: "ask" | "allowed_apps", list: string[] = []) =>
+      normalizeComputerUseSettings({
+        enabled: true,
+        appAllowlist: list,
+        ambleControl: { enabled: true, mode },
+      });
+    expect(widensAmbleControl(base, on("ask"), isAmble)).toBe(true);
+    expect(widensAmbleControl(on("ask"), on("allowed_apps"), isAmble)).toBe(true);
+    expect(widensAmbleControl(on("allowed_apps"), on("allowed_apps", ["Amble"]), isAmble)).toBe(
+      true,
+    );
+    expect(widensAmbleControl(on("allowed_apps", ["Amble"]), on("ask"), isAmble)).toBe(false);
+    expect(widensAmbleControl(on("allowed_apps", ["Amble"]), base, isAmble)).toBe(false);
+    expect(widensAmbleControl(on("ask"), on("ask", ["Notepad"]), isAmble)).toBe(false);
   });
 });

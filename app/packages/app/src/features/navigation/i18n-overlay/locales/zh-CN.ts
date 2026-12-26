@@ -10,6 +10,7 @@ import { zhCNRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { zhCNLocalePorted } from "@/i18n/resources/amble-locale-zh-CN";
 import { zhCNRelease028Gaps } from "@/i18n/resources/zh-CN-release-028-gaps";
 import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
+import { zhCNTranslated } from "@/i18n/resources/zh-CN-translated";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -55,6 +56,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -95,6 +97,7 @@ export const zhCNDelta = {
   remoteAudioQuality: remoteAudioQualityResources["zh-CN"],
   desktopCodec: desktopCodecResources["zh-CN"],
   remoteDesktopSession: remoteDesktopSessionResources["zh-CN"],
+  remoteDesktopViewer: remoteDesktopViewerResources["zh-CN"],
   appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
@@ -167,7 +170,8 @@ export const zhCNDelta = {
     },
     host: {
       skills: {
-        uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
+        uninstallMessage:
+          "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
         library: {
           title: "技能库",
           intro: "为代理准备好的现成技能。添加之前均不启用。",
@@ -176,7 +180,7 @@ export const zhCNDelta = {
           add: "添加",
           view: "查看",
           hide: "收起",
-          needsHermes: "需要安装 Hermes Agent。",
+          needsHermes: "需要安装 Hermes 智能体。",
           confirmTitle: "添加 {{name}}？",
           confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
           confirmScripts: "其中包含代理可以运行的脚本。",
@@ -282,7 +286,10 @@ export const zhCN: AmbleResources = brandResources(
         ),
       ),
     ),
-    mergeResources(archivedViewResources["zh-CN"], zhCNRelease028Gaps),
+    mergeResources(
+      mergeResources(archivedViewResources["zh-CN"], zhCNTranslated),
+      zhCNRelease028Gaps,
+    ),
   ),
 );
 

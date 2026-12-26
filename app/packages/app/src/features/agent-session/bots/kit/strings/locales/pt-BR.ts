@@ -666,6 +666,8 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "O que está bloqueado agora?",
   "Compare the main options and cite sources.": "Compare as principais opções e cite as fontes.",
   "What is the evidence for this claim?": "Quais são as evidências para essa afirmação?",
+  "Get to know me first": "Conhecer-me primeiro",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "O Bot faz algumas perguntas antes: com o que deve ajudar, como deve falar e seu nome e fuso horário.",
   "Change template": "Trocar modelo",
   "Start from scratch": "Começar do zero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

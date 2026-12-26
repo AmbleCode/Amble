@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { mcpServer } from "./mcp-server";
@@ -7,6 +8,7 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
+import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -57,6 +59,7 @@ import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
 import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
+import { remoteDesktopViewerResources } from "./remote-desktop-viewer";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
@@ -146,6 +149,7 @@ const ukBase = {
   remoteAudioQuality: remoteAudioQualityResources.uk,
   desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
+  remoteDesktopViewer: remoteDesktopViewerResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
@@ -211,11 +215,13 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  computerUseAmble: computerUseAmbleResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   desktopClipboardSync: desktopClipboardSyncResources["uk"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["uk"],
+  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsHandoffRules: botsHandoffRulesResources["uk"],

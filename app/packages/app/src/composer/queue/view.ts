@@ -39,17 +39,22 @@ interface PresentQueueContext {
   deliveredIds?: ReadonlySet<string>;
 }
 
+/**
+ * The queued messages still waiting to be seen as queued. A message the host is handing over that
+ * is already in the live transcript has left the queue as far as the person can tell, though the
+ * host keeps listing it until its next snapshot.
+ */
+export function visibleQueueItems<T extends { id: string; state: string }>(
+  items: readonly T[],
+  deliveredIds: ReadonlySet<string> | undefined,
+): T[] {
+  if (!deliveredIds?.size) return [...items];
+  return items.filter((item) => !(item.state === "dispatching" && deliveredIds.has(item.id)));
+}
+
 export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueContext): QueueView {
-  let anyDelivered = false;
-  const visibleItems = context.deliveredIds?.size
-    ? queue.items.filter((item) => {
-        if (item.state === "dispatching" && context.deliveredIds!.has(item.id)) {
-          anyDelivered = true;
-          return false;
-        }
-        return true;
-      })
-    : queue.items;
+  const visibleItems = visibleQueueItems(queue.items, context.deliveredIds);
+  const anyDelivered = visibleItems.length !== queue.items.length;
   const next = visibleItems.find((item) => item.state === "queued");
   const waiting = Boolean(queue.waiting) && !queue.held && next !== undefined;
   return {

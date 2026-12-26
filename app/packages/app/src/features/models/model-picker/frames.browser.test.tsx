@@ -264,13 +264,14 @@ async function mount(width: number, props: HarnessProps) {
   await act(async () =>
     root.render(
       <GestureHandlerRootView style={FRAME_STYLE}>
-        <BottomSheetModalProvider>
-          <QueryClientProvider client={client}>
-            <CoreRegistriesProvider>
+        {/* The sheet host draws its content outside the tree below it, so the registries sit above. */}
+        <CoreRegistriesProvider>
+          <BottomSheetModalProvider>
+            <QueryClientProvider client={client}>
               <Harness {...props} />
-            </CoreRegistriesProvider>
-          </QueryClientProvider>
-        </BottomSheetModalProvider>
+            </QueryClientProvider>
+          </BottomSheetModalProvider>
+        </CoreRegistriesProvider>
       </GestureHandlerRootView>,
     ),
   );

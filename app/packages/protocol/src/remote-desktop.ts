@@ -173,6 +173,8 @@ export const StreamHostCapabilitiesSchema = z.object({
   nativeSnapshot: z.boolean().optional(),
   /** COMPAT(agentDesktopControl): absent engines cannot apply agent input (ADR-0165). */
   nativeAgentInput: z.boolean().optional(),
+  /** COMPAT(privacyCurtain): absent engines cannot hide the host's own screen. macOS only. */
+  privacyCurtain: z.literal(true).optional(),
   /** COMPAT(projectTools): absent engines cannot receive resolved document launches. */
   appDocumentLaunch: z.boolean().optional(),
   maxWidth: z.number().int().min(320).max(7680).optional(),

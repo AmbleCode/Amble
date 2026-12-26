@@ -17,6 +17,8 @@ import Info from "lucide-react-native/icons/info";
 import Layers from "lucide-react-native/icons/layers";
 import Monitor from "lucide-react-native/icons/monitor";
 import Plus from "lucide-react-native/icons/plus";
+import { useTranslation } from "react-i18next";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { withUnistyles } from "react-native-unistyles";
 import type { HostPlatform } from "@getpaseo/protocol/host-directory";
 import { Button } from "@/components/ui/button";
@@ -692,6 +694,7 @@ export function DesktopSourceChooser({
   onChangeVirtual?(screenId: string, mode: StreamVirtualDisplaySelection): void;
 }) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const virtualSource = useVirtualCardSource(availability, hostPlatform);
   const virtualCapability = virtualSource?.virtualDisplay;
   const virtualScreens = nativeScreens(virtualSource);
@@ -743,7 +746,9 @@ export function DesktopSourceChooser({
       <View style={styles.footerNote}>
         <ThemedInfo size={14} uniProps={mutedIcon} />
         <Text style={[styles.note, styles.footerNoteText]}>
-          Your apps and agents keep running when you disconnect.
+          {t("remoteDesktopViewer.messages.keepRunning", {
+            defaultValue: remoteDesktopViewerResources.en.messages.keepRunning,
+          })}
         </Text>
       </View>
     </View>

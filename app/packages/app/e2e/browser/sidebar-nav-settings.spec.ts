@@ -99,7 +99,7 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
     { key: "add-project", visible: false },
     { key: "usage", visible: true },
   ]);
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 900 });
   await gotoAppShell(page);
   await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
   await expectFooter(page);

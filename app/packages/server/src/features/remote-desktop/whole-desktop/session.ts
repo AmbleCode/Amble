@@ -35,7 +35,12 @@ export class DesktopSessionController {
   dispatch(message: SessionInboundMessage): Promise<void> | undefined {
     if (!message.type.startsWith("stream.desktop.")) return;
     if (message.type === "stream.desktop.agent.request") return this.handleAgent(message);
-    return this.dispatchClipboard(message) ?? this.dispatchBitrate(message) ?? this.handle(message);
+    return (
+      this.dispatchClipboard(message) ??
+      this.dispatchBitrate(message) ??
+      this.dispatchPrivacyCurtain(message) ??
+      this.handle(message)
+    );
   }
   /** Agent viewing sessions: Owner connections only, and the service checks Owner authority again. */
   private async handleAgent(
@@ -80,6 +85,32 @@ export class DesktopSessionController {
       return;
     reply({
       type: "stream.desktop.bitrate.response",
+      payload: { requestId: message.requestId, result },
+    });
+  }
+  /** Person-only: this is the sole path to the cover, and it never accepts an agent request. */
+  private dispatchPrivacyCurtain(message: SessionInboundMessage): Promise<void> | undefined {
+    if (message.type !== "stream.desktop.privacy-curtain.request") return;
+    return this.handlePrivacyCurtain(message);
+  }
+  private async handlePrivacyCurtain(
+    message: Extract<SessionInboundMessage, { type: "stream.desktop.privacy-curtain.request" }>,
+  ): Promise<void> {
+    const { service, delivery, reply, allowed } = this.dependencies;
+    const source = delivery.currentSource;
+    if (!service || !source) throw new Error("STREAM_UNAVAILABLE");
+    if (!allowed() || this.dependencies.kind !== "owner") throw new Error("STREAM_ACCESS_DENIED");
+    const requestSignal = delivery.requestSignal;
+    const result = await service.privacyCurtain(source, message.sessionId, message.action);
+    if (
+      requestSignal.aborted ||
+      delivery.currentSource !== source ||
+      !allowed() ||
+      this.dependencies.nativeAllowed?.() === false
+    )
+      return;
+    reply({
+      type: "stream.desktop.privacy-curtain.response",
       payload: { requestId: message.requestId, result },
     });
   }

@@ -95,6 +95,39 @@ revision to stream an iOS, watchOS or CarPlay Simulator screen as video and to s
 Only the addon is used; serve-sim's command line, web server and viewer are not shipped. The
 package's LICENSE file holds the Apache License 2.0 text.
 
+CURTAIN — MIT License
+Source: https://github.com/acamarata/curtain
+Revision: 0b2295fc15f5a0e3f2ad8ffd36684f8d7c4809a8
+Copyright (c) 2026 Aric Camarata
+The macOS screen privacy curtain helper
+(app/packages/desktop/src/features/remote-desktop/stream-relay/privacy-curtain-macos.swift)
+adapts the display blackout (Sources/CurtainCore/HostBlackout.swift) and the emergency
+hotkey (Sources/CurtainCore/EmergencyHotkey.swift) and is changed for Amble. The file names
+what it took and changed. The MIT notice is reproduced in legal/licenses/curtain-MIT.txt
+and below.
+
+MIT License
+
+Copyright (c) 2026 Aric Camarata
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 GET-BB/BB — MIT License
 Source: https://github.com/get-bb/bb
 Revision: feac1ee3f2bd688486932c96b30e91faefe5bd5f
@@ -474,14 +507,45 @@ OpenBot's mobile app screens and logic at revision
 1b112a31ca066f6e3145ede693f7cc7408a87de9, changed for Amble, are kept under
 app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
 notice beside them. The Bot look picker layout (app/packages/app/src/features/agent-
-session/bots/bot-look-picker.tsx) and the gradient ball's seeded palettes and drawing
-(app/packages/app/src/features/agent-session/bots/pets/look/bot-look.ts and
-gradient-ball.tsx) are adapted from OpenBot's skin-picker, bot-orb, orb-palette and
-orb styles at revision 1348fc64834d249a711eb61d65c734ff38500386 and changed for
+session/bots/bot-look-picker.tsx) and the Bot orb's eight seeded palettes
+(app/packages/app/src/features/agent-session/bots/pets/look/bot-look.ts) are adapted
+from OpenBot's skin-picker, orb-palette and orb styles at revision 1348fc64834d249a711eb61d65c734ff38500386 and changed for
 Amble. Amble's Bot templates
 (app/packages/app/src/features/agent-session/bots/next/bot-templates.ts) adapt OpenBot's
 Bot Templates and are changed for Amble. The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
+
+REACT-NATIVE-MAGIC-ORB — MIT License
+Source: https://github.com/Ungkarl/react-native-magic-orb, version 0.4.0 at revision
+e046f45890dd05b32ac45788cc7871c08028f43d
+Copyright (c) 2026 Ungkarl
+The Bot orb on iOS and Android is drawn by the react-native-magic-orb package, which
+Amble depends on (app/packages/app/src/features/agent-session/bots/pets/look/
+orb-renderer.native.tsx). On the web and in the desktop app the same shader is drawn
+with WebGL from a copy of the package's src/shaders/common.ts and src/shaders/orb.sksl.ts
+changed by Amble (orb-shader.ts and orb-renderer.web.tsx in the same folder), so the web
+build does not load CanvasKit. The MIT notice follows.
+
+MIT License
+
+Copyright (c) 2026 Ungkarl
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 OPENCLAW — MIT License
 REACT-COLORFUL - MIT License

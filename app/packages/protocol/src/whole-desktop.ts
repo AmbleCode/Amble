@@ -222,6 +222,11 @@ export const StreamDesktopUnavailableReasonSchema = z.enum([
 export type StreamDesktopUnavailableReason = z.infer<typeof StreamDesktopUnavailableReasonSchema>;
 
 export const StreamDesktopAvailabilitySchema = z.object({
+  /**
+   * COMPAT(privacyCurtain): present only when this host can hide its own screen and its owner has
+   * allowed it. Absence means the control is not shown; older viewers ignore the field.
+   */
+  privacyCurtain: z.literal(true).optional(),
   /** COMPAT(liveBitrate): only the new bitrate RPC is dynamic; other quality changes reconnect. */
   liveBitrateUpdate: z.literal(true).optional(),
   available: z.boolean(),
@@ -328,6 +333,37 @@ export const StreamDesktopBitrateRequestSchema = z.object({
 export const StreamDesktopBitrateResponseSchema = z.object({
   type: z.literal("stream.desktop.bitrate.response"),
   payload: z.object({ requestId: z.string().min(1).max(200), result: StreamBitrateResultSchema }),
+});
+
+export const StreamDesktopPrivacyCurtainActionSchema = z.enum(["engage", "release", "status"]);
+export type StreamDesktopPrivacyCurtainAction = z.infer<
+  typeof StreamDesktopPrivacyCurtainActionSchema
+>;
+/** COMPAT(privacyCurtain): a person-only request; no agent message carries it. */
+export const StreamDesktopPrivacyCurtainRequestSchema = z.object({
+  type: z.literal("stream.desktop.privacy-curtain.request"),
+  requestId: z.string().min(1).max(200),
+  sessionId: z.string().min(1).max(200),
+  action: StreamDesktopPrivacyCurtainActionSchema,
+});
+export const StreamDesktopPrivacyCurtainResultSchema = z.discriminatedUnion("status", [
+  /** `active` is whether this host's screen is covered right now. */
+  z.object({ status: z.literal("applied"), active: z.boolean() }),
+  z.object({
+    status: z.literal("denied"),
+    code: StreamDenialCodeSchema,
+    reason: z.enum(["unsupported", "disabled", "unavailable", "unknown"]).optional(),
+  }),
+]);
+export type StreamDesktopPrivacyCurtainResult = z.infer<
+  typeof StreamDesktopPrivacyCurtainResultSchema
+>;
+export const StreamDesktopPrivacyCurtainResponseSchema = z.object({
+  type: z.literal("stream.desktop.privacy-curtain.response"),
+  payload: z.object({
+    requestId: z.string().min(1).max(200),
+    result: StreamDesktopPrivacyCurtainResultSchema,
+  }),
 });
 
 /**

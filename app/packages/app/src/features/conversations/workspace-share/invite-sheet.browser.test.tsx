@@ -1,6 +1,7 @@
-// The real Share dialog in a browser (spec rules SL-3, SL-13, SL-14 in app/docs/shared-chat.md):
-// the Owner chooses what people can do and how long the link lasts, then creates it. Set
-// VITE_SHARE_SHOT_DIR to also save screenshots of each state.
+// The real Share panel in a browser (spec rules SL-3, SL-13, SL-14 in app/docs/shared-chat.md):
+// the Owner chooses what people can do and how long the link lasts, then creates it; who has
+// access is listed below. Set VITE_SHARE_SHOT_DIR to also save screenshots of each state, in the
+// dark and light themes, as a dialog (phone width) and as the popover's content (desktop width).
 import React, { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
@@ -13,6 +14,7 @@ import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 
 const fixture = vi.hoisted(() => ({
+  light: false,
   viewOnly: true,
   chatMode: "Bypass Permissions" as string | null,
   shares: [] as unknown[],
@@ -70,10 +72,11 @@ vi.mock("./use-owner-shares", () => {
   };
 });
 vi.mock("react-native-unistyles", async () => {
-  const { darkTheme } = await import("@/styles/theme");
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
+  const current = () => (fixture.light ? lightTheme : darkTheme);
   type Styles = Record<string, unknown>;
   return {
-    useUnistyles: () => ({ theme: darkTheme, rt: {} }),
+    useUnistyles: () => ({ theme: current(), rt: {} }),
     UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
     StyleSheet: {
       absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
@@ -82,7 +85,7 @@ vi.mock("react-native-unistyles", async () => {
           {},
           {
             get: (_target, key: string) =>
-              typeof styles === "function" ? styles(darkTheme)[key] : styles[key],
+              typeof styles === "function" ? styles(current())[key] : styles[key],
           },
         ),
     },
@@ -90,37 +93,38 @@ vi.mock("react-native-unistyles", async () => {
       function Themed({ uniProps, ...props }: { uniProps?: (theme: Theme) => object }) {
         return React.createElement(Component, {
           ...props,
-          ...mapping?.(darkTheme),
-          ...uniProps?.(darkTheme),
+          ...mapping?.(current()),
+          ...uniProps?.(current()),
         });
       },
   };
 });
 import { InviteSheet } from "./invite-sheet";
+import { SharePanel } from "./share-panel";
 
 const shots = (import.meta as { env?: Record<string, string> }).env?.VITE_SHARE_SHOT_DIR;
 let root: Root, container: HTMLDivElement;
+const liveShare = (participants: string[], mode: "view" | "send" = "view") => ({
+  id: "share-1",
+  agentId: "a1",
+  state: "live",
+  mode,
+  participants,
+  expiresAt: 5_000_000,
+  createdAt: 0,
+  endedReason: null,
+  endedAt: null,
+});
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  fixture.light = false;
   fixture.viewOnly = true;
   fixture.chatMode = "Bypass Permissions";
   fixture.shares = [];
   // Creating a link makes a live share, which the list then shows, as the real computer does.
   fixture.create.mockReset().mockImplementation(async () => {
-    fixture.shares = [
-      {
-        id: "share-new",
-        agentId: "a1",
-        state: "live",
-        mode: "view",
-        participants: [],
-        expiresAt: 5_000_000,
-        createdAt: 0,
-        endedReason: null,
-        endedAt: null,
-      },
-    ];
+    fixture.shares = [liveShare([])];
     return { invitation: "amble://shared-chat#abc" };
   });
   container = document.createElement("div");
@@ -135,56 +139,149 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function open(width: number) {
+type Surface = "sheet" | "popover";
+const SURFACES: [Surface, number][] = [
+  ["popover", 1100],
+  ["sheet", 390],
+];
+
+async function open(surface: Surface, width: number) {
   await page.viewport(width, 900);
+  const popover = surface === "popover";
   await act(async () =>
     root.render(
       <GestureHandlerRootView>
         {/* The phone sheet slides in; without motion it is in place when the test looks. */}
         <ReducedMotionConfig mode={ReduceMotion.Always} />
         <BottomSheetModalProvider>
-          <InviteSheet serverId="s1" agentId="a1" onClose={vi.fn()} />
+          {popover ? (
+            <div
+              style={{
+                margin: "56px 24px 0 auto",
+                width: 380,
+                height: "fit-content",
+                borderRadius: 14,
+                border: "1px solid rgba(128,128,128,0.35)",
+                background: fixture.light ? "#ffffff" : "#1b1b1d",
+                boxShadow: "0 12px 40px rgba(0,0,0,0.35)",
+              }}
+            >
+              <SharePanel
+                serverId="s1"
+                agentId="a1"
+                hostName="Studio PC"
+                onClose={vi.fn()}
+                onOpenContent={vi.fn()}
+              />
+            </div>
+          ) : (
+            <InviteSheet
+              serverId="s1"
+              agentId="a1"
+              hostName="Studio PC"
+              onClose={vi.fn()}
+              onOpenContent={vi.fn()}
+            />
+          )}
         </BottomSheetModalProvider>
       </GestureHandlerRootView>,
     ),
   );
-  await expect.element(page.getByTestId("shared-chat-create")).toBeVisible();
+  await expect.element(page.getByTestId("shared-chat-owner")).toBeVisible();
 }
 const shoot = async (name: string) => {
   if (shots) await page.screenshot({ path: `${shots}/${name}.png` });
 };
+/** One screenshot per theme, named `<state>-<surface>-<width>-<theme>`; `setup` replays the clicks. */
+async function shootThemes(
+  state: string,
+  surface: Surface,
+  width: number,
+  setup: () => Promise<void> = async () => undefined,
+) {
+  const initial = fixture.shares;
+  for (const light of [false, true]) {
+    fixture.light = light;
+    fixture.shares = initial;
+    await act(async () => root.render(<div />));
+    await open(surface, width);
+    await setup();
+    await shoot(`${state}-${surface}-${width}-${light ? "light" : "dark"}`);
+  }
+}
 
-it.each([1100, 390])(
-  "shows access and lifetime choices, view only first, at %spx",
-  async (width) => {
-    await open(width);
+const levelsSetup = async () => {
+  await page.getByTestId("shared-chat-access-row").click();
+  await page.getByTestId("shared-chat-mode-send").click();
+  await page.getByTestId("shared-chat-terms-toggle").click();
+  await expect.element(page.getByTestId("shared-chat-term-canRunCommands")).toBeVisible();
+};
+const createSetup = async () => {
+  await page.getByTestId("shared-chat-create").click();
+  await expect.element(page.getByTestId("shared-chat-invitation")).toBeVisible();
+};
+
+it.each(SURFACES)(
+  "shows the lifetime choice, owner and notice, as a %s at %spx",
+  async (surface, width) => {
+    await open(surface, width);
+    await expect.element(page.getByTestId("shared-chat-duration-week")).toBeVisible();
+    await expect.element(page.getByTestId("shared-chat-create")).toBeVisible();
+    await expect.element(page.getByTestId("shared-chat-settings")).toBeVisible();
+    expect(document.querySelector('[data-testid="shared-chat-mode-view"]')).toBeNull();
+    expect(document.querySelector('[data-testid="shared-chat-mode"]')).toBeNull();
+    await shootThemes("empty", surface, width);
+  },
+);
+
+it.each(SURFACES)(
+  "lists view only first, and what Can send means with the no-approval badge, as a %s at %spx",
+  async (surface, width) => {
+    await open(surface, width);
+    await page.getByTestId("shared-chat-access-row").click();
     await expect.element(page.getByTestId("shared-chat-mode-view")).toBeVisible();
     await expect.element(page.getByTestId("shared-chat-mode-send")).toBeVisible();
-    await expect.element(page.getByTestId("shared-chat-duration-week")).toBeVisible();
-    expect(document.querySelector('[data-testid="shared-chat-mode"]')).toBeNull();
-    await shoot(`after-view-only-${width}`);
-  },
-);
-
-it.each([1100, 390])(
-  "lists what can send means, with the no-approval badge, at %spx",
-  async (width) => {
-    await open(width);
     await page.getByTestId("shared-chat-mode-send").click();
+    await page.getByTestId("shared-chat-terms-toggle").click();
     await expect.element(page.getByTestId("shared-chat-term-canRunCommands")).toBeVisible();
     await expect.element(page.getByTestId("shared-chat-mode")).toBeVisible();
-    await shoot(`after-can-send-${width}`);
+    await shootThemes("levels", surface, width, levelsSetup);
   },
 );
 
-it("creates the link in the same dialog and keeps Renew and Stop beside it", async () => {
-  await open(1100);
+it("creates the link in the same panel and keeps Renew and Stop with who has access", async () => {
+  await open("popover", 1100);
   await page.getByTestId("shared-chat-duration-day").click();
   await page.getByTestId("shared-chat-create").click();
   await expect.element(page.getByTestId("shared-chat-invitation")).toBeVisible();
+  await expect.element(page.getByTestId("shared-chat-renew")).toBeVisible();
+  await expect.element(page.getByTestId("shared-chat-stop")).toBeVisible();
   expect(fixture.create).toHaveBeenCalledWith(
     "a1",
     true,
     expect.objectContaining({ mode: "view", durationMs: 24 * 60 * 60 * 1000 }),
   );
+});
+
+it.each(SURFACES)("shows the new link with Copy link, as a %s at %spx", async (surface, width) => {
+  await open(surface, width);
+  await page.getByTestId("shared-chat-create").click();
+  await expect.element(page.getByTestId("shared-chat-invitation")).toBeVisible();
+  await expect.element(page.getByTestId("shared-chat-copy")).toBeVisible();
+  await shootThemes("link", surface, width, createSetup);
+});
+
+it.each(SURFACES)("lists the guests who joined, as a %s at %spx", async (surface, width) => {
+  fixture.shares = [liveShare(["Ada's laptop", "Studio Mac", "Grace"], "send")];
+  await open(surface, width);
+  await expect.element(page.getByTestId("shared-chat-renew")).toBeVisible();
+  expect(document.querySelectorAll('[data-testid="shared-chat-guest"]')).toHaveLength(3);
+  await shootThemes("guests", surface, width);
+});
+
+it.each(SURFACES)("says nobody has joined yet, as a %s at %spx", async (surface, width) => {
+  fixture.shares = [liveShare([])];
+  await open(surface, width);
+  await expect.element(page.getByTestId("shared-chat-nobody")).toBeVisible();
+  await shootThemes("nobody", surface, width);
 });

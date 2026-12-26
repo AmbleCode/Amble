@@ -10,9 +10,11 @@ import type {
   StreamEngineResizeRequest,
   StreamEngineInputResponse,
   StreamEngineOpenRequest,
+  StreamEnginePrivacyCurtainRequest,
   StreamEngineSignalMessage,
 } from "@getpaseo/protocol/stream-engine";
 import type { DesktopStreamEngine } from "./engine.js";
+import type { PrivacyCurtain } from "./privacy-curtain.js";
 import type { EngineCommandSink } from "./engine-bridge.js";
 
 /**
@@ -30,7 +32,22 @@ const BRIDGE_DEVICE_ID = "engine-bridge";
 export class EngineCommandSinkAdapter implements EngineCommandSink {
   private readonly localSessionIds = new Map<string, string>();
 
-  constructor(private readonly engine: DesktopStreamEngine) {}
+  constructor(
+    private readonly engine: DesktopStreamEngine,
+    /** Absent on a host that cannot hide its own screen. */
+    private readonly curtain?: PrivacyCurtain,
+  ) {}
+
+  /** The cover belongs to the host, not to a capture: it carries no session. */
+  privacyCurtain(input: StreamEnginePrivacyCurtainRequest) {
+    return this.curtain
+      ? this.curtain.request(input.action)
+      : Promise.resolve({
+          status: "denied" as const,
+          code: "STREAM_UNAVAILABLE" as const,
+          reason: "unsupported" as const,
+        });
+  }
 
   open(input: StreamEngineOpenRequest): Promise<StreamSessionOpenResult> {
     const outcome = this.engine.openSession({

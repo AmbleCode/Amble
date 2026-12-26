@@ -28,6 +28,8 @@ import {
   NativeClipboardResultSchema,
   NativeSnapshotResultSchema,
   NativeAgentInputResultSchema,
+  StreamDesktopPrivacyCurtainActionSchema,
+  StreamDesktopPrivacyCurtainResultSchema,
   StreamVirtualDisplayCapabilitySchema,
   StreamVirtualDisplayCreateResultSchema,
   StreamVirtualDisplaySelectionSchema,
@@ -189,6 +191,30 @@ export const StreamEngineBitrateResponseSchema = z.object({
   }),
 });
 export type StreamEngineBitrateResponse = z.infer<typeof StreamEngineBitrateResponseSchema>;
+
+/**
+ * COMPAT(privacyCurtain): daemon -> engine. The cover belongs to the host, not to one capture, so
+ * the request carries no session. An engage also renews the engine's short lease: a cover the
+ * daemon stops renewing lifts by itself.
+ */
+export const StreamEnginePrivacyCurtainRequestSchema = z.object({
+  type: z.literal("stream.engine.privacy-curtain.request"),
+  requestId: z.string().min(1).max(200),
+  action: StreamDesktopPrivacyCurtainActionSchema,
+});
+export type StreamEnginePrivacyCurtainRequest = z.infer<
+  typeof StreamEnginePrivacyCurtainRequestSchema
+>;
+export const StreamEnginePrivacyCurtainResponseSchema = z.object({
+  type: z.literal("stream.engine.privacy-curtain.response"),
+  payload: z.object({
+    requestId: z.string().min(1).max(200),
+    result: StreamDesktopPrivacyCurtainResultSchema,
+  }),
+});
+export type StreamEnginePrivacyCurtainResponse = z.infer<
+  typeof StreamEnginePrivacyCurtainResponseSchema
+>;
 
 /** Engine -> daemon: a capture ended or failed; the session is retired. */
 export const StreamEngineEndedMessageSchema = z.object({
@@ -354,6 +380,7 @@ export type StreamEngineAgentInputResponse = z.infer<typeof StreamEngineAgentInp
 export const StreamEngineHostMessageSchema = z.union([
   StreamEngineAgentInputResponseSchema,
   StreamEngineBitrateResponseSchema,
+  StreamEnginePrivacyCurtainResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
   StreamEngineLaunchResponseSchema,
@@ -371,6 +398,7 @@ export type StreamEngineHostMessage = z.infer<typeof StreamEngineHostMessageSche
 /** Daemon -> engine commands: registration admission and session commands. */
 export const StreamEngineDaemonMessageSchema = z.union([
   StreamEngineBitrateRequestSchema,
+  StreamEnginePrivacyCurtainRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
   StreamEngineAgentInputRequestSchema,

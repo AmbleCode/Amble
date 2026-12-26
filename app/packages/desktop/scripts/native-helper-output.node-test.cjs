@@ -9,6 +9,7 @@ const helpers = [
   ["native-desktop-input", "buildNativeDesktopInput", "amble-input"],
   ["native-desktop-audio", "buildNativeDesktopAudio", "amble-audio"],
   ["native-virtual-display", "buildNativeVirtualDisplay", "amble-virtual-display"],
+  ["native-privacy-curtain", "buildNativePrivacyCurtain", "amble-curtain"],
 ];
 
 function fixture(t) {
@@ -159,7 +160,7 @@ test("beforePack selects the generated helper paths while retaining prerequisite
       },
     };
   await load("before-pack.js", root, dependencies).default(context);
-  assert.deepEqual(calls.slice(0, 6), [
+  assert.deepEqual(calls.slice(0, 3 + helpers.length), [
     "image-decoder",
     "speech-admission",
     "mac-development-tools",
@@ -167,7 +168,7 @@ test("beforePack selects the generated helper paths while retaining prerequisite
   ]);
   assert.equal(calls.filter((name) => name === "generated-assets").length, 2);
   assert.deepEqual(scripts, ["copy-marketplace-assets.cjs", "build-marketplace-config.cjs"]);
-  assert.deepEqual(calls.slice(9), [
+  assert.deepEqual(calls.slice(6 + helpers.length), [
     "source-inclusion",
     "source-stage",
     "source-prepare",

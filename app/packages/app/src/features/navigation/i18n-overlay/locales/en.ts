@@ -70,6 +70,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
@@ -110,6 +111,7 @@ export const enDelta = {
   remoteAudioQuality: remoteAudioQualityResources.en,
   desktopCodec: desktopCodecResources.en,
   remoteDesktopSession: remoteDesktopSessionResources.en,
+  remoteDesktopViewer: remoteDesktopViewerResources.en,
   appBackground: appBackgroundResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,

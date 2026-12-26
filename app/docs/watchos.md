@@ -20,7 +20,7 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
 - A home list of the person's Bots with their faces, what each is doing and which need them. An
   older iPhone app sends no Bots, and the watch then shows the agent list, which is otherwise
   under **Other agents**.
-- One Bot: latest reply, Talk, review before Send, quick asks written on the iPhone, routines
+- One Bot: latest reply shown with its bold, italics, lists, headings and code (links are never opened from the wrist; formatting adapted from paseo-watch, MIT, see `WatchMarkdown.swift`), Talk, review before Send, quick asks written on the iPhone, routines
   with **Run now** (confirmed, and refused while one is running), and Call.
 - A call screen with two pages: controls (captions, state, a call timer, a waiting count for
   the Bot, Talk, review note, Mute and End) and a scrollable transcript of what the person sent

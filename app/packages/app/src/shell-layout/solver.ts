@@ -4,7 +4,10 @@ import {
   MIN_WORKSPACE_BODY_WIDTH,
   resolveExplorerSidebarWidth,
 } from "@/components/explorer-sidebar-layout";
-import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
+import {
+  MERGED_SIDEBAR_MIN_VIEWPORT_WIDTH,
+  QUICK_ACCESS_BAR_WIDTH,
+} from "@/components/quick-access/layout";
 import {
   controlSizingForLayout,
   resolveControlSizing,
@@ -383,8 +386,10 @@ function reserveQuickAccessBar(input: {
   intent: ShellIntent;
   usableWidth: number;
   division: DesktopDivisionLayout | null;
+  merged: boolean;
 }): { dockableWidth: number; leadingDivision: DesktopDivisionLayout | null } {
-  const shown = input.canDockSidebars && input.intent.chromeEnabled && !input.intent.focusMode;
+  const shown =
+    !input.merged && input.canDockSidebars && input.intent.chromeEnabled && !input.intent.focusMode;
   const barWidth = shown ? QUICK_ACCESS_BAR_WIDTH : 0;
   return {
     dockableWidth: Math.max(0, input.usableWidth - barWidth),
@@ -393,6 +398,47 @@ function reserveQuickAccessBar(input: {
       sidebarWidth: Math.max(0, input.division.sidebarWidth - barWidth),
     },
   };
+}
+
+/**
+ * A wide window lists the Quick Access destinations inside the docked sidebar, so the bar is not
+ * drawn and takes no width. If the sidebar then does not fit, the bar comes back and every
+ * destination stays reachable.
+ */
+function resolveLeadingWithQuickAccess(input: {
+  viewportWidth: number;
+  canDockSidebars: boolean;
+  intent: ShellIntent;
+  usableWidth: number;
+  division: DesktopDivisionLayout | null;
+  trailingDocked: boolean;
+  effectiveTrailingMinWidth: number;
+}) {
+  const solve = (merged: boolean) => {
+    const reserved = reserveQuickAccessBar({
+      canDockSidebars: input.canDockSidebars,
+      intent: input.intent,
+      usableWidth: input.usableWidth,
+      division: input.division,
+      merged,
+    });
+    return {
+      dockableWidth: reserved.dockableWidth,
+      ...resolveLeadingDockState({
+        canDockSidebars: input.canDockSidebars,
+        usableWidth: reserved.dockableWidth,
+        division: reserved.leadingDivision,
+        trailingDocked: input.trailingDocked,
+        effectiveTrailingMinWidth: input.effectiveTrailingMinWidth,
+        intent: input.intent,
+      }),
+    };
+  };
+  const mergeCandidate =
+    input.canDockSidebars && input.viewportWidth >= MERGED_SIDEBAR_MIN_VIEWPORT_WIDTH;
+  const merged = mergeCandidate ? solve(true) : null;
+  if (merged?.leadingDocked) return { ...merged, mergesQuickAccess: true };
+  return { ...solve(false), mergesQuickAccess: false };
 }
 
 function resolveLeadingFooter(input: {
@@ -449,23 +495,19 @@ export function solveShellLayout(viewport: ViewportSnapshot, intent: ShellIntent
     : null;
 
   // 2. Trailing and leading dock eligibility
-  const { dockableWidth, leadingDivision } = reserveQuickAccessBar({
-    canDockSidebars,
-    intent,
-    usableWidth,
-    division,
-  });
   const trailingDocked =
     canDockSidebars && intent.chromeEnabled && !intent.focusMode && intent.trailingWantedOpen;
   const effectiveTrailingMinWidth = resolveEffectiveTrailingMinWidth(intent.trailingMinWidth);
-  const { candidateLeadingWidth, leadingDocked } = resolveLeadingDockState({
-    canDockSidebars,
-    usableWidth: dockableWidth,
-    division: leadingDivision,
-    trailingDocked,
-    effectiveTrailingMinWidth,
-    intent,
-  });
+  const { dockableWidth, candidateLeadingWidth, leadingDocked, mergesQuickAccess } =
+    resolveLeadingWithQuickAccess({
+      viewportWidth: viewport.width,
+      canDockSidebars,
+      intent,
+      usableWidth,
+      division,
+      trailingDocked,
+      effectiveTrailingMinWidth,
+    });
 
   // 3. Exact synchronous placements and widths (top-down — zero onLayout required)
   const leadingPlacement = resolveLeadingPlacement({
@@ -572,6 +614,7 @@ export function solveShellLayout(viewport: ViewportSnapshot, intent: ShellIntent
       height: leadingPlacement === "dock" ? regionHeight : viewport.height,
       insets: leadingInsets,
       resizable: leadingPlacement === "dock" && division === null,
+      mergesQuickAccess,
       ...leadingFooter,
     },
     center: {

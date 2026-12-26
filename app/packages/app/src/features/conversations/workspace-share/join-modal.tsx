@@ -1,5 +1,5 @@
 // "Join a shared chat" as a dialog (a bottom sheet on a phone), built like the other Add computer
-// modals. It holds the join form the Shared chat page used to hold, with the same checks and the
+// modals. It holds the join form the removed Shared chat page used to hold, with the same checks and the
 // same diagnostic codes. Opening it creates and connects nothing.
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

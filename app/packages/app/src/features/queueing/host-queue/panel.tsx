@@ -5,11 +5,13 @@ import { StyleSheet } from "react-native-unistyles";
 import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
 import type { RestoredQueuedMessage } from "@/composer/queue/actions";
+import { visibleQueueItems } from "@/composer/queue/view";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { HostBadge } from "@/hosts/host-badge";
 import { useHostBadges } from "@/hosts/use-host-badges";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
 import {
   queueDisclosureScope,
   toggleQueueClosed,
@@ -44,7 +46,14 @@ export function QueuePanel({
   const held = useHeld({ serverId, agentId });
   const client = useHostRuntimeClient(serverId);
   const older = useLegacyQueue(client, serverId, agentId);
-  const count = queue.items.length + held.length + older.length;
+  const deliveredIds = useSessionStore((state) =>
+    queue.items.length > 0
+      ? state.sessions[serverId]?.observedDeliveredQueueIds.get(agentId)
+      : undefined,
+  );
+  // Count what the rows show: a message already in the transcript must not keep this panel's
+  // toggle and label on screen for the frames before the host drops it.
+  const count = visibleQueueItems(queue.items, deliveredIds).length + held.length + older.length;
   usePublishQueueCount(scope, count);
   const { closed, hosted } = useQueueDisclosure(scope);
   // Name the computer that owns this queue, even when it is this one, so a queue seen from

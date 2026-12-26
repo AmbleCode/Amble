@@ -62,6 +62,11 @@ import type {
 import { AppLaunchRequests } from "./app-launch-requests.js";
 import { WindowSizeRequests } from "./window-size-requests.js";
 import { BitrateRequests } from "./bitrate-requests.js";
+import { PrivacyCurtainRequests } from "./privacy-curtain-requests.js";
+import type {
+  StreamDesktopPrivacyCurtainAction,
+  StreamDesktopPrivacyCurtainResult,
+} from "@getpaseo/protocol/whole-desktop";
 import {
   StreamBitrateKbpsSchema,
   type StreamBitrateResult,
@@ -69,6 +74,8 @@ import {
 import type {
   StreamEngineBitrateRequest,
   StreamEngineBitrateResponse,
+  StreamEnginePrivacyCurtainRequest,
+  StreamEnginePrivacyCurtainResponse,
   StreamEngineSnapshotRequest,
 } from "@getpaseo/protocol/stream-engine";
 
@@ -90,6 +97,7 @@ export interface StreamEngineTransport {
       | StreamEngineSnapshotRequest
       | StreamEngineAgentInputRequest
       | StreamEngineBitrateRequest
+      | StreamEnginePrivacyCurtainRequest
       | StreamEngineLaunchRequest
       | StreamEngineOpenRequest
       | StreamEngineStopMessage
@@ -122,6 +130,7 @@ const VIRTUAL_REMOVE_TIMEOUT_MS = 15_000;
 
 export class RemoteStreamEngine implements StreamEngineHost {
   private readonly bitrates: BitrateRequests;
+  private readonly curtains: PrivacyCurtainRequests;
   private readonly clipboardPending = new Map<
     string,
     {
@@ -172,6 +181,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
     this.appLaunches = new AppLaunchRequests((message) => this.transport.send(message));
     this.windowSizes = new WindowSizeRequests((message) => this.transport.send(message));
     this.bitrates = new BitrateRequests((message) => this.transport.send(message));
+    this.curtains = new PrivacyCurtainRequests((message) => this.transport.send(message));
     this.sources = registration.sources.map(copySource);
     this.desktopScreens = registration.desktopScreens?.map((screen) => ({ ...screen })) ?? [];
     this.virtualDisplay = registration.virtualDisplay;
@@ -214,6 +224,27 @@ export class RemoteStreamEngine implements StreamEngineHost {
 
   handleBitrateResponse(message: StreamEngineBitrateResponse): void {
     this.bitrates.response(message);
+  }
+
+  /** COMPAT(privacyCurtain): true only while the registered engine says it can cover the screen. */
+  privacyCurtainAvailable(): boolean {
+    return this.capabilities.privacyCurtain === true;
+  }
+
+  privacyCurtain(
+    action: StreamDesktopPrivacyCurtainAction,
+  ): Promise<StreamDesktopPrivacyCurtainResult> {
+    if (!this.privacyCurtainAvailable())
+      return Promise.resolve({ ...denied("STREAM_UNAVAILABLE"), reason: "unsupported" });
+    return this.curtains.request(action);
+  }
+
+  releasePrivacyCurtain(): void {
+    if (this.privacyCurtainAvailable()) this.curtains.releaseQuietly();
+  }
+
+  handlePrivacyCurtainResponse(message: StreamEnginePrivacyCurtainResponse): void {
+    this.curtains.response(message);
   }
 
   clipboard(
@@ -812,6 +843,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
   }
 
   dispose(): void {
+    this.curtains.dispose();
     for (const requestId of this.snapshotPending.keys())
       this.finishSnapshot(requestId, denied("STREAM_REVOKED"));
     for (const requestId of this.agentInputPending.keys())
@@ -1001,6 +1033,20 @@ export class StreamEngineRegistry implements StreamEngineHost {
   }
   nativeAgentInputAvailable(): boolean {
     return this.engine?.nativeAgentInputAvailable() ?? false;
+  }
+  privacyCurtainAvailable(): boolean {
+    return this.engine?.privacyCurtainAvailable() ?? false;
+  }
+  privacyCurtain(
+    action: StreamDesktopPrivacyCurtainAction,
+  ): Promise<StreamDesktopPrivacyCurtainResult> {
+    return (
+      this.engine?.privacyCurtain(action) ??
+      Promise.resolve({ ...denied("STREAM_UNAVAILABLE"), reason: "unsupported" })
+    );
+  }
+  releasePrivacyCurtain(): void {
+    this.engine?.releasePrivacyCurtain();
   }
   agentInput(sourceId: string, events: StreamInputEvent[]): Promise<NativeAgentInputResult> {
     return (

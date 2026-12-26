@@ -57,7 +57,7 @@ import {
   usageReportsWithBalances,
 } from "../support/helpers/usage-sidebar-item";
 import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
-import { seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-settings";
+import { hideSidebarComputerStats, seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-settings";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
@@ -511,6 +511,7 @@ function reportsInTwoParts(reports: UsageReportEntry[]) {
 test("the Usage item holds its place from the first frame while reports load", async ({ page }) => {
   const reports = heldReports(claudeAndCodexReports());
   await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await recordUsageItemFramesFromLoad(page);
   await page.setViewportSize(WIDE);
@@ -545,6 +546,7 @@ test("a summary that wrapped onto two lines holds both while it loads again", as
       () => noData.response,
     ],
   });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await seedUsagePins(page, [
     { sourceId: "claude", windowId: "five_hour" },
@@ -600,6 +602,7 @@ test("without summary data the Usage item is a Usage row that opens Usage", asyn
     },
   ]);
   await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await recordUsageItemFramesFromLoad(page);
   await page.setViewportSize(WIDE);
@@ -816,6 +819,7 @@ test("Usage lists numbered balances beside text details", async ({ page }) => {
 
   await expect(usageItem(page)).toHaveAccessibleName(/Claude .*Session 31% used/);
   await openUsageFromItem(page);
+  await openUsageAccounts(usageModal(page));
   const claude = screen.getByTestId("usage-report-claude:default");
   // "Extra usage: Enabled" is text.
   await expect(claude.getByText("Enabled", { exact: true })).toBeVisible();

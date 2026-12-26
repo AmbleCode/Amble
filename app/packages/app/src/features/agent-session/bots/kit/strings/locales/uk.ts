@@ -665,6 +665,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "Що зараз заблоковано?",
   "Compare the main options and cite sources.": "Порівняй основні варіанти й наведи джерела.",
   "What is the evidence for this claim?": "Які є докази цього твердження?",
+  "Get to know me first": "Спершу познайомитися",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Спочатку бот поставить кілька запитань: чим йому допомагати, як розмовляти, а також ваше ім'я та часовий пояс.",
   "Change template": "Змінити шаблон",
   "Start from scratch": "Почати з нуля",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

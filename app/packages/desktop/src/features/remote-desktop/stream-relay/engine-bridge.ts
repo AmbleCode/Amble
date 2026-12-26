@@ -53,8 +53,20 @@ const isAgentDesktopCommand = (message: EngineBridgeInbound): message is AgentDe
   message.type === "stream.engine.snapshot.request" ||
   message.type === "stream.engine.agent-input.request";
 
+type HostSettingCommand =
+  | import("@getpaseo/protocol/stream-engine").StreamEngineBitrateRequest
+  | import("@getpaseo/protocol/stream-engine").StreamEnginePrivacyCurtainRequest;
+
+const isHostSettingCommand = (message: EngineBridgeInbound): message is HostSettingCommand =>
+  message.type === "stream.engine.bitrate.request" ||
+  message.type === "stream.engine.privacy-curtain.request";
+
 /** Runs daemon commands against the local engine. Owns daemon-id mapping. */
 export interface EngineCommandSink {
+  /** COMPAT(privacyCurtain): present only on a host that can hide its own screen. */
+  privacyCurtain?(
+    input: import("@getpaseo/protocol/stream-engine").StreamEnginePrivacyCurtainRequest,
+  ): Promise<import("@getpaseo/protocol/whole-desktop").StreamDesktopPrivacyCurtainResult>;
   updateBitrate?(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineBitrateRequest,
   ): Promise<import("@getpaseo/protocol/remote-desktop").StreamBitrateResult>;
@@ -186,6 +198,14 @@ export class StreamEngineBridge {
   }
 
   stop(): void {
+    // A daemon that is gone can no longer renew or lift a cover: the screen shows again now.
+    void this.engine
+      .privacyCurtain?.({
+        type: "stream.engine.privacy-curtain.request",
+        requestId: "bridge-stop",
+        action: "release",
+      })
+      .catch(() => undefined);
     this.generation += 1;
     this.unsubscribe?.();
     this.unsubscribe = null;
@@ -243,8 +263,8 @@ export class StreamEngineBridge {
       await this.handleAgentDesktop(message);
       return;
     }
-    if (message.type === "stream.engine.bitrate.request") {
-      await this.handleBitrate(message);
+    if (isHostSettingCommand(message)) {
+      await this.handleHostSetting(message);
       return;
     }
     if (message.type === "stream.engine.open.request") {
@@ -284,6 +304,32 @@ export class StreamEngineBridge {
           payload: { requestId: message.requestId, sessionId: message.sessionId, result },
         });
     }
+  }
+
+  private handleHostSetting(message: HostSettingCommand): Promise<void> {
+    return message.type === "stream.engine.bitrate.request"
+      ? this.handleBitrate(message)
+      : this.handlePrivacyCurtain(message);
+  }
+
+  private async handlePrivacyCurtain(
+    message: import("@getpaseo/protocol/stream-engine").StreamEnginePrivacyCurtainRequest,
+  ): Promise<void> {
+    const generation = this.generation;
+    const result = (await this.engine.privacyCurtain?.(message).catch(() => ({
+      status: "denied" as const,
+      code: "STREAM_UNAVAILABLE" as const,
+      reason: "unknown" as const,
+    }))) ?? {
+      status: "denied" as const,
+      code: "STREAM_UNAVAILABLE" as const,
+      reason: "unsupported" as const,
+    };
+    if (this.unsubscribe && generation === this.generation)
+      this.session.send({
+        type: "stream.engine.privacy-curtain.response",
+        payload: { requestId: message.requestId, result },
+      });
   }
 
   private async handleBitrate(

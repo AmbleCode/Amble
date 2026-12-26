@@ -13,6 +13,11 @@ import { TitlebarDragSurface } from "@/components/desktop/titlebar-drag-surface"
 import { resolveDesktopSidebarWidth } from "@/components/desktop-sidebar-layout";
 import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import {
+  SidebarAccountFooter,
+  SidebarDestinationRows,
+  useHasSidebarDestinationRows,
+} from "@/components/quick-access/sidebar-destinations";
+import {
   NewChatRow,
   PluginHeaderRows,
   ProjectsLink,
@@ -190,10 +195,14 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
     return () => subscription.remove();
   }, [closeSidebar, isCompactSidebarOpen]);
   const hasDivision = isDocked && !leading.resizable;
-  // The Quick Access Bar stands left of this sidebar and takes its width from the window.
+  // The Quick Access Bar stands left of this sidebar and takes its width from the window, unless
+  // this sidebar lists the bar's destinations itself.
   const viewportWidth = Math.max(
     0,
-    viewport.width - viewport.safeArea.left - viewport.safeArea.right - QUICK_ACCESS_BAR_WIDTH,
+    viewport.width -
+      viewport.safeArea.left -
+      viewport.safeArea.right -
+      (leading.mergesQuickAccess ? 0 : QUICK_ACCESS_BAR_WIDTH),
   );
 
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture(
@@ -532,6 +541,8 @@ function DesktopSidebarContent({
   const showsChromeRow = ownsTopLeft || Boolean(DEV_BUILD_LABEL);
   const showsDragStrip = !showsChromeRow && !inTopBand;
   const hasPluginRows = useHasPluginHeaderRows();
+  const mergesQuickAccess = useLeadingRegionLayout().mergesQuickAccess;
+  const hasDestinationRows = useHasSidebarDestinationRows();
   return (
     <>
       <View style={styles.sidebarDragArea}>
@@ -560,7 +571,12 @@ function DesktopSidebarContent({
         collapseControl={hasTopLeftWindowControls ? null : desktopCloseButton}
         onBeforeNavigate={closeSidebar}
       />
-      {hasPluginRows ? (
+      {mergesQuickAccess && hasDestinationRows ? (
+        <SidebarNavScroll>
+          <SidebarDestinationRows onBeforeNavigate={closeSidebar} />
+        </SidebarNavScroll>
+      ) : null}
+      {!mergesQuickAccess && hasPluginRows ? (
         <SidebarNavScroll>
           <PluginHeaderRows onBeforeNavigate={closeSidebar} />
         </SidebarNavScroll>
@@ -580,7 +596,7 @@ function DesktopSidebarContent({
       <SidebarCliUpdateNotice />
       <SidebarCalloutSlot />
 
-      <DesktopSidebarFooter onBeforeNavigate={closeSidebar} />
+      <DesktopSidebarFooter onBeforeNavigate={closeSidebar} mergesQuickAccess={mergesQuickAccess} />
     </>
   );
 }
@@ -595,7 +611,14 @@ const FOOTER_BUILTIN_ROWS: Record<BuiltinSidebarItemId<"footer">, typeof UsageSi
  * Archived is in the Projects header; Computers, Usage, Settings and Help live in the Quick Access
  * Bar and account menu.
  */
-export function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
+export function DesktopSidebarFooter({
+  onBeforeNavigate,
+  mergesQuickAccess = false,
+}: {
+  onBeforeNavigate: () => void;
+  /** The icon bar is not drawn, so the account, computers and Usage live here. */
+  mergesQuickAccess?: boolean;
+}) {
   const { arrangement } = useSidebarArrangement("wide");
   const footerItems = shownSidebarItems(arrangement.footer);
   const icons = footerItems.filter(
@@ -611,6 +634,11 @@ export function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: (
         <SidebarFooterRows visibleItems={rows} onBeforeNavigate={onBeforeNavigate} />
         {icons.length > 0 ? (
           <SidebarFooterIcons items={icons} onBeforeNavigate={onBeforeNavigate} />
+        ) : null}
+        {mergesQuickAccess ? (
+          <View style={styles.footerAccount}>
+            <SidebarAccountFooter onBeforeNavigate={onBeforeNavigate} />
+          </View>
         ) : null}
       </View>
     </UsageSidebarRoot>
@@ -861,6 +889,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[1.5],
     gap: 2,
   },
+  footerAccount: { paddingHorizontal: theme.spacing[2], paddingBottom: theme.spacing[2] },
   footerIcons: {
     flexDirection: "row",
     flexWrap: "wrap",

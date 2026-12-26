@@ -1,12 +1,12 @@
 // The new Bots layout (`DESIGN.md` §2): on a wide frame the Bot selector and the chat, with the
 // right pane (the shown Bot's panel) beside them only while it has something to show; on a medium
 // frame the selector and the chat; when the frame is too narrow for that (a phone, or a docked app
-// sidebar leaving too little room) the tabs Bots, Chats and Needs you, with a Bot's chat pushed over
+// sidebar leaving too little room) the tabs Bots and Chats, with a Bot's chat pushed over
 // them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
 // Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
 // composer and agent panel. Beside the selector, Home (`home.tsx`) takes the chat's place while no
 // Bot is open, and opens from the "Messages" heading; a notification's link opens Needs you there.
-// On a phone Home is the Bots tab and Needs you is its own tab. Without a right pane,
+// On a phone Home is the Bots tab and Needs you opens over it from Home. Without a right pane,
 // the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import Bell from "lucide-react-native/icons/bell";
@@ -360,7 +360,7 @@ function FrameBotPanel({
   );
 }
 
-/** The phone's tab bar: Bots, Chats and Needs you, with how many things wait on the person. */
+/** The phone's tab bar: Bots and Chats, the Bots tab badged with how many things wait on the person. */
 function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolean }) {
   const { t } = useBotsStrings();
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
@@ -368,7 +368,7 @@ function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolea
     <NativeTabs>
       {FRAME_TABS.map((tab) => {
         const label = t(tab.label);
-        const waits = tab.view === "notifications" && waiting > 0;
+        const waits = tab.view === "bots" && waiting > 0;
         return (
           <NativeTabs.Trigger
             key={tab.name}
@@ -398,17 +398,11 @@ function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolea
 /** A phone tab's own place. */
 function TabBody({
   tab,
-  params,
   children,
-  hostId,
-  loading,
 }: {
   tab: SharedView;
-  params?: Readonly<Record<string, string>>;
   /** The Bots tab: Home. */
   children: ReactNode;
-  hostId: string | null;
-  loading: boolean;
 }) {
   if (tab === "conversations") {
     return (
@@ -417,25 +411,12 @@ function TabBody({
       </Place>
     );
   }
-  if (tab === "notifications") {
-    return <NeedsYouScreen hostId={hostId} loading={loading} params={params} />;
-  }
   return children;
 }
 
-/** On a phone Needs you is its tab (true); beside the column it takes the chat's place. */
-function openNeedsYou(
-  requestId: string | null,
-  stack: readonly SharedLocation[],
-  size: FrameWidth,
-): boolean {
-  const params: Record<string, string> = requestId ? { requestId } : {};
-  if (size === "compact") {
-    sharedNavigation.reset({ view: "notifications", params });
-    return true;
-  }
+/** Needs you takes the Bots page's place, on a phone and beside the column alike. */
+function openNeedsYou(stack: readonly SharedLocation[]) {
   sharedNavigation.reset(stack.length > 1 ? stack[0] : { view: "bots", params: NO_PARAMS });
-  return false;
 }
 
 /** The floating and pinned pets, and the command center's pet actions, as before. */
@@ -703,8 +684,8 @@ function FrameBody({
       return;
     }
     if (route.kind === "needs-you") {
-      if (!openNeedsYou(route.requestId, stack, size))
-        setHome({ needsYou: true, requestId: route.requestId });
+      openNeedsYou(stack);
+      setHome({ needsYou: true, requestId: route.requestId });
       return;
     }
     sharedNavigation.reset(stack[0]);
@@ -731,7 +712,7 @@ function FrameBody({
     } else {
       setNotice(t("That is not part of Amble's Bots."));
     }
-  }, [closeCreating, newBot, nextChatKey, showChatRoute, size, stack, t]);
+  }, [closeCreating, newBot, nextChatKey, showChatRoute, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
@@ -781,9 +762,9 @@ function FrameBody({
   }, [leaveRoutines]);
   const closeHome = useCallback(() => setHome(null), []);
   const showNeedsYou = useCallback(() => {
-    if (!openNeedsYou(null, sharedNavigation.getState().stack, size))
-      setHome({ needsYou: true, requestId: null });
-  }, [size]);
+    openNeedsYou(sharedNavigation.getState().stack);
+    setHome({ needsYou: true, requestId: null });
+  }, []);
   const closeNeedsYou = useCallback(() => setHome({ needsYou: false, requestId: null }), []);
   // The Chats list takes the chat's place beside the column; any other place closes it again.
   const openChats = useCallback(() => {
@@ -1177,14 +1158,19 @@ function FrameBody({
         </View>
       );
     }
+    const needsYouOpen = tab === "bots" && home?.needsYou;
     return (
       <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         <WindowControlsStrip testID={PLACE_STRIP} />
         {noticeRow}
         <View style={styles.fill}>
-          <TabBody tab={tab} params={stack[0]?.params} hostId={hostId} loading={loading}>
-            <PhoneHome {...homePage} tools={column.tools} />
-          </TabBody>
+          {needsYouOpen ? (
+            <BotsHome {...homePage} needsYou={homeNeedsYou} closeNeedsYou={closeNeedsYou} />
+          ) : (
+            <TabBody tab={tab}>
+              <PhoneHome {...homePage} tools={column.tools} />
+            </TabBody>
+          )}
         </View>
         <FrameTabs hostId={hostId} loading={loading} />
       </View>

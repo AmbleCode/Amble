@@ -46,25 +46,27 @@ export function readBotLook(raw: unknown): BotLookReading {
   };
 }
 
-/** Two or three gradient stops, uppercase hex. */
-export type BallColors = readonly [string, string] | readonly [string, string, string];
+/** Two to four orb colours, uppercase hex. (The saved `ball:` prefix is an old name and stays.) */
+export type BallColors =
+  | readonly [string, string]
+  | readonly [string, string, string]
+  | readonly [string, string, string, string];
 
 export const BALL_CHOICE_PREFIX = "ball:";
 
-const BALL_CHOICE = /^ball:(#[0-9a-fA-F]{6}),(#[0-9a-fA-F]{6})(?:,(#[0-9a-fA-F]{6}))?$/;
+const BALL_CHOICE = /^ball:(#[0-9a-fA-F]{6})(?:,#[0-9a-fA-F]{6}){1,3}$/;
 
-/** Reads a `ball:#a,#b[, #c]` choice. Anything else is not a custom ball. */
+/** Reads a `ball:#a,#b[,#c[,#d]]` choice. Anything else is not a custom orb. */
 export function parseBallChoice(choice: string | undefined): BallColors | null {
   if (!choice?.startsWith(BALL_CHOICE_PREFIX)) return null;
-  const match = BALL_CHOICE.exec(choice);
-  if (!match) return null;
-  const stops = match[3]
-    ? ([match[1], match[2], match[3]] as const)
-    : ([match[1], match[2]] as const);
-  return stops.map((stop) => stop!.toUpperCase()) as unknown as BallColors;
+  if (!BALL_CHOICE.test(choice)) return null;
+  return choice
+    .slice(BALL_CHOICE_PREFIX.length)
+    .split(",")
+    .map((stop) => stop.toUpperCase()) as unknown as BallColors;
 }
 
-/** The saved `mascot` value for a custom ball. */
+/** The saved `mascot` value for a custom orb. */
 export function ballChoiceId(colors: BallColors): string {
   return `${BALL_CHOICE_PREFIX}${colors.map((color) => color.toUpperCase()).join(",")}`;
 }
@@ -158,7 +160,7 @@ function seededBall(seed: string): BotLookSource {
 }
 
 /**
- * The look for one Bot. A custom ball is always its colours; under the global Ball look
+ * The look for one Bot. A custom ball is always its colours; under the global Orb look
  * (`orb`) every Bot shows its ball (custom colours stay, a pet or missing choice seeds from the
  * Bot id); under `pet` a resolved pet draws its sheet, and everything else is a seeded ball.
  */
@@ -174,7 +176,7 @@ export function resolveBotLookSource(input: BotLookSourceInput): BotLookSource {
       custom: true,
     };
   }
-  // The global Ball look seeds from the Bot id, as the old global orb did.
+  // The global Orb look seeds from the Bot id, as the old global orb did.
   if (look === "orb") return seededBall(botId);
   if (pet) {
     return {

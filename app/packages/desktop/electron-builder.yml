@@ -217,6 +217,7 @@ mac:
     - Contents/Resources/native-screen-guard/amble-screen-guard
     - Contents/Resources/native-virtual-display/amble-virtual-display
     - Contents/Resources/native-desktop-audio/amble-audio
+    - Contents/Resources/native-privacy-curtain/amble-curtain
     # Bundled computer-use helper. Its accessibility/recording prompts are
     # attributed to this nested bundle, so it must be signed with the app.
     # @electron/osx-sign already walks Contents recursively and signs nested
@@ -264,6 +265,8 @@ mac:
         - amble-audio
     - from: dist/native-desktop-input
       to: native-desktop-input
+    - from: dist/native-privacy-curtain
+      to: native-privacy-curtain
     - from: dist/native-virtual-display
       to: native-virtual-display
     - from: dist/native-screen-guard

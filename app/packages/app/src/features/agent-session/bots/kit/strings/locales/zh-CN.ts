@@ -630,6 +630,8 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "目前有哪些受阻事项？",
   "Compare the main options and cite sources.": "比较主要方案并注明来源。",
   "What is the evidence for this claim?": "这个说法有什么依据？",
+  "Get to know me first": "先了解我",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Bot 会先问几个问题：它该帮你做什么、该怎么说话，以及你的姓名和时区。",
   "Change template": "更换模板",
   "Start from scratch": "从头开始",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

@@ -155,6 +155,11 @@ export const useBrowserStore = create<BrowserStoreState>()(
           ...normalizeBrowserIndexState(persistedState).browsersById,
           ...currentState.browsersById,
         },
+        // The saved preview sizes come back with their tabs; one chosen before they load wins.
+        previewSizesByKey: {
+          ...normalizeBrowserIndexState(persistedState).previewSizesByKey,
+          ...currentState.previewSizesByKey,
+        },
       }),
     },
   ),

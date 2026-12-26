@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -5,6 +6,7 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
+import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -63,11 +65,13 @@ import { publicLinkResources } from "./public-links";
 export const esLocalePorted = {
   botsComputerPane: botsComputerPaneResources["es"],
   computerUseBots: computerUseBotsResources["es"],
+  computerUseAmble: computerUseAmbleResources["es"],
   talkControl: talkControlResources["es"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["es"],
   desktopClipboardSync: desktopClipboardSyncResources["es"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["es"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["es"],
+  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["es"],
   botsApprovalCard: botsApprovalCardResources["es"],
   botsHandoffCard: botsHandoffCardResources["es"],
   botsHandoffRules: botsHandoffRulesResources["es"],
@@ -612,14 +616,14 @@ export const esLocalePorted = {
       },
       "shared-content": {
         title: "Share content with someone",
-        text: "Shared Content shares a live app, a published build or a finished Video Editor video with selected devices. Video is watch only; app and build access is App-only.",
+        text: "Share lends this chat, a live app, a published build or a finished Video Editor video to other people. A chat link is view only or can send messages; video is watch only; app and build access is App-only.",
         steps: [
-          "Open the workspace's Share app menu (or the ? menu on a compact screen) and choose Shared Content. Review what is available to share.",
+          "Press Share in the workspace header (or open the ⋯ menu on a compact screen and choose Share). Review who has access and what is available to share.",
           "Choose the app, build or video, then create an invitation or QR code for the person or device. Links are single use and expire in five minutes.",
           "Watch the paired devices list and revoke a device to remove its access. Remove or end sharing when you no longer want it.",
         ],
         recovery:
-          "If Shared Content is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
+          "If Share is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
       },
       "shared-chats": {
         title: "Share or join a chat",

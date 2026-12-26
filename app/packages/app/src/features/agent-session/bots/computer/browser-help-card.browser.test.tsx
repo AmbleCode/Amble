@@ -145,9 +145,10 @@ test("the browser help card keeps its reason and hand-back at wide and compact w
         .toBeVisible();
       await expect.element(page.getByRole("button", { name: "Take control" })).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Cancel request" })).toBeVisible();
+      // While the live view is embedded, its Take control / Cancel request replace Open browser.
       await expect
         .element(page.getByRole("button", { name: "Open browser", exact: true }))
-        .toBeVisible();
+        .not.toBeInTheDocument();
       if (shots) await page.screenshot({ path: `${shots}/browser-help-card-${name}.png` });
     }
     await page.viewport(1200, 800);

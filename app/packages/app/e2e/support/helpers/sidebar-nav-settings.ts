@@ -97,6 +97,18 @@ export async function seedSidebarFooterPreferences(
   );
 }
 
+/**
+ * Turns the footer's computer stats row off. It fills in from the host's readings after load and
+ * lifts the footer's top edge by its own height, which a layout-stability check on another
+ * footer item should not count.
+ */
+export async function hideSidebarComputerStats(page: Page): Promise<void> {
+  await page.addInitScript((key) => {
+    const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+    localStorage.setItem(key, JSON.stringify({ ...settings, sidebarComputerStats: false }));
+  }, APP_SETTINGS_KEY);
+}
+
 export async function openSidebarNavSettings(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "sidebar");

@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -5,6 +6,7 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
+import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -63,11 +65,13 @@ import { publicLinkResources } from "./public-links";
 export const ruLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ru"],
   computerUseBots: computerUseBotsResources["ru"],
+  computerUseAmble: computerUseAmbleResources["ru"],
   talkControl: talkControlResources["ru"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ru"],
   desktopClipboardSync: desktopClipboardSyncResources["ru"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ru"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["ru"],
+  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["ru"],
   botsApprovalCard: botsApprovalCardResources["ru"],
   botsHandoffCard: botsHandoffCardResources["ru"],
   botsHandoffRules: botsHandoffRulesResources["ru"],

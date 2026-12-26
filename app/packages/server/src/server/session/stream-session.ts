@@ -92,6 +92,10 @@ export class StreamSession {
     if (msg.type === "stream.engine.bitrate.response") {
       return this.handleStreamEngineBitrateResponse(msg);
     }
+    if (msg.type === "stream.engine.privacy-curtain.response") {
+      this.engine?.handlePrivacyCurtainResponse(msg);
+      return Promise.resolve();
+    }
     if (msg.type === "stream.engine.resize.response") {
       this.engine?.handleResizeResponse(msg);
       return Promise.resolve();

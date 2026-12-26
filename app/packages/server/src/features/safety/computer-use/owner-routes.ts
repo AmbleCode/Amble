@@ -2,7 +2,14 @@ import { Router, type Response } from "express";
 import { z } from "zod";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
 import { discoverInstalledApps } from "./app-discovery.js";
-import { MAX_ALLOWED_APPS, MAX_APP_NAME_LENGTH, normalizeComputerUseSettings } from "./settings.js";
+import {
+  AMBLE_CONTROL_MODES,
+  MAX_ALLOWED_APPS,
+  MAX_APP_NAME_LENGTH,
+  normalizeComputerUseSettings,
+  widensAmbleControl,
+  type ComputerUseSettings,
+} from "./settings.js";
 import type { ComputerUseService } from "./service.js";
 import type { BotComputerAccess, BotComputerChoice } from "./bot-access.js";
 import type { TalkMode, TalkService } from "./talk.js";
@@ -13,6 +20,14 @@ const SetComputerUseSchema = z
     appAllowlist: z
       .array(z.string().max(MAX_APP_NAME_LENGTH))
       .max(MAX_ALLOWED_APPS * 2)
+      .optional(),
+    ambleControl: z
+      .object({
+        enabled: z.boolean(),
+        mode: z.enum(AMBLE_CONTROL_MODES),
+        bots: z.boolean().optional(),
+      })
+      .strict()
       .optional(),
   })
   .strict();
@@ -38,11 +53,16 @@ export const COMPUTER_USE_BOT_SAVE_FAILED = "COMPUTER_USE_BOT_SAVE_FAILED";
 export const COMPUTER_USE_BOT_LIST_FAILED = "COMPUTER_USE_BOT_LIST_FAILED";
 export const COMPUTER_USE_REQUEST_INVALID = "COMPUTER_USE_REQUEST_INVALID";
 export const COMPUTER_USE_APP_LIST_FAILED = "COMPUTER_USE_APP_LIST_FAILED";
+/**
+ * A write that would give an agent more reach over Amble, refused while an agent is acting on
+ * Amble. The agent could otherwise click through Settings and widen its own access.
+ */
+export const COMPUTER_USE_AMBLE_CONTROL_ACTIVE = "COMPUTER_USE_AMBLE_CONTROL_ACTIVE";
 
 export interface ComputerUseRouteDependencies {
   service: ComputerUseService;
   /** Persists the host-owned settings. Called only from this local route. */
-  saveSettings: (settings: { enabled: boolean; appAllowlist: string[] }) => void;
+  saveSettings: (settings: ComputerUseSettings) => void;
   /** Installed applications for the browse picker. Defaults to scanning this computer. */
   listInstalledApps?: () => Promise<string[]>;
   /** The per-Bot switch for this Windows computer (ADR-0398). */
@@ -60,6 +80,13 @@ export interface ComputerUseRouteDependencies {
   remoteDesktop?: {
     enabled(): boolean;
     /** False when this computer's desktop engine cannot apply agent input. */
+    available(): boolean;
+    save(enabled: boolean): void;
+  };
+  /** Hide this computer's screen during a person's Remote Desktop session; off unless the owner turns it on. */
+  privacyCurtain?: {
+    enabled(): boolean;
+    /** False when this computer's desktop engine cannot cover the screen (not macOS, or no helper). */
     available(): boolean;
     save(enabled: boolean): void;
   };
@@ -108,12 +135,18 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(500).json({ code: COMPUTER_USE_BOT_LIST_FAILED });
     }
   });
+  const refuseWhileAmbleControlled = (res: Response): boolean => {
+    if (!dependencies.service.isAmbleUnderControl()) return false;
+    res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
+    return true;
+  };
   router.post("/bots", (req, res) => {
     const parsed = SetBotSchema.safeParse(req.body);
     if (!parsed.success || !dependencies.bots.supported) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
+    if (parsed.data.enabled && refuseWhileAmbleControlled(res)) return;
     void dependencies.bots
       .set(parsed.data.agentId, parsed.data.enabled)
       .then((botAgentIds) => {
@@ -186,8 +219,27 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
+    if (parsed.data.enabled && refuseWhileAmbleControlled(res)) return;
     dependencies.remoteDesktop?.save(parsed.data.enabled);
     sendRemoteDesktop(res);
+  });
+  const sendPrivacyCurtain = (res: Response) => {
+    const privacyCurtain = dependencies.privacyCurtain;
+    if (!privacyCurtain) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    res.json({ enabled: privacyCurtain.enabled(), available: privacyCurtain.available() });
+  };
+  router.get("/privacy-curtain", (_req, res) => sendPrivacyCurtain(res));
+  router.post("/privacy-curtain", (req, res) => {
+    const parsed = SetRemoteDesktopSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    dependencies.privacyCurtain?.save(parsed.data.enabled);
+    sendPrivacyCurtain(res);
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);
@@ -195,7 +247,22 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
-    const settings = normalizeComputerUseSettings(parsed.data);
+    const current = dependencies.service.status();
+    // An older client does not send the Amble switch; keep what the owner chose.
+    const settings = normalizeComputerUseSettings({
+      ...parsed.data,
+      // An older client does not send `bots`; keep what the owner chose.
+      ambleControl: parsed.data.ambleControl
+        ? { bots: current.ambleControl.bots, ...parsed.data.ambleControl }
+        : current.ambleControl,
+    });
+    const before = normalizeComputerUseSettings(current);
+    if (
+      widensAmbleControl(before, settings, (name) => dependencies.service.isAmbleAppName(name)) &&
+      refuseWhileAmbleControlled(res)
+    ) {
+      return;
+    }
     dependencies.saveSettings(settings);
     res.json(dependencies.service.status());
   });

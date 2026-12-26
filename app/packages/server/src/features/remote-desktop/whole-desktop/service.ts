@@ -30,6 +30,10 @@ import {
 } from "./clipboard-policy.js";
 import { DesktopInstructionsSchema } from "@getpaseo/protocol/whole-desktop";
 import type {
+  StreamDesktopPrivacyCurtainAction,
+  StreamDesktopPrivacyCurtainResult,
+} from "@getpaseo/protocol/whole-desktop";
+import type {
   StreamDenialCode,
   StreamHostCapabilities,
   StreamVideoPreference,
@@ -97,6 +101,13 @@ interface LiveSession {
   detach(): void;
 }
 
+function curtainDenied(
+  code: StreamDenialCode,
+  reason?: "unsupported" | "disabled" | "unavailable" | "unknown",
+): StreamDesktopPrivacyCurtainResult {
+  return { status: "denied", code, ...(reason ? { reason } : {}) };
+}
+
 function allowsNative(caller: DesktopCaller): boolean {
   return caller.nativeAllowed?.() !== false;
 }
@@ -155,6 +166,8 @@ function nativeHostState(
 
 /** How often the daemon renews a direct input confirmation, well inside its lifetime. */
 const DIRECT_INPUT_RENEW_MS = 250;
+/** The host lifts a cover this daemon stops renewing; renewal stays well inside that lease. */
+const PRIVACY_CURTAIN_RENEW_MS = 5_000;
 
 /**
  * Native desktop control and the saved-gateway slot belong to the Owner. The former single
@@ -164,6 +177,9 @@ export class WholeDesktopService {
   private readonly sessions = new Map<string, LiveSession>();
   /** Agent viewing sessions (ADR-0158). Attached by the host at start; absent means the feature is off. */
   agentDesktop: AgentRemoteDesktopService | null = null;
+  /** The one session whose person asked to hide this computer's screen, if any. */
+  private curtainHolder: string | null = null;
+  private curtainRenewal: ReturnType<typeof setInterval> | undefined;
   private virtualOpening = false;
   private virtualRemoving = false;
   private virtualLease: {
@@ -189,6 +205,13 @@ export class WholeDesktopService {
           extras?: NativeClipboardExtras,
         ): Promise<NativeClipboardResult>;
         getCapabilities?(): StreamHostCapabilities;
+        /** COMPAT(privacyCurtain): the engine can hide this computer's screen (macOS only). */
+        privacyCurtainAvailable?(): boolean;
+        privacyCurtain?(
+          action: StreamDesktopPrivacyCurtainAction,
+        ): Promise<StreamDesktopPrivacyCurtainResult>;
+        /** Best effort lift with no answer awaited; the engine's own lease backs it up. */
+        releasePrivacyCurtain?(): void;
         hasEngine?(): boolean;
         listDesktopScreens(): StreamDesktopScreen[];
         virtualDisplayCapability?():
@@ -230,6 +253,8 @@ export class WholeDesktopService {
       nativeIceServers?: () => Promise<StreamIceServer[]>;
       /** Host-local macOS consent, read again for every input event. */
       allowLockedDesktopControl?: () => boolean;
+      /** The person's Hide this computer's screen setting; absence or false means off. */
+      privacyCurtainEnabled?: () => boolean;
     },
   ) {}
 
@@ -363,6 +388,16 @@ export class WholeDesktopService {
     return this.ownerClipboardSupported(caller.kind) && caller.nativeClipboardAllowed?.() === true;
   }
 
+  /** Only an owner, only where the host can cover, and only while the setting allows it. */
+  private privacyCurtainOffered(kind: DesktopCaller["kind"]): boolean {
+    return (
+      kind === "owner" &&
+      this.dependencies.privacyCurtainEnabled?.() === true &&
+      this.dependencies.native?.privacyCurtainAvailable?.() === true &&
+      this.dependencies.native.privacyCurtain !== undefined
+    );
+  }
+
   private nativeCaptureCapabilities(): StreamHostCapabilities | undefined {
     return this.dependencies.native?.getCapabilities?.();
   }
@@ -397,6 +432,9 @@ export class WholeDesktopService {
       ...(this.nativeCaptureCapabilities()?.liveBitrateUpdate === true &&
       this.dependencies.native?.updateBitrate
         ? { liveBitrateUpdate: true as const }
+        : {}),
+      ...(clipboardAllowed && this.privacyCurtainOffered(kind)
+        ? { privacyCurtain: true as const }
         : {}),
       ...(clipboardAllowed && this.ownerClipboardSupported(kind)
         ? {
@@ -1044,6 +1082,151 @@ export class WholeDesktopService {
     return parsed.data;
   }
 
+  /**
+   * Person-only: no agent tool or agent path reaches this. The session must be an attached native
+   * session of an owner that holds desktop control, and every exit path lifts the cover.
+   */
+  async privacyCurtain(
+    source: object,
+    id: string,
+    action: StreamDesktopPrivacyCurtainAction,
+  ): Promise<StreamDesktopPrivacyCurtainResult> {
+    const session = this.sessions.get(id);
+    if (!session || !session.native || !session.attached || session.caller.source !== source)
+      return curtainDenied("STREAM_REVOKED");
+    const refused = this.curtainRefusal(session, action);
+    if (refused) return refused;
+    if (action === "status") return this.curtainStatus(session);
+    if (action === "release") return this.curtainRelease(id);
+    return this.curtainEngage(session);
+  }
+
+  /** Why this session may not use the cover right now, or null when it may. */
+  private curtainRefusal(
+    session: LiveSession,
+    action: StreamDesktopPrivacyCurtainAction,
+  ): StreamDesktopPrivacyCurtainResult | null {
+    if (session.caller.kind !== "owner") return curtainDenied("STREAM_ACCESS_DENIED");
+    const gate = this.nativeInputGate(session);
+    if (gate === "revoked") {
+      this.retire(session.id, "STREAM_REVOKED");
+      return curtainDenied("STREAM_REVOKED");
+    }
+    if (gate === "denied" || session.caller.inputPermitted?.() === false)
+      return curtainDenied("STREAM_INPUT_DENIED");
+    const native = this.dependencies.native;
+    if (!native?.privacyCurtain || native.privacyCurtainAvailable?.() !== true)
+      return curtainDenied("STREAM_UNAVAILABLE", "unsupported");
+    if (action !== "release" && this.dependencies.privacyCurtainEnabled?.() !== true)
+      return curtainDenied("STREAM_UNAVAILABLE", "disabled");
+    return null;
+  }
+
+  private async curtainStatus(session: LiveSession): Promise<StreamDesktopPrivacyCurtainResult> {
+    if (this.curtainHolder !== session.id) return { status: "applied", active: false };
+    const current = await this.askCurtain("status");
+    if (!this.curtainStillHeldBy(session)) return curtainDenied("STREAM_REVOKED");
+    if (current.status === "applied" && !current.active) this.forgetCurtain();
+    return { status: "applied", active: current.status !== "applied" || current.active };
+  }
+
+  private curtainRelease(id: string): StreamDesktopPrivacyCurtainResult {
+    // Another session's cover is not this session's to lift.
+    if (this.curtainHolder !== null && this.curtainHolder !== id)
+      return { status: "applied", active: true };
+    this.releaseCurtain();
+    return { status: "applied", active: false };
+  }
+
+  private async curtainEngage(session: LiveSession): Promise<StreamDesktopPrivacyCurtainResult> {
+    if (this.curtainHolder !== null && this.curtainHolder !== session.id)
+      return curtainDenied("STREAM_UNAVAILABLE", "unavailable");
+    const result = await this.askCurtain("engage");
+    if (!this.curtainStillHeldBy(session)) {
+      // Lost while the helper worked: never leave a cover for a session that is gone.
+      this.releaseCurtain();
+      return curtainDenied("STREAM_REVOKED");
+    }
+    if (result.status !== "applied" || !result.active) {
+      this.releaseCurtain();
+      return result.status === "denied"
+        ? result
+        : curtainDenied("STREAM_UNAVAILABLE", "unavailable");
+    }
+    this.holdCurtain(session.id);
+    return result;
+  }
+
+  private async askCurtain(
+    action: StreamDesktopPrivacyCurtainAction,
+  ): Promise<StreamDesktopPrivacyCurtainResult> {
+    try {
+      const native = this.dependencies.native;
+      if (!native?.privacyCurtain) return curtainDenied("STREAM_UNAVAILABLE", "unsupported");
+      return await native.privacyCurtain(action);
+    } catch {
+      return curtainDenied("STREAM_UNAVAILABLE", "unknown");
+    }
+  }
+
+  private nativeInputOpen(session: LiveSession): boolean {
+    return (
+      session.caller.allowed() &&
+      !session.caller.signal.aborted &&
+      this.nativeInputGate(session) === "allowed" &&
+      this.dependencies.privacyCurtainEnabled?.() === true
+    );
+  }
+
+  private curtainStillHeldBy(session: LiveSession): boolean {
+    return this.sessions.get(session.id) === session && this.nativeInputOpen(session);
+  }
+
+  private holdCurtain(id: string): void {
+    this.curtainHolder = id;
+    if (this.curtainRenewal) return;
+    this.curtainRenewal = setInterval(() => this.renewCurtain(), PRIVACY_CURTAIN_RENEW_MS);
+    this.curtainRenewal.unref?.();
+  }
+
+  /** The cover lasts only while its session, its authority and its setting all hold. */
+  private renewCurtain(): void {
+    const holder = this.curtainHolder === null ? undefined : this.sessions.get(this.curtainHolder);
+    if (!holder || !this.nativeInputOpen(holder)) {
+      this.releaseCurtain();
+      return;
+    }
+    void this.askCurtain("engage").then((result) => {
+      // Dismissed at the machine or lost by the helper: the host is visible again.
+      if (result.status === "applied" && !result.active) this.forgetCurtain();
+      return undefined;
+    });
+  }
+
+  private forgetCurtain(): void {
+    this.curtainHolder = null;
+    clearInterval(this.curtainRenewal);
+    this.curtainRenewal = undefined;
+  }
+
+  /** Lifts the cover now. Safe to call when none is up. */
+  private releaseCurtain(): void {
+    const held = this.curtainHolder !== null;
+    this.forgetCurtain();
+    if (held || this.dependencies.native?.privacyCurtainAvailable?.() === true)
+      this.dependencies.native?.releasePrivacyCurtain?.();
+  }
+
+  /** The setting turned off, or the engine lost the capability: the cover lifts at once. */
+  reconcilePrivacyCurtain(): void {
+    if (
+      this.curtainHolder !== null &&
+      (this.dependencies.privacyCurtainEnabled?.() !== true ||
+        this.dependencies.native?.privacyCurtainAvailable?.() !== true)
+    )
+      this.releaseCurtain();
+  }
+
   nativeInput(source: object, id: string, event: StreamInputEvent): boolean {
     const session = this.sessions.get(id);
     if (!session || !session.native || session.caller.source !== source || !session.attached)
@@ -1116,6 +1299,7 @@ export class WholeDesktopService {
     const session = this.sessions.get(id);
     if (!session) return;
     this.sessions.delete(id);
+    if (this.curtainHolder === id) this.releaseCurtain();
     clearInterval(session.timer);
     clearInterval(session.directInput);
     session.detach();
@@ -1130,6 +1314,7 @@ export class WholeDesktopService {
     for (const id of this.sessions.keys()) this.retire(id, "STREAM_REVOKED");
   }
   close() {
+    this.releaseCurtain();
     if (this.virtualLease) void this.removeVirtualLease(this.virtualLease.screenId);
     this.retireAll();
   }

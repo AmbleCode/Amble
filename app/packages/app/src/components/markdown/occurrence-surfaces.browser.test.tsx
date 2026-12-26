@@ -228,7 +228,7 @@ describe("scoped Markdown occurrence surfaces", () => {
     expect(tracker.fullTransfers).toEqual([
       {
         cwd: "/synthetic/repo",
-        path: "/synthetic/repo/docs/shots/preview-diagram.png",
+        path: "docs/shots/preview-diagram.png",
         revision: "rev-1",
       },
     ]);

@@ -10,7 +10,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
-import { ballChoiceId, ballSeedColors, ORB_PALETTES } from "../pets/look/bot-look";
+import { ballChoiceId, ballSeedColors, ORB_PALETTES, parseBallChoice } from "../pets/look/bot-look";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
 import { requestBotsOwnerApprovals, supportsBotsOwnerApprovals } from "../host-capabilities";
 import { BotPanel } from "./bot-panel";
@@ -517,7 +517,7 @@ describe("the Bot panel in the new layout", () => {
 describe("the look and pet chooser in the Bot panel", () => {
   const mascotOf = () => (store.data as DotsData).dots[0]?.mascot;
   for (const width of [1440, 390]) {
-    it(`R25 ${width}px: the picker defaults to a ball, saves a preset at once, and Default returns to the seeded ball`, async () => {
+    it(`R25 ${width}px: the picker defaults to an orb, saves a preset at once, and Default returns to the seeded orb`, async () => {
       await mount({}, width);
       await openPage("Profile");
       await expect.element(page.getByTestId("bot-icon-picker")).toBeVisible();
@@ -539,7 +539,7 @@ describe("the look and pet chooser in the Bot panel", () => {
     });
   }
 
-  it("R25b shows the colour editor and saves a two-stop custom ball", async () => {
+  it("R25b shows the colour editor and saves a custom orb with colours added and removed", async () => {
     await mount();
     await openPage("Profile");
     await page.getByTestId("bot-icon-picker-toggle").click();
@@ -548,8 +548,13 @@ describe("the look and pet chooser in the Bot panel", () => {
     await expect.element(page.getByTestId("bot-ball-colour-0-picker")).toBeVisible();
     await page.getByTestId("bot-look-swatch-1").click();
     await expect.element(page.getByTestId("bot-ball-colour-1-picker")).toBeVisible();
-    await page.getByTestId("bot-look-colour-count").click();
+    await page.getByTestId("bot-look-colour-remove").click();
     await expect.poll(mascotOf).toBe(ballChoiceId([seeded[0]!, seeded[1]!] as const));
+    await page.getByTestId("bot-look-colour-add").click();
+    await expect.poll(mascotOf).toBe(ballChoiceId(seeded));
+    await page.getByTestId("bot-look-colour-add").click();
+    await expect.poll(() => parseBallChoice(mascotOf())?.length).toBe(4);
+    await expect.element(page.getByTestId("bot-look-colour-add")).not.toBeInTheDocument();
   });
 
   it("R91 offers the pets gallery and the import from the same chooser, and a catalog pet is saved for this Bot", async () => {

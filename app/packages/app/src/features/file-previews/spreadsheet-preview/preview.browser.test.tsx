@@ -1,5 +1,6 @@
 import { act, createElement, type ElementType, type ReactNode } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { utils, write } from "xlsx";
@@ -19,17 +20,25 @@ import { unzipSync, zipSync, strToU8 } from "fflate";
 import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 
-const fixture = vi.hoisted(() => ({
-  filePanelAssociations: {},
-  readFile: vi.fn(),
-  subscribeFile: vi.fn(),
-  dark: false,
-  enlarged: false,
-  spreadsheetEditing: false,
-  confirm: vi.fn(),
-  writeFile: vi.fn(),
-  clipboard: vi.fn(),
-}));
+const fixture = vi.hoisted(() => {
+  const readFile = vi.fn();
+  return {
+    filePanelAssociations: {},
+    readFile,
+    // The source view reads through the revision-aware call; the same bytes answer it.
+    readFileConditional: async (cwd: string, path: string) => ({
+      status: "modified" as const,
+      ...(await readFile(cwd, path)),
+    }),
+    subscribeFile: vi.fn(),
+    dark: false,
+    enlarged: false,
+    spreadsheetEditing: false,
+    confirm: vi.fn(),
+    writeFile: vi.fn(),
+    clipboard: vi.fn(),
+  };
+});
 vi.mock("@/stores/session-store", async () => {
   const sessionState = () => ({
     sessions: {
@@ -740,7 +749,7 @@ test("inspects formulas, zooms the grid and downloads the original workbook on t
   await expect.element(page.getByTestId("spreadsheet-selection")).toHaveTextContent("=6.25*2");
   const before = cell.element().getBoundingClientRect().width;
   await page.getByRole("button", { name: "Zoom (100%)", exact: true }).click();
-  await page.getByRole("button", { name: "150%", exact: true }).click();
+  await page.getByRole("option", { name: "150%", exact: true }).click();
   await expect.poll(() => cell.element().getBoundingClientRect().width).toBeGreaterThan(before);
   let downloaded!: Promise<ArrayBuffer>;
   let filename = "";

@@ -152,16 +152,16 @@ import { mergeResources } from "./merge";
 // zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 // zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
-  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
-  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
-  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
-  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
-  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
-  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
-  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
-  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
-  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
+  ar: "80d22b92775757f377ce4001e7fb5aec75ac72de8309cd98a75d8b98d1129ba5",
+  en: "d21469670b2984d9e13df39244d20aa260b88817502acb3e8686cb2d7a4611b6",
+  es: "8f8b14e299302461ece4f080026b331f9fbdc475cb839fa4c5e129ecdb7972fe",
+  fr: "21f8dab855bfe43c21b3e595a56acdd9b5029a224fdaa789af497b3d410d5869",
+  ja: "8f02288628a93602baa8259fd5a97d4bb525026b3fa642a30df5a0bb2ac99d86",
+  ko: "e940c9e04dac525c58fc2685b2a04e64bd4f3126d8dee1cbfd3c139f168ab0e2",
+  "pt-BR": "3b663ca0c2599c503b2c3824f6feb91920dbb3034957945a4db5a7b9a6088d64",
+  ru: "a8fc643e4bde9139e047c4bf38f130c3740b0093547e7b6d55d62433b7a5e58d",
+  "zh-CN": "3afb43f1b2c78c6ffe39c40239c31540b6c02eb87aa568135ca263791c8a6032",
+  uk: "8cb748f7fbdc4e9803b046f625b35a8d4522114d36ccd509ee65f2bde8a10b31",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -211,6 +211,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "desktopCodec",
   // Remote desktop: wake, resume offers, viewer status, warnings and consent.
   "remoteDesktopSession",
+  "remoteDesktopViewer",
+  "remoteDesktopPrivacyCurtain",
   "shareIn",
   "documentTools",
   "botsHeadings",

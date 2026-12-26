@@ -18,7 +18,8 @@ import { workspaceRow } from "../support/helpers/workspace-archive-undo";
 
 const BAR_CONTROLS = [...BAR_UPPER_CONTROLS, ...BAR_LOWER_CONTROLS];
 
-test.use({ viewport: { width: 1440, height: 900 } });
+// The icon bar shows below 1100pt; from 1100pt the sidebar lists its destinations (combined-sidebar.spec.ts).
+test.use({ viewport: { width: 1000, height: 900 } });
 
 async function openSeededWorkspace(page: Page, title: string) {
   const seeded = await seedWorkspace({ repoPrefix: "demo-storefront-", title });

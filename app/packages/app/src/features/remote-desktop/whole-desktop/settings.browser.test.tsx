@@ -21,6 +21,8 @@ vi.mock("@/features/remote-desktop/agent-voice", () => ({
   AgentVoiceSettingRow: () => null,
   useViewerAgentContext: () => null,
 }));
+// The viewer switches have their own tests; they need the app's settings and query providers.
+vi.mock("./viewer-switches", () => ({ DesktopViewerSwitches: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -89,7 +91,7 @@ test("readiness covers permission, missing source, offline, and older host state
     await expect.element(page.getByText(message, { exact: false })).toBeVisible();
   }
   for (const [nativeHostState, message] of [
-    ["disconnected", "Screen sharing is disconnected"],
+    ["disconnected", "Screen sharing is off on this computer"],
     ["no-screens", "No screen is available to share"],
   ]) {
     fixture.client.getDesktopStatus.mockResolvedValueOnce({

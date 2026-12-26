@@ -152,6 +152,8 @@ test("generated sources, resources and Xcode project survive a write/parse round
       "WatchModels.swift",
       "WatchGlance.swift",
       "WatchTheme.swift",
+      "WatchMarkdown.swift",
+      "WatchMarkdownView.swift",
       "WatchIntents.swift",
       "WatchOpenIntent.swift",
       "WatchVoiceRecorder.swift",

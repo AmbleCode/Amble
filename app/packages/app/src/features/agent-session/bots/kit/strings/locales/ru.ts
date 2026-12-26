@@ -665,6 +665,8 @@ export const ru: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "Что сейчас заблокировано?",
   "Compare the main options and cite sources.": "Сравни основные варианты и укажи источники.",
   "What is the evidence for this claim?": "Какие есть доказательства этого утверждения?",
+  "Get to know me first": "Сначала познакомиться",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.": "Сначала бот задаст несколько вопросов: чем ему помогать, как разговаривать, а также ваше имя и часовой пояс.",
   "Change template": "Сменить шаблон",
   "Start from scratch": "Начать с нуля",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

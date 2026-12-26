@@ -439,6 +439,13 @@ describe("current -> previous release", () => {
     "bot.cost-history.request",
     // Sent only when the host advertises features.botProactivity (client botProactivity).
     "bot.proactivity.request",
+    // Sent only by a current client reviewing a plugin install; an older host answers
+    // `unknown_schema`.
+    "plugin.source.install.preview.request",
+    // COMPAT(privacyCurtain): sent only to a host that advertises features.privacyCurtain; the
+    // stream engine answers only the request a current host sends it.
+    "stream.desktop.privacy-curtain.request",
+    "stream.engine.privacy-curtain.response",
     // COMPAT(mcpServer): sent only when the host advertises features.mcpServer (the
     // approval requests also need features.mcpServerOAuth).
     "mcp_server.access.list.request",
@@ -544,6 +551,12 @@ describe("current -> previous release", () => {
     "bot.cost-history.response",
     // Answers only the request gated on features.botProactivity.
     "bot.proactivity.response",
+    // Answers only the new plugin install review request above.
+    "plugin.source.install.preview.response",
+    // COMPAT(privacyCurtain): answer, or ask of the stream engine, only for requests gated on
+    // features.privacyCurtain.
+    "stream.desktop.privacy-curtain.response",
+    "stream.engine.privacy-curtain.request",
     // COMPAT(mcpServer): answer or follow only the requests gated on features.mcpServer.
     "mcp_server.access.changed",
     "mcp_server.access.list.response",

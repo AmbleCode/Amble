@@ -12,6 +12,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import type { EditingTextInputHandle } from "@/components/ui/text-input/types";
 import { parseAllowlist, toggleAllowlistApp } from "./allowlist";
+import { AmbleControlSetting, type AmbleControlState } from "./amble-control";
 import { ComputerUseAppPicker } from "./app-picker";
 import { OwnerComputerUseBots } from "./bot-list";
 import { TalkControlSetting } from "./talk-control";
@@ -19,15 +20,22 @@ import { TalkControlSetting } from "./talk-control";
 export interface ComputerUseState {
   enabled: boolean;
   appAllowlist: string[];
+  /** Absent on a host older than the Amble switch, which behaves as off. */
+  ambleControl?: AmbleControlState;
   helperInstalled: boolean;
   supported: boolean;
   minimumMacosVersion?: string;
 }
 
-type OwnerRequest = (input?: {
+export interface ComputerUseChange {
   enabled: boolean;
   appAllowlist?: string[];
-}) => Promise<ComputerUseState>;
+  ambleControl?: AmbleControlState;
+}
+
+export type OwnerRequest = (input?: ComputerUseChange) => Promise<ComputerUseState>;
+
+export const AMBLE_CONTROL_OFF: AmbleControlState = { enabled: false, mode: "ask", bots: false };
 
 const AllowlistInput = withUnistyles(FormTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
@@ -74,22 +82,27 @@ function LocalSettings({
   const inputRef = useRef<EditingTextInputHandle>(null);
   const [pending, setPending] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [ambleFailed, setAmbleFailed] = useState(false);
   const generation = useRef(0);
   const inFlight = useRef(true);
 
   const apply = useCallback(
-    async (input?: { enabled: boolean; appAllowlist?: string[] }) => {
+    async (input?: ComputerUseChange) => {
       const current = ++generation.current;
       inFlight.current = true;
       setPending(true);
       setFailed(false);
+      setAmbleFailed(false);
       try {
         const next = await request(input);
         if (generation.current !== current) return;
         setState(next);
         if (input === undefined) setDraft(next.appAllowlist.join("\n"));
       } catch {
-        if (generation.current === current) setFailed(true);
+        if (generation.current === current) {
+          if (input?.ambleControl) reloadAfterAmbleRefusal(request, setState, setAmbleFailed);
+          else setFailed(true);
+        }
       } finally {
         if (generation.current === current) {
           inFlight.current = false;
@@ -128,6 +141,14 @@ function LocalSettings({
       });
     },
     [apply, state, t],
+  );
+
+  const changeAmble = useCallback(
+    (ambleControl: AmbleControlState) => {
+      if (!state || inFlight.current) return;
+      void apply({ enabled: state.enabled, appAllowlist: state.appAllowlist, ambleControl });
+    },
+    [apply, state],
   );
 
   const saveAllowlist = useCallback(() => {
@@ -191,6 +212,13 @@ function LocalSettings({
           onSave={saveAllowlist}
         />
       ) : null}
+      <AmbleControlRow
+        state={state}
+        unsupported={unsupported}
+        pending={pending}
+        failed={ambleFailed}
+        onChange={changeAmble}
+      />
       <OwnerComputerUseBots state={state} request={request} />
       <TalkControlSetting
         serverId={serverId}
@@ -208,6 +236,45 @@ function LocalSettings({
       ) : null}
     </View>
   );
+}
+
+function AmbleControlRow({
+  state,
+  unsupported,
+  pending,
+  failed,
+  onChange,
+}: {
+  state: ComputerUseState | null;
+  unsupported: boolean;
+  pending: boolean;
+  failed: boolean;
+  onChange: (next: AmbleControlState) => void;
+}) {
+  if (!state?.enabled || unsupported) return null;
+  return (
+    <AmbleControlSetting
+      value={state.ambleControl ?? AMBLE_CONTROL_OFF}
+      pending={pending}
+      failed={failed}
+      onChange={onChange}
+    />
+  );
+}
+
+/**
+ * A refused Amble change is not a failure of the main switch: say so on the Amble row and show
+ * what is saved, because the host refuses a widening while an agent is acting on Amble.
+ */
+function reloadAfterAmbleRefusal(
+  request: OwnerRequest,
+  setState: (state: ComputerUseState) => void,
+  setAmbleFailed: (failed: boolean) => void,
+) {
+  setAmbleFailed(true);
+  void request()
+    .then(setState)
+    .catch(() => undefined);
 }
 
 function localStatusText(

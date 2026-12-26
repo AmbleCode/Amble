@@ -6,6 +6,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsInfoTip } from "@/components/settings/headings/settings-info-tip";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -200,11 +201,21 @@ function HeaderRow({
   onRetry: () => Promise<void>;
 }): ReactNode {
   const { t } = useTranslation();
+  // The long explanation lives in the info tip so the row stays one short line.
+  const infoTip = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("toolApprovalRules.title")}
+        info={`${t("toolApprovalRules.hint")}\n\n${t("toolApprovalRules.examples")}`}
+        testID="approval-rules-info"
+      />
+    ),
+    [t],
+  );
   const hint = useMemo(
     () => (
       <View>
-        <Text style={styles.hintLine}>{t("toolApprovalRules.hint")}</Text>
-        <Text style={styles.hintLine}>{t("toolApprovalRules.examples")}</Text>
+        <Text style={styles.hintLine}>{t("toolApprovalRules.short")}</Text>
         {statusText ? (
           <Text
             testID="approval-rules-status"
@@ -219,7 +230,7 @@ function HeaderRow({
     [statusIsError, statusText, t],
   );
   return (
-    <SettingsRow label={t("toolApprovalRules.title")} hint={hint}>
+    <SettingsRow label={t("toolApprovalRules.title")} labelAccessory={infoTip} hint={hint}>
       {failed ? (
         <Button variant="outline" size="sm" onPress={() => void onRetry()} disabled={pending}>
           {t("toolApprovalRules.retry")}

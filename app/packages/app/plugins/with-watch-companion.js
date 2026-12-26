@@ -11,6 +11,8 @@ const sources = [
   "WatchModels.swift",
   "WatchGlance.swift",
   "WatchTheme.swift",
+  "WatchMarkdown.swift",
+  "WatchMarkdownView.swift",
   "WatchIntents.swift",
   "WatchOpenIntent.swift",
   "WatchVoiceRecorder.swift",

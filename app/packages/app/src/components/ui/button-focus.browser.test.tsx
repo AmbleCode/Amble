@@ -91,7 +91,9 @@ for (const mode of ["light", "dark"] as const) {
   test(`icon action retains the global ${mode} keyboard outline`, async () => {
     fixture.mode = mode;
     const stylesheet = document.createElement("style");
-    stylesheet.textContent = html.match(/\*:focus-visible\s*\{[^}]+\}/)?.[0] ?? "";
+    stylesheet.textContent = html.match(/:where\(\s*a\[href\][^{}]*\):focus-visible\s*\{[^}]+\}/)?.[0] ?? "";
+    // An empty match would leave the browser's own 1px default ring and hide a real regression.
+    expect(stylesheet.textContent).toContain("outline: 2px solid");
     document.head.append(stylesheet);
     const palette = mode === "light" ? lightTheme : darkTheme;
     document.documentElement.style.setProperty("--colors-ring", palette.colors.ring);

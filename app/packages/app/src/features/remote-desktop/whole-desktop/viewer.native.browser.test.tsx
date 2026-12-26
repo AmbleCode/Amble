@@ -137,6 +137,23 @@ const fixture = vi.hoisted(() => ({
   updateBitrate: vi.fn(),
   reportCallback: undefined as (() => void | Promise<void>) | undefined,
   reportInLayout: false,
+  listApps: vi.fn(),
+  launchApp: vi.fn(),
+  device: {
+    remoteDesktopAppRow: null as boolean | null,
+    remoteDesktopOneSurfaceKeyboard: false,
+    remoteDesktopPointerAcceleration: false,
+  },
+}));
+// The switches' own storage is covered by their tests; here the viewer reads them as given.
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({
+    settings: fixture.device,
+    isLoading: false,
+    error: null,
+    updateSettings: async () => undefined,
+  }),
 }));
 vi.mock("@/hooks/pointer-capabilities", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/pointer-capabilities")>()),
@@ -216,6 +233,8 @@ const client = {
   writeDesktopClipboard: fixture.remoteClipboardWrite,
   updateDesktopBitrate: fixture.updateBitrate,
   getDesktopStatus: fixture.status,
+  listStreamApps: fixture.listApps,
+  launchStreamApp: fixture.launchApp,
   openDesktopSession: fixture.open,
   stopDesktopSession: fixture.stop,
   connectDesktopSession: fixture.attach,
@@ -267,6 +286,13 @@ beforeEach(() => {
   );
   fixture.reportCallback = undefined;
   fixture.reportInLayout = false;
+  fixture.device = {
+    remoteDesktopAppRow: null,
+    remoteDesktopOneSurfaceKeyboard: false,
+    remoteDesktopPointerAcceleration: false,
+  };
+  fixture.listApps.mockResolvedValue({ sources: [] });
+  fixture.launchApp.mockResolvedValue({ result: { status: "started" } });
   fixture.localClipboardRead.mockResolvedValue("device clipboard draft");
   fixture.localClipboardWrite.mockResolvedValue(true);
   fixture.remoteClipboardRead.mockResolvedValue({
@@ -785,10 +811,10 @@ async function openControlWithText() {
 }
 
 test.each([
-  ["disconnected", "not-configured", "capture is reconnecting"],
+  ["disconnected", "not-configured", "Screen sharing is off on this computer"],
   ["no-screens", "not-configured", "No desktop screen is available"],
   [undefined, "platform-unsupported", "operating system cannot serve"],
-  [undefined, "not-configured", "Open Amble on this computer"],
+  [undefined, "not-configured", "Amble can't reach this computer's screen"],
   ["disconnected", "access-denied", "does not have access"],
 ])(
   "phone explains %s/%s without opening capture and can reconnect",
@@ -2998,6 +3024,140 @@ describe("docked key bar", () => {
       fixture.input.mockClear();
       await tap("Paste on the computer");
       expect(keyEvents()).toEqual(["Meta:down", "v:down", "v:up", "Meta:up"]);
+    } finally {
+      await leave();
+    }
+  });
+});
+
+describe("phone viewer switches", () => {
+  const apps = [
+    { sourceId: "notes", kind: "window", title: "Notes", launchAvailable: true },
+    { sourceId: "mail", kind: "window", title: "Mail", launchAvailable: true },
+    { sourceId: "sheet", kind: "window", title: "Sheets", launchAvailable: false },
+  ];
+  async function open(width = 390) {
+    fixture.pointer = { finePointer: false, touchScreen: true };
+    useKeyBarPreference.setState({ hiddenByHost: {} });
+    await page.viewport(width, 844);
+    const { i18n } = await import("@/i18n/i18next");
+    await i18n.changeLanguage("en");
+    await openControlWithText();
+    await act(async () => fixture.props?.onLoadEnd?.());
+  }
+  async function leave() {
+    await act(async () => root.unmount());
+    container.remove();
+    await page.viewport(1280, 844);
+  }
+  const labelled = (name: string) => page.getByRole("button", { name, exact: true });
+  const keyEvents = () =>
+    fixture.input.mock.calls
+      .filter(([id]) => id === "text-session")
+      .map(([, event]) => `${event.key}:${event.down ? "down" : "up"}`);
+
+  test("the app row shows nothing without Quick Access apps", async () => {
+    await open();
+    try {
+      await vi.waitFor(() => expect(fixture.listApps).toHaveBeenCalled());
+      expect(page.getByTestId("desktop-app-row").query()).toBeNull();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("the app row is on by default with apps, in saved order, and one tap switches", async () => {
+    fixture.listApps.mockResolvedValue({ sources: apps });
+    await open();
+    try {
+      await expect.element(page.getByTestId("desktop-app-row")).toBeVisible();
+      const items = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-testid^='desktop-app-row-']"),
+      )
+        .filter((node) => node.getAttribute("data-testid") !== "desktop-app-row")
+        .map((node) => node.getAttribute("data-testid"));
+      expect(items).toEqual([
+        "desktop-app-row-notes",
+        "desktop-app-row-mail",
+        "desktop-app-row-sheet",
+      ]);
+      await expect.element(labelled("Sheets can't be started from here")).toBeVisible();
+      await act(async () => (labelled("Switch to Mail").element() as HTMLElement).click());
+      expect(fixture.launchApp).toHaveBeenCalledTimes(1);
+      expect(fixture.launchApp).toHaveBeenCalledWith("mail");
+      // A switch is a launch request only: no new input, session or pointer traffic.
+      expect(fixture.input).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("turning the app row off removes it and asks the computer for nothing", async () => {
+    fixture.device.remoteDesktopAppRow = false;
+    fixture.listApps.mockResolvedValue({ sources: apps });
+    await open();
+    try {
+      await vi.waitFor(() => expect(fixture.status).toHaveBeenCalled());
+      expect(page.getByTestId("desktop-app-row").query()).toBeNull();
+      expect(fixture.listApps).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("the one-surface keyboard is off by default: today's key bar and trackpad stay as they were", async () => {
+    await open();
+    try {
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(page.getByTestId("desktop-one-surface").query()).toBeNull();
+      // The page keeps the saved pointer mode; nothing here switches it to the trackpad.
+      expect(fixture.injected.some((script) => script.includes('PointerMode("trackpad"'))).toBe(
+        false,
+      );
+      expect(fixture.injected.some((script) => script.includes('PointerMode("direct"'))).toBe(true);
+      await press("Desktop options");
+      await press("Use touchscreen as a virtual trackpad");
+      await expect.element(page.getByTestId("desktop-trackpad-surface")).toBeVisible();
+      expect(fixture.injected.at(-1)).toMatch(/ambleSetDesktopPointerMode\("trackpad", \d+\)/);
+    } finally {
+      await leave();
+    }
+  });
+
+  test("with the one-surface keyboard on, one surface replaces the pad and key bar and the page points as a trackpad", async () => {
+    fixture.device.remoteDesktopOneSurfaceKeyboard = true;
+    await open();
+    try {
+      await expect.element(page.getByTestId("desktop-one-surface")).toBeVisible();
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      expect(page.getByTestId("desktop-trackpad").query()).toBeNull();
+      const switchedToTrackpad = (script: string) =>
+        /ambleSetDesktopPointerMode\("trackpad", \d+\)/.test(script);
+      await vi.waitFor(() => expect(fixture.injected.some(switchedToTrackpad)).toBe(true));
+      for (const id of [
+        "surface-key-q",
+        "surface-key-space",
+        "surface-key-shift",
+        "surface-key-tools",
+      ])
+        await expect.element(page.getByTestId(id)).toBeVisible();
+      const surface = page.getByTestId("desktop-one-surface").element().getBoundingClientRect();
+      expect(surface.left).toBeGreaterThanOrEqual(0);
+      expect(surface.right).toBeLessThanOrEqual(390);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+      // Typing never touches the pointer.
+      expect(keyEvents()).toEqual([]);
+    } finally {
+      await leave();
+    }
+  });
+
+  test("acceleration alone changes nothing visible", async () => {
+    fixture.device.remoteDesktopPointerAcceleration = true;
+    await open();
+    try {
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(page.getByTestId("desktop-one-surface").query()).toBeNull();
     } finally {
       await leave();
     }

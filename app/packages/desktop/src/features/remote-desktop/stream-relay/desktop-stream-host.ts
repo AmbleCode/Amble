@@ -22,6 +22,8 @@ import { createElectronCaptureWindowFactory } from "./electron-capture-window.js
 import { createWindowsInputSink, windowsPointerModes } from "./input-windows.js";
 import { createWindowsWindowSizeController } from "./window-size-windows.js";
 import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
+import { createMacPrivacyCurtain } from "./privacy-curtain-macos.js";
+import type { PrivacyCurtain } from "./privacy-curtain.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
@@ -71,6 +73,11 @@ export interface DesktopStreamHostOptions {
   platform?: NodeJS.Platform;
   /** Main composition withholds unqualified OS input in the Store edition. */
   nativeInputAllowed?: boolean;
+  /**
+   * Hide this computer's screen during a session. Only macOS ships a helper; any other host, or
+   * one without the helper, has none and does not advertise the capability.
+   */
+  privacyCurtain?: PrivacyCurtain | null;
 }
 
 export interface DesktopStreamHost {
@@ -124,6 +131,7 @@ function hostCapabilities(
   options: DesktopStreamHostOptions,
   platform: NodeJS.Platform,
   nativeInputAllowed: boolean,
+  curtainAvailable: boolean,
 ): StreamHostCapabilities {
   const capabilities: StreamHostCapabilities = {
     ...(options.capabilities ?? {
@@ -146,6 +154,8 @@ function hostCapabilities(
     delete capabilities.textInput;
   }
   capabilities.appDocumentLaunch = true;
+  if (curtainAvailable) capabilities.privacyCurtain = true;
+  else delete capabilities.privacyCurtain;
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
   // Linux advertises it only when a portal screen pipeline exists; each source still has to prove
   // support, so a host with no consented portal screen never offers a live change.
@@ -170,10 +180,27 @@ function applyPointerModes(
   else delete capabilities.pointerModes;
 }
 
+/** Person-only, macOS only, and never where unqualified OS input is withheld. */
+function resolvePrivacyCurtain(
+  options: DesktopStreamHostOptions,
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+): { available: boolean; host: PrivacyCurtain | undefined; close(): void } {
+  let host: PrivacyCurtain | null = null;
+  if (options.privacyCurtain !== undefined) host = options.privacyCurtain;
+  else if (platform === "darwin" && nativeInputAllowed) host = createMacPrivacyCurtain();
+  return {
+    available: host !== null,
+    host: host ?? undefined,
+    close: () => host?.close(),
+  };
+}
+
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
   const platform = options.platform ?? process.platform;
   const nativeInputAllowed = options.nativeInputAllowed !== false;
-  const capabilities = hostCapabilities(options, platform, nativeInputAllowed);
+  const curtain = resolvePrivacyCurtain(options, platform, nativeInputAllowed);
+  const capabilities = hostCapabilities(options, platform, nativeInputAllowed, curtain.available);
   const iceServers = options.iceServers ?? [];
   let bridge: StreamEngineBridge | null = null;
   let sink: EngineCommandSinkAdapter | null = null;
@@ -314,7 +341,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       if (mapped) bridge?.reportSignal(mapped.sessionId, mapped.signal);
     },
   });
-  sink = new EngineCommandSinkAdapter(engine);
+  sink = new EngineCommandSinkAdapter(engine, curtain.host);
   bridge = options.session
     ? new StreamEngineBridge(
         options.session,
@@ -341,6 +368,8 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     engine,
     bridge,
     close: async () => {
+      // The screen is visible again before anything else is torn down.
+      curtain.close();
       bridge?.stop();
       elevated?.close();
       closeGamepad(gamepad);
