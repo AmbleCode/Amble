@@ -29,6 +29,16 @@ describe("requests held while an agent drives this computer", () => {
     "daemon.auth.password.set.request",
     "approval.preapproved.request",
     "terminal_input",
+    "approval.rules.request",
+    "dangerous.commands.set_policy.request",
+    "mcp_server.approval_codes.create.request",
+    "plugin.addon.install.request",
+    "plugin.directory.install.request",
+    "plugin.enable.request",
+    "plugin.source.install.request",
+    "plugin.trust.request",
+    "remote.models.lending.set.request",
+    "team.member_access.request",
   ])("holds %s", (type) => {
     expect(ambleUiLockWindow({ type })).toBe(AMBLE_SETTINGS_LOCK_MS);
   });
