@@ -188,11 +188,7 @@ function ComputerBotsSettings({
       ) : null}
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}
-      {admin ? null : (
-        <>
-          <SignInsSection key={serverId} serverId={serverId} />
-        </>
-      )}
+      {admin ? null : <SignInsSection key={serverId} serverId={serverId} />}
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
       {opened ? (
         <BotOverridesSheet
