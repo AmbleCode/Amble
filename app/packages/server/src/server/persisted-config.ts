@@ -28,6 +28,7 @@ import {
   ensurePrivateFile,
   ensurePrivateFileAsync,
   writePrivateFileAtomic,
+  keepExistingFilePrivate,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
 import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
@@ -914,7 +915,10 @@ export function loadPersistedConfig(
       const defaults = initialization?.desktopManaged
         ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
         : fresh;
-      writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
+      // Saved provider keys live in this file.
+      writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n", {
+        keepPrivate: true,
+      });
       log?.info(`Initialized config file at ${configPath}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -925,6 +929,7 @@ export function loadPersistedConfig(
   let raw: string;
   try {
     ensurePrivateFile(configPath);
+    keepExistingFilePrivate(configPath);
     raw = readFileSync(configPath, "utf-8");
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -949,6 +954,7 @@ export async function loadPersistedConfigAsync(
   await ensurePrivateFileAsync(configPath);
   try {
     raw = await readFile(configPath, "utf-8");
+    keepExistingFilePrivate(configPath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
       throw new Error(
@@ -958,7 +964,7 @@ export async function loadPersistedConfigAsync(
     }
     try {
       raw = JSON.stringify(newHomeConfig(), null, 2) + "\n";
-      await writePrivateFileAtomic(configPath, raw);
+      await writePrivateFileAtomic(configPath, raw, { keepPrivate: true });
       log?.info(`Initialized config file at ${configPath}`);
     } catch (initializationError) {
       throw new Error(
@@ -1093,7 +1099,7 @@ export function savePersistedConfig(
   const data = serializePersistedConfig(config);
 
   try {
-    writePrivateFileAtomicSync(configPath, data);
+    writePrivateFileAtomicSync(configPath, data, { keepPrivate: true });
     log?.info(`Saved to ${configPath}`);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -1126,7 +1132,7 @@ export async function savePersistedConfigAsync(
   const configPath = getConfigPath(paseoHome);
   const data = serializePersistedConfig(config);
   try {
-    await writePrivateFileAtomic(configPath, data);
+    await writePrivateFileAtomic(configPath, data, { keepPrivate: true });
     getLogger(logger)?.info(`Saved to ${configPath}`);
   } catch (error) {
     throw new Error(

@@ -5,6 +5,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import {
   OwnerOnlyAclError,
   createPrivateFileAtomicSync,
+  keepExistingFilePrivate,
+  keepPrivateToOwner,
   restrictFileToCurrentUserWindows,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
@@ -83,13 +85,23 @@ const fakeWindows = (calls: string[][], failIcacls = false) => {
 test("Windows credential writes drop the inherited ACL and grant only the current user's SID", () => {
   const { file } = fixture();
   const calls: string[][] = [];
+  const contents: string[] = [];
   fakeWindows(calls);
+  const record = hooks.exec!;
+  hooks.exec = (command, args) => {
+    if (isTool(command, "icacls")) contents.push(readFileSync(args[0]!, "utf8"));
+    return record(command, args);
+  };
   writePrivateFileAtomicSync(file, "secret", { ownerOnlyAcl: true });
   expect(readFileSync(file, "utf8")).toBe("secret");
-  const icacls = calls.find((call) => isTool(call[0], "icacls"));
-  expect(icacls?.slice(2)).toEqual(["/inheritance:r", "/grant:r", `*${SID}:(F)`]);
-  // The ACL is applied to the temporary file, before it is published under the final name.
-  expect(icacls?.[1]).not.toBe(file);
+  const icacls = calls.filter((call) => isTool(call[0], "icacls"));
+  expect(icacls.map((call) => call.slice(2))).toEqual([
+    ["/reset"],
+    ["/inheritance:r", "/grant:r", `*${SID}:(F)`],
+  ]);
+  // Access is set on the temporary file while it is empty, before it takes the final name.
+  expect(contents).toEqual(["", ""]);
+  expect(icacls.every((call) => call[1] !== file)).toBe(true);
   expect(readdirSync(path.dirname(file))).toEqual([path.basename(file)]);
 });
 
@@ -144,6 +156,93 @@ test.runIf(process.platform === "win32")(
     const listing = execFileSync(icacls, [file], { encoding: "utf8" });
     const entries = listing.split(/\r?\n/).filter((line) => /:\(/.test(line));
     expect(entries).toHaveLength(1);
+    expect(listing).not.toMatch(/\(I\)/);
+  },
+);
+
+test.runIf(process.platform === "win32")(
+  "on real Windows only the current user is left on a new file and on a replaced one",
+  () => {
+    const { file } = fixture();
+    const icacls = path.win32.join(
+      process.env.SystemRoot ?? "C:\\Windows",
+      "System32",
+      "icacls.exe",
+    );
+    const entries = () =>
+      execFileSync(icacls, [file], { encoding: "utf8" })
+        .split(/\r?\n/)
+        .filter((line) => /:\(/.test(line));
+
+    writePrivateFileAtomicSync(file, "first", { keepPrivate: true });
+    expect(entries()).toHaveLength(1);
+
+    execFileSync(icacls, [file, "/grant", "*S-1-1-0:(R)"], { stdio: "ignore" });
+    expect(entries()).toHaveLength(2);
+    writePrivateFileAtomicSync(file, "second", { keepPrivate: true });
+    expect(entries()).toHaveLength(1);
+    expect(readFileSync(file, "utf8")).toBe("second");
+  },
+);
+
+test("a key is still written, and an existing one left as it was, when access cannot be set", () => {
+  const { file, home } = fixture();
+  fakeWindows([], true);
+  writePrivateFileAtomicSync(file, "key", { keepPrivate: true });
+  expect(readFileSync(file, "utf8")).toBe("key");
+  expect(keepPrivateToOwner(file)).toBe(false);
+  expect(readFileSync(file, "utf8")).toBe("key");
+  expect(readdirSync(home)).toEqual([path.basename(file)]);
+});
+
+test("an existing file is tried once per run when access cannot be set, and every write still tries", () => {
+  const { file } = fixture();
+  writeFileSync(file, "key");
+  const calls: string[][] = [];
+  fakeWindows(calls, true);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const attempts = () => calls.filter((call) => isTool(call[0], "icacls")).length;
+
+  keepExistingFilePrivate(file);
+  keepExistingFilePrivate(file);
+  expect(attempts()).toBe(1);
+  expect(warn).toHaveBeenCalledTimes(1);
+
+  writePrivateFileAtomicSync(file, "next", { keepPrivate: true });
+  writePrivateFileAtomicSync(file, "last", { keepPrivate: true });
+  expect(attempts()).toBe(3);
+  expect(warn).toHaveBeenCalledTimes(3);
+  expect(readFileSync(file, "utf8")).toBe("last");
+});
+
+test("a host running as a Windows service account leaves access alone", () => {
+  const { file } = fixture();
+  const calls: string[][] = [];
+  vi.spyOn(process, "platform", "get").mockReturnValue("win32");
+  hooks.exec = (command, args) => {
+    calls.push([command, ...args]);
+    return `"NT AUTHORITY\\SYSTEM","S-1-5-18"\r\n`;
+  };
+  writePrivateFileAtomicSync(file, "key", { keepPrivate: true });
+  expect(calls.some((call) => isTool(call[0], "icacls"))).toBe(false);
+});
+
+test.runIf(process.platform === "win32")(
+  "on real Windows an existing file becomes private to the current user, contents unchanged",
+  () => {
+    const { file } = fixture();
+    writeFileSync(file, "throwaway");
+    const icacls = path.win32.join(
+      process.env.SystemRoot ?? "C:\\Windows",
+      "System32",
+      "icacls.exe",
+    );
+    // An entry set on the file itself, here for Everyone, goes too.
+    execFileSync(icacls, [file, "/grant", "*S-1-1-0:(R)"], { stdio: "ignore" });
+    keepExistingFilePrivate(file);
+    expect(readFileSync(file, "utf8")).toBe("throwaway");
+    const listing = execFileSync(icacls, [file], { encoding: "utf8" });
+    expect(listing.split(/\r?\n/).filter((line) => /:\(/.test(line))).toHaveLength(1);
     expect(listing).not.toMatch(/\(I\)/);
   },
 );
