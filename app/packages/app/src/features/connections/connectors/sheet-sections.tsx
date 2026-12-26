@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { Theme } from "@/styles/theme";
 import { SignInCard, useContinueWithLabel, type SignInCardAction } from "./sign-in-card";
-import { openExternalUrl } from "@/utils/open-external-url";
 import {
   connectorHost,
   connectorPermissionKinds,
@@ -185,7 +184,9 @@ export function ConnectorSignInCard({
   onPrimary,
   onDisconnect,
   disabled,
+  corner,
 }: {
+  corner?: ReactNode;
   definition: ConnectorDefinition;
   stage: ConnectorStage;
   primary: ConnectorPrimaryKind;
@@ -235,6 +236,7 @@ export function ConnectorSignInCard({
             : null
       }
       destructive={connected}
+      corner={corner}
     />
   );
 }
@@ -262,7 +264,7 @@ export function ConnectorPermissions({ definition }: { definition: ConnectorDefi
 
 /**
  * Developer detail behind one toggle: the server host, the access the vendor is asked for at
- * sign-in, the vendor guide and the account link. Closed until asked for.
+ * sign-in and the account link. Closed until asked for.
  */
 export function ConnectorDetails({
   definition,
@@ -275,7 +277,6 @@ export function ConnectorDetails({
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);
   const accessibilityState = useMemo(() => ({ expanded: open }), [open]);
-  const openGuide = useCallback(() => void openExternalUrl(definition.docsUrl), [definition]);
   const scopes = useMemo(() => definition.scopes.map(connectorScopeLabel), [definition.scopes]);
   return (
     <View style={styles.block}>
@@ -306,16 +307,13 @@ export function ConnectorDetails({
               ))}
             </View>
           ) : null}
-          <View style={styles.linkRow}>
-            <Button size="sm" variant="ghost" onPress={openGuide}>
-              {tx(t, "docs")}
-            </Button>
-            {onOpenAccount ? (
+          {onOpenAccount ? (
+            <View style={styles.linkRow}>
               <Button size="sm" variant="ghost" onPress={onOpenAccount}>
                 {tx(t, "openAccount")}
               </Button>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </View>
       ) : null}
     </View>

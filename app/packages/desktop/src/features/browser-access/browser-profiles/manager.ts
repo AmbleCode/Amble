@@ -444,6 +444,42 @@ export class BrowserProfilesManager {
     }, authorize);
   }
 
+  private async clearSession(partition: string, assertCurrent: () => void): Promise<void> {
+    const session = this.deps.fromPartition(partition);
+    assertCurrent();
+    await session.clearStorageData();
+    assertCurrent();
+    await session.clearCache();
+    assertCurrent();
+    await session.clearAuthCache();
+  }
+
+  /** Signs a named profile out of every site and keeps the profile. Default has its own control. */
+  clearData(id: string, authorize: () => void = () => {}): Promise<void> {
+    return this.serial(async (assertCurrent) => {
+      const profile = this.getProfile(id);
+      if (id === "default")
+        return profileError(
+          "BROWSER_PROFILE_DEFAULT",
+          "Use Clear under Browser data for the Default profile.",
+        );
+      this.requireInactive(profile);
+      this.blocked.add(id);
+      try {
+        await this.clearSession(profile.partition, assertCurrent);
+        for (const [token, value] of this.reviews)
+          if (value.review.profileId === id) this.reviews.delete(token);
+      } catch {
+        return profileError(
+          "BROWSER_PROFILE_CLEAR_FAILED",
+          "Clearing did not finish. Some site data may remain; try again.",
+        );
+      } finally {
+        this.blocked.delete(id);
+      }
+    }, authorize);
+  }
+
   delete(id: string, authorize: () => void = () => {}): Promise<void> {
     return this.serial(async (assertCurrent) => {
       const profile = this.getProfile(id);
@@ -455,13 +491,7 @@ export class BrowserProfilesManager {
       this.requireInactive(profile);
       this.blocked.add(id);
       try {
-        const session = this.deps.fromPartition(profile.partition);
-        assertCurrent();
-        await session.clearStorageData();
-        assertCurrent();
-        await session.clearCache();
-        assertCurrent();
-        await session.clearAuthCache();
+        await this.clearSession(profile.partition, assertCurrent);
         const next = new Map(this.profiles);
         next.delete(id);
         await this.save(next, assertCurrent);

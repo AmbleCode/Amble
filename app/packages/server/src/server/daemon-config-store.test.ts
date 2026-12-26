@@ -60,7 +60,7 @@ function reloadableConfig(
       maxProcessConcurrency: git.maxProcessConcurrency ?? 8,
     },
     app: { baseUrl: "https://app.lyrestudio.net" },
-    pluginsEnabled: persisted.pluginsEnabled ?? false,
+    pluginsEnabled: persisted.pluginsEnabled ?? true,
     plugins: persisted.plugins ?? {},
   };
 }
@@ -126,11 +126,11 @@ describe("DaemonConfigStore", () => {
     const paseoHome = createTempDirSync("amble-preview-idle-config-", { cleanup: "manual" });
     tempDirs.push(paseoHome);
     const store = new DaemonConfigStore(paseoHome, reloadableConfig({ version: 1 }));
-    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 30 });
-    await store.patch({ previewIdle: { localMinutes: 0 } });
     expect(store.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 30 });
+    await store.patch({ previewIdle: { localMinutes: 120 } });
+    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 30 });
     expect(loadPersistedConfig(paseoHome).daemon?.previewIdle).toEqual({
-      localMinutes: 0,
+      localMinutes: 120,
       relayMinutes: 30,
     });
     await store.patch({ previewIdle: { relayMinutes: 300 } });
@@ -138,9 +138,9 @@ describe("DaemonConfigStore", () => {
       paseoHome,
       reloadableConfig(loadPersistedConfig(paseoHome)),
     );
-    expect(reloaded.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 300 });
+    expect(reloaded.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 300 });
     await expect(store.patch({ previewIdle: { localMinutes: 1 } } as never)).rejects.toThrow();
-    expect(store.get().previewIdle).toEqual({ localMinutes: 0, relayMinutes: 300 });
+    expect(store.get().previewIdle).toEqual({ localMinutes: 120, relayMinutes: 300 });
   });
 
   test("host-record reads parse the config file only when it changes", () => {
@@ -1354,9 +1354,7 @@ describe("DaemonConfigStore", () => {
     });
 
     const persisted = loadPersistedConfig(paseoHome);
-    // A fresh home seeds unmanaged CLIs as disabled until the first availability checks.
     expect(persisted.agents?.providers?.claude).toEqual({
-      enabled: false,
       additionalModels: [
         {
           id: "claude-custom",
@@ -1899,13 +1897,13 @@ describe("DaemonConfigStore reload", () => {
     expect(changes).toEqual([true, false]);
   });
 
-  test("reports the retained global plugin switch as on at the wire boundary", () => {
+  test("reports a saved off plugin switch at the wire boundary", () => {
     const { store } = createReloadableStore({
       initialPersisted: { version: 1, pluginsEnabled: false },
     });
 
     expect(store.get().pluginsEnabled).toBe(false);
-    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(true);
+    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(false);
   });
 
   test("classifies every leaf when a parent subtree is added", async () => {
@@ -2179,8 +2177,8 @@ describe("DaemonConfigStore speech settings", () => {
       { PASEO_DICTATION_LANGUAGE: "fr", PASEO_VOICE_LANGUAGE: "de" },
     );
     expect(store.get().envOverrides).toMatchObject({
-      "features.dictation.stt.language": "PASEO_DICTATION_LANGUAGE",
-      "features.voiceMode.stt.language": "PASEO_VOICE_LANGUAGE",
+      "features.dictation.stt.language": "AMBLE_DICTATION_LANGUAGE",
+      "features.voiceMode.stt.language": "AMBLE_VOICE_LANGUAGE",
     });
   });
 

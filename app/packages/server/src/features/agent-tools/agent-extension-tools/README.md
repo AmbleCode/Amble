@@ -40,20 +40,21 @@ adds persistent media, a main-panel canvas editor, shared history and bounded
 export jobs through this path. It remains an unvalidated source drop, not an
 installed or remote-preview acceptance.
 
-## Add-ons are always on (host contract)
+## Plugin switch (host contract)
 
-Owner direction (2026-11-02): Extensions are now add-ons and are always on. The former
-per-computer Extensions switch (persisted `pluginsEnabled`, off by default since
-2026-10-25) no longer gates anything on a current host.
+Owner decision for 0.2.5 (2026-12-07): each computer has a switch for third-party plugins
+(persisted `pluginsEnabled`). It is on unless the value is `false`. Amble's own add-ons are always
+on. This replaces the 2026-11-02 direction that retired the switch.
 
-| Aspect                | Contract                                                                                                                                                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Execution             | Every installed add-on whose own `enabled` is not `false` starts with the host. Trust, compatibility, platform and owner-only authorization gates are unchanged.                                                                                              |
-| Saved setting         | A `pluginsEnabled` value in `config.json` is kept and ignored; installed packages, per-add-on `enabled`, settings and data are untouched.                                                                                                                     |
-| Older clients         | `get_daemon_config_request` still reports `config.pluginsEnabled: true`, so their controls stay usable. A `pluginsEnabled` patch is accepted and ignored. Both are tagged `COMPAT(addOnsAlwaysOn)`.                                                           |
-| Older hosts           | A current client shows the old switch only when a host reports `pluginsEnabled: false`, so the owner can still turn add-ons on there.                                                                                                                         |
-| Agent tools           | `list_extensions` and `call_extension` no longer return `EXTENSIONS_DISABLED`. Disabled, removed or reloaded add-ons and callers without current owner authority get the ordinary denials. A call whose add-on is disabled in flight has its result withheld. |
-| Preview test sessions | The test-only fixture session is refused while any installed add-on is configured to run (`bootstrap.ts`).                                                                                                                                                    |
+| Aspect                | Contract                                                                                                                                                                                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Execution             | Every installed add-on whose own `enabled` is not `false` starts with the host. With the switch off, third-party plugins do not start, and running ones stop. Trust, compatibility, platform and owner-only authorization gates are unchanged.        |
+| Amble's own           | Built-in plugins, copies shipped with the app, and folders installed by Amble's add-on download (`<home>/addons/<id>-<version>-<8 hex>`). Everything else, including a developer checkout of an Amble add-on, is third-party.                         |
+| Saved setting         | Hosts from 0.1.10 to 0.2.4 ignored the value, so the first start with the switch turns a saved `false` back on once and records that in `<home>/plugin-switch.json` (`COMPAT(pluginSwitchRestored)`). Later choices are honoured.                     |
+| Clients               | `get_daemon_config_request` reports the saved value. Hosts with the switch advertise the `pluginGlobalSwitch` server feature; a current client offers to turn it off only there. A client still offers to turn it on wherever a host reports `false`. |
+| Agent tools           | A third-party plugin stopped by the switch publishes no agent tools. Disabled, removed or reloaded add-ons and callers without current owner authority get the ordinary denials. A call whose add-on is disabled in flight has its result withheld.   |
+| Mac App Store host    | Does not advertise the switch.                                                                                                                                                                                                                        |
+| Preview test sessions | The test-only fixture session is refused while any installed add-on is configured to run (`bootstrap.ts`).                                                                                                                                            |
 
 Diagnostic codes: `EXTENSION_TOOL_UNAVAILABLE`,
 `EXTENSION_TOOL_DENIED`, `EXTENSION_TOOL_CHANGED`, `EXTENSION_TOOL_SCOPE_DENIED`,

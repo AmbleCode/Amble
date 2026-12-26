@@ -161,17 +161,20 @@ import { mergeResources } from "./merge";
 // agent in use, and the matching shared content help article.
 // Re-pinned after the Orchestrate picker was removed: its label key is gone and the two
 // cross-host messages that named it changed, in all ten locales. Nothing else differs.
+// Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
+// the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
+// English-only "set by an environment variable" override gives way to the base string that names it.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "6f5fdbaa615291ae1d9d65da8edd55dfcf3100cfd8550034236d655ceb4a1f2c",
-  en: "cd3ca71b7dae9eec649f27badc05f3fb1b69cb74c8746d3c7d297fd53e142ebb",
-  es: "2e6c35ddc00b8e998cc5656b6104e36e8eb62c91f14ff1900fa918001e311b7d",
-  fr: "67073d666f5928fc84537502a7bbb42e3560b0e1391f022d59bd81a2953cb838",
-  ja: "6f1fb0a65fae99e3c42d11b3ba647e7e0fa1607d4a70aa86d23ea111aea0da06",
-  ko: "4018fb1d1b944ed99ef4a98c40a93ce69ea62c8cfe25d5fbf007a0477644db64",
-  "pt-BR": "688d1d45f61220131e5290806e165da71782acd6ed27a42526fc8c1d6d9277e1",
-  ru: "86cde1f339e09c803a17823269382f10757766a4453f58e87198be553e37aa2a",
-  "zh-CN": "50dddcfbdc04f0023402f5c615f5deec5b7405b491bd3b79585373add7e14b64",
-  uk: "f126ec479c09985f5a4659f0362cde240518088345ec558586fef75e7ec40997",
+  ar: "69ec5165e89931aff341a5279af01a9d32179fa8c08494624542c832c3eaa0b3",
+  en: "1fdc944988012b4c40fd6b92371938e629d414d5ccdef0d2f8694f0374fd0eb4",
+  es: "9f60abaa24d9caad71a26b7086d03d8563e192d77a2130a0178072825ba42ab9",
+  fr: "70f2995dd55360360a095daf529def7e574d80612c91d9af592bb48ed5b89cff",
+  ja: "a07481b45c9e25eb5040137392529bb45e88a5c56592b60a4957f424d1070a83",
+  ko: "8bec3bafaf5dee353d50bf4c3e19ca2e99d7df8359df50d3a7c3b7d54067c776",
+  "pt-BR": "1c874d74fa64faca36e921ec6e89bffe3095390a61deea8fcd2493b81f5b1752",
+  ru: "f3a7947baa76d3494ac353a4b820172d81c134aee102c0885ccf03f19c486b68",
+  "zh-CN": "0958a9014efb773936cd2618b2f904f127a40cf6558c0d057f3b76342899040a",
+  uk: "66b51aa22edad34db62cab20a9a24dcace60b5b37cc6ce245fde30461a33192b",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -544,6 +547,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "browserPush.title",
   // Remote desktop gamepad passthrough (#694).
   "gamepad.toggle",
+  // Added with the VPN row in Ways to connect.
+  "phoneAudit.connect.ownVpn",
+  "phoneAudit.connect.ownVpnHint",
 ];
 
 interface Node {

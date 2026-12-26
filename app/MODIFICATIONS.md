@@ -1623,7 +1623,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/terminal/terminal-section.tsx`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-sheet.tsx`
+- `packages/app/src/screens/settings/voice/use-local-speech-models.ts`
 - `packages/app/src/screens/settings/voice/voice-page.tsx`
+- `packages/app/src/screens/settings/voice/voice-settings.test.ts`
 - `packages/app/src/screens/settings/voice/voice-settings.ts`
 - `packages/app/src/screens/startup-splash-screen.tsx`
 - `packages/app/src/screens/workspace/adaptive-workspace-chrome.tsx`
@@ -3264,6 +3266,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/provider/provider-catalog-session.ts`
 - `packages/server/src/server/session/schedule/schedule-session.test.ts`
 - `packages/server/src/server/session/schedule/schedule-session.ts`
+- `packages/server/src/server/session/speech/speech-models-session.test.ts`
+- `packages/server/src/server/session/speech/speech-models-session.ts`
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`
 - `packages/server/src/server/session/voice/index.ts`
@@ -3308,6 +3312,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-config-resolver.ts`
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
+- `packages/server/src/server/speech/speech-settings.ts`
 - `packages/server/src/server/sync/sync.test.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`

@@ -206,6 +206,7 @@ import {
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
 } from "@getpaseo/protocol/agent-labels";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   isOwnersBotChat,
@@ -1002,6 +1003,8 @@ export interface AgentManagerOptions {
   idleRuntimeScheduleGuard?: (agentId: string) => Promise<() => boolean>;
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
+  /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
+  agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
@@ -2036,6 +2039,7 @@ export class AgentManager {
   >();
 
   private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
+  private readonly agentProtections: AgentManagerOptions["agentProtections"];
   private readonly connectedAccountsCheck: AgentManagerOptions["connectedAccountsCheck"];
   private readonly connectionsPlanCheck: AgentManagerOptions["connectionsPlanCheck"];
 
@@ -2088,6 +2092,7 @@ export class AgentManager {
 
   constructor(options: AgentManagerOptions) {
     this.agentOwnerCheck = options.agentOwnerCheck;
+    this.agentProtections = options.agentProtections;
     this.connectedAccountsCheck = options.connectedAccountsCheck;
     this.connectionsPlanCheck = options.connectionsPlanCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
@@ -5955,6 +5960,10 @@ export class AgentManager {
 
   async leaveRouting(agentId: string): Promise<void> {
     return this.accountSwitch.leaveRouting(agentId);
+  }
+
+  limitsHelperFreedom(): boolean {
+    return this.agentProtections?.().limitHelperFreedom ?? true;
   }
 
   getRoutingModeCeiling(agentId: string): number | undefined {
@@ -10743,6 +10752,11 @@ export class AgentManager {
       reviewToken?: string;
       authorize: (file: string) => Promise<boolean>;
       write: (file: AgentRewindPreview["files"][number], cwd: string) => Promise<void>;
+      /**
+       * Set only when the person chose the provider's own file rewind. Refuses by throwing; given
+       * the files the provider would change, or null where it cannot say.
+       */
+      authorizeProviderRestore?: (files: string[] | null) => Promise<void>;
     },
   ): Promise<void> {
     if (mode !== "conversation" && !protectedRestore) throw new Error("REWIND_REVIEW_REQUIRED");
@@ -10784,9 +10798,17 @@ export class AgentManager {
       try {
         if (mode === "conversation") {
           outcome = await this.rewindConversation(agent, intent!, { providerMessageId, mode });
+        } else if (protectedRestore!.authorizeProviderRestore) {
+          outcome = await this.rewindWithProvider(
+            agent,
+            intent,
+            { providerMessageId, mode },
+            protectedRestore!.authorizeProviderRestore,
+          );
+          await this.persistRewoundSession(agent);
         } else {
           // File restoration is reviewed: the token authorized this exact scope, and the host's
-          // writer applies it. The provider's own file rewind is never called.
+          // writer applies it. The provider's own file rewind is not called here.
           const review = await this.rewindReviews.consume(
             protectedRestore!.reviewToken,
             {
@@ -10834,6 +10856,37 @@ export class AgentManager {
       );
       throw error;
     }
+  }
+
+  /** The provider restores the files itself. Nothing here reviews or keeps what it overwrites. */
+  private async rewindWithProvider(
+    agent: ActiveManagedAgent,
+    intent: TimelineRewindIntent | null,
+    target: { providerMessageId: string; mode: RewindMode },
+    authorize: (files: string[] | null) => Promise<void>,
+  ): Promise<"retired" | "unreported"> {
+    const { session } = agent;
+    const input = { messageId: target.providerMessageId };
+    // A provider whose `revertFiles` refuses offers its own rewind separately.
+    const ownFiles = session.revertFilesWithProvider?.bind(session);
+    try {
+      const files = ownFiles ? await session.listProviderRewindFiles?.(input) : undefined;
+      await authorize(files ?? null);
+      session.invalidateRewindCoverage?.();
+      await ownFiles?.(input);
+    } catch (error) {
+      // The conversation was not touched yet.
+      if (intent) await this.timeline.abandonRewind({ agentId: agent.id }, intent.id);
+      throw error;
+    }
+    if (intent) {
+      return this.rewindConversation(agent, intent, {
+        providerMessageId: target.providerMessageId,
+        mode: ownFiles ? "conversation" : target.mode,
+      });
+    }
+    if (!ownFiles) await invokeRewindCapability(session, { ...input, mode: target.mode });
+    return "retired";
   }
 
   private async applyReviewedRewindFiles(

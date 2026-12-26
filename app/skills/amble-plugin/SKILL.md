@@ -81,6 +81,8 @@ Register these on `server` in `index.server.ts`.
 
 Server handlers and hooks receive `{ paseo }`. Call `paseo.agents.ref(id).timeline.append(item)` to put a plugin-owned row in an agent timeline. `@getpaseo/plugin/server` also exports `defineAgentTool`, `execCommand`, `spawnProcess`, and `terminateProcess`. Tools defined with `defineAgentTool` receive `{ agent, paseo, notifications, signal }` in `execute` (`AgentToolContext`).
 
+A server plugin sees connected accounts (`server.integrations`) only after the computer's owner turns on **Allow connected accounts** on the plugin's page. It is off by default, and until then every account reads as `missing`.
+
 Do not write `server.on` or `server.before`. They are deprecated aliases. When you edit a plugin that uses them, move each one to `addHook`. The Renamed hooks table in Hooks gives the new name for each old name.
 
 ## Create the project

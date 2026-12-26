@@ -3397,7 +3397,6 @@ export const frLocalePorted = {
       retry: "Réessayer",
       model: "Modèle",
       languagePlaceholder: "Détection automatique",
-      setBy: "Défini par une variable d’environnement sur cet ordinateur",
       unknownProvider: "Mettez à jour l'app pour configurer {{provider}}",
       sites: {
         voiceModeStt: "Écoute",

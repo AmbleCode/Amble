@@ -30,12 +30,23 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 // The catalog pins real archives. Fixtures here are tiny fakes, so a spec is unpinned unless a test
 // pins it (see the checksum tests below).
 const pins = new Map<string, string>();
+// Stand-in contents for a model that is pinned file by file.
+const filePins = new Map<string, Record<string, Buffer>>();
 vi.mock("./model-catalog.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./model-catalog.js")>();
   return {
     ...actual,
     getSherpaOnnxModelSpec: (id: Parameters<typeof actual.getSherpaOnnxModelSpec>[0]) => {
       const { sha256: _sha, ...spec } = actual.getSherpaOnnxModelSpec(id);
+      const contents = filePins.get(id);
+      if (contents && spec.pinnedFiles) {
+        const files = Object.entries(contents).map(([name, data]) => ({
+          name,
+          sizeBytes: data.length,
+          sha256: createHash("sha256").update(data).digest("hex"),
+        }));
+        return { ...spec, pinnedFiles: { ...spec.pinnedFiles, files } };
+      }
       return pins.has(id) ? { ...spec, sha256: pins.get(id)! } : spec;
     },
   };
@@ -44,6 +55,7 @@ vi.mock("./model-catalog.js", async (importOriginal) => {
 const temporaryDirectories: string[] = [];
 afterEach(() => {
   pins.clear();
+  filePins.clear();
   vi.restoreAllMocks();
   vi.mocked(spawnProcess).mockClear();
   for (const directory of temporaryDirectories.splice(0)) {
@@ -62,7 +74,7 @@ const logger = pino({ level: "silent" });
 describe("sherpa model downloader", () => {
   test("passes model paths as native tar argv without shell interpretation", async () => {
     const modelsDir = path.join(makeTmpDir(), "%PASEO_HOME% & models");
-    const spec = getSherpaOnnxModelSpec("parakeet-tdt-0.6b-v3-int8");
+    const spec = getSherpaOnnxModelSpec("parakeet-tdt-110m-en-int8");
     const archivePath = path.join(
       modelsDir,
       ".downloads",
@@ -80,7 +92,7 @@ describe("sherpa model downloader", () => {
     });
 
     await expect(
-      ensureSherpaOnnxModel({ modelsDir, modelId: "parakeet-tdt-0.6b-v3-int8", logger }),
+      ensureSherpaOnnxModel({ modelsDir, modelId: "parakeet-tdt-110m-en-int8", logger }),
     ).rejects.toThrow("tar exited with code 1");
     expect(spawnProcess).toHaveBeenCalledWith(
       "tar",
@@ -145,28 +157,6 @@ describe("sherpa model downloader", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(spawnProcess).not.toHaveBeenCalled();
   });
-  test("corrupt canonical retained archive is preserved and never reaches tar or fetch", async () => {
-    vi.mocked(spawnProcess).mockClear();
-    const modelsDir = makeTmpDir();
-    const spec = getSherpaOnnxModelSpec("parakeet-tdt-0.6b-v2-int8");
-    const archive = path.join(
-      modelsDir,
-      ".downloads",
-      path.basename(new URL(spec.archiveUrl).pathname),
-    );
-    mkdirSync(path.dirname(archive), { recursive: true });
-    writeFileSync(archive, "corrupt archive");
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockRejectedValue(new Error("unexpected network"));
-    for (let retry = 0; retry < 2; retry++)
-      await expect(
-        ensureSherpaOnnxModel({ modelsDir, modelId: "parakeet-tdt-0.6b-v2-int8", logger }),
-      ).rejects.toThrow("LOCAL_STT_MODEL_INVALID");
-    expect(readFileSync(archive, "utf8")).toBe("corrupt archive");
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(spawnProcess).not.toHaveBeenCalled();
-  });
   test("valid legacy v3 files are reused without network or tar", async () => {
     vi.mocked(spawnProcess).mockClear();
     const modelsDir = makeTmpDir();
@@ -204,7 +194,7 @@ describe("sherpa model downloader", () => {
 
 test.each([0, 1])("publishes only admitted staged models (tar exit %i)", async (exitCode) => {
   const modelsDir = path.join(makeTmpDir(), "models");
-  const modelId = "parakeet-tdt-0.6b-v3-int8";
+  const modelId = "parakeet-tdt-110m-en-int8";
   const spec = getSherpaOnnxModelSpec(modelId);
   const archive = path.join(
     modelsDir,
@@ -240,7 +230,7 @@ test.each([0, 1])("publishes only admitted staged models (tar exit %i)", async (
 
 test("reports download bytes and the extraction phase without dropping payload", async () => {
   const modelsDir = makeTmpDir();
-  const modelId = "parakeet-tdt-0.6b-v3-int8";
+  const modelId = "parakeet-tdt-110m-en-int8";
   const spec = getSherpaOnnxModelSpec(modelId);
   const payload = Buffer.from("0123456789");
   vi.spyOn(globalThis, "fetch").mockResolvedValue(
@@ -352,7 +342,7 @@ test("refuses an engine-family extraction with a missing required file", async (
 
 test("a downloaded archive that does not match its pinned SHA-256 is never published", async () => {
   const modelsDir = makeTmpDir();
-  const modelId = "parakeet-tdt-0.6b-v3-int8";
+  const modelId = "parakeet-tdt-110m-en-int8";
   pins.set(modelId, "0".repeat(64));
   vi.spyOn(globalThis, "fetch").mockResolvedValue(
     new Response(Buffer.from("not the pinned archive"), { status: 200 }),
@@ -366,7 +356,7 @@ test("a downloaded archive that does not match its pinned SHA-256 is never publi
 
 test("a download that matches its pinned SHA-256 reaches extraction", async () => {
   const modelsDir = makeTmpDir();
-  const modelId = "parakeet-tdt-0.6b-v3-int8";
+  const modelId = "parakeet-tdt-110m-en-int8";
   const payload = Buffer.from("the pinned archive");
   pins.set(modelId, createHash("sha256").update(payload).digest("hex"));
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(payload, { status: 200 }));
@@ -400,4 +390,138 @@ test("a cached archive that does not match its pinned SHA-256 is discarded, not 
   expect(existsSync(archive)).toBe(false);
   expect(spawnProcess).not.toHaveBeenCalled();
   expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+const V3 = "parakeet-tdt-0.6b-v3-int8";
+const V3_FILES: Record<string, Buffer> = {
+  "encoder.int8.onnx": Buffer.from([0x3a, 1, 0]),
+  "decoder.int8.onnx": Buffer.from([0x3a, 1, 1]),
+  "joiner.int8.onnx": Buffer.from([0x3a, 1, 2]),
+  "tokens.txt": Buffer.from("a 0\n"),
+};
+
+/** Answers each file request from `files`, keyed by the last part of the URL. */
+function serve(files: Record<string, Buffer>) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const data = files[String(input).split("/").at(-1)!];
+    return data ? new Response(data) : new Response(null, { status: 404 });
+  });
+}
+
+function writeFiles(directory: string, files: Record<string, Buffer | string>) {
+  mkdirSync(directory, { recursive: true });
+  for (const [name, data] of Object.entries(files)) writeFileSync(path.join(directory, name), data);
+}
+
+function keptDirectories(modelsDir: string) {
+  return readdirSync(modelsDir).filter((name) => name.includes(".kept-"));
+}
+
+test("fetches a pinned model file by file from one publisher revision", async () => {
+  const modelsDir = makeTmpDir();
+  filePins.set(V3, V3_FILES);
+  const fetchSpy = serve(V3_FILES);
+  const progress: unknown[] = [];
+
+  const modelDir = await ensureSherpaOnnxModel({
+    modelsDir,
+    modelId: V3,
+    logger,
+    onProgress: (update) => progress.push(update),
+  });
+
+  const urls = fetchSpy.mock.calls.map(([input]) => String(input));
+  expect(urls).toHaveLength(4);
+  for (const url of urls)
+    expect(url).toMatch(/^https:\/\/huggingface\.co\/csukuangfj\/[^/]+\/resolve\/[0-9a-f]{40}\//);
+  for (const [name, data] of Object.entries(V3_FILES))
+    expect(readFileSync(path.join(modelDir, name))).toEqual(data);
+  expect(progress.at(-1)).toEqual({ phase: "downloading", receivedBytes: 13, totalBytes: 13 });
+  expect(spawnProcess).not.toHaveBeenCalled();
+});
+
+test("a pinned file that does not match is never published, and a retry fetches only it", async () => {
+  const modelsDir = makeTmpDir();
+  filePins.set(V3, V3_FILES);
+  serve({ ...V3_FILES, "joiner.int8.onnx": Buffer.from([0x3a, 1, 9]) });
+
+  await expect(ensureSherpaOnnxModel({ modelsDir, modelId: V3, logger })).rejects.toThrow(
+    "SPEECH_MODEL_CHECKSUM_MISMATCH",
+  );
+  expect(existsSync(getSherpaOnnxModelDir(modelsDir, V3))).toBe(false);
+
+  vi.restoreAllMocks();
+  const retry = serve(V3_FILES);
+  await ensureSherpaOnnxModel({ modelsDir, modelId: V3, logger });
+  expect(retry.mock.calls.map(([input]) => String(input).split("/").at(-1))).toEqual([
+    "joiner.int8.onnx",
+    "tokens.txt",
+  ]);
+});
+
+test("replaces installed files that fail verification only when asked, and keeps them", async () => {
+  const modelsDir = makeTmpDir();
+  const modelDir = getSherpaOnnxModelDir(modelsDir, V3);
+  writeFiles(modelDir, { "encoder.int8.onnx": "older copy", "notes.txt": "mine" });
+  filePins.set(V3, V3_FILES);
+  const fetchSpy = serve(V3_FILES);
+
+  await expect(ensureSherpaOnnxModel({ modelsDir, modelId: V3, logger })).rejects.toThrow(
+    "LOCAL_STT_MODEL_INVALID",
+  );
+  expect(fetchSpy).not.toHaveBeenCalled();
+
+  await ensureSherpaOnnxModel({ modelsDir, modelId: V3, logger, replaceRetained: true });
+
+  expect(readFileSync(path.join(modelDir, "encoder.int8.onnx"))).toEqual(
+    V3_FILES["encoder.int8.onnx"],
+  );
+  const [kept] = keptDirectories(modelsDir);
+  expect(readFileSync(path.join(modelsDir, kept, "encoder.int8.onnx"), "utf8")).toBe("older copy");
+  expect(readFileSync(path.join(modelsDir, kept, "notes.txt"), "utf8")).toBe("mine");
+});
+
+test("a replacement that fails verification leaves the installed files where they are", async () => {
+  const modelsDir = makeTmpDir();
+  const modelId = "parakeet-tdt-0.6b-v2-int8";
+  const modelDir = getSherpaOnnxModelDir(modelsDir, modelId);
+  writeFiles(modelDir, { "encoder.int8.onnx": "older copy" });
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("not the model"));
+
+  await expect(
+    ensureSherpaOnnxModel({ modelsDir, modelId, logger, replaceRetained: true }),
+  ).rejects.toThrow("SPEECH_MODEL_CHECKSUM_MISMATCH");
+
+  expect(readFileSync(path.join(modelDir, "encoder.int8.onnx"), "utf8")).toBe("older copy");
+  expect(keptDirectories(modelsDir)).toEqual([]);
+});
+
+test("asking to replace a model that verifies changes nothing", async () => {
+  const modelsDir = makeTmpDir();
+  writeFiles(getSherpaOnnxModelDir(modelsDir, V3), V3_FILES);
+  const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected network"));
+
+  await ensureSherpaOnnxModel({ modelsDir, modelId: V3, logger, replaceRetained: true });
+
+  expect(fetchSpy).not.toHaveBeenCalled();
+  expect(keptDirectories(modelsDir)).toEqual([]);
+});
+
+test("an archive left by an earlier version does not block the download and is kept", async () => {
+  const modelsDir = makeTmpDir();
+  const archive = path.join(
+    modelsDir,
+    ".downloads",
+    "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+  );
+  mkdirSync(path.dirname(archive), { recursive: true });
+  writeFileSync(archive, "older archive");
+  const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("x"));
+
+  await expect(
+    ensureSherpaOnnxModel({ modelsDir, modelId: "parakeet-tdt-0.6b-v2-int8", logger }),
+  ).rejects.toThrow("SPEECH_MODEL_CHECKSUM_MISMATCH");
+
+  expect(fetchSpy).toHaveBeenCalled();
+  expect(readFileSync(archive, "utf8")).toBe("older archive");
 });

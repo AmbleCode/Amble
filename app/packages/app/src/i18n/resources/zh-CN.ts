@@ -3140,6 +3140,10 @@ export const zhCN: TranslationResources = {
         deleteMessage: "这将释放 {{size}}。之后可以重新下载。",
         languages: "{{label}} 支持的语言",
         moreLanguages: "{{languages}} 等另外 {{count}} 种",
+        replace: "下载经过验证的副本",
+        replaceTitle: "替换 {{label}}？",
+        replaceMessage:
+          "Amble 会下载一份新副本（{{size}}）并进行校验。当前已安装的文件会保存在单独的文件夹中，不会删除。",
       },
     },
     general: {

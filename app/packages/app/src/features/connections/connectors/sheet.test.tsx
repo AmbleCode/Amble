@@ -155,11 +155,18 @@ vi.mock("./use-connector-tools", () => ({
   }),
 }));
 vi.mock("@/components/ui/search-field", () => ({ SearchField: () => null }));
+// The tooltip needs a floating host; the button and its accessible name are what is under test.
+vi.mock("@/components/ui/tooltip", () => ({
+  Tooltip: ({ children }: { children?: React.ReactNode }) => children ?? null,
+  TooltipTrigger: ({ children }: { children?: React.ReactNode }) => children ?? null,
+  TooltipContent: () => null,
+}));
 
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { ConnectorSheet, SIGN_IN_POLL_MS } from "./sheet";
+import { ConnectionToolsSheet } from "./tools-dialog";
 import { useAgentApps } from "./use-agent-apps";
 import type { ConnectorsPort } from "./use-connectors";
 
@@ -588,7 +595,7 @@ describe("setup: one main action and guided steps", () => {
     expect(block.getByText(/Amble asks before each action/)).toBeTruthy();
   });
 
-  it("keeps server, scopes, the vendor guide and the account link behind one toggle", async () => {
+  it("keeps the guide in the corner and server, scopes and account link behind a toggle", async () => {
     const openAccount = vi.fn();
     renderWith(
       fakePort({ rows: [{ definition: gmail(), account: account({ connectorId: "gmail" }) }] }),
@@ -604,7 +611,7 @@ describe("setup: one main action and guided steps", () => {
     expect(details.getByText(/Change labels and move mail/)).toBeTruthy();
     fireEvent.click(details.getByText("Account and shared links"));
     expect(openAccount).toHaveBeenCalledTimes(1);
-    fireEvent.click(details.getByText("Vendor setup guide"));
+    fireEvent.click(screen.getByTestId("connector-card-gmail-guide"));
     expect(openExternalUrl).toHaveBeenCalledWith(
       "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server",
     );
@@ -892,29 +899,37 @@ describe("connected apps and the menu", () => {
 });
 
 describe("tool list (ADR-0334)", () => {
-  const sheet = (state: ConnectorAccountSummary["state"]) =>
+  const dialog = (state: ConnectorAccountSummary["state"], onOpenAgentApp = () => undefined) =>
     render(
-      <ConnectorSheet
-        row={{ definition: definition(), account: account({ state, verified: true }) }}
+      <ConnectionToolsSheet
+        id="github"
+        name="GitHub"
+        accountTools={[]}
+        accountInstalled={false}
+        agentApp={{ definition: definition(), account: account({ state, verified: true }) }}
         serverId="host"
         computerName="Studio"
-        active
-        pending={false}
-        feedback={null}
+        onOpenAgentApp={onOpenAgentApp}
         onClose={() => undefined}
-        onManage={() => undefined}
       />,
     );
 
-  it("lists a connected app's tools in its sheet", () => {
-    sheet("connected");
+  it("lists a connected app's tools and offers to manage them", () => {
+    const open = vi.fn();
+    dialog("connected", open);
     expect(screen.getByTestId("connector-tools-github")).toBeTruthy();
     expect(screen.getByText("Search code")).toBeTruthy();
+    fireEvent.click(screen.getByText("Manage app tools"));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
-  it("shows no tool list before the app is connected", () => {
-    sheet("needs-sign-in");
+  it("shows no tool list before the app is connected, only the way to set it up", () => {
+    dialog("needs-sign-in");
     expect(screen.queryByTestId("connector-tools-github")).toBeNull();
+    expect(
+      screen.getByText("Connect its app tools to see what GitHub's server offers."),
+    ).toBeTruthy();
+    expect(screen.getByText("Set up app tools")).toBeTruthy();
   });
 });
 

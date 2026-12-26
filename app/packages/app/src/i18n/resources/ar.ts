@@ -3192,6 +3192,10 @@ export const ar: TranslationResources = {
         deleteMessage: "سيؤدي هذا إلى تحرير {{size}}. يمكنك تنزيله مرة أخرى لاحقًا.",
         languages: "لغات {{label}}",
         moreLanguages: "{{languages}} و{{count}} أخرى",
+        replace: "تنزيل نسخة موثّقة",
+        replaceTitle: "استبدال {{label}}؟",
+        replaceMessage:
+          "ينزّل Amble نسخة جديدة ({{size}}) ويتحقق منها. تُحفظ الملفات المثبّتة حاليًا في مجلد منفصل ولا تُحذف.",
       },
     },
     general: {

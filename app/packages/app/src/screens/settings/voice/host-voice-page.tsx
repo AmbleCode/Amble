@@ -266,7 +266,7 @@ function FeatureSwitchRow({
 }) {
   const { t } = useTranslation();
   return (
-    <SettingsRow label={label} hint={envVar ? t("settings.voice.setBy") : hint}>
+    <SettingsRow label={label} hint={envVar ? t("settings.voice.setBy", { name: envVar }) : hint}>
       <Switch
         value={value}
         onValueChange={onChange}

@@ -3202,6 +3202,10 @@ export const ko: TranslationResources = {
         deleteMessage: "{{size}}가 확보됩니다. 나중에 다시 다운로드할 수 있습니다.",
         languages: "{{label}} 지원 언어",
         moreLanguages: "{{languages}} 외 {{count}}개",
+        replace: "검증된 사본 다운로드",
+        replaceTitle: "{{label}}을(를) 교체할까요?",
+        replaceMessage:
+          "Amble이 새 사본({{size}})을 다운로드하고 확인합니다. 현재 설치된 파일은 삭제하지 않고 별도 폴더에 보관합니다.",
       },
     },
     general: {

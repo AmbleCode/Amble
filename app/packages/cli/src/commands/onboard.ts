@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { addLocalDaemonOptions } from "../utils/command-options.js";
-import { cancel, confirm, intro, isCancel, log, note, outro } from "@clack/prompts";
+import { cancel, confirm, intro, isCancel, log, note, outro, text } from "@clack/prompts";
 import { Command, Option } from "commander";
 import path from "node:path";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
@@ -14,7 +14,7 @@ import { withGlobalOptions } from "../utils/command-options.js";
 import type { CommandOptions } from "../output/index.js";
 import { launchLocalDaemon, parseTimeoutMs } from "./daemon/local-daemon.js";
 import { connectToDaemon } from "../utils/client.js";
-import { printDirectConnectionGuidance } from "./daemon/pair.js";
+import { printDirectConnectionGuidance, runPairCommand } from "./daemon/pair.js";
 
 interface OnboardOptions extends CommandOptions {
   port?: string;
@@ -227,6 +227,40 @@ function persistSetupChoices(paseoHome: string, options: OnboardOptions): void {
   savePersistedConfig(paseoHome, persisted);
 }
 
+/**
+ * Runs the ordinary `daemon pair` approval for someone at the terminal who asks for it. Declining,
+ * or a pairing that fails, leaves setup complete.
+ */
+async function offerPhonePairing(options: OnboardOptions): Promise<void> {
+  const wanted = await confirm({
+    message: "Pair a phone now? This approves it for full-host owner access, as described above.",
+    initialValue: false,
+  });
+  if (isCancel(wanted) || !wanted) return;
+  const deviceName = await text({
+    message: "Name this phone",
+    initialValue: "My phone",
+    validate: (value) => {
+      const length = value?.trim().length ?? 0;
+      return length > 0 && length <= 80 ? undefined : "Enter 1 to 80 characters.";
+    },
+  });
+  if (isCancel(deviceName)) return;
+  const exitCode = process.exitCode;
+  try {
+    await runPairCommand({
+      daemonTarget: options.daemonTarget,
+      fullHost: true,
+      deviceName,
+      relay: options.relay,
+    });
+  } catch (error) {
+    log.error(error instanceof Error ? error.message : String(error));
+  } finally {
+    process.exitCode = exitCode;
+  }
+}
+
 export async function runOnboard(options: OnboardOptions): Promise<void> {
   const richUi = process.stdin.isTTY && process.stdout.isTTY;
   if (richUi) {
@@ -278,11 +312,15 @@ export async function runOnboard(options: OnboardOptions): Promise<void> {
   }
 
   log.message(
+    "To pair a phone, open Amble on it and scan the pairing code this computer shows after you approve the phone.",
+  );
+  log.message(
     "Pairing requires separate approval. Full-host owner access includes all projects, source files, agents, terminals and host settings, including approval of other devices.",
   );
   log.message(
     `After reviewing that scope, run: amble daemon pair --home ${JSON.stringify(paseoHome)} --full-host --device-name "My device" --relay`,
   );
+  if (richUi && !options.json) await offerPhonePairing(options);
   printNextSteps(paseoHome, richUi);
   if (richUi) {
     outro("Amble daemon is running.");

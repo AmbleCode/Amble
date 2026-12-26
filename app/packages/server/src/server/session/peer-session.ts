@@ -67,7 +67,7 @@ export class PeerSession {
   }
 
   /** Refuses a file mutation (or reviewed restore) under another peer's live claim. */
-  assertNoClaimOnFileMutation(request: { cwd: string; path: string }): Promise<void> {
+  assertNoClaimOnFileMutation(request: { cwd: string; path?: string }): Promise<void> {
     return assertNoPeerClaimOnFileMutation(
       {
         claims: this.runtime.claims,

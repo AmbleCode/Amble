@@ -32,6 +32,7 @@ export type BrowserProfilesRequest =
   | { action: "rename"; profileId: string; name: string; color?: BrowserProfileColor }
   | { action: "clone"; profileId: string; name: string; confirmCookiesOnly: true }
   | { action: "delete"; profileId: string; confirm: true }
+  | { action: "clear-data"; profileId: string; confirm: true }
   | { action: "review-import"; profileId: string }
   | { action: "apply-import"; token: string; domains: string[]; confirmReplace: true };
 
@@ -39,6 +40,7 @@ export type BrowserProfilesData =
   | { kind: "profiles"; profiles: BrowserIdentity[] }
   | { kind: "profile"; profile: BrowserIdentity; omissions?: CookieOmission[] }
   | { kind: "deleted"; profileId: string }
+  | { kind: "cleared"; profileId: string }
   | { kind: "review"; review: CookieImportReview }
   | { kind: "imported"; count: number; domains: string[] }
   | { kind: "cancelled" };

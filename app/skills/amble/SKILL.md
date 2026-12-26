@@ -6,6 +6,7 @@ description: Use Amble's built-in workflows for requests to publish or share an 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
 > Modified by Amble on 2026-09-30: skill names and references use Amble; runtime API identifiers remain compatible.
 > Modified by Amble on 2026-10-10: persistent product narration guidance.
+> Modified by Amble on 2026-12-25: tool parameters match the current schemas.
 
 Amble combines agents, workspaces, terminals, interactive app previews, remote
 desktop, sharing and publishing. Use the person's ordinary request to select an
@@ -64,12 +65,17 @@ from documentation alone.
 
 Call `list_hosts` to discover the calling daemon (`self`) and its registered destinations (`hosts`). Use a destination's `serverId` for tool calls; labels are display names.
 
-`create_workspace`, `list_workspaces`, `update_workspace`, `create_agent`, `send_agent_prompt`, `get_agent_status`, `get_agent_activity`, and `list_agents` accept `serverId`. Omit it for the calling daemon. Other MCP tools operate on the calling daemon.
+`create_workspace`, `list_workspaces`, `inspect_workspace`, `update_workspace`, `create_agent`, `send_agent_prompt`, `get_agent_status`, `get_agent_activity`, and `list_agents` accept `serverId`. Omit it for the calling daemon. Other MCP tools operate on the calling daemon.
 
 Keep an agent's `{ serverId, agentId }` together. For example, call `send_agent_prompt` with:
 
 ```json
-{ "serverId": "srv_build", "agentId": "agent_123", "prompt": "Continue", "notifyOnFinish": true }
+{
+  "serverId": "srv_build",
+  "agentId": "agent_123",
+  "prompt": "Continue",
+  "activeTurnBehavior": "steer"
+}
 ```
 
 Remote paths and workspace IDs belong to the destination. Remote `list_agents` has no caller-directory default; pass `cwd` to filter it.
@@ -131,23 +137,25 @@ amble-foundation script stop <name> [--cwd <path> | --workspace <workspace-id>]
 
 ## Agents
 
-**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation also requires an explicit `provider/model` (for example `codex/gpt-5.4`). Agent-scoped creation may omit `provider` to use configured helpers or inherit the caller's known provider/model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `notifyOnFinish`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
+**`create_agent`** — required: `title`, `initialPrompt`. Top-level creation and creation on another host also require an explicit `provider/model` (for example `codex/gpt-5.4`). Agent-scoped creation on your own host may omit `provider` to use configured helpers or inherit the caller's known provider/model when none are enabled. A provider-only request selects that provider's least busy saved helper when configured; do not guess an unknown model. Optional: `workspaceId`, `detached`, `subscribe`, `settings`, `labels`. Returns `{ agentId, workspaceId, … }`.
 
 Initial runtime settings live under `settings`: `modeId`, `thinkingOptionId`, and provider-specific `features`. Agent profiles are the preferred source for these values. For Codex fast mode, pass `settings: { features: { "fast_mode": true } }` when creating the agent.
 
-Agent-scoped creation always creates your subagent. On your own host, omit `workspaceId` to use your current workspace. On another host, first list or create a workspace with that `serverId`, then pass its `workspaceId` and the same `serverId` to `create_agent`. Placement never changes parentage.
+Agent-scoped creation creates your subagent unless you pass `detached: true`, which makes an independent agent with no parent link or archive cascade. On your own host, omit `workspaceId` to use your current workspace. On another host, first list or create a workspace with that `serverId`, then pass its `workspaceId` and the same `serverId` to `create_agent`. Placement never changes parentage.
 
-Detach is an explicit user action in the subagents track, not an agent tool. A cross-workspace child remains your subagent even though it also appears as a normal tab in its workspace.
+Keep the default attached mode unless the user asks for an independent agent. Detaching an existing subagent is a user action in the subagents track, not an agent tool. A cross-workspace child remains your subagent even though it also appears as a normal tab in its workspace.
 
-Agent-scoped `create_agent` defaults `notifyOnFinish` to true. Set it to `false` when you want explicit reporting or no completion callback.
+`subscribe` creates a durable subscription to the new agent. It defaults to true for attached subagents and false for detached ones. Set it to `false` when you want explicit reporting or no completion callback.
 
-**`send_agent_prompt`** — `{ agentId, prompt, activeTurnBehavior? }`. Use for follow-ups to an existing agent. Agent callers default to the computer's "Subagent replies" setting (safe `steer` unless the owner changed it); other callers default to `interrupt`. Explicit `steer` amends a running task without replacing it or clearing pending input; unavailable steering reports a diagnostic. Use `interrupt` only when replacement is intended. A subagent's `queue` to its own parent steers while that setting is `steer`. CLI agent sends use the same defaults and accept `--behavior steer|interrupt`. Agent-scoped calls return a queued receipt immediately; messages to each recipient deliver after two quiet seconds. Top-level calls return after dispatch acknowledgement. Agent-scoped calls default `notifyOnFinish` to true; top-level calls have no parent callback.
+**`send_agent_prompt`** — `{ agentId, prompt, activeTurnBehavior? }`. Use for follow-ups to an existing agent. Agent callers default to the computer's "Subagent replies" setting (safe `steer` unless the owner changed it); other callers default to `interrupt`. Explicit `steer` amends a running task without replacing it or clearing pending input; unavailable steering reports a diagnostic. Use `interrupt` only when replacement is intended. A subagent's `queue` to its own parent steers while that setting is `steer`. CLI agent sends use the same defaults and accept `--behavior steer|interrupt`. Agent-scoped calls return a queued receipt immediately; messages to each recipient deliver after two quiet seconds. Top-level calls return after dispatch acknowledgement. Sending does not change your subscriptions: the response reports `subscribed: true | false`. Call `subscribe_agent` when you want lifecycle updates from an agent you are not subscribed to.
+
+**`subscribe_agent`** / **`unsubscribe_agent`** — `{ agentId, serverId? }`. Create or remove your subscription to an agent. **`list_agent_subscriptions`** lists yours.
 
 **`update_agent`** — `{ agentId, name?, labels?, settings? }`. Use `settings` for runtime changes on an existing agent: `modeId`, `model`, `thinkingOptionId`, and provider-specific `features`. For Codex fast mode, pass `settings: { features: { "fast_mode": true } }`.
 
 **`switch_agent_account`** — `{ agentId?, provider, model? }`. Moves an agent (omit `agentId` for yourself) to another connected key, account, provider or model through the same-chat account Fork: same agent id, timeline, workspace, labels, mode and Goal, history rebuilt (bounded to 100,000 characters) into a fresh session, no inference during the switch, no new tab. Call `list_agent_switch_targets` first for eligible targets and refusal reasons, and `list_models` for the model id. Moving yourself takes effect after your current reply. `update_agent` `settings.model` stays the way to change only the model on the current provider. The history goes to the target provider; no credentials are read or returned.
 
-**`list_agents`** — filter by `cwd`, `statuses`, `sinceHours`, `includeArchived`; set `includeBackground: true` to include agents in background workspaces.
+**`list_agents`** — filter by `query`, `workspaceId`, `cwd`, `statuses`, `labels`, `includeArchived`, and cap with `limit` (default 20, max 100); set `includeBackground: true` to include agents in background workspaces.
 
 **`unload_agent`** — `{ agentId }`. For "free memory" or "unload this finished chat", request release when exposed. Current host hidden-chat eligibility, configured idle grace, work/input/provider safety and configured pressure policy govern; Owner or approved-project Developer access still applies. Its saved conversation resumes on the next prompt. Check `unloaded` before reporting release. Pane close, cancellation, `kill_agent` and archive keep their existing owners.
 
@@ -220,9 +228,9 @@ Schedules have the full list/inspect/update/pause/resume/run-once/log/delete sur
 
 Agents take time — 10–30+ minutes is routine. Favor asynchronous workflows.
 
-When you create or prompt a subagent, `notifyOnFinish` defaults to `true` and reports completion, errors, or permission requests, including across hosts.
-Finish your turn and wait for that notification instead of polling.
-If you want an explicit reply with `send_agent_prompt`, have the sender check `list_hosts` for the recipient’s server before setting `notifyOnFinish: false`.
+An agent-scoped `create_agent` subscribes you to your new subagent by default. A subscription reports when the agent settles, errors, needs input, or closes while active, including across hosts.
+`send_agent_prompt` does not subscribe you: check `subscribed` in its response and call `subscribe_agent` (with the agent's `serverId` when it is on another host) before relying on a notification.
+Once subscribed, finish your turn and wait for the notification instead of polling.
 
 ## CLI semantics
 

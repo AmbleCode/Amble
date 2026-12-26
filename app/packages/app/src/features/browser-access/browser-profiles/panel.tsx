@@ -250,6 +250,15 @@ function OpenBrowserProfilesPanel({
     },
     [model, leaveRowEditor],
   );
+  const clearProfileData = useCallback(
+    async (profileId: string) => {
+      leaveRowEditor();
+      setAnchor("row");
+      model.selectProfile(profileId);
+      await model.clearData(confirmProfileDataClear);
+    },
+    [model, leaveRowEditor],
+  );
   const useInTab = useCallback(
     (profileId: string) => {
       if (!currentTarget) return;
@@ -298,6 +307,7 @@ function OpenBrowserProfilesPanel({
                 onEdit={openEditor}
                 onImport={importFor}
                 onRemove={removeProfile}
+                onClearData={clearProfileData}
                 onCheck={refresh}
                 onCancelEditor={closeEditor}
                 onSubmitEditor={submitEditor}
@@ -470,7 +480,7 @@ function blockedHint(profile: BrowserIdentity) {
   const them = profile.activeTabs === 1 ? "it" : "them";
   return profile.id === "default"
     ? `Close ${them} to clone this profile or import cookies.`
-    : `Close ${them} to clone this profile, import cookies or delete it.`;
+    : `Close ${them} to clone this profile, import cookies, clear its data or delete it.`;
 }
 
 interface ProfileRowProps {
@@ -486,6 +496,7 @@ interface ProfileRowProps {
   onEdit(editor: Editor): void;
   onImport(profileId: string): void;
   onRemove(profileId: string): void;
+  onClearData(profileId: string): void;
   onCheck(): void;
   onCancelEditor(): void;
   onSubmitEditor(): void;
@@ -504,6 +515,7 @@ function ProfileRow({
   onEdit,
   onImport,
   onRemove,
+  onClearData,
   onCheck,
   onCancelEditor,
   onSubmitEditor,
@@ -551,6 +563,7 @@ function ProfileRow({
             onEdit={onEdit}
             onImport={onImport}
             onRemove={onRemove}
+            onClearData={onClearData}
           />
         </View>
       </SettingsRow>
@@ -596,12 +609,14 @@ function ProfileMenu({
   onEdit,
   onImport,
   onRemove,
+  onClearData,
 }: {
   profile: BrowserIdentity;
   busy: boolean;
   onEdit(editor: Editor): void;
   onImport(profileId: string): void;
   onRemove(profileId: string): void;
+  onClearData(profileId: string): void;
 }) {
   const named = profile.id !== "default";
   const idle = !profile.activeTabs;
@@ -610,9 +625,10 @@ function ProfileMenu({
       rename: () => onEdit({ kind: "rename", profileId: profile.id }),
       clone: () => onEdit({ kind: "clone", profileId: profile.id }),
       importCookies: () => onImport(profile.id),
+      clearData: () => onClearData(profile.id),
       remove: () => onRemove(profile.id),
     }),
-    [profile.id, onEdit, onImport, onRemove],
+    [profile.id, onEdit, onImport, onRemove, onClearData],
   );
   if (!named && !idle) return <View style={styles.menuSlot} />;
   return (
@@ -653,6 +669,15 @@ function ProfileMenu({
             testID={`browser-profile-import-${profile.id}`}
           >
             Import cookie file
+          </DropdownMenuItem>
+        ) : null}
+        {named && idle ? (
+          <DropdownMenuItem
+            destructive
+            onSelect={handlers.clearData}
+            testID={`browser-profile-clear-${profile.id}`}
+          >
+            Clear data
           </DropdownMenuItem>
         ) : null}
         {named && idle ? (
@@ -731,6 +756,15 @@ function confirmProfileClone({ source, name }: { source: string; name: string })
     title: "Clone profile cookies?",
     message: `Copy sign-ins from ${source} to a new profile "${name}"? Local storage, IndexedDB, service workers, cache, permissions and partitioned cookies are not copied. Close the source tabs first.`,
     confirmLabel: "Clone cookies",
+  });
+}
+
+function confirmProfileDataClear(name: string) {
+  return confirmDialog({
+    title: "Clear browser profile data?",
+    message: `This signs ${name} out of every site and removes its saved site data on this device. The profile stays. This cannot be undone.`,
+    confirmLabel: "Clear data",
+    destructive: true,
   });
 }
 

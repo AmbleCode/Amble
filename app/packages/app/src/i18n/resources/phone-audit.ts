@@ -46,6 +46,8 @@ const en = {
     yourComputersHint: "Find computers signed in to your account.",
     nearbySearch: "Nearby Search",
     nearbySearchHint: "Find computers on your local network.",
+    ownVpn: "Your own VPN (Tailscale and others)",
+    ownVpnHint: "Paired devices can reconnect over a VPN you set up.",
     direct: "Direct connection",
     waiting: "Waiting for your computer…",
     offline:
@@ -244,6 +246,9 @@ const es = {
     yourComputersHint: "Busca computadoras con tu cuenta iniciada.",
     nearbySearch: "Búsqueda cercana",
     nearbySearchHint: "Busca computadoras en tu red local.",
+    ownVpn: "Tu propia VPN (Tailscale y otras)",
+    ownVpnHint:
+      "Los dispositivos emparejados pueden volver a conectarse por una VPN que configures.",
     direct: "Conexión directa",
     waiting: "Esperando a tu computadora…",
     offline:
@@ -448,6 +453,8 @@ const fr = {
     yourComputersHint: "Trouvez les ordinateurs connectés à votre compte.",
     nearbySearch: "Recherche à proximité",
     nearbySearchHint: "Trouvez des ordinateurs sur votre réseau local.",
+    ownVpn: "Votre propre VPN (Tailscale et autres)",
+    ownVpnHint: "Les appareils associés peuvent se reconnecter via un VPN que vous configurez.",
     direct: "Connexion directe",
     waiting: "En attente de votre ordinateur…",
     offline:
@@ -652,6 +659,8 @@ const ja = {
     yourComputersHint: "お使いのアカウントにサインインしているコンピューターを探します。",
     nearbySearch: "近くを検索",
     nearbySearchHint: "ローカルネットワーク上のコンピューターを探します。",
+    ownVpn: "独自の VPN（Tailscale など）",
+    ownVpnHint: "ペアリング済みのデバイスは、自分で設定した VPN 経由で再接続できます。",
     direct: "直接接続",
     waiting: "コンピューターを待っています…",
     offline:
@@ -848,6 +857,8 @@ const ko = {
     yourComputersHint: "내 계정에 로그인한 컴퓨터를 찾습니다.",
     nearbySearch: "근처 검색",
     nearbySearchHint: "로컬 네트워크에서 컴퓨터를 찾습니다.",
+    ownVpn: "내 VPN(Tailscale 등)",
+    ownVpnHint: "페어링된 기기는 직접 설정한 VPN을 통해 다시 연결할 수 있습니다.",
     direct: "직접 연결",
     waiting: "컴퓨터를 기다리는 중…",
     offline:
@@ -1043,6 +1054,8 @@ const ptBR = {
     yourComputersHint: "Encontre computadores conectados à sua conta.",
     nearbySearch: "Busca por proximidade",
     nearbySearchHint: "Encontre computadores na sua rede local.",
+    ownVpn: "Sua própria VPN (Tailscale e outras)",
+    ownVpnHint: "Dispositivos pareados podem se reconectar por uma VPN que você configurar.",
     direct: "Conexão direta",
     waiting: "Aguardando seu computador…",
     offline:
@@ -1244,6 +1257,8 @@ const ru = {
     yourComputersHint: "Найдите компьютеры, на которых выполнен вход в ваш аккаунт.",
     nearbySearch: "Поиск поблизости",
     nearbySearchHint: "Найдите компьютеры в локальной сети.",
+    ownVpn: "Ваш VPN (Tailscale и другие)",
+    ownVpnHint: "Сопряжённые устройства могут переподключаться через настроенный вами VPN.",
     direct: "Прямое подключение",
     waiting: "Ожидание вашего компьютера…",
     offline:
@@ -1446,6 +1461,8 @@ const uk = {
     yourComputersHint: "Знайдіть комп’ютери, на яких виконано вхід у ваш обліковий запис.",
     nearbySearch: "Пошук поблизу",
     nearbySearchHint: "Знайдіть комп’ютери у своїй локальній мережі.",
+    ownVpn: "Власний VPN (Tailscale та інші)",
+    ownVpnHint: "Сполучені пристрої можуть повторно підключатися через налаштований вами VPN.",
     direct: "Пряме підключення",
     waiting: "Очікування вашого комп’ютера…",
     offline:
@@ -1646,6 +1663,8 @@ const zhCN = {
     yourComputersHint: "查找已登录你账户的电脑。",
     nearbySearch: "附近搜索",
     nearbySearchHint: "查找局域网中的电脑。",
+    ownVpn: "你自己的 VPN（Tailscale 等）",
+    ownVpnHint: "已配对的设备可以通过你设置的 VPN 重新连接。",
     direct: "直接连接",
     waiting: "正在等待你的电脑…",
     offline:
@@ -1824,6 +1843,8 @@ const ar = {
     yourComputersHint: "ابحث عن أجهزة الكمبيوتر المسجّلة الدخول إلى حسابك.",
     nearbySearch: "البحث عن الأجهزة القريبة",
     nearbySearchHint: "ابحث عن أجهزة الكمبيوتر على شبكتك المحلية.",
+    ownVpn: "شبكة VPN الخاصة بك (Tailscale وغيرها)",
+    ownVpnHint: "يمكن للأجهزة المقترنة إعادة الاتصال عبر شبكة VPN تقوم بإعدادها.",
     direct: "اتصال مباشر",
     waiting: "في انتظار الكمبيوتر…",
     offline:
