@@ -76,6 +76,7 @@ const fixture = vi.hoisted(() => ({
     agentReplyDelivery: undefined as "steer" | "interrupt" | "queue" | undefined,
     browserTools: { enabled: false },
     autoContextHandoff: false,
+    autoArchiveAfterMerge: false,
     metadataGeneration: { providers: [] as { provider: string; model?: string }[] },
     appendSystemPrompt: "Keep tasks scoped to the selected project.",
     features: {

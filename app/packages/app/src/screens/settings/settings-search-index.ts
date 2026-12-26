@@ -249,6 +249,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   devices: ["settings.sections.pairDevice"],
   ai: ["settings.aiAgents.title", "settings.aiAgents.tabs.connections"],
   bots: [
+    "botCostHistory.settingTitle",
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",

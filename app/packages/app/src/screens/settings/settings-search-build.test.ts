@@ -162,6 +162,23 @@ describe("settings search index", () => {
     }
   });
 
+  it("finds cost history on Bots and the spending limit on AI & agents Usage", () => {
+    const index = build({
+      hostDestinations: [
+        { id: "bots", labelKey: "botsSettings.title" },
+        { id: "ai", labelKey: "settings.hostSections.ai" },
+      ],
+    });
+    expect(searchSettings(index, "Bot cost history")[0]).toMatchObject({
+      id: "bots",
+      serverId: "s1",
+    });
+    expect(searchSettings(index, "Monthly API spending limit")[0]).toMatchObject({
+      id: "usage",
+      serverId: "s1",
+    });
+  });
+
   it("leaves the native-excluded interface font out on native only", () => {
     const web = searchSettings(build(), "interface font");
     const native = searchSettings(build({ isNative: true }), "interface font");
