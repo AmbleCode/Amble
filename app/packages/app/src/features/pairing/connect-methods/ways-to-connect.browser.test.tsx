@@ -11,6 +11,8 @@ const device = vi.hoisted(() => ({
   dark: true,
   opened: [] as string[],
   locale: "en" as "en" | "fr",
+  localDaemon: false,
+  vpnBridge: false,
 }));
 
 vi.mock("react-native-svg", async () => {
@@ -70,6 +72,24 @@ vi.mock("@/devices/pair-device-modal", () => ({
     visible ? <div data-testid="devices-relay-pairing">pairing code</div> : null,
 }));
 
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => device.localDaemon,
+}));
+vi.mock("@/desktop/host", () => ({
+  getDesktopHost: () =>
+    device.vpnBridge
+      ? { remoteOwner: { lanState: vi.fn(), saveLan: vi.fn(), saveOverlay: vi.fn() } }
+      : null,
+}));
+vi.mock("@/features/pairing/pair-device", () => ({
+  ConnectionSettingsPanel: () => <div data-testid="vpn-controls">paired VPN controls</div>,
+}));
+vi.mock("@/components/adaptive-modal-sheet", () => ({
+  AdaptiveModalSheet: ({ children, testID }: { children: React.ReactNode; testID: string }) => (
+    <div data-testid={testID}>{children}</div>
+  ),
+}));
+
 import { WaysToConnect } from "@/devices/ways-to-connect";
 
 afterEach(() => {
@@ -81,6 +101,8 @@ afterEach(() => {
     dark: true,
     opened: [],
     locale: "en",
+      localDaemon: false,
+      vpnBridge: false,
   });
 });
 
@@ -188,5 +210,32 @@ test("the added rows use the chosen language", async () => {
     await expect
       .element(page.getByText("Trouvez les ordinateurs connectés à votre compte."))
       .toBeVisible();
+  });
+});
+
+const VPN_ROW = "Your own VPN (Tailscale and others)";
+
+test("on the desktop app's own computer the VPN row opens the paired VPN controls", async () => {
+  device.localDaemon = true;
+  device.vpnBridge = true;
+  await mount(360, async () => {
+    await expect.element(row(VPN_ROW)).toBeVisible();
+    await expect
+      .element(page.getByText("Paired devices can reconnect over a VPN you set up."))
+      .toBeVisible();
+    expect(page.getByTestId("vpn-controls").query()).toBeNull();
+    await act(async () => row(VPN_ROW).click());
+    await expect.element(page.getByTestId("vpn-controls")).toBeVisible();
+  });
+});
+
+test.each([
+  { name: "another computer", localDaemon: false, vpnBridge: true },
+  { name: "no desktop bridge", localDaemon: true, vpnBridge: false },
+])("there is no VPN row for $name", async ({ localDaemon, vpnBridge }) => {
+  Object.assign(device, { localDaemon, vpnBridge });
+  await mount(360, async () => {
+    await expect.element(row("Your computers")).toBeVisible();
+    expect(row(VPN_ROW).query()).toBeNull();
   });
 });
