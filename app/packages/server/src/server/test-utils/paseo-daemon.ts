@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
+import { BundledAddonLoader } from "../plugins/builtin/addons.js";
 import { randomUUID } from "node:crypto";
 import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import path from "node:path";
@@ -72,6 +73,7 @@ interface TestPaseoDaemonOptions {
   pluginsEnabled?: PaseoDaemonConfig["pluginsEnabled"];
   pluginRegistryUrl?: PaseoDaemonConfig["pluginRegistryUrl"];
   builtinPlugins?: BuiltinPluginLoader;
+  bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
   plugins?: PaseoDaemonConfig["plugins"];
   onLifecycleIntent?: PaseoDaemonConfig["onLifecycleIntent"];
@@ -137,6 +139,7 @@ export async function createTestPaseoDaemon(
       usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),
+      bundledAddons: options.bundledAddons ?? new BundledAddonLoader(""),
       lazyTerminalWorker: options.lazyTerminalWorker ?? true,
       startOwnerListener: options.startOwnerListener,
       serverFeatureOverrides: {

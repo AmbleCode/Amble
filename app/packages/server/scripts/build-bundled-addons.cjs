@@ -11,14 +11,14 @@ const path = require("node:path");
 const { transformSync } = require("esbuild");
 
 const SOURCE = path.resolve(__dirname, "../../../extensions");
-const OUTPUT = path.resolve(__dirname, "../dist/bundled-addons");
+const OUTPUT = path.resolve(__dirname, "../dist/server/addons");
 
 // Keep identical to BUNDLED_ADDON_IDS in
-// server/src/server/plugins/builtin/addons.ts (build-bundled-addons.node-test.cjs compares them).
-// Empty: no add-on ships inside the installer (owner decision 2026-12-02). Amble Design and Video
-// Editor are downloaded on demand like every other Amble extension, so packaging no longer calls
-// this; it stays so a future shipped add-on keeps one reviewed build path.
-const SHIPPED_ADDON_IDS = [];
+// ../src/server/plugins/builtin/addons.ts (build-bundled-addons.node-test.cjs compares them).
+// The server build writes these into dist/server, so desktop, npm and container installs all carry
+// them and none downloads anything on first run. Amble Design and Video Editor stay downloads
+// (owner decision 2026-12-02); Generative UI ships (owner decision 2026-12-26).
+const SHIPPED_ADDON_IDS = ["genui"];
 
 const SKIP_DIRECTORIES = new Set([
   "node_modules",

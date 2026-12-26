@@ -604,7 +604,7 @@ export class PluginRuntime {
         productVersion: this.daemonVersion,
         cacheDirectory: this.compileCacheDirectory(),
         capabilities: this.extensionCapabilities(),
-        // The packaged app carries its add-ons transpiled (desktop scripts/build-bundled-addons.cjs).
+        // The packaged app carries its add-ons transpiled (server scripts/build-bundled-addons.cjs).
         // Only directories under the bundled root may use compiled entries.
         allowCompiledEntries: isInsideBundledAddonsRoot(directory),
       },

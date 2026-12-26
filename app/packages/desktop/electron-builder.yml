@@ -55,8 +55,6 @@ files:
   - "!dist/computer-use/**"
   - "!dist/baguette-*/**"
   - "!dist/serve-sim-*/**"
-  # Compiled add-ons ship as an extraResource beside the app, not inside app.asar.
-  - "!dist/bundled-addons/**"
   - "!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*"
   - "!node_modules/**/{README*,CHANGELOG*,HISTORY*,CONTRIBUTING*}"
   - "!**/{AGENTS.md,Design.md}"
@@ -196,6 +194,9 @@ extraResources:
   # Preserve physical compiler inputs, including .d.ts files omitted from packaged node_modules.
   - from: ../server/dist/server/builtin-plugins
     to: builtin-plugins
+  # Add-ons that ship turned on, outside app.asar so the plugin compiler can read them.
+  - from: ../server/dist/server/addons
+    to: addons
   - from: ../app/dist
     to: app-dist
   - from: assets/editor-targets

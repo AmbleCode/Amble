@@ -5495,3 +5495,16 @@ https://github.com/topar12/paseo-project-groups
 Copyright (c) 2026 topar12
 The status mark and open-workspace shading on a folded project group in the sidebar
 follow the idea of this project, with no code copied from it.
+
+---
+
+GENERATIVE UI -- Apache License, Version 2.0 (bundled add-on)
+
+Source: https://github.com/anh-chu/paseo-plugin-genui (version 0.4.1,
+commit 65bf5f6d371a957cf7849054396d96470c1c894e), by anh-chu.
+Ported by its author from https://github.com/ComicBit/bb-plugin-genui
+(Apache-2.0), which wrote the DSL, component catalogue and gallery examples.
+Bundled, with changes, in app/extensions/genui/. The changes are listed in
+app/extensions/genui/NOTICE.md and the licence text is
+app/extensions/genui/LICENSE. Its Excalifont font is under the SIL Open Font
+License 1.1: app/extensions/genui/assets/fonts/Excalifont-OFL.txt.
