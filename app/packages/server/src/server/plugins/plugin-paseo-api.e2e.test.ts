@@ -374,19 +374,29 @@ test("daemon config reload enables and disables configured plugins without resta
       },
     });
     await catalog.ready;
-    // Amble runs configured plugins regardless of `pluginsEnabled` (retained and ignored since
-    // 2026-11-02), and always lists its built-in plugins, so assert on this test's plugin only.
+    // A new home's saved "off" is turned on once (see plugins/global-switch.ts); Amble's built-in
+    // plugins are always listed, so assert on this test's third-party plugin only.
     const reloadable = async () =>
       (await client.listPlugins()).find(({ id }) => id === "reloadable-plugin");
     expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
 
-    // The setting is still persisted and applied by a reload without a restart, but it does not
-    // start or stop plugins.
     // The harness injects Amble's built-in plugins into its startup config but not into the file
     // the reload reads, so their paths show up as restart-required here; a real daemon loads both
     // with one loader. Assert on this test's own plugin.
     const ownRestartPaths = (paths: string[]) =>
       paths.filter((entry) => entry.startsWith("plugins.reloadable-plugin"));
+    await setPluginsEnabled(false);
+    const disabledReload = await client.reloadDaemonConfig();
+    expect(disabledReload).toMatchObject({
+      requestId: expect.any(String),
+      appliedPaths: expect.arrayContaining(["pluginsEnabled"]),
+      overrideControlledPaths: [],
+    });
+    expect(ownRestartPaths(disabledReload.restartRequiredPaths)).toEqual([]);
+    await expect
+      .poll(async () => (await reloadable())?.status, { timeout: 30_000 })
+      .not.toBe("running");
+
     await setPluginsEnabled(true);
     const enabledReload = await client.reloadDaemonConfig();
     expect(enabledReload).toMatchObject({
@@ -395,17 +405,10 @@ test("daemon config reload enables and disables configured plugins without resta
       overrideControlledPaths: [],
     });
     expect(ownRestartPaths(enabledReload.restartRequiredPaths)).toEqual([]);
-    expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
-
-    await setPluginsEnabled(false);
-    const disabledReload = await client.reloadDaemonConfig();
-    expect(disabledReload).toMatchObject({
-      requestId: expect.any(String),
-      appliedPaths: ["pluginsEnabled"],
-      overrideControlledPaths: [],
-    });
-    expect(ownRestartPaths(disabledReload.restartRequiredPaths)).toEqual([]);
-    expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
+    // The new plugin process takes a moment; until it is up the list cannot call it running.
+    await expect
+      .poll(async () => (await reloadable())?.status, { timeout: 30_000 })
+      .toBe("running");
     await catalog.release();
   } finally {
     await client.close().catch(() => undefined);

@@ -14,7 +14,9 @@ import {
   DropdownMenuTrigger,
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
-import type { BotsProject } from "../model";
+import type { BotsProject, Dot } from "../model";
+import { BotRosterMore } from "../roster-menu";
+import { BotRosterActionsContext } from "../roster-menu/roster-context";
 import { useChordsStyles } from "../styles";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 import type { HubItem, HubReason } from "./hub-model";
@@ -202,6 +204,7 @@ function ScheduleMenuItem({
  * The same menu serves the hero, the grid cards and the compact list, so a Bot has one set of actions.
  */
 export function BotMenu({
+  dot,
   dotId,
   name,
   editDot,
@@ -210,6 +213,8 @@ export function BotMenu({
   assignProject,
   toggleSchedule,
 }: {
+  /** With the list's actions at hand, the Bot gets the same menu as its row. */
+  dot?: Dot;
   dotId: string;
   name: string;
   editDot(id: string): void;
@@ -233,6 +238,18 @@ export function BotMenu({
       },
     ];
   }, [assignProject, dotId, projects, t]);
+  const roster = useContext(BotRosterActionsContext);
+  if (roster && dot) {
+    return (
+      <BotRosterMore
+        dot={dot}
+        actions={roster}
+        triggerStyle={styles.botRowMenu}
+        icon={rowMenuIcon}
+        editSettings={edit}
+      />
+    );
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

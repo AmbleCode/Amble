@@ -58,7 +58,13 @@ export async function channelChecks(version, { fetcher = fetch, token = '' } = {
     assert.equal(missing.length, 0, `missing ${missing.join(', ')}`);
   };
   const image = async (tag) => {
-    const { token: pull } = await json('https://ghcr.io/token?scope=repository:amblecode/amble:pull');
+    // GHCR refuses the anonymous token itself with 401 while the package is private.
+    const { token: pull } = await json('https://ghcr.io/token?scope=repository:amblecode/amble:pull').catch(
+      (error) => {
+        if (!error.message.endsWith('answered 401')) throw error;
+        throw new Error(`${error.message}: the amblecode/amble package is not public`);
+      },
+    );
     await request(`https://ghcr.io/v2/amblecode/amble/manifests/${tag}`, {
       headers: {
         Authorization: `Bearer ${pull}`,

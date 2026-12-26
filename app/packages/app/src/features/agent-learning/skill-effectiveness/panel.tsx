@@ -273,9 +273,7 @@ function RecordRun({
           />
         </Field>
       )}
-      {!runId && (
-        <Text style={styles.body}>Use the run ID shown in Review result &gt; Run evidence.</Text>
-      )}
+      {!runId && <Text style={styles.body}>Use a run ID shown in Run evidence.</Text>}
       {runId && (
         <Text style={styles.body} selectable>
           Run ID: {runId}

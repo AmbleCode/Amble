@@ -69,6 +69,7 @@ Paths are relative to `app/`. Keep this list current with
 - `knip.json`
 - `nix/desktop-package.nix`
 - `nix/module.nix`
+- `nix/npm-deps.hash`
 - `nix/package.nix`
 - `package-lock.json`
 - `package.json`
@@ -181,6 +182,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/new-workspace-launch-terminal.spec.ts`
 - `packages/app/e2e/browser/new-workspace-meta-row-layout.spec.ts`
 - `packages/app/e2e/browser/new-workspace-mode-cycle-safety.spec.ts`
+- `packages/app/e2e/browser/new-workspace-model-recovery.spec.ts`
 - `packages/app/e2e/browser/new-workspace.spec.ts`
 - `packages/app/e2e/browser/notification-settings.spec.ts`
 - `packages/app/e2e/browser/onboarding.spec.ts`
@@ -750,6 +752,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/schedules/schedules-table.tsx`
 - `packages/app/src/components/settings/add-row.tsx`
 - `packages/app/src/components/settings/detail-header.tsx`
+- `packages/app/src/components/settings/detail-row.tsx`
 - `packages/app/src/components/settings/headings/heading-trailing.tsx`
 - `packages/app/src/components/settings/headings/settings-group.tsx`
 - `packages/app/src/components/settings/headings/settings-info-tip.tsx`
@@ -3633,6 +3636,7 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/sync-workspace-versions.mjs`
 - `scripts/trace-daemon-dist.test.mjs`
 - `scripts/trace-daemon.mjs`
+- `scripts/update-nix.sh`
 - `vitest.config.ts`
 
 ## Moved or extracted, and changed

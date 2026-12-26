@@ -111,14 +111,12 @@ export function BotsRuntimeControls({
           <Text style={styles.muted} accessibilityLiveRegion="polite">
             {t(hostStatus(host))}
           </Text>
-          {host.result && (
+          {host.result && formatRuntimeUpdatedAt(host.result.updatedAt) ? (
             <Text style={styles.muted} accessibilityLiveRegion="polite">
               {t("Revision")} {host.result.revision}
-              {formatRuntimeUpdatedAt(host.result.updatedAt)
-                ? ` · ${t("Updated")} ${formatRuntimeUpdatedAt(host.result.updatedAt)}`
-                : ` · ${t("Never saved")}`}
+              {` · ${t("Updated")} ${formatRuntimeUpdatedAt(host.result.updatedAt)}`}
             </Text>
-          )}
+          ) : null}
           {host.error && <Text style={styles.muted}>{host.error}</Text>}
         </View>
       ))}

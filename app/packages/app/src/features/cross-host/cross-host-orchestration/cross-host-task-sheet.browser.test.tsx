@@ -115,10 +115,15 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: fixture.config }),
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (selector: (state: { sessions: typeof fixture.sessions }) => unknown) =>
     selector({ sessions: fixture.sessions }),
 }));
-vi.mock("@/contexts/toast-api-context", () => ({ useToast: () => fixture.toast }));
+vi.mock("@/contexts/toast-api-context", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/contexts/toast-api-context")>()),
+  useToast: () => fixture.toast,
+}));
 vi.mock("@/utils/navigate-to-agent", () => ({ navigateToAgent: vi.fn() }));
 vi.mock("@/hooks/use-providers-snapshot", () => ({
   useProvidersSnapshot: (serverId: string) => ({

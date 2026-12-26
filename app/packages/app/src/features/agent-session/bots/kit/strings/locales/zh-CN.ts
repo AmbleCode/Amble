@@ -351,12 +351,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "这部分尚未加入新布局。",
   "Bot limit reached. Delete a bot before adding another.":
     "已达到 Bot 数量上限。请先删除一个 Bot 再添加。",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} 已离线。这里显示的是上次记录的 Bot。重新连接以更新列表。",
   "Connect a computer that keeps Bots to see them here.": "连接保存 Bot 的电脑后即可在这里查看。",
   "{{count}} need you": "{{count}} 项需要你处理",
   "New project": "新建项目",
   "Create project": "创建项目",
   "This creates a new project with its own new Space.": "这会创建一个带有专属新 Space 的新项目。",
-  "Skills & learning": "技能与学习",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "无法更改此 Bot 的项目。未做任何更改。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED": "无法创建项目。DOTS_PROJECT_UNSAVED",

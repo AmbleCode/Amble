@@ -1104,10 +1104,6 @@ import {
   FileTransferUploadPurposeSchema,
 } from "./file-transfer.js";
 import {
-  DependencyAlertsRequestSchema,
-  DependencyAlertsResponseSchema,
-} from "./dependency-alerts.js";
-import {
   BackgroundProcessesRequestSchema,
   BackgroundProcessStopRequestSchema,
   BackgroundProcessesResponseSchema,
@@ -6474,7 +6470,6 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ToolDiagnosticsCancelRequestSchema,
   ToolDiagnosticsNativeRequestSchema,
   EventResponsibilitySnapshotRequestSchema,
-  DependencyAlertsRequestSchema,
   EventResponsibilitySetEnabledRequestSchema,
   EventResponsibilityClaimRequestSchema,
   DeploymentConnectRequestSchema,
@@ -7146,7 +7141,6 @@ export const ServerInfoStatusPayloadSchema = z
         mcpAppsReadOnly: z.boolean().optional(),
         // COMPAT(toolConnectionDiagnostics): optional owner-only saved-connection probe; absent hosts expose no tool.diagnostics.* RPC.
         toolConnectionDiagnostics: z.boolean().optional(),
-        dependencyAlerts: z.boolean().optional(),
         projectReview: z.boolean().optional(),
         agentEngineering: z.boolean().optional(),
         // COMPAT(engineeringFollowups): workspace tools without a selected conversation.
@@ -12641,7 +12635,6 @@ type SessionOutboundMessageOptions = [
   typeof ToolDiagnosticsCancelResponseSchema,
   typeof ToolDiagnosticsNativeResponseSchema,
   typeof ToolDiagnosticsInvalidatedSchema,
-  typeof DependencyAlertsResponseSchema,
   typeof EventResponsibilitySnapshotResponseSchema,
   typeof EventResponsibilitySetEnabledResponseSchema,
   typeof EventResponsibilityClaimResponseSchema,
@@ -13350,7 +13343,6 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ToolDiagnosticsCancelResponseSchema,
   ToolDiagnosticsNativeResponseSchema,
   ToolDiagnosticsInvalidatedSchema,
-  DependencyAlertsResponseSchema,
   EventResponsibilitySnapshotResponseSchema,
   EventResponsibilitySetEnabledResponseSchema,
   EventResponsibilityClaimResponseSchema,

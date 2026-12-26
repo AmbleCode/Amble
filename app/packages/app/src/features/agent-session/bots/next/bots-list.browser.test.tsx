@@ -269,8 +269,8 @@ describe("the Bot selector in the new layout", () => {
       await mount(device(), width);
       const column = page.getByTestId("bots-next-column");
       await expect.element(column.getByText("Ready to review · 1 approval")).toBeVisible();
-      // Writer's Home card takes the same status as its row.
-      await expect.element(page.getByTestId("bot-status-writer-needs_input")).toBeInTheDocument();
+      // Beside the list, Home does not draw the same Bots a second time.
+      expect(document.querySelector('[data-testid="bot-status-writer-needs_input"]')).toBeNull();
       await scoutIsReady();
       expect(document.body.textContent).not.toContain("Ready when you are");
       await expect.element(page.getByTestId("bot-board-dot-writer")).toBeInTheDocument();
@@ -280,6 +280,14 @@ describe("the Bot selector in the new layout", () => {
       expect(tileNames()).toEqual(["Writer", "Scout"]);
     });
   }
+
+  it("390px: a Home card's menu holds the same actions as the Bot's row in the list", async () => {
+    await mount(device(), 390);
+    await page.getByRole("button", { name: "More actions for Writer" }).click();
+    for (const item of ["open", "new-task", "rename", "pet", "export", "remove", "settings"]) {
+      await expect.element(page.getByTestId(`bot-roster-${item}-writer`)).toBeVisible();
+    }
+  });
 
   it("R77 shows what the computer reported under a Bot: its next run, a paused schedule, a stop and the cost", async () => {
     rowFacts.facts = new Map<string, unknown>([

@@ -491,7 +491,15 @@ for (const scheme of ["light", "dark"] as const) {
       expect(titleBounds.height).toBeLessThanOrEqual(
         Number.parseFloat(getComputedStyle(iconTitle).fontSize) * 1.5 + 1,
       );
-      expect(trigger.left).toBeGreaterThan(titleBounds.right);
+      // Settings rows wrap by content: at 320px "Auto (Windows)" does not fit beside its label and
+      // takes its own line, on the label's rail.
+      if (width === 320) {
+        expect(trigger.top).toBeGreaterThanOrEqual(titleBounds.bottom);
+        expect(trigger.left).toBe(titleBounds.left);
+      } else {
+        expect(trigger.left).toBeGreaterThan(titleBounds.right);
+        expect(trigger.top).toBeLessThan(titleBounds.bottom);
+      }
       expect(trigger.right).toBeLessThanOrEqual(width);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);

@@ -1075,6 +1075,7 @@ function AppendSystemPromptRow({ serverId }: { serverId: string }) {
           desktopMaxWidth={560}
         >
           <FormTextInput
+            ref={input}
             multiline
             numberOfLines={4}
             testID="host-page-append-system-prompt-input"

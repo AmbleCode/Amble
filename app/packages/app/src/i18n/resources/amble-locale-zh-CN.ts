@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
 export const zhCNLocalePorted = {
@@ -109,7 +108,6 @@ export const zhCNLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
   setupWalkthrough: setupWalkthroughResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],

@@ -83,7 +83,7 @@ only when there is something to set.
 | 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                                                      |
 | 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity (read only, links to the Bot's Routines) |
 | 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research                                           |
-| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning                                             |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills                                                        |
 | 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections                                    |
 | 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings                                                 |
 | 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings                                                 |
@@ -262,6 +262,14 @@ The Bot panel is one sidebar of titled sections, with no menu of the eight thing
 set there (chats, computer, approvals) is in its section; what has a place of its own (routines,
 activity, memory, skills, apps) is a row of the section it belongs to, one step away. Edits save as you make them; there is no Save button. Delete bot is the last
 row, confirmed, and names the running work it stops.
+
+**Skills** is one sheet, opened from a Bot's chat or its panel: the Bot's own skills (proposed,
+installed and switched on, published, approved and not yet in use), read through its linked
+conversations so nothing has to be picked first. What can be done to a skill is an icon button on
+that skill, with a label and tooltip; add is one button above the list. There is no separate step
+for approving or publishing. Access and learning settings sit closed below the list. A list that
+could not be read is never shown as empty. A refusal for lack of a Space says so and offers a choice
+of Space, confirmed first.
 
 ## 6. Words
 

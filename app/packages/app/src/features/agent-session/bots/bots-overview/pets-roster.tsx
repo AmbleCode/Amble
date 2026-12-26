@@ -201,6 +201,7 @@ function PetCard({
       </PressHighlight>
       <View style={rosterStyles.cardMenu}>
         <BotMenu
+          dot={dot}
           dotId={dot.id}
           name={name}
           editDot={handlers.editDot}

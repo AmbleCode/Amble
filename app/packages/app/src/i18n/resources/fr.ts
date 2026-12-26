@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const fr: TranslationResources = {
@@ -4281,7 +4280,6 @@ export const fr: TranslationResources = {
   },
   mcpServer: mcpServer.fr,
 
-  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   heldQueue: heldQueueResources.fr,
 

@@ -25,7 +25,7 @@ async function createWorkspaceOnce(
     if (error instanceof Error && error.message.includes(WORKSPACE_REQUEST_KEY_CONFLICT)) {
       throw new WorkspaceRequestKeyConflictError(error);
     }
-    throw new Error("CHAT_WORKSPACE_CREATE_FAILED: Couldn't prepare this chat. Try again.", {
+    throw new Error("Couldn't prepare this chat. Try again.", {
       cause: error,
     });
   }
@@ -33,7 +33,7 @@ async function createWorkspaceOnce(
     throw new WorkspaceRequestKeyConflictError();
   }
   if (result.error || !result.workspace) {
-    throw new Error("CHAT_WORKSPACE_CREATE_FAILED: Couldn't prepare this chat. Try again.");
+    throw new Error("Couldn't prepare this chat. Try again.");
   }
   return { workspace: result.workspace, agent: result.agent };
 }

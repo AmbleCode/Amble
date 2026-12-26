@@ -214,9 +214,11 @@ test.each([390, 1024])("recent prompts fit %ipx in both product themes", async (
     fixture.mode = mode;
     document.body.style.backgroundColor = mode === "dark" ? "#151a19" : "#ffffff";
     mountPicker(FIXTURE_ITEMS);
-    await openPicker();
+    // Compact widths present the picker as a bottom sheet rather than a popover.
+    if (width >= 600) await openPicker();
 
     await expect.element(page.getByText(PARSER_TEXT)).toBeVisible();
+    if (width < 600) await expect.element(popover()).not.toBeInTheDocument();
     await expect.element(page.getByText(MULTILINE_EXCERPT)).toBeVisible();
 
     const rows = Array.from(

@@ -20,10 +20,6 @@ import { buildSessionsRoute } from "@/utils/host-routes";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { BotComputerRules } from "./rules-editor";
 import { BotAutoReview } from "./auto-review";
-import { Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
-import { styles } from "../styles";
-import { botsComputerSettingsKeys } from "./computer-pane-keys";
 import type { BotsCompanionView } from "./companion-view";
 
 const botsComputerPorts = { supports: supportsBotsComputer, request: requestBotsComputer };
@@ -55,7 +51,6 @@ export function BotComputerSettingsHost({
   onOpenCompanion?(view: BotsCompanionView): void;
 }) {
   const active = useRetainedPanelActive();
-  const { t } = useTranslation();
   const dotId = dot.id;
   const getDot = useCallback(
     () => repository.getSnapshot().data.dots.find((entry) => entry.id === dotId) ?? null,
@@ -143,17 +138,9 @@ export function BotComputerSettingsHost({
     [automationTarget, browserId, hostBrowser],
   );
   if (section === "rules") {
-    // The host reads and saves rules through a saved chat; without one, say how to get there.
-    if (!resolvedServerId || !automationTarget) {
-      return (
-        <View style={styles.section} testID="bot-settings-rules">
-          <Text accessibilityRole="header" style={styles.title}>
-            {t("Computer rules")}
-          </Text>
-          <Text style={styles.muted}>{t(botsComputerSettingsKeys.startChat)}</Text>
-        </View>
-      );
-    }
+    // The host reads and saves rules through a saved chat; without one the Computer section
+    // above already says how to get there.
+    if (!resolvedServerId || !automationTarget) return null;
     return (
       <>
         <BotComputerRules dotId={dotId} port={rulesPort(resolvedServerId)} active={active} />

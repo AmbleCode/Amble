@@ -656,7 +656,12 @@ function SidebarFooterIcons({
 }) {
   const lineRef = useRef<View | null>(null);
   return (
-    <View ref={lineRef} collapsable={false} style={styles.footerIcons}>
+    <View
+      ref={lineRef}
+      collapsable={false}
+      style={styles.footerIcons}
+      testID="sidebar-footer-icons"
+    >
       {items.map((item) => (
         <PluginSidebarItem
           key={item.key}

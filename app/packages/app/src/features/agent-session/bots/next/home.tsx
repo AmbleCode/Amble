@@ -7,11 +7,11 @@ import { useCallback, useMemo, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { assignProjectBot } from "../actions";
 import { BotsOverview } from "../bots-overview";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { dotsRepository as repository } from "../device-store";
-import { Notice } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
 import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
@@ -22,7 +22,9 @@ import type { BotsNavigationTools } from "../navigation";
 import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
 import { HiddenBots } from "./hidden-bots";
+import { chooseReportsHost } from "./host-binding";
 import { useDeviceRoster } from "./selector";
+import { BotsRosterConnectionNotice } from "./roster-notice";
 
 const BACK = buttonGlyph(ArrowLeft);
 
@@ -49,6 +51,18 @@ export interface BotsHomePageProps {
   tools?: BotsNavigationTools;
 }
 
+/** The reports inbox outlasts its computer going offline; the rest of Home does not follow it. */
+function useReportsHost(data: DotsData, hostId: string | null): string | null {
+  const hosts = useHosts();
+  const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
+  const connections = useHostRuntimeConnectionStatuses(hostIds);
+  return chooseReportsHost(
+    data,
+    hostIds.map((id) => ({ serverId: id, online: connections.get(id) === "online" })),
+    hostId,
+  );
+}
+
 /** The Bots home page itself, scrolling. */
 export function BotsHomePage({
   data,
@@ -67,6 +81,7 @@ export function BotsHomePage({
 }: BotsHomePageProps) {
   const { t } = useBotsStrings();
   const known = Boolean(hostId) && !loading;
+  const reportsHostId = useReportsHost(data, hostId);
   const { pinned, hidden } = useDeviceRoster(Boolean(hostId));
   const waiting = useNeedsYouCount(known);
   const approvals = useMemo(
@@ -106,16 +121,13 @@ export function BotsHomePage({
     >
       {alone && !hostId ? (
         <View style={styles.notice}>
-          <Notice
-            tone="warning"
-            message={t("Connect a computer that keeps Bots to see them here.")}
-          />
+          <BotsRosterConnectionNotice data={data} />
         </View>
       ) : null}
       <BotMentionProvider router={router}>
         <BotsOverview
           data={data}
-          hostId={hostId}
+          hostId={reportsHostId}
           selectDot={showBot}
           editDot={editBot}
           assignProject={assignProject}
@@ -130,6 +142,7 @@ export function BotsHomePage({
           handoffs={handoffs}
           tools={tools}
           footer={footer}
+          listBeside={!alone}
         />
       </BotMentionProvider>
     </ScrollView>

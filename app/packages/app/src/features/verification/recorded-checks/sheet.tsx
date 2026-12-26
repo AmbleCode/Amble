@@ -184,7 +184,7 @@ export function RecordedChecksSheet({
         <Text style={styles.note}>
           {t("recordedChecks.results", {
             defaultValue:
-              "Selected-file runs use the existing Tests terminal and Review result. Project configuration can run setup code. Recording and saving do not certify a passing check.",
+              "Selected-file runs use the existing Tests terminal. Project configuration can run setup code. Recording and saving do not certify a passing check.",
           })}
         </Text>
         <Button size={size} variant="outline" onPress={onClose}>

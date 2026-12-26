@@ -6,6 +6,9 @@ import {
 } from "../../preview-lifecycle/app-idle/index.js";
 import type { NativeBuildDiagnostics } from "@getpaseo/protocol/native-preview-control";
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = () => ({ localMinutes: 120, relayMinutes: 30 }) as const;
+
 test("late reload failure cannot finish a replacement launch timeline and long valid target IDs still launch", async () => {
   let rejectReload!: (error: Error) => void;
   const reload = vi.fn(
@@ -392,6 +395,7 @@ test.each(["local", "relay", "unknown"] as const)(
         leaseSignal: controller.signal,
         authorize: () => true,
         inactivityRoute: () => route,
+        idleSettings: TWO_HOURS_LOCAL,
         launch: async () => ({ stop }),
       });
       await runtime.start("android-test");

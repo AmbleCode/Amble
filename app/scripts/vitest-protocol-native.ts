@@ -66,7 +66,6 @@ export const protocolValidationNativeFiles = [
   "daemon-clients.js",
   "daemon-permissions.js",
   "dangerous-commands.js",
-  "dependency-alerts.js",
   "deployment-target.js",
   "developer-access.js",
   "diff-contract.js",

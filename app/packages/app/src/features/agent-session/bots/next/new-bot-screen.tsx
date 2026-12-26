@@ -27,6 +27,7 @@ import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
 import { withGuidedStart } from "./guided-start";
+import { templateBallChoice } from "./template-ball";
 import { TemplateLibrary } from "./template-library";
 
 export default function NewBotScreen() {
@@ -59,6 +60,7 @@ export default function NewBotScreen() {
       setTitle(filled.title);
       setInstructions(filled.instructions);
       setTemplateId(template.id);
+      setMascot(templateBallChoice(template));
       setBrowsing(false);
     },
     [instructions, name, title],
@@ -70,6 +72,8 @@ export default function NewBotScreen() {
       setName(cleared.name);
       setTitle(cleared.title);
       setInstructions(cleared.instructions);
+      // The template's ball goes with it; a ball the person picked stays.
+      setMascot((current) => (current === templateBallChoice(selected) ? undefined : current));
     }
     setTemplateId(null);
     setBrowsing(false);

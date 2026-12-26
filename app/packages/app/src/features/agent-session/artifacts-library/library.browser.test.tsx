@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import React, { act, type ElementType } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -328,7 +328,8 @@ vi.mock("expo-sharing", () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() 
 vi.mock("expo-file-system", () => ({ File: vi.fn(), Directory: vi.fn(), Paths: {} }));
 vi.mock("expo-file-system/legacy", () => ({}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => ({ client: fixture.hostClient() }),
   useHostRuntimeClient: () => fixture.hostClient(),
   useHostRegistryLoaded: () => fixture.registryLoaded,
@@ -529,7 +530,7 @@ function providers(children: React.ReactNode) {
   return (
     <GestureHandlerRootView style={sheetRootStyle}>
       <QueryClientProvider client={new QueryClient()}>
-        <BottomSheetModalProvider>{children}</BottomSheetModalProvider>
+        <CoreRegistriesProvider>{children}</CoreRegistriesProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

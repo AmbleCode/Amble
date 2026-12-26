@@ -11,7 +11,6 @@ a7c15fd4d81c7609b2d0cbbd20c124da028e32276fe91aafd8d2c06abc3777bf  app/docs/refac
 48081d9c1211daedc743ea1d266244ace9bee5e0196d150645e1fa2073948dfb  app/docs/rpc-namespacing.md
 51afcaa58bd53b1929bd383415346a8c156ec93d6336b0fa5dcf71a0b04a77d4  app/flake.lock
 1230598e4b5a8b39856b4e76663ce21ad629ff3e96de815b4d1386bb243f633e  app/lefthook.yml
-531b0932440b2484b5283d1ac31e9412ccd5d42d3a271461e1bc01d998cdbd24  app/nix/npm-deps.hash
 730b07edf13b17b8ebf1d67ebe03f9980b006d6987f3f6fc783c9a516c0445fd  app/packages/app/.eas/workflows/cancel-ios-review.yml
 0a7307c0bff7dced4321d7746e14ce03a34d237408878b5831d50f548e641023  app/packages/app/.eas/workflows/ios-review-status.yml
 79d41598526caece469c79312c469c4343764b1220c63709e7792691139d6ef4  app/packages/app/.eas/workflows/resubmit-ios-review.yml
@@ -75,7 +74,6 @@ ed71713f31af419f0bd688bc5664c1a0dbce648893dbb3329dc2744610dcbc60  app/packages/a
 024d8001772d555c3c853335dfc1a09646e3a5e46ee4f7cb9e33f3db989c26ef  app/packages/app/e2e/browser/new-workspace-live-pin.spec.ts
 20d1a6306282d85ca5c7d1c6f4393efc2408697f081bdb002cb1cf80a4505f24  app/packages/app/e2e/browser/new-workspace-model-memory.real.spec.ts
 4770474110240e2e9132f956c36b6a49353bffafdd7e26334f700d2ffbc849d6  app/packages/app/e2e/browser/new-workspace-model-memory.spec.ts
-d26432b05b1e276c29f4ba87b6187a2a709ba8bf6de3aa79ce6617522a7718c6  app/packages/app/e2e/browser/new-workspace-model-recovery.spec.ts
 accde2b02dfa1b104cf15053f4edf7911b27ed2c3cd181f81b99e5a01481b4e2  app/packages/app/e2e/browser/new-workspace-navigation-guard.spec.ts
 3a1e5c3f7015c5a1c12c8f44c048686740ee3af113d14a7456477c85b1b867e8  app/packages/app/e2e/browser/new-workspace-preselect.spec.ts
 5d2fa35fdcc838dbc81065add7a080c937347a8230b1fe3b6322a5fec1ec75b0  app/packages/app/e2e/browser/offline-draft.spec.ts
@@ -758,7 +756,6 @@ e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/a
 7935b5625fea24c31b4cfb0e2b611fa1617d6431de247755de1637d095d09fd7  app/packages/app/src/components/root-error-details.test.ts
 452e730d40ef2995910a9af86bcf9af833548d03f6e3ed877e00e0e438fe4917  app/packages/app/src/components/root-error-details.ts
 c801d6cf884a57332e1065cf0b99bcee20aa77d9d6b91293482e3a819fea2ab8  app/packages/app/src/components/settings/collapsible-row.tsx
-59d688948152dbef8fa7a0dd7faa165c9fedd00a5025cae941266b84ccb5f53b  app/packages/app/src/components/settings/detail-row.tsx
 4df7b7d121eea9e70ccf73c106762a15f15f8698eb1270635d2dbec68cfe8825  app/packages/app/src/components/settings/notifications-model.test.ts
 3bea8aa61ca50a6dfacd020e0398a8410f640e0052610853231362a8bd0efb27  app/packages/app/src/components/settings/notifications-model.ts
 1c3d868b14031da727a110ffa3f56fb24e78951f2edf905467b9d21fa406dd3e  app/packages/app/src/components/settings/row-children.tsx
@@ -4044,7 +4041,6 @@ cb97d7f2786f17708ece1637a8dcff1438ff4db37a41cf66a1001d5e21cfff5e  app/scripts/sy
 caa439016140952c5866692e7e637d6129e0877892fd6202cd98c8776003ca17  app/scripts/test-support/npm-registry.mts
 ef66c608140a84ba194a3a6e3a8911d1648b65671a77ebe088b13b421e99bf1e  app/scripts/test-support/unclosable-terminal.mts
 65278e74d08188cdcb550d5a71f30b0070b6a709d731b9182b20ec653be623ce  app/scripts/trace-daemon.test.mjs
-2b84db3841c4faa5c6bf410fe807f11e9724122303dbf2336873e5dd6effee8e  app/scripts/update-nix.sh
 9d3ac092fff791dcb565a39911e1c7a3fcca09211405b8ca134304488cb7032f  app/scripts/upload-release-assets.mjs
 48d0623506732eb43930566e42c78d106a8c406d6f28c1539ccc6f8324f1c716  app/scripts/upload-release-assets.test.mjs
 cfc6a1eec733fbdd8451eb39393a082e8786ce1d59fa1659cd4b8e5935dc709d  app/scripts/validate-desktop-manifests.mjs

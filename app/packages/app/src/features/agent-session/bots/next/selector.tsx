@@ -18,6 +18,7 @@ import { DotsNavigation, type BotsNavigationTools } from "../navigation";
 import { queries } from "../seams/queries";
 import { useNeedsYouCount } from "./answer-in-chat";
 import { HiddenBots, useHiddenBots } from "./hidden-bots";
+import { BotsRosterConnectionNotice } from "./roster-notice";
 
 /** The width the v0.2.4 selector has beside the work. */
 export const SELECTOR_WIDTH = 260;
@@ -102,10 +103,7 @@ export function BotsSelector({
       ) : null}
       {hostId ? null : (
         <View style={styles.notice}>
-          <Notice
-            tone="warning"
-            message={t("Connect a computer that keeps Bots to see them here.")}
-          />
+          <BotsRosterConnectionNotice data={data} />
         </View>
       )}
       <View style={styles.fill}>

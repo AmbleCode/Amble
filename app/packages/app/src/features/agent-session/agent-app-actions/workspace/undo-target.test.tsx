@@ -7,8 +7,10 @@ import { AgentUndoWorkflowTarget } from "./undo-target";
 
 const fixture = vi.hoisted(() => ({
   target: null as AgentWorkflowTargetInput | null,
-  context: { target: { serverId: "host", workspaceId: "workspace", agentId: "agent" } } as null | {
-    target: { serverId: string; workspaceId: string; agentId: string };
+  context: { serverId: "host", workspaceId: "workspace", agentId: "agent" } as null | {
+    serverId: string;
+    workspaceId: string;
+    agentId: string;
   },
   active: true,
 }));
@@ -17,8 +19,8 @@ vi.mock("@/features/agent-session/agent-workflow-navigation", () => ({
     fixture.target = input;
   },
 }));
-vi.mock("@/features/review/review-packet/entry", () => ({
-  useWorkspaceReviewEntry: () => fixture.context,
+vi.mock("./conversation-context", () => ({
+  useWorkspaceConversation: () => fixture.context,
 }));
 vi.mock("@/components/retained-panel", () => ({ useRetainedPanelActive: () => fixture.active }));
 afterEach(cleanup);
@@ -28,7 +30,7 @@ const SECOND_MESSAGE = { ...FIRST_MESSAGE, messageId: "message-two" };
 
 it("binds Undo choices to the visible exact conversation and message", () => {
   fixture.active = true;
-  fixture.context = { target: { serverId: "host", workspaceId: "workspace", agentId: "agent" } };
+  fixture.context = { serverId: "host", workspaceId: "workspace", agentId: "agent" };
   const open = vi.fn(() => true);
   const view = render(<AgentUndoWorkflowTarget identity={FIRST_MESSAGE} available open={open} />);
   const first = fixture.target!;
@@ -42,7 +44,7 @@ it("binds Undo choices to the visible exact conversation and message", () => {
   expect(first.open()).toBe(true);
   view.rerender(<AgentUndoWorkflowTarget identity={SECOND_MESSAGE} available open={open} />);
   expect(first.open()).toBe(false);
-  fixture.context = { target: { serverId: "other", workspaceId: "workspace", agentId: "agent" } };
+  fixture.context = { serverId: "other", workspaceId: "workspace", agentId: "agent" };
   view.rerender(<AgentUndoWorkflowTarget identity={FIRST_MESSAGE} available open={open} />);
   expect(fixture.target?.active).toBe(false);
   expect(fixture.target?.open()).toBe(false);

@@ -9,6 +9,7 @@ import {
   switchThemeViaCommandCenter,
 } from "../support/helpers/command-center";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
+import { closeMobileAgentSidebar } from "../support/helpers/sidebar";
 import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
 import { parseWsJsonFrame } from "../support/helpers/ws-frames";
@@ -233,7 +234,7 @@ test.describe("Command Center search jank-free QA", () => {
         await page.keyboard.press("Escape");
         await expect(mobilePanel).not.toBeVisible();
         // Close mobile sidebar before next desktop iteration.
-        await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+        await closeMobileAgentSidebar(page);
       }
     } finally {
       for (const workspace of seeded) {

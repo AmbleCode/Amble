@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import { useBotsStrings } from "../kit/strings";
@@ -53,7 +53,16 @@ function botLabel(dot: Dot, fallback: string): string {
  * button so the two cannot drift (docs/menus.md). Every item calls an existing owner through
  * `BotRosterActions`; nothing here changes data itself.
  */
-function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActions }) {
+function RosterMenuSurface({
+  dot,
+  actions,
+  extra,
+}: {
+  dot: Dot;
+  actions: BotRosterActions;
+  /** Items only one place offers, above Remove. */
+  extra?: ReactNode;
+}) {
   const { t } = useBotsStrings();
   const [draftName, setDraftName] = useState(dot.name);
   const [renameError, setRenameError] = useState("");
@@ -185,11 +194,51 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
           {t("Projects for {{name}}", { name })}
         </MenuSubTrigger>
       ) : null}
+      {extra}
       <MenuSeparator />
       <MenuItem destructive onSelect={remove} testID={`bot-roster-remove-${dot.id}`}>
         {t("Remove bot")}
       </MenuItem>
     </MenuSurface>
+  );
+}
+
+/** The More button of a Bot drawn outside the list: the same menu its row has. */
+export function BotRosterMore({
+  dot,
+  actions,
+  triggerStyle,
+  icon,
+  editSettings,
+}: {
+  dot: Dot;
+  actions: BotRosterActions;
+  triggerStyle: StyleProp<ViewStyle>;
+  icon: ReactNode;
+  editSettings(): void;
+}): ReactElement {
+  const { t } = useBotsStrings();
+  const name = botLabel(dot, t("Unnamed bot"));
+  const extra = useMemo(
+    () => (
+      <MenuItem onSelect={editSettings} testID={`bot-roster-settings-${dot.id}`}>
+        {t("Edit {{name}} settings", { name })}
+      </MenuItem>
+    ),
+    [dot.id, editSettings, name, t],
+  );
+  return (
+    <MenuRoot compactMode="sheet">
+      <MenuTrigger
+        accessibilityRole="button"
+        accessibilityLabel={t("More actions for {{name}}", { name })}
+        style={triggerStyle}
+        testID={`bot-roster-more-${dot.id}`}
+      >
+        {icon}
+      </MenuTrigger>
+      <RosterMenuSurface dot={dot} actions={actions} extra={extra} />
+    </MenuRoot>
   );
 }
 

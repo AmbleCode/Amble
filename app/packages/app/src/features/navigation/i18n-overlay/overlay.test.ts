@@ -164,17 +164,20 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
 // the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
 // English-only "set by an environment variable" override gives way to the base string that names it.
+// Re-pinned 2026-12-26 for all ten locales: the two connector labels for the vendor guide and the tool
+// list give way to the agent tools dialog strings, and local speech gains its verified-copy
+// replacement text, and the Bot computer gains its browser access and "not open here" strings.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "69ec5165e89931aff341a5279af01a9d32179fa8c08494624542c832c3eaa0b3",
-  en: "1fdc944988012b4c40fd6b92371938e629d414d5ccdef0d2f8694f0374fd0eb4",
-  es: "9f60abaa24d9caad71a26b7086d03d8563e192d77a2130a0178072825ba42ab9",
-  fr: "70f2995dd55360360a095daf529def7e574d80612c91d9af592bb48ed5b89cff",
-  ja: "a07481b45c9e25eb5040137392529bb45e88a5c56592b60a4957f424d1070a83",
-  ko: "8bec3bafaf5dee353d50bf4c3e19ca2e99d7df8359df50d3a7c3b7d54067c776",
-  "pt-BR": "1c874d74fa64faca36e921ec6e89bffe3095390a61deea8fcd2493b81f5b1752",
-  ru: "f3a7947baa76d3494ac353a4b820172d81c134aee102c0885ccf03f19c486b68",
-  "zh-CN": "0958a9014efb773936cd2618b2f904f127a40cf6558c0d057f3b76342899040a",
-  uk: "66b51aa22edad34db62cab20a9a24dcace60b5b37cc6ce245fde30461a33192b",
+  ar: "bc63d7ad85cc20dc6c3bbebc2e58aa7b9f3a65904a76d58242e3332c9b199441",
+  en: "25e862d99fbef61b34c069968797f5294fd4fac7a6ce7a59ddb6b75984ff75d5",
+  es: "b23b6c0f45ac0eb2bc4e7baad36bd56ae785ef2538fc3a9e96344bdb9f830b48",
+  fr: "72afe6287ef6fef08be59a0589d56a0da1bd7d87ae2c94fe8ba54d2bd91bffda",
+  ja: "496ae9cd902f25c8d8ffdc87232988b00202fae8ce27a7e2f1a5df48a0984d82",
+  ko: "84dae6e4840cbb15d08abdee2619df7603378b5256716556d9f1ffd53a930fc0",
+  "pt-BR": "d6ff6a80a83db9342e2464fdb56953237022083f29b265d27c345f7c20e183a0",
+  ru: "d24ff9937730525d854f0a8ed553ca7ab2ad6e6d55d9a9558ffcad60860eb923",
+  "zh-CN": "638e8f8420274c2d87dea9c897b2bed81b03cb3ff82750e46628b9555fdfef43",
+  uk: "cc1dfab8a27988d2ada410f11ea84a15023095deb7b66f54843691f2231fae58",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -359,10 +362,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "phoneAudit.share.appsUnreachable",
   "phoneAudit.share.projectUnavailable",
   "phoneAudit.share.projectsUnreachable",
-  // Added with verified replacement of local speech models, in all ten locales.
-  "settings.voice.models.replace",
-  "settings.voice.models.replaceTitle",
-  "settings.voice.models.replaceMessage",
   // The memory page no longer carries its long info line; its removal changes every pin, so the
   // hashes were re-pinned on 2026-12-15 with the groups above excluded.
   "agentMemory.info",

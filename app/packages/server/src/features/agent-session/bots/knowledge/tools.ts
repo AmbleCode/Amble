@@ -7,7 +7,7 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
 import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import type { BotsKnowledgeService } from "./service.js";
-import type { FileBotsReportsStore } from "../reports/service.js";
+import { BotsReportsError, type FileBotsReportsStore } from "../reports/service.js";
 import {
   ConnectorEventsError,
   type FileBotsConnectorEventsStore,
@@ -63,6 +63,16 @@ async function runConnectorEventTool(
   }
 }
 /** Canonical Amble agent tools. No tool can approve proposals, grant policy or write installed skills. */
+/** The feed `recent` was asked for by name; an id is accepted in the same field. */
+async function feedIdOf(reports: FileBotsReportsStore, feed: string | undefined) {
+  if (!feed) return undefined;
+  const found = (await reports.feeds()).find(
+    (row) => row.id === feed || row.name.toLowerCase() === feed.trim().toLowerCase(),
+  );
+  if (!found) throw new BotsReportsError("BOT_REPORTS_NOT_FOUND");
+  return found.id;
+}
+
 export function registerBotsKnowledgeToolsInScope(
   scope: { callerAgentId?: string; agentSchemas?: boolean; voiceOnly?: boolean },
   port: BotsKnowledgeToolPort | undefined,
@@ -215,7 +225,7 @@ export function registerBotsKnowledgeToolsInScope(
             ? await port.reports.feeds().then((feeds) => ({ type: "report-feeds" as const, feeds }))
             : args.action === "recent"
               ? await port.reports.listReports({
-                  feedId: args.feedId,
+                  feedId: args.feedId ?? (await feedIdOf(port.reports, args.feed)),
                   unread: args.unread,
                   limit: args.limit,
                 })
@@ -232,7 +242,10 @@ export function registerBotsKnowledgeToolsInScope(
           structuredContent: result,
         };
       } catch (error) {
-        const code = error instanceof BotsKnowledgeError ? error.code : "BOT_REPORTS_UNAVAILABLE";
+        const code =
+          error instanceof BotsKnowledgeError || error instanceof BotsReportsError
+            ? error.code
+            : "BOT_REPORTS_UNAVAILABLE";
         return {
           content: [{ type: "text", text: String(code) }],
           structuredContent: { code },

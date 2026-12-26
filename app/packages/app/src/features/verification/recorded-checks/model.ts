@@ -275,7 +275,7 @@ export function openRecording(options: RecordingOptions) {
           busy: false,
           saved: { path, hash },
           feedback:
-            "Check saved. Run it explicitly when you are ready; results appear in Review result.",
+            "Check saved. Run it explicitly when you are ready; results appear in the Tests terminal.",
         });
       } catch {
         if (current(ticket))
@@ -295,7 +295,7 @@ export function openRecording(options: RecordingOptions) {
           publish({
             busy: false,
             feedback: result
-              ? "Selected check started in the Tests terminal. Open Review result for reported results."
+              ? "Selected check started in the Tests terminal."
               : "The selected check did not start. Check the project test setup and connection.",
           });
       } catch {

@@ -10,6 +10,9 @@ import {
   APP_RELAY_IDLE_TIMEOUT_MS,
 } from "../../preview-lifecycle/app-idle/index.js";
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = () => ({ localMinutes: 120, relayMinutes: 30 }) as const;
+
 function target(workspaceId = "w", scriptName = "preview"): PreviewInstanceTarget {
   return { workspaceId, scriptName, repoRoot: "/repo", projectSlug: "app", branchName: "main" };
 }
@@ -238,7 +241,11 @@ test.each(["local", "relay", "unknown"] as const)(
     try {
       const f = adapters();
       let route: "local" | "relay" | "unknown" = initialRoute;
-      const manager = new PreviewInstanceManager({ ...f.value, inactivityRoute: () => route });
+      const manager = new PreviewInstanceManager({
+        ...f.value,
+        inactivityRoute: () => route,
+        idleSettings: TWO_HOURS_LOCAL,
+      });
       const owner = target();
       const runtime = await manager.open({ principalId: "p1", target: owner });
       await manager.open({ principalId: "p2", target: owner });
