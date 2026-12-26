@@ -167,17 +167,21 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-26 for all ten locales: the two connector labels for the vendor guide and the tool
 // list give way to the agent tools dialog strings, and local speech gains its verified-copy
 // replacement text, and the Bot computer gains its browser access and "not open here" strings.
+// Re-pinned 2026-12-26 for all ten locales after comparing the served bundles key by key with
+// 9963f880f (which reproduced every previous hash). Review result and Dependency alerts were
+// removed, the agent notes title and the Bot learning hint were reworded, and en and uk reworded
+// the pull request repair help. The new chatApps and connectionLists groups are excluded below.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "bc63d7ad85cc20dc6c3bbebc2e58aa7b9f3a65904a76d58242e3332c9b199441",
-  en: "25e862d99fbef61b34c069968797f5294fd4fac7a6ce7a59ddb6b75984ff75d5",
-  es: "b23b6c0f45ac0eb2bc4e7baad36bd56ae785ef2538fc3a9e96344bdb9f830b48",
-  fr: "72afe6287ef6fef08be59a0589d56a0da1bd7d87ae2c94fe8ba54d2bd91bffda",
-  ja: "496ae9cd902f25c8d8ffdc87232988b00202fae8ce27a7e2f1a5df48a0984d82",
-  ko: "84dae6e4840cbb15d08abdee2619df7603378b5256716556d9f1ffd53a930fc0",
-  "pt-BR": "d6ff6a80a83db9342e2464fdb56953237022083f29b265d27c345f7c20e183a0",
-  ru: "d24ff9937730525d854f0a8ed553ca7ab2ad6e6d55d9a9558ffcad60860eb923",
-  "zh-CN": "638e8f8420274c2d87dea9c897b2bed81b03cb3ff82750e46628b9555fdfef43",
-  uk: "cc1dfab8a27988d2ada410f11ea84a15023095deb7b66f54843691f2231fae58",
+  ar: "37391455ade310ce09d364f0c668a8e64481b812eaa2821abf5601b2f94cfa8e",
+  en: "37ea1a5e9634d7ce6dce1a6a70fef332ed06262b7c718a2bd6b3db40948a121f",
+  es: "d0eddb0dfa7aa37ccbe055457213a79897fd3c76aa90058ed5da924b9db8f090",
+  fr: "4848b024b174e8a56bdf3404e1737e4ebe09cb1f8421c36c6cfc82597032d9b0",
+  ja: "16b3bddf02975183dd4b0314f3ddfe9c659d851f34c8fbc20cda6055322afb3a",
+  ko: "8b298a2afbc82392d80a309a891a38be82e12ef4efb918d5fc399fcfd97ef152",
+  "pt-BR": "96d88ac665103d0c0aa13aec53b272082ef55bd5694bd80b424d43c652474690",
+  ru: "a6e4eae354195d98ba84f420e3111adf137f43b4fb43a4cd92c3efb140587c29",
+  "zh-CN": "a9f5711fb57234fde73526ab076bed8f09bb1bede143e8199e109eeb3ac2f380",
+  uk: "7f26f20997b605b260ce9b6a61e8bcc8906174356d65a94a8cad5b4c14dbc3fb",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -206,6 +210,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "mcpServer",
   "simulators",
   "tunnels",
+  // Added with the redesigned chat apps page and the saved-item lists on Connections.
+  "chatApps",
+  "connectionLists",
   "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
