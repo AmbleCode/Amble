@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import { SettingsCard, SettingsRow } from "@/components/settings";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import Network from "lucide-react-native/icons/network";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsServiceRow } from "@/components/settings/service-row";
+import { SettingsSubpage, useSettingsSubpages } from "@/components/settings/subpage";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
@@ -9,18 +13,30 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
+import type { Theme } from "@/styles/theme";
+import { toggleStatus } from "../status";
 
-export function A2ASection({ serverId }: { serverId: string | null }) {
+const PAGE = "a2a";
+const ThemedNetwork = withUnistyles(Network);
+const networkProps = (theme: Theme) => ({
+  size: theme.iconSize.md,
+  color: theme.colors.foreground,
+});
+const networkMark = <ThemedNetwork uniProps={networkProps} />;
+
+interface A2AStatus {
+  enabled: boolean;
+  publicWebhookUrl?: string;
+  routePath: string;
+  peers: { peerId: string; name: string; projectId: string | null; tasksToday: number }[];
+}
+
+/** The A2A overview row and its detail page, or `null` when this computer has no A2A. */
+export function useA2APeers(serverId: string | null) {
   const supported = useHostFeature(serverId, "a2aChannel");
   const client = useHostRuntimeClient(serverId ?? "");
   const online = useHostRuntimeIsConnected(serverId ?? "");
-  const size = useIsCompactFormFactor() ? "md" : "sm";
-  const [status, setStatus] = useState<{
-    enabled: boolean;
-    publicWebhookUrl?: string;
-    routePath: string;
-    peers: { peerId: string; name: string; projectId: string | null; tasksToday: number }[];
-  } | null>(null);
+  const [status, setStatus] = useState<A2AStatus | null>(null);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
   const [url, setUrl] = useState("");
   const [name, setName] = useState("");
@@ -101,43 +117,163 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
       setBusy(false);
     }
   };
+  const view: PeersView = {
+    status,
+    online,
+    busy,
+    error,
+    url,
+    name,
+    projectId,
+    projects,
+    options,
+    token,
+    setUrl,
+    setName,
+    setProjectId,
+    save: (enabled) => void save(enabled),
+    addPeer: () => void addPeer(),
+    removePeer: (peerId) => void client.removeA2APeer(peerId).then(refresh),
+    retry: () => void refresh(),
+  };
+  return { row: <PeersRow view={view} />, page: <PeersPage view={view} /> };
+}
+
+interface PeersView {
+  status: A2AStatus | null;
+  online: boolean;
+  busy: boolean;
+  error: string;
+  url: string;
+  name: string;
+  projectId: string;
+  projects: { id: string; name: string }[];
+  options: { id: string; value: string; label: string }[];
+  token: string;
+  setUrl: (value: string) => void;
+  setName: (value: string) => void;
+  setProjectId: (value: string) => void;
+  save: (enabled: boolean) => void;
+  addPeer: () => void;
+  removePeer: (peerId: string) => void;
+  retry: () => void;
+}
+
+function PeersRow({ view }: { view: PeersView }) {
+  const { t } = useTranslation();
+  const { open } = useSettingsSubpages();
+  const openPage = useCallback((row: View | null) => open(PAGE, { current: row }), [open]);
+  const { status, online, error } = view;
+  const hint = status
+    ? [
+        t("chatApps.peerCount", { count: status.peers.length }),
+        t("chatApps.tasksToday", {
+          count: status.peers.reduce((total, peer) => total + peer.tasksToday, 0),
+        }),
+      ].join(" · ")
+    : t("chatApps.peersHint");
   return (
-    <SettingsCard>
-      <SettingsRow
-        label="Agent peers (A2A)"
-        stackOnCompact
-        hint="Other agents send tasks to this computer over the A2A 1.0 protocol. Off until you add a peer and give it a token. Peers are tool-free unless you grant one project."
-      >
-        <Button
-          variant="outline"
-          size={size}
-          disabled={!online || busy}
-          onPress={() => void save(!(status?.enabled ?? false))}
-        >
-          {status?.enabled ? "Turn off A2A" : "Turn on A2A"}
-        </Button>
-      </SettingsRow>
-      {status ? (
-        <>
+    <>
+      <SettingsServiceRow
+        title={t("chatApps.peersTitle")}
+        mark={networkMark}
+        hint={hint}
+        status={toggleStatus(t, {
+          enabled: status?.enabled,
+          failed: Boolean(error),
+          connected: online,
+        })}
+        onOpen={openPage}
+        testID="chat-apps-a2a"
+      />
+      {error ? <PeersError view={view} /> : null}
+    </>
+  );
+}
+
+function PeersError({ view }: { view: PeersView }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  return (
+    <SettingsRow error={view.error}>
+      <Button size={size} variant="outline" disabled={view.busy} onPress={view.retry}>
+        {t("common.actions.retry")}
+      </Button>
+    </SettingsRow>
+  );
+}
+
+function PeersPage({ view }: { view: PeersView }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const { status, online, busy, error } = view;
+  return (
+    <SettingsSubpage id={PAGE} title={t("chatApps.peersTitle")}>
+      <SettingsBlock>
+        <SettingsCard>
           <SettingsRow
-            label="A2A address"
+            label={t("chatApps.peersTitle")}
             stackOnCompact
-            hint={`Peers fetch ${status.routePath}/.well-known/agent-card.json and post JSON-RPC to ${status.routePath}.`}
+            hint="Other agents send tasks to this computer over the A2A 1.0 protocol. Off until you add a peer and give it a token. Peers are tool-free unless you grant one project."
           >
-            <Field label="Public HTTPS address">
-              <FormTextInput
-                size={size}
-                initialValue={url}
-                onChangeText={setUrl}
-                accessibilityLabel="A2A public address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </Field>
-            <Button size={size} disabled={busy} onPress={() => void save(status.enabled)}>
-              Save address
+            <Button
+              variant="outline"
+              size={size}
+              disabled={!online || busy}
+              onPress={() => view.save(!(status?.enabled ?? false))}
+            >
+              {status?.enabled ? "Turn off A2A" : "Turn on A2A"}
             </Button>
           </SettingsRow>
+        </SettingsCard>
+      </SettingsBlock>
+      {status ? <PeersSetup view={view} status={status} /> : null}
+      {error ? (
+        <SettingsBlock>
+          <SettingsCard>
+            <PeersError view={view} />
+          </SettingsCard>
+        </SettingsBlock>
+      ) : null}
+    </SettingsSubpage>
+  );
+}
+
+function PeersSetup({ view, status }: { view: PeersView; status: A2AStatus }) {
+  const { t } = useTranslation();
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const { busy, name, projectId, projects, token } = view;
+  return (
+    <>
+      <SettingsSection title={t("chatApps.a2aAddress")}>
+        <SettingsCard>
+          <SettingsRow
+            layout="stacked"
+            hint={`Peers fetch ${status.routePath}/.well-known/agent-card.json and post JSON-RPC to ${status.routePath}.`}
+          >
+            <View style={styles.fields}>
+              <Field label="Public HTTPS address">
+                <FormTextInput
+                  size={size}
+                  initialValue={view.url}
+                  onChangeText={view.setUrl}
+                  accessibilityLabel="A2A public address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              </Field>
+              <Button size={size} disabled={busy} onPress={() => view.save(status.enabled)}>
+                Save address
+              </Button>
+            </View>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.agentPeers")}>
+        <SettingsCard>
+          {status.peers.length === 0 ? (
+            <SettingsRow label={t("chatApps.noPeers")} hint={t("chatApps.noPeersHint")} />
+          ) : null}
           {status.peers.map((peer) => (
             <SettingsRow
               key={peer.peerId}
@@ -149,16 +285,17 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
                 variant="outline"
                 size={size}
                 disabled={busy}
-                onPress={() => {
-                  void client.removeA2APeer(peer.peerId).then(refresh);
-                }}
+                onPress={() => view.removePeer(peer.peerId)}
               >
                 Remove
               </Button>
             </SettingsRow>
           ))}
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("chatApps.addPeer")}>
+        <SettingsCard>
           <View style={styles.form}>
-            <Text style={settingsStyles.rowTitle}>Add an agent peer</Text>
             <Field
               label="Peer name"
               hint="Lowercase letters, numbers, dots, underscores or hyphens."
@@ -166,7 +303,7 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
               <FormTextInput
                 size={size}
                 initialValue={name}
-                onChangeText={setName}
+                onChangeText={view.setName}
                 accessibilityLabel="Peer name"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -182,18 +319,14 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
                     ? "General chat (no project)"
                     : (projects.find((project) => project.id === projectId)?.name ?? "Select"),
               }}
-              options={options}
-              onChange={setProjectId}
+              options={view.options}
+              onChange={view.setProjectId}
               disabled={busy}
               searchable
               placeholder="Select a project"
               emptyText="No projects on this computer"
             />
-            <Button
-              size={size}
-              disabled={busy || name.trim() === ""}
-              onPress={() => void addPeer()}
-            >
+            <Button size={size} disabled={busy || name.trim() === ""} onPress={view.addPeer}>
               Create peer and show token once
             </Button>
             {token ? (
@@ -202,22 +335,13 @@ export function A2ASection({ serverId }: { serverId: string | null }) {
               </Text>
             ) : null}
           </View>
-        </>
-      ) : null}
-      {error ? (
-        <View style={styles.form}>
-          <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-            {error}
-          </Text>
-          <Button size={size} variant="outline" disabled={busy} onPress={() => void refresh()}>
-            Retry
-          </Button>
-        </View>
-      ) : null}
-    </SettingsCard>
+        </SettingsCard>
+      </SettingsSection>
+    </>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   form: { padding: theme.spacing[4], gap: theme.spacing[3] },
+  fields: { gap: theme.spacing[3] },
 }));

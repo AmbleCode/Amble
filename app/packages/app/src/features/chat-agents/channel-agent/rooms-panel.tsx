@@ -7,6 +7,20 @@ import { useBotsData } from "@/features/agent-session/bots/sender-name";
 import { useHostFeature } from "@/runtime/host-features";
 import { ChannelRoomEditor, roomChoices } from "../channel-rooms";
 
+/** Whether a connection has channels that Bots and a group conversation can be set on. */
+export function useShowsChannelRooms(
+  serverId: string | null,
+  connection: ChannelAgentConnectionStatus,
+) {
+  const supported = useHostFeature(serverId, "channelRooms");
+  return (
+    supported &&
+    connection.mode === "chat" &&
+    !connection.bot &&
+    connection.allowedChannelIds.length > 0
+  );
+}
+
 /** Bots and group conversation for each approved channel of a General chat connection. */
 export function ChannelRoomsPanel({
   serverId,
@@ -17,8 +31,7 @@ export function ChannelRoomsPanel({
   connection: ChannelAgentConnectionStatus;
   disabled: boolean;
 }) {
-  const supported = useHostFeature(serverId, "channelRooms");
-  if (!supported || connection.mode !== "chat" || connection.bot) return null;
+  if (!useShowsChannelRooms(serverId, connection)) return null;
   return (
     <>
       {connection.allowedChannelIds.map((channelId) => (

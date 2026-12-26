@@ -1,6 +1,7 @@
 import { brandResources } from "@/features/navigation/product-name";
 import type { SupportedLocale } from "@/i18n/locales";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
+import { chatAppsResources } from "@/i18n/resources/chat-apps";
 import { withContextTools } from "@/i18n/resources/context-tools";
 import { withPhoneAudit } from "@/i18n/resources/phone-audit";
 import { withPlanCard } from "@/i18n/resources/plan-card";
@@ -31,6 +32,7 @@ export function localizeResources<Resource extends object>(
                     ...brandResources(resource),
                     ...botSettingsSentenceResources[locale],
                     sharedContent: sharedContentResources[locale],
+                    chatApps: chatAppsResources[locale],
                   },
                   locale,
                 ),

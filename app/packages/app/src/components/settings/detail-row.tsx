@@ -11,6 +11,10 @@ interface SettingsDetailRowProps {
   hint?: string;
   /** Marks the hint as work under way, a fault, or a value still loading. */
   hintStatus?: SettingsRowHintStatus;
+  /** Lines under the hint, such as something waiting on the row's subject. */
+  footer?: ReactNode;
+  /** Passive element before the chevron, such as a status pill. */
+  trailing?: ReactNode;
   /** What the detail is set to, so the row says it without being opened. */
   summary?: string;
   /** An icon drawn directly before the summary text. */
