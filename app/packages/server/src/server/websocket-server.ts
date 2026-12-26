@@ -4481,6 +4481,8 @@ export class VoiceAssistantWebSocketServer {
         pluginTrustedUpdates: true,
         // COMPAT(pluginSwitchRestored): added in v0.2.5, remove gate after 2027-06-07.
         pluginGlobalSwitch: true,
+        // COMPAT(pluginConnectedAccounts): added in v0.2.5, remove gate after 2027-06-07.
+        pluginConnectedAccounts: true,
         // COMPAT(pluginRegistry): added in v0.16.0, remove gate after 2027-05-15.
         pluginRegistry: true,
         // COMPAT(pluginRegistryScorecards): added in v0.18.2, remove gate after 2027-06-01.

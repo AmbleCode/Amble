@@ -118,7 +118,16 @@ checks cover that registry. Unlisted directories do not load.
 Server plugins can reuse a connected account saved under **Settings > Integrations** with
 `server.integrations.read(provider)`. The token is the same one the built-in link readers use, and
 `list()` reports each provider's `connected`, `missing` or `invalid` state. This keeps a new Linear or
-Jira plugin from asking for a second API key. `server.integrations` is undefined on older hosts; the
+Jira plugin from asking for a second API key.
+
+The computer's owner decides this per plugin with **Allow connected accounts** on the plugin's
+page. It is off by default, and while it is off `read` and `list` report every account as `missing`.
+The choice is saved in `plugin-connected-accounts.json` in the Amble home, handed to the plugin
+process when it starts (a change restarts the plugin), and cleared when the plugin is removed.
+A plugin's own session cannot change it. It governs this API; a server plugin remains code that runs
+as the signed-in user, so install only plugins you trust.
+
+`server.integrations` is undefined on older hosts; the
 public reference owns the provider list and result shape.
 
 The `worktree-include` built-in copies gitignored files selected by

@@ -37,6 +37,8 @@ import { PluginRuntime, type PluginWorktreeManagerRuntime } from "./runtime.js";
 import type { PluginRuntimeSubscription } from "./runtime-subscription.js";
 import { BuiltinPluginLoader, retiredBuiltinPlugins, type BuiltinPlugin } from "./builtin/index.js";
 import { adoptPluginSwitch } from "./global-switch.js";
+import { ConnectedAccountGrants } from "./connected-accounts.js";
+import { resolveEntryPaths } from "./entries.js";
 import {
   bundledAddonVersion,
   dropUnbundledAddonEntries,
@@ -177,6 +179,7 @@ export class PluginService {
   private readonly restarts = new Set<Promise<void>>();
   /** Restarts of required plugins in progress; pre-launch hooks wait so launches never skip a required plugin. */
   private readonly requiredRestarts = new Set<Promise<void>>();
+  private readonly connectedAccounts: ConnectedAccountGrants;
   private readonly listeners = new Set<(pluginId: string) => void>();
   private readonly providers = new Map<string, ProviderRegistration>();
   private readonly usageSources: UsageSourceRegistry;
@@ -220,12 +223,14 @@ export class PluginService {
       { forcedMinIntervalMs: 60_000, serveExpired: true },
     );
     this.tunnelManager = dependencies.tunnelManager ?? null;
+    this.connectedAccounts = new ConnectedAccountGrants(dependencies.home);
     this.runtime =
       dependencies.runtime ??
       new PluginRuntime(logger, daemonVersion, {
         foundationVersion: this.foundationVersion,
         migratedFeatures: this.migratedFeatures,
         settingsDirectory: dependencies.settingsDirectory,
+        connectedAccountsAllowed: (pluginId) => this.connectedAccounts.has(pluginId),
         onSettingsChanged: (pluginId, settingsId) => {
           this.usageSources.invalidateDiscovery();
           for (const listener of this.settingsListeners) listener(pluginId, settingsId);
@@ -533,6 +538,7 @@ export class PluginService {
   }
 
   private async runStart(): Promise<void> {
+    await this.connectedAccounts.load();
     if (this.dependencies.home) {
       await adoptPluginSwitch(this.dependencies.home, this.configStore, this.logger).catch(
         (error: unknown) => this.logger.error({ err: error }, "Failed to adopt the plugin switch"),
@@ -699,6 +705,8 @@ export class PluginService {
           item.icon = await readPluginListIcon(source.path, manifest.icon);
           item.media = manifest.media;
         }
+        const entries = await resolveEntryPaths(path.resolve(source.path)).catch(() => null);
+        if (entries?.server) item.connectedAccounts = this.connectedAccounts.has(id);
         item.installation = await this.managedSources
           ?.describe(id, source.path)
           .catch(() => undefined);
@@ -808,6 +816,8 @@ export class PluginService {
           `Plugin ID "${pluginId}" is already configured; choose another ID with --id`,
         );
       }
+      // A new install starts without anything an earlier plugin of this name was allowed.
+      await this.connectedAccounts.set(pluginId, false);
       await this.patchSource(pluginId, { source: "directory", path: directory, enabled: true });
       if (this.canPublish(pluginId)) await this.startConfigured(pluginId);
       this.notify(pluginId);
@@ -956,6 +966,7 @@ export class PluginService {
         throw error;
       }
       const enabled = input.enabled !== false;
+      await this.connectedAccounts.set(pluginId, false);
       await this.patchSource(pluginId, {
         source: "directory",
         path: candidate.directory,
@@ -1280,6 +1291,7 @@ export class PluginService {
     await this.enqueue(async () => {
       await stopping;
       this.runtime.clearLogs(pluginId);
+      await this.connectedAccounts.set(pluginId, false);
       this.errors.delete(pluginId);
       this.notify(pluginId);
       await this.managedSources?.remove(pluginId);
@@ -1300,6 +1312,43 @@ export class PluginService {
       source.enabled !== false &&
       this.runtime.catalog().some((plugin) => plugin.id === pluginId)
     );
+  }
+
+  /**
+   * The owner's choice to let a plugin read connected accounts. The plugin process is told only
+   * when it starts, so a change stops it at once and starts it again.
+   */
+  async setConnectedAccounts(pluginId: string, allowed: boolean): Promise<PluginListItem> {
+    this.requireSource(pluginId);
+    await this.start();
+    if (this.connectedAccounts.has(pluginId) !== allowed) {
+      await this.connectedAccounts.set(pluginId, allowed);
+      const required = this.requireSource(pluginId).required === true;
+      const restartPlugin = async () => {
+        const stopping = this.stopPlugin(pluginId);
+        await this.enqueue(async () => {
+          await stopping;
+          // A start that was already queued may have run in between.
+          await this.stopPlugin(pluginId);
+          this.errors.delete(pluginId);
+          if (!this.canPublish(pluginId)) return;
+          try {
+            await this.startExplicit(pluginId, this.requireSource(pluginId).path);
+          } catch (error) {
+            if (await this.shouldFailClosedAfterRestartError(pluginId)) {
+              this.reportRequiredPluginFailure(
+                pluginId,
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+            throw error;
+          }
+        });
+      };
+      await this.restart(restartPlugin, { required });
+      this.notify(pluginId);
+    }
+    return this.requireItem(pluginId);
   }
 
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown> {

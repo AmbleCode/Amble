@@ -8,8 +8,12 @@ or title, then send a stable issue snapshot to the agent.
 Save a Linear personal API key in Amble under **Settings > Integrations**. The plugin
 reads that connected account through `server.integrations.read("linear")`, so the
 same credential already used for Linear links works here without a second setup.
+A plugin reads connected accounts only after you allow it: open the plugin under
+**Settings > Plugins** and turn on **Allow connected accounts**. Until then the saved
+account reads as not connected.
 
-For a daemon that has not saved a Linear account, the example falls back to
+For a daemon that has not saved a Linear account, or has not allowed the plugin to read it,
+the example falls back to
 `LINEAR_API_KEY` in the daemon environment:
 
 ```bash

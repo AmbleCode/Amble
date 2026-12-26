@@ -59,6 +59,11 @@ export const pluginGallery = {
         paypal: "Donate via PayPal",
       },
     },
+    accounts: {
+      title: "Allow connected accounts",
+      description:
+        "Lets this plugin read the accounts saved under Settings > Integrations on this computer, including their access tokens. Allow only plugins you trust. Changing this restarts the plugin.",
+    },
     off: { title: "Third-party plugins are off on {{host}}" },
     empty: { noMatches: "No plugins match" },
     community: {
@@ -230,6 +235,11 @@ export const pluginGallery = {
         paypal: "تبرع عبر PayPal",
       },
     },
+    accounts: {
+      title: "السماح بالحسابات المتصلة",
+      description:
+        "يتيح لهذه الإضافة قراءة الحسابات المحفوظة ضمن الإعدادات > عمليات التكامل على هذا الكمبيوتر، بما في ذلك رموز الوصول. اسمح فقط للإضافات التي تثق بها. يؤدي تغيير هذا الإعداد إلى إعادة تشغيل الإضافة.",
+    },
     off: { title: "إضافات الجهات الخارجية متوقفة على {{host}}" },
     empty: { noMatches: "لا توجد إضافات مطابقة" },
     community: {
@@ -392,6 +402,11 @@ export const pluginGallery = {
         liberapay: "Donar en Liberapay",
         paypal: "Donar con PayPal",
       },
+    },
+    accounts: {
+      title: "Permitir cuentas conectadas",
+      description:
+        "Permite que este plugin lea las cuentas guardadas en Ajustes > Integraciones en este equipo, incluidos sus tokens de acceso. Permítelo solo a plugins de confianza. Al cambiarlo se reinicia el plugin.",
     },
     off: { title: "Los plugins de terceros están desactivados en {{host}}" },
     empty: { noMatches: "Ningún plugin coincide" },
@@ -562,6 +577,11 @@ export const pluginGallery = {
         paypal: "Donner via PayPal",
       },
     },
+    accounts: {
+      title: "Autoriser les comptes connectés",
+      description:
+        "Permet à ce plugin de lire les comptes enregistrés dans Réglages > Intégrations sur cet ordinateur, y compris leurs jetons d’accès. N’autorisez que des plugins de confiance. Ce changement redémarre le plugin.",
+    },
     off: { title: "Les plugins tiers sont désactivés sur {{host}}" },
     empty: { noMatches: "Aucun plugin ne correspond" },
     community: {
@@ -729,6 +749,11 @@ export const pluginGallery = {
         liberapay: "Liberapay で寄付",
         paypal: "PayPal で寄付",
       },
+    },
+    accounts: {
+      title: "接続済みアカウントを許可",
+      description:
+        "このコンピューターの［設定 > 連携］に保存されたアカウントを、アクセストークンを含めてこのプラグインが読み取れるようにします。信頼できるプラグインにのみ許可してください。変更するとプラグインが再起動します。",
     },
     off: { title: "{{host}} ではサードパーティ製プラグインがオフです" },
     empty: { noMatches: "一致するプラグインはありません" },
@@ -898,6 +923,11 @@ export const pluginGallery = {
         paypal: "PayPal로 기부",
       },
     },
+    accounts: {
+      title: "연결된 계정 허용",
+      description:
+        "이 컴퓨터의 설정 > 통합에 저장된 계정을 액세스 토큰까지 이 플러그인이 읽을 수 있게 합니다. 신뢰하는 플러그인에만 허용하세요. 변경하면 플러그인이 다시 시작됩니다.",
+    },
     off: { title: "{{host}}에서 타사 플러그인이 꺼져 있습니다" },
     empty: { noMatches: "일치하는 플러그인이 없습니다" },
     community: {
@@ -1059,6 +1089,11 @@ export const pluginGallery = {
         liberapay: "Doar no Liberapay",
         paypal: "Doar via PayPal",
       },
+    },
+    accounts: {
+      title: "Permitir contas conectadas",
+      description:
+        "Permite que este plugin leia as contas salvas em Configurações > Integrações neste computador, incluindo os tokens de acesso. Permita apenas plugins em que você confia. Alterar isto reinicia o plugin.",
     },
     off: { title: "Os plugins de terceiros estão desativados em {{host}}" },
     empty: { noMatches: "Nenhum plugin corresponde" },
@@ -1229,6 +1264,11 @@ export const pluginGallery = {
         paypal: "Пожертвовать через PayPal",
       },
     },
+    accounts: {
+      title: "Разрешить подключённые аккаунты",
+      description:
+        "Разрешает этому плагину читать аккаунты, сохранённые в «Настройки > Интеграции» на этом компьютере, включая токены доступа. Разрешайте только плагинам, которым доверяете. При изменении плагин перезапускается.",
+    },
     off: { title: "Сторонние плагины выключены на {{host}}" },
     empty: { noMatches: "Нет подходящих плагинов" },
     community: {
@@ -1392,6 +1432,11 @@ export const pluginGallery = {
         liberapay: "在 Liberapay 捐赠",
         paypal: "通过 PayPal 捐赠",
       },
+    },
+    accounts: {
+      title: "允许使用已连接的账号",
+      description:
+        "允许此插件读取本机“设置 > 集成”中保存的账号，包括访问令牌。请仅对你信任的插件开启。更改后插件会重新启动。",
     },
     off: { title: "{{host}} 上的第三方插件已关闭" },
     empty: { noMatches: "没有匹配的插件" },

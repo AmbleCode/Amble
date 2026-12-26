@@ -45,6 +45,7 @@ import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-
 import { SPACING } from "@/styles/theme";
 import { MediaStrip } from "./media-strip";
 import { usePluginActions, type PluginAction } from "./actions";
+import { ConnectedAccountsSwitch } from "./connected-accounts-switch";
 import { pluginErrorText } from "./error-text";
 import { ListingInstallControl } from "./install-control";
 import { InstallPluginSheet, type InstallTarget } from "./install-sheet";
@@ -640,6 +641,7 @@ function UnlistedPluginView({
         </View>
       ) : null}
       {settings ? <PluginSettingsContent serverId={serverId} {...settings} /> : null}
+      {plugin ? <ConnectedAccountsSwitch serverId={serverId} plugin={plugin} /> : null}
       <SettingsSection title={t("settings.plugins.gallery.sections.details")}>
         <DetailsCard plugin={plugin} />
       </SettingsSection>
@@ -777,6 +779,7 @@ function ListedPluginLayout({
           <Alert size="sm" variant="error" title={model.updateError} />
         </View>
       ) : null}
+      {plugin ? <ConnectedAccountsSwitch serverId={serverId} plugin={plugin} /> : null}
       <MediaStrip urls={listingImages(listing, i18n.language)} />
     </>
   );

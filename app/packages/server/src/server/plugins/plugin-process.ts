@@ -710,6 +710,8 @@ export function createPluginWorker(options: {
           send({ type: "settings.changed", settingsId }),
         )
       : null;
+    // Without the owner's permission every account reads as not connected.
+    const accountsHome = message.connectedAccounts === true ? message.homeDirectory : undefined;
     const contributedCleanup = contribute({
       host: {
         productVersion: message.appVersion,
@@ -719,10 +721,10 @@ export function createPluginWorker(options: {
         ownedFeatures: message.ownedFeatures,
       },
       integrations: {
-        read: (provider) => readIntegrationCredential(message.homeDirectory, provider),
+        read: (provider) => readIntegrationCredential(accountsHome, provider),
         list: () =>
           PLUGIN_INTEGRATION_PROVIDERS.map((provider) =>
-            readIntegrationCredential(message.homeDirectory, provider),
+            readIntegrationCredential(accountsHome, provider),
           ),
       },
       redactText,

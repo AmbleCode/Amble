@@ -244,6 +244,8 @@ interface PluginRuntimeDependencies {
   sessionHost?: PluginPaseoSessionHost;
   /** Features the host has handed to plugins; each plugin learns which ones it owns. */
   migratedFeatures?: readonly MigratedFeature[];
+  /** Whether the computer's owner lets this plugin read connected accounts. */
+  connectedAccountsAllowed?: (pluginId: string) => boolean;
 }
 
 interface PluginLogTail {
@@ -1579,6 +1581,7 @@ export class PluginRuntime {
             ownedFeatures: featuresOwnedBy(this.dependencies.migratedFeatures ?? [], pluginId).map(
               (feature) => feature.id,
             ),
+            connectedAccounts: this.dependencies.connectedAccountsAllowed?.(pluginId) === true,
             bundle,
             settingsDirectory: this.dependencies.settingsDirectory
               ? path.join(this.dependencies.settingsDirectory, pluginId)
