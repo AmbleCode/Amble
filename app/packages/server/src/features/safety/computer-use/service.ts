@@ -248,6 +248,7 @@ export class ComputerUseService {
       this.ambleNameFor(false),
     );
     if (decision.app) this.assertNotOwned(decision.app, false);
+    if (this.isAmbleName(app)) this.assertNoPendingApproval();
   }
 
   /**

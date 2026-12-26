@@ -164,17 +164,20 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
 // the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
 // English-only "set by an environment variable" override gives way to the base string that names it.
+// Re-pinned for #884 after comparing all served catalogs with its release parent.
+// In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
+// and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "69ec5165e89931aff341a5279af01a9d32179fa8c08494624542c832c3eaa0b3",
-  en: "1fdc944988012b4c40fd6b92371938e629d414d5ccdef0d2f8694f0374fd0eb4",
-  es: "9f60abaa24d9caad71a26b7086d03d8563e192d77a2130a0178072825ba42ab9",
-  fr: "70f2995dd55360360a095daf529def7e574d80612c91d9af592bb48ed5b89cff",
-  ja: "a07481b45c9e25eb5040137392529bb45e88a5c56592b60a4957f424d1070a83",
-  ko: "8bec3bafaf5dee353d50bf4c3e19ca2e99d7df8359df50d3a7c3b7d54067c776",
-  "pt-BR": "1c874d74fa64faca36e921ec6e89bffe3095390a61deea8fcd2493b81f5b1752",
-  ru: "f3a7947baa76d3494ac353a4b820172d81c134aee102c0885ccf03f19c486b68",
-  "zh-CN": "0958a9014efb773936cd2618b2f904f127a40cf6558c0d057f3b76342899040a",
-  uk: "66b51aa22edad34db62cab20a9a24dcace60b5b37cc6ce245fde30461a33192b",
+  ar: "383cf4ac619aef120e7c78d7bc3721edb084f8357b8533f250ac28e492389ce7",
+  en: "4d7c5e7bf7b5f1a8c8de0db232909c84add8b2efffcf080a356cb9af09fae8ad",
+  es: "cb352225959e59ea9f5a1d742756bc7ac81d5bee056f0334155282655a75b82b",
+  fr: "b9930f123eb9e68760316225966d811851a3a409edc0c163ff5857f36b6682a4",
+  ja: "fbd0b9980916e2a3ad9d390d12293efba6aa387ba2e9f49951cffbe53e3ef096",
+  ko: "8bf5dfcc8d1cc386a504ecf35627c885d37b870fef58aac86da1802ea3e883ee",
+  "pt-BR": "43c624f35cf619b4b1ec66d4b87a66f02cc9a82ae483812717e6f2f79a0f41fb",
+  ru: "a6245b1406f8324c84535366a58aac4ca1d0f0692ec29d8e45006174a00c5b14",
+  "zh-CN": "b7f282e94dde557c62928da6dce94d6df83db170d2c6ea8ff3e6f833ce077d05",
+  uk: "f6f5e051f8857c10a537653d44c9dc20aaad57214bf51e993d435a09f9c4ab98",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

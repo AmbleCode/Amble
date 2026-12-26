@@ -111,18 +111,32 @@ cannot be told from the person's own. On top of the per-action approval:
 These are real gaps. An approved action can still be used to widen what an agent may do.
 
 - The card shows the tool and arguments, not what is under the pointer. The person can approve a
-  click without knowing it lands on a permission control.
+  click without knowing it lands on a permission control. Closing this needs protected permission
+  controls that reject synthetic input, with authorization bound to the actual operation.
 - The request list in (3) covers what is known. Other settings can still be changed by an approved
   click, including choices the app keeps on the client, such as the mode offered for the next agent.
+  Closing this needs a complete host authorization boundary for permission changes and matching
+  protection for client-held choices and approval routes.
 - Only this host is guarded. A card or setting that belongs to another computer, shown in the same
-  Amble window, is not held.
+  Amble window, is not held. Closing this needs input-origin enforcement at every destination host
+  and Amble instance sharing the desktop.
 - Only the computer-use and agent remote desktop paths are counted as agent input. An agent that can
   run commands on this computer can drive the desktop, or edit the config file, without either.
-- An approval answered anywhere in (2)'s list is covered; one with its own route is not.
+  Closing this needs operating-system isolation of input, owner IPC and permission files from agent
+  processes; a tool-level refusal cannot supply that isolation.
+- The 3-second and 60-second holds expire. They cannot prove delayed input or a deferred UI action
+  has finished. Closing this needs trusted input provenance and protected controls rather than
+  elapsed-time assumptions.
 - Agent remote desktop control cannot tell which window it clicks. With that switch on, an agent can
   operate Amble without the Amble switch or a per-action card; (1) to (4) still apply to it.
+  Closing this needs the same live Amble permission check on every remote desktop input, plus a
+  native boundary that can identify and protect Amble windows.
 - Amble is matched by name, bundle path or bundle id. A renamed copy is not recognised on macOS or
-  Linux.
+  Linux. Closing this needs process and executable identity on every supported platform, including
+  renamed and development instances, instead of names alone.
+- Switching off refuses actions that have not been sent. An action already sent to the helper can
+  finish, so immediate revocation for running input is not established. Closing this needs helper
+  cancellation and a live grant check at native input dispatch, including queued events.
 - Not verified: the real Windows and macOS helpers acting on the Amble window, or the cards and
   Settings flow in a live desktop session.
 
