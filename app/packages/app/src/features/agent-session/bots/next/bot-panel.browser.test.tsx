@@ -314,7 +314,6 @@ describe("the Bot panel in the new layout", () => {
         expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();
-        await backToSettings();
         await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
       });
     }

@@ -33,7 +33,7 @@ const SharingIcon = withUnistyles(Share2, muted);
 const pageMeta: Record<BotSettingsPage, { icon: ReactNode; hint: string }> = {
   Profile: { icon: <ProfileIcon />, hint: "Name, look, voice" },
   Abilities: { icon: <AbilitiesIcon />, hint: "Rules, connections and computer" },
-  "Sharing and work": { icon: <SharingIcon />, hint: "Spaces, chats and usage" },
+  "Sharing and work": { icon: <SharingIcon />, hint: "Spaces and chats" },
 };
 
 export function BotSettingsPages({

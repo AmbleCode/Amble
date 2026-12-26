@@ -269,8 +269,8 @@ describe("the Bot selector in the new layout", () => {
       await mount(device(), width);
       const column = page.getByTestId("bots-next-column");
       await expect.element(column.getByText("Ready to review · 1 approval")).toBeVisible();
-      // Writer's Home card takes the same status as its row.
-      await expect.element(page.getByTestId("bot-status-writer-needs_input")).toBeInTheDocument();
+      // Beside the list, Home does not draw the same Bots a second time.
+      expect(document.querySelector('[data-testid="bot-status-writer-needs_input"]')).toBeNull();
       await scoutIsReady();
       expect(document.body.textContent).not.toContain("Ready when you are");
       await expect.element(page.getByTestId("bot-board-dot-writer")).toBeInTheDocument();
