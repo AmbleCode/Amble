@@ -33,8 +33,8 @@ export async function openAppAsNewUser(
   await page.addInitScript(
     ({ registryHost, preferences }) => {
       localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([registryHost]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([registryHost]));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
     },
     { registryHost: seededHost, preferences: buildCreateAgentPreferences() },
   );
@@ -175,12 +175,12 @@ export async function goToSetupStep(page: Page, label: string): Promise<void> {
   await page.getByRole("menuitem", { name: label, exact: true }).click();
 }
 
-export function paseoToolsSwitch(scope: Page | Locator): Locator {
+export function ambleToolsSwitch(scope: Page | Locator): Locator {
   return scope.getByRole("switch", { name: "Enable tools", exact: true });
 }
 
 /** Whether the host gives its agents Amble tools, read from the host itself. */
-export async function hostGivesAgentsPaseoTools(host: { port: number }): Promise<boolean> {
+export async function hostGivesAgentsAmbleTools(host: { port: number }): Promise<boolean> {
   const client = await connectDaemonClient<
     Pick<InternalDaemonClient, "connect" | "close" | "getDaemonConfig">
   >({ clientIdPrefix: "app-e2e-onboarding", port: host.port });

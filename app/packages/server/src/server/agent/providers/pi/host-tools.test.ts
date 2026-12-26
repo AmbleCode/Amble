@@ -12,19 +12,19 @@ import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import type { ToolHosts } from "../../host-operations/index.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
-import { createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "../../tools/paseo-tools.js";
 import { BUILTIN_TOOL_METADATA } from "../../tools/tool-metadata.js";
 import {
   PaseoToolInputError,
-  type PaseoToolCatalog,
+  type AmbleToolCatalog,
   type PaseoToolDefinition,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "../../tools/types.js";
 import {
-  PI_PASEO_TOOL_NAMESPACE,
+  PI_AMBLE_TOOL_NAMESPACE,
   serializePiPaseoTools,
-  startPiPaseoToolBridge,
+  startPiAmbleToolBridge,
   type PiPaseoToolBridge,
 } from "./host-tools.js";
 import { loadPiExtensionBridge } from "./test-utils/extension-bridge.js";
@@ -61,9 +61,9 @@ function createCatalog(
   executeOverride?: (
     name: string,
     input: unknown,
-    context?: PaseoToolExecutionContext,
-  ) => Promise<PaseoToolResult>,
-): PaseoToolCatalog {
+    context?: AmbleToolExecutionContext,
+  ) => Promise<AmbleToolResult>,
+): AmbleToolCatalog {
   const tools = new Map(definitions.map((tool) => [tool.name, tool]));
   return {
     tools,
@@ -161,12 +161,12 @@ describe("serializePiPaseoTools", () => {
 describe("PiPaseoToolBridge", () => {
   test("returns null when catalog is absent or empty", async () => {
     const logger = createTestLogger();
-    expect(await startPiPaseoToolBridge({ catalog: undefined, logger })).toBeNull();
-    expect(await startPiPaseoToolBridge({ catalog: createCatalog([]), logger })).toBeNull();
+    expect(await startPiAmbleToolBridge({ catalog: undefined, logger })).toBeNull();
+    expect(await startPiAmbleToolBridge({ catalog: createCatalog([]), logger })).toBeNull();
   });
 
   test("enforces loopback binding and per-session bearer authentication", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([createTool({ name: "list_agents" })]),
       logger: createTestLogger(),
     });
@@ -175,7 +175,7 @@ describe("PiPaseoToolBridge", () => {
 
     expect(bridge!.extensionConfig.baseUrl).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
     expect(bridge!.extensionConfig.token).toMatch(/^[0-9a-f]{64}$/);
-    expect(bridge!.extensionConfig.namespace).toEqual(PI_PASEO_TOOL_NAMESPACE);
+    expect(bridge!.extensionConfig.namespace).toEqual(PI_AMBLE_TOOL_NAMESPACE);
 
     const missingAuth = await fetch(`${bridge!.extensionConfig.baseUrl}/tools/list_agents`, {
       method: "POST",
@@ -230,7 +230,7 @@ describe("PiPaseoToolBridge", () => {
       },
     );
 
-    const bridge = await startPiPaseoToolBridge({ catalog, logger: createTestLogger() });
+    const bridge = await startPiAmbleToolBridge({ catalog, logger: createTestLogger() });
     bridges.push(bridge!);
     const headers = {
       Authorization: `Bearer ${bridge!.extensionConfig.token}`,
@@ -243,7 +243,7 @@ describe("PiPaseoToolBridge", () => {
       body: JSON.stringify({ includeArchived: true }),
     });
     expect(ok.status).toBe(200);
-    const okPayload = (await ok.json()) as PaseoToolResult;
+    const okPayload = (await ok.json()) as AmbleToolResult;
     expect(okPayload.structuredContent).toEqual({ agents: [{ id: "agt_1" }] });
     expect(okPayload.content[0]?.text).toContain("agents_count=1");
     expect(receivedInputs[0]).toEqual({
@@ -279,7 +279,7 @@ describe("PiPaseoToolBridge", () => {
   });
 
   function createAbortableSlowCatalog(): {
-    catalog: PaseoToolCatalog;
+    catalog: AmbleToolCatalog;
     started: Promise<void>;
     aborted: Promise<void>;
   } {
@@ -292,8 +292,8 @@ describe("PiPaseoToolBridge", () => {
       abortedResolve = resolve;
     });
 
-    const waitForAbort = (signal: AbortSignal | undefined): Promise<PaseoToolResult> =>
-      new Promise<PaseoToolResult>((_resolve, reject) => {
+    const waitForAbort = (signal: AbortSignal | undefined): Promise<AmbleToolResult> =>
+      new Promise<AmbleToolResult>((_resolve, reject) => {
         const onAbort = () => {
           abortedResolve();
           reject(new Error("aborted"));
@@ -311,7 +311,7 @@ describe("PiPaseoToolBridge", () => {
 
   test("aborts in-flight tool execution on client disconnect and bridge close", async () => {
     const first = createAbortableSlowCatalog();
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: first.catalog,
       logger: createTestLogger(),
     });
@@ -335,7 +335,7 @@ describe("PiPaseoToolBridge", () => {
 
     // Closing the bridge is idempotent and aborts any newly started in-flight calls too.
     const second = createAbortableSlowCatalog();
-    const bridge2 = await startPiPaseoToolBridge({
+    const bridge2 = await startPiAmbleToolBridge({
       catalog: second.catalog,
       logger: createTestLogger(),
     });
@@ -359,7 +359,7 @@ describe("PiPaseoToolBridge", () => {
 
 describe("renderPiPaseoToolsExtensionBridge", () => {
   test("activates tool_search when loaded and keeps Paseo tools deferred with a 1-line prompt hint", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([
         createTool({
           name: "list_agents",
@@ -384,7 +384,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
     expect(ext.registeredTools[0]).toMatchObject({
       name: "list_agents",
       exposure: "deferred",
-      namespace: PI_PASEO_TOOL_NAMESPACE,
+      namespace: PI_AMBLE_TOOL_NAMESPACE,
       outputSchema: {},
     });
 
@@ -405,7 +405,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
   });
 
   test("falls back to activating codemode when tool_search is absent", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([createTool({ name: "list_agents" })]),
       logger: createTestLogger(),
     });
@@ -425,7 +425,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
   });
 
   test("ignores non-reaching tools named tool_search or codemode and activates Paseo tools directly", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([
         createTool({ name: "list_agents" }),
         createTool({ name: "create_agent" }),
@@ -454,7 +454,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
   });
 
   test("registers speak as direct and re-activates it on session_start even when previously deactivated", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([
         createTool({ name: "list_agents" }),
         createTool({ name: "speak", group: "voice" }),
@@ -486,7 +486,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
   });
 
   test("degrades gracefully on older Pi binaries missing getAllTools or registerTool", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([createTool({ name: "list_agents" })]),
       logger: createTestLogger(),
     });
@@ -521,7 +521,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
     const ext = await loadPiExtensionBridge({
       baseUrl: `http://127.0.0.1:${address.port}`,
       token: "test-token",
-      namespace: { ...PI_PASEO_TOOL_NAMESPACE },
+      namespace: { ...PI_AMBLE_TOOL_NAMESPACE },
       tools: [
         {
           name: "list_agents",
@@ -550,7 +550,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
   });
 
   test("omits structuredContent when bridge returns isError: true and preserves image blocks on unrelated tools", async () => {
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: createCatalog([
         createTool({
           name: "archive_workspace",
@@ -631,7 +631,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
       },
     };
     const agentStorage = new AgentStorage(path.join(stateDir, "agents"), logger);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: new AgentManager({ logger }),
       agentStorage,
       providerSnapshotManager: new ProviderSnapshotManager({ logger }),
@@ -650,7 +650,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
       logger,
     });
 
-    const bridge = await startPiPaseoToolBridge({ catalog, logger });
+    const bridge = await startPiAmbleToolBridge({ catalog, logger });
     expect(bridge).not.toBeNull();
     bridges.push(bridge!);
 
@@ -723,7 +723,7 @@ describe("renderPiPaseoToolsExtensionBridge", () => {
       }),
     ]);
 
-    const bridge = await startPiPaseoToolBridge({
+    const bridge = await startPiAmbleToolBridge({
       catalog: pluginCatalog,
       logger: createTestLogger(),
     });

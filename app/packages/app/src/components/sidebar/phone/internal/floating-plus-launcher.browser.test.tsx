@@ -19,7 +19,7 @@ import type { HostProfile } from "@/types/host-connection";
 import { recordWorkspaceVisit } from "@/workspace-switcher/mru";
 import { FloatingPlusLauncher } from "./floating-plus-launcher";
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
 const E2E_STORAGE_KEY = "@paseo:e2e";
 const GESTURE_ROOT_STYLE = { width: 390, height: 600 } as const;
 

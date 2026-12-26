@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import {
   createWorktree as createWorktreePrimitive,
   deriveWorktreeProjectHash,
-  deletePaseoWorktree as deletePaseoWorktreePrimitive,
+  deleteAmbleWorktree as deleteAmbleWorktreePrimitive,
   InvalidGitBranchNameError,
   getScriptConfigs,
   getWorktreeSetupCommands as getWorktreeSetupCommandsPrimitive,
@@ -20,17 +20,17 @@ import {
   type WorktreeSetupCommandProgressEvent,
   runWorktreeSetupCommands as runWorktreeSetupCommandsPrimitive,
   type CreateWorktreeOptions,
-  type DeletePaseoWorktreeOptions,
+  type DeleteAmbleWorktreeOptions,
   type WorktreeConfig,
 } from "./worktree";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
   writePaseoWorktreeMetadata,
-  writePaseoWorktreeRuntimeMetadata,
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
+  writeAmbleWorktreeRuntimeMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
 } from "./worktree-metadata.js";
 import {
   getCheckoutDiff,
@@ -93,12 +93,12 @@ function runWorktreeSetupCommands(
   });
 }
 
-function deletePaseoWorktree(
-  options: Omit<DeletePaseoWorktreeOptions, "projectConfigStore"> & {
-    projectConfigStore?: DeletePaseoWorktreeOptions["projectConfigStore"];
+function deleteAmbleWorktree(
+  options: Omit<DeleteAmbleWorktreeOptions, "projectConfigStore"> & {
+    projectConfigStore?: DeleteAmbleWorktreeOptions["projectConfigStore"];
   },
 ) {
-  return deletePaseoWorktreePrimitive({
+  return deleteAmbleWorktreePrimitive({
     ...options,
     projectConfigStore: options.projectConfigStore ?? createTestProjectConfigStore(),
   });
@@ -187,7 +187,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
       });
       expect(existsSync(join(result.worktreePath, "new.txt"))).toBe(true);
-      expect(await readPaseoWorktreeMetadata(result.worktreePath)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(result.worktreePath)).toMatchObject({
         baseRef: "refs/remotes/origin/main",
       });
     });
@@ -206,7 +206,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
         source: { kind: "branch-off", baseBranch: requested, branchName: "feature/ref-base" },
       });
-      expect(await readPaseoWorktreeMetadata(result.worktreePath)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(result.worktreePath)).toMatchObject({
         baseRef: expected,
       });
       writeFileSync(join(result.worktreePath, "change.txt"), "feature work\n");
@@ -234,7 +234,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       expect(result.worktreePath).toBe(join(paseoHome, "worktrees", projectHash, "hello-world"));
       expect(existsSync(result.worktreePath)).toBe(true);
       expect(existsSync(join(result.worktreePath, "file.txt"))).toBe(true);
-      const metadataPath = await getPaseoWorktreeMetadataPath(result.worktreePath);
+      const metadataPath = await getAmbleWorktreeMetadataPath(result.worktreePath);
       expect(existsSync(metadataPath)).toBe(true);
       const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
       expect(metadata).toMatchObject({
@@ -267,7 +267,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const worktrees = await listPaseoWorktrees({ cwd: repoDir, paseoHome, worktreesRoot });
       expect(worktrees.map((entry) => entry.path)).toContain(result.worktreePath);
 
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: repoDir,
         worktreePath: result.worktreePath,
         paseoHome,
@@ -281,7 +281,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const varTempDir = createTempDirSync("worktree-realpath-test-", { cleanup: "manual" });
       const privateTempDir = realpathSync(varTempDir);
       const varRepoDir = join(varTempDir, "test-repo");
-      const varPaseoHome = join(varTempDir, "paseo-home");
+      const varAmbleHome = join(varTempDir, "paseo-home");
       mkdirSync(varRepoDir, { recursive: true });
       execFileSync("git", ["init", "-b", "main"], { cwd: varRepoDir });
       execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: varRepoDir });
@@ -297,7 +297,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         cwd: varRepoDir,
         baseBranch: "main",
         worktreeSlug: "realpath-test",
-        paseoHome: varPaseoHome,
+        paseoHome: varAmbleHome,
       });
 
       const projectHash = await deriveWorktreeProjectHash(varRepoDir);
@@ -311,7 +311,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       expect(existsSync(privateWorktreePath)).toBe(true);
 
       const ownership = await isPaseoOwnedWorktreeCwd(privateWorktreePath, {
-        paseoHome: varPaseoHome,
+        paseoHome: varAmbleHome,
       });
       expect(ownership.allowed).toBe(true);
 
@@ -365,7 +365,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         cwd: result.worktreePath,
       });
 
-      const metadataPath = await getPaseoWorktreeMetadataPath(result.worktreePath);
+      const metadataPath = await getAmbleWorktreeMetadataPath(result.worktreePath);
       const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
       expect(metadata).toMatchObject({
         version: 1,
@@ -428,7 +428,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       // baseRefName must be the repo's default branch, not the checked-out branch
       // itself — otherwise the diff panel compares the branch against itself and
       // always shows no changes.
-      const metadataPath = await getPaseoWorktreeMetadataPath(result.worktreePath);
+      const metadataPath = await getAmbleWorktreeMetadataPath(result.worktreePath);
       const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
       expect(metadata).toMatchObject({
         version: 1,
@@ -479,7 +479,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       });
 
       expect(existsSync(result.worktreePath)).toBe(true);
-      const metadataPath = await getPaseoWorktreeMetadataPath(result.worktreePath);
+      const metadataPath = await getAmbleWorktreeMetadataPath(result.worktreePath);
       const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
       expect(metadata).toMatchObject({ version: 1, baseRefName: "develop" });
     });
@@ -516,7 +516,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       expect(result.branchName).toBe("main-1");
       expect(existsSync(result.worktreePath)).toBe(true);
       expect(
-        (await readPaseoWorktreeMetadata(result.worktreePath))?.changeRequestLookupTarget,
+        (await readAmbleWorktreeMetadata(result.worktreePath))?.changeRequestLookupTarget,
       ).toEqual({
         headRef: "main-1",
         localBranchName: "main-1",
@@ -570,7 +570,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         .trim();
       expect(currentBranch).toBe("user/feature");
 
-      const metadataPath = await getPaseoWorktreeMetadataPath(result.worktreePath);
+      const metadataPath = await getAmbleWorktreeMetadataPath(result.worktreePath);
       const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
       expect(metadata).toMatchObject({ baseRefName: "main" });
     });
@@ -678,7 +678,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       );
       expect(
         JSON.parse(
-          readFileSync(await getPaseoWorktreeMetadataPath(originResult.worktreePath), "utf8"),
+          readFileSync(await getAmbleWorktreeMetadataPath(originResult.worktreePath), "utf8"),
         ),
       ).toMatchObject({ baseRefName: "main" });
     });
@@ -720,7 +720,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       // to the commit the worktree was cut from: "main" resolves local-first, which here is
       // a different commit than the fork's upstream.
       expect(
-        JSON.parse(readFileSync(await getPaseoWorktreeMetadataPath(result.worktreePath), "utf8")),
+        JSON.parse(readFileSync(await getAmbleWorktreeMetadataPath(result.worktreePath), "utf8")),
       ).toMatchObject({ baseRefName: "main", baseRef: "refs/remotes/upstream/main" });
 
       // An untouched child must report no work of its own. Comparing against the wrong base
@@ -807,7 +807,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       });
 
       expect(
-        JSON.parse(readFileSync(await getPaseoWorktreeMetadataPath(result.worktreePath), "utf8")),
+        JSON.parse(readFileSync(await getAmbleWorktreeMetadataPath(result.worktreePath), "utf8")),
       ).toMatchObject({
         baseRefName: "release+hotfix",
         baseRef: "refs/remotes/upstream/release+hotfix",
@@ -1620,7 +1620,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         encoding: "utf8",
       }).trim();
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: result.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: result.worktreePath, paseoHome });
       execFileSync("git", ["reflog", "expire", "--expire=now", "--all"], { cwd: repoDir });
       execFileSync("git", ["gc", "--prune=now"], { cwd: repoDir });
       expect(
@@ -1641,7 +1641,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
 
       expect(result.worktreePath).toBe(join(tempDir, "wt-sibling-one"));
       expect(existsSync(join(result.worktreePath, "file.txt"))).toBe(true);
-      expect(existsSync(await getPaseoWorktreeMetadataPath(result.worktreePath))).toBe(true);
+      expect(existsSync(await getAmbleWorktreeMetadataPath(result.worktreePath))).toBe(true);
 
       const ownership = await isPaseoOwnedWorktreeCwd(result.worktreePath, { paseoHome });
       expect(ownership.allowed).toBe(true);
@@ -1656,7 +1656,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const listed = await listPaseoWorktrees({ cwd: repoDir, paseoHome });
       expect(listed.map((entry) => entry.path)).toContain(result.worktreePath);
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: result.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: result.worktreePath, paseoHome });
       expect(existsSync(result.worktreePath)).toBe(false);
     });
 
@@ -1715,7 +1715,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
           if (!existsSync(registration)) chmodSync(parent, 0o755);
         });
         try {
-          await deletePaseoWorktree({
+          await deleteAmbleWorktree({
             cwd: repoDir,
             worktreePath,
             paseoHome,
@@ -1752,7 +1752,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       expect(
         await isPaseoOwnedWorktreeCwd(join(worktreePath, "nested"), { paseoHome }),
       ).toMatchObject({ allowed: true, worktreePath });
-      await deletePaseoWorktree({ cwd: repoDir, paseoHome, worktreePath, registryProven: true });
+      await deleteAmbleWorktree({ cwd: repoDir, paseoHome, worktreePath, registryProven: true });
       expect(existsSync(worktreePath)).toBe(false);
       expect(readFileSync(join(siblingPath, "file.txt"), "utf8")).toBe("hello\n");
     });
@@ -1789,7 +1789,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
         worktreePath: join(tempDir, "wt-sibling-one"),
       });
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
       expect(existsSync(created.worktreePath)).toBe(false);
 
       const restored = await createWorktreePrimitive({
@@ -1812,7 +1812,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
         worktreePath: join(tempDir, "wt-sibling-one"),
       });
-      const metadata = await readPaseoWorktreeMetadata(created.worktreePath);
+      const metadata = await readAmbleWorktreeMetadata(created.worktreePath);
       expect(metadata).not.toBeNull();
 
       // A plain directory with a .git file pointing at a copied admin dir
@@ -1828,7 +1828,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const ownership = await isPaseoOwnedWorktreeCwd(fakeDir, { paseoHome });
       expect(ownership.allowed).toBe(false);
       await expect(
-        deletePaseoWorktree({ cwd: repoDir, worktreePath: fakeDir, paseoHome }),
+        deleteAmbleWorktree({ cwd: repoDir, worktreePath: fakeDir, paseoHome }),
       ).rejects.toThrow("Refusing to delete non-Amble worktree");
       expect(existsSync(fakeDir)).toBe(true);
     });
@@ -1921,7 +1921,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const paths = worktrees.map((worktree) => worktree.path).sort();
       expect(paths).toEqual([first.worktreePath, second.worktreePath].sort());
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: first.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: first.worktreePath, paseoHome });
       expect(existsSync(first.worktreePath)).toBe(false);
 
       const remaining = await listPaseoWorktrees({ cwd: repoDir, paseoHome });
@@ -1959,7 +1959,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       removeTempDirSync(lockedRemovedPath);
 
       const fromProject = await listGitWorktrees({ cwd: repoDir });
-      const fromPaseoWorktree = await listGitWorktrees({ cwd: paseoWorktree.worktreePath });
+      const fromAmbleWorktree = await listGitWorktrees({ cwd: paseoWorktree.worktreePath });
 
       const [mainWorktree, ...linkedWorktrees] = fromProject.map(
         ({ path, branchName, containsCwd }) => ({ path, branchName, containsCwd }),
@@ -1973,7 +1973,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         ].sort((a, b) => a.path.localeCompare(b.path)),
       );
       expect(
-        fromPaseoWorktree.filter((worktree) => worktree.containsCwd).map(({ path }) => path),
+        fromAmbleWorktree.filter((worktree) => worktree.containsCwd).map(({ path }) => path),
       ).toEqual([paseoWorktree.worktreePath]);
     });
 
@@ -1989,7 +1989,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       const nestedDir = join(created.worktreePath, "nested", "dir");
       mkdirSync(nestedDir, { recursive: true });
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: nestedDir, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: nestedDir, paseoHome });
       expect(existsSync(created.worktreePath)).toBe(false);
 
       const remaining = await listPaseoWorktrees({ cwd: repoDir, paseoHome });
@@ -2026,7 +2026,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         branchName: created.branchName,
       });
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
       expect(existsSync(created.worktreePath)).toBe(false);
 
       const teardownLog = readFileSync(join(repoDir, "teardown.log"), "utf8");
@@ -2058,7 +2058,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
       });
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
 
       expect(await getWorktreeTeardownCommands(repoDir)).toEqual([
         'cleanup_message="teardown string"\necho "$cleanup_message" > "$PASEO_SOURCE_CHECKOUT_PATH/teardown.log"',
@@ -2090,7 +2090,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
         paseoHome,
       });
 
-      await deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
+      await deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome });
 
       expect(readFileSync(join(repoDir, "teardown-port.log"), "utf8").trim()).toBe("port=unset");
       expect(existsSync(created.worktreePath)).toBe(false);
@@ -2122,7 +2122,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       });
 
       await expect(
-        deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+        deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
       ).rejects.toThrow("Worktree teardown command failed");
 
       expect(existsSync(created.worktreePath)).toBe(true);
@@ -2142,17 +2142,17 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
       await writePaseoWorktreeMetadata(first, { baseRefName: "main" });
       await writePaseoWorktreeMetadata(second, { baseRefName: "release" });
       const order: string[] = [];
-      const runtime = writePaseoWorktreeRuntimeMetadata(first, { worktreePort: 4101 }).then(() =>
+      const runtime = writeAmbleWorktreeRuntimeMetadata(first, { worktreePort: 4101 }).then(() =>
         order.push("first-runtime"),
       );
-      const unrelated = writePaseoWorktreeRuntimeMetadata(second, { worktreePort: 4102 }).then(() =>
+      const unrelated = writeAmbleWorktreeRuntimeMetadata(second, { worktreePort: 4102 }).then(() =>
         order.push("second-runtime"),
       );
-      const naming = writePaseoWorktreeFirstAgentBranchAutoNameMetadata(first, {
+      const naming = writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(first, {
         placeholderBranchName: "topic",
       }).then(() => order.push("first-naming"));
       // A read issued while writes are pending observes their completed snapshot.
-      const snapshot = readPaseoWorktreeMetadata(first);
+      const snapshot = readAmbleWorktreeMetadata(first);
       await Promise.all([runtime, unrelated, naming]);
       expect(order.indexOf("first-runtime")).toBeLessThan(order.indexOf("first-naming"));
       expect(await snapshot).toMatchObject({
@@ -2160,19 +2160,19 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
         runtime: { worktreePort: 4101 },
         firstAgentBranchAutoName: { status: "pending", placeholderBranchName: "topic" },
       });
-      expect(await readPaseoWorktreeMetadata(second)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(second)).toMatchObject({
         baseRefName: "release",
         runtime: { worktreePort: 4102 },
       });
       const alias = join(root, "first-alias");
       symlinkSync(first, alias, "dir");
       await Promise.all([
-        writePaseoWorktreeRuntimeMetadata(first, { worktreePort: 4103 }),
-        writePaseoWorktreeFirstAgentBranchAutoNameMetadata(alias, {
+        writeAmbleWorktreeRuntimeMetadata(first, { worktreePort: 4103 }),
+        writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(alias, {
           placeholderBranchName: "renamed",
         }),
       ]);
-      expect(await readPaseoWorktreeMetadata(first)).toMatchObject({
+      expect(await readAmbleWorktreeMetadata(first)).toMatchObject({
         runtime: { worktreePort: 4103 },
         firstAgentBranchAutoName: { placeholderBranchName: "renamed" },
       });
@@ -2186,7 +2186,7 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
     mkdirSync(join(root, ".git"));
     try {
       await writePaseoWorktreeMetadata(root, { baseRefName: "main" });
-      const pending = writePaseoWorktreeRuntimeMetadata(root, { worktreePort: 4101 });
+      const pending = writeAmbleWorktreeRuntimeMetadata(root, { worktreePort: 4101 });
       // The mutation is queued in a microtask, so archive wins this ordering.
       rmSync(join(root, ".git"), { recursive: true });
       await expect(pending).rejects.toThrow("Not a git repository");
@@ -2216,14 +2216,14 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
     const root = createTempDirSync("worktree-metadata-admission-", { cleanup: "manual" });
     mkdirSync(join(root, ".git", "paseo"), { recursive: true });
     try {
-      const path = await getPaseoWorktreeMetadataPath(root);
+      const path = await getAmbleWorktreeMetadataPath(root);
       writeFileSync(path, JSON.stringify({ version: 1, baseRefName: "x".repeat(64 * 1024) }));
-      await expect(readPaseoWorktreeMetadata(root)).rejects.toThrow(
+      await expect(readAmbleWorktreeMetadata(root)).rejects.toThrow(
         "Invalid Amble worktree metadata file",
       );
       rmSync(path);
       execFileSync("mkfifo", [path]);
-      await expect(readPaseoWorktreeMetadata(root)).rejects.toThrow(
+      await expect(readAmbleWorktreeMetadata(root)).rejects.toThrow(
         "Invalid Amble worktree metadata file",
       );
     } finally {

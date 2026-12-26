@@ -3,11 +3,11 @@ import { Image } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { useCallback, useMemo } from "react";
 import type { Theme } from "@/styles/theme";
-import LYRE_SYMBOL from "../../../../assets/images/amble-symbol.png";
+import AMBLE_SYMBOL from "../../../../assets/images/amble-symbol.png";
 
 // Shared by the visible mark and the startup animation mask.
-export { LYRE_SYMBOL };
-export const LYRE_SYMBOL_URI = Asset.fromModule(LYRE_SYMBOL).uri;
+export { AMBLE_SYMBOL };
+export const LYRE_SYMBOL_URI = Asset.fromModule(AMBLE_SYMBOL).uri;
 const ThemedImage = withUnistyles(Image);
 
 export function AmbleLogo({ size = 64, color }: { size?: number; color?: string }) {
@@ -23,7 +23,7 @@ export function AmbleLogo({ size = 64, color }: { size?: number; color?: string 
   );
   return (
     <ThemedImage
-      source={LYRE_SYMBOL}
+      source={AMBLE_SYMBOL}
       style={imageStyle}
       resizeMode="contain"
       accessibilityLabel="Amble"

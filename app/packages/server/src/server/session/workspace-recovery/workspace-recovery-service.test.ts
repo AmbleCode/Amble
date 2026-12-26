@@ -17,11 +17,11 @@ import pino from "pino";
 import { archivePersistedWorkspaceRecord } from "../../workspace-archive-service.js";
 import { getCheckoutStatus } from "../../../utils/checkout-git.js";
 import {
-  readPaseoWorktreeMetadata,
+  readAmbleWorktreeMetadata,
   writePaseoWorktreeMetadata,
 } from "../../../utils/worktree-metadata.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { createWorktree, deletePaseoWorktree } from "../../../utils/worktree.js";
+import { createWorktree, deleteAmbleWorktree } from "../../../utils/worktree.js";
 import {
   FileBackedProjectRegistry,
   FileBackedWorkspaceRegistry,
@@ -558,7 +558,7 @@ async function createBaseRecoveryFixture(
         workspaceRegistry: registry,
       });
     }
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: workspace.cwd,
       paseoHome,
@@ -789,7 +789,7 @@ test("restores the archived detached checkout at its recorded commit", async () 
   execFileSync("git", ["reflog", "expire", "--expire=now", "--all"], { cwd: fixture.repoDir });
   execFileSync("git", ["gc", "--prune=now"], { cwd: fixture.repoDir });
   await fixture.service.restore(fixture.workspace.workspaceId);
-  expect(await readPaseoWorktreeMetadata(fixture.workspace.cwd)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(fixture.workspace.cwd)).toMatchObject({
     baseRefName: "main",
     baseRef: "refs/heads/main",
   });
@@ -820,7 +820,7 @@ test("restores the branch HEAD with a base name when the exact base is missing",
   });
   expect(existsSync(fixture.workspace.cwd)).toBe(true);
   expect((await fixture.registry.get(fixture.workspace.workspaceId))?.archivedAt).toBeNull();
-  const metadata = await readPaseoWorktreeMetadata(fixture.workspace.cwd);
+  const metadata = await readAmbleWorktreeMetadata(fixture.workspace.cwd);
   expect(metadata).toMatchObject({ baseRefName: "main" });
   expect(metadata?.baseRef).toBeUndefined();
   expect(
@@ -840,7 +840,7 @@ test("restore fetches a deleted local branch from origin and retains its base", 
   await fixture.archiveAndRemove();
   execFileSync("git", ["branch", "-D", "feature"], { cwd: fixture.repoDir });
   await fixture.service.restore(fixture.workspace.workspaceId);
-  expect((await readPaseoWorktreeMetadata(fixture.workspace.cwd))?.baseRef).toBe("refs/heads/main");
+  expect((await readAmbleWorktreeMetadata(fixture.workspace.cwd))?.baseRef).toBe("refs/heads/main");
   expect(
     await getCheckoutStatus(fixture.workspace.cwd, { paseoHome: fixture.paseoHome }),
   ).toMatchObject({
@@ -968,7 +968,7 @@ describe("recovery approval ownership for shared archived history", () => {
       isPaseoOwnedWorktree: true,
     });
     await workspaceRegistry.archive(olderApproved.workspaceId, "2026-04-01T00:00:00.000Z");
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: firstWorktree.worktreePath,
       paseoHome,
@@ -1004,7 +1004,7 @@ describe("recovery approval ownership for shared archived history", () => {
     });
     await workspaceRegistry.archive(laterUntrusted.workspaceId, "2026-04-02T00:00:00.000Z");
     if (!options.keepLatestCheckoutOnDisk) {
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: repoDir,
         worktreePath: secondWorktree.worktreePath,
         paseoHome,
@@ -1041,7 +1041,7 @@ describe("recovery approval ownership for shared archived history", () => {
     const restored = await workspaceRegistry.get(olderApproved.workspaceId);
     expect(restored?.archivedAt).toBeNull();
     expect(restored?.untrustedSource).toBeUndefined();
-    expect((await readPaseoWorktreeMetadata(worktreePath))?.untrustedSource).toBeUndefined();
+    expect((await readAmbleWorktreeMetadata(worktreePath))?.untrustedSource).toBeUndefined();
   });
 
   test("unarchiving onto a retained unapproved checkout inherits untrustedSource from worktree metadata", async () => {

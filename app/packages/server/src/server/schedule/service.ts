@@ -61,7 +61,7 @@ import {
 import { resolveCreateAgentTitles } from "../agent/create-agent-title.js";
 import { type BoundCreateAgentCommand, formatProviderModel } from "../agent/create-agent/create.js";
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../worktree-session.js";
 import { heartbeatTiming } from "../../features/events-and-schedules/heartbeat-timing/index.js";
 import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
 import type * as ChordsGuard from "../../features/agent-session/bots/schedule-guard/index.js";
@@ -556,7 +556,7 @@ export interface ScheduleServiceOptions {
   ) => Promise<PersistedWorkspaceRecord>;
   createPaseoWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAmbleWorktreeWorkflowResult>;
   /** "blocked" means the workspace stayed active (for example, it has uncommitted changes). */
   archiveWorkspace: (
     workspaceId: string,
@@ -761,7 +761,7 @@ export class ScheduleService {
   ) => Promise<PersistedWorkspaceRecord>;
   private readonly createPaseoWorktreeWorkspace: (
     input: ScheduleWorkspaceCreateInput,
-  ) => Promise<CreatePaseoWorktreeWorkflowResult>;
+  ) => Promise<CreateAmbleWorktreeWorkflowResult>;
   private readonly archiveWorkspace: (
     workspaceId: string,
     options?: { retainBackingDirectory?: boolean },

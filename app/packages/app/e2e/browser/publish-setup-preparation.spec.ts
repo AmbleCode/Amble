@@ -10,7 +10,7 @@ test("prepared Publish setup stays visible while the real host refreshes it", as
   test.setTimeout(180_000);
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ experienceMode: "developer", theme: "dark" }),
     );
   });

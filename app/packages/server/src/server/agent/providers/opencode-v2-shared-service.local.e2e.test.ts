@@ -12,7 +12,7 @@ import { DaemonClient } from "../../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../../test-utils/paseo-daemon.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { AgentLaunchContext, AgentSession, AgentSessionConfig } from "../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../tools/types.js";
+import type { AmbleToolCatalog, PaseoToolDefinition } from "../tools/types.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
 import { provisionLocalBridge } from "./opencode/v2/bridge-provisioning.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
@@ -544,7 +544,7 @@ function echoTool() {
     handler: async () => ({ content: [] }),
   };
   const tools = new Map([[definition.name, definition]]);
-  const catalog: PaseoToolCatalog = {
+  const catalog: AmbleToolCatalog = {
     tools,
     getTool: (name) => tools.get(name),
     executeTool: async (_name, input) => {

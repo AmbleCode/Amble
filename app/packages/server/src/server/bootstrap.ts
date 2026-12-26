@@ -463,7 +463,7 @@ import { createChangeRequestRouter } from "../services/change-request-router.js"
 import { createForgeService } from "../services/forge-registry.js";
 import { createForgeResolver } from "../services/forge-resolver.js";
 import { createGitHubService } from "../services/github-service.js";
-import { createPaseoWorktree as createRegisteredPaseoWorktree } from "./paseo-worktree-service.js";
+import { createPaseoWorktree as createRegisteredAmbleWorktree } from "./paseo-worktree-service.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
 import { createPaseoWorktreeWorkflow } from "./worktree-session.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
@@ -486,18 +486,18 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
+import { createAgentMcpServer, createAmbleMcpServer } from "./agent/mcp-server.js";
 import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
   loadAgentProtections,
 } from "../features/safety/agent-protections/index.js";
 import {
-  createPaseoToolCatalog,
-  createPaseoAgentToolManifest,
-  type PaseoToolHostDependencies,
+  createAmbleToolCatalog,
+  createAmbleAgentToolManifest,
+  type AmbleToolHostDependencies,
 } from "./agent/tools/paseo-tools.js";
-import type { PaseoToolRuntimeContext } from "./agent/tools/types.js";
+import type { AmbleToolRuntimeContext } from "./agent/tools/types.js";
 import {
   RemoteContextStore,
   createRemoteContextAuthority,
@@ -544,7 +544,7 @@ import {
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
 } from "./config.js";
-import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
+import { isAmbleToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
 import {
@@ -770,20 +770,20 @@ function describeMcpDebugPayload(value: unknown): Record<string, unknown> {
   };
 }
 
-export type PaseoOpenAIConfig = OpenAiSpeechProviderConfig;
-export type PaseoLocalSpeechConfig = LocalSpeechProviderConfig;
+export type AmbleOpenAIConfig = OpenAiSpeechProviderConfig;
+export type AmbleLocalSpeechConfig = LocalSpeechProviderConfig;
 
-export interface PaseoSpeechSttLanguages {
+export interface AmbleSpeechSttLanguages {
   dictation: string | undefined;
   voice: string;
 }
 
-export interface PaseoSpeechConfig {
+export interface AmbleSpeechConfig {
   providers: RequestedSpeechProviders;
   // Where local models live, whether or not a feature currently uses the local provider.
   localModelsDir: string;
-  sttLanguages?: PaseoSpeechSttLanguages;
-  local?: PaseoLocalSpeechConfig;
+  sttLanguages?: AmbleSpeechSttLanguages;
+  local?: AmbleLocalSpeechConfig;
 }
 
 export type DaemonLifecycleIntent =
@@ -874,8 +874,8 @@ export interface PaseoDaemonConfig {
   };
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
-  openai?: PaseoOpenAIConfig;
-  speech?: PaseoSpeechConfig;
+  openai?: AmbleOpenAIConfig;
+  speech?: AmbleSpeechConfig;
   voiceLlmProvider?: AgentProvider | null;
   voiceLlmProviderExplicit?: boolean;
   voiceLlmModel?: string | null;
@@ -951,7 +951,7 @@ export interface PaseoDaemon {
   getServerId(): string;
 }
 
-export interface PaseoDaemonDependencies {
+export interface AmbleDaemonDependencies {
   /**
    * Test hosts supply the per-run secret that agent MCP capabilities derive from, so a test can
    * connect to /_internal/mcp/agents as one of its agents. Production leaves it unset and gets a random one.
@@ -975,7 +975,7 @@ export interface PaseoDaemonDependencies {
   };
 }
 
-function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): BuiltinPluginLoader {
+function resolveBuiltinPluginLoader(dependencies: AmbleDaemonDependencies): BuiltinPluginLoader {
   // The seeded preview-test backend serves a bounded sample session, so it loads no
   // bundled plugins (their RPCs and providers are outside that session).
   if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
@@ -984,7 +984,7 @@ function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): Buil
   return dependencies.builtinPlugins ?? new BuiltinPluginLoader();
 }
 
-function resolveBundledAddonLoader(dependencies: PaseoDaemonDependencies): BundledAddonLoader {
+function resolveBundledAddonLoader(dependencies: AmbleDaemonDependencies): BundledAddonLoader {
   // Same sample-session rule as the built-in plugins: the preview-test backend lists none.
   if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
     return new BundledAddonLoader("");
@@ -1122,7 +1122,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
 export async function createPaseoDaemon(
   config: PaseoDaemonConfig,
   rootLogger: Logger,
-  dependencies: PaseoDaemonDependencies = {},
+  dependencies: AmbleDaemonDependencies = {},
 ): Promise<PaseoDaemon> {
   applyWindowsNoDefaultCurrentDirectoryInExePath(process.env);
   const logger = rootLogger.child({ module: "bootstrap" });
@@ -1171,7 +1171,7 @@ export async function createPaseoDaemon(
     const quarantined = opened.quarantined;
     timeline = createStoredAgentTimeline(database);
     const agentMessageQueueStore = createSqliteAgentMessageQueueStore(database);
-    return await assemblePaseoDaemon({
+    return await assembleAmbleDaemon({
       config,
       logger,
       dependencies,
@@ -1208,10 +1208,10 @@ export async function createPaseoDaemon(
 }
 
 /** What `createPaseoDaemon` opens before assembling the daemon around it. */
-interface PaseoDaemonAssembly {
+interface AmbleDaemonAssembly {
   config: PaseoDaemonConfig;
   logger: Logger;
-  dependencies: PaseoDaemonDependencies;
+  dependencies: AmbleDaemonDependencies;
   hostMachineKindReady: Promise<HostMachineKind | null>;
   database: DaemonDatabase;
   timeline: AgentTimeline;
@@ -1252,7 +1252,7 @@ async function startOwnerIpcListener(input: {
   return ownerListener;
 }
 
-async function assemblePaseoDaemon({
+async function assembleAmbleDaemon({
   config,
   logger,
   dependencies,
@@ -1263,7 +1263,7 @@ async function assemblePaseoDaemon({
   startupCleanups,
   recoveredDatabase,
   releaseProcessLauncher,
-}: PaseoDaemonAssembly): Promise<PaseoDaemon> {
+}: AmbleDaemonAssembly): Promise<PaseoDaemon> {
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
   const daemonVersion = config.daemonVersion ?? resolveDaemonVersion(import.meta.url);
@@ -2885,7 +2885,7 @@ async function assemblePaseoDaemon({
     createWorkspaceArchive: createDaemonWorkspaceArchive,
   });
 
-  const createPaseoWorktreeForTools = async (
+  const createAmbleWorktreeForTools = async (
     input: Parameters<typeof createPaseoWorktreeWorkflow>[1],
   ) => {
     return createPaseoWorktreeWorkflow(
@@ -2894,7 +2894,7 @@ async function assemblePaseoDaemon({
         paseoHome: config.paseoHome,
         worktreesRoot: config.worktreesRoot,
         createPaseoWorktree: async (workflowInput) => {
-          return createRegisteredPaseoWorktree(workflowInput, {
+          return createRegisteredAmbleWorktree(workflowInput, {
             lifecycle: pluginRuntime,
             worktreeManagers: pluginRuntime,
             github,
@@ -2941,7 +2941,7 @@ async function assemblePaseoDaemon({
     worktreesRoot: config.worktreesRoot,
     terminalManager,
     providerSnapshotManager,
-    createPaseoWorktree: createPaseoWorktreeForTools,
+    createPaseoWorktree: createAmbleWorktreeForTools,
     ensureWorkspaceForCreate: ensureWorkspaceForCreateAndBroadcastExternal,
   };
   const createAgent = (input: Parameters<typeof createAgentCommand>[1]) =>
@@ -2966,7 +2966,7 @@ async function assemblePaseoDaemon({
     worktreesRoot: config.worktreesRoot,
     agentManager,
     workspaceArchive: createDaemonWorkspaceArchive(),
-    createPaseoWorktreeWorkflow: createPaseoWorktreeForTools,
+    createPaseoWorktreeWorkflow: createAmbleWorktreeForTools,
     archiveAgentForClose: (agentId) =>
       archiveAgentCommand({ agentManager, agentStorage, logger }, agentId),
     emit: emitExternalSessionMessage,
@@ -3041,11 +3041,11 @@ async function assemblePaseoDaemon({
     await emitWorkspaceUpdatesExternal([workspace.workspaceId]);
     return workspace;
   };
-  const createSchedulePaseoWorktreeExternal = async (input: {
+  const createScheduleAmbleWorktreeExternal = async (input: {
     cwd: string;
     firstAgentContext: FirstAgentContext;
   }) => {
-    const result = await createPaseoWorktreeForTools({
+    const result = await createAmbleWorktreeForTools({
       cwd: input.cwd,
       firstAgentContext: input.firstAgentContext,
       // A schedule/automation run created this worktree, not a person.
@@ -3100,7 +3100,7 @@ async function assemblePaseoDaemon({
     agentStorage,
     createAgent,
     createDirectoryWorkspace: createScheduleLocalWorkspaceExternal,
-    createPaseoWorktreeWorkspace: createSchedulePaseoWorktreeExternal,
+    createPaseoWorktreeWorkspace: createScheduleAmbleWorktreeExternal,
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     recordRunReceipt: createHostScheduleReceiptWriter({
@@ -4496,8 +4496,8 @@ async function assemblePaseoDaemon({
   const connectedBuild = previewComposition.connectedBuild;
   remoteOwner.setPreviewManagement(previewComposition.previewManagement);
   const createAgentToolHostDependencies = (
-    runtime: PaseoToolRuntimeContext,
-  ): PaseoToolHostDependencies => ({
+    runtime: AmbleToolRuntimeContext,
+  ): AmbleToolHostDependencies => ({
     routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
     hostMemory,
@@ -4776,9 +4776,9 @@ async function assemblePaseoDaemon({
     logger,
   });
   // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
-  const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
+  const createAgentToolCatalog = (runtime: AmbleToolRuntimeContext) =>
     hideDisabledMemoryTools(
-      createPaseoToolCatalog(createAgentToolHostDependencies(runtime)),
+      createAmbleToolCatalog(createAgentToolHostDependencies(runtime)),
       (id) => agentManager.memoryForAgent(id),
       runtime.callerAgentId,
     );
@@ -4795,8 +4795,8 @@ async function assemblePaseoDaemon({
         : null,
     tunnels: tunnelManager,
     createMcpServer: async (permissions) =>
-      createPaseoMcpServer(
-        await createPaseoToolCatalog({
+      createAmbleMcpServer(
+        await createAmbleToolCatalog({
           ...createAgentToolHostDependencies({}),
           toolsConfig: undefined,
           allowedPermissions: new Set(permissions),
@@ -4813,7 +4813,7 @@ async function assemblePaseoDaemon({
   let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
     agentProviderRuntime.setPaseoToolCatalogFactory(
-      enabled ? () => createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
+      enabled ? () => createAmbleAgentToolManifest(createAgentToolHostDependencies({})) : null,
     );
   };
   agentManager.setPaseoToolCatalogFactory(createAgentToolCatalog);
@@ -4947,9 +4947,9 @@ async function assemblePaseoDaemon({
           return;
         }
         const policy = callerAgentId ? agentManager.getPaseoToolPolicy(callerAgentId) : undefined;
-        const generalPaseoToolsEnabled =
-          mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
-        const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
+        const generalAmbleToolsEnabled =
+          mcpEnabled && agentManager.isPaseoToolsEnabled() && isAmbleToolPolicyEnabled(policy);
+        const voiceOnly = voiceActive && !generalAmbleToolsEnabled;
         // Authentication already required the owner pipe or a credential for an unscoped URL.
         const owner =
           !boundAgentId &&

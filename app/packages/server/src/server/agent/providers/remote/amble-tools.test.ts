@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { AgentSession } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition, PaseoToolResult } from "../../tools/types.js";
-import { retainPaseoToolOutputGuard } from "../../tools/paseo-tool-serialization.js";
+import type { AmbleToolCatalog, PaseoToolDefinition, AmbleToolResult } from "../../tools/types.js";
+import { retainAmbleToolOutputGuard } from "../../tools/paseo-tool-serialization.js";
 import {
   RemoteAgentClient,
   type RemoteAgentCompletionRequest,
@@ -36,13 +36,13 @@ function setup() {
     }),
   );
   const executeTool = vi.fn(
-    async (name: string, input: unknown, context = {}): Promise<PaseoToolResult> => {
+    async (name: string, input: unknown, context = {}): Promise<AmbleToolResult> => {
       const definition = tools.get(name);
       if (!definition) throw new Error("REMOTE_TOOL_UNSUPPORTED");
       return definition.handler(z.object({ value: z.string() }).strict().parse(input), context);
     },
   );
-  const catalog: PaseoToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
+  const catalog: AmbleToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
   const authority = {
     authorize: vi.fn(async () => {}),
     authorizeNativeOwner: vi.fn(async () => {}),
@@ -96,8 +96,8 @@ describe("managed remote Amble tools", () => {
       const held = new Promise<void>((resolve) => {
         release = resolve;
       });
-      const result: PaseoToolResult = { content: [{ type: "text", text: "private snapshot" }] };
-      retainPaseoToolOutputGuard(result, () => {
+      const result: AmbleToolResult = { content: [{ type: "text", text: "private snapshot" }] };
+      retainAmbleToolOutputGuard(result, () => {
         if (!allowed) throw new Error("SOURCE_REVOKED");
       });
       s.executeTool.mockResolvedValueOnce(result);

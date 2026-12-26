@@ -18,10 +18,10 @@ import { createTestLogger } from "../test-utils/test-logger.js";
 import {
   attemptFirstAgentBranchAutoName,
   createPaseoWorktree,
-  type CreatePaseoWorktreeDeps,
+  type CreateAmbleWorktreeDeps,
 } from "./paseo-worktree-service.js";
-import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
-import { createWorktree, getPaseoWorktreesRoot } from "../utils/worktree.js";
+import { readAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { createWorktree, getAmbleWorktreesRoot } from "../utils/worktree.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { areEquivalentPaths, createRealpathAwarePathMatcher } from "../utils/path.js";
 import { deriveProjectKey } from "./project-key.js";
@@ -305,7 +305,7 @@ test("removes a new worktree when its ref does not contain the selected project 
   const deps = createDeps();
   const paseoHome = path.join(tempDir, ".paseo");
   const worktreePath = path.join(
-    await getPaseoWorktreesRoot(repoDir, paseoHome),
+    await getAmbleWorktreesRoot(repoDir, paseoHome),
     "missing-subproject",
   );
 
@@ -337,7 +337,7 @@ test("removes a new worktree when workspace persistence fails", async () => {
   cleanupPaths.push(tempDir);
   const paseoHome = path.join(tempDir, ".paseo");
   const worktreePath = path.join(
-    await getPaseoWorktreesRoot(repoDir, paseoHome),
+    await getAmbleWorktreesRoot(repoDir, paseoHome),
     "persistence-failure",
   );
 
@@ -550,7 +550,7 @@ test("renames an eligible unnamed branch-off worktree once on first agent contex
   );
 
   expect(created.worktree.branchName).toBe("dazzling-yak");
-  expect(await readPaseoWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
     version: 2,
     firstAgentBranchAutoName: {
       status: "pending",
@@ -577,7 +577,7 @@ test("renames an eligible unnamed branch-off worktree once on first agent contex
     branchName: "renamed-from-agent-context",
   });
   expect(branchAfterFirst).toBe("renamed-from-agent-context");
-  expect(await readPaseoWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
     version: 2,
     firstAgentBranchAutoName: {
       status: "attempted",
@@ -798,7 +798,7 @@ test("leaves the branch alone when generated branch text is invalid", async () =
       .toString()
       .trim(),
   ).toBe("dazzling-yak");
-  expect(await readPaseoWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
     version: 2,
     firstAgentBranchAutoName: {
       status: "attempted",
@@ -830,7 +830,7 @@ test("does not mark checkout branch worktrees as eligible for first-agent rename
   // baseRefName must be the repo's default branch, not the checked-out branch
   // itself — otherwise the diff panel compares the branch against itself and
   // always shows no changes.
-  expect(await readPaseoWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
     version: 1,
     baseRefName: "main",
     baseRef: "refs/heads/main",
@@ -868,7 +868,7 @@ test("does not mark GitHub PR checkout worktrees as eligible for first-agent ren
     createDeps(),
   );
 
-  expect(await readPaseoWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
+  expect(await readAmbleWorktreeMetadata(created.worktree.worktreePath)).toMatchObject({
     version: 1,
     baseRefName: "main",
   });
@@ -967,7 +967,7 @@ test.skipIf(isPlatform("win32"))(
 );
 
 // The default archive path (scope "workspace", worktreePath only) resolves
-// repoRoot=null, so deletePaseoWorktree's `git worktree remove`/`prune` is
+// repoRoot=null, so deleteAmbleWorktree's `git worktree remove`/`prune` is
 // skipped: the directory is rm-ed but the admin registration survives, pinning
 // the branch as "already checked out". Restore must self-heal by pruning the
 // stale registration before recreating, regardless of how it was archived.
@@ -1185,7 +1185,7 @@ test("passes untrusted: true to worktree.create.after and workspace.create.after
   ]);
 });
 
-interface TestDeps extends CreatePaseoWorktreeDeps {
+interface TestDeps extends CreateAmbleWorktreeDeps {
   projects: Map<string, PersistedProjectRecord>;
   workspaces: Map<string, PersistedWorkspaceRecord>;
   workspaceProvisioning: ReturnType<typeof createWorkspaceProvisioningService>;

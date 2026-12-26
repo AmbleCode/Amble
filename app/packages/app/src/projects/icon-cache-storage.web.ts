@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { withLegacyKeyFallback } from "@/storage/legacy-key-fallback";
 import type { ProjectIconCacheStorage } from "./icon-cache";
 
 const DATABASE_NAME = "paseo-project-icon-cache";
@@ -43,4 +45,20 @@ async function setItem(key: string, value: string): Promise<void> {
   });
 }
 
-export const projectIconCacheStorage: ProjectIconCacheStorage = { getItem, setItem };
+async function removeItem(key: string): Promise<void> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, "readwrite");
+    transaction.objectStore(STORE_NAME).delete(key);
+    transaction.addEventListener("complete", () => resolve());
+    transaction.addEventListener("error", () => reject(transaction.error));
+    transaction.addEventListener("abort", () => reject(transaction.error));
+  });
+}
+
+// The database keeps its name; only the keys inside it are renamed.
+export const projectIconCacheStorage: ProjectIconCacheStorage = withLegacyKeyFallback({
+  getItem,
+  setItem,
+  removeItem,
+});

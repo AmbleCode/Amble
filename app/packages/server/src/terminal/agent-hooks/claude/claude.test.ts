@@ -76,11 +76,11 @@ describe("Claude terminal agent hooks", () => {
 
     const settings = readSettings(configDir);
     for (const event of provider.events) {
-      const paseoCommands = hookCommands(settings, event.event).filter((command) =>
+      const ambleCommands = hookCommands(settings, event.event).filter((command) =>
         command.includes(install.hookMarker),
       );
-      expect(paseoCommands).toHaveLength(1);
-      expect(paseoCommands[0]).toBe(
+      expect(ambleCommands).toHaveLength(1);
+      expect(ambleCommands[0]).toBe(
         `if [ -n "$LYRE_TERMINAL_ID" ] || [ -n "$PASEO_TERMINAL_ID" ]; then "\${LYRE_HOOK_CLI:-\${PASEO_HOOK_CLI:-paseo}}" hooks ${provider.id} ${event.event}; fi`,
       );
     }

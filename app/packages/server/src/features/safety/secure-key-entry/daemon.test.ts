@@ -12,13 +12,13 @@ import { DaemonClient } from "../../../server/test-utils/daemon-client.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
 import {
   createTestPaseoDaemon,
-  type TestPaseoDaemon,
+  type TestAmbleDaemon,
 } from "../../../server/test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const CANARY = "sk-live-CANARY-7f3a9c1e5b2d";
 const logs: string[] = [];
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 let client: DaemonClient;
 let mcp: Client;
 let cwd: string;

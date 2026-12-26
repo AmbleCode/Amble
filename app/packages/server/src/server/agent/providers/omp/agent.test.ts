@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
 import type { OmpNoTurnScheduler, OmpProviderIdleScheduler } from "./agent.js";
 import type { OmpUsagePollScheduler } from "./usage-poller.js";
@@ -19,10 +19,10 @@ import { AgentStorage } from "../../agent-storage.js";
 import { OmpAgentClient } from "./agent.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../test-utils/isolated-paseo-home.js";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 const ONE_PIXEL_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
@@ -451,7 +451,7 @@ class ManualUsagePollScheduler implements OmpUsagePollScheduler {
   }
 }
 
-function createToolCatalog(): PaseoToolCatalog {
+function createToolCatalog(): AmbleToolCatalog {
   return {
     tools: new Map([
       [

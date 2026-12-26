@@ -3,7 +3,7 @@ import path from "node:path";
 import { StoredScheduleSchema } from "@getpaseo/protocol/schedule/types";
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "../../tools/paseo-tools.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
 import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
@@ -70,7 +70,7 @@ test("bridge preserves tool failure messages and classifies invalid requests as 
       },
     },
   }) as ScheduleService;
-  const catalog = createPaseoToolCatalog({
+  const catalog = createAmbleToolCatalog({
     workspaceScripts,
     agentManager,
     agentStorage,

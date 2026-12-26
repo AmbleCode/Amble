@@ -1,5 +1,5 @@
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { randomUUID } from "expo-crypto";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore, normalizeWorkspaceDescriptor } from "@/stores/session-store";

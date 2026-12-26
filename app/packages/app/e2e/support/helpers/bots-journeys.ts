@@ -72,7 +72,7 @@ export async function seedBots(
       if (localStorage.getItem("amble.bots-main-paths.e2e")) return;
       localStorage.setItem("amble.bots-main-paths.e2e", "seeded");
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ botEnabled: true, theme, experienceMode: "developer" }),
       );
       localStorage.setItem(

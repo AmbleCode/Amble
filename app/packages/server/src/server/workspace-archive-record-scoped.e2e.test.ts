@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 import { getFullAccessConfig } from "./daemon-e2e/agent-configs.js";
 import { createWorktree } from "../utils/worktree.js";
-import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
 import {
   createDaemonTestContext,
   DaemonClient,
@@ -276,7 +276,7 @@ test("a local checkout rejects a base change without creating worktree metadata"
   await expect(
     ctx.client.setWorkspaceBaseBranch({ workspaceId: id, baseRef: "refs/heads/main" }),
   ).rejects.toThrow("not an Amble worktree");
-  expect(await readPaseoWorktreeMetadata(repo)).toBeNull();
+  expect(await readAmbleWorktreeMetadata(repo)).toBeNull();
 });
 
 test("changing a worktree base refreshes its diff and persists across restart", async () => {
@@ -352,7 +352,7 @@ test("a managed workspace restores its changed base after archival removes the c
   expect((await ctx.client.archiveWorkspace(joinedId)).error).toBe(null);
   expect(existsSync(workspace.workspaceDirectory)).toBe(false);
   await ctx.client.restoreWorkspace(joinedId);
-  expect((await readPaseoWorktreeMetadata(workspace.workspaceDirectory))?.baseRef).toBe(
+  expect((await readAmbleWorktreeMetadata(workspace.workspaceDirectory))?.baseRef).toBe(
     "refs/heads/release",
   );
   expect((await ctx.client.getCheckoutStatus(workspace.workspaceDirectory)).baseRefExact).toBe(
@@ -377,7 +377,7 @@ test("an archived workspace keeps its base when a later workspace reuses its pat
   });
   expect((await ctx.client.archiveWorkspace(second.id)).error).toBe(null);
   await ctx.client.restoreWorkspace(first.id);
-  expect((await readPaseoWorktreeMetadata(first.workspaceDirectory))?.baseRef).toBe(
+  expect((await readAmbleWorktreeMetadata(first.workspaceDirectory))?.baseRef).toBe(
     "refs/heads/main",
   );
 });

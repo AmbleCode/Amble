@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { createPaseoApi, type DaemonClientsSnapshot } from "@getpaseo/client";
 import { createHostClient } from "@getpaseo/client/node";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { connectComputerCode } from "./test-utils/computer-code-client.js";
 
 const cleanup: Array<() => Promise<unknown>> = [];
@@ -13,7 +13,7 @@ afterEach(async () => {
   }
 });
 
-async function startDaemon(): Promise<TestPaseoDaemon> {
+async function startDaemon(): Promise<TestAmbleDaemon> {
   const instance = await createTestPaseoDaemon();
   cleanup.push(() => instance.close());
   return instance;
@@ -155,9 +155,9 @@ describe("daemon.clients.list", () => {
       reconnect: { enabled: false },
     });
     await clientA.connect();
-    const paseoA = createPaseoApi(clientA);
+    const ambleA = createPaseoApi(clientA);
     cleanup.push(async () => {
-      await paseoA.dispose();
+      await ambleA.dispose();
       await clientA.close();
     });
 
@@ -170,16 +170,16 @@ describe("daemon.clients.list", () => {
     await clientB.connect();
     cleanup.push(() => clientB.close());
 
-    await paseoA.hosts.add({
+    await ambleA.hosts.add({
       connection: `127.0.0.1:${b.port}`,
       label: "build-box",
     });
 
-    let outboundHost: Awaited<ReturnType<typeof paseoA.hosts.list>>["hosts"][number] | undefined;
+    let outboundHost: Awaited<ReturnType<typeof ambleA.hosts.list>>["hosts"][number] | undefined;
     await expect
       .poll(
         async () => {
-          const dir = await paseoA.hosts.list();
+          const dir = await ambleA.hosts.list();
           outboundHost = dir.hosts[0];
           return outboundHost?.status;
         },
@@ -232,7 +232,7 @@ describe("daemon.clients.list", () => {
     });
 
     // Disconnecting A keeps its session in reconnect grace (socketCount: 0) with servesHostLink intact.
-    await paseoA.hosts.update(outboundHost!.registrationId, { enabled: false });
+    await ambleA.hosts.update(outboundHost!.registrationId, { enabled: false });
     await expect
       .poll(async () => findHostLinkSession(await clientB.listConnectedClients())?.socketCount, {
         timeout: 10000,

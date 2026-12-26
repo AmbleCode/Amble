@@ -565,7 +565,7 @@ describe("agent MCP end-to-end (offline)", () => {
       readLocalCredential(paseoHome)!,
     );
 
-    const disabledPaseoHome = await createTempDir("paseo-home-disabled-", { cleanup: "manual" });
+    const disabledAmbleHome = await createTempDir("paseo-home-disabled-", { cleanup: "manual" });
     const disabledStaticDir = await createTempDir("paseo-static-disabled-", { cleanup: "manual" });
     const disabledAgentCwd = await createTempDir("paseo-agent-cwd-disabled-", {
       cleanup: "manual",
@@ -574,7 +574,7 @@ describe("agent MCP end-to-end (offline)", () => {
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
     const disabledDaemonConfig: PaseoDaemonConfig = {
       listen: `127.0.0.1:${disabledPort}`,
-      paseoHome: disabledPaseoHome,
+      paseoHome: disabledAmbleHome,
       corsAllowedOrigins: [],
       hostnames: true,
       mcpEnabled: true,
@@ -582,14 +582,14 @@ describe("agent MCP end-to-end (offline)", () => {
       staticDir: disabledStaticDir,
       mcpDebug: false,
       agentClients: createMcpRecordingAgentClients(disabledRecorder),
-      agentStoragePath: path.join(disabledPaseoHome, "agents"),
+      agentStoragePath: path.join(disabledAmbleHome, "agents"),
     };
     const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
 
     const disabledClient = await createMcpClient(
       `http://127.0.0.1:${disabledPort}/_internal/mcp/agents`,
-      readLocalCredential(disabledPaseoHome)!,
+      readLocalCredential(disabledAmbleHome)!,
     );
 
     let agentId: string | null = null;
@@ -645,7 +645,7 @@ describe("agent MCP end-to-end (offline)", () => {
       }
       await disabledClient.close();
       await disabledDaemon.stop();
-      await rm(disabledPaseoHome, TEMP_DIR_RM_OPTIONS);
+      await rm(disabledAmbleHome, TEMP_DIR_RM_OPTIONS);
       await rm(disabledStaticDir, TEMP_DIR_RM_OPTIONS);
       await rm(disabledAgentCwd, TEMP_DIR_RM_OPTIONS);
       await client.close();

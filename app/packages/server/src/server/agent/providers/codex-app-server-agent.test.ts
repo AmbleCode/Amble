@@ -7,8 +7,8 @@ import {
   InputImageStaging,
   HostImageValidator,
 } from "../../../features/file-previews/image-input/index.js";
-import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../../features/knowledge-and-memory/project-instructions/design-document.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../../features/agent-session/agent-capabilities/index.js";
 import { keySwitchErrorDiagnostic } from "../key-switch-diagnostics.js";
 import { ProviderSubagentStore } from "../provider-subagents/store.js";
 import { CodexAppServerRpcError } from "./codex/app-server-transport.js";
@@ -668,11 +668,11 @@ import { asInternals as castInternals, createStub } from "../../test-utils/class
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
-import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../test-utils/isolated-paseo-home.js";
 import { mergeToolCallItems } from "../timeline-projection.js";
 import { createTempDir, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 interface CollaborationModeRecord {
   name: string;
@@ -1819,7 +1819,7 @@ describe("Codex active-turn steering admission", () => {
       createConfig({
         cwd: "/workspace/project",
         systemPrompt: "Design.md: keep features independently replaceable.",
-        daemonAppendSystemPrompt: `Host permissions remain enforced.\n\n${LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${LYRE_CAPABILITY_INSTRUCTIONS}`,
+        daemonAppendSystemPrompt: `Host permissions remain enforced.\n\n${AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${AMBLE_CAPABILITY_INSTRUCTIONS}`,
       }),
       null,
       createTestLogger(),
@@ -1842,7 +1842,7 @@ describe("Codex active-turn steering admission", () => {
       expect(turns).toHaveLength(2);
       for (const turn of turns) {
         expect(turn.params).toMatchObject({
-          developerInstructions: `Design.md: keep features independently replaceable.\n\nHost permissions remain enforced.\n\n${LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${LYRE_CAPABILITY_INSTRUCTIONS}`,
+          developerInstructions: `Design.md: keep features independently replaceable.\n\nHost permissions remain enforced.\n\n${AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS}\n\n${AMBLE_CAPABILITY_INSTRUCTIONS}`,
         });
       }
       appServer.assertNoErrors();

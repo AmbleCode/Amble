@@ -111,7 +111,7 @@ for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript((light) => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ theme: light ? "light" : "dark" }),
       );
     }, compact);
@@ -202,7 +202,7 @@ for (const width of [1280, 390])
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript((compact) => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({
           theme: compact ? "light" : "dark",
           ...(compact ? { uiBaseFontSize: 21 } : {}),
@@ -378,8 +378,8 @@ for (const width of [1280, 390]) {
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => {
-      if (!localStorage.getItem("@paseo:app-settings")) {
-        localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: "dark" }));
+      if (!localStorage.getItem("@amble:app-settings")) {
+        localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: "dark" }));
       }
     });
     await installUsageReportsFixture(page, {
@@ -417,7 +417,7 @@ for (const width of [1280, 390]) {
           .poll(() =>
             page.evaluate(
               () =>
-                JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}")
+                JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}")
                   .composerIndicatorMode,
             ),
           )
@@ -452,7 +452,7 @@ test("a computer that does not advertise agent scope still shows the agent's acc
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ theme: "dark", usage: { displayAs: "remaining", pins: [] } }),
     );
   });
@@ -580,7 +580,7 @@ test("failed active-key refresh retains the cached report and recovers", async (
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ theme: "dark", usage: { displayAs: "remaining", pins: [] } }),
     );
   });

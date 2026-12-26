@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
 
@@ -30,7 +31,7 @@ async function installBenchmarkShortcutOverride(page) {
   await page.addInitScript(
     ({ profileFocus }) => {
       localStorage.setItem(
-        "@paseo:keyboard-shortcut-overrides",
+        "@amble:keyboard-shortcut-overrides",
         JSON.stringify({ "workspace-navigate-index-alt-digit-web": "Cmd+Digit" }),
       );
 

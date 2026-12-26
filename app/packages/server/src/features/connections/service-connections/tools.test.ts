@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { registerServiceConnectionTools } from "./tools.js";
 import type {
-  PaseoToolResult,
-  PaseoToolExecutionContext,
+  AmbleToolResult,
+  AmbleToolExecutionContext,
 } from "../../../server/agent/tools/types.js";
 import type { ServiceConnectionsService } from "./service.js";
 import { connectionFixture } from "./test-fixtures.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 
-type ToolHandler = (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>;
+type ToolHandler = (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>;
 
 function captureTools(options: { service: ServiceConnectionsService; assertCurrent: () => void }) {
   const handlers = new Map<string, ToolHandler>();
@@ -23,7 +23,7 @@ function captureTools(options: { service: ServiceConnectionsService; assertCurre
   return handlers;
 }
 
-function textOf(result: PaseoToolResult): string {
+function textOf(result: AmbleToolResult): string {
   const [first] = result.content;
   return first?.type === "text" ? first.text : "";
 }

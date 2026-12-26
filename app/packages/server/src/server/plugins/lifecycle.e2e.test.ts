@@ -9,8 +9,8 @@ import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { resolveDaemonVersion } from "../daemon-version.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
-import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { createPaseoApi } from "@getpaseo/client";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -554,8 +554,8 @@ test("agent creation hooks change the provider and environment before the sessio
   const composedPrompt = (...pluginPrompts: string[]) =>
     [
       "Saved instructions",
-      LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
-      LYRE_CAPABILITY_INSTRUCTIONS,
+      AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+      AMBLE_CAPABILITY_INSTRUCTIONS,
       ...pluginPrompts,
     ].join("\n\n");
   const daemon = await createTestPaseoDaemon();

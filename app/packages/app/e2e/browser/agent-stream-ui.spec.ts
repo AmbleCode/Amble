@@ -302,7 +302,7 @@ test("reveals Thinking paragraph breaks with the next paragraph", async ({ page 
   const secondParagraph = "Diagnostic second paragraph.";
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ autoExpandReasoning: true, chatDisplay: "full" }),
     );
   });

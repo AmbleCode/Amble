@@ -3,7 +3,7 @@ import path from "node:path";
 import { z } from "zod";
 import { writePrivateFileAtomicSync } from "../../../../server/private-files.js";
 import { ServiceConnectionError } from "../errors.js";
-import { LYRE_OAUTH_CLIENTS } from "./default-clients.js";
+import { AMBLE_OAUTH_CLIENTS } from "./default-clients.js";
 
 const ClientSchema = z
   .object({
@@ -35,7 +35,7 @@ function loadHostOAuthClients(paseoHome: string): OAuthClients {
 
 /** Explicit host config plus the shipped registrations; the host wins per vendor. */
 export function loadOAuthClients(paseoHome: string): OAuthClients {
-  return { ...LYRE_OAUTH_CLIENTS, ...loadHostOAuthClients(paseoHome) };
+  return { ...AMBLE_OAUTH_CLIENTS, ...loadHostOAuthClients(paseoHome) };
 }
 
 /**

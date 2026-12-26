@@ -12,13 +12,13 @@ import {
   getRealProviderConfig,
   getRealProviderRuntimeSettings,
 } from "../../daemon-e2e/real-provider-test-config.js";
-import type { PaseoToolCatalog } from "../tools/types.js";
+import type { AmbleToolCatalog } from "../tools/types.js";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
-import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../tools/paseo-tools.js";
+import { createAmbleAgentToolManifest, createAmbleToolCatalog } from "../tools/paseo-tools.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
-import { serializePaseoToolInputParameters } from "../tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../tools/paseo-tool-serialization.js";
 import { OpenCodeAgentClient } from "./opencode-agent.js";
 import { OpenCodeV2AgentClient } from "./opencode/v2/agent.js";
 import { OpenCodeBridge } from "./opencode/bridge.js";
@@ -42,7 +42,7 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     logger,
   };
   const bridge = new OpenCodeBridge({ paseoHome: root, logger });
-  bridge.setManifestCatalogFactory(() => createPaseoAgentToolManifest(dependencies));
+  bridge.setManifestCatalogFactory(() => createAmbleAgentToolManifest(dependencies));
   const manager = new OpenCodeServerManager({
     logger,
     resolveHomeDir: () => root,
@@ -63,10 +63,10 @@ test("real OpenCode server advertises agent-scoped notification descriptions", a
     const sdk = createOpencodeClient({ baseUrl: inspection.server.url, directory: root });
     const response = await sdk.tool.list({ directory: root, provider: "openai", model: "gpt-5.4" });
     expect(response.error).toBeUndefined();
-    const agentCatalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: "caller" });
+    const agentCatalog = createAmbleToolCatalog({ ...dependencies, callerAgentId: "caller" });
     const createActual = response.data!.find((tool) => tool.id === "amble_create_agent")!;
     expect(createActual).toBeDefined();
-    const createExpected = serializePaseoToolInputParameters(agentCatalog.getTool("create_agent")!);
+    const createExpected = serializeAmbleToolInputParameters(agentCatalog.getTool("create_agent")!);
     expect(createActual.parameters).toMatchObject({
       properties: {
         subscribe: {
@@ -339,7 +339,7 @@ test("real OpenCode server asks before running a Paseo tool with an ask rule", a
   }
 }, 180_000);
 
-function createCallerCatalog(callerAgentId: string): PaseoToolCatalog {
+function createCallerCatalog(callerAgentId: string): AmbleToolCatalog {
   const tool = {
     name: "report_caller_agent_id",
     title: "Report Paseo caller agent ID",

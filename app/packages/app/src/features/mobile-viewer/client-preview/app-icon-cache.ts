@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
 import { projectIconCacheStorage } from "@/projects/icon-cache-storage";
 
-const KEY = "@lyre:shared-app-icons:v1";
+const KEY = "@amble:shared-app-icons:v1";
 let icons: Readonly<Record<string, PreviewAppIcon | null>> = {};
 const listeners = new Set<() => void>();
 let restored: Promise<void> | undefined;

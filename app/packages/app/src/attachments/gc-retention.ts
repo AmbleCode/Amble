@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 
-const PINNED_UPLOAD_STORAGE_KEY = "@paseo:pinned-upload-attachments:v1";
+const PINNED_UPLOAD_STORAGE_KEY = "@amble:pinned-upload-attachments:v1";
 const PINNED_UPLOAD_CACHE_VERSION = 1;
 const MAX_PINNED_UPLOAD_IDS = 128;
 const retentionCounts = new Map<string, number>();

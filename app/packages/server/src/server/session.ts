@@ -356,7 +356,7 @@ import {
   listImportableProviderSessions,
   normalizeImportAgentRequest,
 } from "./agent/import-sessions.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveAmbleWorktreesBaseRoot } from "../utils/worktree.js";
 import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./project-suggestions.js";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
@@ -700,13 +700,13 @@ import {
 import {
   createPaseoWorktree,
   type CreatePaseoWorktreeInput,
-  type CreatePaseoWorktreeResult,
+  type CreateAmbleWorktreeResult,
   type FirstAgentSelection,
 } from "./paseo-worktree-service.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
 import {
   createPaseoWorktreeWorkflow as createWorktreeWorkflow,
-  type CreatePaseoWorktreeWorkflowResult,
+  type CreateAmbleWorktreeWorkflowResult,
   handleCreatePaseoWorktreeRequest as handleCreateWorktreeRequest,
   handlePaseoWorktreeArchiveRequest as handleWorktreeArchiveRequest,
   handlePaseoWorktreeListRequest as handleWorktreeListRequest,
@@ -10988,7 +10988,7 @@ export class Session {
       }`,
     );
 
-    let createdWorktreeForCleanup: CreatePaseoWorktreeWorkflowResult | null = null;
+    let createdWorktreeForCleanup: CreateAmbleWorktreeWorkflowResult | null = null;
     let createdAgentId: string | null = null;
     try {
       const requestedCwd = resolve(config.cwd);
@@ -11168,7 +11168,7 @@ export class Session {
 
   private async resolveSessionCreateAgentIntent(input: {
     request: CreateAgentRequestMessage;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
     workspacePromptTitle: string | null;
   }): Promise<ResolvedSessionCreateAgentIntent> {
     const { request, createdWorktree } = input;
@@ -13155,7 +13155,7 @@ export class Session {
   }
 
   private async describeCreatedWorktreeWorkspace(
-    result: CreatePaseoWorktreeResult,
+    result: CreateAmbleWorktreeResult,
   ): Promise<WorkspaceDescriptorPayload> {
     const projectRecord = result.workspace.projectId
       ? await this.projectRegistry.get(result.workspace.projectId)
@@ -13543,7 +13543,7 @@ export class Session {
 
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeResult> {
+  ): Promise<CreateAmbleWorktreeResult> {
     const configuredDirectory = this.daemonConfigStore.get().worktreeDirectory?.trim() || undefined;
     const worktreeDirectory = input.worktreeDirectory ?? configuredDirectory;
     const result = await createPaseoWorktree(
@@ -14498,7 +14498,7 @@ export class Session {
         agentManager: this.agentManager,
         projectRegistry: this.projectRegistry,
         workspaceGitService: this.workspaceGitService,
-        paseoWorktreesRoot: resolvePaseoWorktreesBaseRoot({
+        paseoWorktreesRoot: resolveAmbleWorktreesBaseRoot({
           paseoHome: this.paseoHome,
           worktreesRoot: this.worktreesRoot,
         }),
@@ -15698,7 +15698,7 @@ export class Session {
 
   private async createPaseoWorktreeWorkflow(
     input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeWorkflowResult> {
+  ): Promise<CreateAmbleWorktreeWorkflowResult> {
     return createWorktreeWorkflow(
       {
         lifecycle: this.commandLifecycle,

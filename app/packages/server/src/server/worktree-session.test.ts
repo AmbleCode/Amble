@@ -33,15 +33,15 @@ import {
 import type { ForgeService } from "../services/forge-service.js";
 import { areEquivalentPaths } from "../utils/path.js";
 import {
-  createPaseoWorktree as createPaseoWorktreeService,
-  type CreatePaseoWorktreeFn,
+  createPaseoWorktree as createAmbleWorktreeService,
+  type CreateAmbleWorktreeFn,
 } from "./paseo-worktree-service.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import type { WorkspaceGitService } from "./workspace-git-service.js";
 import { isPlatform } from "../test-utils/platform.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
-import { deletePaseoWorktree } from "../utils/worktree.js";
+import { deleteAmbleWorktree } from "../utils/worktree.js";
 import {
   assertWorkspaceAutomationAllowedForWorkspace,
   WorkspaceAutomationBlockedError,
@@ -87,7 +87,7 @@ function createLogger(): Logger {
 
 function createWorkflowForRequestTest(options: {
   paseoHome: string;
-  createPaseoWorktree?: CreatePaseoWorktreeFn;
+  createPaseoWorktree?: CreateAmbleWorktreeFn;
   warmWorkspaceGitData?: (workspace: PersistedWorkspaceRecord) => Promise<void>;
   onSetupStarted?: (input: {
     requestCwd: string;
@@ -97,9 +97,9 @@ function createWorkflowForRequestTest(options: {
     shouldBootstrap: boolean;
   }) => void;
 }) {
-  return async (input: Parameters<CreatePaseoWorktreeFn>[0]) => {
+  return async (input: Parameters<CreateAmbleWorktreeFn>[0]) => {
     const createPaseoWorktree =
-      options.createPaseoWorktree ?? createPaseoWorktreeForTest({ paseoHome: options.paseoHome });
+      options.createPaseoWorktree ?? createAmbleWorktreeForTest({ paseoHome: options.paseoHome });
     return createPaseoWorktreeWorkflow(
       {
         paseoHome: options.paseoHome,
@@ -279,10 +279,10 @@ function createWorkspaceDescriptor(input: {
   };
 }
 
-function createPaseoWorktreeForTest(options: {
+function createAmbleWorktreeForTest(options: {
   paseoHome: string;
   events?: string[];
-}): CreatePaseoWorktreeFn {
+}): CreateAmbleWorktreeFn {
   const projects = new Map<string, PersistedProjectRecord>();
   const workspaces = new Map<string, PersistedWorkspaceRecord>();
   const workspaceGitService = new WorkspaceGitServiceImpl({
@@ -361,7 +361,7 @@ function createPaseoWorktreeForTest(options: {
   });
 
   return (input) => {
-    return createPaseoWorktreeService(input, {
+    return createAmbleWorktreeService(input, {
       github: createGitHubServiceStub(),
       workspaceGitService,
       workspaceProvisioning,
@@ -436,7 +436,7 @@ describe("create-agent worktree setup boundary", () => {
       await createPaseoWorktreeWorkflow(
         {
           paseoHome,
-          createPaseoWorktree: createPaseoWorktreeForTest({ paseoHome }),
+          createPaseoWorktree: createAmbleWorktreeForTest({ paseoHome }),
           warmWorkspaceGitData: async () => {},
           autoNameWorkspaceBranchForFirstAgent: () => {},
           assertWorkspaceAutomationAllowed: async () => {
@@ -611,7 +611,7 @@ describe("create-agent worktree setup boundary", () => {
         {
           paseoHome,
           createPaseoWorktree: (workflowInput) =>
-            createPaseoWorktreeService(workflowInput, {
+            createAmbleWorktreeService(workflowInput, {
               github,
               workspaceGitService,
               workspaceProvisioning,
@@ -658,7 +658,7 @@ describe("create-agent worktree setup boundary", () => {
       expect(existsSync(setupMarker)).toBe(false);
 
       // Remove PR worktree, retaining contributor/fork-pr local branch.
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: repoDir,
         worktreePath: prCheckout.worktree.worktreePath,
         paseoHome,
@@ -1715,7 +1715,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
           emit: (message) => emitted.push(message),
           createPaseoWorktreeWorkflow: createWorkflowForRequestTest({
             paseoHome,
-            createPaseoWorktree: createPaseoWorktreeForTest({ paseoHome, events }),
+            createPaseoWorktree: createAmbleWorktreeForTest({ paseoHome, events }),
           }),
           describeWorkspaceRecord: vi.fn(async (result) => ({
             id: result.workspace.workspaceId,
@@ -1779,7 +1779,7 @@ describe("handleCreatePaseoWorktreeRequest", () => {
           createPaseoWorktreeWorkflow: createWorkflowForRequestTest({
             paseoHome,
             createPaseoWorktree: async (input) => {
-              const result = await createPaseoWorktreeForTest({ paseoHome })(input);
+              const result = await createAmbleWorktreeForTest({ paseoHome })(input);
               expect(existsSync(result.worktree.worktreePath)).toBe(true);
               registeredWorktreePath = result.worktree.worktreePath;
               return result;

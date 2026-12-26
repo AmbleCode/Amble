@@ -69,7 +69,7 @@ describe("Studio persistence boundaries and reload", () => {
     };
     const storage = createStudioAsyncStorage({ api, fallback });
     for (const key of [
-      "@paseo:daemon-registry",
+      "@amble:daemon-registry",
       "owner-pairing",
       "account-token",
       "provider-api-key",
@@ -158,17 +158,17 @@ describe("Studio persistence boundaries and reload", () => {
     await storage.multiSet(
       [
         ["panel-state", "{}"],
-        ["@paseo:app-settings", '{"theme":"dark"}'],
+        ["@amble:app-settings", '{"theme":"dark"}'],
       ],
       callback,
     );
     expect(callback).toHaveBeenCalledWith(null, undefined);
-    await storage.mergeItem("@paseo:app-settings", '{"density":"compact"}');
-    expect(await storage.getItem("@paseo:app-settings")).toBe(
+    await storage.mergeItem("@amble:app-settings", '{"density":"compact"}');
+    expect(await storage.getItem("@amble:app-settings")).toBe(
       '{"theme":"dark","density":"compact"}',
     );
     await storage.multiRemove(["panel-state"]);
-    expect(await storage.getAllKeys()).toEqual(["@paseo:app-settings"]);
+    expect(await storage.getAllKeys()).toEqual(["@amble:app-settings"]);
     await expect(storage.setItem("account-token", "private", callback)).rejects.toThrow(
       "AMBLE_STUDIO_PERSISTENCE_PRIVATE_OWNER_REQUIRED",
     );

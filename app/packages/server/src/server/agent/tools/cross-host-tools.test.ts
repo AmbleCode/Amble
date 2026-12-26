@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 function fixture(
@@ -41,8 +41,8 @@ function fixture(
     crossHostAgentBridge: bridgeEnabled ? { requestAgent } : undefined,
     paseoToolPolicy,
     logger: createTestLogger(),
-  } as unknown as PaseoToolHostDependencies;
-  return { catalog: createPaseoToolCatalog(dependencies), requestAgent };
+  } as unknown as AmbleToolHostDependencies;
+  return { catalog: createAmbleToolCatalog(dependencies), requestAgent };
 }
 const tempDirs: string[] = [];
 afterEach(() => {
@@ -77,8 +77,8 @@ describe("send_file_to_computer", () => {
       callerAgentId: "caller",
       crossHostAgentBridge: { requestAgent },
       logger: createTestLogger(),
-    } as unknown as PaseoToolHostDependencies;
-    return { cwd, requestAgent, catalog: createPaseoToolCatalog(dependencies) };
+    } as unknown as AmbleToolHostDependencies;
+    return { cwd, requestAgent, catalog: createAmbleToolCatalog(dependencies) };
   }
 
   it("validates one workspace file and sends its local evidence to the target", async () => {
@@ -215,8 +215,8 @@ describe("cross-host workspace MCP tool", () => {
       crossHostAgentBridge: { requestAgent },
       connectedCliAgents: { list },
       logger: createTestLogger(),
-    } as unknown as PaseoToolHostDependencies;
-    const manifest = createPaseoToolCatalog(dependencies);
+    } as unknown as AmbleToolHostDependencies;
+    const manifest = createAmbleToolCatalog(dependencies);
     expect(manifest.getTool("cross_host_agent")).toBeDefined();
     expect(manifest.getTool("list_connected_cli_agents")).toBeDefined();
     await expect(
@@ -228,7 +228,7 @@ describe("cross-host workspace MCP tool", () => {
     expect(requestAgent).not.toHaveBeenCalled();
     expect(list).not.toHaveBeenCalled();
     expect(getAgent).not.toHaveBeenCalled();
-    const publicCatalog = createPaseoToolCatalog({ ...dependencies, schemaScope: undefined });
+    const publicCatalog = createAmbleToolCatalog({ ...dependencies, schemaScope: undefined });
     expect(publicCatalog.getTool("cross_host_agent")).toBeUndefined();
     expect(publicCatalog.getTool("list_connected_cli_agents")).toBeUndefined();
   });

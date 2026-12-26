@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as computerUse from "../../../features/safety/computer-use/index.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -31,8 +31,8 @@ function fixture(enabled = true, supported = true, disabledTools: string[] = [])
       status: () => ({ supported }),
       call: desktopCall,
     },
-  } as unknown as PaseoToolHostDependencies;
-  return { build: () => createPaseoToolCatalog(options), options, error, desktopCall, botAction };
+  } as unknown as AmbleToolHostDependencies;
+  return { build: () => createAmbleToolCatalog(options), options, error, desktopCall, botAction };
 }
 
 test("the combined Bot and desktop catalog never registers a tool name twice", () => {
@@ -224,10 +224,10 @@ test("the injected duplicateRegistration option overrides the environment", () =
   try {
     const f = fixture();
     const options = { ...f.options, duplicateRegistration: "throw" as const };
-    expect(() => createPaseoToolCatalog(options)).toThrow("PASEO_TOOL_DUPLICATE_REGISTRATION");
+    expect(() => createAmbleToolCatalog(options)).toThrow("PASEO_TOOL_DUPLICATE_REGISTRATION");
     vi.stubEnv("NODE_ENV", "test");
     expect(() =>
-      createPaseoToolCatalog({ ...options, duplicateRegistration: "log" }),
+      createAmbleToolCatalog({ ...options, duplicateRegistration: "log" }),
     ).not.toThrow();
   } finally {
     vi.unstubAllEnvs();
@@ -255,8 +255,8 @@ test.each([
       getPluginTools: () => [pluginTool, { ...pluginTool, name: "fine_tool" }],
     },
     schemaScope: "agent",
-  } as unknown as PaseoToolHostDependencies;
-  const catalog = createPaseoToolCatalog(options);
+  } as unknown as AmbleToolHostDependencies;
+  const catalog = createAmbleToolCatalog(options);
   expect(catalog.getTool("fine_tool")).toBeDefined();
   expect(catalog.getTool(name)?.title).not.toBe("t");
   expect(f.error).toHaveBeenCalledWith(

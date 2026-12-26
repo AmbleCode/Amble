@@ -29,7 +29,7 @@ export interface ConnectOptions {
    */
   archiveWarnings?: boolean;
 }
-export function resolveClientPaseoHome(
+export function resolveClientAmbleHome(
   target: DaemonTarget,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {
@@ -149,7 +149,7 @@ function resolveCliClientInfo(): HelloClientInfo {
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
   const timeout = options.timeout ?? defaultConnectTimeout(options.target);
-  const home = resolveClientPaseoHome(options.target);
+  const home = resolveClientAmbleHome(options.target);
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   // Already running pre-IPC supervisors publish only listen (no ownerEndpoint).
   // Never retry a failed owner socket over TCP.

@@ -123,17 +123,17 @@ import {
   BROWSER_NEW_TAB_REQUEST_EVENT,
   buildBrowserPopupWebPreferences,
   getPaseoBrowserIdForWebContents,
-  getPaseoBrowserWebContentsForHostWindow,
-  getPaseoBrowserWebviewRegistry,
-  listRegisteredPaseoBrowserIds,
-  isPaseoBrowserWebviewAttach,
-  preparePaseoBrowserWebContents,
+  getAmbleBrowserWebContentsForHostWindow,
+  getAmbleBrowserWebviewRegistry,
+  listRegisteredAmbleBrowserIds,
+  isAmbleBrowserWebviewAttach,
+  prepareAmbleBrowserWebContents,
   PendingBrowserWindowOpenRequests,
   registerBrowserWebviewNavigationGuards,
-  unregisterPaseoBrowserFromHost,
+  unregisterAmbleBrowserFromHost,
   registerAttachedPaseoBrowser,
-  setWorkspaceActivePaseoBrowserId,
-  unregisterPaseoBrowserHost,
+  setWorkspaceActiveAmbleBrowserId,
+  unregisterAmbleBrowserHost,
 } from "./features/browser-access/browser-webviews/index.js";
 import {
   readAttachedBrowserInput,
@@ -165,14 +165,14 @@ import { setupAddonWebGuests } from "./features/plugin-inventory/addon-web/elect
 import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
-  getLegacyPaseoBrowserProfileSession,
-  getPaseoBrowserProfileSession,
+  getLegacyAmbleBrowserProfileSession,
+  getAmbleBrowserProfileSession,
   getPaseoBrowserProfileSessions,
   listBrowserPartitionDirectories,
   listPaseoBrowserProfileGuests,
   pruneOrphanedBrowserProfilePartitions,
   readHostBrowserProxyPartitions,
-  readLegacyPaseoBrowserIds,
+  readLegacyAmbleBrowserIds,
 } from "./features/browser-profile.js";
 import {
   getBrowserPartition,
@@ -326,7 +326,7 @@ function readActiveBrowserInput(
   };
 }
 
-const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
+const browserKeyboard = new BrowserKeyboard(getAmbleBrowserWebviewRegistry());
 browserKeyboard.registerIpc(isTrustedAppRequest);
 
 function showBrowserWebviewContextMenu(
@@ -399,7 +399,7 @@ const browserLinkHost = {
   sessions: {
     profileForSession: (guestSession: object) =>
       browserProfilesRuntime?.profileForSession(guestSession as Electron.Session),
-    defaultSession: () => getPaseoBrowserProfileSession(session),
+    defaultSession: () => getAmbleBrowserProfileSession(session),
     isProxiedSession: (guestSession: object) => browserProxy.manager.isProxiedSession(guestSession),
   },
   pending: pendingBrowserWindowOpenRequests,
@@ -638,7 +638,7 @@ ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) =>
     webContents: webContents.getAllWebContents(),
   });
   for (const guest of openGuests) {
-    getPaseoBrowserWebviewRegistry().unregisterWebContents(guest.id);
+    getAmbleBrowserWebviewRegistry().unregisterWebContents(guest.id);
     try {
       guest.close({ waitForBeforeUnload: false });
     } catch (error) {
@@ -705,7 +705,7 @@ function registerBrowserGuest(
         if (!guest) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
         const profile = browserProfilesRuntime?.profileForSession(guest.session);
         if (profile) return session.fromPartition(profile.partition);
-        if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
+        if (!browserProfilesRuntime && guest.session === getAmbleBrowserProfileSession(session))
           return guest.session;
         // A named profile from the app's profile list, which names its partition.
         if (
@@ -759,7 +759,7 @@ function registerBrowserGuest(
   log.info("[browser-webview] registered", {
     browserId: input.browserId,
     webContentsId: input.webContentsId,
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredAmbleBrowserIds(),
   });
   flushPendingBrowserLinks({
     guest,
@@ -781,15 +781,15 @@ ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, brows
   if (typeof browserId === "string" && browserId.trim().length > 0) {
     const normalizedBrowserId = browserId.trim();
     profileGuestSwitches.forgetBrowser(event.sender.id, normalizedBrowserId);
-    const hasOtherHost = getPaseoBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
+    const hasOtherHost = getAmbleBrowserWebviewRegistry().hasBrowserInOtherHostWindow(
       event.sender.id,
       normalizedBrowserId,
     );
-    unregisterPaseoBrowserFromHost(event.sender.id, normalizedBrowserId);
+    unregisterAmbleBrowserFromHost(event.sender.id, normalizedBrowserId);
     // COMPAT(browserProfile): added in v0.1.108; remove after 2027-01-15.
     const legacyProfile = hasOtherHost
       ? null
-      : getLegacyPaseoBrowserProfileSession(
+      : getLegacyAmbleBrowserProfileSession(
           session,
           normalizedBrowserId,
           await listBrowserPartitionDirectories(app.getPath("userData")),
@@ -815,7 +815,7 @@ ipcMain.handle("paseo:browser:set-workspace-active-browser", (event, rawInput: u
   requireAppRequest(event);
   const input = readActiveBrowserInput(rawInput);
   if (input) {
-    setWorkspaceActivePaseoBrowserId({ ...input, hostWebContentsId: event.sender.id });
+    setWorkspaceActiveAmbleBrowserId({ ...input, hostWebContentsId: event.sender.id });
   }
 });
 
@@ -824,7 +824,7 @@ ipcMain.handle("paseo:browser:focus", (event, browserId: unknown): boolean => {
   if (typeof browserId !== "string" || browserId.trim().length === 0) {
     return false;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getAmbleBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     return false;
   }
@@ -839,18 +839,18 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
       ok: false,
       reason: "invalid-browser-id",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredAmbleBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.invalid", result);
     return result;
   }
-  const contents = getPaseoBrowserWebContentsForHostWindow(browserId, event.sender.id);
+  const contents = getAmbleBrowserWebContentsForHostWindow(browserId, event.sender.id);
   if (!contents) {
     const result = {
       ok: false,
       reason: "browser-webcontents-not-found",
       browserId,
-      registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+      registeredBrowserIds: listRegisteredAmbleBrowserIds(),
     };
     log.warn("[browser-devtools] open-devtools.not-found", result);
     return result;
@@ -860,7 +860,7 @@ ipcMain.handle("paseo:browser:open-devtools", (event, browserId: unknown) => {
     webContentsId: contents.id,
     isDestroyed: contents.isDestroyed(),
     isDevToolsOpened: contents.isDevToolsOpened(),
-    registeredBrowserIds: listRegisteredPaseoBrowserIds(),
+    registeredBrowserIds: listRegisteredAmbleBrowserIds(),
   });
   contents.openDevTools({ mode: "detach" });
   const result = {
@@ -882,7 +882,7 @@ ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) 
       : undefined;
   const slug = typeof options?.slug === "string" ? options.slug : undefined;
   const directories = await listBrowserPartitionDirectories(app.getPath("userData"));
-  const legacyDirectories = readLegacyPaseoBrowserIds(options?.legacyBrowserIds).map(
+  const legacyDirectories = readLegacyAmbleBrowserIds(options?.legacyBrowserIds).map(
     (browserId) => `paseo-browser-${browserId}`,
   );
   // A newly created profile's directory may not exist yet while its tab is open.
@@ -917,7 +917,7 @@ ipcMain.handle("paseo:browser:clear-profile", async (event, rawInput?: unknown) 
 });
 
 const browserCapture = createBrowserCaptureService<Electron.NativeImage>({
-  findGuest: getPaseoBrowserWebContentsForHostWindow,
+  findGuest: getAmbleBrowserWebContentsForHostWindow,
   decodeImage: (dataUrl) => nativeImage.createFromDataURL(dataUrl),
   clipboard: {
     write: async ({ text, image }) => {
@@ -1134,7 +1134,7 @@ function applyMainWindowWebviewAttachPolicy(input: {
   const ideAttach = features.vscodium.isAllowedIdeViewAttach(params);
   if (
     !ideAttach &&
-    !isPaseoBrowserWebviewAttach(params, input.isAllowedBrowserPartition) &&
+    !isAmbleBrowserWebviewAttach(params, input.isAllowedBrowserPartition) &&
     !input.allowPrivatePreview(params)
   ) {
     event.preventDefault();
@@ -1298,7 +1298,7 @@ async function createWindow(
     options.onClosed?.(webContentsId);
     internalNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
-    unregisterPaseoBrowserHost(webContentsId);
+    unregisterAmbleBrowserHost(webContentsId);
     browserKeyboard.detachHost(webContentsId);
   });
 
@@ -1374,7 +1374,7 @@ async function createWindow(
       return;
     }
     features.browserProxy.applyProxiedWebContentsPolicy(contents, browserProxy.manager);
-    preparePaseoBrowserWebContents(contents);
+    prepareAmbleBrowserWebContents(contents);
     contents.once("destroyed", () => {
       pendingBrowserWindowOpenRequests.delete(contents.id);
     });
@@ -1662,7 +1662,7 @@ function initEarlyFeatures(): void {
   });
   profileGuestSwitches =
     features.browserProfiles.createBrowserProfileGuestSwitches<Electron.IpcMainInvokeEvent>({
-      registry: getPaseoBrowserWebviewRegistry(),
+      registry: getAmbleBrowserWebviewRegistry(),
       requireCaller: requireBrowserProfilesCaller,
       validateOrdinaryGuest(event, input) {
         const guest = webContents.fromId(input.webContentsId);
@@ -1676,7 +1676,7 @@ function initEarlyFeatures(): void {
         const profile = browserProfilesRuntime?.profileForSession(guest.session);
         if (
           !profile &&
-          (browserProfilesRuntime || guest.session !== getPaseoBrowserProfileSession(session))
+          (browserProfilesRuntime || guest.session !== getAmbleBrowserProfileSession(session))
         )
           throw new Error("BROWSER_PROFILE_UNAVAILABLE");
       },
@@ -1953,7 +1953,7 @@ async function bootstrap(): Promise<void> {
   });
   features.browserDisplayFeature.registerBrowserDisplayFeatureIpc({
     ipc: trustedMainWindowIpc,
-    resolveContents: getPaseoBrowserWebContentsForHostWindow,
+    resolveContents: getAmbleBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
       features.browserAutomationIpc.sendQueuedDebugCommand(
         contents as Electron.WebContents,
@@ -1963,7 +1963,7 @@ async function bootstrap(): Promise<void> {
   });
   features.browserDeviceEmulation.registerBrowserDeviceEmulationIpc({
     ipc: trustedMainWindowIpc,
-    resolveContents: getPaseoBrowserWebContentsForHostWindow,
+    resolveContents: getAmbleBrowserWebContentsForHostWindow,
     send: (contents, command, params) =>
       features.browserAutomationIpc.sendQueuedDebugCommand(
         contents as Electron.WebContents,

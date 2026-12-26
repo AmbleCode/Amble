@@ -27,7 +27,7 @@ export function seedAgentWithContextWindow(): Promise<MockAgentSession> {
  */
 export async function saveContextOnlyIndicator(page: Page): Promise<void> {
   await page.context().addInitScript(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? '{"chatDisplay":"full"}');
     if (settings.composerIndicatorMode) return;
     localStorage.setItem(key, JSON.stringify({ ...settings, composerIndicatorMode: "context" }));

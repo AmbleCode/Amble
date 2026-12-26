@@ -183,8 +183,8 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => {
     // Keeps the sidebar rows this spec turns on.
-    const settings = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ ...settings, theme: "light" }));
+    const settings = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ ...settings, theme: "light" }));
   });
   const workspace = await withWorkspace({ prefix: "Harbor-kitchen-" });
   await page.setViewportSize({ width: 1280, height: 720 });

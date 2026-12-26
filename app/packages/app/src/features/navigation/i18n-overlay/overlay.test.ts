@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
-import { en as paseoEn } from "@/i18n/resources/en";
-import { es as paseoEs } from "@/i18n/resources/es";
+import { en as ambleEn } from "@/i18n/resources/en";
+import { es as ambleEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -589,10 +589,10 @@ describe("Amble i18n overlay", () => {
     async (locale) => {
       await i18n.loadLanguages(locale);
       const bundle = i18n.getResourceBundle(locale, "translation") as Node;
-      const isPaseoLocale = locale !== "uk";
+      const isAmbleLocale = locale !== "uk";
       const comparable = without(bundle, [
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
-        ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
+        ...(isAmbleLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
       // Sentence keys carry their own full stops, so they are dropped by name, not by path.
       for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
@@ -603,7 +603,7 @@ describe("Amble i18n overlay", () => {
         .update(JSON.stringify(sortKeys(comparable)))
         .digest("hex");
       expect(hash).toBe(PRE_OVERLAY_HASH[locale]);
-      if (isPaseoLocale) {
+      if (isAmbleLocale) {
         for (const path of UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY) {
           expect(typeof lookup(bundle, path)).toBe("string");
         }
@@ -629,16 +629,16 @@ describe("Amble i18n overlay", () => {
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(
-      lookup(paseoEs as Node, "common.actions.back"),
+      lookup(ambleEs as Node, "common.actions.back"),
     );
     expect(lookup(es as Node, "composer.attachments.addFile")).toBe(
       lookup(esDelta as Node, "composer.attachments.addFile"),
     );
-    expect(lookup(paseoEs as Node, "composer.attachments.addFile")).not.toBe(
+    expect(lookup(ambleEs as Node, "composer.attachments.addFile")).not.toBe(
       lookup(es as Node, "composer.attachments.addFile"),
     );
     expect(lookup(en as Node, "pluginCombobox.empty")).toBe(
-      lookup(paseoEn as Node, "pluginCombobox.empty"),
+      lookup(ambleEn as Node, "pluginCombobox.empty"),
     );
   });
 

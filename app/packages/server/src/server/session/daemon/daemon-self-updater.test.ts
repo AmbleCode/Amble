@@ -11,7 +11,7 @@ import {
 import {
   DefaultNpmGlobalPaseoCli,
   type CommandResult,
-  type NpmGlobalPaseoInstall,
+  type NpmGlobalAmbleInstall,
 } from "./npm-global-cli.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
@@ -22,7 +22,7 @@ interface TestLogger {
   warn(obj: object, msg?: string): void;
 }
 
-type Inspection = NpmGlobalPaseoInstall | Error;
+type Inspection = NpmGlobalAmbleInstall | Error;
 type RuntimeCall = "inspect" | "install";
 
 const globalRoot = "/global/lib";
@@ -31,10 +31,10 @@ const cliPackagePath = `${globalNodeModules}/@getpaseo/cli`;
 const npmServerPackageRoot = `${cliPackagePath}/node_modules/@getpaseo/server`;
 const sourceServerPackageRoot = "/repo/packages/server";
 
-function npmGlobalPaseoInstall(
+function npmGlobalAmbleInstall(
   version: string,
   options?: { linked?: boolean },
-): NpmGlobalPaseoInstall {
+): NpmGlobalAmbleInstall {
   return {
     version,
     packagePath: cliPackagePath,
@@ -232,7 +232,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalPaseoInstall("0.1.15"), npmGlobalPaseoInstall("0.1.96")],
+      inspections: [npmGlobalAmbleInstall("0.1.15"), npmGlobalAmbleInstall("0.1.96")],
     });
 
     const { result, phases } = await runUpdate({ runtime });
@@ -265,7 +265,7 @@ describe("DaemonSelfUpdater", () => {
     const calls: RuntimeCall[] = [];
     const runtime = createRuntime({
       calls,
-      inspections: [npmGlobalPaseoInstall("0.1.15")],
+      inspections: [npmGlobalAmbleInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime, daemonVersion: "0.1.96" });
@@ -284,7 +284,7 @@ describe("DaemonSelfUpdater", () => {
     const runtime = createRuntime({
       calls,
       currentServerPackageRoot: sourceServerPackageRoot,
-      inspections: [npmGlobalPaseoInstall("0.1.15")],
+      inspections: [npmGlobalAmbleInstall("0.1.15")],
     });
 
     const { result } = await runUpdate({ runtime });
@@ -299,7 +299,7 @@ describe("DaemonSelfUpdater", () => {
 
   test("does not update linked global installs", async () => {
     const runtime = createRuntime({
-      inspections: [npmGlobalPaseoInstall("0.1.15", { linked: true })],
+      inspections: [npmGlobalAmbleInstall("0.1.15", { linked: true })],
     });
 
     const { result } = await runUpdate({ runtime });
@@ -323,7 +323,7 @@ describe("DaemonSelfUpdater", () => {
       npm: {
         async inspect() {
           calls.push("inspect");
-          return npmGlobalPaseoInstall("0.1.15");
+          return npmGlobalAmbleInstall("0.1.15");
         },
         async install() {
           calls.push("install");

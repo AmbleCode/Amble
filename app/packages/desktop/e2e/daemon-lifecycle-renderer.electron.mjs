@@ -78,7 +78,7 @@ export async function verifyAttachedDaemonControls({ repo, root, env, home, port
     // First connection opens setup on the empty host. Reopen its controls as a returning user.
     await page.waitForURL(`**/settings/hosts/${instance.serverId}/daemon**`);
     await page.evaluate(() =>
-      localStorage.setItem("@paseo:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
+      localStorage.setItem("@amble:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
     );
     await page.goto(`http://127.0.0.1:${metroPort}/settings/hosts/${instance.serverId}/daemon`);
     await expect(page.getByText("Attached to an existing daemon", { exact: true })).toBeVisible();

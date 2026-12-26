@@ -30,7 +30,7 @@ async function desktopSettings(page: Page, largeText: boolean) {
     };
     if (!sessionStorage.getItem("general-layout-seeded")) {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({
           theme: enlarged ? "light" : "dark",
           uiBaseFontSize: enlarged ? 21 : 14,

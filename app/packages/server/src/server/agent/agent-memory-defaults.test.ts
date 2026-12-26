@@ -12,7 +12,7 @@ import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { createAgentMcpServer } from "./mcp-server.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./tools/paseo-tools.js";
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import type {
   AgentClient,
@@ -121,7 +121,7 @@ function setup() {
     enrolledBot: async () => null,
   });
   const providerSnapshotManager = { getSnapshot: () => [] } as unknown as ProviderSnapshotManager;
-  const toolDeps = (callerAgentId?: string): PaseoToolHostDependencies => ({
+  const toolDeps = (callerAgentId?: string): AmbleToolHostDependencies => ({
     agentManager: manager,
     agentStorage: storage,
     providerSnapshotManager,
@@ -131,7 +131,7 @@ function setup() {
   });
   manager.setPaseoToolCatalogFactory((runtime) =>
     hideDisabledMemoryTools(
-      createPaseoToolCatalog(toolDeps(runtime.callerAgentId)),
+      createAmbleToolCatalog(toolDeps(runtime.callerAgentId)),
       (id) => manager.memoryForAgent(id),
       runtime.callerAgentId,
     ),

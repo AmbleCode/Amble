@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { createTempDirSync } from "../../../../../test-utils/temp-dir.js";
 import {
   renderPiPaseoToolsExtensionBridge,
-  type PiPaseoToolExtensionConfig,
+  type PiAmbleToolExtensionConfig,
 } from "../host-tools.js";
 
 export interface FakePiRegisteredTool {
@@ -34,7 +34,7 @@ export interface FakePiToolInfo {
 }
 
 export async function loadPiExtensionBridge(
-  config: PiPaseoToolExtensionConfig,
+  config: PiAmbleToolExtensionConfig,
   options?: {
     existingTools?: readonly FakePiToolInfo[];
     initialActiveTools?: readonly string[];

@@ -38,8 +38,8 @@ import type {
   TerminalWorkspaceContributionChangedEvent,
 } from "./terminal-manager.js";
 import {
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
+  resolveAmbleCliBinDir,
+  resolveAmbleCliExecutablePath,
   type TerminalSession,
 } from "./terminal.js";
 import type { TerminalState } from "@getpaseo/protocol/messages";
@@ -1013,8 +1013,8 @@ it("injects parent-minted terminal activity env through the worker", async () =>
     hookCli?: string;
     path?: string;
   };
-  const paseoCliBinDir = resolvePaseoCliBinDir();
-  const paseoCliPath = resolvePaseoCliExecutablePath();
+  const paseoCliBinDir = resolveAmbleCliBinDir();
+  const paseoCliPath = resolveAmbleCliExecutablePath();
   expect(paseoCliBinDir).not.toBeNull();
   expect(paseoCliPath).not.toBeNull();
   expect(env.terminalId).toBe(session.id);

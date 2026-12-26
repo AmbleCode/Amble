@@ -3,8 +3,8 @@ import type { z } from "zod";
 import type { BuiltInToolGroup, DaemonPermission } from "@getpaseo/protocol/messages";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 
-export type PaseoToolGroup = BuiltInToolGroup | "voice" | "plugin" | "amble";
-export type PaseoToolScope = "agent" | "top-level" | "both";
+export type AmbleToolGroup = BuiltInToolGroup | "voice" | "plugin" | "amble";
+export type AmbleToolScope = "agent" | "top-level" | "both";
 
 export class PaseoToolInputError extends Error {
   readonly status = 400;
@@ -18,49 +18,49 @@ export class PaseoToolInputError extends Error {
   }
 }
 
-export interface PaseoToolExecutionContext {
+export interface AmbleToolExecutionContext {
   signal?: AbortSignal;
-  sendUpdate?: (update: PaseoToolResult) => void;
+  sendUpdate?: (update: AmbleToolResult) => void;
   /** Host-only exact result proof. Catalog composition supplies this callback;
    * it is never parsed from tool arguments or included in serialized output. */
-  retainOutputGuard?: (result: PaseoToolResult, assertCurrent: () => void) => void;
+  retainOutputGuard?: (result: AmbleToolResult, assertCurrent: () => void) => void;
   /** Tells the caller the tool is still working. Absent when the caller did not ask for progress. */
   notifyProgress?: () => void;
 }
 
-export interface PaseoToolResult {
+export interface AmbleToolResult {
   content: Array<{ type: string; text?: string; [key: string]: unknown }>;
   structuredContent?: unknown;
   isError?: boolean;
 }
 
-export interface PaseoToolConfig {
+export interface AmbleToolConfig {
   title?: string;
   description?: string;
   inputSchema?: z.ZodRawShape | z.ZodType;
   outputSchema?: z.ZodRawShape;
 }
 
-export interface PaseoToolDefinition extends PaseoToolConfig {
+export interface PaseoToolDefinition extends AmbleToolConfig {
   name: string;
   description: string;
-  group: PaseoToolGroup;
-  scope: PaseoToolScope;
+  group: AmbleToolGroup;
+  scope: AmbleToolScope;
   permission: DaemonPermission;
-  handler: (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>;
+  handler: (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>;
 }
 
-export interface PaseoToolCatalog {
+export interface AmbleToolCatalog {
   tools: ReadonlyMap<string, PaseoToolDefinition>;
   getTool(name: string): PaseoToolDefinition | undefined;
   executeTool(
     name: string,
     input: unknown,
-    context?: PaseoToolExecutionContext,
-  ): Promise<PaseoToolResult>;
+    context?: AmbleToolExecutionContext,
+  ): Promise<AmbleToolResult>;
 }
 
-export interface PaseoToolRuntimeContext {
+export interface AmbleToolRuntimeContext {
   routingEntryOwner?: true | undefined;
   callerAgentId?: string;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
@@ -68,6 +68,6 @@ export interface PaseoToolRuntimeContext {
   voiceOnly?: boolean;
 }
 
-export type PaseoToolCatalogFactory = (
-  context: PaseoToolRuntimeContext,
-) => PaseoToolCatalog | Promise<PaseoToolCatalog>;
+export type AmbleToolCatalogFactory = (
+  context: AmbleToolRuntimeContext,
+) => AmbleToolCatalog | Promise<AmbleToolCatalog>;

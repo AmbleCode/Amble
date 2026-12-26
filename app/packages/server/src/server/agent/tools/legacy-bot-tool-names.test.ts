@@ -4,7 +4,7 @@ import {
   LEGACY_BOT_TOOL_NAMES,
   withLegacyBotToolNames,
 } from "./legacy-bot-tool-names.js";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "./types.js";
+import type { AmbleToolCatalog, PaseoToolDefinition } from "./types.js";
 
 function tool(name: string): PaseoToolDefinition {
   return {
@@ -16,8 +16,8 @@ function tool(name: string): PaseoToolDefinition {
 
 function fakeCatalog(names: string[]) {
   const tools = new Map(names.map((name) => [name, tool(name)] as const));
-  const executeTool = vi.fn<PaseoToolCatalog["executeTool"]>(async () => ({ content: [] }));
-  const catalog: PaseoToolCatalog = {
+  const executeTool = vi.fn<AmbleToolCatalog["executeTool"]>(async () => ({ content: [] }));
+  const catalog: AmbleToolCatalog = {
     tools,
     getTool: (name) => tools.get(name),
     executeTool,

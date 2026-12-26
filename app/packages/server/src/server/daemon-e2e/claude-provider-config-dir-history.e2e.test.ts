@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { claudeProjectDirSync } from "../agent/providers/claude/project-dir.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const PROVIDER_ID = "claude-secondary";
@@ -27,7 +27,7 @@ describe("daemon E2E - Claude history lives in the provider's CLAUDE_CONFIG_DIR"
   let providerConfigDir: string;
   let cwd: string;
   let prevClaudeConfigDir: string | undefined;
-  let daemon: TestPaseoDaemon | undefined;
+  let daemon: TestAmbleDaemon | undefined;
   let client: DaemonClient | undefined;
 
   beforeEach(() => {

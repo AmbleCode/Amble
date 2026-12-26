@@ -8,9 +8,9 @@ import type {
 import { keySwitchErrorDiagnostic } from "../../../server/agent/key-switch-diagnostics.js";
 import {
   PaseoToolInputError,
-  type PaseoToolConfig,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  type AmbleToolConfig,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 
 /**
@@ -51,9 +51,9 @@ export interface AccountSwitchTarget {
 export interface AgentAccountSwitchOptions {
   registerTool(
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Matches registerTool; each handler types its own schema-validated input.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ): void;
   manager: SwitchManager;
   callerAgentId?: string;

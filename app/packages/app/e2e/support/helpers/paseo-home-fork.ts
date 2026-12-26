@@ -4,7 +4,7 @@ import { copyFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
-export interface PaseoHomeMetadataForkResult {
+export interface AmbleHomeMetadataForkResult {
   sourceHome: string;
   targetHome: string;
   agentFiles: number;
@@ -93,10 +93,10 @@ async function copyProjectRegistryFiles(
   return stats;
 }
 
-export async function forkPaseoHomeMetadata(input: {
+export async function forkAmbleHomeMetadata(input: {
   sourceHome: string;
   targetHome: string;
-}): Promise<PaseoHomeMetadataForkResult> {
+}): Promise<AmbleHomeMetadataForkResult> {
   const sourceHome = resolvePaseoHomePath(input.sourceHome);
   const targetHome = resolvePaseoHomePath(input.targetHome);
 

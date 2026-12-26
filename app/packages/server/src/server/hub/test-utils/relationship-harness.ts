@@ -1577,13 +1577,13 @@ export class HubRelationshipHarness {
   }): Promise<{ agentId: string }> {
     const mcpServers = this.latestProviderCreateConfig()?.mcpServers;
     // Amble injects this server as `amble` (ADR-0166); older configurations name it `paseo`.
-    const paseoMcp = mcpServers?.amble ?? mcpServers?.paseo;
-    if (!paseoMcp || paseoMcp.type !== "http") {
+    const ambleMcp = mcpServers?.amble ?? mcpServers?.paseo;
+    if (!ambleMcp || ambleMcp.type !== "http") {
       throw new Error("Latest created agent did not receive an HTTP Paseo MCP configuration");
     }
     const client = new McpSdkClient({ name: "hub-test-mcp-client", version: "1.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL(paseoMcp.url), {
-      requestInit: paseoMcp.headers ? { headers: paseoMcp.headers } : undefined,
+    const transport = new StreamableHTTPClientTransport(new URL(ambleMcp.url), {
+      requestInit: ambleMcp.headers ? { headers: ambleMcp.headers } : undefined,
     });
     await client.connect(transport);
     try {

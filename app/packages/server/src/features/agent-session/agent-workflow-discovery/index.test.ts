@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { registerAgentWorkflowDiscoveryTools } from "./index.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 
 function fixture(enabled = true) {
   const handlers = new Map<
     string,
-    (args: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>
+    (args: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>
   >();
   let caller: { id: string; workspaceId: string; cwd: string } | null = {
     id: "a",
@@ -22,7 +22,7 @@ function fixture(enabled = true) {
     error: { code: "browser_unsupported" as const, message: "unsupported", retryable: false },
   }));
   registerAgentWorkflowDiscoveryTools({
-    registerTool: (name: string, _config: PaseoToolConfig, handler) => {
+    registerTool: (name: string, _config: AmbleToolConfig, handler) => {
       handlers.set(name, handler);
     },
     callerAgentId: "a",

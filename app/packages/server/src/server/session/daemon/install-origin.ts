@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { isRealpathInsideRoot } from "../../../utils/path.js";
-import { PASEO_CLI_PACKAGE, type NpmGlobalPaseoInstall } from "./npm-global-cli.js";
+import { PASEO_CLI_PACKAGE, type NpmGlobalAmbleInstall } from "./npm-global-cli.js";
 
 const PackageJsonSchema = z.object({ name: z.string().optional() }).passthrough();
 
@@ -31,7 +32,7 @@ export function resolveNpmGlobalPrefix(serverPackageRoot: string | null): string
 }
 
 export function validateDaemonInstallOrigin(
-  install: NpmGlobalPaseoInstall,
+  install: NpmGlobalAmbleInstall,
   daemonVersion: string | null,
   runtime: DaemonInstallOriginRuntime = daemonInstallOriginRuntime,
 ): string | null {
@@ -57,7 +58,7 @@ export function validateDaemonInstallOrigin(
 
 function isCurrentServerUnderNpmInstall(
   currentServerPackageRoot: string,
-  install: NpmGlobalPaseoInstall,
+  install: NpmGlobalAmbleInstall,
 ): boolean {
   const roots = install.globalRootPath
     ? [install.packagePath, globalNodeModulesPath(install.globalRootPath)]

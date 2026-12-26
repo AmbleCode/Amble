@@ -197,7 +197,7 @@ function createGitRepo(): { tempDir: string; repoDir: string } {
   return { tempDir, repoDir };
 }
 
-async function createPaseoOwnedWorktree(
+async function createAmbleOwnedWorktree(
   repoDir: string,
   paseoHome: string,
   worktreeSlug: string,
@@ -543,7 +543,7 @@ describe("archiveIfSafe", () => {
   test("real outcome: keeps sibling workspace and directory on last reference", async () => {
     const { tempDir, repoDir } = createGitRepo();
     const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "merged-with-sibling");
+    const worktree = await createAmbleOwnedWorktree(repoDir, paseoHome, "merged-with-sibling");
     const workspaceA = "ws-merged-with-sibling-a";
     const workspaceB = "ws-merged-with-sibling-b";
     const archivedWorkspaceIds = new Set<string>();
@@ -574,7 +574,7 @@ describe("archiveIfSafe", () => {
   test("real outcome: removes directory when no sibling workspace remains", async () => {
     const { tempDir, repoDir } = createGitRepo();
     const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "merged-last-ref");
+    const worktree = await createAmbleOwnedWorktree(repoDir, paseoHome, "merged-last-ref");
     const workspaceA = "ws-merged-last-ref";
     const archivedWorkspaceIds = new Set<string>();
 
@@ -600,7 +600,7 @@ describe("archiveIfSafe", () => {
   test("real outcome: an unarchived workspace is not archived again for the same merged PR", async () => {
     const { tempDir, repoDir } = createGitRepo();
     const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "merged-then-unarchived");
+    const worktree = await createAmbleOwnedWorktree(repoDir, paseoHome, "merged-then-unarchived");
     const workspace = {
       workspaceId: "ws-merged-then-unarchived",
       cwd: worktree.worktreePath,
@@ -662,7 +662,7 @@ describe("archiveIfSafe", () => {
       stdio: "pipe",
     });
     const paseoHome = path.join(tempDir, ".paseo");
-    const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "merged-untrusted");
+    const worktree = await createAmbleOwnedWorktree(repoDir, paseoHome, "merged-untrusted");
     const workspaceId = "ws-merged-untrusted";
     const archivedWorkspaceIds = new Set<string>();
     const harness = createRealOutcomeHarness({

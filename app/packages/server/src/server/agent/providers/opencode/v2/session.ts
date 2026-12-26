@@ -13,7 +13,7 @@ import { type V2Safety } from "./safety.js";
 import { openCodeAccountRuntimeError } from "../accounts.js";
 import { redactedOpenCodeStreamEvent } from "../account-redaction.js";
 import { V2Timeline } from "./timeline.js";
-import { waitForLocationReady, awaitPaseoPlugin } from "./readiness.js";
+import { waitForLocationReady, awaitAmblePlugin } from "./readiness.js";
 
 import type { SessionInfo, SessionMessageInfo, TokenUsageInfo } from "@opencode/client";
 
@@ -301,7 +301,7 @@ export class OpenCodeV2Session implements AgentSession {
     await this.connection.bindSession(this.id, this.config.cwd);
     await waitForLocationReady({ client: this.client, location, signal: this.abort.signal });
     if (this.requiresPaseoPlugin)
-      await awaitPaseoPlugin({ client: this.client, location, signal: this.abort.signal });
+      await awaitAmblePlugin({ client: this.client, location, signal: this.abort.signal });
     if (this.historyOnly) return;
     const system = composeSystemPromptParts(
       this.config.systemPrompt,

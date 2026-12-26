@@ -16,16 +16,16 @@ import {
 } from "./worktree-core.js";
 import {
   mapWorkspaceRelativeCwdToWorktree,
-  rollbackCreatedPaseoWorktree,
-  seedPaseoConfigFile,
+  rollbackCreatedAmbleWorktree,
+  seedAmbleConfigFile,
   validateBranchSlug,
   type WorktreeConfig,
 } from "../utils/worktree.js";
 import { getCurrentBranch, localBranchExists, renameCurrentBranch } from "../utils/checkout-git.js";
 import {
-  markPaseoWorktreeFirstAgentBranchAutoNameAttempted,
-  readPaseoWorktreeMetadata,
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
+  markAmbleWorktreeFirstAgentBranchAutoNameAttempted,
+  readAmbleWorktreeMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
 } from "../utils/worktree-metadata.js";
 import type { WorktreeCreationIntent } from "./resolve-worktree-creation-intent.js";
 import { resolveFirstAgentPromptTitle } from "./agent/create-agent-title.js";
@@ -51,7 +51,7 @@ export interface CreatePaseoWorktreeInput extends CreateWorktreeCoreInput {
   origin?: "bot-run" | "automation-run";
 }
 
-export interface CreatePaseoWorktreeResult {
+export interface CreateAmbleWorktreeResult {
   worktree: WorktreeConfig;
   intent: WorktreeCreationIntent;
   workspace: PersistedWorkspaceRecord;
@@ -59,9 +59,9 @@ export interface CreatePaseoWorktreeResult {
   created: boolean;
 }
 
-export type CreatePaseoWorktreeFn = (
+export type CreateAmbleWorktreeFn = (
   input: CreatePaseoWorktreeInput,
-) => Promise<CreatePaseoWorktreeResult>;
+) => Promise<CreateAmbleWorktreeResult>;
 
 export interface AttemptFirstAgentBranchAutoNameResult {
   attempted: boolean;
@@ -69,7 +69,7 @@ export interface AttemptFirstAgentBranchAutoNameResult {
   branchName: string | null;
 }
 
-export interface CreatePaseoWorktreeDeps extends CreateWorktreeCoreDeps {
+export interface CreateAmbleWorktreeDeps extends CreateWorktreeCoreDeps {
   lifecycle?: Pick<PluginLifecycle, "wait" | "before">;
   worktreeManagers?: Pick<
     PluginWorktreeManagerRuntime,
@@ -81,15 +81,15 @@ export interface CreatePaseoWorktreeDeps extends CreateWorktreeCoreDeps {
 
 export async function createPaseoWorktree(
   input: CreatePaseoWorktreeInput,
-  deps: CreatePaseoWorktreeDeps,
-): Promise<CreatePaseoWorktreeResult> {
-  return runWithGitCommandPriority("high", () => createPaseoWorktreeWithPriority(input, deps));
+  deps: CreateAmbleWorktreeDeps,
+): Promise<CreateAmbleWorktreeResult> {
+  return runWithGitCommandPriority("high", () => createAmbleWorktreeWithPriority(input, deps));
 }
 
-async function createPaseoWorktreeWithPriority(
+async function createAmbleWorktreeWithPriority(
   input: CreatePaseoWorktreeInput,
-  deps: CreatePaseoWorktreeDeps,
-): Promise<CreatePaseoWorktreeResult> {
+  deps: CreateAmbleWorktreeDeps,
+): Promise<CreateAmbleWorktreeResult> {
   const workspaceCwdPlan = await planWorkspaceCwdForWorktree(input.cwd, deps.workspaceGitService);
   const createdWorktree = await createWorktreeCore(input, deps);
   try {
@@ -113,7 +113,7 @@ async function createPaseoWorktreeWithPriority(
     }
 
     if (createdWorktree.created) {
-      await seedPaseoConfigFile({
+      await seedAmbleConfigFile({
         sourceCwd: workspaceCwdPlan.inputCwd,
         targetCwd: workspaceCwd,
       });
@@ -150,7 +150,7 @@ async function createPaseoWorktreeWithPriority(
     if (!createdWorktree.created) {
       throw error;
     }
-    return rollbackCreatedPaseoWorktree(
+    return rollbackCreatedAmbleWorktree(
       {
         cwd: createdWorktree.repoRoot,
         worktreePath: createdWorktree.worktree.worktreePath,
@@ -205,9 +205,9 @@ export async function attemptFirstAgentBranchAutoName(options: {
     return { attempted: false, renamed: false, branchName: null };
   }
 
-  let metadata: Awaited<ReturnType<typeof readPaseoWorktreeMetadata>>;
+  let metadata: Awaited<ReturnType<typeof readAmbleWorktreeMetadata>>;
   try {
-    metadata = await readPaseoWorktreeMetadata(options.cwd);
+    metadata = await readAmbleWorktreeMetadata(options.cwd);
   } catch {
     return { attempted: false, renamed: false, branchName: null };
   }
@@ -222,11 +222,11 @@ export async function attemptFirstAgentBranchAutoName(options: {
   const getCurrentBranchImpl = options.getCurrentBranch ?? getCurrentBranch;
   const placeholderBranchName = metadata.firstAgentBranchAutoName.placeholderBranchName;
   if ((await getCurrentBranchImpl(options.cwd)) !== placeholderBranchName) {
-    await markPaseoWorktreeFirstAgentBranchAutoNameAttempted(options.cwd);
+    await markAmbleWorktreeFirstAgentBranchAutoNameAttempted(options.cwd);
     return { attempted: true, renamed: false, branchName: null };
   }
 
-  await markPaseoWorktreeFirstAgentBranchAutoNameAttempted(options.cwd);
+  await markAmbleWorktreeFirstAgentBranchAutoNameAttempted(options.cwd);
 
   const branchName = await options.generateBranchNameFromContext({
     cwd: options.cwd,
@@ -304,7 +304,7 @@ async function maybeMarkFirstAgentBranchAutoNameEligible(options: {
     return;
   }
 
-  await writePaseoWorktreeFirstAgentBranchAutoNameMetadata(createdWorktree.worktree.worktreePath, {
+  await writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(createdWorktree.worktree.worktreePath, {
     placeholderBranchName: createdWorktree.worktree.branchName,
   });
 }

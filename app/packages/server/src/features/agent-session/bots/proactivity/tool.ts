@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../../server/agent/tools/types.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
 import {
@@ -14,14 +14,14 @@ import {
 export interface RegisterProactivityToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   store: Pick<ProactivitySettingsStore, "get" | "update">;
 }
 
-function result(settings: ProactivitySettings, note: string): PaseoToolResult {
+function result(settings: ProactivitySettings, note: string): AmbleToolResult {
   return {
     content: [{ type: "text", text: `${note}\n${JSON.stringify(settings)}` }],
     structuredContent: { ok: true, settings },

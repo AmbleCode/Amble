@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import type { PluginCleanup } from "@getpaseo/plugin";
 import type { PluginSidebarViewController } from "@getpaseo/plugin/client";
 

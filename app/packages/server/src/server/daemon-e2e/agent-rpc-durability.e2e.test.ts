@@ -10,7 +10,7 @@ import { WebSocket } from "ws";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const CREATED_AT = "2026-06-29T11:12:42.000Z";
@@ -29,7 +29,7 @@ interface StaleAgentFixture {
 
 test("agent fetch RPCs tolerate an agent whose workspace project record is gone", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
 
   try {
@@ -91,7 +91,7 @@ test("agent fetch RPCs tolerate an agent whose workspace project record is gone"
 
 test("history search filters before pagination and keeps newest matches first", async () => {
   const fixture = seedStaleAgentFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
   try {
     const agentsDir = path.join(fixture.paseoHomeRoot, ".paseo", "agents");
@@ -134,7 +134,7 @@ test("history search filters before pagination and keeps newest matches first", 
 
 test("daemon WebSocket handles fetch_workspace_request and two-page filtered discovery", async () => {
   const fixture = seedDiscoveryFixture();
-  let daemon: TestPaseoDaemon | null = null;
+  let daemon: TestAmbleDaemon | null = null;
   let client: DaemonClient | null = null;
   let rawPeer: RawSessionPeer | null = null;
 
@@ -225,9 +225,9 @@ test(
     const localFixture = seedDiscoveryFixture();
     const remoteRepoRoot = createTempDirSync("paseo-remote-scale-", { cleanup: "manual" });
     const remoteHomeRoot = createTempDirSync("paseo-remote-home-", { cleanup: "manual" });
-    const remotePaseoHome = path.join(remoteHomeRoot, ".paseo");
-    const remoteProjectsDir = path.join(remotePaseoHome, "projects");
-    const remoteAgentsDir = path.join(remotePaseoHome, "agents");
+    const remoteAmbleHome = path.join(remoteHomeRoot, ".paseo");
+    const remoteProjectsDir = path.join(remoteAmbleHome, "projects");
+    const remoteAgentsDir = path.join(remoteAmbleHome, "agents");
     mkdirSync(remoteProjectsDir, { recursive: true });
     mkdirSync(remoteAgentsDir, { recursive: true });
 
@@ -306,10 +306,10 @@ test(
       );
     }
 
-    let localDaemon: TestPaseoDaemon | null = null;
-    let remoteDaemon: TestPaseoDaemon | null = null;
+    let localDaemon: TestAmbleDaemon | null = null;
+    let remoteDaemon: TestAmbleDaemon | null = null;
     let client: DaemonClient | null = null;
-    let paseoApi: ReturnType<typeof createPaseoApi> | null = null;
+    let ambleApi: ReturnType<typeof createPaseoApi> | null = null;
     let mcp: Client | null = null;
 
     try {
@@ -330,14 +330,14 @@ test(
         workspaceId: "wks_alpha",
         title: "Caller Alpha",
       });
-      paseoApi = createPaseoApi(client);
-      await paseoApi.hosts.add({ connection: `127.0.0.1:${remoteDaemon.port}`, label: "Remote" });
+      ambleApi = createPaseoApi(client);
+      await ambleApi.hosts.add({ connection: `127.0.0.1:${remoteDaemon.port}`, label: "Remote" });
 
       let remoteServerId = "";
       await expect
         .poll(
           async () => {
-            const directory = await paseoApi!.hosts.list();
+            const directory = await ambleApi!.hosts.list();
             const host = directory.hosts[0];
             remoteServerId = host?.serverId ?? "";
             return host?.status;
@@ -466,7 +466,7 @@ test(
       });
     } finally {
       await mcp?.close().catch(() => undefined);
-      await paseoApi?.dispose().catch(() => undefined);
+      await ambleApi?.dispose().catch(() => undefined);
       await client?.close().catch(() => undefined);
       await localDaemon?.close().catch(() => undefined);
       await remoteDaemon?.close().catch(() => undefined);

@@ -9,7 +9,7 @@ import {
   type AgentEngineeringSessionPorts,
   type EngineeringWorkspaceAccess,
 } from "../agent-engineering-session/index.js";
-import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolResult } from "../../../server/agent/tools/types.js";
 
 export type ReadContextInput = Extract<
   AgentEngineeringInput,
@@ -90,7 +90,7 @@ export function createAgentEngineeringToolService(ports: AgentEngineeringToolDep
           !session.responseCurrent(response)
         )
           throw new Error("AGENT_ENGINEERING_DENIED");
-        const result: PaseoToolResult = {
+        const result: AmbleToolResult = {
           content: [{ type: "text", text: JSON.stringify(response.payload.result) }],
           structuredContent: response.payload.result,
         };

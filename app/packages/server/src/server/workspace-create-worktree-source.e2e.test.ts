@@ -14,7 +14,7 @@ import {
 } from "@getpaseo/client/internal/daemon-client";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { getCheckoutShortstat } from "../utils/checkout-git.js";
-import { readPaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { readLocalCredential } from "./local-credential.js";
 import { createTempDirSync, removeTempDir, removeTempDirSync } from "../test-utils/temp-dir.js";
 
@@ -1087,7 +1087,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     if (!mcpWorkspace?.workspaceDirectory) throw new Error("Missing MCP workspace path");
     const mcpPath = mcpWorkspace.workspaceDirectory;
     expect(git(mcpPath, "rev-parse", "HEAD")).toBe(firstTip);
-    expect(await readPaseoWorktreeMetadata(mcpPath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(mcpPath)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     const secondTip = advance("second.txt");
@@ -1097,7 +1097,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     if (!rpc.workspace || rpc.error || !rpc.workspace.workspaceDirectory)
       throw new Error(rpc.error ?? "Missing RPC workspace path");
     expect(git(rpc.workspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(secondTip);
-    expect(await readPaseoWorktreeMetadata(rpc.workspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(rpc.workspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     git(mcpPath, "rebase", "refs/remotes/origin/main");
@@ -1117,7 +1117,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     expect(git(local.workspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(
       git(repoDir, "rev-parse", "refs/heads/main"),
     );
-    expect(await readPaseoWorktreeMetadata(local.workspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(local.workspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/heads/main",
     });
     expect(git(repoDir, "rev-parse", "refs/remotes/origin/main")).toBe(secondTip);
@@ -1137,7 +1137,7 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     );
     if (!bareWorkspace?.workspaceDirectory) throw new Error("Missing bare MCP workspace path");
     expect(git(bareWorkspace.workspaceDirectory, "rev-parse", "HEAD")).toBe(thirdTip);
-    expect(await readPaseoWorktreeMetadata(bareWorkspace.workspaceDirectory)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(bareWorkspace.workspaceDirectory)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
   } finally {

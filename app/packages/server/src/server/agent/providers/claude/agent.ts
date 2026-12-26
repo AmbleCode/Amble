@@ -245,9 +245,9 @@ import {
 } from "../../../../utils/windows-tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
-import { createPaseoMcpServer } from "../../mcp-server.js";
+import { createAmbleMcpServer } from "../../mcp-server.js";
 import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 
 const fsPromises = promises;
 const CLAUDE_SETTING_SOURCES: NonNullable<ClaudeOptions["settingSources"]> = [
@@ -692,7 +692,7 @@ interface ClaudeAgentSessionOptions {
   agentId?: string;
   launchEnv?: Record<string, string>;
   wrap?: AgentLaunchContext["wrap"];
-  paseoTools?: PaseoToolCatalog;
+  paseoTools?: AmbleToolCatalog;
   persistSession?: boolean;
   logger: Logger;
   queryFactory?: ClaudeQueryFactory;
@@ -2838,7 +2838,7 @@ class ClaudeAgentSession implements AgentSession {
   private readonly botSlackTools?: true;
   private readonly launchEnv?: Record<string, string>;
   private readonly wrap?: AgentLaunchContext["wrap"];
-  private readonly paseoTools?: PaseoToolCatalog;
+  private readonly paseoTools?: AmbleToolCatalog;
   private readonly agentId?: string;
   private readonly defaults?: { agents?: Record<string, AgentDefinition> };
   private readonly runtimeSettings?: ProviderRuntimeSettings;
@@ -4916,10 +4916,10 @@ class ClaudeAgentSession implements AgentSession {
     const previousUnboundAppendHash = this.unboundAppendHash;
     let query: Query;
     let built: Awaited<ReturnType<ClaudeAgentSession["buildLaunchOptions"]>>;
-    let pendingPaseoMcpServer: McpServer | null = null;
+    let pendingAmbleMcpServer: McpServer | null = null;
     try {
       built = await this.buildLaunchOptions(launchMode, skipExternalMcp);
-      pendingPaseoMcpServer = built.mcpPlan.paseoMcpServer;
+      pendingAmbleMcpServer = built.mcpPlan.paseoMcpServer;
       // Closure can finish while launch options are being prepared.
       if (this.closed) throw new Error("Claude session is closed");
       this.runtimeInspection.clear();
@@ -4956,16 +4956,16 @@ class ClaudeAgentSession implements AgentSession {
         this.idleRuntimeState,
       );
       this.query = query;
-      this.activePaseoMcpServer = pendingPaseoMcpServer;
-      pendingPaseoMcpServer = null;
+      this.activePaseoMcpServer = pendingAmbleMcpServer;
+      pendingAmbleMcpServer = null;
       // A new conversation's append waits for the session id Claude Code reports, which the
       // query pump started below can read first.
       if (built.promptSnapshot.unboundAppendHash !== null) {
         this.commitPromptSnapshot(built.promptSnapshot);
       }
     } finally {
-      if (pendingPaseoMcpServer) {
-        await pendingPaseoMcpServer.close().catch(() => {
+      if (pendingAmbleMcpServer) {
+        await pendingAmbleMcpServer.close().catch(() => {
           /* ignore */
         });
       }
@@ -5436,7 +5436,7 @@ class ClaudeAgentSession implements AgentSession {
 
     let paseoMcpServer: McpServer | null = null;
     if (this.hasInProcessAmbleTools()) {
-      paseoMcpServer = createPaseoMcpServer(this.paseoTools!, {
+      paseoMcpServer = createAmbleMcpServer(this.paseoTools!, {
         name: AMBLE_MCP_SERVER_NAME,
         version: "2.0.0",
       });

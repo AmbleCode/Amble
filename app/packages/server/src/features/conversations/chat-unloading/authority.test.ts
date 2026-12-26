@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { createUnloadAgentAuthorizer, registerUnloadAgentTool } from "./index.js";
-import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolResult } from "../../../server/agent/tools/types.js";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 
 function harness() {
@@ -92,7 +92,7 @@ test("final placement read rejects a changed target project before its mutation 
 });
 
 test("unbound native schema denies before authorization/target resolver; owner route is explicit", async () => {
-  let execute!: (input: { agentId: string }) => Promise<PaseoToolResult>;
+  let execute!: (input: { agentId: string }) => Promise<AmbleToolResult>;
   const port = {
     authorize: vi.fn(async () => () => {}),
     unload: vi.fn(async () => true),
@@ -119,7 +119,7 @@ test("unbound native schema denies before authorization/target resolver; owner r
   });
 });
 test("tool audits safety refusal and permission failure", async () => {
-  let execute!: (input: { agentId: string }) => Promise<PaseoToolResult>;
+  let execute!: (input: { agentId: string }) => Promise<AmbleToolResult>;
   const port = {
     authorize: vi.fn(async () => () => {}),
     unload: vi.fn(async () => false),

@@ -133,10 +133,10 @@ for (const scenario of [
       projectId = created.workspace!.projectId;
       await page.addInitScript(
         ({ mode }) => {
-          const stored = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
-          localStorage.setItem("@paseo:app-settings", JSON.stringify({ ...stored, theme: mode }));
+          const stored = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
+          localStorage.setItem("@amble:app-settings", JSON.stringify({ ...stored, theme: mode }));
           localStorage.setItem(
-            "@paseo:changes-preferences",
+            "@amble:changes-preferences",
             JSON.stringify({
               layout: "unified",
               desktopTreeVisible: false,

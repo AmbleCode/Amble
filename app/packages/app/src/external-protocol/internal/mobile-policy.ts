@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import {
   createExternalProtocolPolicy,
   parsePersistedExternalProtocols,
@@ -8,7 +8,7 @@ import {
   type ExternalProtocolStorage,
 } from "@getpaseo/protocol/external-protocol-policy";
 
-export const MOBILE_EXTERNAL_PROTOCOLS_STORAGE_KEY = "@paseo:external-protocols";
+export const MOBILE_EXTERNAL_PROTOCOLS_STORAGE_KEY = "@amble:external-protocols";
 
 export interface PendingExternalProtocolPrompt {
   id: number;

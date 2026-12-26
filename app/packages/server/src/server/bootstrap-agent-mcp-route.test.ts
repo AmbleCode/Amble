@@ -9,7 +9,7 @@ import { hashDaemonPassword } from "./auth.js";
 import pino from "pino";
 import { createPaseoDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { readLocalCredential } from "./local-credential.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
@@ -20,7 +20,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 const PASSWORD = "route-test-password";
 const LIST_TOOLS = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 let rootToken: string;
 let agentA: string;
 let agentB: string;
@@ -125,7 +125,7 @@ describe("/_internal/mcp/agents scoped capability (real route)", () => {
 });
 
 describe("/_internal/mcp/agents without a daemon password (real route)", () => {
-  let open: TestPaseoDaemon;
+  let open: TestAmbleDaemon;
 
   beforeAll(async () => {
     open = await createTestPaseoDaemon({ agentClients: createTestAgentClients() });

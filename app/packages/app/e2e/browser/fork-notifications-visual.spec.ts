@@ -85,7 +85,7 @@ for (const { width, theme } of [
     await page.setViewportSize({ width, height: 950 });
     await isolateUsage(page);
     await page.addInitScript((chosenTheme) => {
-      localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: chosenTheme }));
+      localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: chosenTheme }));
       localStorage.setItem(
         "amble-notifications-v1",
         JSON.stringify({

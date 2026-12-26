@@ -5,20 +5,20 @@ import type { Logger } from "pino";
 
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
-  serializePaseoToolOutputSchema,
+  serializeAmbleToolInputParameters,
+  serializeAmbleToolOutputSchema,
 } from "../../tools/paseo-tool-serialization.js";
-import { PaseoToolInputError, type PaseoToolCatalog } from "../../tools/types.js";
+import { PaseoToolInputError, type AmbleToolCatalog } from "../../tools/types.js";
 
 const MAX_REQUEST_BYTES = 4 * 1024 * 1024;
-const DIRECT_PASEO_TOOL_NAMES = new Set(["speak"]);
+const DIRECT_AMBLE_TOOL_NAMES = new Set(["speak"]);
 
-export const PI_PASEO_TOOL_NAMESPACE = {
+export const PI_AMBLE_TOOL_NAMESPACE = {
   name: "paseo",
   description: "Amble agents, workspaces, terminals, schedules, browser, and host tools",
 } as const;
 
-export interface PiSerializedPaseoTool {
+export interface PiSerializedAmbleTool {
   name: string;
   label: string;
   description: string;
@@ -27,14 +27,14 @@ export interface PiSerializedPaseoTool {
   exposure: "direct" | "deferred";
 }
 
-export interface PiPaseoToolExtensionConfig {
+export interface PiAmbleToolExtensionConfig {
   baseUrl: string;
   token: string;
   namespace: {
     name: string;
     description: string;
   };
-  tools: readonly PiSerializedPaseoTool[];
+  tools: readonly PiSerializedAmbleTool[];
 }
 
 class PiToolBridgeClientError extends Error {
@@ -55,16 +55,16 @@ function normalizePiToolParameters(schema: Record<string, unknown>): Record<stri
   };
 }
 
-export function serializePiPaseoTools(catalog: PaseoToolCatalog): PiSerializedPaseoTool[] {
+export function serializePiPaseoTools(catalog: AmbleToolCatalog): PiSerializedAmbleTool[] {
   return [...catalog.tools.values()].map((tool) => ({
     name: tool.name,
     label: tool.title ?? tool.name,
     description: tool.description,
-    parameters: normalizePiToolParameters(serializePaseoToolInputParameters(tool)),
+    parameters: normalizePiToolParameters(serializeAmbleToolInputParameters(tool)),
     // Empty JSON Schema `{}` renders as `Promise<unknown>` in Pi codemode so schema-less
     // tools resolve to `structuredContent` when present and fall back to text when absent.
-    outputSchema: serializePaseoToolOutputSchema(tool) ?? {},
-    exposure: DIRECT_PASEO_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
+    outputSchema: serializeAmbleToolOutputSchema(tool) ?? {},
+    exposure: DIRECT_AMBLE_TOOL_NAMES.has(tool.name) ? "direct" : "deferred",
   }));
 }
 
@@ -73,10 +73,10 @@ export function serializePiPaseoTools(catalog: PaseoToolCatalog): PiSerializedPa
  * Bound to 127.0.0.1 on an ephemeral port with a per-session random bearer token.
  */
 export class PiPaseoToolBridge {
-  readonly extensionConfig: PiPaseoToolExtensionConfig;
+  readonly extensionConfig: PiAmbleToolExtensionConfig;
   readonly toolNames: ReadonlySet<string>;
 
-  private readonly catalog: PaseoToolCatalog;
+  private readonly catalog: AmbleToolCatalog;
   private readonly logger: Logger;
   private readonly token: string;
   private readonly server: Server;
@@ -86,8 +86,8 @@ export class PiPaseoToolBridge {
   private closePromise: Promise<void> | null = null;
 
   private constructor(input: {
-    catalog: PaseoToolCatalog;
-    tools: readonly PiSerializedPaseoTool[];
+    catalog: AmbleToolCatalog;
+    tools: readonly PiSerializedAmbleTool[];
     logger: Logger;
     token: string;
     server: Server;
@@ -102,13 +102,13 @@ export class PiPaseoToolBridge {
     this.extensionConfig = {
       baseUrl: input.baseUrl,
       token: input.token,
-      namespace: { ...PI_PASEO_TOOL_NAMESPACE },
+      namespace: { ...PI_AMBLE_TOOL_NAMESPACE },
       tools: input.tools,
     };
   }
 
   static async start(input: {
-    catalog: PaseoToolCatalog;
+    catalog: AmbleToolCatalog;
     logger: Logger;
   }): Promise<PiPaseoToolBridge> {
     const { catalog, logger } = input;
@@ -247,8 +247,8 @@ export class PiPaseoToolBridge {
   }
 }
 
-export async function startPiPaseoToolBridge(input: {
-  catalog: PaseoToolCatalog | undefined;
+export async function startPiAmbleToolBridge(input: {
+  catalog: AmbleToolCatalog | undefined;
   logger: Logger;
 }): Promise<PiPaseoToolBridge | null> {
   if (!input.catalog || input.catalog.tools.size === 0) {
@@ -262,7 +262,7 @@ export async function startPiPaseoToolBridge(input: {
  * Paseo tools natively via `pi.registerTool(...)` with zero-bloat deferred exposure and automatic
  * discovery fallback (`tool_search` -> `codemode` -> direct activation).
  */
-export function renderPiPaseoToolsExtensionBridge(config: PiPaseoToolExtensionConfig): string {
+export function renderPiPaseoToolsExtensionBridge(config: PiAmbleToolExtensionConfig): string {
   const serializedConfig = JSON.stringify(config);
   return `
   const paseoToolsConfig = ${serializedConfig};

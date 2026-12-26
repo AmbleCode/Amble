@@ -19,7 +19,7 @@ import {
   formatOmpVersionSupport,
 } from "../agent/providers/omp/agent.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createRealProviderClients, getRealProviderConfig } from "./real-provider-test-config.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
@@ -30,7 +30,7 @@ const SHELL_TOOL_PATTERN = /(?:bash|shell|%!)/i;
 const roots = new Set<string>();
 
 interface Harness {
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
   client: DaemonClient;
   cwd: string;
   paseoHomeRoot: string;
@@ -901,7 +901,7 @@ describe("daemon E2E (real OMP)", () => {
     "a compaction shows as a compaction row after a daemon restart",
     async () => {
       const harness = await createHarness();
-      let restarted: TestPaseoDaemon | null = null;
+      let restarted: TestAmbleDaemon | null = null;
       let restartedClient: DaemonClient | null = null;
       try {
         const agent = await createAgent(harness, "compact-restart");

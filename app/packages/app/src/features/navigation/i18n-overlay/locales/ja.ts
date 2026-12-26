@@ -8,7 +8,7 @@ import { jaRestored } from "@/i18n/resources/amble-restored-ported";
 import { jaOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { jaRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { jaLocalePorted } from "@/i18n/resources/amble-locale-ja";
-import { ja as paseoJa } from "@/i18n/resources/ja";
+import { ja as ambleJa } from "@/i18n/resources/ja";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -265,7 +265,7 @@ export const jaDelta = {
   },
 } satisfies AmbleOverride;
 
-const jaBase = mergeResources(paseoJa, jaDelta);
+const jaBase = mergeResources(ambleJa, jaDelta);
 
 export const ja: AmbleResources = brandResources(
   mergeResources(

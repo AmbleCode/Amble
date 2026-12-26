@@ -354,7 +354,7 @@ describe("Studio UI persistence", () => {
     await expect(storage.getItem("password")).rejects.toMatchObject({
       code: "AMBLE_STUDIO_STORAGE_SCOPE",
     });
-    expect(() => createStudioStorage(api, ["@paseo:daemon-registry"])).toThrow();
+    expect(() => createStudioStorage(api, ["@amble:daemon-registry"])).toThrow();
     state = { version: 2, entries: { drafts: "wrong" } };
     expect(await createStudioStorage(api, ["drafts"]).getItem("drafts")).toBeNull();
   });

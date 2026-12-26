@@ -763,7 +763,7 @@ describe("opening", () => {
 });
 
 describe("panels", () => {
-  const paseoPanels: Array<[string, PluginPanelTarget["params"], PluginPanelTarget["params"]]> = [
+  const amblePanels: Array<[string, PluginPanelTarget["params"], PluginPanelTarget["params"]]> = [
     ["paseo/agent", { agentId: "a1" }, { agentId: "a1" }],
     [
       "paseo/subagent",
@@ -786,7 +786,7 @@ describe("panels", () => {
     ["paseo/commit-diff", { sha: "abc1234" }, { sha: "abc1234" }],
   ];
 
-  it.each(paseoPanels)("reads %s back as it was opened with %j", (panelId, params, readBack) => {
+  it.each(amblePanels)("reads %s back as it was opened with %j", (panelId, params, readBack) => {
     const layout = handle();
 
     const { tabId } = layout.open({ panelId, params });

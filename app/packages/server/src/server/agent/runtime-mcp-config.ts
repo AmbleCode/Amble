@@ -20,11 +20,11 @@ export function deriveAgentMcpCapability(rootToken: string, agentId: string): st
 export const PASEO_MCP_SERVER_NAME = "paseo";
 
 /** Whether this launch carries the daemon's own tool server. A name or URL never proves that. */
-export function hasInternalPaseoMcpServer(config: AgentSessionConfig): boolean {
+export function hasInternalAmbleMcpServer(config: AgentSessionConfig): boolean {
   return projectMcpServers(config.mcpServers).runtimeServers[AMBLE_MCP_SERVER_NAME] !== undefined;
 }
 
-export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
+export function stripInternalAmbleMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
     return config;
@@ -70,7 +70,7 @@ export function withRuntimePaseoMcpServer(params: {
   // This factory accepts the current host-prepared launch request. Opaque
   // saved/imported data must pass the lifecycle review before reaching it.
   declareExternalMcpServers(params.config.mcpServers);
-  const storedConfig = stripInternalPaseoMcpServer(params.config);
+  const storedConfig = stripInternalAmbleMcpServer(params.config);
   if (
     (!params.mcpBaseUrl && !params.mcpSocketPath) ||
     storedConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]

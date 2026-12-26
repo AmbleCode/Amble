@@ -9,9 +9,9 @@ import {
 import type { BrowserToolsBroker, BrowserToolsExecuteInput } from "./broker.js";
 import type { BrowserHostTarget, BrowserToolsResponsePayload } from "./errors.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../agent/tools/types.js";
 
 interface CallerAgentContext {
@@ -24,12 +24,12 @@ export interface RegisterBrowserToolsOptions {
   registerTool: (
     // Modified by Amble: the catalog also registers Amble's view-focus tools through this callback.
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     handler: (
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
       input: any,
-      context: PaseoToolExecutionContext,
-    ) => Promise<PaseoToolResult>,
+      context: AmbleToolExecutionContext,
+    ) => Promise<AmbleToolResult>,
   ) => void;
   broker: Pick<BrowserToolsBroker, "execute" | "listBrowserHosts"> &
     Partial<Pick<BrowserToolsBroker, "requesterHostId">>;
@@ -656,7 +656,7 @@ async function executeWorkspaceBrowserTool(
     timeoutMs?: number;
     command: BrowserToolsExecuteInput["command"];
   },
-): Promise<PaseoToolResult> {
+): Promise<AmbleToolResult> {
   const context = resolveBrowserToolContext(options);
   const missingWorkspace = requireWorkspaceContext(context);
   if (missingWorkspace) {
@@ -720,7 +720,7 @@ function requireWorkspaceContext(context: {
   agentId?: string;
   cwd?: string;
   workspaceId?: string;
-}): PaseoToolResult | null {
+}): AmbleToolResult | null {
   if (context.workspaceId) {
     return null;
   }
@@ -742,7 +742,7 @@ function requireWorkspaceContext(context: {
 function browserToolResult(params: {
   payload: BrowserToolsResponsePayload;
   context: { agentId?: string; cwd?: string; workspaceId?: string; browserId?: string };
-}): PaseoToolResult {
+}): AmbleToolResult {
   const { payload, context } = params;
   if (payload.ok) {
     return {
@@ -785,7 +785,7 @@ function browserToolStructuredResult(
 
 function browserToolSuccessContent(
   payload: Extract<BrowserToolsResponsePayload, { ok: true }>,
-): PaseoToolResult["content"] {
+): AmbleToolResult["content"] {
   const textContent = { type: "text" as const, text: summarizeBrowserSuccess(payload) };
   const imageContent = browserToolImageContent(payload.result);
   return imageContent ? [textContent, imageContent] : [textContent];
@@ -793,7 +793,7 @@ function browserToolSuccessContent(
 
 function browserToolImageContent(
   result: Extract<BrowserToolsResponsePayload, { ok: true }>["result"],
-): PaseoToolResult["content"][number] | null {
+): AmbleToolResult["content"][number] | null {
   if (result.command !== "screenshot") {
     return null;
   }

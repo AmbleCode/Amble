@@ -9,7 +9,7 @@ import {
 } from "../../../features/safety/computer-use/index.js";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 import type { AgentManager } from "../agent-manager.js";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+import { isAmbleToolEnabled } from "../paseo-tool-policy.js";
 import type { PaseoToolDefinition } from "./types.js";
 import { addModelVisibleStructuredContent } from "./paseo-tool-serialization.js";
 
@@ -65,7 +65,7 @@ export function registerPluginTools(options: {
         `Agent tool ${tool.name} from plugin ${tool.pluginId} collides with Amble tool ${tool.name}`,
       );
     }
-    if (!isPaseoToolEnabled(policy, tool.name)) continue;
+    if (!isAmbleToolEnabled(policy, tool.name)) continue;
     tools.set(tool.name, {
       name: tool.name,
       title: tool.title,

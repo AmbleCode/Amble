@@ -19,7 +19,7 @@ import { runGitCommand } from "../utils/run-git-command.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { ScheduleService } from "./schedule/service.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { removeTempDirSync } from "../test-utils/temp-dir.js";
 
 const observed = vi.hoisted(() => ({
@@ -55,7 +55,7 @@ vi.mock("../features/host-presence/host-distribution/index.js", async (original)
 });
 
 const roots: string[] = [];
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -96,7 +96,7 @@ function observeInstance<T extends object, K extends keyof T>(prototype: T, meth
 }
 
 function createAgent(
-  started: TestPaseoDaemon,
+  started: TestAmbleDaemon,
   options: { principalId?: string; labels?: Record<string, string>; workspaceId?: string } = {},
 ) {
   return started.daemon.agentManager.createAgent(

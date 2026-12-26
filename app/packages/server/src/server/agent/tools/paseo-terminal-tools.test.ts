@@ -5,8 +5,8 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import type { TerminalManager } from "../../../terminal/terminal-manager.js";
 import type { TerminalActivityExplain } from "../../../terminal/terminal-activity-explain.js";
 import type { TerminalSession } from "../../../terminal/terminal.js";
-import type { PaseoToolHostDependencies } from "./paseo-tools.js";
-import { createPaseoToolCatalog } from "./paseo-tools.js";
+import type { AmbleToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog } from "./paseo-tools.js";
 
 interface FixtureOptions {
   callerAgentId?: string;
@@ -113,9 +113,9 @@ function createFixture(options: FixtureOptions = {}) {
     callerAgentId: options.topLevel ? undefined : callerAgent.id,
     callerPrincipalPermissions: options.permissions ? () => options.permissions! : undefined,
     logger: createTestLogger(),
-  } as unknown as PaseoToolHostDependencies;
+  } as unknown as AmbleToolHostDependencies;
 
-  const catalog = createPaseoToolCatalog(dependencies);
+  const catalog = createAmbleToolCatalog(dependencies);
   return { catalog, terminalId, send, terminalManager, explain, callerAgent };
 }
 

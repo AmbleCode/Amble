@@ -315,7 +315,7 @@ export function createPluginWorker(options: {
     providers.set(id, { ...provider, id });
   }
 
-  function requirePaseo(): PaseoApi {
+  function requireAmble(): PaseoApi {
     if (!paseo) throw new Error("Plugin API is not connected");
     return paseo;
   }
@@ -899,7 +899,7 @@ export function createPluginWorker(options: {
       if (message.type === "provider.derive") {
         if (!provider?.derive) throw new Error(`Provider is not derived: ${message.providerId}`);
         return ProviderDerivationStateSchema.parse(
-          await provider.derive.resolve({ paseo: requirePaseo(), amble: requirePaseo() }),
+          await provider.derive.resolve({ paseo: requireAmble(), amble: requireAmble() }),
         );
       }
       if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);

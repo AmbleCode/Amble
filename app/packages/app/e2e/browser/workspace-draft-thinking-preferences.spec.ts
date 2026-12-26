@@ -59,7 +59,7 @@ async function reloadWithPersistedPreferences(page: Page): Promise<void> {
 
 async function readRememberedThinking(page: Page, modelId: string): Promise<string | null> {
   return page.evaluate((selectedModelId) => {
-    const raw = localStorage.getItem("@paseo:create-agent-preferences");
+    const raw = localStorage.getItem("@amble:create-agent-preferences");
     if (!raw) return null;
     const preferences = JSON.parse(raw) as {
       providerPreferences?: { mock?: { thinkingByModel?: Record<string, string> } };
@@ -70,7 +70,7 @@ async function readRememberedThinking(page: Page, modelId: string): Promise<stri
 
 async function seedLegacyModelPreference(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const storageKey = "@paseo:create-agent-preferences";
+    const storageKey = "@amble:create-agent-preferences";
     const raw = localStorage.getItem(storageKey);
     const preferences = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
     localStorage.setItem(

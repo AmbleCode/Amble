@@ -16,7 +16,7 @@ import { createNoopWorkspaceGitService } from "./test-utils/workspace-git-servic
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
 import { generateBranchNameFromFirstAgentContext } from "./worktree-branch-name-generator.js";
 import {
-  writePaseoWorktreeFirstAgentBranchAutoNameMetadata,
+  writeAmbleWorktreeFirstAgentBranchAutoNameMetadata,
   writePaseoWorktreeMetadata,
 } from "../utils/worktree-metadata.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -412,7 +412,7 @@ describe("generateBranchNameFromFirstAgentContext", () => {
     const worktreeRoot = createTempDir("paseo-branch-worktree-");
     mkdirSync(path.join(worktreeRoot, ".git"));
     await writePaseoWorktreeMetadata(worktreeRoot, { baseRefName: "main" });
-    await writePaseoWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
+    await writeAmbleWorktreeFirstAgentBranchAutoNameMetadata(worktreeRoot, {
       placeholderBranchName: "dazzling-yak",
     });
     writeConfig(repoRoot, {

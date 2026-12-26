@@ -8,7 +8,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
+async function createAmbleHome(config: unknown): Promise<string> {
   const root = await createTempDir("paseo-config-browser-tools-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
@@ -23,13 +23,13 @@ describe("daemon browser tools config", () => {
   });
 
   test("defaults browser tools off when config is absent", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).browserToolsEnabled).toBe(false);
   });
 
   test("loads browser tools opt-in from persisted daemon config", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });

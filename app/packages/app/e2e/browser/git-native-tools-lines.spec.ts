@@ -81,7 +81,7 @@ test("Native host line actions preserve other index work and review working disc
     await workspace.client.checkoutRefresh(workspace.repoPath);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
       localStorage.setItem(
         key,

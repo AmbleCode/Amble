@@ -3,7 +3,7 @@ import pino from "pino";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 
-import type { PaseoToolCatalog, PaseoToolDefinition, PaseoToolResult } from "../../tools/types.js";
+import type { AmbleToolCatalog, PaseoToolDefinition, AmbleToolResult } from "../../tools/types.js";
 import {
   handleOmpHostToolRuntimeEvent,
   OmpHostToolRouter,
@@ -12,7 +12,7 @@ import {
 import type { OmpRpcHostToolResult } from "./rpc-types.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 
-function createCatalog(tools: PaseoToolDefinition[]): PaseoToolCatalog {
+function createCatalog(tools: PaseoToolDefinition[]): AmbleToolCatalog {
   const toolMap = new Map(tools.map((tool) => [tool.name, tool]));
   return {
     tools: toolMap,
@@ -27,7 +27,7 @@ function createCatalog(tools: PaseoToolDefinition[]): PaseoToolCatalog {
 
 class OmpHostToolHarness {
   private readonly logger = pino({ level: "silent" });
-  private resolveControlledResult: ((result: PaseoToolResult) => void) | null = null;
+  private resolveControlledResult: ((result: AmbleToolResult) => void) | null = null;
   private controlledSignal: AbortSignal | null = null;
   private resolveControlledStart: (() => void) | null = null;
   private readonly controlledStart = new Promise<void>((resolve) => {
@@ -36,7 +36,7 @@ class OmpHostToolHarness {
   private readonly router: OmpHostToolRouter;
 
   private constructor(
-    private readonly catalog: PaseoToolCatalog,
+    private readonly catalog: AmbleToolCatalog,
     private readonly runtimeSession: Awaited<ReturnType<FakeOmp["startSession"]>>,
   ) {
     this.router = new OmpHostToolRouter({ runtimeSession, catalog, logger: this.logger });
@@ -56,7 +56,7 @@ class OmpHostToolHarness {
       handler: async (_input, context) => {
         harness.controlledSignal = context.signal ?? null;
         harness.resolveControlledStart?.();
-        return await new Promise<PaseoToolResult>((resolve) => {
+        return await new Promise<AmbleToolResult>((resolve) => {
           harness.resolveControlledResult = resolve;
         });
       },
@@ -109,7 +109,7 @@ class OmpHostToolHarness {
     );
   }
 
-  completeControlledCall(result: PaseoToolResult): void {
+  completeControlledCall(result: AmbleToolResult): void {
     if (!this.resolveControlledResult) throw new Error("Controlled host tool has not started");
     this.resolveControlledResult(result);
   }

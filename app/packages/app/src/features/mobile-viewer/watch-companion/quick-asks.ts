@@ -1,6 +1,6 @@
 // The sentences the person wrote on the iPhone to send to a Bot from the watch. Saved on this
 // iPhone only. The watch always shows the chosen sentence for review before it sends anything.
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { WATCH_MAX_QUICK_ASK, WATCH_MAX_QUICK_ASKS } from "./contract";

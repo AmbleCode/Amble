@@ -141,7 +141,7 @@ export async function saveHostBeforeOpening(
 /** The relay keys the browser has saved for a host; empty when the host is not saved. */
 export async function savedRelayKeys(page: Page, serverId: string): Promise<string[]> {
   return page.evaluate((id) => {
-    const hosts = JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]") as {
+    const hosts = JSON.parse(localStorage.getItem("@amble:daemon-registry") ?? "[]") as {
       serverId: string;
       connections: { type: string; daemonPublicKeyB64?: string }[];
     }[];

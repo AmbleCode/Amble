@@ -8,7 +8,7 @@ import {
 } from "../../../../features/safety/mcp-network-admission/index.js";
 import type { McpServerConfig, McpToolIdentity } from "../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../mcp-client-connection.js";
-import type { PaseoToolResult } from "../../tools/types.js";
+import type { AmbleToolResult } from "../../tools/types.js";
 import type { OmpRpcHostToolDefinition } from "./rpc-types.js";
 
 interface BridgedTool extends McpToolIdentity {
@@ -96,7 +96,7 @@ export class OmpMcpBridge {
     name: string,
     args: Record<string, unknown>,
     signal: AbortSignal,
-  ): Promise<PaseoToolResult> {
+  ): Promise<AmbleToolResult> {
     const entry = this.tools.get(name);
     if (!entry || this.closed) throw new Error(`MCP tool ${name} is unavailable`);
     return entry.connection.callTool(entry.tool, args, signal);

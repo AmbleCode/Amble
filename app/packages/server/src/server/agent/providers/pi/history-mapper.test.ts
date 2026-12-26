@@ -6,10 +6,10 @@ import { describe, expect, test } from "vitest";
 import type { AgentStreamEvent } from "../../agent-sdk-types.js";
 import { streamPiHistory, type PiCapturedUserMessageEntry } from "./history-mapper.js";
 import type { PiAgentMessage } from "./rpc-types.js";
-import { isolatePaseoHome } from "../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../test-utils/isolated-paseo-home.js";
 import { reloadProviderHistory } from "../../test-utils/provider-history-reload.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 async function collectHistory(
   messages: PiAgentMessage[],

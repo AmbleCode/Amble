@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import {
   AgentDesktopActionSchema,
@@ -34,8 +34,8 @@ export type AgentRemoteDesktopToolName = (typeof AGENT_REMOTE_DESKTOP_TOOL_NAMES
 
 export interface AgentRemoteDesktopToolBinding {
   name: AgentRemoteDesktopToolName;
-  config: PaseoToolConfig;
-  handler: (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>;
+  config: AmbleToolConfig;
+  handler: (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>;
 }
 
 const MESSAGES: Record<AgentRemoteDesktopCode, string> = {
@@ -72,7 +72,7 @@ const MESSAGES: Record<AgentRemoteDesktopCode, string> = {
     "The input could not be applied (for example the screen is locked, or a permission is missing). Take a screenshot to see the current state and tell the person.",
 };
 
-function refused(failure: AgentRemoteDesktopFailure): PaseoToolResult {
+function refused(failure: AgentRemoteDesktopFailure): AmbleToolResult {
   return {
     content: [{ type: "text", text: MESSAGES[failure.code] }],
     structuredContent: {
@@ -85,7 +85,7 @@ function refused(failure: AgentRemoteDesktopFailure): PaseoToolResult {
   };
 }
 
-function plain(value: Record<string, unknown>): PaseoToolResult {
+function plain(value: Record<string, unknown>): AmbleToolResult {
   return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value };
 }
 
@@ -145,7 +145,7 @@ async function viaPeer(
   action: PeerAction,
   input: PeerInput,
   signal?: AbortSignal,
-): Promise<PaseoToolResult> {
+): Promise<AmbleToolResult> {
   if (!peers) return refused({ ok: false, code: "ARD_NOT_AVAILABLE" });
   let payload: StreamDesktopAgentResponse["payload"];
   try {
@@ -228,7 +228,7 @@ export function createAgentRemoteDesktopToolBindings(params: {
     action: PeerAction,
     input: PeerInput,
     signal?: AbortSignal,
-  ): Promise<PaseoToolResult> | PaseoToolResult => {
+  ): Promise<AmbleToolResult> | AmbleToolResult => {
     const refusal = service.checkCaller(caller);
     return refusal ? refused(refusal) : viaPeer(peers, target, caller, action, input, signal);
   };
@@ -241,10 +241,10 @@ export function createAgentRemoteDesktopToolBindings(params: {
       run: (
         caller: AgentCaller,
         input: T,
-        context: PaseoToolExecutionContext,
-      ) => Promise<PaseoToolResult> | PaseoToolResult,
+        context: AmbleToolExecutionContext,
+      ) => Promise<AmbleToolResult> | AmbleToolResult,
     ) =>
-    async (input: unknown, context: PaseoToolExecutionContext): Promise<PaseoToolResult> => {
+    async (input: unknown, context: AmbleToolExecutionContext): Promise<AmbleToolResult> => {
       if (!callerAgentId) return refused({ ok: false, code: "ARD_CALLER_REFUSED" });
       if (context.signal?.aborted) return refused({ ok: false, code: "ARD_SESSION_ENDED" });
       const parsed = schema.safeParse(input);

@@ -12,7 +12,7 @@ vi.mock("@/features/navigation/branding/logo", () => ({
 }));
 
 import { AmbleLogo } from "@/features/navigation/branding/logo";
-import { PASEO_LOCKUP_HEIGHT, PaseoLockup, PaseoLogo } from "./paseo-logo";
+import { AMBLE_LOCKUP_HEIGHT, AmbleLockup, PaseoLogo } from "./paseo-logo";
 
 describe("upstream logo exports", () => {
   it("keep rendering the Amble mark, never upstream artwork", () => {
@@ -28,14 +28,14 @@ describe("upstream logo exports", () => {
 
   it("renders the lockup as the Amble mark at the requested height and colour", () => {
     const markup = renderToStaticMarkup(
-      React.createElement(PaseoLockup, { height: 22, color: "#123456" }),
+      React.createElement(AmbleLockup, { height: 22, color: "#123456" }),
     );
     expect(markup).toContain('aria-label="Amble"');
     expect(markup).toContain('data-size="22"');
     expect(markup).toContain('data-color="#123456"');
 
-    const defaultMarkup = renderToStaticMarkup(React.createElement(PaseoLockup, {}));
+    const defaultMarkup = renderToStaticMarkup(React.createElement(AmbleLockup, {}));
     expect(defaultMarkup).toContain('data-size="22"');
-    expect(PASEO_LOCKUP_HEIGHT).toBe(144);
+    expect(AMBLE_LOCKUP_HEIGHT).toBe(144);
   });
 });

@@ -5,7 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { expect, test } from "vitest";
 import type { AgentPromptInput } from "../agent/agent-sdk-types.js";
-import type { PaseoToolCatalog } from "../agent/tools/types.js";
+import type { AmbleToolCatalog } from "../agent/tools/types.js";
 import { parseAgentMessages } from "../agent/agent-messages/index.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
@@ -44,7 +44,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
     path.join(root, name),
   );
   const turns: { cwd: string; text: string; at: number }[] = [];
-  const catalogs = new Map<string, PaseoToolCatalog>();
+  const catalogs = new Map<string, AmbleToolCatalog>();
   const holdForDelivery = holdTurn();
   const holdForUnsubscribe = holdTurn();
 
@@ -212,7 +212,7 @@ test("GitHub PR watches batch with child messages and survive restart", async ({
   expect(turns).toEqual([]);
   await verifyBackgroundWork(native);
 
-  async function verifyBackgroundWork(nativeTools: PaseoToolCatalog) {
+  async function verifyBackgroundWork(nativeTools: AmbleToolCatalog) {
     const idleWork = await client.listAgentBackgroundWork(idle.id);
     const busyWork = await client.listAgentBackgroundWork(busy.id);
     const descriptions = all.map(description).sort();

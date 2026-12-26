@@ -28,7 +28,7 @@ import type {
 } from "../../worktree-bootstrap.js";
 import {
   buildWorkspaceScriptPayloads,
-  readPaseoConfigForProjection,
+  readAmbleConfigForProjection,
 } from "../../script-status-projection.js";
 import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
 import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../../tunnels/index.js";
@@ -177,7 +177,7 @@ export function createWorkspaceScriptsService(deps: {
     }
     const scripts = buildWorkspaceScriptPayloads({
       workspaceId: workspace.workspaceId,
-      paseoConfig: await readPaseoConfigForProjection({
+      paseoConfig: await readAmbleConfigForProjection({
         workspaceDirectory: workspace.cwd,
         logger,
         projectConfigStore,
