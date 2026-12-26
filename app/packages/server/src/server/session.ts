@@ -773,6 +773,8 @@ import { CreateAgentLifecycleDispatch } from "./agent/create-agent-lifecycle-dis
 import { resolveWorktreeSourceCwd } from "./workspace-source.js";
 import {
   reviewedRewindWriteAuthorization,
+  providerRewindPaths,
+  rewindPreviewRefusal,
   reviewedRewindFailure,
   isCleanRewindRefusal,
   type RewindApplyProgress,
@@ -11646,6 +11648,21 @@ export class Session {
       !project.archivedAt
     );
   }
+  /**
+   * The provider writes the files itself, so everything a reviewed restore checks per file is
+   * checked before it starts. Where it cannot list them, any peer claim on the branch refuses.
+   */
+  private async authorizeProviderRewind(
+    agentId: string,
+    files: string[] | null,
+    authorize: (file: string) => Promise<boolean>,
+  ): Promise<void> {
+    const cwd = this.agentManager.getAgent(agentId)?.config.cwd;
+    if (!cwd) throw new Error("REWIND_ACCESS_DENIED");
+    const paths = [".", ...(files ? await providerRewindPaths(cwd, files) : [])];
+    for (const path of paths) if (!(await authorize(path))) throw new Error("REWIND_ACCESS_DENIED");
+    if (!files) await this.peerSession.assertNoClaimOnFileMutation({ cwd });
+  }
   private async handleAgentRewindPreviewRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.rewind.preview.request" }>,
     source?: object,
@@ -11668,7 +11685,7 @@ export class Session {
         },
         source,
       );
-    } catch {
+    } catch (error) {
       this.emitForSource(
         {
           type: "agent.rewind.preview.response",
@@ -11676,8 +11693,7 @@ export class Session {
             requestId: msg.requestId,
             agentId: msg.agentId,
             preview: null,
-            error:
-              "REWIND_PREVIEW_UNAVAILABLE: Protected restoration is unavailable. Keep your files and use conversation-only Undo or Fork chat from here.",
+            error: rewindPreviewRefusal(error),
           },
         },
         source,
@@ -11703,6 +11719,12 @@ export class Session {
               actor: source ?? this.rewindLocalActor,
               reviewToken: msg.reviewToken,
               authorize,
+              authorizeProviderRestore: msg.providerRestore
+                ? async (files: string[] | null) => {
+                    await this.authorizeProviderRewind(msg.agentId, files, authorize);
+                    progress.unknown = true;
+                  }
+                : undefined,
               write: async (file, cwd) => {
                 const authorizeWrite = reviewedRewindWriteAuthorization(cwd, file, authorize);
                 if (!(await authorizeWrite())) throw new Error("REWIND_ACCESS_DENIED");

@@ -4213,6 +4213,8 @@ export const AgentRewindRequestMessageSchema = z.object({
   messageId: z.string(),
   mode: AgentRewindModeSchema,
   reviewToken: z.string().max(128).optional(),
+  // The person chose the provider's own file rewind instead of a reviewed restore.
+  providerRestore: z.boolean().optional(),
   requestId: z.string(),
 });
 
@@ -7360,6 +7362,8 @@ export const ServerInfoStatusPayloadSchema = z
         // The host can list memory and text-only skills found in Claude Code, Codex and Cursor folders.
         agentSetupImport: z.boolean().optional(),
         safeRewindPreview: z.boolean().optional(),
+        // COMPAT(providerFileRewind): added in 0.2.5. The host accepts `providerRestore` on rewind.
+        providerFileRewind: z.boolean().optional(),
         semanticSearch: z.boolean().optional(),
         workspaceFileCheckpoints: z.boolean().optional(),
         agentReasoningSummary: z.boolean().optional(),

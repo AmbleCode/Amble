@@ -25,7 +25,8 @@ export interface PeerClaimGuardDeps {
  */
 export async function assertNoPeerClaimOnFileMutation(
   deps: PeerClaimGuardDeps,
-  request: { cwd: string; path: string },
+  // Without a path the changed files are unknown, so any claim on the branch blocks.
+  request: { cwd: string; path?: string },
 ): Promise<void> {
   if (!isPeerCoordinationEnabled({ configEnabled: deps.configEnabled() })) return;
   if (deps.claims.list().length === 0) return;
@@ -41,7 +42,7 @@ export async function assertNoPeerClaimOnFileMutation(
   const conflict = findConflicts(deps.claims as PeerClaimTable, {
     repoKey,
     branch: identity.branch,
-    paths: [request.path],
+    ...(request.path === undefined ? {} : { paths: [request.path] }),
     ...(deps.serverId ? { excludeOwnerServerId: deps.serverId } : {}),
   })[0];
   if (conflict) throw new PeerClaimBlockedError(conflict);

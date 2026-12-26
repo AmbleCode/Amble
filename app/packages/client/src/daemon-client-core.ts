@@ -5785,10 +5785,13 @@ export class DaemonClientCore extends AmbleClientHost {
     messageId: string,
     mode: "conversation" | "files" | "both",
     reviewToken?: string,
+    // The person chose the provider's own file rewind over a reviewed restore.
+    providerRestore?: boolean,
   ): Promise<AgentRewindResponseMessage["payload"]> {
+    const features = this.getLastServerInfoMessage()?.features;
     if (
       mode !== "conversation" &&
-      this.getLastServerInfoMessage()?.features?.safeRewindPreview !== true
+      (providerRestore ? features?.providerFileRewind : features?.safeRewindPreview) !== true
     ) {
       throw new Error(
         "REWIND_PREVIEW_UNSUPPORTED: Nothing was restored. Update Amble on the connected computer to restore files, or restore the conversation only.",
@@ -5798,6 +5801,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const message = this.codec.parseInbound({
       type: "agent.rewind.request",
       reviewToken,
+      ...(providerRestore ? { providerRestore } : {}),
       requestId,
       agentId,
       messageId,
