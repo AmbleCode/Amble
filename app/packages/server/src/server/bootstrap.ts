@@ -4303,6 +4303,7 @@ async function assemblePaseoDaemon({
     workspaces: workspaceRegistry,
     projects: projectRegistry,
     access: remoteOwner.access,
+    coordinator: botsCoordinator,
     logger,
   });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({

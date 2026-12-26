@@ -1,4 +1,5 @@
 import type { Logger } from "pino";
+import type { CoordinatorHost } from "../../agent-session/bots/coordinator/index.js";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import type { AgentOwner } from "../../../server/agent/agent-owner.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
@@ -31,6 +32,8 @@ export function connectHostAgentMessageAuthority(host: {
   workspaces: Pick<WorkspaceRegistry, "get">;
   projects: Pick<ProjectRegistry, "get">;
   access: Pick<RemoteAccess, "requirePrincipal">;
+  /** A project Coordinator reads only its own project's agents. */
+  coordinator?: Pick<CoordinatorHost, "mayRead">;
   logger: Pick<Logger, "warn">;
 }): void {
   const { agentManager, access } = host;
@@ -53,6 +56,7 @@ export function connectHostAgentMessageAuthority(host: {
         return !!project && !project.archivedAt;
       },
       requirePrincipal,
+      mayRead: host.coordinator?.mayRead,
       // Re-pairing a device revokes its old grant and strands every agent created under it.
       // The authority has already shown that a live Owner is acting and that this agent's
       // stored owner is dead; re-check both here so the record only ever moves to a live

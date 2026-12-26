@@ -36,5 +36,15 @@ export function useQuickAccessDestinations(includePlugin: (pluginId: string) => 
       ),
     [includePlugin, navItems],
   );
-  return { actions, destinations, pluginItems, activity, sharedApps };
+  /** Both kinds together, for a surface that lists them in one column in the saved order. */
+  const ordered = useMemo(
+    () =>
+      navItems.filter(
+        (item) =>
+          destinations.some((entry) => entry.key === item.key) ||
+          pluginItems.some((entry) => entry.key === item.key),
+      ),
+    [destinations, navItems, pluginItems],
+  );
+  return { actions, destinations, pluginItems, ordered, activity, sharedApps };
 }

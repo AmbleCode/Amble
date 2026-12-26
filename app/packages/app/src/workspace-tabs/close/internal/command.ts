@@ -207,6 +207,19 @@ function isDraftModified(serverId: string, target: WorkspaceTabTarget | undefine
   return hasUnsavedDraft(useDraftStore.getState(), draftKey);
 }
 
+/**
+ * A chat closed here stays closed. Hiding publishes that to the host, which would otherwise keep
+ * listing the chat as open and bring its tab back. Opening the chat again shows it.
+ */
+function hideClosedChats(workspaceKey: string, agentIds: readonly string[]): void {
+  for (const agentId of agentIds) {
+    const stillOpen = getLayoutTabs(workspaceKey).some(
+      (tab) => tab.target.kind === "agent" && tab.target.agentId === agentId,
+    );
+    if (!stillOpen) useWorkspaceLayoutStore.getState().hideAgent(workspaceKey, agentId);
+  }
+}
+
 /** Removes tabs atomically from layout and releases client-side draft/browser resources. */
 function removeTabsBatch(
   workspaceKey: string,
@@ -246,6 +259,12 @@ function removeTabsBatch(
 
   if (layoutTargets.length > 0) {
     useWorkspaceLayoutStore.getState().closeTabs(workspaceKey, layoutTargets);
+    hideClosedChats(
+      workspaceKey,
+      targets.flatMap(({ tabId, target }) =>
+        closedIds.has(tabId) && target.kind === "agent" ? [target.agentId] : [],
+      ),
+    );
   }
 
   if (draftsToClear.length > 0) {

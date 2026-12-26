@@ -55,14 +55,24 @@ export function useHasSidebarDestinationRows(): boolean {
  * saved Settings > Sidebar order. Projects is the heading of the list below, so it has no row here.
  */
 export function SidebarDestinationRows({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
-  const { actions, destinations, pluginItems, activity, sharedApps } =
-    useQuickAccessDestinations(includeEveryPlugin);
+  const { actions, ordered, activity, sharedApps } = useQuickAccessDestinations(includeEveryPlugin);
   const rowsRef = useRef<View | null>(null);
   return (
     <View ref={rowsRef} collapsable={false} style={styles.rows} testID="sidebar-destination-rows">
-      {destinations
-        .filter((item) => item.id !== "library")
-        .map((item) => (
+      {ordered.map((item) => {
+        if (item.kind === "plugin") {
+          return (
+            <PluginSidebarItem
+              key={item.key}
+              group={item.group}
+              section="header"
+              fallbackAnchorRef={rowsRef}
+              onBeforeNavigate={onBeforeNavigate}
+            />
+          );
+        }
+        if (item.id === "library") return null;
+        return (
           <DestinationRow
             key={item.key}
             action={actions[item.id]}
@@ -70,16 +80,8 @@ export function SidebarDestinationRows({ onBeforeNavigate }: { onBeforeNavigate:
             trailingCount={item.id === "shared-apps" ? sharedApps.count : undefined}
             onBeforeNavigate={onBeforeNavigate}
           />
-        ))}
-      {pluginItems.map((item) => (
-        <PluginSidebarItem
-          key={item.key}
-          group={item.group}
-          section="header"
-          fallbackAnchorRef={rowsRef}
-          onBeforeNavigate={onBeforeNavigate}
-        />
-      ))}
+        );
+      })}
     </View>
   );
 }
