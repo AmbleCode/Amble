@@ -169,6 +169,7 @@ import {
   connectComputerUsePrompts,
   createComputerUseComposition,
   createComputerUseRoutes,
+  refuseOwnerWritesWhileAmbleControlled,
   createBotComputerAccess,
   listBotComputerChoices,
   TalkService,
@@ -2096,6 +2097,11 @@ async function assemblePaseoDaemon({
       saveDesktopEnabled: (enabled) => daemonConfigStore.saveLockedDesktop(enabled),
       onChanged: () => wholeDesktop?.reconcileNativeAccess(),
     }),
+  );
+  // Before the other local-owner routes: an agent driving Amble may not click its way into them.
+  app.use(
+    ["/api/web-access", "/api/browser-access", "/api/browser-press-guard", "/api/remote-access"],
+    refuseOwnerWritesWhileAmbleControlled(computerUse),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
@@ -4437,6 +4443,8 @@ async function assemblePaseoDaemon({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
     controlEnabled: () => daemonConfigStore.getAgentDesktopControl(),
+    inputBlocked: () => computerUse.hasPendingApproval(),
+    noteInput: () => computerUse.noteDesktopInput(),
     logger,
   });
   const syncStreamGrants = () => {

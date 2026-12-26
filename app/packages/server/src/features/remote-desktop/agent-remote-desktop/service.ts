@@ -172,6 +172,13 @@ export interface AgentRemoteDesktopDependencies {
   /** False when this computer's engine cannot apply agent input. */
   controlAvailable(): boolean;
   sendInput(screenId: string, events: StreamInputEvent[]): Promise<NativeAgentInputResult>;
+  /**
+   * True while the person has an approval to answer on this computer. A click through the desktop
+   * could answer it, so no input is sent until they have.
+   */
+  inputBlocked?(): boolean;
+  /** Called around every input sent, so Amble can refuse what that input might click. */
+  noteInput?(): void;
   audit(entry: AgentRemoteDesktopAudit): void;
   /** Called when the set of pending or active sessions changes, so clients can show the banner. */
   changed?(): void;
@@ -540,7 +547,10 @@ export class AgentRemoteDesktopService {
       const code = built.reason === "invalid" ? "ARD_INPUT_INVALID" : "ARD_SCREENSHOT_FIRST";
       return outcome(fail(code), built.reason);
     }
+    if (this.deps.inputBlocked?.())
+      return outcome(fail("ARD_APPROVAL_PENDING"), "refused-host-approval");
     session.inputBusy = true;
+    this.deps.noteInput?.();
     let result: NativeAgentInputResult;
     try {
       result = await this.withDeadline(
@@ -551,6 +561,7 @@ export class AgentRemoteDesktopService {
       result = { status: "unavailable", reason: "failed" };
     } finally {
       session.inputBusy = false;
+      this.deps.noteInput?.();
     }
     if (result.status === "applied") return outcome({ ok: true }, "applied");
     if (result.reason === "busy") return outcome(fail("ARD_BUSY"), "refused-busy");

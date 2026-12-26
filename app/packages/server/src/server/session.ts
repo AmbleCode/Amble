@@ -783,6 +783,8 @@ import {
 import {
   ComputerControlSession,
   type DesktopPreviewSource,
+  AMBLE_UI_LOCKED,
+  ambleUiLockWindow,
 } from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
 import {
@@ -2278,6 +2280,7 @@ export class Session {
   private readonly peerSession: PeerSession;
   private readonly connectedCliSession: ConnectedCliSession;
   private readonly backgroundProcessSession: BackgroundProcessSession;
+  private readonly computerUse: SessionOptions["computerUse"];
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
@@ -2656,6 +2659,7 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
+    this.computerUse = options.computerUse;
     this.computerControlSession = new ComputerControlSession({
       service: options.computerUse,
       canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
@@ -5057,11 +5061,36 @@ export class Session {
   }
 
   /**
+   * While an agent is sending input to this computer, its click cannot be told from the person's,
+   * so requests that answer an approval or widen permissions are refused for a short time.
+   */
+  private refuseWhileAmbleControlled(msg: SessionInboundMessage, source?: object): boolean {
+    const windowMs = ambleUiLockWindow(msg);
+    if (windowMs === 0 || !this.computerUse?.isAmbleUnderControl(windowMs)) return false;
+    const requestId = sessionRequestId(msg);
+    if (requestId)
+      this.emitForSource(
+        {
+          type: "rpc_error",
+          payload: {
+            requestId,
+            requestType: msg.type,
+            code: AMBLE_UI_LOCKED,
+            error: AMBLE_UI_LOCKED,
+          },
+        },
+        source,
+      );
+    return true;
+  }
+
+  /**
    * On an Amble Cloud computer, new work holds a quiesce-drain slot while it runs and is refused
    * once a stop is draining. The refusal is sent from inside the delivery context, otherwise the
    * delivery layer drops it and the client waits forever.
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
+    if (this.refuseWhileAmbleControlled(msg, source)) return;
     if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
     if (disabledFeatureForRequest(msg.type)) {
       const requestId = sessionRequestId(msg);

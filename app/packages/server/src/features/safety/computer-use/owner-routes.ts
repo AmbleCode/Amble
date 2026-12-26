@@ -1,4 +1,4 @@
-import { Router, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
 import { discoverInstalledApps } from "./app-discovery.js";
@@ -7,12 +7,13 @@ import {
   MAX_ALLOWED_APPS,
   MAX_APP_NAME_LENGTH,
   normalizeComputerUseSettings,
-  widensAmbleControl,
+  widensComputerUse,
   type ComputerUseSettings,
 } from "./settings.js";
 import type { ComputerUseService } from "./service.js";
 import type { BotComputerAccess, BotComputerChoice } from "./bot-access.js";
 import type { TalkMode, TalkService } from "./talk.js";
+import { AMBLE_ANSWER_SETTLE_MS } from "./ui-lock.js";
 
 const SetComputerUseSchema = z
   .object({
@@ -174,6 +175,10 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
+    if (parsed.data.approve && dependencies.service.isAmbleUnderControl(AMBLE_ANSWER_SETTLE_MS)) {
+      res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
+      return;
+    }
     const talk = dependencies.talk;
     void (async () => {
       try {
@@ -232,14 +237,25 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
         : current.ambleControl,
     });
     const before = normalizeComputerUseSettings(current);
-    if (
-      widensAmbleControl(before, settings, (name) => dependencies.service.isAmbleAppName(name)) &&
-      refuseWhileAmbleControlled(res)
-    ) {
-      return;
-    }
+    if (widensComputerUse(before, settings) && refuseWhileAmbleControlled(res)) return;
     dependencies.saveSettings(settings);
     res.json(dependencies.service.status());
   });
   return router;
+}
+
+/**
+ * For the other host-local owner routes (pairing, web and browser access, locked host): while an
+ * agent is driving Amble, anything but a read is refused, so it cannot click its way to them.
+ */
+export function refuseOwnerWritesWhileAmbleControlled(
+  service: Pick<ComputerUseService, "isAmbleUnderControl">,
+) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (req.method !== "GET" && req.method !== "HEAD" && service.isAmbleUnderControl()) {
+      res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
+      return;
+    }
+    next();
+  };
 }
