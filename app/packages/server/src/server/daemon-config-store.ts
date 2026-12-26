@@ -443,8 +443,8 @@ export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonCo
     : config;
   if (!reported.agentProfiles) return reported;
   return {
-    ...config,
-    agentProfiles: config.agentProfiles.map(withLegacyProfileFeatureValues),
+    ...reported,
+    agentProfiles: reported.agentProfiles.map(withLegacyProfileFeatureValues),
   };
 }
 
