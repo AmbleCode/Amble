@@ -64,8 +64,8 @@ const PHONE = { width: 390, height: 844 };
 const WIDE_SETTINGS_ROWS = FRESH_INSTALL_ROWS.filter((key) => key !== "new-workspace");
 
 /**
- * Header rows are drawn by the phone sidebar; a wide window keeps those destinations in the Quick
- * Access Bar and account menu. Settings are changed wide, and the rows are read on a phone.
+ * The fixed and More-sheet rows are the phone sidebar's. Settings are changed wide, and the rows are
+ * read on a phone.
  */
 async function expectPhoneRows(
   page: Page,
@@ -80,7 +80,7 @@ async function expectPhoneRows(
   await page.setViewportSize(wide);
   // The phone drawer stays up until the app re-lays out, so wait for the wide window before the
   // next step looks for a destination.
-  await expect(page.getByTestId("quick-access-bar")).toBeVisible();
+  await expect(page.getByTestId("sidebar-destination-rows")).toBeVisible();
 }
 
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
@@ -268,6 +268,8 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
     test.setTimeout(120_000);
     // The Usage item shows only with summary data.
     await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
+    // The icon row is the Quick Access Bar's, which gives way to the labelled rows from 1100pt.
+    await page.setViewportSize({ width: 1000, height: 900 });
     // Keys for the fixed footer icon buttons are ignored.
     await seedSidebarFooterPreferences(page, [
       { key: "usage", visible: true },

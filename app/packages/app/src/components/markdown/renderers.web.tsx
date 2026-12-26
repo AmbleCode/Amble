@@ -97,6 +97,10 @@ function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
   return rawHref;
 }
 
+function isInternalLink(rawHref: string | undefined): boolean {
+  return rawHref !== undefined && classifyLink(rawHref).kind === "internal";
+}
+
 function matchesLinkDestination(
   text: string | null,
   rawDestination: string | undefined,
@@ -223,7 +227,7 @@ function InteractiveWebLink({ link, anchorProps, plainText, children }: LinkRend
   const onAuxClick = useStableEvent((event: MouseEvent<HTMLAnchorElement>) => {
     event.stopPropagation();
     // A middle-click on a web address is the browser's own to handle. The desktop app allows
-    // no new window, so there it opens the way a click does. Every other link stays put.
+    // no new window, so there it opens the way a click does. File and other-app links stay put.
     if (event.button === 1 && isHttpUrl(forgeUrl ?? anchorProps.href ?? "")) {
       if (getIsElectron()) {
         event.preventDefault();
@@ -231,6 +235,8 @@ function InteractiveWebLink({ link, anchorProps, plainText, children }: LinkRend
       }
       return;
     }
+    // In a browser an in-app link's address is its own route, so a new tab shows that page.
+    if (event.button === 1 && !getIsElectron() && isInternalLink(anchorProps.href)) return;
     event.preventDefault();
   });
   // Selection copy pastes a link the app recognized as the text the reply showed.

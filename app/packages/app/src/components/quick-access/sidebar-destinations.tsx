@@ -5,7 +5,6 @@ import { StyleSheet } from "react-native-unistyles";
 import { SidebarHeaderRow, SidebarRailContext } from "@/components/sidebar/sidebar-header-row";
 import type { SidebarNavAction } from "@/components/sidebar/use-sidebar-nav-actions";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
-import { UsageSidebarRoot } from "@/usage/sidebar-item";
 import { useUsageInSidebar } from "@/usage/in-sidebar";
 import { QuickAccessAccountMenu } from "./account-menu";
 import { QuickAccessComputers } from "./computers-button";
@@ -102,11 +101,8 @@ export function SidebarAccountFooter({ onBeforeNavigate }: { onBeforeNavigate: (
       >
         <QuickAccessAccountMenu onBeforeNavigate={onBeforeNavigate} showName />
         <QuickAccessComputers onBeforeNavigate={onBeforeNavigate} />
-        {usageHasRow ? null : (
-          <UsageSidebarRoot>
-            <UsageButton />
-          </UsageSidebarRoot>
-        )}
+        {/* Opens the footer's Usage modal, which stays open when its switch removes this icon. */}
+        {usageHasRow ? null : <UsageButton />}
       </View>
     </SidebarRailContext.Provider>
   );

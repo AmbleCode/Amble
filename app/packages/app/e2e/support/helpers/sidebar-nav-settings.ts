@@ -112,7 +112,10 @@ export async function hideSidebarComputerStats(page: Page): Promise<void> {
 export async function openSidebarNavSettings(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "sidebar");
-  await expect(page.getByTestId("sidebar-nav-section-footer")).toBeVisible({ timeout: 30_000 });
+  // A phone has no footer, so its Settings lists the header card only.
+  const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+  const card = compact ? "sidebar-nav-section-header" : "sidebar-nav-section-footer";
+  await expect(page.getByTestId(card)).toBeVisible({ timeout: 30_000 });
 }
 
 export async function leaveSettings(page: Page): Promise<void> {
