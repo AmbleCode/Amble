@@ -25,6 +25,7 @@ import type { Dot, DotChat, DotsData, BotsComputerBinding } from "../model";
 import { styles } from "../styles";
 import { botsComputerSettingsKeys as S } from "./computer-pane-keys";
 import { botsComputerClient, botsDeviceBrowsers } from "./adapters";
+import { supportsBotsLiveBrowser } from "../host-capabilities";
 import { autoComputerBinding } from "./auto-select";
 import { effectiveComputerBinding, resolveDotComputerServerId } from "./resolve-computer";
 import {
@@ -82,6 +83,18 @@ function savedSourceMissing(
     (choice) =>
       choice.available && JSON.stringify(choice.source) === JSON.stringify(binding.source),
   );
+}
+/**
+ * A saved tab this device does not list. With a live view it is on another device (or closed there),
+ * so the Bot's screen is offered; otherwise the browser is missing.
+ */
+function savedBrowser(catalog: Catalog | null | undefined, binding: BotsComputerBinding | null) {
+  const unlisted = savedSourceMissing(catalog, binding);
+  const elsewhere =
+    unlisted &&
+    binding?.source?.kind === "device-browser" &&
+    supportsBotsLiveBrowser(binding.serverId);
+  return { elsewhere, missing: unlisted && !elsewhere };
 }
 /** What to tell the person: a catalog key and the diagnostic code it shows, if any. */
 interface NoticeText {
@@ -226,6 +239,7 @@ function useComputerSettings({
         },
         save: () => state.current.save(),
         browsers: botsDeviceBrowsers,
+        liveView: supportsBotsLiveBrowser,
         openSource: (_value, source) => {
           state.current.onClose();
           if (source.kind !== "device-browser") return;
@@ -474,6 +488,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     props.autoSelect,
   ]);
   const hostBrowser = binding?.source?.kind === "host-browser";
+  const saved = savedBrowser(catalog, binding);
   const interaction = useMemo(
     () => ({
       offline: pending || !online,
@@ -487,17 +502,20 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     if (selectedWorkspace)
       workspaceLabel = `${selectedWorkspace.projectName} · ${selectedWorkspace.name}`;
     else if (binding?.workspaceId) workspaceLabel = t(S.savedWorkspace);
+    let unlistedSource = binding?.source ? t(S.savedSource) : t(S.noSource);
+    if (saved.elsewhere) unlistedSource = t(S.browserElsewhere);
     return {
       host: { label: hostLabel },
+      openLabel: t(saved.elsewhere ? S.openBotScreen : S.openBrowser),
       workspace: { label: workspaceLabel },
       source: {
         label:
           catalog?.sources.find(
             (choice) => JSON.stringify(choice.source) === JSON.stringify(binding?.source),
-          )?.label ?? (binding?.source ? t(S.savedSource) : t(S.noSource)),
+          )?.label ?? unlistedSource,
       },
     };
-  }, [t, binding, host, selectedWorkspace, catalog]);
+  }, [t, binding, host, selectedWorkspace, catalog, saved.elsewhere]);
   return (
     <View style={styles.section} testID="bot-computer-panel">
       {!dot ? (
@@ -539,7 +557,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
                   {t(note)}
                 </Text>
               ))}
-              {savedSourceMissing(catalog, binding) && (
+              {saved.missing && (
                 <Text accessibilityRole="alert" style={styles.muted}>
                   {t(S.sourceMissing)}
                 </Text>
@@ -553,6 +571,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
                 handlers={handlers}
                 terminalHandlers={terminalHandlers}
                 sourceName={displays.source.label}
+                openLabel={displays.openLabel}
                 openDisabled={interaction.openDisabled}
               />
               {props.automation}
@@ -574,12 +593,14 @@ function ComputerTools({
   handlers,
   terminalHandlers,
   sourceName,
+  openLabel,
   openDisabled,
 }: {
   model: ReturnType<typeof useComputerSettings>;
   handlers: { refresh(): void; openSource(): void; openFiles(): void; listTerminals(): void };
   terminalHandlers: ReadonlyMap<string, () => void>;
   sourceName: string;
+  openLabel: string;
   openDisabled: boolean;
 }) {
   const { t, binding, pending, online, selectedWorkspace, terminals, feedback } = model;
@@ -592,7 +613,7 @@ function ComputerTools({
     <>
       <SettingsCard>
         <SettingsDetailRow
-          label={t(S.openBrowser)}
+          label={openLabel}
           hint={t(S.browser, { name: sourceName })}
           disabled={openDisabled}
           onPress={handlers.openSource}

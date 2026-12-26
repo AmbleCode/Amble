@@ -62,6 +62,11 @@ const botsComputerPaneBase = {
       settings: "Open Bot computer settings",
       allow: "Allow browser access",
     },
+    allowError: {
+      tabClosed:
+        "The Bot’s browser tab is closed. Ask the Bot to open the page again, then allow access.",
+      failed: "Browser access was not changed. {{code}}",
+    },
     activity: {
       title: "Activity",
       empty: "Nothing yet. Commands the Bot runs and files it reads appear here.",
@@ -168,6 +173,11 @@ const botsComputerPaneBase = {
       retry: "Reintentar",
       settings: "Abrir los ajustes del ordenador del Bot",
       allow: "Permitir acceso al navegador",
+    },
+    allowError: {
+      tabClosed:
+        "La pestaña del navegador del Bot está cerrada. Pide al Bot que vuelva a abrir la página y luego permite el acceso.",
+      failed: "No se cambió el acceso al navegador. {{code}}",
     },
     activity: {
       title: "Actividad",
@@ -278,6 +288,11 @@ const botsComputerPaneBase = {
       settings: "Ouvrir les réglages de l’ordinateur du Bot",
       allow: "Autoriser l’accès au navigateur",
     },
+    allowError: {
+      tabClosed:
+        "L’onglet du navigateur du Bot est fermé. Demandez au Bot de rouvrir la page, puis autorisez l’accès.",
+      failed: "L’accès au navigateur n’a pas changé. {{code}}",
+    },
     activity: {
       title: "Activité",
       empty:
@@ -385,6 +400,10 @@ const botsComputerPaneBase = {
       settings: "فتح إعدادات كمبيوتر Bot",
       allow: "السماح بالوصول إلى المتصفح",
     },
+    allowError: {
+      tabClosed: "علامة تبويب متصفح Bot مغلقة. اطلب من Bot فتح الصفحة مجددًا ثم اسمح بالوصول.",
+      failed: "لم يتغير الوصول إلى المتصفح. {{code}}",
+    },
     activity: {
       title: "النشاط",
       empty: "لا شيء بعد. تظهر هنا الأوامر التي ينفذها Bot والملفات التي يقرؤها.",
@@ -487,6 +506,11 @@ const botsComputerPaneBase = {
       retry: "もう一度試す",
       settings: "Bot のコンピューター設定を開く",
       allow: "ブラウザーへのアクセスを許可",
+    },
+    allowError: {
+      tabClosed:
+        "Bot のブラウザータブは閉じています。Bot にページを開き直してもらってから許可してください。",
+      failed: "ブラウザーのアクセス権は変更されていません。{{code}}",
     },
     activity: {
       title: "アクティビティ",
@@ -593,6 +617,10 @@ const botsComputerPaneBase = {
       settings: "Bot의 컴퓨터 설정 열기",
       allow: "브라우저 접근 허용",
     },
+    allowError: {
+      tabClosed: "Bot의 브라우저 탭이 닫혔습니다. Bot에게 페이지를 다시 열게 한 뒤 허용하세요.",
+      failed: "브라우저 액세스가 변경되지 않았습니다. {{code}}",
+    },
     activity: {
       title: "활동",
       empty: "아직 없습니다. Bot이 실행한 명령과 읽은 파일이 여기에 표시됩니다.",
@@ -697,6 +725,11 @@ const botsComputerPaneBase = {
       retry: "Tentar novamente",
       settings: "Abrir as configurações do computador do Bot",
       allow: "Permitir acesso ao navegador",
+    },
+    allowError: {
+      tabClosed:
+        "A aba do navegador do Bot está fechada. Peça ao Bot para reabrir a página e depois permita o acesso.",
+      failed: "O acesso ao navegador não mudou. {{code}}",
     },
     activity: {
       title: "Atividade",
@@ -805,6 +838,11 @@ const botsComputerPaneBase = {
       settings: "Открыть настройки компьютера Bot",
       allow: "Разрешить доступ к браузеру",
     },
+    allowError: {
+      tabClosed:
+        "Вкладка браузера Бота закрыта. Попросите Бота снова открыть страницу, затем разрешите доступ.",
+      failed: "Доступ к браузеру не изменён. {{code}}",
+    },
     activity: {
       title: "Действия",
       empty:
@@ -908,6 +946,10 @@ const botsComputerPaneBase = {
       settings: "打开 Bot 的电脑设置",
       allow: "允许访问浏览器",
     },
+    allowError: {
+      tabClosed: "Bot 的浏览器标签页已关闭。请让 Bot 重新打开页面，然后允许访问。",
+      failed: "浏览器访问权限未更改。{{code}}",
+    },
     activity: {
       title: "活动",
       empty: "暂无内容。Bot 运行的命令和读取的文件会显示在这里。",
@@ -1009,6 +1051,11 @@ const botsComputerPaneBase = {
       retry: "Повторити",
       settings: "Відкрити налаштування комп’ютера Bot",
       allow: "Дозволити доступ до браузера",
+    },
+    allowError: {
+      tabClosed:
+        "Вкладку браузера Бота закрито. Попросіть Бота знову відкрити сторінку, а потім дозвольте доступ.",
+      failed: "Доступ до браузера не змінено. {{code}}",
     },
     activity: {
       title: "Дії",
