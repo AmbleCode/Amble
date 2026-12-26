@@ -11,7 +11,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "Runs a research model and a search service you have set up",
     researchMoreTitle: "Add topic queries or source links",
     placeMemories: "Memories & research",
-    placeLearning: "Skills & learning",
+    placeLearning: "Skills",
     computerSaved: "Saved computer",
     researchSourcesNote:
       "Sources are reported by the agent. Treat them as reference data, not independently verified proof.",
@@ -153,13 +153,12 @@ export const botsKnowledgeResources = {
       "Approving saves this exact text as a memory on this computer. Rejecting saves nothing.",
     approveSkillConsequence:
       "Approving only accepts this draft. Applying it opens the skill reviewer. Rejecting saves nothing.",
-    skillsHeading: "Skills",
     skillsHint:
       "What {{bot}} uses in its conversations. Skills your AI provider loads on its own are not listed.",
     skillsRefresh: "Refresh skills",
     skillsReading: "Loading skills…",
     skillsNone: "No skills yet",
-    skillsNoneHint: "Turn on an installed skill in {{bot}}'s Apps, or approve a skill it proposes.",
+    skillsNoneHint: "Add an installed skill with +, or approve one {{bot}} proposes.",
     skillsNotStarted: "{{bot}} has no conversation yet. Start one, then choose its skills.",
     skillsNoAccess: "No skills in use",
     skillsNoAccessHint:
@@ -181,13 +180,33 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "There is no Space on this computer yet. Create one under Spaces, then refresh.",
     accessUnnamedSpace: "Unnamed Space",
-    accessGive: "Give access to {{space}}",
     accessGiveChat: "Give this conversation access",
     accessConfirmTitle: "Give {{bot}} access?",
     accessConfirmMessage:
       "{{bot}}'s conversations on this computer will be able to read and write pages in {{space}}. You can take this back in the Bot's settings.",
     accessConfirm: "Give access",
     accessFailed: "Access could not be given. Check that the computer is online, then try again.",
+    skillAdd: "Add skill",
+    skillAddNone: "No other installed skills to add.",
+    skillAddTitle: "Add {{skill}}?",
+    skillAddMessage: "{{bot}} will use this skill in its conversations.",
+    skillActionFailed: "The change was not confirmed. ({{code}})",
+    skillEdit: "Edit trigger words",
+    skillUse: "Publish or apply",
+    skillDetails: "Details",
+    skillAccept: "Use the new text",
+    skillRemove: "Remove",
+    skillRemoveTitle: "Remove {{skill}}?",
+    skillRemoveMessage: "{{bot}} stops using it. The installed skill stays on your computer.",
+    skillWithdrawMessage: "{{bot}} stops using this published skill. The approved draft is kept.",
+    skillPending: "Waiting for your approval.",
+    skillTriggersHint:
+      "Offered when a chat's first message holds one of these words. Leave empty to offer it every time.",
+    skillTriggersLabel: "Trigger words, separated by commas",
+    skillSave: "Save",
+    skillSettings: "Access and learning",
+    accessSpace: "Space",
+    accessChoose: "Choose a Space",
   },
   ar: {
     accessOffTitle: "الوصول متوقف",
@@ -196,7 +215,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "يشغّل نموذج بحث وخدمة بحث قمت بإعدادهما",
     researchMoreTitle: "أضف استعلامات المواضيع أو روابط المصادر",
     placeMemories: "الذكريات والأبحاث",
-    placeLearning: "المهارات والتعلّم",
+    placeLearning: "المهارات",
     computerSaved: "كمبيوتر محفوظ",
     researchSourcesNote:
       "المصادر يبلّغ عنها الوكيل. تعامل معها كبيانات مرجعية، لا كدليل تم التحقق منه بشكل مستقل.",
@@ -328,13 +347,12 @@ export const botsKnowledgeResources = {
       "تؤدي الموافقة إلى حفظ هذا النص بالضبط كذاكرة على هذا الكمبيوتر. الرفض لا يحفظ شيئًا.",
     approveSkillConsequence:
       "الموافقة تقبل هذه المسودة فقط. يفتح تطبيقها مراجِع المهارات. الرفض لا يحفظ شيئًا.",
-    skillsHeading: "المهارات",
     skillsHint:
       "ما يستخدمه {{bot}} في محادثاته. المهارات التي يحمّلها مزوّد الذكاء الاصطناعي من تلقاء نفسه غير مدرجة.",
     skillsRefresh: "تحديث المهارات",
     skillsReading: "جارٍ تحميل المهارات…",
     skillsNone: "لا توجد مهارات بعد",
-    skillsNoneHint: "شغّل مهارة مثبّتة من تطبيقات {{bot}}، أو وافق على مهارة يقترحها.",
+    skillsNoneHint: "أضف مهارة مثبّتة بزر +، أو وافق على مهارة يقترحها {{bot}}.",
     skillsNotStarted: "ليست لدى {{bot}} محادثة بعد. ابدأ واحدة ثم اختر مهاراته.",
     skillsNoAccess: "لا توجد مهارات قيد الاستخدام",
     skillsNoAccessHint:
@@ -354,13 +372,33 @@ export const botsKnowledgeResources = {
     accessChatHint: "امنحها الوصول لاستخدام مهارات {{bot}} وسجلاته هنا.",
     accessNoSpaceHere: "لا توجد مساحة على هذا الكمبيوتر بعد. أنشئ واحدة من المساحات ثم حدّث.",
     accessUnnamedSpace: "مساحة بلا اسم",
-    accessGive: "منح الوصول إلى {{space}}",
     accessGiveChat: "منح هذه المحادثة الوصول",
     accessConfirmTitle: "منح {{bot}} الوصول؟",
     accessConfirmMessage:
       "ستتمكن محادثات {{bot}} على هذا الكمبيوتر من قراءة الصفحات وكتابتها في {{space}}. يمكنك سحب ذلك من إعدادات الـ Bot.",
     accessConfirm: "منح الوصول",
     accessFailed: "تعذّر منح الوصول. تأكد من أن الكمبيوتر متصل ثم أعد المحاولة.",
+    skillAdd: "إضافة مهارة",
+    skillAddNone: "لا توجد مهارات مثبّتة أخرى لإضافتها.",
+    skillAddTitle: "إضافة {{skill}}؟",
+    skillAddMessage: "سيستخدم {{bot}} هذه المهارة في محادثاته.",
+    skillActionFailed: "لم يتأكد التغيير. ({{code}})",
+    skillEdit: "تعديل الكلمات المحفِّزة",
+    skillUse: "نشر أو تطبيق",
+    skillDetails: "التفاصيل",
+    skillAccept: "استخدام النص الجديد",
+    skillRemove: "إزالة",
+    skillRemoveTitle: "إزالة {{skill}}؟",
+    skillRemoveMessage: "سيتوقف {{bot}} عن استخدامها. تبقى المهارة المثبّتة على حاسوبك.",
+    skillWithdrawMessage: "سيتوقف {{bot}} عن استخدام هذه المهارة المنشورة. تُحفظ المسودة المعتمدة.",
+    skillPending: "بانتظار موافقتك.",
+    skillTriggersHint:
+      "تُعرض عندما تحتوي أول رسالة في المحادثة على إحدى هذه الكلمات. اتركها فارغة لعرضها دائمًا.",
+    skillTriggersLabel: "الكلمات المحفِّزة، مفصولة بفواصل",
+    skillSave: "حفظ",
+    skillSettings: "الوصول والتعلّم",
+    accessSpace: "المساحة",
+    accessChoose: "اختر مساحة",
   },
   es: {
     accessOffTitle: "El acceso está desactivado",
@@ -370,7 +408,7 @@ export const botsKnowledgeResources = {
       "Usa un modelo de investigación y un servicio de búsqueda que hayas configurado",
     researchMoreTitle: "Añadir consultas de temas o enlaces a fuentes",
     placeMemories: "Recuerdos e investigación",
-    placeLearning: "Habilidades y aprendizaje",
+    placeLearning: "Habilidades",
     computerSaved: "Ordenador guardado",
     researchSourcesNote:
       "Las fuentes las informa el agente. Trátalas como datos de referencia, no como prueba verificada de forma independiente.",
@@ -513,14 +551,12 @@ export const botsKnowledgeResources = {
       "Aprobar guarda este texto exacto como recuerdo en este equipo. Rechazar no guarda nada.",
     approveSkillConsequence:
       "Aprobar solo acepta este borrador. Aplicarlo abre el revisor de habilidades. Rechazar no guarda nada.",
-    skillsHeading: "Habilidades",
     skillsHint:
       "Lo que {{bot}} usa en sus conversaciones. No se muestran las habilidades que tu proveedor de IA carga por su cuenta.",
     skillsRefresh: "Actualizar habilidades",
     skillsReading: "Cargando habilidades…",
     skillsNone: "Todavía no hay habilidades",
-    skillsNoneHint:
-      "Activa una habilidad instalada en las apps de {{bot}} o aprueba una que proponga.",
+    skillsNoneHint: "Añade una habilidad instalada con +, o aprueba una que proponga {{bot}}.",
     skillsNotStarted:
       "{{bot}} aún no tiene ninguna conversación. Inicia una y elige sus habilidades.",
     skillsNoAccess: "Ninguna habilidad en uso",
@@ -544,7 +580,6 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "Todavía no hay ningún espacio en este ordenador. Crea uno en Espacios y actualiza.",
     accessUnnamedSpace: "Espacio sin nombre",
-    accessGive: "Dar acceso a {{space}}",
     accessGiveChat: "Dar acceso a esta conversación",
     accessConfirmTitle: "¿Dar acceso a {{bot}}?",
     accessConfirmMessage:
@@ -552,6 +587,28 @@ export const botsKnowledgeResources = {
     accessConfirm: "Dar acceso",
     accessFailed:
       "No se pudo dar acceso. Comprueba que el ordenador esté en línea e inténtalo de nuevo.",
+    skillAdd: "Añadir habilidad",
+    skillAddNone: "No hay más habilidades instaladas para añadir.",
+    skillAddTitle: "¿Añadir {{skill}}?",
+    skillAddMessage: "{{bot}} usará esta habilidad en sus conversaciones.",
+    skillActionFailed: "No se confirmó el cambio. ({{code}})",
+    skillEdit: "Editar palabras clave",
+    skillUse: "Publicar o aplicar",
+    skillDetails: "Detalles",
+    skillAccept: "Usar el texto nuevo",
+    skillRemove: "Quitar",
+    skillRemoveTitle: "¿Quitar {{skill}}?",
+    skillRemoveMessage: "{{bot}} dejará de usarla. La habilidad instalada permanece en tu equipo.",
+    skillWithdrawMessage:
+      "{{bot}} dejará de usar esta habilidad publicada. El borrador aprobado se conserva.",
+    skillPending: "Esperando tu aprobación.",
+    skillTriggersHint:
+      "Se ofrece cuando el primer mensaje de un chat contiene una de estas palabras. Déjalo vacío para ofrecerla siempre.",
+    skillTriggersLabel: "Palabras clave, separadas por comas",
+    skillSave: "Guardar",
+    skillSettings: "Acceso y aprendizaje",
+    accessSpace: "Espacio",
+    accessChoose: "Elige un espacio",
   },
   fr: {
     accessOffTitle: "L’accès est désactivé",
@@ -561,7 +618,7 @@ export const botsKnowledgeResources = {
       "Utilise un modèle de recherche et un service de recherche que vous avez configurés",
     researchMoreTitle: "Ajouter des requêtes thématiques ou des liens sources",
     placeMemories: "Souvenirs et recherches",
-    placeLearning: "Compétences et apprentissage",
+    placeLearning: "Compétences",
     computerSaved: "Ordinateur enregistré",
     researchSourcesNote:
       "Les sources sont rapportées par l'agent. Considérez-les comme des données de référence, non comme une preuve vérifiée indépendamment.",
@@ -704,14 +761,13 @@ export const botsKnowledgeResources = {
       "Approuver enregistre ce texte exact comme souvenir sur cet ordinateur. Rejeter n'enregistre rien.",
     approveSkillConsequence:
       "Approuver accepte seulement ce brouillon. L'appliquer ouvre le relecteur de compétences. Rejeter n'enregistre rien.",
-    skillsHeading: "Compétences",
     skillsHint:
       "Ce que {{bot}} utilise dans ses conversations. Les compétences que votre fournisseur d’IA charge de lui-même ne sont pas listées.",
     skillsRefresh: "Actualiser les compétences",
     skillsReading: "Chargement des compétences…",
     skillsNone: "Aucune compétence pour le moment",
     skillsNoneHint:
-      "Activez une compétence installée dans les applications de {{bot}}, ou approuvez-en une qu’il propose.",
+      "Ajoutez une compétence installée avec +, ou approuvez-en une proposée par {{bot}}.",
     skillsNotStarted:
       "{{bot}} n’a pas encore de conversation. Commencez-en une, puis choisissez ses compétences.",
     skillsNoAccess: "Aucune compétence utilisée",
@@ -738,7 +794,6 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "Il n’y a pas encore d’espace sur cet ordinateur. Créez-en un dans Espaces, puis actualisez.",
     accessUnnamedSpace: "Espace sans nom",
-    accessGive: "Donner accès à {{space}}",
     accessGiveChat: "Donner accès à cette conversation",
     accessConfirmTitle: "Donner accès à {{bot}} ?",
     accessConfirmMessage:
@@ -746,6 +801,29 @@ export const botsKnowledgeResources = {
     accessConfirm: "Donner accès",
     accessFailed:
       "L’accès n’a pas pu être donné. Vérifiez que l’ordinateur est en ligne, puis réessayez.",
+    skillAdd: "Ajouter une compétence",
+    skillAddNone: "Aucune autre compétence installée à ajouter.",
+    skillAddTitle: "Ajouter {{skill}} ?",
+    skillAddMessage: "{{bot}} utilisera cette compétence dans ses conversations.",
+    skillActionFailed: "La modification n'a pas été confirmée. ({{code}})",
+    skillEdit: "Modifier les mots déclencheurs",
+    skillUse: "Publier ou appliquer",
+    skillDetails: "Détails",
+    skillAccept: "Utiliser le nouveau texte",
+    skillRemove: "Retirer",
+    skillRemoveTitle: "Retirer {{skill}} ?",
+    skillRemoveMessage:
+      "{{bot}} ne l'utilisera plus. La compétence installée reste sur votre ordinateur.",
+    skillWithdrawMessage:
+      "{{bot}} n'utilisera plus cette compétence publiée. Le brouillon approuvé est conservé.",
+    skillPending: "En attente de votre approbation.",
+    skillTriggersHint:
+      "Proposée quand le premier message d'une discussion contient l'un de ces mots. Laissez vide pour la proposer à chaque fois.",
+    skillTriggersLabel: "Mots déclencheurs, séparés par des virgules",
+    skillSave: "Enregistrer",
+    skillSettings: "Accès et apprentissage",
+    accessSpace: "Espace",
+    accessChoose: "Choisir un espace",
   },
   ja: {
     accessOffTitle: "アクセスはオフです",
@@ -754,7 +832,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "設定済みの調査モデルと検索サービスを使います",
     researchMoreTitle: "トピックの検索語や情報源のリンクを追加",
     placeMemories: "記憶と調査",
-    placeLearning: "スキルと学習",
+    placeLearning: "スキル",
     computerSaved: "保存済みのコンピューター",
     researchSourcesNote:
       "ソースはエージェントが報告したものです。独立して検証された証拠ではなく、参考データとして扱ってください。",
@@ -894,14 +972,13 @@ export const botsKnowledgeResources = {
       "承認すると、このテキストそのままがこのコンピューターにメモリーとして保存されます。却下しても何も保存されません。",
     approveSkillConsequence:
       "承認はこの下書きを受け入れるだけです。適用するとスキルのレビューが開きます。却下しても何も保存されません。",
-    skillsHeading: "スキル",
     skillsHint:
       "{{bot}} が会話で使うものです。AI プロバイダーが独自に読み込むスキルは表示されません。",
     skillsRefresh: "スキルを更新",
     skillsReading: "スキルを読み込み中…",
     skillsNone: "スキルはまだありません",
     skillsNoneHint:
-      "{{bot}} のアプリでインストール済みのスキルをオンにするか、提案されたスキルを承認してください。",
+      "+ でインストール済みスキルを追加するか、{{bot}} が提案したスキルを承認してください。",
     skillsNotStarted: "{{bot}} にはまだ会話がありません。会話を始めてからスキルを選んでください。",
     skillsNoAccess: "使用中のスキルはありません",
     skillsNoAccessHint:
@@ -924,7 +1001,6 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "このコンピューターにはまだスペースがありません。「スペース」で作成してから更新してください。",
     accessUnnamedSpace: "名前のないスペース",
-    accessGive: "{{space}} へのアクセスを許可",
     accessGiveChat: "この会話にアクセスを許可",
     accessConfirmTitle: "{{bot}} にアクセスを許可しますか？",
     accessConfirmMessage:
@@ -932,6 +1008,29 @@ export const botsKnowledgeResources = {
     accessConfirm: "アクセスを許可",
     accessFailed:
       "アクセスを許可できませんでした。コンピューターがオンラインであることを確認して、もう一度お試しください。",
+    skillAdd: "スキルを追加",
+    skillAddNone: "追加できるインストール済みスキルはほかにありません。",
+    skillAddTitle: "{{skill}} を追加しますか？",
+    skillAddMessage: "{{bot}} は会話でこのスキルを使います。",
+    skillActionFailed: "変更は確認できませんでした。({{code}})",
+    skillEdit: "トリガーワードを編集",
+    skillUse: "公開または適用",
+    skillDetails: "詳細",
+    skillAccept: "新しい本文を使う",
+    skillRemove: "削除",
+    skillRemoveTitle: "{{skill}} を削除しますか？",
+    skillRemoveMessage:
+      "{{bot}} はこのスキルを使わなくなります。インストール済みスキルはコンピューターに残ります。",
+    skillWithdrawMessage:
+      "{{bot}} はこの公開スキルを使わなくなります。承認した下書きは保持されます。",
+    skillPending: "承認待ちです。",
+    skillTriggersHint:
+      "チャットの最初のメッセージにこれらの語があると提示されます。空欄なら毎回提示します。",
+    skillTriggersLabel: "トリガーワード（カンマ区切り）",
+    skillSave: "保存",
+    skillSettings: "アクセスと学習",
+    accessSpace: "スペース",
+    accessChoose: "スペースを選択",
   },
   ko: {
     accessOffTitle: "액세스가 꺼져 있음",
@@ -940,7 +1039,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "설정해 둔 조사 모델과 검색 서비스를 사용합니다",
     researchMoreTitle: "주제 검색어 또는 출처 링크 추가",
     placeMemories: "기억 및 조사",
-    placeLearning: "스킬 및 학습",
+    placeLearning: "스킬",
     computerSaved: "저장된 컴퓨터",
     researchSourcesNote:
       "출처는 에이전트가 보고한 것입니다. 독립적으로 검증된 증거가 아니라 참고 자료로 다루세요.",
@@ -1081,13 +1180,12 @@ export const botsKnowledgeResources = {
       "승인하면 이 텍스트가 그대로 이 컴퓨터에 메모리로 저장됩니다. 거절하면 아무것도 저장되지 않습니다.",
     approveSkillConsequence:
       "승인은 이 초안을 수락하기만 합니다. 적용하면 스킬 검토가 열립니다. 거절하면 아무것도 저장되지 않습니다.",
-    skillsHeading: "스킬",
     skillsHint:
       "{{bot}}이(가) 대화에서 사용하는 항목입니다. AI 제공업체가 자체적으로 불러오는 스킬은 표시되지 않습니다.",
     skillsRefresh: "스킬 새로고침",
     skillsReading: "스킬을 불러오는 중…",
     skillsNone: "아직 스킬이 없습니다",
-    skillsNoneHint: "{{bot}}의 앱에서 설치된 스킬을 켜거나 제안된 스킬을 승인하세요.",
+    skillsNoneHint: "+ 버튼으로 설치된 스킬을 추가하거나 {{bot}} 봇이 제안한 스킬을 승인하세요.",
     skillsNotStarted: "{{bot}}에는 아직 대화가 없습니다. 대화를 시작한 다음 스킬을 선택하세요.",
     skillsNoAccess: "사용 중인 스킬이 없습니다",
     skillsNoAccessHint:
@@ -1109,13 +1207,33 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "이 컴퓨터에는 아직 스페이스가 없습니다. 스페이스에서 만든 다음 새로고침하세요.",
     accessUnnamedSpace: "이름 없는 스페이스",
-    accessGive: "{{space}} 접근 권한 주기",
     accessGiveChat: "이 대화에 접근 권한 주기",
     accessConfirmTitle: "{{bot}}에 접근 권한을 줄까요?",
     accessConfirmMessage:
       "이 컴퓨터의 {{bot}} 대화가 {{space}}의 페이지를 읽고 쓸 수 있게 됩니다. Bot 설정에서 취소할 수 있습니다.",
     accessConfirm: "접근 권한 주기",
     accessFailed: "접근 권한을 주지 못했습니다. 컴퓨터가 온라인인지 확인한 뒤 다시 시도하세요.",
+    skillAdd: "스킬 추가",
+    skillAddNone: "추가할 수 있는 다른 설치된 스킬이 없습니다.",
+    skillAddTitle: "{{skill}} 스킬을 추가할까요?",
+    skillAddMessage: "{{bot}} 봇이 대화에서 이 스킬을 사용합니다.",
+    skillActionFailed: "변경이 확인되지 않았습니다. ({{code}})",
+    skillEdit: "트리거 단어 편집",
+    skillUse: "게시 또는 적용",
+    skillDetails: "세부 정보",
+    skillAccept: "새 내용 사용",
+    skillRemove: "제거",
+    skillRemoveTitle: "{{skill}} 스킬을 제거할까요?",
+    skillRemoveMessage: "{{bot}} 봇이 더 이상 사용하지 않습니다. 설치된 스킬은 컴퓨터에 남습니다.",
+    skillWithdrawMessage:
+      "{{bot}} 봇이 이 게시된 스킬을 더 이상 사용하지 않습니다. 승인한 초안은 보관됩니다.",
+    skillPending: "승인을 기다리는 중입니다.",
+    skillTriggersHint: "채팅의 첫 메시지에 이 단어가 있으면 제안됩니다. 비워 두면 항상 제안합니다.",
+    skillTriggersLabel: "트리거 단어(쉼표로 구분)",
+    skillSave: "저장",
+    skillSettings: "접근 및 학습",
+    accessSpace: "스페이스",
+    accessChoose: "스페이스 선택",
   },
   "pt-BR": {
     accessOffTitle: "O acesso está desativado",
@@ -1124,7 +1242,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "Usa um modelo de pesquisa e um serviço de busca que você configurou",
     researchMoreTitle: "Adicionar consultas de tópicos ou links de fontes",
     placeMemories: "Memórias e pesquisa",
-    placeLearning: "Habilidades e aprendizado",
+    placeLearning: "Habilidades",
     computerSaved: "Computador salvo",
     researchSourcesNote:
       "As fontes são informadas pelo agente. Trate-as como dados de referência, não como prova verificada de forma independente.",
@@ -1267,14 +1385,12 @@ export const botsKnowledgeResources = {
       "Aprovar salva este texto exato como memória neste computador. Rejeitar não salva nada.",
     approveSkillConsequence:
       "Aprovar apenas aceita este rascunho. Aplicá-lo abre o revisor de habilidades. Rejeitar não salva nada.",
-    skillsHeading: "Habilidades",
     skillsHint:
       "O que {{bot}} usa nas conversas dele. Habilidades que seu provedor de IA carrega por conta própria não aparecem.",
     skillsRefresh: "Atualizar habilidades",
     skillsReading: "Carregando habilidades…",
     skillsNone: "Ainda não há habilidades",
-    skillsNoneHint:
-      "Ative uma habilidade instalada nos apps de {{bot}} ou aprove uma que ele propuser.",
+    skillsNoneHint: "Adicione uma habilidade instalada com +, ou aprove uma que {{bot}} propuser.",
     skillsNotStarted: "{{bot}} ainda não tem conversa. Comece uma e depois escolha as habilidades.",
     skillsNoAccess: "Nenhuma habilidade em uso",
     skillsNoAccessHint:
@@ -1295,7 +1411,6 @@ export const botsKnowledgeResources = {
     accessChatHint: "Dê acesso para usar aqui as habilidades e os registros de {{bot}}.",
     accessNoSpaceHere: "Ainda não há espaço neste computador. Crie um em Espaços e atualize.",
     accessUnnamedSpace: "Espaço sem nome",
-    accessGive: "Dar acesso a {{space}}",
     accessGiveChat: "Dar acesso a esta conversa",
     accessConfirmTitle: "Dar acesso a {{bot}}?",
     accessConfirmMessage:
@@ -1303,6 +1418,29 @@ export const botsKnowledgeResources = {
     accessConfirm: "Dar acesso",
     accessFailed:
       "Não foi possível dar acesso. Verifique se o computador está on-line e tente de novo.",
+    skillAdd: "Adicionar habilidade",
+    skillAddNone: "Não há outras habilidades instaladas para adicionar.",
+    skillAddTitle: "Adicionar {{skill}}?",
+    skillAddMessage: "{{bot}} usará esta habilidade nas conversas.",
+    skillActionFailed: "A alteração não foi confirmada. ({{code}})",
+    skillEdit: "Editar palavras-gatilho",
+    skillUse: "Publicar ou aplicar",
+    skillDetails: "Detalhes",
+    skillAccept: "Usar o texto novo",
+    skillRemove: "Remover",
+    skillRemoveTitle: "Remover {{skill}}?",
+    skillRemoveMessage:
+      "{{bot}} deixa de usá-la. A habilidade instalada continua no seu computador.",
+    skillWithdrawMessage:
+      "{{bot}} deixa de usar esta habilidade publicada. O rascunho aprovado é mantido.",
+    skillPending: "Aguardando sua aprovação.",
+    skillTriggersHint:
+      "Oferecida quando a primeira mensagem de um chat contém uma destas palavras. Deixe vazio para oferecer sempre.",
+    skillTriggersLabel: "Palavras-gatilho, separadas por vírgulas",
+    skillSave: "Salvar",
+    skillSettings: "Acesso e aprendizado",
+    accessSpace: "Espaço",
+    accessChoose: "Escolha um espaço",
   },
   ru: {
     accessOffTitle: "Доступ выключен",
@@ -1311,7 +1449,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "Использует настроенные вами модель для исследований и службу поиска",
     researchMoreTitle: "Добавить тематические запросы или ссылки на источники",
     placeMemories: "Воспоминания и исследования",
-    placeLearning: "Навыки и обучение",
+    placeLearning: "Навыки",
     computerSaved: "Сохранённый компьютер",
     researchSourcesNote:
       "Источники сообщает агент. Считайте их справочными данными, а не независимо проверенным доказательством.",
@@ -1453,14 +1591,12 @@ export const botsKnowledgeResources = {
       "Одобрение сохранит именно этот текст как воспоминание на этом компьютере. Отклонение ничего не сохраняет.",
     approveSkillConsequence:
       "Одобрение лишь принимает этот черновик. Применение открывает проверку навыка. Отклонение ничего не сохраняет.",
-    skillsHeading: "Навыки",
     skillsHint:
       "То, что {{bot}} использует в своих беседах. Навыки, которые ваш поставщик ИИ загружает сам, здесь не показаны.",
     skillsRefresh: "Обновить навыки",
     skillsReading: "Загрузка навыков…",
     skillsNone: "Навыков пока нет",
-    skillsNoneHint:
-      "Включите установленный навык в приложениях {{bot}} или одобрите предложенный им.",
+    skillsNoneHint: "Добавьте установленный навык кнопкой + или одобрите предложенный {{bot}}.",
     skillsNotStarted: "У {{bot}} пока нет бесед. Начните беседу, затем выберите навыки.",
     skillsNoAccess: "Навыки не используются",
     skillsNoAccessHint:
@@ -1485,13 +1621,35 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "На этом компьютере ещё нет пространства. Создайте его в разделе пространств и обновите.",
     accessUnnamedSpace: "Пространство без названия",
-    accessGive: "Дать доступ к {{space}}",
     accessGiveChat: "Дать доступ этой беседе",
     accessConfirmTitle: "Дать доступ {{bot}}?",
     accessConfirmMessage:
       "Беседы {{bot}} на этом компьютере смогут читать и изменять страницы в {{space}}. Это можно отменить в настройках Bot.",
     accessConfirm: "Дать доступ",
     accessFailed: "Не удалось дать доступ. Проверьте, что компьютер в сети, и повторите попытку.",
+    skillAdd: "Добавить навык",
+    skillAddNone: "Других установленных навыков для добавления нет.",
+    skillAddTitle: "Добавить {{skill}}?",
+    skillAddMessage: "{{bot}} будет использовать этот навык в своих беседах.",
+    skillActionFailed: "Изменение не подтверждено. ({{code}})",
+    skillEdit: "Изменить ключевые слова",
+    skillUse: "Опубликовать или применить",
+    skillDetails: "Подробности",
+    skillAccept: "Использовать новый текст",
+    skillRemove: "Убрать",
+    skillRemoveTitle: "Убрать {{skill}}?",
+    skillRemoveMessage:
+      "{{bot}} перестанет его использовать. Установленный навык останется на компьютере.",
+    skillWithdrawMessage:
+      "{{bot}} перестанет использовать этот опубликованный навык. Одобренный черновик сохранится.",
+    skillPending: "Ожидает вашего одобрения.",
+    skillTriggersHint:
+      "Предлагается, когда первое сообщение чата содержит одно из этих слов. Оставьте пустым, чтобы предлагать всегда.",
+    skillTriggersLabel: "Ключевые слова через запятую",
+    skillSave: "Сохранить",
+    skillSettings: "Доступ и обучение",
+    accessSpace: "Пространство",
+    accessChoose: "Выберите пространство",
   },
   uk: {
     accessOffTitle: "Доступ вимкнено",
@@ -1500,7 +1658,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "Використовує налаштовані вами модель для досліджень і службу пошуку",
     researchMoreTitle: "Додати тематичні запити або посилання на джерела",
     placeMemories: "Спогади та дослідження",
-    placeLearning: "Навички та навчання",
+    placeLearning: "Навички",
     computerSaved: "Збережений комп’ютер",
     researchSourcesNote:
       "Джерела повідомляє агент. Сприймайте їх як довідкові дані, а не як незалежно перевірений доказ.",
@@ -1643,14 +1801,12 @@ export const botsKnowledgeResources = {
       "Схвалення збереже саме цей текст як спогад на цьому комп’ютері. Відхилення нічого не зберігає.",
     approveSkillConsequence:
       "Схвалення лише приймає цю чернетку. Застосування відкриває перевірку навички. Відхилення нічого не зберігає.",
-    skillsHeading: "Навички",
     skillsHint:
       "Те, що {{bot}} використовує у своїх розмовах. Навички, які ваш постачальник ШІ завантажує сам, тут не показані.",
     skillsRefresh: "Оновити навички",
     skillsReading: "Завантаження навичок…",
     skillsNone: "Навичок поки немає",
-    skillsNoneHint:
-      "Увімкніть установлену навичку в застосунках {{bot}} або схваліть запропоновану ним.",
+    skillsNoneHint: "Додайте встановлену навичку кнопкою + або схваліть запропоновану {{bot}}.",
     skillsNotStarted: "У {{bot}} ще немає розмов. Почніть розмову, а потім виберіть навички.",
     skillsNoAccess: "Навички не використовуються",
     skillsNoAccessHint:
@@ -1675,13 +1831,35 @@ export const botsKnowledgeResources = {
     accessNoSpaceHere:
       "На цьому комп’ютері ще немає простору. Створіть його в розділі просторів та оновіть.",
     accessUnnamedSpace: "Простір без назви",
-    accessGive: "Надати доступ до {{space}}",
     accessGiveChat: "Надати доступ цій розмові",
     accessConfirmTitle: "Надати доступ {{bot}}?",
     accessConfirmMessage:
       "Розмови {{bot}} на цьому комп’ютері зможуть читати й змінювати сторінки в {{space}}. Це можна скасувати в налаштуваннях Bot.",
     accessConfirm: "Надати доступ",
     accessFailed: "Не вдалося надати доступ. Перевірте, що комп’ютер у мережі, і повторіть спробу.",
+    skillAdd: "Додати навичку",
+    skillAddNone: "Інших установлених навичок для додавання немає.",
+    skillAddTitle: "Додати {{skill}}?",
+    skillAddMessage: "{{bot}} використовуватиме цю навичку у своїх розмовах.",
+    skillActionFailed: "Зміну не підтверджено. ({{code}})",
+    skillEdit: "Змінити ключові слова",
+    skillUse: "Опублікувати або застосувати",
+    skillDetails: "Докладніше",
+    skillAccept: "Використати новий текст",
+    skillRemove: "Прибрати",
+    skillRemoveTitle: "Прибрати {{skill}}?",
+    skillRemoveMessage:
+      "{{bot}} припинить її використовувати. Установлена навичка залишиться на комп'ютері.",
+    skillWithdrawMessage:
+      "{{bot}} припинить використовувати цю опубліковану навичку. Схвалену чернетку буде збережено.",
+    skillPending: "Чекає на ваше схвалення.",
+    skillTriggersHint:
+      "Пропонується, коли перше повідомлення чату містить одне з цих слів. Залиште порожнім, щоб пропонувати завжди.",
+    skillTriggersLabel: "Ключові слова через кому",
+    skillSave: "Зберегти",
+    skillSettings: "Доступ і навчання",
+    accessSpace: "Простір",
+    accessChoose: "Виберіть простір",
   },
   "zh-CN": {
     accessOffTitle: "访问已关闭",
@@ -1690,7 +1868,7 @@ export const botsKnowledgeResources = {
     researchDedicatedHint: "使用你已设置的研究模型和搜索服务",
     researchMoreTitle: "添加主题查询或来源链接",
     placeMemories: "记忆与研究",
-    placeLearning: "技能与学习",
+    placeLearning: "技能",
     computerSaved: "已保存的电脑",
     researchSourcesNote: "来源由代理报告。请将其视为参考数据，而不是经过独立验证的证据。",
     researchStartTitle: "开始研究任务",
@@ -1815,12 +1993,11 @@ export const botsKnowledgeResources = {
     kindSkill: "技能草稿",
     approveMemoryConsequence: "批准会将这段文本原样保存为这台电脑上的记忆。拒绝不会保存任何内容。",
     approveSkillConsequence: "批准只是接受此草稿。应用时会打开技能审核。拒绝不会保存任何内容。",
-    skillsHeading: "技能",
     skillsHint: "{{bot}} 在其对话中使用的内容。AI 提供商自行加载的技能不在此列出。",
     skillsRefresh: "刷新技能",
     skillsReading: "正在加载技能…",
     skillsNone: "还没有技能",
-    skillsNoneHint: "在 {{bot}} 的应用中开启已安装的技能，或批准它提出的技能。",
+    skillsNoneHint: "用 + 添加已安装的技能，或批准 {{bot}} 提出的技能。",
     skillsNotStarted: "{{bot}} 还没有对话。请先开始一个对话，再选择它的技能。",
     skillsNoAccess: "没有正在使用的技能",
     skillsNoAccessHint: "{{bot}} 的对话没有任何空间的访问权限，技能只有在具备该权限时才会使用。",
@@ -1839,12 +2016,31 @@ export const botsKnowledgeResources = {
     accessChatHint: "授予访问权限后，即可在此使用 {{bot}} 的技能和记录。",
     accessNoSpaceHere: "这台电脑上还没有空间。请在“空间”中创建一个，然后刷新。",
     accessUnnamedSpace: "未命名空间",
-    accessGive: "授予对 {{space}} 的访问权限",
     accessGiveChat: "授予此对话访问权限",
     accessConfirmTitle: "要授予 {{bot}} 访问权限吗？",
     accessConfirmMessage:
       "{{bot}} 在这台电脑上的对话将能够读取和编写 {{space}} 中的页面。你可以在 Bot 设置中撤销。",
     accessConfirm: "授予访问权限",
     accessFailed: "无法授予访问权限。请确认电脑在线，然后重试。",
+    skillAdd: "添加技能",
+    skillAddNone: "没有其他可添加的已安装技能。",
+    skillAddTitle: "添加 {{skill}}？",
+    skillAddMessage: "{{bot}} 将在其对话中使用此技能。",
+    skillActionFailed: "更改未得到确认。({{code}})",
+    skillEdit: "编辑触发词",
+    skillUse: "发布或应用",
+    skillDetails: "详情",
+    skillAccept: "使用新内容",
+    skillRemove: "移除",
+    skillRemoveTitle: "移除 {{skill}}？",
+    skillRemoveMessage: "{{bot}} 将停止使用它。已安装的技能仍保留在你的电脑上。",
+    skillWithdrawMessage: "{{bot}} 将停止使用此已发布技能。已批准的草稿会保留。",
+    skillPending: "等待你批准。",
+    skillTriggersHint: "当聊天的第一条消息包含这些词之一时提供。留空则每次都提供。",
+    skillTriggersLabel: "触发词，用逗号分隔",
+    skillSave: "保存",
+    skillSettings: "访问与学习",
+    accessSpace: "空间",
+    accessChoose: "选择空间",
   },
 } as const;

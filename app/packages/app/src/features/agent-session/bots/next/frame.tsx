@@ -84,6 +84,7 @@ import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
 import { BotsSelector } from "./selector";
 import { UpkeepPlace } from "./upkeep";
+import { KnowledgePlace } from "./knowledge-place";
 import type { UpkeepThing } from "./bot-panel-model";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
@@ -879,8 +880,15 @@ function FrameBody({
   );
   // Memory and Skills: what a Bot remembers and the skills the Bots offer, drawn from the shared
   // stack like routines. Beside the chat the Bot panel stays where it is.
+  const [skillsBot, setSkillsBot] = useState<string | null>(null);
+  const closeSkills = useCallback(() => setSkillsBot(null), []);
   const showUpkeep = useCallback(
     (place: UpkeepThing, id: string) => {
+      // A Bot's skills are one sheet, the same one its chat opens.
+      if (place === "skills") {
+        setSkillsBot(id);
+        return;
+      }
       if (size !== "wide") setPanel(null);
       router.navigate({ pathname: `/${place}`, params: { botId: id } });
     },
@@ -1219,6 +1227,13 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
+      <FrameSkills
+        data={data}
+        botId={skillsBot}
+        close={closeSkills}
+        notify={setNotice}
+        startChat={startChat}
+      />
       <CreatingModal
         creating={creating}
         agentAddress={agentAddress}
@@ -1226,6 +1241,41 @@ function FrameBody({
         created={projectCreated}
       />
     </BotGroups>
+  );
+}
+
+/** The skills sheet asked for from a Bot's panel. */
+function FrameSkills({
+  data,
+  botId,
+  close,
+  notify,
+  startChat,
+}: {
+  data: DotsData;
+  botId: string | null;
+  close(): void;
+  notify(message: string): void;
+  startChat(botId: string): void;
+}) {
+  const bot = data.dots.find((entry) => entry.id === botId);
+  const start = useCallback(
+    (id: string) => {
+      close();
+      startChat(id);
+    },
+    [close, startChat],
+  );
+  if (!bot) return null;
+  return (
+    <KnowledgePlace
+      data={data}
+      bot={bot}
+      tab="learning"
+      close={close}
+      notify={notify}
+      startChat={start}
+    />
   );
 }
 

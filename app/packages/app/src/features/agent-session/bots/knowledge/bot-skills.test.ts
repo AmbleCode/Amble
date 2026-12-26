@@ -63,8 +63,8 @@ describe("a Bot's skills", () => {
         "bot",
       ),
     ).toEqual([
-      { serverId: "laptop", agentIds: ["laptop"] },
-      { serverId: "pc", agentIds: ["new"] },
+      { serverId: "laptop", targets: [expect.objectContaining({ agentId: "laptop" })] },
+      { serverId: "pc", targets: [expect.objectContaining({ agentId: "new" })] },
     ]);
   });
 
@@ -89,6 +89,35 @@ describe("a Bot's skills", () => {
     expect(
       await readBotSkills([chat("a"), chat("b", { serverId: "off" })], "bot", failed.ports),
     ).toMatchObject({ skills: [], refused: false, unread: ["off", "pc"] });
+  });
+
+  it("offers to add only installed skills that are off, and lists a proposal as waiting", async () => {
+    const { ports } = computer((request) => {
+      if (request.action === "list_skill_grants")
+        return {
+          type: "skill-grants",
+          skills: [
+            { id: "on", name: "On", enabled: true },
+            { id: "off", name: "Off", enabled: false },
+          ],
+        };
+      return {
+        type: "snapshot",
+        snapshot: {
+          ...(snapshot as Extract<BotKnowledgeResult, { type: "snapshot" }>).snapshot,
+          proposals: [
+            { id: "p", kind: "skill", decision: "pending", title: "New", appliedSkill: null },
+            { id: "m", kind: "memory", decision: "pending", title: "Memory", appliedSkill: null },
+          ] as never,
+        },
+      };
+    });
+    const reading = await readBotSkills([chat("a")], "bot", ports);
+    expect(reading.skills.map((skill) => [skill.name, skill.state])).toEqual([
+      ["New", "pending"],
+      ["On", "on"],
+    ]);
+    expect(reading.available.map((choice) => choice.name)).toEqual(["Off"]);
   });
 
   it("asks nothing for a Bot that has no conversation", async () => {

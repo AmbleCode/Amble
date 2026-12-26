@@ -1,4 +1,4 @@
-// Skills & learning from a Bot's chat: one sheet, the Bot's own skills at the top, and, when the
+// Skills from a Bot's chat: one sheet, the Bot's own skills at the top, and, when the
 // computer refuses the conversation, the reason and the Owner's way to give it access. The chat
 // header button, the sheet, the panel and the list are the real ones; the computer is a stand-in.
 import React, { act } from "react";
@@ -27,6 +27,7 @@ const world = vi.hoisted(() => ({
   offline: false,
   granted: [] as string[],
   confirms: [] as { title: string; message: string }[],
+  changes: [] as BotKnowledgeRequest[],
 }));
 
 vi.mock("react-native-unistyles", async (importOriginal) => {
@@ -124,6 +125,10 @@ const origin = {
 async function answer(_serverId: string, request: BotKnowledgeRequest) {
   if (world.offline) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
   if (!world.bound.length) throw new Error("BOT_KNOWLEDGE_DENIED");
+  if (request.action === "set_skill_grant" || request.action === "decide_proposal") {
+    world.changes.push(request);
+    return BotKnowledgeResultSchema.parse({ type: "skill-grants", skills: [] });
+  }
   if (request.action === "list_skill_grants")
     return BotKnowledgeResultSchema.parse({
       type: "skill-grants",
@@ -159,6 +164,20 @@ async function answer(_serverId: string, request: BotKnowledgeRequest) {
       memories: [],
       proposals: world.skills
         ? [
+            {
+              id: "waiting",
+              requestId: "second",
+              digest: DIGEST,
+              kind: "skill",
+              title: "Meeting notes",
+              content: "Summarize the meeting.",
+              captureIds: ["capture"],
+              origin,
+              decision: "pending",
+              decidedAt: null,
+              memoryId: null,
+              appliedSkill: null,
+            },
             {
               id: "proposal",
               requestId: "request",
@@ -294,6 +313,7 @@ beforeEach(() => {
   world.offline = false;
   world.granted = [];
   world.confirms = [];
+  world.changes = [];
 });
 afterEach(async () => {
   await cleanup?.();
@@ -319,12 +339,12 @@ async function open(width = 1440) {
     container.remove();
   };
   await page.getByTestId("bot-learn-skill").click();
-  await expect.element(page.getByText("Writer · Skills & learning")).toBeVisible();
+  await expect.element(page.getByText("Writer · Skills")).toBeVisible();
 }
 
 const skillNames = () =>
   [...document.querySelectorAll('[data-testid="bot-skill"]')].map(
-    (row) => row.firstElementChild?.textContent,
+    (row) => row.firstElementChild?.firstElementChild?.textContent,
   );
 
 async function capture(name: string) {
@@ -334,14 +354,14 @@ async function capture(name: string) {
   });
 }
 
-describe("Skills & learning from a Bot's chat", () => {
+describe("Skills from a Bot's chat", () => {
   it("opens one sheet, not a second empty one behind it", async () => {
     await open();
-    await expect.element(page.getByText("Studio PC", { exact: false }).first()).toBeVisible();
+    await expect.element(page.getByTestId("bot-skills")).toBeVisible();
     const titles = [...document.querySelectorAll("*")].filter(
-      (node) => !node.children.length && node.textContent?.includes("Skills & learning"),
+      (node) => !node.children.length && node.textContent?.includes("Writer · Skills"),
     );
-    expect(titles.map((node) => node.textContent)).toEqual(["Writer · Skills & learning"]);
+    expect(titles.map((node) => node.textContent)).toEqual(["Writer · Skills"]);
   });
 
   it("lists the skills the Bot has and uses, without picking a conversation", async () => {
@@ -349,6 +369,7 @@ describe("Skills & learning from a Bot's chat", () => {
     await expect
       .poll(skillNames)
       .toEqual([
+        "Meeting notes",
         "Cover letter",
         "House style",
         "Interview preparation",
@@ -365,7 +386,7 @@ describe("Skills & learning from a Bot's chat", () => {
 
   it("fits a phone", async () => {
     await open(390);
-    await expect.poll(skillNames).toHaveLength(5);
+    await expect.poll(skillNames).toHaveLength(6);
     await capture("skills-list-phone");
   });
 
@@ -374,7 +395,7 @@ describe("Skills & learning from a Bot's chat", () => {
     await open();
     const empty = page.getByTestId("bot-skills-empty");
     await expect.element(empty).toHaveTextContent("No skills yet");
-    await expect.element(empty).toHaveTextContent("Writer's Apps");
+    await expect.element(empty).toHaveTextContent("Add an installed skill");
     await capture("skills-empty-desktop");
   });
 
@@ -396,19 +417,36 @@ describe("Skills & learning from a Bot's chat", () => {
       .toHaveTextContent("No skills in use");
     const notice = page.getByTestId("bot-space-access");
     await expect.element(notice).toHaveTextContent("Writer has no Space");
-    // No switch that cannot be used, and nothing granted by looking.
-    expect(page.getByRole("switch").query()).toBeNull();
+    // Nothing is granted by looking.
     expect(world.granted).toEqual([]);
     await capture("no-space-desktop");
-    await notice.getByRole("button", { name: "Give access to Projects" }).click();
-    await expect.poll(skillNames).toHaveLength(5);
+    await page.getByTestId("bot-space-select").click();
+    await page.getByText("Projects", { exact: true }).click();
+    await expect.poll(skillNames).toHaveLength(6);
     expect(world.confirms.map((input) => input.title)).toEqual(["Give Writer access?"]);
     expect(world.confirms[0]?.message).toContain("read and write pages in Projects");
     expect(world.granted).toEqual(["bot:dot:projects", "chat:agent:write"]);
     await expect.poll(() => page.getByTestId("bot-space-access").query()).toBeNull();
-    await expect
-      .element(page.getByTestId("bot-knowledge-access"))
-      .toHaveTextContent("Access is off");
+  });
+
+  it("adds, removes and approves a skill from its own buttons", async () => {
+    await open();
+    await expect.poll(skillNames).toHaveLength(6);
+    await page.getByRole("button", { name: "Approve: Meeting notes" }).click();
+    await page.getByRole("button", { name: "Remove: Release notes" }).click();
+    await page.getByTestId("bot-skill-add").click();
+    await page.getByRole("button", { name: "Add skill: Not switched on" }).click();
+    await expect.poll(() => world.changes).toHaveLength(3);
+    expect(world.changes).toMatchObject([
+      { action: "decide_proposal", proposalId: "waiting", decision: "approve" },
+      { action: "set_skill_grant", skillId: "release-notes", enabled: false },
+      { action: "set_skill_grant", skillId: "unused", enabled: true },
+    ]);
+    expect(world.confirms.map((input) => input.title)).toEqual([
+      "Approve skill draft?",
+      "Remove Release notes?",
+      "Add Not switched on?",
+    ]);
   });
 
   it("gives only the conversation access when the Bot already has the Space", async () => {
@@ -421,7 +459,7 @@ describe("Skills & learning from a Bot's chat", () => {
     const notice = page.getByTestId("bot-space-access");
     await expect.element(notice).toHaveTextContent("This conversation has no Space access");
     await notice.getByRole("button", { name: "Give this conversation access" }).click();
-    await expect.poll(skillNames).toHaveLength(5);
+    await expect.poll(skillNames).toHaveLength(6);
     expect(world.granted).toEqual(["chat:agent:write"]);
   });
 });

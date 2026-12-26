@@ -1,8 +1,9 @@
 // What a refused conversation shows instead of switches that cannot be used: why, and the one
 // press that changes it. Nothing is granted without the Owner's yes in the confirmation.
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/select-field";
 import type { BotsKnowledgeTarget } from "./model";
 import type { BotsSpaceAccessPorts, SpaceAccessState, SpaceChoice } from "./space-access";
 import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
@@ -88,18 +89,47 @@ export function SpaceAccessNotice({
           onGive={give}
         />
       ) : (
-        state.spaces.map((space) => (
-          <GiveButton
-            key={space.id}
-            label={k("accessGive", { space: spaceName(space) })}
-            spaceId={space.id}
-            spaceName={spaceName(space)}
-            disabled={busy}
-            onGive={give}
-          />
-        ))
+        !!state.spaces.length && (
+          <SpaceSelect spaces={state.spaces} name={spaceName} disabled={busy} onGive={give} />
+        )
       )}
     </View>
+  );
+}
+
+/** Choosing a Space asks for confirmation; nothing is kept chosen if the Owner says no. */
+function SpaceSelect({
+  spaces,
+  name,
+  disabled,
+  onGive,
+}: {
+  spaces: SpaceChoice[];
+  name(space: SpaceChoice): string;
+  disabled: boolean;
+  onGive(spaceId: string, spaceName: string): Promise<void>;
+}) {
+  const k = useBotsKnowledgeText();
+  const choose = useCallback(
+    (id: string) => {
+      const space = spaces.find((entry) => entry.id === id);
+      if (space) void onGive(space.id, name(space));
+    },
+    [spaces, name, onGive],
+  );
+  const display = useMemo(() => ({ label: k("accessChoose") }), [k]);
+  return (
+    <SelectField
+      label={k("accessSpace")}
+      value=""
+      selectedDisplay={display}
+      placeholder={k("accessChoose")}
+      emptyText={k("accessNoSpaceHere")}
+      disabled={disabled}
+      options={spaces.map((space) => ({ id: space.id, value: space.id, label: name(space) }))}
+      onChange={choose}
+      testID="bot-space-select"
+    />
   );
 }
 

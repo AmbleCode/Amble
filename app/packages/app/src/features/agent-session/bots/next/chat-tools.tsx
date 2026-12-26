@@ -1,4 +1,4 @@
-// The tools of one Bot's chat beyond the chat itself: Skills & learning for this chat, and a
+// The tools of one Bot's chat beyond the chat itself: the Bot's skills, and a
 // Coordinator's room transcript. Each is Amble's own control or panel over its existing
 // owner and host checks; this file only places them in the chat's header.
 import { useCallback, useMemo, useState } from "react";
@@ -37,7 +37,7 @@ export interface ChatToolsProps {
   startChat(): void;
 }
 
-/** Skills & learning and the room transcript, in the chat's header. */
+/** Skills and the room transcript, in the chat's header. */
 export function ChatHeaderTools({
   data,
   dot,
@@ -62,7 +62,7 @@ export function ChatHeaderTools({
   );
 }
 
-/** Skills & learning for the shown chat: review captured work and prepare a reusable skill. */
+/** The Bot's skills, opened from the shown chat. */
 function ChatLearningButton({
   data,
   dot,
@@ -88,10 +88,10 @@ function ChatLearningButton({
         variant="ghost"
         leftIcon={LearningIcon}
         onPress={show}
-        accessibilityLabel={t("Skills & learning")}
+        accessibilityLabel={t("Skills")}
         testID="bot-learn-skill"
       >
-        {showLabel ? t("Skills & learning") : undefined}
+        {showLabel ? t("Skills") : undefined}
       </Button>
       {/* The place is its own sheet: a second one here would sit empty behind it. */}
       {open ? (
