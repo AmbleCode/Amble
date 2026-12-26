@@ -123,6 +123,8 @@ export interface BotPanelProps {
   showRoutines(botId: string): void;
   /** Opens the Memory or Skills place for a Bot. */
   showUpkeep(place: UpkeepThing, botId: string): void;
+  /** Opens the Bot's one Skills sheet; without it the Skills row opens the shared place. */
+  openSkills?(botId: string): void;
   notify(message: string): void;
   /** On a phone the chats list in the form is drawn for a narrow screen. */
   compact: boolean;
@@ -144,6 +146,7 @@ export function BotPanel({
   chatGone,
   showRoutines,
   showUpkeep,
+  openSkills,
   notify,
   compact,
   top,
@@ -163,7 +166,14 @@ export function BotPanel({
     showRoutines,
     openCompanion,
   });
-  const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
+  const showPlace = useCallback(
+    (place: UpkeepThing, botId: string) => {
+      if (place === "skills" && openSkills) openSkills(botId);
+      else showUpkeep(place, botId);
+    },
+    [openSkills, showUpkeep],
+  );
+  const places = usePlaceRows(data, dot, showRoutines, showPlace);
   // Import sits last: it is upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =

@@ -53,6 +53,8 @@ import { prepareBotsResearchTask } from "./research-task";
 import { botToolRef } from "../bot-tool-names";
 import { BotsSkillPublication } from "./skill-publication";
 import { BotsTeachSection } from "./teach";
+import { SpaceAccessNotice } from "./space-access-notice";
+import type { BotsSpaceAccessPorts } from "./space-access";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
 import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
@@ -97,6 +99,8 @@ export interface BotsKnowledgePanelPorts {
   /** Legacy exact-scope callers only. A conversation picker must prefer reviewProjectMemory. */
   projectMemory?: ProjectMemoryModel;
   learning?: BotsLearningPanelPorts;
+  /** Why a refused conversation has no access, and the Owner's way to give it. */
+  spaceAccess?: BotsSpaceAccessPorts;
   renderResearch?(target: BotsKnowledgeTarget, active: boolean, onCaptured: () => void): ReactNode;
 }
 const disabledPolicy: BotKnowledgePolicy = {
@@ -129,6 +133,8 @@ function keyedRecords<T>(items: readonly T[]) {
 }
 
 /** Explicit host selection and canonical conversation identity precede all data loading. */
+type PanelView = "records" | "skills";
+
 export function BotsKnowledgePanel({
   data,
   chat,
@@ -136,13 +142,19 @@ export function BotsKnowledgePanel({
   ports,
   active = true,
   initialTab = "research",
+  onAccessChanged,
+  view,
 }: {
+  /** One Bot sheet each: its records, or what its Skills list does not hold. All when absent. */
+  view?: PanelView;
   data: DotsData;
   chat: DotChat | null;
   dot: Dot | null;
   ports: BotsKnowledgePanelPorts;
   active?: boolean;
   initialTab?: "research" | "memories" | "learning";
+  /** The Owner gave a conversation access from here. */
+  onAccessChanged?(): void;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
@@ -230,6 +242,8 @@ export function BotsKnowledgePanel({
               supported={ports.supports(entry.target.serverId)}
               active={active && selectedInstance && ports.supports(entry.target.serverId)}
               initialTab={initialTab}
+              onAccessChanged={onAccessChanged}
+              view={view}
             />
           </View>
         );
@@ -246,7 +260,11 @@ function KnowledgeContent({
   supported,
   initialTab,
   data,
+  onAccessChanged,
+  view,
 }: {
+  view?: PanelView;
+  onAccessChanged?(): void;
   data: DotsData;
   target: BotsKnowledgeTarget;
   dot: Dot;
@@ -339,6 +357,10 @@ function KnowledgeContent({
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
+  const accessGiven = useCallback(() => {
+    refresh();
+    onAccessChanged?.();
+  }, [refresh, onAccessChanged]);
   const enabled = Object.values(policy).filter(Boolean).length;
   const allOff = !!state.snapshot && enabled === 0;
   // Nothing was read at all: the notice and the switches are all there is to show.
@@ -347,10 +369,11 @@ function KnowledgeContent({
     () => [
       { value: "research" as const, label: t("Research") },
       { value: "memories" as const, label: t("Memories") },
-      { value: "learning" as const, label: t("Learning") },
+      ...(view ? [] : [{ value: "learning" as const, label: t("Learning") }]),
     ],
-    [t],
+    [t, view],
   );
+  const skillsOnly = view === "skills";
   const switches = (
     <AccessSwitches
       policy={policy}
@@ -376,15 +399,15 @@ function KnowledgeContent({
         </Button>
       </View>
       {blocked ? (
-        <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
-          <View style={styles.noticeText}>
-            <Text style={styles.text}>{k(stateHeadline(state.error ?? "", false))}</Text>
-            <Text style={styles.muted}>
-              {k(stateNextStep(state.error ?? "", false))} ({state.error})
-            </Text>
-          </View>
+        <BlockedRecords
+          error={state.error ?? ""}
+          target={target}
+          botName={dot.name.trim()}
+          ports={ports}
+          onAccessGiven={accessGiven}
+        >
           {switches}
-        </View>
+        </BlockedRecords>
       ) : (
         <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
       )}
@@ -422,7 +445,9 @@ function KnowledgeContent({
       )}
       {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
       <View style={state.snapshot ? styles.section : hiddenStyle}>
-        <SegmentedControl wrap value={tab} onValueChange={setTab} options={tabOptions} />
+        {!skillsOnly && (
+          <SegmentedControl wrap value={tab} onValueChange={setTab} options={tabOptions} />
+        )}
         {feedback?.tab === tab && (
           <Text accessibilityLiveRegion="polite" style={styles.muted}>
             {feedback.text}
@@ -450,7 +475,7 @@ function KnowledgeContent({
             )}
           </ResearchSection>
         </View>
-        <View style={tab !== "memories" ? hiddenStyle : undefined}>
+        <View style={tab !== "memories" ? hiddenStyle : styles.section}>
           <MemoriesSection
             target={target}
             dot={dot}
@@ -461,6 +486,17 @@ function KnowledgeContent({
             onTurnOnMemory={enableMemory}
             allOff={allOff}
           />
+          {view === "records" && (
+            <LearningSection
+              show="memory"
+              chatTitle={chatTitle}
+              target={target}
+              model={model}
+              ports={ports}
+              disabled={disabled || tab !== "memories"}
+              notify={notify}
+            />
+          )}
         </View>
         <View style={tab !== "learning" ? hiddenStyle : styles.section}>
           <LearningStatusCard
@@ -477,6 +513,7 @@ function KnowledgeContent({
             notify={notify}
           />
           <LearningSection
+            show={skillsOnly ? "none" : undefined}
             chatTitle={chatTitle}
             target={target}
             model={model}
@@ -492,6 +529,7 @@ function KnowledgeContent({
               <View style={styles.accessBody}>
                 <BotsLearningSetup
                   bare
+                  hidePublished={skillsOnly}
                   target={target}
                   ports={ports.learning}
                   active={active && tab === "learning" && !disabled}
@@ -502,16 +540,61 @@ function KnowledgeContent({
             </SettingsDisclosureRow>
           )}
         </View>
-        <BotsKnowledgeCleanup
-          botName={botName}
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-        />
+        {!skillsOnly && (
+          <BotsKnowledgeCleanup
+            botName={botName}
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+          />
+        )}
       </View>
     </View>
+  );
+}
+
+/** Nothing could be read. A refusal for lack of a Space offers the way to give one. */
+function BlockedRecords({
+  error,
+  target,
+  botName,
+  ports,
+  onAccessGiven,
+  children,
+}: {
+  error: string;
+  target: BotsKnowledgeTarget;
+  botName: string;
+  ports: BotsKnowledgePanelPorts;
+  onAccessGiven(): void;
+  /** The switches, unusable until the records can be read. */
+  children: ReactNode;
+}) {
+  const k = useBotsKnowledgeText();
+  const notice = (
+    <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
+      <View style={styles.noticeText}>
+        <Text style={styles.text}>{k(stateHeadline(error, false))}</Text>
+        <Text style={styles.muted}>
+          {k(stateNextStep(error, false))} ({error})
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+  if (error !== "BOT_KNOWLEDGE_DENIED" || !ports.spaceAccess) return notice;
+  return (
+    <SpaceAccessNotice
+      target={target}
+      botName={botName}
+      access={ports.spaceAccess}
+      confirm={ports.confirm}
+      onGranted={onAccessGiven}
+    >
+      {notice}
+    </SpaceAccessNotice>
   );
 }
 
@@ -1782,8 +1865,12 @@ function MemoryCurateButtons({
   );
 }
 
-function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
+function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"], reviewing: boolean) {
+  const ready =
+    !!snapshot?.binding?.enrollment.enabled && !!snapshot?.latestCapture?.learningEligible;
   return {
+    canPrepare: !reviewing && ready && !!snapshot?.binding?.policy.learning,
+    needsEvidence: !reviewing && !ready,
     learning: !!snapshot?.binding?.policy.learning,
     skillDelivery: !!snapshot?.binding?.policy.skillDelivery,
     enrolled: !!snapshot?.binding?.enrollment.enabled,
@@ -1797,7 +1884,12 @@ function LearningSection({
   disabled,
   notify,
   chatTitle,
-}: SectionProps & { chatTitle(agentId: string): string | undefined }) {
+  show,
+}: SectionProps & {
+  chatTitle(agentId: string): string | undefined;
+  /** Which proposals to draw: all when absent. `review` is one proposal, under its skill. */
+  show?: "memory" | "none" | { review: string };
+}) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
@@ -1823,9 +1915,12 @@ function LearningSection({
   const [proposalKind, setProposalKind] = useState<"memory" | "skill">("memory");
   const [preparing, setPreparing] = useState(false);
   const [preparingNewSkill, setPreparingNewSkill] = useState(false);
-  const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
-  const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
-  const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
+  const reviewing = typeof show === "object" ? show.review : null;
+  const { learning, skillDelivery, enrolled, eligible, canPrepare, needsEvidence } =
+    learningEligibility(snapshot, !!reviewing);
+  const shown = shownProposals(snapshot, show);
+  const pendingProposals = shown.filter((row) => row.decision === "pending");
+  const closedProposals = shown.filter((row) => row.decision !== "pending");
   const skillNames = useAppliedSkillNames(target, ports, snapshot, !disabled);
   const captureName = useCaptureName(evidence, snapshot);
   const proposalDisplay = useMemo(
@@ -1927,14 +2022,9 @@ function LearningSection({
       ),
     );
   }, [skillSelection, notify, t]);
-  return (
-    <SettingsSection
-      title={t("Reviewed learning")}
-      info={t(
-        "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
-      )}
-    >
-      {learning && enrolled && eligible && (
+  const body = (
+    <>
+      {canPrepare && (
         <View style={styles.section}>
           <SelectField
             label={t("Proposal type")}
@@ -1955,21 +2045,21 @@ function LearningSection({
           </Button>
         </View>
       )}
-      {(!enrolled || !eligible) && (
+      {needsEvidence && (
         <Text style={styles.muted}>
           {t(
             "Needs an enrolled conversation and an eligible research capture. Old history is never enrolled.",
           )}
         </Text>
       )}
-      {pendingProposals.length > 0 && (
+      {!reviewing && pendingProposals.length > 0 && (
         <Text accessibilityRole="header" style={styles.text}>
           {k("proposalsWaitingTitle")}
         </Text>
       )}
       {[...pendingProposals, ...closedProposals].map((proposal) => (
         <Fragment key={proposal.id}>
-          {proposal === closedProposals[0] && (
+          {!reviewing && proposal === closedProposals[0] && (
             <Text accessibilityRole="header" style={styles.text}>
               {k("proposalsHistoryTitle")}
             </Text>
@@ -1991,10 +2081,13 @@ function LearningSection({
             source={chatTitle(proposal.origin.agentId)}
             captureName={captureName}
             appliedName={appliedSkillName(skillNames, proposal)}
+            decidedElsewhere={!!reviewing}
           />
         </Fragment>
       ))}
-      {!snapshot?.proposals.length && <Text style={styles.muted}>{k("proposalsEmpty")}</Text>}
+      {!show && !snapshot?.proposals.length && (
+        <Text style={styles.muted}>{k("proposalsEmpty")}</Text>
+      )}
       {selected && (
         <SkillDestination
           selected={selected}
@@ -2008,7 +2101,112 @@ function LearningSection({
           onApplied={applied}
         />
       )}
+    </>
+  );
+  return <ProposalsFrame bare={!!reviewing}>{body}</ProposalsFrame>;
+}
+
+/** Under a skill the proposal is drawn bare; anywhere else it has its section. */
+function ProposalsFrame({ bare, children }: { bare: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  if (bare) return <View style={styles.section}>{children}</View>;
+  return (
+    <SettingsSection
+      title={t("Reviewed learning")}
+      info={t(
+        "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
+      )}
+    >
+      {children}
     </SettingsSection>
+  );
+}
+
+function shownProposals(
+  snapshot: BotsKnowledgeModelState["snapshot"],
+  show: "memory" | "none" | { review: string } | undefined,
+): BotLearningProposal[] {
+  const all = snapshot?.proposals ?? [];
+  if (!show) return all;
+  if (show === "none") return [];
+  if (show === "memory") return all.filter((row) => row.kind === "memory");
+  return all.filter((row) => row.id === show.review);
+}
+
+/** One skill proposal's evidence, export, publication and application, under its skill. */
+export function SkillProposalReview({
+  target,
+  proposalId,
+  data,
+  ports,
+  onChanged,
+}: {
+  target: BotsKnowledgeTarget;
+  proposalId: string;
+  data: DotsData;
+  ports: BotsKnowledgePanelPorts;
+  /** A publication or an application went through, so the list is out of date. */
+  onChanged(): void;
+}) {
+  const latest = useRef({ ports, onChanged });
+  latest.current = { ports, onChanged };
+  const alive = useRef(true);
+  const [model] = useState(() =>
+    createBotsKnowledgeModel(target, {
+      request: async (serverId, request) => {
+        const result = await latest.current.ports.request(serverId, request);
+        if (request.action === "apply_skill") latest.current.onChanged();
+        return result;
+      },
+      isCurrent: () => alive.current && latest.current.ports.supports(target.serverId),
+      curates: (serverId) => !!latest.current.ports.curates?.(serverId),
+    }),
+  );
+  const [watched] = useState<BotsKnowledgePanelPorts>(() => {
+    const learning = ports.learning;
+    if (!learning) return ports;
+    return {
+      ...ports,
+      learning: {
+        ...learning,
+        request: async (serverId, request) => {
+          const result = await learning.request(serverId, request);
+          if (request.action === "publish") latest.current.onChanged();
+          return result;
+        },
+      },
+    };
+  });
+  useEffect(() => {
+    alive.current = true;
+    model.setActive(true);
+    void model.refresh();
+    return () => {
+      alive.current = false;
+      model.setActive(false);
+    };
+  }, [model]);
+  const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const [message, setMessage] = useState("");
+  const chatTitle = useCallback(
+    (agentId: string) => data.chats.find((chat) => chat.agentId === agentId)?.title || undefined,
+    [data.chats],
+  );
+  return (
+    <View style={styles.section}>
+      <PendingRequest state={state} model={model} ports={watched} active notify={setMessage} />
+      <LoadingNotice state={state} />
+      {!!message && <Text style={styles.muted}>{message}</Text>}
+      <LearningSection
+        show={{ review: proposalId }}
+        chatTitle={chatTitle}
+        target={target}
+        model={model}
+        ports={watched}
+        disabled={state.busy || !!state.pending}
+        notify={setMessage}
+      />
+    </View>
   );
 }
 interface ProposalProps extends SectionProps {
@@ -2040,7 +2238,11 @@ function LearningProposalCard({
   source,
   captureName,
   appliedName,
-}: ProposalProps) {
+  decidedElsewhere,
+}: ProposalProps & {
+  /** Approve and decline are on the skill itself. */
+  decidedElsewhere?: boolean;
+}) {
   const { t } = useTranslation();
   const skillReady =
     proposal.kind === "skill" && proposal.decision === "approved" && !proposal.appliedSkill;
@@ -2119,7 +2321,7 @@ function LearningProposalCard({
       ))}
       {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
       <View style={styles.row}>
-        {proposal.decision === "pending" && (
+        {!decidedElsewhere && proposal.decision === "pending" && (
           <DecisionButtons
             title={proposal.title}
             disabled={disabled}
