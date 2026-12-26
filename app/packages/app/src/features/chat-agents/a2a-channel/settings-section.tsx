@@ -14,7 +14,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import type { Theme } from "@/styles/theme";
-import { toggleStatus } from "../status";
+import { diagnosticSummary, toggleStatus } from "../status";
 
 const PAGE = "a2a";
 const ThemedNetwork = withUnistyles(Network);
@@ -186,16 +186,18 @@ function PeersRow({ view }: { view: PeersView }) {
         onOpen={openPage}
         testID="chat-apps-a2a"
       />
-      {error ? <PeersError view={view} /> : null}
+      {error ? <PeersError view={view} summary /> : null}
     </>
   );
 }
 
-function PeersError({ view }: { view: PeersView }) {
+function PeersError({ view, summary }: { view: PeersView; summary?: boolean }) {
   const { t } = useTranslation();
   const size = useIsCompactFormFactor() ? "md" : "sm";
   return (
-    <SettingsRow error={view.error}>
+    <SettingsRow
+      error={summary ? diagnosticSummary(view.error, t("chatApps.couldNotLoad")) : view.error}
+    >
       <Button size={size} variant="outline" disabled={view.busy} onPress={view.retry}>
         {t("common.actions.retry")}
       </Button>

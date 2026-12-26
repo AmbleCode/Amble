@@ -47,7 +47,7 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   lightHighlightColors: {},
 }));
 vi.mock("react-i18next", async () => {
-  const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
+  const { enLocalized: en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
     initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
@@ -119,19 +119,26 @@ test.each([
       await client.connect();
       expect(client.getLastServerInfoMessage()?.features?.mcpAppsReadOnly).toBe(true);
       await render();
-      await page.getByTestId("tool-registry-row").getByRole("button").click();
-      await page.getByRole("button", { name: "Choose fixture tool UIs" }).click();
+      const registryRow = page.getByTestId("tool-registry-row").getByRole("button");
+      const registry = page.getByTestId("tool-registry-sheet");
+      await registryRow.click();
+      await expect.element(registry).toBeVisible();
+      await registry.getByRole("button", { name: "Choose fixture tool UIs" }).click();
       await page.getByRole("button", { name: "Browse declared UIs" }).click();
       await page.getByRole("button", { name: "Open totals read-only UI" }).click();
       await expect
-        .poll(() => host.querySelector("iframe")?.getAttribute("sandbox"))
+        .poll(() =>
+          document.querySelector("iframe[title='totals read-only UI']")?.getAttribute("sandbox"),
+        )
         .toBe("allow-scripts");
       expect(await commands.interactMcpApp()).toBe(1);
       const appearance = await commands.inspectMcpAppAppearance("totals read-only UI");
       expect(appearance.scheme).toBe(mode);
       if (mode === "dark") expect(appearance.color).not.toBe("rgb(0, 0, 0)");
       expect(host.textContent).toContain("Computer tool registry");
-      expect(host.textContent).toContain("Local command and SSE UIs are unsupported");
+      await expect
+        .element(registry.getByText(/Local command and SSE UIs are unsupported/))
+        .toBeVisible();
       expect(host.querySelector('[data-testid="tool-setup"]')).not.toBeNull();
       await page.screenshot({
         path: `../../../../../../../output/docs-research-implementation-20261008/mcp-apps/production-tools-${width}-${mode}.png`,
@@ -139,17 +146,23 @@ test.each([
       await client.setMcpRegistry({
         servers: { fixture: { type: "http", url: "http://127.0.0.1:1/changed" } },
       });
-      await expect.poll(() => host.querySelector("iframe")).toBeNull();
+      await expect
+        .poll(() => document.querySelector("iframe[title='totals read-only UI']"))
+        .toBeNull();
+      await registry.getByRole("button", { name: "Close", exact: true }).click();
+      await expect.element(registry).not.toBeVisible();
+      await expect.element(registryRow).toHaveFocus();
       await render(false);
-      expect(host.querySelector("iframe")).toBeNull();
+      expect(document.querySelector("iframe[title='totals read-only UI']")).toBeNull();
       fixture.manage = false;
       await render();
-      expect(host.querySelector("iframe")).toBeNull();
+      expect(document.querySelector("iframe[title='totals read-only UI']")).toBeNull();
       fixture.manage = true;
       fixture.feature = false;
       await render();
-      await expect.poll(() => host.textContent).toContain("Update this computer");
-      expect(host.querySelector("iframe")).toBeNull();
+      await registryRow.click();
+      await expect.element(registry.getByText(/Update this computer/)).toBeVisible();
+      expect(document.querySelector("iframe[title='totals read-only UI']")).toBeNull();
     } finally {
       await act(async () => root.unmount());
       host.remove();

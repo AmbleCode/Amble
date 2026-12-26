@@ -3,6 +3,7 @@ import type { SupportedLocale } from "../locales";
 /** Strings for the chat apps in Connections: the overview rows and their detail pages. */
 export const chatAppsResources = {
   en: {
+    slackConfigUnavailable: "The Slack service is not configured for this build.",
     onThisComputer: "On this computer",
     computerDisconnected: "Computer disconnected",
     computerDisconnectedHint: "Reconnect this computer to change bot access.",
@@ -98,6 +99,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Disconnect {{platform}}",
   },
   ar: {
+    slackConfigUnavailable: "خدمة Slack غير مهيّأة لهذا الإصدار.",
     onThisComputer: "على هذا الكمبيوتر",
     computerDisconnected: "الكمبيوتر غير متصل",
     computerDisconnectedHint: "أعد توصيل هذا الكمبيوتر لتغيير الوصول إلى البوت.",
@@ -220,6 +222,7 @@ export const chatAppsResources = {
     disconnectPlatform: "قطع اتصال {{platform}}",
   },
   es: {
+    slackConfigUnavailable: "El servicio de Slack no está configurado para esta versión.",
     onThisComputer: "En este equipo",
     computerDisconnected: "Equipo desconectado",
     computerDisconnectedHint: "Vuelve a conectar este equipo para cambiar el acceso de los bots.",
@@ -324,6 +327,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Desconectar {{platform}}",
   },
   fr: {
+    slackConfigUnavailable: "Le service Slack n’est pas configuré pour cette version.",
     onThisComputer: "Sur cet ordinateur",
     computerDisconnected: "Ordinateur déconnecté",
     computerDisconnectedHint: "Reconnectez cet ordinateur pour modifier l’accès des bots.",
@@ -430,6 +434,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Déconnecter {{platform}}",
   },
   ja: {
+    slackConfigUnavailable: "このビルドでは Slack サービスが設定されていません。",
     onThisComputer: "このコンピューター上",
     computerDisconnected: "コンピューターが切断されています",
     computerDisconnectedHint:
@@ -522,6 +527,7 @@ export const chatAppsResources = {
     disconnectPlatform: "{{platform}} を切断",
   },
   ko: {
+    slackConfigUnavailable: "이 빌드에는 Slack 서비스가 구성되어 있지 않습니다.",
     onThisComputer: "이 컴퓨터에서",
     computerDisconnected: "컴퓨터 연결이 끊어짐",
     computerDisconnectedHint: "봇 액세스를 변경하려면 이 컴퓨터를 다시 연결하세요.",
@@ -612,6 +618,7 @@ export const chatAppsResources = {
     disconnectPlatform: "{{platform}} 연결 해제",
   },
   "pt-BR": {
+    slackConfigUnavailable: "O serviço do Slack não está configurado para esta versão.",
     onThisComputer: "Neste computador",
     computerDisconnected: "Computador desconectado",
     computerDisconnectedHint: "Reconecte este computador para alterar o acesso dos bots.",
@@ -716,6 +723,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Desconectar {{platform}}",
   },
   ru: {
+    slackConfigUnavailable: "Служба Slack для этой сборки не настроена.",
     onThisComputer: "На этом компьютере",
     computerDisconnected: "Компьютер отключён",
     computerDisconnectedHint: "Подключите этот компьютер снова, чтобы изменить доступ ботов.",
@@ -829,6 +837,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Отключить {{platform}}",
   },
   uk: {
+    slackConfigUnavailable: "Службу Slack для цієї збірки не налаштовано.",
     onThisComputer: "На цьому комп’ютері",
     computerDisconnected: "Комп’ютер від’єднано",
     computerDisconnectedHint: "Під’єднайте цей комп’ютер знову, щоб змінити доступ ботів.",
@@ -941,6 +950,7 @@ export const chatAppsResources = {
     disconnectPlatform: "Від’єднати {{platform}}",
   },
   "zh-CN": {
+    slackConfigUnavailable: "此版本尚未配置 Slack 服务。",
     onThisComputer: "在此电脑上",
     computerDisconnected: "电脑已断开连接",
     computerDisconnectedHint: "重新连接此电脑后即可更改机器人访问权限。",

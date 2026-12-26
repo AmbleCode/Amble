@@ -163,7 +163,7 @@ function ConnectedToolsBrowser({
             {servers.some((server) => server.transport !== "http") ? (
               <Text style={styles.text}>{t("connectionLists.registryUnsupported")}</Text>
             ) : null}
-            {active && watchReady ? (
+            {active && watchReady && sheet.open ? (
               <McpAppsBrowser
                 key={`${generation}:${JSON.stringify(active)}`}
                 client={adapter}

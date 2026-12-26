@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import type { View } from "react-native";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { focusSettingsRow } from "@/components/settings/subpage";
@@ -9,6 +9,7 @@ export interface SheetState {
   opened: boolean;
   show: (row: View | null) => void;
   close: () => void;
+  restoreFocus: () => void;
 }
 
 export function useSheetState(): SheetState {
@@ -17,19 +18,22 @@ export function useSheetState(): SheetState {
   const restore = useRef(false);
   const show = useCallback((row: View | null) => {
     opener.current = row;
+    restore.current = false;
     setState({ open: true, opened: true });
   }, []);
   const close = useCallback(() => {
     restore.current = true;
     setState((current) => ({ ...current, open: false }));
   }, []);
-  useEffect(() => {
-    if (state.open || !restore.current) return;
+  const restoreFocus = useCallback(() => {
+    if (!restore.current) return;
     restore.current = false;
-    const frame = requestAnimationFrame(() => focusSettingsRow(opener.current));
-    return () => cancelAnimationFrame(frame);
-  }, [state.open]);
-  return useMemo(() => ({ ...state, show, close }), [state, show, close]);
+    focusSettingsRow(opener.current);
+  }, []);
+  return useMemo(
+    () => ({ ...state, show, close, restoreFocus }),
+    [state, show, close, restoreFocus],
+  );
 }
 
 export function RowSheet({
@@ -50,6 +54,7 @@ export function RowSheet({
       header={header}
       visible={state.open}
       onClose={state.close}
+      onDismiss={state.restoreFocus}
       keepMounted
       testID={testID}
     >

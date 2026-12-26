@@ -25,6 +25,7 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
 import { SelectField } from "@/components/ui/select-field";
 import { ChatAppsOfflineNotice } from "../offline-notice";
+import { diagnosticSummary } from "../status";
 import { ChannelBotFields } from "./bot-fields";
 import { loadChannelBotChoices } from "./bot-choices";
 import { ConnectionPage, connectionPageId, ConnectionRow } from "./connection-pages";
@@ -229,7 +230,7 @@ export function ChannelAgentSettingsForm({
           {state.error ? (
             <View style={styles.form}>
               <Text accessibilityRole="alert" style={settingsStyles.rowError}>
-                {state.error}
+                {diagnosticSummary(state.error, t("chatApps.couldNotLoad"))}
               </Text>
               {!state.editing ? (
                 <View style={styles.actions}>

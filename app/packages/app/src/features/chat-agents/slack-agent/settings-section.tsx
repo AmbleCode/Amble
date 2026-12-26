@@ -44,20 +44,10 @@ import {
   type SlackSetupDependencies,
   type SlackSetupForm,
 } from "./setup-model";
-import { lastKnownStatus } from "../status";
+import { diagnosticSummary, lastKnownStatus } from "../status";
 
 const SETUP_URL = "https://www.amblecode.com/slack";
 const slackMark = <SlackMarkIcon size={24} branded />;
-function SlackProgressMark() {
-  const { t } = useTranslation();
-  return (
-    <>
-      {slackMark}
-      <StatusBadge label={t("settings.integrations.beta")} />
-    </>
-  );
-}
-const slackProgressMark = <SlackProgressMark />;
 const slackRowMark = <SettingsRowMark>{slackMark}</SettingsRowMark>;
 const ThemedHash = withUnistyles(Hash);
 const hashProps = (theme: Theme) => ({ size: theme.iconSize.md, color: theme.colors.foreground });
@@ -97,17 +87,7 @@ export function SlackAgentSection({ serverId }: { serverId: string | null }) {
     };
   }, [client, endpoint]);
   if (!supported || !client) return null;
-  if (!endpoint)
-    return (
-      <SettingsCard>
-        <SettingsRow
-          label="Amble in Slack"
-          labelAccessory={slackProgressMark}
-          stackOnCompact
-          error="The Slack service is not configured for this build. (SLACK_SERVICE_UNAVAILABLE)"
-        />
-      </SettingsCard>
-    );
+  if (!endpoint) return <SlackServiceUnavailable />;
   const promptApp = {
     supported: promptAppSupported,
     deps: {
@@ -117,6 +97,37 @@ export function SlackAgentSection({ serverId }: { serverId: string | null }) {
   };
   return (
     <ConnectedSlackSettings key={serverId} online={online} deps={deps!} promptApp={promptApp} />
+  );
+}
+
+function SlackServiceUnavailable() {
+  const { t } = useTranslation();
+  const { open } = useSettingsSubpages();
+  const pageId = "slack:unavailable";
+  const openDetails = useCallback((row: View | null) => open(pageId, { current: row }), [open]);
+  const message = t("chatApps.slackConfigUnavailable");
+  const title = t("chatApps.slack");
+  return (
+    <>
+      <SettingsSubpageOverview>
+        <SettingsCard>
+          <SettingsServiceRow
+            title={title}
+            mark={slackMark}
+            hint={message}
+            status={{ label: t("settings.integrations.beta"), variant: "muted" }}
+            onOpen={openDetails}
+          />
+        </SettingsCard>
+      </SettingsSubpageOverview>
+      <SettingsSubpage id={pageId} title={title}>
+        <SettingsBlock>
+          <SettingsCard>
+            <SettingsRow label={message} error="SLACK_SERVICE_UNAVAILABLE" />
+          </SettingsCard>
+        </SettingsBlock>
+      </SettingsSubpage>
+    </>
   );
 }
 
@@ -239,7 +250,7 @@ function SlackOverview({
       {state.connections.map((connection) => (
         <SlackWorkspaceRow key={connection.connectionId} connection={connection} online={online} />
       ))}
-      <SlackUnavailableRow model={model} disabled={unavailable} />
+      <SlackUnavailableRow model={model} disabled={unavailable} summary />
       {!online ? <SlackOfflineNotice /> : null}
       {state.phase === "ready" ? <SlackEnabledNotice /> : null}
     </SettingsCard>
@@ -277,14 +288,24 @@ function SlackWorkspaceRow({
 }
 
 /** A load or disconnect that failed, with the way to try again. */
-function SlackUnavailableRow({ model, disabled }: { model: SlackSetupForm; disabled: boolean }) {
+function SlackUnavailableRow({
+  model,
+  disabled,
+  summary,
+}: {
+  model: SlackSetupForm;
+  disabled: boolean;
+  summary?: boolean;
+}) {
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
   const size = useIsCompactFormFactor() ? "md" : "sm";
   const refresh = useCallback(() => void model.refresh(), [model]);
   if (state.phase !== "failed" || state.preview) return null;
+  const fallback = t("chatApps.connectionUnavailable");
+  const error = summary && state.error ? diagnosticSummary(state.error, fallback) : state.error;
   return (
-    <SettingsRow label={t("chatApps.connectionUnavailable")} error={state.error ?? undefined}>
+    <SettingsRow label={fallback} error={error ?? undefined}>
       <Button variant="outline" size={size} disabled={disabled} onPress={refresh}>
         {t("common.actions.retry")}
       </Button>
@@ -346,7 +367,7 @@ function SlackSetupPage({ model, online }: { model: SlackSetupForm; online: bool
                 </Button>
               </SettingsRow>
               <View style={styles.form}>
-                <Field label="Setup code" error={!state.preview ? state.error : undefined}>
+                <Field label="Setup code">
                   <FormTextInput
                     key={state.phase === "ready" ? "saved" : "draft"}
                     secureTextEntry
@@ -358,6 +379,11 @@ function SlackSetupPage({ model, online }: { model: SlackSetupForm; online: bool
                     onChangeText={model.setCode}
                   />
                 </Field>
+                {!state.preview && state.error ? (
+                  <Text accessibilityRole="alert" style={settingsStyles.rowError}>
+                    {state.error}
+                  </Text>
+                ) : null}
                 {!state.preview ? (
                   <Button size={size} variant="outline" disabled={unavailable} onPress={review}>
                     {busy ? "Checking…" : "Review connection"}

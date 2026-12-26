@@ -268,20 +268,24 @@ describe("Slack settings", () => {
       });
     },
   );
-  it("keeps the Slack mark and diagnostic visible when the renderer has no service setting", async () => {
+  it("keeps a missing Slack service diagnostic in the details", async () => {
     fixture.supported = true;
     fixture.client = {};
     fixture.endpoint = null;
     await page.viewport(390, 700);
-    await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SERVICE_UNAVAILABLE");
+    await mount(<SlackAgentSection serverId="host-1" />);
+    const row = page.getByRole("button", { name: "Slack, Beta" });
+    await expect.element(row).toBeVisible();
     await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(container.querySelector("svg")?.getBoundingClientRect().width).toBe(24);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
     await page.screenshot({
       path: "../../../../../../../output/integration-confidence-20261022/ui/slack-unavailable-compact.png",
       fullPage: true,
     });
+    await row.click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SERVICE_UNAVAILABLE");
   });
   it("remains usable during StrictMode effect replay and suppresses a save after unmount", async () => {
     const { deps } = createModel();

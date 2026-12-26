@@ -14,7 +14,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import { toggleStatus } from "@/features/chat-agents/status";
+import { diagnosticSummary, toggleStatus } from "@/features/chat-agents/status";
 import { settingsStyles } from "@/styles/settings";
 import type { Theme } from "@/styles/theme";
 
@@ -554,16 +554,18 @@ function ConnectorRow({ view }: { view: ConnectorView }) {
         onOpen={openPage}
         testID="chat-apps-external-bots"
       />
-      {error ? <ConnectorError view={view} /> : null}
+      {error ? <ConnectorError view={view} summary /> : null}
     </>
   );
 }
 
-function ConnectorError({ view }: { view: ConnectorView }) {
+function ConnectorError({ view, summary }: { view: ConnectorView; summary?: boolean }) {
   const { t } = useTranslation();
   const size = useIsCompactFormFactor() ? "md" : "sm";
   return (
-    <SettingsRow error={view.error}>
+    <SettingsRow
+      error={summary ? diagnosticSummary(view.error, t("chatApps.couldNotLoad")) : view.error}
+    >
       <Button size={size} variant="outline" disabled={view.busy} onPress={view.retry}>
         {t("common.actions.retry")}
       </Button>

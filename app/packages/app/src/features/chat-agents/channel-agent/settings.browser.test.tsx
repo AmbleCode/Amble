@@ -487,9 +487,10 @@ it("keeps the diagnostic code off the overview row and on the connection's page"
   await render(model);
   const row = page.getByRole("button", { name: "Microsoft Teams, Setup required" });
   await expect.element(row).toBeVisible();
-  await expect.element(page.getByText(/^Waiting for the platform/)).toBeVisible();
+  const channelRows = page.getByTestId("chat-apps-other");
+  await expect.element(channelRows.getByText(/^Waiting for the platform/)).toBeVisible();
   await expect
-    .element(page.getByText("General chat · 2 approved people · 1 approved channel"))
+    .element(channelRows.getByText("General chat · 2 approved people · 1 approved channel"))
     .toBeVisible();
   const overview = container.querySelector('[data-testid="chat-apps-other"]')!;
   expect(overview.textContent).not.toContain("CHANNEL_TEAMS_AWAITING_CALLBACK");
