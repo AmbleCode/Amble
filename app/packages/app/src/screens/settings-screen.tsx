@@ -615,7 +615,7 @@ function SettingsSidebar({
     // highlights that destination; a retained Experiments link on an official build presents
     // Overview. The sidebar must highlight what the page shows.
     selectedHostSection = hostDestinationSlug(view.section);
-    if (view.section === "experiments" && !experimentsAvailable) selectedHostSection = "daemon";
+    if (view.section === "experiments" && !isExperimentsAvailable()) selectedHostSection = "daemon";
   }
   if (view.kind === "project") selectedHostSection = "projects";
   if (view.kind === "provider") selectedHostSection = "providers";
