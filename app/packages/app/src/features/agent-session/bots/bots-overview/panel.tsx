@@ -35,7 +35,7 @@ const newBotIcon = <ThemedPlus size={controlIconSize.sm} uniProps={foregroundMap
 
 export interface BotsOverviewProps {
   data: DotsData;
-  /** The connected computer whose reports inbox is shown, when one is connected. */
+  /** The computer whose reports inbox is shown; it may be offline, which the inbox says. */
   hostId?: string | null;
   selectDot(id: string): void;
   editDot(id: string): void;
