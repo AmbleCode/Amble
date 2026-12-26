@@ -199,6 +199,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // New Settings tab headings are covered by settings-tabs-resources.test.ts.
+  "settingsTabs",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
