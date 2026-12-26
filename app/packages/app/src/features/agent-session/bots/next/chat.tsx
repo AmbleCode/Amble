@@ -741,12 +741,14 @@ export function BotsChat({
   const closeChat = useCallback(() => setSelection(null), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
-  const { linkedChat, coordinated, move } = useChatExtras({
+  const { linkedChat, coordinator, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
     setSelection,
   });
+  // The narrow screen's More menu is offered only when it has something in it.
+  const hasMore = [watch.started, watch.hasWorkspace, linkedChat, coordinator].some(Boolean);
   const shownSelection = move.conversationOf(selection);
   const header = useMemo(
     () => (
@@ -786,7 +788,7 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
-          {size === "compact" ? (
+          {size === "compact" && hasMore ? (
             <Button
               size="sm"
               variant="ghost"
@@ -796,7 +798,8 @@ export function BotsChat({
               accessibilityState={{ expanded: moreOpen }}
               testID="bots-next-chat-more"
             />
-          ) : (
+          ) : null}
+          {size === "compact" ? null : (
             <>
               <ChatCompanionButtons watch={watch} />
               <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />

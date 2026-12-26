@@ -295,7 +295,7 @@ const remembering: Dot = {
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: opens all five settings pages and returns to the overview`, async () => {
+      it(`${mode} ${width}px: opens all three settings pages and returns to the overview`, async () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).not.toBeInTheDocument();
         await openPage("Profile");
@@ -305,12 +305,11 @@ describe("the Bot panel in the new layout", () => {
         await expect.element(page.getByTestId("bot-settings-permissions")).toBeVisible();
         await expect.element(page.getByTestId("fake-computer-rules")).toBeVisible();
         expect(places()).toEqual(["memory", "skills"]);
+        await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         await backToSettings();
         await openPage("Sharing and work");
         await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
         await backToSettings();
-        await openPage("Settings");
-        await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         // The model and profile are chosen in the composer.
         expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
@@ -380,7 +379,7 @@ describe("the Bot panel in the new layout", () => {
         ],
       }),
     });
-    await openPage("Sharing and work");
+    await openPage("Profile");
     const form = testId("bot-settings-pane")!;
     await expect.element(page.getByTestId("fake-import")).toHaveTextContent("host");
     expect(form.contains(testId("fake-import"))).toBe(true);

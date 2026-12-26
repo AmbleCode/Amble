@@ -312,7 +312,7 @@ function BoardRow({
   return (
     <View
       onLayout={layout}
-      style={[styles.cell, member && styles.memberCell]}
+      style={styles.cell}
       role={team ? "listitem" : undefined}
       testID={`bot-board-row-${rowTestSuffix(entry)}`}
     >
@@ -541,7 +541,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   addIcon: { color: theme.colors.foregroundMuted },
   cell: { paddingBottom: theme.spacing[0.5] },
-  memberCell: { paddingLeft: theme.spacing[6] },
   row: {
     flexDirection: "row",
     alignItems: "center",

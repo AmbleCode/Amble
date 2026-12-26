@@ -906,7 +906,7 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              Settings: computerServerId ? displays.computer.label : undefined,
+              Abilities: computerServerId ? displays.computer.label : undefined,
             }}
             pages={{
               Profile: (
@@ -916,10 +916,13 @@ export function DotSettings({
                   {voiceRow}
                   {callRulesSection}
                   <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+                  {managementSection}
+                  {trail}
                 </>
               ),
               Abilities: (
                 <>
+                  {computerRow}
                   {permissionsSection}
                   <BotConnectionSection dot={dot} serverId={botServerId} />
                   {places?.knowledge.length || tools?.memories || tools?.research ? (
@@ -947,17 +950,10 @@ export function DotSettings({
                   )}
                   {chatsSection}
                   {routineSection}
-                  {managementSection}
-                  {trail}
-                </>
-              ),
-              Usage: (
-                <>
                   <BotCostSection botId={dot.id} serverId={costServerId} />
                   <BotTokensSection botId={dot.id} serverId={costServerId} />
                 </>
               ),
-              Settings: computerRow,
             }}
           />
         </PaneSurfaceProvider>
