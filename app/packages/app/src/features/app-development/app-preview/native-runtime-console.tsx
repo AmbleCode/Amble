@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type { NativeRuntimeConsole } from "@getpaseo/protocol/native-preview-control";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function NativeRuntimeConsoleView({
   embedded?: boolean;
 }) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const [open, setExpanded] = useState(false);
   const expanded = embedded || open;
   const [query, setQuery] = useState("");
@@ -54,18 +56,20 @@ export function NativeRuntimeConsoleView({
     [snapshot, query, level, source],
   );
   if (!snapshot)
-    return embedded ? <Text style={styles.note}>The app console is not available yet.</Text> : null;
+    return embedded ? (
+      <Text style={styles.note}>{t("The app console is not available yet.")}</Text>
+    ) : null;
   return (
     <View style={[styles.container, embedded && styles.fill]} testID="native-runtime-console">
       {embedded ? null : (
         <Button
           variant="ghost"
           size={compact ? "md" : "sm"}
-          accessibilityLabel="App console"
+          accessibilityLabel={t("App console")}
           accessibilityState={expansion}
           onPress={toggle}
         >
-          App console
+          {t("App console")}
         </Button>
       )}
       {expanded ? (

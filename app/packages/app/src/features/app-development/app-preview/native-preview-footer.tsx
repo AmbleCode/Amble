@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -28,6 +29,7 @@ const TONES: Record<SimulatorFooterState["state"], Tone> = {
 /** Bottom row, right side: the connection state with a colour code and, when it is down, Retry. */
 export function NativePreviewFooter({ state, status, retry }: SimulatorFooterState) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const tone = TONES[state];
   const down = state === "disconnected" || state === "failed";
   // A host diagnostic such as PREVIEW_ACCESS_DENIED explains the red state; keep it visible.
@@ -44,21 +46,21 @@ export function NativePreviewFooter({ state, status, retry }: SimulatorFooterSta
         accessible
         accessibilityRole="text"
         accessibilityLiveRegion="polite"
-        accessibilityLabel={`Preview status: ${LABELS[state]}`}
+        accessibilityLabel={`${t("Preview status")}: ${t(LABELS[state])}`}
         testID="simulator-status"
       >
         <View style={[styles.dot, dotStyles[tone]]} />
-        <Text style={[styles.label, labelStyles[tone]]}>{LABELS[state]}</Text>
+        <Text style={[styles.label, labelStyles[tone]]}>{t(LABELS[state])}</Text>
       </View>
       {down ? (
-        <PreviewActionHint label="Reconnect to the running app">
+        <PreviewActionHint label={t("Reconnect to the running app")}>
           <Button
             variant="outline"
             size={compact ? "md" : "sm"}
-            accessibilityLabel="Retry simulator preview"
+            accessibilityLabel={t("Retry simulator preview")}
             onPress={retry}
           >
-            Retry
+            {t("Retry")}
           </Button>
         </PreviewActionHint>
       ) : null}

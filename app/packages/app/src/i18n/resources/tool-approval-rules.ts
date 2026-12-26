@@ -62,14 +62,20 @@ type Copy = typeof en;
 
 export const toolApprovalRulesResources: Record<SupportedLocale, Copy> = {
   en,
-  ar: en,
-  es: en,
-  fr: en,
-  ja: en,
-  ko: en,
-  "pt-BR": en,
-  ru: en,
-  uk: en,
+  ar: { ...en, short: "اختر الأدوات التي يسمح بها Amble أو يسأل عنها أو يرفضها." },
+  es: { ...en, short: "Elige qué herramientas permite Amble, cuáles consulta y cuáles rechaza." },
+  fr: { ...en, short: "Choisissez les outils qu’Amble autorise, soumet à confirmation ou refuse." },
+  ja: { ...en, short: "Ambleが許可、確認、拒否するツールを選びます。" },
+  ko: { ...en, short: "Amble이 허용하거나, 물어보거나, 거부할 도구를 선택하세요." },
+  "pt-BR": { ...en, short: "Escolha quais ferramentas o Amble permite, pergunta antes ou recusa." },
+  ru: {
+    ...en,
+    short: "Выберите, какие инструменты Amble разрешает, о каких спрашивает и какие отклоняет.",
+  },
+  uk: {
+    ...en,
+    short: "Виберіть, які інструменти Amble дозволяє, про які запитує та які відхиляє.",
+  },
   "zh-CN": {
     title: "工具批准规则",
     short: "选择 Amble 允许、询问或拒绝哪些工具。",

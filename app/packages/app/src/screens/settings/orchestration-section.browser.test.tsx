@@ -466,9 +466,7 @@ test("model choice switch is off by default, shows its cost hint and saves only 
   await expect.element(toggle).toBeVisible();
   await expect.element(toggle).toHaveAttribute("aria-checked", "false");
   expect(container?.textContent).toContain("Choose models per task");
-  expect(container?.textContent).toContain(
-    "May use a bit more of the orchestrator's usage for extra planning.",
-  );
+  expect(container?.textContent).toContain("May use a bit more of its usage for extra planning.");
   expect(fixture.patchConfig).not.toHaveBeenCalled();
   await toggle.click();
   expect(fixture.patchConfig).toHaveBeenCalledWith({ orchestration: { autoSelectModels: true } });

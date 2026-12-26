@@ -65,7 +65,9 @@ export function CrossHostOrchestrationSubsection({
   return (
     <SettingsSection
       title={t("settings.host.modelOrchestration.crossHost.sectionTitle")}
-      info="Choose which models can be started on each connected computer. Agents here only use the models you allow there."
+      info={t(
+        "Choose which models can be started on each connected computer. Agents here only use the models you allow there.",
+      )}
       testID="cross-host-device-models"
       flush
     >
@@ -136,8 +138,8 @@ function DeviceModelsCard({
   );
   const isCatalogLoading = snapshot.isLoading || snapshot.isFetching;
 
-  let status = "Offline";
-  if (connected) status = needsAccess ? "Needs access" : "Online";
+  let status = t("Offline");
+  if (connected) status = needsAccess ? t("Needs access") : t("Online");
 
   const handleSelectorOpen = useCallback(() => {
     snapshot.refetchIfStale(null);
@@ -177,11 +179,15 @@ function DeviceModelsCard({
         <>
           <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
             <View style={settingsStyles.rowContent}>
-              <Text style={settingsStyles.rowTitle}>Allowed models</Text>
+              <Text style={settingsStyles.rowTitle}>{t("Allowed models")}</Text>
               <Text style={settingsStyles.rowHint}>
                 {models.length === 0
-                  ? `No models chosen yet. Nothing will start on ${displayName}.`
-                  : `Only these models can be started on ${displayName}.`}
+                  ? t("No models chosen yet. Nothing will start on {{computer}}.", {
+                      computer: displayName,
+                    })
+                  : t("Only these models can be started on {{computer}}.", {
+                      computer: displayName,
+                    })}
               </Text>
               {connected && !isCatalogLoading && providers.length === 0 ? (
                 <Text style={settingsStyles.rowHint}>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { useTranslation } from "react-i18next";
 import Camera from "lucide-react-native/icons/camera";
 import Keyboard from "lucide-react-native/icons/keyboard";
 import Maximize from "lucide-react-native/icons/maximize";
@@ -285,7 +286,8 @@ function NativeObservationButtons({
   const timeline = useCallback(() => observations.toggle("timeline"), [observations]);
   const consoleOpen = useCallback(() => observations.toggle("console"), [observations]);
   const count = observations.issues.count;
-  const issuesLabel = count > 0 ? `Build issues (${count})` : "Build issues";
+  const { t } = useTranslation();
+  const issuesLabel = count > 0 ? `${t("Build issues")} (${count})` : t("Build issues");
   const items = [
     {
       show: observations.issues.available,
@@ -298,7 +300,7 @@ function NativeObservationButtons({
     {
       show: observations.timeline.available,
       kind: "timeline" as const,
-      label: "Build timeline",
+      label: t("Build timeline"),
       icon: ListChecks,
       onPress: timeline,
       text: null,
@@ -306,7 +308,7 @@ function NativeObservationButtons({
     {
       show: observations.console.available,
       kind: "console" as const,
-      label: "App console",
+      label: t("App console"),
       icon: Terminal,
       onPress: consoleOpen,
       text: null,

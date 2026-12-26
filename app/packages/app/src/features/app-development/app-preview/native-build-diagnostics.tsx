@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type {
   NativeBuildDiagnostics,
@@ -24,13 +25,14 @@ export function NativeBuildDiagnosticsView({
   embedded?: boolean;
 }) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const controlSize = compact ? "md" : "sm";
   const [open, setExpanded] = useState(false);
   const expanded = embedded || open;
   const expansion = useMemo(() => ({ expanded }), [expanded]);
   const toggle = useCallback(() => setExpanded((current) => !current), []);
   if (!snapshot || (!snapshot.sequence && !snapshot.issues.length))
-    return embedded ? <Text style={styles.note}>No build issues.</Text> : null;
+    return embedded ? <Text style={styles.note}>{t("No build issues.")}</Text> : null;
   return (
     <View style={styles.container} testID="native-build-diagnostics">
       <Text style={styles.note} accessibilityLiveRegion="polite">

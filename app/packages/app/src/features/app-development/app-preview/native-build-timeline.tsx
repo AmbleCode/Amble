@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import type {
   NativeBuildTimeline,
@@ -31,23 +32,24 @@ export function NativeBuildTimelineView({
   embedded?: boolean;
 }) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   const [open, setExpanded] = useState(false);
   const expanded = embedded || open;
   const toggle = useCallback(() => setExpanded((value) => !value), []);
   const expansion = useMemo(() => ({ expanded }), [expanded]);
   if (!snapshot?.current && !snapshot?.previous)
-    return embedded ? <Text style={styles.note}>No build steps yet.</Text> : null;
+    return embedded ? <Text style={styles.note}>{t("No build steps yet.")}</Text> : null;
   return (
     <View style={styles.container} testID="native-build-timeline">
       {embedded ? null : (
         <Button
           variant="ghost"
           size={compact ? "md" : "sm"}
-          accessibilityLabel="Build timeline"
+          accessibilityLabel={t("Build timeline")}
           accessibilityState={expansion}
           onPress={toggle}
         >
-          Build timeline
+          {t("Build timeline")}
         </Button>
       )}
       {expanded ? (

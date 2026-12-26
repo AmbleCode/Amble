@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import X from "lucide-react-native/icons/x";
 import { StyleSheet } from "react-native-unistyles";
 import type { NativePreviewState } from "@getpaseo/protocol/native-preview-control";
@@ -11,10 +12,10 @@ import { NativeRuntimeConsoleView } from "./native-runtime-console";
 
 export type NativeObservationKind = "issues" | "timeline" | "console";
 
-const TITLES: Record<NativeObservationKind, string> = {
-  issues: "Build issues",
-  timeline: "Build timeline",
-  console: "App console",
+const TITLES: Record<NativeObservationKind, { title: string; close: string }> = {
+  issues: { title: "Build issues", close: "Close build issues" },
+  timeline: { title: "Build timeline", close: "Close build timeline" },
+  console: { title: "App console", close: "Close app console" },
 };
 
 /** Build issues, the build timeline and the app console, read and managed beside the preview. */
@@ -30,21 +31,22 @@ export function NativeObservationSidebar({
   onOpenSource?(location: WorkspaceFileLocation): void;
 }) {
   const compact = useIsCompactFormFactor();
+  const { t } = useTranslation();
   return (
     <View
       style={compact ? styles.overlay : styles.side}
-      accessibilityLabel={TITLES[kind]}
+      accessibilityLabel={t(TITLES[kind].title)}
       testID="native-observation-sidebar"
     >
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.title}>
-          {TITLES[kind]}
+          {t(TITLES[kind].title)}
         </Text>
         <Button
           variant="ghost"
           size="sm"
           leftIcon={X}
-          accessibilityLabel={`Close ${TITLES[kind].toLowerCase()}`}
+          accessibilityLabel={t(TITLES[kind].close)}
           onPress={onClose}
         />
       </View>

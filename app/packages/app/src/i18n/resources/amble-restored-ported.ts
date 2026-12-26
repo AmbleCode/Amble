@@ -787,8 +787,7 @@ export const enRestored = {
           splitOrchestrate: "Coordinator plans",
           splitBroadcast: "Same task everywhere",
           broadcastHint: "Every computer below gets the same task",
-          planningUnavailable:
-            "Enable orchestration and pick an orchestrator model to split work automatically",
+          planningUnavailable: "Enable orchestration to split work automatically",
           planningWorkspace: "Coordinator workspace on {{host}}",
           planning: "Planning...",
           plan: "Plan",
@@ -1568,7 +1567,8 @@ export const arRestored = {
         enableTitle: "Enable orchestration",
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "اختيار النموذج لكل مهمة",
-        autoSelectModelsHint: "قد يزيد التخطيط الإضافي استخدام نموذج التنسيق قليلًا.",
+        autoSelectModelsHint:
+          "يتيح للمنسّق اختيار الوكيل الفرعي المناسب لكل مهمة تلقائيًا. قد يزيد التخطيط الإضافي من استهلاكه قليلًا.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -1602,7 +1602,7 @@ export const arRestored = {
           splitOrchestrate: "المنسّق يخطّط",
           splitBroadcast: "المهمة نفسها على كل الأجهزة",
           broadcastHint: "يتلقى كل كمبيوتر أدناه المهمة نفسها",
-          planningUnavailable: "فعّل التنسيق واختر نموذج منسّق لتقسيم العمل تلقائيًا",
+          planningUnavailable: "فعّل التنسيق لتقسيم العمل تلقائيًا",
           planningWorkspace: "مساحة عمل المنسّق على {{host}}",
           planning: "جارٍ التخطيط...",
           plan: "تخطيط",
@@ -2407,7 +2407,7 @@ export const esRestored = {
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "Elegir modelos por tarea",
         autoSelectModelsHint:
-          "Puede usar algo más del uso del orquestador por la planificación adicional.",
+          "Permite que el orquestador elija automáticamente qué subagente usar en cada tarea. Puede consumir algo más de su uso por la planificación adicional.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -2442,8 +2442,7 @@ export const esRestored = {
           splitOrchestrate: "El coordinador planifica",
           splitBroadcast: "La misma tarea en todos los equipos",
           broadcastHint: "Cada equipo de abajo recibe la misma tarea",
-          planningUnavailable:
-            "Activa la orquestación y elige un modelo orquestador para dividir el trabajo automáticamente",
+          planningUnavailable: "Activa la orquestación para dividir el trabajo automáticamente",
           planningWorkspace: "Espacio de trabajo del orquestador en {{host}}",
           planning: "Planificando...",
           plan: "Planificar",
@@ -3251,7 +3250,7 @@ export const frRestored = {
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "Choisir les modèles par tâche",
         autoSelectModelsHint:
-          "Peut consommer un peu plus d'utilisation de l'orchestrateur pour la planification supplémentaire.",
+          "Laisse l’orchestrateur choisir automatiquement le sous-agent à utiliser pour chaque tâche. Peut consommer un peu plus de son utilisation pour la planification supplémentaire.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -3286,8 +3285,7 @@ export const frRestored = {
           splitOrchestrate: "Le coordinateur planifie",
           splitBroadcast: "La même tâche sur tous les ordinateurs",
           broadcastHint: "Chaque ordinateur ci-dessous reçoit la même tâche",
-          planningUnavailable:
-            "Activez l'orchestration et choisissez un modèle orchestrateur pour répartir automatiquement le travail",
+          planningUnavailable: "Activez l’orchestration pour répartir automatiquement le travail",
           planningWorkspace: "Espace de travail de l'orchestrateur sur {{host}}",
           planning: "Planification...",
           plan: "Planifier",
@@ -4088,7 +4086,7 @@ export const jaRestored = {
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "タスクごとにモデルを選択",
         autoSelectModelsHint:
-          "追加の計画のため、オーケストレーターの使用量が少し増える場合があります。",
+          "タスクごとに使うサブエージェントをオーケストレーターが自動で選びます。追加の計画のため、その使用量が少し増える場合があります。",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -4123,8 +4121,7 @@ export const jaRestored = {
           splitOrchestrate: "コーディネーターが計画",
           splitBroadcast: "すべてのコンピューターで同じタスク",
           broadcastHint: "以下のすべてのコンピューターに同じタスクが送られます",
-          planningUnavailable:
-            "自動で作業を分割するにはオーケストレーションを有効にしてオーケストレーターモデルを選択してください",
+          planningUnavailable: "自動で作業を分割するにはオーケストレーションを有効にしてください",
           planningWorkspace: "{{host}} のオーケストレーターワークスペース",
           planning: "計画中...",
           plan: "計画",
@@ -4915,7 +4912,8 @@ export const koRestored = {
         enableTitle: "Enable orchestration",
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "작업별로 모델 선택",
-        autoSelectModelsHint: "추가 계획 때문에 오케스트레이터 사용량이 조금 늘 수 있습니다.",
+        autoSelectModelsHint:
+          "오케스트레이터가 작업마다 사용할 하위 에이전트를 자동으로 고릅니다. 추가 계획 때문에 사용량이 조금 늘 수 있습니다.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -4950,8 +4948,7 @@ export const koRestored = {
           splitOrchestrate: "조정자가 계획",
           splitBroadcast: "모든 컴퓨터에서 같은 작업",
           broadcastHint: "아래의 모든 컴퓨터에 같은 작업이 전달됩니다",
-          planningUnavailable:
-            "자동으로 작업을 분할하려면 오케스트레이션을 활성화하고 오케스트레이터 모델을 선택하세요",
+          planningUnavailable: "자동으로 작업을 분할하려면 오케스트레이션을 활성화하세요",
           planningWorkspace: "{{host}}의 오케스트레이터 워크스페이스",
           planning: "계획 중...",
           plan: "계획",
@@ -5748,7 +5745,7 @@ export const ptBRRestored = {
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "Escolher modelos por tarefa",
         autoSelectModelsHint:
-          "Pode usar um pouco mais do uso do orquestrador por causa do planejamento extra.",
+          "Permite que o orquestrador escolha automaticamente qual subagente usar em cada tarefa. Pode consumir um pouco mais do uso dele por causa do planejamento extra.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -5783,8 +5780,7 @@ export const ptBRRestored = {
           splitOrchestrate: "O coordenador planeja",
           splitBroadcast: "A mesma tarefa em todos os computadores",
           broadcastHint: "Cada computador abaixo recebe a mesma tarefa",
-          planningUnavailable:
-            "Ative a orquestração e escolha um modelo orquestrador para dividir o trabalho automaticamente",
+          planningUnavailable: "Ative a orquestração para dividir o trabalho automaticamente",
           planningWorkspace: "Espaço de trabalho do orquestrador em {{host}}",
           planning: "Planejando...",
           plan: "Planejar",
@@ -6579,7 +6575,7 @@ export const ruRestored = {
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "Выбирать модель для каждой подзадачи",
         autoSelectModelsHint:
-          "Из-за дополнительного планирования может немного вырасти расход оркестратора.",
+          "Оркестратор сам выбирает субагента для каждой задачи. Из-за дополнительного планирования его расход может немного вырасти.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "The model that plans and delegates to sub-agents",
         subAgentsTitle: "Sub-agent models",
@@ -6614,8 +6610,7 @@ export const ruRestored = {
           splitOrchestrate: "Coordinator plans",
           splitBroadcast: "Same task everywhere",
           broadcastHint: "Every computer below gets the same task",
-          planningUnavailable:
-            "Включите оркестрацию и выберите модель-оркестратор, чтобы делить работу автоматически",
+          planningUnavailable: "Включите оркестрацию, чтобы делить работу автоматически",
           planningWorkspace: "Рабочая область оркестратора на {{host}}",
           planning: "Планирование...",
           plan: "Спланировать",
@@ -7363,7 +7358,8 @@ export const zhCNRestored = {
         enableTitle: "Enable orchestration",
         enableHint: "编排者会将工作委派给所选的子代理模型",
         autoSelectModelsTitle: "按任务选择模型",
-        autoSelectModelsHint: "额外的规划可能会略微增加编排模型的用量。",
+        autoSelectModelsHint:
+          "让编排者为每项任务自动选择要使用的子智能体。额外的规划可能会略微增加其用量。",
         orchestratorTitle: "编排者模型",
         orchestratorHint: "制定工作计划并决定交接哪些内容。",
         subAgentsTitle: "子代理模型",
@@ -7396,7 +7392,7 @@ export const zhCNRestored = {
           splitOrchestrate: "由协调者规划",
           splitBroadcast: "在所有计算机上执行相同任务",
           broadcastHint: "下方每台计算机都会收到相同的任务",
-          planningUnavailable: "启用编排并选择编排器模型即可自动拆分工作",
+          planningUnavailable: "启用编排即可自动拆分工作",
           planningWorkspace: "{{host}} 上的编排器工作区",
           planning: "正在规划...",
           plan: "规划",
