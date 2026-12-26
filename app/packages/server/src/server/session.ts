@@ -6657,7 +6657,6 @@ export class Session {
   ): Promise<void> | undefined {
     return msg.type.startsWith("tool.diagnostics.") ||
       msg.type === "workspace.engineering.request" ||
-      msg.type === "workspace.dependency_alerts.request" ||
       msg.type === "project.skill_effectiveness.request"
       ? this.engineeringWorkbench.dispatch(msg, source)
       : undefined;

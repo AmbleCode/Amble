@@ -25,8 +25,8 @@ When exposed, `get_capabilities` reports this caller's actual tool names and
 current workflow targets separately. Use an exact discovered `targetId` with
 `open_workflow` to open an available owner. Targets are scoped to the original
 caller, workspace, receiving client and connection generation; rediscover after
-changes. Opening Publish, Share app, native preview, Remote Desktop, Review result
-or an exact-message Undo review starts no release, invitation, capture or restore.
+changes. Opening Publish, Share app, native preview, Remote Desktop
+or an exact-message Undo review starts no release, invitation or restore.
 Unsupported, disabled, denied, offline and partial discovery stay explicit.
 
 Some providers expose the Amble catalog through `amble_tools` and `amble_call`

@@ -23,6 +23,7 @@ describe("repository panel state", () => {
     expect(state.gitToolsStashSide).toBe("working");
     expect(state.gitToolsStashRecoveryOpen).toBe(true);
     expect(repositoryStateSchema.parse({ section: "branches" }).section).toBe("history");
+    expect(repositoryStateSchema.parse({ section: "dependencyAlerts" }).section).toBe("changes");
     expect(defaultRepositoryState.gitToolsStashOid).toBeNull();
     expect(defaultRepositoryState.gitToolsStashReviewOpen).toBe(false);
   });

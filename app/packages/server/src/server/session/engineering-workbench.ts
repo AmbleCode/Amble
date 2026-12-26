@@ -1,8 +1,6 @@
 import { createHash } from "node:crypto";
 import { basename, join, resolve } from "node:path";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import { createDependencyAlertsSession } from "../../features/diagnostics/dependency-alerts/index.js";
 import {
   createAgentEngineeringSession,
   type EngineeringWorkspaceAccess,
@@ -27,7 +25,6 @@ import type { SemanticSearchToolPort } from "../../features/retrieval/semantic-s
 import { resolveCatalogProject } from "../orchestration-skills/index.js";
 import { getCheckoutSnapshotFacts } from "../../utils/checkout-git.js";
 import { getGitCommonDir } from "../../utils/worktree.js";
-import { createGitHubDependencyAlertsReader } from "../../integrations/github/index.js";
 import type { AgentManager, ManagedAgent } from "../agent/agent-manager.js";
 import type { AgentStorage } from "../agent/agent-storage.js";
 import type { DaemonConfigStore } from "../daemon-config-store.js";
@@ -83,10 +80,9 @@ interface EngineeringError {
   requestId: string;
 }
 
-/** Engineering, dependency alerts, skill effectiveness and tool diagnostics for one session. */
+/** Engineering, skill effectiveness and tool diagnostics for one session. */
 export class EngineeringWorkbench {
   private toolDiagnosticsSession?: ReturnType<typeof createToolDiagnosticsSessionHandler>;
-  private dependencyAlertsSession?: ReturnType<typeof createDependencyAlertsSession>;
   private agentEngineeringSession?: ReturnType<typeof createAgentEngineeringSession>;
   private skillEffectivenessSession?: ReturnType<typeof createProjectSkillEffectivenessSession>;
   private readonly engineeringRuntimes = new Map<
@@ -113,7 +109,6 @@ export class EngineeringWorkbench {
   dispatch(msg: SessionInboundMessage, source?: object): Promise<void> | undefined {
     const handled =
       this.dispatchToolDiagnostics(msg, source) ??
-      this.dispatchDependencyAlerts(msg) ??
       this.dispatchSkillEffectiveness(msg) ??
       this.dispatchAgentEngineering(msg);
     return handled?.then(async () => {
@@ -130,7 +125,6 @@ export class EngineeringWorkbench {
 
   async dispose(): Promise<void> {
     this.toolDiagnosticsSession?.dispose();
-    this.dependencyAlertsSession?.dispose();
     this.agentEngineeringSession?.dispose();
     this.skillEffectivenessSession?.dispose();
     this.engineeringLifetime.abort();
@@ -151,8 +145,6 @@ export class EngineeringWorkbench {
   async consumeReply(message: SessionOutboundMessage): Promise<boolean> {
     if (message.type === "tool.diagnostics.native.response")
       return this.toolDiagnosticsSession?.consumeNativeReply(message) ?? false;
-    if (message.type === "workspace.dependency_alerts.response")
-      return this.dependencyAlertsSession?.consumeReply(message) ?? false;
     if (message.type === "workspace.engineering.response")
       return (await this.agentEngineeringSession?.consumeReply(message)) ?? false;
     if (message.type === "project.skill_effectiveness.response")
@@ -353,36 +345,6 @@ export class EngineeringWorkbench {
     return this.skillEffectivenessSession
       .handle(msg, this.ctx.requestSignal())
       .catch((error: unknown) => this.engineeringError(msg, error));
-  }
-
-  private dispatchDependencyAlerts(msg: SessionInboundMessage): Promise<void> | undefined {
-    if (msg.type !== "workspace.dependency_alerts.request") return undefined;
-    this.dependencyAlertsSession ??= createDependencyAlertsSession({
-      reader: createGitHubDependencyAlertsReader(),
-      authorize: async (request) => {
-        const access = await this.ctx.ownerWorkspaceAccess(request);
-        return (
-          access && {
-            cwd: request.cwd,
-            current: access.current,
-            authorize: () => access.authorize(false),
-          }
-        );
-      },
-      emit: (message) => this.emitGuarded(message),
-    });
-    return this.dependencyAlertsSession
-      .handle(msg, this.ctx.requestSignal())
-      .catch((error: unknown) => {
-        const value = error instanceof Error ? error.message : "";
-        const code =
-          Object.values(DEPENDENCY_ALERTS_DIAGNOSTIC_CODES).find((entry) => entry === value) ??
-          "DEPENDENCY_ALERTS_UNAVAILABLE";
-        this.ctx.emit({
-          type: "rpc_error",
-          payload: { requestId: msg.requestId, requestType: msg.type, code, error: code },
-        });
-      });
   }
 
   private registryRevision(): string {

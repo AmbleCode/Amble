@@ -13,7 +13,7 @@ import {
   testEvidenceKey,
   type TestEvidenceRecord,
 } from "@/features/verification/project-tests";
-import { useReviewTestEvidence } from "@/features/review/review-packet/evidence/index";
+import { useTestEvidenceReceipts } from "@/features/verification/project-tests/use-test-evidence";
 import type { PrPaneData } from "@/git/pull-request-panel";
 import {
   actionableFeedback,
@@ -204,10 +204,9 @@ export function useGitHubRepair(props: GitHubFeedbackProps) {
       repairBlocker(liveContext) === null
     );
   };
-  const reviewScope = { ...scope, project: "", computer: "" };
-  const tests = useReviewTestEvidence(
+  const tests = useTestEvidenceReceipts(
     getHostRuntimeStore().getSnapshot(scope.serverId)?.client ?? null,
-    reviewScope,
+    scope,
     context.active && context.authorized && context.connected && !props.tools,
   );
   const agents = readAgents(scope);
