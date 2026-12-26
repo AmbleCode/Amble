@@ -82,7 +82,7 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
   if (!available) return null;
   const header = { title: tx(t, "delegateTitle"), subtitle: tx(t, "delegateHint") };
   return (
-    <View style={chosen ? styles.row : null}>
+    <View style={chosen ? styles.row : styles.hidden}>
       {/* The picker opens from `/delegate`; the pill appears only once a Bot is chosen. */}
       {chosen ? (
         <PressHighlight
@@ -144,6 +144,9 @@ export function DelegateControl({ serverId, agentId, enabled }: TagSource & { en
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // With no Bot chosen the control holds only the picker sheet. Out of flow, so the composer's
+  // column gap does not add a blank row between the pills and the message box.
+  hidden: { position: "absolute", width: 0, height: 0 },
   row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
   pill: {
     flexDirection: "row",
