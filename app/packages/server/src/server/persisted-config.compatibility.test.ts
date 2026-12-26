@@ -92,8 +92,6 @@ const AUTHORITY_DAEMON_KEYS = [
   // A spending cap and agent control of a remote screen: an older host must not ignore either.
   "monthlyApiLimitUsd",
   "agentRemoteDesktop",
-  // A person's choice to cover this screen during Remote Desktop: an older host must not ignore it.
-  "remoteDesktopPrivacyCurtain",
   "auth",
 ];
 const NON_AUTHORITY_DAEMON_KEYS = [

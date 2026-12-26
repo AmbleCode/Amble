@@ -212,7 +212,6 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Remote desktop: wake, resume offers, viewer status, warnings and consent.
   "remoteDesktopSession",
   "remoteDesktopViewer",
-  "remoteDesktopPrivacyCurtain",
   "shareIn",
   "documentTools",
   "botsHeadings",

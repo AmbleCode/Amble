@@ -1110,19 +1110,6 @@ export class DaemonConfigStore {
     });
   }
 
-  /** Hide this computer's screen during a person's Remote Desktop session. Only an explicit `true` allows. */
-  public getRemoteDesktopPrivacyCurtain(): boolean {
-    return this.readPersisted().daemon?.remoteDesktopPrivacyCurtain?.enabled === true;
-  }
-
-  public saveRemoteDesktopPrivacyCurtain(enabled: boolean): void {
-    const current = this.readPersisted();
-    this.saveHostRecord({
-      ...current,
-      daemon: { ...current.daemon, remoteDesktopPrivacyCurtain: { enabled } },
-    });
-  }
-
   public patch(
     partial:
       | MutableDaemonConfigPatch

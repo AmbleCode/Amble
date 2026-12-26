@@ -6,7 +6,6 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
-import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -71,7 +70,6 @@ export const ptBRLocalePorted = {
   desktopClipboardSync: desktopClipboardSyncResources["pt-BR"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["pt-BR"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["pt-BR"],
-  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["pt-BR"],
   botsApprovalCard: botsApprovalCardResources["pt-BR"],
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsHandoffRules: botsHandoffRulesResources["pt-BR"],

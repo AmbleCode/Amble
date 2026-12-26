@@ -2813,24 +2813,6 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
-  /**
-   * Hide or show this computer's own screen for the person controlling it. Only meaningful when the
-   * host advertised `privacyCurtain`; an older host answers with an error, which callers treat as
-   * not offered. `status` reads whether the cover is still up.
-   */
-  async setDesktopPrivacyCurtain(input: {
-    sessionId: string;
-    action: "engage" | "release" | "status";
-  }): Promise<CorrelatedResponsePayload<"stream.desktop.privacy-curtain.response">> {
-    return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.privacy-curtain.response">({
-      message: {
-        type: "stream.desktop.privacy-curtain.request",
-        sessionId: input.sessionId,
-        action: input.action,
-      },
-    });
-  }
-
   /** A negotiated native session only. Returned effective values are sender ceilings. */
   async updateDesktopBitrate(input: {
     sessionId: string;

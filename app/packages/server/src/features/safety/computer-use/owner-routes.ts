@@ -83,13 +83,6 @@ export interface ComputerUseRouteDependencies {
     available(): boolean;
     save(enabled: boolean): void;
   };
-  /** Hide this computer's screen during a person's Remote Desktop session; off unless the owner turns it on. */
-  privacyCurtain?: {
-    enabled(): boolean;
-    /** False when this computer's desktop engine cannot cover the screen (not macOS, or no helper). */
-    available(): boolean;
-    save(enabled: boolean): void;
-  };
 }
 
 /**
@@ -222,24 +215,6 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
     if (parsed.data.enabled && refuseWhileAmbleControlled(res)) return;
     dependencies.remoteDesktop?.save(parsed.data.enabled);
     sendRemoteDesktop(res);
-  });
-  const sendPrivacyCurtain = (res: Response) => {
-    const privacyCurtain = dependencies.privacyCurtain;
-    if (!privacyCurtain) {
-      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
-      return;
-    }
-    res.json({ enabled: privacyCurtain.enabled(), available: privacyCurtain.available() });
-  };
-  router.get("/privacy-curtain", (_req, res) => sendPrivacyCurtain(res));
-  router.post("/privacy-curtain", (req, res) => {
-    const parsed = SetRemoteDesktopSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
-      return;
-    }
-    dependencies.privacyCurtain?.save(parsed.data.enabled);
-    sendPrivacyCurtain(res);
   });
   router.post("/", (req, res) => {
     const parsed = SetComputerUseSchema.safeParse(req.body);

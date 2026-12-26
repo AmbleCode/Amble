@@ -6,7 +6,6 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
-import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -71,7 +70,6 @@ export const koLocalePorted = {
   desktopClipboardSync: desktopClipboardSyncResources["ko"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ko"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["ko"],
-  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["ko"],
   botsApprovalCard: botsApprovalCardResources["ko"],
   botsHandoffCard: botsHandoffCardResources["ko"],
   botsHandoffRules: botsHandoffRulesResources["ko"],

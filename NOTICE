@@ -54,13 +54,5 @@ https://github.com/EvanBacon/serve-sim, licensed under the Apache License, Versi
 It was reduced to one finger's press, move and release and changed to attach a display
 the way a viewer does. The licence text is in LICENSES/Apache-2.0.txt.
 
-Curtain
-Copyright (c) 2026 Aric Camarata
-
-The macOS screen privacy curtain helper adapts the display blackout and the emergency
-hotkey from https://github.com/acamarata/curtain, licensed under the MIT License. The
-licence text is in legal/licenses/curtain-MIT.txt and the adapted file is named in
-app/packages/desktop/src/features/remote-desktop/stream-relay/privacy-curtain-NOTICE.md.
-
 Other third-party components remain under their own licences. See
 legal/third-party-notices.txt and legal/licenses/.

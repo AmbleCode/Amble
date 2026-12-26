@@ -6,7 +6,6 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
-import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -71,7 +70,6 @@ export const jaLocalePorted = {
   desktopClipboardSync: desktopClipboardSyncResources["ja"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["ja"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["ja"],
-  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["ja"],
   botsApprovalCard: botsApprovalCardResources["ja"],
   botsHandoffCard: botsHandoffCardResources["ja"],
   botsHandoffRules: botsHandoffRulesResources["ja"],

@@ -19,7 +19,6 @@ import {
 import { z } from "zod";
 import {
   ComputerUseBotsRequestSchema,
-  ComputerUsePrivacyCurtainRequestSchema,
   ComputerUseRemoteDesktopRequestSchema,
 } from "./computer-use-bots.js";
 import { createHash } from "node:crypto";
@@ -476,14 +475,6 @@ export function registerRemoteOwnerIpc(
         return requestLocalOwner("computer-use", "/remote-desktop");
       return requestLocalOwner("computer-use", "/remote-desktop", {
         enabled: remote.data.remoteDesktopEnabled,
-      });
-    }
-    const curtain = ComputerUsePrivacyCurtainRequestSchema.safeParse(input);
-    if (curtain.success) {
-      if ("readPrivacyCurtain" in curtain.data)
-        return requestLocalOwner("computer-use", "/privacy-curtain");
-      return requestLocalOwner("computer-use", "/privacy-curtain", {
-        enabled: curtain.data.privacyCurtainEnabled,
       });
     }
     const bots = ComputerUseBotsRequestSchema.safeParse(input);

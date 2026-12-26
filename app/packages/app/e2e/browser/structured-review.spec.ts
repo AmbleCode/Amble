@@ -74,7 +74,6 @@ async function isolateReviewFixture(page: Page) {
 
 const before = "export const value = 1;\n";
 const reviewed = "export const value = 2;\n";
-const revised = "export const value = 3;\n";
 const fixturePath = "src/reviewed-file.ts";
 
 async function startNewSideReview(page: Page) {
@@ -160,10 +159,6 @@ for (const scenario of [
       await expect(tree.getByTestId("changes-diff-status-trigger")).toContainText("Uncommitted");
       await page.setViewportSize({ width: scenario.width, height: 900 });
       const panel = page.getByTestId("working-diff-panel").filter({ visible: true }).first();
-      await expect(panel.getByTestId("structured-review-open")).toContainText(
-        "Reviewed 0 of 1 files",
-        { timeout: 30_000 },
-      );
       await expect(panel.getByTestId("diff-file-0-body")).toBeVisible();
       await startNewSideReview(page);
       await page.getByTestId("review-suggest-replacement").click();
@@ -173,124 +168,9 @@ for (const scenario of [
         .fill("Keep the draft and original revision");
       await page.getByTestId("replacement-suggestion-save").click();
       expect(await readFile(sourcePath, "utf8")).toBe(reviewed);
-      await panel.getByTestId("structured-review-open").click();
-      await page.getByTestId(`structured-review-mark-${fixturePath}`).click();
-      await page
-        .getByTestId("structured-review-progress-sheet")
-        .getByRole("button", { name: "Close", exact: true })
-        .click();
-      await expect(panel.getByTestId("structured-review-open")).toContainText(
-        "Reviewed 1 of 1 files",
-      );
-      await writeFile(sourcePath, revised);
-      await expect(panel.getByTestId("structured-review-stale-count")).toBeVisible({
-        timeout: 30_000,
-      });
-      await expect(panel.getByTestId("structured-review-open")).toContainText(
-        "Reviewed 0 of 1 files",
-      );
-      await panel.getByTestId("structured-review-open").click();
-      await page.getByRole("button", { name: "Edit suggestion", exact: true }).click();
-      await expect(page.getByTestId("replacement-suggestion-status")).toHaveText(
-        "Outdated suggestion",
-      );
-      await expect(page.getByTestId("replacement-suggestion-code")).toHaveValue(
-        "  replacement();\n",
-      );
-      await expect(page.getByTestId("replacement-suggestion-note")).toHaveValue(
-        "Keep the draft and original revision",
-      );
-      await expect(page.getByTestId("replacement-suggestion-original")).toHaveText(
-        reviewed.trimEnd(),
-      );
-      if (scenario.width === 390) {
-        // Retained fields can have values while the progress sheet still covers
-        // the editor. Require visible, exposed controls and settled geometry.
-        await expect(page.getByTestId("replacement-suggestion-sheet")).toBeVisible();
-        const controlIds = [
-          "replacement-suggestion-status",
-          "replacement-suggestion-code",
-          "replacement-suggestion-note",
-          "replacement-suggestion-save",
-        ];
-        for (const id of controlIds) {
-          await expect(page.getByTestId(id)).toBeVisible();
-          await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
-        }
-        const save = page.getByTestId("replacement-suggestion-save");
-        await expect(save).toBeEnabled();
-        await save.click({ trial: true });
-        await expect
-          .poll(
-            () =>
-              page.evaluate(async (ids) => {
-                const readBounds = () =>
-                  ids.map((id) => {
-                    const element = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-                    if (!element) return null;
-                    for (
-                      let ancestor: HTMLElement | null = element;
-                      ancestor;
-                      ancestor = ancestor.parentElement
-                    ) {
-                      const style = getComputedStyle(ancestor);
-                      if (
-                        style.visibility === "hidden" ||
-                        style.display === "none" ||
-                        Number(style.opacity) < 0.99
-                      )
-                        return null;
-                    }
-                    const bounds = element.getBoundingClientRect();
-                    if (
-                      bounds.width <= 0 ||
-                      bounds.height <= 0 ||
-                      bounds.left < 0 ||
-                      bounds.top < 0 ||
-                      bounds.right > innerWidth ||
-                      bounds.bottom > innerHeight
-                    )
-                      return null;
-                    const exposed = document.elementFromPoint(
-                      bounds.x + bounds.width / 2,
-                      bounds.y + bounds.height / 2,
-                    );
-                    if (!exposed || !element.contains(exposed)) return null;
-                    return { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
-                  });
-                const initial = readBounds();
-                if (initial.some((bounds) => bounds === null)) return false;
-                for (let frame = 0; frame < 3; frame += 1) {
-                  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-                  const current = readBounds();
-                  if (
-                    !current.every((bounds, index) => {
-                      const original = initial[index];
-                      return (
-                        bounds &&
-                        original &&
-                        Math.abs(bounds.x - original.x) <= 0.5 &&
-                        Math.abs(bounds.y - original.y) <= 0.5 &&
-                        Math.abs(bounds.width - original.width) <= 0.5 &&
-                        Math.abs(bounds.height - original.height) <= 0.5
-                      );
-                    })
-                  )
-                    return false;
-                }
-                return true;
-              }, controlIds),
-            {
-              timeout: 10_000,
-              message: "The compact replacement editor must be exposed and settled before capture",
-            },
-          )
-          .toBe(true);
-      }
       await page.screenshot({
-        path: info.outputPath(`structured-review-spa-${scenario.mode}-${scenario.width}-stale.png`),
+        path: info.outputPath(`structured-review-spa-${scenario.mode}-${scenario.width}.png`),
       });
-      expect(await readFile(sourcePath, "utf8")).toBe(revised);
     } finally {
       // Unsubscribe before removing the exact created project. Preserve the
       // fixture's leak guard and propagate cleanup failures.

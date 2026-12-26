@@ -112,7 +112,6 @@ import {
 } from "@/features/remote-desktop/remote-viewing-allowance";
 import { DesktopQualityEffects } from "./quality-effects";
 import { DesktopBitrateOptions, useDesktopBitrateControl } from "./live-bitrate";
-import { PrivacyCurtainMenuItem, usePrivacyCurtain } from "./privacy-curtain";
 import {
   DesktopKeyBar,
   DesktopKeyboardTools,
@@ -408,7 +407,6 @@ export function DesktopViewer({
   const pageMode = oneSurface ? "trackpad" : pointerMode;
   const pointerModeRef = useRef(pageMode);
   pointerModeRef.current = pageMode;
-  const [privacyCurtainOffered, setPrivacyCurtainOffered] = useState(false);
   const pointerRevision = useRef(0);
   const [draggingOwner, setDraggingOwner] = useState<object | null>(null);
   const [reportFeedback, setReportFeedback] = useState<{ owner: object; message: string } | null>(
@@ -671,20 +669,6 @@ export function DesktopViewer({
     ready: sessionOwner.current === pageOwner && textAdmission.current.ready,
     onReconnect: reconnectBitrate,
     onApplied: saveLiveBitrate,
-  });
-  const privacyCurtain = usePrivacyCurtain({
-    client,
-    sessionId: sessionOwner.current === pageOwner ? sessionId.current : null,
-    offered: privacyCurtainOffered,
-    ready:
-      sessionOwner.current === pageOwner &&
-      live &&
-      control &&
-      active &&
-      foreground &&
-      connected &&
-      consented &&
-      !error,
   });
   const keyboardSessionId = sessionOwner.current === pageOwner ? sessionId.current : null;
   const keyboardGeneration = keyboardSessionId
@@ -1004,7 +988,6 @@ export function DesktopViewer({
     setTextInput(false);
     setNativeClipboard(false);
     setLiveBitrateSupported(false);
-    setPrivacyCurtainOffered(false);
     cancelText();
     setHasRemoteAudio(false);
     if (!consented || !qualityReady || !client || !connected) return;
@@ -1197,7 +1180,6 @@ export function DesktopViewer({
       const status = await client.getDesktopStatus();
       if (disposed) return;
       const availability = status.availability;
-      setPrivacyCurtainOffered(availability.privacyCurtain === true);
       const canControl = availability.grant !== "desktop-view";
       setControlAllowed(canControl);
       if (control && !canControl) {
@@ -1573,7 +1555,6 @@ export function DesktopViewer({
             <DropdownMenuItem leading={fitIcon} onSelect={toggleFit}>
               {fit === "cover" ? "Fit whole image" : "Fill pane (crop edges)"}
             </DropdownMenuItem>
-            <PrivacyCurtainMenuItem curtain={privacyCurtain} />
             {control && (
               <NativePointerMenu
                 pointerMode={pointerMode}

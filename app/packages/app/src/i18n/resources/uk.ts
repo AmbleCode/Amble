@@ -8,7 +8,6 @@ import { agentRemoteDesktopSettingResources } from "./agent-remote-desktop-setti
 import { desktopClipboardSyncResources } from "./desktop-clipboard-sync";
 import { remoteDesktopAgentVoiceResources } from "./remote-desktop-agent-voice";
 import { remoteDesktopPointerModesResources } from "./remote-desktop-pointer-modes";
-import { remoteDesktopPrivacyCurtainResources } from "./remote-desktop-privacy-curtain";
 import { chatHistoryResources } from "./chat-history";
 import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
@@ -221,7 +220,6 @@ const ukBase = {
   desktopClipboardSync: desktopClipboardSyncResources["uk"],
   remoteDesktopAgentVoice: remoteDesktopAgentVoiceResources["uk"],
   remoteDesktopPointerModes: remoteDesktopPointerModesResources["uk"],
-  remoteDesktopPrivacyCurtain: remoteDesktopPrivacyCurtainResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsHandoffRules: botsHandoffRulesResources["uk"],

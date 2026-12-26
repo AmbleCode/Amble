@@ -22,7 +22,6 @@ interface Harness {
   parsed: { count: number };
   saveSettings: ReturnType<typeof vi.fn>;
   service: ComputerUseService;
-  saveCurtain: ReturnType<typeof vi.fn>;
 }
 
 async function startHarness(
@@ -30,10 +29,6 @@ async function startHarness(
   options: { onBotSwitchedOff?: (agentId: string) => void } = {},
 ): Promise<Harness> {
   let settings: ComputerUseSettings = { enabled: false, appAllowlist: [] };
-  let curtain = false;
-  const saveCurtain = vi.fn((next: boolean) => {
-    curtain = next;
-  });
   const saveSettings = vi.fn((next: ComputerUseSettings) => {
     settings = next;
   });
@@ -62,7 +57,6 @@ async function startHarness(
         "win32",
       ),
       listBotChoices: async () => [],
-      privacyCurtain: { enabled: () => curtain, available: () => true, save: saveCurtain },
       listInstalledApps: async () => ["Finder", "TextEdit"],
       ...(options.onBotSwitchedOff ? { onBotSwitchedOff: options.onBotSwitchedOff } : {}),
     }),
@@ -82,7 +76,6 @@ async function startHarness(
     parsed,
     saveSettings,
     service,
-    saveCurtain,
     request: (body, target = { method: "POST", path: "" }) =>
       new Promise((resolve, reject) => {
         const request = http.request(
@@ -416,35 +409,5 @@ test("turning the Bots switch on is refused while an agent is acting on Amble, t
     expect(narrow.status).toBe(200);
   } finally {
     await harness.close();
-  }
-});
-
-test("hiding this computer's screen is off by default and only the local owner changes it", async () => {
-  for (const tcp of [false, true]) {
-    const harness = await startHarness(tcp);
-    try {
-      const read = await harness.request(undefined, { method: "GET", path: "/privacy-curtain" });
-      const write = await harness.request(
-        { enabled: true },
-        { method: "POST", path: "/privacy-curtain" },
-      );
-      if (tcp) {
-        expect(read.status).toBe(403);
-        expect(write.status).toBe(403);
-        expect(harness.saveCurtain).not.toHaveBeenCalled();
-      } else {
-        expect(JSON.parse(read.body)).toEqual({ enabled: false, available: true });
-        expect(JSON.parse(write.body)).toEqual({ enabled: true, available: true });
-        expect(harness.saveCurtain).toHaveBeenCalledWith(true);
-        const bad = await harness.request(
-          { enabled: "yes" },
-          { method: "POST", path: "/privacy-curtain" },
-        );
-        expect(bad.status).toBe(400);
-        expect(harness.saveCurtain).toHaveBeenCalledTimes(1);
-      }
-    } finally {
-      await harness.close();
-    }
   }
 });

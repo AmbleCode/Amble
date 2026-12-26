@@ -67,7 +67,6 @@ import { ToolApprovalRulesSettingsSection } from "@/features/safety/tool-approva
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
-import { PrivacyCurtainSetting } from "@/features/remote-desktop/whole-desktop/privacy-curtain";
 import {
   AgentSoftwareSection,
   ProviderConnectionsSection,
@@ -293,7 +292,6 @@ export function HostRemoteDesktopPage({
   return (
     <View style={settingsStyles.section}>
       <DesktopSettings serverId={serverId} showSummary />
-      <PrivacyCurtainSetting serverId={serverId} />
       {canManageHost ? <RemoteDesktopSection serverId={serverId} /> : null}
     </View>
   );

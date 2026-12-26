@@ -311,12 +311,6 @@ const FeatureComputerUseSchema = z
 // Written only through the host-local owner route.
 const FeatureAgentRemoteDesktopSchema = z.object({ enabled: z.boolean().optional() }).strict();
 
-// Host-owned "Hide this computer's screen" for a person's Remote Desktop session. Absent means OFF,
-// including for relay sessions. Written only through the host-local owner route.
-const FeatureRemoteDesktopPrivacyCurtainSchema = z
-  .object({ enabled: z.boolean().optional() })
-  .strict();
-
 const StructuredGenerationProviderConfigSchema = z
   .object({
     provider: z.string().min(1),
@@ -581,7 +575,6 @@ export const PersistedConfigSchema = z
         // host-local owner route, never the client-mutable daemon config.
         computerUse: FeatureComputerUseSchema.optional(),
         agentRemoteDesktop: FeatureAgentRemoteDesktopSchema.optional(),
-        remoteDesktopPrivacyCurtain: FeatureRemoteDesktopPrivacyCurtainSchema.optional(),
         enableTerminalAgentHooks: z.boolean().optional(),
         // Absent means on. Off runs terminals inside the daemon and closes them on every stop,
         // the behaviour before the detached terminal worker. Changed only at daemon start.

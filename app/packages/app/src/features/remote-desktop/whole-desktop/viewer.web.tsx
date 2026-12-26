@@ -85,7 +85,6 @@ import {
 } from "./performance-overlay";
 import { DesktopQualityEffects } from "./quality-effects";
 import { useDesktopBitrateControl } from "./live-bitrate";
-import { PrivacyCurtainMenuItem, usePrivacyCurtain } from "./privacy-curtain";
 import {
   TrackpadSensitivityControl,
   trackpadSensitivityScale,
@@ -1038,7 +1037,6 @@ function DesktopViewerForHost({
   const [nativeSessionId, setNativeSessionId] = useState<string | null>(null);
   const [nativeClipboardAvailable, setNativeClipboardAvailable] = useState(false);
   const [nativeClipboardSyncAvailable, setNativeClipboardSyncAvailable] = useState(false);
-  const [privacyCurtainOffered, setPrivacyCurtainOffered] = useState(false);
   const [liveBitrateSupported, setLiveBitrateSupported] = useState(false);
   const diagnostics = useRef<{ owner: object; recorder: DesktopDiagnosticRecorder } | null>(null);
   const nativeSessionOwner = useRef<{
@@ -1259,7 +1257,6 @@ function DesktopViewerForHost({
     setLiveBitrateSupported(false);
     setNativeClipboardAvailable(false);
     setNativeClipboardSyncAvailable(false);
-    setPrivacyCurtainOffered(false);
     setScreens([]);
     const fail = (code: string) => {
       if (disposed || terminal || currentEffectOwner.current !== effectOwner) return;
@@ -1309,7 +1306,6 @@ function DesktopViewerForHost({
         setControl(false);
         return;
       }
-      setPrivacyCurtainOffered(status.availability.privacyCurtain === true);
       setMaxBitrateKbps(status.availability.quality?.maxBitrateKbps ?? null);
       setSupportsFrameRate(status.availability.quality?.maxFrameRate === 120);
       setSupportsMotion(
@@ -2090,12 +2086,6 @@ function DesktopViewerForHost({
     onReconnect: reconnectBitrate,
     onApplied: saveLiveBitrate,
   });
-  const privacyCurtain = usePrivacyCurtain({
-    client,
-    sessionId: nativeSessionId,
-    offered: privacyCurtainOffered,
-    ready: ownsNativeSession && live && control && panelActive && clientActive && connected,
-  });
   const keyBar = useDesktopKeyBarChoice({
     hostId: serverId,
     compact: compactViewer,
@@ -2765,7 +2755,6 @@ function DesktopViewerForHost({
                     {i18n.t("remoteDesktopSession.viewer.returnToAgent")}
                   </DropdownMenuItem>
                 ) : null}
-                {protocol === "native" && <PrivacyCurtainMenuItem curtain={privacyCurtain} />}
                 {protocol === "native" && nativeClipboardAvailable && live && (
                   <>
                     {control && (

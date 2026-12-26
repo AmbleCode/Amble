@@ -2119,15 +2119,6 @@ async function assemblePaseoDaemon({
         available: () => streamEngineRegistry.nativeAgentInputAvailable(),
         save: (enabled) => daemonConfigStore.saveAgentDesktopControl(enabled),
       },
-      privacyCurtain: {
-        enabled: () => daemonConfigStore.getRemoteDesktopPrivacyCurtain(),
-        available: () => streamEngineRegistry.privacyCurtainAvailable(),
-        save: (enabled) => {
-          daemonConfigStore.saveRemoteDesktopPrivacyCurtain(enabled);
-          // Turning the setting off lifts a cover that is already up, at once.
-          wholeDesktop?.reconcilePrivacyCurtain();
-        },
-      },
     }),
   );
   app.use(
@@ -4434,14 +4425,12 @@ async function assemblePaseoDaemon({
       resolveHostDistribution().edition !== "mac-app-store-host" &&
       privatePreview.entitlement.limits().virtualDisplays,
     allowLockedDesktopControl: () => lockedHost.allowsLockedDesktopControl(),
-    privacyCurtainEnabled: () => daemonConfigStore.getRemoteDesktopPrivacyCurtain(),
     store: createDesktopConfigStore(config.paseoHome, process.platform),
     native: streamEngineRegistry,
     nativeIceServers: () =>
       privatePreview.entitlement.allows() ? mediaRelay.getTurnServers() : Promise.resolve([]),
   });
   wholeDesktop = wholeDesktopService;
-  streamEngineRegistry.onChange(() => wholeDesktopService.reconcilePrivacyCurtain());
   wholeDesktopService.agentDesktop = createAgentRemoteDesktopService({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
