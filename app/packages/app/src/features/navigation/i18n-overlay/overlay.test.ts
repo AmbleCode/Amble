@@ -159,17 +159,19 @@ import { mergeResources } from "./merge";
 // Re-pinned again the same day after the 0.2.9 translations: the only served changes are the
 // translated strings for keys that showed in English, the orchestrator wording that now means the
 // agent in use, and the matching shared content help article.
+// Re-pinned after the Orchestrate picker was removed: its label key is gone and the two
+// cross-host messages that named it changed, in all ten locales. Nothing else differs.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "2fccbafe68e32d6f64a3a2a4ef5d878c6a46c3ac5f9b3b38f43ac05176f06769",
-  en: "af39db65d0dc92a5b701023fa0841035f9bc27a4be01e11071e09050afaf07b1",
-  es: "cee0a4848329b9da8b9039a29bf47b9ebe9a2e6adc136f269a6101b2af638de7",
-  fr: "9ca7807da07e0530e87069d0b4e6107cdc0e6f3a49dc543599ed5c29e098e1a1",
-  ja: "90db80bdcd28a0af9464868a92bd4a1347343e811ef9eb2de39f4892cd66b8cc",
-  ko: "94474377d02205c092a34993e3c4b4f7c58b37c946c987eb7b6fe7b17cce60d9",
-  "pt-BR": "c752d40a7bb78af7121d342fc996aded950804ba65b92b459acd9111f32343a5",
-  ru: "387fef0f874d759e9fcf040732008b6ba35c6d9e7883aa84741a31f6575fc506",
-  "zh-CN": "5d6747901939c4cda73087ed665e0841316f2a3ab4a8e2202bb6223b163c1a55",
-  uk: "7f41f8c5f5b363de6b212e1ca84dc95b75306ca4351ea12f3a94832ffd1430de",
+  ar: "6f5fdbaa615291ae1d9d65da8edd55dfcf3100cfd8550034236d655ceb4a1f2c",
+  en: "cd3ca71b7dae9eec649f27badc05f3fb1b69cb74c8746d3c7d297fd53e142ebb",
+  es: "2e6c35ddc00b8e998cc5656b6104e36e8eb62c91f14ff1900fa918001e311b7d",
+  fr: "67073d666f5928fc84537502a7bbb42e3560b0e1391f022d59bd81a2953cb838",
+  ja: "6f1fb0a65fae99e3c42d11b3ba647e7e0fa1607d4a70aa86d23ea111aea0da06",
+  ko: "4018fb1d1b944ed99ef4a98c40a93ce69ea62c8cfe25d5fbf007a0477644db64",
+  "pt-BR": "688d1d45f61220131e5290806e165da71782acd6ed27a42526fc8c1d6d9277e1",
+  ru: "86cde1f339e09c803a17823269382f10757766a4453f58e87198be553e37aa2a",
+  "zh-CN": "50dddcfbdc04f0023402f5c615f5deec5b7405b491bd3b79585373add7e14b64",
+  uk: "f126ec479c09985f5a4659f0362cde240518088345ec558586fef75e7ec40997",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
