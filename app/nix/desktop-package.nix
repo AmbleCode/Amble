@@ -11,6 +11,9 @@
   makeDesktopItem,
   electron,
   libuv,
+  # node-screenshots links against these on Linux
+  dbus,
+  libxcb,
   buildVersion,
   # Reuse the daemon's prebuilt npm-deps FOD. Same lockfile, same content —
   # without this, the desktop drv produces a separately-named store path
@@ -87,6 +90,8 @@ buildNpmPackage {
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     libuv
     stdenv.cc.cc.lib # libstdc++ for sherpa-onnx prebuilt binaries
+    dbus # node-screenshots
+    libxcb # node-screenshots
   ];
 
   dontNpmBuild = true;
@@ -125,6 +130,9 @@ buildNpmPackage {
     ( cd packages/app && PASEO_WEB_PLATFORM=electron npx expo export --platform web )
 
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
+      # This app has no native helpers (computer control, remote desktop input and audio,
+      # phone previews): they need Xcode or a download. The release DMG has them.
+      #
       # Let electron-builder create the native bundle layout (including helper
       # app names and bundle identifiers), but source Electron from nixpkgs
       # instead of downloading a release at build time. electron-builder edits
@@ -147,6 +155,9 @@ buildNpmPackage {
             --mac \
             --publish never \
             --config.electronDist="$electron_dist" \
+            --config.beforePack=../../nix/electron-no-hook.cjs \
+            --config.afterPack=../../nix/electron-after-pack.cjs \
+            --config.afterSign=../../nix/electron-no-hook.cjs \
             --config.buildVersion=${lib.escapeShellArg buildVersion} \
             --config.mac.identity=null \
             --config.mac.hardenedRuntime=false \
@@ -172,6 +183,9 @@ buildNpmPackage {
       # desktop output larger than 2 GiB.
       PASEO_TRACE_DESKTOP=1 node scripts/trace-daemon.mjs > desktop-files.txt
       grep -v '^$' desktop-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C "$out/share/paseo-desktop"
+
+      # .bin links whose package the trace leaves out (npm Electron) fail the fixup phase.
+      find "$out/share/paseo-desktop" -path '*/node_modules/.bin/*' -xtype l -delete
 
       # Shell hooks invoke the retained CLI bin directly, without a system Node.
       patchShebangs --build "$out/share/paseo-desktop"

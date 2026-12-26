@@ -145,6 +145,9 @@ buildNpmPackage rec {
     node scripts/trace-daemon.mjs > daemon-files.txt
     grep -v '^$' daemon-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C "$out/lib/paseo"
 
+    # .bin links whose package the trace leaves out fail the fixup phase.
+    find "$out/lib/paseo" -path '*/node_modules/.bin/*' -xtype l -delete
+
     # Shell hooks invoke the retained CLI bin directly, without a system Node.
     patchShebangs --build "$out/lib/paseo"
 
