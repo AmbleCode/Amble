@@ -90,6 +90,23 @@ function useResolvedSectionRows(rows: SectionRowVisibility | null): ResolvedSect
   return useMemo(() => resolveSidebarGroupVisibility(rows, matchedKey), [matchedKey, rows]);
 }
 
+/** Whether the open workspace is among these, which folding has put out of sight. */
+function useHoldsSelection(workspaceKeys: readonly string[]): boolean {
+  const stores = useSidebarModelStores();
+  const subscribe = useCallback(
+    (listener: () => void) =>
+      workspaceKeys.length > 0
+        ? stores.selectionStore.subscribeKeys(workspaceKeys, listener)
+        : NOOP,
+    [stores, workspaceKeys],
+  );
+  const getSnapshot = useCallback(() => {
+    const activeKey = stores.selectionStore.getEffectiveKey();
+    return activeKey !== null && workspaceKeys.includes(activeKey);
+  }, [stores, workspaceKeys]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
 export interface SidebarSectionCallbacks {
   onToggleFold: (fold: Fold) => void;
   onToggleMore: (expandKey: string) => void;
@@ -562,11 +579,14 @@ function ProjectGroupSectionView({
 }) {
   const { onToggleProjectGroup } = callbacks;
   const groupId = section.projectGroup?.group.id;
+  const holdsSelection = useHoldsSelection(
+    section.projectGroup?.hiddenWorkspaceKeys ?? EMPTY_WATCHED_KEYS,
+  );
   const handleToggle = useCallback(() => {
     if (groupId) onToggleProjectGroup(groupId);
   }, [groupId, onToggleProjectGroup]);
   if (!section.projectGroup) return null;
-  const { group, collapsed } = section.projectGroup;
+  const { group, collapsed, status } = section.projectGroup;
   const name = resolveProjectGroupName(group);
   const members = section.body.flatMap((block) => (block.kind === "sections" ? block.items : []));
 
@@ -581,6 +601,8 @@ function ProjectGroupSectionView({
           <ProjectGroupHeaderRow
             group={group}
             collapsed={collapsed}
+            status={status}
+            holdsSelection={holdsSelection}
             onToggleCollapsed={handleToggle}
             drag={NOOP_DRAG}
             isDragging={false}
