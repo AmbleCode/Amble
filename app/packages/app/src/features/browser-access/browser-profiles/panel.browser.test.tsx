@@ -291,7 +291,9 @@ it("offers each profile only what it allows and says how to free an open one", a
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="active-profile" />);
   await waitFor(() => expect(view.getByText("Open in 3 tabs or windows")).toBeTruthy());
   expect(
-    view.getByText("Close them to clone this profile, import cookies, clear its data or delete it."),
+    view.getByText(
+      "Close them to clone this profile, import cookies, clear its data or delete it.",
+    ),
   ).toBeTruthy();
   await page.elementLocator(view.getByTestId("browser-profile-menu-customer")).click();
   await expect.element(page.getByTestId("browser-profile-rename-customer")).toBeVisible();
