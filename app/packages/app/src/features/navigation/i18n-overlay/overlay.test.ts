@@ -164,17 +164,20 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
 // the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
 // English-only "set by an environment variable" override gives way to the base string that names it.
+// Re-pinned 2026-12-26 for all ten locales: Review result and Dependency alerts were removed in
+// 0.2.9 (owner request). Only their strings and the reworded PR repair test hint changed.
+
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "69ec5165e89931aff341a5279af01a9d32179fa8c08494624542c832c3eaa0b3",
-  en: "1fdc944988012b4c40fd6b92371938e629d414d5ccdef0d2f8694f0374fd0eb4",
-  es: "9f60abaa24d9caad71a26b7086d03d8563e192d77a2130a0178072825ba42ab9",
-  fr: "70f2995dd55360360a095daf529def7e574d80612c91d9af592bb48ed5b89cff",
-  ja: "a07481b45c9e25eb5040137392529bb45e88a5c56592b60a4957f424d1070a83",
-  ko: "8bec3bafaf5dee353d50bf4c3e19ca2e99d7df8359df50d3a7c3b7d54067c776",
-  "pt-BR": "1c874d74fa64faca36e921ec6e89bffe3095390a61deea8fcd2493b81f5b1752",
-  ru: "f3a7947baa76d3494ac353a4b820172d81c134aee102c0885ccf03f19c486b68",
-  "zh-CN": "0958a9014efb773936cd2618b2f904f127a40cf6558c0d057f3b76342899040a",
-  uk: "66b51aa22edad34db62cab20a9a24dcace60b5b37cc6ce245fde30461a33192b",
+  ar: "7eba6179d4b36c22fab663070e1b754cbac53e4071bddd9671d09b78ea8dd16f",
+  en: "f406372a427e298df56b698f90c634a8eab4d4ed4eea448852eecd92ec4c2628",
+  es: "a0639beaef59ade93ae0323367fa2ea14ecae92314345a5067d64824d35514d5",
+  fr: "af912ab98ac448187a16b695298244b15d191de5af3711befce420d04a05359a",
+  ja: "faff8cad93364de8a2fa40c3beca37d7d160444149a713bb1cd6cec8e870af37",
+  ko: "f83a38a96f9ffc331da5a95c42d872a9f08141c466d78eba2d3dac924bc9af5a",
+  "pt-BR": "6d3bc100afc694c280e1c26387b23bcde77374cc15ccc4dc950c3d0bd3028a88",
+  ru: "d963e30fef439eb4c48e0cb253a1b00cdd92b4d2cec1de25d6ae9136da03e4c9",
+  "zh-CN": "334e19fd83241d0b4955393291a9dba12c98f733650f46939551c9d1ac5af174",
+  uk: "10dada8f67a8499090537bbc995e6203e3a57b89384c287fc722df22e85a9159",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
