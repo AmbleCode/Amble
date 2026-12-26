@@ -60,7 +60,6 @@ vi.mock("@/hosts/add-host", () => ({
   canScanQr: () => device.scanApi,
   canSearchLocalNetwork: () => device.lan,
 }));
-vi.mock("@/desktop/host", () => ({ isElectronRuntime: () => device.desktop }));
 vi.mock("@/features/account-billing/onboarding-plan-gate/hook", () => ({
   useRelayNeedsPaidPlan: () => false,
 }));
@@ -76,6 +75,7 @@ vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => device.localDaemon,
 }));
 vi.mock("@/desktop/host", () => ({
+  isElectronRuntime: () => device.desktop,
   getDesktopHost: () =>
     device.vpnBridge
       ? { remoteOwner: { lanState: vi.fn(), saveLan: vi.fn(), saveOverlay: vi.fn() } }
