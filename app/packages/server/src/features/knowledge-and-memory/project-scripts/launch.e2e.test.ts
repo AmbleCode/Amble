@@ -2,12 +2,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { createTerminalManager } from "../../../terminal/terminal-manager.js";
+import { discoverProjectScripts } from "./discovery.js";
 import { spawnWorkspaceScript } from "../../../server/worktree-bootstrap.js";
 import { ScriptRouteStore } from "../../../server/service-proxy.js";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
-test("a discovered nested npm script runs and reruns in its own directory through a real managed terminal", async () => {
+test("a saved discovery of a nested npm script runs and reruns in its own directory through a real managed terminal", async () => {
   const root = await createTempDir("amble-discovered-launch-", { cleanup: "manual" });
   const nested = path.join(root, "apps", "my app");
   const terminals = createTerminalManager();
@@ -22,6 +23,9 @@ test("a discovered nested npm script runs and reruns in its own directory throug
       path.join(nested, "smoke.cjs"),
       'require("node:fs").appendFileSync("started.txt", process.cwd() + "\\n");',
     );
+    // What project settings does when a person saves a discovered script.
+    const scripts = { "apps/my app:smoke": discoverProjectScripts(root)["apps/my app:smoke"] };
+    await writeFile(path.join(root, "paseo.json"), JSON.stringify({ scripts }));
     const options = {
       repoRoot: root,
       workspaceId: root,

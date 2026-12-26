@@ -3,7 +3,6 @@
 import { inspectPreviewLaunch } from "../../../features/app-development/app-preview/inspect.js";
 import {
   discoverProjectScripts,
-  selectDefaultProjectScripts,
 } from "../../../features/knowledge-and-memory/project-scripts/index.js";
 import { resolve } from "path";
 import type pino from "pino";
@@ -169,7 +168,8 @@ export class ProjectConfigSession {
       );
       const scripts = discoverProjectScripts(repoRoot, { allowPreview });
       if (Object.keys(scripts).length === 0) return undefined;
-      return { scripts, suggestedNames: Object.keys(selectDefaultProjectScripts(scripts)) };
+      // A script runs only once a person saves it, so none is treated as already added.
+      return { scripts, suggestedNames: [] };
     } catch (error) {
       this.logger.debug({ repoRoot, error }, "Could not discover project scripts");
       return undefined;
