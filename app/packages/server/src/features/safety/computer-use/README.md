@@ -98,7 +98,7 @@ cannot be told from the person's own. On top of the per-action approval:
    or any agent remote desktop input), so a click cannot answer a card that appeared while it was on
    its way. Declining is never held.
 3. **Permission-changing requests are refused for 60 seconds** after that input: agent modes and
-   features, new agents, daemon and project config, passwords, pairing, keys, preapprovals, approval
+   features, new, resumed, imported and scheduled agents, daemon and project config, passwords, pairing, keys, preapprovals, approval
    rules, dangerous-command blocking, plugin install and trust, MCP approval codes, team access,
    model lending, terminal input, and writes on the other local-owner routes. The list is in `ui-lock.ts`. It applies to every
    client of this host, the owner's own included. Stop does not end it.
