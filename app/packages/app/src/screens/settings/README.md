@@ -431,8 +431,8 @@ retention and verification record.
 | Existing control or state                                                                                                  | Current location                                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Owner-only task switch, Owner/Developer threshold, inherited peer-approval rule, older-host/offline states and save errors | Across computers: Cross-computer tasks card, through the policy component's `orchestration` variant.  |
-| Enable switch, orchestrator picker and Clear, sub-agent add/remove, unavailable models, provider retry and save errors     | On this computer: Model orchestration card, with the same daemon-config writers and provider catalog. |
-| Connected computers, approvals and run-task action                                                                         | Across computers: `CrossHostOrchestrationSubsection`, with the existing model-save lock.              |
+| Enable switch, sub-agent add/remove, unavailable models, provider retry and save errors                                    | On this computer: Model orchestration card, with the same daemon-config writers and provider catalog. |
+| Models allowed on each connected computer                                                                                  | Across computers: `CrossHostOrchestrationSubsection`, with the existing model-save lock.              |
 | Borrowed models, sharing, lending limits, activity and history                                                             | Remote agent here: existing `RemoteModelsSection`.                                                    |
 
 The model choices remain editable while orchestration is off, so saved defaults

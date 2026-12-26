@@ -752,7 +752,8 @@ export const enRestored = {
         enableTitle: "Use model orchestration",
         enableHint: "The orchestrator delegates work to the selected sub-agent models",
         autoSelectModelsTitle: "Choose models per task",
-        autoSelectModelsHint: "May use a bit more of the orchestrator's usage for extra planning.",
+        autoSelectModelsHint:
+          "Lets the orchestrator choose which sub-agent to use for each task automatically. May use a bit more of its usage for extra planning.",
         orchestratorTitle: "Orchestrator model",
         orchestratorHint: "Plans the work and decides what to hand off.",
         subAgentsTitle: "Sub-agent models",
