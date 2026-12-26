@@ -4031,7 +4031,6 @@ export const jaLocalePorted = {
       model: "モデル",
       language: "言語",
       languagePlaceholder: "自動検出",
-      setBy: "このコンピューターの環境変数で設定されています",
       unknownProvider: "{{provider}} を設定するにはアプリを更新してください",
       sites: {
         dictationStt: "音声入力",

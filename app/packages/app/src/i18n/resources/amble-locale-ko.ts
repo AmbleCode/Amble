@@ -4005,7 +4005,6 @@ export const koLocalePorted = {
       model: "모델",
       language: "언어",
       languagePlaceholder: "자동 감지",
-      setBy: "이 컴퓨터의 환경 변수로 설정됨",
       unknownProvider: "{{provider}}을(를) 설정하려면 앱을 업데이트하세요",
       sites: {
         dictationStt: "음성 텍스트 변환",

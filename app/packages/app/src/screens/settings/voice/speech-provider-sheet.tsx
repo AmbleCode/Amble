@@ -198,7 +198,7 @@ interface PreviewProps {
 }
 
 function setByHint(t: TFunction, source: SpeechProviderFieldSource): string | undefined {
-  return source.envVar ? t("settings.voice.setBy") : undefined;
+  return source.envVar ? t("settings.voice.setBy", { name: source.envVar }) : undefined;
 }
 
 function ProviderRow({ state, model }: FormProps) {
