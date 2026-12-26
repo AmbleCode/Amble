@@ -78,6 +78,7 @@ import type { SharedPendingQueue } from "../features/queueing/shared-queue/index
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import {
   defaultAgentReplyBehavior,
+  honoredAgentReplyBehavior,
   type AgentMessageBehavior,
   type AgentMessageDelivery,
 } from "./agent/agent-messages/index.js";
@@ -17332,16 +17333,24 @@ export class Session {
   private agentSenderBehavior(
     requested: AgentActiveTurnBehavior | undefined,
     recipientId: string,
+    /** Set only for a sender on this computer, whose parent can be read. */
+    localSenderId: string | undefined,
   ): AgentMessageBehavior {
     // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once client
     // floor >= v0.17.2. Older CLIs and connected hosts send steer for every default agent send,
     // meaning wait for the turn to end, so only their interrupt stays an interrupt.
     if (!this.supports(CLIENT_CAPS.agentActiveTurnBehaviors))
       return requested === "interrupt" ? "interrupt" : "queue";
+    const setting = this.daemonConfigStore.get().agentReplyDelivery;
+    const sender = localSenderId ? this.agentManager.getAgent(localSenderId) : null;
     return (
-      requested ??
+      honoredAgentReplyBehavior({
+        requested,
+        setting,
+        replyToParent: getParentAgentIdFromLabels(sender?.labels) === recipientId,
+      }) ??
       defaultAgentReplyBehavior(
-        this.daemonConfigStore.get().agentReplyDelivery,
+        setting,
         Boolean(this.agentManager.getAgent(recipientId)?.pendingPermissions?.size),
       )
     );
@@ -17802,7 +17811,11 @@ export class Session {
               }
             : {}),
           activeTurnBehavior: msg.sourceAgentId
-            ? this.agentSenderBehavior(requested, agentId)
+            ? this.agentSenderBehavior(
+                requested,
+                agentId,
+                msg.sourceAgentServerId ? undefined : msg.sourceAgentId,
+              )
             : "queue",
           sessionMode: msg.sessionMode,
           ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
