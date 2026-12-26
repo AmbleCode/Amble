@@ -12,3 +12,8 @@ that method, so scanning, searching, sign-in and pairing stay with their owners 
 
 Relay pairs another device with the computer on screen. These rows add a computer to the device
 you are using. They grant nothing: each flow keeps its own checks.
+
+**Your own VPN (Tailscale and others)** is the one row about the computer on screen. It shows only
+on the desktop app's own computer, and opens that computer's existing local network controls
+(`pair-device/connection-settings.tsx`), where the owner chooses the VPN adapter and turns overlay
+reconnect on. The row turns nothing on and opens no listener.
