@@ -18,7 +18,6 @@ import { Image, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { AppearanceText as Text } from "@/appearance/text";
-import { SettingsCard, SettingsRow } from "@/components/settings";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -629,34 +628,29 @@ function Section({ windowMode }: { windowMode: Mode }) {
   const mode = kind === "solid" || kind === "gradient" ? editing : windowMode;
   return (
     <SettingsSection title={words("title")} testID="settings-appearance-background">
-      <SettingsCard testID="app-background-card">
-        <SettingsRow layout="stacked">
-          <SegmentedControl<BackgroundKind>
-            testID="app-background-kind"
-            size="sm"
-            value={kind}
-            onValueChange={setChoice}
-            options={BACKGROUND_KINDS.map((value) => ({ value, label: words(KIND_WORD[value]) }))}
-          />
-        </SettingsRow>
-        {kind !== "none" || saveFailed ? (
-          <View style={styles.details}>
-            <Controls
-              background={background}
-              editing={editing}
-              setEditing={setEditing}
-              update={update}
-              words={words}
-            />
-            {kind !== "none" ? <Preview background={background} mode={mode} words={words} /> : null}
-            <ReadabilityCheck background={background} mode={mode} update={update} words={words} />
-            {kind === "solid" || kind === "gradient" ? (
-              <Text style={styles.meta}>{words("ownPick")}</Text>
-            ) : null}
-            {saveFailed ? <Text style={styles.error}>{words("saveFailed")}</Text> : null}
-          </View>
+      <View style={styles.card}>
+        <SegmentedControl<BackgroundKind>
+          testID="app-background-kind"
+          style={styles.kindControl}
+          size="sm"
+          value={kind}
+          onValueChange={setChoice}
+          options={BACKGROUND_KINDS.map((value) => ({ value, label: words(KIND_WORD[value]) }))}
+        />
+        <Controls
+          background={background}
+          editing={editing}
+          setEditing={setEditing}
+          update={update}
+          words={words}
+        />
+        {kind !== "none" ? <Preview background={background} mode={mode} words={words} /> : null}
+        <ReadabilityCheck background={background} mode={mode} update={update} words={words} />
+        {kind === "solid" || kind === "gradient" ? (
+          <Text style={styles.meta}>{words("ownPick")}</Text>
         ) : null}
-      </SettingsCard>
+        {saveFailed ? <Text style={styles.error}>{words("saveFailed")}</Text> : null}
+      </View>
     </SettingsSection>
   );
 }
@@ -671,7 +665,8 @@ export function AppBackgroundSection() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  details: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "stretch" },
+  card: { gap: theme.spacing[3], alignItems: "stretch" },
+  kindControl: { backgroundColor: "transparent" },
   controls: { gap: theme.spacing[3] },
   field: { gap: theme.spacing[2], alignItems: "stretch" },
   inline: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },

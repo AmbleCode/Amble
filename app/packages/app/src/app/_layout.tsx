@@ -1144,9 +1144,15 @@ function AppShell() {
     routeServerId !== null && hosts.some((host) => host.serverId === routeServerId);
   const isCompactSettingsRoute =
     isCompactLayout && hosts.length > 0 && isSettingsPathname(pathname);
+  // Your apps keeps the sidebar for someone with a computer. A viewer-only device has
+  // nothing to put in it, and native opens a full-screen remote app on the same route.
+  const isViewerBesideSidebar = isWeb && pathname === "/viewer" && hosts.length > 0;
   const shouldShowAppChrome =
     storeReady &&
-    (isHostlessAppChromePathname(pathname) || isCompactSettingsRoute || routeHasKnownHost);
+    (isHostlessAppChromePathname(pathname) ||
+      isCompactSettingsRoute ||
+      routeHasKnownHost ||
+      isViewerBesideSidebar);
   return (
     <AppShellLayoutProvider chromeEnabled={shouldShowWindowAppChrome(shouldShowAppChrome)}>
       <MobilePanelsProvider>

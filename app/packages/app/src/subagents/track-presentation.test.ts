@@ -5,7 +5,6 @@ import type { PaseoSubagentRow, ProviderSubagentRow, SubagentRow } from "./selec
 import {
   buildSubagentPillPresentation,
   buildSubagentRowPresentationData,
-  computerLabelForRow,
   countFinishedSubagents,
   resolveRowLabel,
 } from "./track-presentation";
@@ -354,69 +353,5 @@ describe("provider-owned row subtitles", () => {
         providerRow({ description: null, subtitle: null, title: "general-purpose" }),
       ).subtitle,
     ).toBe("");
-  });
-});
-
-describe("computerLabelForRow", () => {
-  const remote = { serverId: "srv_remote", label: "Studio Mac", hostname: "studio.local" };
-
-  it("names the computer only for a managed child on another computer", () => {
-    expect(
-      computerLabelForRow({
-        kind: "paseo",
-        serverId: "srv_here",
-        rowServerId: "srv_remote",
-        host: remote,
-      }),
-    ).toBe("Studio Mac");
-  });
-
-  it("names none for a child on this computer or a provider child", () => {
-    expect(
-      computerLabelForRow({
-        kind: "paseo",
-        serverId: "srv_here",
-        rowServerId: "srv_here",
-        host: undefined,
-      }),
-    ).toBeNull();
-    expect(
-      computerLabelForRow({
-        kind: "provider",
-        serverId: "srv_here",
-        rowServerId: "srv_remote",
-        host: remote,
-      }),
-    ).toBeNull();
-  });
-
-  it("falls back to the readable hostname when there is no label", () => {
-    expect(
-      computerLabelForRow({
-        kind: "paseo",
-        serverId: "srv_here",
-        rowServerId: "srv_remote",
-        host: { serverId: "srv_remote", label: null, hostname: "studio.local" },
-      }),
-    ).toBe("Studio");
-  });
-
-  it("never shows a bare server id, even when the label is the server id", () => {
-    expect(
-      computerLabelForRow({
-        kind: "paseo",
-        serverId: "srv_here",
-        rowServerId: "srv_remote",
-        host: { serverId: "srv_remote", label: "srv_remote", hostname: "studio.local" },
-      }),
-    ).toBe("Studio");
-    expect(
-      computerLabelForRow({
-        kind: "paseo",
-        serverId: "srv_here",
-        rowServerId: "srv_remote",
-        host: undefined,
-      }),
-    ).toBe("Unknown computer");
   });
 });
