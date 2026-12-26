@@ -41,6 +41,15 @@ vi.mock("@/desktop/browser/resident-webviews", () => ({
   removeResidentBrowserWebview: bridge.removeGuest,
 }));
 
+// The computer's saved limit; with nothing saved a Local preview stays open.
+const daemon = vi.hoisted(() => {
+  const twoHoursLocal = { previewIdle: { localMinutes: 120, relayMinutes: 30 } } as const;
+  return { twoHoursLocal, config: twoHoursLocal as typeof twoHoursLocal | null };
+});
+vi.mock("@/hooks/use-daemon-config", () => ({
+  useDaemonConfig: () => ({ config: daemon.config }),
+}));
+
 type RuntimeClient = NonNullable<HostRuntimeSnapshot["client"]>;
 type ObservedRoute = ReturnType<RuntimeClient["getConnectionRoute"]>;
 type ObservedClient = Pick<RuntimeClient, "isConnected" | "getConnectionRoute">;
@@ -118,6 +127,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.setSystemTime(0);
   runtime.owners.clear();
+  daemon.config = daemon.twoHoursLocal;
   observeRoute("host", localRoute);
 });
 afterEach(() => {
@@ -224,6 +234,20 @@ it("routes pane interaction to the owning tab and cancels work when the root unm
   act(() => vi.advanceTimersByTime(PREVIEW_IDLE_TIMEOUT_MS));
   expect(tabs()).toHaveLength(1);
   expect(bridge.unsubscribe).toHaveBeenCalledTimes(1);
+});
+
+it("keeps a Local preview open when the computer has no saved limit", () => {
+  daemon.config = null;
+  const browser = useBrowserStore.getState().createBrowser();
+  add(tab("app", { kind: "browser", browserId: browser }));
+  render(
+    <WorkspacePreviewIdleHost>
+      <div>Local preview</div>
+    </WorkspacePreviewIdleHost>,
+  );
+  act(() => vi.advanceTimersByTime(PREVIEW_IDLE_TIMEOUT_MS * 2));
+  expect(tabs().map((entry) => entry.tabId)).toEqual(["app"]);
+  expect(bridge.removeGuest).not.toHaveBeenCalled();
 });
 
 it("a ready Local owner closes its preview and guests after two idle hours", () => {

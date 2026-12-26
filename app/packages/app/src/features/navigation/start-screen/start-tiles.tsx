@@ -1,4 +1,4 @@
-import { useCallback, useState, type ComponentType } from "react";
+import { useCallback, useMemo, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -9,6 +9,7 @@ import Plug from "lucide-react-native/icons/plug";
 import Smartphone from "lucide-react-native/icons/smartphone";
 import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { CommunityLinks } from "@/components/community-links";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { PairDeviceModal } from "@/devices";
 import { useImportSession } from "@/hooks/use-import-session";
@@ -26,6 +27,15 @@ export function StartTiles() {
   const chooseHost = useHostChooser();
   const localServerId = useLocalDaemonServerId();
   const [isPairDeviceOpen, setIsPairDeviceOpen] = useState(false);
+  const isCompact = useIsCompactFormFactor();
+  const contentStyle = useMemo(
+    () => [styles.content, isCompact ? styles.contentCompact : styles.contentWide],
+    [isCompact],
+  );
+  const tilesStyle = useMemo(
+    () => [styles.tiles, isCompact ? styles.tilesCompact : styles.tilesWide],
+    [isCompact],
+  );
 
   const handleAddProject = useCallback(() => {
     openProjectPicker();
@@ -43,9 +53,9 @@ export function StartTiles() {
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} testID="start-tiles">
-      <View style={styles.content}>
+      <View style={contentStyle}>
         <AmbleLogo size={52} />
-        <View style={styles.tiles}>
+        <View style={tilesStyle}>
           <Tile
             icon={AccentFolderOpen}
             title={t("openProject.tiles.addProject.title")}
@@ -107,11 +117,16 @@ interface TileProps {
   testID: string;
 }
 
-function tileStyle({ hovered }: { pressed: boolean; hovered?: boolean }) {
-  return [styles.tile, hovered && styles.tileHovered];
-}
-
 function Tile({ icon: Icon, title, description, onPress, testID }: TileProps) {
+  const isCompact = useIsCompactFormFactor();
+  const tileStyle = useCallback(
+    ({ hovered }: { pressed: boolean; hovered?: boolean }) => [
+      styles.tile,
+      isCompact ? styles.tileCompact : styles.tileWide,
+      hovered && styles.tileHovered,
+    ],
+    [isCompact],
+  );
   return (
     <PressHighlight
       accessibilityRole="button"
@@ -136,22 +151,39 @@ const styles = StyleSheet.create((theme) => ({
   content: {
     flexGrow: 1,
     flexShrink: 0,
-    justifyContent: { xs: "flex-start", md: "center" },
     alignItems: "center",
     padding: theme.spacing[6],
-    paddingTop: { xs: theme.spacing[12], md: theme.spacing[6] },
+  },
+  contentCompact: {
+    justifyContent: "flex-start",
+    paddingTop: theme.spacing[12],
+  },
+  contentWide: {
+    justifyContent: "center",
+    paddingTop: theme.spacing[6],
   },
   tiles: {
-    marginTop: { xs: theme.spacing[8], md: theme.spacing[12] },
     width: "100%",
     maxWidth: 452,
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing[3],
   },
+  tilesCompact: {
+    marginTop: theme.spacing[8],
+  },
+  tilesWide: {
+    marginTop: theme.spacing[12],
+  },
+  tileCompact: {
+    width: "100%",
+    minHeight: 0,
+  },
+  tileWide: {
+    width: 220,
+    minHeight: 132,
+  },
   tile: {
-    width: { xs: "100%", md: 220 },
-    minHeight: { xs: 0, md: 132 },
     padding: theme.spacing[4],
     backgroundColor: theme.colors.surface1,
     borderWidth: 1,
