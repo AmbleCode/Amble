@@ -147,11 +147,11 @@ describe("project group header row", () => {
   });
 
   it.each<[SidebarStateBucket, string]>([
-    ["needs_input", "Needs input"],
-    ["failed", "Failed"],
-    ["running", "Working"],
-    ["waiting", "Waiting"],
-    ["attention", "Ready to review"],
+    ["needs_input", "sidebar.statusBucket.needsInput"],
+    ["failed", "sidebar.statusBucket.failed"],
+    ["running", "sidebar.statusBucket.working"],
+    ["waiting", "sidebar.statusBucket.waiting"],
+    ["attention", "sidebar.statusBucket.readyToReview"],
   ])("marks a folded group that is %s, in sight and in its name", (status, label) => {
     const { view } = renderHeader({ collapsed: true, status });
     expect(view.getByTestId("project-status-badge").getAttribute("aria-label")).toBe(label);
