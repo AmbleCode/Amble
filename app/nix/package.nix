@@ -7,6 +7,7 @@
   python3,
   makeWrapper,
   autoPatchelfHook,
+  git,
   # node-pty needs libuv headers on Linux
   libuv,
   # Exposed so downstream flakes that follow a different nixpkgs revision
@@ -25,6 +26,8 @@ buildNpmPackage rec {
   version = (builtins.fromJSON (builtins.readFile ../package.json)).version;
 
   src = lib.cleanSourceWith {
+    # The web UI build expects the sources in a folder called app.
+    name = "app";
     src = ./..;
     filter = path: type:
       let
@@ -52,7 +55,7 @@ buildNpmPackage rec {
       # Top-level prose only (README, CHANGELOG, AGENTS...). Deeper markdown is
       # not necessarily documentation: skills/*/SKILL.md is a runtime file the
       # daemon's trace script copies into the output.
-      && builtins.match "/[^/]+\\.md" relPath == null
+      && (builtins.match "/[^/]+\\.md" relPath == null || relPath == "/MODIFICATIONS.md")
       # Exclude test fixtures and debug files
       && !(lib.hasPrefix "/packages/app/e2e" relPath)
       && !(lib.hasPrefix "/packages/desktop/e2e" relPath)
@@ -85,6 +88,7 @@ buildNpmPackage rec {
 
   nativeBuildInputs = [
     python3 # for node-gyp (node-pty compilation)
+    git # the web UI build lists its sources with git
     makeWrapper
   ] ++ lib.optionals stdenv.hostPlatform.isLinux [
     autoPatchelfHook
@@ -119,6 +123,10 @@ buildNpmPackage rec {
     # Build all server packages in dependency order (defined in package.json)
     npm run build:server
     wait "$pty_pid"
+    # The web UI build hashes its inputs as `git ls-files app/...` sees them from the folder
+    # above. The sandbox has no checkout, so give it a throwaway index.
+    git -C .. init -q
+    git -C .. add app
     npm run build:daemon-web-ui
 
     runHook postBuild
