@@ -580,6 +580,35 @@ test("preserves ordinary checkout behavior when no separate base was recorded", 
   ).toMatchObject({ currentBranch: "feature", baseRef: "feature" });
 });
 
+test("restoring an untrusted checkout brings in no local files or shared directories", async () => {
+  const fixture = await createBaseRecoveryFixture(null);
+  writeFileSync(join(fixture.repoDir, ".git", "info", "exclude"), ".env\ncache/\n");
+  writeFileSync(join(fixture.repoDir, ".worktreeinclude"), ".env\n");
+  writeFileSync(join(fixture.repoDir, ".env"), "LOCAL=1\n");
+  mkdirSync(join(fixture.repoDir, "cache"));
+  writeFileSync(
+    join(fixture.repoDir, "paseo.json"),
+    JSON.stringify({ worktree: { sharedDirectories: ["cache"] } }),
+  );
+  await fixture.registry.update(fixture.workspace.workspaceId, (record) => ({
+    ...record,
+    untrustedSource: {
+      kind: "change_request",
+      forge: "github",
+      number: 7,
+      headRepository: "someone/repo",
+    },
+  }));
+  await fixture.archiveAndRemove();
+
+  await fixture.service.restore(fixture.workspace.workspaceId);
+
+  expect(existsSync(join(fixture.workspace.cwd, "feature.txt"))).toBe(true);
+  expect(existsSync(join(fixture.workspace.cwd, ".env"))).toBe(false);
+  expect(existsSync(join(fixture.workspace.cwd, "cache"))).toBe(false);
+  expect(existsSync(join(fixture.workspace.cwd, "paseo.json"))).toBe(false);
+});
+
 test("records the full HEAD ref of an archived checkout", async () => {
   const fixture = await createBaseRecoveryFixture(null);
   await fixture.archiveAndRemove();

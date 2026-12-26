@@ -369,6 +369,11 @@ export interface CreateWorktreeOptions {
    */
   worktreeDirectory?: string;
   worktreePath?: string;
+  /**
+   * The checkout holds content from an untrusted source, so it gets none of the source
+   * checkout's local files or shared directories.
+   */
+  untrusted?: boolean;
   runSetup?: boolean;
   /** Reads the setup commands for runSetup; defaults to an unwatched read of the worktree. */
   projectConfigStore?: WorktreeProjectConfigReader;
@@ -2265,6 +2270,33 @@ export function createWorktree(
   );
 }
 
+/** Give a new worktree the source checkout's config, listed local files and shared directories. */
+async function bringInLocalFiles({
+  cwd,
+  worktreePath,
+  signal,
+  assertCurrent,
+}: {
+  cwd: string;
+  worktreePath: string;
+  signal?: AbortSignal;
+  assertCurrent: () => void;
+}): Promise<WorktreeBootstrapReport> {
+  await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: worktreePath, assertCurrent });
+  const sourceRepoRoot = await inferRepoRootPathFromWorktreePath(worktreePath);
+  assertCurrent();
+  const projectConfig = await readPaseoConfig(worktreePath);
+  const report = await prepareWorktreeBootstrap({
+    repoRoot: sourceRepoRoot,
+    worktreePath,
+    projectConfig: projectConfig.ok ? projectConfig.config : null,
+    signal,
+    assertCurrent,
+  });
+  assertCurrent();
+  return report;
+}
+
 async function createWorktreeWithAdmission(
   {
     cwd,
@@ -2277,6 +2309,7 @@ async function createWorktreeWithAdmission(
     worktreesRoot,
     worktreeDirectory,
     worktreePath: explicitWorktreePath,
+    untrusted,
     signal,
   }: CreateWorktreeOptions,
   assertCurrent: () => void,
@@ -2335,18 +2368,9 @@ async function createWorktreeWithAdmission(
     });
 
     assertCurrent();
-    await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: worktreePath, assertCurrent });
-    const sourceRepoRoot = await inferRepoRootPathFromWorktreePath(worktreePath);
-    assertCurrent();
-    const projectConfig = await readPaseoConfig(worktreePath);
-    const bootstrap = await prepareWorktreeBootstrap({
-      repoRoot: sourceRepoRoot,
-      worktreePath,
-      projectConfig: projectConfig.ok ? projectConfig.config : null,
-      signal,
-      assertCurrent,
-    });
-    assertCurrent();
+    const bootstrap = untrusted
+      ? undefined
+      : await bringInLocalFiles({ cwd, worktreePath, signal, assertCurrent });
 
     if (runSetup) {
       await runWorktreeSetupCommands({
@@ -2402,6 +2426,7 @@ interface AdoptPluginWorktreeOptions {
   existingWorktreePaths?: ReadonlySet<string>;
   /** Head and remote resolved before invoking the manager for a change-request checkout. */
   changeRequestHead?: { sha: string; remote: string };
+  untrusted: boolean;
 }
 
 export interface RunPluginWorktreeManagerCheckoutOptions<
@@ -2495,6 +2520,7 @@ async function runPluginWorktreeManagerCheckoutAtRepositoryRoot(
       worktreeManagerPluginId: managed.pluginId,
       existingWorktreePaths,
       changeRequestHead,
+      untrusted,
     });
   } catch (error) {
     return cleanupFailedPluginWorktree(
@@ -2711,7 +2737,9 @@ async function adoptPluginWorktree(
       : {}),
     worktreeManagerPluginId,
   });
-  await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: normalizedPath });
+  if (!options.untrusted) {
+    await seedPaseoConfigFile({ sourceCwd: cwd, targetCwd: normalizedPath });
+  }
 
   return {
     branchName,
