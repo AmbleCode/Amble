@@ -9,7 +9,7 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SettingsRow } from "@/components/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
 import { runFrequencyLabel } from "../bot-dock/run-frequency";
-import type { BotsHermesClient } from "./checkpoints-panel";
+import type { BotsHermesClient } from "./client";
 import { LOOK_CHOICES, lookChoiceOf, lookSettingsOf, type LookChoice } from "./look-choice";
 
 const toLines = (items: readonly string[]) => items.join("\n");

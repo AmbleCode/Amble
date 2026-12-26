@@ -3,14 +3,8 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import type { BotsHermesClient } from "./checkpoints-panel";
-import {
-  BotCheckpointsPanel,
-  BotCuratorPanel,
-  BotImportPanel,
-  BotProactivityPanel,
-  BotsHermesSection,
-} from "./index";
+import type { BotsHermesClient } from "./client";
+import { BotCuratorPanel, BotImportPanel, BotProactivityPanel, BotsHermesSection } from "./index";
 
 vi.mock("react-i18next", () => {
   // One stable translator, as the real hook gives: the panels reload when `t` changes.
@@ -80,9 +74,6 @@ async function mount(node: React.ReactNode) {
 
 function client(overrides: Partial<BotsHermesClient> = {}): BotsHermesClient {
   return {
-    botCheckpoints: vi.fn(async () => {
-      throw new Error("unused");
-    }),
     botCurator: vi.fn(async () => {
       throw new Error("unused");
     }),
@@ -140,75 +131,6 @@ test("Import preview reports an unreadable package", async () => {
   await page.getByTestId("bot-import-json").fill("not json");
   await page.getByTestId("bot-import-preview").click();
   await expect.element(page.getByText("botImport.invalid")).toBeVisible();
-});
-
-test("a checkpoint restores only after Show, Restore and a second confirmation", async () => {
-  const checkpoint = {
-    id: "cp-0000001",
-    botId: "agent",
-    createdAt: Date.UTC(2026, 0, 2),
-    trigger: "turn_start" as const,
-    files: 3,
-    bytes: 10,
-  };
-  const calls: string[] = [];
-  const botCheckpoints = vi.fn(async (request: { action: string }) => {
-    calls.push(request.action);
-    switch (request.action) {
-      case "get_settings":
-        return {
-          type: "settings" as const,
-          settings: { enabled: true, limits: { maxFiles: 10, maxBytes: 100 } },
-        };
-      case "list":
-        return { type: "checkpoints" as const, checkpoints: [checkpoint] };
-      case "show":
-        return {
-          type: "checkpoint" as const,
-          checkpoint,
-          changes: [{ path: "notes.md", status: "modified" as const, bytes: 4 }],
-          truncated: false,
-        };
-      case "restore":
-        return {
-          type: "restored" as const,
-          restored: true as const,
-          safetyCheckpointId: "cp-safety",
-          changedFiles: 1,
-        };
-      default:
-        throw new Error(request.action);
-    }
-  }) as unknown as BotsHermesClient["botCheckpoints"];
-  await mount(
-    <BotCheckpointsPanel
-      client={client({ botCheckpoints })}
-      bots={[{ agentId: "agent", name: "Writer" }]}
-    />,
-  );
-  await page.getByTestId("bot-checkpoint-show-cp-0000001").click();
-  await expect.element(page.getByText("botCheckpoints.wouldChange:1")).toBeVisible();
-  await expect.element(page.getByText("modified · notes.md")).toBeVisible();
-  // First step only asks; Cancel backs out without restoring.
-  await page.getByTestId("bot-checkpoint-restore").click();
-  await expect.element(page.getByText("botCheckpoints.confirmRestore")).toBeVisible();
-  await page.getByText("botCheckpoints.cancel").click();
-  expect(calls).not.toContain("restore");
-  await page.getByTestId("bot-checkpoint-restore").click();
-  await page.getByTestId("bot-checkpoint-restore-confirm").click();
-  await expect.element(page.getByText("botCheckpoints.restored:1")).toBeVisible();
-  expect(calls.filter((action) => action === "restore")).toHaveLength(1);
-  expect(botCheckpoints).toHaveBeenCalledWith({
-    action: "restore",
-    botId: "agent",
-    checkpointId: "cp-0000001",
-    confirm: true,
-  });
-});
-
-test("checkpoints say so when there is no Bot with a chat on this computer", async () => {
-  await mount(<BotCheckpointsPanel client={client()} bots={[]} />);
-  await expect.element(page.getByText("botCheckpoints.noBots")).toBeVisible();
 });
 
 test("Skill upkeep previews stale skills, pins one, runs only when on, and asks to restore", async () => {
@@ -271,30 +193,24 @@ test("Skill upkeep previews stale skills, pins one, runs only when on, and asks 
 });
 
 test("the section shows each panel only for an Owner on a computer that offers it", async () => {
-  session.client = client({
-    botCheckpoints: vi.fn(async () => ({
-      type: "settings" as const,
-      settings: { enabled: false, limits: { maxFiles: 1, maxBytes: 1 } },
-    })) as unknown as BotsHermesClient["botCheckpoints"],
-  });
+  session.client = client();
   session.owner = true;
   session.features = { botImport: true };
-  const container = await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  const container = await mount(<BotsHermesSection serverId="host" />);
   await expect.element(page.getByTestId("bots-hermes-import")).toBeVisible();
-  expect(container.querySelector('[data-testid="bots-hermes-checkpoints"]')).toBeNull();
   expect(container.querySelector('[data-testid="bots-hermes-curator"]')).toBeNull();
   await cleanup?.();
 
   // An older computer advertises none of them, so none shows.
   session.features = {};
-  const older = await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  const older = await mount(<BotsHermesSection serverId="host" />);
   expect(older.textContent).toBe("");
   await cleanup?.();
 
   // A non-Owner never sees them, even on a computer that offers them.
   session.owner = false;
-  session.features = { botImport: true, botCheckpoints: true, botCurator: true };
-  const viewer = await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  session.features = { botImport: true, botCurator: true };
+  const viewer = await mount(<BotsHermesSection serverId="host" />);
   expect(viewer.textContent).toBe("");
 });
 
@@ -346,10 +262,10 @@ test("the Proactive Bots section shows only for an Owner on a computer that offe
   session.client = client({ botProactivity: vi.fn(async () => ({})) } as never);
   session.owner = true;
   session.features = { botProactivity: true };
-  await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  await mount(<BotsHermesSection serverId="host" />);
   await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
   await cleanup?.();
   session.features = {};
-  const older = await mount(<BotsHermesSection serverId="host" bots={[]} />);
+  const older = await mount(<BotsHermesSection serverId="host" />);
   expect(older.textContent).toBe("");
 });
