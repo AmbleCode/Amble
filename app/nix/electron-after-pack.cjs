@@ -3,7 +3,9 @@
 // none of which a Nix build can do. The app still needs its local network purpose text.
 const path = require("node:path");
 
-const { applyMacPermissionDescriptions } = require("../packages/desktop/scripts/mac-permissions.cjs");
+const {
+  applyMacPermissionDescriptions,
+} = require("../packages/desktop/scripts/mac-permissions.cjs");
 
 exports.default = async function afterPack(context) {
   const name = `${context.packager.appInfo.productFilename}.app`;
