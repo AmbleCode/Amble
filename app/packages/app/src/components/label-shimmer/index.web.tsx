@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useMemo } from "react";
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { useIndicatorMotion } from "@/components/indicator-motion";

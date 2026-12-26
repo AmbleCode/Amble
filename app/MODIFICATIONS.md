@@ -666,6 +666,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/import-session-sheet.tsx`
 - `packages/app/src/components/keyboard-shortcuts-dialog.tsx`
 - `packages/app/src/components/label-shimmer/index.tsx`
+- `packages/app/src/components/label-shimmer/index.web.tsx`
+- `packages/app/src/components/label-shimmer/sweep.test.ts`
+- `packages/app/src/components/label-shimmer/sweep.ts`
 - `packages/app/src/components/left-sidebar.tsx`
 - `packages/app/src/components/markdown-text.android.tsx`
 - `packages/app/src/components/markdown-text.ios.tsx`

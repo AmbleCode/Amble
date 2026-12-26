@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { INDICATOR_STEP_MS, getIndicatorSteps } from "@/components/indicator-motion/steps";
 import type { StyleProp, TextStyle } from "react-native";
 
