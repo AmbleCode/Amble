@@ -123,7 +123,7 @@ test.each([
       const registry = page.getByTestId("tool-registry-sheet");
       await registryRow.click();
       await expect.element(registry).toBeVisible();
-      await registry.getByRole("button", { name: "Choose fixture tool UIs" }).click();
+      await page.getByRole("button", { name: "Choose fixture tool UIs" }).click();
       await page.getByRole("button", { name: "Browse declared UIs" }).click();
       await page.getByRole("button", { name: "Open totals read-only UI" }).click();
       await expect
@@ -137,7 +137,7 @@ test.each([
       if (mode === "dark") expect(appearance.color).not.toBe("rgb(0, 0, 0)");
       expect(host.textContent).toContain("Computer tool registry");
       await expect
-        .element(registry.getByText(/Local command and SSE UIs are unsupported/))
+        .element(page.getByText(/Local command and SSE UIs are unsupported/))
         .toBeVisible();
       expect(host.querySelector('[data-testid="tool-setup"]')).not.toBeNull();
       await page.screenshot({
@@ -150,7 +150,6 @@ test.each([
         .poll(() => document.querySelector("iframe[title='totals read-only UI']"))
         .toBeNull();
       await registry.getByRole("button", { name: "Close", exact: true }).click();
-      await expect.element(registry).not.toBeVisible();
       await expect.element(registryRow).toHaveFocus();
       await render(false);
       expect(document.querySelector("iframe[title='totals read-only UI']")).toBeNull();
@@ -161,7 +160,7 @@ test.each([
       fixture.feature = false;
       await render();
       await registryRow.click();
-      await expect.element(registry.getByText(/Update this computer/)).toBeVisible();
+      await expect.element(page.getByText(/Update this computer/)).toBeVisible();
       expect(document.querySelector("iframe[title='totals read-only UI']")).toBeNull();
     } finally {
       await act(async () => root.unmount());

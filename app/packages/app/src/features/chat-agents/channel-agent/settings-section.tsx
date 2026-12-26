@@ -375,7 +375,13 @@ function OtherAppsRow({
           {t("chatApps.refresh")}
         </Button>
         <View ref={addButton} collapsable={false}>
-          <Button size={size} leftIcon={Plus} disabled={unavailable} onPress={onAdd}>
+          <Button
+            variant="default"
+            size={size}
+            leftIcon={Plus}
+            disabled={unavailable}
+            onPress={onAdd}
+          >
             {t("chatApps.addConnection")}
           </Button>
         </View>
