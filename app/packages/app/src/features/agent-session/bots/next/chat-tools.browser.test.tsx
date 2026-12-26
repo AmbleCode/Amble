@@ -322,7 +322,7 @@ afterEach(async () => {
 
 async function open(width = 1440) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  await page.viewport(width, 1100);
+  await page.viewport(width, width < 600 ? 1500 : 1100);
   await expect.poll(() => Dimensions.get("window").width).toBe(width);
   const container = document.createElement("div");
   document.body.append(container);
@@ -412,11 +412,10 @@ describe("Skills from a Bot's chat", () => {
   it("gives a Bot with no Space one, only after the Owner's yes, and then reads its skills", async () => {
     world.bound = [];
     await open();
-    await expect
-      .element(page.getByTestId("bot-skills-empty"))
-      .toHaveTextContent("No skills in use");
     const notice = page.getByTestId("bot-space-access");
     await expect.element(notice).toHaveTextContent("Writer has no Space");
+    // One message about it, not a second one saying there are no skills.
+    expect(page.getByTestId("bot-skills-empty").query()).toBeNull();
     // Nothing is granted by looking.
     expect(world.granted).toEqual([]);
     await capture("no-space-desktop");

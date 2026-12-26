@@ -2,6 +2,7 @@ import { useCallback, useMemo, type ComponentProps } from "react";
 import { View } from "react-native";
 import { AdaptiveModalSheet, FULL_SHEET_SNAP_POINTS } from "@/components/adaptive-modal-sheet";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { BotsCuratorSection } from "../hermes";
 import { PublishedSkillEffectiveness } from "@/features/agent-learning/skill-effectiveness";
 import type { BotSkill } from "./bot-skills";
 import { BotSkillsSection } from "./bot-skills-section";
@@ -25,6 +26,10 @@ export function BotsKnowledgeModal({
   const { dot, data, ports, initialTab } = panel;
   const name = dot?.name.trim();
   const skills = initialTab === "learning";
+  // Skill upkeep belongs to the computer the Bot works on.
+  const computer =
+    dot?.computerBinding?.serverId ??
+    data.chats.findLast((chat) => chat.dotId === dot?.id && chat.serverId)?.serverId;
   const place = k(skills ? "placeLearning" : "placeMemories");
   const header = useMemo(() => ({ title: name ? `${name} · ${place}` : place }), [name, place]);
   const renderDetails = useCallback(
@@ -75,6 +80,7 @@ export function BotsKnowledgeModal({
           <SettingsDisclosureRow title={k("skillSettings")} testID="bot-skill-settings">
             <View style={styles.accessBody}>
               <BotsKnowledgePanel {...panel} ports={settingsPorts} active={visible} view="skills" />
+              {!!computer && <BotsCuratorSection serverId={computer} />}
             </View>
           </SettingsDisclosureRow>
         </View>

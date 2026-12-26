@@ -884,11 +884,6 @@ function FrameBody({
   const closeSkills = useCallback(() => setSkillsBot(null), []);
   const showUpkeep = useCallback(
     (place: UpkeepThing, id: string) => {
-      // A Bot's skills are one sheet, the same one its chat opens.
-      if (place === "skills") {
-        setSkillsBot(id);
-        return;
-      }
       if (size !== "wide") setPanel(null);
       router.navigate({ pathname: `/${place}`, params: { botId: id } });
     },
@@ -1062,6 +1057,7 @@ function FrameBody({
       chatGone={leaveChat}
       showRoutines={showRoutines}
       showUpkeep={showUpkeep}
+      openSkills={setSkillsBot}
       notify={setNotice}
       top={top}
       openCompanion={(view) => requestCompanion(target.id, view)}
