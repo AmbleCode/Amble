@@ -281,6 +281,14 @@ describe("the Bot selector in the new layout", () => {
     });
   }
 
+  it("390px: a Home card's menu holds the same actions as the Bot's row in the list", async () => {
+    await mount(device(), 390);
+    await page.getByRole("button", { name: "More actions for Writer" }).click();
+    for (const item of ["open", "new-task", "rename", "pet", "export", "remove", "settings"]) {
+      await expect.element(page.getByTestId(`bot-roster-${item}-writer`)).toBeVisible();
+    }
+  });
+
   it("R77 shows what the computer reported under a Bot: its next run, a paused schedule, a stop and the cost", async () => {
     rowFacts.facts = new Map<string, unknown>([
       [

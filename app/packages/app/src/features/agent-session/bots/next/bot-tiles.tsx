@@ -16,6 +16,7 @@ import type { BotRowFacts } from "../bots-overview/row-facts-model";
 import { useBotRowFacts } from "../bots-overview/use-row-facts";
 import { ChordsBotBadges } from "../extensions/index";
 import { BotRosterRow, useBotRosterActions, type BotRosterActions } from "../roster-menu";
+import { BotRosterActionsContext } from "../roster-menu/roster-context";
 import { loadAttention } from "../seams/api/attention";
 import { hideBot, pinBot, unpinBot } from "../seams/api/bots";
 import { KINDS } from "../seams/live";
@@ -207,5 +208,9 @@ export function BotTilesProvider({
     },
     [actions, appT, bucketOf, connections, data, facts, loading, t, waiting],
   );
-  return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
+  return (
+    <BotRosterActionsContext.Provider value={actions}>
+      <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>
+    </BotRosterActionsContext.Provider>
+  );
 }
