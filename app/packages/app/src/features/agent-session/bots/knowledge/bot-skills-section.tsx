@@ -9,7 +9,7 @@ import ChevronUp from "lucide-react-native/icons/chevron-up";
 import Pencil from "lucide-react-native/icons/pencil";
 import Plus from "lucide-react-native/icons/plus";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
-import Trash2 from "lucide-react-native/icons/trash-2";
+import Trash2 from "lucide-react-native/icons/trash";
 import X from "lucide-react-native/icons/x";
 import type { BotKnowledgeRequest } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
