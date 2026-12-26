@@ -7,6 +7,7 @@ import { expect, test } from "vitest";
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import { createDaemonTestContext } from "../test-utils/index.js";
 import { removeTempDir } from "../../test-utils/temp-dir.js";
+import { saveAgentProtections } from "../../features/safety/agent-protections/settings.js";
 
 test("an attended MCP caller can discover and supply a cross-provider child mode", async () => {
   const artifacts = path.join(process.cwd(), ".artifacts");
@@ -120,6 +121,8 @@ test("constrained callers create Antigravity agents only within their mode ceili
     providerOverrides: { antigravity: { command: [process.execPath, agy, "acp"] } },
   });
   const clients: Client[] = [];
+  // Off unless the owner turns it on.
+  await saveAgentProtections(ctx.daemon.paseoHome, { limitHelperFreedom: true });
 
   async function createAntigravityChildAs(callerModeId: string) {
     const caller = await ctx.client.createAgent({
@@ -273,6 +276,8 @@ test("constrained callers can change the mode of a stored Antigravity descendant
 
   try {
     ctx1 = await startDaemon();
+    // Off unless the owner turns it on; the saved choice must survive the restart below.
+    await saveAgentProtections(ctx1.daemon.paseoHome, { limitHelperFreedom: true });
     const caller = await ctx1.client.createAgent({
       provider: "claude",
       cwd: root,

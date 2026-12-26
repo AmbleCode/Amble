@@ -6,6 +6,9 @@ import {
   createAppIdleLifecycle,
 } from "./index.js";
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = () => ({ localMinutes: 120, relayMinutes: 30 }) as const;
+
 function clock() {
   let now = 1000;
   const tasks = new Set<{ at: number; run(): void }>();
@@ -103,7 +106,12 @@ test("a Local viewer arriving before the queued Relay stop changes the period wi
     let route: "local" | "relay" = "relay";
     const stop = vi.fn(async () => {});
     const target = { workspaceId: "w", scriptName: "app" };
-    const registry = new AppIdleRegistry({ stop, changed: vi.fn(), inactivityRoute: () => route });
+    const registry = new AppIdleRegistry({
+      stop,
+      changed: vi.fn(),
+      inactivityRoute: () => route,
+      idleSettings: TWO_HOURS_LOCAL,
+    });
     const startedAt = Date.now();
     registry.begin(target, "runtime");
     vi.advanceTimersByTime(APP_RELAY_IDLE_TIMEOUT_MS);
@@ -132,6 +140,7 @@ test.each(["local", "relay", "unknown"] as const)(
       changed: vi.fn(),
       now: () => now,
       inactivityRoute: () => route,
+      idleSettings: TWO_HOURS_LOCAL,
       schedule(run) {
         const callback = () => {
           callbacks.delete(callback);
