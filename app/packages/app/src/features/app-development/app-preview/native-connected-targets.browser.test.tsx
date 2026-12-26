@@ -22,7 +22,9 @@ vi.mock("@/runtime/host-runtime", async () => ({
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: () => false,
+  useHostFeatureAvailability: () => false,
   useHostFeatureAvailabilityMap: (hosts: string[]) => new Map(hosts.map((host) => [host, true])),
+  useHostFeatureMap: () => new Map(),
 }));
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: () => ({

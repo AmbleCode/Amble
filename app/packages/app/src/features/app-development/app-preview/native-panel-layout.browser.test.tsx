@@ -186,6 +186,7 @@ vi.mock("@/stores/session-store-hooks", async (original) => ({
   useWorkspace: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureAvailability: () => false,
   useHostFeatureMap: () => new Map(),
   useHostFeature: (_server: string, feature: string) =>
     feature === "nativePreviewTabs" && fixture.tabs,

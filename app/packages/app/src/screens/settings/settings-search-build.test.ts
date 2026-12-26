@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { SERVICE_CONNECTIONS_COPY } from "@/i18n/resources/service-connections";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
+import { simulatorsResources } from "@/i18n/resources/simulators";
+import { HOST_SECTION_ITEMS, HOST_SHORTCUT_ITEMS } from "./settings-catalog";
 import { searchSettings } from "./settings-search";
 import { buildSettingsSearchIndex } from "./settings-search-build";
 import { APP_SECTION_ROW_KEYS, HOST_SECTION_ROW_KEYS } from "./settings-search-index";
@@ -20,6 +22,7 @@ const copy: Record<string, string> = {
   ...flatten(en),
   ...flatten({ serviceConnections: SERVICE_CONNECTIONS_COPY.en }),
   ...flatten({ sharedChat: sharedChatResources.en }),
+  ...flatten({ simulators: simulatorsResources.en }),
 };
 const t = ((key: string) => copy[key] ?? key) as unknown as Parameters<
   typeof buildSettingsSearchIndex
@@ -94,6 +97,13 @@ describe("settings search index", () => {
     expect(first).toMatchObject({ kind: "host-section", id: "host", serverId: "s1" });
     expect(first?.path).toContain("Computers > Studio PC");
     expect(searchSettings(build({ hostServerId: null }), "Overview")).toEqual([]);
+  });
+
+  it("finds the simulator shortcut for the selected computer", () => {
+    expect(HOST_SECTION_ITEMS.map(({ id }) => id)).not.toContain("simulators");
+    expect(
+      searchSettings(build({ hostDestinations: HOST_SHORTCUT_ITEMS }), "Simulators")[0],
+    ).toMatchObject({ kind: "host-section", id: "simulators", serverId: "s1" });
   });
 
   it("finds the AI & agents tabs and opens them through their own slugs", () => {

@@ -73,7 +73,12 @@ vi.mock("@/runtime/host-runtime", async () => ({
   getHostRuntimeStore: () => undefined,
   useHostRuntimeClient: () => ({ nativePreview: { control: fixture.control } }),
 }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => false }));
+vi.mock("@/runtime/host-features", () => ({
+  useHostFeature: () => false,
+  useHostFeatureAvailability: () => false,
+  useHostFeatureAvailabilityMap: () => new Map(),
+  useHostFeatureMap: () => new Map(),
+}));
 vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getNativeSimulatorBridge: () => undefined,
   getClientPreviewBridge: () => undefined,

@@ -22,6 +22,8 @@ vi.mock("@/runtime/host-runtime", async () => {
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: () => true,
   useHostFeatureAvailability: () => true,
+  useHostFeatureAvailabilityMap: () => new Map(),
+  useHostFeatureMap: () => new Map(),
 }));
 vi.mock("react-i18next", async (original) => ({
   ...(await original<typeof import("react-i18next")>()),
@@ -92,7 +94,7 @@ test("lists devices, keeps the rest behind Show all and keeps what was typed on 
 
     await button("simulators.settingsFor iPhone 16 Pro Max").click();
     await expect.element(page.getByTestId("simulator-settings-max")).toBeVisible();
-    const link = page.getByRole("textbox", { name: "simulators.openLink" });
+    const link = page.getByRole("textbox", { name: "simulators.link" });
     await link.fill("trail://lake");
     await expect.element(button("simulators.allow")).toBeDisabled();
     await button("simulators.title").click();

@@ -37,6 +37,7 @@ export function DeviceList({
   hostLabel: string;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const { status, devices, showAll, toggleAll, openDevice } = controller;
   const gears = useRef(new Map<string, View>());
   const opened = useRef<string | null>(null);
@@ -111,7 +112,7 @@ export function DeviceList({
           {off.length > IDLE_SHOWN ? (
             <Button
               variant="ghost"
-              size="sm"
+              size={compact ? "md" : "sm"}
               trailing={showAll ? FEWER : MORE}
               accessibilityState={showAll ? EXPANDED : COLLAPSED}
               onPress={toggleAll}
@@ -145,6 +146,7 @@ function ListNotice({
   controller: SimulatorsController;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   if (status === "ready") return null;
   if (status === "loading")
     return (
@@ -170,7 +172,7 @@ function ListNotice({
         </View>
       </View>
       {retryable ? (
-        <Button variant="secondary" size="sm" onPress={controller.retry}>
+        <Button variant="secondary" size={compact ? "md" : "sm"} onPress={controller.retry}>
           {t("simulators.retry")}
         </Button>
       ) : null}

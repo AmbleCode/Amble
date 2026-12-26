@@ -77,8 +77,8 @@ export function DeviceSettings({
     [onDraftChange],
   );
   const openUrl = useCallback(() => {
-    if (url.trim()) onChange({ kind: "openUrl", url: url.trim() });
-  }, [onChange, url]);
+    if (!busy && url.trim()) onChange({ kind: "openUrl", url: url.trim() });
+  }, [busy, onChange, url]);
   const setPermissionGrant = useCallback(
     (grant: boolean) => {
       if (app.trim()) onChange({ kind: "permission", app: app.trim(), permission, grant });

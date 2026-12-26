@@ -518,6 +518,19 @@ interface SettingsSidebarProps {
   layout: "desktop" | "mobile";
 }
 
+function useAvailableHostSections(serverId: string | null) {
+  const remoteApp = useHostFeature(serverId, "streamRemoteApp");
+  const wholeDesktop = useHostFeature(serverId, "streamWholeDesktop");
+  const containers = useHostFeature(serverId, "temporaryContainers");
+  const experiments = useMemo(() => isExperimentsAvailable(), []);
+  return HOST_SECTION_ITEMS.filter(
+    (item) =>
+      (item.id !== "remote-desktop" || remoteApp || wholeDesktop) &&
+      (item.id !== "containers" || containers) &&
+      (item.id !== "experiments" || experiments),
+  );
+}
+
 function SettingsSidebar({
   view,
   onSelectSection,
@@ -543,16 +556,7 @@ function SettingsSidebar({
   const items = SIDEBAR_SECTION_ITEMS.filter((item) =>
     isSectionAvailable(item, isDesktopApp, hardwareKeyboardPresent, watchCompanionAvailable),
   );
-  const remoteAppAvailable = useHostFeature(activeHostServerId, "streamRemoteApp");
-  const wholeDesktopAvailable = useHostFeature(activeHostServerId, "streamWholeDesktop");
-  const containersAvailable = useHostFeature(activeHostServerId, "temporaryContainers");
-  const experimentsAvailable = useMemo(() => isExperimentsAvailable(), []);
-  const hostSectionItems = HOST_SECTION_ITEMS.filter(
-    (item) =>
-      (item.id !== "remote-desktop" || remoteAppAvailable || wholeDesktopAvailable) &&
-      (item.id !== "containers" || containersAvailable) &&
-      (item.id !== "experiments" || experimentsAvailable),
-  );
+  const hostSectionItems = useAvailableHostSections(activeHostServerId);
   // This device's preferences, account services and Support are separate groups; the
   // computer's pages are grouped by task. Rows a platform or computer lacks are dropped.
   const railItems = useMemo(() => orderRailItems(items), [items]);
@@ -643,9 +647,7 @@ function SettingsSidebar({
             t,
             appDestinations: items,
             hostDestinations: [
-              ...hostSectionItems.filter((item) =>
-                hostGroups.some((group) => group.items.some((entry) => entry.id === item.id)),
-              ),
+              ...hostGroups.flatMap((group) => group.items),
               ...HOST_SHORTCUT_ITEMS,
             ],
             hosts: sortedHosts.map((host) => ({
@@ -663,7 +665,6 @@ function SettingsSidebar({
       activeHostServerId,
       hasSearch,
       hostGroups,
-      hostSectionItems,
       isDesktopApp,
       items,
       sortedHosts,

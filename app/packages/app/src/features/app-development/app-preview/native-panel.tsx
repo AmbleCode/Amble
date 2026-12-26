@@ -1229,13 +1229,14 @@ export function NativePreviewStartPanel({
     visible: Boolean(control) && hasContent,
     onRefresh: recheck,
   });
-  // A companion panel stays silent, and without a connection there is no computer to ask.
-  if (passive === null || (passive !== undefined && !control)) return passive;
+  // A companion stays silent. The full view can still show a disconnected computer's inventory.
+  if (passive === null) return passive;
+  const simulatorEntry = simulators.button();
   if (passive !== undefined)
     return (
       <View style={styles.frame} onLayout={simulators.measure}>
         <View style={styles.main}>
-          <View style={styles.passiveActions}>{simulators.button()}</View>
+          {simulatorEntry ? <View style={styles.passiveActions}>{simulatorEntry}</View> : null}
           {passive}
         </View>
         {simulators.dock}
@@ -1267,7 +1268,9 @@ export function NativePreviewStartPanel({
           contentContainerStyle={styles.panelContent(contentInset)}
         >
           <View style={styles.column}>
-            {connect ? null : <View style={styles.entryRow}>{simulators.button()}</View>}
+            {!connect && simulatorEntry ? (
+              <View style={styles.entryRow}>{simulatorEntry}</View>
+            ) : null}
             <NativeLaunchHeader headline={view.headline} phase={view.headerPhase} />
             <NativeLaunchProgress
               visible={view.launching}

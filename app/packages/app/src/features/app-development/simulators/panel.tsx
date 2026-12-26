@@ -244,6 +244,7 @@ export function SimulatorsDock({
       header={header}
       visible={open}
       onClose={onClose}
+      keepMounted
       showCloseButton={false}
       presentation="replace"
       scrollable={false}
