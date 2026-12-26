@@ -92,7 +92,7 @@ async function render() {
 test("the Tools & prompts instruction editor saves and resets the host prompt", async () => {
   await render();
   expect(container?.querySelector('[data-testid="tools-row-stub"]')).not.toBeNull();
-  expect(container?.querySelector('[data-testid="agent-skills-stub"]')).not.toBeNull();
+  expect(container?.querySelector('[data-testid="agent-skills-stub"]')).toBeNull();
 
   await page.getByTestId("host-page-append-system-prompt-edit").click();
   const input = page.getByTestId("host-page-append-system-prompt-input");

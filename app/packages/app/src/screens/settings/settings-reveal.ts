@@ -75,7 +75,10 @@ function isMovedPermissionRow({ section, anchor }: SettingsRevealRequest): boole
   if (section === "tools" || section === "amble-tools") {
     return anchor?.startsWith("host-remote-access-") ?? false;
   }
-  return section === "daemon" && anchor === "host-wake-setup-toggle";
+  return (
+    (section === "daemon" || section === "host") &&
+    (anchor === "host-wake-setup-toggle" || anchor === "host-options-settings")
+  );
 }
 
 export function requestSettingsReveal(request: SettingsRevealRequest): SettingsRevealIntent {

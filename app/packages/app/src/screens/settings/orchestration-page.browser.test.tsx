@@ -420,6 +420,16 @@ test("Permissions owns the cross-computer access switches", async () => {
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
+test("Workspaces saves archive-after-merge on the selected computer", async () => {
+  fixture.config = { ...fixture.config, autoArchiveAfterMerge: false };
+  render(workspaces());
+  expect(fixture.patchConfig).not.toHaveBeenCalled();
+  await page.getByTestId("host-page-auto-archive-merged-workspaces-switch").click();
+  await waitFor(() =>
+    expect(fixture.patchConfig).toHaveBeenCalledWith({ autoArchiveAfterMerge: true }),
+  );
+});
+
 test("a permission link's row comes into view and takes focus on Permissions", async () => {
   await page.viewport(1280, 700);
   requestSettingsReveal(permissionDestination("host", "orchestration").reveal);

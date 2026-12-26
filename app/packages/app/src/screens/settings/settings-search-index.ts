@@ -283,7 +283,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.aiAgents.agentSoftware.browseCatalog",
     "settings.hostSections.providerUpdates.label",
   ],
-  usage: ["settings.hostSections.usage"],
+  usage: ["settings.hostSections.usage", "builtInTools.replyCosts.limitTitle"],
   terminals: ["settings.hostSections.terminals"],
   containers: [
     "settings.containers.create.title",

@@ -379,13 +379,8 @@ export function HostAgentProfilesPage({
 }
 
 /**
- * The Workspaces settings a project list does not own. Metadata generation is a host model
- * setting, so it mounts once on Tools & prompts (Amble Tools) and is not repeated here.
- */
-/**
- * Agent software tab of AI & agents. It also owns the former Agents page's unique settings
- * (restart recovery, idle cleanup, profiles); tool, browser and skill switches live in Amble Tools
- * and the system prompt and Amble-tools switch live in Orchestration, so none repeats.
+ * Agent software tab of AI & agents: provider installation and updates, profiles and AG-UI.
+ * Runtime limits and cleanup live on Performance, and skills have their own AI & agents tab.
  */
 export function HostProvidersPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
