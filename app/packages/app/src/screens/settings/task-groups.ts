@@ -69,7 +69,7 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
   {
     id: "computer",
     labelKey: "settings.hostGroups.devices",
-    ids: ["daemon", "performance", "devices", "simulators", "voice", "remote-desktop"],
+    ids: ["daemon", "performance", "devices", "voice", "remote-desktop"],
   },
   {
     id: "work",
@@ -104,6 +104,8 @@ export const HOST_SLUG_HOME: Readonly<Partial<Record<HostSectionSlug, HostSectio
   omniroute: "ai",
   addons: "plugins",
   "service-connections": "integrations",
+  // Simulators moved into the Native preview; its link still opens that panel for a computer.
+  simulators: "daemon",
 };
 
 /** The rail row that represents a routed host section. */

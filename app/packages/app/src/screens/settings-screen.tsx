@@ -102,6 +102,7 @@ import {
 import { returnFromSettings, type SettingsView } from "@/navigation/settings-navigation";
 import {
   HOST_SECTION_ITEMS,
+  HOST_SHORTCUT_ITEMS,
   SIDEBAR_SECTION_ITEMS,
   isSectionAvailable,
 } from "@/screens/settings/settings-catalog";
@@ -641,9 +642,12 @@ function SettingsSidebar({
         ? buildSettingsSearchIndex({
             t,
             appDestinations: items,
-            hostDestinations: hostSectionItems.filter((item) =>
-              hostGroups.some((group) => group.items.some((entry) => entry.id === item.id)),
-            ),
+            hostDestinations: [
+              ...hostSectionItems.filter((item) =>
+                hostGroups.some((group) => group.items.some((entry) => entry.id === item.id)),
+              ),
+              ...HOST_SHORTCUT_ITEMS,
+            ],
             hosts: sortedHosts.map((host) => ({
               serverId: host.serverId,
               label: hostDisplayName(host),
@@ -693,7 +697,7 @@ function SettingsSidebar({
       const item =
         result.kind === "app"
           ? items.find((entry) => entry.id === result.id)
-          : HOST_SECTION_ITEMS.find((entry) => entry.id === result.id);
+          : [...HOST_SECTION_ITEMS, ...HOST_SHORTCUT_ITEMS].find((entry) => entry.id === result.id);
       if (!item) return null;
       const Icon = item.icon;
       return <Icon size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
@@ -1407,7 +1411,10 @@ export default function SettingsScreen({
     if (pluginPage) return undefined;
     if (view.kind === "host") {
       // A slug that opens another destination's page is titled for that destination.
-      const item = HOST_SECTION_ITEMS.find((s) => s.id === hostDestinationSlug(view.section));
+      // A shortcut page keeps its own name, though no sidebar row carries it.
+      const item =
+        HOST_SHORTCUT_ITEMS.find((s) => s.id === view.section) ??
+        HOST_SECTION_ITEMS.find((s) => s.id === hostDestinationSlug(view.section));
       return item ? t(item.labelKey) : undefined;
     }
     if (view.kind === "section") {

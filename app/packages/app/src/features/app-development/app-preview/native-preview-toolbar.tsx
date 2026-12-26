@@ -26,7 +26,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import type { SimulatorViewControls } from "@/features/mobile-viewer/client-preview";
 import { PreviewToolbarRow, PreviewActionHint } from "./toolbar-layout";
-import { ProjectTestsControl, useProjectTestsAction } from "./tests-button";
+import { useProjectTestsAction } from "./tests-button";
 import { useAppDiagnosis } from "./diagnosis";
 import { useScreenshotAction } from "./use-screenshot-action";
 import { useStudioExpansion } from "./presentation";
@@ -58,9 +58,12 @@ export function NativePreviewToolbar({
   busy,
   deviceLabel,
   observations,
+  trailing,
 }: {
   deviceLabel?: string;
   observations?: NativeToolbarObservations;
+  /** A panel toggle that sits at the far end of the rail. */
+  trailing?: ReactNode;
   serverId: string;
   workspaceId: string;
   projectId: string;
@@ -178,46 +181,15 @@ export function NativePreviewToolbar({
             {compact ? null : "Stop app"}
           </Button>
         </PreviewActionHint>
-        {!compact ? (
-          <>
-            <ProjectTestsControl
-              compact
-              busy={testsBusy}
-              ready={testsReady}
-              run={runProjectTests}
-            />
-            <PreviewActionHint label="Project settings">
-              <Button
-                variant="ghost"
-                size={size}
-                leftIcon={SlidersHorizontal}
-                accessibilityLabel="Project settings"
-                onPress={settings}
-              />
-            </PreviewActionHint>
-            <PreviewActionHint label={help}>
-              <Button
-                variant="ghost"
-                size={size}
-                leftIcon={WandSparkles}
-                accessibilityLabel={help}
-                onPress={askAgent}
-                disabled={pending || !client}
-              />
-            </PreviewActionHint>
-          </>
-        ) : null}
-        {compact || expanded ? (
-          <PreviewActionHint label="Native preview options">
-            <Button
-              variant="ghost"
-              size={size}
-              leftIcon={MoreHorizontal}
-              accessibilityLabel="Native preview options"
-              onPress={openTools}
-            />
-          </PreviewActionHint>
-        ) : null}
+        <PreviewActionHint label="Native preview options">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={MoreHorizontal}
+            accessibilityLabel="Native preview options"
+            onPress={openTools}
+          />
+        </PreviewActionHint>
         {available ? (
           <PreviewActionHint label={expanded ? "Restore preview" : "Expand preview"}>
             <Button
@@ -229,6 +201,7 @@ export function NativePreviewToolbar({
             />
           </PreviewActionHint>
         ) : null}
+        {trailing}
       </PreviewToolbarRow>
       {cropSheet}
       <ExpandedPreviewControls

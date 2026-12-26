@@ -304,14 +304,13 @@ test.each(
           ["Restart native app", "Rebuild and restart app"],
           ["Attach app screenshot", "Attach app screenshot"],
           ["Stop native app", "Stop native app"],
-          ["Project settings", "Project settings"],
-          ["Ask agent to fix app", "Ask agent to fix app"],
+          ["Native preview options", "Native preview options"],
           ["Expand preview", "Expand preview"],
         ])
           await hint(name!, label!);
-        await page.getByRole("button", { name: "Run project tests" }).hover();
-        await expect.element(page.getByText("Run project tests", { exact: true })).toBeVisible();
-        await page.getByTestId("simulator-viewport").hover();
+        // Project tools stay off the rail at every width.
+        for (const name of ["Run project tests", "Project settings", "Ask agent to fix app"])
+          await expect.element(page.getByRole("button", { name })).not.toBeInTheDocument();
       }
       await page.getByRole("button", { name: "Show keyboard" }).click();
       const input = page.getByRole("textbox", { name: "Simulator text input" });
@@ -377,14 +376,11 @@ test.each(
       expect(fixture.attach).toHaveBeenCalledOnce();
       await page.getByRole("button", { name: "Restart native app" }).click();
       expect(fixture.restart).toHaveBeenCalledOnce();
-      if (fixture.compact)
-        await page.getByRole("button", { name: "Native preview options" }).click();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Run project tests" }).click();
       expect(fixture.tests).toHaveBeenCalledOnce();
-      if (fixture.compact) {
-        await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
-        await page.getByRole("button", { name: "Native preview options" }).click();
-      }
+      await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Project settings" }).click();
       expect(fixture.settings).toHaveBeenCalledWith("host", "project");
       expect(fixture.help).not.toHaveBeenCalled();
