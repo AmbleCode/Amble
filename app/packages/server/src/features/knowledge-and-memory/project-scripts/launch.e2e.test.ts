@@ -6,6 +6,7 @@ import { discoverProjectScripts } from "./discovery.js";
 import { spawnWorkspaceScript } from "../../../server/worktree-bootstrap.js";
 import { ScriptRouteStore } from "../../../server/service-proxy.js";
 import { WorkspaceScriptRuntimeStore } from "../../../server/workspace-script-runtime-store.js";
+import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 test("a saved discovery of a nested npm script runs and reruns in its own directory through a real managed terminal", async () => {
@@ -28,6 +29,7 @@ test("a saved discovery of a nested npm script runs and reruns in its own direct
     await writeFile(path.join(root, "paseo.json"), JSON.stringify({ scripts }));
     const options = {
       repoRoot: root,
+      projectConfigStore: createTestProjectConfigStore(),
       workspaceId: root,
       projectSlug: "fixture",
       branchName: null,

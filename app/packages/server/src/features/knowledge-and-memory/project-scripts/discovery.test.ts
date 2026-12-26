@@ -49,7 +49,8 @@ describe("project script discovery", () => {
     });
     const config = await readPaseoConfig(root);
     const scripts = config.ok ? getScriptConfigs(config.config) : new Map();
-    expect([...scripts.keys()].sort()).toEqual(Object.keys(JSON.parse(saved).scripts).sort());
+    // An entry without a command names nothing to run.
+    expect([...scripts.keys()].sort()).toEqual(["deploy", "special"]);
     expect(Object.keys(discoverProjectScripts(root))).toHaveLength(7);
     expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
   });
