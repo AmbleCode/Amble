@@ -4642,7 +4642,7 @@ export const workspaceChromeResources = {
       },
       tabs: {
         fallback: {
-          newAgent: "新建 Agent",
+          newAgent: "新建智能体",
           setup: "设置",
           workspaceSetup: "工作区设置",
           terminal: "终端",

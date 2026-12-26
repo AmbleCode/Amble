@@ -84,7 +84,7 @@ for (const shortTemp of [false, true])
     }`,
     {
       skip: process.platform !== "win32",
-      timeout: 180_000,
+      timeout: 360_000,
     },
     async (t) => {
       const shortArea = shortTemp ? shortTempDirectory() : null;
@@ -277,6 +277,17 @@ public static class Fixture {
         assert.equal(blocked.code, 2, "silent install must refuse active Lyre");
         assert.equal(readFileSync(path.join(install, "version.txt"), "utf8"), "1.0.0");
         assert.ok(existsSync(path.join(install, "old-only.txt")));
+        assert.equal(existsSync(relaunched), false);
+        // A silent update that stays blocked must not leave the computer without the app.
+        const gaveUp = await run(
+          updatedInstaller,
+          ["/S", "--updated", "--force-run", `/D=${install}`],
+          { env, timeout: 100_000 },
+        );
+        assert.equal(gaveUp.code, 2, gaveUp.stdout + gaveUp.stderr);
+        await waitFor(() => existsSync(relaunched), "blocked update reopens the installed app");
+        assert.equal(readFileSync(relaunched, "utf8").trim().split(/\r?\n/)[1], "1.0.0");
+        rmSync(relaunched);
         const stopped = await run(
           ps,
           [
@@ -297,10 +308,19 @@ public static class Fixture {
           () => children.every((child) => child.exitCode !== null),
           "all fixture desktop, supervisor and worker processes exit",
         );
+        rmSync(marker, { force: true });
+        const lingering = spawn(exe, ["terminal-worker-process.js"], {
+          env,
+          windowsHide: true,
+          stdio: "ignore",
+        });
+        children.push(lingering);
+        const quitting = setTimeout(() => writeFileSync(marker, "stop"), 8_000);
         const replacement = await run(updatedInstaller, ["/S", "--updated", `/D=${install}`], {
           env,
-          timeout: 30_000,
+          timeout: 100_000,
         });
+        clearTimeout(quitting);
         assert.equal(replacement.code, 0, replacement.stdout + replacement.stderr);
         assert.equal(readFileSync(path.join(install, "version.txt"), "utf8"), "1.0.1");
         assert.equal(existsSync(path.join(install, "old-only.txt")), false);

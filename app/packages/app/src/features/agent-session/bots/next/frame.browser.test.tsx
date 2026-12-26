@@ -4,7 +4,7 @@
 // panel opens in the right pane, or in the chat's place where there is none.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -249,7 +249,7 @@ async function mount(
   container.style.display = "flex";
   container.style.flexDirection = "column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
     root.render(
@@ -324,14 +324,14 @@ describe("the new Bots layout", () => {
       );
     });
 
-    it(`${mode} 390px: the tabs Bots, Chats and Needs you`, async () => {
+    it(`${mode} 390px: the tabs Bots and Chats`, async () => {
       await mount({ data: saved({ selectedDotId: "writer" }) }, 390, mode);
       expect(testId("bots-next-frame-compact")).not.toBeNull();
       const tabs = [...document.querySelectorAll('[role="tab"]')].map((tab) =>
         tab.getAttribute("aria-label"),
       );
-      expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on Home, not on a chat it was not asked for; Needs you is its own tab.
+      expect(tabs).toEqual(["Bots", "Chats"]);
+      // A phone opens on Home, not on a chat it was not asked for; Needs you is no tab.
       expect(testId("bots-next-column")).toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
       expect(testId("bots-next-home-page")!.contains(testId("bot-home-start"))).toBe(true);
@@ -340,10 +340,13 @@ describe("the new Bots layout", () => {
       // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
       await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
       expect(testId("bots-next-chats-empty")).toBeNull();
-      await page.getByRole("tab", { name: "Needs you" }).click();
-      // With no computer that keeps Bots, Needs you says so rather than asking one.
-      await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Bots" }).click();
+      await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
+      // A link to Needs you still opens it over the Bots tab; with no computer that keeps Bots it
+      // says so rather than asking one, and Back returns to Home.
+      await act(async () => router.push("/approvals"));
+      await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+      await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
       await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
     });
   }
@@ -666,10 +669,11 @@ describe("the new Bots layout", () => {
     await page.getByRole("tab", { name: "Chats" }).click();
     await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
     below(page.getByPlaceholder("Search chats").element());
-    await page.getByRole("tab", { name: "Needs you" }).click();
+    await page.getByRole("tab", { name: "Bots" }).click();
+    await act(async () => router.push("/approvals"));
     await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
     below(testId("bots-next-needs-you-empty")!);
-    await page.getByRole("tab", { name: "Bots" }).click();
+    await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
     await page.getByTestId("bot-writer").click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     below(testId("bots-next-chat-back")!);
@@ -738,14 +742,14 @@ describe("the new Bots layout in another language, and without a mouse", () => {
     ["ar", "تحتاج إليك", "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا."],
   ];
 
-  for (const [locale, needsYou, noComputer] of LANGUAGES) {
+  for (const [locale, , noComputer] of LANGUAGES) {
     it(`${locale}: the phone's tabs and notices are in its words`, async () => {
       setBotsLocale(locale);
       await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
       const tabs = [...document.querySelectorAll('[role="tab"]')].map((tab) =>
         tab.getAttribute("aria-label"),
       );
-      expect(tabs[2]).toBe(needsYou);
+      expect(tabs).toHaveLength(2);
       await expect.element(page.getByText(noComputer)).toBeVisible();
     });
   }
@@ -801,7 +805,7 @@ describe("the new Bots layout in another language, and without a mouse", () => {
   it("390px: the tabs are reached by keyboard and name what they hold", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
     const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(2);
     for (const tab of tabs) {
       expect(tab.tabIndex).toBeGreaterThanOrEqual(0);
       expect(nameOf(tab)).not.toBe("");

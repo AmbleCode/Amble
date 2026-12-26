@@ -170,3 +170,27 @@ test("follows the lit screen of an opened folding device", async () => {
   await operations.screenshot(uuid, { signal: new AbortController().signal, timeoutMs: 1000 });
   expect(calls.at(-1)).toContain("--display=3");
 });
+
+test("names the first screen when an unnamed capture is an invalid argument", async () => {
+  const scratch = await root();
+  const calls: string[][] = [];
+  const operations = await createSystemIosCaptureOperations({
+    scratchRoot: scratch,
+    env: {},
+    platform: "darwin",
+    runCommand: async (_file, args) => {
+      calls.push([...args]);
+      if (args[0] === "devicectl") return { exitCode: 1, stdout: "", stderr: "" };
+      if (!args.includes("--display=1"))
+        return { exitCode: 22, stdout: "", stderr: "Error: Invalid argument" };
+      await writeFile(args.at(-1)!, png);
+      return { exitCode: 0, stdout: "", stderr: "" };
+    },
+  });
+  const result = await operations.screenshot(uuid, {
+    signal: new AbortController().signal,
+    timeoutMs: 1000,
+  });
+  expect(result.bytes).toEqual(png);
+  expect(calls.at(-1)).toContain("--display=1");
+});

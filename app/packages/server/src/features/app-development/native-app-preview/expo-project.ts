@@ -8,6 +8,7 @@ import { createNativeMetadataGateway } from "./filesystem.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";
 import { inspectNativeProjectStructure } from "./discovery.js";
+import { resolveExpoCli } from "./expo-cli.js";
 
 type Platform = "ios" | "android";
 interface Context {
@@ -42,7 +43,7 @@ export async function inspectExpoProject(
     typeof metadata?.devDependencies?.expo !== "string"
   )
     return undefined;
-  const cli = await fs.realpath(path.join(root, "node_modules", "expo", "bin", "cli"));
+  const cli = await resolveExpoCli({ root, authorize: input.authorize });
   const platforms: NativeProjectSetup["platforms"] = [];
   for (const name of ["ios", "android"] as const) {
     // lstat includes dangling links: an existing folder is never an offer to overwrite it.
@@ -83,10 +84,10 @@ export function createExpoProjectPreparation(options: {
         if (target?.status === "present") throw new Error("EXPO_SETUP_EXISTS");
         if (!project?.cliReady || target?.status !== "missing")
           throw new Error("EXPO_SETUP_UNAVAILABLE");
-        const cli = await fs.realpath(path.join(root, "node_modules", "expo", "bin", "cli"));
+        const cli = await resolveExpoCli({ root, authorize: input.authorize });
         if (!cli) throw new Error("EXPO_SETUP_PATH_DENIED");
         allowed(input);
-        // Execute only the project's installed CLI; no npx download or destructive --clean.
+        // Execute only the project's installed CLI, hoisted or local; no npx download or destructive --clean.
         // Expo owns native generation and dependency/Pods installation, explicitly requested.
         const result = await run(
           process.execPath,

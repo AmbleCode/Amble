@@ -150,6 +150,12 @@ export interface AppSettings {
   autoExpandReasoning: boolean;
   /** Device-local: a light tick when the phone sidebar opens or closes (iOS). */
   sidebarHaptics: boolean;
+  /** Device-local: a row of Quick Access apps in the Remote Desktop viewer. null follows the default: on only when there are Quick Access apps. */
+  remoteDesktopAppRow: boolean | null;
+  /** Device-local: type on the Remote Desktop keyboard and slide across its keys to move the pointer. Off by default. */
+  remoteDesktopOneSurfaceKeyboard: boolean;
+  /** Device-local: faster pointer travel for quick slides in trackpad mode and on the one-surface keyboard. Off by default. */
+  remoteDesktopPointerAcceleration: boolean;
   /** Device-local switches for built-in tools, all on by default. */
   sidebarComputerStats: boolean;
   /** Device-local: a microphone over Remote Desktop that sends what is said to an agent. */
@@ -244,6 +250,9 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   showThinking: true,
   autoExpandReasoning: false,
   sidebarHaptics: true,
+  remoteDesktopAppRow: null,
+  remoteDesktopOneSurfaceKeyboard: false,
+  remoteDesktopPointerAcceleration: false,
   sidebarComputerStats: true,
   remoteDesktopAgentVoice: false,
   sidebarReplyCosts: true,
@@ -381,6 +390,9 @@ const StoredAppSettingsSchema = z
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
     sidebarHaptics: z.boolean().catch(true),
+    remoteDesktopAppRow: z.boolean().nullable().catch(null),
+    remoteDesktopOneSurfaceKeyboard: z.boolean().catch(false),
+    remoteDesktopPointerAcceleration: z.boolean().catch(false),
     sidebarComputerStats: z.boolean().catch(true),
     remoteDesktopAgentVoice: z.boolean().catch(false),
     sidebarReplyCosts: z.boolean().catch(true),

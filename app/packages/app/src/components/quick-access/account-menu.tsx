@@ -102,7 +102,14 @@ function ProfilePicture({ initial }: { initial: string }) {
  * The profile picture and the account menu behind it. Amble receives no profile photo and no team
  * list, so the picture is the account's initial and no team switching is offered.
  */
-export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
+export function QuickAccessAccountMenu({
+  onBeforeNavigate,
+  showName = false,
+}: {
+  onBeforeNavigate: () => void;
+  /** Draws the account's name beside the picture, for the wide sidebar's footer. */
+  showName?: boolean;
+}) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const identity = useAccountIdentity();
@@ -157,11 +164,12 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   const triggerStyle = useCallback(
     ({ hovered }: { hovered: boolean }) => [
       styles.trigger,
+      showName && styles.triggerNamed,
       touchScreen && styles.triggerTouch,
       (hovered || selected) && styles.triggerHighlighted,
       focused && styles.triggerFocused,
     ],
-    [focused, selected, touchScreen],
+    [focused, selected, showName, touchScreen],
   );
 
   return (
@@ -169,7 +177,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <Tooltip delayDuration={300} enabledOnDesktop={!open}>
           <TooltipTrigger asChild>
-            <View>
+            <View style={showName ? styles.triggerSlot : undefined}>
               <DropdownMenuTrigger
                 style={triggerStyle}
                 testID="sidebar-account-menu"
@@ -180,6 +188,13 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
                 onBlur={handleBlur}
               >
                 <ProfilePicture initial={initial} />
+                {showName ? (
+                  <Text numberOfLines={1} style={styles.name} testID="sidebar-account-name">
+                    {identity.signedIn
+                      ? (identity.email ?? t("quickAccess.signedIn"))
+                      : t("quickAccess.signIn")}
+                  </Text>
+                ) : null}
               </DropdownMenuTrigger>
             </View>
           </TooltipTrigger>
@@ -242,6 +257,21 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: theme.borderRadius.lg,
+  },
+  triggerSlot: { flex: 1, minWidth: 0 },
+  triggerNamed: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+  },
+  name: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
   },
   triggerTouch: { width: 44, height: 44 },
   triggerHighlighted: { backgroundColor: theme.colors.surfaceSidebarHover },

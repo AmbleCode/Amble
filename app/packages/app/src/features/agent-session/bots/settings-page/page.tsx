@@ -19,7 +19,6 @@ import { PasswordManagers } from "@/features/connections/service-connections/pas
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
 import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
-import { BotDirectory } from "../bot-directory";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
@@ -176,11 +175,6 @@ function ComputerBotsSettings({
           editable={admin}
           onClose={closeApprovals}
         />
-      ) : null}
-      {ready && rows.length ? (
-        <View style={settingsStyles.section}>
-          <BotDirectory data={data} />
-        </View>
       ) : null}
       {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">

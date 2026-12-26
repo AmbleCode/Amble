@@ -1,5 +1,5 @@
 import React, { act, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 
@@ -164,7 +164,7 @@ test.each([
     }
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
     try {
       await act(async () => root.render(<Fixture />));

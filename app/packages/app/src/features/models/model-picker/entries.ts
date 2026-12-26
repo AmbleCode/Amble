@@ -60,7 +60,10 @@ export function buildPickerEntries(
   const entries = grouped.rows.map((row) => {
     const connections = grouped.connectionCounts.get(row.id);
     const keys = grouped.keyCounts.get(row.id);
-    const usage = usageText?.(row.usage);
+    // With several connections one entry's usage would describe only one of them; each
+    // connection shows its own usage on the page instead.
+    const several = (connections ?? 0) > 1 || (keys ?? 0) > 1;
+    const usage = several ? null : usageText?.(row.usage);
     if (usage) {
       details.set(row.id, { kind: "status", text: usage });
     } else if (connections !== undefined) {

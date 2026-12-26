@@ -3,7 +3,7 @@ import type { SharedChatCopy } from "./shared-chat";
 
 export const es: SharedChatCopy = {
   menu: "Compartir este chat",
-  title: "Compartir este chat",
+  title: "Compartir",
   can: "Cualquiera que tenga el enlace puede unirse en la app Amble, leer todo el historial de este chat y enviar mensajes a este agente. El historial incluye el razonamiento, los comandos, su salida y el contenido de archivos.",
   cannot:
     "En la app no puede responder a solicitudes de permiso, cambiar el modelo, el modo o los ajustes, ni abrir otros chats. A través del agente puede llegar a todo lo que permitan sus herramientas.",
@@ -63,7 +63,6 @@ export const es: SharedChatCopy = {
   reasonPlan: "Para compartir un chat, este ordenador necesita un plan de pago.",
   reasonLimit: "Hay demasiados chats compartidos. Deja de compartir uno primero.",
   failed: "No se pudo actualizar el uso compartido. ({{code}})",
-  guestTitle: "Chat compartido",
   joinOption: "Unirse a un chat compartido",
   joinOptionHint: "Pega un enlace a un chat del ordenador de otra persona.",
   joinIntro: "Pega el enlace que recibiste.",
@@ -77,7 +76,6 @@ export const es: SharedChatCopy = {
   empty: "Aún no hay chats compartidos. Únete a uno con un enlace.",
   open: "Abrir",
   remove: "Quitar",
-  back: "Atrás",
   statusIdle: "Listo",
   statusWorking: "Trabajando...",
   statusWaiting: "Esperando a que el propietario responda a una solicitud",
@@ -153,11 +151,26 @@ export const es: SharedChatCopy = {
   copyDraft: "Copiar mensaje",
   draftCopied: "Mensaje copiado",
   endedToast: "«{{title}}» ya no se comparte.",
+  panelSubtitle: "Comparte el historial de este chat ahora y sus mensajes nuevos en directo",
+  whoHasAccess: "Quién tiene acceso",
+  accessLink: "Solo quien tenga el enlace",
+  youSuffix: "(tú)",
+  panelNotice:
+    "No compartas información personal ni secretos. Quien tenga el enlace puede leer este chat, incluidos los comandos, su salida y el contenido de los archivos.",
+  panelNoticeLink: "Qué pueden hacer",
+  linkOnce:
+    "El enlace se muestra una vez, al crearlo. Para obtener otro, deja de compartir y crea uno nuevo.",
+  settings: "Ajustes de uso compartido",
+  contentRow: "Apps y exportaciones",
+  contentRowHint: "Apps en vivo, compilaciones y vídeos",
+  joinedRow: "Chats compartidos contigo",
+  joinedRowHint: "Únete a un chat compartido o ábrelo de nuevo",
+  endsAt: "Termina {{time}}",
 };
 
 export const fr: SharedChatCopy = {
   menu: "Partager cette discussion",
-  title: "Partager cette discussion",
+  title: "Partager",
   can: "Toute personne disposant du lien peut rejoindre la discussion dans l'application Amble, lire tout son historique et envoyer des messages à cet agent. L'historique comprend la réflexion, les commandes, leurs résultats et le contenu des fichiers.",
   cannot:
     "Dans l'application, elle ne peut pas répondre aux demandes d'autorisation, changer le modèle, le mode ou les réglages, ni ouvrir d'autres discussions. Par l'intermédiaire de l'agent, elle peut atteindre tout ce que ses outils permettent.",
@@ -218,7 +231,6 @@ export const fr: SharedChatCopy = {
   reasonPlan: "Le partage d'une discussion nécessite un abonnement payant sur cet ordinateur.",
   reasonLimit: "Trop de discussions sont partagées. Arrêtez d'abord un partage.",
   failed: "Impossible de mettre à jour le partage. ({{code}})",
-  guestTitle: "Discussion partagée",
   joinOption: "Rejoindre une discussion partagée",
   joinOptionHint: "Collez un lien vers une discussion sur l'ordinateur d'une autre personne.",
   joinIntro: "Collez le lien que vous avez reçu.",
@@ -232,7 +244,6 @@ export const fr: SharedChatCopy = {
   empty: "Aucune discussion partagée pour le moment. Rejoignez-en une avec un lien.",
   open: "Ouvrir",
   remove: "Retirer",
-  back: "Retour",
   statusIdle: "Prêt",
   statusWorking: "En cours...",
   statusWaiting: "En attente d'une réponse du propriétaire à une demande",
@@ -310,11 +321,26 @@ export const fr: SharedChatCopy = {
   copyDraft: "Copier le message",
   draftCopied: "Message copié",
   endedToast: "« {{title}} » n'est plus partagé.",
+  panelSubtitle: "Partage l'historique de cette conversation et ses nouveaux messages en direct",
+  whoHasAccess: "Qui a accès",
+  accessLink: "Seulement les personnes ayant le lien",
+  youSuffix: "(vous)",
+  panelNotice:
+    "Ne partagez ni informations personnelles ni secrets. Toute personne ayant le lien peut lire cette conversation, y compris les commandes, leur sortie et le contenu des fichiers.",
+  panelNoticeLink: "Ce qu'elles peuvent faire",
+  linkOnce:
+    "Le lien s'affiche une seule fois, à sa création. Pour en obtenir un nouveau, arrêtez le partage et créez-en un autre.",
+  settings: "Réglages du partage",
+  contentRow: "Apps et exports",
+  contentRowHint: "Apps en direct, builds et vidéos",
+  joinedRow: "Conversations partagées avec vous",
+  joinedRowHint: "Rejoindre ou rouvrir une conversation partagée",
+  endsAt: "Se termine {{time}}",
 };
 
 export const ptBR: SharedChatCopy = {
   menu: "Compartilhar este chat",
-  title: "Compartilhar este chat",
+  title: "Compartilhar",
   can: "Qualquer pessoa com o link pode entrar pelo app Amble, ler todo o histórico deste chat e enviar mensagens a este agente. O histórico inclui o raciocínio, comandos, suas saídas e o conteúdo de arquivos.",
   cannot:
     "No app, ela não pode responder a pedidos de permissão, mudar o modelo, o modo ou as configurações, nem abrir outros chats. Por meio do agente, pode alcançar tudo o que as ferramentas dele permitirem.",
@@ -374,7 +400,6 @@ export const ptBR: SharedChatCopy = {
   reasonPlan: "Para compartilhar uma conversa, este computador precisa de um plano pago.",
   reasonLimit: "Há conversas compartilhadas demais. Pare de compartilhar uma primeiro.",
   failed: "Não foi possível atualizar o compartilhamento. ({{code}})",
-  guestTitle: "Conversa compartilhada",
   joinOption: "Entrar em um chat compartilhado",
   joinOptionHint: "Cole um link para um chat no computador de outra pessoa.",
   joinIntro: "Cole o link que você recebeu.",
@@ -388,7 +413,6 @@ export const ptBR: SharedChatCopy = {
   empty: "Ainda não há conversas compartilhadas. Entre em uma com um link.",
   open: "Abrir",
   remove: "Remover",
-  back: "Voltar",
   statusIdle: "Pronto",
   statusWorking: "Trabalhando...",
   statusWaiting: "Aguardando o proprietário responder a um pedido",
@@ -465,11 +489,26 @@ export const ptBR: SharedChatCopy = {
   copyDraft: "Copiar mensagem",
   draftCopied: "Mensagem copiada",
   endedToast: "“{{title}}” não está mais compartilhado.",
+  panelSubtitle: "Compartilha o histórico deste chat agora e as novas mensagens ao vivo",
+  whoHasAccess: "Quem tem acesso",
+  accessLink: "Somente quem tem o link",
+  youSuffix: "(você)",
+  panelNotice:
+    "Não compartilhe informações pessoais nem segredos. Qualquer pessoa com o link pode ler este chat, incluindo comandos, a saída deles e o conteúdo de arquivos.",
+  panelNoticeLink: "O que podem fazer",
+  linkOnce:
+    "O link é mostrado uma vez, quando você o cria. Para obter outro, pare de compartilhar e crie um novo.",
+  settings: "Configurações de compartilhamento",
+  contentRow: "Apps e exportações",
+  contentRowHint: "Apps ao vivo, builds e vídeos",
+  joinedRow: "Chats compartilhados com você",
+  joinedRowHint: "Entrar em um chat compartilhado ou reabri-lo",
+  endsAt: "Termina {{time}}",
 };
 
 export const ru: SharedChatCopy = {
   menu: "Поделиться этим чатом",
-  title: "Поделиться этим чатом",
+  title: "Поделиться",
   can: "Любой, у кого есть ссылка, может подключиться в приложении Amble, читать всю историю этого чата и отправлять сообщения этому агенту. В истории есть размышления, команды, их вывод и содержимое файлов.",
   cannot:
     "В приложении он не может отвечать на запросы разрешений, менять модель, режим или настройки и открывать другие чаты. Через агента он может получить всё, что позволяют инструменты агента.",
@@ -529,7 +568,6 @@ export const ru: SharedChatCopy = {
   reasonPlan: "Чтобы поделиться чатом, на этом компьютере нужен платный тариф.",
   reasonLimit: "Открыто слишком много чатов. Сначала прекратите доступ к одному из них.",
   failed: "Не удалось изменить общий доступ. ({{code}})",
-  guestTitle: "Общий чат",
   joinOption: "Присоединиться к общему чату",
   joinOptionHint: "Вставьте ссылку на чат на чужом компьютере.",
   joinIntro: "Вставьте полученную ссылку.",
@@ -543,7 +581,6 @@ export const ru: SharedChatCopy = {
   empty: "Общих чатов пока нет. Присоединитесь по ссылке.",
   open: "Открыть",
   remove: "Удалить",
-  back: "Назад",
   statusIdle: "Готов",
   statusWorking: "Работает...",
   statusWaiting: "Ожидание ответа владельца на запрос",
@@ -619,11 +656,26 @@ export const ru: SharedChatCopy = {
   copyDraft: "Копировать сообщение",
   draftCopied: "Сообщение скопировано",
   endedToast: "Доступ к чату «{{title}}» закрыт.",
+  panelSubtitle: "Делится историей этого чата сейчас и новыми сообщениями в реальном времени",
+  whoHasAccess: "Кто имеет доступ",
+  accessLink: "Только те, у кого есть ссылка",
+  youSuffix: "(вы)",
+  panelNotice:
+    "Не делитесь личными данными и секретами. Любой, у кого есть ссылка, может читать этот чат, включая команды, их вывод и содержимое файлов.",
+  panelNoticeLink: "Что они могут делать",
+  linkOnce:
+    "Ссылка показывается один раз, при создании. Чтобы получить новую, остановите общий доступ и создайте другую.",
+  settings: "Настройки общего доступа",
+  contentRow: "Приложения и экспорт",
+  contentRowHint: "Живые приложения, сборки и видео",
+  joinedRow: "Чаты, которыми поделились с вами",
+  joinedRowHint: "Присоединиться к общему чату или открыть его снова",
+  endsAt: "Заканчивается {{time}}",
 };
 
 export const uk: SharedChatCopy = {
   menu: "Поділитися цим чатом",
-  title: "Поділитися цим чатом",
+  title: "Поділитися",
   can: "Будь-хто з посиланням може приєднатися в застосунку Amble, читати всю історію цього чату та надсилати повідомлення цьому агенту. В історії є міркування, команди, їхній вивід і вміст файлів.",
   cannot:
     "У застосунку він не може відповідати на запити дозволів, змінювати модель, режим чи налаштування та відкривати інші чати. Через агента він може отримати все, що дозволяють інструменти агента.",
@@ -683,7 +735,6 @@ export const uk: SharedChatCopy = {
   reasonPlan: "Щоб поділитися чатом, на цьому комп’ютері потрібен платний тариф.",
   reasonLimit: "Забагато чатів зі спільним доступом. Спершу припиніть доступ до одного з них.",
   failed: "Не вдалося змінити спільний доступ. ({{code}})",
-  guestTitle: "Спільний чат",
   joinOption: "Приєднатися до спільного чату",
   joinOptionHint: "Вставте посилання на чат на чужому комп'ютері.",
   joinIntro: "Вставте отримане посилання.",
@@ -697,7 +748,6 @@ export const uk: SharedChatCopy = {
   empty: "Спільних чатів поки немає. Приєднайтеся за посиланням.",
   open: "Відкрити",
   remove: "Вилучити",
-  back: "Назад",
   statusIdle: "Готовий",
   statusWorking: "Працює...",
   statusWaiting: "Очікування відповіді власника на запит",
@@ -773,4 +823,19 @@ export const uk: SharedChatCopy = {
   copyDraft: "Скопіювати повідомлення",
   draftCopied: "Повідомлення скопійовано",
   endedToast: "Чат «{{title}}» більше не спільний.",
+  panelSubtitle: "Ділиться історією цього чату зараз і новими повідомленнями наживо",
+  whoHasAccess: "Хто має доступ",
+  accessLink: "Лише ті, хто має посилання",
+  youSuffix: "(ви)",
+  panelNotice:
+    "Не діліться особистими даними та секретами. Будь-хто з посиланням може читати цей чат, зокрема команди, їхній вивід і вміст файлів.",
+  panelNoticeLink: "Що вони можуть робити",
+  linkOnce:
+    "Посилання показується один раз, під час створення. Щоб отримати нове, зупиніть спільний доступ і створіть інше.",
+  settings: "Налаштування спільного доступу",
+  contentRow: "Застосунки та експорт",
+  contentRowHint: "Живі застосунки, збірки та відео",
+  joinedRow: "Чати, якими поділилися з вами",
+  joinedRowHint: "Приєднатися до спільного чату або відкрити його знову",
+  endsAt: "Закінчується {{time}}",
 };

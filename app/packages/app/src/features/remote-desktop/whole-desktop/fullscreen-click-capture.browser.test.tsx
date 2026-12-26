@@ -38,6 +38,20 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
+// The viewer's device switches are covered by their own tests; this one only needs their defaults.
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({
+    settings: {
+      remoteDesktopAppRow: null,
+      remoteDesktopOneSurfaceKeyboard: false,
+      remoteDesktopPointerAcceleration: false,
+    },
+    isLoading: false,
+    error: null,
+    updateSettings: async () => undefined,
+  }),
+}));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,

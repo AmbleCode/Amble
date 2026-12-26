@@ -85,6 +85,8 @@ export function useComposerTrackFit(): ComposerTrackFit | null {
  */
 interface ComposerTrackBarProps {
   children: ReactNode;
+  /** Full-width content stacked above the pills, e.g. a live preview of what the agent is doing. */
+  above?: ReactNode;
   /** Always-visible control pinned to the row's right edge, e.g. the queue toggle. */
   queue?: ReactNode;
   /** Optional control pinned to the row's right edge; shown only when it fits beside the pills. */
@@ -117,6 +119,7 @@ export function ComposerTrackBar(props: ComposerTrackBarProps): ReactElement {
 
 function ComposerTrackLayout({
   children,
+  above,
   queue,
   trailing,
   trailingMeasure,
@@ -183,6 +186,7 @@ function ComposerTrackLayout({
       pointerEvents="box-none"
       onLayout={handleBarLayout}
     >
+      {above ? <View style={styles.above}>{above}</View> : null}
       <View
         ref={trackViewportRef}
         style={[
@@ -704,6 +708,8 @@ const styles = StyleSheet.create((theme) => {
     barTopCompact: {
       paddingTop: COMPOSER_PILL_CLEARANCE.compact,
     },
+    // The bar already pads its sides, and the content brings its own rail.
+    above: { alignSelf: "stretch", marginHorizontal: -theme.spacing[4] },
     trackViewport: {
       width: "100%",
       maxWidth: theme.contentMaxWidth,

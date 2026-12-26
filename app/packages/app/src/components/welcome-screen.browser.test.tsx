@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -85,7 +86,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

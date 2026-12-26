@@ -155,6 +155,20 @@ export function previewReason(error: unknown): string | undefined {
   return found;
 }
 
+/** The causes behind a failure, for the host's own log. Never returned to a caller. */
+function causeChain(error: unknown): string[] {
+  const causes: string[] = [];
+  for (let current = error; current !== undefined && causes.length < 4; ) {
+    if (!(current instanceof Error)) {
+      causes.push(String(current).slice(0, 256));
+      break;
+    }
+    causes.push(`${current.name}: ${current.message}`.slice(0, 256));
+    current = current.cause;
+  }
+  return causes;
+}
+
 function failureFrom(error: unknown, action: string): AgentPreviewError {
   if (error instanceof AgentPreviewError) return error;
   const reason = previewReason(error);
@@ -803,6 +817,12 @@ export function createAgentPreviewService(deps: AgentPreviewServiceDependencies)
           });
         }
       } catch (error) {
+        // A refused channel message only says it was denied; keep what actually went wrong.
+        if (!(error instanceof AgentPreviewError))
+          deps.logger?.warn(
+            { code: "AGENT_PREVIEW_INPUT_FAILED", command, causes: causeChain(error) },
+            "An agent's preview input failed",
+          );
         throw failureFrom(error, "Sending the input");
       }
     },

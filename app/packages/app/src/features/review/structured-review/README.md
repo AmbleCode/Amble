@@ -7,7 +7,7 @@ See the [implementation](../../../../../../docs/implementation/paseo-fork-next-2
 and [validation record](../../../../../../docs/validation/paseo-fork-next-20261016/README.md).
 
 `index.ts` exports the pure snapshot, suggestion, status and progress operations;
-`ui/index.ts` exports `ReplacementSuggestionSheet` and `StructuredReviewProgress`.
+`ui/index.ts` exports `ReplacementSuggestionSheet`.
 The existing `review` draft store/editor and diff surfaces own composition,
 persistence and sending. There is no second review store or file writer.
 
@@ -26,9 +26,6 @@ ordinary review comment with source/revision information and safe code fences,
 retaining the existing attachment contract for old peers. No checkout edit, commit,
 forge comment or suggestion application happens automatically.
 
-Progress is an explicit whole-file mark for the exact scope/snapshot/file revision.
-Opening or scrolling a file does not mark it reviewed. This slice does not import
-Paseito's line-by-line navigation or fingerprint transfer across revisions.
 The [host snapshot owner](../../../../server/src/features/review/review-snapshot/README.md)
 qualifies the optional metadata; absence keeps ordinary diffs/comments usable.
 

@@ -1,5 +1,6 @@
 import React from "react";
-import { act, cleanup, render as renderPanel } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
+import { renderWithRegistries as renderPanel } from "@/core-actions/testing";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -236,7 +237,8 @@ for (const width of [1280, 390])
     await page
       .getByRole("button", { name: "Recommendation (Choose adopt, extend or build)", exact: true })
       .click();
-    await page.getByRole("button", { name: "Extend existing", exact: true }).click();
+    // The picker is a listbox, so its rows are options.
+    await page.getByRole("option", { name: "Extend existing", exact: true }).click();
     await page
       .getByRole("textbox", { name: "Recommendation reason", exact: true })
       .fill("Reuse the existing preview owner.");

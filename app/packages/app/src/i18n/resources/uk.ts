@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { mcpServer } from "./mcp-server";
@@ -57,6 +58,7 @@ import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
 import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
+import { remoteDesktopViewerResources } from "./remote-desktop-viewer";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
@@ -146,6 +148,7 @@ const ukBase = {
   remoteAudioQuality: remoteAudioQualityResources.uk,
   desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
+  remoteDesktopViewer: remoteDesktopViewerResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
@@ -211,6 +214,7 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  computerUseAmble: computerUseAmbleResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   desktopClipboardSync: desktopClipboardSyncResources["uk"],
@@ -6436,7 +6440,7 @@ const ukBase = {
         enableHint: "Оркестратор делегує роботу вибраним моделям субагентів",
         autoSelectModelsTitle: "Обирати модель для кожної підзадачі",
         autoSelectModelsHint:
-          "Через додаткове планування може трохи зрости використання оркестратора.",
+          "Оркестратор сам вибирає субагента для кожного завдання. Через додаткове планування його використання може трохи зрости.",
         orchestratorTitle: "Модель оркестратора",
         orchestratorHint: "Планує роботу й вирішує, що делегувати.",
         subAgentsTitle: "Моделі субагентів",
@@ -6490,8 +6494,7 @@ const ukBase = {
           splitOrchestrate: "Планує координатор",
           splitBroadcast: "Однакове завдання всюди",
           broadcastHint: "Кожен комп’ютер нижче отримує те саме завдання",
-          planningUnavailable:
-            "Увімкніть оркестрацію й виберіть модель оркестратора, щоб розподіляти роботу автоматично",
+          planningUnavailable: "Увімкніть оркестрацію, щоб розподіляти роботу автоматично",
           planningWorkspace: "Робочий простір координатора на {{host}}",
           planning: "Планування…",
           plan: "План",
@@ -6508,9 +6511,8 @@ const ukBase = {
           planUnavailable: "Помилка планування: {{message}}",
           orchestratorHostLabel: "Комп’ютер координатора",
           orchestratorHostHint: "Який підключений комп’ютер планує роботу",
-          mainModelLabel: "Модель координатора",
-          chooseMainModel: "Виберіть модель на цьому комп’ютері",
-          mainModelUnavailable: "Ця модель недоступна на вибраному комп’ютері",
+          chooseMainModel: "Спочатку виберіть модель для цього чату",
+          mainModelUnavailable: "На комп’ютері, що планує, немає моделі цього чату",
           workerCount_one:
             "Помічників: {{count}} · комп’ютерів: {{computers}} · обмеження: {{limit}}",
           workerCount_other:

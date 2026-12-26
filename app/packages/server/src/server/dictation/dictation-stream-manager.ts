@@ -20,7 +20,23 @@ import { readTranscriptionPromptOverride } from "./transcription-prompt.js";
 const PCM_CHANNELS = 1;
 const PCM_BITS_PER_SAMPLE = 16;
 const DEFAULT_DICTATION_FINAL_TIMEOUT_MS = 10000;
-const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 15;
+// Cap on one uncommitted segment. Pauses normally commit sooner (below), so this
+// only bounds speech with no pause in it.
+const DEFAULT_DICTATION_AUTO_COMMIT_SECONDS = 10;
+// Quiet this long after speech ends a phrase: commit it so it transcribes while
+// the speaker keeps talking.
+const DICTATION_PAUSE_COMMIT_MS = 600;
+// A phrase needs at least this much audio before a pause commits it.
+const DICTATION_MIN_PHRASE_MS = 300;
+// Quiet means a chunk peak below this, or below a multiple of the room's noise
+// floor in a noisy room, but never so high that real speech counts as quiet.
+const DICTATION_PAUSE_PEAK_THRESHOLD = Number.parseInt(
+  readAmbleEnv(process.env, "DICTATION_PAUSE_PEAK_THRESHOLD") ?? "600",
+  10,
+);
+const DICTATION_NOISE_FLOOR_MULTIPLIER = 3;
+const DICTATION_PAUSE_PEAK_CEILING = 2500;
+const DICTATION_NOISE_FLOOR_RISE = 0.02;
 const DICTATION_FINAL_TIMEOUT_MAX_MS = 5 * 60 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_SEGMENT_MS = 15 * 1000;
 const DICTATION_FINAL_TIMEOUT_PER_PENDING_AUDIO_SECOND_MS = 1500;
@@ -88,6 +104,9 @@ interface DictationStreamState {
   autoCommitBytes: number;
   bytesSinceCommit: number;
   peakSinceCommit: number;
+  trailingQuietBytes: number;
+  noiseFloor: number | null;
+  finishRequestedAt: number | null;
   committedSegmentIds: string[];
   transcriptsBySegmentId: Map<string, string>;
   finalTranscriptSegmentIds: Set<string>;
@@ -100,15 +119,25 @@ interface DictationStreamState {
 }
 
 export type DictationStreamOutboundMessage =
-  | { type: "dictation_stream_ack"; payload: { dictationId: string; ackSeq: number } }
+  | {
+      type: "dictation_stream_ack";
+      payload: { dictationId: string; ackSeq: number };
+    }
   | {
       type: "dictation_stream_finish_accepted";
       payload: { dictationId: string; timeoutMs: number };
     }
-  | { type: "dictation_stream_partial"; payload: { dictationId: string; text: string } }
+  | {
+      type: "dictation_stream_partial";
+      payload: { dictationId: string; text: string };
+    }
   | {
       type: "dictation_stream_final";
-      payload: { dictationId: string; text: string; debugRecordingPath?: string };
+      payload: {
+        dictationId: string;
+        text: string;
+        debugRecordingPath?: string;
+      };
     }
   | {
       type: "dictation_stream_error";
@@ -152,7 +181,9 @@ export class DictationStreamManager {
     onIdle?: () => void;
   }) {
     this.onIdle = params.onIdle;
-    this.logger = params.logger.child({ component: "dictation-stream-manager" });
+    this.logger = params.logger.child({
+      component: "dictation-stream-manager",
+    });
     this.emit = params.emit;
     this.sessionId = params.sessionId;
     this.resolveStt = toResolver(params.stt);
@@ -256,6 +287,9 @@ export class DictationStreamManager {
       autoCommitBytes,
       bytesSinceCommit: 0,
       peakSinceCommit: 0,
+      trailingQuietBytes: 0,
+      noiseFloor: null,
+      finishRequestedAt: null,
       committedSegmentIds: [],
       transcriptsBySegmentId: new Map(),
       finalTranscriptSegmentIds: new Set(),
@@ -382,7 +416,23 @@ export class DictationStreamManager {
         state.stt.appendPcm16(resampled);
         if (state.retainDebugAudio) state.debugAudioChunks.push(resampled);
         state.bytesSinceCommit += resampled.length;
-        state.peakSinceCommit = Math.max(state.peakSinceCommit, pcm16lePeakAbs(resampled));
+        const chunkPeak = pcm16lePeakAbs(resampled);
+        state.peakSinceCommit = Math.max(state.peakSinceCommit, chunkPeak);
+        // Judge the chunk against the floor learned BEFORE it, so speech right at
+        // the start is never mistaken for background noise.
+        const quietBelow = Math.min(
+          DICTATION_PAUSE_PEAK_CEILING,
+          Math.max(
+            DICTATION_PAUSE_PEAK_THRESHOLD,
+            (state.noiseFloor ?? 0) * DICTATION_NOISE_FLOOR_MULTIPLIER,
+          ),
+        );
+        state.noiseFloor =
+          state.noiseFloor === null || chunkPeak < state.noiseFloor
+            ? chunkPeak
+            : state.noiseFloor + (chunkPeak - state.noiseFloor) * DICTATION_NOISE_FLOOR_RISE;
+        state.trailingQuietBytes =
+          chunkPeak < quietBelow ? state.trailingQuietBytes + resampled.length : 0;
         try {
           this.maybeAutoCommitDictationSegment(state);
         } catch (error) {
@@ -418,6 +468,7 @@ export class DictationStreamManager {
     }
 
     state.finishRequested = true;
+    state.finishRequestedAt = Date.now();
     state.finalSeq = finalSeq;
 
     if (
@@ -493,11 +544,17 @@ export class DictationStreamManager {
   }
 
   private emitDictationAck(dictationId: string, ackSeq: number): void {
-    this.emit({ type: "dictation_stream_ack", payload: { dictationId, ackSeq } });
+    this.emit({
+      type: "dictation_stream_ack",
+      payload: { dictationId, ackSeq },
+    });
   }
 
   private emitDictationPartial(dictationId: string, text: string): void {
-    this.emit({ type: "dictation_stream_partial", payload: { dictationId, text } });
+    this.emit({
+      type: "dictation_stream_partial",
+      payload: { dictationId, text },
+    });
   }
 
   private async maybePersistDictationStreamAudio(dictationId: string): Promise<string | null> {
@@ -525,7 +582,11 @@ export class DictationStreamManager {
     );
     const path = await maybePersistDictationDebugAudio(
       wavBuffer,
-      { sessionId: state.sessionId, dictationId: state.dictationId, format: "audio/wav" },
+      {
+        sessionId: state.sessionId,
+        dictationId: state.dictationId,
+        format: "audio/wav",
+      },
       this.logger,
       state.debugChunkWriter?.folder,
     );
@@ -538,7 +599,11 @@ export class DictationStreamManager {
   private emitUnknownStreamError(dictationId: string): void {
     this.emit({
       type: "dictation_stream_error",
-      payload: { dictationId, error: "Dictation stream not started", retryable: true },
+      payload: {
+        dictationId,
+        error: "Dictation stream not started",
+        retryable: true,
+      },
     });
   }
 
@@ -639,6 +704,7 @@ export class DictationStreamManager {
     if (state.finishRequested) {
       return;
     }
+    this.maybePauseCommitDictationSegment(state);
     if (state.autoCommitBytes <= 0 || state.bytesSinceCommit < state.autoCommitBytes) {
       return;
     }
@@ -646,15 +712,41 @@ export class DictationStreamManager {
       state.stt.clear();
       state.bytesSinceCommit = 0;
       state.peakSinceCommit = 0;
+      state.trailingQuietBytes = 0;
       return;
     }
 
     this.requestDictationCommit(state);
   }
 
+  // Commit a phrase as soon as the speaker pauses, so it is transcribed while
+  // they keep talking instead of waiting for the segment cap or the stop press.
+  private maybePauseCommitDictationSegment(state: DictationStreamState): void {
+    if (state.finishRequested || state.peakSinceCommit < DICTATION_SILENCE_PEAK_THRESHOLD) {
+      return;
+    }
+    const bytesPerMs = (state.outputRate * PCM_CHANNELS * (PCM_BITS_PER_SAMPLE / 8)) / 1000;
+    if (state.trailingQuietBytes < DICTATION_PAUSE_COMMIT_MS * bytesPerMs) {
+      return;
+    }
+    const spokenBytes = state.bytesSinceCommit - state.trailingQuietBytes;
+    if (spokenBytes < DICTATION_MIN_PHRASE_MS * bytesPerMs) {
+      return;
+    }
+    this.logger.debug(
+      {
+        dictationId: state.dictationId,
+        spokenMs: Math.round(spokenBytes / bytesPerMs),
+      },
+      "Dictation pause commit",
+    );
+    this.requestDictationCommit(state);
+  }
+
   private requestDictationCommit(state: DictationStreamState): void {
     state.bytesSinceCommit = 0;
     state.peakSinceCommit = 0;
+    state.trailingQuietBytes = 0;
     state.inFlightCommitCount += 1;
     try {
       state.stt.commit();
@@ -692,6 +784,7 @@ export class DictationStreamManager {
         state.stt.clear();
         state.bytesSinceCommit = 0;
         state.peakSinceCommit = 0;
+        state.trailingQuietBytes = 0;
         state.awaitingFinalCommit = false;
       } else {
         state.awaitingFinalCommit = true;
@@ -801,6 +894,16 @@ export class DictationStreamManager {
       .map((segmentId) => state.transcriptsBySegmentId.get(segmentId) ?? "")
       .join(" ")
       .trim();
+
+    this.logger.debug(
+      {
+        dictationId,
+        stopToFinalMs:
+          state.finishRequestedAt === null ? null : Date.now() - state.finishRequestedAt,
+        segments: orderedSegmentIds.length,
+      },
+      "Dictation final ready",
+    );
 
     void (async () => {
       const debugRecordingPath = await this.maybePersistDictationStreamAudio(dictationId);

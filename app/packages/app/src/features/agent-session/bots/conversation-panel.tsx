@@ -17,7 +17,11 @@ import { useBotsFileModal } from "./file-modal";
 import { TreeRail } from "@/components/tree-rail";
 import { createLiveBrowserPorts, BotsComputerPane, getBotCloudDesktopPort } from "./computer";
 import { computerPaneRailWidth } from "./computer/live-browser-model";
-import { requestBotDesktop, requestBotsLiveBrowser } from "./host-capabilities";
+import {
+  requestBotDesktop,
+  requestBotsComputer,
+  requestBotsLiveBrowser,
+} from "./host-capabilities";
 import { ComposerPurposeProvider } from "@/composer/purpose";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import {
@@ -500,6 +504,30 @@ function BotsWorkspaceConversation({
       createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: interactive }),
     [interactive],
   );
+  // "Allow browser access" in the Computer pane: the same grant the settings panel makes, for this
+  // chat's own tab (or the computer's own browser when the Bot has no tab here). Owner-checked on the host.
+  const allowBrowserAccess = useMemo(() => {
+    if (!agentId) return undefined;
+    const request = {
+      serverId: selection.serverId,
+      workspaceId,
+      agentId,
+      dotId: selection.dotId,
+    };
+    return async () => {
+      const status = await requestBotsComputer(selection.serverId, {
+        ...request,
+        action: "status",
+      });
+      const expectedRevision = status.grant?.revision ?? 0;
+      await requestBotsComputer(
+        selection.serverId,
+        deviceBrowser && !runsInCloud
+          ? { ...request, action: "grant", browserId: deviceBrowser.browserId, expectedRevision }
+          : { ...request, action: "grant_host_browser", expectedRevision },
+      );
+    };
+  }, [agentId, selection.serverId, selection.dotId, workspaceId, deviceBrowser, runsInCloud]);
   const companionView = showComputer ? (
     <BotsComputerPane
       dotId={selection.dotId}
@@ -524,6 +552,7 @@ function BotsWorkspaceConversation({
       onTabChange={onCompanionTabChange}
       onClose={onCloseCompanion}
       onOpenSettings={onOpenComputerSettings}
+      onAllowBrowser={allowBrowserAccess}
       onControlChange={setTakeover}
     />
   ) : showFiles ? (

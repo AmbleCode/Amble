@@ -32,8 +32,6 @@ import {
   useSideChatDraftStore,
 } from "@/features/conversations/side-chat";
 import { ConversationAgentGoal } from "@/features/agent-session/agent-goals";
-import { AgentBrowserPreview } from "@/features/agent-session/agent-browser-preview";
-import { AgentDesktopPreview } from "@/features/agent-session/agent-desktop-preview";
 import invariant from "tiny-invariant";
 import { shallow, useShallow } from "zustand/shallow";
 import { useStoreWithEqualityFn } from "zustand/traditional";
@@ -2037,8 +2035,6 @@ function AgentComposer({
   );
   return (
     <View style={animatedStaticStyles.inputAreaWrapper} onLayout={onInputAreaLayout}>
-      <AgentBrowserPreview serverId={serverId} agentId={agentId} />
-      <AgentDesktopPreview serverId={serverId} agentId={agentId} />
       <Composer
         agentId={agentId}
         serverId={serverId}

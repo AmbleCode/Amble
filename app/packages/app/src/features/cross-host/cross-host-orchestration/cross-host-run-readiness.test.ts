@@ -3,6 +3,7 @@ import {
   canDispatchCrossHostRun,
   createCrossHostTaskId,
   resolveCrossHostDisabledReason,
+  resolveCrossHostMainModel,
   resolveCrossHostPrimaryLabel,
   resolveCrossHostRunAssignments,
   resolveCrossHostRunBlocker,
@@ -40,6 +41,30 @@ function readiness(overrides: Partial<Parameters<typeof resolveCrossHostRunReadi
     ...overrides,
   });
 }
+
+describe("resolveCrossHostMainModel", () => {
+  const agent = { provider: "codex", model: "chat-model" };
+  const draft = { provider: "claude", model: "opus" };
+
+  test("the agent in use is the orchestrator, whatever the message box holds", () => {
+    expect(resolveCrossHostMainModel(agent, draft)).toEqual(agent);
+  });
+
+  test("a chat with no agent yet plans with the message box's model", () => {
+    expect(resolveCrossHostMainModel(null, draft)).toEqual(draft);
+  });
+
+  test("uses the model the agent reports, and none without an agent or model", () => {
+    expect(
+      resolveCrossHostMainModel(
+        { provider: "codex", model: null, runtimeInfo: { model: "reported-model" } },
+        null,
+      ),
+    ).toEqual({ provider: "codex", model: "reported-model" });
+    expect(resolveCrossHostMainModel(null, null)).toBeNull();
+    expect(resolveCrossHostMainModel({ provider: "codex", model: null }, null)).toBeNull();
+  });
+});
 
 describe("resolveCrossHostPrimaryLabel", () => {
   test("names the outcome of the next press", () => {

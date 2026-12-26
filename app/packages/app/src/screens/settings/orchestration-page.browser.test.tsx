@@ -542,7 +542,6 @@ test("model choices lead the task and cross-computer access links to Permissions
   await open();
   const nodes = [
     page.getByTestId("orchestration-enabled-switch").element(),
-    page.getByTestId("orchestration-clear-orchestrator").element(),
     page.getByTestId("orchestration-sub-agent-claude-opus-very-long-helper-model-name").element(),
     page.getByTestId("orchestration-worker-limit").element(),
   ];
@@ -630,7 +629,7 @@ test("cross-computer actions retain the model settings save lock", async () => {
       }),
   );
   await open();
-  await page.getByTestId("orchestration-clear-orchestrator").click();
+  await page.getByTestId("orchestration-enabled-switch").click();
   await page.getByTestId("orchestration-nav-cross-host").click();
   await expect
     .element(page.getByTestId("connected-computers-owner"))

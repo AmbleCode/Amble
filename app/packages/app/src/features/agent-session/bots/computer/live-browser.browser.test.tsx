@@ -394,8 +394,8 @@ test("without a live view the card keeps the reason and says the view is unavail
   }
 });
 
+// A device browser has no live view to embed, so the card offers the Bot's browser pane instead.
 test("a waiting help card opens the Bot's browser, not its settings page", async () => {
-  const { ports } = fakePorts(false);
   openedBrowser = 0;
   openedComputer = 0;
   const unmount = await mount(
@@ -403,7 +403,6 @@ test("a waiting help card opens the Bot's browser, not its settings page", async
       toolName="mcp__lyre__request_browser_help"
       status="running"
       detail={SIGN_IN_DETAIL}
-      live={ports}
       onOpenBrowser={handleOpenBrowser}
       onOpenComputer={handleOpenComputer}
     />,

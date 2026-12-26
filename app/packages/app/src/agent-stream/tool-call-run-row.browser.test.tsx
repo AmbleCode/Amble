@@ -2,7 +2,8 @@ import { StyleSheet } from "react-native-unistyles";
 import { toCssColor } from "@/test/highlight-dom";
 import { within } from "@testing-library/dom";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n as testI18n } from "@/i18n/i18next";
@@ -33,7 +34,7 @@ let queryClient: QueryClient;
 beforeEach(() => {
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   queryClient = new QueryClient();
 });
 

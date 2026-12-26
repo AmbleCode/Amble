@@ -3,12 +3,12 @@ import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amble-control";
 import { BotsPolicyControls } from "./capability-controls";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { BotLookChooser } from "./bot-look-chooser";
 import { resolveBotsSettingsServerId } from "./computer/resolve-computer";
 import { BotsHermesSection } from "./hermes";
-import { checkpointBotsOf } from "./hermes/checkpoint-bots";
 import type { DotsData } from "./model";
 import { BotsAdvancedRows, BotsConnectionsBlock } from "./settings-blocks";
 import { useChordsStyles } from "./styles";
@@ -39,21 +39,16 @@ export function BotsSettingsContent({
     () => resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts),
     [actions.hosts, actions.profileHostId, data],
   );
-  const checkpointBots = useMemo(
-    () => checkpointBotsOf({ chats: data.chats, dots: data.dots }, hermesServerId),
-    [data.chats, data.dots, hermesServerId],
-  );
   return (
     <>
       <Text accessibilityRole="header" style={styles.title}>
         {t("Defaults for all bots")}
       </Text>
       <BotsPolicyControls data={data} actions={actions} />
+      {hermesServerId ? <BotsAmbleControlSetting serverId={hermesServerId} /> : null}
       {actions.renderRuntimeControls?.()}
       <BotLookChooser />
-      {hermesServerId ? (
-        <BotsHermesSection serverId={hermesServerId} bots={checkpointBots} />
-      ) : null}
+      {hermesServerId ? <BotsHermesSection serverId={hermesServerId} /> : null}
       <BotsConnectionsBlock onChoose={onOpenConnections} />
       <ChordsExtensionSlot {...scope} visible={scope.visible && active} slot="settings" />
       {showAdvanced && (

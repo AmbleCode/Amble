@@ -61,7 +61,76 @@ describe("MediaRelayService", () => {
     });
   });
 
-  test("provides bounded validated TURN credentials for native desktop media", async () => {
+  test("caches and coalesces short-lived TURN credentials", async () => {
+    let now = 1_000;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const getTurnKeys = vi.fn(async () => {
+      await gate;
+      return {
+        ok: true as const,
+        value: {
+          iceServers: [
+            { urls: ["turn:relay.example:3478"], username: "temporary", credential: "token" },
+          ],
+        },
+      };
+    });
+    const calls = stubCalls({ getTurnKeys });
+    const relay = new MediaRelayService({
+      calls,
+      gatewayOrigin: "https://relay.example",
+      now: () => now,
+      turnCacheTtlMs: 60_000,
+    });
+    const first = relay.getTurnServers();
+    const second = relay.getTurnServers();
+    release();
+    const [a, b] = await Promise.all([first, second]);
+    expect(getTurnKeys).toHaveBeenCalledOnce();
+    expect(a).toEqual(b);
+    expect(a).toEqual([
+      {
+        urls: ["turn:relay.example:3478"],
+        username: "temporary",
+        credential: "token",
+      },
+    ]);
+    // Mutating a returned copy must not poison the cached credentials.
+    (a[0]!.urls as string[]).push("turn:evil.example:3478");
+    const cached = await relay.getTurnServers();
+    expect(getTurnKeys).toHaveBeenCalledOnce();
+    expect(cached[0]!.urls).toEqual(["turn:relay.example:3478"]);
+
+    now += 60_000;
+    await relay.getTurnServers();
+    expect(getTurnKeys).toHaveBeenCalledTimes(2);
+
+    relay.dispose();
+    await expect(relay.getTurnServers()).resolves.toEqual([]);
+  });
+
+  test("coalesces concurrent gateway health probes", async () => {
+    let release!: () => void;
+    const health = vi.fn(
+      () =>
+        new Promise<{ ok: true; value: { status: "ok" } }>((resolve) => {
+          release = () => resolve({ ok: true, value: { status: "ok" } });
+        }),
+    );
+    const relay = service(stubCalls({ health }));
+    const first = relay.probe();
+    const second = relay.probe();
+    expect(health).toHaveBeenCalledOnce();
+    release();
+    await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+    expect(health).toHaveBeenCalledOnce();
+    expect(relay.isConfigured()).toBe(true);
+  });
+
+  test("serves bounded validated TURN credentials for native desktop media", async () => {
     const calls = stubCalls({
       getTurnKeys: vi.fn(async () => ({
         ok: true as const,

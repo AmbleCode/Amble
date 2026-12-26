@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
@@ -37,7 +37,7 @@ async function mountStream(forkHidden: boolean) {
   const host = document.createElement("div");
   host.style.cssText = "width:880px;height:620px;display:flex;flex-direction:column";
   document.body.append(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   await act(async () => {
     root.render(
       <QueryClientProvider client={new QueryClient()}>

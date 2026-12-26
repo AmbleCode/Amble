@@ -59,8 +59,7 @@ vi.mock("@/constants/platform", async (original) => ({
 vi.mock("@/panels/pane-context", async (original) => ({
   ...(await original<object>()),
   usePaneContext: () => ({
-    serverId: "host",
-    workspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace" },
     target: { kind: "browser", browserId: "preview" },
   }),
 }));

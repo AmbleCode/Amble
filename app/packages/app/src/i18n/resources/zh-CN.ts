@@ -487,8 +487,8 @@ export const zhCN: TranslationResources = {
       closed: "已关闭",
     },
     archiveSheet: {
-      hostOffline: "Host 离线",
-      runningAgent: "此 Agent 仍在运行。归档会停止该 Agent。",
+      hostOffline: "主机离线",
+      runningAgent: "此智能体仍在运行。归档会停止该智能体。",
       archive: "归档",
     },
   },
@@ -556,11 +556,11 @@ export const zhCN: TranslationResources = {
         noTranscript: "未返回转写文本。点按重试。",
       },
 
-      liveStarted: "Dictating. Words appear in the message as they are recognised.",
-      liveDone: "Dictation added {{count}} words.",
-      liveDone_one: "Dictation added {{count}} word.",
-      liveDone_other: "Dictation added {{count}} words.",
-      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
+      liveStarted: "正在听写。识别出的文字会实时出现在消息中。",
+      liveDone: "听写已添加 {{count}} 个词。",
+      liveDone_one: "听写已添加 {{count}} 个词。",
+      liveDone_other: "听写已添加 {{count}} 个词。",
+      liveFailedKept: "听写失败。目前已识别的文字仍保留在消息中。",
     },
     question: {
       responseFailed: "未能发送你的回复，请重试。",
@@ -686,13 +686,13 @@ export const zhCN: TranslationResources = {
         unavailableTitle: "工作区不可用",
         checkFailedTitle: "无法检查工作区",
 
-        archivedTitle: "Workspace 已归档",
+        archivedTitle: "工作区已归档",
         restoreDescription:
           "恢复 {{workspaceName}} 以返回其中的代理。worktree 将使用分支 {{branch}}。",
         restoreWithoutBranchDescription: "恢复 {{workspaceName}} 以返回其中的代理。",
         unarchiveDescription: "{{workspaceName}} 已归档。取消归档以重新打开。",
         restoreAction: "恢复",
-        restoringTitle: "正在恢复 workspace",
+        restoringTitle: "正在恢复工作区",
         restoringAction: "正在恢复...",
       },
     },
@@ -1663,7 +1663,7 @@ export const zhCN: TranslationResources = {
         addProjectDescription: "打开文件夹或仓库",
         importSessionDescription: "继续过去的智能体会话",
 
-        description: "添加 project 以开始",
+        description: "添加项目以开始",
       },
     },
     workspace: {
@@ -1892,7 +1892,7 @@ export const zhCN: TranslationResources = {
         checking: "正在检查应用更新...",
         installing: "正在安装应用更新...",
         downloadingVersionProgress: "正在下载 {{version}}... {{percent}}%",
-        downloadingProgress: "正在下载 app 更新... {{percent}}%",
+        downloadingProgress: "正在下载应用更新... {{percent}}%",
         upToDate: "应用已是最新版本。",
         upToDateWithLastChecked: "已是最新版本。上次检查时间：{{time}}。",
         pending: "更新准备好后会通知你。",
@@ -1906,8 +1906,8 @@ export const zhCN: TranslationResources = {
         downloadAvailableWithVersion: "有可用更新：{{version}}",
         downloadAvailableWithVersionAndLastChecked:
           "有可用更新：{{version}}。上次检查时间：{{time}}。",
-        downloadAvailable: "有 app 更新可用。",
-        downloadAvailableWithLastChecked: "有 app 更新可用。上次检查时间：{{time}}。",
+        downloadAvailable: "有应用更新可用。",
+        downloadAvailableWithLastChecked: "有应用更新可用。上次检查时间：{{time}}。",
         availableWithVersion: "更新已就绪：{{version}}",
         availableWithVersionAndLastChecked: "更新已就绪：{{version}}。上次检查时间：{{time}}。",
         available: "有应用更新可安装。",
@@ -2637,7 +2637,7 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档子智能体",
     archiveFinishedAction: "归档已完成的子智能体",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
-    crossHost: { loading: "正在加载其他电脑上的 Agent…", settingsFor: "打开 {{computer}} 的设置" },
+    crossHost: { loading: "正在加载其他电脑上的智能体…", settingsFor: "打开 {{computer}} 的设置" },
   },
   panels: {
     renderError: {
@@ -3304,7 +3304,7 @@ export const zhCN: TranslationResources = {
       releaseChannel: {
         label: "发布通道",
         description: "切换到 Beta 可更早获取更新并参与改进",
-        stable: "Stable",
+        stable: "稳定版",
         beta: "Beta",
       },
       autoUpdate: {
@@ -4151,7 +4151,7 @@ export const zhCN: TranslationResources = {
   openProject: {
     tiles: {
       addProject: {
-        title: "添加 project",
+        title: "添加项目",
         description: "打开此机器上的文件夹",
       },
       importSession: {

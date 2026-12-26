@@ -3,10 +3,6 @@ import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { RoomMemberStatus } from "@getpaseo/protocol/bot-room";
-import type {
-  RoomTranscriptEntry,
-  RoomTranscriptMember,
-} from "@getpaseo/protocol/bot-room-transcript";
 import { Composer } from "@/composer";
 import { ComposerDock } from "@/composer/dock";
 import { ComposerPurposeProvider } from "@/composer/purpose";
@@ -21,9 +17,10 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge, type StatusBadgeVariant } from "@/components/ui/status-badge";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import type { BotsProject } from "../model";
-import { RoomEntryCard } from "./room-entry";
+import { RoomChat } from "./room-chat";
+import { DotMascot } from "../mascot";
 import { tx } from "./transcript-access";
-import { dedupeRoomEntries, latestRoomTurn, statusFor, type RoomFailure } from "./transcript-model";
+import { dedupeRoomEntries, statusFor, type RoomFailure } from "./transcript-model";
 import { useRoomShared, type RoomSharedClient, type RoomSharedModel } from "./use-room-shared";
 
 const FAILURE_KEYS: Record<RoomFailure, string> = {
@@ -206,6 +203,7 @@ function MemberStrip({
             style={styles.member}
             testID={`bot-shared-member-${member.botId}`}
           >
+            <DotMascot identity={member.botId} small still />
             <Text style={styles.memberName} numberOfLines={1}>
               {member.name}
             </Text>
@@ -219,42 +217,6 @@ function MemberStrip({
           </View>
         );
       })}
-    </View>
-  );
-}
-
-function AnswerColumn({
-  member,
-  status,
-  reply,
-  t,
-}: {
-  member: RoomTranscriptMember;
-  status: RoomMemberStatus;
-  reply: RoomTranscriptEntry | undefined;
-  t: ReturnType<typeof useTranslation>["t"];
-}) {
-  const body = reply
-    ? reply.text
-    : status === "working"
-      ? tx(t, "statusWorking")
-      : status === "unavailable"
-        ? tx(t, "statusUnavailable")
-        : statusText(t, status);
-  return (
-    <View style={styles.answer} testID={`bot-shared-answer-${member.botId}`}>
-      <View style={styles.answerHeader}>
-        <Text style={styles.answerName} numberOfLines={1}>
-          {member.name}
-        </Text>
-        <StatusBadge label={statusText(t, status)} variant={STATUS_VARIANTS[status]} size="xs" />
-      </View>
-      <Text selectable style={styles.answerBody}>
-        {body}
-      </Text>
-      {reply?.truncated ? (
-        <Text style={styles.hint}>{tx(t, "shortened", { bot: member.name })}</Text>
-      ) : null}
     </View>
   );
 }
@@ -307,8 +269,16 @@ export function BotsSharedRoomPanel({
     projectId: project.id,
     active,
   });
-  const latest = useMemo(() => latestRoomTurn(model.entries), [model.entries]);
   const shownEntries = useMemo(() => dedupeRoomEntries(model.entries), [model.entries]);
+  const scrollRef = useRef<ScrollView>(null);
+  const newestId = shownEntries[shownEntries.length - 1]?.id ?? null;
+  const shownNewestId = useRef<string | null>(null);
+  // Jump to the newest message when it changes, not when older pages load above it.
+  const stickToNewest = useCallback(() => {
+    if (shownNewestId.current === newestId) return;
+    shownNewestId.current = newestId;
+    scrollRef.current?.scrollToEnd({ animated: false });
+  }, [newestId]);
   const sendError = model.sendError
     ? model.sendError === "limit"
       ? tx(t, "limitError")
@@ -323,7 +293,12 @@ export function BotsSharedRoomPanel({
   );
   return (
     <View style={styles.root} testID="bot-shared-room">
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        onContentSizeChange={stickToNewest}
+      >
         <View style={styles.titleRow}>
           <Text style={styles.title} accessibilityRole="header">
             {tx(t, "sharedTitle")}
@@ -346,27 +321,6 @@ export function BotsSharedRoomPanel({
         ) : null}
         <Failure model={model} t={t} />
         <MemberStrip model={model} t={t} />
-        {latest ? (
-          <View style={styles.turn} testID="bot-shared-latest">
-            <View style={[styles.turnMessage, styles.ownerCard]} testID="bot-shared-you">
-              <Text style={styles.turnLabel}>{tx(t, "you")}</Text>
-              <Text selectable style={styles.turnText}>
-                {latest.text}
-              </Text>
-            </View>
-            <View style={styles.answers} accessibilityRole="list">
-              {model.members.map((member) => (
-                <AnswerColumn
-                  key={member.botId}
-                  member={member}
-                  status={statusFor(model.statuses, member.botId)}
-                  reply={latest.replies.get(member.botId)}
-                  t={t}
-                />
-              ))}
-            </View>
-          </View>
-        ) : null}
         {model.phase === "ready" && shownEntries.length === 0 ? (
           <Text style={styles.hint}>{tx(t, "empty")}</Text>
         ) : null}
@@ -388,13 +342,7 @@ export function BotsSharedRoomPanel({
             ) : null}
           </View>
         ) : null}
-        {shownEntries.length > 0 ? (
-          <View style={styles.list} accessibilityRole="list">
-            {shownEntries.map((entry) => (
-              <RoomEntryCard key={entry.id} entry={entry} ownerLabel={tx(t, "you")} />
-            ))}
-          </View>
-        ) : null}
+        {shownEntries.length > 0 ? <RoomChat entries={shownEntries} /> : null}
         {model.windowLimited ? <Text style={styles.hint}>{tx(t, "windowNote")}</Text> : null}
         {model.membersLimited ? <Text style={styles.hint}>{tx(t, "membersNote")}</Text> : null}
       </ScrollView>
@@ -454,49 +402,7 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
     maxWidth: 160,
   },
-  turn: { gap: theme.spacing[2] },
-  turnMessage: {
-    gap: theme.spacing[1],
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-  },
-  ownerCard: {},
-  turnLabel: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-  },
-  turnText: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  answers: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
-  answer: {
-    flexGrow: 1,
-    flexBasis: 220,
-    minWidth: 0,
-    gap: theme.spacing[2],
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface1,
-  },
-  answerHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[2],
-  },
-  answerName: {
-    flexShrink: 1,
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
-  },
-  answerBody: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
-  list: { gap: theme.spacing[2] },
   composer: {
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,

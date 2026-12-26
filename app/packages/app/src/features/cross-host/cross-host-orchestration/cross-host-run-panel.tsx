@@ -11,7 +11,6 @@ import type { TFunction } from "i18next";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
@@ -20,7 +19,6 @@ import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/s
 import { useToast } from "@/contexts/toast-api-context";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
-import { buildSelectableProviderSelectorProviders } from "@/provider-selection/provider-selection";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
@@ -53,7 +51,7 @@ import {
   createCrossHostTaskId,
   CROSS_HOST_TASK_COPY,
   describeCrossHostPlanFailure,
-  resolveCrossHostMainModel,
+  resolveCrossHostPlannerModel,
   resolveCrossHostPlannerAvailability,
   resolveCrossHostPrimaryLabel,
   resolveCrossHostRunAssignments,
@@ -66,11 +64,7 @@ import {
   requestOrchestratorAssignments,
   type CrossHostPlanHostDescriptor,
 } from "./orchestrator-plan";
-import {
-  formatCrossHostModelRef,
-  type CrossHostDelegationAssignment,
-  type CrossHostDeviceContext,
-} from "./plan";
+import { type CrossHostDelegationAssignment, type CrossHostDeviceContext } from "./plan";
 import { useCrossHostOrchestration } from "./store";
 import type { CrossHostTarget } from "./types";
 import { loadCrossHostWorkerResults, type CrossHostWorkerResult } from "./worker-results";
@@ -86,6 +80,8 @@ export interface CrossHostRunPanelProps extends OrchestratePanelProps {
   attachmentsUnsupportedReason: string | null;
   /** Settings limits a run to the hosts this client has already approved. */
   eligibleServerIds?: readonly string[];
+  /** The message box's model, for a chat that has no agent yet. */
+  draftModel?: OrchestrationModelRef | null;
   /**
    * Opening snapshot only; a later parent render cannot replace an edited draft.
    * The composer's Orchestrate action plans by default; Settings opens the
@@ -174,6 +170,8 @@ function buildDisplayNameMap(
  */
 export function CrossHostRunPanel({
   primaryServerId,
+  agentId,
+  draftModel = null,
   workspaceId,
   task,
   onTaskChange,
@@ -229,7 +227,6 @@ export function CrossHostRunPanel({
   const sessions = useSessionStore((state) => state.sessions);
   const [draftTargets, setDraftTargets] = useState<CrossHostTarget[] | null>(null);
   const [draftPlannerServerId, setDraftPlannerServerId] = useState<string | null>(null);
-  const [mainModelByHost, setMainModelByHost] = useState<Record<string, OrchestrationModelRef>>({});
   const allTargets = selectDraft(draftTargets, storedTargets);
   const targets = allTargets;
   const visibleTargetIds = useMemo(
@@ -242,17 +239,13 @@ export function CrossHostRunPanel({
   const plannerSnapshot = useProvidersSnapshot(plannerServerId, {
     enabled: connectedServerIds.has(plannerServerId),
   });
-  const plannerProviders = useMemo(
-    () =>
-      buildSelectableProviderSelectorProviders(plannerSnapshot.entries, {
-        selectedProvider: null,
-      }),
-    [plannerSnapshot.entries],
-  );
-  const orchestratorRef = resolveCrossHostMainModel(
-    mainModelByHost[plannerServerId],
-    plannerConfig?.orchestration?.orchestrator,
-  );
+  const { orchestratorRef, modelToCheck } = resolveCrossHostPlannerModel({
+    draftModel,
+    sessions,
+    primaryServerId,
+    plannerServerId,
+    agentId,
+  });
   const { canChooseOrchestrator, planningStatusText, mainModelUnavailable } =
     resolveCrossHostPlannerAvailability({
       plannerServerId,
@@ -260,7 +253,7 @@ export function CrossHostRunPanel({
       connectedServerIds,
       eligibleOnlineIds,
       enabled: plannerConfig?.orchestration?.enabled === true,
-      selectedMainModel: mainModelByHost[plannerServerId],
+      selectedMainModel: modelToCheck,
       orchestratorRef,
       providerEntries: plannerSnapshot.entries,
       isLoadingProviders: plannerSnapshot.isLoading,
@@ -420,15 +413,6 @@ export function CrossHostRunPanel({
     setReviewedPlan(null);
     setPlanFailure(null);
   }, []);
-
-  const handleMainModelChange = useCallback(
-    (provider: OrchestrationModelRef["provider"], model: string) => {
-      setMainModelByHost((current) => ({ ...current, [plannerServerId]: { provider, model } }));
-      setReviewedPlan(null);
-      setPlanFailure(null);
-    },
-    [plannerServerId],
-  );
 
   const handleTaskChange = useCallback(
     (text: string) => {
@@ -753,11 +737,6 @@ export function CrossHostRunPanel({
       displayName: displayNameByServer.get(plannerServerId) ?? plannerServerId,
       hosts: plannerHostOptions,
       onHostChange: setDraftPlannerServerId,
-      model: orchestratorRef,
-      modelUnavailable: mainModelUnavailable,
-      modelProviders: plannerProviders,
-      canChoose: canChooseOrchestrator,
-      onModelChange: handleMainModelChange,
       workspaces: plannerWorkspaces,
       selectedWorkspaceId: selectedByServer[plannerServerId] ?? null,
       onSelectWorkspace: handleSelectWorkspace,
@@ -769,11 +748,6 @@ export function CrossHostRunPanel({
       plannerServerId,
       displayNameByServer,
       plannerHostOptions,
-      orchestratorRef,
-      mainModelUnavailable,
-      plannerProviders,
-      canChooseOrchestrator,
-      handleMainModelChange,
       plannerWorkspaces,
       selectedByServer,
       handleSelectWorkspace,
@@ -998,11 +972,6 @@ interface CrossHostCoordinatorGroupProps {
     displayName: string;
     hosts: readonly PlannerHostOption[];
     onHostChange: (serverId: string) => void;
-    model: OrchestrationModelRef | null;
-    modelUnavailable: boolean;
-    modelProviders: ReturnType<typeof buildSelectableProviderSelectorProviders>;
-    canChoose: boolean;
-    onModelChange: (provider: OrchestrationModelRef["provider"], model: string) => void;
     workspaces: readonly WorkspaceOption[];
     selectedWorkspaceId: string | null;
     onSelectWorkspace: (serverId: string, workspaceId: string) => void;
@@ -1076,40 +1045,6 @@ function CrossHostCoordinatorGroup({
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-          </View>
-          <View style={styles.row}>
-            <View style={styles.rowLabel}>
-              <Text style={styles.rowTitle} numberOfLines={1}>
-                {t(`${COPY}.mainModelLabel`)}
-              </Text>
-              <Text style={styles.hint} testID="cross-host-main-model">
-                {coordinator.model
-                  ? formatCrossHostModelRef(coordinator.model)
-                  : t(`${COPY}.chooseMainModel`)}
-              </Text>
-              {coordinator.modelUnavailable ? (
-                <Text style={styles.errorText}>{t(`${COPY}.mainModelUnavailable`)}</Text>
-              ) : null}
-              {coordinator.modelProviders.length === 0 && !coordinator.model ? (
-                <Text style={styles.hint}>
-                  {t("settings.host.modelOrchestration.crossHost.noProviders", {
-                    host: coordinator.displayName,
-                  })}
-                </Text>
-              ) : null}
-            </View>
-            <View style={styles.controlSlot}>
-              <CombinedModelSelector
-                providers={coordinator.modelProviders}
-                selectedProvider={coordinator.model?.provider ?? ""}
-                selectedModel={coordinator.model?.model ?? ""}
-                onSelect={coordinator.onModelChange}
-                isLoading={false}
-                disabled={!coordinator.canChoose || coordinator.modelProviders.length === 0}
-                serverId={coordinator.serverId}
-                desktopPlacement="bottom-start"
-              />
-            </View>
           </View>
           {coordinator.showWorkspaceRow ? (
             <CrossHostWorkspaceRow

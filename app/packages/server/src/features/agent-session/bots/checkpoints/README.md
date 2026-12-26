@@ -1,6 +1,7 @@
 # Bot checkpoints
 
-Owner-only working-file snapshots for Bots (ADR-0319). Off by default (`daemon.botCheckpoints`).
+Owner-only working-file snapshots for Bots (ADR-0319). Removed from Bot settings: the host keeps
+them off whatever `daemon.botCheckpoints` saved, so no new copy is taken. Saved copies stay on disk.
 
 - One shadow git repository per Bot under `<paseoHome>/bot/bot-checkpoints/<sha256(botId)>`.
   Every git call passes an explicit `--git-dir`, so the project's own `.git` is never selected.

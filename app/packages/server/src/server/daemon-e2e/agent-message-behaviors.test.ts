@@ -116,6 +116,27 @@ test("an agent's message without a behavior steers a steering turn and can be ov
   }
 });
 
+test("a subagent's queued reply to its parent follows Subagent replies (steer)", async () => {
+  const { client, runtime, recipient, close } = await createWorkingRecipient();
+  try {
+    const child = await client.createAgent({
+      provider: "claude",
+      cwd: recipient.cwd,
+      labels: { "paseo.parent-agent-id": recipient.id },
+    });
+    // What `amble agent send --behavior queue` from inside the subagent sends.
+    const receipt = await client.sendAgentMessage(recipient.id, "Milestone done", {
+      sourceAgentId: child.id,
+      activeTurnBehavior: "queue",
+    });
+    expect(receipt).toMatchObject({ deliveryStatus: "queued", activeTurnBehavior: "steer" });
+    await expect.poll(() => runtime.prompts.length).toBe(2);
+    expect(runtime.prompts[1]).toContain("Milestone done");
+  } finally {
+    await close();
+  }
+});
+
 test("an agent's steer joins the running turn at once", async () => {
   const { client, runtime, recipient, sender, close } = await createWorkingRecipient();
   try {

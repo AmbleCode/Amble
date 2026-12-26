@@ -177,7 +177,7 @@ async function mount(width: number, node: React.ReactElement) {
 }
 const WIDTHS = [1440, 390] as const;
 
-test.each(WIDTHS)("shows members, statuses and answers side by side at %ipx", async (width) => {
+test.each(WIDTHS)("shows members, statuses and the room as a chat at %ipx", async (width) => {
   reset();
   const container = await mount(
     width,
@@ -187,7 +187,7 @@ test.each(WIDTHS)("shows members, statuses and answers side by side at %ipx", as
     expect(container.querySelector('[data-testid="bot-shared-room"]')).not.toBeNull(),
   );
   await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="bot-shared-answer-a"]')).not.toBeNull(),
+    expect(container.querySelector('[data-testid="bot-shared-chat"]')).not.toBeNull(),
   );
   const text = container.textContent ?? "";
   expect(text).toContain("Shared room");
@@ -197,7 +197,11 @@ test.each(WIDTHS)("shows members, statuses and answers side by side at %ipx", as
   expect(text).toContain("Working...");
   expect(text).toContain("Research answer.");
   expect(container.querySelectorAll('[data-testid="bot-shared-you"]')).toHaveLength(1);
-  expect(container.textContent?.split("Brief the room.").length).toBeGreaterThan(1);
+  expect(container.textContent?.split("Brief the room.")).toHaveLength(2);
+  expect(container.querySelector('[data-testid="bot-room-run-r2"]')?.textContent).toContain(
+    "Research Bot",
+  );
+  expect(container.querySelector('[data-testid="bot-room-avatar-r2"]')).not.toBeNull();
   expect(container.querySelector('[data-testid="bot-shared-status-a"]')?.textContent).toContain(
     "Answered",
   );

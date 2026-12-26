@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -99,7 +100,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   container.style.cssText = "padding:16px;max-width:760px;box-sizing:border-box;margin:auto";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -16,8 +16,7 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@/panels/pane-context", () => ({
   usePaneContext: () => ({
-    serverId: "host",
-    workspaceId: "workspace",
+    workspace: { serverId: "host", workspaceId: "workspace" },
     target: { kind: "browser", browserId: "page" },
   }),
 }));
@@ -66,7 +65,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-let root: ReturnType<typeof createRoot>;
+let root: ReturnType<typeof createRegistriesRoot>;
 let container: HTMLDivElement;
 let attached: string[];
 beforeEach(() => {
@@ -91,7 +90,7 @@ beforeEach(() => {
   container = document.createElement("div");
   container.style.cssText = "display:flex;padding:16px";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());

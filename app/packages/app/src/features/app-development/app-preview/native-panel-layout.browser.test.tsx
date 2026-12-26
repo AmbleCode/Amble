@@ -132,7 +132,13 @@ test.each([320, 1000])(
       await render("tablet");
       await page.getByRole("button", { name: /^Native preview target/ }).click();
       await page
-        .getByRole("button", { name: "Amble Native Test / iPad Pro / iOS 27.0", exact: true })
+        .getByRole("option", { name: "Amble Native Test / iPad Pro / iOS 27.0", exact: true })
+        .or(
+          page.getByRole("button", {
+            name: "Amble Native Test / iPad Pro / iOS 27.0",
+            exact: true,
+          }),
+        )
         .click();
       await page.getByRole("button", { name: "Start native preview" }).click();
       await expect.poll(() => launched.size).toBe(2);

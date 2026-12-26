@@ -54,6 +54,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { pluralFormResources } from "@/i18n/resources/plural-forms";
@@ -95,6 +96,7 @@ export const arDelta = {
   remoteAudioQuality: remoteAudioQualityResources.ar,
   desktopCodec: desktopCodecResources.ar,
   remoteDesktopSession: remoteDesktopSessionResources.ar,
+  remoteDesktopViewer: remoteDesktopViewerResources.ar,
   appBackground: appBackgroundResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],

@@ -9,7 +9,8 @@ vi.mock("@/components/ui/select-field", async (importOriginal) => {
   };
 });
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -87,7 +88,7 @@ async function mount(f = fixture(), changes: Partial<BotsResponsibilitiesPanelPr
   container.style.width = "100%";
   container.style.boxSizing = "border-box";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   let props: BotsResponsibilitiesPanelProps = {
     target: selection,
     labels: { computer: "Selected test computer", conversation: "Exact existing conversation" },

@@ -1,20 +1,30 @@
 import { useEffect, useState } from "react";
+import ClipboardPaste from "lucide-react-native/icons/clipboard-paste";
+import Link2 from "lucide-react-native/icons/link-2";
 import Monitor from "lucide-react-native/icons/monitor";
 import QrCode from "lucide-react-native/icons/qr-code";
 import Search from "lucide-react-native/icons/search";
+import Terminal from "lucide-react-native/icons/terminal";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { SettingsDetailRow } from "@/components/settings";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { isNative } from "@/constants/platform";
+import { isElectronRuntime } from "@/desktop/host";
 import { canScanQr, canSearchLocalNetwork, useAddHost } from "@/hosts/add-host";
 import { ICON_SIZE } from "@/styles/theme";
 
 const ThemedQrCode = withUnistyles(QrCode);
 const ThemedSearch = withUnistyles(Search);
 const ThemedMonitor = withUnistyles(Monitor);
+const ThemedClipboardPaste = withUnistyles(ClipboardPaste);
+const ThemedLink2 = withUnistyles(Link2);
+const ThemedTerminal = withUnistyles(Terminal);
 const SCAN_ICON = <ThemedQrCode size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
 const NEARBY_ICON = <ThemedSearch size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
+const LINK_ICON = <ThemedClipboardPaste size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
+const DIRECT_ICON = <ThemedLink2 size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
+const SSH_ICON = <ThemedTerminal size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
 const COMPUTERS_ICON = <ThemedMonitor size={ICON_SIZE.md} uniProps={mutedIconColorMapping} />;
 
 /**
@@ -53,6 +63,9 @@ export function useConnectMethodRows() {
   const { t } = useTranslation();
   const scan = useAddHost({ method: "scan" });
   const nearby = useAddHost({ method: "nearby" });
+  const link = useAddHost({ method: "link" });
+  const direct = useAddHost({ method: "direct" });
+  const ssh = useAddHost({ method: "ssh" });
   const computers = useAddHost({ method: "computers" });
   const canScan = useCanScan();
   return [
@@ -75,6 +88,33 @@ export function useConnectMethodRows() {
         hint={t("phoneAudit.connect.nearbySearchHint")}
         onPress={nearby}
         testID="devices-nearby"
+      />
+    ) : null,
+    <SettingsDetailRow
+      key="link"
+      leading={LINK_ICON}
+      label={t("pairing.connectionMethods.pasteLink.title")}
+      hint={t("pairing.connectionMethods.pasteLink.description")}
+      onPress={link}
+      testID="devices-paste-link"
+    />,
+    <SettingsDetailRow
+      key="direct"
+      leading={DIRECT_ICON}
+      label={t("pairing.connectionMethods.direct.title")}
+      hint={t("pairing.connectionMethods.direct.description")}
+      onPress={direct}
+      testID="devices-direct"
+    />,
+    // Remote SSH starts the connection from the desktop app, as in the Add host sheet.
+    isElectronRuntime() ? (
+      <SettingsDetailRow
+        key="ssh"
+        leading={SSH_ICON}
+        label={t("pairing.connectionMethods.remoteSsh.title")}
+        hint={t("pairing.connectionMethods.remoteSsh.description")}
+        onPress={ssh}
+        testID="devices-remote-ssh"
       />
     ) : null,
     <SettingsDetailRow

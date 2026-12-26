@@ -73,7 +73,7 @@ import { useChatBuckets } from "./use-agent-buckets";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
 import { lastChatOf, useRememberLastChat } from "./last-chat";
-import { ChatHeaderTools, useChatExport } from "./chat-tools";
+import { ChatHeaderTools } from "./chat-tools";
 import { coordinatedProject } from "../project-board/model";
 import type { BotsCompanionRequest } from "../computer/companion-view";
 
@@ -427,21 +427,17 @@ export interface BotsChatProps {
   onCompanionRequestApplied?(key: string): void;
 }
 
-/** What the shown chat adds around itself: its export, and what a project's Coordinator changes. */
+/** What the shown chat adds around itself: what a project's Coordinator changes. */
 function useChatExtras({
   data,
   dot,
   selection,
-  showBotPanel,
   setSelection,
-  hideExportLabel,
 }: {
   data: DotsData;
   dot: Dot;
   selection: BotsConversationSelection | null;
-  showBotPanel: BotsChatProps["showBotPanel"];
   setSelection(next: BotsConversationSelection): void;
-  hideExportLabel?: boolean;
 }) {
   const linkedChat = selection ? linkedChatOf(data, selection) : null;
   const showChat = useCallback(
@@ -451,14 +447,6 @@ function useChatExtras({
     },
     [setSelection],
   );
-  const chatExport = useChatExport({
-    data,
-    dot,
-    chat: linkedChat,
-    showBotPanel,
-    openChat: showChat,
-    hideExportLabel,
-  });
   // A Coordinator's model is the project's, not picked per chat.
   const coordinator = Boolean(coordinatedProject(data, dot.id));
   const coordinated = coordinator && selection?.target?.kind === "agent";
@@ -471,7 +459,7 @@ function useChatExtras({
     enabled: true,
     showChat,
   });
-  return { linkedChat, chatExport, coordinator, coordinated, move };
+  return { linkedChat, coordinator, coordinated, move };
 }
 
 /**
@@ -753,13 +741,11 @@ export function BotsChat({
   const closeChat = useCallback(() => setSelection(null), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
-  const { linkedChat, chatExport, coordinated, move } = useChatExtras({
+  const { linkedChat, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
-    showBotPanel,
     setSelection,
-    hideExportLabel: hideInlineLabels,
   });
   const shownSelection = move.conversationOf(selection);
   const header = useMemo(
@@ -813,13 +799,7 @@ export function BotsChat({
           ) : (
             <>
               <ChatCompanionButtons watch={watch} />
-              <ChatHeaderTools
-                action={chatExport.action}
-                data={data}
-                dot={dot}
-                chat={linkedChat}
-                startChat={newChat}
-              />
+              <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />
             </>
           )}
           <Button
@@ -835,18 +815,9 @@ export function BotsChat({
       </View>
       {size === "compact" && moreOpen ? (
         <ChatMoreSheet watch={watch} onClose={closeMore}>
-          <ChatHeaderTools
-            action={chatExport.menuAction}
-            data={data}
-            dot={dot}
-            chat={linkedChat}
-            startChat={newChat}
-            showLabels
-          />
+          <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} showLabels />
         </ChatMoreSheet>
       ) : null}
-      {chatExport.notice}
-      {chatExport.space}
       {move.notice}
       {move.problem}
       {!shownSelection && move.selector ? (

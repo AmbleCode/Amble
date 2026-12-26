@@ -1241,9 +1241,9 @@ export const botsStandingResources = {
     autoReview: {
       title: "自动审核",
       hint: "模型代答所有 Bot 的部分批准。这不是安全边界：控制此账户的人可以改写。",
-      manual: "Manual",
+      manual: "手动",
       manualHint: "每个操作都询问（默认）。",
-      smart: "Smart",
+      smart: "智能",
       warningGeneral: "模型可能出错。决定会记录。",
       warningSmart:
         "低风险批准一次，危险则拒绝，不确定或出错时询问你。金钱、凭据、删除、发送、分享和发布总是询问。这些不会发给模型。",
@@ -1278,13 +1278,13 @@ export const botsStandingResources = {
       replayOwnerAllow: "允许",
       replayOwnerDeny: "拒绝",
       replayWouldProceed: "本会执行",
-      replayWouldDeny: "would deny",
+      replayWouldDeny: "会拒绝",
       replayWouldAsk: "本会询问",
       recentTitle: "最近的决定",
       recentNone: "还没有。",
       recent: {
         allow: "{{time}}：未询问即执行。{{reason}}",
-        deny: "{{time}}: denied without asking. {{reason}}",
+        deny: "{{time}}：未询问即已拒绝。{{reason}}",
         ask: "{{time}}：询问了你。{{reason}}",
         error: "{{time}}：审核者失败。{{reason}}",
         control: "{{time}}：{{event}}",

@@ -23,6 +23,9 @@ saved character ids stay untouched and seed a stable ball. `pets/look/bot-look.t
 owns the look resolution, `pets/look/gradient-ball.tsx` draws the ball, and
 `bot-look-picker.tsx` is the picker. See the Bots design guide for the picker rules.
 
+The animated orb (`pets/look/look-orb.tsx` and `orb-*`) is shelved (owner, 2026-12-26): its
+code stays in the tree, but no screen draws it.
+
 The landing uses Amble's canonical composer exclusively: `screen.tsx` supplies
 `BotsStartComposer`, which composes `NewWorkspaceScreen` and the shared Composer.
 `DotsWorkspaceActions.renderComposer` is required. The former
@@ -136,14 +139,6 @@ cached titles. Empty search keeps the selected specialist's recents and depth.
 Search neither broadens host reads nor persists a new field. Opening a match
 revalidates its saved binding and selects its specialist before the existing
 exact-chat opener. Tasks, sources and canonical conversations retain their owners.
-
-A bound conversation's Save to Space action explicitly prepares a proposal in an
-allowed Space linked to that conversation's computer. Open Space navigates to the
-existing library; Review proposed pages loads it, and Save page or Decline decides
-it. Preparation is never reported as a saved page. The Screen-owned transient
-model retains pending and uncertain outcomes across header unmounts, preventing
-automatic replay. These new source paths still require fresh behavioral, type,
-style and real-UI verification; prior recorded passes do not qualify the new inputs.
 
 Owner decision (2026-11-18): the chat header has one sidebar button, the PanelRight icon that
 opens Bot settings. On a compact screen, pulling right-to-left opens the same Bot settings

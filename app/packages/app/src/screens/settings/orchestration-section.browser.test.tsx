@@ -297,16 +297,14 @@ afterEach(async () => {
   document.body.style.margin = "";
 });
 
-test("owner can reach policy, orchestrator Clear, sub-agent removal and connected computers", async () => {
+test("owner can reach policy, sub-agent removal and connected computers", async () => {
   await renderSection();
   await expect.element(page.getByText("Cross-computer tasks", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Model orchestration", { exact: true })).toBeVisible();
-  await expect.element(page.getByTestId("orchestration-clear-orchestrator")).toBeVisible();
+  expect(document.querySelector('[data-testid="orchestration-clear-orchestrator"]')).toBeNull();
   await expect.element(page.getByTestId("connected-computers-owner")).toBeVisible();
-  expect(container?.textContent).toContain("One model plans and hands parts of the work");
+  expect(container?.textContent).not.toContain("Orchestrator model");
   expect(container?.textContent).toContain("GPT-5.4 Mini Long Helper Model Name");
-  await page.getByTestId("orchestration-clear-orchestrator").click();
-  expect(fixture.patchConfig).toHaveBeenCalledWith({ orchestration: { orchestrator: null } });
   await page
     .getByTestId("orchestration-remove-sub-agent-codex-gpt-5.4-mini-long-helper-name")
     .click();
@@ -385,7 +383,6 @@ test("off with no sub-agents keeps saved choices editable and explains use", asy
   expect(container?.textContent).toContain("Orchestration is off.");
   expect(container?.textContent).toContain("Models that can take parts of the work.");
   expect(container?.querySelectorAll('[data-testid^="orchestration-sub-agent-"]')).toHaveLength(0);
-  await expect.element(page.getByTestId("orchestration-clear-orchestrator")).toBeEnabled();
   await page.getByTestId("orchestration-enabled-switch").click();
   expect(fixture.patchConfig).toHaveBeenCalledWith({ orchestration: { enabled: true } });
 });
@@ -439,7 +436,6 @@ for (const scheme of ["light", "dark"] as const) {
           ?.getAttribute("aria-checked"),
       ).toBe("true");
       await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
-      await expect.element(page.getByTestId("orchestration-clear-orchestrator")).toBeVisible();
       const workerHint = container!.querySelector<HTMLElement>(
         '[data-testid="orchestration-worker-limit-field-hint"]',
       )!;
@@ -470,9 +466,7 @@ test("model choice switch is off by default, shows its cost hint and saves only 
   await expect.element(toggle).toBeVisible();
   await expect.element(toggle).toHaveAttribute("aria-checked", "false");
   expect(container?.textContent).toContain("Choose models per task");
-  expect(container?.textContent).toContain(
-    "May use a bit more of the orchestrator's usage for extra planning.",
-  );
+  expect(container?.textContent).toContain("May use a bit more of its usage for extra planning.");
   expect(fixture.patchConfig).not.toHaveBeenCalled();
   await toggle.click();
   expect(fixture.patchConfig).toHaveBeenCalledWith({ orchestration: { autoSelectModels: true } });

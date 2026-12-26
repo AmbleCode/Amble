@@ -3,7 +3,7 @@ import type { SupportedLocale } from "../locales";
 export const sharedContentResources = {
   en: {
     selectViewerApp: "Choose it under App for viewers first",
-    title: "Shared Content",
+    title: "Share",
     sharedNow: "Shared now",
     available: "Available to share",
     unavailable: "Unavailable",
@@ -53,7 +53,7 @@ export const sharedContentResources = {
   },
   ar: {
     selectViewerApp: "اختره أولًا ضمن تطبيق المشاهدين",
-    title: "المحتوى المشترك",
+    title: "مشاركة",
     sharedNow: "مشترك الآن",
     available: "متاح للمشاركة",
     unavailable: "غير متاح",
@@ -103,7 +103,7 @@ export const sharedContentResources = {
   },
   es: {
     selectViewerApp: "Elígelo primero en App para espectadores",
-    title: "Contenido compartido",
+    title: "Compartir",
     sharedNow: "Compartido ahora",
     available: "Disponible para compartir",
     unavailable: "No disponible",
@@ -153,7 +153,7 @@ export const sharedContentResources = {
   },
   fr: {
     selectViewerApp: "Choisissez-la dans App pour les visiteurs",
-    title: "Contenu partagé",
+    title: "Partager",
     sharedNow: "Partagé actuellement",
     available: "Disponible au partage",
     unavailable: "Indisponible",
@@ -203,7 +203,7 @@ export const sharedContentResources = {
   },
   ja: {
     selectViewerApp: "先に視聴者向けアプリで選択してください",
-    title: "共有コンテンツ",
+    title: "共有",
     sharedNow: "共有中",
     available: "共有できます",
     unavailable: "利用できません",
@@ -253,7 +253,7 @@ export const sharedContentResources = {
   },
   ko: {
     selectViewerApp: "먼저 뷰어용 앱에서 선택하세요",
-    title: "공유 콘텐츠",
+    title: "공유",
     sharedNow: "공유 중",
     available: "공유 가능",
     unavailable: "사용할 수 없음",
@@ -303,7 +303,7 @@ export const sharedContentResources = {
   },
   "pt-BR": {
     selectViewerApp: "Selecione primeiro em App para visitantes",
-    title: "Conteúdo compartilhado",
+    title: "Compartilhar",
     sharedNow: "Compartilhado agora",
     available: "Disponível para compartilhar",
     unavailable: "Indisponível",
@@ -353,7 +353,7 @@ export const sharedContentResources = {
   },
   ru: {
     selectViewerApp: "Сначала выберите в меню «Приложение для зрителей»",
-    title: "Общий контент",
+    title: "Поделиться",
     sharedNow: "Сейчас в доступе",
     available: "Можно поделиться",
     unavailable: "Недоступно",
@@ -403,7 +403,7 @@ export const sharedContentResources = {
   },
   uk: {
     selectViewerApp: "Спочатку виберіть у меню «Застосунок для глядачів»",
-    title: "Спільний вміст",
+    title: "Поділитися",
     sharedNow: "Зараз у доступі",
     available: "Можна поділитися",
     unavailable: "Недоступно",
@@ -453,7 +453,7 @@ export const sharedContentResources = {
   },
   "zh-CN": {
     selectViewerApp: "请先在“观看者使用的应用”中选择",
-    title: "共享内容",
+    title: "共享",
     sharedNow: "正在共享",
     available: "可共享",
     unavailable: "不可用",

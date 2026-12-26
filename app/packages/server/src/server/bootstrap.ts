@@ -1503,6 +1503,9 @@ async function assemblePaseoDaemon({
     isBotManaged: () => isBotsManagedAgent,
     isBotSwitchedOn: (agentId) => botComputerAccess.allows(agentId),
     agentRecords: () => ({ live: agentManager, saved: agentStorage }),
+    // Amble's own app-access cards are counted by the service itself.
+    hasPendingOwnerApproval: () =>
+      agentManager.hasPendingOwnerPrompts((request) => request.name === "computer_use_app_access"),
     logger,
   });
   const computerUseTalk = new TalkService({ service: computerUse });
@@ -4299,6 +4302,7 @@ async function assemblePaseoDaemon({
     workspaces: workspaceRegistry,
     projects: projectRegistry,
     access: remoteOwner.access,
+    coordinator: botsCoordinator,
     logger,
   });
   const cloudCheckpointsComposition = createCloudCheckpointComposition({

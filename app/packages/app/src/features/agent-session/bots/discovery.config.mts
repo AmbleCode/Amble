@@ -4,7 +4,6 @@ import base from "../../../../vitest.config.mts";
 
 const unitFiles = [
   "chat-search.test.ts",
-  "conversation-export.test.ts",
   "actions.test.ts",
   "model.test.ts",
   "repository.test.ts",
@@ -17,7 +16,6 @@ const unitFiles = [
 const browserFiles = [
   "workspace.browser.test.tsx",
   "conversation-panel.browser.test.tsx",
-  "conversation-export-control.browser.test.tsx",
   "start-composer.browser.test.tsx",
   "chat-sync/hook.browser.test.tsx",
 ];

@@ -340,3 +340,120 @@ describe("Developer exclusion", () => {
     expect(isOwnerPrincipal(OWNER)).toBe(true);
   });
 });
+
+// A send to an archived or missing agent used to answer DEVELOPER_ACCESS_DENIED, which reads as a
+// permissions problem. The send is still refused; only a sender that may be told learns why.
+describe("why a message to an archived or missing agent is refused", () => {
+  const ARCHIVED =
+    "Agent old is archived and cannot receive messages. Start a new agent for this work.";
+  const MISSING = "Agent ghost not found. Check the ID, or start a new agent for this work.";
+  const GENERIC = "DEVELOPER_ACCESS_DENIED";
+  const archived = (principalId: string, extra: Partial<MessageAgent> = {}): MessageAgent => ({
+    ...owned(principalId),
+    archivedAt: "2026-12-01T00:00:00.000Z",
+    ...extra,
+  });
+
+  function refusing(
+    principals: Record<string, unknown>,
+    agents: Record<string, MessageAgent>,
+    options: {
+      workspaceActive?: (workspaceId: string) => boolean;
+      mayRead?: (callerAgentId: string, agentId: string) => Promise<boolean>;
+    } = {},
+  ) {
+    const adoptOwner = vi.fn(async () => {});
+    const audit = vi.fn();
+    const authorize = createAgentMessageAuthority({
+      read: async (id) => agents[id] ?? null,
+      workspaceActive: async (id) => options.workspaceActive?.(id) ?? true,
+      requirePrincipal: (id) => {
+        if (!principals[id]) throw new Error("OWNER_CREDENTIAL_DENIED");
+        return principals[id] as never;
+      },
+      mayRead: options.mayRead,
+      adoptOwner,
+      audit,
+    });
+    const refusal = async (source: string, target: string, from?: ReturnType<typeof actor>) => {
+      try {
+        await authorize(source, target, from);
+        return "allowed";
+      } catch (error) {
+        return (error as Error).message;
+      }
+    };
+    return { refusal, adoptOwner, audit };
+  }
+
+  it("tells a permitted sender that the agent is archived or not found", async () => {
+    const { refusal } = refusing({ A: OWNER }, { src: owned("A"), old: archived("A") });
+    expect(await refusal("src", "old")).toBe(ARCHIVED);
+    expect(await refusal("src", "ghost")).toBe(MISSING);
+    expect(await refusal("src", "old", actor("A"))).toBe(ARCHIVED);
+  });
+
+  it("says so even when the archived agent's workspace and credential are gone too", async () => {
+    const { refusal } = refusing(
+      { A: OWNER },
+      { src: owned("A"), old: archived("gone", { workspaceId: "w2" }) },
+      { workspaceActive: (id) => id !== "w2" },
+    );
+    expect(await refusal("src", "old")).toBe(ARCHIVED);
+  });
+
+  it.each([
+    ["an unknown sender", {}, "nobody", undefined],
+    ["a revoked sender", {}, "src", undefined],
+    ["a Viewer sender", { A: VIEWER }, "src", undefined],
+    ["a Viewer connection over a Viewer sender", { A: VIEWER }, "src", actor("A")],
+    ["a revoked connection", {}, "src", actor("A")],
+  ])("keeps the generic refusal for %s", async (_name, principals, source, from) => {
+    const { refusal, audit, adoptOwner } = refusing(principals, {
+      src: owned("A"),
+      old: archived("A"),
+    });
+    expect(await refusal(source, "old", from)).toBe(GENERIC);
+    expect(await refusal(source, "ghost", from)).toBe(GENERIC);
+    expect(audit).not.toHaveBeenCalled();
+    expect(adoptOwner).not.toHaveBeenCalled();
+  });
+
+  it("keeps the generic refusal for a sender whose workspace is archived", async () => {
+    const { refusal } = refusing(
+      { A: OWNER },
+      { src: owned("A"), old: archived("A") },
+      { workspaceActive: () => false },
+    );
+    expect(await refusal("src", "old")).toBe(GENERIC);
+    expect(await refusal("src", "ghost")).toBe(GENERIC);
+  });
+
+  it("keeps the generic refusal for a sender that may not read the agent", async () => {
+    const { refusal } = refusing(
+      { A: OWNER },
+      { src: owned("A"), old: archived("A") },
+      { mayRead: async () => false },
+    );
+    expect(await refusal("src", "old")).toBe(GENERIC);
+    expect(await refusal("src", "ghost")).toBe(GENERIC);
+  });
+
+  it("never describes a hidden agent", async () => {
+    const { refusal } = refusing(
+      { A: OWNER },
+      { src: owned("A"), old: archived("A", { internal: true }) },
+    );
+    expect(await refusal("src", "old")).toBe(GENERIC);
+  });
+
+  it("audits and adopts nothing for a send that is refused", async () => {
+    const { refusal, audit, adoptOwner } = refusing(
+      { A: OWNER },
+      { src: owned("gone"), old: archived("gone") },
+    );
+    expect(await refusal("src", "old", actor("A"))).toBe(ARCHIVED);
+    expect(audit).not.toHaveBeenCalled();
+    expect(adoptOwner).not.toHaveBeenCalled();
+  });
+});

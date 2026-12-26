@@ -83,9 +83,20 @@ export interface SimulatorViewProps {
   /** Full-screen viewers fit the frame below their navigation and controls. */
   presentation?: "panel" | "fullscreen";
   renderToolbar?(controls: SimulatorViewControls): ReactNode;
+  /** A bottom row under the frame, for the connection state and its retry action. */
+  renderFooter?(state: SimulatorFooterState): ReactNode;
   onIdleSettingsChange?(
     settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
   ): void;
+}
+
+/** What the footer needs to show the connection: no way to act on a host or grant. */
+export interface SimulatorFooterState {
+  /** Raw connection state of this viewer. */
+  state: "connecting" | "connected" | "reconnecting" | "disconnected" | "failed" | "stopped";
+  /** The state, or the host's diagnostic code when it gave one. */
+  status: string;
+  retry(): void;
 }
 
 /** Presentation actions never select a host, grant or another viewer. */
@@ -230,6 +241,7 @@ function useSimulatorView({
   showTitle = true,
   presentation = "panel",
   renderToolbar,
+  renderFooter,
   onIdleSettingsChange,
 }: SimulatorViewProps) {
   const panelActive = useRetainedPanelActive();
@@ -869,6 +881,7 @@ function useSimulatorView({
     title,
     presentation,
     renderToolbar,
+    renderFooter,
     diagnostic,
     status,
     canControl,
@@ -922,18 +935,16 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
     title,
     presentation,
     renderToolbar,
+    renderFooter,
+    diagnostic,
     status,
     canControl,
     keyboardOpen,
-    toggleKeyboard,
-    changeOrientation,
     retry,
     textInputRef,
     text,
     setText,
     submitText,
-    showStopControl,
-    stop,
     inputNotice,
     attachViewport,
     onLayout,
@@ -977,58 +988,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
           </Button>
         </SimulatorActionHint>
       </View>
-      {!renderToolbar ? (
-        <View style={styles.controls}>
-          <SimulatorActionHint label={keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
-            <Button
-              accessibilityLabel={keyboardOpen ? "Hide keyboard" : "Show keyboard"}
-              onPress={toggleKeyboard}
-              disabled={!canControl}
-              leftIcon={Keyboard}
-              size="sm"
-              variant="ghost"
-            >
-              Keyboard
-            </Button>
-          </SimulatorActionHint>
-          <SimulatorActionHint label="Rotate device between portrait and landscape">
-            <Button
-              accessibilityLabel="Change orientation"
-              onPress={changeOrientation}
-              disabled={!canControl}
-              size="sm"
-              variant="ghost"
-              leftIcon={RotateCwSquare}
-            >
-              Rotate
-            </Button>
-          </SimulatorActionHint>
-          {status === "failed" || status === "disconnected" ? (
-            <SimulatorActionHint label="Reconnect to the running app">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Retry simulator preview"
-                onPress={retry}
-                style={styles.button}
-              >
-                <Text style={styles.buttonText}>Retry</Text>
-              </Pressable>
-            </SimulatorActionHint>
-          ) : null}
-          {showStopControl ? (
-            <SimulatorActionHint label="Disconnect this viewer">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Stop simulator preview"
-                onPress={stop}
-                style={styles.button}
-              >
-                <Text style={styles.buttonText}>Stop</Text>
-              </Pressable>
-            </SimulatorActionHint>
-          ) : null}
-        </View>
-      ) : null}
+      {!renderToolbar ? <SimulatorControls model={model} /> : null}
       {inputNotice ? (
         <View style={styles.controls}>
           <Text accessibilityRole="alert" testID="simulator-input-notice" style={styles.notice}>
@@ -1060,6 +1020,72 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
       >
         <SimulatorFrameMedia model={model} />
       </View>
+      {renderFooter ? renderFooter({ state: status, status: diagnostic ?? status, retry }) : null}
+    </View>
+  );
+}
+
+function SimulatorControls({ model }: { model: SimulatorViewModel }) {
+  const {
+    status,
+    canControl,
+    keyboardOpen,
+    toggleKeyboard,
+    changeOrientation,
+    retry,
+    showStopControl,
+    stop,
+  } = model;
+  return (
+    <View style={styles.controls}>
+      <SimulatorActionHint label={keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
+        <Button
+          accessibilityLabel={keyboardOpen ? "Hide keyboard" : "Show keyboard"}
+          onPress={toggleKeyboard}
+          disabled={!canControl}
+          leftIcon={Keyboard}
+          size="sm"
+          variant="ghost"
+        >
+          Keyboard
+        </Button>
+      </SimulatorActionHint>
+      <SimulatorActionHint label="Rotate device between portrait and landscape">
+        <Button
+          accessibilityLabel="Change orientation"
+          onPress={changeOrientation}
+          disabled={!canControl}
+          size="sm"
+          variant="ghost"
+          leftIcon={RotateCwSquare}
+        >
+          Rotate
+        </Button>
+      </SimulatorActionHint>
+      {status === "failed" || status === "disconnected" ? (
+        <SimulatorActionHint label="Reconnect to the running app">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Retry simulator preview"
+            onPress={retry}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>Retry</Text>
+          </Pressable>
+        </SimulatorActionHint>
+      ) : null}
+      {showStopControl ? (
+        <SimulatorActionHint label="Disconnect this viewer">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Stop simulator preview"
+            onPress={stop}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>Stop</Text>
+          </Pressable>
+        </SimulatorActionHint>
+      ) : null}
     </View>
   );
 }

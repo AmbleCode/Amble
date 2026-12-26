@@ -4,7 +4,7 @@ import type { SharedChatCopy } from "./shared-chat";
 
 export const ar: SharedChatCopy = {
   menu: "مشاركة هذه المحادثة",
-  title: "مشاركة هذه المحادثة",
+  title: "مشاركة",
   can: "يمكن لأي شخص لديه الرابط الانضمام من تطبيق Amble، وقراءة سجل هذه المحادثة بالكامل، وإرسال رسائل إلى هذا الوكيل. يتضمن السجل التفكير والأوامر ومخرجاتها ومحتويات الملفات.",
   cannot:
     "لا يمكنه في التطبيق الرد على طلبات الإذن، أو تغيير النموذج أو الوضع أو الإعدادات، أو فتح محادثات أخرى. وعبر الوكيل قد يصل إلى كل ما تسمح به أدواته.",
@@ -62,7 +62,6 @@ export const ar: SharedChatCopy = {
   reasonPlan: "تتطلّب مشاركة محادثة خطة مدفوعة على هذا الحاسوب.",
   reasonLimit: "عدد المحادثات المشتركة كبير جدًا. أوقف مشاركة واحدة أولًا.",
   failed: "تعذّر تحديث المشاركة. ({{code}})",
-  guestTitle: "محادثة مشتركة",
   joinOption: "الانضمام إلى محادثة مشتركة",
   joinOptionHint: "الصق رابطًا لمحادثة على كمبيوتر شخص آخر.",
   joinIntro: "الصق الرابط الذي استلمته.",
@@ -76,7 +75,6 @@ export const ar: SharedChatCopy = {
   empty: "لا توجد محادثات مشتركة بعد. انضم إلى واحدة عبر رابط.",
   open: "فتح",
   remove: "إزالة",
-  back: "رجوع",
   statusIdle: "جاهز",
   statusWorking: "جارٍ العمل...",
   statusWaiting: "في انتظار رد المالك على طلب",
@@ -151,11 +149,26 @@ export const ar: SharedChatCopy = {
   copyDraft: "نسخ الرسالة",
   draftCopied: "تم نسخ الرسالة",
   endedToast: "لم تعد «{{title}}» مشتركة.",
+  panelSubtitle: "يشارك سجل هذه المحادثة الآن ورسائلها الجديدة مباشرة",
+  whoHasAccess: "من لديه حق الوصول",
+  accessLink: "فقط من لديه الرابط",
+  youSuffix: "(أنت)",
+  panelNotice:
+    "لا تشارك معلومات شخصية أو أسرارًا. يمكن لأي شخص لديه الرابط قراءة هذه المحادثة، بما في ذلك الأوامر ومخرجاتها ومحتويات الملفات.",
+  panelNoticeLink: "ما يمكنهم فعله",
+  linkOnce:
+    "يظهر الرابط مرة واحدة عند إنشائه. للحصول على رابط جديد، أوقف المشاركة وأنشئ رابطًا آخر.",
+  settings: "إعدادات المشاركة",
+  contentRow: "التطبيقات والتصديرات",
+  contentRowHint: "التطبيقات المباشرة والإصدارات ومقاطع الفيديو",
+  joinedRow: "محادثات تمت مشاركتها معك",
+  joinedRowHint: "انضم إلى محادثة مشتركة أو أعد فتحها",
+  endsAt: "تنتهي في {{time}}",
 };
 
 export const ja: SharedChatCopy = {
   menu: "このチャットを共有",
-  title: "このチャットを共有",
+  title: "共有",
   can: "リンクを知っている人は誰でも Amble アプリで参加し、このチャットの全履歴を読み、このエージェントにメッセージを送れます。履歴には思考、コマンドとその出力、ファイルの内容が含まれます。",
   cannot:
     "アプリ上では、権限リクエストへの回答、モデル・モード・設定の変更、他のチャットを開くことはできません。ただしエージェントを通じて、そのツールで可能な範囲にアクセスできる場合があります。",
@@ -216,7 +229,6 @@ export const ja: SharedChatCopy = {
   reasonPlan: "チャットを共有するには、このコンピューターで有料プランが必要です。",
   reasonLimit: "共有中のチャットが多すぎます。先にいずれかの共有を停止してください。",
   failed: "共有を更新できませんでした。({{code}})",
-  guestTitle: "共有チャット",
   joinOption: "共有チャットに参加",
   joinOptionHint: "他の人のコンピューターにあるチャットへのリンクを貼り付けます。",
   joinIntro: "受け取ったリンクを貼り付けてください。",
@@ -230,7 +242,6 @@ export const ja: SharedChatCopy = {
   empty: "共有チャットはまだありません。リンクから参加してください。",
   open: "開く",
   remove: "削除",
-  back: "戻る",
   statusIdle: "準備完了",
   statusWorking: "作業中...",
   statusWaiting: "所有者がリクエストに回答するのを待っています",
@@ -306,11 +317,26 @@ export const ja: SharedChatCopy = {
   copyDraft: "メッセージをコピー",
   draftCopied: "メッセージをコピーしました",
   endedToast: "「{{title}}」の共有は終了しました。",
+  panelSubtitle: "このチャットの履歴を共有し、新しいメッセージもリアルタイムで共有します",
+  whoHasAccess: "アクセスできる人",
+  accessLink: "リンクを知っている人のみ",
+  youSuffix: "（あなた）",
+  panelNotice:
+    "個人情報や機密情報は共有しないでください。リンクを知っている人は、コマンドとその出力、ファイルの内容を含め、このチャットを読めます。",
+  panelNoticeLink: "できること",
+  linkOnce:
+    "リンクは作成時に一度だけ表示されます。新しいリンクが必要な場合は、共有を停止してから作り直してください。",
+  settings: "共有設定",
+  contentRow: "アプリとエクスポート",
+  contentRowHint: "ライブアプリ、ビルド、動画",
+  joinedRow: "あなたと共有されたチャット",
+  joinedRowHint: "共有チャットに参加する、または開き直す",
+  endsAt: "{{time}} に終了",
 };
 
 export const ko: SharedChatCopy = {
   menu: "이 채팅 공유",
-  title: "이 채팅 공유",
+  title: "공유",
   can: "링크가 있는 사람은 누구나 Amble 앱에서 참여해 이 채팅의 전체 기록을 읽고 이 에이전트에 메시지를 보낼 수 있습니다. 기록에는 생각 과정, 명령, 출력, 파일 내용이 포함됩니다.",
   cannot:
     "앱에서는 권한 요청에 답하거나, 모델·모드·설정을 바꾸거나, 다른 채팅을 열 수 없습니다. 다만 에이전트를 통해 에이전트의 도구가 허용하는 모든 것에 접근할 수 있습니다.",
@@ -369,7 +395,6 @@ export const ko: SharedChatCopy = {
   reasonPlan: "채팅을 공유하려면 이 컴퓨터에 유료 요금제가 필요합니다.",
   reasonLimit: "공유 중인 채팅이 너무 많습니다. 먼저 하나의 공유를 중지하세요.",
   failed: "공유를 업데이트하지 못했습니다. ({{code}})",
-  guestTitle: "공유 채팅",
   joinOption: "공유 채팅 참여",
   joinOptionHint: "다른 사람 컴퓨터의 채팅 링크를 붙여넣으세요.",
   joinIntro: "받은 링크를 붙여넣으세요.",
@@ -383,7 +408,6 @@ export const ko: SharedChatCopy = {
   empty: "아직 공유 채팅이 없습니다. 링크로 참여해 보세요.",
   open: "열기",
   remove: "삭제",
-  back: "뒤로",
   statusIdle: "준비됨",
   statusWorking: "작업 중...",
   statusWaiting: "소유자가 요청에 답하기를 기다리는 중",
@@ -459,11 +483,25 @@ export const ko: SharedChatCopy = {
   copyDraft: "메시지 복사",
   draftCopied: "메시지를 복사했습니다",
   endedToast: "“{{title}}”은(는) 더 이상 공유되지 않습니다.",
+  panelSubtitle: "이 채팅의 기록과 새 메시지를 실시간으로 공유합니다",
+  whoHasAccess: "액세스 권한이 있는 사람",
+  accessLink: "링크가 있는 사람만",
+  youSuffix: "(나)",
+  panelNotice:
+    "개인 정보나 비밀은 공유하지 마세요. 링크가 있는 사람은 명령, 출력, 파일 내용을 포함해 이 채팅을 읽을 수 있습니다.",
+  panelNoticeLink: "할 수 있는 일",
+  linkOnce: "링크는 만들 때 한 번만 표시됩니다. 새 링크가 필요하면 공유를 중지하고 다시 만드세요.",
+  settings: "공유 설정",
+  contentRow: "앱 및 내보내기",
+  contentRowHint: "라이브 앱, 빌드, 동영상",
+  joinedRow: "나와 공유된 채팅",
+  joinedRowHint: "공유 채팅에 참여하거나 다시 열기",
+  endsAt: "{{time}}에 종료",
 };
 
 export const zhCN: SharedChatCopy = {
   menu: "分享此聊天",
-  title: "分享此聊天",
+  title: "共享",
   can: "任何拥有链接的人都可以在 Amble 应用中加入，阅读此聊天的完整历史记录，并向此智能体发送消息。历史记录包括思考过程、命令、命令输出和文件内容。",
   cannot:
     "在应用中，对方不能回应权限请求、更改模型、模式或设置，也不能打开其他聊天。但通过智能体，对方可能接触到其工具所允许的一切内容。",
@@ -517,7 +555,6 @@ export const zhCN: SharedChatCopy = {
   reasonPlan: "共享对话需要此电脑使用付费方案。",
   reasonLimit: "共享的对话过多。请先停止其中一个。",
   failed: "无法更新共享。({{code}})",
-  guestTitle: "共享对话",
   joinOption: "加入共享聊天",
   joinOptionHint: "粘贴他人电脑上某个聊天的链接。",
   joinIntro: "粘贴你收到的链接。",
@@ -531,7 +568,6 @@ export const zhCN: SharedChatCopy = {
   empty: "还没有共享对话。通过链接加入一个。",
   open: "打开",
   remove: "移除",
-  back: "返回",
   statusIdle: "就绪",
   statusWorking: "处理中...",
   statusWaiting: "正在等待所有者回应请求",
@@ -601,4 +637,18 @@ export const zhCN: SharedChatCopy = {
   copyDraft: "复制消息",
   draftCopied: "消息已复制",
   endedToast: "“{{title}}”已停止共享。",
+  panelSubtitle: "共享此聊天的历史记录，并实时共享新消息",
+  whoHasAccess: "谁有访问权限",
+  accessLink: "仅持有链接的人",
+  youSuffix: "（你）",
+  panelNotice:
+    "请勿分享个人信息或机密。任何持有链接的人都可以阅读此聊天，包括命令、命令输出和文件内容。",
+  panelNoticeLink: "他们能做什么",
+  linkOnce: "链接仅在创建时显示一次。需要新链接时，请先停止共享再重新创建。",
+  settings: "共享设置",
+  contentRow: "应用和导出",
+  contentRowHint: "实时应用、构建和视频",
+  joinedRow: "与你共享的聊天",
+  joinedRowHint: "加入或重新打开共享聊天",
+  endsAt: "{{time}} 结束",
 };

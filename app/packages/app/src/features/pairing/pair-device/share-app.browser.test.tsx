@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Text, View } from "react-native";
@@ -240,7 +240,7 @@ test.each([320, 1200])("Share app is absent without permission at %ipx", async (
   fixture.approve.mockReset();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     for (const mode of ["light", "dark"]) {
       fixture.mode = mode;
@@ -316,100 +316,93 @@ test.each([
   { width: 1440, mode: "dark", slug: "desktop-dark" },
   { width: 1440, mode: "light", slug: "desktop-light" },
   { width: 390, mode: "dark", slug: "phone" },
-])(
-  "Shared Content lists items and keeps unavailable grants at $slug",
-  async ({ width, mode, slug }) => {
-    await i18n.changeLanguage("en");
-    await page.viewport(width, 900);
-    fixture.mode = mode;
-    fixture.compact = width < 500;
-    fixture.inventory = true;
-    const live = { ...target, title: "Bookshelf" };
-    const video = {
-      workspaceId: "ws-1",
-      scriptName: "opaque-video-key",
-      addonId: "video-editor",
-      title: "Bookshelf walkthrough",
-      kind: "video",
-      bytes: 3300,
-      durationSeconds: 102,
-    };
-    fixture.hostState.mockResolvedValue({
-      targets: [
-        live,
-        { ...live, scriptName: "published", title: "Bookshelf 1.4.0", publishedBuild: true },
-      ],
-      devices: [
-        { ...live, id: "app-device", label: "Sam’s Mac" },
-        { ...video, id: "video-device", label: "Alex’s iPad" },
-        {
-          workspaceId: "ws-1",
-          scriptName: "opaque-missing-key",
-          id: "missing-device",
-          label: "Casey’s phone",
-        },
-      ],
-      remotePreview: true,
-    });
-    fixture.viewerApps.mockResolvedValue({ selections: [live] });
-    fixture.getItems.mockReset().mockResolvedValue([video]);
-    fixture.streamSources.mockResolvedValue([
-      { id: "bookshelf-stream", displayLabel: "Bookshelf window" },
-    ]);
-    fixture.approve.mockReset().mockResolvedValue({ code: "test-invitation", offer: {} });
-    fixture.revoke.mockReset().mockResolvedValue(undefined);
-    const container = document.createElement("div");
-    container.style.background = mode === "dark" ? "#141618" : "#fafafa";
-    document.body.append(container);
-    const root = createRoot(container);
-    try {
-      // Capture the existing production sheet before switching to the same workspace inventory.
-      await act(async () => root.render(<ShareRefusalHarness key="before" />));
-      await page.getByRole("button", { name: "Open share" }).click();
-      await expect.element(page.getByTestId("workspace-share-app-label")).toBeVisible();
-      await captureSharingState(`before-${slug}`);
-      await act(async () => root.render(<ShareRefusalHarness key="after" sharedContent />));
-      await page.getByRole("button", { name: "Open share" }).click();
-      const sheet = page.getByTestId("workspace-share-app-sheet");
-      const videoRow = sheet.getByRole("button", { name: "Bookshelf walkthrough", exact: true });
-      await expect.element(videoRow).toBeVisible();
-      await expect
-        .element(sheet.getByRole("button", { name: "Bookshelf 1.4.0", exact: true }))
-        .toBeVisible();
-      await expect.element(sheet.getByTestId("shared-content-unavailable")).toBeVisible();
-      expect(sheet.element().textContent).not.toContain("opaque-");
-      expect(fixture.approve).not.toHaveBeenCalled();
-      if (slug === "desktop-dark") {
-        await videoRow.click();
-        await expect.element(sheet.getByText("Alex’s iPad", { exact: true })).toBeVisible();
-        await sheet.getByTestId("workspace-share-app-label").fill("Maya");
-        await sheet.getByTestId("workspace-share-app-create").click();
-        await expect.element(sheet.getByTestId("workspace-share-app-copy")).toBeVisible();
-        expect(fixture.approve).toHaveBeenCalledWith({
-          workspaceId: "ws-1",
-          scriptName: video.scriptName,
-          label: "Maya",
-        });
-      } else if (slug === "desktop-light") {
-        await sheet.getByTestId("workspace-share-app-label").fill("Jordan’s laptop");
-      }
-      await captureSharingState(`after-${slug}`);
-      await sheet.getByTestId("shared-content-unavailable").click();
-      await expect.element(sheet.getByText("Casey’s phone", { exact: true })).toBeVisible();
-      await expect
-        .element(sheet.getByText("Invitations unavailable", { exact: true }))
-        .toBeVisible();
-      await sheet.getByRole("button", { name: "Revoke", exact: true }).click();
-      await expect
-        .poll(() => fixture.revoke.mock.calls)
-        .toEqual([[{ deviceId: "missing-device" }]]);
-      await expect.element(sheet.getByTestId("shared-content-unavailable")).not.toBeInTheDocument();
-    } finally {
-      await act(async () => root.unmount());
-      container.remove();
+])("Share lists items and keeps unavailable grants at $slug", async ({ width, mode, slug }) => {
+  await i18n.changeLanguage("en");
+  await page.viewport(width, 900);
+  fixture.mode = mode;
+  fixture.compact = width < 500;
+  fixture.inventory = true;
+  const live = { ...target, title: "Bookshelf" };
+  const video = {
+    workspaceId: "ws-1",
+    scriptName: "opaque-video-key",
+    addonId: "video-editor",
+    title: "Bookshelf walkthrough",
+    kind: "video",
+    bytes: 3300,
+    durationSeconds: 102,
+  };
+  fixture.hostState.mockResolvedValue({
+    targets: [
+      live,
+      { ...live, scriptName: "published", title: "Bookshelf 1.4.0", publishedBuild: true },
+    ],
+    devices: [
+      { ...live, id: "app-device", label: "Sam’s Mac" },
+      { ...video, id: "video-device", label: "Alex’s iPad" },
+      {
+        workspaceId: "ws-1",
+        scriptName: "opaque-missing-key",
+        id: "missing-device",
+        label: "Casey’s phone",
+      },
+    ],
+    remotePreview: true,
+  });
+  fixture.viewerApps.mockResolvedValue({ selections: [live] });
+  fixture.getItems.mockReset().mockResolvedValue([video]);
+  fixture.streamSources.mockResolvedValue([
+    { id: "bookshelf-stream", displayLabel: "Bookshelf window" },
+  ]);
+  fixture.approve.mockReset().mockResolvedValue({ code: "test-invitation", offer: {} });
+  fixture.revoke.mockReset().mockResolvedValue(undefined);
+  const container = document.createElement("div");
+  container.style.background = mode === "dark" ? "#141618" : "#fafafa";
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    // Capture the existing production sheet before switching to the same workspace inventory.
+    await act(async () => root.render(<ShareRefusalHarness key="before" />));
+    await page.getByRole("button", { name: "Open share" }).click();
+    await expect.element(page.getByTestId("workspace-share-app-label")).toBeVisible();
+    await captureSharingState(`before-${slug}`);
+    await act(async () => root.render(<ShareRefusalHarness key="after" sharedContent />));
+    await page.getByRole("button", { name: "Open share" }).click();
+    const sheet = page.getByTestId("workspace-share-app-sheet");
+    const videoRow = sheet.getByRole("button", { name: "Bookshelf walkthrough", exact: true });
+    await expect.element(videoRow).toBeVisible();
+    await expect
+      .element(sheet.getByRole("button", { name: "Bookshelf 1.4.0", exact: true }))
+      .toBeVisible();
+    await expect.element(sheet.getByTestId("shared-content-unavailable")).toBeVisible();
+    expect(sheet.element().textContent).not.toContain("opaque-");
+    expect(fixture.approve).not.toHaveBeenCalled();
+    if (slug === "desktop-dark") {
+      await videoRow.click();
+      await expect.element(sheet.getByText("Alex’s iPad", { exact: true })).toBeVisible();
+      await sheet.getByTestId("workspace-share-app-label").fill("Maya");
+      await sheet.getByTestId("workspace-share-app-create").click();
+      await expect.element(sheet.getByTestId("workspace-share-app-copy")).toBeVisible();
+      expect(fixture.approve).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        scriptName: video.scriptName,
+        label: "Maya",
+      });
+    } else if (slug === "desktop-light") {
+      await sheet.getByTestId("workspace-share-app-label").fill("Jordan’s laptop");
     }
-  },
-);
+    await captureSharingState(`after-${slug}`);
+    await sheet.getByTestId("shared-content-unavailable").click();
+    await expect.element(sheet.getByText("Casey’s phone", { exact: true })).toBeVisible();
+    await expect.element(sheet.getByText("Invitations unavailable", { exact: true })).toBeVisible();
+    await sheet.getByRole("button", { name: "Revoke", exact: true }).click();
+    await expect.poll(() => fixture.revoke.mock.calls).toEqual([[{ deviceId: "missing-device" }]]);
+    await expect.element(sheet.getByTestId("shared-content-unavailable")).not.toBeInTheDocument();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
 
 test.each([
   { width: 320, mode: "dark" },
@@ -429,7 +422,7 @@ test.each([
     fixture.approve.mockReset().mockRejectedValueOnce(new Error("WEB_ACCESS_UNAVAILABLE"));
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<ShareRefusalHarness />));
       await page.getByRole("button", { name: "Open share", exact: true }).click();
@@ -480,7 +473,7 @@ test.each([1440, 360])(
     fixture.approve.mockReset();
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -576,7 +569,7 @@ test.each([1440, 320])(
     fixture.compact = width < 500;
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const build = {
       workspaceId: "ws-1",
       scriptName: "amble-local-publish:notes",
@@ -690,7 +683,7 @@ test.each([1440, 320])(
     fixture.hostState.mockResolvedValue({ targets: [build, ...scripts], devices: [] });
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -707,7 +700,11 @@ test.each([1440, 320])(
         const search = page.getByPlaceholder("Search scripts…");
         await search.fill("web-20");
         await expect
-          .element(page.getByRole("button", { name: "web-20", exact: true }))
+          .element(
+            page
+              .getByRole("option", { name: "web-20", exact: true })
+              .or(page.getByRole("button", { name: "web-20", exact: true })),
+          )
           .toBeDisabled();
         await search.fill("no-such-script");
         await expect.element(page.getByText("No matching scripts.", { exact: true })).toBeVisible();
@@ -804,7 +801,7 @@ test.each([1440, 320])(
     fixture.openPreview.mockReset().mockResolvedValue(undefined);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () => root.render(<ShareButtonHarness />));
       await page.getByTestId("workspace-share-app-button").click();
@@ -863,7 +860,7 @@ test.each([1440, 360])(
     container.style.width = `${width}px`;
     container.style.height = "900px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;
@@ -964,7 +961,7 @@ test.each([1440, 360])(
     document.body.style.margin = "0";
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       for (const mode of ["light", "dark"]) {
         fixture.mode = mode;

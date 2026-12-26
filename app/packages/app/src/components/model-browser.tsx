@@ -1609,6 +1609,8 @@ function GroupProviderButton({
     }
     if (selection.kind === "models") {
       const count = selection.rows.length;
+      const usageLabel = connectionUsageLabel(provider.usage, Date.now(), t);
+      if (usageLabel) return <Text style={styles.drillDownCount}>{usageLabel}</Text>;
       return (
         <Text style={styles.drillDownCount}>
           {t(count === 1 ? "modelSelector.modelCount" : "modelSelector.modelCountPlural", {
@@ -1637,7 +1639,15 @@ function GroupProviderButton({
         </Text>
       </View>
     );
-  }, [connectionCount, keyCount, provider.reportedState, provider.reportedStatus, selection, t]);
+  }, [
+    connectionCount,
+    keyCount,
+    provider.reportedState,
+    provider.reportedStatus,
+    provider.usage,
+    selection,
+    t,
+  ]);
   const leadingSlot = useMemo(
     () => (
       <ModelProviderGlyph

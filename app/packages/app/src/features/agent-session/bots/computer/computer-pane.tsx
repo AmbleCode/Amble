@@ -79,6 +79,8 @@ export interface BotsComputerPaneProps {
   onClose?(): void;
   /** Opens the Bot settings sidebar at its Computer section, where browser access is granted. */
   onOpenSettings?(): void;
+  /** Grants the Bot browser access for this chat straight from the pane (owner-checked on the host). */
+  onAllowBrowser?(): Promise<void>;
   /** True while this person holds control, so the host panel can widen the column to browser size. */
   onControlChange?(heldByYou: boolean): void;
 }
@@ -287,6 +289,24 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
     noGrant: grantless !== null,
     watched: grantless?.watched ?? null,
   });
+  const [allowing, setAllowing] = useState(false);
+  const { onAllowBrowser } = props;
+  const refreshLive = live.refresh;
+  const onAllow = useMemo(
+    () =>
+      onAllowBrowser
+        ? () => {
+            setAllowing(true);
+            onAllowBrowser()
+              .catch(() => undefined)
+              .finally(() => {
+                setAllowing(false);
+                refreshLive();
+              });
+          }
+        : undefined,
+    [onAllowBrowser, refreshLive],
+  );
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
   const heldByYou = live.result?.heldByYou === true;
@@ -320,6 +340,8 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
       onAction={otherBrowser ? noop : handler}
       onRetry={live.refresh}
       onOpenSettings={props.onOpenSettings}
+      onAllow={onAllow}
+      allowing={allowing}
       hostName={props.hostName}
       reconnecting={live.reconnecting}
       error={viewError}
@@ -417,6 +439,8 @@ function ScreenView({
   onAction,
   onRetry,
   onOpenSettings,
+  onAllow,
+  allowing = false,
   hostName,
   reconnecting,
   error,
@@ -429,6 +453,9 @@ function ScreenView({
   onAction(): void;
   onRetry(): void;
   onOpenSettings?(): void;
+  /** Offered only when the Bot has no browser access: grants it here instead of in settings. */
+  onAllow?(): void;
+  allowing?: boolean;
   hostName: string;
   reconnecting: boolean;
   error: string | null;
@@ -472,10 +499,22 @@ function ScreenView({
             </View>
           </View>
           <View style={styles.actions}>
+            {onAllow && model.kind === "no_grant" && (
+              <Button
+                size="sm"
+                variant="default"
+                loading={allowing}
+                disabled={allowing}
+                onPress={onAllow}
+                testID="bot-computer-pane-allow"
+              >
+                {t(K.action.allow)}
+              </Button>
+            )}
             {onOpenSettings && !model.hideSettings && (
               <Button
                 size="sm"
-                variant={model.offerSettings ? "default" : "outline"}
+                variant={model.offerSettings && !onAllow ? "default" : "outline"}
                 onPress={onOpenSettings}
                 testID="bot-computer-pane-settings"
               >

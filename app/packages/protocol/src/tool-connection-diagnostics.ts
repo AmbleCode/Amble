@@ -97,7 +97,8 @@ export const ToolDiagnosticsCancelResponseSchema = z.object({
 });
 export const ToolDiagnosticsInvalidatedSchema = z.object({
   type: z.literal("tool.diagnostics.invalidated"),
-  payload: z.object({ reason: z.literal("scope-changed") }),
+  // The host tags a subscribed event with its subscription; dropping it here hides the event from observers.
+  payload: z.object({ reason: z.literal("scope-changed"), subscriptionId: z.string().optional() }),
 });
 export const NativeMcpStateSchema = z.object({
   status: z.enum([

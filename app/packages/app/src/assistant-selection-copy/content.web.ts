@@ -68,6 +68,19 @@ function copySemanticAttributes(original: Element, copy: Element): void {
 }
 const MATH_FORMULA_SELECTOR = `[${MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE}]`;
 
+interface MathTokenSink {
+  prefix: string;
+  sources: Array<{ token: string; html: string }>;
+}
+let richMathSink: MathTokenSink | null = null;
+
+function literalMathHtml(source: string): string {
+  const literal = document.createElement("span");
+  literal.style.whiteSpace = "pre-wrap";
+  literal.textContent = source;
+  return literal.outerHTML;
+}
+
 function createTurndown(flavor: "markdown" | "plain"): TurndownService {
   const turndown = new TurndownService({
     bulletListMarker: "-",
@@ -126,7 +139,17 @@ function createTurndown(flavor: "markdown" | "plain"): TurndownService {
       const element = node as Element;
       const source = element.getAttribute(MARKDOWN_MATH_SOURCE_ATTRIBUTE) ?? "";
       const isBlock = element.getAttribute(MARKDOWN_MATH_DISPLAY_ATTRIBUTE) === "block";
-      const formatted = flavor === "markdown" ? turndown.escape(source) : source;
+      // The clipboard Markdown renderer keeps math spans verbatim, so escaping would show up as
+      // literal backslashes in the pasted formula.
+      let formatted = source;
+      // Rich paste renders this Markdown again. Hand out an opaque token so that second parse
+      // never sees the TeX, and put the literal source back into the HTML afterwards.
+      const sink = flavor === "markdown" ? richMathSink : null;
+      if (sink) {
+        const token = `${sink.prefix}N${sink.sources.length}END`;
+        sink.sources.push({ token, html: literalMathHtml(source) });
+        formatted = token;
+      }
       return isBlock ? `\n\n${formatted}\n\n` : formatted;
     },
   });
@@ -315,22 +338,24 @@ function serializeMessageSelection(
   container.append(cloneMarkdownSelection(range, message));
   restoreMarkdownElements(container);
   const plain = plainTurndown.turndown(container).trim();
-  const markdown = markdownTurndown.turndown(container).trim();
-  const formulas = container.querySelectorAll(MATH_FORMULA_SELECTOR);
-  if (!formulas.length) return { plain, richMarkdown: markdown };
   // Keep literal TeX out of the second Markdown parse. An unfinished delimiter,
   // backslash, dollar or Markdown punctuation must survive in both MIME types.
   // Selection-local opaque tokens cannot introduce HTML; values are DOM-escaped.
   const prefix = `LYREMATH${crypto.randomUUID().replaceAll("-", "")}`;
-  formulas.forEach((formula, index) => {
-    const token = `${prefix}N${index}END`;
-    const literal = document.createElement("span");
-    literal.style.whiteSpace = "pre-wrap";
-    literal.textContent = formula.getAttribute(MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE) ?? "";
-    mathSources.push({ token, html: literal.outerHTML });
+  container.querySelectorAll(MATH_FORMULA_SELECTOR).forEach((formula) => {
+    const token = `${prefix}N${mathSources.length}END`;
+    mathSources.push({
+      token,
+      html: literalMathHtml(formula.getAttribute(MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE) ?? ""),
+    });
     formula.setAttribute(MARKDOWN_COPY_MATH_SOURCE_ATTRIBUTE, token);
   });
-  return { plain, richMarkdown: markdownTurndown.turndown(container).trim() };
+  richMathSink = { prefix, sources: mathSources };
+  try {
+    return { plain, richMarkdown: markdownTurndown.turndown(container).trim() };
+  } finally {
+    richMathSink = null;
+  }
 }
 
 /**

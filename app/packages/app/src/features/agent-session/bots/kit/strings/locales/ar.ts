@@ -647,6 +647,9 @@ export const ar: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "ما المتوقف حالياً؟",
   "Compare the main options and cite sources.": "قارن الخيارات الرئيسية واذكر المصادر.",
   "What is the evidence for this claim?": "ما الدليل على هذا الادعاء؟",
+  "Get to know me first": "تعرّف عليّ أولاً",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "سيطرح البوت بعض الأسئلة أولاً: بماذا يجب أن يساعد، وكيف يجب أن يتحدث، واسمك ومنطقتك الزمنية.",
   "Change template": "تغيير القالب",
   "Start from scratch": "ابدأ من الصفر",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

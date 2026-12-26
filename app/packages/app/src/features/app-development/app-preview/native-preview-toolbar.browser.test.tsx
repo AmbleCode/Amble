@@ -1,11 +1,12 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { SelectField } from "@/components/ui/select-field";
 import { SimulatorView } from "@/features/mobile-viewer/client-preview/simulator-view";
 import { NativePreviewToolbar } from "./native-preview-toolbar";
+import { NativePreviewFooter } from "./native-preview-footer";
 import { StudioPresentation } from "./presentation";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
@@ -220,7 +221,7 @@ test.each(
     container.id = "root";
     container.style.cssText = "display:flex;width:100%;height:800px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const channel = channelFixture(platform);
     const targetId = `${platform}-app`;
     const targetLabel =
@@ -412,32 +413,24 @@ test.each(
   },
 );
 
-test("reconnect explains its scope and does not rebuild the app", async () => {
+test("reconnect lives in the footer, explains its scope and does not rebuild the app", async () => {
   await page.viewport(1100, 800);
   fixture.compact = false;
   const retry = vi.fn();
-  const controls = disconnectedControls(retry);
-  const picker = reconnectPicker();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   fixture.restart.mockClear();
   try {
     await act(async () =>
       root.render(
-        <NativePreviewToolbar
-          serverId="host"
-          workspaceId="workspace"
-          projectId="project"
-          targetId="android-app"
-          controls={controls}
-          picker={picker}
-          onStop={fixture.stop}
-          onRestart={fixture.restart}
-          busy={false}
-        />,
+        <NativePreviewFooter state="disconnected" status="PREVIEW_ACCESS_DENIED" retry={retry} />,
       ),
     );
+    await expect
+      .element(page.getByTestId("simulator-status"))
+      .toHaveTextContent("Preview disconnected");
+    await expect.element(page.getByText("PREVIEW_ACCESS_DENIED")).toBeInTheDocument();
     await page.getByRole("button", { name: "Retry simulator preview" }).hover();
     await expect
       .element(page.getByTestId("preview-action-hint"))
@@ -445,6 +438,69 @@ test("reconnect explains its scope and does not rebuild the app", async () => {
     await page.getByRole("button", { name: "Retry simulator preview" }).click();
     expect(retry).toHaveBeenCalledOnce();
     expect(fixture.restart).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("the footer shows a connected preview without a retry action", async () => {
+  await page.viewport(1100, 800);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(<NativePreviewFooter state="connected" status="connected" retry={vi.fn()} />),
+    );
+    await expect.element(page.getByTestId("simulator-status")).toHaveTextContent("Connected");
+    await expect
+      .element(page.getByRole("button", { name: "Retry simulator preview" }))
+      .not.toBeInTheDocument();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("build issues, timeline and console are icons in the top bar that open one panel", async () => {
+  await page.viewport(1100, 800);
+  fixture.compact = false;
+  const toggle = vi.fn();
+  const controls = { ...disconnectedControls(vi.fn()), status: "connected", connected: true };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <NativePreviewToolbar
+          serverId="host"
+          workspaceId="workspace"
+          projectId="project"
+          targetId="ios-app"
+          controls={controls}
+          picker={reconnectPicker()}
+          onStop={fixture.stop}
+          onRestart={fixture.restart}
+          busy={false}
+          observations={{
+            issues: { available: true, count: 2 },
+            timeline: { available: true },
+            console: { available: false },
+            open: "timeline",
+            toggle,
+          }}
+        />,
+      ),
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Build issues (2)" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Build timeline" })).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "App console" })).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Build issues (2)" }).click();
+    expect(toggle).toHaveBeenCalledWith("issues");
   } finally {
     await act(async () => root.unmount());
     container.remove();

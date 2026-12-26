@@ -91,6 +91,9 @@ import {
   type TrackpadSensitivity,
 } from "./trackpad-sensitivity";
 import { DesktopTrackpad } from "./trackpad";
+import { useAppSettings } from "@/hooks/use-settings";
+import { DesktopAppRow, useAppRowApps, useAppRowSwitch } from "./app-row";
+import { OneSurfaceKeyboard } from "./one-surface/keyboard";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { createDesktopViewerElevated } from "./elevated-viewer";
@@ -1049,8 +1052,12 @@ function DesktopViewerForHost({
   } | null>(null);
   const qualityOwner = useRef<object | null>(null);
   const pointerController = useRef<ReturnType<typeof attachDesktopPointerInput> | null>(null);
-  const pointerModeRef = useRef(pointerMode);
-  pointerModeRef.current = pointerMode;
+  const { settings: deviceSettings } = useAppSettings();
+  // The one-surface keyboard points through the trackpad's own contacts, so while it is on the
+  // pointer is in trackpad mode. The saved choice is not touched; with the switch off nothing changes.
+  const oneSurface = deviceSettings.remoteDesktopOneSurfaceKeyboard && control;
+  const pointerModeRef = useRef(oneSurface ? "trackpad" : pointerMode);
+  pointerModeRef.current = oneSurface ? "trackpad" : pointerMode;
   const [draggingOwner, setDraggingOwner] = useState<object | null>(null);
   const [screens, setScreens] = useState<StreamDesktopScreen[]>([]);
   // Read per input event by elevated input: one display is the whole virtual screen.
@@ -2093,7 +2100,8 @@ function DesktopViewerForHost({
       generation: keyboardGeneration,
       connected,
       controlAllowed: control && controlAllowed,
-      ready: keyBar.enabled && live && panelActive && clientActive && !fullscreenActive,
+      ready:
+        (keyBar.enabled || oneSurface) && live && panelActive && clientActive && !fullscreenActive,
     }),
     [
       keyboardGeneration,
@@ -2101,6 +2109,7 @@ function DesktopViewerForHost({
       control,
       controlAllowed,
       keyBar.enabled,
+      oneSurface,
       live,
       panelActive,
       clientActive,
@@ -2266,6 +2275,36 @@ function DesktopViewerForHost({
     },
     [canUseNativePointer],
   );
+  const accelerate = deviceSettings.remoteDesktopPointerAcceleration;
+  const renderOneSurface = useCallback(
+    (launcher: KeyboardToolsLauncherState) => (
+      <OneSurfaceKeyboard
+        key={keyboardAdmission.generation ?? "none"}
+        admission={keyboardAdmission}
+        getAdmission={getKeyboardAdmission}
+        sendKey={sendKeyboardKey}
+        enabled={canUseNativePointer()}
+        accelerate={accelerate}
+        launcher={launcher}
+        onContact={trackpadContact}
+        onKeySent={returnFocusToVideo}
+      />
+    ),
+    [
+      keyboardAdmission,
+      getKeyboardAdmission,
+      sendKeyboardKey,
+      canUseNativePointer,
+      accelerate,
+      trackpadContact,
+      returnFocusToVideo,
+    ],
+  );
+  const appRow = useAppRowApps(serverId, connected && control && live && protocol === "native");
+  const appRowSwitch = useAppRowSwitch(serverId);
+  useEffect(() => {
+    pointerController.current?.setMode(pointerModeRef.current);
+  }, [oneSurface, pointerMode]);
   const trackpadClick = useCallback(() => {
     if (canUseNativePointer()) pointerController.current?.click();
     setDraggingOwner(null);
@@ -2847,9 +2886,18 @@ function DesktopViewerForHost({
           />
         )}
       </View>
-      {protocol === "native" && control && pointerMode === "trackpad" && (
+      {protocol === "native" && control && live && !fullscreenActive && appRow.visible && (
+        <DesktopAppRow
+          apps={appRow.apps}
+          pendingId={appRowSwitch.pendingId}
+          failedId={appRowSwitch.failedId}
+          onSwitch={appRowSwitch.switchTo}
+        />
+      )}
+      {protocol === "native" && control && !oneSurface && pointerMode === "trackpad" && (
         <DesktopTrackpad
           key={nativeSessionId ?? "pending"}
+          accelerate={accelerate}
           enabled={canUseNativePointer()}
           dragging={trackpadDragging}
           onContact={trackpadContact}
@@ -2861,7 +2909,7 @@ function DesktopViewerForHost({
       )}
       <DesktopKeyboardTools
         visible={
-          keyBar.enabled &&
+          (keyBar.enabled || oneSurface) &&
           protocol === "native" &&
           control &&
           live &&
@@ -2872,7 +2920,7 @@ function DesktopViewerForHost({
         getAdmission={getKeyboardAdmission}
         sendKey={sendKeyboardKey}
         shortcutModifier={hostPlatform === "macos" ? "Meta" : undefined}
-        launcher={renderKeyBar}
+        launcher={oneSurface ? renderOneSurface : renderKeyBar}
       />
       <FullscreenExitEdges
         active={fullscreenActive && panelActive}

@@ -1,6 +1,7 @@
-import { createElement, useEffect, type ElementType } from "react";
+import { createElement, useEffect, type ElementType, type ReactElement } from "react";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { cleanup } from "@testing-library/react";
-import { renderWithRegistries as render } from "@/core-actions/testing";
+import { renderWithRegistries } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { zipSync, strToU8 } from "fflate";
@@ -23,12 +24,24 @@ const rarUrl = new URL("./fixtures/test_read_format_rar5_stored.rar", import.met
 const compressedRarUrl = new URL("./fixtures/test_read_format_rar5_compressed.rar", import.meta.url)
   .href;
 const sevenUrl = new URL("./fixtures/test_read_format_7zip_lzma1.7z", import.meta.url).href;
+// The compact reader opens its chapter picker as a sheet, which needs the sheet provider around it.
+function render(ui: ReactElement) {
+  const view = renderWithRegistries(<BottomSheetModalProvider>{ui}</BottomSheetModalProvider>);
+  return {
+    ...view,
+    rerender: (next: ReactElement) =>
+      view.rerender(<BottomSheetModalProvider>{next}</BottomSheetModalProvider>),
+  };
+}
+
 const fixture = vi.hoisted(() => ({
   dark: false,
   enlarged: false,
   nativeViews: [] as WebViewProps[],
   nativeRuntime: null as ArchiveDecoderRuntime | null,
 }));
+// The package entry that browsers resolve lacks the modal sheet; the module build has it.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("react-native-webview", () => ({
   WebView: (props: WebViewProps) => {
     fixture.nativeViews.push(props);

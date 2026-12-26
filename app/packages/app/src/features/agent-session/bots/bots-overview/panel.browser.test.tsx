@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop -- Synthetic fixtures mount with a fresh router per test. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsOverview } from "./panel";
@@ -148,7 +148,7 @@ test.each([1200, 390])("Bots rows show reported facts and fit at %ipx", async (w
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
@@ -180,7 +180,7 @@ test.each([1200, 390])("team chats open their project room at %ipx", async (widt
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const team = readDotsData({
     ...data,
     dots: [...data.dots, { id: "coordinator-p", name: "Lead", instructions: "", spaceId: null }],
@@ -218,7 +218,7 @@ test("the row menu pauses an active schedule and resumes a paused one", async ()
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
@@ -244,7 +244,7 @@ test("the row menu edits a Bot's settings and never jumps to a workspace", async
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={editDot} newDot={noop} />),
@@ -277,7 +277,7 @@ test("a host-reported stop shows on the row and the Projects menu assigns", asyn
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -316,7 +316,7 @@ test.each([1200, 390])(
     const container = document.createElement("div");
     container.style.cssText = "height:100vh;display:flex;flex-direction:column";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const pet = "bot-a";
     try {
       await act(async () =>
@@ -365,7 +365,7 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const router = { bots: data.dots.map((dot) => ({ id: dot.id, name: dot.name })), route: vi.fn() };
   try {
     await act(async () =>

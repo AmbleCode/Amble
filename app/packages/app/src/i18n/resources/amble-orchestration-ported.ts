@@ -170,15 +170,15 @@ export const ruOrchestrationPorted = {
 
 export const zhCNOrchestrationPorted = {
   title: "编排",
-  unavailable: "连接到这个 Host 以管理编排",
+  unavailable: "连接到这台主机以管理编排",
   enableTools: {
     title: "启用 Amble tools",
-    hint: "Agent 将能够管理 worktree、Agent 和计划",
+    hint: "智能体将能够管理工作树、智能体和计划任务",
     accessibilityLabel: "注入 Amble tools",
   },
   systemPrompt: {
-    title: "System Prompt",
-    hint: "为所有 Agent 添加 system prompt",
+    title: "系统提示词",
+    hint: "为所有智能体添加系统提示词",
     sheetTitle: "追加 system prompt",
     accessibilityLabel: "追加 system prompt",
     placeholder: "始终保持回复简洁。",

@@ -56,8 +56,13 @@ describe("solveShellLayout", () => {
       if (layout.canDockSidebars) {
         const dockedLeading = layout.leading.placement === "dock" ? layout.leading.width : 0;
         const dockedTrailing = layout.trailing.placement === "dock" ? layout.trailing.width : 0;
-        expect(dockedLeading + layout.center.width + dockedTrailing).toBe(width - 45);
-        expect(layout.trailing.containerWidth).toBe(width - 45 - dockedLeading);
+        // From 1100pt a docked sidebar lists the destinations itself, so the 45pt bar is gone.
+        const barWidth = layout.leading.mergesQuickAccess ? 0 : 45;
+        expect(layout.leading.mergesQuickAccess).toBe(
+          layout.leading.placement === "dock" && width >= 1100,
+        );
+        expect(dockedLeading + layout.center.width + dockedTrailing).toBe(width - barWidth);
+        expect(layout.trailing.containerWidth).toBe(width - barWidth - dockedLeading);
       } else {
         expect(layout.leading.placement).toBe("overlay");
         expect(layout.trailing.placement).toBe("overlay");
@@ -81,10 +86,10 @@ describe("solveShellLayout", () => {
     expect(landscape.leading.width).toBe(320);
     expect(landscape.trailing.placement).toBe("dock");
     expect(landscape.trailing.width).toBe(320);
-    expect(landscape.center.width).toBe(595);
+    expect(landscape.center.width).toBe(640);
     expect(landscape.center.chrome.headerVariant).toBe("full");
     expect(landscape.center.chrome.showsTabRail).toBe(true);
-    expect(landscape.center.chrome.tabRailWidth).toBe(595);
+    expect(landscape.center.chrome.tabRailWidth).toBe(640);
     expect(landscape.leading.footerRowWidth).toBe(319);
     expect(landscape.leading.footerControlSize).toBe(44);
 
@@ -101,9 +106,9 @@ describe("solveShellLayout", () => {
 
     const backToLandscape = solveShellLayout(makeViewport({ width: 1280, height: 800 }), intent);
     expect(backToLandscape.leading.placement).toBe("dock");
-    expect(backToLandscape.center.width).toBe(595);
+    expect(backToLandscape.center.width).toBe(640);
     expect(backToLandscape.center.chrome.headerVariant).toBe("full");
-    expect(backToLandscape.center.chrome.tabRailWidth).toBe(595);
+    expect(backToLandscape.center.chrome.tabRailWidth).toBe(640);
   });
 
   it("handles phone rotation crossing 600pt (540x1200 <-> 1200x540) without crushed panes", () => {
@@ -145,11 +150,12 @@ describe("solveShellLayout", () => {
     expect(landscape.leading.width).toBe(320);
     expect(landscape.trailing.placement).toBe("dock");
     expect(landscape.trailing.width).toBe(320);
-    // Usable 1200 - 24 - 24 - 45 (Quick Access Bar) = 1107; 1107 - 320 - 320 = 467 < 500
-    expect(landscape.center.width).toBe(467);
-    expect(landscape.center.chrome.headerVariant).toBe("compact");
+    // Usable 1200 - 24 - 24 = 1152 (no bar: the sidebar lists the destinations); 1152 - 320 - 320 = 512,
+    // enough for the full header and its tab rail without crushing either pane.
+    expect(landscape.center.width).toBe(512);
+    expect(landscape.center.chrome.headerVariant).toBe("full");
     expect(landscape.center.chrome.floatingHeader).toBe(false);
-    expect(landscape.center.chrome.showsTabRail).toBe(false);
+    expect(landscape.center.chrome.showsTabRail).toBe(true);
   });
 
   it("handles fold/unfold (480 <-> 1280) with partitioned insets", () => {
@@ -210,7 +216,7 @@ describe("solveShellLayout", () => {
       left: 0,
     });
     expect(unfolded.leading.width + unfolded.center.width + unfolded.trailing.width).toBe(
-      1280 - 12 - 12 - 45,
+      1280 - 12 - 12,
     );
   });
 
@@ -463,13 +469,13 @@ describe("solveShellLayout", () => {
         trailingMinWidth: 480,
       }),
     );
-    // Usable 1245 - 45 = 1200, leading 320 -> remaining 880 >= 360 + 480 (840) -> leading docks!
+    // Usable 1245 (no bar from 1100pt), leading 320 -> remaining 925 >= 360 + 480 (840) -> leading docks!
     expect(layout.leading.placement).toBe("dock");
     expect(layout.trailing.placement).toBe("dock");
     expect(layout.trailing.width).toBe(480);
     expect(layout.trailing.minWidth).toBe(480);
-    // Center is 880 - 480 = 400 < 500 -> compact header immediately on Frame 1!
-    expect(layout.center.width).toBe(400);
+    // Center is 925 - 480 = 445 < 500 -> compact header immediately on Frame 1!
+    expect(layout.center.width).toBe(445);
     expect(layout.center.chrome.headerVariant).toBe("compact");
   });
 
@@ -490,5 +496,56 @@ describe("solveShellLayout", () => {
     expect(solve(2)).toBe(24 + 8 + 84);
     expect(solve(0.85)).toBe(solve(1));
     expect(solve(2)).toBe(24 + 8 + compactHeaderInnerHeight(2));
+  });
+});
+
+describe("the icon bar merges into the docked sidebar", () => {
+  it("keeps the bar below 1100pt and drops it from 1100pt", () => {
+    for (const [width, merged] of [
+      [599, false],
+      [600, false],
+      [900, false],
+      [1099, false],
+      [1100, true],
+      [1600, true],
+    ] as const) {
+      const layout = solveShellLayout(makeViewport({ width }), makeIntent());
+      expect(layout.leading.mergesQuickAccess).toBe(merged);
+      if (width < 600) continue;
+      // The bar's 45pt is reserved only while it is drawn.
+      expect(layout.leading.width + layout.center.width).toBe(width - (merged ? 0 : 45));
+    }
+  });
+
+  it("keeps the bar while the sidebar is collapsed, at every width", () => {
+    for (const width of [800, 1100, 1600]) {
+      const layout = solveShellLayout(
+        makeViewport({ width }),
+        makeIntent({ leadingWantedDocked: false }),
+      );
+      expect(layout.leading.placement).not.toBe("dock");
+      expect(layout.leading.mergesQuickAccess).toBe(false);
+      expect(layout.center.width).toBe(width - 45);
+    }
+  });
+
+  it("falls back to the bar when chrome is off or focus mode hides the sidebar", () => {
+    expect(
+      solveShellLayout(makeViewport({ width: 1400 }), makeIntent({ focusMode: true })).leading
+        .mergesQuickAccess,
+    ).toBe(false);
+    expect(
+      solveShellLayout(makeViewport({ width: 1400 }), makeIntent({ chromeEnabled: false })).leading
+        .mergesQuickAccess,
+    ).toBe(false);
+  });
+
+  it("never loses the destinations: no merge when the sidebar cannot dock", () => {
+    const layout = solveShellLayout(
+      makeViewport({ width: 1100 }),
+      makeIntent({ trailingWantedOpen: true, trailingMinWidth: 900, centerMinWidth: 700 }),
+    );
+    expect(layout.leading.placement).not.toBe("dock");
+    expect(layout.leading.mergesQuickAccess).toBe(false);
   });
 });

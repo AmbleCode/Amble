@@ -17,6 +17,13 @@ import type {
   BotLearningResult,
 } from "@getpaseo/protocol/bot-learning";
 
+// A desktop picker draws its rows as listbox options and the phone sheet draws buttons.
+const clickOption = (name: string) =>
+  page
+    .getByRole("option", { name, exact: true })
+    .or(page.getByRole("button", { name, exact: true }))
+    .click();
+
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 
 // The learning and publication cards read the host runtime only through these two hooks; the
@@ -159,7 +166,10 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       request.mock.calls.find(([, input]) => input.action === "save_memory")![1],
     );
     await click("Bots conversation (Conversation A)");
-    await click("Conversation B · computer-b");
+    await page
+      .getByRole("option", { name: "Conversation B · computer-b", exact: true })
+      .or(page.getByRole("button", { name: "Conversation B · computer-b", exact: true }))
+      .click();
     await page
       .getByRole("textbox", { name: "Research question", exact: true })
       .fill("Question belonging to B");
@@ -176,7 +186,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       expect.stringContaining("Question belonging to B"),
     );
     await click("Bots conversation (Conversation B)");
-    await click("Conversation A · computer-a");
+    await clickOption("Conversation A · computer-a");
     await expect
       .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
       .toHaveValue("Memory A");
@@ -306,12 +316,15 @@ test.each([
       expect(prepareAgent).toHaveBeenCalledWith(target, BOT_DISTILLATION_TASK);
       expect(request.mock.calls.some(([, input]) => input.action === "configure")).toBe(false);
       await click("Learning conversation (No learning agent)");
-      await click("Independent learner");
+      await page
+        .getByRole("option", { name: "Independent learner", exact: true })
+        .or(page.getByRole("button", { name: "Independent learner", exact: true }))
+        .click();
       await expect
         .element(page.getByText("Learning model: mock / learning-model", { exact: true }))
         .toBeVisible();
       await click("Learning schedule (No schedule)");
-      await click("Weekly learning review");
+      await clickOption("Weekly learning review");
       await act(async () => render(false));
       await act(async () => render(true));
       await expect

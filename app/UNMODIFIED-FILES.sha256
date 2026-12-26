@@ -1218,7 +1218,6 @@ a9abc1d7aec76ced09ca9c7ae7f6c59e95e62dd897f3587cd7c17d5c3d691ace  app/packages/a
 b3b4fd562e5a7ff09924bba41ce5291a2a039ca1429db22e7d7f76aa04f4ecbd  app/packages/app/src/hooks/use-dictation-audio-source.d.ts
 7867cee09a84a41b5917220c940affc15c129e5b8dbf264be9584e0284dec1a4  app/packages/app/src/hooks/use-dictation-audio-source.native.ts
 b00be4554f5eb71d9f5025e950ed80ea1e68c5479c2ea5e1ba40b0308dddfd75  app/packages/app/src/hooks/use-dictation-audio-source.types.ts
-8d142e29db0bac76fee2fb4cc6178728d691b0922d82e1dd02694cf822a486c4  app/packages/app/src/hooks/use-dictation-audio-source.web.ts
 983be977e24c2e650abd00de2a015e0b4c2e5a25ecb8970ab9c7b759f9bcd3ab  app/packages/app/src/hooks/use-directory-demand.test.tsx
 246a26f83a2623efc4ac4c7aff0b0cadab89cad12b200f24be4618d3815ef6bc  app/packages/app/src/hooks/use-directory-demand.ts
 23c9e19e0118f44663ad1d7a54cd8c636ff14de8ee8e4d07bb949252b15e149f  app/packages/app/src/hooks/use-favicon-status.ts
@@ -4049,7 +4048,6 @@ cb97d7f2786f17708ece1637a8dcff1438ff4db37a41cf66a1001d5e21cfff5e  app/scripts/sy
 9a3dd3229c1ed78e218dc3d7f3b7c73ad4844af07d23be82f464387f26fe4300  app/scripts/test-support/changelog-structure.json
 caa439016140952c5866692e7e637d6129e0877892fd6202cd98c8776003ca17  app/scripts/test-support/npm-registry.mts
 ef66c608140a84ba194a3a6e3a8911d1648b65671a77ebe088b13b421e99bf1e  app/scripts/test-support/unclosable-terminal.mts
-bb5b817ab411bc652512e87bb41452f4ce357f2d846b084894a648e1d5133e3c  app/scripts/trace-daemon-dist.test.mjs
 65278e74d08188cdcb550d5a71f30b0070b6a709d731b9182b20ec653be623ce  app/scripts/trace-daemon.test.mjs
 2b84db3841c4faa5c6bf410fe807f11e9724122303dbf2336873e5dd6effee8e  app/scripts/update-nix.sh
 9d3ac092fff791dcb565a39911e1c7a3fcca09211405b8ca134304488cb7032f  app/scripts/upload-release-assets.mjs

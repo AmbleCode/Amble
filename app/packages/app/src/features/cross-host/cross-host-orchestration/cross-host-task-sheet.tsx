@@ -8,6 +8,8 @@ import type { OrchestrateFooter } from "@/features/cross-host/orchestrate/types"
 import { CrossHostRunPanel } from "./cross-host-run-panel";
 
 export interface CrossHostTaskSheetProps {
+  /** The agent in use, which plans the run unless the person picks another model. */
+  agentId?: string | null;
   primaryServerId: string;
   onClose: () => void;
   eligibleServerIds?: readonly string[];
@@ -29,6 +31,7 @@ export function CrossHostTaskSheet({
   primaryServerId,
   onClose,
   eligibleServerIds,
+  agentId = null,
   initialTask = "",
   initialPlanningMode = "broadcast",
   initialWorkspaceId,
@@ -93,7 +96,7 @@ export function CrossHostTaskSheet({
     >
       <CrossHostRunPanel
         primaryServerId={primaryServerId}
-        agentId={null}
+        agentId={agentId}
         workspaceId={initialWorkspaceId ?? null}
         task={task}
         onTaskChange={setTask}

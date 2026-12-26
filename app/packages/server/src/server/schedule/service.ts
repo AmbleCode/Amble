@@ -105,6 +105,14 @@ import { CHECK_IN_NAME_PREFIX, isCheckInUnanswered } from "@getpaseo/protocol/sc
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
+
+/**
+ * A run still `running` after this long outlived any turn a schedule can sensibly hold open. It is
+ * recorded as failed so later fires are not skipped as overlapping forever. Generous on purpose:
+ * long scheduled work is normal, a run that never ends is not.
+ */
+const DEFAULT_MAX_RUN_MS = 12 * 60 * 60 * 1000;
+const SCHEDULE_RUN_TIMED_OUT_PREFIX = "SCHEDULE_RUN_TIMED_OUT";
 const SCHEDULE_TURN_STOPPED_EARLY = "SCHEDULE_RUN_STOPPED_EARLY: The turn stopped early.";
 
 /** `atReset` follows a chat's connection, so it needs that chat as its target. */
@@ -583,6 +591,11 @@ export interface ScheduleServiceOptions {
   resolveModelRetirement?: (provider: string, model: string) => Promise<ModelRetirement | null>;
   /** COMPAT(botRunTarget): per-run placement owner. Absent keeps every run on this computer. */
   runTarget?: BotRunTargetService;
+  /**
+   * Longest a scheduled run may stay `running` before it is recorded as failed and the schedule is
+   * released for its next fire. Defaults to 12 hours; `Infinity` turns the limit off.
+   */
+  maxRunMilliseconds?: number;
 }
 
 /** Still active and, unless run by hand, due at `now`. */
@@ -622,6 +635,16 @@ function createDispatchReadiness() {
     resolve = ready;
   });
   return { promise, resolve };
+}
+
+function scheduleSendTrigger(
+  schedule: StoredSchedule,
+  manual: boolean,
+  eventContext: string | undefined,
+): ScheduleSendTrigger {
+  if (manual) return "manual";
+  if (eventContext) return "event";
+  return schedule.cadence.type === "atReset" ? "usage-reset" : "schedule";
 }
 
 export class ScheduleService {
@@ -747,6 +770,9 @@ export class ScheduleService {
   private readonly runner: ScheduleServiceOptions["runner"];
   private cancellationActivity: object = {};
   private readonly runningScheduleIds = new Set<string>();
+  /** Runs recorded as timed out whose original promise may still settle later. */
+  private readonly abandonedRunIds = new Set<string>();
+  private readonly maxRunMilliseconds: number;
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
@@ -788,6 +814,7 @@ export class ScheduleService {
     this.continuationAttachment = options.continuationAttachment;
     this.resolveReset = options.resolveReset;
     this.runTarget = options.runTarget;
+    this.maxRunMilliseconds = options.maxRunMilliseconds ?? DEFAULT_MAX_RUN_MS;
     this.botsCoordinator = new ScheduleBotsCoordinator({
       logger: this.logger,
       isTargetBusy: (schedule) => this.targetBusy(schedule),
@@ -1451,6 +1478,8 @@ export class ScheduleService {
         continue;
       }
       if (this.runningScheduleIds.has(schedule.id)) {
+        // A hung run is released first; the next tick then treats the schedule as idle.
+        if (await this.abandonHungRun(schedule, now)) continue;
         if (
           !isOneShotCadence(schedule.cadence) &&
           new Date(schedule.nextRunAt).getTime() <= now.getTime()
@@ -1632,6 +1661,44 @@ export class ScheduleService {
     }
   }
 
+  /**
+   * Records a run that has been `running` longer than the limit as failed and releases the
+   * schedule. The original promise is left to settle on its own; its late outcome is ignored.
+   * Returns true when a run was released.
+   */
+  private async abandonHungRun(schedule: StoredSchedule, now: Date): Promise<boolean> {
+    if (!Number.isFinite(this.maxRunMilliseconds)) return false;
+    const hung = schedule.runs.find(
+      (run) =>
+        run.status === "running" &&
+        now.getTime() - new Date(run.startedAt).getTime() > this.maxRunMilliseconds,
+    );
+    if (!hung) return false;
+    const hours = Math.round((this.maxRunMilliseconds / 3_600_000) * 10) / 10;
+    const error = `${SCHEDULE_RUN_TIMED_OUT_PREFIX}: still running after ${hours} hours; it was recorded as failed so the next fire can run`;
+    this.abandonedRunIds.add(hung.id);
+    this.runningScheduleIds.delete(schedule.id);
+    this.liveRunAttempts.get(hung.id)?.close();
+    this.liveRunAttempts.delete(hung.id);
+    this.botsCoordinator.releaseLease(hung.id);
+    this.logger.warn(
+      { code: "SCHEDULE_RUN_TIMED_OUT", scheduleId: schedule.id, runId: hung.id },
+      "Scheduled run exceeded its time limit",
+    );
+    await this.finishRun({
+      scheduleId: schedule.id,
+      runId: hung.id,
+      status: "failed",
+      agentId: null,
+      output: null,
+      error,
+      targetGone: false,
+      manual: false,
+    });
+    await this.botsCoordinator.handleRunFailed(schedule, hung.id, error);
+    return true;
+  }
+
   /** Records one skipped fire and advances the cursor past `now`; never queues a catch-up run. */
   private async skipOverlappingFire(scheduleId: string, now: Date): Promise<void> {
     await this.store.update(scheduleId, (schedule) => {
@@ -1811,6 +1878,8 @@ export class ScheduleService {
     error: unknown,
     manual: boolean,
   ): Promise<ScheduleBusyError | null> {
+    // A run already recorded as timed out keeps that outcome.
+    if (this.abandonedRunIds.has(runId)) return null;
     if (
       error instanceof ScheduleBusyError ||
       error instanceof ScheduleDeferredError ||
@@ -1867,13 +1936,11 @@ export class ScheduleService {
     },
   ): Promise<void> {
     const manual = options?.manual === true;
-    let trigger: ScheduleSendTrigger = "schedule";
-    if (manual) trigger = "manual";
-    else if (options?.eventContext) trigger = "event";
-    else if (schedule.cadence.type === "atReset") trigger = "usage-reset";
+    const trigger = scheduleSendTrigger(schedule, manual, options?.eventContext);
     const cancellationActivity = this.cancellationActivity;
     // Reserve before store I/O; persisted history cannot prove a run is still alive.
     this.runningScheduleIds.add(schedule.id);
+    let reservedRunId: string | undefined;
     try {
       let runId: string;
       let scheduleWithRun: StoredSchedule;
@@ -1897,6 +1964,7 @@ export class ScheduleService {
         }
         ({ schedule: scheduleWithRun, runId } = claimed);
       }
+      reservedRunId = runId;
 
       try {
         try {
@@ -1945,6 +2013,7 @@ ${options.eventContext}`,
           if (busy) throw busy;
           return;
         }
+        if (this.abandonedRunIds.has(runId)) return;
         await this.botsCoordinator.handleRunSucceeded(scheduleWithRun, runId);
       } finally {
         this.botsCoordinator.releaseLease(runId);
@@ -1952,7 +2021,10 @@ ${options.eventContext}`,
         this.liveRunAttempts.delete(runId);
       }
     } finally {
-      this.runningScheduleIds.delete(schedule.id);
+      // A run released as timed out no longer owns the reservation; a newer run may.
+      if (reservedRunId === undefined || !this.abandonedRunIds.delete(reservedRunId)) {
+        this.runningScheduleIds.delete(schedule.id);
+      }
     }
   }
 
@@ -2062,8 +2134,14 @@ ${options.eventContext}`,
     manual: boolean;
   }): Promise<void> {
     // A Stop can delete the schedule while its already launched turn is still running.
+    let alreadyEnded = false as boolean;
     const updatedSchedule = await this.store.update(params.scheduleId, (schedule) => {
       const now = this.now();
+      // A run ends once: a late outcome from a run recorded as timed out is dropped.
+      if (schedule.runs.some((run) => run.id === params.runId && run.status !== "running")) {
+        alreadyEnded = true;
+        return schedule;
+      }
       const completedRuns = schedule.runs.map((run) =>
         run.id === params.runId
           ? {
@@ -2112,7 +2190,7 @@ ${options.eventContext}`,
       return updated;
     });
     // A deleted schedule has nothing left to settle or report.
-    if (!updatedSchedule) return;
+    if (!updatedSchedule || alreadyEnded) return;
     const committed = updatedSchedule;
     const finished = committed.runs.find((run) => run.id === params.runId);
     if (finished) await this.notifyRunReceipt(scheduleRunReceipt(params.scheduleId, finished));

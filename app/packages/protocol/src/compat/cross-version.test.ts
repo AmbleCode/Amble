@@ -439,6 +439,9 @@ describe("current -> previous release", () => {
     "bot.cost-history.request",
     // Sent only when the host advertises features.botProactivity (client botProactivity).
     "bot.proactivity.request",
+    // Sent only by a current client reviewing a plugin install; an older host answers
+    // `unknown_schema`.
+    "plugin.source.install.preview.request",
     // COMPAT(mcpServer): sent only when the host advertises features.mcpServer (the
     // approval requests also need features.mcpServerOAuth).
     "mcp_server.access.list.request",
@@ -544,6 +547,8 @@ describe("current -> previous release", () => {
     "bot.cost-history.response",
     // Answers only the request gated on features.botProactivity.
     "bot.proactivity.response",
+    // Answers only the new plugin install review request above.
+    "plugin.source.install.preview.response",
     // COMPAT(mcpServer): answer or follow only the requests gated on features.mcpServer.
     "mcp_server.access.changed",
     "mcp_server.access.list.response",

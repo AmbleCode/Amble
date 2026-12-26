@@ -676,6 +676,9 @@ export const fr: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.":
     "Compare les principales options et cite les sources.",
   "What is the evidence for this claim?": "Quelles preuves appuient cette affirmation ?",
+  "Get to know me first": "Faire connaissance d'abord",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "Le Bot pose d'abord quelques questions : en quoi il doit aider, comment il doit parler, ainsi que votre nom et votre fuseau horaire.",
   "Change template": "Changer de modèle",
   "Start from scratch": "Partir de zéro",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":

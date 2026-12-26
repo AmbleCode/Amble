@@ -16,8 +16,7 @@ import {
   resolveDotComputerServerId,
 } from "../computer/resolve-computer";
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
-import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
-import { checkpointBotsOf } from "../hermes/checkpoint-bots";
+import { BotsImportSection } from "../hermes";
 import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import type { BotsCompanionView } from "../computer/companion-view";
@@ -165,28 +164,14 @@ export function BotPanel({
     openCompanion,
   });
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
-  // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for
+  // Import sits last: it is upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ??
     resolveBotsSettingsServerId(data, actions.profileHostId, actions.hosts);
-  const checkpointBots = useMemo(
-    () =>
-      checkpointBotsOf(
-        { chats: data.chats.filter((chat) => chat.dotId === dot.id), dots: data.dots },
-        upkeepServerId,
-      ),
-    [data.chats, data.dots, dot.id, upkeepServerId],
-  );
   const trail = useMemo(
-    () =>
-      upkeepServerId ? (
-        <>
-          <BotsCheckpointsSection serverId={upkeepServerId} bots={checkpointBots} />
-          <BotsImportSection serverId={upkeepServerId} />
-        </>
-      ) : null,
-    [checkpointBots, upkeepServerId],
+    () => (upkeepServerId ? <BotsImportSection serverId={upkeepServerId} /> : null),
+    [upkeepServerId],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">

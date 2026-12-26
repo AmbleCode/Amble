@@ -18,7 +18,6 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useProviderIcon } from "@/components/provider-icons";
 import { ComposerTrackActions, ComposerTrackPill, ComposerTrackRow } from "@/composer/tracks";
 import { useMenuContext } from "@/components/ui/menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { ToolbarButton, paneContentToolbarIconSize } from "@/components/ui/pane-content-toolbar";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -39,9 +38,7 @@ import { isInOtherWorkspace, selectSubagentMetaItems } from "./workspace-meta";
 import {
   buildSubagentPillPresentation,
   buildSubagentRowPresentationData,
-  computerLabelForRow,
   countFinishedSubagents,
-  subagentRowStateLabel,
 } from "./track-presentation";
 
 const ThemedArchive = withUnistyles(Archive);
@@ -273,17 +270,6 @@ function SubagentsTrackRow({
   const rowServerId = row.kind === "paseo" ? row.address.serverId : serverId;
   const rowHost = useHosts().find((host) => host.serverId === rowServerId);
   const hostLabel = rowHost?.label ?? rowServerId;
-  // As in Amble 0.1.11: only a child on another computer names it, with the computer's own display
-  // name (label, then hostname) and the child's state, never a raw server id.
-  const computerLabel = computerLabelForRow({
-    kind: row.kind,
-    serverId,
-    rowServerId,
-    host: rowHost,
-  });
-  const computerState = computerLabel
-    ? subagentRowStateLabel(t, buildSubagentRowPresentationData(row).statusBucket)
-    : null;
   const presentation = useRowPresentation(row, rowServerId);
   const displayLabel =
     presentation.titleState === "loading" ? t("common.states.loading") : presentation.label;
@@ -319,13 +305,6 @@ function SubagentsTrackRow({
           </Text>
           {row.kind === "paseo" ? (
             <>
-              {computerLabel ? (
-                <ComputerStatusLine
-                  testID={`cross-host-computer-name-${rowServerId}-${row.id}`}
-                  label={computerLabel}
-                  state={computerState}
-                />
-              ) : null}
               <SubagentLocation
                 row={row}
                 serverId={serverId}
@@ -374,8 +353,6 @@ function SubagentsTrackRow({
       hostBadges,
       hostLabel,
       rowServerId,
-      computerLabel,
-      computerState,
     ],
   );
 
@@ -388,34 +365,6 @@ function SubagentsTrackRow({
     >
       {renderRow}
     </ComposerTrackRow>
-  );
-}
-
-/** The computer a child runs on and what it is doing; the tooltip repeats both in full. */
-function ComputerStatusLine({
-  testID,
-  label,
-  state,
-}: {
-  testID: string;
-  label: string;
-  state: string | null;
-}) {
-  const tooltip = [label, state].filter(Boolean).join(" - ");
-  return (
-    <Tooltip delayDuration={0} enabledOnDesktop enabledOnMobile={false}>
-      <TooltipTrigger asChild>
-        <View style={styles.computerStatus}>
-          <Text style={styles.computerName} numberOfLines={1} testID={testID}>
-            {label}
-          </Text>
-          {state ? <Text style={styles.rowFacts}>{`- ${state}`}</Text> : null}
-        </View>
-      </TooltipTrigger>
-      <TooltipContent side="top" align="start" offset={8}>
-        <Text style={styles.tooltipText}>{tooltip}</Text>
-      </TooltipContent>
-    </Tooltip>
   );
 }
 
@@ -482,14 +431,17 @@ function SubagentLocation({
     [hostBadge, crossHost, rowServerId, hostLabel],
   );
 
-  // The computer line above already names another computer, so there is no name-only fallback.
-  if (!items || items.length === 0) return null;
+  // Another computer is always named, even with nothing else to say about its workspace.
+  const line = items?.length ? items : crossHost ? HOST_ONLY_ITEMS : null;
+  if (!line) return null;
   return (
     <View testID={`subagents-track-row-meta-${row.id}`}>
-      <WorkspaceMetaLine items={items} hostBadge={badge} />
+      <WorkspaceMetaLine items={line} hostBadge={badge} />
     </View>
   );
 }
+
+const HOST_ONLY_ITEMS = [{ kind: "host" as const }];
 
 function selectProjectId(workspace: { projectId: string | null }): string | null {
   return workspace.projectId;
@@ -629,18 +581,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foreground,
   },
   rowFacts: {
-    fontSize: theme.fontSize.sm,
-    color: theme.colors.foregroundMuted,
-  },
-  computerStatus: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[1],
-    minWidth: 0,
-  },
-  computerName: {
-    flexShrink: 1,
-    minWidth: 0,
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
   },

@@ -8,6 +8,7 @@ import {
   parseConnectionUri,
 } from "@getpaseo/protocol/daemon-endpoints";
 import { resolvePidFilePath, type PidLockInfo } from "./pid-lock.js";
+import { keepNewFilePrivate } from "./private-files.js";
 import { withWorkerOwnerEndpointSync } from "./worker-owner-endpoint.js";
 
 const FILE_NAME = "local-credential";
@@ -16,8 +17,10 @@ export async function writeLocalCredential(home: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
   const temporary = join(home, `${FILE_NAME}.${randomUUID()}.tmp`);
   try {
-    await writeFile(temporary, `${token}\n`, { mode: 0o600, flag: "wx" });
+    await writeFile(temporary, "", { mode: 0o600, flag: "wx" });
     await chmod(temporary, 0o600);
+    keepNewFilePrivate(temporary);
+    await writeFile(temporary, `${token}\n`);
     await rename(temporary, join(home, FILE_NAME));
     return token;
   } finally {

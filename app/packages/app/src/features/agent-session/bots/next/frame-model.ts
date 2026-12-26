@@ -26,18 +26,17 @@ export interface FrameTab {
   view: SharedView;
 }
 
-/** Bots, Chats and Needs you. Account is declined: Bots settings stays in the list's footer. */
+/** Bots and Chats. Needs you is no tab: Bots shows what waits, and its Review row opens the screen. */
 export const FRAME_TABS: readonly FrameTab[] = [
   { name: "(bots)", label: "Bots", view: "bots" },
   { name: "(conversations)", label: "Chats", view: "conversations" },
-  { name: "(notifications)", label: "Needs you", view: "notifications" },
 ];
 
 /** What the frame does when a shared screen goes somewhere. */
 export type FrameRoute =
   | { kind: "stay" }
   | { kind: "tab"; view: SharedView }
-  | { kind: "open-bot"; botId: string }
+  | { kind: "open-bot"; botId: string; fresh?: boolean }
   | { kind: "bot-panel"; botId: string }
   | { kind: "new-bot" }
   /** The routines list, one routine, or the form that makes or changes one: shown in place. */
@@ -93,8 +92,11 @@ export function newChatIsOpen(stack: readonly SharedLocation[]): boolean {
 }
 
 const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
-/** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
-const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
+/**
+ * The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`,
+ * and the tab it used to be keeps working as `notifications`.
+ */
+const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you", "notifications"]);
 
 /** A chat a shared screen asked for: a team chat's room, a Bot's chat, or a chat by its own id. */
 function conversationRoute(params: SharedLocation["params"]): FrameRoute | null {
@@ -125,7 +127,12 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (NEEDS_YOU_VIEWS.has(top.view)) {
     return { kind: "needs-you", requestId: top.params.requestId ?? null };
   }
-  if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
+  if (top.view === "bot" && top.params.botId) {
+    // New chat's choice of one Bot asks for an empty chat, not the Bot's newest.
+    return top.params.fresh === "1"
+      ? { kind: "open-bot", botId: top.params.botId, fresh: true }
+      : { kind: "open-bot", botId: top.params.botId };
+  }
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
   const chat = top.view === "conversation" ? conversationRoute(top.params) : null;

@@ -3,6 +3,7 @@ import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
+import type { ScheduleRun } from "@getpaseo/protocol/schedule/types";
 import { AgentManager } from "../agent/agent-manager.js";
 import { buildProviderRegistry } from "../agent/provider-registry.js";
 import { AgentStorage } from "../agent/agent-storage.js";
@@ -331,6 +332,18 @@ function buildAgentRecord(params: {
     internal: false,
     archivedAt: params.archivedAt ?? null,
   };
+}
+
+function isTimedOutRun(run: ScheduleRun): boolean {
+  return run.error?.startsWith("SCHEDULE_RUN_TIMED_OUT") === true;
+}
+
+function countOf(values: string[], value: string): number {
+  return values.filter((entry) => entry === value).length;
+}
+
+function runWithId(runs: ScheduleRun[], id: string | undefined): ScheduleRun | undefined {
+  return runs.find((run) => run.id === id);
 }
 
 describe("ScheduleService", () => {
@@ -769,7 +782,7 @@ describe("ScheduleService", () => {
   );
 
   describe("overlap skip", () => {
-    function overlapFixture() {
+    function overlapFixture(extra: { maxRunMilliseconds?: number } = {}) {
       const gates = new Map<string, () => void>();
       const started: string[] = [];
       const service = createScheduleService({
@@ -779,6 +792,7 @@ describe("ScheduleService", () => {
         agentStorage,
         providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
         now: () => now,
+        ...extra,
         runner: async (schedule) => {
           started.push(schedule.prompt);
           if (schedule.prompt.startsWith("slow")) {
@@ -863,6 +877,65 @@ describe("ScheduleService", () => {
       const result = await f.service.inspect(created.id);
       expect(result.status).toBe("active");
       expect(result.nextRunAt).toBe("2026-01-01T00:03:00.000Z");
+    });
+
+    test("records a run that never ends as failed and lets the next fire run", async () => {
+      const f = overlapFixture({ maxRunMilliseconds: 10 * 60_000 });
+      const created = await f.service.create({
+        prompt: "slow hung",
+        runOnCreate: false,
+        cadence: { type: "every", everyMs: 60_000 },
+        target: f.target,
+      });
+      now = new Date("2026-01-01T00:01:00.000Z");
+      const first = f.service.tick();
+      await f.untilStarted("slow hung");
+      // Inside the limit the fire is still skipped as an overlap.
+      now = new Date("2026-01-01T00:05:00.000Z");
+      await f.service.tick();
+      expect((await f.service.inspect(created.id)).runs[1].error).toContain(
+        "SCHEDULE_OVERLAP_SKIPPED",
+      );
+      // Past the limit the hung run is failed and the schedule is released.
+      now = new Date("2026-01-01T00:12:00.000Z");
+      await f.service.tick();
+      const released = await f.service.inspect(created.id);
+      const hung = released.runs.find(isTimedOutRun);
+      expect(hung?.status).toBe("failed");
+      // The released schedule fires again.
+      const releaseFirst = f.gates.get("slow hung");
+      now = new Date("2026-01-01T00:13:00.000Z");
+      const second = f.service.tick();
+      while (countOf(f.started, "slow hung") < 2) await flush();
+      // The original run finishing late does not rewrite its recorded outcome.
+      releaseFirst?.();
+      await first;
+      f.gates.get("slow hung")?.();
+      await second;
+      await flush();
+      const after = await f.service.inspect(created.id);
+      const settled = runWithId(after.runs, hung?.id);
+      expect(settled?.status).toBe("failed");
+      expect(settled?.error).toContain("SCHEDULE_RUN_TIMED_OUT");
+    });
+
+    test("leaves long runs alone when no limit is passed", async () => {
+      const f = overlapFixture();
+      const created = await f.service.create({
+        prompt: "slow long",
+        runOnCreate: false,
+        cadence: { type: "every", everyMs: 60_000 },
+        target: f.target,
+      });
+      now = new Date("2026-01-01T00:01:00.000Z");
+      const first = f.service.tick();
+      await f.untilStarted("slow long");
+      now = new Date("2026-01-01T06:00:00.000Z");
+      await f.service.tick();
+      const mid = await f.service.inspect(created.id);
+      expect(mid.runs[0].status).toBe("running");
+      f.gates.get("slow long")?.();
+      await first;
     });
 
     test("leaves one-shot schedules unaffected", async () => {

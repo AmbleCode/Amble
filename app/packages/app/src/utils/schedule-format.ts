@@ -85,8 +85,21 @@ function formatEvery(everyMs: number): string {
   return `Every ${pluralize(value, UNIT_NOUN[unit])}`;
 }
 
+/** "Dec 26, 1:53 AM" in the reader's time zone; the year only when it is not this one. */
+export function formatDateTime(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString(i18n.resolvedLanguage, {
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export function formatCadence(cadence: ScheduleCadence): string {
-  if (cadence.type === "at") return `Once at ${cadence.at}`;
+  if (cadence.type === "at") return `Once at ${formatDateTime(cadence.at)}`;
   if (cadence.type === "atReset") return "When usage resets";
   if (cadence.type === "every") {
     return formatEvery(cadence.everyMs);

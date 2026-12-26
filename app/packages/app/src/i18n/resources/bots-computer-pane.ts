@@ -60,6 +60,7 @@ const botsComputerPaneBase = {
       check: "I checked the page",
       retry: "Try again",
       settings: "Open Bot computer settings",
+      allow: "Allow browser access",
     },
     activity: {
       title: "Activity",
@@ -166,6 +167,7 @@ const botsComputerPaneBase = {
       check: "He revisado la página",
       retry: "Reintentar",
       settings: "Abrir los ajustes del ordenador del Bot",
+      allow: "Permitir acceso al navegador",
     },
     activity: {
       title: "Actividad",
@@ -274,6 +276,7 @@ const botsComputerPaneBase = {
       check: "J’ai vérifié la page",
       retry: "Réessayer",
       settings: "Ouvrir les réglages de l’ordinateur du Bot",
+      allow: "Autoriser l’accès au navigateur",
     },
     activity: {
       title: "Activité",
@@ -380,6 +383,7 @@ const botsComputerPaneBase = {
       check: "تحققت من الصفحة",
       retry: "حاول مرة أخرى",
       settings: "فتح إعدادات كمبيوتر Bot",
+      allow: "السماح بالوصول إلى المتصفح",
     },
     activity: {
       title: "النشاط",
@@ -482,6 +486,7 @@ const botsComputerPaneBase = {
       check: "ページを確認しました",
       retry: "もう一度試す",
       settings: "Bot のコンピューター設定を開く",
+      allow: "ブラウザーへのアクセスを許可",
     },
     activity: {
       title: "アクティビティ",
@@ -586,6 +591,7 @@ const botsComputerPaneBase = {
       check: "페이지를 확인했습니다",
       retry: "다시 시도",
       settings: "Bot의 컴퓨터 설정 열기",
+      allow: "브라우저 접근 허용",
     },
     activity: {
       title: "활동",
@@ -690,6 +696,7 @@ const botsComputerPaneBase = {
       check: "Conferi a página",
       retry: "Tentar novamente",
       settings: "Abrir as configurações do computador do Bot",
+      allow: "Permitir acesso ao navegador",
     },
     activity: {
       title: "Atividade",
@@ -796,6 +803,7 @@ const botsComputerPaneBase = {
       check: "Я проверил страницу",
       retry: "Повторить",
       settings: "Открыть настройки компьютера Bot",
+      allow: "Разрешить доступ к браузеру",
     },
     activity: {
       title: "Действия",
@@ -898,6 +906,7 @@ const botsComputerPaneBase = {
       check: "我已检查页面",
       retry: "重试",
       settings: "打开 Bot 的电脑设置",
+      allow: "允许访问浏览器",
     },
     activity: {
       title: "活动",
@@ -999,6 +1008,7 @@ const botsComputerPaneBase = {
       check: "Я перевірив сторінку",
       retry: "Повторити",
       settings: "Відкрити налаштування комп’ютера Bot",
+      allow: "Дозволити доступ до браузера",
     },
     activity: {
       title: "Дії",

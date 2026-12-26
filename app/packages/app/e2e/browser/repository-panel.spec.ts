@@ -975,7 +975,9 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     await expect(history.getByTestId("repository-commit-summary")).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 1000 });
     // Until the desktop layout draws, the header toggle still reports the phone's open Explorer.
-    await expect(page.getByTestId("quick-access-bar")).toBeVisible();
+    await expect(
+      page.getByTestId("sidebar-global-new-workspace").filter({ visible: true }),
+    ).toBeVisible();
     await openRepository(page);
     await expect(repositoryPanel(page).getByTestId("repository-commit-summary")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("desktop-history-light.png") });

@@ -3,7 +3,8 @@ import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
-import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
+import { daemonWsRoutePattern, getE2EDaemonPort } from "../support/helpers/daemon-port";
+import { waitForConnectedHost } from "../support/helpers/hosts";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
@@ -137,12 +138,23 @@ test.describe("AgentChat", () => {
         await page.getByRole("button", { name: "Simple", exact: true }).click();
         const tab = await context.newPage();
         await openAgentRoute(tab, { workspaceId: agent.workspaceId, agentId: agent.agentId });
+        // A new tab refuses to send until its host connection is up ("Host is not connected"). It
+        // can show the conversation and the workspace from cached data before then, so wait for the
+        // host to answer.
+        await waitForConnectedHost(tab, {
+          serverId: process.env.E2E_SERVER_ID!,
+          endpoint: `localhost:${getE2EDaemonPort()}`,
+        });
+        await expect(tab.getByTestId("user-message").first()).toContainText(FIRST_PROMPT);
         const tabBox = tab.getByRole("textbox", { name: "Message agent..." }).first();
         await tabBox.fill("Sent from the tab.");
         await tabBox.press("Enter");
         await expect(embed(page).getByTestId("user-message").last()).toContainText(
           "Sent from the tab.",
         );
+        // A message sent while the agent is still answering is queued, and is not a user message
+        // in the timeline until that turn ends.
+        await agent.client.waitForFinish(agent.agentId, 30_000);
         await sendFromEmbed(page, "Sent from the embed.");
         await expect(tab.getByTestId("user-message").last()).toContainText("Sent from the embed.");
         await tab.close();

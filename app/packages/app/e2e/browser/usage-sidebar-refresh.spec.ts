@@ -9,6 +9,7 @@ import {
   openCompactSidebar,
   openUsageAccounts,
   openUsageFromIcon,
+  usageItem,
   usageModal,
 } from "../support/helpers/usage-sidebar-item";
 
@@ -35,10 +36,13 @@ for (const compact of [false, true]) {
     });
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await gotoAppShell(page);
-    // Amble's sidebar has no pinned-window readings to poll, so the reading is in Usage. That
-    // modal loads when it opens: five minutes on, reopening it reads the host again.
+    // The desktop sidebar's Usage item polls pinned values itself. The phone sidebar has none, so
+    // its reading is in Usage, under More. That modal loads when it opens: five minutes on,
+    // reopening it reads the host again.
+    const pinnedValues = usageItem(page).getByTestId("sidebar-usage-pinned-value");
     const readUsage = async () => {
-      if (compact && !(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
+      if (!compact) return pinnedValues.first();
+      if (!(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
         await openCompactSidebar(page);
       }
       await openUsageFromIcon(page);
@@ -48,8 +52,9 @@ for (const compact of [false, true]) {
         .first();
     };
     let reading = await readUsage();
+    if (!compact) await expect(pinnedValues).toHaveCount(4);
     await expect(reading).toContainText("20%");
-    await closeUsage(page);
+    if (compact) await closeUsage(page);
     // Pause after startup so the five-minute boundary has a fixed origin.
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     const initialReads = fixture.listRequests().length;

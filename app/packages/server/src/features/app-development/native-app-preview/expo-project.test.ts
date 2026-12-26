@@ -19,6 +19,7 @@ async function fixture() {
   const cli = path.join(root, "node_modules", "expo", "bin", "cli");
   await mkdir(path.dirname(cli), { recursive: true });
   await writeFile(cli, "// installed CLI");
+  await writeFile(path.join(root, "node_modules", "expo", "package.json"), "{}");
   return { root, cli, signal: new AbortController().signal, authorize: () => true };
 }
 test("passively discovers an unprepared Expo project without running config or scripts", async () => {

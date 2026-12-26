@@ -1,6 +1,7 @@
 import { act, StrictMode, type ElementType } from "react";
 import { createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -67,7 +68,7 @@ beforeEach(async () => {
   Object.assign(container.style, { width: "100%", boxSizing: "border-box", padding: "8px" });
   document.body.style.margin = "0";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -87,6 +88,9 @@ async function render(change: Partial<DesktopKeyboardToolsProps> = {}) {
   );
 }
 async function press(name: string) {
+  // A compact sheet mounts its body after the press that opens it, as it does in the app, so wait
+  // for the control instead of reading it once.
+  await expect.element(page.getByRole("button", { name, exact: true })).toBeInTheDocument();
   const button = page.getByRole("button", { name, exact: true }).element() as HTMLElement;
   await act(async () => button.click());
 }

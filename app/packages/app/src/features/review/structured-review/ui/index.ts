@@ -1,1 +1,1 @@
-export { ReplacementSuggestionSheet, StructuredReviewProgress } from "./surface";
+export { ReplacementSuggestionSheet } from "./surface";

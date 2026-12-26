@@ -65,7 +65,11 @@ export function createAgentAssists(
   const promptSuggestions = new PromptSuggestions({
     source,
     read: readAssistAgent,
-    recent: recentAssistRows,
+    // Tool-heavy turns bury messages; read further back so the last exchange is always present.
+    recent: async (id) =>
+      (await manager.fetchTimeline(id, { direction: "tail", limit: 400 })).rows.map(
+        (row) => row.item,
+      ),
   });
   const principalId = (callerAgentId?: string, explicit?: string) => {
     if (explicit) return explicit;

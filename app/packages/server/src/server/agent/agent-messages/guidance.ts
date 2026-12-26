@@ -60,6 +60,22 @@ export function defaultAgentReplyBehavior(
 }
 
 /**
+ * The behavior a sender's choice leaves in force. A subagent that asks to queue a reply to its
+ * parent would override the owner's Steer for "Subagent replies", so that choice is dropped and
+ * the setting decides. Every other choice stands.
+ */
+export function honoredAgentReplyBehavior(input: {
+  requested: AgentMessageBehavior | undefined;
+  setting: AgentMessageBehavior | undefined;
+  /** The recipient is the sender's parent. */
+  replyToParent: boolean;
+}): AgentMessageBehavior | undefined {
+  const { requested, setting, replyToParent } = input;
+  const overridden = requested === "queue" && replyToParent && (setting ?? "steer") === "steer";
+  return overridden ? undefined : requested;
+}
+
+/**
  * Tells a subscribed caller how to wait for updates. A caller whose provider cannot steer reads
  * an update only when its current turn ends, so it must not be told to wait inside that turn.
  */

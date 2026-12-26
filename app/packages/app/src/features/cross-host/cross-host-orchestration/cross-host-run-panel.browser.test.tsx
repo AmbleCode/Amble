@@ -61,7 +61,7 @@ const fixture = vi.hoisted(() => {
     hosts,
     clients,
     config: {
-      orchestration: { enabled: true, orchestrator: { provider: "codex", model: "planner-model" } },
+      orchestration: { enabled: true, orchestrator: { provider: "claude", model: "opus" } },
       features: { peerCoordination: true },
     },
     providerSnapshots: Object.fromEntries(
@@ -93,6 +93,11 @@ const fixture = vi.hoisted(() => {
         {
           workspaces: workspaces(serverId),
           serverInfo: null as { features: { hostRemoteAccessPolicy?: boolean } } | null,
+          agents: new Map(
+            serverId === "primary"
+              ? [["primary-agent", { provider: "codex", model: "planner-model" }]]
+              : [],
+          ),
         },
       ]),
     ),
@@ -122,24 +127,6 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
     isLoading: false,
     isFetching: false,
   }),
-}));
-vi.mock("@/components/combined-model-selector", () => ({
-  CombinedModelSelector: ({
-    onSelect,
-    serverId,
-  }: {
-    onSelect: (provider: string, model: string) => void;
-    serverId: string;
-  }) =>
-    React.createElement(
-      "button",
-      {
-        type: "button",
-        "data-testid": `select-main-model-${serverId}`,
-        onClick: () => onSelect("claude", "opus"),
-      },
-      "Choose model",
-    ),
 }));
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
@@ -373,7 +360,6 @@ test("Same task everywhere hides the coordinator rows, keeps its draft, and star
   await page.getByTestId("cross-host-planner-host-trigger").click();
   await page.getByRole("menuitem", { name: "Planning computer", exact: true }).click();
   await chooseWorkspace("planner");
-  await page.getByTestId("select-main-model-planner").click();
   await page.getByTestId("cross-host-task-input").fill("Review the release notes");
   await chooseWorkspace("worker");
 
@@ -402,7 +388,6 @@ test("switching back to a coordinator plan keeps the coordinator draft", async (
   await page.getByTestId("cross-host-planner-host-trigger").click();
   await page.getByRole("menuitem", { name: "Planning computer", exact: true }).click();
   await chooseWorkspace("planner");
-  await page.getByTestId("select-main-model-planner").click();
   await page.getByTestId("cross-host-split-broadcast").click();
   await expect.element(page.getByTestId("cross-host-planner-host-trigger")).not.toBeInTheDocument();
 
@@ -410,7 +395,6 @@ test("switching back to a coordinator plan keeps the coordinator draft", async (
   await expect
     .element(page.getByTestId("cross-host-planner-host-trigger"))
     .toHaveTextContent("Planning computer");
-  await expect.element(page.getByTestId("cross-host-main-model")).toHaveTextContent("claude/opus");
   await expect
     .element(page.getByTestId("cross-host-workspace-trigger-planner"))
     .toHaveTextContent("planner first");

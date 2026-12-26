@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -99,7 +100,7 @@ async function open(width: number, initialLink?: string) {
   fixture.compact = false;
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   act(() => root?.render(<Harness initialLink={initialLink} />));
   await expect.element(page.getByTestId("shared-chat-join-modal")).toBeVisible();
 }

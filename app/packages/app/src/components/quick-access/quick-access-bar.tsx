@@ -1,5 +1,4 @@
 import { router, usePathname } from "expo-router";
-import CircleGauge from "lucide-react-native/icons/circle-gauge";
 import House from "lucide-react-native/icons/house";
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,26 +7,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
 import { SidebarHeaderRow, SidebarRailContext } from "@/components/sidebar/sidebar-header-row";
-import {
-  useSidebarNavActions,
-  type SidebarNavAction,
-} from "@/components/sidebar/use-sidebar-nav-actions";
-import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
-import { useActivityCounts } from "@/features/navigation/activity/hooks";
+import type { SidebarNavAction } from "@/components/sidebar/use-sidebar-nav-actions";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
-import {
-  builtinSidebarNavLabelKey,
-  type BuiltinSidebarNavItem,
-  type PluginSidebarNavItem,
-} from "@/sidebar-nav/model";
-import { useVisibleSidebarNavItems } from "@/sidebar-nav";
 import { usePanelStore } from "@/stores/panel-store";
-import { useOpenSidebarUsage, useSidebarUsageOpen, UsageSidebarRoot } from "@/usage/sidebar-item";
+import { UsageSidebarRoot } from "@/usage/sidebar-item";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
 import { QuickAccessAccountMenu } from "./account-menu";
+import { UsageButton } from "./usage-button";
 import { QuickAccessComputers } from "./computers-button";
 import { QUICK_ACCESS_BAR_WIDTH, QUICK_ACCESS_PLUGIN_IDS } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
+import { useQuickAccessDestinations } from "./use-quick-access-destinations";
 
 // The project sidebar beside the bar has its own Projects heading under this destination's usual
 // id, so the bar's copy takes its own.
@@ -66,23 +56,6 @@ function DestinationButton({
   );
 }
 
-function UsageButton() {
-  const { t } = useTranslation();
-  const openUsage = useOpenSidebarUsage();
-  const isOpen = useSidebarUsageOpen();
-  return (
-    <SidebarHeaderRow
-      icon={CircleGauge}
-      label={t(builtinSidebarNavLabelKey("usage"))}
-      tooltip={t("sidebar.tooltips.usage")}
-      onPress={openUsage}
-      isActive={isOpen}
-      testID="sidebar-usage-icon"
-      variant="compact"
-    />
-  );
-}
-
 /**
  * The icon-only bar on the far left of wide layouts. It stays when the project sidebar is
  * collapsed. Design is always an icon here. Other plugin items have their own rows in the docked
@@ -92,35 +65,13 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const actions = useSidebarNavActions();
-  const activity = useActivityCounts();
-  const sharedApps = useSharedAppsNavState();
   const newChatRoute = useNewChatRoute();
-  // The bar is the desktop sidebar's top row list, so Settings > Sidebar decides what it shows.
-  const navItems = useVisibleSidebarNavItems();
-  const destinations = useMemo(
-    () =>
-      navItems.filter(
-        (item): item is BuiltinSidebarNavItem<"header"> =>
-          item.kind === "builtin" &&
-          // Home already opens New Chat.
-          // Every other switched-on item gets an icon, including Shared Content before
-          // anything has been shared: its page has its own empty state.
-          item.id !== "new-workspace" &&
-          Boolean(actions[item.id]),
-      ),
-    [actions, navItems],
+  const includePlugin = useCallback(
+    (pluginId: string) => !sidebarDocked || QUICK_ACCESS_PLUGIN_IDS.has(pluginId),
+    [sidebarDocked],
   );
-  // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
-  const pluginItems = useMemo(
-    () =>
-      navItems.filter(
-        (item): item is PluginSidebarNavItem<"header"> =>
-          item.kind === "plugin" &&
-          (!sidebarDocked || QUICK_ACCESS_PLUGIN_IDS.has(item.group.pluginId)),
-      ),
-    [navItems, sidebarDocked],
-  );
+  const { actions, destinations, pluginItems, activity, sharedApps } =
+    useQuickAccessDestinations(includePlugin);
   const upperGroupRef = useRef<View | null>(null);
   // An overlaid project sidebar closes when the bar takes the person elsewhere.
   const closeOverlay = usePanelStore((state) => state.showMobileAgent);

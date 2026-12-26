@@ -1,6 +1,8 @@
 import React, { act } from "react";
 import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
+import { CoreActionsProvider } from "@/core-actions";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -157,7 +159,10 @@ vi.mock("react-native-reanimated", async (importOriginal) => {
           entering: _entering,
           exiting: _exiting,
           ...props
-        }: React.ComponentProps<typeof View> & { entering?: unknown; exiting?: unknown },
+        }: React.ComponentProps<typeof View> & {
+          entering?: unknown;
+          exiting?: unknown;
+        },
         ref: React.Ref<React.ComponentRef<typeof View>>,
       ) {
         return ReactModule.createElement(View, { ...props, ref });
@@ -177,7 +182,13 @@ vi.mock("react-native-unistyles", async () => {
   const palettes = await import("@/styles/theme");
   const current = () => (themeFixture.mode === "dark" ? palettes.darkTheme : palettes.lightTheme);
   type Styles = Record<string, unknown>;
-  const absoluteFillObject = { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 };
+  const absoluteFillObject = {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+  };
   return {
     useUnistyles: () => ({ theme: current(), rt: {}, breakpoint: undefined }),
     UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
@@ -216,7 +227,9 @@ vi.mock("react-native-unistyles", async () => {
 
 beforeAll(() => {
   // `getIsElectronRuntime`/`getShortcutOs` read the desktop bridge. The section is desktop-only.
-  (window as unknown as { paseoDesktop?: unknown }).paseoDesktop = { platform: "darwin" };
+  (window as unknown as { paseoDesktop?: unknown }).paseoDesktop = {
+    platform: "darwin",
+  };
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 });
@@ -243,7 +256,21 @@ function mount(width: number): Mounted {
   container.style.boxSizing = "border-box";
   container.style.padding = "16px";
   document.body.append(container);
-  const root = createRegistriesRoot(container);
+  const registriesRoot = createRegistriesRoot(container);
+  // The section reads through shared fetch-query hooks, which need the app's query client, and its
+  // rows show the registry's bindings with the saved overrides applied, as the app root provides.
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const root: Root = {
+    render: (node) =>
+      registriesRoot.render(
+        <QueryClientProvider client={queryClient}>
+          <CoreActionsProvider>{node}</CoreActionsProvider>
+        </QueryClientProvider>,
+      ),
+    unmount: () => registriesRoot.unmount(),
+  };
   return {
     container,
     root,
@@ -308,8 +335,8 @@ test.each([
       await expect
         .element(page.getByRole("heading", { name: "Remote Desktop", exact: true }))
         .toBeVisible();
-      const close = page.getByTestId("shortcut-row-remote-desktop-disconnect");
-      const escape = page.getByTestId("shortcut-row-remote-desktop-exit-fullscreen");
+      const close = page.getByTestId("shortcut-row-paseo/remote-desktop.disconnect");
+      const escape = page.getByTestId("shortcut-row-paseo/remote-desktop.exit-fullscreen");
       await expect.element(close).toHaveTextContent("Close Remote Desktop");
       await expect
         .element(close)
@@ -319,10 +346,10 @@ test.each([
         .element(escape)
         .toHaveTextContent("Leaves the remote desktop session connected.");
       await expect
-        .element(page.getByTestId("shortcut-actions-remote-desktop-disconnect"))
+        .element(page.getByTestId("shortcut-actions-paseo/remote-desktop.disconnect"))
         .toBeVisible();
       await expect
-        .element(page.getByTestId("shortcut-actions-remote-desktop-exit-fullscreen"))
+        .element(page.getByTestId("shortcut-actions-paseo/remote-desktop.exit-fullscreen"))
         .toBeVisible();
       expectNoHorizontalOverflow(container);
       await page.screenshot({
@@ -355,28 +382,31 @@ test.each([320, 1024])(
       await act(async () => root.render(<KeyboardShortcutsSection />));
       const search = page.getByTestId("keyboard-shortcuts-search-input");
       await search.fill("remote desktop");
-      for (const id of ["remote-desktop-disconnect", "remote-desktop-exit-fullscreen"]) {
+      for (const [id, bindingId] of [
+        ["paseo/remote-desktop.disconnect", "remote-desktop-disconnect"],
+        ["paseo/remote-desktop.exit-fullscreen", "remote-desktop-exit-fullscreen"],
+      ] as const) {
         const row = page.getByTestId(`shortcut-row-${id}`);
         await openRowMenu(id);
         await page.getByTestId(`shortcut-bind-${id}`).click();
         await expect.element(page.getByTestId(`shortcut-cancel-${id}`)).toBeVisible();
         await act(async () => userEvent.keyboard("{Control>}k{/Control}{Control>}q{/Control}"));
         await page.getByTestId(`shortcut-done-${id}`).click();
-        expect(overrideStore.get()[id]).toBe("Ctrl+K Ctrl+Q");
+        expect(overrideStore.get()[bindingId]).toBe("Ctrl+K Ctrl+Q");
         await expect.element(row).toHaveTextContent("⌃K");
         await expect.element(row).toHaveTextContent("⌃Q");
         await openRowMenu(id);
         await page.getByTestId(`shortcut-bind-${id}`).click();
         await page.getByTestId(`shortcut-cancel-${id}`).click();
-        expect(overrideStore.get()[id]).toBe("Ctrl+K Ctrl+Q");
+        expect(overrideStore.get()[bindingId]).toBe("Ctrl+K Ctrl+Q");
         await openRowMenu(id);
         await page.getByTestId(`shortcut-clear-${id}`).click();
         await expect.element(row).toHaveTextContent("Not set");
-        expect(overrideStore.get()[id]).toBeNull();
+        expect(overrideStore.get()[bindingId]).toBeNull();
         await openRowMenu(id);
         await expect.element(page.getByTestId(`shortcut-bind-${id}`)).toHaveTextContent("Bind");
         await page.getByTestId(`shortcut-reset-${id}`).click();
-        expect(overrideStore.get()[id]).toBeUndefined();
+        expect(overrideStore.get()[bindingId]).toBeUndefined();
         await expect.element(row).not.toHaveTextContent("Not set");
       }
       await act(async () => {
@@ -386,10 +416,10 @@ test.each([320, 1024])(
       await page.getByTestId("shortcut-reset-all").click();
       expect(overrideStore.get()).toEqual({});
       await expect
-        .element(page.getByTestId("shortcut-row-remote-desktop-disconnect"))
+        .element(page.getByTestId("shortcut-row-paseo/remote-desktop.disconnect"))
         .toHaveTextContent("⌃⌥⇧Q");
       await expect
-        .element(page.getByTestId("shortcut-row-remote-desktop-exit-fullscreen"))
+        .element(page.getByTestId("shortcut-row-paseo/remote-desktop.exit-fullscreen"))
         .toHaveTextContent("Esc");
       expectNoHorizontalOverflow(container);
     } finally {
@@ -476,9 +506,9 @@ test.each([390, 1024])(
 
       // Search stays interactive while a shortcut is capturing: typing into it cancels the
       // capture and filters, and Reset all is the only control that is disabled.
-      await page.getByTestId("shortcut-actions-new-workspace").click();
-      await page.getByTestId("shortcut-bind-new-workspace").click();
-      await expect.element(page.getByTestId("shortcut-cancel-new-workspace")).toBeVisible();
+      await page.getByTestId("shortcut-actions-paseo/workspace.new").click();
+      await page.getByTestId("shortcut-bind-paseo/workspace.new").click();
+      await expect.element(page.getByTestId("shortcut-cancel-paseo/workspace.new")).toBeVisible();
       await act(async () => {});
       const resetAll = page.getByTestId("shortcut-reset-all");
       await expect.element(resetAll).toBeDisabled();
@@ -493,7 +523,7 @@ test.each([390, 1024])(
 
       expect(input.value).toBe("interrupt");
       await expect
-        .element(page.getByTestId("shortcut-cancel-new-workspace"))
+        .element(page.getByTestId("shortcut-cancel-paseo/workspace.new"))
         .not.toBeInTheDocument();
       await waitForText(container, "Interrupt agent");
       await expect.element(resetAll).toBeEnabled();
@@ -502,16 +532,16 @@ test.each([390, 1024])(
       await waitForText(container, "New");
 
       // A captured chord saves, the row renders it, and search finds the new keys.
-      await page.getByTestId("shortcut-actions-new-workspace").click();
-      await page.getByTestId("shortcut-bind-new-workspace").click();
-      await expect.element(page.getByTestId("shortcut-cancel-new-workspace")).toBeVisible();
+      await page.getByTestId("shortcut-actions-paseo/workspace.new").click();
+      await page.getByTestId("shortcut-bind-paseo/workspace.new").click();
+      await expect.element(page.getByTestId("shortcut-cancel-paseo/workspace.new")).toBeVisible();
       await act(async () => {});
 
       await act(async () => {
         await userEvent.keyboard("{Meta>}{Shift>}k{/Shift}{/Meta}");
       });
-      await expect.element(page.getByTestId("shortcut-done-new-workspace")).toBeVisible();
-      await page.getByTestId("shortcut-done-new-workspace").click();
+      await expect.element(page.getByTestId("shortcut-done-paseo/workspace.new")).toBeVisible();
+      await page.getByTestId("shortcut-done-paseo/workspace.new").click();
 
       await waitForText(container, "⇧⌘K");
 
@@ -523,11 +553,13 @@ test.each([390, 1024])(
 
       // Cancelling capture keeps the previous binding.
       await search.fill("");
-      await page.getByTestId("shortcut-actions-new-workspace").click();
-      await page.getByTestId("shortcut-bind-new-workspace").click();
-      await expect.element(page.getByTestId("shortcut-cancel-new-workspace")).toBeVisible();
-      await page.getByTestId("shortcut-cancel-new-workspace").click();
-      await expect.element(page.getByTestId("shortcut-done-new-workspace")).not.toBeInTheDocument();
+      await page.getByTestId("shortcut-actions-paseo/workspace.new").click();
+      await page.getByTestId("shortcut-bind-paseo/workspace.new").click();
+      await expect.element(page.getByTestId("shortcut-cancel-paseo/workspace.new")).toBeVisible();
+      await page.getByTestId("shortcut-cancel-paseo/workspace.new").click();
+      await expect
+        .element(page.getByTestId("shortcut-done-paseo/workspace.new"))
+        .not.toBeInTheDocument();
       await waitForText(container, "⇧⌘K");
 
       expectNoHorizontalOverflow(container);
@@ -563,14 +595,14 @@ test("renders row notes and drives Clear, Reset and Reset all through the real m
     await waitForText(container, "New");
 
     // Clear unassigns the rebound shortcut.
-    await openRowMenu("new-workspace");
-    await page.getByTestId("shortcut-clear-new-workspace").click();
+    await openRowMenu("paseo/workspace.new");
+    await page.getByTestId("shortcut-clear-paseo/workspace.new").click();
     await waitForText(container, "Not set");
     await waitForMissingText(container, "⇧⌘K");
 
     // Reset restores the shipped default.
-    await openRowMenu("new-workspace");
-    await page.getByTestId("shortcut-reset-new-workspace").click();
+    await openRowMenu("paseo/workspace.new");
+    await page.getByTestId("shortcut-reset-paseo/workspace.new").click();
     await waitForText(container, "⌘N");
     await waitForMissingText(container, "Not set");
 

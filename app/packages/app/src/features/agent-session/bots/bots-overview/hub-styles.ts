@@ -31,11 +31,20 @@ export const hubStyles = StyleSheet.create((theme) => ({
   needsEntry: { gap: theme.spacing[1], paddingVertical: theme.spacing[3] },
   needsHead: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[3],
     paddingHorizontal: theme.spacing[3],
   },
-  needsText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  // The text keeps a readable width; on a narrow screen the actions move to their own line.
+  needsText: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0, gap: theme.spacing[0.5] },
+  needsActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+    marginLeft: "auto",
+  },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   sectionTitle: {
     color: theme.colors.foreground,

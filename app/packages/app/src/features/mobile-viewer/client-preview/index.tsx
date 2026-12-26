@@ -151,6 +151,6 @@ export async function presentWorkspacePreview(
   return (await getClientPreviewBridge()?.presentWorkspace?.(workspace, options)) ?? false;
 }
 export { SimulatorView } from "./simulator-view";
-export type { SimulatorViewControls } from "./simulator-view";
+export type { SimulatorViewControls, SimulatorFooterState } from "./simulator-view";
 export { connectSimulatorBridge } from "./simulator-bridge";
 export { usePairLinkIntake } from "./pair-link-intake";

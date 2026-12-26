@@ -16,6 +16,8 @@ vi.mock("@/features/remote-desktop/agent-voice", () => ({
   AgentVoiceSettingRow: () => null,
   useViewerAgentContext: () => null,
 }));
+// The viewer switches have their own tests; they need the app's settings and query providers.
+vi.mock("./viewer-switches", () => ({ DesktopViewerSwitches: () => null }));
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
 
 vi.mock("@/projects/host-projects", () => ({
@@ -292,7 +294,7 @@ test("an absent sharing flag cannot claim a disconnected screen is sharing", asy
     await expect
       .element(
         page.getByText(
-          "Screen sharing is disconnected on this computer. Reconnect Amble here, then try again.",
+          "Screen sharing is off on this computer. Open Amble there and choose Reconnect, then try again.",
         ),
       )
       .toBeVisible();

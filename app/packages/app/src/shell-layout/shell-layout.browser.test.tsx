@@ -6,7 +6,7 @@ import { buildDeterministicWorkspaceTabId } from "@/workspace-tabs/identity";
 import { PortalProvider } from "@gorhom/portal";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act, Profiler, useCallback, useMemo, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { I18nextProvider } from "react-i18next";
 import { Dimensions, Text, View } from "react-native";
 import { Gesture, GestureHandlerRootView } from "react-native-gesture-handler";
@@ -270,7 +270,7 @@ function TabRailShell({
 
 const container = document.createElement("div");
 document.body.appendChild(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 afterEach(async () => {
   await act(async () => root.render(null));

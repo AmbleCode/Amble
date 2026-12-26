@@ -101,10 +101,19 @@ test("closing Diagnostics retires the child and open selector without stopping c
 
   await page.getByRole("button", { name: /^Workflow \(/ }).click();
   await page
-    .getByRole("button", { name: "DESK-01: Built-in whole desktop/app streams", exact: true })
+    .getByRole("option", { name: "DESK-01: Built-in whole desktop/app streams", exact: true })
+    .or(
+      page.getByRole("button", {
+        name: "DESK-01: Built-in whole desktop/app streams",
+        exact: true,
+      }),
+    )
     .click();
   await page.getByRole("button", { name: /^Case \(/ }).click();
-  await page.getByRole("button", { name: "revocation", exact: true }).click();
+  await page
+    .getByRole("option", { name: "revocation", exact: true })
+    .or(page.getByRole("button", { name: "revocation", exact: true }))
+    .click();
   await page.getByRole("button", { name: /^Your outcome \(/ }).click();
   await page.getByRole("button", { name: "blocked", exact: true }).click();
   await page.getByRole("button", { name: "Record manual observation", exact: true }).click();

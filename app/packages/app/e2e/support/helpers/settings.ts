@@ -104,7 +104,8 @@ export async function ensureSettingsScopeOpen(
   // slow runner. A missing header must not read as "no such scope" or the collapsed Computer rows
   // are never opened. A window with no hosts shows Add host in the Computer scope's place.
   await expect(
-    header.or(page.locator('[data-testid="settings-add-host"]:visible').first()),
+    // Either may be visible, and a window with hosts shows both, so ask for the first of them.
+    header.or(page.locator('[data-testid="settings-add-host"]:visible').first()).first(),
   ).toBeVisible({
     timeout: 30_000,
   });

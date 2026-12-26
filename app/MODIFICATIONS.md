@@ -1224,6 +1224,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-client-activity.ts`
 - `packages/app/src/hooks/use-daemon-config.ts`
 - `packages/app/src/hooks/use-debounced-value.ts`
+- `packages/app/src/hooks/use-dictation-audio-source.web.ts`
 - `packages/app/src/hooks/use-dictation.shared.ts`
 - `packages/app/src/hooks/use-dictation.ts`
 - `packages/app/src/hooks/use-draft-provider-options.ts`
@@ -3625,6 +3626,7 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/sync-fdroid-changelogs.mjs`
 - `scripts/sync-fdroid-changelogs.test.mjs`
 - `scripts/sync-workspace-versions.mjs`
+- `scripts/trace-daemon-dist.test.mjs`
 - `scripts/trace-daemon.mjs`
 - `vitest.config.ts`
 

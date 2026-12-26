@@ -151,17 +151,27 @@ import { mergeResources } from "./merge";
 // uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
 // zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 // zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
+// Re-pinned 2026-12-25 for all ten locales after comparing the served strings key by key with
+// main: 0.2.9 adds the phone remote desktop viewer, shared chat popover, computer control of Amble
+// and short tool approval strings, renames the Bot ball strings to orb strings, rewords the shared
+// content help article and titles, and drops the two shared chat guest page strings. No other
+// Amble naming or older translation changed.
+// Re-pinned again the same day after the 0.2.9 translations: the only served changes are the
+// translated strings for keys that showed in English, the orchestrator wording that now means the
+// agent in use, and the matching shared content help article.
+// Re-pinned after the Orchestrate picker was removed: its label key is gone and the two
+// cross-host messages that named it changed, in all ten locales. Nothing else differs.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
-  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
-  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
-  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
-  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
-  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
-  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
-  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
-  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
-  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
+  ar: "6f5fdbaa615291ae1d9d65da8edd55dfcf3100cfd8550034236d655ceb4a1f2c",
+  en: "cd3ca71b7dae9eec649f27badc05f3fb1b69cb74c8746d3c7d297fd53e142ebb",
+  es: "2e6c35ddc00b8e998cc5656b6104e36e8eb62c91f14ff1900fa918001e311b7d",
+  fr: "67073d666f5928fc84537502a7bbb42e3560b0e1391f022d59bd81a2953cb838",
+  ja: "6f1fb0a65fae99e3c42d11b3ba647e7e0fa1607d4a70aa86d23ea111aea0da06",
+  ko: "4018fb1d1b944ed99ef4a98c40a93ce69ea62c8cfe25d5fbf007a0477644db64",
+  "pt-BR": "688d1d45f61220131e5290806e165da71782acd6ed27a42526fc8c1d6d9277e1",
+  ru: "86cde1f339e09c803a17823269382f10757766a4453f58e87198be553e37aa2a",
+  "zh-CN": "50dddcfbdc04f0023402f5c615f5deec5b7405b491bd3b79585373add7e14b64",
+  uk: "f126ec479c09985f5a4659f0362cde240518088345ec558586fef75e7ec40997",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -211,6 +221,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "desktopCodec",
   // Remote desktop: wake, resume offers, viewer status, warnings and consent.
   "remoteDesktopSession",
+  "remoteDesktopViewer",
   "shareIn",
   "documentTools",
   "botsHeadings",

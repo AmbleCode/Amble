@@ -3902,6 +3902,49 @@ describe("create_agent MCP tool", () => {
     });
   }
 
+  it.each([
+    { recipient: "parent-agent", setting: "steer", expected: "steer" },
+    { recipient: "parent-agent", setting: "queue", expected: "queue" },
+    { recipient: "parent-agent", setting: "interrupt", expected: "queue" },
+    { recipient: "other-agent", setting: "steer", expected: "queue" },
+  ] as const)(
+    "a subagent's queued message to $recipient with Subagent replies $setting is delivered as $expected",
+    async ({ recipient, setting, expected }) => {
+      const { agentManager, agentStorage, spies } = createTestDeps();
+      spies.agentManager.canSteer.mockReturnValue(true);
+      spies.agentManager.hasInFlightRun.mockReturnValue(true);
+      spies.agentManager.getAgent.mockImplementation(
+        (agentId: string) =>
+          ({
+            id: agentId,
+            config: {},
+            cwd: existingCwd,
+            lifecycle: "running",
+            labels: agentId === "child-agent" ? { "paseo.parent-agent-id": "parent-agent" } : {},
+          }) as unknown as ManagedAgent,
+      );
+      const server = await createAgentMcpServer({
+        agentManager,
+        agentStorage,
+        providerSnapshotManager: createOpenCodeManager().manager,
+        callerAgentId: "child-agent",
+        daemonConfigStore: {
+          get: () => ({ agentReplyDelivery: setting }),
+        } as unknown as DaemonConfigStore,
+        logger,
+      });
+
+      const response = await invokeToolWithParsedInput(
+        registeredTool(server, "send_agent_prompt"),
+        { agentId: recipient, prompt: "Milestone done", activeTurnBehavior: "queue" },
+        // A queued message stays queued while the recipient works.
+        false,
+      );
+
+      expect(response.structuredContent).toMatchObject({ activeTurnBehavior: expected });
+    },
+  );
+
   it.each(subscribedCallerCases)(
     "create_agent tells a subscribed caller who can steer: $callerCanSteer how to wait",
     async ({ callerCanSteer, expected, forbidden }) => {

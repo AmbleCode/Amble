@@ -367,3 +367,18 @@ test("a home written by the 0.1.x line still loads and keeps its agents settings
     removeTempDirSync(home);
   }
 });
+
+test("a stored computer-use config without the Amble switch still parses and reads as off", () => {
+  const stored = { daemon: { computerUse: { enabled: true, appAllowlist: ["Amble"] } } };
+  expect(PersistedConfigSchema.safeParse(stored).success).toBe(true);
+});
+
+test("the stored Amble switch takes only a known shape", () => {
+  const parse = (ambleControl: unknown) =>
+    PersistedConfigSchema.safeParse({ daemon: { computerUse: { enabled: true, ambleControl } } })
+      .success;
+  expect(parse({ enabled: true, mode: "ask" })).toBe(true);
+  expect(parse({ enabled: true, mode: "allowed_apps" })).toBe(true);
+  expect(parse({ enabled: true, mode: "everything" })).toBe(false);
+  expect(parse({ enabled: true, mode: "ask", extra: true })).toBe(false);
+});

@@ -4,6 +4,7 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { HostBadgeModel } from "@/hosts/appearance";
 import { i18n } from "@/i18n/i18next";
+import { useSessionStore } from "@/stores/session-store";
 import { QueuePanel } from "./panel";
 
 const mocks = vi.hoisted(() => ({
@@ -95,4 +96,39 @@ test("an empty queue shows no computer label", async () => {
     const headers = document.querySelectorAll('[data-testid="queue-host-header"]');
     expect(headers).toHaveLength(0);
   });
+});
+
+test("a message already in the transcript leaves no toggle or computer label behind", async () => {
+  const badge: HostBadgeModel = {
+    serverId: "server",
+    label: "Study Mac",
+    color: "none",
+    icon: "desktop",
+    showLabel: true,
+  };
+  // The host keeps a delivered message as `dispatching` until its next snapshot. The rows already
+  // hide it; counting it here would keep this panel's chrome for a frame and shift the chat.
+  useSessionStore.setState((state) => ({
+    sessions: {
+      ...state.sessions,
+      server: {
+        observedDeliveredQueueIds: new Map([["agent", new Set(["sent"])]]),
+      } as unknown as (typeof state.sessions)[string],
+    },
+  }));
+  try {
+    await withQueue(
+      [{ id: "sent", text: "on its way", sender: { kind: "user" }, state: "dispatching" }],
+      badge,
+      async () => {
+        expect(document.querySelectorAll('[data-testid="pending-queue-toggle"]')).toHaveLength(0);
+        expect(document.querySelectorAll('[data-testid="queue-host-header"]')).toHaveLength(0);
+      },
+    );
+  } finally {
+    useSessionStore.setState((state) => {
+      const { server: _removed, ...rest } = state.sessions;
+      return { sessions: rest };
+    });
+  }
 });
