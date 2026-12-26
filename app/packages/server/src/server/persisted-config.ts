@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isDeepStrictEqual } from "node:util";
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
-import { cloudPreinstalledProviders } from "../features/providers/provider-setup/initial-defaults.js";
 import { readFile } from "node:fs/promises";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
@@ -771,17 +771,6 @@ const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   app: {
     baseUrl: "https://app.amblecode.com",
   },
-  // A fresh home starts with unmanaged CLIs off; the first availability checks enable only the
-  // installed, signed-in ones (features/providers/provider-setup/initial-defaults).
-  agents: {
-    initialProviderChecksPending: true,
-    providers: Object.fromEntries(
-      AGENT_PROVIDER_DEFINITIONS.filter((provider) => !provider.managed).map((provider) => [
-        provider.id,
-        { enabled: false },
-      ]),
-    ),
-  },
 }) as PersistedConfig;
 
 interface LoggerLike {
@@ -804,6 +793,32 @@ function isConfigRecord(value: unknown): value is Record<string, unknown> {
 
 function configRecord(value: unknown): Record<string, unknown> | undefined {
   return isConfigRecord(value) ? value : undefined;
+}
+
+// COMPAT(seededProviderDefaults): added in v0.2.5, remove after 2027-06-07.
+// Earlier versions created a home with every unmanaged provider saved as `{ enabled: false }` and
+// marked it `initialProviderChecksPending`. While such a home has none of them turned on, drop the
+// seeded entries so providers are on. A home where one was turned on keeps its saved settings.
+function releaseSeededProviderDefaults(parsed: unknown): unknown {
+  const agents = isConfigRecord(parsed) ? configRecord(parsed.agents) : undefined;
+  if (!isConfigRecord(parsed) || agents?.initialProviderChecksPending !== true) return parsed;
+  const { initialProviderChecksPending: _pending, providers, ...rest } = agents;
+  const saved = configRecord(providers);
+  if (!saved) return { ...parsed, agents: { ...rest, ...(providers ? { providers } : {}) } };
+  const unmanaged = new Set<string>(
+    AGENT_PROVIDER_DEFINITIONS.filter((provider) => !provider.managed).map(({ id }) => id),
+  );
+  const chosen = Object.entries(saved).some(
+    ([id, entry]) => unmanaged.has(id) && configRecord(entry)?.enabled !== false,
+  );
+  const kept = chosen
+    ? saved
+    : Object.fromEntries(
+        Object.entries(saved).filter(
+          ([id, entry]) => !(unmanaged.has(id) && isDeepStrictEqual(entry, { enabled: false })),
+        ),
+      );
+  return { ...parsed, agents: { ...rest, providers: kept } };
 }
 
 // COMPAT(speechProviderConfig): added in v0.12.0, remove after 2027-04-26.
@@ -888,18 +903,6 @@ function warnDiscardedSpeechKeys(
   }
 }
 
-/** A new home's configuration. An Amble Cloud computer starts with the agents its image ships with
- * switched on, signed in or not: signing in is the person's first step there. */
-function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
-  const config = structuredClone(DEFAULT_PERSISTED_CONFIG);
-  // Parsed with the schema, so each entry is a full provider override (including `enabled`).
-  const providers = config.agents?.providers as z.infer<typeof ProviderOverridesSchema> | undefined;
-  for (const id of cloudPreinstalledProviders(env)) {
-    if (providers?.[id]) providers[id] = { ...providers[id], enabled: true };
-  }
-  return config;
-}
-
 export function loadPersistedConfig(
   paseoHome: string,
   logger?: LoggerLike,
@@ -910,10 +913,12 @@ export function loadPersistedConfig(
 
   if (!existsSync(configPath)) {
     try {
-      const fresh = newHomeConfig();
       const defaults = initialization?.desktopManaged
-        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
-        : fresh;
+        ? {
+            ...DEFAULT_PERSISTED_CONFIG,
+            daemon: { ...DEFAULT_PERSISTED_CONFIG.daemon, listen: desktopDaemonListen(paseoHome) },
+          }
+        : DEFAULT_PERSISTED_CONFIG;
       writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
       log?.info(`Initialized config file at ${configPath}`);
     } catch (err) {
@@ -957,7 +962,7 @@ export async function loadPersistedConfigAsync(
       );
     }
     try {
-      raw = JSON.stringify(newHomeConfig(), null, 2) + "\n";
+      raw = JSON.stringify(DEFAULT_PERSISTED_CONFIG, null, 2) + "\n";
       await writePrivateFileAtomic(configPath, raw);
       log?.info(`Initialized config file at ${configPath}`);
     } catch (initializationError) {
@@ -1004,7 +1009,9 @@ export function parsePersistedConfigFile(
     });
   }
 
-  const result = PersistedConfigSchema.safeParse(normalizeSpeechProviderConfig(parsed, logger));
+  const result = PersistedConfigSchema.safeParse(
+    releaseSeededProviderDefaults(normalizeSpeechProviderConfig(parsed, logger)),
+  );
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
