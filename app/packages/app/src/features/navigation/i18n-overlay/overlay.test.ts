@@ -316,8 +316,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the prompt before a computer's plugin code runs in the app (new groups only).
   "settings.plugins.clientExecution",
   "settings.general.pluginExecutionBypass",
-  // Added with live dictation, the pills position setting and the dependency alert reasons.
-  "dependencyAlerts",
+  // Added with live dictation and the pills position setting.
   "message.dictation.liveStarted",
   "message.dictation.liveDone",
   "message.dictation.liveDone_one",

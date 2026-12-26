@@ -322,10 +322,7 @@ function RepositorySections({
         value === "gitTools"
           ? "panels.repository.gitToolsLabel"
           : `workspaceChrome.panels.repository.${value}`,
-        {
-          context: prContext,
-          ...(value === "dependencyAlerts" ? { defaultValue: "Dependency alerts" } : {}),
-        },
+        { context: prContext },
       ),
       testID: `repository-section-${value}`,
     }));
@@ -340,10 +337,7 @@ function RepositorySections({
         section === "gitTools"
           ? "panels.repository.gitToolsLabel"
           : `workspaceChrome.panels.repository.${section}`,
-        {
-          context: prContext,
-          ...(section === "dependencyAlerts" ? { defaultValue: "Dependency alerts" } : {}),
-        },
+        { context: prContext },
       ),
     }),
     [t, section, prContext],

@@ -11,7 +11,7 @@ selected baseline/candidate choices remain drafts. Old hosts have an explicit
 unavailable state. No automatic query, provider run or sample-based promotion.
 
 Published skill detail includes a retained Run ID draft. Copy the actual ID from
-Review result > Run evidence and explicitly record the exact displayed immutable
+Run evidence and explicitly record the exact displayed immutable
 publication; the host verifies its canonical run and Bot delivery binding.
 The entered ID is a selector, never authority.
 

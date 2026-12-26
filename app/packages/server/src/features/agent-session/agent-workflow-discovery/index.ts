@@ -50,7 +50,7 @@ export function registerAgentWorkflowDiscoveryTools(
         description:
           operation === "get_capabilities"
             ? "Read the tools actually admitted to this Amble session and current exact workflow targets on connected clients for your workspace. UI statuses describe mounted owners, not release readiness or permission to execute. Missing/unsupported/failed UI discovery is explicit. Does not enable tools or start work."
-            : "Open one exact target from get_capabilities through its existing Amble UI owner. Publish, Share app, Remote Desktop, native preview, Files, Review result and Undo retain their existing inspection, scope and confirmation owners. Opens presentation only: does not publish, create an invitation, capture, start a preview, save a download or restore files.",
+            : "Open one exact target from get_capabilities through its existing Amble UI owner. Publish, Share app, Remote Desktop, native preview, Files and Undo retain their existing inspection, scope and confirmation owners. Opens presentation only: does not publish, create an invitation, capture, start a preview, save a download or restore files.",
         inputSchema:
           operation === "get_capabilities" ? z.object({}).strict() : OpenWorkflowArgsSchema,
       },

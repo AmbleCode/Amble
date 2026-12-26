@@ -8,7 +8,7 @@ import { page } from "vitest/browser";
 import type { AgentCapabilityFlags } from "@getpaseo/protocol/agent-types";
 import { i18n } from "@/i18n/i18next";
 import { RewindMenu } from "./rewind-menu";
-import { WorkspaceReviewProvider } from "@/features/review/review-packet/entry";
+import { WorkspaceConversationProvider } from "@/features/agent-session/agent-app-actions/workspace";
 import { workflowNavigationRegistry } from "@/features/agent-session/agent-workflow-navigation";
 
 const fixture = vi.hoisted(() => ({ theme: "light", compact: false }));
@@ -143,7 +143,7 @@ function renderMenu(props: Partial<ComponentProps<typeof RewindMenu>> = {}) {
   });
   flushSync(() =>
     root.render(
-      <WorkspaceReviewProvider target={REVIEW_TARGET} active onOpen={noOperation}>
+      <WorkspaceConversationProvider target={REVIEW_TARGET} active>
         <ReducedMotionConfig mode={ReduceMotion.Always} />
         <textarea aria-label="Unfinished request" defaultValue={draftText} />
         <RewindMenu
@@ -153,7 +153,7 @@ function renderMenu(props: Partial<ComponentProps<typeof RewindMenu>> = {}) {
           onPreview={fixturePreview}
           {...props}
         />
-      </WorkspaceReviewProvider>,
+      </WorkspaceConversationProvider>,
     ),
   );
 }

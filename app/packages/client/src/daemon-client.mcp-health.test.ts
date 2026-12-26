@@ -15,9 +15,6 @@ test("old hosts never receive native MCP or other new workbench requests", async
     "UNSUPPORTED",
   );
   await expect(
-    f.client.getDependencyAlerts({ cwd: "/project", workspaceId: "workspace" }),
-  ).rejects.toThrow("UNAVAILABLE");
-  await expect(
     f.client.projectReview({
       cwd: "/project",
       workspaceId: "workspace",
@@ -52,12 +49,8 @@ test("native MCP request preserves selected server, conversation, action token a
     "CHANGED",
   );
 });
-test("dependency and review replies cannot cross the requested checkout", async () => {
-  const f = fixture({ dependencyAlerts: true, projectReview: true });
-  f.send.mockResolvedValueOnce({ workspaceId: "workspace", cwd: "/foreign", result: {} });
-  await expect(
-    f.client.getDependencyAlerts({ cwd: "/project", workspaceId: "workspace" }),
-  ).rejects.toThrow("SCOPE_CHANGED");
+test("review replies cannot cross the requested checkout", async () => {
+  const f = fixture({ projectReview: true });
   f.send.mockResolvedValueOnce({ workspaceId: "foreign", cwd: "/project", result: {} });
   await expect(
     f.client.projectReview({

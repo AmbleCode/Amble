@@ -4,7 +4,6 @@ import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const zhCN: TranslationResources = {
@@ -4132,7 +4131,6 @@ export const zhCN: TranslationResources = {
   },
   mcpServer: mcpServer["zh-CN"],
 
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   heldQueue: heldQueueResources["zh-CN"],
 

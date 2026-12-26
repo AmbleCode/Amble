@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
@@ -4298,7 +4297,6 @@ export const en = {
   },
   mcpServer: mcpServer.en,
 
-  dependencyAlerts: dependencyAlertsResources.en,
   publicLinks: publicLinkResources.en,
   heldQueue: heldQueueResources.en,
 

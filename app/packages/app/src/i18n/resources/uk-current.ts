@@ -437,7 +437,6 @@ export const ukCurrent = {
     },
     header: {
       actions: {
-        dependencyAlerts: "Сповіщення про залежності",
         previews: "Попередній перегляд",
       },
     },

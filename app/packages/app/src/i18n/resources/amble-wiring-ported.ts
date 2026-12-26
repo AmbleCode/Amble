@@ -28,7 +28,6 @@ export const enWiringPorted = {
     header: {
       actions: {
         shareApp: "Share app",
-        dependencyAlerts: "Dependency alerts",
         previews: "Previews",
       },
     },
@@ -328,7 +327,6 @@ export const arWiringPorted = {
     header: {
       actions: {
         shareApp: "مشاركة التطبيق",
-        dependencyAlerts: "تنبيهات التبعيات",
         previews: "المعاينات",
       },
     },
@@ -628,7 +626,6 @@ export const esWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartir app",
-        dependencyAlerts: "Alertas de dependencias",
         previews: "Vistas previas",
       },
     },
@@ -930,7 +927,6 @@ export const frWiringPorted = {
     header: {
       actions: {
         shareApp: "Partager l’application",
-        dependencyAlerts: "Alertes de dépendances",
         previews: "Aperçus",
       },
     },
@@ -1233,7 +1229,6 @@ export const jaWiringPorted = {
     header: {
       actions: {
         shareApp: "アプリを共有",
-        dependencyAlerts: "依存関係アラート",
         previews: "プレビュー",
       },
     },
@@ -1534,7 +1529,7 @@ export const koWiringPorted = {
   },
   workspace: {
     header: {
-      actions: { shareApp: "앱 공유", dependencyAlerts: "종속성 알림", previews: "미리보기" },
+      actions: { shareApp: "앱 공유", previews: "미리보기" },
     },
   },
   settings: {
@@ -1832,7 +1827,6 @@ export const ptBRWiringPorted = {
     header: {
       actions: {
         shareApp: "Compartilhar app",
-        dependencyAlerts: "Alertas de dependências",
         previews: "Prévias",
       },
     },
@@ -2134,7 +2128,6 @@ export const ruWiringPorted = {
     header: {
       actions: {
         shareApp: "Поделиться приложением",
-        dependencyAlerts: "Оповещения о зависимостях",
         previews: "Предпросмотр",
       },
     },
@@ -2436,7 +2429,7 @@ export const zhCNWiringPorted = {
     },
   },
   workspace: {
-    header: { actions: { shareApp: "分享应用", dependencyAlerts: "依赖项警报", previews: "预览" } },
+    header: { actions: { shareApp: "分享应用", previews: "预览" } },
   },
   settings: {
     hostGroups: { devices: "计算机", apps: "工作", extensions: "扩展" },

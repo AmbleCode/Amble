@@ -353,7 +353,6 @@ function RepositoryViewsMenu({
   const history = useCallback(() => onSelect("history"), [onSelect]);
   const worktrees = useCallback(() => onSelect("worktrees"), [onSelect]);
   const pullRequest = useCallback(() => onSelect("pullRequest"), [onSelect]);
-  const dependencyAlerts = useCallback(() => onSelect("dependencyAlerts"), [onSelect]);
   const gitTools = useCallback(() => onSelect("gitTools"), [onSelect]);
   const triggerStyle = useCallback(
     (state: TriggerState) => [
@@ -410,11 +409,6 @@ function RepositoryViewsMenu({
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={pullRequest} testID="repository-section-pullRequest">
           {t("workspaceChrome.panels.repository.pullRequest", { context: prContext })}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={dependencyAlerts} testID="repository-section-dependencyAlerts">
-          {t("workspaceChrome.panels.repository.dependencyAlerts", {
-            defaultValue: "Dependency alerts",
-          })}
         </DropdownMenuItem>
         {showGitTools ? (
           <DropdownMenuItem onSelect={gitTools} testID="repository-section-gitTools">

@@ -1,8 +1,8 @@
 # Connected run and provider evidence
 
 Public entry: `index.ts`. `AgentEngineeringRuntime` composes existing Run evidence,
-Provider capabilities and Progress observations inside the parent's Review result/
-Inspect context destination. Props name the selected computer connection, project,
+Provider capabilities and Progress observations inside the parent's Inspect
+context destination. Props name the selected computer connection, project,
 workspace, exact conversation and working directory. The actual computer ID comes
 from the current handshake; no connection alias or made-up ID replaces it.
 

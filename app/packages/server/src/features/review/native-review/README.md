@@ -1,6 +1,6 @@
 # Native review
 
-Review result uses the existing native-review admission, manager foreground stream,
+No app screen opens this since Review result was removed in 0.2.9. It uses the existing native-review admission, manager foreground stream,
 conversation history and Stop owners. Codex dispatches `review/start`; Claude uses
 the supported `/code-review` command on its already-live idle query. Inspect does
 not create a provider runtime. Claude support requires native version 2.1.218 or

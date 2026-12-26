@@ -4363,7 +4363,6 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(connectedBuild): the host can sync a connected build into a workspace.
         ...(this.connectedBuild && session.allowsConnectedBuild() ? { connectedBuild: true } : {}),
         projectReview: true,
-        dependencyAlerts: true,
         agentEngineering: true,
         skillEffectiveness: true,
         crossHostToolAccess: true,

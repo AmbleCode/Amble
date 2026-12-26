@@ -10,7 +10,6 @@ import { PullRequestContent } from "@/panels/pull-request/content";
 import { usePullRequestData } from "@/panels/pull-request/data";
 import type { WorkspaceDescriptor } from "@/stores/session-store";
 import { GitHubFeedback } from "@/features/diagnostics/pr-repair";
-import { RepositoryDependencyAlerts } from "@/features/diagnostics/dependency-alerts";
 import {
   GitToolsWorkbench,
   type GitToolsModel,
@@ -249,15 +248,6 @@ export function RepositorySectionContent({
     [serverId, workspace, nativeState.snapshot, history, pullRequest],
   );
   switch (section) {
-    case "dependencyAlerts":
-      return (
-        <RepositoryDependencyAlerts
-          key={JSON.stringify([serverId, workspaceId, workspace.workspaceDirectory])}
-          serverId={serverId}
-          workspaceId={workspaceId}
-          cwd={workspace.workspaceDirectory}
-        />
-      );
     case "history":
       return (
         <RepositoryHistory
