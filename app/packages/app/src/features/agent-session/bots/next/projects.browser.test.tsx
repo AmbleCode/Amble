@@ -190,16 +190,13 @@ const data = () => store.data as DotsData;
 const notifyStore = () => store.listeners.forEach((listener) => listener());
 
 describe("Projects in the new layout", () => {
-  it("lists the project, and its settings hold the Tasks overview with a card for each assigned Bot", async () => {
+  it("lists the project, and its settings leave out Tasks while no Bot has a conversation", async () => {
     await mount();
     await expect.element(page.getByTestId("bots-next-projects")).toBeVisible();
     await expect.element(page.getByTestId("bot-project-launch")).toBeVisible();
     await page.getByRole("button", { name: "Project settings: Launch" }).click();
-    await expect.element(page.getByText("Tasks", { exact: true })).toBeInTheDocument();
-    await expect.element(page.getByTestId("bot-project-tasks-writer")).toBeInTheDocument();
-    await expect
-      .element(page.getByText("No saved agent conversation for this bot"))
-      .toBeInTheDocument();
+    await expect.element(page.getByText("Org chart", { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-project-tasks-writer")).not.toBeInTheDocument();
   });
 
   it("opens a project's Space in the Spaces place, and its shared room in this layout", async () => {

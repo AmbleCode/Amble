@@ -1,6 +1,8 @@
 // Cases adapted from Hermes Conduit notifier tests/test_feeds.py (MIT),
 // github.com/kaishi00/hermes-conduit-notifier at e3a0af4, Copyright (c) 2026 Hermes Conduit.
 // Rewritten against Amble's own host reports store.
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { FileBotsReportsStore } from "./service.js";
 import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
@@ -76,4 +78,31 @@ describe("Reports inbox store", () => {
       code: "BOT_REPORTS_NOT_FOUND",
     });
   });
+
+  test("reports are still there for a new store over the same folder", async () => {
+    const store = make();
+    await store.post({ feed: "News", title: "First", body: "a" });
+    const reopened = new FileBotsReportsStore(dirs.at(-1)!);
+    expect(await reopened.feeds()).toMatchObject([{ name: "News", unread: 1, total: 1 }]);
+  });
+
+  test("a feed name that only differs by control characters is the same feed", async () => {
+    const store = make();
+    await store.post({ feed: "Backups", title: "First", body: "" });
+    await store.post({ feed: "Backups\u200b", title: "Second", body: "" });
+    expect(await store.feeds()).toMatchObject([{ name: "Backups", total: 2 }]);
+  });
+
+  test.each(["{", JSON.stringify({ version: 2, feeds: [] })])(
+    "a file that cannot be read (%s) is an error and is not replaced",
+    async (content) => {
+      const store = make();
+      const file = path.join(dirs.at(-1)!, "reports.json");
+      await writeFile(file, content);
+      await expect(store.post({ feed: "News", title: "First", body: "" })).rejects.toMatchObject({
+        code: "BOT_REPORTS_UNAVAILABLE",
+      });
+      expect(await readFile(file, "utf8")).toBe(content);
+    },
+  );
 });

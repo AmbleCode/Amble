@@ -84,10 +84,10 @@ export class FileBotsReportsStore {
       )
         return raw as StoredState;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException)?.code !== "ENOENT")
-        throw new BotsReportsError("BOT_REPORTS_UNAVAILABLE");
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { version: 1, feeds: [] };
     }
-    return { version: 1, feeds: [] };
+    // Damaged, or written by another version: the next save must not replace it.
+    throw new BotsReportsError("BOT_REPORTS_UNAVAILABLE");
   }
 
   private async save(state: StoredState): Promise<void> {
@@ -237,8 +237,9 @@ export class FileBotsReportsStore {
       const state = await this.load();
       const title = clean(input.title, 200);
       if (!title) throw new BotsReportsError("BOT_REPORTS_INVALID");
+      const wanted = clean(input.feed, 60).toLowerCase();
       let feed = state.feeds.find(
-        (row) => row.id === input.feed || row.name.toLowerCase() === input.feed.toLowerCase(),
+        (row) => row.id === input.feed || row.name.toLowerCase() === wanted,
       );
       if (!feed) {
         if (state.feeds.length >= MAX_FEEDS) throw new BotsReportsError("BOT_REPORTS_INVALID");
