@@ -152,12 +152,23 @@ describe("desktop window owner", () => {
     expect(h.launches).toEqual([{ initialRoute: null, restoreWindowState: true }]);
   });
 
-  it("reuses the current window for repeated ordinary app launches", async () => {
+  it("opens a new window for each launch, leaving the open one alone", async () => {
     const h = harness();
     await h.owner.openPrimary();
     h.minimize(1);
-    await h.owner.openFromLaunch();
-    await h.owner.openFromLaunch({ pendingProjectPath: null });
+    await h.owner.openAdditional({ pendingProjectPath: null });
+    expect(h.launches).toHaveLength(2);
+    expect(h.launches[1].restoreWindowState).toBe(false);
+    expect(h.restored).toEqual([]);
+    expect(h.focusedWindows).toEqual([]);
+  });
+
+  it("brings a minimized window back on repeated account returns", async () => {
+    const h = harness();
+    await h.owner.openPrimary();
+    h.minimize(1);
+    await h.owner.focusPrimary();
+    await h.owner.focusPrimary();
     expect(h.launches).toHaveLength(1);
     expect(h.restored).toEqual([1, 1]);
     expect(h.shown).toEqual([1, 1]);
@@ -168,7 +179,7 @@ describe("desktop window owner", () => {
   it("keeps an explicit project launch in its own new window", async () => {
     const h = harness();
     await h.owner.openPrimary({ pendingProjectPath: "/original" });
-    await h.owner.openFromLaunch({ pendingProjectPath: "/requested" });
+    await h.owner.openAdditional({ pendingProjectPath: "/requested" });
     expect(h.launches).toHaveLength(2);
     expect(h.owner.takePendingProject(1)).toBe("/original");
     expect(h.owner.takePendingProject(2)).toBe("/requested");
@@ -180,30 +191,30 @@ describe("desktop window owner", () => {
     await h.owner.openPrimary();
     await h.owner.openAdditional();
     h.setFocused(h.windows[1]);
-    await h.owner.openFromLaunch();
+    await h.owner.focusPrimary();
     expect(h.launches).toHaveLength(2);
     expect(h.focusedWindows).toEqual([2]);
   });
 
-  it("opens only one primary window for simultaneous relaunches with none open", async () => {
+  it("opens only one primary window for simultaneous returns with none open", async () => {
     const h = harness();
     let release!: () => void;
     const pending = new Promise<void>((resolve) => {
       release = resolve;
     });
     const openPrimary = vi.spyOn(h.owner, "openPrimary").mockImplementation(() => pending);
-    const first = h.owner.openFromLaunch();
-    const second = h.owner.openFromLaunch();
+    const first = h.owner.focusPrimary();
+    const second = h.owner.focusPrimary();
     expect(openPrimary).toHaveBeenCalledTimes(1);
     release();
     await Promise.all([first, second]);
   });
 
-  it("allows a relaunch to retry after primary window creation fails", async () => {
+  it("allows a return to retry after primary window creation fails", async () => {
     const h = harness();
     vi.spyOn(h.owner, "openPrimary").mockRejectedValueOnce(new Error("window failed"));
-    await expect(h.owner.openFromLaunch()).rejects.toThrow("window failed");
-    await h.owner.openFromLaunch();
+    await expect(h.owner.focusPrimary()).rejects.toThrow("window failed");
+    await h.owner.focusPrimary();
     expect(h.launches).toEqual([{ initialRoute: null, restoreWindowState: true }]);
   });
 

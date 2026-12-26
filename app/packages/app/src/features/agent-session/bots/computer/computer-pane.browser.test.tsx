@@ -613,3 +613,30 @@ test("a host without the cloud desktop shows no desktop section and requests not
   expect(document.querySelector('[data-testid="bot-cloud-desktop"]')).toBeNull();
   expect(port.ensure).not.toHaveBeenCalled();
 });
+
+test("from another computer, allowing access grants the Bot's tab and control streams it", async () => {
+  const { ports, finishTake } = fakePorts();
+  ports.screenshot.mockRejectedValueOnce(new Error("BOT_LIVE_REVOKED"));
+  watching.view = { browserId: "bot-tab", frame, paused: null };
+  const onAllowBrowser = vi
+    .fn<(browserId?: string) => Promise<void>>()
+    .mockRejectedValueOnce(new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE"))
+    .mockResolvedValue(undefined);
+  await mount({ ports, onAllowBrowser, hostName: "Main PC" });
+  await expect.element(page.getByText("Browser access is off", { exact: true })).toBeVisible();
+  await shot("takeover-1-access-off", 420);
+
+  const allow = page.getByRole("button", { name: "Allow browser access", exact: true });
+  await allow.click();
+  await expect.element(page.getByText(/browser tab is closed/)).toBeVisible();
+  await shot("takeover-2-tab-closed", 420);
+
+  await allow.click();
+  expect(onAllowBrowser).toHaveBeenLastCalledWith("bot-tab");
+  await page.getByRole("button", { name: "Take control", exact: true }).click();
+  await act(async () => finishTake());
+  await expect.element(page.getByText("You have control.", { exact: true })).toBeVisible();
+  await expect.poll(() => ports.nextFrame.mock.calls.length).toBeGreaterThan(0);
+  expect(document.querySelector('[data-testid="real-browser-tab"]')).toBeNull();
+  await shot("takeover-3-you-have-control", 420);
+});

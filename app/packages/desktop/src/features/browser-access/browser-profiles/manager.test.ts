@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BrowserProfilesManager } from "./manager.js";
 import { writeCookie } from "./cookies.js";
 import { cookie, fixture } from "./testing.js";
@@ -103,6 +103,34 @@ describe("named browser identities", () => {
     env.guests.clear();
     await manager.delete(profile.id);
     expect(manager.isAllowedPartition(profile.partition)).toBe(false);
+  });
+  it("clears a named profile's site data, keeps the profile and leaves others alone", async () => {
+    const env = fixture();
+    const manager = await BrowserProfilesManager.open(env.deps);
+    const profile = await manager.create("Customer");
+    const session = env.deps.fromPartition(profile.partition);
+    const cleared = [
+      vi.spyOn(session, "clearStorageData"),
+      vi.spyOn(session, "clearCache"),
+      vi.spyOn(session, "clearAuthCache"),
+    ];
+    const other = vi.spyOn(
+      env.deps.fromPartition(manager.getProfile("default").partition),
+      "clearStorageData",
+    );
+    env.guests.set(profile.partition, 1);
+    await expect(manager.clearData(profile.id)).rejects.toMatchObject({
+      code: "BROWSER_PROFILE_IN_USE",
+    });
+    for (const spy of cleared) expect(spy).not.toHaveBeenCalled();
+    env.guests.clear();
+    await manager.clearData(profile.id);
+    for (const spy of cleared) expect(spy).toHaveBeenCalledTimes(1);
+    expect(other).not.toHaveBeenCalled();
+    expect(manager.getProfile(profile.id).name).toBe("Customer");
+    await expect(manager.clearData("default")).rejects.toMatchObject({
+      code: "BROWSER_PROFILE_DEFAULT",
+    });
   });
   it("binds reviews to a caller, target and expiry, and never reveals cookie values", async () => {
     const env = fixture();

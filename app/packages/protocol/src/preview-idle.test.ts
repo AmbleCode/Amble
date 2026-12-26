@@ -8,10 +8,14 @@ import {
 
 test("matches the requested duration menu and preserves route defaults", () => {
   expect(PREVIEW_IDLE_MINUTES).toEqual([5, 10, 15, 20, 25, 30, 45, 60, 120, 180, 240, 300, 0]);
-  expect(DEFAULT_PREVIEW_IDLE_SETTINGS).toEqual({ localMinutes: 120, relayMinutes: 30 });
-  expect(previewIdleTimeoutMs("local")).toBe(7_200_000);
+  expect(DEFAULT_PREVIEW_IDLE_SETTINGS).toEqual({ localMinutes: 0, relayMinutes: 30 });
+  expect(previewIdleTimeoutMs("local")).toBeNull();
   expect(previewIdleTimeoutMs("relay")).toBe(1_800_000);
-  expect(previewIdleTimeoutMs(null)).toBe(7_200_000);
+  expect(previewIdleTimeoutMs(null)).toBeNull();
+  // The default is a value the released settings shape already accepts.
+  expect(PreviewIdleSettingsSchema.parse(DEFAULT_PREVIEW_IDLE_SETTINGS)).toEqual(
+    DEFAULT_PREVIEW_IDLE_SETTINGS,
+  );
 });
 
 test.each(PREVIEW_IDLE_MINUTES)("accepts %i minutes for either route", (minutes) => {

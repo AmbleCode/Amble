@@ -11,6 +11,10 @@ const fixture = vi.hoisted(() => ({
   compact: false,
   connections: [] as ServiceConnectionSummary[],
   agentRows: [] as ConnectorRow[],
+  agentTools: {} as Record<
+    string,
+    { name: string; title?: string; description?: string; source: string }[]
+  >,
   loading: false,
   isError: false,
   connected: true,
@@ -313,9 +317,23 @@ vi.mock("@/features/chat-agents/channel-agent", () => ({
     <div data-testid="channel-agent">{serverId}</div>
   ),
 }));
+// The tooltip needs a floating host; the button and its accessible name are what is under test.
+vi.mock("@/components/ui/tooltip", () => ({
+  Tooltip: ({ children }: { children?: React.ReactNode }) => children ?? null,
+  TooltipTrigger: ({ children }: { children?: React.ReactNode }) => children ?? null,
+  TooltipContent: () => null,
+}));
+vi.mock("@/features/connections/connectors/use-connector-tools", () => ({
+  useConnectorTools: () => ({
+    state: { kind: "ready", tools: [{ name: "search_code" }], partial: false },
+    retry: () => undefined,
+  }),
+}));
+vi.mock("@/components/ui/search-field", () => ({ SearchField: () => null }));
 vi.mock("./use-service-connections", () => ({
   useServiceConnections: () => ({
     connections: fixture.connections,
+    agentTools: fixture.agentTools,
     isLoading: fixture.loading,
     isError: fixture.isError,
     isConnected: fixture.connected,
@@ -346,6 +364,7 @@ vi.mock("@/desktop/hooks/use-integration-connections", () => ({
 }));
 
 const { ServiceConnectionsPage } = await import("./page");
+const { openExternalUrl } = await import("@/utils/open-external-url");
 
 function renderPage(
   serverId = "host",
@@ -425,7 +444,8 @@ function cardIds(container: HTMLElement): string[] {
     .filter((id) => !id.endsWith("-token-input"))
     .filter((id) => !id.endsWith("-advanced"))
     .filter((id) => !id.endsWith("-advanced-toggle"))
-    .filter((id) => !id.endsWith("-remote-sign-in"));
+    .filter((id) => !id.endsWith("-remote-sign-in"))
+    .filter((id) => !id.endsWith("-guide") && !id.endsWith("-tools"));
 }
 
 beforeEach(() => {
@@ -433,6 +453,7 @@ beforeEach(() => {
   fixture.compact = false;
   fixture.connections = catalog;
   fixture.agentRows = [];
+  fixture.agentTools = {};
   fixture.loading = false;
   fixture.isError = false;
   fixture.connected = true;
@@ -476,7 +497,7 @@ describe("ServiceConnectionsPage", () => {
       files.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'),
     )
       .map((element) => element.getAttribute("data-testid"))
-      .filter((id) => !id?.endsWith("-open"));
+      .filter((id) => !id?.endsWith("-open") && !id?.endsWith("-guide"));
     expect(order).toEqual(["service-connection-google-drive", "service-connection-notion"]);
     expect(view.getByTestId("brand-gmail")).toBeTruthy();
   });
@@ -869,8 +890,10 @@ describe("one app list", () => {
     fireEvent.click(view.getByText("connectors.openAccount"));
     expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
     expect(view.queryByTestId("connector-sheet-github")).toBeNull();
-    fireEvent.click(view.getByText("connectors.openAgentTools"));
+    fireEvent.click(view.getByTestId("service-connection-card-github-tools"));
+    fireEvent.click(view.getByTestId("connection-tools-app"));
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
+    expect(view.queryByTestId("connection-tools-sheet-github")).toBeNull();
   });
 
   test("opens a one-click account sign-in first, with agent tools behind a button", () => {
@@ -893,8 +916,55 @@ describe("one app list", () => {
     expect(within(sheet).getByTestId("service-connection-gmail-action")).toBeTruthy();
     expect(within(sheet).queryByTestId("service-connection-gmail-client-form")).toBeNull();
     expect(view.queryByTestId("connector-sheet-gmail")).toBeNull();
-    fireEvent.click(within(sheet).getByText("connectors.openAgentTools"));
+    fireEvent.click(within(sheet).getByTestId("service-connection-card-gmail-tools"));
+    fireEvent.click(view.getByTestId("connection-tools-app"));
     expect(view.getByTestId("connector-sheet-gmail")).toBeTruthy();
+  });
+
+  test("opens a card's setup guide and tool list without opening the card", () => {
+    fixture.agentTools = {
+      "google-drive": [
+        { name: "list_files", source: "account" },
+        { name: "read_link", title: "Read a link", description: "Reads it.", source: "link" },
+      ],
+    };
+    const view = renderPage("host");
+    const guide = view.getByTestId("service-connection-google-drive-guide");
+    expect(guide.getAttribute("aria-label")).toBe(
+      "settings.integrations.connection.openSetupGuide",
+    );
+    fireEvent.click(guide);
+    expect(openExternalUrl).toHaveBeenCalledWith(
+      "https://console.cloud.google.com/apis/credentials",
+    );
+    fireEvent.click(view.getByTestId("service-connection-google-drive-tools"));
+    const dialog = view.getByTestId("connection-tools-sheet-google-drive");
+    expect(within(dialog).getByText("List files")).toBeTruthy();
+    expect(within(dialog).getByText("list_files")).toBeTruthy();
+    expect(within(dialog).getByText("Reads it.")).toBeTruthy();
+    expect(within(dialog).getByText("connectors.accountToolsNote")).toBeTruthy();
+    // It is connected, so nothing says to connect it first; there is no app server to set up.
+    expect(within(dialog).queryByText("connectors.toolsAfterConnect")).toBeNull();
+    expect(within(dialog).queryByTestId("connection-tools-app")).toBeNull();
+    expect(view.queryByTestId("service-connection-sheet-google-drive")).toBeNull();
+  });
+
+  test("keeps the guide and tool buttons at the top of the sheet, and drops the text rows", () => {
+    fixture.agentTools = { slack: [{ name: "read_link", source: "link" }] };
+    const view = renderPage("host");
+    fireEvent.click(view.getByTestId("service-connection-slack"));
+    const sheet = view.getByTestId("service-connection-sheet-slack");
+    expect(within(sheet).getByTestId("service-connection-card-slack-guide")).toBeTruthy();
+    fireEvent.click(within(sheet).getByTestId("service-connection-card-slack-tools"));
+    expect(view.getByTestId("connection-tools-sheet-slack")).toBeTruthy();
+    expect(view.queryByText("settings.integrations.connection.setupGuide")).toBeNull();
+    expect(view.queryByText("connectors.openAgentTools")).toBeNull();
+  });
+
+  test("shows no tool button where there is nothing to list", () => {
+    const view = renderPage("host");
+    expect(view.getByTestId("service-connection-notion-guide")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-notion-tools")).toBeNull();
   });
 
   test("opens the account connection first when only it is in use", () => {

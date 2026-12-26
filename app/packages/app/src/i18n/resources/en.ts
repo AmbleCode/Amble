@@ -3189,8 +3189,8 @@ export const en = {
         required: "Marked {{name}} as required",
         unrequired: "{{name}} is no longer required",
         kept: "Kept {{name}}",
-        globalEnabled: "Plugins enabled",
-        globalDisabled: "Plugins disabled",
+        globalEnabled: "Third-party plugins enabled",
+        globalDisabled: "Third-party plugins disabled",
       },
       removeConfirmTitle: "Uninstall {{name}}?",
       removeConfirmMessage: "Its download and settings on this host are deleted.",
@@ -3285,6 +3285,10 @@ export const en = {
         deleteMessage: "This frees {{size}}. You can download it again later.",
         languages: "{{label}} languages",
         moreLanguages: "{{languages}} and {{count}} more",
+        replace: "Download a verified copy",
+        replaceTitle: "Replace {{label}}?",
+        replaceMessage:
+          "Amble downloads a new copy ({{size}}) and checks it. The files installed now are kept in a separate folder, not deleted.",
       },
     },
     general: {

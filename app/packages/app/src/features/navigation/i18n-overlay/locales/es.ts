@@ -524,7 +524,6 @@ export const esDelta = {
     groupInfo: "Acerca de {{title}}",
     voice: {
       speed: "Velocidad",
-      setBy: "Definido por una variable de entorno en este equipo",
       localVoice: {
         option: "{{name}} · {{language}}, {{gender}}",
         languages: {

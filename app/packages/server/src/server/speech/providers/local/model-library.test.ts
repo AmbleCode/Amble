@@ -50,6 +50,22 @@ describe("LocalSpeechModelLibrary", () => {
     expect(entry?.state.status).toBe("failed");
   });
 
+  it("offers to replace files that fail verification, and only replaces when asked", async () => {
+    const modelId = "parakeet-tdt-0.6b-v2-int8";
+    const modelDir = getLocalSpeechModelDir(dir, modelId);
+    await mkdir(modelDir, { recursive: true });
+    await writeFile(path.join(modelDir, "tokens.txt"), "x");
+    const entry = (await library.list()).find((e) => e.spec.id === modelId);
+    expect(entry?.state).toMatchObject({ status: "failed", replaceable: true });
+
+    vi.mocked(ensureSherpaOnnxModel).mockReset();
+    vi.mocked(ensureSherpaOnnxModel).mockRejectedValueOnce(new Error("offline"));
+    await expect(library.download(modelId, { replaceRetained: true })).rejects.toThrow("offline");
+    expect(vi.mocked(ensureSherpaOnnxModel).mock.calls[0]?.[0].replaceRetained).toBe(true);
+    const after = (await library.list()).find((e) => e.spec.id === modelId);
+    expect(after?.state).toEqual({ status: "failed", error: "offline", replaceable: true });
+  });
+
   it("deletes only the named model directory and tolerates an absent one", async () => {
     const modelDir = getLocalSpeechModelDir(dir, "parakeet-tdt-0.6b-v3-int8");
     await mkdir(modelDir, { recursive: true });

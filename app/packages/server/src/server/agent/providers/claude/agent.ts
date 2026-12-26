@@ -149,6 +149,7 @@ import {
   findSteeredMessageParent,
   realClaudeRewindSdk,
   revertClaudeConversation,
+  revertClaudeFiles,
   type ClaudeRewindSdk,
 } from "./rewind.js";
 import { normalizeProviderReplayTimestamp } from "../../provider-history-timestamps.js";
@@ -4284,6 +4285,23 @@ class ClaudeAgentSession implements AgentSession {
     throw new Error(
       "REWIND_REVIEW_REQUIRED: Use message Undo to review protected file restoration.",
     );
+  }
+
+  async listProviderRewindFiles(input: { messageId: string }): Promise<string[]> {
+    const query = await this.ensureQuery();
+    const messageId = await this.resolveClaudeMessageId(input.messageId);
+    const preview = await query.rewindFiles(messageId, { dryRun: true });
+    if (!preview.canRewind || !preview.filesChanged)
+      throw new Error("REWIND_CHECKPOINT_UNAVAILABLE");
+    return preview.filesChanged;
+  }
+
+  async revertFilesWithProvider(input: { messageId: string }): Promise<void> {
+    await revertClaudeFiles({
+      query: await this.ensureQuery(),
+      messageId: input.messageId,
+      resolveMessageId: (messageId) => this.resolveClaudeMessageId(messageId),
+    });
   }
 
   private nativeRewindSdk(): ClaudeRewindSdk {

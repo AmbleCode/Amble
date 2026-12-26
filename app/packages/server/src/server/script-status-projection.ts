@@ -7,7 +7,6 @@ import type {
 } from "@getpaseo/protocol/messages";
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import type { ProjectConfigStore } from "../utils/paseo-config-file.js";
-import { withDiscoveredScripts } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
 import { nonAppServiceNames } from "../utils/preview-app-rule.js";
 import type { ScriptHealthEntry, ScriptHealthState } from "./script-health-monitor.js";
@@ -54,10 +53,7 @@ export async function readPaseoConfigForProjection(
   options: ReadPaseoConfigForProjectionOptions,
 ): Promise<PaseoConfig | null> {
   const { workspaceDirectory, logger, projectConfigStore } = options;
-  const result = withDiscoveredScripts(
-    workspaceDirectory,
-    await projectConfigStore.readForProjection(workspaceDirectory),
-  );
+  const result = await projectConfigStore.readForProjection(workspaceDirectory);
   if (result.ok) {
     return result.config;
   }

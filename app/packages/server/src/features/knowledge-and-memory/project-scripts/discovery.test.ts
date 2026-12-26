@@ -6,7 +6,6 @@ import {
   getScriptConfigs,
   getWorktreeSetupCommands,
   readPaseoConfig,
-  readWorkspaceScriptConfig,
 } from "../../../utils/worktree.js";
 import { MAX_SCRIPT_METADATA_BYTES } from "./metadata.js";
 import { readBoundedExplorerFileSync } from "../../../server/file-explorer/service.js";
@@ -33,7 +32,7 @@ afterEach(() => {
 });
 
 describe("project script discovery", () => {
-  it("limits live defaults while preserving every explicit saved choice and raw config", async () => {
+  it("lists every discovery without making any of them runnable or touching the saved file", async () => {
     const saved = JSON.stringify({
       scripts: { dev: {}, special: { command: "custom" }, deploy: { command: "saved-deploy" } },
     });
@@ -48,16 +47,10 @@ describe("project script discovery", () => {
       }),
       "paseo.json": saved,
     });
-    const config = await readWorkspaceScriptConfig(root);
-    expect(config.ok && config.config?.scripts).toEqual({
-      dev: {},
-      build: { command: "npm run build" },
-      test: { command: "npm run test" },
-      lint: { command: "npm run lint" },
-      typecheck: { command: "npm run typecheck" },
-      special: { command: "custom" },
-      deploy: { command: "saved-deploy" },
-    });
+    const config = await readPaseoConfig(root);
+    const scripts = config.ok ? getScriptConfigs(config.config) : new Map();
+    // An entry without a command names nothing to run.
+    expect([...scripts.keys()].sort()).toEqual(["deploy", "special"]);
     expect(Object.keys(discoverProjectScripts(root))).toHaveLength(7);
     expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
   });
@@ -137,10 +130,10 @@ describe("project script discovery", () => {
         scripts: { dev: "vite", test: "test-tool", build: "build-tool" },
       }),
     });
-    const result = await readWorkspaceScriptConfig(root);
+    const result = await readPaseoConfig(root);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect([...getScriptConfigs(result.config).keys()].sort()).toEqual(["build", "dev", "web"]);
+    expect([...getScriptConfigs(result.config).keys()].sort()).toEqual(["dev", "web"]);
     expect(result.config?.scripts?.dev?.command).toBe("my-dev");
     expect(await getWorktreeSetupCommands(setupOptions(root))).toEqual(["explicit-only"]);
     expect(readFileSync(path.join(root, "paseo.json"), "utf8")).toBe(saved);
@@ -151,7 +144,7 @@ describe("project script discovery", () => {
       "paseo.json": "{",
       "package.json": pkg({ scripts: { start: "custom" } }),
     });
-    expect((await readWorkspaceScriptConfig(root)).ok).toBe(false);
+    expect((await readPaseoConfig(root)).ok).toBe(false);
   });
 
   it("reflects additions/removals at the next read and keeps edits separate from defaults", async () => {

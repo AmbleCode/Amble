@@ -71,9 +71,23 @@ export function createElectronTabChannel(
     return { ...grant, browserId: target?.browserId ?? grant.browserId };
   }
 
+  /**
+   * With more than one desktop app connected, the broker learns which one holds a tab from a tab
+   * list, and forgets it when this computer restarts. A tab it cannot place is listed once, then
+   * the same command is sent again.
+   */
+  async function onTab(input: Parameters<Broker["execute"]>[0]) {
+    const result = await deps.broker.execute(input);
+    if (result.ok || result.error.code !== "browser_tab_not_found") return result;
+    await deps.broker.execute({ ...input, command: { command: "list_tabs", args: {} } });
+    // Listing takes a moment; access may have been revoked meanwhile.
+    await activeGrant(input.agentId!);
+    return deps.broker.execute(input);
+  }
+
   async function liveFrame(botId: string, signal?: AbortSignal): Promise<TabFrame> {
     const grant = await activeGrant(botId, signal);
-    const result = await deps.broker.execute({
+    const result = await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: { command: "live_frame", args: { browserId: grant.browserId } },
@@ -107,7 +121,7 @@ export function createElectronTabChannel(
 
   async function legacyScreenshot(botId: string, signal?: AbortSignal): Promise<LiveFrame> {
     const grant = await activeGrant(botId, signal);
-    const result = await deps.broker.execute({
+    const result = await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: {
@@ -273,7 +287,7 @@ export function createElectronTabChannel(
     else if (event.type === "key")
       mapped = { type: "key" as const, action: event.action, key: event.key };
     else mapped = { type: "text" as const, text: event.text };
-    await deps.broker.execute({
+    await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: { command: "live_input", args: { browserId: grant.browserId, event: mapped } },

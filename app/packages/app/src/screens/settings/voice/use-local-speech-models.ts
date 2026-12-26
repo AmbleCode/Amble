@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
@@ -14,7 +15,7 @@ export interface LocalSpeechModels {
   isLoading: boolean;
   error: Error | null;
   refresh: () => void;
-  download: (modelId: string) => Promise<void>;
+  download: (modelId: string, options?: { replaceRetained?: boolean }) => Promise<void>;
   remove: (modelId: string) => Promise<void>;
 }
 
@@ -43,9 +44,9 @@ export function useLocalSpeechModels(serverId: string): LocalSpeechModels {
   }, [refetch]);
 
   const download = useCallback(
-    async (modelId: string) => {
+    async (modelId: string, options?: { replaceRetained?: boolean }) => {
       if (!client) return;
-      await client.downloadLocalSpeechModel(modelId);
+      await client.downloadLocalSpeechModel(modelId, undefined, options);
       await refetch();
     },
     [client, refetch],

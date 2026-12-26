@@ -127,6 +127,7 @@ vi.mock("@/components/ui/form-field", async () => {
 vi.mock("./use-service-connections", () => ({
   useServiceConnections: () => ({
     connections: fixture.connections,
+    agentTools: {},
     isLoading: false,
     isError: false,
     isConnected: true,

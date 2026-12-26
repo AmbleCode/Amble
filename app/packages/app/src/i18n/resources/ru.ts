@@ -3229,6 +3229,10 @@ export const ru: TranslationResources = {
         deleteMessage: "Освободится {{size}}. Позже её можно скачать снова.",
         languages: "Языки {{label}}",
         moreLanguages: "{{languages}} и ещё {{count}}",
+        replace: "Скачать проверенную копию",
+        replaceTitle: "Заменить {{label}}?",
+        replaceMessage:
+          "Amble скачает новую копию ({{size}}) и проверит её. Установленные сейчас файлы не удаляются, а сохраняются в отдельной папке.",
       },
     },
     general: {
