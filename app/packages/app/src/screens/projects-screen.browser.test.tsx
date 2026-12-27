@@ -111,9 +111,9 @@ vi.mock("react-native-unistyles", async () => {
           },
         ),
     },
-    withUnistyles: (Component: React.ElementType, themedProps: (theme: Theme) => object) =>
+    withUnistyles: (Component: React.ElementType, themedProps?: (theme: Theme) => object) =>
       ReactModule.forwardRef((props, ref) =>
-        ReactModule.createElement(Component, { ...themedProps(current()), ...props, ref }),
+        ReactModule.createElement(Component, { ...themedProps?.(current()), ...props, ref }),
       ),
   };
 });
@@ -137,7 +137,10 @@ test.each([390, 1280])(
     await expect.element(page.getByText("Example project", { exact: true })).toBeVisible();
     expect(view.queryByTestId("settings-projects-workspaces")).toBeNull();
     expect(view.queryByTestId("host-page-auto-archive-merged-workspaces-switch")).toBeNull();
-    expect(view.getByTestId("project-row-sample").getAttribute("aria-disabled")).toBe("true");
+    const row = view.getByTestId("project-row-sample");
+    expect(row.querySelector('[role="button"], button')?.getAttribute("aria-disabled")).toBe(
+      "true",
+    );
     expect(view.queryByRole("button", { name: "Icon for Example project" })).toBeNull();
   },
 );
