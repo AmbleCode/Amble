@@ -132,7 +132,7 @@ jobs:
 
   build-desktop-darwin:
     name: Build the Nix desktop app on macOS
-    if: ${{ true }}
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
