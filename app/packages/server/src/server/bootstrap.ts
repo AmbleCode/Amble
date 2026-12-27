@@ -987,7 +987,11 @@ function resolveBuiltinPluginLoader(dependencies: AmbleDaemonDependencies): Buil
 
 function resolveBundledAddonLoader(dependencies: AmbleDaemonDependencies): BundledAddonLoader {
   // Same sample-session rule as the built-in plugins: the preview-test backend lists none.
-  if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
+  // `PASEO_BUNDLED_ADDONS=0` is the same opt-out for daemons that tests start as processes.
+  if (
+    readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE") ||
+    process.env.PASEO_BUNDLED_ADDONS === "0"
+  ) {
     return new BundledAddonLoader("");
   }
   return dependencies.bundledAddons ?? new BundledAddonLoader();
