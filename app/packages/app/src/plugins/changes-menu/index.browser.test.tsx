@@ -192,8 +192,7 @@ function renderSurface(
           <ToastApiProvider api={toast}>
             <DiffDocumentWorkspaceCacheProvider>
               <ChangesSurface
-                serverId="srv-1"
-                workspaceId="ws-1"
+                workspace={{ serverId: "srv-1", workspaceId: "ws-1" }}
                 cwd="/repo"
                 presentation={presentation}
                 state={changesState}
