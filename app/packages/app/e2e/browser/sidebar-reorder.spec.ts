@@ -69,14 +69,16 @@ async function quickDragFirstRowAfterSecond(
   const before = await rowTestIds(rows);
   // The list can be left scrolled past these rows, where the pointer would hit the sidebar header.
   await rows.nth(0).scrollIntoViewIfNeeded();
-  const sourceBox = await visibleBoundingBox(rows.nth(0));
-  const targetBox = await visibleBoundingBox(rows.nth(1));
-
   const page = rows.page();
-  const source =
-    pressRow === pressWorkspaceRow
-      ? await workspaceGripPoint(rows.nth(0))
-      : { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
+  let source;
+  if (pressRow === pressWorkspaceRow) {
+    source = await workspaceGripPoint(rows.nth(0));
+  } else {
+    const sourceBox = await visibleBoundingBox(rows.nth(0));
+    source = { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
+  }
+  // Reaching the grip can scroll the list, so the drop target is measured afterwards.
+  const targetBox = await visibleBoundingBox(rows.nth(1));
   const target = {
     x: targetBox.x + targetBox.width / 2,
     y: targetBox.y + targetBox.height * releaseAt,

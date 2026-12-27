@@ -1,5 +1,5 @@
-import { useCallback, useEffect } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Text, View, type LayoutChangeEvent } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
@@ -14,6 +14,7 @@ import type { WorkspaceScreenModel } from "@/workspace/screen-model";
 import { ShellLayoutFreezeBoundary } from "@/shell-layout/provider";
 import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
 import { WorkspaceScreen } from "./workspace-screen";
+import { WorkspacePairExplorerRegion } from "./workspace-pair-explorer-region";
 import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
 import { WorkspaceCloseBesideProvider } from "./workspace-close-beside-context";
 import { SidebarMenuToggle } from "@/components/headers/sidebar-menu-toggle";
@@ -67,6 +68,10 @@ export function WorkspacePairDeckEntry({
   const workspaceExists = useWorkspaceExists(selection.serverId, selection.workspaceId);
   const workspace = useWorkspace(selection.serverId, selection.workspaceId);
   const handleFocus = useCallback(() => onFocus(side), [onFocus, side]);
+  const [paneWidth, setPaneWidth] = useState(0);
+  const measurePane = useCallback(({ nativeEvent }: LayoutChangeEvent) => {
+    if (nativeEvent.layout.width > 0) setPaneWidth(nativeEvent.layout.width);
+  }, []);
   const shouldKeepMounted = shouldKeepWorkspaceDeckEntryMounted({
     isActive: visible,
     hasHydratedWorkspaces,
@@ -81,11 +86,22 @@ export function WorkspacePairDeckEntry({
   const pairedCorners = position === "left" ? "top-left" : "top-right";
   const workspaceName = workspace?.name ?? "Workspace";
 
+  const screen = (
+    <WorkspaceScreen
+      workspace={selection}
+      model={model}
+      isRouteVisible={visible}
+      isFocused={focused}
+      recoveryRequested={focused && recoveryRequested}
+    />
+  );
+
   return (
     <WindowChromeRegion corners={paired ? pairedCorners : "both"}>
       <View
         style={visible ? [styles.deckPane, paired && { flexGrow: fraction }] : styles.hiddenPane}
         onPointerDown={visible ? handleFocus : undefined}
+        onLayout={measurePane}
       >
         {visible && paired ? (
           <ThemedWindowChromeSafeArea
@@ -124,13 +140,13 @@ export function WorkspacePairDeckEntry({
           >
             <WorkspaceCloseBesideProvider value={side === "secondary" ? onCloseBeside : null}>
               <ShellLayoutFreezeBoundary frozen={!visible}>
-                <WorkspaceScreen
+                <WorkspacePairExplorerRegion
                   workspace={selection}
-                  model={model}
-                  isRouteVisible={visible}
-                  isFocused={focused}
-                  recoveryRequested={focused && recoveryRequested}
-                />
+                  paired={paired && visible}
+                  paneWidth={paneWidth}
+                >
+                  {screen}
+                </WorkspacePairExplorerRegion>
               </ShellLayoutFreezeBoundary>
             </WorkspaceCloseBesideProvider>
           </RetainedPanel>
