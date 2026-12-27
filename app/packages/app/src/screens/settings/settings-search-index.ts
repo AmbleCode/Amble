@@ -71,6 +71,7 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
   ],
   appearance: [
     "settings.appearance.theme.title",
+    "generativeUiCards.title",
     "settings.appearance.composerIndicator.title",
     "settings.appearance.layout.contentWidth",
     "settings.appearance.fonts.interfaceFont",

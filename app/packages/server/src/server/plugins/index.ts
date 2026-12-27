@@ -1328,7 +1328,13 @@ export class PluginService {
   }
 
   async removePlugin(pluginId: string): Promise<void> {
-    this.requireSource(pluginId);
+    const source = this.requireSource(pluginId);
+    // A shipped add-on would be registered again, turned on, at the next start. Keeping the entry
+    // turned off is what makes the person's choice last.
+    if (this.bundledAddonCopy(pluginId, source.path)) {
+      await this.disablePlugin(pluginId);
+      return;
+    }
     const operation = { kind: "remove", completion: this.removeSource(pluginId) } as const;
     this.pendingOperations.set(pluginId, operation);
     try {

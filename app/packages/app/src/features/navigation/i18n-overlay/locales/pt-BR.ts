@@ -25,6 +25,7 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
@@ -67,6 +68,7 @@ export const ptBRDelta = {
   voicePreview: voicePreviewResources["pt-BR"],
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
+  generativeUiCards: generativeUiCardsResources["pt-BR"],
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
   botCostHistory: botCostHistoryResources["pt-BR"],

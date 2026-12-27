@@ -79,6 +79,14 @@ describe("bundled add-on registration", () => {
     });
   });
 
+  it("keeps a removed bundled add-on turned off instead of bringing it back", async () => {
+    const { store, register, service } = await setup();
+    await register();
+    await service.removePlugin("sample");
+    await register();
+    expect(store.get().plugins?.sample?.enabled).toBe(false);
+  });
+
   it("drops a dangling entry for an add-on that no longer ships and the retired OmniRoute entry, and nothing else", async () => {
     const { store, register, root } = await setup({
       "amble-teams": {
