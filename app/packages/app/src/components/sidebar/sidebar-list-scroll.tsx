@@ -13,6 +13,7 @@ import { NestableScrollContainer } from "react-native-draggable-flatlist";
 import { StyleSheet } from "react-native-unistyles";
 import { EdgeFade } from "@/components/ui/edge-fade";
 import { SidebarToastClearance } from "@/components/sidebar/sidebar-toast-region";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { isNative } from "@/constants/platform";
 
 const RevealContext = createContext<((block: View) => Promise<void>) | null>(null);
@@ -106,6 +107,7 @@ export function SidebarListScroll({
     }
   }, [scrollResetKey]);
   const bottomInsets = useSidebarListBottomInsets();
+  const isCompact = useIsCompactFormFactor();
   const topScrimHeight = useContext(TopScrimHeightContext);
   const endClearanceStyle = useMemo(() => ({ height: bottomInsets.list }), [bottomInsets.list]);
   const topScrimStyle = useMemo(
@@ -131,7 +133,7 @@ export function SidebarListScroll({
   const content = (
     <View ref={contentRef} style={FILL} collapsable={false}>
       {leading}
-      <View style={styles.rows}>
+      <View style={[styles.rows, isCompact && styles.rowsCompact]}>
         <RevealContext.Provider value={reveal}>{children}</RevealContext.Provider>
       </View>
       <SidebarToastClearance />
@@ -211,6 +213,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   rows: {
     paddingHorizontal: theme.spacing[2],
+  },
+  // The phone's gutter is the sidebar canvas's own, so row icons start where Home's and Bots' do.
+  rowsCompact: {
+    paddingLeft: 0,
   },
   topScrim: {
     position: "absolute",

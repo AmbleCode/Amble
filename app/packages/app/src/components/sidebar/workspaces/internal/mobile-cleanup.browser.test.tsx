@@ -373,6 +373,21 @@ describe("mobile sidebar project row cleanup", () => {
     expect(firstKebabHitBottom).toBeLessThanOrEqual(secondKebabHitTop + 0.5);
   });
 
+  it("lines phone project names and workspace titles up on one column with no extra list inset", async () => {
+    const container = await mountSidebarList(true);
+    const left = container.getBoundingClientRect().left;
+    const projectName = [
+      ...container.querySelectorAll<HTMLElement>(
+        `[data-testid="sidebar-project-row-${PROJECT_ID}"] *`,
+      ),
+    ].find((element) => element.childElementCount === 0 && element.textContent === "paseo")!;
+    const workspaceTitle = byTestId(container, `sidebar-workspace-title-${SERVER_ID}:ws-main`)!;
+
+    // Row padding 8, then the 20pt leading slot and its 14pt gap. The sidebar canvas owns the gutter.
+    expect(projectName.getBoundingClientRect().left - left).toBeCloseTo(42, 0);
+    expect(workspaceTitle.getBoundingClientRect().left - left).toBeCloseTo(42, 0);
+  });
+
   it("keeps trailing chevron and display preferences menu on desktop/pointer headers", async () => {
     const container = await mountSidebarList(false);
 
