@@ -698,4 +698,16 @@ export const es: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Solo cuando el primer mensaje contiene una. En blanco: siempre.",
   "Save keywords": "Guardar palabras clave",
+  "Project settings": "Ajustes del proyecto",
+  Unread: "Sin leer",
+  "Finished, not seen yet": "Terminado, aún sin ver",
+  "Start a group with {{name}}": "Iniciar un grupo con {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Arrastra un Bot sobre otro para iniciar un grupo.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Mantén pulsado un Bot y arrástralo sobre otro para iniciar un grupo.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "No se pudo iniciar este grupo. No cambió nada. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "¿Iniciar un grupo con {{first}} y {{second}}?",
+  "Start group": "Iniciar grupo",
 };

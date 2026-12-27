@@ -681,4 +681,15 @@ export const ar: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "فقط عندما تحتوي الرسالة الأولى على إحداها. فارغ: دائمًا.",
   "Save keywords": "حفظ الكلمات المفتاحية",
+  "Project settings": "إعدادات المشروع",
+  Unread: "غير مقروء",
+  "Finished, not seen yet": "انتهى ولم يُعرض بعد",
+  "Start a group with {{name}}": "بدء مجموعة مع {{name}}",
+  "Drag one Bot onto another to start a group.": "اسحب Bot فوق آخر لبدء مجموعة.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "اضغط مطولاً على Bot ثم اسحبه فوق آخر لبدء مجموعة.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "تعذّر بدء هذه المجموعة. لم يتغير شيء. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "هل تريد بدء مجموعة تضم {{first}} و{{second}}؟",
+  "Start group": "بدء المجموعة",
 };

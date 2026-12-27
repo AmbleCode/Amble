@@ -903,10 +903,11 @@ describe("Home: team chats", () => {
     expect(answered()).toEqual([]);
   });
 
-  it("draws no Team chats with no project", async () => {
+  it("draws no team chat with no project, only how to start one", async () => {
     await mountAtHome(device());
     await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
-    expect(document.querySelector('[data-testid="bot-overview-projects"]')).toBeNull();
+    await expect.element(page.getByTestId("bot-group-hint")).toBeVisible();
+    expect(document.querySelector('[data-testid^="bot-overview-project-"]')).toBeNull();
   });
 });
 

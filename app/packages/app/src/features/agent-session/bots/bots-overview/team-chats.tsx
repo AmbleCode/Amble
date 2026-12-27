@@ -1,18 +1,40 @@
 import { useCallback, useMemo } from "react";
-import { Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import MoreHorizontal from "lucide-react-native/icons/ellipsis";
+import Plus from "lucide-react-native/icons/plus";
 import { useBotsStrings } from "../kit/strings";
-import { StatusIcon } from "@/components/status-icon";
-import { PressHighlight } from "@/components/ui/press-highlight";
+import { Button } from "@/components/ui/button";
+import { controlIconSize } from "@/components/ui/control-geometry";
+import {
+  MenuHint,
+  MenuItem,
+  MenuRoot,
+  MenuSeparator,
+  MenuSurface,
+  MenuTrigger,
+} from "@/components/ui/menu";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
+import { deriveIdentityColorName, identityColor } from "@/styles/identity-colors";
+import type { Theme } from "@/styles/theme";
+import type { BotsProject } from "../model";
 import { DotMascot } from "../mascot";
-import { UnreadDot } from "../unread-dot";
 import { botChatLabel } from "../project-board/model";
-import { useChordsStyles } from "../styles";
+import { gridCell, gridStyles } from "./grid-styles";
 import { hubStyles } from "./hub-styles";
-import { ReasonLine, hubStatusBucket, reasonText } from "./roster-parts";
-import { rosterStyles } from "./roster-styles";
+import { reasonText } from "./roster-parts";
 import { chatDateLabel, type TeamChat } from "./team-chats-model";
+import { BotGridTile, type TileMenuProps } from "./tile";
+import { tileSignal } from "./tile-model";
 
-const SHOWN_MEMBERS = 7;
+/** Faces a group's tile draws; the rest are counted in its menu. */
+const SHOWN_MEMBERS = 4;
+
+const ThemedPlus = withUnistyles(Plus);
+const foregroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
+const newIcon = <ThemedPlus size={controlIconSize.sm} uniProps={foregroundMapping} />;
+const menuIcon = <MoreHorizontal size={controlIconSize.sm} />;
 
 function secondaryLine(
   { coordinator, members, draft, chat }: TeamChat,
@@ -23,17 +45,40 @@ function secondaryLine(
   return members.length ? t("Start a conversation") : t("No bots yet");
 }
 
-function TeamChatCard({
+/** The members together, or the Coordinator where there are none. */
+function GroupFace({ team, size }: { team: TeamChat; size: number }) {
+  const faces = team.members.length
+    ? team.members.slice(0, SHOWN_MEMBERS)
+    : [team.coordinator].filter((dot) => dot !== null);
+  const each = faces.length > 1 ? Math.floor(size / 2) - 2 : size;
+  const box = useMemo(() => [styles.faces, { width: size, height: size }], [size]);
+  return (
+    <View style={box} testID={`bot-team-members-${team.project.id}`}>
+      {faces.length ? (
+        faces.map((member) => <DotMascot key={member.id} identity={member.id} size={each} still />)
+      ) : (
+        <View style={styles.noFace} />
+      )}
+    </View>
+  );
+}
+
+function TeamChatTile({
   team,
   open,
+  editProject,
   unread,
+  faceSize,
+  cellStyle,
 }: {
   team: TeamChat;
   open(projectId: string): void;
+  editProject?(projectId: string): void;
   unread?: boolean;
+  faceSize: number;
+  cellStyle: StyleProp<ViewStyle>;
 }) {
   const { t } = useBotsStrings();
-  const styles = useChordsStyles();
   const { project, coordinator, members, draft, chat } = team;
   const name = project.name.trim() || t("Untitled project");
   const item = useMemo(
@@ -44,94 +89,158 @@ function TeamChatCard({
   const secondary = secondaryLine(team, t);
   const time = team.bucket === "ready" && !draft && chat ? chatDateLabel(chat.createdAt) : null;
   const press = useCallback(() => open(project.id), [open, project.id]);
-  const style = useCallback(
-    ({ pressed }: PressableStateCallbackType) => [
-      rosterStyles.teamCard,
-      team.reason === "approval" && [hubStyles.card, hubStyles.cardApproval],
-      team.reason === "failed" && [hubStyles.card, hubStyles.cardFailed],
-      pressed && styles.selected,
-    ],
-    [team.reason, styles],
+  const edit = useCallback(() => editProject?.(project.id), [editProject, project.id]);
+  const label = [t("Open project {{name}}", { name }), reason, unread ? t("Unread") : null]
+    .filter(Boolean)
+    .join(". ");
+  const names = members.map((member) => member.name.trim()).filter(Boolean);
+  const lines = [reason, time ? `${secondary} · ${time}` : secondary, names.join(", ")].filter(
+    (line): line is string => Boolean(line),
   );
-  // The Coordinator speaks for the team; without one yet, the first member does.
-  const face = coordinator ?? members[0];
-  const label = t("Open project {{name}}", { name });
+  const face = useMemo(() => <GroupFace team={team} size={faceSize} />, [team, faceSize]);
+  const menu = (props: TileMenuProps) => (
+    <MenuRoot compactMode="sheet" open={props.open} onOpenChange={props.onOpenChange}>
+      <MenuTrigger
+        {...props.triggerProps}
+        accessibilityRole="button"
+        accessibilityLabel={t("More actions for {{name}}", { name })}
+        style={props.triggerStyle}
+        testID={`bot-team-more-${project.id}`}
+      >
+        {menuIcon}
+      </MenuTrigger>
+      <MenuSurface sheetTitle={name} width={240} testID={`bot-team-menu-${project.id}`}>
+        {lines.map((line) => (
+          <MenuHint key={line}>{line}</MenuHint>
+        ))}
+        <MenuSeparator />
+        <MenuItem onSelect={press}>{t("Open")}</MenuItem>
+        {editProject ? <MenuItem onSelect={edit}>{t("Project settings")}</MenuItem> : null}
+      </MenuSurface>
+    </MenuRoot>
+  );
   return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={reason ? `${label}. ${reason}` : label}
-      onPress={press}
-      style={style}
+    <BotGridTile
       testID={`bot-overview-project-${project.id}`}
-    >
-      <View style={rosterStyles.faceWrap}>
-        <StatusIcon
-          statusBucket={item ? hubStatusBucket(item.reason) : null}
-          size={48}
-          backdrop="surface1"
-        >
-          {face ? (
-            <DotMascot identity={face.id} size={48} />
-          ) : (
-            <View style={rosterStyles.teamNoFace} />
-          )}
-        </StatusIcon>
-        {unread ? <UnreadDot testID={`bot-room-unread-${project.id}`} /> : null}
-      </View>
-      <View style={rosterStyles.teamBody}>
-        <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
-          {name}
-        </Text>
-        {item && reason ? <ReasonLine item={item} text={reason} /> : null}
-        <Text style={styles.botRowSecondary} numberOfLines={2} ellipsizeMode="tail">
-          {secondary}
-          {time ? ` · ${time}` : ""}
-        </Text>
-        {members.length > 0 && (
-          <View style={rosterStyles.teamMembers} testID={`bot-team-members-${project.id}`}>
-            {members.slice(0, SHOWN_MEMBERS).map((member) => (
-              <DotMascot key={member.id} identity={member.id} size={28} />
-            ))}
-            {members.length > SHOWN_MEMBERS && (
-              <Text style={styles.botRowSecondary}>+{members.length - SHOWN_MEMBERS}</Text>
-            )}
-          </View>
-        )}
-      </View>
-    </PressHighlight>
+      name={name}
+      label={label}
+      face={face}
+      faceSize={faceSize}
+      ringColor={identityColor(deriveIdentityColorName(project.id))}
+      signal={tileSignal(team)}
+      unreadTestID={unread ? `bot-room-unread-${project.id}` : null}
+      cellStyle={cellStyle}
+      onOpen={press}
+      menu={menu}
+    />
   );
 }
 
-/** Every project's team chat, drawn with the Coordinator's and members' saved pets and icons. */
+/** What says that one Bot can be held over another, while there is no group to show. */
+function MergeHint() {
+  const { t } = useBotsStrings();
+  const { finePointer } = usePointerCapabilities();
+  return (
+    <View style={styles.hint} testID="bot-group-hint">
+      <Text style={styles.hintText}>
+        {finePointer
+          ? t("Drag one Bot onto another to start a group.")
+          : t("Hold one Bot, then drag it onto another to start a group.")}
+      </Text>
+    </View>
+  );
+}
+
+/** Every project's team chat as a tile, with a way to start another. */
 export function TeamChats({
   teams,
   open,
+  editProject,
+  newGroup,
+  draggable = false,
   unreadRoomIds,
 }: {
   teams: readonly TeamChat[];
   open(projectId: string): void;
-  unreadRoomIds?: ReadonlySet<string>;
+  editProject?(projectId: string): void;
+  /** Picks the members of a new group; absent where one cannot be started. */
+  newGroup?(): void;
+  /** The Bots on the page can be held over one another. */
+  draggable?: boolean;
+  unreadRoomIds?: ReadonlySet<BotsProject["id"]>;
 }) {
   const { t } = useBotsStrings();
-  if (!teams.length) return null;
+  const compact = useIsCompactFormFactor();
+  if (!teams.length && !newGroup) return null;
+  const cell = gridCell(compact, teams.length);
   return (
     <View style={hubStyles.section} testID="bot-overview-projects">
-      <View style={hubStyles.sectionHeader}>
-        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
-          {t("botsPets.roster.teamChats", { defaultValue: "Team chats" })}
-        </Text>
-        <Text style={hubStyles.sectionCount}>{teams.length}</Text>
+      <View style={styles.header}>
+        <View style={hubStyles.sectionHeader}>
+          <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+            {t("botsPets.roster.teamChats", { defaultValue: "Team chats" })}
+          </Text>
+          {teams.length ? <Text style={hubStyles.sectionCount}>{teams.length}</Text> : null}
+        </View>
+        {newGroup ? (
+          <Button
+            size={compact ? "md" : "sm"}
+            variant="ghost"
+            style={compact ? hubStyles.touch : undefined}
+            leftIcon={newIcon}
+            onPress={newGroup}
+            testID="bot-new-group"
+          >
+            {t("New group")}
+          </Button>
+        ) : null}
       </View>
-      <View style={rosterStyles.grid}>
-        {teams.map((team) => (
-          <TeamChatCard
-            key={team.project.id}
-            team={team}
-            open={open}
-            unread={unreadRoomIds?.has(team.project.id) ?? false}
-          />
-        ))}
-      </View>
+      {teams.length ? (
+        <View style={gridStyles.grid}>
+          {teams.map((team) => (
+            <TeamChatTile
+              key={team.project.id}
+              team={team}
+              open={open}
+              editProject={editProject}
+              unread={unreadRoomIds?.has(team.project.id) ?? false}
+              faceSize={cell.faceSize}
+              cellStyle={cell.style}
+            />
+          ))}
+        </View>
+      ) : null}
+      {!teams.length && draggable ? <MergeHint /> : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  faces: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
+    alignContent: "center",
+    gap: theme.spacing[0.5],
+  },
+  noFace: {
+    width: "100%",
+    height: "100%",
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.surface2,
+  },
+  hint: {
+    padding: theme.spacing[4],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: theme.colors.border,
+  },
+  hintText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
+  },
+}));

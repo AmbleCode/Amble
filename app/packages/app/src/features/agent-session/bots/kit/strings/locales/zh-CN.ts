@@ -664,4 +664,15 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "仅当第一条消息包含其中之一时。留空：始终。",
   "Save keywords": "保存关键词",
+  "Project settings": "项目设置",
+  Unread: "未读",
+  "Finished, not seen yet": "已完成，尚未查看",
+  "Start a group with {{name}}": "与 {{name}} 创建群组",
+  "Drag one Bot onto another to start a group.": "将一个 Bot 拖到另一个上即可创建群组。",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "按住一个 Bot，然后拖到另一个上即可创建群组。",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "无法创建此群组。未做任何更改。DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "要创建包含 {{first}} 和 {{second}} 的群组吗？",
+  "Start group": "创建群组",
 };

@@ -699,4 +699,16 @@ export const uk: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",
   "Save keywords": "Зберегти ключові слова",
+  "Project settings": "Налаштування проєкту",
+  Unread: "Не прочитано",
+  "Finished, not seen yet": "Завершено, ще не переглянуто",
+  "Start a group with {{name}}": "Створити групу з {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Перетягніть одного Bot на іншого, щоб створити групу.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Утримуйте Bot, а потім перетягніть його на іншого, щоб створити групу.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Не вдалося створити групу. Нічого не змінено. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Створити групу з {{first}} і {{second}}?",
+  "Start group": "Створити групу",
 };

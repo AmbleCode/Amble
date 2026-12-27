@@ -700,4 +700,16 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Somente quando a primeira mensagem tiver uma. Em branco: sempre.",
   "Save keywords": "Salvar palavras-chave",
+  "Project settings": "Configurações do projeto",
+  Unread: "Não lido",
+  "Finished, not seen yet": "Concluído, ainda não visto",
+  "Start a group with {{name}}": "Iniciar um grupo com {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Arraste um Bot sobre outro para iniciar um grupo.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Segure um Bot e arraste-o sobre outro para iniciar um grupo.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Não foi possível iniciar este grupo. Nada mudou. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Iniciar um grupo com {{first}} e {{second}}?",
+  "Start group": "Iniciar grupo",
 };
