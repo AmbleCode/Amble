@@ -43,6 +43,7 @@ import { workspaceRef } from "@/workspace/ref";
 import { type MobilePanelView, usePanelStore } from "@/stores/panel-store";
 import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
 import { defaultHostAppearance } from "@/hosts/appearance";
+import type { HostProfile } from "@/types/host-connection";
 import { seedSessionWorkspaces } from "@/test/seed-session";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { NewTabLauncherProvider, type NewTabLauncher } from "@/workspace-tabs/launcher";
@@ -1245,18 +1246,16 @@ function seedManyProjects() {
 
 function projectRow(shell: HTMLElement, index: number) {
   return (
-    Array.from(
-      shell.querySelectorAll<HTMLElement>('[data-testid^="sidebar-project-row-"]'),
-    ).find((row) => row.textContent?.includes(`project-${index}`)) ?? null
+    Array.from(shell.querySelectorAll<HTMLElement>('[data-testid^="sidebar-project-row-"]')).find(
+      (row) => row.textContent?.includes(`project-${index}`),
+    ) ?? null
   );
 }
 
 /** How far a project's heading sits below the top of the sidebar list. */
 function belowListTop(shell: HTMLElement, index: number) {
   const list = shell.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')!;
-  return (
-    projectRow(shell, index)!.getBoundingClientRect().top - list.getBoundingClientRect().top
-  );
+  return projectRow(shell, index)!.getBoundingClientRect().top - list.getBoundingClientRect().top;
 }
 
 describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and viewport snap", () => {
