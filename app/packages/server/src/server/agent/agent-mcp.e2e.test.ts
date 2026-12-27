@@ -532,6 +532,7 @@ describe("agent MCP end-to-end (offline)", () => {
     }
   }, 60_000);
 
+  // Boots two full daemons; on Windows each start alone can take half a minute.
   test("create_agent auto-injects paseo MCP by default and can be disabled", async () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
@@ -651,7 +652,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 60_000);
+  }, 180_000);
 
   test("update_agent and set_agent_mode change settings on a closed agent (#12952)", async () => {
     const daemon = await createTestPaseoDaemon();
