@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useExecutionLocation } from "@/features/agent-session/execution-location/use-execution-location";

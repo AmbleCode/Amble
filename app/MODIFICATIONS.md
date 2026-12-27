@@ -507,10 +507,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/app/h/[serverId]/_layout.tsx`
 - `packages/app/src/app/h/[serverId]/agent/[agentId].tsx`
 - `packages/app/src/app/h/[serverId]/open-project.tsx`
+- `packages/app/src/app/h/[serverId]/sessions.tsx`
 - `packages/app/src/app/h/[serverId]/workspace/[workspaceId]/index.tsx`
 - `packages/app/src/app/index.tsx`
 - `packages/app/src/app/new.tsx`
 - `packages/app/src/app/open-project.tsx`
+- `packages/app/src/app/sessions.tsx`
 - `packages/app/src/app/settings/[section].tsx`
 - `packages/app/src/app/settings/device-hosts/[serverId].tsx`
 - `packages/app/src/app/settings/hosts/[serverId]/[hostSection].tsx`
@@ -609,7 +611,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/adaptive-modal-sheet.tsx`
 - `packages/app/src/components/adaptive-text-input.tsx`
 - `packages/app/src/components/add-project-flow-host.tsx`
-- `packages/app/src/components/agent-list.tsx`
 - `packages/app/src/components/agent-status-dot.tsx`
 - `packages/app/src/components/app-diagnostic-host.tsx`
 - `packages/app/src/components/app-diagnostic-sheet.tsx`
@@ -1597,7 +1598,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/schedules-screen-state.test.ts`
 - `packages/app/src/screens/schedules-screen-state.ts`
 - `packages/app/src/screens/schedules-screen.tsx`
-- `packages/app/src/screens/sessions-screen.tsx`
 - `packages/app/src/screens/settings-screen.tsx`
 - `packages/app/src/screens/settings/agent-tools-row.tsx`
 - `packages/app/src/screens/settings/ai-agents-page.tsx`

@@ -15,7 +15,6 @@ import { effectiveComputerBinding, resolveDotComputerServerId } from "./resolve-
 import { createBotComputerRulesPort } from "./rules-port";
 import type { BotComputerRulesPort } from "./rules-model";
 import { createBotAutoReviewPort, type BotAutoReviewPort } from "./autoreview-model";
-import type { router } from "expo-router";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { BotComputerRules } from "./rules-editor";
 import { BotAutoReview } from "./auto-review";
@@ -34,14 +33,13 @@ const botsComputerPorts = {
  * Wires the Bot's computer settings to the saved Bots data and host requests, for the Computer
  * section of the Bot settings sidebar. It owns nothing the old standalone panel did not: the saved
  * computer destination (`setComputerBinding`), the exact conversation for automation and rules
- * (the open chat, else the newest), and the history link.
+ * (the open chat, else the newest).
  */
 export function BotComputerSettingsHost({
   dot,
   chat,
   data,
   saveBots,
-  leaveToRoute,
   close,
   section,
   onOpenCompanion,
@@ -51,7 +49,6 @@ export function BotComputerSettingsHost({
   chat: DotChat | null;
   data: DotsData;
   saveBots(): Promise<void>;
-  leaveToRoute(destination: Parameters<typeof router.push>[0]): Promise<void>;
   close(): void;
   section?: "rules" | "runtime";
   onOpenCompanion?(view: BotsCompanionView): void;
