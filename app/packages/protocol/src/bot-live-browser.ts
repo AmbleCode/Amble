@@ -57,8 +57,8 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("preview"), ...Bot }),
   // COMPAT(botRemoteTakeover): this computer's switch for take-over from other devices. `botId` names
   // nothing here. Sent only to hosts that advertise features.botRemoteTakeover.
-  z.strictObject({ action: z.literal("takeover_access"), ...Bot }),
-  z.strictObject({ action: z.literal("set_takeover_access"), ...Bot, allowed: z.boolean() }),
+  z.object({ action: z.literal("takeover_access"), ...Bot }),
+  z.object({ action: z.literal("set_takeover_access"), ...Bot, allowed: z.boolean() }),
   z.strictObject({ action: z.literal("take"), ...Bot }),
   // COMPAT(botLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
   // control, so the Bot stops waiting now. Older hosts reject the unknown action.

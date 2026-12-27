@@ -588,13 +588,15 @@ test("a finished browser help card stays static and never polls the host", async
 
 test("a device the computer refuses is told so and offered no Take control", async () => {
   const { ports } = fakePorts(true);
-  ports.state.mockImplementation(async () => ({
+  // One object for every read: this file's `t` is new on each render, so fresh objects never settle.
+  const refused: BotLiveBrowserResult = {
     state: botState(),
     heldByYou: false,
     interactive: true,
     frame: null,
     takeoverOff: true,
-  }));
+  };
+  ports.state.mockImplementation(async () => refused);
   const unmount = await mount(<BotsLiveBrowserView ports={ports} />);
   await expect
     .element(page.getByText("Take-over from other devices is turned off on this computer."))
