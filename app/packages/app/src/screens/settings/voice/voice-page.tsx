@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -8,6 +8,7 @@ import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas"
 import {
   SettingsCard,
   SettingsDetailRow,
+  SettingsInfoTip,
   SettingsRow,
   SettingsSection,
 } from "@/components/settings";
@@ -44,6 +45,17 @@ function errorMessage(error: unknown): string {
 export function HostVoicePage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const toast = useToast();
+  // Beside the switch it explains: the section has no heading of its own to carry it.
+  const voiceModeInfo = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("settings.voice.voiceMode.title")}
+        info={t("settings.voice.voiceMode.info")}
+        testID="voice-voice-mode-info"
+      />
+    ),
+    [t],
+  );
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "speechSettings");
   const { config, patchConfig } = useDaemonConfig(serverId);
@@ -125,7 +137,11 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
 
   return (
     <View testID="voice-settings">
-      <SettingsSection title={t("settings.voice.dictation.title")} testID="voice-dictation">
+      <SettingsSection
+        title={t("settings.voice.dictation.title")}
+        heading={false}
+        testID="voice-dictation"
+      >
         <SettingsCard>
           <FeatureSwitchRow
             label={t("settings.voice.dictation.enabled")}
@@ -139,12 +155,13 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
       </SettingsSection>
       <SettingsSection
         title={t("settings.voice.voiceMode.title")}
-        info={t("settings.voice.voiceMode.info")}
+        heading={false}
         testID="voice-voice-mode"
       >
         <SettingsCard>
           <FeatureSwitchRow
             label={t("settings.voice.voiceMode.enabled")}
+            labelAccessory={voiceModeInfo}
             hint={t("settings.voice.voiceMode.enabledHint")}
             envVar={envOverrides["features.voiceMode.enabled"]}
             value={speech.voiceMode.enabled}
@@ -190,7 +207,9 @@ function FeatureSwitchRow({
   envVar,
   value,
   onChange,
+  labelAccessory,
 }: {
+  labelAccessory?: ReactNode;
   label: string;
   hint: string;
   envVar: string | undefined;
@@ -199,7 +218,11 @@ function FeatureSwitchRow({
 }) {
   const { t } = useTranslation();
   return (
-    <SettingsRow label={label} hint={envVar ? t("settings.voice.setBy", { name: envVar }) : hint}>
+    <SettingsRow
+      label={label}
+      labelAccessory={labelAccessory}
+      hint={envVar ? t("settings.voice.setBy", { name: envVar }) : hint}
+    >
       <Switch
         value={value}
         onValueChange={onChange}
