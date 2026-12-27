@@ -2300,19 +2300,24 @@ function ComposerContentImpl({
 
       const placeholders = files.map((file) => ({ id: nextPendingFileId.current++, file }));
       setPendingFiles((pending) => [...pending, ...placeholders]);
+      const uploaded: Awaited<ReturnType<typeof uploadFileAttachments>> = [];
       try {
-        const uploaded = await uploadFileAttachments({ client, files });
-        addFiles(uploaded);
-        return uploaded;
+        await uploadFileAttachments({
+          client,
+          files,
+          onUploaded: (attachment) => uploaded.push(attachment),
+        });
       } catch (error) {
         console.error("[Composer] Failed to upload file:", error);
         toastErrorRef.current(
           error instanceof Error ? error.message : t("composer.errors.uploadFailed"),
         );
       } finally {
+        // Also after a failure: the files before the failed one are already on the host.
+        if (uploaded.length > 0) addFiles(uploaded);
         setPendingFiles((pending) => pending.filter((entry) => !placeholders.includes(entry)));
       }
-      return [];
+      return uploaded;
     },
     [addFiles, client, t],
   );

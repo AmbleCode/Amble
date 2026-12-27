@@ -1494,6 +1494,47 @@ describe("file upload preparation", () => {
     await expect(upload).resolves.toEqual([{ kind: "file", attachment: file }]);
   });
 
+  it.each(["host error", "dropped connection"])(
+    "keeps the files uploaded before a %s in the same batch",
+    async (failure) => {
+      const sent: string[] = [];
+      const kept: string[] = [];
+      const upload = uploadFileAttachments({
+        client: {
+          uploadFile: async (file) => {
+            sent.push(file.fileName);
+            if (file.fileName === "two.txt") {
+              if (failure === "dropped connection") throw new Error(failure);
+              return { requestId: "req-2", file: null, error: failure };
+            }
+            return {
+              requestId: "req-1",
+              file: {
+                type: "uploaded_file",
+                id: file.fileName,
+                fileName: file.fileName,
+                mimeType: "text/plain",
+                size: 1,
+                path: `/uploads/${file.fileName}`,
+              },
+              error: null,
+            };
+          },
+        },
+        files: ["one.txt", "two.txt", "three.txt"].map((fileName) => ({
+          fileName,
+          mimeType: "text/plain",
+          readBytes: async () => new Uint8Array([1]),
+        })),
+        onUploaded: (attachment) => kept.push(attachment.attachment.fileName),
+      });
+
+      await expect(upload).rejects.toThrow(failure);
+      expect(kept).toEqual(["one.txt"]);
+      expect(sent).toEqual(["one.txt", "two.txt"]);
+    },
+  );
+
   it.each(["unreadable", "oversized"])(
     "does not upload a batch containing a later %s file",
     async (failure) => {
