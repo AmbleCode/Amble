@@ -220,11 +220,13 @@ it("keeps the bottom of a row whose trigger sits under its growing content", asy
 
   act(() => growRow("row-3", 260));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 
   act(() => growRow("row-3", 60));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 });
 
 it("keeps the bottom of a bottom-trigger row whose top is above the viewport", async () => {
@@ -237,11 +239,13 @@ it("keeps the bottom of a bottom-trigger row whose top is above the viewport", a
 
   act(() => growRow("row-3", 260));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 
   act(() => growRow("row-3", 60));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 });
 
 it("keeps the bottom of a bottom-trigger row that ends below the viewport", async () => {

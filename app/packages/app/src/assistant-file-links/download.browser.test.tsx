@@ -86,7 +86,7 @@ function createToast(show: ToastApi["show"]): ToastApi {
   return { show, copied: vi.fn(), error: vi.fn() };
 }
 
-afterEach(() => {
+afterEach(async () => {
   flushSync(() => root.render(null));
   downloads.download.mockReset();
   desktop.local = false;
@@ -94,6 +94,12 @@ afterEach(() => {
   desktop.open.mockReset();
   useDownloadStore.setState({ downloads: new Map(), activeDownloadId: null });
   vi.restoreAllMocks();
+  // A closed menu stays in the page while it animates out; the next case must not see it.
+  await expect
+    .poll(() => document.querySelectorAll('[data-testid^="assistant-file-link-"]').length, {
+      timeout: 5_000,
+    })
+    .toBe(0);
 });
 afterAll(() => {
   root.unmount();
