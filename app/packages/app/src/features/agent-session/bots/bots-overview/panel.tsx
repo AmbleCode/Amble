@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { Dot, DotsData } from "../model";
+import type { DotsData } from "../model";
 import { orderRosterBots } from "../settings/model";
 import { useMascotStates } from "../mascot-status";
 import { standaloneBots } from "../project-board/model";
@@ -16,10 +16,10 @@ import { useChordsStyles } from "../styles";
 import type { ProjectHeadingActions } from "../project-headings/heading-row";
 import { buildHub } from "./hub-model";
 import { hubStyles } from "./hub-styles";
-import { NewGroupSheet } from "./new-group-sheet";
 import { PetsRoster } from "./pets-roster";
 import { latestChatsByDot } from "./roster-model";
 import { rosterStyles } from "./roster-styles";
+import { useGroupPicker } from "./use-group-picker";
 import { TeamChats } from "./team-chats";
 import { teamChats } from "./team-chats-model";
 import { useBotRowFacts } from "./use-row-facts";
@@ -72,6 +72,8 @@ export interface BotsOverviewProps {
   startGroup?(botIds: readonly string[]): void;
   /** Holding one Bot over another asked for a group of the two. */
   mergeBots?(source: string, target: string): void;
+  /** The Bots list stands beside this page, so it lists neither the Bots nor their groups. */
+  listBeside?: boolean;
   /** What follows the team chats, such as the hidden Bots. */
   footer?: ReactNode;
 }
@@ -80,6 +82,11 @@ function hubSubtitle(t: BotsT, needs: number, working: number): string {
   if (needs > 0) return t("{{count}} waiting on you", { count: needs });
   if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
   return t("Nothing needs you right now");
+}
+
+/** Nothing where the Bots list stands beside the page and already shows what `section` would. */
+function unlessBeside(listBeside: boolean | undefined, listed: boolean, section: ReactNode) {
+  return listBeside && listed ? null : section;
 }
 
 /** "Bots", what waits, and New bot. */
@@ -139,23 +146,6 @@ function HubHeader({
   );
 }
 
-/** "New group" and a Bot's own way into it; nothing while fewer than two Bots can be grouped. */
-function useGroupPicker(bots: readonly Dot[], startGroup: BotsOverviewProps["startGroup"]) {
-  // Open with the Bot it was started from, "" for none; null is closed.
-  const [from, setFrom] = useState<string | null>(null);
-  const groupable = Boolean(startGroup) && bots.length > 1;
-  const start = useCallback(() => setFrom(""), []);
-  const close = useCallback(() => setFrom(null), []);
-  return {
-    start: groupable ? start : undefined,
-    startWith: groupable ? setFrom : undefined,
-    sheet:
-      from !== null && startGroup ? (
-        <NewGroupSheet bots={bots} first={from || null} start={startGroup} close={close} />
-      ) : null,
-  };
-}
-
 /**
  * The Bots home, one column at every width: every Bot as a picture tile, then the team chats, then
  * the message box. What needs the person goes above the tiles while there is something, and below
@@ -182,6 +172,7 @@ export function BotsOverview({
   footer,
   startGroup,
   mergeBots,
+  listBeside,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
   const { t } = useBotsStrings();
@@ -270,7 +261,7 @@ export function BotsOverview({
       headingActions={headingActions}
       titled={urgent}
       startGroupWith={group.startWith}
-      mergeBots={group.startWith ? mergeBots : undefined}
+      mergeBots={mergeBots}
     />
   ) : (
     <View style={rosterStyles.empty} testID="bot-roster-empty">
@@ -303,17 +294,21 @@ export function BotsOverview({
       />
       {urgent ? needsYou : null}
       {handoffs}
-      {roster}
-      {openProject ? (
-        <TeamChats
-          teams={teams}
-          open={openProject}
-          editProject={editProject}
-          newGroup={group.start}
-          draggable={Boolean(group.start && mergeBots)}
-          unreadRoomIds={unreadRoomIds}
-        />
-      ) : null}
+      {unlessBeside(listBeside, bots.length > 0, roster)}
+      {unlessBeside(
+        listBeside,
+        true,
+        openProject && (
+          <TeamChats
+            teams={teams}
+            open={openProject}
+            editProject={editProject}
+            newGroup={group.start}
+            draggable={Boolean(group.start && mergeBots)}
+            unreadRoomIds={unreadRoomIds}
+          />
+        ),
+      )}
       <HomeStart groups={botGroups} onNewBot={newDot} />
       {urgent ? null : needsYou}
       {group.sheet}

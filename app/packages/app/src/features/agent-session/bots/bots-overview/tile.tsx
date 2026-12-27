@@ -1,6 +1,7 @@
-// One tile of the Home grid: a picture in a ring of its own colour, a name, and a dot only for a
-// state that needs the person or is live. Tap opens; right-click, touch-and-hold, the corner button
-// and the screen reader's action open the menu; a held tile can be dropped on another.
+// One tile of the Home grid: a picture with no box around it, a name, and a dot only for a state
+// that needs the person or is live. A ring shows only for keyboard focus and a held or aimed-at
+// tile. Tap opens; right-click, touch-and-hold, the corner button and the screen reader's action
+// open the menu; a held tile can be dropped on another.
 // Based on kaishi00/hermes-conduit (MIT), Conduit/Views/V2/V2BotsHome.swift and BotFaceShape.swift.
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import {
@@ -18,11 +19,8 @@ import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { isWeb } from "@/constants/platform";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
-import { deriveIdentityColorName, identityColor } from "@/styles/identity-colors";
 import { getStatusDotColor } from "@/utils/status-dot-color";
 import { useBotsStrings } from "../kit/strings";
-import { useMascotChoice } from "../mascot-choice";
-import { useBotLookSource } from "../pets";
 import { UnreadDot } from "../unread-dot";
 import type { TileMerge } from "./tile-merge";
 import type { TileSignal } from "./tile-model";
@@ -31,15 +29,6 @@ import type { TileSignal } from "./tile-model";
 const HOLD_MS = 300;
 /** Movement under this is a hold, over it a drag. */
 const SLOP = 8;
-
-/** The colour of a Bot's ring: its ball's, or, for a pet, one that stays with the Bot. */
-export function useRingColor(botId: string): string {
-  const source = useBotLookSource(botId, useMascotChoice(botId));
-  if (source.kind === "sheet" || source.kind === "catalog") {
-    return identityColor(deriveIdentityColorName(botId));
-  }
-  return source.colors[1] ?? source.colors[0];
-}
 
 /** What the tile's menu is opened with; the caller draws its own items. */
 export interface TileMenuProps {
@@ -56,12 +45,13 @@ export interface TileKeyEvent {
 
 export interface BotGridTileProps {
   testID: string;
+  /** Names the button itself, where a place's tests and tools look for it. */
+  pressTestID?: string;
   name: string;
   /** What a screen reader is told: the name and every state the dot stands for. */
   label: string;
   face: ReactNode;
   faceSize: number;
-  ringColor: string;
   signal: TileSignal;
   unreadTestID?: string | null;
   selected?: boolean;
@@ -79,11 +69,11 @@ export interface BotGridTileProps {
 
 export function BotGridTile({
   testID,
+  pressTestID,
   name,
   label,
   face,
   faceSize,
-  ringColor,
   signal,
   unreadTestID,
   selected = false,
@@ -194,10 +184,10 @@ export function BotGridTile({
 
   const target = Boolean(botId) && merge?.targetId === botId;
   const radius = Math.round((faceSize + 8) * 0.2857);
-  const ringStyle = useMemo(
-    () => [styles.ring, { borderRadius: radius, borderColor: ringColor }],
-    [radius, ringColor],
-  );
+  const ringStyle = useMemo(() => [styles.ring, { borderRadius: radius }], [radius]);
+  // Sits on the edge of a round face, about 45 degrees down from its centre.
+  const corner = Math.max(0, Math.round(4 + faceSize * 0.146 - 7));
+  const dotPlace = useMemo(() => ({ right: corner, bottom: corner }), [corner]);
   const frameStyle = useMemo(
     () => [styles.faceFrame, { width: faceSize + 8, height: faceSize + 8 }],
     [faceSize],
@@ -219,6 +209,7 @@ export function BotGridTile({
           <View ref={place} collapsable={false}>
             <PressHighlight
               ref={setRef}
+              testID={pressTestID}
               accessibilityRole="button"
               accessibilityLabel={label}
               accessibilityState={state}
@@ -236,7 +227,6 @@ export function BotGridTile({
                   pointerEvents="none"
                   style={[
                     ringStyle,
-                    selected && styles.ringSelected,
                     focused && styles.ringFocused,
                     (target || lifted) && styles.ringTarget,
                   ]}
@@ -246,12 +236,16 @@ export function BotGridTile({
                 {signal ? (
                   <View
                     pointerEvents="none"
-                    style={[styles.dot, styles[signal]]}
+                    style={[styles.dot, dotPlace, styles[signal]]}
                     testID={`${testID}-signal-${signal}`}
                   />
                 ) : null}
               </View>
-              <Text style={styles.name} numberOfLines={2} ellipsizeMode="tail">
+              <Text
+                style={[styles.name, selected && styles.nameSelected]}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
                 {name}
               </Text>
             </PressHighlight>
@@ -281,16 +275,13 @@ const styles = StyleSheet.create((theme) => ({
     bottom: 0,
     left: 0,
     borderWidth: 2,
-    opacity: 0.6,
+    borderColor: "transparent",
   },
-  ringSelected: { borderColor: theme.colors.foreground, opacity: 1 },
-  ringFocused: { borderColor: theme.colors.ring, opacity: 1 },
-  ringTarget: { borderColor: theme.colors.accent, opacity: 1 },
+  ringFocused: { borderColor: theme.colors.ring },
+  ringTarget: { borderColor: theme.colors.accent },
   faceOffline: { opacity: theme.opacity[50] },
   dot: {
     position: "absolute",
-    right: -3,
-    bottom: -3,
     width: 14,
     height: 14,
     borderRadius: theme.borderRadius.full,
@@ -312,6 +303,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
     textAlign: "center",
   },
+  // The current Bot, marked on its name since no box is drawn.
+  nameSelected: { color: theme.colors.accent, fontWeight: theme.fontWeight.semibold },
   more: {
     position: "absolute",
     top: 0,

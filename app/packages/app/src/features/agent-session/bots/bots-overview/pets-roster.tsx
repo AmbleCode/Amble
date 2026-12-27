@@ -18,7 +18,7 @@ import { moveRosterFocus } from "./roster-model";
 import { BotMenu, factLines, reasonText, type AssignProject } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
 import { chatDateLabel } from "./team-chats-model";
-import { BotGridTile, useRingColor, type TileMenuProps } from "./tile";
+import { BotGridTile, type TileMenuProps } from "./tile";
 import { useTileMerge, type TileMerge } from "./tile-merge";
 import { tileSignal, type TileSignal } from "./tile-model";
 
@@ -147,7 +147,6 @@ function RosterTile({
   const { t } = useBotsStrings();
   const { dot } = item;
   const name = botName(dot, t("Unnamed bot"));
-  const ringColor = useRingColor(dot.id);
   const signal = tileSignal(item, facts);
   const status = signalText(t, item, signal);
   const open = useCallback(() => handlers.selectDot(dot.id), [handlers, dot.id]);
@@ -214,7 +213,6 @@ function RosterTile({
       label={label}
       face={face}
       faceSize={faceSize}
-      ringColor={ringColor}
       signal={signal}
       unreadTestID={unread ? `bot-unread-${dot.id}` : null}
       selected={selected}

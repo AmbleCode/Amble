@@ -5195,8 +5195,11 @@ Conduit/Views/V2/V2BotsHome.swift and Conduit/Views/BotFaceShape.swift)
 Copyright (c) 2026 Hermes Conduit
 In app/packages/app/src/features/agent-session/bots/bots-overview/, tile.tsx, tile-merge.ts,
 tile-model.ts, grid-styles.ts, pets-roster.tsx, team-chats.tsx and new-group-sheet.tsx adapt the
-picture grid, the ringed face, holding one Bot over another to start a group and the group-chat
-tiles. All are rewritten for Amble's Bots and projects. The MIT notice is reproduced below.
+picture grid, the face with its status dot, holding one Bot over another to start a group and the group-chat
+tiles. All are rewritten for Amble's Bots and projects. The desktop Bots list (board-list.tsx
+and pinned-band.tsx) also follows https://github.com/kaishi00/hermes-conduit-desktop
+(revision bd41d0d, src/renderer/src/components/BotsHome.tsx and styles/app.css): the row
+shape, the selected tint and the pinned pictures. The MIT notice is reproduced below.
 HERMES CONDUIT ADAPTATIONS: BOT DIRECTORY — MIT License
 Sources: https://github.com/kaishi00/hermes-conduit-notifier (directory_store.py,
 directory_tool.py, dashboard/api/directory.py and tests/test_directory.py) and

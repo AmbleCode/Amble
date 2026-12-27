@@ -198,15 +198,22 @@ and name, nothing else written) under its project and Other bots, then **Team ch
 **New group**, then the message box with a **Bot selector** (nothing is chosen for you; `@Name` also
 chooses). What needs you goes above the tiles while there is something, and below the team chats
 otherwise ("You're all caught up"). Approvals and questions are one row that opens the Needs you
-screen. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home. The
-grid is the same on a phone and in the desktop's main pane (owner, 2026-12-26). Adapted from
+screen. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home. The grid
+is the phone's page, and a window too narrow for the side list (owner, 2026-12-26). Adapted from
 kaishi00/hermes-conduit's Bots Home (MIT).
 
-A tile carries a thin ring in the Bot's own colour, an unread dot, and one status dot only for a
-state that needs the person or is live: waiting on you or over a cost limit (`warning`), failed,
+Beside the side list there is no grid (owner, 2026-12-27): as in kaishi00/hermes-conduit-desktop
+(MIT), the list is where the Bots are, and Home draws neither them nor the team chats a second time.
+The list draws the pinned Bots as pictures above the rows, then rows with a round 30px face, a bold
+name, one quiet line, the date and an unread dot, the chosen one tinted with the accent. Its + menu
+holds **New group**. Home keeps Needs you, the message box, reports and hidden Bots.
+
+A tile is the Bot's picture with no box around it (owner, 2026-12-26), its name, an unread dot, and
+one status dot only for a state that needs the person or is live: waiting on you or over a cost limit (`warning`), failed,
 working, finished and unseen, or offline (hollow, picture dimmed). Everything else (draft or latest
 chat, next run, cost, schedule, plugin badges, every action) is in the tile's menu: right-click, the
-corner button on hover or focus, touch-and-hold, or the screen reader's action. Holding one Bot over
+corner button on hover or focus, touch-and-hold, or the screen reader's action. A ring shows only for keyboard focus (the theme's ring colour) and for a
+held or aimed-at tile (accent); the current Bot's name is in the accent colour. Holding one Bot over
 another asks, then starts a group of the two; **New group** and a Bot's menu do the same without
 dragging.
 

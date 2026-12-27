@@ -225,7 +225,7 @@ export function BotRosterMore({
   actions: BotRosterActions;
   triggerStyle: StyleProp<ViewStyle>;
   icon: ReactNode;
-  editSettings(): void;
+  editSettings?(): void;
   header?: ReactNode;
   /** Items only this place offers, after the Bot's settings. */
   moreItems?: ReactNode;
@@ -241,9 +241,11 @@ export function BotRosterMore({
   const extra = useMemo(
     () => (
       <>
-        <MenuItem onSelect={editSettings} testID={`bot-roster-settings-${dot.id}`}>
-          {t("Edit {{name}} settings", { name })}
-        </MenuItem>
+        {editSettings ? (
+          <MenuItem onSelect={editSettings} testID={`bot-roster-settings-${dot.id}`}>
+            {t("Edit {{name}} settings", { name })}
+          </MenuItem>
+        ) : null}
         {moreItems}
       </>
     ),

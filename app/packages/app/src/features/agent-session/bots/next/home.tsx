@@ -1,6 +1,6 @@
 // Home in the Bots layout (`DESIGN.md` §2, §5): one centred page (`../bots-overview/panel.tsx`) with
 // every Bot as a picture tile under its project, the team chats, the message box and what needs
-// the person. Beside the selector it takes the chat's place; on a phone it is the Bots tab. Needs you,
+// the person. Beside the selector, which lists the Bots and team chats, it takes the chat's place and draws neither; on a phone it is the Bots tab. Needs you,
 // the shared screen, takes the page's place when the person asks for it or a notification does.
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import { useCallback, useMemo, type ReactNode } from "react";
@@ -24,9 +24,9 @@ import { moveBotsProject } from "../project-headings/model";
 import { useNeedsYouCount } from "./answer-in-chat";
 import { HiddenBots } from "./hidden-bots";
 import { chooseReportsHost } from "./host-binding";
-import { startGroup } from "./new-group";
 import { useDeviceRoster } from "./selector";
 import { BotsRosterConnectionNotice } from "./roster-notice";
+import { useStartGroupChat } from "./use-start-group";
 
 const BACK = buttonGlyph(ArrowLeft);
 
@@ -107,22 +107,7 @@ export function BotsHomePage({
       void repository.change((current) => moveBotsProject(current, projectId, step, shown)),
     [],
   );
-  const startGroupChat = useCallback(
-    (botIds: readonly string[]) => {
-      // The same Bots already have a team chat: it is opened, not made a second time.
-      const existing = data.projects?.find(
-        (project) =>
-          project.dotIds.length === botIds.length &&
-          botIds.every((id) => project.dotIds.includes(id)),
-      );
-      try {
-        openRoom(existing?.id ?? startGroup(botIds));
-      } catch {
-        notify(t("Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED"));
-      }
-    },
-    [data.projects, openRoom, notify, t],
-  );
+  const startGroupChat = useStartGroupChat(data, openRoom, notify);
   const mergeBots = useCallback(
     (source: string, target: string) => {
       const nameOf = (id: string) =>
@@ -180,6 +165,7 @@ export function BotsHomePage({
           handoffs={handoffs}
           tools={tools}
           footer={footer}
+          listBeside={!alone}
           startGroup={startGroupChat}
           mergeBots={mergeBots}
         />

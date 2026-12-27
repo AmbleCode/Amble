@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/menu";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
-import { deriveIdentityColorName, identityColor } from "@/styles/identity-colors";
 import type { Theme } from "@/styles/theme";
 import type { BotsProject } from "../model";
 import { DotMascot } from "../mascot";
@@ -126,7 +125,6 @@ function TeamChatTile({
       label={label}
       face={face}
       faceSize={faceSize}
-      ringColor={identityColor(deriveIdentityColorName(project.id))}
       signal={tileSignal(team)}
       unreadTestID={unread ? `bot-room-unread-${project.id}` : null}
       cellStyle={cellStyle}

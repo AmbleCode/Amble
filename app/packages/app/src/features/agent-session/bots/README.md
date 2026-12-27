@@ -327,14 +327,16 @@ column at every width:
    chat, and its button is named for the outcome (Review, See what happened). Waiting requests can be
    answered in place through `PendingInputAnswerInPlace`, closed until opened, so viewing answers
    and acknowledges nothing. With nothing waiting, the "all caught up" strip shows instead.
-3. **The grid** (`pets-roster.tsx`, `tile.tsx`): every Bot as a picture tile with its name, a ring
-   in its own colour and a dot only for a state that needs the person or is live. Its menu holds the
+3. **The grid** (`pets-roster.tsx`, `tile.tsx`): every Bot as a picture and its name, with no
+   box around it, and a dot only for a state that needs the person or is live. Its menu holds the
    status in words, draft or latest chat, reported facts, plugin badges and the per-Bot actions.
    Arrow keys, Home and End move between tiles. Holding one Bot over another (`tile-merge.ts`)
    starts a group.
 4. **Team chats**, the message box, then, whenever the side list is hidden, the tool icons.
 
 The order is grid, team chats, message box; Needs you moves above the grid while it has something.
+Beside the side list Home draws no grid and no team chats: the list (`board-list.tsx`, with
+`pinned-band.tsx` for the pinned Bots) holds them, after kaishi00/hermes-conduit-desktop (MIT).
 The grid is adapted from kaishi00/hermes-conduit (MIT); see `DESIGN.md` §5.
 
 Grouping is pure (`bots-overview/hub-model.ts`) and reads each bot's own agent status through

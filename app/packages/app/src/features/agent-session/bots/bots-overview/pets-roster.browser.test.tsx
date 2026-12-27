@@ -223,6 +223,22 @@ test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", asyn
   await shot(`roster-empty-${width}`, width);
 });
 
+test("a tile draws no box around its picture until it has keyboard focus", async () => {
+  const { container } = await mount(390, makeData(1));
+  await expect.element(page.getByTestId("bot-b0")).toBeVisible();
+  const tile = container.querySelector<HTMLElement>('[data-testid="bot-b0"] [role="button"]')!;
+  const drawn = () =>
+    [tile, ...tile.querySelectorAll<HTMLElement>("*")].filter((node) => {
+      const style = getComputedStyle(node);
+      const bordered =
+        parseFloat(style.borderTopWidth) > 0 && style.borderTopColor !== "rgba(0, 0, 0, 0)";
+      return bordered || style.backgroundColor !== "rgba(0, 0, 0, 0)";
+    });
+  expect(drawn()).toHaveLength(0);
+  await act(async () => tile.focus());
+  expect(drawn()).toHaveLength(1);
+});
+
 test.each(WIDTHS)("one Bot: one equal card at every width (%ipx)", async (width) => {
   const { container } = await mount(
     width,
