@@ -466,26 +466,8 @@ export const zhCN: TranslationResources = {
     fallbackTitle: "新会话",
     badges: {
       archived: "已归档",
-
-      pending: "{{count}} 个待处理",
-      attention: "需要注意",
     },
 
-    dateSections: {
-      recent: "最近",
-      today: "今天",
-      yesterday: "昨天",
-      thisWeek: "本周",
-      thisMonth: "本月",
-      older: "更早",
-    },
-    status: {
-      initializing: "正在启动",
-      idle: "空闲",
-      running: "运行中",
-      error: "错误",
-      closed: "已关闭",
-    },
     archiveSheet: {
       hostOffline: "主机离线",
       runningAgent: "此智能体仍在运行。归档会停止该智能体。",
@@ -1416,7 +1398,10 @@ export const zhCN: TranslationResources = {
         generic: "在此主机上设置 {{brand}} 以使用其功能。",
       },
     },
-    status: { serviceRunning: "服务 {{name}} 运行中", serviceUnhealthy: "服务 {{name}} 异常" },
+    status: {
+      serviceRunning: "服务 {{name}} 运行中",
+      serviceUnhealthy: "服务 {{name}} 异常",
+    },
   },
   workspaceLabels: {
     title: "标签",
@@ -1610,8 +1595,6 @@ export const zhCN: TranslationResources = {
     sections: {
       search: "搜索",
       schedules: "计划",
-
-      sessions: "历史",
     },
     worktreeSetup: {
       title: "设置 worktree 脚本",
@@ -2210,7 +2193,10 @@ export const zhCN: TranslationResources = {
   devices: {
     title: "设备",
     waysToConnect: "连接方式",
-    addDevice: { title: "添加设备", hint: "选择完全访问或仅共享应用，然后发送邀请。" },
+    addDevice: {
+      title: "添加设备",
+      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+    },
     docs: "文档",
     docsAccessibility: "打开连接文档",
     relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
@@ -2637,7 +2623,10 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档子智能体",
     archiveFinishedAction: "归档已完成的子智能体",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
-    crossHost: { loading: "正在加载其他电脑上的智能体…", settingsFor: "打开 {{computer}} 的设置" },
+    crossHost: {
+      loading: "正在加载其他电脑上的智能体…",
+      settingsFor: "打开 {{computer}} 的设置",
+    },
   },
   panels: {
     renderError: {
@@ -4140,18 +4129,6 @@ export const zhCN: TranslationResources = {
   publicLinks: publicLinkResources["zh-CN"],
   heldQueue: heldQueueResources["zh-CN"],
 
-  sessions: {
-    title: "历史",
-    empty: "还没有会话",
-    noMatches: "没有匹配的会话",
-    tooManyMatches: "匹配过多 — 请缩小搜索范围",
-    hostLoadFailed: "{{host}}：无法加载历史",
-    searchPlaceholder: "搜索历史",
-    actions: {
-      loadMore: "加载更多",
-      clearSearch: "清除搜索",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

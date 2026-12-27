@@ -36,18 +36,13 @@ import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { useAccountIdentity } from "./use-account-identity";
 
 const ThemedUserRound = withUnistyles(UserRound);
-const pictureIconMapping = (theme: Theme) => ({ color: theme.colors.foreground });
+const pictureIconMapping = (theme: Theme) => ({
+  color: theme.colors.foreground,
+});
 const HELP_PAGE_ID = "help";
 
 /** Destinations this menu lists while the Quick Access Bar shows no icon for them. */
-const MENU_DESTINATIONS = [
-  "library",
-  "search",
-  "activity",
-  "waiting",
-  "history",
-  "shared-apps",
-] as const;
+const MENU_DESTINATIONS = ["library", "search", "activity", "waiting", "shared-apps"] as const;
 type MenuDestination = (typeof MENU_DESTINATIONS)[number];
 
 function isMenuDestination(id: string): id is MenuDestination {
@@ -151,7 +146,11 @@ export function QuickAccessAccountMenu({
   );
   const pages = useMemo(
     (): MenuPageDefinition[] => [
-      { id: HELP_PAGE_ID, title: t("sidebar.help.trigger"), content: HELP_PAGE },
+      {
+        id: HELP_PAGE_ID,
+        title: t("sidebar.help.trigger"),
+        content: HELP_PAGE,
+      },
     ],
     [t],
   );
@@ -295,5 +294,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.semibold,
   },
   count: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
+  tooltipText: {
+    color: theme.colors.popoverForeground,
+    fontSize: theme.fontSize.base,
+  },
 }));

@@ -470,26 +470,8 @@ export const ja: TranslationResources = {
     fallbackTitle: "新しいセッション",
     badges: {
       archived: "アーカイブ済み",
-
-      pending: "{{count}}件保留中",
-      attention: "注意",
     },
 
-    dateSections: {
-      recent: "最近",
-      today: "今日",
-      yesterday: "昨日",
-      thisWeek: "今週",
-      thisMonth: "今月",
-      older: "以前",
-    },
-    status: {
-      initializing: "起動中",
-      idle: "アイドル",
-      running: "実行中",
-      error: "エラー",
-      closed: "クローズ",
-    },
     archiveSheet: {
       hostOffline: "ホストオフライン",
       runningAgent: "このエージェントはまだ実行中です。アーカイブするとエージェントが停止します。",
@@ -1453,7 +1435,10 @@ export const ja: TranslationResources = {
     creating: "作成中…",
     name: "ラベル名",
     updateHostUse: "ラベルを使用するにはホストを更新してください。",
-    errors: { update: "ラベルを更新できません", load: "ラベルを読み込めません" },
+    errors: {
+      update: "ラベルを更新できません",
+      load: "ラベルを読み込めません",
+    },
     colors: {
       violet: "紫",
       sky: "空色",
@@ -1637,8 +1622,6 @@ export const ja: TranslationResources = {
     sections: {
       search: "検索",
       schedules: "スケジュール",
-
-      sessions: "履歴",
     },
     worktreeSetup: {
       title: "ワークツリースクリプトを設定",
@@ -2245,7 +2228,10 @@ export const ja: TranslationResources = {
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
-    relay: { title: "リレー", hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン" },
+    relay: {
+      title: "リレー",
+      hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン",
+    },
     tailscale: {
       hint: "tailnet 経由で直接接続、アドレスを入力",
       unavailable: "このホストで Tailscale が動作していません",
@@ -4172,18 +4158,6 @@ export const ja: TranslationResources = {
   publicLinks: publicLinkResources["ja"],
   heldQueue: heldQueueResources.ja,
 
-  sessions: {
-    title: "履歴",
-    empty: "セッションがまだありません",
-    noMatches: "一致するセッションはありません",
-    tooManyMatches: "一致が多すぎます — 検索条件を絞ってください",
-    hostLoadFailed: "{{host}}: 履歴を読み込めませんでした",
-    searchPlaceholder: "履歴を検索",
-    actions: {
-      loadMore: "さらに読み込む",
-      clearSearch: "検索をクリア",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

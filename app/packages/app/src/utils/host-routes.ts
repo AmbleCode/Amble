@@ -426,10 +426,6 @@ export function buildHostRootRoute(serverId: string) {
   return `/h/${encodeSegment(normalized)}` as const;
 }
 
-export function buildSessionsRoute() {
-  return "/sessions" as const;
-}
-
 export function buildSchedulesRoute() {
   return "/schedules" as const;
 }
@@ -507,7 +503,10 @@ export function buildNewWorkspaceRoute(options: NewWorkspaceRouteOptions = {}) {
 
 export type KnownHostRouteResolution =
   | { kind: "render" }
-  | { kind: "redirect"; href: ReturnType<typeof buildNewWorkspaceRoute> | "/welcome" };
+  | {
+      kind: "redirect";
+      href: ReturnType<typeof buildNewWorkspaceRoute> | "/welcome";
+    };
 
 export function resolveKnownHostRoute(input: {
   routeServerId: string | null | undefined;
@@ -520,7 +519,10 @@ export function resolveKnownHostRoute(input: {
 
   const fallbackServerId = input.hosts[0]?.serverId;
   if (fallbackServerId) {
-    return { kind: "redirect", href: buildNewWorkspaceRoute({ serverId: fallbackServerId }) };
+    return {
+      kind: "redirect",
+      href: buildNewWorkspaceRoute({ serverId: fallbackServerId }),
+    };
   }
 
   return { kind: "redirect", href: "/welcome" };

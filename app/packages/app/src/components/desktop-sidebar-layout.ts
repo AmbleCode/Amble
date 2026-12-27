@@ -7,7 +7,6 @@ export { MIN_DESKTOP_CENTER_WIDTH };
 const HOSTLESS_APP_CHROME_PATHNAMES = new Set([
   "/open-project",
   "/new",
-  "/sessions",
   "/schedules",
   "/waiting",
   "/activity",

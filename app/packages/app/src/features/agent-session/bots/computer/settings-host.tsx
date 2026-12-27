@@ -16,7 +16,6 @@ import { createBotComputerRulesPort } from "./rules-port";
 import type { BotComputerRulesPort } from "./rules-model";
 import { createBotAutoReviewPort, type BotAutoReviewPort } from "./autoreview-model";
 import type { router } from "expo-router";
-import { buildSessionsRoute } from "@/utils/host-routes";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { BotComputerRules } from "./rules-editor";
 import { BotAutoReview } from "./auto-review";
@@ -26,7 +25,10 @@ import { styles } from "../styles";
 import { botsComputerSettingsKeys } from "./computer-pane-keys";
 import type { BotsCompanionView } from "./companion-view";
 
-const botsComputerPorts = { supports: supportsBotsComputer, request: requestBotsComputer };
+const botsComputerPorts = {
+  supports: supportsBotsComputer,
+  request: requestBotsComputer,
+};
 
 /**
  * Wires the Bot's computer settings to the saved Bots data and host requests, for the Computer
@@ -68,9 +70,6 @@ export function BotComputerSettingsHost({
     },
     [dotId],
   );
-  const openHistory = useCallback(() => {
-    void leaveToRoute(buildSessionsRoute());
-  }, [leaveToRoute]);
   const automationTarget = useMemo(
     () =>
       dot.computerBinding &&
@@ -176,7 +175,6 @@ export function BotComputerSettingsHost({
         onChange={changeComputer}
         save={saveBots}
         onClose={close}
-        onOpenHistory={openHistory}
         automation={automation}
         rulesPort={section === "runtime" ? undefined : rulesPort}
         autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
