@@ -154,7 +154,7 @@ import {
   type PluginClientSlashCommand,
   usePluginClientSlashCommands,
 } from "@/plugins/client-slash-commands";
-import { useAppSlashCommands } from "@/features/connections/connectors";
+import { AppMentionSheet, useAppSlashCommands } from "@/features/connections/connectors";
 import {
   executePluginClientSlashCommand,
   resolvePluginClientSlashCommand,
@@ -796,7 +796,9 @@ function ComposerAutocompleteBinding({
     onAutocompleteApplied: () => inputRef.current?.focus(),
   });
   // A recalled message is sent as is; its leading `/command` must not open the picker.
-  const isShown = show && !recall.isShowing(userInput);
+  // The menu also steps aside for the sheet that connects an app picked from it.
+  const { appSheet } = autocomplete;
+  const isShown = show && !appSheet && !recall.isShowing(userInput);
   const handleKeyPress = autocomplete.onKeyPress;
   useImperativeHandle(ref, () => ({ onKeyPress: (event) => isShown && handleKeyPress(event) }), [
     isShown,
@@ -814,16 +816,19 @@ function ComposerAutocompleteBinding({
     [selectOption, inputRef],
   );
   return (
-    <ComposerAutocomplete
-      visible={autocomplete.isVisible && isShown}
-      anchorStyle={anchorStyle}
-      options={autocomplete.options}
-      selectedIndex={autocomplete.selectedIndex}
-      onSelect={onSelect}
-      status={autocomplete.status}
-    >
-      {children}
-    </ComposerAutocomplete>
+    <>
+      <ComposerAutocomplete
+        visible={autocomplete.isVisible && isShown}
+        anchorStyle={anchorStyle}
+        options={autocomplete.options}
+        selectedIndex={autocomplete.selectedIndex}
+        onSelect={onSelect}
+        status={autocomplete.status}
+      >
+        {children}
+      </ComposerAutocomplete>
+      {appSheet ? <AppMentionSheet {...appSheet} /> : null}
+    </>
   );
 }
 
