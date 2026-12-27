@@ -17,6 +17,7 @@ import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { PasswordManagers } from "@/features/connections/service-connections/password-managers";
 import { SavedSignIns } from "@/features/connections/service-connections/saved-sign-ins";
+import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amble-control";
 import { SavedCheckoutVault } from "@/features/connections/service-connections/saved-checkout-vault";
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
 import { BotLookChooser } from "../bot-look-chooser";
@@ -189,6 +190,8 @@ function ComputerBotsSettings({
           </SettingsCard>
         </SettingsSection>
       ) : null}
+      {/* Draws only for this computer's local owner, in the desktop app. */}
+      <BotsAmbleControlSetting serverId={serverId} />
       {admin ? <BotsProactivitySection serverId={serverId} /> : null}
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}

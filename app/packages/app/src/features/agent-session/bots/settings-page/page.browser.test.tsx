@@ -65,6 +65,12 @@ const fixture = vi.hoisted(() => ({
   push: vi.fn(),
   // Set where the computer offers Proactive Bots; the page reaches it through this client.
   client: null as unknown,
+  // The computer whose local owner this desktop app is, where it is one.
+  localServer: null as string | null,
+}));
+vi.mock("@/hooks/use-is-local-daemon", async (original) => ({
+  ...(await original<object>()),
+  useIsLocalDaemon: (serverId: string) => serverId === fixture.localServer,
 }));
 vi.mock("expo-router", () => ({
   router: { push: fixture.push },
@@ -170,6 +176,7 @@ beforeEach(async () => {
   fixture.link = {};
   fixture.requests = [];
   fixture.client = null;
+  fixture.localServer = null;
   fixture.push.mockReset();
   fixture.access = {
     revision: "a".repeat(64),
@@ -308,6 +315,30 @@ test("Proactive Bots settings are on the page where the computer offers them", a
   await show();
   await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
   await expect.poll(() => botProactivity.mock.calls.length).toBeGreaterThan(0);
+});
+
+test("the local owner finds the switch for Bots controlling Amble, off until turned on", async () => {
+  const computerUse = vi.fn(async () => ({
+    enabled: true,
+    appAllowlist: [],
+    ambleControl: { enabled: true, mode: "ask", bots: false },
+  }));
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  fixture.localServer = "host";
+  await show();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).toBeVisible();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).not.toBeChecked();
+  // Reading the setting writes nothing.
+  expect(computerUse.mock.calls).toEqual([[undefined]]);
+});
+
+test("a device that is not the local owner is not offered that switch", async () => {
+  const computerUse = vi.fn();
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  await show();
+  await expect.element(page.getByTestId("bots-settings-list")).toBeVisible();
+  expect(document.querySelector('[data-testid="bots-amble-control-toggle"]')).toBeNull();
+  expect(computerUse).not.toHaveBeenCalled();
 });
 
 test("Backup & restore is reached from Settings, under Advanced", async () => {
