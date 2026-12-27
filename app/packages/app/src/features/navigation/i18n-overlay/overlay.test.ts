@@ -201,6 +201,8 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // New Settings tab headings are covered by settings-tabs-resources.test.ts.
   "settingsTabs",
+  // Given a translation when settings search started finding the spending limit.
+  "builtInTools.replyCosts.limitTitle",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",

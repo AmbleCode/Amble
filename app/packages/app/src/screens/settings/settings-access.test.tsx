@@ -101,7 +101,7 @@ describe("useSettingsPermissions", () => {
       )
         .map((item) => item.id)
         .sort(),
-    ).toEqual(["bots", "daemon", "devices", "experiments", "remote-desktop"]);
+    ).toEqual(["bots", "daemon", "devices", "experiments", "permissions", "remote-desktop"]);
   });
 
   test("one computer's grant never leaks into another", () => {

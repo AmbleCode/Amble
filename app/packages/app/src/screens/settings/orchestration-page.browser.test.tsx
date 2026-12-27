@@ -337,6 +337,7 @@ vi.mock("expo-router/react-navigation", () => ({
 }));
 vi.mock("./host-page", () => {
   return {
+    HostAgentRuntimeSection: () => null,
     HostAiConnectionsPage: () => <div>Model connections</div>,
     HostAgentSoftwarePage: () => <div>Agent software</div>,
     HostAgentSkillsPage: () => <div>Skill catalog</div>,

@@ -9,6 +9,7 @@ export const builtInToolsResources = {
       replies: "Replies: {{total}}",
       partial: "Cost from {{priced}} of {{total}} replies",
       untitled: "Untitled chat",
+      limitTitle: "Monthly API spending limit",
     },
     gitHistory: { title: "Git history", off: "Git history is off. Turn it on in Settings." },
     codeSafety: {
@@ -30,6 +31,7 @@ export const builtInToolsResources = {
       replies: "الردود: {{total}}",
       partial: "التكلفة من {{priced}} من {{total}} ردود",
       untitled: "محادثة بلا عنوان",
+      limitTitle: "حد الإنفاق الشهري لواجهة API",
     },
     gitHistory: { title: "سجل Git", off: "سجل Git متوقف. شغّله من الإعدادات." },
     codeSafety: {
@@ -46,6 +48,7 @@ export const builtInToolsResources = {
       replies: "Respuestas: {{total}}",
       partial: "Coste de {{priced}} de {{total}} respuestas",
       untitled: "Chat sin título",
+      limitTitle: "Límite mensual de gasto en API",
     },
     gitHistory: {
       title: "Historial de Git",
@@ -65,6 +68,7 @@ export const builtInToolsResources = {
       replies: "Réponses : {{total}}",
       partial: "Coût de {{priced}} réponses sur {{total}}",
       untitled: "Chat sans titre",
+      limitTitle: "Limite mensuelle de dépenses API",
     },
     gitHistory: {
       title: "Historique Git",
@@ -84,6 +88,7 @@ export const builtInToolsResources = {
       replies: "返信: {{total}}",
       partial: "{{total}} 件中 {{priced}} 件のコスト",
       untitled: "無題のチャット",
+      limitTitle: "API の月間利用額の上限",
     },
     gitHistory: { title: "Git 履歴", off: "Git 履歴はオフです。設定でオンにできます。" },
     codeSafety: {
@@ -100,6 +105,7 @@ export const builtInToolsResources = {
       replies: "답변: {{total}}",
       partial: "답변 {{total}}개 중 {{priced}}개의 비용",
       untitled: "제목 없는 채팅",
+      limitTitle: "월간 API 지출 한도",
     },
     gitHistory: { title: "Git 기록", off: "Git 기록이 꺼져 있습니다. 설정에서 켜세요." },
     codeSafety: {
@@ -116,6 +122,7 @@ export const builtInToolsResources = {
       replies: "Respostas: {{total}}",
       partial: "Custo de {{priced}} de {{total}} respostas",
       untitled: "Chat sem título",
+      limitTitle: "Limite mensal de gastos com API",
     },
     gitHistory: {
       title: "Histórico do Git",
@@ -135,6 +142,7 @@ export const builtInToolsResources = {
       replies: "Ответов: {{total}}",
       partial: "Стоимость по {{priced}} из {{total}} ответов",
       untitled: "Чат без названия",
+      limitTitle: "Месячный лимит расходов на API",
     },
     gitHistory: { title: "История Git", off: "История Git выключена. Включите её в настройках." },
     codeSafety: {
@@ -151,6 +159,7 @@ export const builtInToolsResources = {
       replies: "Відповідей: {{total}}",
       partial: "Вартість за {{priced}} з {{total}} відповідей",
       untitled: "Чат без назви",
+      limitTitle: "Місячний ліміт витрат на API",
     },
     gitHistory: {
       title: "Історія Git",
@@ -170,6 +179,7 @@ export const builtInToolsResources = {
       replies: "回复：{{total}}",
       partial: "{{total}} 条回复中 {{priced}} 条的费用",
       untitled: "未命名对话",
+      limitTitle: "每月 API 支出上限",
     },
     gitHistory: { title: "Git 历史", off: "Git 历史已关闭。可在设置中开启。" },
     codeSafety: { title: "代码安全提醒", hint: "当智能体写的代码看起来有风险时提醒它。" },
