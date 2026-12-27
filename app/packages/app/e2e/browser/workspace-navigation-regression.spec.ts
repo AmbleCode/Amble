@@ -726,12 +726,12 @@ test.describe("Workspace navigation regression", () => {
         await expectRootLayoutUnbroken(page);
       });
 
-      // Amble keeps History at /sessions; only the old per-host address redirects to it.
-      await test.step("/sessions and the legacy host route open History without an error or blank screen", async () => {
+      // History is gone; its stored addresses still lead somewhere.
+      await test.step("old History addresses redirect without an error or blank screen", async () => {
         for (const route of ["/sessions", `/h/${serverId}/sessions`]) {
           await page.goto(route);
-          await expectAppRoute(page, "/sessions", { timeout: 30_000 });
-          await expect(page.getByTestId("sessions-search-input")).toBeVisible({ timeout: 30_000 });
+          await expect(page).not.toHaveURL(/\/sessions$/, { timeout: 30_000 });
+          await expect(page.getByTestId("sidebar-schedules")).toBeVisible({ timeout: 30_000 });
           await expect(page.getByText("Unmatched Route")).toHaveCount(0);
         }
       });
