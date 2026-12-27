@@ -3,9 +3,9 @@
     "id": "amble-teams",
     "category": "plugin",
     "name": "Amble Teams",
-    "version": "0.1.0-preview.6",
+    "version": "0.1.0-preview.7",
     "directory": "extensions/amble-teams",
-    "releaseTag": "amble-teams-v0.1.0-preview.6",
+    "releaseTag": "amble-teams-v0.1.0-preview.7",
     "license": "Apache-2.0",
     "summary": "Coordinate agents and people in one workspace panel.",
     "overview": [
@@ -18,7 +18,7 @@
     ],
     "credits": ["Built by Amble. Original Amble code under the Apache-2.0 licence."],
     "status": "source",
-    "reason": "Release 0.1.0-preview.6 is published from AmbleCode/amble-teams with recorded source, installed-host and viewing-client checks. External People tasks (deployed account service) and two-account acceptance are not verified.",
+    "reason": "Release 0.1.0-preview.7 is published from AmbleCode/amble-teams. Local task creation and persistence were checked on an isolated Amble 0.2.9 daemon. People tasks require the deployed account service.",
     "requirements": [
       "Requires Amble >=0.1.6 <1.0.0 (or the 0.1.8-test or 0.2.0-test prerelease) and foundation >=0.11.0-beta.3 <1.0.0, with teams-storage-v1 on both client and host.",
       "People tasks require teams-people-v1 on the host and viewing client and the deployed account service. Changing a version label alone does not add support."
@@ -51,9 +51,9 @@
     "id": "terminal-appearance",
     "category": "plugin",
     "name": "Terminal Appearance",
-    "version": "0.1.0-preview.3",
+    "version": "0.1.0-preview.4",
     "directory": "extensions/terminal-appearance",
-    "releaseTag": "terminal-appearance-v0.1.0-preview.3",
+    "releaseTag": "terminal-appearance-v0.1.0-preview.4",
     "license": "Apache-2.0",
     "summary": "Customize terminal fonts and colors, preview changes and import a Ghostty appearance.",
     "overview": [
@@ -68,7 +68,7 @@
       "Includes material adapted from SilentHacks/paseo-plus (Silent Hacks, Apache-2.0): the Ghostty import and the appearance preview. Amble adds bounded, reviewed imports, strict color and font validation, device-local persistence, searchable font selectors and cross-platform rendering."
     ],
     "status": "source",
-    "reason": "Release 0.1.0-preview.3 is prepared from the current source; the plugin release lane provides its package and checksum. Installed-build acceptance is pending.",
+    "reason": "Release 0.1.0-preview.4 is published from AmbleCode/amble-terminal-appearance. Reviewing, applying and saving a Ghostty appearance were checked in Amble 0.2.9.",
     "requirements": [
       "Requires Amble >=0.1.8-test <0.3.0 or the 0.2.0-test prerelease, foundation >=0.11.2 <0.12.0 and terminal-appearance-v1 on both client and host.",
       "Appearance changes apply to this viewing device, even when the extension is installed on another computer.",
@@ -102,9 +102,9 @@
     "id": "github-panel",
     "category": "plugin",
     "name": "GitHub panel",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.1",
     "directory": "extensions/github-panel",
-    "releaseTag": "github-panel-v0.1.0-preview.2",
+    "releaseTag": "github-panel-v0.1.1",
     "license": "Apache-2.0",
     "summary": "Worktree changes, history, branches, compare and Git tools in the workspace Explorer.",
     "overview": [
@@ -117,7 +117,7 @@
     "credits": ["Built by Amble."],
     "status": "source",
     "manualSteps": 2,
-    "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. Release 0.1.0-preview.2 is prepared from the current source; installed-build acceptance is pending.",
+    "reason": "Release 0.1.1 is the activation plugin for the GitHub panel in Amble. Opening the panel, viewing a local diff and browsing commit history were checked in Amble 0.2.9.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins."
@@ -167,9 +167,9 @@
     "id": "research-marimo",
     "category": "plugin",
     "name": "marimo Notebooks",
-    "version": "0.1.4",
+    "version": "0.1.6",
     "directory": "plugin-examples/research-marimo",
-    "releaseTag": "research-marimo-v0.1.4",
+    "releaseTag": "research-marimo-v0.1.6",
     "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
@@ -185,7 +185,7 @@
       "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
     ],
     "status": "source",
-    "reason": "Release 0.1.4 is published from the add-on's own repository with its package and checksum. Installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
+    "reason": "Release 0.1.6 is published from AmbleCode/amble-research-marimo. Finding, starting, opening and stopping a local notebook were checked on an isolated Amble 0.2.9 daemon. The editor is limited to the same computer's desktop.",
     "requirements": [
       "Requires foundation >=0.11.2 <1.0.0, the public workspace-files API and Owner access.",
       "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
@@ -761,9 +761,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-notebooks",
     "name": "Amble Notebooks",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.0-preview.4",
     "directory": "extensions/amble-notebooks",
-    "releaseTag": "amble-notebooks-v0.1.0-preview.2",
+    "releaseTag": "amble-notebooks-v0.1.0-preview.4",
     "summary": "Write local Markdown notes in a workspace panel and reference them from your Amble agents.",
     "overview": [
       "A local notebook for thoughts, plans and reference material you want your Amble agents to read. Open it from a workspace's panel picker or Command Center, or use /notebooks in the composer, and keep it beside a conversation.",
@@ -776,7 +776,7 @@
     "credits": [
       "The note model, storage, toolbar and layouts are original Amble code. Markdown parsing uses Marked 16.4.2 (MIT). Memos (usememos/memos, MIT) was reviewed for quiet note organization; no source, assets or styling were copied."
     ],
-    "reason": "Release 0.1.0-preview.2 is prepared from the current source. It carries its one parser dependency (Marked 16.4.2, MIT) vendored, so it installs with no dependency step. Installed-host, browser-panel and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.4 adds research sources, cited chat and transformations. Local notes and research source storage were checked on an isolated Amble 0.2.9 daemon. The add-on includes Marked 16.4.2 under MIT.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected host is required to install, enable and use it. Notes stay on the selected computer, project and workspace."
@@ -811,6 +811,41 @@
         "method": "append_note",
         "title": "Append to a note",
         "description": "Add text to the end of an existing note."
+      },
+      {
+        "method": "list_sources",
+        "title": "List sources",
+        "description": "List research sources available in this workspace."
+      },
+      {
+        "method": "search_sources",
+        "title": "Search sources",
+        "description": "Search sources, saved insights and notes for ranked matches."
+      },
+      {
+        "method": "read_source",
+        "title": "Read a source",
+        "description": "Read a research source in pages according to its context setting."
+      },
+      {
+        "method": "add_source",
+        "title": "Add a source",
+        "description": "Save supplied text as a research source in the workspace."
+      },
+      {
+        "method": "save_insight",
+        "title": "Save an insight",
+        "description": "Save a transformation or other insight for a research source."
+      },
+      {
+        "method": "list_insights",
+        "title": "List insights",
+        "description": "List saved insights in this workspace or for a source."
+      },
+      {
+        "method": "read_insight",
+        "title": "Read an insight",
+        "description": "Read a saved research insight by ID."
       }
     ]
   },
@@ -821,29 +856,29 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.1.2",
+    "version": "0.2.10",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.1.2",
+    "releaseTag": "craft-anything-v0.2.10",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
-      "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
-      "The agent you pick is the builder. Craft Anything's own builder and desktop app are not used."
+      "Study how a website, app or game works, then have your connected agent build your own version. A native Amble panel covers projects, the Study, Build, Check and Ready stages, approvals and questions, pinned builds, game files and the inspection workbench.",
+      "The agent you pick is the builder and keeps its own permissions. Craft Anything's own AI settings and setup are left out; its interface remains available as a debug panel."
     ],
     "dataAccess": [
-      "Nothing is downloaded until you press Install. The plugin then downloads the pinned Craft Anything release for this computer, checks its SHA-256 and unpacks it into the plugin's data folder. A craft-anything-cli already on your PATH is used when nothing is installed.",
+      "Nothing is downloaded until you ask to install. The add-on then downloads the Amble-built Craft Anything panel and command-line tool for this computer, checks its SHA-256 and unpacks it into the add-on's data folder. A craft-anything-panel already on your PATH is used when nothing is installed.",
       "Clean room is the default and tools that run code or change a device stay off until you allow them. Clean room limits what the tools offer; it is not an operating-system sandbox, and the agent still acts with its own permissions. Use it only on software you own or may examine."
     ],
     "credits": [
-      "Wraps Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). This add-on contains no Craft Anything code: it downloads an unmodified release on request. The ArtCraft name and logos are trademarks of the ArtCraft Team."
+      "Built on Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). The downloaded panel program is built from a pinned upstream commit with Amble's changes, listed in the add-on's NOTICE.md, and embeds fonts under the SIL Open Font License. The ArtCraft name and logos are trademarks of the ArtCraft Team."
     ],
-    "reason": "Release 0.1.1 is prepared from the current source. The add-on wraps Craft Anything (MIT OR Apache-2.0); its own installer downloads a pinned Craft Anything release only after you press Install. Installed-host and panel acceptance are pending.",
+    "reason": "Release 0.2.10 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not.",
     "requirements": [
       "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
-      "Owner access to the selected host is required. The add-on downloads the pinned Craft Anything release for this computer and checks its SHA-256 only when you press Install."
+      "Owner access to the selected host is required. The add-on downloads the pinned panel for this computer and checks its SHA-256 only when you ask to install."
     ],
     "setup": [
       "Choose Install from this entry, or verify the ZIP's SHA-256 against the release's SHA256SUMS and install the extracted folder through Settings > Plugins. Review the source first: plugins run trusted code.",
-      "Enable it, open its panel and press Install to fetch the Craft Anything runtime. Nothing is downloaded before that.",
+      "Enable it, open its panel and install the Craft Anything runtime from there. Nothing is downloaded before that.",
       "The agent you pick is the builder. Machine-acting tools stay off unless you allow them in the panel's settings."
     ]
   },
