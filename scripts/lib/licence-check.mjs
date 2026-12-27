@@ -28,6 +28,8 @@ const MIXED_SEPARATOR =
   "Parts of this package come from the Paseo project and keep the Apache License 2.0 and the\n" +
   "copyright notice below. The terms above cover only Amble's own work.\n\n";
 const VSCODE_PACKAGES = /^app\/packages\/vscode[^/]*\//;
+// The native modules Amble wrote. The paseo-* modules keep what they declare.
+const AMBLE_PODSPECS = /^app\/packages\/app\/modules\/amble-[^/]+\/ios\/[^/]+\.podspec$/;
 const PACKAGE_LICENSE_FILES =
   /^app\/(extensions|plugin-examples)\/[^/]+\/LICENSE(\.txt)?$|^app\/packages\/vscode[^/]*\/LICENSE(\.txt)?$/;
 
@@ -348,6 +350,12 @@ export function checkLicences({ paths, read }) {
       : undefined;
     if (expected !== undefined && text(path) !== expected)
       problems.push(`${path}: is not the licence text NOTICE assigns to its folder`);
+
+    if (AMBLE_PODSPECS.test(path)) {
+      const declared = /s\.license\s*=\s*'([^']*)'/.exec(text(path))?.[1];
+      if (declared !== SHIELD_ID)
+        problems.push(`${path}: licence "${declared ?? "(none)"}" is not allowed here`);
+    }
 
     if (base === "package.json") {
       const declared = JSON.parse(text(path)).license;
