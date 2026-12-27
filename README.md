@@ -253,7 +253,7 @@ guaranteed response time.
 
 ## 📄 Licence
 
-Copyright 2026 Amble Contributors.
+Copyright (c) 2026 Lyre LLC, a Texas limited liability company.
 
 Amble is **source available**, not open source. Amble's own code is under the
 [PolyForm Shield License 1.0.0](LICENSE): you may use, change and share it for any purpose except
@@ -263,8 +263,8 @@ text decides; this sentence is only a summary.
 That restriction covers only Amble's own work. This product includes software from the
 [Paseo project](https://github.com/getpaseo/paseo), licensed under the Apache License 2.0
 ([app/LICENSE](app/LICENSE)); changed files are listed in
-[app/MODIFICATIONS.md](app/MODIFICATIONS.md). The plugin SDK, protocol and client packages, the
-plugin examples and the add-ons that have their own repositories remain under Apache-2.0.
+[app/MODIFICATIONS.md](app/MODIFICATIONS.md). The plugin SDK, protocol, client and relay
+packages, the plugin examples and the add-ons that have their own repositories remain under Apache-2.0.
 [NOTICE](NOTICE), [legal/third-party-notices.txt](legal/third-party-notices.txt) and the licence
 files beside third-party code apply to the components they cover, which keep their own licences.
 

@@ -246,13 +246,13 @@ Amble is source available under [PolyForm Shield 1.0.0](LICENSE), with the excep
 By intentionally submitting a contribution for inclusion, you agree that:
 
 1. You keep the copyright in your contribution.
-2. You grant the Amble project's copyright holder a perpetual, worldwide, non-exclusive,
+2. You grant Lyre LLC, a Texas limited liability company ("Lyre"), a perpetual, worldwide, non-exclusive,
    royalty-free, irrevocable licence to use, copy, change, make new works from, sublicense and
    distribute your contribution, so that it can be distributed under PolyForm Shield 1.0.0.
-3. You grant the same holder, and everyone who receives your contribution, a licence to any patent
+3. You grant Lyre, and everyone who receives your contribution, a licence to any patent
    claims you can license that your contribution would otherwise infringe.
-4. A contribution to `app/packages/plugin`, `app/packages/protocol`, `app/packages/client` or
-   `app/plugin-examples` is provided under the Apache License 2.0, the licence of those folders.
+4. A contribution to `app/packages/plugin`, `app/packages/protocol`, `app/packages/client`,
+   `app/packages/relay` or `app/plugin-examples` is provided under the Apache License 2.0, the licence of those folders.
 5. You wrote the contribution, or have the right to submit it on these terms, including any
    permission your employer must give. It is provided as is, without warranty.
 

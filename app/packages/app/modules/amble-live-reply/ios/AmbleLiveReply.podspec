@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Amble Live Activity for a running reply'
   s.description    = 'Starts, updates and ends the Live Activity on this device. No push updates.'
   s.license        = 'Apache-2.0'
-  s.author         = 'Amble Contributors'
+  s.author         = 'Lyre LLC'
   s.homepage       = 'https://www.amblecode.com'
   s.platforms      = { :ios => '15.1', :tvos => '16.4' }
   s.source         = { git: '' }

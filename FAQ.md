@@ -58,8 +58,8 @@ nothing to connect to.
 
 No. It is source available. You can read, use, change and share Amble's code under
 [PolyForm Shield 1.0.0](LICENSE), but not to provide a product that competes with Amble. Code from
-other projects keeps its own licence, the plugin SDK, protocol and client packages remain under
-Apache-2.0, and versions published before this change stay under Apache-2.0. [NOTICE](NOTICE) has
+other projects keeps its own licence, the plugin SDK, protocol, client and relay packages
+remain under Apache-2.0, and versions published before this change stay under Apache-2.0. [NOTICE](NOTICE) has
 the details.
 
 The apps, the program that runs on your computer, the command-line tool and the code they use to

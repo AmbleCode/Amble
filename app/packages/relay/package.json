@@ -2,7 +2,7 @@
   "name": "@getpaseo/relay",
   "version": "0.22.3",
   "description": "Amble relay for bridging daemon and client connections",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AmbleCode/Amble.git",

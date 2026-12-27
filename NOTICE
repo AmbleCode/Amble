@@ -1,12 +1,12 @@
 Amble
-Copyright 2026 Amble Contributors
+Copyright (c) 2026 Lyre LLC, a Texas limited liability company
 
 This product includes software developed by Lyre LLC and other contributors.
 
 Licences
 Amble's own code, including Amble's changes to other projects' code, is source available under the
 PolyForm Shield License 1.0.0 (https://polyformproject.org/licenses/shield/1.0.0; see LICENSE).
-Required Notice: Copyright 2026 Amble Contributors
+Required Notice: Copyright (c) 2026 Lyre LLC, a Texas limited liability company
 
 The terms of that licence, including its restriction on competing products, cover only Amble's own
 work. Code from other projects keeps its own licence, listed below and beside the code, and may be
@@ -14,7 +14,8 @@ used under that licence. A package manifest or LICENSE file that names PolyForm 
 change this.
 
 These remain under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt), including Amble's own
-work in them: app/packages/plugin, app/packages/protocol, app/packages/client, app/plugin-examples,
+work in them: app/packages/plugin, app/packages/protocol, app/packages/client, app/packages/relay,
+app/plugin-examples,
 and the add-ons under app/extensions/ named amble-design, amble-notebooks, amble-organization,
 amble-teams, code-safety, craft-anything, github-panel, terminal-appearance and video-editor.
 app/extensions/vscodium-ide is under the MIT License.

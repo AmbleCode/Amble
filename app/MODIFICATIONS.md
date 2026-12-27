@@ -2500,7 +2500,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/src/web/utils.ts`
 - `packages/react-native-enriched-markdown/src/web/wasm/md4c.js`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
-- `packages/relay/LICENSE`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
 - `packages/relay/src/e2ee.ts`

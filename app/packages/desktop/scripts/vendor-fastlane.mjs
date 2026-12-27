@@ -184,7 +184,7 @@ export function rebrandTerminalNotifierIcons(gemsDir, ambleIconPath) {
   for (const file of files) writeFileSync(file.target, icon);
   const notice = [
     "Amble notification artwork replacement",
-    "Copyright 2026 Amble Contributors.",
+    "Copyright (c) 2026 Lyre LLC, a Texas limited liability company.",
     "",
     "The Terminal.icns image has been replaced with the owner-supplied Amble",
     "desktop artwork from assets/icon.icns, an Amble mark (see TRADEMARKS.md).",

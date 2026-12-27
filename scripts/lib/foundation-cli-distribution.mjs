@@ -279,8 +279,8 @@ export function readArguments(args, allowed) {
   return result;
 }
 
-// The plugin SDK, protocol and client stay Apache-2.0; see NOTICE.
-const APACHE_LIBRARIES = new Set(['plugin', 'protocol', 'client']);
+// The developer kit (plugin SDK, protocol, client, relay) stays Apache-2.0; see NOTICE.
+const APACHE_LIBRARIES = new Set(['plugin', 'protocol', 'client', 'relay']);
 
 export function distributionLicense(library) {
   return APACHE_LIBRARIES.has(library) ? 'Apache-2.0' : 'SEE LICENSE IN LICENSE';
