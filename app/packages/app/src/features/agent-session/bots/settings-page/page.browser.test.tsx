@@ -63,6 +63,8 @@ const fixture = vi.hoisted(() => ({
   requests: [] as unknown[],
   access: null as unknown,
   push: vi.fn(),
+  // Set where the computer offers Proactive Bots; the page reaches it through this client.
+  client: null as unknown,
 }));
 vi.mock("expo-router", () => ({
   router: { push: fixture.push },
@@ -76,7 +78,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Studio PC", connections: [] }],
   useHostRuntimeIsConnected: () => true,
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => fixture.client,
   useHostRuntimeSnapshot: () => null,
   useHostRegistryLoaded: () => true,
   useHostMutations: () => ({}),
@@ -106,7 +108,11 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
       host: {
         serverInfo: {
           permissions: ["daemon.manage"],
-          features: { botAccess: fixture.supported, botIsolation: true },
+          features: {
+            botAccess: fixture.supported,
+            botIsolation: true,
+            botProactivity: fixture.client !== null,
+          },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
         agentStreamTail: new Map(),
@@ -163,6 +169,7 @@ beforeEach(async () => {
   fixture.supported = true;
   fixture.link = {};
   fixture.requests = [];
+  fixture.client = null;
   fixture.push.mockReset();
   fixture.access = {
     revision: "a".repeat(64),
@@ -285,6 +292,22 @@ test.each([
     await expect.element(page.getByTestId(`bot-mode-${mode}`)).toBeVisible();
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 700)));
   await page.screenshot({ path: `${OUT}/mode-menu-${width}.png` });
+});
+
+test("Proactive Bots settings are on the page where the computer offers them", async () => {
+  const botProactivity = vi.fn(async () => ({
+    enabled: true,
+    wantsToHear: [],
+    doNotWantToHear: [],
+    style: "",
+    lookTimes: [],
+    lookEvery: null,
+    allowedWithoutAsking: [],
+  }));
+  fixture.client = { botProactivity };
+  await show();
+  await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
+  await expect.poll(() => botProactivity.mock.calls.length).toBeGreaterThan(0);
 });
 
 test("Backup & restore is reached from Settings, under Advanced", async () => {

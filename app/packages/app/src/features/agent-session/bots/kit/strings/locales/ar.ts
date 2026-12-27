@@ -224,14 +224,13 @@ export const ar: Readonly<Record<Source, string>> = {
   "No skills yet.": "لا توجد مهارات بعد.",
   "No skills yet": "لا توجد مهارات بعد",
   "Your skills": "مهاراتك",
-  "Organization skills": "مهارات المؤسسة",
-  "New skill": "مهارة جديدة",
-  "Write one with New skill, and your Bots can use it.":
-    "اكتب واحدة عبر «مهارة جديدة» وستتمكن Bots الخاصة بك من استخدامها.",
+  "Your Bots' skills": "مهارات بوتاتك",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "تقترح البوتات مهارات أثناء عملها. ولك أن توافق على كل منها أو ترفضها.",
   "Edit skill": "تعديل المهارة",
   "This skill no longer exists.": "هذه المهارة لم تعد موجودة.",
-  "This is your organization's skill. Only an admin can change it.":
-    "هذه مهارة مؤسستك. يمكن للمشرف فقط تغييرها.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "لا تتغير المهارة إلا عندما يقترح البوت ذلك وتوافق عليه.",
   "Actions it needs": "الإجراءات التي تحتاجها",
   "Delete skill": "حذف المهارة",
   "Delete this skill?": "هل تريد حذف هذه المهارة؟",
@@ -269,9 +268,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "تظهر التطبيقات هنا بمجرد أن يضيفها المشرف.",
   "Add apps in Amble on your computer, then connect them here.":
     "أضف التطبيقات في Amble على جهاز الكمبيوتر ثم اربطها هنا.",
-  Vault: "الخزنة",
-  "Website logins you saved when signing a Bot in.":
-    "بيانات تسجيل الدخول إلى المواقع التي حفظتها عند تسجيل دخول Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "تمت إضافة {0}. اضبط تسجيل الدخول إليه في Amble على جهاز الكمبيوتر ثم اربطه هنا.",
   "Disconnect {0}": "قطع الاتصال بـ {0}",

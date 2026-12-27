@@ -230,14 +230,13 @@ export const ko: Readonly<Record<Source, string>> = {
   "No skills yet.": "아직 스킬이 없습니다.",
   "No skills yet": "아직 스킬이 없습니다",
   "Your skills": "내 스킬",
-  "Organization skills": "조직 스킬",
-  "New skill": "새 스킬",
-  "Write one with New skill, and your Bots can use it.":
-    "'새 스킬'로 작성하면 Bot이 사용할 수 있습니다.",
+  "Your Bots' skills": "내 Bot의 스킬",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot은 작업하면서 스킬을 제안합니다. 각 스킬을 승인할지 거절할지는 직접 정합니다.",
   "Edit skill": "스킬 편집",
   "This skill no longer exists.": "이 스킬은 더 이상 없습니다.",
-  "This is your organization's skill. Only an admin can change it.":
-    "조직의 스킬입니다. 관리자만 변경할 수 있습니다.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "스킬은 Bot이 제안하고 사용자가 승인할 때만 바뀝니다.",
   "Actions it needs": "필요한 작업",
   "Delete skill": "스킬 삭제",
   "Delete this skill?": "이 스킬을 삭제할까요?",
@@ -275,9 +274,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "관리자가 앱을 추가하면 여기에 표시됩니다.",
   "Add apps in Amble on your computer, then connect them here.":
     "컴퓨터의 Amble에서 앱을 추가한 다음 여기서 연결하세요.",
-  Vault: "보관함",
-  "Website logins you saved when signing a Bot in.":
-    "Bot을 로그인시킬 때 저장한 웹사이트 로그인 정보.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0}이(가) 추가되었습니다. 컴퓨터의 Amble에서 로그인을 설정한 다음 여기서 연결하세요.",
   "Disconnect {0}": "{0} 연결 해제",

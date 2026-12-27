@@ -95,10 +95,11 @@ describe("the new Bots layout", () => {
         "skill-form",
         "connections",
         "plugins",
-        "vault",
         "bot-activity",
       ]),
     );
+    // There is no Vault screen here: saved sign-ins live in Settings, so an old link says so.
+    expect(frameRoute([at("bots"), at("vault")])).toEqual({ kind: "not-here", view: "vault" });
     // A Bot's Activity is in the same place; a row of it opens one of that Bot's chats.
     expect(frameRoute([at("bots"), at("bot-activity", { botId: "writer" })])).toEqual({
       kind: "upkeep",

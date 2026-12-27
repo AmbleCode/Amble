@@ -1,6 +1,7 @@
 # Bots Hermes settings panels
 
-Owner-only UI for ADR-0319, rendered in Bots settings after the look chooser.
+Owner-only UI for ADR-0319. Skill upkeep sits under Skills, Import preview in the Bot panel and
+Proactive work in Settings > Bots.
 
 | Panel        | Host RPC          | What it shows                                                                                     |
 | ------------ | ----------------- | ------------------------------------------------------------------------------------------------- |

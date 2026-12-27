@@ -231,14 +231,13 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "No skills yet.": "Ainda não há habilidades.",
   "No skills yet": "Ainda não há habilidades",
   "Your skills": "Suas habilidades",
-  "Organization skills": "Habilidades da organização",
-  "New skill": "Nova habilidade",
-  "Write one with New skill, and your Bots can use it.":
-    "Escreva uma com «Nova habilidade» e seus Bots poderão usá-la.",
+  "Your Bots' skills": "Habilidades dos seus Bots",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Os Bots propõem habilidades enquanto trabalham. Cabe a você aprovar ou recusar cada uma.",
   "Edit skill": "Editar habilidade",
   "This skill no longer exists.": "Esta habilidade não existe mais.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Esta é uma habilidade da sua organização. Só um administrador pode alterá-la.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Uma habilidade só muda quando um Bot propõe e você aprova.",
   "Actions it needs": "Ações de que precisa",
   "Delete skill": "Excluir habilidade",
   "Delete this skill?": "Excluir esta habilidade?",
@@ -278,9 +277,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
     "Os apps aparecem aqui quando um administrador os adicionar.",
   "Add apps in Amble on your computer, then connect them here.":
     "Adicione apps no Amble no seu computador e conecte-os aqui.",
-  Vault: "Cofre",
-  "Website logins you saved when signing a Bot in.":
-    "Logins de sites que você salvou ao fazer login com um Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} foi adicionado. Configure o login dele no Amble no seu computador e conecte-o aqui.",
   "Disconnect {0}": "Desconectar {0}",

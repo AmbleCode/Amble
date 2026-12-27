@@ -233,14 +233,13 @@ export const ru: Readonly<Record<Source, string>> = {
   "No skills yet.": "Пока нет навыков.",
   "No skills yet": "Пока нет навыков",
   "Your skills": "Ваши навыки",
-  "Organization skills": "Навыки организации",
-  "New skill": "Новый навык",
-  "Write one with New skill, and your Bots can use it.":
-    "Напишите навык кнопкой «Новый навык», и ваши боты смогут его использовать.",
+  "Your Bots' skills": "Навыки ваших ботов",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Боты предлагают навыки по ходу работы. Одобрить или отклонить каждый решаете вы.",
   "Edit skill": "Изменить навык",
   "This skill no longer exists.": "Этого навыка больше нет.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Это навык вашей организации. Изменить его может только администратор.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Навык меняется только по предложению бота и с вашего одобрения.",
   "Actions it needs": "Нужные действия",
   "Delete skill": "Удалить навык",
   "Delete this skill?": "Удалить этот навык?",
@@ -281,8 +280,6 @@ export const ru: Readonly<Record<Source, string>> = {
     "Приложения появятся здесь, когда администратор их добавит.",
   "Add apps in Amble on your computer, then connect them here.":
     "Добавьте приложения в Amble на компьютере и подключите их здесь.",
-  Vault: "Хранилище",
-  "Website logins you saved when signing a Bot in.": "Входы на сайты, сохранённые при входе бота.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} добавлено. Настройте вход в Amble на компьютере, затем подключите его здесь.",
   "Disconnect {0}": "Отключить {0}",

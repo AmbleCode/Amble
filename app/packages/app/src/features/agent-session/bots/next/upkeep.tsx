@@ -7,8 +7,8 @@
 //
 // Memory is read, added, switched off and deleted here, for one Bot at a time; deleting asks
 // first, as it always has. A skill is only read here. It changes when a Bot proposes one and the
-// person decides in the learning review, so "New skill" lands on a note that says so and opens
-// that review, and no screen writes a skill. Under Skills sits skill upkeep (the curator), which
+// person decides in the learning review, so no screen writes a skill: a link to the skill form
+// lands on a note that says so and opens that review. Under Skills sits skill upkeep (the curator), which
 // shows only for the Owner on a computer that offers it.
 import BookOpen from "lucide-react-native/icons/book-open";
 import GraduationCap from "lucide-react-native/icons/graduation-cap";
@@ -52,7 +52,7 @@ function ScopedMemory({ botId, children }: { botId: string | null; children: Rea
   return scoped ? children : null;
 }
 
-/** Where "New skill" lands: skills change by proposal, so this says so and opens the review. */
+/** Where a link to the skill form lands: skills change by proposal, so this says so and opens the review. */
 function SkillChangesNote({
   botId,
   openLearning,
@@ -303,5 +303,4 @@ const styles = StyleSheet.create((theme) => ({
     borderTopColor: botsColor(theme, "border"),
   },
   upkeep: { maxHeight: 320 },
-  vault: { padding: theme.spacing[3], gap: theme.spacing[3] },
 }));

@@ -24,6 +24,7 @@ import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
+import { BotsProactivitySection } from "../hermes";
 import { BotsRuntimeSettings } from "../runtime-settings";
 import { BotsStyleScope } from "../style-scope";
 import { BotsAdvancedSection } from "./advanced";
@@ -188,6 +189,7 @@ function ComputerBotsSettings({
           </SettingsCard>
         </SettingsSection>
       ) : null}
+      {admin ? <BotsProactivitySection serverId={serverId} /> : null}
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}
       {admin ? null : (

@@ -233,14 +233,13 @@ export const uk: Readonly<Record<Source, string>> = {
   "No skills yet.": "Навичок ще немає.",
   "No skills yet": "Навичок ще немає",
   "Your skills": "Ваші навички",
-  "Organization skills": "Навички організації",
-  "New skill": "Нова навичка",
-  "Write one with New skill, and your Bots can use it.":
-    "Напишіть навичку кнопкою «Нова навичка», і ваші боти зможуть її використовувати.",
+  "Your Bots' skills": "Навички ваших ботів",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Боти пропонують навички під час роботи. Схвалити чи відхилити кожну вирішуєте ви.",
   "Edit skill": "Редагувати навичку",
   "This skill no longer exists.": "Цієї навички більше немає.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Це навичка вашої організації. Змінити її може лише адміністратор.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Навичка змінюється лише за пропозицією бота і з вашого схвалення.",
   "Actions it needs": "Потрібні дії",
   "Delete skill": "Видалити навичку",
   "Delete this skill?": "Видалити цю навичку?",
@@ -280,9 +279,6 @@ export const uk: Readonly<Record<Source, string>> = {
     "Застосунки з'являться тут, коли адміністратор їх додасть.",
   "Add apps in Amble on your computer, then connect them here.":
     "Додайте застосунки в Amble на комп'ютері та підключіть їх тут.",
-  Vault: "Сховище",
-  "Website logins you saved when signing a Bot in.":
-    "Входи на сайти, збережені під час входу бота.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} додано. Налаштуйте вхід в Amble на комп'ютері, а потім підключіть його тут.",
   "Disconnect {0}": "Відключити {0}",
