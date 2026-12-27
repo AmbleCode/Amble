@@ -16,7 +16,10 @@ const DISABLED_E2E_SPEECH_ENV = {
   PASEO_VOICE_TTS_PROVIDER: "openai",
 } as const;
 
-export function withDisabledE2ESpeechEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+export function withDisabledE2ESpeechEnv(
+  env: NodeJS.ProcessEnv,
+  requested: NodeJS.ProcessEnv = {},
+): NodeJS.ProcessEnv {
   // Default app E2E does not cover speech flows; keep restarts from starting
   // background local-model downloads for unrelated tests.
   const next: NodeJS.ProcessEnv = {
@@ -26,6 +29,11 @@ export function withDisabledE2ESpeechEnv(env: NodeJS.ProcessEnv): NodeJS.Process
 
   for (const key of LOCAL_SPEECH_ENV_KEYS) {
     delete next[key];
+  }
+
+  // A spec that asks for speech in its daemon environment gets it.
+  for (const key of [...Object.keys(DISABLED_E2E_SPEECH_ENV), ...LOCAL_SPEECH_ENV_KEYS]) {
+    if (requested[key] !== undefined) next[key] = requested[key];
   }
 
   return next;
