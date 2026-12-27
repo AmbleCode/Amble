@@ -8,6 +8,7 @@ import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identi
 import { StudioLocalPreviewAuthorities, mountStudioLocalPreview } from "./index.js";
 import { createStudioLocalOwnerSessionFactory } from "../../../../../vscode/src/studio-capabilities/local-session";
 import { createHostedPreviewTransport } from "../../../../../client/src/preview-transport";
+import { startOwnerListener } from "../../../server/owner-ipc.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 async function removeFixtureHome(home: string) {
   const absolute = resolve(home);
@@ -38,7 +39,6 @@ test("real Node HostedPreviewSession uses existing host lease/rendered/resolver 
   const target = { workspaceId: "workspace-a", scriptName: "web" };
   let configured = true;
   let runtime = "runtime-1";
-  let proof = "fixture-private-proof";
   const appServer = createServer((_req, res) => {
     res.end("<!doctype html><title>fixture</title>");
   });
@@ -64,15 +64,10 @@ test("real Node HostedPreviewSession uses existing host lease/rendered/resolver 
     },
   });
   const server = createServer();
-  const socketPath =
-    process.platform === "win32"
-      ? `\\\\.\\pipe\\amble-studio-rendered-${randomUUID()}`
-      : join(home, "daemon.sock");
   const dispatched: string[] = [];
   const off = mountStudioLocalPreview(server, {
     identity,
     authorities,
-    readLocalProof: () => proof,
     isConfiguredTarget: async () => configured,
     offer: () => ({ ...identity, relayEndpoint: "fixture.invalid:443", relayUseTls: true }),
     host: {
@@ -85,25 +80,32 @@ test("real Node HostedPreviewSession uses existing host lease/rendered/resolver 
       revokeStudioLocalPrincipal: (id) => host.revokeStudioLocalPrincipal(id),
     },
   });
-  await new Promise<void>((done) => server.listen(socketPath, done));
-  const readProof = vi.fn(async () => proof);
+  // Only the daemon's owner channel is admitted.
+  const owner = (await startOwnerListener(home, server))!;
+  const scheme = process.platform === "win32" ? "pipe" : "unix";
+  const readTarget = vi.fn(async <T>(selected: T) => selected);
   const factory = createStudioLocalOwnerSessionFactory({
-    selected: { kind: "local", home, listen: `pipe://${socketPath}`, socketPath },
+    selected: {
+      kind: "local",
+      home,
+      listen: `${scheme}://${owner.endpoint}`,
+      socketPath: owner.endpoint,
+    },
     identity,
     isCurrent: () => true,
-    readProof,
+    readTarget,
     createHostedTransport: createHostedPreviewTransport,
     persistentFrames: true,
   });
   try {
-    expect(readProof).not.toHaveBeenCalled();
+    expect(readTarget).not.toHaveBeenCalled();
     const controller = new AbortController();
     const session = await phase(
       factory({ serverId: identity.serverId, target, signal: controller.signal }),
       "LEASE",
     ).catch((error) => {
       throw new Error(
-        `${(error as Error).message} readCount=${readProof.mock.calls.length} dispatched=${dispatched.join(",")}`,
+        `${(error as Error).message} readCount=${readTarget.mock.calls.length} dispatched=${dispatched.join(",")}`,
       );
     });
     const opened = await phase(session.renderOpen(800, 600, "/docs"), "RENDER_OPEN");
@@ -138,13 +140,12 @@ test("real Node HostedPreviewSession uses existing host lease/rendered/resolver 
     await vi.waitFor(() => expect(closed).toHaveBeenCalledTimes(3), { timeout: 1800 });
     await expect(third.state()).rejects.toThrow();
     await third.close();
-    proof = "replacement-proof";
   } finally {
     off();
     authorities.close();
     host.close();
     closeTestSnapshots();
-    await new Promise<void>((done) => server.close(() => done()));
+    await owner.close();
     await new Promise<void>((done) => appServer.close(() => done()));
     await removeFixtureHome(home);
   }
