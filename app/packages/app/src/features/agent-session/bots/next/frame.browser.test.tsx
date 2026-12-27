@@ -18,6 +18,7 @@ import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
+import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
 
@@ -29,11 +30,11 @@ const rosterHosts = vi.hoisted(() => ({
   statuses: new Map<string, string>(),
 }));
 
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
-  useHosts: () => rosterHosts.hosts,
-  useHostRuntimeConnectionStatuses: () => rosterHosts.statuses,
-}));
+// Spies, not a factory: a factory that loads the real module waits on itself through its import
+// loop, and the file never starts.
+vi.mock("@/runtime/host-runtime", { spy: true });
+vi.mocked(useHosts).mockImplementation(() => rosterHosts.hosts as never);
+vi.mocked(useHostRuntimeConnectionStatuses).mockImplementation(() => rosterHosts.statuses as never);
 
 vi.mock("react-native-unistyles", async (importOriginal) => {
   const original = await importOriginal<typeof import("react-native-unistyles")>();
