@@ -18,6 +18,7 @@ import {
   writePrivateFileAtomicSync,
 } from "../../../../server/private-files.js";
 import {
+  MAX_BOT_SLACK_ENROLLMENTS,
   BotsWorkflowsError,
   BotsWorkflowsStateSchema,
   BotsSlackRetirementSchema,
@@ -48,6 +49,33 @@ export class FileBotsWorkflowsPersistence implements BotsWorkflowsPersistence {
     if (Buffer.byteLength(serialized) > 8 * 1024 * 1024)
       throw new BotsWorkflowsError("BOT_WORKFLOWS_LIMIT");
     writePrivateFileAtomicSync(this.file, serialized);
+  }
+  private get handoffFile() {
+    return path.join(this.directory, "handoffs.json");
+  }
+  private handoffs(): Record<string, string> {
+    try {
+      if (statSync(this.handoffFile).size > 1024 * 1024) return {};
+      ensurePrivateFile(this.handoffFile);
+      const saved = JSON.parse(readFileSync(this.handoffFile, "utf8")) as unknown;
+      return saved && typeof saved === "object" ? (saved as Record<string, string>) : {};
+    } catch {
+      // Losing a hand-off only means the channel's default Bot answers again.
+      return {};
+    }
+  }
+  async loadHandoff(agentId: string) {
+    const saved = this.handoffs()[agentId];
+    return typeof saved === "string" ? saved : null;
+  }
+  async saveHandoff(agentId: string, botName: string) {
+    const entries = Object.entries(this.handoffs()).filter(([id]) => id !== agentId);
+    entries.push([agentId, botName]);
+    ensurePrivateDirectory(this.directory);
+    writePrivateFileAtomicSync(
+      this.handoffFile,
+      JSON.stringify(Object.fromEntries(entries.slice(-MAX_BOT_SLACK_ENROLLMENTS))),
+    );
   }
   private retirementFile(kind: BotsSlackRetirement["kind"], id: string) {
     if ((kind !== "agent" && kind !== "creation" && kind !== "binding") || !id || id.length > 160)

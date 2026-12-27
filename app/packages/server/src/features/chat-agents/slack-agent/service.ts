@@ -64,6 +64,8 @@ export interface SlackAgentDependencies {
   onAdmittedMessage?(job: SlackInboundJob): void;
 }
 interface Active {
+  /** Set for a direct-message conversation; see directScope. */
+  scope?: string | undefined;
   connectionId: string;
   revision: string;
   jobId: string;
@@ -311,6 +313,39 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       throw error;
     }
   }
+  /** Teammate presence and edit context are not part of what a job is, and are never saved. */
+  function jobIdentity(job: SlackInboundJob): SlackInboundJob {
+    return { ...job, teammates: undefined, edits: undefined };
+  }
+  /** A newer relay answers a direct message in the DM itself: the whole DM is one conversation. */
+  async function directScope(
+    connection: SlackAgentConnectionConfig,
+    revision: string,
+    job: SlackInboundJob,
+  ): Promise<string | undefined> {
+    if (
+      job.mode !== "chat" ||
+      !job.channelId.startsWith("D") ||
+      !deps.transport.supports?.(connection, "dm-flat")
+    )
+      return undefined;
+    const owner = (await deps.execution.conversationScope?.(connection, job)) ?? "";
+    const { conversations } = await store.load();
+    for (let generation = 0; ; generation += 1) {
+      const scope = `dm:${owner}:${generation}`;
+      const saved = conversations[threadKeyFor(connection.connectionId, revision, job, scope)];
+      // A conversation the Owner deleted is not revived; the DM moves on to the next one.
+      if (!saved || (await deps.execution.exists?.(saved)) !== false) return scope;
+    }
+  }
+  function threadKeyFor(
+    connectionId: string,
+    revision: string,
+    job: SlackInboundJob,
+    scope: string | undefined,
+  ): string {
+    return conversationKey(connectionId, revision, scope ? { ...job, threadTs: scope } : job);
+  }
   async function replayReceipt(
     connection: SlackAgentConnectionConfig,
     revision: string,
@@ -319,7 +354,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     old: SlackReceipt,
     run: Active,
   ) {
-    if (old.fingerprint !== fingerprint(job) || old.revision !== revision) {
+    if (old.fingerprint !== fingerprint(jobIdentity(job)) || old.revision !== revision) {
       deps.onDiagnostic?.("SLACK_JOB_REPLAY_DENIED");
       return;
     }
@@ -376,6 +411,8 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     conversation?: SlackConversation,
     targetJobId?: string,
   ) {
+    // A direct-message scope names a conversation, not a thread: the target must share it.
+    const scope = run.scope;
     const target = targetJobId
       ? (await store.load()).receipts[receiptKey(connection.connectionId, targetJobId)]
       : undefined;
@@ -384,7 +421,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       target &&
       target.revision === revision &&
       target.job.operation === "message" &&
-      conversationKey(connection.connectionId, revision, target.job) === threadKey;
+      threadKeyFor(connection.connectionId, revision, target.job, scope) === threadKey;
     const targetRun = matches
       ? active.get(receiptKey(connection.connectionId, targetJobId!))
       : undefined;
@@ -693,14 +730,53 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     });
     return conversation;
   }
+  async function workingResult(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+  ): Promise<SlackHostResult> {
+    const botName = await deps.execution
+      .replyBot?.(connection, job, conversation)
+      .catch(() => undefined);
+    return {
+      connectionId: connection.connectionId,
+      jobId: job.id,
+      status: "working",
+      text: "Working in Amble.",
+      ...(botName ? { botName } : {}),
+      ...conversation,
+    };
+  }
+  /** `result` is what the receipt saves; `output` is what is posted. */
+  function completedResult(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    completed: Awaited<ReturnType<SlackExecution["run"]>>,
+  ) {
+    // A relay that posts under the Bot's name needs no name in the text; an older one does.
+    const named = !!completed.botName && !!deps.transport.supports?.(connection, "bot-name");
+    const result: SlackHostResult = {
+      connectionId: connection.connectionId,
+      jobId: job.id,
+      status: completed.status,
+      text: safeSlackText((named ? completed.plainText : undefined) ?? completed.text),
+      ...conversation,
+    };
+    // The name is not saved with the receipt: the relay already holds it from the first post.
+    const output = named ? { ...result, botName: completed.botName } : result;
+    return { result, output };
+  }
   async function process(
     connection: SlackAgentConnectionConfig,
     revision: string,
     job: SlackInboundJob,
     key: string,
     threadKey: string,
+    scope?: string,
   ) {
     const run: Active = {
+      scope,
       connectionId: connection.connectionId,
       revision,
       jobId: job.id,
@@ -734,9 +810,9 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
         if (Object.keys(state.receipts).length >= MAX_SLACK_RECEIPTS)
           throw new SlackHostError("SLACK_RECEIPT_LIMIT");
         state.receipts[identity] = {
-          fingerprint: fingerprint(job),
+          fingerprint: fingerprint(jobIdentity(job)),
           revision,
-          job: { ...job, text: "" },
+          job: { ...jobIdentity(job), text: "" },
           connectionId: connection.connectionId,
           phase: "admitted",
         };
@@ -753,24 +829,13 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       if (!(await allowed(connection, revision, job, conversation)))
         throw new SlackHostError("SLACK_RESOURCE_DENIED");
       if (!(await replyAllowed(connection, revision, job, identity, conversation, run))) return;
+      const working = await workingResult(connection, job, conversation);
+      assertActive(run);
       await store.update((state) => {
         state.receipts[identity]!.conversation = conversation;
         state.receipts[identity]!.phase = "sending";
       });
-      await emit(
-        connection,
-        revision,
-        job,
-        {
-          connectionId: connection.connectionId,
-          jobId: job.id,
-          status: "working",
-          text: "Working in Amble.",
-          ...conversation,
-        },
-        conversation,
-        run.controller.signal,
-      );
+      await emit(connection, revision, job, working, conversation, run.controller.signal);
       assertActive(run);
       executionPending = true;
       run.phase = "dispatching";
@@ -819,18 +884,12 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       }
       executionPending = false;
       run.phase = "settled";
-      const result: SlackHostResult = {
-        connectionId: connection.connectionId,
-        jobId: job.id,
-        status: completed.status,
-        text: safeSlackText(completed.text),
-        ...conversation,
-      };
+      const { result, output } = completedResult(connection, job, conversation, completed);
       await store.update((state) => {
         state.receipts[identity]!.phase = "settled";
         state.receipts[identity]!.result = result;
       });
-      await emit(connection, revision, job, result, conversation, run.controller.signal);
+      await emit(connection, revision, job, output, conversation, run.controller.signal);
     } catch {
       await recoverRequest(connection, revision, job, identity, run, executionPending);
     } finally {
@@ -850,13 +909,14 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
     connection: SlackAgentConnectionConfig,
     revision: string,
     input: unknown,
+    scope?: string,
   ): Promise<void> {
     const job = SlackInboundJobSchema.parse(input);
     if (!slackJobIsAdmissible(job)) return Promise.resolve();
     const id = receiptKey(connection.connectionId, job.id);
     const naturalStop = job.operation === "message" && isSlackStopCommand(job.text);
     const stopLike = job.operation === "stop" || naturalStop;
-    const key = conversationKey(connection.connectionId, revision, job);
+    const key = threadKeyFor(connection.connectionId, revision, job, scope);
     const steering =
       job.operation === "steer" ||
       (job.operation === "message" &&
@@ -880,7 +940,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
           await acquire();
         }
         try {
-          return await process(connection, revision, job, id, key);
+          return await process(connection, revision, job, id, key, scope);
         } finally {
           if (normalTurn) release();
         }
@@ -927,7 +987,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       )
       .catch(() => deps.onDiagnostic?.("SLACK_RESULT_FAILED"));
   }
-  function admitPolledJob(
+  async function admitPolledJob(
     connection: SlackAgentConnectionConfig,
     revision: string,
     job: SlackInboundJob,
@@ -938,7 +998,9 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
       void refuseDuringDrain(connection, job);
       return;
     }
-    void accept(connection, revision, job).catch(() => {
+    // Resolved one job at a time, so jobs still queue in the order they were polled.
+    const scope = await directScope(connection, revision, job).catch(() => undefined);
+    void accept(connection, revision, job, scope).catch(() => {
       deps.onDiagnostic?.("SLACK_JOB_INVALID");
     });
   }
@@ -957,7 +1019,7 @@ export function createSlackAgentService(deps: SlackAgentDependencies) {
           ? await deps.transport.pollStops!(grant.connection, lifetime.signal)
           : await deps.transport.poll(grant.connection, lifetime.signal);
         if (jobs.length > 10) throw new SlackHostError("SLACK_POLL_BOUNDS");
-        for (const job of jobs) admitPolledJob(grant.connection, grant.revision, job);
+        for (const job of jobs) await admitPolledJob(grant.connection, grant.revision, job);
       } catch (error) {
         if (error instanceof SlackHostError && error.code === "SLACK_BROKER_AUTH_DENIED") {
           deps.onDiagnostic?.("SLACK_BROKER_AUTH_DENIED");

@@ -32,6 +32,26 @@ export const SlackInboundJobSchema = z
     /** False when the relay saw an unmentioned channel message. Absent keeps old behavior. */
     mentioned: z.boolean().optional(),
     expiresAt: z.string().datetime({ offset: true }),
+    // Sent only to a host that advertises them (SLACK_HOST_FEATURES). Keep these last: the
+    // replay fingerprint of older receipts depends on the order of the fields above.
+    /** Other people in the channel, for tagging and for knowing who is away. Context only. */
+    teammates: z
+      .array(
+        z
+          .object({ id: Id, name: z.string().min(1).max(80), away: z.boolean().optional() })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+    /** The sender's edits of earlier messages in this conversation. Never a turn of their own. */
+    edits: z
+      .array(
+        z
+          .object({ messageTs: z.string().regex(/^\d+\.\d+$/), text: z.string().max(4000) })
+          .strict(),
+      )
+      .max(10)
+      .optional(),
   })
   .strict();
 export type SlackInboundJob = z.infer<typeof SlackInboundJobSchema>;
@@ -49,7 +69,15 @@ export interface SlackHostResult {
   text: string;
   agentId?: string;
   workspaceId?: string;
+  /** The Bot to post as. The transport drops it for a relay that does not take it. */
+  botName?: string;
 }
+/**
+ * What this host can take from a newer relay. It travels in a request header, which an older
+ * relay ignores; a newer relay answers with the features it has in the poll response.
+ */
+export const SLACK_HOST_FEATURES = ["bot-name", "dm-flat", "teammates", "edits"] as const;
+export type SlackRelayFeature = (typeof SLACK_HOST_FEATURES)[number];
 export interface SlackOutputDelivery {
   delivery: "sent" | "pending" | "unknown" | "denied";
 }
@@ -71,6 +99,8 @@ export interface SlackHostTransport {
     result: SlackHostResult,
     signal: AbortSignal,
   ): Promise<SlackOutputDelivery>;
+  /** Whether the relay's last poll answer offered a feature. Missing means an older relay. */
+  supports?(connection: SlackAgentConnectionConfig, feature: SlackRelayFeature): boolean;
 }
 export interface SlackConversation {
   agentId: string;
@@ -135,7 +165,23 @@ export interface SlackExecution {
     assertLive: () => void,
     onSubmitted?: () => void,
     interaction?: SlackRunInteraction,
-  ): Promise<{ status: "completed" | "needs_input" | "canceled"; text: string }>;
+  ): Promise<{
+    status: "completed" | "needs_input" | "canceled";
+    text: string;
+    /** Set when a named Bot answered. `plainText` is `text` without the Bot's name prefix. */
+    botName?: string;
+    plainText?: string;
+  }>;
+  /** The Bot that will answer, so the first message of a turn is already under its name. */
+  replyBot?(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+  ): Promise<string | undefined>;
+  /** What a direct-message conversation belongs to; a change starts a new conversation. */
+  conversationScope?(connection: SlackAgentConnectionConfig, job: SlackInboundJob): Promise<string>;
+  /** False only when a saved conversation is gone for good. Missing means it still exists. */
+  exists?(conversation: SlackConversation): Promise<boolean>;
   cancel(conversation: SlackConversation, expectedJobId?: string): Promise<void>;
   /**
    * Redirect the exact active turn started by `targetJobId`. Optional for older adapters: a
