@@ -180,7 +180,7 @@ function ComputerBotsSettings({
       ) : null}
       {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">
-          <BotsPolicyControls data={data} actions={policyActions} />
+          <BotsPolicyControls data={data} actions={policyActions} heading={false} />
           <SettingsCard>
             <View style={styles.block}>
               <HostBotLookProvider host={serverId}>

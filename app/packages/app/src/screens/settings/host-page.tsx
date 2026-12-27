@@ -441,18 +441,19 @@ export function HostRoutingPage({ serverId }: { serverId: string }) {
 }
 
 function HostLimitsSection({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
   const { config } = useDaemonConfig(serverId);
   return (
-    <SettingsSection title={t("settingsTabs.limits")}>
+    <>
       {config?.monthlyApiLimitUsd !== undefined ? (
-        <SettingsCard>
-          <MonthlySpendLimitRow serverId={serverId} />
-        </SettingsCard>
+        <SettingsBlock>
+          <SettingsCard>
+            <MonthlySpendLimitRow serverId={serverId} />
+          </SettingsCard>
+        </SettingsBlock>
       ) : null}
       <AutoRestartSection serverId={serverId} />
       <ContextHandoffSettings serverId={serverId} />
-    </SettingsSection>
+    </>
   );
 }
 
