@@ -125,7 +125,6 @@ function PluginSidebarItemTargetHost({
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
   presentation: SidebarItemPresentation;
-  enclosingMenu: MenuContextValue | null;
   theme: PluginTheme;
 }) {
   const { plugin, item } = target;
@@ -243,6 +242,7 @@ function SidebarItemContent({
   item: PluginSidebarTarget["item"];
   section: PluginSidebarSection;
   presentation: SidebarItemPresentation;
+  enclosingMenu: MenuContextValue | null;
   theme: PluginTheme;
   currentScreen: PluginScreenLocation | null;
   environment: PluginEnvironment;
