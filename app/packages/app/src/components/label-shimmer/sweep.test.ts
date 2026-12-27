@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { getRowSweep, getShimmerCycle, getTextSweep } from "./sweep";
 
@@ -40,6 +41,15 @@ describe("label shimmer sweep", () => {
       fromX: -22,
       toX: 56,
     });
+  });
+
+  test("reaches the end of the longer label when the two are stacked", () => {
+    const sweep = getTextSweep({
+      labelSpan: { x: 0, width: 200 },
+      secondarySpan: { x: 0, width: 60 },
+    });
+
+    expect(sweep.toX).toBe(200);
   });
 
   test("keeps the band between 42 and 120 wide on text", () => {

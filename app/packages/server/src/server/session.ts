@@ -1032,6 +1032,7 @@ export interface SessionOptions {
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
+  botTakeoverClient?(source: object | undefined): { remote: boolean; app: boolean };
   permissions: readonly DaemonPermission[];
   appVersion?: string | null;
   clientCapabilities?: Record<string, unknown> | null;
@@ -3255,6 +3256,12 @@ export class Session {
       ownerAllowed: () =>
         (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
       callerId: () => this.principalId ?? "local-owner",
+      remoteDevice: () =>
+        options.botTakeoverClient?.(this.delivery.currentSource)?.remote ?? this.isRemote,
+      manageBotTakeoverAccess: () =>
+        options.botTakeoverClient?.(this.delivery.currentSource)?.app === true &&
+        !this.principalId?.startsWith("hub:") &&
+        this.isOwnerClient(),
       // Developer-scoped specialists need the Developer policy, which this host does not
       // carry yet; only the owner session gets a specialist scope.
       specialistAccess: () => {

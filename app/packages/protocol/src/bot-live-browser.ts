@@ -55,6 +55,10 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
   // frame of it. `botId` carries the agent id. Added 2026-11-28; sent only to hosts that advertise
   // features.agentBrowserPreview. Remove the gate no earlier than 2027-11-28.
   z.strictObject({ action: z.literal("preview"), ...Bot }),
+  // COMPAT(botRemoteTakeover): this computer's switch for take-over from other devices. `botId` names
+  // nothing here. Sent only to hosts that advertise features.botRemoteTakeover.
+  z.object({ action: z.literal("takeover_access"), ...Bot }),
+  z.object({ action: z.literal("set_takeover_access"), ...Bot, allowed: z.boolean() }),
   z.strictObject({ action: z.literal("take"), ...Bot }),
   // COMPAT(botLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
   // control, so the Bot stops waiting now. Older hosts reject the unknown action.
@@ -217,6 +221,11 @@ export const BotLiveBrowserResultSchema = z.strictObject({
   teachDrafts: z.array(BotTeachDraftSummarySchema).max(64).optional(),
   teachDraft: BotTeachDraftSchema.optional(),
   teachDraftSummary: BotTeachDraftSummarySchema.optional(),
+  // COMPAT(botRemoteTakeover): both are sent only to clients that advertise the capability.
+  // `takeoverAllowed` answers the two switch actions; `takeoverOff` tells a caller on another
+  // device that this computer refuses it.
+  takeoverAllowed: z.boolean().optional(),
+  takeoverOff: z.literal(true).optional(),
   // COMPAT(agentBrowserPreview, ADR-0362): present only in answer to `preview`, which older clients
   // never send. Null while the agent is not driving a browser.
   preview: z

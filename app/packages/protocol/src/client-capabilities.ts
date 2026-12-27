@@ -33,6 +33,8 @@ export const CLIENT_CAPS = {
   // COMPAT(botLiveBrowserGeneration): older clients reject `generation` on live-browser state, so hosts
   // project it away for them (ADR-0167). Retain while older peers are supported.
   botLiveBrowserGeneration: "bot_live_browser_generation_v1",
+  // COMPAT(botRemoteTakeover): older clients reject the take-over switch keys on live-browser state.
+  botRemoteTakeover: "bot_remote_takeover_v1",
   // COMPAT(botTeachRecorder, ADR-0182): older clients reject `recording`/`recorded` on live-browser results,
   // so hosts omit them. Retain while older peers are supported.
   botTeachRecorder: "bot_teach_recorder_v1",

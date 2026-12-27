@@ -10,7 +10,7 @@ const toUpdate = (result: BotLiveBrowserResult) => ({
 });
 
 /** Frame pull cadence while streaming; the host holds only the newest unacked frame. */
-const PULL_INTERVAL_MS = 80;
+const PULL_INTERVAL_MS = 33;
 
 function unavailable(): never {
   throw new Error("BOT_LIVE_UNAVAILABLE");

@@ -250,6 +250,9 @@ describe("current -> previous release", () => {
     // not advertise the capability (server bots/session/index.ts projectBotsResult).
     "bot.bots.response":
       "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
+    // COMPAT(botRemoteTakeover): the switch for take-over from other devices.
+    "bot.live-browser.response":
+      "COMPAT(botRemoteTakeover): server live-browser host.ts leaves takeoverOff out without the capability, and takeoverAllowed answers only the switch actions, which 0.2.3 clients never send",
     // COMPAT(botApprovalDefaults): `bot-ask-kinds` answers only the per-kind actions.
     "bot.connections.response":
       "COMPAT(botApprovalDefaults): the bot-ask-kinds result answers only the per-kind actions, which 0.2.3 clients never send",

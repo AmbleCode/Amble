@@ -87,6 +87,8 @@ export function isGroupableToolCall(
   const descriptor = describeToolCall(item);
   // Amble: a card a Bot draws stays visible instead of folding into a group (ADR-0347).
   if (isGenerativeToolName(descriptor.name)) return false;
+  // Amble: the browser help card is how the Owner takes over, and a grouped row draws no card.
+  if (/(?:^|__|[.:/])request_browser_help$/.test(descriptor.name)) return false;
   return descriptor.detail.type !== "plan" && descriptor.name.trim().toLowerCase() !== "speak";
 }
 

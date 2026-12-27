@@ -686,10 +686,7 @@ b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/a
 304931948d54c5efbc4cd2bf6e2ffe72a6e799b1785b071af7d58ab4a36963e4  app/packages/app/src/components/indicator-motion/loop.web.browser.test.tsx
 28408359592b0aa705b5505f0d5aad279c269d128c789cb77c9f4834e94e668f  app/packages/app/src/components/indicator-motion/loop.web.ts
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
-a0426d7198ab68c67d97d3d8760b42e7a14d81f2f23dcde741487aa7a8799a4d  app/packages/app/src/components/label-shimmer/index.web.tsx
 fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/app/src/components/label-shimmer/measurements.ts
-90ac4facb356c00b8bceb813f6ce2afc0015c6a8dda9931643419ee008127f31  app/packages/app/src/components/label-shimmer/sweep.test.ts
-bea9d3fc4a8b67399f34dcbf6c051c7f65a3a7d9f410fc39d225ab62f21536e0  app/packages/app/src/components/label-shimmer/sweep.ts
 f44c85c70153e55e84a0611868bfcd7a056902b71529bb883e551293dcaa2b18  app/packages/app/src/components/markdown/block-copy-button.browser.test.tsx
 ec9ad18b7348838ecebfed4e0aae5b5ce9931bafab015224c0e74c5db6a8a7b3  app/packages/app/src/components/markdown/fence/mermaid/build-runtime.mjs
 56f7583a61084d10f3578580836aaeeab291992c8aec9b6b0f6cab3fb9c8e547  app/packages/app/src/components/markdown/fence/mermaid/fullscreen-viewer.browser.test.tsx

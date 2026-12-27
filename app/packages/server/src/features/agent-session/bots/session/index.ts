@@ -399,12 +399,16 @@ export function createBotsSessionHandler(ports: {
       | "botCallRules"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
+      | "botRemoteTakeover"
       | "botTeachRecorder"
       | "botTeachDrafts"
       | "botSpaceGrantHold",
   ): boolean;
   specialistAccess?(): BotsSpecialistsAccess | null;
   callerId(): string;
+  /** True when this connection comes from another device, not from this computer. */
+  remoteDevice?(): boolean;
+  manageBotTakeoverAccess?(): boolean;
   authorizeAgent(agentId: string): Promise<boolean>;
   signal(): AbortSignal;
   emit(message: SessionOutboundMessage): void;
@@ -464,6 +468,9 @@ export function createBotsSessionHandler(ports: {
             supportsGeneration: () => ports.supports?.("botLiveBrowserGeneration") === true,
             supportsRecorder: () => ports.supports?.("botTeachRecorder") === true,
             supportsDrafts: () => ports.supports?.("botTeachDrafts") === true,
+            fromOtherDevice: () => ports.remoteDevice?.() === true,
+            supportsTakeoverSwitch: () => ports.supports?.("botRemoteTakeover") === true,
+            manageTakeoverAccess: () => ports.manageBotTakeoverAccess?.() === true,
           },
           message.request,
           liveBrowserSession,

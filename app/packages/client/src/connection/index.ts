@@ -152,6 +152,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.desktopControl]: true,
   [CLIENT_CAPS.botPetsChanged]: true,
   [CLIENT_CAPS.botLiveBrowserGeneration]: true,
+  [CLIENT_CAPS.botRemoteTakeover]: true,
   [CLIENT_CAPS.botTeachRecorder]: true,
   [CLIENT_CAPS.botTeachDrafts]: true,
   [CLIENT_CAPS.scheduleAt]: true,
