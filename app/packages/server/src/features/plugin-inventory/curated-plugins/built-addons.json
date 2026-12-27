@@ -3,9 +3,9 @@
     "id": "amble-teams",
     "category": "plugin",
     "name": "Amble Teams",
-    "version": "0.1.0-preview.6",
+    "version": "0.1.0-preview.7",
     "directory": "extensions/amble-teams",
-    "releaseTag": "amble-teams-v0.1.0-preview.6",
+    "releaseTag": "amble-teams-v0.1.0-preview.7",
     "license": "Apache-2.0",
     "summary": "Coordinate agents and people in one workspace panel.",
     "overview": [
@@ -18,7 +18,7 @@
     ],
     "credits": ["Built by Amble. Original Amble code under the Apache-2.0 licence."],
     "status": "source",
-    "reason": "Release 0.1.0-preview.6 is published from AmbleCode/amble-teams with recorded source, installed-host and viewing-client checks. External People tasks (deployed account service) and two-account acceptance are not verified.",
+    "reason": "Release 0.1.0-preview.7 is published from AmbleCode/amble-teams. Local task creation and persistence were checked on an isolated Amble 0.2.9 daemon. People tasks require the deployed account service.",
     "requirements": [
       "Requires Amble >=0.1.6 <1.0.0 (or the 0.1.8-test or 0.2.0-test prerelease) and foundation >=0.11.0-beta.3 <1.0.0, with teams-storage-v1 on both client and host.",
       "People tasks require teams-people-v1 on the host and viewing client and the deployed account service. Changing a version label alone does not add support."
@@ -761,9 +761,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "amble-notebooks",
     "name": "Amble Notebooks",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.0-preview.4",
     "directory": "extensions/amble-notebooks",
-    "releaseTag": "amble-notebooks-v0.1.0-preview.2",
+    "releaseTag": "amble-notebooks-v0.1.0-preview.4",
     "summary": "Write local Markdown notes in a workspace panel and reference them from your Amble agents.",
     "overview": [
       "A local notebook for thoughts, plans and reference material you want your Amble agents to read. Open it from a workspace's panel picker or Command Center, or use /notebooks in the composer, and keep it beside a conversation.",
@@ -776,7 +776,7 @@
     "credits": [
       "The note model, storage, toolbar and layouts are original Amble code. Markdown parsing uses Marked 16.4.2 (MIT). Memos (usememos/memos, MIT) was reviewed for quiet note organization; no source, assets or styling were copied."
     ],
-    "reason": "Release 0.1.0-preview.2 is prepared from the current source. It carries its one parser dependency (Marked 16.4.2, MIT) vendored, so it installs with no dependency step. Installed-host, browser-panel and compact-layout acceptance are pending.",
+    "reason": "Release 0.1.0-preview.4 adds research sources, cited chat and transformations. Local notes and research source storage were checked on an isolated Amble 0.2.9 daemon. The add-on includes Marked 16.4.2 under MIT.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected host is required to install, enable and use it. Notes stay on the selected computer, project and workspace."
@@ -811,6 +811,41 @@
         "method": "append_note",
         "title": "Append to a note",
         "description": "Add text to the end of an existing note."
+      },
+      {
+        "method": "list_sources",
+        "title": "List sources",
+        "description": "List research sources available in this workspace."
+      },
+      {
+        "method": "search_sources",
+        "title": "Search sources",
+        "description": "Search sources, saved insights and notes for ranked matches."
+      },
+      {
+        "method": "read_source",
+        "title": "Read a source",
+        "description": "Read a research source in pages according to its context setting."
+      },
+      {
+        "method": "add_source",
+        "title": "Add a source",
+        "description": "Save supplied text as a research source in the workspace."
+      },
+      {
+        "method": "save_insight",
+        "title": "Save an insight",
+        "description": "Save a transformation or other insight for a research source."
+      },
+      {
+        "method": "list_insights",
+        "title": "List insights",
+        "description": "List saved insights in this workspace or for a source."
+      },
+      {
+        "method": "read_insight",
+        "title": "Read an insight",
+        "description": "Read a saved research insight by ID."
       }
     ]
   },
