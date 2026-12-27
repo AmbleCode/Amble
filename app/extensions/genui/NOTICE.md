@@ -21,6 +21,14 @@ is under the SIL Open Font License 1.1 (`assets/fonts/Excalifont-OFL.txt`).
 - Web requests identify as Amble.
 - `render_ui` auto-approval also matches Amble's `mcp__amble__` and `amble.` (plus legacy `lyre`)
   tool prefixes.
+- Removed the separate component gallery: its screen, sidebar item, workspace and Explorer panel,
+  `/genui-gallery`, the command center entries, the sidebar setting, and the `genui.gallery_*`
+  requests only that screen used (`client/gallery.tsx`, `shared/logic/gallery-search.ts`). The
+  example files in `gallery/` stay: `genui.ui_examples` and `/genui-demo` read them.
+- Split the cards into a core set and extra cards (`shared/card-sets.ts`), each behind a switch in
+  Amble's Settings > Appearance (`coreCards`, on; `extraCards`, off). The switches limit the agent
+  instructions, the examples, and what `render_ui` and `genui.check_ui` accept. The renderer still
+  draws every card.
 
 ## Updating
 

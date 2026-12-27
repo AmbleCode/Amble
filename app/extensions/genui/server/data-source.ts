@@ -1,3 +1,4 @@
+import { cardsIn } from "../shared/card-sets";
 import { constants, existsSync, readFileSync, readdirSync } from "node:fs";
 import { mkdir, open, readdir, readFile, realpath } from "node:fs/promises";
 import os from "node:os";
@@ -458,14 +459,32 @@ async function describeExample(name: string): Promise<string> {
   return parts.join("\n");
 }
 
-export async function examplesReport(components: readonly string[]): Promise<{ ok: boolean; text: string }> {
-  const names = await listGallery();
+export async function examplesReport(
+  components: readonly string[],
+  allowed?: ReadonlySet<ComponentName>,
+): Promise<{ ok: boolean; text: string }> {
+  let names = await listGallery();
+  if (allowed !== undefined) {
+    // An example that uses a turned-off card is left out, whichever card it is named after.
+    const usable = await Promise.all(
+      names.map(async (name) => {
+        const program = compile(await readGallerySpec(name)).program;
+        return program !== null && cardsIn(program).every((card) => allowed.has(card));
+      }),
+    );
+    names = names.filter((_, index) => usable[index]);
+  }
   const sections: string[] = [];
   let ok = true;
   for (const component of components) {
     if (!isComponentName(component)) {
       ok = false;
       sections.push(`${component}: not a component.`);
+      continue;
+    }
+    if (allowed !== undefined && !allowed.has(component)) {
+      ok = false;
+      sections.push(`${component}: turned off in Settings > Appearance.`);
       continue;
     }
     const examples = examplesOf(names, component).slice(0, 3);

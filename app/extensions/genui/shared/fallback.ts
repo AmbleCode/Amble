@@ -12,6 +12,8 @@ import {
   type LoadedData,
   type SearchedImage,
 } from "./core";
+import { cardsIn, turnedOffProblem } from "./card-sets";
+import type { ComponentName } from "./core/catalog";
 import { projectRequests, toMarkdownWithProject } from "./core/markdown";
 import { projectRequestKey, type ProjectRequest, type ProjectResult } from "./core/project";
 import type { UiNode } from "./core/types";
@@ -116,11 +118,21 @@ export function actionsOnly(roots: readonly UiNode[]): boolean {
 }
 
 /** What is wrong with a spec: compile errors, files that failed to load, and evaluation errors. Empty when it renders cleanly. */
-export async function specProblems(spec: string, load: Loader): Promise<{ problems: string[]; roots: UiNode[] | null }> {
+export async function specProblems(
+  spec: string,
+  load: Loader,
+  allowed?: ReadonlySet<ComponentName>,
+): Promise<{ problems: string[]; roots: UiNode[] | null }> {
   const compiled = compile(spec);
   if (compiled.program === null) {
-    return { problems: [`The block does not compile:\n${formatDiagnostics(compiled.diagnostics)}`], roots: null };
+    let errors = formatDiagnostics(compiled.diagnostics);
+    // The unknown-name error lists the whole catalog; name only the cards that are on.
+    if (allowed !== undefined) errors = errors.replace(/Components: [^\n]*/g, () => `Components: ${[...allowed].join(", ")}.`);
+    return { problems: [`The block does not compile:\n${errors}`], roots: null };
   }
+  const off = allowed === undefined ? [] : cardsIn(compiled.program).filter((name) => !allowed.has(name));
+  // Nothing is loaded for a spec that will be refused.
+  if (off.length > 0) return { problems: [turnedOffProblem(off)], roots: null };
   const requests = collectLoads(compiled.program);
   const loaded = await Promise.all(requests.map(async (request) => [request, await load(request)] as const));
   const data = new Map(loaded.map(([request, result]) => [dataKey(request), result] as const));
@@ -137,8 +149,9 @@ export async function checkSpec(
   load: Loader,
   find?: ImageFinder,
   project?: ProjectReader,
+  allowed?: ReadonlySet<ComponentName>,
 ): Promise<{ readonly ok: boolean; readonly report: string }> {
-  const { problems, roots } = await specProblems(spec, load);
+  const { problems, roots } = await specProblems(spec, load, allowed);
   if (roots === null) return { ok: false, report: problems[0] };
   const preview = `Text version of what the user will see:\n\n${await rootsMarkdown(roots, find, project)}`;
   return problems.length === 0

@@ -1,5 +1,6 @@
 import { defineAgentTool } from "@getpaseo/plugin/server";
 import { z } from "zod";
+import { allowedCards, CARDS_OFF_MESSAGE, type CardSwitches } from "../shared/card-sets";
 import { actionsOnly, specProblems } from "../shared/fallback";
 import { GENUI_BLOCK_KIND, GENUI_TEXT_KIND } from "../shared/segment";
 import { loadAgentFile } from "./data-source";
@@ -7,7 +8,7 @@ import { loadAgentFile } from "./data-source";
 let seq = 0;
 
 /** Shows a ui spec in the agent's chat only when it renders; otherwise returns the errors so the agent fixes them in the same turn. */
-export const renderUiTool = defineAgentTool({
+export const createRenderUiTool = (readSwitches: () => Promise<CardSwitches>) => defineAgentTool({
   name: "render_ui",
   title: "Show UI",
   description:
@@ -17,7 +18,10 @@ export const renderUiTool = defineAgentTool({
     spec: z.string().describe("The ui spec, without the ``` fence"),
   }),
   async execute({ answer, spec }, { agent, paseo }) {
-    const checked = await specProblems(spec, (request) => loadAgentFile(paseo, agent.id, request.path, request));
+    // Read on every call: a switch may have changed since this chat was given the tool.
+    const allowed = allowedCards(await readSwitches());
+    if (allowed.size === 0) return { isError: true, text: `Nothing was shown. ${CARDS_OFF_MESSAGE}` };
+    const checked = await specProblems(spec, (request) => loadAgentFile(paseo, agent.id, request.path, request), allowed);
     // Only here: prose before a render_ui call is often lost in the agent's reasoning, while a ```ui block's prose is in the reply.
     const problems =
       checked.roots !== null && actionsOnly(checked.roots)

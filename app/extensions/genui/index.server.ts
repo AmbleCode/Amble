@@ -7,17 +7,13 @@ import {
   hasDeferredInstructions,
   shouldSkipSpawnedAgent,
 } from "./shared/agent-scope";
+import { allowedCards, DEFAULT_CARD_SWITCHES, type CardSwitches } from "./shared/card-sets";
 import { buildFullInstructions, GENUI_MARKER } from "./shared/instructions";
 
 import { GENUI_OFF_ENV, genuiOptedOut } from "./shared/opt-out";
 import {
   appendDemoRpc,
   checkUiRpc,
-  galleryAudioRpc,
-  galleryDataRpc,
-  galleryGetRpc,
-  galleryImageRpc,
-  galleryListRpc,
   loadAudioRpc,
   loadDataRpc,
   loadImageRpc,
@@ -46,9 +42,6 @@ import {
   loadAgentAudio,
   loadAgentFile,
   loadAgentImage,
-  loadGalleryAudio,
-  loadGalleryFile,
-  loadGalleryImage,
   readGallerySpec,
   setExtraLoadFolders,
   sketchFontDataUrl,
@@ -63,7 +56,7 @@ import {
   readProjectPullRequest,
   readProjectThreads,
 } from "./server/project";
-import { renderUiTool } from "./server/render-tool";
+import { createRenderUiTool } from "./server/render-tool";
 import { createWebLookups } from "./server/web/lookups";
 
 const DEFAULT_DEMO_SPEC = `$seats = 10
@@ -98,6 +91,12 @@ export default function contribute(server: PluginServerContext) {
     () => webLookupsEnabled,
   );
 
+  const readSwitches = async (): Promise<CardSwitches> => {
+    const current = await settings.read();
+    return current.status === "ready" ? current.values : DEFAULT_CARD_SWITCHES;
+  };
+  const renderUiTool = createRenderUiTool(readSwitches);
+
   const findImage = async (query: string) => {
     const found = await web.search(query);
     return found.ok ? found.image : null;
@@ -114,7 +113,7 @@ export default function contribute(server: PluginServerContext) {
       return { ...request, env: { ...request.env, [GENUI_OFF_ENV]: "1" } };
     }
     const current = await settings.read();
-    if (current.status === "ready" && !current.values.autoInstructions) return;
+    if (current.status === "ready" && !(current.values.autoInstructions && current.values.coreCards)) return;
     const existing = request.config.systemPrompt ?? "";
     if (existing.includes(GENUI_MARKER)) return;
     // The create request has no labels, so a child agent can only be told apart when its session
@@ -130,7 +129,7 @@ export default function contribute(server: PluginServerContext) {
       ...request,
       config: {
         ...request.config,
-        systemPrompt: [existing, buildFullInstructions(webOn, extraFolders)].filter(Boolean).join("\n\n"),
+        systemPrompt: [existing, buildFullInstructions(webOn, extraFolders, await readSwitches())].filter(Boolean).join("\n\n"),
       },
     };
   });
@@ -150,7 +149,7 @@ export default function contribute(server: PluginServerContext) {
   server.on("agent.turn_ended", async (event, { paseo }) => {
     if (event.outcome.kind !== "completed" || event.agent.parentAgentId) return;
     const current = await settings.read();
-    if (current.status === "ready" && (!current.values.autoInstructions || !current.values.autoRepair)) return;
+    if (current.status === "ready" && !(current.values.autoInstructions && current.values.coreCards && current.values.autoRepair)) return;
     const agent = paseo.agents.ref(event.agent.id);
     const page = await agent.timeline.refetch({ direction: "tail", limit: 40 });
     if (page.error) return;
@@ -173,7 +172,8 @@ export default function contribute(server: PluginServerContext) {
   server.before("agent.session_open", async ({ request }) => {
     const current = await settings.read();
     const { [GENUI_OFF_ENV]: optedOut, ...env } = request.env;
-    const renderTool = optedOut !== "1" && (current.status !== "ready" || current.values.autoInstructions);
+    const renderTool =
+      optedOut !== "1" && (current.status !== "ready" || (current.values.autoInstructions && current.values.coreCards));
     const storageDir = agentStorageDir(request.agentId);
     await mkdir(storageDir, { recursive: true }).catch(() => undefined);
     return {
@@ -185,6 +185,7 @@ export default function contribute(server: PluginServerContext) {
             buildFullInstructions(
               current.status === "ready" ? current.values.webLookups : true,
               current.status === "ready" ? parseFolders(current.values.extraFolders) : [],
+              current.status === "ready" ? current.values : DEFAULT_CARD_SWITCHES,
             ),
           ],
         } : {}),
@@ -217,22 +218,18 @@ export default function contribute(server: PluginServerContext) {
     return { markdown };
   });
 
-  server.handle(checkUiRpc, ({ agentId, spec }, { paseo }) =>
+  server.handle(checkUiRpc, async ({ agentId, spec }, { paseo }) =>
     checkSpec(
       spec,
       (req) => loadAgentFile(paseo, agentId, req.path, req),
       findImage,
       createProjectReader(paseo, agentId),
+      allowedCards(await readSwitches()),
     ),
   );
 
-  server.handle(uiExamplesRpc, ({ components }) => examplesReport(components));
+  server.handle(uiExamplesRpc, async ({ components }) => examplesReport(components, allowedCards(await readSwitches())));
 
-  server.handle(galleryListRpc, async () => ({ names: await listGallery() }));
-  server.handle(galleryGetRpc, async ({ name }) => ({ source: await readGallerySpec(name) }));
-  server.handle(galleryDataRpc, ({ path, raw }) => loadGalleryFile(path, { raw }));
-  server.handle(galleryImageRpc, ({ path }) => loadGalleryImage(path));
-  server.handle(galleryAudioRpc, ({ path }) => loadGalleryAudio(path));
   server.handle(sketchFontRpc, async () => ({ dataUrl: await sketchFontDataUrl() }));
 
   server.handle(webImageRpc, ({ url }) => web.image(url));

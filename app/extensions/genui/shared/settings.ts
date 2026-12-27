@@ -11,7 +11,9 @@ export const genuiSettings = defineSettings({
     autoRepair: z.boolean().default(true),
     webLookups: z.boolean().default(true),
     extraFolders: z.string().default(""),
-    sidebarItem: z.boolean().default(true),
+    // Amble: the two switches in Settings > Appearance (shared/card-sets.ts).
+    coreCards: z.boolean().default(true),
+    extraCards: z.boolean().default(false),
   }),
 });
 

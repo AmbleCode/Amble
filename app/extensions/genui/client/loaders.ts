@@ -11,9 +11,6 @@ import type {
   ThreadsResult,
 } from "../shared/core/project";
 import {
-  galleryAudioRpc,
-  galleryDataRpc,
-  galleryImageRpc,
   loadAudioRpc,
   loadDataRpc,
   loadImageRpc,
@@ -33,7 +30,7 @@ import {
 } from "../shared/rpc";
 import type { ImageUrl, TextFile } from "./runtime";
 
-export type FileScope = { readonly agentId: string } | "gallery";
+export type FileScope = { readonly agentId: string };
 
 type LoadedMedia =
   | { ok: true; dataUrl: string; width?: number; height?: number }
@@ -62,35 +59,22 @@ export function useLoaders(scope: FileScope): Loaders {
   const loadData = useRpc(loadDataRpc);
   const loadImage = useRpc(loadImageRpc);
   const loadAudio = useRpc(loadAudioRpc);
-  const galleryData = useRpc(galleryDataRpc);
-  const galleryImage = useRpc(galleryImageRpc);
-  const galleryAudio = useRpc(galleryAudioRpc);
   const webImage = useRpc(webImageRpc);
 
-  const agentId = scope === "gallery" ? null : scope.agentId;
+  const { agentId } = scope;
 
   return useMemo(() => {
-    const fileImage: Loaders["image"] =
-      agentId === null
-        ? (path) => galleryImage({ path })
-        : (path) => loadImage({ agentId, path });
     return {
-      data:
-        agentId === null
-          ? (path, raw) => galleryData({ path, raw })
-          : (path, raw) => loadData({ agentId, path, raw }),
-      image: (src) => (/^https?:\/\//i.test(src) ? webImage({ url: src }) : fileImage(src)),
-      audio:
-        agentId === null
-          ? (path) => galleryAudio({ path })
-          : (path) => loadAudio({ agentId, path }),
-    };
-  }, [agentId, galleryAudio, galleryData, galleryImage, loadAudio, loadData, loadImage, webImage]);
+      data: (path, raw) => loadData({ agentId, path, raw }),
+      image: (src) => (/^https?:\/\//i.test(src) ? webImage({ url: src }) : loadImage({ agentId, path: src })),
+      audio: (path) => loadAudio({ agentId, path }),
+    } satisfies Loaders;
+  }, [agentId, loadAudio, loadData, loadImage, webImage]);
 }
 
 export function useLoadedData(scope: FileScope, program: Program | null): ReadonlyMap<string, LoadedData> {
   const loaders = useLoaders(scope);
-  const scopeKey = scope === "gallery" ? "gallery" : scope.agentId;
+  const scopeKey = scope.agentId;
   const requestsKey = useMemo(
     () => (program === null ? "[]" : JSON.stringify(collectLoads(program))),
     [program],
@@ -181,7 +165,7 @@ export function useAudioLoader(scope: FileScope): (src: string) => Promise<Image
 
 export function useTextLoader(scope: FileScope): (path: string) => Promise<TextFile> {
   const loaders = useLoaders(scope);
-  const scopeKey = scope === "gallery" ? "gallery" : scope.agentId;
+  const scopeKey = scope.agentId;
   return useCallback(
     async (path: string): Promise<TextFile> => {
       const key = `${scopeKey}|${dataKey({ path, raw: true })}`;

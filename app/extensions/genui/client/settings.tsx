@@ -40,7 +40,7 @@ export function GenUiSettingsScreen({ theme, layout, canSkipSpawnedAgents }: Plu
         <SettingsCard>
           <SettingsSwitch
             label="Automatically teach new agents Generative UI"
-            hint="Appends the 86-component ```ui and ```app reference to new agents' system prompt on creation."
+            hint="Appends the ```ui and ```app reference for the cards that are on in Settings > Appearance to new agents' system prompt on creation."
             value={values.autoInstructions}
             onValueChange={(autoInstructions) => {
               void save({ ...values, autoInstructions }, revision);
@@ -62,19 +62,6 @@ export function GenUiSettingsScreen({ theme, layout, canSkipSpawnedAgents }: Plu
             value={values.autoRepair}
             onValueChange={(autoRepair) => {
               void save({ ...values, autoRepair }, revision);
-            }}
-          />
-        </SettingsCard>
-      </SettingsSection>
-
-      <SettingsSection title="Sidebar">
-        <SettingsCard>
-          <SettingsSwitch
-            label="Show Gen-UI Gallery in the sidebar"
-            hint="The gallery stays available as a workspace and Explorer panel when the sidebar item is hidden."
-            value={values.sidebarItem}
-            onValueChange={(sidebarItem) => {
-              void save({ ...values, sidebarItem }, revision);
             }}
           />
         </SettingsCard>

@@ -123,7 +123,6 @@ export function LiveUi({
     [initial],
   );
 
-  // The gallery has no agent; its UIs share one local queue.
   const queueAgent = agentId ?? "local";
   const queue = useReplyQueue(queueAgent);
   const queuePrefix = blockKey ?? stateKey;
@@ -531,7 +530,6 @@ export function SpecBlockView({
     );
   }
 
-  const agentId = scope === "gallery" ? null : scope.agentId;
   return (
     <LiveUi
       program={shown.program}
@@ -545,8 +543,8 @@ export function SpecBlockView({
       readText={readText}
       loadAudio={loadAudio}
       playAudio={playAudio}
-      agentId={agentId}
-      blockKey={scope === "gallery" ? null : stateKey}
+      agentId={scope.agentId}
+      blockKey={stateKey}
       theme={theme}
       compact={compact}
       platform={platform}

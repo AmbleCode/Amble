@@ -4,7 +4,16 @@ Generative UI comes with Amble and is on. You can turn it off under **Settings >
 
 ## Setup
 
-New agents and Bots get the component reference automatically. For a chat that already exists, run `/genui`. `/genui-gallery` shows every component.
+New agents and Bots get the component reference automatically. For a chat that already exists, run `/genui`.
+
+## Which cards agents use
+
+Two switches under **Settings > Appearance > Generative UI**:
+
+- **Interactive cards** (on): the core set, such as tables, charts, diagrams, maps, plans, forms, tests and logs.
+- **Extra cards** (off, shown while interactive cards are on): everything else, such as calendars, photo galleries, coverage and roadmaps.
+
+The switches change what agents are told about and what `render_ui` accepts. A chat that is already open keeps the reference it was given until you run `/genui` in it. Cards already in chats keep showing.
 
 ## What it can reach
 
