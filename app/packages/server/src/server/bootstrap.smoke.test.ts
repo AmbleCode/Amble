@@ -30,7 +30,6 @@ import { ensureAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { AgentManagerShuttingDownError } from "./agent/agent-manager.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
 import { ownerRequest } from "./test-utils/owner-request.js";
-import { readLocalCredential } from "./local-credential.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
@@ -670,7 +669,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       expect(beforeCors.headers.get("access-control-allow-origin")).toBe(
         "https://before.example.test",
       );
-      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!, readLocalCredential(paseoHome));
+      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!);
       const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/_internal/mcp/agents`, {
         method: "POST",
         ...localRequest,
@@ -1358,12 +1357,10 @@ export default function contribute(plugin: unknown) {
     });
 
     try {
-      const localToken = readLocalCredential(daemonHandle.paseoHome);
-      expect(localToken).toBeTruthy();
       const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${localToken!}`,
+          Authorization: "Bearer test-owner-password",
           Accept: "application/json, text/event-stream",
           "Content-Type": "application/json",
         },
@@ -1383,7 +1380,6 @@ export default function contribute(plugin: unknown) {
       expect(logs).toContain("[redacted]");
       expect(logs).toContain('"method":"tools/call"');
       expect(logs).toContain('"hasParams":true');
-      expect(logs).not.toContain(localToken!);
       expect(logs).not.toContain("secret-body-token");
       expect(logs).not.toContain("test-owner-password");
       expect(logs).not.toContain("apiKey");

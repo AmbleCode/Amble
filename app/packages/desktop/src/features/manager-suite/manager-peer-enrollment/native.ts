@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { connect as connectSocket } from "node:net";
 import { WebSocket } from "ws";
 import { DaemonClient, type DaemonClientConfig } from "@getpaseo/client/internal/daemon-client";
-import { readDaemonInstance, readLocalCredentialForTarget } from "@getpaseo/server/daemon-control";
+import { readDaemonInstance } from "@getpaseo/server/daemon-control";
 import {
   resolveDesktopDaemonStatus,
   type DesktopDaemonStatus,
@@ -37,7 +37,6 @@ function peerOverlay(offer: OwnerOverlayOffer | undefined) {
 
 export interface NativeManagerPeerPorts {
   localStatus(): Promise<DesktopDaemonStatus>;
-  localCredential(home: string, listen: string): string | null;
   localCurrent(status: DesktopDaemonStatus): Promise<boolean>;
   owners(): ManagerPeerOwnerConnection[];
   client(config: DaemonClientConfig): DaemonClient;
@@ -122,55 +121,56 @@ export async function nativeManagerPeerEndpoints(
 ): Promise<ManagerPeerEndpoint[]> {
   const endpoints: ManagerPeerEndpoint[] = [];
   const status = await ports.localStatus();
-  const ipcPath = managerPeerIpcPath(status.listen);
-  if (status.status === "running" && status.serverId && ipcPath && status.listen) {
-    const credential = ports.localCredential(status.home, status.listen);
-    if (credential) {
-      const identity = fingerprint([
-        status.home,
-        status.serverId,
-        status.pid,
-        status.startedAt,
-        status.listen,
-        credential,
-      ]);
-      const current = async () =>
-        (await ports.localCurrent(status)) &&
-        ports.localCredential(status.home, status.listen!) === credential;
-      endpoints.push({
-        hostId: status.serverId,
-        identity,
-        isCurrent: current,
-        open: async (signal) => {
+  // This computer's host takes part only when it listens on local IPC, never on TCP. It is
+  // reached over its owner endpoint, which needs no credential.
+  const ipcPath = managerPeerIpcPath(status.ownerEndpoint ?? null);
+  if (
+    status.status === "running" &&
+    status.serverId &&
+    ipcPath &&
+    managerPeerIpcPath(status.listen)
+  ) {
+    const identity = fingerprint([
+      status.home,
+      status.serverId,
+      status.pid,
+      status.startedAt,
+      status.listen,
+      ipcPath,
+    ]);
+    const current = () => ports.localCurrent(status);
+    endpoints.push({
+      hostId: status.serverId,
+      identity,
+      isCurrent: current,
+      open: async (signal) => {
+        if (!(await current())) throw new Error("MANAGER_PEER_ACCESS_DENIED");
+        const client = ports.client({
+          url: "ws://localhost/ws",
+          clientId: randomUUID(),
+          clientType: "cli",
+          reconnect: { enabled: false },
+          runtimeMetricsIntervalMs: 0,
+          suppressSendErrors: true,
+          transportFactory: (options) =>
+            managerPeerTransport(
+              new WebSocket(options.url, {
+                headers: options.headers,
+                createConnection: () => connectSocket({ path: ipcPath }),
+                perMessageDeflate: false,
+              }),
+            ),
+        });
+        try {
+          await connectPeer(client, signal);
           if (!(await current())) throw new Error("MANAGER_PEER_ACCESS_DENIED");
-          const client = ports.client({
-            url: "ws://localhost/ws",
-            clientId: randomUUID(),
-            clientType: "cli",
-            reconnect: { enabled: false },
-            runtimeMetricsIntervalMs: 0,
-            suppressSendErrors: true,
-            localCredential: async () => ((await current()) ? credential : undefined),
-            transportFactory: (options) =>
-              managerPeerTransport(
-                new WebSocket(options.url, {
-                  headers: options.headers,
-                  createConnection: () => connectSocket({ path: ipcPath }),
-                  perMessageDeflate: false,
-                }),
-              ),
-          });
-          try {
-            await connectPeer(client, signal);
-            if (!(await current())) throw new Error("MANAGER_PEER_ACCESS_DENIED");
-            return wrapClient(client, status.serverId);
-          } catch (error) {
-            await client.close();
-            throw error;
-          }
-        },
-      });
-    }
+          return wrapClient(client, status.serverId);
+        } catch (error) {
+          await client.close();
+          throw error;
+        }
+      },
+    });
   }
   for (const owner of ports.owners()) {
     const hostId = owner.offer.serverId;
@@ -238,7 +238,6 @@ export function startDesktopManagerPeerEnrollment(
 ): ManagerPeerEnrollmentHandle {
   const ports: NativeManagerPeerPorts = {
     localStatus: resolveDesktopDaemonStatus,
-    localCredential: readLocalCredentialForTarget,
     localCurrent: async (status) => {
       const current = await readDaemonInstance(status.home);
       return (

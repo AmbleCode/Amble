@@ -998,7 +998,6 @@ dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/a
 ac7d8efc60b36ff1354d81ef5504e262dd201ecaf2a552b61a45de7e4c1c0117  app/packages/app/src/desktop/daemon/daemon-management-error.ts
 f2ccc2b1ad59674cda6aff9b93099a100e81b40e381d42eb3039d409ddd4bfd1  app/packages/app/src/desktop/daemon/daemon-management-toggle.test.ts
 e80ea6530f5e47cf19236f82c0c2b3a4e182cf782e132d99b8a76f5321008e6f  app/packages/app/src/desktop/daemon/daemon-management-toggle.ts
-12577506ad9c0b6e33368658642835344be65be4cfeaa5593b68d16520a7fd3a  app/packages/app/src/desktop/daemon/local-credential.ts
 a0a66ce09d0c357166e00a92d7bc0b22dae6a4f8eea893fae73c9e5187f4f793  app/packages/app/src/desktop/daemon/test-local-daemon-transport-rpc.ts
 bd0f8bd3a5979cf6da3d4cd6d006ecf5bdba21b313cf96331b0e8a67652f2bee  app/packages/app/src/desktop/electron/events.ts
 0dd5e8b9824cc31cf444f8e1ed0568257e78ec8e84f6a564c4c1324aa3950198  app/packages/app/src/desktop/electron/idle.test.ts

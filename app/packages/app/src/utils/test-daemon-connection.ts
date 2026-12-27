@@ -211,7 +211,6 @@ export async function buildClientConfig(
     trace?: DaemonClientConfig["trace"];
     createPluginClientBundleStore?: DaemonClientConfig["createPluginClientBundleStore"];
     password?: string;
-    localCredential?: DaemonClientConfig["localCredential"];
   } = {},
   deps: Pick<
     DaemonConnectionDependencies<DaemonProbeClient>,
@@ -237,7 +236,6 @@ export async function buildClientConfig(
     frameCodecs: createAppFrameCodecs(),
     reconnect: { enabled: false },
     password: options.password,
-    localCredential: options.localCredential,
     ...(options.capabilities ? { capabilities: options.capabilities } : {}),
     ...(options.trace ? { trace: options.trace } : {}),
     createPluginClientBundleStore: options.createPluginClientBundleStore,
@@ -386,7 +384,6 @@ interface ProbeOptions {
   serverId?: string;
   timeoutMs?: number;
   password?: string;
-  localCredential?: DaemonClientConfig["localCredential"];
   capabilities?: DaemonClientConfig["capabilities"];
   trace?: DaemonClientConfig["trace"];
   createPluginClientBundleStore?: DaemonClientConfig["createPluginClientBundleStore"];

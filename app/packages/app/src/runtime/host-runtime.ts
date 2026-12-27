@@ -158,7 +158,6 @@ import {
   forgetNativeOwnerHost,
   closeRemotePreviewsForHost,
 } from "@/features/remote-routes/remote-access/client";
-import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import {
   archiveProviderSubagentsOptimistic,
@@ -812,8 +811,6 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
         providerSnapshots: "wire",
         createPluginClientBundleStore: createHostPluginClientBundleStore,
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () =>
-          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
       } satisfies Omit<DaemonClientConfig, "url">;
       // Saved routes through another computer are removed on load; none is ever opened.
       if (connection.type === "routed") throw new Error("ROUTE_THROUGH_COMPUTER_REFUSED");
@@ -889,8 +886,6 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
       return connectToDaemon(connection, {
         ...(host.serverId ? { serverId: host.serverId } : {}),
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () =>
-          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
         ...(timeoutMs !== undefined ? { timeoutMs } : {}),
         capabilities: appCapabilities,
         trace: createPerformanceTrace({ host: host.serverId, connection: connection.id }),

@@ -8,7 +8,6 @@ import { hashDaemonPassword } from "../auth.js";
 import { DaemonPasswordStore } from "../auth/daemon-password-store.js";
 import { PasswordAttemptLimiter } from "../auth/password-attempt-limiter.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { readLocalCredential } from "../local-credential.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
@@ -379,9 +378,9 @@ describe("Agent MCP per-agent capability token authentication", () => {
     daemons.push(daemon);
 
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
-    const localRequest = ownerRequest(daemon.ownerEndpoint!, readLocalCredential(daemon.paseoHome));
+    const localRequest = ownerRequest(daemon.ownerEndpoint!);
 
-    // The local credential over the owner pipe authenticates as owner.
+    // The owner endpoint with no credential authenticates as owner.
     const localClient = await connectMcpClient(mcpUrl, localRequest);
     try {
       const { tools } = await localClient.listTools();

@@ -18,7 +18,6 @@ import { BriefSchema, emptyBrief } from "./project-memory.js";
 import { ReviewPresetsDocumentSchema } from "./project-review.js";
 import { ManagedAiScreeningConsentStateSchema } from "./managed-ai-screening.js";
 import { IMAGE_REVIEW_NOTICE_VERSION } from "./image-consent.js";
-import { studioLocalProofPayload } from "./studio-local-preview.js";
 import {
   OWNER_LAN_EMIT,
   isWireName,
@@ -159,20 +158,6 @@ describe("COMPAT(lyreWireNames) signed labels follow the peer's spelling", () =>
         permissions: ["workspace.read"],
       }).success,
     ).toBe(true);
-  });
-
-  it("studio-local proof payload defaults to the v0.1.11 label", () => {
-    const input = {
-      path: "/p",
-      identity: { serverId: "s", daemonPublicKeyB64: "k" },
-      target: "t",
-      issuedAt: "1",
-      nonce: "n",
-    };
-    expect(studioLocalProofPayload(input)).toContain("lyre-studio-local-v1");
-    expect(studioLocalProofPayload({ ...input, label: "amble-studio-local-v1" })).toContain(
-      "amble-studio-local-v1",
-    );
   });
 });
 

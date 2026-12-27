@@ -1302,29 +1302,6 @@ describe("daemon-manager commands", () => {
     expect(status).toMatchObject({ error: "DAEMON_STATE_READ_FAILED" });
   });
 
-  it("returns a local credential only for its live managed daemon listen", async () => {
-    mkdirSync(mocks.paseoHome);
-    const token = "a".repeat(43);
-    writeFileSync(path.join(mocks.paseoHome, "local-credential"), `${token}\n`, { mode: 0o600 });
-    const lock = {
-      pid: process.pid,
-      startedAt: new Date().toISOString(),
-      hostname: hostname(),
-      uid: process.getuid?.() ?? 0,
-      listen: "127.0.0.1:6799",
-      desktopManaged: true,
-    };
-    const lockPath = path.join(mocks.paseoHome, "paseo.pid");
-    writeFileSync(lockPath, JSON.stringify(lock));
-    const actual = await realDaemonFiles();
-    mocks.readDaemonInstance.mockImplementation(actual.readDaemonInstance);
-    const handler = createDaemonCommandHandlers().desktop_local_credential;
-    expect(await handler({ listen: "localhost:6799" })).toBe(token);
-    expect(await handler({ listen: "remote:6799" })).toBeNull();
-    writeFileSync(lockPath, JSON.stringify({ ...lock, desktopManaged: false }));
-    expect(await handler({ listen: "localhost:6799" })).toBeNull();
-  });
-
   it("delegates update checks to checkForAppUpdate even when desktop-settings.json cannot be read", async () => {
     const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mocks.checkForAppUpdate.mockResolvedValue({

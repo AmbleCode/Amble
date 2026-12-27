@@ -1,54 +1,23 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { chmod, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   normalizeLoopbackToLocalhost,
   parseConnectionUri,
 } from "@getpaseo/protocol/daemon-endpoints";
 import { resolvePidFilePath, type PidLockInfo } from "./pid-lock.js";
-import { keepNewFilePrivate } from "./private-files.js";
 import { withWorkerOwnerEndpointSync } from "./worker-owner-endpoint.js";
 
-const FILE_NAME = "local-credential";
-
-export async function writeLocalCredential(home: string): Promise<string> {
-  const token = randomBytes(32).toString("base64url");
-  const temporary = join(home, `${FILE_NAME}.${randomUUID()}.tmp`);
+// COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
+// Client-only read of the credential file an already-running pre-IPC daemon writes. This daemon
+// neither writes nor accepts it.
+function readLocalCredential(home: string): string | null {
   try {
-    await writeFile(temporary, "", { mode: 0o600, flag: "wx" });
-    await chmod(temporary, 0o600);
-    keepNewFilePrivate(temporary);
-    await writeFile(temporary, `${token}\n`);
-    await rename(temporary, join(home, FILE_NAME));
-    return token;
-  } finally {
-    await unlink(temporary).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== "ENOENT") throw error;
-    });
-  }
-}
-
-export async function deleteLocalCredential(home: string): Promise<void> {
-  await unlink(join(home, FILE_NAME)).catch((error: NodeJS.ErrnoException) => {
-    if (error.code !== "ENOENT") throw error;
-  });
-}
-
-export function readLocalCredential(home: string): string | null {
-  try {
-    const token = readFileSync(join(home, FILE_NAME), "utf8").trim();
+    const token = readFileSync(join(home, "local-credential"), "utf8").trim();
     return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
   } catch {
     return null;
   }
-}
-
-export function matchesLocalCredential(expected: string, candidate: string): boolean {
-  const actual = Buffer.from(candidate);
-  const reference = Buffer.from(expected);
-  return actual.length === reference.length && timingSafeEqual(actual, reference);
 }
 
 function normalizeTarget(target: string): string | null {
@@ -71,24 +40,12 @@ function normalizeTarget(target: string): string | null {
   }
 }
 
-export function readLocalCredentialForTarget(home: string, target: string): string | null {
-  return readLocalCredentialForLock(home, target, false);
-}
-
 /**
  * The credential for a network address, for daemons that predate the owner socket. A daemon that
  * publishes an owner endpoint, itself or through its worker, is reached over that socket, so its
  * address never gets the credential.
  */
 export function readLegacyLocalCredentialForTarget(home: string, target: string): string | null {
-  return readLocalCredentialForLock(home, target, true);
-}
-
-function readLocalCredentialForLock(
-  home: string,
-  target: string,
-  refuseOwnerEndpoint: boolean,
-): string | null {
   try {
     const lock = JSON.parse(readFileSync(resolvePidFilePath(home), "utf8")) as {
       listen?: unknown;
@@ -97,14 +54,10 @@ function readLocalCredentialForLock(
     if (typeof lock.listen !== "string") return null;
     // A supervisor that predates the owner socket drops the endpoint its worker reports; the
     // worker's own record completes the lock.
-    if (
-      refuseOwnerEndpoint &&
-      typeof withWorkerOwnerEndpointSync(home, lock as PidLockInfo, (file) =>
-        readFileSync(file, "utf8"),
-      ).ownerEndpoint === "string"
-    ) {
-      return null;
-    }
+    const { ownerEndpoint } = withWorkerOwnerEndpointSync(home, lock as PidLockInfo, (file) =>
+      readFileSync(file, "utf8"),
+    );
+    if (typeof ownerEndpoint === "string") return null;
     const selected = normalizeTarget(target);
     const listening = normalizeTarget(lock.listen);
     if (!selected || !listening || selected !== listening) return null;

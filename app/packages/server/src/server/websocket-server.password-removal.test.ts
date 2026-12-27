@@ -4,8 +4,6 @@
  * no new connection could get.
  */
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import { createTestPaseoDaemon, DaemonClient, type TestPaseoDaemon } from "./test-utils/index.js";
 import { hashDaemonPassword } from "./auth.js";
@@ -118,12 +116,12 @@ async function startDaemon(passwordStore?: DaemonPasswordStore) {
   const server = captured[0];
   if (!server) throw new Error("WebSocket server was not captured");
   const url = `ws://127.0.0.1:${daemon.port}/ws`;
-  const token = (await readFile(path.join(daemon.paseoHome, "local-credential"), "utf8")).trim();
   const local = new DaemonClient({
     url,
     clientId: "local-owner",
-    localCredential: () => token,
     reconnect: { enabled: false },
+    // The owner endpoint takes no password.
+    socketPath: daemon.ownerEndpoint,
   });
   cleanups.push(() => local.close());
   await local.connect();

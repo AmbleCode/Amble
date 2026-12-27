@@ -1,7 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import { readFile, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import {
   createRequireBearerMiddleware,
   extractHttpBearerToken,
@@ -9,18 +7,11 @@ import {
   extractWsBearerToken,
   hashDaemonPassword,
   isAgentMcpRequestAuthorized,
-  isLocalSocketRequest,
   isBearerTokenValidAsync,
   resolveAgentMcpCaller,
   shouldBypassBearerAuth,
 } from "./auth.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
-import {
-  deleteLocalCredential,
-  readLocalCredentialForTarget,
-  writeLocalCredential,
-} from "./local-credential.js";
-import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const CAPABILITY_TOKEN = "daemon-capability-root";
 const CORRECT_PASSWORD_HASH = "$2b$12$OLxyuuP9uLK30Uzc4wQX0O6liuU/Q1t5P2b0Ebf36mULvpVK3DRZW";
@@ -121,62 +112,11 @@ describe("agent MCP caller resolver", () => {
       isAgentMcpRequestAuthorized({
         password: undefined,
         capabilityToken: CAPABILITY_TOKEN,
-        localCredential: "local-credential",
-        allowLocalCredential: true,
         authorizationHeader,
       });
     expect(await authorize(undefined)).toBe(false);
     expect(await authorize("Bearer wrong")).toBe(false);
     expect(await authorize(`Bearer ${CAPABILITY_TOKEN}`)).toBe(true);
-    expect(await authorize("Bearer local-credential")).toBe(true);
-  });
-
-  test("a caller-scoped request does not accept the local credential", async () => {
-    expect(
-      await isAgentMcpRequestAuthorized({
-        password: undefined,
-        capabilityToken: CAPABILITY_TOKEN,
-        localCredential: "local-credential",
-        scopedCapabilityToken: "agent-capability",
-        authorizationHeader: "Bearer local-credential",
-      }),
-    ).toBe(false);
-  });
-
-  test("accepts the local credential with and without a daemon password", async () => {
-    for (const password of [undefined, CORRECT_PASSWORD_HASH]) {
-      expect(
-        await isAgentMcpRequestAuthorized({
-          password,
-          capabilityToken: CAPABILITY_TOKEN,
-          localCredential: "local-credential",
-          allowLocalCredential: true,
-          authorizationHeader: "Bearer local-credential",
-        }),
-      ).toBe(true);
-    }
-  });
-
-  test("refuses the local credential from a request that is not local", async () => {
-    expect(
-      await isAgentMcpRequestAuthorized({
-        password: undefined,
-        capabilityToken: CAPABILITY_TOKEN,
-        localCredential: "local-credential",
-        allowLocalCredential: false,
-        authorizationHeader: "Bearer local-credential",
-      }),
-    ).toBe(false);
-  });
-
-  test("treats network peers and forwarded remote clients as not local", () => {
-    const from = (remoteAddress: string, headers: Record<string, string> = {}) =>
-      isLocalSocketRequest({ headers, socket: { remoteAddress } });
-    expect(from("127.0.0.1")).toBe(true);
-    expect(from("::1")).toBe(true);
-    expect(from("192.168.1.20")).toBe(false);
-    expect(from("127.0.0.1", { "x-forwarded-for": "203.0.113.9" })).toBe(false);
-    expect(from("127.0.0.1", { forwarded: "for=203.0.113.9" })).toBe(false);
   });
 
   test("fails closed when Authorization is missing or unknown even on passwordless daemons", async () => {
@@ -313,8 +253,6 @@ describe("hello admission", () => {
       await resolveSessionAdmission({
         credential: { kind: "localCredential", token: "stale" },
         passwordHash: undefined,
-        localCredential: "current",
-        allowLocalCredential: true,
       }),
     ).toMatchObject({ admission: { principalId: "owner", authMethod: "unprotected" } });
   });
@@ -328,87 +266,22 @@ describe("hello admission", () => {
     ).toMatchObject({ rejection: "incorrect_password" });
   });
 
-  test("admits a current local credential from this computer", async () => {
+  test("admits only the password on a protected daemon", async () => {
+    const input = { passwordHash: CORRECT_PASSWORD_HASH };
     expect(
       await resolveSessionAdmission({
-        credential: { kind: "localCredential", token: "current" },
-        passwordHash: undefined,
-        localCredential: "current",
-        allowLocalCredential: true,
+        ...input,
+        credential: { kind: "password", password: "correct-password" },
       }),
-    ).toMatchObject({ admission: { principalId: "owner", authMethod: "local_credential" } });
-  });
-  test("refuses a local credential from a relayed or network connection", async () => {
+    ).toMatchObject({ admission: { principalId: "owner", authMethod: "password" } });
     expect(
       await resolveSessionAdmission({
-        credential: { kind: "localCredential", token: "current" },
-        passwordHash: undefined,
-        localCredential: "current",
-        allowLocalCredential: false,
+        ...input,
+        credential: { kind: "password", password: "wrong" },
       }),
     ).toEqual({ rejection: "incorrect_password" });
-  });
-
-  test("accepts a password and current local credential, but rejects old and wrong credentials", async () => {
-    const home = await createTempDir("paseo-local-auth-");
-    try {
-      const first = await writeLocalCredential(home);
-      const second = await writeLocalCredential(home);
-      const input = {
-        passwordHash: CORRECT_PASSWORD_HASH,
-        localCredential: second,
-        allowLocalCredential: true,
-      };
-      expect(
-        await resolveSessionAdmission({
-          ...input,
-          credential: { kind: "password", password: "correct-password" },
-        }),
-      ).toMatchObject({ admission: { principalId: "owner" } });
-      expect(
-        await resolveSessionAdmission({
-          ...input,
-          credential: { kind: "localCredential", token: second },
-        }),
-      ).toMatchObject({ admission: { principalId: "owner" } });
-      expect(
-        await resolveSessionAdmission({
-          ...input,
-          credential: { kind: "localCredential", token: first },
-        }),
-      ).toEqual({ rejection: "incorrect_password" });
-      expect(
-        await resolveSessionAdmission({
-          ...input,
-          credential: { kind: "password", password: "wrong" },
-        }),
-      ).toEqual({ rejection: "incorrect_password" });
-      expect(await resolveSessionAdmission({ ...input, credential: undefined })).toEqual({
-        rejection: "password_required",
-      });
-    } finally {
-      await deleteLocalCredential(home);
-      await removeTempDir(home);
-    }
-  });
-
-  test("writes a private rotating credential and reads it only for the matching target", async () => {
-    const home = await createTempDir("paseo-local-file-");
-    try {
-      await writeFile(join(home, "paseo.pid"), JSON.stringify({ listen: "127.0.0.1:6767" }));
-      const first = await writeLocalCredential(home);
-      if (process.platform !== "win32") {
-        expect((await stat(join(home, "local-credential"))).mode & 0o777).toBe(0o600);
-      }
-      expect(readLocalCredentialForTarget(home, "tcp://localhost:6767")).toBe(first);
-      expect(readLocalCredentialForTarget(home, "tcp://remote.example:6767")).toBeNull();
-      const second = await writeLocalCredential(home);
-      expect(second).not.toBe(first);
-      expect((await readFile(join(home, "local-credential"), "utf8")).trim()).toBe(second);
-      await deleteLocalCredential(home);
-      expect(readLocalCredentialForTarget(home, "localhost:6767")).toBeNull();
-    } finally {
-      await removeTempDir(home);
-    }
+    expect(await resolveSessionAdmission({ ...input, credential: undefined })).toEqual({
+      rejection: "password_required",
+    });
   });
 });

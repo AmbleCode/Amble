@@ -24,7 +24,6 @@ import {
 } from "../../../../../server/src/server/test-utils/paseo-daemon.js";
 import { hashDaemonPassword } from "../../../../../server/src/server/auth.js";
 import { loadOrCreateDaemonKeyPair } from "../../../../../server/src/server/daemon-keypair.js";
-import { readLocalCredential } from "../../../../../server/src/server/local-credential.js";
 import { createBrowserProxyManager, type BrowserProxySessionLike } from "./proxy-manager.js";
 import {
   openTunnelWireConnection,
@@ -329,31 +328,12 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
     expect(await httpGetThroughWire(wire, port)).toMatch(/hello from B through A$/);
   });
 
-  test("routed: a local origin authenticates with the desktop-managed local credential", async () => {
-    const port = await httpTarget("local origin ok");
-    const pair = await routedPair({ originPassword: "origin-secret" });
-    const asked: string[] = [];
-    const wire = await open(
-      { via: `tcp://127.0.0.1:${pair.a.port}`, serverId: pair.serverId },
-      await pair.mintTicket(),
-      {
-        localCredential: (listen: string) => {
-          asked.push(listen);
-          return readLocalCredential(pair.a.paseoHome);
-        },
-      },
-    );
-    expect(asked).toEqual([`127.0.0.1:${pair.a.port}`]);
-    expect(await httpGetThroughWire(wire, port)).toMatch(/local origin ok$/);
-  });
-
-  test("routed: a local origin reaches the daemon over the owner socket with its credential", async () => {
+  test("routed: a local origin authenticates with the owner socket", async () => {
     const port = await httpTarget("local origin ok");
     const pair = await routedPair({ originPassword: "origin-secret" });
     const wire = await open(
       { via: pair.a.ownerEndpoint!, serverId: pair.serverId },
       await pair.mintTicket(),
-      { localCredential: () => readLocalCredential(pair.a.paseoHome) },
     );
     expect(await httpGetThroughWire(wire, port)).toMatch(/local origin ok$/);
   });

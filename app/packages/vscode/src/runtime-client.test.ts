@@ -111,7 +111,7 @@ async function fixture(ipc = false) {
   };
 }
 
-it("preserves IPC through an HTTP wrapper and uses fresh owner proof without changing globals", async () => {
+it("preserves IPC through an HTTP wrapper and sends no credential, without changing globals", async () => {
   const f = await fixture(true);
   const original = globalThis.WebSocket;
   const request = http.request;
@@ -129,17 +129,17 @@ it("preserves IPC through an HTTP wrapper and uses fresh owner proof without cha
       listen: `${process.platform === "win32" ? "pipe" : "unix"}://${f.socketPath}`,
     },
   };
+  const readTarget = vi.fn(async () => input.local!);
   const client = createRuntimeClient(
     { url: f.url, reconnect: { enabled: false } },
     input,
-    () => "fixture-proof",
+    readTarget,
   );
   try {
     await client.connect();
-    expect(f.frames[0]).toMatchObject({
-      type: "hello",
-      auth: { kind: "localCredential", token: "fixture-proof" },
-    });
+    expect(f.frames[0].type).toBe("hello");
+    expect(f.frames[0].auth).toBeUndefined();
+    expect(readTarget).toHaveBeenCalled();
     expect(globalThis.WebSocket).toBe(original);
   } finally {
     await client.close();
@@ -148,14 +148,16 @@ it("preserves IPC through an HTTP wrapper and uses fresh owner proof without cha
   }
 });
 
-it("refuses vanished owner proof before connecting or falling back to a password", async () => {
+it("refuses a vanished owner endpoint before connecting or falling back to a password", async () => {
   const client = createRuntimeClient(
     { url: "ws://localhost/ws", password: "must-not-fallback", reconnect: { enabled: false } },
     {
       url: "ws://localhost/ws",
       local: { home: "fixture-home", socketPath: "unused", listen: "pipe://unused" },
     },
-    () => undefined,
+    async () => {
+      throw new Error("AMBLE_LOCAL_OWNER_UNAVAILABLE");
+    },
   );
   try {
     await expect(client.connect()).rejects.toThrow("AMBLE_LOCAL_OWNER_UNAVAILABLE");
@@ -183,8 +185,8 @@ it("supports a configured password containing spaces through Node WebSocket head
   }
 });
 
-it("rejects substituted or empty local targets before reading proof or opening a client", () => {
-  const readProof = vi.fn(() => "fixture-proof");
+it("rejects substituted or empty local targets before reading the endpoint or opening a client", () => {
+  const readTarget = vi.fn();
   for (const local of [
     { home: "fixture-home", listen: "pipe://first", socketPath: "second" },
     { home: "", listen: "pipe://first", socketPath: "first" },
@@ -194,10 +196,10 @@ it("rejects substituted or empty local targets before reading proof or opening a
       createRuntimeClient(
         { url: "ws://localhost/ws" },
         { url: "ws://localhost/ws", local },
-        readProof,
+        readTarget,
       ),
     ).toThrow("AMBLE_STUDIO_INVALID_TARGET");
-  expect(readProof).not.toHaveBeenCalled();
+  expect(readTarget).not.toHaveBeenCalled();
 });
 
 it("preserves text and binary frames on the full Studio network transport", async () => {

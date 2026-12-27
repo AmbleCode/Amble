@@ -54,7 +54,7 @@ $PASEO_HOME/
 ├── server-id                            # Stable daemon identifier (plain text, "srv_<base64url>")
 ├── daemon-keypair.json                  # E2EE keypair for relay (mode 0600)
 ├── paseo.pid                            # Daemon PID lock file (publishes listen + ownerEndpoint)
-├── local-credential                     # Per-run local client credential (mode 0600)
+├── local-credential                     # Left by daemons without owner IPC; this daemon neither writes nor accepts it
 ├── worker-owner-endpoint.json           # Worker's ownerEndpoint for supervisors up to v0.21.6, which drop it from paseo.pid (mode 0600)
 ├── paseo.db                             # Daemon database (SQLite, with -wal and -shm files)
 ├── daemon.log                           # Default log file (path configurable)

@@ -31,7 +31,8 @@ function fixture() {
   const status: DesktopDaemonStatus = {
     status: "running",
     serverId: "local",
-    listen: "pipe://\\\\.\\pipe\\lyre",
+    listen: "pipe://\\\\.\\pipe\\lyre-listen",
+    ownerEndpoint: "\\\\.\\pipe\\lyre",
     home: "C:\\private-home",
     pid: 123,
     startedAt: "2026-10-13T00:00:00Z",
@@ -42,7 +43,6 @@ function fixture() {
     error: null,
   };
   let current = true;
-  let token = "native-authenticated-token";
   let owners: ManagerPeerOwnerConnection[] = [];
   let onConnect: (() => Promise<void>) | undefined;
   let listener: DaemonEventHandler | undefined;
@@ -51,7 +51,6 @@ function fixture() {
   const unsubscribe = vi.fn();
   const ports: NativeManagerPeerPorts = {
     localStatus: async () => status,
-    localCredential: () => token,
     localCurrent: async () => current,
     owners: () => owners,
     client: (config) => {
@@ -81,9 +80,6 @@ function fixture() {
     unsubscribe,
     setCurrent: (value: boolean) => {
       current = value;
-    },
-    setToken: (value: string) => {
-      token = value;
     },
     setOwners: (value: typeof owners) => {
       owners = value;
@@ -123,19 +119,18 @@ describe("Main Manager peer native endpoint factory", () => {
       expect(managerPeerIpcPath(input)).toBeUndefined();
   });
 
-  it("uses target-bound native credential with rechecks and no public route", async () => {
+  it("uses the owner endpoint with rechecks, no credential and no public route", async () => {
     const f = fixture();
     const endpoints = await nativeManagerPeerEndpoints(f.ports);
     expect(endpoints).toHaveLength(1);
     const endpoint = endpoints[0]!;
     expect(endpoint.route).toBeUndefined();
-    expect(JSON.stringify(endpoint)).not.toContain("native-authenticated-token");
     const client = await endpoint.open(new AbortController().signal);
     expect(client.isReady()).toBe(true);
-    expect(await f.configs[0]?.localCredential?.()).toBe("native-authenticated-token");
-    f.setToken("replacement");
+    expect(f.configs[0]?.password).toBeUndefined();
+    expect(f.configs[0]?.authHeader).toBeUndefined();
+    f.setCurrent(false);
     expect(await endpoint.isCurrent()).toBe(false);
-    expect(await f.configs[0]?.localCredential?.()).toBeUndefined();
     await client.close();
     expect(f.unsubscribe).toHaveBeenCalled();
     expect(f.managerPeer).not.toHaveBeenCalled();
@@ -187,9 +182,12 @@ describe("Main Manager peer native endpoint factory", () => {
     await client.close();
   });
 
-  it("does not construct a local client for an unmanaged or managed TCP daemon", async () => {
+  it("does not construct a local client for a TCP daemon or one without an owner endpoint", async () => {
     const f = fixture();
     f.status.listen = "localhost:6767";
+    expect(await nativeManagerPeerEndpoints(f.ports)).toEqual([]);
+    f.status.listen = "pipe://\\\\.\\pipe\\lyre-listen";
+    delete f.status.ownerEndpoint;
     expect(await nativeManagerPeerEndpoints(f.ports)).toEqual([]);
     expect(f.configs).toEqual([]);
   });

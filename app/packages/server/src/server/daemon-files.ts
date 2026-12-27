@@ -24,11 +24,7 @@ export {
   keepExistingFilePrivate,
   keepNewFilePrivate,
 } from "./private-files.js";
-export {
-  readLegacyLocalCredentialForTarget,
-  readLocalCredential,
-  readLocalCredentialForTarget,
-} from "./local-credential.js";
+export { readLegacyLocalCredentialForTarget } from "./local-credential.js";
 export {
   isSamePidLock as isSameDaemonInstance,
   type PidLockInfo as DaemonInstance,
