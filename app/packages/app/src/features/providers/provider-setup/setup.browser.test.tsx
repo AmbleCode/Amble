@@ -1,6 +1,7 @@
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+
 import { Text, View } from "react-native";
 import { expect, test, vi } from "vitest";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
@@ -38,6 +39,12 @@ const setup = vi.hoisted(() => ({
   }[],
 }));
 vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({
+    getSnapshot: () => null,
+    subscribe: () => () => {},
+    getClient: () => null,
+  }),
+  isHostRuntimeConnected: () => true,
   useHostRuntimeClient: () => setup.client,
   useHostRuntimeIsConnected: () => true,
 }));
@@ -162,7 +169,7 @@ test.each(["dark", "light"] as const)(
     await page.viewport(960, 720);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     let settle!: (value: ProviderSetupState) => void;
     setup.entries = [];
     setup.client.setupProvider
@@ -229,7 +236,7 @@ test.each([
   await page.viewport(width, 720);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const check = vi.fn(async () => {});
   const restartHost = vi.fn(async () => {});
   const onClose = vi.fn();
@@ -345,7 +352,7 @@ test("OpenCode completed setup keeps its notice, saved model and loaded models t
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -425,7 +432,7 @@ test.each(["dark", "light"] as const)(
     setup.install.mockClear();
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -472,7 +479,7 @@ test.each([
   await page.viewport(layout.width, 800);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const open = vi.fn(async (_url: string) => {}),
     install = vi.fn(done),
     close = vi.fn();
@@ -576,7 +583,7 @@ test("setup content and controls fit a phone-width surface", async () => {
   const container = document.createElement("div");
   container.style.width = "350px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -647,7 +654,7 @@ test.each([
   container.style.width = `${Math.min(layout.width, 520)}px`;
   container.style.background = (layout.scheme === "dark" ? darkTheme : lightTheme).colors.surface2;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const check = vi.fn(done);
   const setRestart = vi.fn();
   const restartHost = vi.fn(done);
@@ -716,7 +723,7 @@ test.each([320, 520])("guided install shows only the current step and fits %ipx"
   const container = document.createElement("div");
   container.style.width = `${width}px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const install = vi.fn(async () => {});
   try {
     for (const step of ["consent", "progress", "ready"]) {
@@ -787,7 +794,7 @@ test.each([
   const container = document.createElement("div");
   container.style.width = `${Math.min(layout.width, 520)}px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const install = vi.fn(async () => {});
   const onClose = vi.fn();
   try {
@@ -912,7 +919,7 @@ test.each([
   const container = document.createElement("div");
   container.style.width = `${layout.width}px`;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const onClose = vi.fn();
   const models = Array.from({ length: 12 }, (_, index) => ({
     id: `model-${index}`,
@@ -1010,7 +1017,7 @@ test.each([320, 960])(
     const container = document.createElement("div");
     container.style.width = `${width}px`;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const open = vi.fn(async () => {});
     const props = {
       busy: false,
