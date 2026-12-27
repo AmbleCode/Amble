@@ -143,8 +143,10 @@ describe("evaluate addChangesMenuItem", () => {
     );
 
     try {
-      expect(plugin.changesMenuItems).toHaveLength(1);
-      expect(plugin.changesMenuItems[0]).toMatchObject({
+      // An icon name this app does not know keeps its item, which draws the fallback.
+      expect(plugin.changesMenuItems.map((item) => item.id)).toEqual(["bad-icon", "open-review"]);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("unknown Lucide icon"));
+      expect(plugin.changesMenuItems[1]).toMatchObject({
         id: "open-review",
         title: "Open review",
         icon: "GitCompare",
