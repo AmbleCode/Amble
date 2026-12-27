@@ -102,6 +102,12 @@ buildNpmPackage rec {
   # The server type-check runs out of Node's default heap. Matches app/docker/base/Dockerfile.
   env.NODE_OPTIONS = "--max-old-space-size=8192";
 
+  # Some dependencies ship musl builds beside the glibc ones. Nothing loads them here.
+  autoPatchelfIgnoreMissingDeps = [
+    "libc.musl-x86_64.so.1"
+    "libc.musl-aarch64.so.1"
+  ];
+
   # Don't use the default npm build hook — we need a custom build sequence
   dontNpmBuild = true;
 
