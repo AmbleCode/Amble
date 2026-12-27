@@ -150,7 +150,7 @@ export function ToolsCatalogDrawer({
             onChangeText={onQueryChange}
             placeholder={searchLabel}
             accessibilityLabel={searchLabel}
-            clearAccessibilityLabel={t("sessions.actions.clearSearch")}
+            clearAccessibilityLabel={t("providerCatalog.clearSearch")}
             size={compact ? "md" : "sm"}
             style={styles.search}
             testID={testID ? `${testID}-search` : undefined}

@@ -41,10 +41,10 @@ import {
   SidebarListBottomInsetsProvider,
   type SidebarListBottomInsets,
 } from "@/components/sidebar/sidebar-list-scroll";
-import { DisplayMenuAction } from "@/components/sidebar/workspaces/internal/sidebar-header";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { SidebarToastRegion, SidebarToastStage } from "@/components/sidebar/sidebar-toast-region";
 import {
+  DisplayMenuAction,
   SidebarWorkspaceList,
   useSidebarEntriesMap,
   useSidebarListMeta,
