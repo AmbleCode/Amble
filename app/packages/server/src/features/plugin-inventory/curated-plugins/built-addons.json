@@ -51,9 +51,9 @@
     "id": "terminal-appearance",
     "category": "plugin",
     "name": "Terminal Appearance",
-    "version": "0.1.0-preview.3",
+    "version": "0.1.0-preview.4",
     "directory": "extensions/terminal-appearance",
-    "releaseTag": "terminal-appearance-v0.1.0-preview.3",
+    "releaseTag": "terminal-appearance-v0.1.0-preview.4",
     "license": "Apache-2.0",
     "summary": "Customize terminal fonts and colors, preview changes and import a Ghostty appearance.",
     "overview": [
@@ -68,7 +68,7 @@
       "Includes material adapted from SilentHacks/paseo-plus (Silent Hacks, Apache-2.0): the Ghostty import and the appearance preview. Amble adds bounded, reviewed imports, strict color and font validation, device-local persistence, searchable font selectors and cross-platform rendering."
     ],
     "status": "source",
-    "reason": "Release 0.1.0-preview.3 is prepared from the current source; the plugin release lane provides its package and checksum. Installed-build acceptance is pending.",
+    "reason": "Release 0.1.0-preview.4 is published from AmbleCode/amble-terminal-appearance. Reviewing, applying and saving a Ghostty appearance were checked in Amble 0.2.9.",
     "requirements": [
       "Requires Amble >=0.1.8-test <0.3.0 or the 0.2.0-test prerelease, foundation >=0.11.2 <0.12.0 and terminal-appearance-v1 on both client and host.",
       "Appearance changes apply to this viewing device, even when the extension is installed on another computer.",
@@ -102,9 +102,9 @@
     "id": "github-panel",
     "category": "plugin",
     "name": "GitHub panel",
-    "version": "0.1.0-preview.2",
+    "version": "0.1.1",
     "directory": "extensions/github-panel",
-    "releaseTag": "github-panel-v0.1.0-preview.2",
+    "releaseTag": "github-panel-v0.1.1",
     "license": "Apache-2.0",
     "summary": "Worktree changes, history, branches, compare and Git tools in the workspace Explorer.",
     "overview": [
@@ -117,7 +117,7 @@
     "credits": ["Built by Amble."],
     "status": "source",
     "manualSteps": 2,
-    "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. Release 0.1.0-preview.2 is prepared from the current source; installed-build acceptance is pending.",
+    "reason": "Release 0.1.1 is the activation plugin for the GitHub panel in Amble. Opening the panel, viewing a local diff and browsing commit history were checked in Amble 0.2.9.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
       "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins."

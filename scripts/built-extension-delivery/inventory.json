@@ -60,7 +60,7 @@
     {
       "id": "terminal-appearance",
       "directory": "app/extensions/terminal-appearance",
-      "version": "0.1.0-preview.3",
+      "version": "0.1.0-preview.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -88,10 +88,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "terminal-appearance-v0.1.0-preview.3",
-        "sha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
-        "bytes": 62612,
-        "commit": "560cbc21389fc7330e7e288f243740097ca2324f"
+        "tag": "terminal-appearance-v0.1.0-preview.4",
+        "sha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
+        "bytes": 47515,
+        "commit": "819410360d975d417b1c2a482181733918621023"
       }
     },
     {
@@ -182,7 +182,7 @@
     {
       "id": "github-panel",
       "directory": "app/extensions/github-panel",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.1",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -202,10 +202,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "github-panel-v0.1.0-preview.2",
-        "sha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
-        "bytes": 17563,
-        "commit": "f1c9c44eb200b9d46109aba89999eae6a7464b22"
+        "tag": "github-panel-v0.1.1",
+        "sha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
+        "bytes": 12277,
+        "commit": "eaa3ea3cce958a3dac01fc34088c8bfc25e2d133"
       }
     },
     {
