@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useMemo, type ReactElement } from "react";
 import Info from "lucide-react-native/icons/info";
 import { withUnistyles } from "react-native-unistyles";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import type { Theme } from "@/styles/theme";
@@ -345,7 +345,7 @@ export function useGitActions({
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@paseo:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@amble:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {

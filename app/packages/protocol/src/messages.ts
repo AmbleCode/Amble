@@ -1104,10 +1104,6 @@ import {
   FileTransferUploadPurposeSchema,
 } from "./file-transfer.js";
 import {
-  DependencyAlertsRequestSchema,
-  DependencyAlertsResponseSchema,
-} from "./dependency-alerts.js";
-import {
   BackgroundProcessesRequestSchema,
   BackgroundProcessStopRequestSchema,
   BackgroundProcessesResponseSchema,
@@ -6474,7 +6470,6 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ToolDiagnosticsCancelRequestSchema,
   ToolDiagnosticsNativeRequestSchema,
   EventResponsibilitySnapshotRequestSchema,
-  DependencyAlertsRequestSchema,
   EventResponsibilitySetEnabledRequestSchema,
   EventResponsibilityClaimRequestSchema,
   DeploymentConnectRequestSchema,
@@ -7089,6 +7084,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botLiveBrowserGeneration): optional; true only when the host and this client both
         // support the control generation on live-browser state and hand-back (ADR-0167).
         botLiveBrowserGeneration: z.boolean().optional(),
+        // COMPAT(botRemoteTakeover): added in 0.2.9. The computer has a switch for take-over of its
+        // Bots from other devices, and enforces it.
+        botRemoteTakeover: z.boolean().optional(),
         // COMPAT(botTeachRecorder): optional; true only when the host can record an Owner-held take-control
         // session and this client understands the result (ADR-0182).
         botTeachRecorder: z.boolean().optional(),
@@ -7146,7 +7144,6 @@ export const ServerInfoStatusPayloadSchema = z
         mcpAppsReadOnly: z.boolean().optional(),
         // COMPAT(toolConnectionDiagnostics): optional owner-only saved-connection probe; absent hosts expose no tool.diagnostics.* RPC.
         toolConnectionDiagnostics: z.boolean().optional(),
-        dependencyAlerts: z.boolean().optional(),
         projectReview: z.boolean().optional(),
         agentEngineering: z.boolean().optional(),
         // COMPAT(engineeringFollowups): workspace tools without a selected conversation.
@@ -12641,7 +12638,6 @@ type SessionOutboundMessageOptions = [
   typeof ToolDiagnosticsCancelResponseSchema,
   typeof ToolDiagnosticsNativeResponseSchema,
   typeof ToolDiagnosticsInvalidatedSchema,
-  typeof DependencyAlertsResponseSchema,
   typeof EventResponsibilitySnapshotResponseSchema,
   typeof EventResponsibilitySetEnabledResponseSchema,
   typeof EventResponsibilityClaimResponseSchema,
@@ -13350,7 +13346,6 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ToolDiagnosticsCancelResponseSchema,
   ToolDiagnosticsNativeResponseSchema,
   ToolDiagnosticsInvalidatedSchema,
-  DependencyAlertsResponseSchema,
   EventResponsibilitySnapshotResponseSchema,
   EventResponsibilitySetEnabledResponseSchema,
   EventResponsibilityClaimResponseSchema,

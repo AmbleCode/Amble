@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gateSecondToolCall } from "../support/helpers/tool-call-gate";
@@ -41,7 +42,7 @@ test("measures an overview heading that becomes loading after its idle mount", a
   test.setTimeout(120_000);
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ chatDisplay: "collapseToolCalls" }),
     );
   });

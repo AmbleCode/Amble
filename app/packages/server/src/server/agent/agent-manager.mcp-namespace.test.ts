@@ -23,7 +23,7 @@ import type {
   AgentSessionConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const logger = createTestLogger();
@@ -192,7 +192,7 @@ class McpCapableTestAgentClient extends TestAgentClient {
   }
 }
 
-function namespaceCollisionFixture(client: AgentClient, catalog?: PaseoToolCatalog) {
+function namespaceCollisionFixture(client: AgentClient, catalog?: AmbleToolCatalog) {
   const workdir = createTempDirSync("lyre-namespace-collision-", { cleanup: "manual" });
   const storage = new AgentStorage(join(workdir, "agents"), logger);
   const manager = new AgentManager({
@@ -613,7 +613,7 @@ test("namespace collision: unsupported external alias closes only the rejected s
 });
 
 test("namespace collision: final native options preserve a custom alias beside the actual catalog", async () => {
-  const catalog: PaseoToolCatalog = {
+  const catalog: AmbleToolCatalog = {
     tools: new Map(),
     getTool: () => undefined,
     executeTool: async () => {

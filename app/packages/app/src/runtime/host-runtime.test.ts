@@ -2386,7 +2386,7 @@ describe("HostRuntimeController", () => {
         [expectedId]: 0.5,
       };
       const storage = createMemoryHostRuntimeStorage({
-        "@paseo:daemon-registry": JSON.stringify([initialHost]),
+        "@amble:daemon-registry": JSON.stringify([initialHost]),
         "@paseo:e2e": "1",
       });
       const store = new HostRuntimeStore({
@@ -3247,7 +3247,7 @@ describe("HostRuntimeController", () => {
   });
 });
 
-const REGISTRY_KEY = "@paseo:daemon-registry";
+const REGISTRY_KEY = "@amble:daemon-registry";
 const futureConnection = { id: "future:1", type: "futureKind", address: "future.example.com" };
 const directA: HostConnection = {
   id: "direct:lan-a:6767",
@@ -3611,7 +3611,7 @@ describe("HostRuntimeStore", () => {
     const store = new HostRuntimeStore({
       storage: createMemoryHostRuntimeStorage({
         "@paseo:e2e": "1",
-        "@paseo:daemon-registry": JSON.stringify(hosts),
+        "@amble:daemon-registry": JSON.stringify(hosts),
       }),
       deps: {
         getClientId: async () => "cid_via_and_direct",
@@ -3746,7 +3746,7 @@ describe("HostRuntimeStore", () => {
     const host = makeHost({ connections: [makeHost().connections[0]!] });
     const revocation = createDeferred<void>();
     const storage = createMemoryHostRuntimeStorage({
-      "@paseo:daemon-registry": JSON.stringify([host]),
+      "@amble:daemon-registry": JSON.stringify([host]),
       "@paseo:e2e": "1",
     });
     const store = new HostRuntimeStore({
@@ -3772,7 +3772,7 @@ describe("HostRuntimeStore", () => {
     const host = makeHost({ connections: [makeHost().connections[0]!] });
     const revokedServerIds: string[] = [];
     const storage = createMemoryHostRuntimeStorage({
-      "@paseo:daemon-registry": JSON.stringify([host]),
+      "@amble:daemon-registry": JSON.stringify([host]),
       "@paseo:e2e": "1",
     });
     const store = new HostRuntimeStore({
@@ -3802,7 +3802,7 @@ describe("HostRuntimeStore", () => {
         return backingStore.read(...args);
       },
     };
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const session = useSessionStore.getState();
 
@@ -4062,7 +4062,7 @@ describe("HostRuntimeStore", () => {
   it("exposes the default appearance for a host stored before the field existed", async () => {
     const storage = createMemoryHostRuntimeStorage();
     await storage.setItem(
-      "@paseo:daemon-registry",
+      "@amble:daemon-registry",
       JSON.stringify([
         {
           serverId: "srv_legacy",
@@ -4093,7 +4093,7 @@ describe("HostRuntimeStore", () => {
   it("records a chosen host color and writes it through to storage", async () => {
     const host = makeHost({ serverId: "srv_appearance", updatedAt: new Date(0).toISOString() });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const store = createAppearanceStore(storage);
 
@@ -4113,7 +4113,7 @@ describe("HostRuntimeStore", () => {
     expect("icon" in (updated?.appearance ?? {})).toBe(false);
     expect(updated?.updatedAt).not.toBe(host.updatedAt);
 
-    const persisted = await storage.getItem("@paseo:daemon-registry");
+    const persisted = await storage.getItem("@amble:daemon-registry");
     expect(JSON.parse(persisted ?? "[]")[0].appearance).toEqual({
       color: "teal",
       badgeDisplay: null,
@@ -4128,7 +4128,7 @@ describe("HostRuntimeStore", () => {
       appearance: { color: "violet", badgeDisplay: "icon" },
     });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const store = createAppearanceStore(storage);
 
@@ -4149,7 +4149,7 @@ describe("HostRuntimeStore", () => {
       badgeDisplay: "icon",
     });
 
-    const persisted = await storage.getItem("@paseo:daemon-registry");
+    const persisted = await storage.getItem("@amble:daemon-registry");
     expect(JSON.parse(persisted ?? "[]")[0].appearance).toEqual({
       color: "violet",
       icon: "laptop",
@@ -4178,7 +4178,7 @@ describe("HostRuntimeStore", () => {
       appearance: { color: "amber", icon: "server", badgeDisplay: null },
     });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const store = createAppearanceStore(storage);
 
@@ -4199,7 +4199,7 @@ describe("HostRuntimeStore", () => {
       badgeDisplay: "icon",
     });
 
-    const persisted = await storage.getItem("@paseo:daemon-registry");
+    const persisted = await storage.getItem("@amble:daemon-registry");
     expect(JSON.parse(persisted ?? "[]")[0].appearance).toEqual({
       color: "amber",
       icon: "server",
@@ -4212,7 +4212,7 @@ describe("HostRuntimeStore", () => {
   it("keeps host appearance unchanged when persistence fails", async () => {
     const host = makeHost({ serverId: "srv_appearance" });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const store = createAppearanceStore(storage);
 
@@ -4233,7 +4233,7 @@ describe("HostRuntimeStore", () => {
   it("serializes overlapping host appearance writes", async () => {
     const host = makeHost({ serverId: "srv_appearance" });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     await storage.setItem("@paseo:e2e", "1");
     const store = createAppearanceStore(storage);
 
@@ -4264,7 +4264,7 @@ describe("HostRuntimeStore", () => {
       icon: "mini",
       badgeDisplay: "icon",
     });
-    const persistedHosts = JSON.parse((await storage.getItem("@paseo:daemon-registry")) ?? "[]");
+    const persistedHosts = JSON.parse((await storage.getItem("@amble:daemon-registry")) ?? "[]");
     expect(persistedHosts[0]?.appearance).toEqual({
       color: "teal",
       icon: "mini",
@@ -5489,7 +5489,7 @@ describe("HostRuntimeStore", () => {
     expect(pinOf(store.getHosts(), "srv_pair")).toBe("protected");
 
     await waitForHostOnline(store, "srv_pair");
-    const persisted = JSON.parse((await storage.getItem("@paseo:daemon-registry")) ?? "[]");
+    const persisted = JSON.parse((await storage.getItem("@amble:daemon-registry")) ?? "[]");
     expect(pinOf(persisted, "srv_import")).toBe("protected");
     expect(pinOf(persisted, "srv_pair")).toBe("protected");
     store.syncHosts([]);
@@ -5517,7 +5517,7 @@ describe("HostRuntimeStore", () => {
       preferredConnectionId: relay.id,
     });
     const storage = createMemoryHostRuntimeStorage({
-      "@paseo:daemon-registry": JSON.stringify([host]),
+      "@amble:daemon-registry": JSON.stringify([host]),
       "@paseo:e2e": "1",
     });
     const store = createPairingStore({ storage, probeSecurityFloor: "protected" });
@@ -5533,7 +5533,7 @@ describe("HostRuntimeStore", () => {
     const activeClient = store.getSnapshot("srv_saved")?.client as unknown as FakeDaemonClient;
     expect(activeClient.relaySecurityFloor).toBe("protected");
     expect(activeClient.isDisposed()).toBe(false);
-    const persisted = JSON.parse((await storage.getItem("@paseo:daemon-registry")) ?? "[]");
+    const persisted = JSON.parse((await storage.getItem("@amble:daemon-registry")) ?? "[]");
     expect(persisted[0]?.connections[0]?.minimumSecurityMode).toBe("protected");
     store.syncHosts([]);
 
@@ -5555,7 +5555,7 @@ describe("HostRuntimeStore", () => {
     await waitForHostOnline(store, "srv_offer");
     await onceHostListMatches(store, () => relayPinOf(store.getHosts()[0]) === "protected");
 
-    const persisted = JSON.parse((await storage.getItem("@paseo:daemon-registry")) ?? "[]");
+    const persisted = JSON.parse((await storage.getItem("@amble:daemon-registry")) ?? "[]");
     expect(persisted[0]?.connections[0]?.minimumSecurityMode).toBe("protected");
 
     store.syncHosts([]);
@@ -5741,7 +5741,7 @@ describe("HostRuntimeStore", () => {
     });
     const store = createPairingStore({
       storage: createMemoryHostRuntimeStorage({
-        "@paseo:daemon-registry": JSON.stringify([savedHost]),
+        "@amble:daemon-registry": JSON.stringify([savedHost]),
         "@paseo:e2e": "1",
       }),
     });
@@ -5883,7 +5883,7 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
       ],
     });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     let remoteProbeStarted = false;
     let finishDesktopStart: (() => void) | undefined;
     const desktopStartPending = new Promise<void>((resolve) => {
@@ -5931,7 +5931,7 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
       ],
     });
     const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
+    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
     const probes: string[] = [];
     const store = new HostRuntimeStore({
       storage,
@@ -7394,7 +7394,7 @@ describe("account pairing for a computer saved without one", () => {
   const boot = async (host: HostProfile = saved()) => {
     const store = new HostRuntimeStore({
       storage: createMemoryHostRuntimeStorage({
-        "@paseo:daemon-registry": JSON.stringify([host]),
+        "@amble:daemon-registry": JSON.stringify([host]),
         "@paseo:e2e": "1",
       }),
       deps: makeDeps({}, []),

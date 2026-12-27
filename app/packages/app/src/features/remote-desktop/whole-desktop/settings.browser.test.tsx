@@ -15,7 +15,10 @@ const fixture = vi.hoisted(() => ({
 
 // The voice microphone has its own tests; it needs the app's settings and query providers.
 // The elevated-input setting asks which daemon is local; these screens have no query client.
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => false,
+  useLocalDaemonServerId: () => null,
+}));
 vi.mock("@/features/remote-desktop/agent-voice", () => ({
   AgentVoiceOverlay: () => null,
   AgentVoiceSettingRow: () => null,
@@ -24,7 +27,15 @@ vi.mock("@/features/remote-desktop/agent-voice", () => ({
 // The viewer switches have their own tests; they need the app's settings and query providers.
 vi.mock("./viewer-switches", () => ({ DesktopViewerSwitches: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({
+    getSnapshot: () => null,
+    subscribe: () => () => {},
+    getClient: () => null,
+  }),
+  isHostRuntimeConnected: () => true,
   useHostRuntimeClient: () => fixture.client,
+  useHosts: () => [],
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
 vi.mock("@/runtime/host-features", async (importOriginal) => ({

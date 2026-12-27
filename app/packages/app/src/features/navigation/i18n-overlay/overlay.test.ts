@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
-import { en as paseoEn } from "@/i18n/resources/en";
-import { es as paseoEs } from "@/i18n/resources/es";
+import { en as ambleEn } from "@/i18n/resources/en";
+import { es as ambleEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -164,17 +164,27 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
 // the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
 // English-only "set by an environment variable" override gives way to the base string that names it.
+// Re-pinned 2026-12-26 for all ten locales: the two connector labels for the vendor guide and the tool
+// list give way to the agent tools dialog strings, and local speech gains its verified-copy
+// replacement text, and the Bot computer gains its browser access and "not open here" strings.
+// Re-pinned 2026-12-26 for all ten locales after comparing the served bundles key by key with
+// 9963f880f (which reproduced every previous hash). Review result and Dependency alerts were
+// removed, the agent notes title and the Bot learning hint were reworded, and en and uk reworded
+// the pull request repair help. The new chatApps and connectionLists groups are excluded below.
+// Re-pinned for #884 after comparing all served catalogs with its release parent.
+// In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
+// and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "69ec5165e89931aff341a5279af01a9d32179fa8c08494624542c832c3eaa0b3",
-  en: "1fdc944988012b4c40fd6b92371938e629d414d5ccdef0d2f8694f0374fd0eb4",
-  es: "9f60abaa24d9caad71a26b7086d03d8563e192d77a2130a0178072825ba42ab9",
-  fr: "70f2995dd55360360a095daf529def7e574d80612c91d9af592bb48ed5b89cff",
-  ja: "a07481b45c9e25eb5040137392529bb45e88a5c56592b60a4957f424d1070a83",
-  ko: "8bec3bafaf5dee353d50bf4c3e19ca2e99d7df8359df50d3a7c3b7d54067c776",
-  "pt-BR": "1c874d74fa64faca36e921ec6e89bffe3095390a61deea8fcd2493b81f5b1752",
-  ru: "f3a7947baa76d3494ac353a4b820172d81c134aee102c0885ccf03f19c486b68",
-  "zh-CN": "0958a9014efb773936cd2618b2f904f127a40cf6558c0d057f3b76342899040a",
-  uk: "66b51aa22edad34db62cab20a9a24dcace60b5b37cc6ce245fde30461a33192b",
+  ar: "3822b666465763d59b4adfb6d9051c2effdf0c14737619cecb6946c53e5ef50b",
+  en: "c9d939c6c91366abc9b1fc27e88e6827e6d861cbe72577aed0449027f2aaa737",
+  es: "c995d52a96e1cf29ff516f74f9b86d8a53e8b0dd8412c8f538e269bdee6c435f",
+  fr: "e85ea3cb72c62f9dd337ae16170716ebdb275eaf05d8515445be5655b365f5df",
+  ja: "93c3f46f293b219eaf8ad9b81efcfa599c76c178346e926e81f0da2ae18c0323",
+  ko: "2cbaf6035fa81640c43a08ba82f05d5218c0b95a58db0039d6242ffd3bbcbf3c",
+  "pt-BR": "121bb2626fbf191c58e591c38440a1430e73f3059c62af8d34ef6975a55803da",
+  ru: "cfb9ff34b5cf1651c9fcc15de062c70b906150d58a1556136603d7469c37b363",
+  "zh-CN": "577f995d7f00d06227e23aec23ba4e03c41ac76bedf0b5ef90d3f00d9ad0655f",
+  uk: "649d866bfe2c2ac6274d3f97015dc3324f735f2de69c51fbcd763040092ea0c8",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -199,10 +209,17 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // New Settings tab headings are covered by settings-tabs-resources.test.ts.
+  "settingsTabs",
+  // Given a translation when settings search started finding the spending limit.
+  "builtInTools.replyCosts.limitTitle",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
   "tunnels",
+  // Added with the redesigned chat apps page and the saved-item lists on Connections.
+  "chatApps",
+  "connectionLists",
   "remoteDesktopAgentVoice",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
@@ -550,6 +567,15 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the VPN row in Ways to connect.
   "phoneAudit.connect.ownVpn",
   "phoneAudit.connect.ownVpnHint",
+  // Added with the Generative UI card switches in Appearance settings, present in all ten locales.
+  "generativeUiCards",
+  // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.
+  "botsComputerPane.settings.takeoverTitle",
+  "botsComputerPane.settings.takeoverHint",
+  "botsComputerPane.settings.takeoverFailed",
+  "botsComputerPane.detail.takeoverOff",
+  // Added with the PolyForm Shield licence row in About, present in all ten locales.
+  "phoneAudit.legal.amble",
 ];
 
 interface Node {
@@ -595,10 +621,10 @@ describe("Amble i18n overlay", () => {
     async (locale) => {
       await i18n.loadLanguages(locale);
       const bundle = i18n.getResourceBundle(locale, "translation") as Node;
-      const isPaseoLocale = locale !== "uk";
+      const isAmbleLocale = locale !== "uk";
       const comparable = without(bundle, [
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
-        ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
+        ...(isAmbleLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
       // Sentence keys carry their own full stops, so they are dropped by name, not by path.
       for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
@@ -609,7 +635,7 @@ describe("Amble i18n overlay", () => {
         .update(JSON.stringify(sortKeys(comparable)))
         .digest("hex");
       expect(hash).toBe(PRE_OVERLAY_HASH[locale]);
-      if (isPaseoLocale) {
+      if (isAmbleLocale) {
         for (const path of UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY) {
           expect(typeof lookup(bundle, path)).toBe("string");
         }
@@ -635,16 +661,16 @@ describe("Amble i18n overlay", () => {
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(
-      lookup(paseoEs as Node, "common.actions.back"),
+      lookup(ambleEs as Node, "common.actions.back"),
     );
     expect(lookup(es as Node, "composer.attachments.addFile")).toBe(
       lookup(esDelta as Node, "composer.attachments.addFile"),
     );
-    expect(lookup(paseoEs as Node, "composer.attachments.addFile")).not.toBe(
+    expect(lookup(ambleEs as Node, "composer.attachments.addFile")).not.toBe(
       lookup(es as Node, "composer.attachments.addFile"),
     );
     expect(lookup(en as Node, "pluginCombobox.empty")).toBe(
-      lookup(paseoEn as Node, "pluginCombobox.empty"),
+      lookup(ambleEn as Node, "pluginCombobox.empty"),
     );
   });
 

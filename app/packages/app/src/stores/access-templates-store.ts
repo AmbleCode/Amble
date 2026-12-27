@@ -1,5 +1,5 @@
 // Permission templates for paired devices: two built in, the rest saved by the person.
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { z } from "zod";

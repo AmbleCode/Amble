@@ -30,10 +30,10 @@ import {
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
 import { combineRegistries } from "../real-browser-profile/index.js";
 import {
-  listRegisteredPaseoBrowserIdsForWorkspace,
-  getPaseoBrowserWebContentsForHostWindow,
-  getWorkspaceActivePaseoBrowserIdForHostWindow,
-  getPaseoBrowserScope,
+  listRegisteredAmbleBrowserIdsForWorkspace,
+  getAmbleBrowserWebContentsForHostWindow,
+  getWorkspaceActiveAmbleBrowserIdForHostWindow,
+  getAmbleBrowserScope,
   type BrowserWorkspaceScope,
 } from "../browser-webviews/index.js";
 
@@ -474,9 +474,9 @@ function createRegistry(
 function createWebviewRegistry(hostContents: FocusGuardHostWebContents): BrowserRegistry {
   const hostWebContentsId = hostContents.id;
   return {
-    listRegisteredBrowserIdsForWorkspace: listRegisteredPaseoBrowserIdsForWorkspace,
+    listRegisteredBrowserIdsForWorkspace: listRegisteredAmbleBrowserIdsForWorkspace,
     getTabContents(browserId: string): TabContents | null {
-      const contents = getPaseoBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
+      const contents = getAmbleBrowserWebContentsForHostWindow(browserId, hostWebContentsId);
       if (!contents) {
         return null;
       }
@@ -488,9 +488,9 @@ function createWebviewRegistry(hostContents: FocusGuardHostWebContents): Browser
           }),
       });
     },
-    getBrowserScope: getPaseoBrowserScope,
+    getBrowserScope: getAmbleBrowserScope,
     getWorkspaceActiveBrowserId(scope: BrowserWorkspaceScope): string | null {
-      return getWorkspaceActivePaseoBrowserIdForHostWindow(scope, hostWebContentsId);
+      return getWorkspaceActiveAmbleBrowserIdForHostWindow(scope, hostWebContentsId);
     },
   };
 }

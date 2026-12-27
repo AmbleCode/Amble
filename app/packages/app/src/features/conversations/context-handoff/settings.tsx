@@ -62,13 +62,36 @@ export function ChatPerformanceSettings({
 }) {
   const { config } = useDaemonConfig(serverId);
   if (
-    typeof config?.autoArchiveFinishedSubagents !== "boolean" &&
     typeof config?.loadOnlyVisibleChats !== "boolean" &&
     typeof config?.autoUnloadHiddenChats !== "boolean" &&
     typeof config?.idleChatUnloadAfterMinutes !== "number"
   )
     return null;
   return <PerformanceSection serverId={serverId} heading={heading} />;
+}
+
+/** Cleanup of what finished agents leave behind, shown on Settings > Workspaces. */
+export function WorkspaceCleanupSettings({ serverId }: { serverId: string }) {
+  const { config } = useDaemonConfig(serverId);
+  if (
+    typeof config?.autoArchiveFinishedSubagents !== "boolean" &&
+    typeof config?.cleanUpAgentScratchFiles !== "boolean"
+  )
+    return null;
+  return (
+    <SettingsCard>
+      <HostSetting
+        key={`${serverId}:archive`}
+        serverId={serverId}
+        field="autoArchiveFinishedSubagents"
+      />
+      <HostSetting
+        key={`${serverId}:scratch`}
+        serverId={serverId}
+        field="cleanUpAgentScratchFiles"
+      />
+    </SettingsCard>
+  );
 }
 
 /** The Bot isolation switch, shown on Settings > Bots. */
@@ -80,16 +103,6 @@ function PerformanceSection({ serverId, heading }: { serverId: string; heading: 
   return (
     <SettingsSection title="Performance" heading={heading}>
       <SettingsCard>
-        <HostSetting
-          key={`${serverId}:archive`}
-          serverId={serverId}
-          field="autoArchiveFinishedSubagents"
-        />
-        <HostSetting
-          key={`${serverId}:scratch`}
-          serverId={serverId}
-          field="cleanUpAgentScratchFiles"
-        />
         <HostSetting key={`${serverId}:loading`} serverId={serverId} field="loadOnlyVisibleChats" />
         <ChatUnloadingSettings key={`${serverId}:unloading`} serverId={serverId} />
       </SettingsCard>

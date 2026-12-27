@@ -20,7 +20,7 @@ type Observer = Parameters<Observation["subscribe"]>[0];
 function memoryStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@amble:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {

@@ -186,6 +186,7 @@ vi.mock("@/stores/session-store-hooks", async (original) => ({
   useWorkspace: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureAvailability: () => false,
   useHostFeatureMap: () => new Map(),
   useHostFeature: (_server: string, feature: string) =>
     feature === "nativePreviewTabs" && fixture.tabs,
@@ -318,6 +319,12 @@ test.each([320, 390, 720])(
           document.body.style.background = (
             mode === "dark" ? layoutDarkTheme : layoutLightTheme
           ).colors.surface1;
+          // The previous round's sheet stays in the page while it animates closed. Wait for it to
+          // leave before rendering the next one, or a count of one can still mean the old sheet.
+          await act(async () => root.render(null));
+          await expect
+            .poll(() => document.querySelectorAll('[data-testid="native-preview-sheet"]').length)
+            .toBe(0);
           await act(async () =>
             root.render(
               <NativePreviewSheet
@@ -330,6 +337,9 @@ test.each([320, 390, 720])(
               />,
             ),
           );
+          await expect
+            .poll(() => document.querySelectorAll('[data-testid="native-preview-sheet"]').length)
+            .toBe(1);
           await expect.element(page.getByRole("alert")).toHaveTextContent("NATIVE_PREVIEW_BUSY");
           const panel = document.querySelector<HTMLElement>(
             '[data-testid="native-preview-start-panel"]',
@@ -341,7 +351,8 @@ test.each([320, 390, 720])(
               const rect = button.getBoundingClientRect();
               // Control geometry: touch targets (44) in the compact layout, the pointer
               // `md` height (32) from the md breakpoint up.
-              expect(rect.height).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
+              // Rounded: a fractional scroll offset reports 43.9999 for a 44 px control.
+              expect(Math.round(rect.height)).toBeGreaterThanOrEqual(width < 600 ? 44 : 32);
               expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 1);
               expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
               expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);

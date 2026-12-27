@@ -26,7 +26,7 @@ import { AgentStorage } from "./agent-storage.js";
 import { createHostResolver } from "./host-operations/index.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
-import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "./tools/paseo-tools.js";
 import { PaseoToolInputError } from "./tools/types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
@@ -305,7 +305,7 @@ async function createHarness(
     callerAgentId?: string,
     extra?: { scheduleService?: ScheduleService; serverId?: string },
   ) =>
-    createPaseoToolCatalog({
+    createAmbleToolCatalog({
       agentProtections: () => EVERY_PROTECTION_ON,
       agentManager,
       agentStorage,
@@ -351,7 +351,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     const turn = vi.spyOn(h.agentManager, "getLocalOwnerTurn");
     const protectedAgent = vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent");
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -391,7 +391,7 @@ describe("agent MCP caller authorization policy", () => {
     });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -419,7 +419,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,

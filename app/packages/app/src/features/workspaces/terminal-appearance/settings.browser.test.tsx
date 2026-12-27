@@ -140,7 +140,10 @@ async function chooseFont(
   } else {
     fireEvent.click(await view.findByText(value, { exact: true }));
   }
-  await waitFor(() => expect(view.queryByPlaceholderText(placeholder)).toBeNull());
+  // The phone picker is a sheet that animates away, which takes over a second on a slow runner.
+  await waitFor(() => expect(view.queryByPlaceholderText(placeholder)).toBeNull(), {
+    timeout: 5_000,
+  });
 }
 
 test("terminal font validation retains a valid fallback for quoted names", async () => {

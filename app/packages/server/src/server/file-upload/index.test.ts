@@ -37,7 +37,7 @@ describe("file uploads", () => {
   });
 
   it("stores chunked upload bytes and returns an uploaded-file attachment", async () => {
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome });
 
     uploads.beginUpload({
@@ -72,7 +72,7 @@ describe("file uploads", () => {
   });
 
   it("keeps the original file name for non-ASCII and punctuated names", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ paseoHome: makeAmbleHome() });
 
     for (const fileName of [
       "2026年9月绩效计划表.xlsx",
@@ -88,7 +88,7 @@ describe("file uploads", () => {
   });
 
   it("replaces path separators, control characters, and characters Windows rejects", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ paseoHome: makeAmbleHome() });
 
     await expect(uploadNamed(uploads, "../../etc/passwd")).resolves.toMatchObject({
       fileName: "passwd",
@@ -105,7 +105,7 @@ describe("file uploads", () => {
   });
 
   it("shortens a long non-ASCII name to the file system limit and keeps its extension", async () => {
-    const uploads = new FileUploadStore({ paseoHome: makePaseoHome() });
+    const uploads = new FileUploadStore({ paseoHome: makeAmbleHome() });
 
     const file = await uploadNamed(uploads, `${"绩".repeat(100)}.xlsx`);
 
@@ -115,7 +115,7 @@ describe("file uploads", () => {
   });
 
   it("rejects chunks beyond the declared size and removes the partial file", async () => {
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome });
 
     uploads.beginUpload({
@@ -143,7 +143,7 @@ describe("file uploads", () => {
   });
 
   it("preserves chunk order when frames arrive before earlier disk writes finish", async () => {
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome });
 
     uploads.beginUpload({
@@ -170,7 +170,7 @@ describe("file uploads", () => {
   it("replaces duplicate upload starts without letting the old stale timeout evict the replacement", async () => {
     vi.useFakeTimers();
 
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome, staleUploadTimeoutMs: 50 });
 
     uploads.beginUpload({
@@ -219,7 +219,7 @@ describe("file uploads", () => {
   it("keeps an active upload alive beyond the initial stale timeout", async () => {
     vi.useFakeTimers();
 
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome, staleUploadTimeoutMs: 50 });
 
     uploads.beginUpload({
@@ -483,7 +483,7 @@ describe("file uploads", () => {
   });
 
   it("holds the upload invariants for every short frame sequence", async () => {
-    const paseoHome = makePaseoHome();
+    const paseoHome = makeAmbleHome();
     const uploads = new FileUploadStore({ paseoHome });
     const violations: string[] = [];
     let runs = 0;
@@ -549,7 +549,7 @@ async function uploadNamed(uploads: FileUploadStore, fileName: string) {
   return response?.payload.file;
 }
 
-function makePaseoHome(): string {
+function makeAmbleHome(): string {
   const root = realpathSync(createTempDirSync("file-upload-test-", { cleanup: "manual" }));
   tempDirs.push(root);
   return root;
@@ -673,7 +673,7 @@ function beginRecordedUpload(
 }
 
 function setupUpload(requestId: string, size = 3) {
-  const paseoHome = makePaseoHome();
+  const paseoHome = makeAmbleHome();
   const uploads = new FileUploadStore({ paseoHome });
   const receipts: ReceiptSnapshot[] = [];
   beginRecordedUpload(uploads, paseoHome, requestId, size, receipts);

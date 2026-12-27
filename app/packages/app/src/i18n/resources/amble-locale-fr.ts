@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
 export const frLocalePorted = {
@@ -109,7 +108,6 @@ export const frLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["fr"],
   setupWalkthrough: setupWalkthroughResources["fr"],
   botsActions: botsActionsResources["fr"],
-  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
   eventTriggers: eventTriggersResources["fr"],
@@ -4550,6 +4548,7 @@ export const frLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licence à code source disponible",
       licenses: "Licences tierces",
       scope:
         "Mentions relatives aux composants identifiés. Il ne s’agit pas d’un inventaire complet des dépendances incluses.",

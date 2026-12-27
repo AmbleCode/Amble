@@ -55,7 +55,7 @@ export {
   isRemoteDirectPeer,
   requireDirectOwner,
 } from "./direct.js";
-export { advertiseAmble, asksForAmble, discoveryPacket, LYRE_SERVICE } from "./lan-discovery.js";
+export { advertiseAmble, asksForAmble, discoveryPacket, AMBLE_SERVICE } from "./lan-discovery.js";
 
 export interface AdmissionSocket {
   /** Host-only promotion after owner/developer authentication and session attachment. */

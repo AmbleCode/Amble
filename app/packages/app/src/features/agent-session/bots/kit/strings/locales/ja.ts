@@ -366,6 +366,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "この部分はまだ新しいレイアウトにありません。",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot の上限に達しました。追加する前に Bot を 1 つ削除してください。",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} はオフラインです。最後に確認された Bot を表示しています。再接続するとリストが更新されます。",
   "Connect a computer that keeps Bots to see them here.":
     "Bot を保持するコンピュータに接続すると、ここに表示されます。",
   "{{count}} need you": "{{count}}件があなたの対応待ち",
@@ -373,7 +375,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Create project": "プロジェクトを作成",
   "This creates a new project with its own new Space.":
     "専用の新しい Space を持つプロジェクトを作成します。",
-  "Skills & learning": "スキルと学習",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "この Bot のプロジェクトを変更できませんでした。何も変更されていません。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -698,4 +699,17 @@ export const ja: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "最初のメッセージにキーワードがある場合のみ。空欄なら常に。",
   "Save keywords": "キーワードを保存",
+  "Project settings": "プロジェクト設定",
+  Unread: "未読",
+  "Finished, not seen yet": "完了（未確認）",
+  "Start a group with {{name}}": "{{name}} とグループを作成",
+  "Drag one Bot onto another to start a group.":
+    "Bot を別の Bot にドラッグするとグループを作成できます。",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot を長押ししてから別の Bot にドラッグするとグループを作成できます。",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "このグループを作成できませんでした。何も変更されていません。DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?":
+    "{{first}} と {{second}} のグループを作成しますか？",
+  "Start group": "グループを作成",
 };

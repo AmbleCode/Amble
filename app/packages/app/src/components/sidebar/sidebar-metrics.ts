@@ -52,6 +52,8 @@ const DOCK_EDGE = 1;
 
 /** The glyph that starts every kind of item: a row's avatar, a plugin icon, a project tile. */
 const LEADING_GLYPH = iconSizeFor("md");
+/** Between a row's leading glyph and its title, on workspace rows and group headers alike. */
+export const SIDEBAR_LEADING_GAP = bySizing({ touch: 14, pointer: SPACING[2] });
 /** A workspace row's padding, above its title line and below its last line. */
 export const SIDEBAR_ROW_PADDING = SPACING[2];
 /** A workspace row's title line, which centres its avatar. */

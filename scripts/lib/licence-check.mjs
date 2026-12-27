@@ -4,18 +4,73 @@
 
 import { createHash } from "node:crypto";
 
-const PROJECT_LICENSE = "Apache-2.0";
+// Amble's own code is source available under PolyForm Shield 1.0.0. NOTICE says which folders stay
+// Apache-2.0 and that third-party code keeps its own terms.
+const SHIELD_ID = "LicenseRef-PolyForm-Shield-1.0.0";
+// The official text, https://polyformproject.org/licenses/shield/1.0.0, byte for byte.
+const SHIELD_TEXT_SHA256 = "56328093d57c87dcf2811ddcc824caf2723a07ffc332e6fbe4f9f108a2893a91";
+const HOLDER = "Copyright (c) 2026 Lyre LLC, a Texas limited liability company";
+const REQUIRED_NOTICE = `Required Notice: ${HOLDER}\n\n`;
+const APACHE_TEXT = "LICENSES/Apache-2.0.txt";
+const APACHE_BLANK = "Copyright [yyyy] [name of copyright owner]";
+// Add-ons that are already released keep the line their releases carry.
+const RELEASED_ADDONS = /^app\/(extensions\/[^/]+|plugin-examples\/research-marimo)\//;
+
+// Folders that stay Apache-2.0: the packages third parties build against, the plugin examples and
+// the add-ons that are released as Apache-2.0.
+const APACHE_FOLDERS =
+  /^app\/(packages\/(client|plugin|protocol|relay)|plugin-examples\/[^/]+|extensions\/(amble-design|amble-notebooks|amble-organization|amble-teams|code-safety|craft-anything|github-panel|terminal-appearance|video-editor))\//;
+
+// Packages that carry Amble's work together with Paseo's, so their LICENSE holds both texts.
+const MIXED_PACKAGES = /^app\/packages\/(cli|highlight|server|workflows)\//;
+const MIXED_SEPARATOR =
+  "\n---\n\n" +
+  "Parts of this package come from the Paseo project and keep the Apache License 2.0 and the\n" +
+  "copyright notice below. The terms above cover only Amble's own work.\n\n";
+const VSCODE_PACKAGES = /^app\/packages\/vscode[^/]*\//;
+// The native modules Amble wrote. The paseo-* modules keep what they declare.
+const AMBLE_PODSPECS = /^app\/packages\/app\/modules\/amble-[^/]+\/ios\/[^/]+\.podspec$/;
+const PACKAGE_LICENSE_FILES =
+  /^app\/(extensions|plugin-examples)\/[^/]+\/LICENSE(\.txt)?$|^app\/packages\/vscode[^/]*\/LICENSE(\.txt)?$/;
+
+/** The licence a package.json of this project declares, unless a manifest exception applies. */
+export function projectLicence(path) {
+  if (APACHE_FOLDERS.test(path)) return "Apache-2.0";
+  if (MIXED_PACKAGES.test(path)) return "SEE LICENSE IN LICENSE";
+  if (VSCODE_PACKAGES.test(path)) return "SEE LICENSE IN LICENSE.txt";
+  return SHIELD_ID;
+}
+
+/**
+ * The text a LICENSE file of this project must hold, from the root LICENSE, LICENSES/Apache-2.0.txt
+ * and app/LICENSE. `undefined` for a file these rules do not cover.
+ */
+export function projectLicenceText(path, { root, apache, app }) {
+  if (APP_LICENSE_COPIES.some((re) => re.test(path))) return app;
+  if (MIXED_PACKAGES.test(path) && /^app\/packages\/[^/]+\/LICENSE$/.test(path))
+    return root + MIXED_SEPARATOR + app;
+  if (PACKAGE_LICENSE_FILES.test(path) && !PACKAGE_LICENSE_EXCEPTIONS.has(path)) {
+    if (!APACHE_FOLDERS.test(path)) return root;
+    const holder = RELEASED_ADDONS.test(path) ? "Copyright 2026 Amble Contributors" : HOLDER;
+    return apache.replace(APACHE_BLANK, holder);
+  }
+  return undefined;
+}
 
 const REQUIRED_FILES = [
   "LICENSE",
   "NOTICE",
   "app/LICENSE",
   "app/MODIFICATIONS.md",
+  APACHE_TEXT,
   "legal/third-party-notices.txt",
 ];
 
 const NOTICE_LINES = [
-  "Copyright 2026 Amble Contributors",
+  "Copyright (c) 2026 Lyre LLC, a Texas limited liability company",
+  "Required Notice: Copyright (c) 2026 Lyre LLC, a Texas limited liability company",
+  "PolyForm Shield License 1.0.0",
+  "cover only Amble's own",
   "see app/LICENSE",
   "app/MODIFICATIONS.md",
   "This product includes software developed for the Sim project.",
@@ -24,7 +79,7 @@ const NOTICE_LINES = [
 
 // Copies of app/LICENSE that must stay byte for byte the same.
 const APP_LICENSE_COPIES = [
-  /^app\/packages\/(cli|client|highlight|plugin|protocol|relay|server)\/LICENSE$/,
+  /^app\/packages\/(client|plugin|protocol|relay)\/LICENSE$/,
   /^app\/plugin-examples\/modal-ui\/LICENSE$/,
   /^app\/plugin-examples\/[^/]+\/(licenses\/)?(LICENSE-PASEO|Paseo-APACHE-2\.0)\.txt$/,
 ];
@@ -38,6 +93,8 @@ const MANIFEST_EXCEPTIONS = [
   // Software Mansion react-native-enriched-markdown and its prebuilt module markers.
   { path: /^app\/packages\/react-native-enriched-markdown\/package\.json$/, allowed: ["MIT"] },
   { path: /^app\/packages\/react-native-enriched-markdown\/lib\//, allowed: [undefined, "MIT"] },
+  // Third-party Generative UI add-on (anh-chu, ported from ComicBit), shipped with the app.
+  { path: /^app\/extensions\/genui\/package\.json$/, allowed: ["Apache-2.0"] },
   // Carries the VSCodium licence and mark.
   { path: /^app\/extensions\/vscodium-ide\/package\.json$/, allowed: ["MIT"] },
 ];
@@ -45,6 +102,7 @@ const MANIFEST_EXCEPTIONS = [
 // Package folders whose own LICENSE file is not a copy of the repository LICENSE.
 const PACKAGE_LICENSE_EXCEPTIONS = new Set([
   "app/extensions/vscodium-ide/LICENSE", // VSCodium, MIT
+  "app/extensions/genui/LICENSE", // third-party, Apache-2.0 as published upstream
   "app/extensions/terminal-appearance/LICENSE", // Apache-2.0 text as adopted with its source
   "app/plugin-examples/modal-ui/LICENSE", // copy of app/LICENSE, checked above
 ]);
@@ -91,10 +149,8 @@ const DEPENDENCY_EXCEPTIONS = [
 
 // Wording left over from earlier terms. Paths below legitimately contain it.
 const LEFTOVERS = [
-  { label: "PolyForm", pattern: /polyform/i },
   { label: "Source License", pattern: /Source License/ },
   { label: "UNLICENSED", pattern: /\bUNLICENSED\b/ },
-  { label: "SEE LICENSE IN", pattern: /SEE LICENSE IN/ },
   {
     label: "proprietary declaration for this project",
     pattern: /\b(Amble|Lyre)(\\?['’]s)? [^.\n]{0,40}code is proprietary/i,
@@ -218,7 +274,7 @@ function dependencyProblems(path, lock) {
     const license = typeof entry.license === "string" ? entry.license : undefined;
     if (!key.includes("node_modules/")) {
       // A workspace of this repository.
-      if (license && /UNLICENSED|SEE LICENSE IN/.test(license))
+      if (license && /UNLICENSED/.test(license))
         problems.push(`${path}: workspace "${key || "."}" records the licence "${license}"`);
       continue;
     }
@@ -254,11 +310,7 @@ export function checkLicences({ paths, read }) {
   const inputs = [APP_LOCK, NOTICES, INVENTORY, `${ASSETS}manifest.json`, DOCUMENTS];
   if (inputs.every((path) => present.has(path))) {
     problems.push(
-      ...noticeProblems(
-        JSON.parse(text(APP_LOCK)),
-        JSON.parse(text(INVENTORY)),
-        text(NOTICES),
-      ),
+      ...noticeProblems(JSON.parse(text(APP_LOCK)), JSON.parse(text(INVENTORY)), text(NOTICES)),
       ...shippedNoticeProblems(present, text, read),
     );
   } else {
@@ -270,12 +322,14 @@ export function checkLicences({ paths, read }) {
   if (
     rootLicense &&
     !(
-      /Apache License\s+Version 2\.0, January 2004/.test(rootLicense) &&
-      rootLicense.includes("END OF TERMS AND CONDITIONS") &&
-      rootLicense.includes("Copyright 2026 Amble Contributors")
+      rootLicense.startsWith(REQUIRED_NOTICE) &&
+      createHash("sha256").update(rootLicense.slice(REQUIRED_NOTICE.length)).digest("hex") ===
+        SHIELD_TEXT_SHA256
     )
   )
-    problems.push("LICENSE: not the Apache-2.0 text with the project copyright line");
+    problems.push("LICENSE: not the PolyForm Shield 1.0.0 text with its Required Notice line");
+
+  const apache = present.has(APACHE_TEXT) ? text(APACHE_TEXT) : "";
 
   if (present.has("NOTICE")) {
     const notice = text("NOTICE");
@@ -291,25 +345,25 @@ export function checkLicences({ paths, read }) {
     if (path.includes("node_modules/")) continue;
     const base = path.slice(path.lastIndexOf("/") + 1);
 
-    if (appLicense && APP_LICENSE_COPIES.some((re) => re.test(path)) && text(path) !== appLicense)
-      problems.push(`${path}: differs from app/LICENSE`);
-
     if (/^EULA[^/]*\.(md|txt|html)$/i.test(base))
       problems.push(`${path}: an end-user agreement does not belong in this repository`);
 
-    if (
-      /^app\/(extensions|plugin-examples)\/[^/]+\/LICENSE(\.txt)?$|^app\/packages\/vscode[^/]*\/LICENSE(\.txt)?$/.test(
-        path,
-      ) &&
-      !PACKAGE_LICENSE_EXCEPTIONS.has(path) &&
-      text(path) !== rootLicense
-    )
-      problems.push(`${path}: differs from the repository LICENSE`);
+    const expected = appLicense
+      ? projectLicenceText(path, { root: rootLicense, apache, app: appLicense })
+      : undefined;
+    if (expected !== undefined && text(path) !== expected)
+      problems.push(`${path}: is not the licence text NOTICE assigns to its folder`);
+
+    if (AMBLE_PODSPECS.test(path)) {
+      const declared = /s\.license\s*=\s*'([^']*)'/.exec(text(path))?.[1];
+      if (declared !== SHIELD_ID)
+        problems.push(`${path}: licence "${declared ?? "(none)"}" is not allowed here`);
+    }
 
     if (base === "package.json") {
       const declared = JSON.parse(text(path)).license;
       const allowed = MANIFEST_EXCEPTIONS.find((rule) => rule.path.test(path))?.allowed ?? [
-        PROJECT_LICENSE,
+        projectLicence(path),
       ];
       if (!allowed.includes(declared))
         problems.push(`${path}: licence "${declared ?? "(none)"}" is not allowed here`);

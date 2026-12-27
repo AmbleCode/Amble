@@ -1,5 +1,11 @@
 /** Reviewed foundation UI owners. This list is not a credential migration policy. */
 export const STUDIO_UI_STORAGE_KEYS = [
+  "@amble:app-settings",
+  "@amble:settings",
+  "@amble:settings-migrations",
+  "@amble:changes-preferences",
+  "@amble:create-agent-preferences",
+  // Written by 0.2.8 and earlier. Kept so the first read can copy them, and for a downgrade.
   "@paseo:app-settings",
   "@paseo:settings",
   "@paseo:settings-migrations",

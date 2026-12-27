@@ -1,5 +1,6 @@
 import { createElement, type ComponentType, type ElementType } from "react";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
@@ -20,13 +21,44 @@ const fixture = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
-vi.mock("@/constants/platform", () => ({
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/platform")>()),
   isWeb: true,
   isNative: false,
   getIsElectron: () => false,
   getIsElectronMac: () => false,
 }));
-vi.mock("@/features/pairing/pair-device", () => ({ discoverNearbyHosts: vi.fn(async () => []) }));
+// Every export is named, so a module in the graph can import any of them from the stub.
+vi.mock("@/features/pairing/pair-device", () => ({
+  PairDeviceAccessSection: () => null,
+  PairedDevicesPage: () => null,
+  ConnectionSettingsPanel: () => null,
+  useCanAddDevice: vi.fn(),
+  usePairDeviceAccessAvailable: vi.fn(),
+  ShareAppButton: () => null,
+  ShareAppDropdownItem: () => null,
+  useShareAppSheet: vi.fn(),
+  OwnPhonePairing: () => null,
+  JoinHostPairing: () => null,
+  NearbyHostRow: () => null,
+  ConnectionMethods: () => null,
+  nearbyHosts: vi.fn(),
+  stopNearbyDiscovery: vi.fn(),
+  subscribeNearbyHosts: vi.fn(),
+  fetchOwnerInvitationForCode: vi.fn(),
+  normalizePairingCode: vi.fn(),
+  pairingFailure: vi.fn(),
+  pairDirectHost: vi.fn(),
+  requestDirectPairing: vi.fn(),
+  prepareOwnerLanInvitation: vi.fn(),
+  OwnerPinScanner: () => null,
+  DirectPairingDialog: () => null,
+  BrowserAccountComputers: () => null,
+  RemoteAppAccessSection: () => null,
+  RemotePairDeviceAccessSection: () => null,
+  requestAddDevice: vi.fn(),
+  discoverNearbyHosts: vi.fn(async () => []),
+}));
 vi.mock("@/features/navigation/product-navigation/preview-teardown", () => ({
   closePreviewsForDeselectedHosts: vi.fn(),
 }));
@@ -34,11 +66,13 @@ vi.mock("@/features/app-development/vscode-studio/composition/index", () => ({
   useStudioComposition: () => null,
 }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: fixture.push }) }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
   useHostFeature: () => false,
   useHostFeatureMap: () => new Map(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => fixture.hosts,
   useHostRuntimeSnapshot: () => ({ connectionStatus: "online" }),
   useHostRuntimeConnectionStatuses: () => new Map(),
@@ -58,15 +92,35 @@ vi.mock("@/stores/mobile-host-selection-store", () => ({
 vi.mock("@/screens/new-workspace-screen", () => ({ NewWorkspaceScreen: () => null }));
 vi.mock("@/hooks/use-open-add-project", () => ({ useOpenAddProject: () => vi.fn() }));
 vi.mock("@/hosts/host-chooser", () => ({ useHostChooser: () => vi.fn() }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => "mac" }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useLocalDaemonServerId: () => "mac",
+}));
 vi.mock("@/devices", () => ({ PairDeviceModal: () => null }));
 vi.mock("@/components/community-links", () => ({ CommunityLinks: () => null }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => true,
 }));
-vi.mock("@/stores/navigation-active-workspace-store", () => ({ navigateToWorkspace: vi.fn() }));
-vi.mock("@/stores/panel-store", () => ({ usePanelStore: () => vi.fn() }));
+vi.mock("@/stores/navigation-active-workspace-store", () => ({
+  registerBeforeNavigateToWorkspaceListener: () => () => {},
+  hydrateLastWorkspaceSelection: async () => {},
+  getLastWorkspaceSelection: () => null,
+  getIsLastWorkspaceSelectionHydrated: () => true,
+  navigateToWorkspace: vi.fn(),
+  navigateToFailoverWorkspace: vi.fn(),
+  markCloudFallbackHost: vi.fn(),
+  clearCloudFallbackHost: vi.fn(),
+  navigateToLastWorkspace: () => false,
+  useActiveWorkspaceSelection: () => null,
+  useActiveWorkspaceRef: () => null,
+  useLastWorkspaceSelection: () => null,
+  useIsLastWorkspaceSelectionHydrated: () => true,
+}));
+vi.mock("@/stores/panel-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/panel-store")>()),
+  usePanelStore: () => vi.fn(),
+}));
 vi.mock("./library-content", () => ({
   LibraryContent: (props: LibraryContentProps) => props.hostCard ?? null,
 }));
@@ -140,7 +194,8 @@ vi.mock("lucide-react-native", async () => {
   );
   return { ...original, ...Object.fromEntries(icons) };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
   default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),

@@ -15,7 +15,6 @@ import ImportIcon from "lucide-react-native/icons/import";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import Settings from "lucide-react-native/icons/settings";
 import MonitorPlay from "lucide-react-native/icons/monitor-play";
-import PackageSearch from "lucide-react-native/icons/package-search";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { TerminalProfile } from "@getpaseo/protocol/messages";
 import {
@@ -62,7 +61,6 @@ const ThemedGlobe = withUnistyles(Globe);
 const ThemedImport = withUnistyles(ImportIcon);
 const ThemedRotateCcw = withUnistyles(RotateCcw);
 const ThemedSettings = withUnistyles(Settings);
-const ThemedPackageSearch = withUnistyles(PackageSearch);
 const ThemedMonitorPlay = withUnistyles(MonitorPlay);
 
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -70,7 +68,6 @@ const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMut
 const MENU_NEW_BROWSER_ICON = <ThemedGlobe size={16} uniProps={mutedColorMapping} />;
 const MENU_IMPORT_ICON = <ThemedImport size={16} uniProps={mutedColorMapping} />;
 const MENU_COPY_ICON = <ThemedCopy size={16} uniProps={mutedColorMapping} />;
-const MENU_ALERTS_ICON = <ThemedPackageSearch size={16} uniProps={mutedColorMapping} />;
 const MENU_PREVIEWS_ICON = <ThemedMonitorPlay size={16} uniProps={mutedColorMapping} />;
 const MENU_REOPEN_CLOSED_ICON = <ThemedRotateCcw size={16} uniProps={mutedColorMapping} />;
 const MENU_ARCHIVE_ICON = <ThemedArchive size={16} uniProps={mutedColorMapping} />;
@@ -112,9 +109,6 @@ export interface WorkspaceHeaderWorkspaceActions {
   copyPathDisabled: boolean;
   onOpenImportSheet: () => void;
   onOpenProjectContext?: () => void;
-  onOpenReviewPacket?: () => void;
-  /** Present only when this computer can list dependency alerts for the project. */
-  onOpenDependencyAlerts?: () => void;
   /** Present for a workspace with scripts; both header menus open the Previews sheet. */
   onOpenPreviews?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
@@ -138,8 +132,6 @@ function WorkspaceHeaderWorkspaceActionItems({
   copyPathDisabled,
   onOpenImportSheet,
   onOpenProjectContext,
-  onOpenReviewPacket,
-  onOpenDependencyAlerts,
   onOpenPreviews,
   onOpenShareApp,
   onCopyWorkspacePath,
@@ -183,24 +175,6 @@ function WorkspaceHeaderWorkspaceActionItems({
           onSelect={onOpenProjectContext}
         >
           {t("projectContext.title")}
-        </DropdownMenuItem>
-      ) : null}
-      {onOpenReviewPacket ? (
-        <DropdownMenuItem
-          testID="workspace-header-review-packet"
-          leading={MENU_IMPORT_ICON}
-          onSelect={onOpenReviewPacket}
-        >
-          {t("reviewPacket.reviewResult", { defaultValue: "Review result" })}
-        </DropdownMenuItem>
-      ) : null}
-      {onOpenDependencyAlerts ? (
-        <DropdownMenuItem
-          testID="workspace-header-dependency-alerts"
-          leading={MENU_ALERTS_ICON}
-          onSelect={onOpenDependencyAlerts}
-        >
-          {t("workspace.header.actions.dependencyAlerts")}
         </DropdownMenuItem>
       ) : null}
       {onOpenPreviews ? (

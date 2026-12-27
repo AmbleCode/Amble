@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
 
 const COORDINATOR = "11111111-2222-4333-8444-555555555555";
 const MEMBER = "60e57a79-d882-4d07-b00d-692632819cf3";
@@ -15,7 +15,7 @@ function fixture(callerAgentId: string, coordinatorScope?: ReadonlySet<string> |
     ]),
   );
   const getAgent = vi.fn((id: string) => known.get(id) ?? null);
-  const catalog = createPaseoToolCatalog({
+  const catalog = createAmbleToolCatalog({
     callerAgentId,
     agentManager: {
       getPluginTools: () => [],
@@ -39,7 +39,7 @@ function fixture(callerAgentId: string, coordinatorScope?: ReadonlySet<string> |
           }
         : {}),
     },
-  } as unknown as PaseoToolHostDependencies);
+  } as unknown as AmbleToolHostDependencies);
   return { catalog, getAgent };
 }
 

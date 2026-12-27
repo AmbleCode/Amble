@@ -89,7 +89,7 @@ vi.mock("@/features/agent-session/compare-implementations", () => ({
 
 afterEach(cleanup);
 
-it("offers Review result and no Project context, Workspace tools or Publish entry", () => {
+it("offers no Review result, Project context, Workspace tools or Publish entry", () => {
   const noop = () => {};
   const props = {
     workspace: { serverId: "host", workspaceId: "workspace", key: "host:workspace" },
@@ -99,14 +99,14 @@ it("offers Review result and no Project context, Workspace tools or Publish entr
     copyPathDisabled: false,
     onOpenImportSheet: noop,
     onOpenProjectContext: noop,
-    onOpenReviewPacket: noop,
     onOpenPublish: noop,
     onCopyWorkspacePath: noop,
     onCopyBranchName: noop,
     onOpenSetupTab: noop,
   } as unknown as React.ComponentProps<typeof WorkspaceHeaderMenuDesktop>;
   render(<WorkspaceHeaderMenuDesktop {...props} />);
-  expect(screen.getByTestId("workspace-header-review-packet")).toBeTruthy();
+  expect(screen.queryByTestId("workspace-header-review-packet")).toBeNull();
+  expect(screen.queryByTestId("workspace-header-dependency-alerts")).toBeNull();
   expect(screen.queryByTestId("workspace-header-project-context")).toBeNull();
   expect(screen.queryByTestId("workspace-header-workspace-tools")).toBeNull();
   expect(screen.queryByTestId("workspace-header-publish")).toBeNull();

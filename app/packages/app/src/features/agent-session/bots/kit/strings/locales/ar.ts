@@ -357,13 +357,14 @@ export const ar: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "هذا الجزء ليس في التخطيط الجديد بعد.",
   "Bot limit reached. Delete a bot before adding another.":
     "تم الوصول إلى الحد الأقصى لـ Bots. احذف Bot قبل إضافة آخر.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} غير متصل. هذه آخر قائمة معروفة من Bots. أعد الاتصال لتحديث القائمة.",
   "Connect a computer that keeps Bots to see them here.": "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا.",
   "{{count}} need you": "{{count}} بحاجة إليك",
   "New project": "مشروع جديد",
   "Create project": "إنشاء المشروع",
   "This creates a new project with its own new Space.":
     "يُنشئ هذا مشروعًا جديدًا له مساحة جديدة خاصة به.",
-  "Skills & learning": "المهارات والتعلّم",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "تعذّر تغيير مشاريع هذا الـ Bot. لم يتغيّر شيء. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED": "تعذر إنشاء المشروع. DOTS_PROJECT_UNSAVED",
@@ -680,4 +681,15 @@ export const ar: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "فقط عندما تحتوي الرسالة الأولى على إحداها. فارغ: دائمًا.",
   "Save keywords": "حفظ الكلمات المفتاحية",
+  "Project settings": "إعدادات المشروع",
+  Unread: "غير مقروء",
+  "Finished, not seen yet": "انتهى ولم يُعرض بعد",
+  "Start a group with {{name}}": "بدء مجموعة مع {{name}}",
+  "Drag one Bot onto another to start a group.": "اسحب Bot فوق آخر لبدء مجموعة.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "اضغط مطولاً على Bot ثم اسحبه فوق آخر لبدء مجموعة.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "تعذّر بدء هذه المجموعة. لم يتغير شيء. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "هل تريد بدء مجموعة تضم {{first}} و{{second}}؟",
+  "Start group": "بدء المجموعة",
 };

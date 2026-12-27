@@ -368,6 +368,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Цієї частини ще немає в новому макеті.",
   "Bot limit reached. Delete a bot before adding another.":
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} не в мережі. Це останній відомий список ботів. Підключіться знову, щоб оновити його.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
   "{{count}} need you": "Потребують вашої уваги: {{count}}",
@@ -375,7 +377,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Create project": "Створити проєкт",
   "This creates a new project with its own new Space.":
     "Буде створено новий проєкт із власним новим простором Space.",
-  "Skills & learning": "Навички й навчання",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "Не вдалося змінити проєкти цього Bot. Нічого не змінено. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -698,4 +699,16 @@ export const uk: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",
   "Save keywords": "Зберегти ключові слова",
+  "Project settings": "Налаштування проєкту",
+  Unread: "Не прочитано",
+  "Finished, not seen yet": "Завершено, ще не переглянуто",
+  "Start a group with {{name}}": "Створити групу з {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Перетягніть одного Bot на іншого, щоб створити групу.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Утримуйте Bot, а потім перетягніть його на іншого, щоб створити групу.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Не вдалося створити групу. Нічого не змінено. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Створити групу з {{first}} і {{second}}?",
+  "Start group": "Створити групу",
 };

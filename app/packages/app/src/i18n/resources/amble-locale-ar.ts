@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ar catalog, kept apart from the base resource
 export const arLocalePorted = {
@@ -109,7 +108,6 @@ export const arLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ar"],
   setupWalkthrough: setupWalkthroughResources["ar"],
   botsActions: botsActionsResources["ar"],
-  dependencyAlerts: dependencyAlertsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],
   eventTriggers: eventTriggersResources["ar"],
@@ -5263,6 +5261,7 @@ export const arLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "ترخيص المصدر المتاح",
       licenses: "تراخيص الجهات الخارجية",
       scope: "إشعارات للمكوّنات المحددة. هذه ليست قائمة كاملة بالاعتمادات المضمّنة.",
       loading: "جارٍ تحميل الإشعارات المضمّنة…",

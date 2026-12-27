@@ -30,7 +30,7 @@ export function HostPermissionsLink({
   }, [serverId, capability]);
   const button = (
     <Button variant="outline" size="sm" onPress={open} testID="host-permissions-open">
-      {t("settings.aiAgents.openToolsAndPrompts")}
+      {t("settingsTabs.openPermissions")}
     </Button>
   );
   if (hideLabel) {

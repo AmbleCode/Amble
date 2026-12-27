@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
-  PASEO_LOCKUP_HEIGHT,
-  PASEO_LOCKUP_STROKE_WIDTH,
-  PaseoLockup,
+  AMBLE_LOCKUP_HEIGHT,
+  AMBLE_LOCKUP_STROKE_WIDTH,
+  AmbleLockup,
 } from "@/components/icons/paseo-logo";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarHostPicker } from "@/components/sidebar/sidebar-host-picker";
@@ -109,7 +109,7 @@ const LOCKUP_HEIGHT = 22;
  * project-tile rail below.
  */
 const LOCKUP_INK_LEFT_OFFSET =
-  ((13.29 - PASEO_LOCKUP_STROKE_WIDTH / 2) * LOCKUP_HEIGHT) / PASEO_LOCKUP_HEIGHT;
+  ((13.29 - AMBLE_LOCKUP_STROKE_WIDTH / 2) * LOCKUP_HEIGHT) / AMBLE_LOCKUP_HEIGHT;
 
 function PhoneHostsButton({
   onAddHost,
@@ -175,7 +175,7 @@ export const PhoneListTopView = memo(function PhoneListTopView({
       <View style={styles.leadingLine}>
         <View style={styles.closeLine(rightInset)}>
           <View style={styles.logoSlot} aria-hidden testID="sidebar-phone-logo">
-            <PaseoLockup height={LOCKUP_HEIGHT} />
+            <AmbleLockup height={LOCKUP_HEIGHT} />
           </View>
           <FloatingCapsule
             floating={false}

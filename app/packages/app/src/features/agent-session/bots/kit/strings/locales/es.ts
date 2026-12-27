@@ -366,6 +366,8 @@ export const es: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Esta parte aún no está en el nuevo diseño.",
   "Bot limit reached. Delete a bot before adding another.":
     "Límite de Bots alcanzado. Elimina un Bot antes de añadir otro.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} está sin conexión. Estos son los últimos Bots conocidos. Vuelve a conectarte para actualizar la lista.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecta una computadora que guarde Bots para verlos aquí.",
   "{{count}} need you": "{{count}} te necesitan",
@@ -373,7 +375,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Create project": "Crear proyecto",
   "This creates a new project with its own new Space.":
     "Esto crea un proyecto nuevo con su propio Space nuevo.",
-  "Skills & learning": "Habilidades y aprendizaje",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "No se pudieron cambiar los proyectos de este Bot. No se cambió nada. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -697,4 +698,16 @@ export const es: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Solo cuando el primer mensaje contiene una. En blanco: siempre.",
   "Save keywords": "Guardar palabras clave",
+  "Project settings": "Ajustes del proyecto",
+  Unread: "Sin leer",
+  "Finished, not seen yet": "Terminado, aún sin ver",
+  "Start a group with {{name}}": "Iniciar un grupo con {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Arrastra un Bot sobre otro para iniciar un grupo.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Mantén pulsado un Bot y arrástralo sobre otro para iniciar un grupo.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "No se pudo iniciar este grupo. No cambió nada. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "¿Iniciar un grupo con {{first}} y {{second}}?",
+  "Start group": "Iniciar grupo",
 };

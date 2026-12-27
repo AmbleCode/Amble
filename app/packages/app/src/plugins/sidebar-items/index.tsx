@@ -16,6 +16,7 @@ import {
   SidebarPopoverSurface,
   useSidebarPopoverAnchor,
 } from "@/components/sidebar/sidebar-popover";
+import { MenuContextProvider, useEnclosingMenu, type MenuContextValue } from "@/components/ui/menu";
 import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-context";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
@@ -133,6 +134,8 @@ function PluginSidebarItemTargetHost({
   // The content outlives `open` so the surface can play its exit and native sheet teardown.
   const [popover, setPopover] = useState<PopoverContent | null>(null);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  // Read outside the popover root below: a row shown in a menu belongs to that menu.
+  const enclosingMenu = useEnclosingMenu();
   const environment = useMemo<PluginEnvironment>(
     () => ({
       installation: plugin,
@@ -162,6 +165,7 @@ function PluginSidebarItemTargetHost({
             item={item}
             section={section}
             presentation={presentation}
+            enclosingMenu={presentation === "menu" ? enclosingMenu : null}
             theme={theme}
             currentScreen={currentPluginScreen(plugin, pathname, routeParams)}
             environment={environment}
@@ -225,6 +229,7 @@ function SidebarItemContent({
   item,
   section,
   presentation,
+  enclosingMenu,
   theme,
   currentScreen,
   environment,
@@ -237,6 +242,7 @@ function SidebarItemContent({
   item: PluginSidebarTarget["item"];
   section: PluginSidebarSection;
   presentation: SidebarItemPresentation;
+  enclosingMenu: MenuContextValue | null;
   theme: PluginTheme;
   currentScreen: PluginScreenLocation | null;
   environment: PluginEnvironment;
@@ -339,7 +345,14 @@ function SidebarItemContent({
   return (
     <SidebarItemFrameContext.Provider value={frame}>
       <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
-        <Item {...itemProps} />
+        {enclosingMenu ? (
+          // The popover root around this item is closed, and a closed menu ignores presses.
+          <MenuContextProvider value={enclosingMenu}>
+            <Item {...itemProps} />
+          </MenuContextProvider>
+        ) : (
+          <Item {...itemProps} />
+        )}
         {Popover ? (
           <SidebarItemPopoverHost
             plugin={plugin}

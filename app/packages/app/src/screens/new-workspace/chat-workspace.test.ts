@@ -51,7 +51,7 @@ it("keeps raw host allocation failures out of the displayed error", async () => 
     .mockResolvedValue({ workspace: null, error: "private host path" });
   await expect(
     createChatWorkspace({ supported: true, createWorkspace, request: {} }),
-  ).rejects.toThrow("CHAT_WORKSPACE_CREATE_FAILED: Couldn't prepare this chat. Try again.");
+  ).rejects.toThrow("Couldn't prepare this chat. Try again.");
 });
 
 it("retries a request-key conflict once with a fresh key", async () => {

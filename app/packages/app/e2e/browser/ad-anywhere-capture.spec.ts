@@ -59,7 +59,7 @@ const visible = (page: Page, testId: string) =>
 async function applyCaptureDefaults(page: Page): Promise<void> {
   await page.addInitScript(
     ({ computer }) => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       let current: Record<string, unknown> = {};
       const raw = window.localStorage.getItem(key);
       if (raw) {
@@ -73,7 +73,7 @@ async function applyCaptureDefaults(page: Page): Promise<void> {
       current.experienceMode = "developer";
       window.localStorage.setItem(key, JSON.stringify(current));
 
-      const registryKey = "@paseo:daemon-registry";
+      const registryKey = "@amble:daemon-registry";
       const registryRaw = window.localStorage.getItem(registryKey);
       if (!registryRaw) return;
       try {

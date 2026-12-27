@@ -10,6 +10,7 @@ import {
   APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED,
   APP_SECTION_ROW_META,
   COMMAND_LINE_ROW_KEYS,
+  DESKTOP_APP_ROW_KEYS,
   HOST_SECTION_ROW_KEYS,
   DESKTOP_BROWSER_ROW_KEYS,
 } from "./settings-search-index";
@@ -54,6 +55,7 @@ function desktopOnlyKeysToExclude(isDesktopApp?: boolean): readonly string[] {
   if (isDesktopApp) return [];
   return [
     ...DESKTOP_BROWSER_ROW_KEYS,
+    ...DESKTOP_APP_ROW_KEYS,
     ...COMMAND_LINE_ROW_KEYS,
     ...(APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED.chat ?? []),
   ];

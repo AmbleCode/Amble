@@ -142,6 +142,16 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DUPLICATE"):
             delivery.check_classification(self.root, policy)
 
+    def test_add_on_shipped_with_the_app_is_classified_but_never_a_product(self):
+        (self.root / "app/extensions/genui").mkdir(parents=True)
+        policy = {"products": [], "authorRecipes": [], "withdrawn": [],
+                  "shippedWithApp": ["app/extensions/genui"]}
+        delivery.check_classification(self.root, policy)
+        policy["products"] = [{"id": "genui", "directory": "app/extensions/genui",
+                               "delivery": "candidate", "members": ["package.json"]}]
+        with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DUPLICATE"):
+            delivery.check_classification(self.root, policy)
+
     def test_a_product_published_elsewhere_needs_no_source_folder(self):
         (self.root / "app/extensions").mkdir(parents=True)
         (self.root / "app/plugin-examples").mkdir(parents=True)

@@ -266,6 +266,8 @@ for (const [target, name] of [
 }
 
 test("the command arrow shows its tooltip on hover and on keyboard focus", async () => {
+  // Tooltips are for pointers: at the phone width the tests above leave behind, there are none.
+  await page.viewport(1100, 700);
   render(recordRuns());
   const arrow = page.getByRole("button", { name: "Choose app command" });
   await arrow.hover();

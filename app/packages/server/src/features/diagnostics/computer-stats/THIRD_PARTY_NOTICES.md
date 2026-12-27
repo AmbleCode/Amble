@@ -4,7 +4,7 @@
 
 CPU, memory and disk use (here and in `app/packages/app/src/features/diagnostics/computer-stats/`) is adapted from `plugins/host-monitor` in https://github.com/a31521424/paseo-kit
 (commit d3a502c33e8842ffc2650418427996bc4bdd5ca5). Licensed under the Apache License, Version 2.0;
-the full text is in the repository `LICENSE`.
+the full text is in the repository `LICENSES/Apache-2.0.txt`.
 
 Changes by Amble Contributors: removed the network readout, added macOS memory from `vm_stat`, read
 the home disk outside Linux, and rebuilt it as a built-in Amble feature.

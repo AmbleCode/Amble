@@ -32,6 +32,22 @@ const fixture = vi.hoisted(() => {
   };
 });
 
+// A finger is the primary pointer, as on a phone, so controls take their touch size. Control
+// sizes are read when modules load, so this has to run before the imports.
+vi.hoisted(() => {
+  const original = window.matchMedia.bind(window);
+  window.matchMedia = (query) => {
+    const list = original(query);
+    if (query !== "(pointer: coarse)") return list;
+    return new Proxy(list, {
+      get: (target, key) => {
+        if (key === "matches") return true;
+        const value = Reflect.get(target, key);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  };
+});
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => (fixture.connected ? fixture.client : null),

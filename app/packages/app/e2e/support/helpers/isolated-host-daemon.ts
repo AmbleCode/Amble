@@ -291,31 +291,34 @@ export async function startIsolatedHostDaemon(
     );
     const spawnOptions: SpawnOptions = {
       cwd: serverDir,
-      env: withDisabledE2ESpeechEnv({
-        ...stripDaemonWorkerMode({
-          ...process.env,
-          ...options.environment,
-          // Both names: the daemon prefers AMBLE_HOME, and an inherited value would
-          // otherwise send the isolated daemon at the developer's own home.
-          AMBLE_HOME: paseoHome,
-          PASEO_HOME: paseoHome,
-          PASEO_SERVER_ID: serverId,
-          LYRE_LISTEN: `127.0.0.1:${port}`,
-          PASEO_LISTEN: `127.0.0.1:${port}`,
-          PASEO_CORS_ORIGINS: `http://localhost:${metroPort}`,
-          PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
-          PASEO_NODE_ENV: "development",
-          ...(options.agentMcpRoot ? { E2E_AGENT_MCP_ROOT: options.agentMcpRoot } : {}),
-          ...(options.usageClockFile ? { E2E_USAGE_CLOCK_FILE: options.usageClockFile } : {}),
-        }),
-        NODE_ENV: "development",
-        // The built supervisor runs emitted JavaScript, so it must resolve the workspace
-        // packages to their emitted entry points. The source condition would send plain Node
-        // into TypeScript sources whose ".js" specifiers only a TypeScript loader can map.
-        ...(useBuiltSupervisor
-          ? { NODE_OPTIONS: withoutSourceCondition(process.env, options.environment) }
-          : {}),
-      }),
+      env: withDisabledE2ESpeechEnv(
+        {
+          ...stripDaemonWorkerMode({
+            ...process.env,
+            ...options.environment,
+            // Both names: the daemon prefers AMBLE_HOME, and an inherited value would
+            // otherwise send the isolated daemon at the developer's own home.
+            AMBLE_HOME: paseoHome,
+            PASEO_HOME: paseoHome,
+            PASEO_SERVER_ID: serverId,
+            LYRE_LISTEN: `127.0.0.1:${port}`,
+            PASEO_LISTEN: `127.0.0.1:${port}`,
+            PASEO_CORS_ORIGINS: `http://localhost:${metroPort}`,
+            PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
+            PASEO_NODE_ENV: "development",
+            ...(options.agentMcpRoot ? { E2E_AGENT_MCP_ROOT: options.agentMcpRoot } : {}),
+            ...(options.usageClockFile ? { E2E_USAGE_CLOCK_FILE: options.usageClockFile } : {}),
+          }),
+          NODE_ENV: "development",
+          // The built supervisor runs emitted JavaScript, so it must resolve the workspace
+          // packages to their emitted entry points. The source condition would send plain Node
+          // into TypeScript sources whose ".js" specifiers only a TypeScript loader can map.
+          ...(useBuiltSupervisor
+            ? { NODE_OPTIONS: withoutSourceCondition(process.env, options.environment) }
+            : {}),
+        },
+        options.environment,
+      ),
       stdio: ["ignore", "ignore", "pipe"],
       detached: false,
     };

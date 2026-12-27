@@ -337,11 +337,11 @@ export const SOURCES = [
   "This part is not in the new layout yet.",
   "Bot limit reached. Delete a bot before adding another.",
   "Connect a computer that keeps Bots to see them here.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.",
   "{{count}} need you",
   "New project",
   "Create project",
   "This creates a new project with its own new Space.",
-  "Skills & learning",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.",
@@ -597,6 +597,15 @@ export const SOURCES = [
   "{0}: keywords",
   "Only when the first message has one. Blank: always.",
   "Save keywords",
+  "Project settings",
+  "Unread",
+  "Finished, not seen yet",
+  "Start a group with {{name}}",
+  "Drag one Bot onto another to start a group.",
+  "Hold one Bot, then drag it onto another to start a group.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?",
+  "Start group",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

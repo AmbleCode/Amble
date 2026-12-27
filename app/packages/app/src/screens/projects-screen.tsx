@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
+import { useCallback, useMemo } from "react";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { ProjectIconView } from "@/components/project-icon-view";
@@ -12,17 +12,10 @@ import { useProjectIcons } from "@/projects/icons";
 import { createProjectIconTarget } from "@/projects/icon-target";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import type { ProjectHostEntry, ProjectSummary } from "@/utils/projects";
-import { isWeb } from "@/constants/platform";
-import { settingsStyles } from "@/styles/settings";
-import { WorkspacesSettingsSection } from "./settings/workspaces-section";
-import { useSettingsScrollController } from "./settings/settings-scroll";
 
 interface ProjectsScreenProps {
   serverId: string;
   canManageHost?: boolean;
-  revealWorkspaces?: boolean;
-  revealRequestId?: number;
-  onRevealApplied?: (requestId: number) => void;
 }
 
 interface HostProject {
@@ -30,13 +23,7 @@ interface HostProject {
   host: ProjectHostEntry;
 }
 
-export default function ProjectsScreen({
-  serverId,
-  canManageHost = false,
-  revealWorkspaces = false,
-  revealRequestId,
-  onRevealApplied,
-}: ProjectsScreenProps) {
+export default function ProjectsScreen({ serverId, canManageHost = false }: ProjectsScreenProps) {
   const { t } = useTranslation();
   const { projects, hostErrors, isLoading } = useProjects();
   const hostProjects = useMemo<HostProject[]>(
@@ -63,62 +50,6 @@ export default function ProjectsScreen({
   const iconDataByProjectViewKey = useProjectIcons({
     projects: iconTargets,
   });
-
-  const workspacesRef = useRef<View>(null);
-  const [workspacesOffset, setWorkspacesOffset] = useState<number | null>(null);
-  const [workspacesFocused, setWorkspacesFocused] = useState(false);
-  const scrollController = useSettingsScrollController();
-  const lastRevealedRef = useRef<string | null>(null);
-  const handleWorkspacesLayout = useCallback(
-    (event: { nativeEvent: { layout: { y: number } } }) =>
-      setWorkspacesOffset(event.nativeEvent.layout.y),
-    [],
-  );
-  useEffect(() => {
-    if (!revealWorkspaces && revealRequestId === undefined) {
-      lastRevealedRef.current = null;
-      return;
-    }
-    if (workspacesOffset === null || !scrollController) return;
-    const revealKey =
-      revealRequestId === undefined ? `${serverId}:legacy` : `${serverId}:${revealRequestId}`;
-    if (lastRevealedRef.current === revealKey) return;
-    if (!scrollController.scrollToSection("workspaces", workspacesOffset)) return;
-    lastRevealedRef.current = revealKey;
-    if (isWeb && workspacesRef.current instanceof HTMLElement) {
-      const section = workspacesRef.current;
-      section.setAttribute("tabindex", "-1");
-      section.focus({ preventScroll: true });
-      setWorkspacesFocused(true);
-    } else {
-      const handle = findNodeHandle(workspacesRef.current);
-      if (handle) AccessibilityInfo.setAccessibilityFocus(handle);
-    }
-    if (revealRequestId !== undefined) onRevealApplied?.(revealRequestId);
-  }, [
-    onRevealApplied,
-    revealRequestId,
-    revealWorkspaces,
-    scrollController,
-    serverId,
-    workspacesOffset,
-  ]);
-  useEffect(() => {
-    if (!isWeb || !workspacesFocused) return;
-    const clearFocus = () => setWorkspacesFocused(false);
-    const clearOnFocusChange = (event: FocusEvent) => {
-      const section = workspacesRef.current;
-      if (section instanceof HTMLElement && !section.contains(event.target as Node)) clearFocus();
-    };
-    window.addEventListener("pointerdown", clearFocus, true);
-    window.addEventListener("keydown", clearFocus, true);
-    window.addEventListener("focusin", clearOnFocusChange, true);
-    return () => {
-      window.removeEventListener("pointerdown", clearFocus, true);
-      window.removeEventListener("keydown", clearFocus, true);
-      window.removeEventListener("focusin", clearOnFocusChange, true);
-    };
-  }, [workspacesFocused]);
 
   let projectList: React.ReactNode;
 
@@ -153,23 +84,7 @@ export default function ProjectsScreen({
     );
   }
 
-  const showWorkspaces = canManageHost && !(isLoading && hostProjects.length === 0);
-
-  return (
-    <View>
-      {/* Every settings block owns the standard section gap, so the Workspaces
-          header never sits against the project card above it. */}
-      <View style={showWorkspaces ? settingsStyles.section : undefined}>{projectList}</View>
-      {showWorkspaces ? (
-        <WorkspacesSettingsSection
-          ref={workspacesRef}
-          serverId={serverId}
-          focused={workspacesFocused}
-          onLayout={handleWorkspacesLayout}
-        />
-      ) : null}
-    </View>
-  );
+  return <View>{projectList}</View>;
 }
 
 function HostErrorsBanner({ errors }: { errors: ProjectHostError[] }) {

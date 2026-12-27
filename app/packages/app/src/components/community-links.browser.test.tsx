@@ -2,7 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CommunityLinks } from "./community-links";
-import { LYRE_DONATION_URL } from "@/features/navigation/branding";
+import { AMBLE_DONATION_URL } from "@/features/navigation/branding";
 import { openExternalUrl } from "@/utils/open-external-url";
 
 const electron = vi.hoisted(() => ({ value: false, store: false }));
@@ -60,7 +60,7 @@ it("offers the donation action on desktop builds", () => {
   const buttons = renderLinks();
   expect(buttons.map((button) => button.textContent)).toEqual(["Donate", "Releases", "Discord"]);
   act(() => buttons[0].click());
-  expect(openExternalUrl).toHaveBeenLastCalledWith(LYRE_DONATION_URL);
+  expect(openExternalUrl).toHaveBeenLastCalledWith(AMBLE_DONATION_URL);
 });
 
 it("store desktop retains community links without an external donation action", () => {

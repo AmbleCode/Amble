@@ -184,8 +184,6 @@ test.each([
 test.each([
   [1440, false],
   [1440, true],
-  [390, false],
-  [390, true],
 ] as const)("conversation centers the Bot identity at %ipx (dark: %s)", async (width, dark) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   fixture.dark = dark;
@@ -326,3 +324,31 @@ test("activity not checked is a quiet icon with a tooltip and keeps the bot cent
   await trigger.hover();
   await expect.element(page.getByRole("tooltip")).toHaveTextContent(ACTIVITY_NOT_CHECKED_LABEL);
 });
+
+test.each([390, 320])(
+  "compact conversations leave the Bot to the header at %ipx",
+  async (width) => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    fixture.allowed = true;
+    await page.viewport(width, 780);
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    onTestFinished(async () => {
+      await act(async () => root.unmount());
+      container.remove();
+    });
+    await act(async () =>
+      root.render(
+        <BotsConversationPersona
+          serverId="host"
+          workspaceId="workspace"
+          agentId="agent"
+          active
+          readOnly={false}
+        />,
+      ),
+    );
+    expect(container.childElementCount).toBe(0);
+  },
+);

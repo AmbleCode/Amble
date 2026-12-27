@@ -7,13 +7,12 @@ import type { DaemonConfigStore } from "../../daemon-config-store.js";
 import { PLUGIN_MANIFEST_FILENAMES } from "../manifest-names.js";
 
 /**
- * Add-ons that ship inside the app. Empty since the owner decision of 2026-12-02: no add-on ships
- * inside the installer, and every Amble extension, Amble Design and Video Editor included, is an
- * ordinary plugin that installs through add-on download. The loader and registration stay so an
- * existing install migrates cleanly. desktop/scripts/build-bundled-addons.cjs keeps an identical
- * list (a node test compares them).
+ * Add-ons that ship with every install, turned on until the person turns them off. Amble's own
+ * extensions still do not ship (owner decision 2026-12-02); Generative UI does (owner decision
+ * 2026-12-26). The server build compiles them from app/extensions (scripts/build-bundled-addons.cjs
+ * keeps an identical list, and a node test compares them).
  */
-export const BUNDLED_ADDON_IDS: readonly string[] = [];
+export const BUNDLED_ADDON_IDS: readonly string[] = ["genui"];
 
 /**
  * Previously bundled, no longer shipped. Teams, Notebooks, Craft Anything and Terminal

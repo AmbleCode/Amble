@@ -99,7 +99,7 @@ async function openWorkspaceFile(page: Page, name: string) {
 }
 async function associateMarkdownWithPlugin(page: Page) {
   await page.evaluate(() => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     settings.filePanelAssociations = { "ext:md": "plugin:file-panel-e2e/markdown" };
     localStorage.setItem(key, JSON.stringify(settings));

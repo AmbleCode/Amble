@@ -16,6 +16,7 @@ import { page, userEvent } from "vitest/browser";
 import { FloatingHeaderLayout } from "@/components/floating-header";
 import { DesktopSidebarFooter, LeftSidebar } from "@/components/left-sidebar";
 import { EditingTextInput } from "@/components/ui/text-input";
+import { getSavedScrollPlace, saveScrollPlace } from "@/components/sidebar/sidebar-scroll-place";
 import { SidebarModelProvider } from "@/components/sidebar/workspaces";
 import { SidebarCalloutProvider } from "@/contexts/sidebar-callout-context";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -40,6 +41,10 @@ import {
 } from "@/screens/workspace/workspace-desktop-tabs-row";
 import { workspaceRef } from "@/workspace/ref";
 import { type MobilePanelView, usePanelStore } from "@/stores/panel-store";
+import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
+import { defaultHostAppearance } from "@/hosts/appearance";
+import type { HostProfile } from "@/types/host-connection";
+import { seedSessionWorkspaces } from "@/test/seed-session";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { NewTabLauncherProvider, type NewTabLauncher } from "@/workspace-tabs/launcher";
 import {
@@ -56,6 +61,11 @@ import type { ShellIntent } from "./types";
 import { ZERO_SAFE_AREA_INSETS } from "./viewport-model";
 import { ViewportProvider } from "./viewport-provider";
 
+// The sidebar is mounted here without a navigator, so the Shared apps row, which re-reads its list
+// on screen focus, is given no saved apps.
+vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
+  useSharedAppsNavState: () => ({ count: 0, available: false }),
+}));
 vi.stubGlobal("React", React);
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -322,7 +332,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     expect(container.querySelector('[data-testid="header-compact"]')).toBeNull();
   });
 
-  it("renders real SidebarFooter inline buttons and overflow trigger on Frame 1 without an empty rowWidth=0 pass", async () => {
+  it("renders the real SidebarFooter's Usage row on Frame 1, without the header's controls", async () => {
     await setBrowserViewport(600, 800);
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -330,14 +340,21 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
       root.render(<SidebarFooterHarness queryClient={queryClient} />);
     });
 
-    // At 200px wide on touch (44px controls, 1px right border -> 199px), Frame 1 immediately
-    // renders add-project, hosts, overflow trigger, and settings without waiting for onLayout.
-    expect(container.querySelector('[data-testid="sidebar-add-project"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-hosts-trigger"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-footer-overflow"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-settings"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-usage-icon"]')).toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-help"]')).toBeNull();
+    // The footer holds the Usage row and plugin items from the first frame, with no onLayout pass.
+    expect(container.querySelector('[data-testid="sidebar-footer-separator"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="sidebar-usage"]')).not.toBeNull();
+    // Add project and Archived are in the Projects header; Computers, Usage, Settings and Help are
+    // in the Quick Access Bar and account menu. None of them is repeated in the footer.
+    for (const testID of [
+      "sidebar-add-project",
+      "sidebar-hosts-trigger",
+      "sidebar-footer-overflow",
+      "sidebar-settings",
+      "sidebar-usage-icon",
+      "sidebar-help",
+    ]) {
+      expect(container.querySelector(`[data-testid="${testID}"]`), testID).toBeNull();
+    }
   });
 
   it("renders wide plugin footer icons with PluginIcon, label, badge tones, active state, openScreen, and openPopover", async () => {
@@ -455,13 +472,11 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     }
   });
 
-  it("fits two separate footer icon registrations without overflow at exact budget", async () => {
+  it("fits two separate footer icon registrations on one line", async () => {
     await setBrowserViewport(1000, 700);
     const host = "exact-fit-host";
     const plugin = "exact-fit-footer";
     const queryClient = new QueryClient();
-    // 241px sidebar = 240px rowWidth, 16px horizontal padding, 0.5px tolerance, 28px controls -> 8 slots:
-    // 6 core actions + 2 plugin footer icons fit inline without an overflow button.
     const exactIntent = makeIntent({
       leadingPreferredWidth: 241,
       touchPrimaryPointer: false,
@@ -498,6 +513,11 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
       });
       await expect.element(page.getByRole("button", { name: "First icon" })).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Second icon" })).toBeVisible();
+      expect(
+        page.getByRole("button", { name: "Second icon" }).element().getBoundingClientRect().top,
+      ).toBe(
+        page.getByRole("button", { name: "First icon" }).element().getBoundingClientRect().top,
+      );
       await expect.element(page.getByTestId("sidebar-footer-overflow")).not.toBeInTheDocument();
     } finally {
       await act(async () => {
@@ -576,16 +596,15 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     }
   });
 
-  it("keeps core icons inline on narrow overflow while plugin icons overflow first with keyboard activation and popover", async () => {
+  it("wraps plugin icons on a narrow sidebar and keeps keyboard activation and popover", async () => {
     await setBrowserViewport(1000, 700);
     const host = "sample-host";
     const plugin = "sample-footer";
     const queryClient = new QueryClient();
     recordedPluginRoutes.length = 0;
-    // 230px with 28px pointer controls and 8px padding -> 7 slots (6 inline + caret):
-    // all 6 core icons (add-project, hosts, schedules, archived, help, settings) stay inline while plugin icons overflow.
+    // Too narrow for every icon on one line.
     const narrowIntent = makeIntent({
-      leadingPreferredWidth: 230,
+      leadingPreferredWidth: 60,
       touchPrimaryPointer: false,
     });
     const bundle = `(function(require) {
@@ -593,7 +612,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
       const { Text, View } = require("react-native");
       const ui = require("@getpaseo/plugin/client/ui");
       function PopoverBody() {
-        return React.createElement(View, { testID: "overflow-popover" }, React.createElement(Text, null, "Overflow popover"));
+        return React.createElement(View, { testID: "inspect-popover" }, React.createElement(Text, null, "Inspect popover"));
       }
       return { default: function(client) {
         client.addScreen({ id: "details", title: "Details", Component() { return null; } });
@@ -639,46 +658,24 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
         );
       });
 
-      // Core icons remain inline while plugin icons overflow.
-      await expect.element(page.getByTestId("sidebar-hosts-trigger")).toBeVisible();
-      await expect.element(page.getByTestId("sidebar-schedules")).toBeVisible();
-      await expect.element(page.getByTestId("sidebar-archived")).toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: "Tools (2), 2" }))
-        .not.toBeInTheDocument();
+      // Every icon stays on the footer, on further lines, instead of moving into a menu.
+      const tools = page.getByRole("button", { name: "Tools (2), 2" });
+      const inspect = page.getByRole("button", { name: "Inspect" });
+      await expect.element(tools).toBeVisible();
+      await expect.element(inspect).toBeVisible();
+      expect(inspect.element().getBoundingClientRect().top).toBeGreaterThan(
+        tools.element().getBoundingClientRect().top,
+      );
+      await expect.element(page.getByTestId("sidebar-footer-overflow")).not.toBeInTheDocument();
 
-      const overflow = page.getByTestId("sidebar-footer-overflow");
-      await overflow.click();
-      const environment = page.getByRole("menuitem", { name: "Tools (2), 2" });
-      await expect.element(environment).toBeVisible();
-      expect(environment.element().getAttribute("aria-checked")).toBeNull();
-      (environment.element() as HTMLElement).focus();
+      (tools.element() as HTMLElement).focus();
       await userEvent.keyboard("{Enter}");
       expect(recordedPluginRoutes).toEqual([
         expect.stringContaining("/h/sample-host/plugin/sample-footer/surface/details"),
       ]);
-      await expect.element(environment).not.toBeInTheDocument();
 
-      // Open overflow again and trigger openPopover from the overflowed menu item.
-      await overflow.click();
-      await page.getByRole("menuitem", { name: "Inspect" }).click();
-      await expect.element(page.getByText("Overflow popover")).toBeVisible();
-
-      // When Help also overflows alongside plugin icons, plugin icons stay before Help in row order.
-      const tighterIntent = makeIntent({ leadingPreferredWidth: 185, touchPrimaryPointer: false });
-      await act(async () => {
-        root.render(
-          <SidebarFooterHarness key="tighter" queryClient={queryClient} intent={tighterIntent} />,
-        );
-      });
-      await page.getByTestId("sidebar-footer-overflow").click();
-      const overflowInspect = page.getByRole("menuitem", { name: "Inspect" });
-      const overflowHelp = page.getByTestId("sidebar-help");
-      await expect.element(overflowInspect).toBeVisible();
-      await expect.element(overflowHelp).toBeVisible();
-      expect(overflowInspect.element().getBoundingClientRect().top).toBeLessThan(
-        overflowHelp.element().getBoundingClientRect().top,
-      );
+      await inspect.click();
+      await expect.element(page.getByText("Inspect popover")).toBeVisible();
     } finally {
       await act(async () => {
         installed?.clear();
@@ -702,7 +699,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
       };
       const components = { row: "SidebarRow", icon: "SidebarFooterIcon" };
       const titles = { row: "Quick tools (row)", icon: "Quick tools (icon)" };
-      const bottomLine = page.getByTestId("sidebar-footer-bottom-line");
+      const iconLine = page.getByTestId("sidebar-footer-icons");
       async function assertPlacement(kind: "row" | "icon") {
         const alternate = kind === "row" ? "icon" : "row";
         const button = page.getByRole("button", { name: titles[kind] });
@@ -710,7 +707,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
         await expect
           .element(page.getByRole("button", { name: titles[alternate] }))
           .not.toBeInTheDocument();
-        expect(bottomLine.element().contains(button.element())).toBe(kind === "icon");
+        expect(iconLine.query()?.contains(button.element()) ?? false).toBe(kind === "icon");
       }
       const entries = ([first, other] as const).map((kind) => ({
         id: plugin,
@@ -798,16 +795,16 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
 
     expect(container.querySelector('[data-testid="sync-header-full"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="sync-header-compact"]')).toBeNull();
-    expect(container.querySelector('[data-testid="sidebar-usage-icon"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="sidebar-usage"]')).toBeNull();
 
-    // Showing the Usage sidebar row removes the duplicate footer icon while keeping the full header.
+    // Showing the Usage sidebar row adds it to the footer while keeping the full header.
     await act(async () => {
       queryClient.setQueryData(APP_SETTINGS_QUERY_KEY, {
         ...DEFAULT_APP_SETTINGS,
         sidebarFooterItems: [{ key: "usage", visible: true }],
       });
     });
-    expect(container.querySelector('[data-testid="sidebar-usage-icon"]')).toBeNull();
+    expect(container.querySelector('[data-testid="sidebar-usage"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="sync-header-full"]')).not.toBeNull();
 
     // Crossing below 600px switches AdaptiveWorkspaceChrome to compact synchronously.
@@ -1197,8 +1194,72 @@ const THEMED_STACK_FILL_STYLE = { flex: 1, width: "100%" as const };
 const THEMED_STACK_NESTED_SCREENS = ["h/[serverId]"] as const;
 const THEMED_STACK_OWNED_APPEARANCE = ["workspace/[workspaceId]/index"] as const;
 
+const SCROLL_HOST_ID = "shell-layout-scroll-host";
+
+/** Enough projects that the sidebar list has somewhere to scroll. */
+function seedManyProjects() {
+  const hosts = getHostRuntimeStore() as unknown as {
+    setHostsAndSync: (hosts: HostProfile[]) => void;
+  };
+  hosts.setHostsAndSync([
+    {
+      serverId: SCROLL_HOST_ID,
+      label: SCROLL_HOST_ID,
+      appearance: defaultHostAppearance(),
+      lifecycle: {},
+      connections: [],
+      preferredConnectionId: null,
+      createdAt: "2026-09-01T00:00:00.000Z",
+      updatedAt: "2026-09-01T00:00:00.000Z",
+    },
+  ]);
+  useSessionStore.getState().initializeSession(SCROLL_HOST_ID, null as never, 1);
+  seedSessionWorkspaces(
+    SCROLL_HOST_ID,
+    new Map(
+      Array.from({ length: 30 }, (_, index) => {
+        const name = `project-${index + 1}`;
+        const workspace: WorkspaceDescriptor = {
+          id: `ws-${name}`,
+          projectId: name,
+          projectDisplayName: name,
+          projectRootPath: `/repo/${name}`,
+          workspaceDirectory: `/repo/${name}`,
+          projectKind: "git",
+          workspaceKind: "local_checkout",
+          name: "main",
+          status: "done",
+          statusEnteredAt: null,
+          archivingAt: null,
+          diffStat: null,
+          scripts: [],
+          createdAt: null,
+          lastUserMessageAt: null,
+        };
+        return [workspace.id, workspace];
+      }),
+    ),
+  );
+  useSessionStore.getState().setHasWorkspaceDirectorySnapshot(SCROLL_HOST_ID, true);
+  useSessionStore.getState().markCachedDirectoryRestored(SCROLL_HOST_ID);
+}
+
+function projectRow(shell: HTMLElement, index: number) {
+  return (
+    Array.from(shell.querySelectorAll<HTMLElement>('[data-testid^="sidebar-project-row-"]')).find(
+      (row) => row.textContent?.includes(`project-${index}`),
+    ) ?? null
+  );
+}
+
+/** How far a project's heading sits below the top of the sidebar list. */
+function belowListTop(shell: HTMLElement, index: number) {
+  const list = shell.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')!;
+  return projectRow(shell, index)!.getBoundingClientRect().top - list.getBoundingClientRect().top;
+}
+
 describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and viewport snap", () => {
-  it("keeps real LeftSidebar mounted in RegionSlot without unmounting across 480 <-> 800 <-> 1280px", async () => {
+  it("keeps the leading slot and the list's place across 480 <-> 800 <-> 1280px", async () => {
     const initialPanelState = usePanelStore.getState();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const hostRuntime = getHostRuntimeStore() as unknown as {
@@ -1207,36 +1268,42 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
     };
     const previousRegistryLoaded = hostRuntime.hostRegistryLoaded;
     hostRuntime.markHostRegistryLoaded();
+    const initialSessions = useSessionStore.getState().sessions;
+    saveScrollPlace(null);
 
     try {
       await setBrowserViewport(1280, 800);
       await act(async () => {
         root.render(<PersistentLeadingShell queryClient={queryClient} trailingOpen={false} />);
       });
+      act(() => seedManyProjects());
+      await expect.poll(() => projectRow(container, 12)).not.toBeNull();
 
       const slot = container.querySelector<HTMLElement>('[data-testid="leading-region-slot"]');
       const footer = container.querySelector<HTMLElement>('[data-testid="sidebar-footer"]');
       const listScroll = container.querySelector<HTMLElement>(
         '[data-testid="sidebar-project-workspace-list-scroll"]',
       );
-      const topScrim = container.querySelector<HTMLElement>('[data-testid="sidebar-top-scrim"]');
-      const firstHeaderTitle = container.querySelector<HTMLElement>(
-        '[data-testid="sidebar-workspaces-section-header-title"]',
+      // Amble divides the destination rows from the list with a line, and heads the list with its
+      // Projects link.
+      const navSeparator = container.querySelector<HTMLElement>(
+        '[data-testid="sidebar-nav-separator"]',
       );
+      const projectsLink = container.querySelector<HTMLElement>('[data-testid="sidebar-library"]');
       expect(slot).not.toBeNull();
       expect(footer).not.toBeNull();
       expect(listScroll).not.toBeNull();
-      expect(topScrim).not.toBeNull();
-      expect(firstHeaderTitle).not.toBeNull();
-      expect(topScrim!.getBoundingClientRect().height).toBe(16);
-      expect(getComputedStyle(topScrim!).pointerEvents).toBe("none");
-      // Resting section header sits completely clear of the top dissolve scrim at scroll y = 0.
-      expect(firstHeaderTitle!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-        topScrim!.getBoundingClientRect().bottom,
+      expect(navSeparator).not.toBeNull();
+      expect(projectsLink).not.toBeNull();
+      // Resting section header sits completely clear of the line at scroll y = 0.
+      expect(projectsLink!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        navSeparator!.getBoundingClientRect().bottom,
       );
       expect(getComputedStyle(slot!).position).toBe("relative");
       expect(slot!.getBoundingClientRect().height).toBe(600);
       expect(footer!.getBoundingClientRect().height).toBeGreaterThan(0);
+      listScroll!.scrollTop += belowListTop(container, 12);
+      await expect.poll(() => getSavedScrollPlace()?.id).toContain("project-12");
 
       // Narrow to 800px with Explorer open -> leading yields to overlay in place (no unmount)
       await setBrowserViewport(800, 1280);
@@ -1249,35 +1316,30 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
       expect(container.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')).toBe(
         listScroll,
       );
-      expect(container.querySelector('[data-testid="sidebar-top-scrim"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="sidebar-library"]')).not.toBeNull();
 
-      // Fold across 600px to 480px compact -> workspace list stays mounted in exact same RegionSlot
-      // while phone chrome swaps the desktop footer for floating controls.
+      // Fold across 600px to 480px compact -> the same RegionSlot holds the phone chrome, whose list
+      // is a new tree with taller rows that opens on the same project.
       await setBrowserViewport(480, 800);
       await expect
-        .poll(() => container.querySelector('[data-testid="sidebar-close"]'))
+        .poll(() => container.querySelector('[data-testid="sidebar-view-library"]'))
         .not.toBeNull();
       expect(container.querySelector('[data-testid="leading-region-slot"]')).toBe(slot);
-      expect(container.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')).toBe(
-        listScroll,
-      );
-      expect(container.querySelector('[data-testid="sidebar-top-scrim"]')).toBeNull();
-      expect(container.querySelector('[data-testid="sidebar-floating-controls"]')).not.toBeNull();
+      await expect.poll(() => Math.round(belowListTop(container, 12))).toBe(0);
+      expect(container.querySelector('[data-testid="sidebar-library"]')).toBeNull();
       expect(container.querySelector('[data-testid="sidebar-footer"]')).toBeNull();
       expect(getComputedStyle(slot!).position).toBe("absolute");
 
-      // Unfold back to 1280px -> switches back to relative dock in place without remounting list
+      // Unfold back to 1280px -> switches back to the relative dock, still on the same project
       await setBrowserViewport(1280, 800);
       await expect.poll(() => getComputedStyle(slot!).position).toBe("relative");
-      expect(container.querySelector('[data-testid="sidebar-close"]')).toBeNull();
-      expect(container.querySelector('[data-testid="sidebar-floating-controls"]')).toBeNull();
+      expect(container.querySelector('[data-testid="sidebar-view-library"]')).toBeNull();
       expect(container.querySelector('[data-testid="sidebar-footer"]')).not.toBeNull();
-      expect(container.querySelector('[data-testid="sidebar-top-scrim"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="sidebar-library"]')).not.toBeNull();
       expect(container.querySelector('[data-testid="leading-region-slot"]')).toBe(slot);
-      expect(container.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')).toBe(
-        listScroll,
-      );
+      await expect.poll(() => Math.round(belowListTop(container, 12))).toBe(0);
     } finally {
+      act(() => useSessionStore.setState({ sessions: initialSessions }));
       hostRuntime.hostRegistryLoaded = previousRegistryLoaded;
       usePanelStore.setState(initialPanelState, true);
     }

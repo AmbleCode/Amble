@@ -3,7 +3,7 @@ Pod::Spec.new do |s|
   s.version = '0.1.0'
   s.summary = 'System window layout geometry for Amble'
   s.description = 'Publishes system bar and division geometry'
-  s.license = 'Apache-2.0'
+  s.license = 'LicenseRef-PolyForm-Shield-1.0.0'
   s.author = 'Paseo'
   s.homepage = 'https://www.amblecode.com'
   s.platforms = { :ios => '16.4' }

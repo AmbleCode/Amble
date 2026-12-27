@@ -399,7 +399,7 @@ test("single fullscreen switch gates both keyboard lock and mouse-click capture,
   expect(dispatchMouse("mousedown", { button: 1 })).toBe(false);
 
   // Enter fullscreen with switch ON: BOTH keyboard lock and mouse-click capture engage.
-  const viewerRoot = container!.firstElementChild!;
+  const viewerRoot = container!.querySelector('[data-testid="whole-desktop-viewer"]')!;
   fullscreenEl = viewerRoot;
   video.focus();
   act(() => {

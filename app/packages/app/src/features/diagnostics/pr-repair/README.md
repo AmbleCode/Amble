@@ -4,7 +4,7 @@ The existing GitHub page composes `index.ts` in PR/MR and, for optional draft
 tasks, Git tools. This source-only v0.1.9 slice applies to the current open-PR
 workspace. It uses the existing PR activity/check data, native Git snapshot,
 workspace agent directory, safe agent submission, Ask task framing and Project
-tests/Review result evidence owners. It imports no external source or dependency.
+tests evidence owners. It imports no external source or dependency.
 
 Select up to 20 unresolved comments or failed checks, choose an idle agent in
 this exact workspace, and click **Fix selected feedback**. The selected agent
@@ -17,8 +17,8 @@ approval enforcement remain with their owners; prompt guidance is not a sandbox.
 Receipts retain the feedback, assigned message ID, local revision and eventual
 test run/terminal. Delivery acknowledgement means Assigned only. **Mark fix
 proposed** records the person's explicit assertion after reviewing the linked
-chat. **Check and link test run** reuses Review result's content-check/observation
-owner through its `evidence/index.ts` entry, then requires a completed test run
+chat. **Check and link test run** uses Project tests' content-check/observation
+owner (`project-tests/use-test-evidence.ts`), then requires a completed test run
 after assignment with matching content and revision. The identity scan is explicit;
 it does not rerun the tests. The status describes that recorded test scope, never
 semantic review resolution, remote CI success or continuing freshness after edits.
@@ -48,7 +48,7 @@ existing wire, so the UI labels the local revision and remote freshness as unkno
 | Changes, commit/staging, guarded branches, worktrees, saved views    | Existing repository/native-tools owners, unchanged callbacks     | Existing repository/workbench tests                 |
 | Individual/bulk PR attachments, check logs and native contributions  | Existing pull-request pane; additive child slot only             | PR data/context/state and renderer cases            |
 | Model/provider choices, execution, permissions and canonical history | Chosen existing agent and safe-send owner                        | Workflow denials; actual-host acceptance            |
-| Tests, receipt collection, content checks, terminal lifecycle        | Existing Project tests and Review result owners                  | Evidence/Review tests plus new linkage cases        |
+| Tests, receipt collection, content checks, terminal lifecycle        | Existing Project tests owner                                     | Evidence/Review tests plus new linkage cases        |
 | App-only isolation and project revocation                            | Current host permissions, exact workspace, host request boundary | Controller denial and actual-host revocation checks |
 | Localization                                                         | `prRepair` resources in all ten supported locales                | New locale parity and existing resource suite       |
 

@@ -37,7 +37,7 @@ import {
   SidebarInlineChevron,
   sidebarGroupStyles,
 } from "@/components/sidebar/sidebar-group-header";
-import { sectionActionSlot } from "@/components/sidebar/sidebar-metrics";
+import { sectionActionSlot, SIDEBAR_LEADING_GAP } from "@/components/sidebar/sidebar-metrics";
 import { getSidebarRowBackdrop } from "@/components/sidebar/sidebar-row-backdrop";
 import { SidebarSectionHeader } from "@/components/sidebar/sidebar-section-header";
 import { useLongPressDragInteraction } from "@/components/sidebar/use-long-press-drag-interaction";
@@ -894,7 +894,7 @@ const styles = StyleSheet.create((theme) => ({
   groupHeaderLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: SIDEBAR_LEADING_GAP,
     flex: 1,
     minWidth: 0,
   },

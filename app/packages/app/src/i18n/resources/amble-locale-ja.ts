@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ja catalog, kept apart from the base resource
 export const jaLocalePorted = {
@@ -109,7 +108,6 @@ export const jaLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ja"],
   setupWalkthrough: setupWalkthroughResources["ja"],
   botsActions: botsActionsResources["ja"],
-  dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   agUiSettings: agUiSettingsResources["ja"],
   eventTriggers: eventTriggersResources["ja"],
@@ -5384,6 +5382,7 @@ export const jaLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "ソースアベイラブルライセンス",
       licenses: "サードパーティのライセンス",
       scope: "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
       loading: "同梱の通知を読み込み中…",

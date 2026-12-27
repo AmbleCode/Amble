@@ -426,6 +426,7 @@ interface WebSocketConnectionIdentity {
   securityMode?: SecurityMode;
   hubDaemonId?: string;
   clientId?: string;
+  clientType?: WSHelloMessage["clientType"];
   sessionId?: string;
   appVersion?: string;
 }
@@ -3514,6 +3515,17 @@ export class VoiceAssistantWebSocketServer {
         ? () => gitReplayRuntime.trustedRuntime()
         : undefined,
       getClientPreviewDiagnostics: this.getClientPreviewDiagnostics,
+      botTakeoverClient: (source) => {
+        const socket = source as WebSocketLike;
+        const admission = this.socketAdmissions.get(socket);
+        const identity = this.socketIdentities.get(socket);
+        // A reconnectable session can serve several sockets. Use the source of this request.
+        if (!admission || !identity) return { remote: true, app: false };
+        return {
+          remote: this.isRemoteAdmission(socket, admission),
+          app: identity.clientType === "browser" || identity.clientType === "mobile",
+        };
+      },
       previewInactivityRoute: (source) => {
         if (
           this.pluginSocketIds.has(source as WebSocketLike) ||
@@ -3747,6 +3759,7 @@ export class VoiceAssistantWebSocketServer {
     pending.admission = admitted;
     this.socketAdmissions.set(ws, admitted);
     pending.identity.clientId = clientId;
+    pending.identity.clientType = message.clientType;
     if (message.appVersion) {
       pending.identity.appVersion = message.appVersion;
     }
@@ -4340,7 +4353,6 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(connectedBuild): the host can sync a connected build into a workspace.
         ...(this.connectedBuild && session.allowsConnectedBuild() ? { connectedBuild: true } : {}),
         projectReview: true,
-        dependencyAlerts: true,
         agentEngineering: true,
         skillEffectiveness: true,
         crossHostToolAccess: true,

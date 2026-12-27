@@ -2449,7 +2449,7 @@ function DesktopViewerForHost({
   // hidden retained viewer offers nothing: it is not the surface in front.
   const canReturnToAgent = panelActive && agentReturn.available && !fullscreenActive;
   return (
-    <View ref={root} style={styles.desktopViewer}>
+    <View ref={root} style={styles.desktopViewer} testID="whole-desktop-viewer">
       <View style={fullscreenActive ? styles.hidden : styles.desktopChrome}>
         {watch && (
           <AgentDesktopWatchBar

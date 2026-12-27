@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import type { Page } from "@playwright/test";
 import { openSettingsSection } from "../support/helpers/settings";
@@ -41,7 +42,7 @@ test("keeps settings usable while editing code and interface font families", asy
 test("opens settings with defaults when a malformed font was already saved", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:app-settings",
+      "@amble:app-settings",
       JSON.stringify({ monoFontFamily: "'foo", uiFontFamily: '"foo' }),
     );
   });

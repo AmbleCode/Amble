@@ -52,15 +52,6 @@ export const hubStyles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   sectionCount: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  card: { borderWidth: 1, borderLeftWidth: 3, backgroundColor: theme.colors.surface1 },
-  cardApproval: {
-    borderColor: theme.colors.statusWarning,
-    backgroundColor: theme.colors.statusWarningTint,
-  },
-  cardFailed: {
-    borderColor: theme.colors.statusDanger,
-    backgroundColor: theme.colors.statusDangerTint,
-  },
   factsAtRest: { opacity: 0 },
   facts: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   factsWarning: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },

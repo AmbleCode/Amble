@@ -95,6 +95,7 @@ import { createNativeViewFocusBridge } from "./native-view-focus";
 import type { DesktopSource } from "./source-chooser";
 import type { Theme } from "@/styles/theme";
 import { DesktopTrackpad } from "./trackpad";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { useAppSettings } from "@/hooks/use-settings";
 import { DesktopAppRow, useAppRowApps, useAppRowSwitch } from "./app-row";
 import { OneSurfaceKeyboard } from "./one-surface/keyboard";
@@ -1192,12 +1193,21 @@ export function DesktopViewer({
       }
       if (!availability.available) {
         if (availability.nativeHostState === "disconnected")
-          fail(i18n.t("remoteDesktopSession.phone.captureReconnecting"));
+          fail(
+            i18n.t("remoteDesktopViewer.messages.screenSharingOff", {
+              defaultValue: remoteDesktopViewerResources.en.messages.screenSharingOff,
+            }),
+          );
         else if (availability.nativeHostState === "no-screens")
           fail(i18n.t("remoteDesktopSession.phone.noScreens"));
         else if (availability.reason === "platform-unsupported")
           fail(i18n.t("remoteDesktopSession.phone.osUnsupported"));
-        else fail(i18n.t("remoteDesktopSession.phone.openAmbleOnComputer"));
+        else
+          fail(
+            i18n.t("remoteDesktopViewer.messages.screenUnreachable", {
+              defaultValue: remoteDesktopViewerResources.en.messages.screenUnreachable,
+            }),
+          );
         return;
       }
       if (availability.protocol !== "native") {

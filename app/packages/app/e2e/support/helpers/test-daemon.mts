@@ -8,7 +8,8 @@
  * - `E2E_USAGE_CLOCK_FILE`: a file holding how many milliseconds the usage cache's clock runs
  *   ahead, so a spec can get past the refresh floor and the rate-limit wait without sleeping.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   createPaseoDaemon,
   createRootLogger,
@@ -36,6 +37,17 @@ const daemon = await createPaseoDaemon(config, logger, {
   ...(usageClockFile ? { usageSourcesNow: () => usageSourcesNow(usageClockFile) } : {}),
 });
 await daemon.start();
+// The harness finds a daemon's owner endpoint in its pid file, which the supervisor writes. This
+// daemon runs without one, so it writes its own once it is listening.
+writeFileSync(
+  join(paseoHome, "lyre.pid"),
+  JSON.stringify({
+    pid: process.pid,
+    serverId: daemon.getServerId(),
+    ownerEndpoint: daemon.getOwnerEndpoint(),
+  }),
+  { mode: 0o600 },
+);
 process.once("SIGTERM", () => {
   void daemon.stop().finally(() => process.exit(0));
 });

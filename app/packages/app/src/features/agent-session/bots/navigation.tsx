@@ -243,6 +243,7 @@ export function DotsNavigation({
   newProject,
   newDot,
   browseTemplates,
+  newGroup,
   roster,
   listing,
 }: {
@@ -252,6 +253,7 @@ export function DotsNavigation({
   newProject?(): void;
   newDot?(): void;
   browseTemplates?(): void;
+  newGroup?(): void;
   showOverview?(): void;
   tools: BotsNavigationTools;
   mainMenu?: ReactNode;
@@ -280,6 +282,7 @@ export function DotsNavigation({
             newBot={newDot}
             newProject={newProject}
             browseTemplates={browseTemplates}
+            newGroup={newGroup}
             reorderMessages={reorderMessages}
             roster={roster}
             listing={listing}

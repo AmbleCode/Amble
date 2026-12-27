@@ -10,7 +10,7 @@ import type {
 } from "@getpaseo/protocol/agent-types";
 import { OWNER_PERMISSIONS, SessionAuthorization } from "../../../server/authorization/index.js";
 import type { DeviceToggle } from "../../../server/authorization/index.js";
-import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolResult } from "../../../server/agent/tools/types.js";
 import { createSecureKeyEntry, mayEnterKeys, noteMessageSender } from "./host.js";
 import { SecureKeyEntry, type SecureKeyPromptManager } from "./service.js";
 import { registerSecureKeyTool } from "./tool.js";
@@ -212,7 +212,7 @@ describe("answers", () => {
 describe("who can cause a key card", () => {
   function tool(labels: Record<string, Record<string, string>> = {}, guest = false) {
     const host = createSecureKeyEntry({ manager, paseoHome: path.join(root, "amble-home") });
-    let run!: (input: unknown) => Promise<PaseoToolResult>;
+    let run!: (input: unknown) => Promise<AmbleToolResult>;
     const asked: string[] = [];
     registerSecureKeyTool({
       registerTool: (_name, _config, handler) => {

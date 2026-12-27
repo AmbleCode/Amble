@@ -9,7 +9,7 @@ import { zhCNOrchestrationPorted } from "@/i18n/resources/amble-orchestration-po
 import { zhCNRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { zhCNLocalePorted } from "@/i18n/resources/amble-locale-zh-CN";
 import { zhCNRelease028Gaps } from "@/i18n/resources/zh-CN-release-028-gaps";
-import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
+import { zhCN as ambleZhCN } from "@/i18n/resources/zh-CN";
 import { zhCNTranslated } from "@/i18n/resources/zh-CN-translated";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
@@ -27,10 +27,12 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -69,9 +71,11 @@ export const zhCNDelta = {
   voicePreview: voicePreviewResources["zh-CN"],
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
+  generativeUiCards: generativeUiCardsResources["zh-CN"],
   failedReply: failedReplyResources["zh-CN"],
   builtInTools: builtInToolsResources["zh-CN"],
   botCostHistory: botCostHistoryResources["zh-CN"],
+  settingsTabs: settingsTabsResources["zh-CN"],
   browserPush: browserPushResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
   connectorOutcome: connectorOutcomeResources["zh-CN"],
@@ -264,7 +268,7 @@ export const zhCNDelta = {
   },
 } satisfies AmbleOverride;
 
-const zhCNBase = mergeResources(paseoZhCN, zhCNDelta);
+const zhCNBase = mergeResources(ambleZhCN, zhCNDelta);
 
 export const zhCN: AmbleResources = brandResources(
   mergeResources(

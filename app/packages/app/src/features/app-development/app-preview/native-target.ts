@@ -16,6 +16,17 @@ export function nativeInspectionAction(
   };
 }
 
+/** The picker's two lines: the device and its system, then the project and the computer. */
+export function describeNativeTarget(
+  label: string,
+  hostLabel: string,
+): { title: string; subtitle: string } {
+  const device = /^(?:(.*) \/ )?([^/]+ \/ (?:iOS|watchOS) [\d.]+)$/u.exec(label);
+  if (!device) return { title: label, subtitle: hostLabel };
+  const [, project, title = label] = device;
+  return { title, subtitle: project ? `${project} · ${hostLabel}` : hostLabel };
+}
+
 export function createStartAction(
   target: NativePreviewTarget,
   targetId: string,

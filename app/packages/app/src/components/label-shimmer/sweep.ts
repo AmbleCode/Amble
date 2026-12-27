@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { INDICATOR_STEP_MS, getIndicatorSteps } from "@/components/indicator-motion/steps";
 import type { StyleProp, TextStyle } from "react-native";
 
@@ -61,9 +62,9 @@ export function getTextSweep(input: {
   secondarySpan: LabelSpan | null;
 }): ShimmerSweep {
   const startX = input.labelSpan.x;
-  const endX = input.secondarySpan
-    ? input.secondarySpan.x + input.secondarySpan.width
-    : input.labelSpan.x + input.labelSpan.width;
+  // Stacked labels share a left edge, so either one may reach furthest.
+  const secondary = input.secondarySpan ?? input.labelSpan;
+  const endX = Math.max(input.labelSpan.x + input.labelSpan.width, secondary.x + secondary.width);
   const peakWidth = Math.max(42, Math.min(120, Math.max(1, endX - startX) * 0.22));
   return { peakWidth, fromX: startX - peakWidth, toX: endX };
 }

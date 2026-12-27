@@ -183,7 +183,14 @@ buildNpmPackage rec {
   meta = {
     description = "Self-hosted daemon for Claude Code, Codex, and OpenCode";
     homepage = "https://github.com/getpaseo/paseo";
-    license = lib.licenses.asl20;
+    license = {
+      spdxId = "LicenseRef-PolyForm-Shield-1.0.0";
+      fullName = "PolyForm Shield License 1.0.0";
+      url = "https://polyformproject.org/licenses/shield/1.0.0";
+      # Source available, not open source.
+      free = false;
+      redistributable = true;
+    };
     mainProgram = "paseo";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

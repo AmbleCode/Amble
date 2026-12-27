@@ -105,13 +105,13 @@ for (const width of [1200, 390])
       localStorage.clear();
       // A stale saved host must not start merely because a visitor opened a snapshot.
       localStorage.setItem(
-        "@paseo:daemon-registry",
+        "@amble:daemon-registry",
         JSON.stringify([
           { serverId: "private-old-host", endpoint: "127.0.0.1:6767", label: "Private computer" },
         ]),
       );
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ theme: "dark", language: "en" }),
       );
     });

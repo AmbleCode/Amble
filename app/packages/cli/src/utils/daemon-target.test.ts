@@ -5,7 +5,7 @@ import { selectDaemonTarget, describeDaemonTarget } from "./daemon-target.js";
 import {
   resolveDaemonPassword,
   defaultConnectTimeout,
-  resolveClientPaseoHome,
+  resolveClientAmbleHome,
   buildDaemonConnectionCommandError,
 } from "./client.js";
 import { resolve } from "node:path";
@@ -35,7 +35,7 @@ test("slow relay connections get the full handshake budget, including status pro
 
 test("endpoint connections resolve local credentials from PASEO_HOME", () => {
   expect(
-    resolveClientPaseoHome(
+    resolveClientAmbleHome(
       { kind: "endpoint", host: "localhost:6767" },
       { PASEO_HOME: "/tmp/custom-home" },
     ),

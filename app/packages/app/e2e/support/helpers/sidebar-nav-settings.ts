@@ -4,7 +4,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { openSettings } from "./app";
 import { clickSettingsBackToWorkspace, openSettingsSection } from "./settings";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 
 /** Persisted nav key -> the testID the app shell renders that item with. */
 const SHELL_ROW_TEST_IDS = {
@@ -112,7 +112,10 @@ export async function hideSidebarComputerStats(page: Page): Promise<void> {
 export async function openSidebarNavSettings(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "sidebar");
-  await expect(page.getByTestId("sidebar-nav-section-footer")).toBeVisible({ timeout: 30_000 });
+  // A phone has no footer, so its Settings lists the header card only.
+  const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+  const card = compact ? "sidebar-nav-section-header" : "sidebar-nav-section-footer";
+  await expect(page.getByTestId(card)).toBeVisible({ timeout: 30_000 });
 }
 
 export async function leaveSettings(page: Page): Promise<void> {

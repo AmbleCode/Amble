@@ -45,14 +45,18 @@ export class BotsLiveBrowserHost {
     const parsed = BotLiveBrowserRequestSchema.safeParse(raw);
     if (!parsed.success) throw new LiveBrowserError("BOT_LIVE_INVALID");
     const req = parsed.data;
-    return req.action === "preview"
-      ? this.preview(access, req.botId)
-      : this.apply(access, req, sessionId);
+    if (req.action === "preview") return this.preview(access, req.botId);
+    if (req.action === "takeover_access" || req.action === "set_takeover_access")
+      return this.takeoverSwitch(access, req);
+    return this.apply(access, req, sessionId);
   }
 
   private async apply(
     access: LiveBrowserAccess,
-    req: Exclude<BotLiveBrowserRequest, { action: "preview" }>,
+    req: Exclude<
+      BotLiveBrowserRequest,
+      { action: "preview" | "takeover_access" | "set_takeover_access" }
+    >,
     sessionId: string,
   ): Promise<BotLiveBrowserResult> {
     const { session, control } = this.ports;
@@ -123,14 +127,41 @@ export class BotsLiveBrowserHost {
       : current;
     return {
       state,
-      heldByYou: state.holder === "human" && state.heldBy === access.principalId,
+      heldByYou: state.heldBy === access.principalId && control.holdsSession(req.botId, sessionId),
       interactive: session.interactive,
       paused: paused ?? session.paused(req.botId),
       frame: frame && { ...frame },
+      ...(await this.takeoverOffKey(access)),
       ...this.recordingKeys(access, req.botId, stopped),
       ...(teachDrafts ? { teachDrafts } : {}),
       ...(teachDraft ? { teachDraft } : {}),
     };
+  }
+
+  /** Reads or changes the computer's switch for take-over from other devices. */
+  private async takeoverSwitch(
+    access: LiveBrowserAccess,
+    req: Extract<BotLiveBrowserRequest, { action: "takeover_access" | "set_takeover_access" }>,
+  ): Promise<BotLiveBrowserResult> {
+    const { session, recorder } = this.ports;
+    if (access.supportsTakeoverSwitch?.() !== true) throw new LiveBrowserError("BOT_LIVE_INVALID");
+    if (!access.manageTakeoverAccess?.()) throw new LiveBrowserError("BOT_LIVE_DENIED");
+    if (req.action === "set_takeover_access")
+      await session.setTakeoverAllowed(access, req.allowed, async (botId) => recorder?.end(botId));
+    return {
+      state: session.state(access, { botId: req.botId }),
+      heldByYou: false,
+      interactive: session.interactive,
+      frame: null,
+      takeoverAllowed: await session.takeoverAllowed(),
+    };
+  }
+
+  /** COMPAT(botRemoteTakeover): tells a caller on another device that it cannot take over. */
+  private async takeoverOffKey(access: LiveBrowserAccess): Promise<{ takeoverOff?: true }> {
+    if (access.supportsTakeoverSwitch?.() !== true || access.fromOtherDevice?.() !== true)
+      return {};
+    return (await this.ports.session.takeoverAllowed()) ? {} : { takeoverOff: true };
   }
 
   /**

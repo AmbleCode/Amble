@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
 export const zhCNLocalePorted = {
@@ -109,7 +108,6 @@ export const zhCNLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
   setupWalkthrough: setupWalkthroughResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],
@@ -4571,6 +4569,7 @@ export const zhCNLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "源码可用许可证",
       licenses: "第三方许可",
       scope: "已识别组件的声明。这不是打包依赖项的完整清单。",
       loading: "正在加载内置声明…",

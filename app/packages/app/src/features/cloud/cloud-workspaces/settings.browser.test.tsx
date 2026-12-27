@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { CloudWorkspaceBridgeRequest } from "@getpaseo/protocol/cloud-workspaces";
@@ -12,6 +13,10 @@ import {
   listFixture,
   offerFixture,
 } from "./testing/fixtures";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { getDesktopDaemonStatus, shouldUseDesktopDaemon } from "@/desktop/daemon/desktop-daemon";
+import { selectHostFeature } from "@/runtime/host-features";
+import { setCloudProjectSyncForSource } from "./project-sync";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 
 const fixture = vi.hoisted(() => ({
@@ -26,12 +31,14 @@ const fixture = vi.hoisted(() => ({
   sync: vi.fn(async (_input: { enabled: boolean; cloudComputerId: string }) => undefined),
   sessionListeners: new Set<(reason: "initial-discovery" | "retirement") => void>(),
 }));
-vi.mock("@/constants/layout", async (original) => ({
-  ...(await original<typeof import("@/constants/layout")>()),
-  useIsCompactFormFactor: () => fixture.compact,
-}));
+// Spies, not factories: a factory that loads the real module can wait on itself through an import
+// loop, and the file never starts.
+vi.mock("@/constants/layout", { spy: true });
+vi.mocked(useIsCompactFormFactor).mockImplementation(() => fixture.compact);
 vi.mock("@/features/account-billing/account", () => ({
   pairAccountHostOffer: fixture.pair,
+  accountServiceConfiguration: () => null,
+  isAccountSessionCurrent: (generation: number) => generation === fixture.generation,
   getAccountBridge: () => null,
   getAccountAccessToken: async () => null,
   getAccountSessionGeneration: () => fixture.generation,
@@ -41,22 +48,31 @@ vi.mock("@/features/account-billing/account", () => ({
   },
 }));
 vi.mock("@/hosts/add-host/internal/pair-link-modal", () => ({ PairLinkModal: () => null }));
-vi.mock("@/desktop/daemon/desktop-daemon", async (original) => ({
-  ...(await original<typeof import("@/desktop/daemon/desktop-daemon")>()),
-  shouldUseDesktopDaemon: () => fixture.syncSource !== null,
-  getDesktopDaemonStatus: async () => ({ serverId: fixture.syncSource }),
-}));
-vi.mock("@/runtime/host-features", async (original) => ({
-  ...(await original<typeof import("@/runtime/host-features")>()),
-  selectHostFeature: () => fixture.syncSource !== null,
-}));
-vi.mock("./project-sync", async (original) => ({
-  ...(await original<typeof import("./project-sync")>()),
-  setCloudProjectSyncForSource: fixture.sync,
-}));
+vi.mock("@/desktop/daemon/desktop-daemon", { spy: true });
+vi.mocked(shouldUseDesktopDaemon).mockImplementation(() => fixture.syncSource !== null);
+vi.mocked(getDesktopDaemonStatus).mockImplementation(
+  async () => ({ serverId: fixture.syncSource }) as never,
+);
+vi.mock("@/runtime/host-features", { spy: true });
+vi.mocked(selectHostFeature).mockImplementation(() => fixture.syncSource !== null);
+vi.mock("./project-sync", { spy: true });
+vi.mocked(setCloudProjectSyncForSource).mockImplementation(fixture.sync as never);
 vi.mock("./transfer-chooser", () => ({ CloudTransferChooser: () => null }));
 vi.mock("@/features/account-billing/account/session/index", () => ({
   getAccountBridge: () => null,
+  // As the real one: the proof dies when the account signs out or changes.
+  captureAccountSessionScope: () => {
+    const generation = fixture.generation;
+    let retired = false;
+    const listener = (reason: "initial-discovery" | "retirement") => {
+      if (reason === "retirement") retired = true;
+    };
+    fixture.sessionListeners.add(listener);
+    return {
+      isCurrent: () => !retired && generation === fixture.generation,
+      release: () => void fixture.sessionListeners.delete(listener),
+    };
+  },
   getAccountAccessToken: async () => null,
   getAccountSessionGeneration: () => fixture.generation,
   subscribeAccountSession: (listener: (reason: "initial-discovery" | "retirement") => void) => {
@@ -208,7 +224,7 @@ async function mount(
   document.body.style.margin = "0";
   document.body.style.backgroundColor = theme.colors.surface0;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   async function render(visible = true) {
     await act(async () =>
       root!.render(

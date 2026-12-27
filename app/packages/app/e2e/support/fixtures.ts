@@ -270,23 +270,23 @@ const test = daemonTest.extend<{
 
               // Hard-reset anything that could point to a developer's real daemon.
               localStorage.setItem(
-                "@paseo:daemon-registry",
+                "@amble:daemon-registry",
                 JSON.stringify([daemon, ...extraHosts]),
               );
-              localStorage.removeItem("@paseo:settings");
-              localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+              localStorage.removeItem("@amble:settings");
+              localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
               // New installs collapse finished turns; specs assert on the rows inside them, so they
               // start from the full chat unless they seed their own settings.
-              if (!localStorage.getItem("@paseo:app-settings")) {
+              if (!localStorage.getItem("@amble:app-settings")) {
                 localStorage.setItem(
-                  "@paseo:app-settings",
+                  "@amble:app-settings",
                   JSON.stringify({ chatDisplay: "full" }),
                 );
               }
               // The shared daemon often has no projects, which would open first-run setup over the app.
-              if (onboardingCompleted && !localStorage.getItem("@paseo:onboarding")) {
+              if (onboardingCompleted && !localStorage.getItem("@amble:onboarding")) {
                 localStorage.setItem(
-                  "@paseo:onboarding",
+                  "@amble:onboarding",
                   JSON.stringify({ completedAt: new Date(0).toISOString() }),
                 );
               }

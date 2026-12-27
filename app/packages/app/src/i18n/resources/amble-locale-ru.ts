@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
 export const ruLocalePorted = {
@@ -109,7 +108,6 @@ export const ruLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ru"],
   setupWalkthrough: setupWalkthroughResources["ru"],
   botsActions: botsActionsResources["ru"],
-  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
   eventTriggers: eventTriggersResources["ru"],
@@ -5472,6 +5470,7 @@ export const ruLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Лицензия с доступным исходным кодом",
       licenses: "Лицензии третьих сторон",
       scope:
         "Уведомления для выявленных компонентов. Это не полный перечень входящих в пакет зависимостей.",

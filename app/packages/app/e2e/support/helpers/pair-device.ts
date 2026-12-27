@@ -548,7 +548,13 @@ async function openAppOnPairingHost(
   await selectSettingsHost(page, daemon.serverId);
   await openSettingsHostSection(page, daemon.serverId, "devices");
   if (options.expectPairingSection !== false) {
-    await expect(page.getByTestId("pair-device-access-section")).toBeVisible();
+    // The built-in computer shows its own pairing section; any other computer this device
+    // fully manages shows the remote one.
+    await expect(
+      page
+        .getByTestId("pair-device-access-section")
+        .or(page.getByTestId("remote-paired-device-access")),
+    ).toBeVisible();
   }
 }
 

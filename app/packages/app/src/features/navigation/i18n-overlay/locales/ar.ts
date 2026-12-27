@@ -8,7 +8,7 @@ import { arRestored } from "@/i18n/resources/amble-restored-ported";
 import { arOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { arRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { arLocalePorted } from "@/i18n/resources/amble-locale-ar";
-import { ar as paseoAr } from "@/i18n/resources/ar";
+import { ar as ambleAr } from "@/i18n/resources/ar";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +25,12 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -68,9 +70,11 @@ export const arDelta = {
   voicePreview: voicePreviewResources.ar,
   botsHeadings: botsHeadingsResources.ar,
   replySpeed: replySpeedResources.ar,
+  generativeUiCards: generativeUiCardsResources.ar,
   failedReply: failedReplyResources.ar,
   builtInTools: builtInToolsResources.ar,
   botCostHistory: botCostHistoryResources["ar"],
+  settingsTabs: settingsTabsResources.ar,
   browserPush: browserPushResources["ar"],
   agentLimit: agentLimitResources.ar,
   connectorOutcome: connectorOutcomeResources.ar,
@@ -264,7 +268,7 @@ export const arDelta = {
   },
 } satisfies AmbleOverride;
 
-const arBase = mergeResources(paseoAr, arDelta);
+const arBase = mergeResources(ambleAr, arDelta);
 
 export const ar: AmbleResources = brandResources(
   mergeResources(

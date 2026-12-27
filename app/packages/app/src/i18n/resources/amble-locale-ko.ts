@@ -58,7 +58,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ko catalog, kept apart from the base resource
 export const koLocalePorted = {
@@ -109,7 +108,6 @@ export const koLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ko"],
   setupWalkthrough: setupWalkthroughResources["ko"],
   botsActions: botsActionsResources["ko"],
-  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
   eventTriggers: eventTriggersResources["ko"],
@@ -5364,6 +5362,7 @@ export const koLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "소스 공개(source-available) 라이선스",
       licenses: "서드파티 라이선스",
       scope: "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
       loading: "포함된 고지를 불러오는 중…",

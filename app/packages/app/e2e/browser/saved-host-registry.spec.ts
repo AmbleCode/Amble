@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -5,7 +6,7 @@ import { renameHostFromSettings } from "../support/helpers/hosts";
 import { getServerId } from "../support/helpers/server-id";
 import { openClientHostSettings } from "../support/helpers/settings";
 
-const REGISTRY_KEY = "@paseo:daemon-registry";
+const REGISTRY_KEY = "@amble:daemon-registry";
 const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
 const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
 

@@ -1,7 +1,7 @@
 # Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE=node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298
+ARG NODE_IMAGE=node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 # Build the workspace packages once, on the build host. The output is plain JS and is
 # the same for every target architecture.
 FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS build
@@ -172,3 +172,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "const listen=process.env.PASEO_LISTEN||'0.0.0.0:6767'; const m=listen.match(/:(\\d+)$/); const port=m?Number(m[1]):6767; require('http').get({hostname:'127.0.0.1',port,path:'/api/health'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
 
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/paseo-docker-entrypoint"]
+
+LABEL org.opencontainers.image.licenses="LicenseRef-PolyForm-Shield-1.0.0"

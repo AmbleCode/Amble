@@ -726,14 +726,13 @@ test.describe("Workspace navigation regression", () => {
         await expectRootLayoutUnbroken(page);
       });
 
-      await test.step("legacy /sessions and host /sessions routes redirect without an error or blank screen", async () => {
-        for (const legacyRoute of ["/sessions", `/h/${serverId}/sessions`]) {
-          await page.goto(legacyRoute);
-          await expect(page).not.toHaveURL(/\/sessions$/);
+      // Amble keeps History at /sessions; only the old per-host address redirects to it.
+      await test.step("/sessions and the legacy host route open History without an error or blank screen", async () => {
+        for (const route of ["/sessions", `/h/${serverId}/sessions`]) {
+          await page.goto(route);
+          await expectAppRoute(page, "/sessions", { timeout: 30_000 });
+          await expect(page.getByTestId("sessions-search-input")).toBeVisible({ timeout: 30_000 });
           await expect(page.getByText("Unmatched Route")).toHaveCount(0);
-          await expectAppRoute(page, buildHostWorkspaceRoute(serverId, createdWorkspaceId!), {
-            timeout: 30_000,
-          });
         }
       });
     } finally {

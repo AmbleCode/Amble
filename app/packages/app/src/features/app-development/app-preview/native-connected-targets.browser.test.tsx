@@ -22,7 +22,9 @@ vi.mock("@/runtime/host-runtime", async () => ({
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: () => false,
+  useHostFeatureAvailability: () => false,
   useHostFeatureAvailabilityMap: (hosts: string[]) => new Map(hosts.map((host) => [host, true])),
+  useHostFeatureMap: () => new Map(),
 }));
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: () => ({
@@ -222,7 +224,7 @@ test.each([
       });
       await expect
         .poll(() => document.body.textContent ?? "")
-        .toContain("Apple / App / iPhone 16 Pro / iOS 27.0 · MacBook Pro");
+        .toContain("iPhone 16 Pro / iOS 27.0Apple / App · MacBook Pro");
       if (!compact) {
         await page.getByRole("button", { name: /^Native preview target/ }).click();
         await expect

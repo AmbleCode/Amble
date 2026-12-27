@@ -201,7 +201,7 @@ for (const width of [1100, 390])
       test.setTimeout(180_000);
       await page.setViewportSize({ width, height: 950 });
       await page.addInitScript((chosenTheme) => {
-        localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: chosenTheme }));
+        localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: chosenTheme }));
       }, theme);
       await page.routeWebSocket(
         (url) => !isFixtureUrl(url),

@@ -12,7 +12,7 @@ for (const [width, experienceMode] of [
     await page.addInitScript((mode) => {
       if (localStorage.getItem("@lyre:indicator-appearance-test-seeded")) return;
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ experienceMode: mode, theme: "dark" }),
       );
       localStorage.setItem("@lyre:indicator-appearance-test-seeded", "true");

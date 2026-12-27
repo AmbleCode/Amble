@@ -44,7 +44,7 @@ export function HostPermissionOptionsCard({ serverId }: { serverId: string }) {
   const revealSetup =
     shouldConsumeSettingsReveal(intent, isFocused, {
       kind: "host",
-      section: "host",
+      section: "permissions",
       serverId,
     }) && intent?.anchor === "host-wake-setup-toggle";
   useEffect(() => {

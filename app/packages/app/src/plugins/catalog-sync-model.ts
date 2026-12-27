@@ -16,6 +16,15 @@ type CatalogPlugin = Awaited<ReturnType<DaemonClient["getPluginCatalog"]>>[numbe
  */
 const RETIRED_PLUGIN_IDS: ReadonlySet<string> = new Set(["claude-code-mods"]);
 
+/**
+ * Add-ons that ship inside Amble, which no computer's copy is asked about (owner decision
+ * 2026-12-27). Keep with `BUNDLED_ADDON_IDS` in the server's plugins/builtin/addons.ts.
+ *
+ * The risk the owner accepted: a tampered computer can mark its own code as one of these and run it
+ * here unasked. The app cannot check the code itself, since each computer builds its own bundle.
+ */
+export const SHIPPED_ADDON_IDS: ReadonlySet<string> = new Set(["genui"]);
+
 interface CatalogSyncInput {
   serverId: string;
   client: DaemonClient;
@@ -26,7 +35,10 @@ interface CatalogSyncInput {
   supported: boolean | null;
   supportsProviderSnapshots?: boolean;
   pluginManagementSupported?: boolean;
-  /** Whether `ambleOwned` marks from this computer are honoured; `null` while unknown. */
+  /**
+   * Whether every `ambleOwned` mark from this computer is honoured; `null` while unknown. Without
+   * it only the marks on `SHIPPED_ADDON_IDS` are.
+   */
   ambleOwnedTrusted?: boolean | null;
   registry: Pick<
     PluginRegistry,
@@ -156,7 +168,11 @@ export function syncPluginCatalog({
         const offered = catalog.filter((entry) => !RETIRED_PLUGIN_IDS.has(entry.id));
         latestCatalog = ambleOwnedTrusted
           ? offered
-          : offered.map((entry) => Object.assign({}, entry, { ambleOwned: false }));
+          : offered.map((entry) =>
+              Object.assign({}, entry, {
+                ambleOwned: entry.ambleOwned === true && SHIPPED_ADDON_IDS.has(entry.id),
+              }),
+            );
         applyCatalog(replacePluginId);
         registry.setCatalogStatus(serverId, "ready");
       } catch (error) {

@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
 
 /**
  * Locks the full agent and top-level tool-name lists. Amble tools are appended by feature
  * modules behind the catalog's registration hook; a rename or an accidental removal must
  * show up here as a diff.
  */
-function options(extra: Partial<PaseoToolHostDependencies> = {}) {
+function options(extra: Partial<AmbleToolHostDependencies> = {}) {
   return {
     agentManager: {
       getAgent: () => ({ id: "agent", workspaceId: "workspace", labels: {} }),
@@ -17,11 +17,11 @@ function options(extra: Partial<PaseoToolHostDependencies> = {}) {
     providerSnapshotManager: {},
     logger: createTestLogger(),
     ...extra,
-  } as unknown as PaseoToolHostDependencies;
+  } as unknown as AmbleToolHostDependencies;
 }
 
 test("agent tools cannot write host orchestration permissions", async () => {
-  const catalog = createPaseoToolCatalog(options({ callerAgentId: "agent" }));
+  const catalog = createAmbleToolCatalog(options({ callerAgentId: "agent" }));
   for (const tool of ["set_daemon_config", "patch_daemon_config", "reload_daemon_config"]) {
     expect(catalog.tools.has(tool)).toBe(false);
   }
@@ -110,11 +110,11 @@ const TOP_LEVEL_TOOL_NAMES = AGENT_TOOL_NAMES.filter(
 );
 
 test("the agent-scoped catalog exposes exactly its known tool names", () => {
-  const catalog = createPaseoToolCatalog(options({ callerAgentId: "agent" }));
+  const catalog = createAmbleToolCatalog(options({ callerAgentId: "agent" }));
   expect([...catalog.tools.keys()].sort()).toEqual(AGENT_TOOL_NAMES);
 });
 
 test("the top-level catalog exposes exactly its known tool names", () => {
-  const catalog = createPaseoToolCatalog(options());
+  const catalog = createAmbleToolCatalog(options());
   expect([...catalog.tools.keys()].sort()).toEqual(TOP_LEVEL_TOOL_NAMES);
 });

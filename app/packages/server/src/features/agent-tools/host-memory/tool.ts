@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { AgentMemoryOperation } from "@getpaseo/protocol/agent-memory";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../../../server/agent/tools/types.js";
+import type { AmbleToolCatalog, PaseoToolDefinition } from "../../../server/agent/tools/types.js";
 import { HostMemoryError, type HostMemory } from "./store.js";
 
 export const HOST_MEMORY_TOOL_NAMES = ["memory", "session_search"] as const;
@@ -24,10 +24,10 @@ export async function hiddenMemoryToolNames(
  * default settings) or when the caller has no memory access. Unbound schema manifests stay full.
  */
 export async function hideDisabledMemoryTools(
-  catalog: PaseoToolCatalog,
+  catalog: AmbleToolCatalog,
   memoryFor: ((agentId: string) => Promise<HostMemory | null>) | undefined,
   callerAgentId: string | undefined,
-): Promise<PaseoToolCatalog> {
+): Promise<AmbleToolCatalog> {
   if (!callerAgentId || !memoryFor) return catalog;
   const hidden = await hiddenMemoryToolNames(() => memoryFor(callerAgentId));
   if (hidden.size === 0) return catalog;

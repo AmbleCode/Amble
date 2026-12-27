@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 
-import type { PaseoOpenAIConfig, PaseoSpeechConfig } from "../bootstrap.js";
+import type { AmbleOpenAIConfig, AmbleSpeechConfig } from "../bootstrap.js";
 import type { LocalSpeechModelId } from "./providers/local/config.js";
 import {
   LocalSpeechModelLibrary,
@@ -60,7 +60,7 @@ export interface SpeechReadinessSnapshot {
 }
 
 function resolveRequestedSpeechProviders(
-  speechConfig: PaseoSpeechConfig | null,
+  speechConfig: AmbleSpeechConfig | null,
 ): RequestedSpeechProviders {
   const defaults: RequestedSpeechProviders = {
     dictationStt: { provider: "local", explicit: false, enabled: true },
@@ -377,8 +377,8 @@ export class LocalSpeechModelInUseError extends Error {
 }
 
 export interface SpeechServiceConfig {
-  openaiConfig?: PaseoOpenAIConfig;
-  speechConfig?: PaseoSpeechConfig;
+  openaiConfig?: AmbleOpenAIConfig;
+  speechConfig?: AmbleSpeechConfig;
 }
 
 export interface SpeechService {

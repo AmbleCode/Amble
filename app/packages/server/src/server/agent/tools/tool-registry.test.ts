@@ -11,12 +11,12 @@ import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { createTestProjectConfigStore } from "../../../test-utils/project-config-store.js";
 import { HOST_MEMORY_TOOL_NAMES } from "../../../features/agent-tools/host-memory/tool.js";
 import { BUILTIN_TOOL_METADATA, isToolAllowedInScope } from "./tool-metadata.js";
-import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
-import { serializePaseoToolOutputSchema } from "./paseo-tool-serialization.js";
+import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./paseo-tools.js";
+import { serializeAmbleToolOutputSchema } from "./paseo-tool-serialization.js";
 
 function createMinimalDeps(
-  overrides: Partial<PaseoToolHostDependencies> = {},
-): PaseoToolHostDependencies {
+  overrides: Partial<AmbleToolHostDependencies> = {},
+): AmbleToolHostDependencies {
   const pluginTools = [
     {
       pluginId: "demo-plugin",
@@ -78,7 +78,7 @@ function createMinimalDeps(
 describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   test("every registered tool declares a valid group, scope, and semantic permission", () => {
     const validPermissions = new Set<string>(DAEMON_PERMISSIONS);
-    const catalog = createPaseoToolCatalog(
+    const catalog = createAmbleToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -180,7 +180,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
         },
       },
     });
-    const catalog = createPaseoToolCatalog(deps);
+    const catalog = createAmbleToolCatalog(deps);
     const mcpServer = await createAgentMcpServer(deps);
     const mcpRegisteredNames = Object.keys(
       (mcpServer as unknown as { _registeredTools: Record<string, unknown> })._registeredTools,
@@ -196,7 +196,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("keeps voice speak tool and plugin tools available when all built-in groups are disabled", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createAmbleToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -220,7 +220,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("keeps only speak for an active voice session when master tools.enabled is false", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createAmbleToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -240,7 +240,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("top-level catalog excludes agent-only tools and supports permission filtering for external MCP", () => {
-    const fullTopLevel = createPaseoToolCatalog(
+    const fullTopLevel = createAmbleToolCatalog(
       createMinimalDeps({
         enableVoiceTools: true,
         toolsConfig: {
@@ -265,7 +265,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
     expect(fullTopLevel.getTool("speak")).toBeUndefined();
     expect(fullTopLevel.getTool("demo_plugin_tool")).toBeUndefined();
 
-    const readOnlyTopLevel = createPaseoToolCatalog(
+    const readOnlyTopLevel = createAmbleToolCatalog(
       createMinimalDeps({
         toolsConfig: {
           enabled: true,
@@ -291,7 +291,7 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
   });
 
   test("every typed built-in tool (including list_hosts) declares a serializable outputSchema while schema-less tools omit it", () => {
-    const catalog = createPaseoToolCatalog(
+    const catalog = createAmbleToolCatalog(
       createMinimalDeps({
         callerAgentId: "agent-1",
         enableVoiceTools: true,
@@ -331,18 +331,18 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
     expect(missingOutputSchema).toEqual([]);
 
     for (const tool of typedBuiltins) {
-      const serialized = serializePaseoToolOutputSchema(tool);
+      const serialized = serializeAmbleToolOutputSchema(tool);
       expect(serialized, `${tool.name} outputSchema`).toMatchObject({ type: "object" });
     }
 
     const pluginTool = catalog.getTool("demo_plugin_tool");
     expect(pluginTool).toBeDefined();
     expect(pluginTool?.outputSchema).toBeUndefined();
-    expect(serializePaseoToolOutputSchema(pluginTool!)).toBeUndefined();
+    expect(serializeAmbleToolOutputSchema(pluginTool!)).toBeUndefined();
 
     const browserTool = catalog.getTool("browser_list_tabs");
     expect(browserTool).toBeDefined();
     expect(browserTool?.outputSchema).toBeUndefined();
-    expect(serializePaseoToolOutputSchema(browserTool!)).toBeUndefined();
+    expect(serializeAmbleToolOutputSchema(browserTool!)).toBeUndefined();
   });
 });

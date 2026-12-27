@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
+import { seedWorkspace } from "../support/helpers/seed-client";
 
 // Settings > Sidebar's fresh-install destinations, minus New (its own row) and Projects (the list heading).
 const DESTINATIONS = ["sidebar-search", "sidebar-schedules", "sidebar-dots"];
@@ -17,6 +18,8 @@ test.use({ viewport: { width: 1440, height: 900 } });
 test("from 1100pt the sidebar lists the destinations and the icon bar is gone", async ({
   page,
 }) => {
+  // Without a project the list is the empty state, so give the rows a list to sit above.
+  const seeded = await seedWorkspace({ repoPrefix: "combined-sidebar-" });
   await gotoAppShell(page);
   await expect(page.getByTestId("quick-access-bar")).toHaveCount(0);
   const rows = page.getByTestId("sidebar-destination-rows");
@@ -42,6 +45,7 @@ test("from 1100pt the sidebar lists the destinations and the icon bar is gone", 
   const footBox = (await page.getByTestId("sidebar-account-footer").boundingBox())!;
   expect(rowsBox.y + rowsBox.height).toBeLessThanOrEqual(listBox.y + 1);
   expect(footBox.y).toBeGreaterThanOrEqual(listBox.y);
+  await seeded.cleanup();
 });
 
 test("the breakpoint is 1100pt: the bar below it, the labelled rows from it", async ({ page }) => {

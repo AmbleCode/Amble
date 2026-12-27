@@ -22,7 +22,11 @@ export type {
 } from "./app-identity.js";
 export { COMPUTER_USE_ERROR_CODES, ComputerUseError, isComputerUseError } from "./errors.js";
 export type { ComputerUseErrorCode } from "./errors.js";
-export { createComputerUseRoutes, COMPUTER_USE_REQUEST_INVALID } from "./owner-routes.js";
+export {
+  createComputerUseRoutes,
+  refuseOwnerWritesWhileAmbleControlled,
+  COMPUTER_USE_REQUEST_INVALID,
+} from "./owner-routes.js";
 export type { ComputerUseRouteDependencies } from "./owner-routes.js";
 export {
   COMPUTER_REQUEST_APP_ACCESS_TOOL,
@@ -64,7 +68,7 @@ export {
   normalizeAmbleControl,
   normalizeAppName,
   normalizeComputerUseSettings,
-  widensAmbleControl,
+  widensComputerUse,
 } from "./settings.js";
 export type { AmbleControlMode, AmbleControlSettings, ComputerUseSettings } from "./settings.js";
 export {
@@ -76,3 +80,4 @@ export type { ComputerUseSupport } from "./support.js";
 export { createComputerUseToolBindings } from "./tools.js";
 export type { ComputerUseToolBinding } from "./tools.js";
 export * from "./bot-access.js";
+export { AMBLE_UI_LOCKED, ambleUiLockWindow, type UiLockMessage } from "./ui-lock.js";

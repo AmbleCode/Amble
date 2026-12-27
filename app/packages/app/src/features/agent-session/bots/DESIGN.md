@@ -83,7 +83,7 @@ only when there is something to set.
 | 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                                                      |
 | 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity (read only, links to the Bot's Routines) |
 | 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research                                           |
-| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning                                             |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills                                                        |
 | 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections                                    |
 | 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings                                                 |
 | 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings                                                 |
@@ -180,7 +180,7 @@ until one exists, use the app primitive it wraps.
 | A button                                               | `<Button>`; `PrimaryButton` is `variant="default"`, once per surface                  |
 | An icon action                                         | `IconButton` (wraps `<ToolbarButton>`)                                                |
 | A Bot's face                                           | `BotFace` (the chosen orb or pet; a seeded orb by default)                            |
-| A Bot's tile on Home                                   | `BotTile` (face, name, status icon, roster menu)                                      |
+| A Bot's tile on Home                                   | `BotGridTile` (picture, ring, name, status dot, menu, drag)                           |
 | A choice list or picker                                | `<DropdownMenu>` under ten, `<Combobox>` to search, `<AdaptiveModalSheet>` for a task |
 | A destructive confirm                                  | `confirmDialog`                                                                       |
 | Loading                                                | `<LoadingSpinner>`, never `ActivityIndicator`                                         |
@@ -193,18 +193,35 @@ components directly, not the class table.
 
 ### Home
 
-"Bots", one line saying what needs you, and New bot; then the message box with a **Bot selector**
-(nothing is chosen for you; `@Name` also chooses), then what needs you ("You're all caught up" when
-nothing does), then **Your Bots** as equal pet cards under their projects and Other bots, then
-**Team chats**. Approvals and questions are one row that opens the Needs you screen. Continue opens
-the chosen Bot's chat with the text ready; nothing is sent from Home. On a phone the tools and
-hidden Bots follow the team chats.
+"Bots", one line saying what needs you, and New bot; then **every Bot as a picture tile** (picture
+and name, nothing else written) under its project and Other bots, then **Team chats** as tiles with
+**New group**, then the message box with a **Bot selector** (nothing is chosen for you; `@Name` also
+chooses). What needs you goes above the tiles while there is something, and below the team chats
+otherwise ("You're all caught up"). Approvals and questions are one row that opens the Needs you
+screen. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home. The grid
+is the phone's page, and a window too narrow for the side list (owner, 2026-12-26). Adapted from
+kaishi00/hermes-conduit's Bots Home (MIT).
+
+Beside the side list there is no grid (owner, 2026-12-27): as in kaishi00/hermes-conduit-desktop
+(MIT), the list is where the Bots are, and Home draws neither them nor the team chats a second time.
+The list draws the pinned Bots as pictures above the rows, then rows with a round 30px face, a bold
+name, one quiet line, the date and an unread dot, the chosen one tinted with the accent. Its + menu
+holds **New group**. Home keeps Needs you, the message box, reports and hidden Bots.
+
+A tile is the Bot's picture with no box around it (owner, 2026-12-26), its name, an unread dot, and
+one status dot only for a state that needs the person or is live: waiting on you or over a cost limit (`warning`), failed,
+working, finished and unseen, or offline (hollow, picture dimmed). Everything else (draft or latest
+chat, next run, cost, schedule, plugin badges, every action) is in the tile's menu: right-click, the
+corner button on hover or focus, touch-and-hold, or the screen reader's action. A ring shows only for keyboard focus (the theme's ring colour) and for a
+held or aimed-at tile (accent); the current Bot's name is in the accent colour. Holding one Bot over
+another asks, then starts a group of the two; **New group** and a Bot's menu do the same without
+dragging.
 
 ### A Bot's status
 
 One status from one function, the same everywhere (card, row, chat header): waiting on you outranks
 working, which outranks paused, which outranks idle. It is drawn as the agent chats' status icon
-(`StatusIcon`) on the Bot's face, with the most urgent state among the Bot's chats: needs input,
+(`StatusIcon`) on the Bot's face (a Home tile draws it as a single dot), with the most urgent state among the Bot's chats: needs input,
 failed, running, finished and unread, or nothing when idle. Ready and working are never written out;
 screen readers are told them. Words are written only for what the icon cannot say: "Ready to review ·
 2 approvals", "Needs your input · 1 question", "Offline", "Paused", "Last run failed". A working
@@ -262,6 +279,14 @@ The Bot panel is one sidebar of titled sections, with no menu of the eight thing
 set there (chats, computer, approvals) is in its section; what has a place of its own (routines,
 activity, memory, skills, apps) is a row of the section it belongs to, one step away. Edits save as you make them; there is no Save button. Delete bot is the last
 row, confirmed, and names the running work it stops.
+
+**Skills** is one sheet, opened from a Bot's chat or its panel: the Bot's own skills (proposed,
+installed and switched on, published, approved and not yet in use), read through its linked
+conversations so nothing has to be picked first. What can be done to a skill is an icon button on
+that skill, with a label and tooltip; add is one button above the list. There is no separate step
+for approving or publishing. Access and learning settings sit closed below the list. A list that
+could not be read is never shown as empty. A refusal for lack of a Space says so and offers a choice
+of Space, confirmed first.
 
 ## 6. Words
 

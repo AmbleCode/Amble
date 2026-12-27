@@ -146,7 +146,7 @@ test.describe("Settings › Sidebar lists the places of the layout on screen", (
     await page.setViewportSize(PHONE);
     await page.addInitScript(() => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ sidebarFooterItems: [{ key: "usage", visible: false }] }),
       );
     });

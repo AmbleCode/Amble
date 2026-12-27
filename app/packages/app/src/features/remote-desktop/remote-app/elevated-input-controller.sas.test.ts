@@ -19,7 +19,7 @@ import {
   type ElevatedPipeFrame,
 } from "@getpaseo/protocol/desktop-elevated-pipe";
 import type { DesktopPermissionCapability } from "@getpaseo/protocol/desktop-permission-levels";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   createElevatedInputController,
   type ElevatedInputTransport,
@@ -134,8 +134,8 @@ describe("secure attention through the controller", () => {
       capabilities: ["secure-attention"],
     });
     expect(f.controller.secureAttention()).toBe(true);
-    await wait(20);
-    expect(f.opened).toEqual(['{"kind":"sas"}']);
+    // Sealing and opening are real WebCrypto work, so wait for the event, not for a set time.
+    await vi.waitFor(() => expect(f.opened).toEqual(['{"kind":"sas"}']));
     // Rate limited at the viewer too: a second press inside two seconds sends nothing.
     expect(f.controller.secureAttention()).toBe(false);
     f.advance(2001);
@@ -169,9 +169,8 @@ describe("secure attention through the controller", () => {
       capabilities: ["secure-attention"],
     });
     expect(f.controller.secureAttention()).toBe(true);
-    await wait(120);
+    await vi.waitFor(() => expect(f.opened).toEqual(['{"kind":"sas"}']));
     expect(f.opens()).toBe(2);
-    expect(f.opened).toEqual(['{"kind":"sas"}']);
   });
 
   test("stopping forgets what was learned", async () => {

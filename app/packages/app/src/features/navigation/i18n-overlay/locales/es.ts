@@ -8,7 +8,7 @@ import { esRestored } from "@/i18n/resources/amble-restored-ported";
 import { esOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { esRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { esLocalePorted } from "@/i18n/resources/amble-locale-es";
-import { es as paseoEs } from "@/i18n/resources/es";
+import { es as ambleEs } from "@/i18n/resources/es";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +25,12 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -67,9 +69,11 @@ export const esDelta = {
   voicePreview: voicePreviewResources.es,
   botsHeadings: botsHeadingsResources.es,
   replySpeed: replySpeedResources.es,
+  generativeUiCards: generativeUiCardsResources.es,
   failedReply: failedReplyResources.es,
   builtInTools: builtInToolsResources.es,
   botCostHistory: botCostHistoryResources["es"],
+  settingsTabs: settingsTabsResources.es,
   browserPush: browserPushResources["es"],
   agentLimit: agentLimitResources.es,
   connectorOutcome: connectorOutcomeResources.es,
@@ -736,7 +740,7 @@ export const esDelta = {
   },
 } satisfies AmbleOverride;
 
-const esBase = mergeResources(paseoEs, esDelta);
+const esBase = mergeResources(ambleEs, esDelta);
 
 export const es: AmbleResources = brandResources(
   mergeResources(

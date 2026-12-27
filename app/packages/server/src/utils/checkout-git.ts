@@ -94,17 +94,17 @@ import { readGitFileContents, readGitFileContentAtRef } from "./git-file-content
 import {
   isPaseoOwnedWorktreeCwd,
   readWorktreeRegistration,
-  resolvePaseoWorktreesBaseRoot,
+  resolveAmbleWorktreesBaseRoot,
 } from "./worktree.js";
 import {
   branchNameFromRef,
-  findPaseoWorktreeRootForCwd,
-  hasPaseoWorktreeMetadata,
-  getPaseoWorktreeChangeRequestHintForBranch,
-  type PaseoWorktreeMetadata,
-  readPaseoWorktreeMetadata,
-  rebindPaseoWorktreeChangeRequestHint,
-  setPaseoWorktreeBaseRef,
+  findAmbleWorktreeRootForCwd,
+  hasAmbleWorktreeMetadata,
+  getAmbleWorktreeChangeRequestHintForBranch,
+  type AmbleWorktreeMetadata,
+  readAmbleWorktreeMetadata,
+  rebindAmbleWorktreeChangeRequestHint,
+  setAmbleWorktreeBaseRef,
   isMainCheckoutRoot,
 } from "./worktree-metadata.js";
 const READ_ONLY_GIT_ENV = {
@@ -942,7 +942,7 @@ export interface CheckoutStatus {
   isGit: false;
 }
 
-export interface CheckoutStatusGitNonPaseo {
+export interface CheckoutStatusGitNonAmble {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string | null;
@@ -976,7 +976,7 @@ export interface CheckoutStatusGitNonPaseo {
   isPaseoOwnedWorktree: false;
 }
 
-export interface CheckoutStatusGitPaseo {
+export interface CheckoutStatusGitAmble {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string;
@@ -1001,7 +1001,7 @@ export interface CheckoutStatusGitPaseo {
   isPaseoOwnedWorktree: true;
 }
 
-export type CheckoutStatusGit = CheckoutStatusGitNonPaseo | CheckoutStatusGitPaseo;
+export type CheckoutStatusGit = CheckoutStatusGitNonAmble | CheckoutStatusGitAmble;
 
 export type CheckoutStatusResult = CheckoutStatus | CheckoutStatusGit;
 
@@ -1071,7 +1071,7 @@ export type CheckoutSnapshotFacts =
       remoteUrl: string | null;
       absoluteGitDir: string | null;
       gitCommonDir: string | null;
-      paseoWorktree: PaseoWorktreeForCwd;
+      paseoWorktree: AmbleWorktreeForCwd;
       storedBaseRef: string | null;
       resolvedBaseRef: string | null;
       defaultBaseRef: string | null;
@@ -1335,25 +1335,25 @@ async function selectMainCheckout(
   normalized: string,
   context?: CheckoutContext,
 ): Promise<string> {
-  const paseoPaths = new Set(
+  const amblePaths = new Set(
     (
       await Promise.all(
-        worktrees.map(async (wt) => ((await hasPaseoWorktreeMetadata(wt.path)) ? wt.path : null)),
+        worktrees.map(async (wt) => ((await hasAmbleWorktreeMetadata(wt.path)) ? wt.path : null)),
       )
     ).filter((p) => p !== null),
   );
-  const nonBareNonPaseo = worktrees.filter(
+  const nonBareNonAmble = worktrees.filter(
     (wt) =>
       !wt.isBare &&
-      !paseoPaths.has(wt.path) &&
+      !amblePaths.has(wt.path) &&
       !isPaseoWorktreePath(wt.path, {
         paseoHome: context?.paseoHome,
         worktreesRoot: context?.worktreesRoot,
       }),
   );
-  const childrenOfBareRepo = nonBareNonPaseo.filter((wt) => isDescendantPath(wt.path, normalized));
+  const childrenOfBareRepo = nonBareNonAmble.filter((wt) => isDescendantPath(wt.path, normalized));
   const mainChild = childrenOfBareRepo.find((wt) => basename(wt.path) === "main");
-  return mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonPaseo[0]?.path ?? normalized;
+  return mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonAmble[0]?.path ?? normalized;
 }
 
 export interface GitWorktreeEntry {
@@ -1368,7 +1368,7 @@ export function isPaseoWorktreePath(
   options?: { paseoHome?: string; worktreesRoot?: string },
 ): boolean {
   if (options?.worktreesRoot || options?.paseoHome) {
-    return isDescendantPath(p, resolvePaseoWorktreesBaseRoot(options));
+    return isDescendantPath(p, resolveAmbleWorktreesBaseRoot(options));
   }
   return /[/\\]\.paseo[/\\]worktrees[/\\]/.test(p);
 }
@@ -1465,30 +1465,30 @@ export async function renameCurrentBranch(
     getCurrentBranch: (path) => getCurrentBranch(path, context),
   });
   if (currentBranch) {
-    await rebindPaseoWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
+    await rebindAmbleWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
   }
   return { previousBranch, currentBranch };
 }
 
-type PaseoWorktreeForCwd =
+type AmbleWorktreeForCwd =
   | { isPaseoOwnedWorktree: false }
   | { isPaseoOwnedWorktree: true; worktreeRoot: string };
 
-interface PaseoWorktreeLookupOptions {
+interface AmbleWorktreeLookupOptions {
   context?: CheckoutContext;
   knownWorktreeRoot?: string | null;
   knownGitCommonDir?: string | null;
 }
 
-async function getPaseoWorktreeForCwd(
+async function getAmbleWorktreeForCwd(
   cwd: string,
-  options: PaseoWorktreeLookupOptions = {},
-): Promise<PaseoWorktreeForCwd> {
+  options: AmbleWorktreeLookupOptions = {},
+): Promise<AmbleWorktreeForCwd> {
   if (await resolveManagedWorkspaceScopeAsync(cwd, options.context?.paseoHome)) {
     return { isPaseoOwnedWorktree: false };
   }
   // Fast-path reject: non-worktree paths do not need expensive ownership checks.
-  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findPaseoWorktreeRootForCwd(cwd)) === null) {
+  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findAmbleWorktreeRootForCwd(cwd)) === null) {
     return { isPaseoOwnedWorktree: false };
   }
 
@@ -1511,12 +1511,12 @@ async function getPaseoWorktreeForCwd(
 
 // Worktrees created before baseRef existed only stored the stripped name; it resolves
 // local-first, which is the base they were actually cut from.
-function storedBaseRefFromMetadata(metadata: PaseoWorktreeMetadata | null): string | null {
+function storedBaseRefFromMetadata(metadata: AmbleWorktreeMetadata | null): string | null {
   return metadata?.baseRef ?? metadata?.baseRefName ?? null;
 }
 
-async function readPaseoWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
-  return storedBaseRefFromMetadata(await readPaseoWorktreeMetadata(worktreeRoot));
+async function readAmbleWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
+  return storedBaseRefFromMetadata(await readAmbleWorktreeMetadata(worktreeRoot));
 }
 
 async function getStoredBaseRefForCwd(
@@ -1526,8 +1526,8 @@ async function getStoredBaseRefForCwd(
   if (context?.facts?.isGit) {
     return context.facts.storedBaseRef;
   }
-  const ownership = await getPaseoWorktreeForCwd(cwd, { context });
-  return ownership.isPaseoOwnedWorktree ? readPaseoWorktreeBaseRef(ownership.worktreeRoot) : null;
+  const ownership = await getAmbleWorktreeForCwd(cwd, { context });
+  return ownership.isPaseoOwnedWorktree ? readAmbleWorktreeBaseRef(ownership.worktreeRoot) : null;
 }
 
 export async function setCheckoutBaseBranch(input: {
@@ -1536,12 +1536,12 @@ export async function setCheckoutBaseBranch(input: {
   context?: CheckoutContext;
 }): Promise<string> {
   await requireGitRepo(input.cwd);
-  const ownership = await getPaseoWorktreeForCwd(input.cwd, { context: input.context });
+  const ownership = await getAmbleWorktreeForCwd(input.cwd, { context: input.context });
   if (!ownership.isPaseoOwnedWorktree) throw new Error("Workspace is not an Amble worktree");
   const candidate = await resolveBaseRefInput(input.cwd, input.baseRef);
   const worktreeRoot = await getWorktreeRoot(input.cwd);
   if (!worktreeRoot) throw new NotGitRepoError(input.cwd);
-  await setPaseoWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
+  await setAmbleWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
   return candidate;
 }
 
@@ -2402,7 +2402,7 @@ interface CheckoutInspectionContext {
   remoteUrl: string | null;
   absoluteGitDir: string | null;
   gitCommonDir: string | null;
-  paseoWorktree: PaseoWorktreeForCwd;
+  paseoWorktree: AmbleWorktreeForCwd;
   topology?: ValidatedGitDirs;
   configSnapshot?: GitConfigSnapshot | null;
 }
@@ -2460,7 +2460,7 @@ async function inspectCheckoutContext(
   const [currentBranch, resolvedConfigSnapshot, paseoWorktree] = await Promise.all([
     readBranchFromValidatedTopology(cwd, topology, context),
     loadInspectionConfigSnapshot({ cwd, topology, runGit, context }),
-    getPaseoWorktreeForCwd(cwd, {
+    getAmbleWorktreeForCwd(cwd, {
       context,
       knownWorktreeRoot: topology.worktreeRoot,
       knownGitCommonDir: topology.commonDir,
@@ -2641,7 +2641,7 @@ async function resolvePullRequestLookupTargetFromPushConfig(
 async function resolveFactsPullRequestLookupTarget(input: {
   cwd: string;
   inspected: CheckoutInspectionContext;
-  metadata: PaseoWorktreeMetadata | null;
+  metadata: AmbleWorktreeMetadata | null;
   branchRemoteName: string | null;
   branchMergeRef: string | null;
   branchRemoteUrl: string | null;
@@ -2650,7 +2650,7 @@ async function resolveFactsPullRequestLookupTarget(input: {
 }): Promise<PullRequestStatusLookupTarget | null> {
   const { cwd, inspected, metadata, context } = input;
   const hint = inspected.currentBranch
-    ? getPaseoWorktreeChangeRequestHintForBranch(metadata, inspected.currentBranch)
+    ? getAmbleWorktreeChangeRequestHintForBranch(metadata, inspected.currentBranch)
     : null;
 
   let target = buildInitialPullRequestLookupTarget({
@@ -2868,7 +2868,7 @@ async function collectCheckoutSnapshotFacts(
         : readGitConfigSnapshot(cwd, runGit, context.logger),
       includeWorktreeStatus ? readGitStatusPorcelainV2(cwd, runGit, context.logger) : null,
       !includeWorktreeStatus ? readHeadStateWithoutStatus(cwd, runGit, topology, context) : null,
-      getPaseoWorktreeForCwd(cwd, {
+      getAmbleWorktreeForCwd(cwd, {
         context,
         knownWorktreeRoot: topology.worktreeRoot,
         knownGitCommonDir: topology.commonDir,
@@ -2901,10 +2901,10 @@ async function collectCheckoutSnapshotFacts(
     ? configSnapshot.get("remote.origin.url")
     : await getOriginRemoteUrl(cwd, configContext);
 
-  const paseoWorktreeMetadata = paseoWorktree.isPaseoOwnedWorktree
-    ? await readPaseoWorktreeMetadata(paseoWorktree.worktreeRoot)
+  const ambleWorktreeMetadata = paseoWorktree.isPaseoOwnedWorktree
+    ? await readAmbleWorktreeMetadata(paseoWorktree.worktreeRoot)
     : null;
-  const storedBaseRef = storedBaseRefFromMetadata(paseoWorktreeMetadata);
+  const storedBaseRef = storedBaseRefFromMetadata(ambleWorktreeMetadata);
 
   const checkoutRefs = await readCheckoutRefs({
     cwd,
@@ -2970,7 +2970,7 @@ async function collectCheckoutSnapshotFacts(
   let pullRequestLookupTarget = await resolveFactsPullRequestLookupTarget({
     cwd,
     inspected,
-    metadata: paseoWorktreeMetadata,
+    metadata: ambleWorktreeMetadata,
     branchRemoteName,
     branchMergeRef,
     branchRemoteUrl,
@@ -3223,7 +3223,7 @@ export async function getCheckoutIdentity(
   // `getCheckoutStatus` reports a worktree as Paseo-owned only when it also resolves a base.
   let hasResolvedBase = false;
   if (paseoWorktree.isPaseoOwnedWorktree) {
-    const storedBaseRef = storedBaseRefFromMetadata(await readPaseoWorktreeMetadata(worktreeRoot));
+    const storedBaseRef = storedBaseRefFromMetadata(await readAmbleWorktreeMetadata(worktreeRoot));
     if (storedBaseRef !== null) {
       hasResolvedBase = true;
     } else {
@@ -5408,7 +5408,7 @@ interface ResolvePushTargetInput {
   cwd: string;
   storedBranchName: string;
   // Known by the caller. Looked up when absent.
-  paseoWorktree?: PaseoWorktreeForCwd;
+  paseoWorktree?: AmbleWorktreeForCwd;
   context?: CheckoutContext;
 }
 
@@ -5439,7 +5439,7 @@ async function resolvePushWithoutOrigin(
   input: ResolvePushTargetInput,
 ): Promise<PushTarget | PushRefusal> {
   const { cwd, storedBranchName, context } = input;
-  const paseoWorktree = input.paseoWorktree ?? (await getPaseoWorktreeForCwd(cwd, { context }));
+  const paseoWorktree = input.paseoWorktree ?? (await getAmbleWorktreeForCwd(cwd, { context }));
   if (paseoWorktree.isPaseoOwnedWorktree) {
     // Amble writes this configuration for a PR checkout, so its push reaches the PR's branch.
     const configured = await getCurrentBranchConfiguredPushTarget(cwd, storedBranchName, context);
@@ -5519,7 +5519,7 @@ async function resolvePublish(input: ResolvePushTargetInput): Promise<PushTarget
   if (branchRemoteName !== null && branchMergeRef !== null) {
     return publish;
   }
-  const paseoWorktree = input.paseoWorktree ?? (await getPaseoWorktreeForCwd(cwd, { context }));
+  const paseoWorktree = input.paseoWorktree ?? (await getAmbleWorktreeForCwd(cwd, { context }));
   if (paseoWorktree.isPaseoOwnedWorktree) {
     return publish;
   }

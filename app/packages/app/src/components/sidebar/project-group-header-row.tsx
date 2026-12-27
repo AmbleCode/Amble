@@ -10,7 +10,8 @@ import Pencil from "lucide-react-native/icons/pencil";
 import Ungroup from "lucide-react-native/icons/ungroup";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
-import { bySizing } from "@/components/ui/control-geometry";
+import { SIDEBAR_LEADING_GAP } from "@/components/sidebar/sidebar-metrics";
+import { densityIconBox } from "@/styles/density";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb as platformIsWeb, isNative as platformIsNative } from "@/constants/platform";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
@@ -271,13 +272,13 @@ const styles = StyleSheet.create((theme) => ({
   rowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bySizing({ touch: 14, pointer: theme.spacing[2] }),
+    gap: SIDEBAR_LEADING_GAP,
     flex: 1,
     minWidth: 0,
   },
   leadingSlot: {
-    width: theme.iconSize.md,
-    height: theme.iconSize.md,
+    width: densityIconBox("md"),
+    height: densityIconBox("md"),
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",

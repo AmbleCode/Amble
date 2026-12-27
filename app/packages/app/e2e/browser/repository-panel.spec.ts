@@ -73,7 +73,7 @@ async function openRepositoryHelp(page: Page) {
 }
 async function setAppearance(page: Page, theme: "dark" | "light") {
   await page.addInitScript((selectedTheme) => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     localStorage.setItem(
       key,
@@ -940,7 +940,7 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     );
     await setAppearance(page, "light");
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
       localStorage.setItem(key, JSON.stringify({ ...settings, uiBaseFontSize: 18 }));
     });

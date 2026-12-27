@@ -75,7 +75,11 @@ export function AgentSkillsSection({ serverId }: { serverId: string }) {
 
   if (!connected || !supported) {
     return (
-      <SettingsSection title={t("settings.host.skills.sectionTitle")} link={docsLink}>
+      <SettingsSection
+        title={t("settings.host.skills.sectionTitle")}
+        heading={false}
+        link={docsLink}
+      >
         <View style={settingsStyles.card} testID="host-agent-skills-unavailable">
           <View style={styles.emptyCard}>
             <Text style={styles.mutedText}>
@@ -90,7 +94,7 @@ export function AgentSkillsSection({ serverId }: { serverId: string }) {
   }
 
   return (
-    <SettingsSection title={t("settings.host.skills.sectionTitle")} link={docsLink}>
+    <SettingsSection title={t("settings.host.skills.sectionTitle")} heading={false} link={docsLink}>
       <SettingsCard testID="host-agent-skills-card">
         <AgentSkillsRow
           skills={skills}

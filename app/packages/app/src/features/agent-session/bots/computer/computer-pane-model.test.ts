@@ -229,3 +229,15 @@ describe("pane keys and catalogs", () => {
     }
   });
 });
+
+describe("take-over turned off on the computer", () => {
+  it("says so instead of offering Take control, and still lets a hold be handed back", () => {
+    const off = computerScreenModel(input({ result: result({}, { takeoverOff: true }) }));
+    expect(off).toMatchObject({ action: null, actionLabel: null, detail: K.detail.takeoverOff });
+    expect(botsComputerPaneResources.en.detail.takeoverOff).toBe(
+      "Take-over from other devices is turned off on this computer.",
+    );
+    const held = computerScreenModel(input({ result: holding({ takeoverOff: true }) }));
+    expect(held.action).toBe("release");
+  });
+});

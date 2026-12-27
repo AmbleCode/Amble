@@ -169,6 +169,7 @@ import {
   connectComputerUsePrompts,
   createComputerUseComposition,
   createComputerUseRoutes,
+  refuseOwnerWritesWhileAmbleControlled,
   createBotComputerAccess,
   listBotComputerChoices,
   TalkService,
@@ -463,7 +464,7 @@ import { createChangeRequestRouter } from "../services/change-request-router.js"
 import { createForgeService } from "../services/forge-registry.js";
 import { createForgeResolver } from "../services/forge-resolver.js";
 import { createGitHubService } from "../services/github-service.js";
-import { createPaseoWorktree as createRegisteredPaseoWorktree } from "./paseo-worktree-service.js";
+import { createPaseoWorktree as createRegisteredAmbleWorktree } from "./paseo-worktree-service.js";
 import { createWorkspaceProvisioningService } from "./session/workspace-provisioning/workspace-provisioning-service.js";
 import { createPaseoWorktreeWorkflow } from "./worktree-session.js";
 import { DownloadTokenStore } from "./file-download/token-store.js";
@@ -486,18 +487,18 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
+import { createAgentMcpServer, createAmbleMcpServer } from "./agent/mcp-server.js";
 import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
   loadAgentProtections,
 } from "../features/safety/agent-protections/index.js";
 import {
-  createPaseoToolCatalog,
-  createPaseoAgentToolManifest,
-  type PaseoToolHostDependencies,
+  createAmbleToolCatalog,
+  createAmbleAgentToolManifest,
+  type AmbleToolHostDependencies,
 } from "./agent/tools/paseo-tools.js";
-import type { PaseoToolRuntimeContext } from "./agent/tools/types.js";
+import type { AmbleToolRuntimeContext } from "./agent/tools/types.js";
 import {
   RemoteContextStore,
   createRemoteContextAuthority,
@@ -544,7 +545,7 @@ import {
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
 } from "./config.js";
-import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
+import { isAmbleToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
 import {
@@ -769,20 +770,20 @@ function describeMcpDebugPayload(value: unknown): Record<string, unknown> {
   };
 }
 
-export type PaseoOpenAIConfig = OpenAiSpeechProviderConfig;
-export type PaseoLocalSpeechConfig = LocalSpeechProviderConfig;
+export type AmbleOpenAIConfig = OpenAiSpeechProviderConfig;
+export type AmbleLocalSpeechConfig = LocalSpeechProviderConfig;
 
-export interface PaseoSpeechSttLanguages {
+export interface AmbleSpeechSttLanguages {
   dictation: string | undefined;
   voice: string;
 }
 
-export interface PaseoSpeechConfig {
+export interface AmbleSpeechConfig {
   providers: RequestedSpeechProviders;
   // Where local models live, whether or not a feature currently uses the local provider.
   localModelsDir: string;
-  sttLanguages?: PaseoSpeechSttLanguages;
-  local?: PaseoLocalSpeechConfig;
+  sttLanguages?: AmbleSpeechSttLanguages;
+  local?: AmbleLocalSpeechConfig;
 }
 
 export type DaemonLifecycleIntent =
@@ -873,8 +874,8 @@ export interface PaseoDaemonConfig {
   };
   appBaseUrl?: string;
   auth?: DaemonAuthConfig;
-  openai?: PaseoOpenAIConfig;
-  speech?: PaseoSpeechConfig;
+  openai?: AmbleOpenAIConfig;
+  speech?: AmbleSpeechConfig;
   voiceLlmProvider?: AgentProvider | null;
   voiceLlmProviderExplicit?: boolean;
   voiceLlmModel?: string | null;
@@ -950,7 +951,7 @@ export interface PaseoDaemon {
   getServerId(): string;
 }
 
-export interface PaseoDaemonDependencies {
+export interface AmbleDaemonDependencies {
   /**
    * Test hosts supply the per-run secret that agent MCP capabilities derive from, so a test can
    * connect to /_internal/mcp/agents as one of its agents. Production leaves it unset and gets a random one.
@@ -974,7 +975,7 @@ export interface PaseoDaemonDependencies {
   };
 }
 
-function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): BuiltinPluginLoader {
+function resolveBuiltinPluginLoader(dependencies: AmbleDaemonDependencies): BuiltinPluginLoader {
   // The seeded preview-test backend serves a bounded sample session, so it loads no
   // bundled plugins (their RPCs and providers are outside that session).
   if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
@@ -983,9 +984,13 @@ function resolveBuiltinPluginLoader(dependencies: PaseoDaemonDependencies): Buil
   return dependencies.builtinPlugins ?? new BuiltinPluginLoader();
 }
 
-function resolveBundledAddonLoader(dependencies: PaseoDaemonDependencies): BundledAddonLoader {
+function resolveBundledAddonLoader(dependencies: AmbleDaemonDependencies): BundledAddonLoader {
   // Same sample-session rule as the built-in plugins: the preview-test backend lists none.
-  if (readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE")) {
+  // `PASEO_BUNDLED_ADDONS=0` is the same opt-out for daemons that tests start as processes.
+  if (
+    readAmbleEnv(process.env, "PREVIEW_TEST_BRIDGE_SECRET_FILE") ||
+    process.env.PASEO_BUNDLED_ADDONS === "0"
+  ) {
     return new BundledAddonLoader("");
   }
   return dependencies.bundledAddons ?? new BundledAddonLoader();
@@ -1121,7 +1126,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
 export async function createPaseoDaemon(
   config: PaseoDaemonConfig,
   rootLogger: Logger,
-  dependencies: PaseoDaemonDependencies = {},
+  dependencies: AmbleDaemonDependencies = {},
 ): Promise<PaseoDaemon> {
   applyWindowsNoDefaultCurrentDirectoryInExePath(process.env);
   const logger = rootLogger.child({ module: "bootstrap" });
@@ -1170,7 +1175,7 @@ export async function createPaseoDaemon(
     const quarantined = opened.quarantined;
     timeline = createStoredAgentTimeline(database);
     const agentMessageQueueStore = createSqliteAgentMessageQueueStore(database);
-    return await assemblePaseoDaemon({
+    return await assembleAmbleDaemon({
       config,
       logger,
       dependencies,
@@ -1207,10 +1212,10 @@ export async function createPaseoDaemon(
 }
 
 /** What `createPaseoDaemon` opens before assembling the daemon around it. */
-interface PaseoDaemonAssembly {
+interface AmbleDaemonAssembly {
   config: PaseoDaemonConfig;
   logger: Logger;
-  dependencies: PaseoDaemonDependencies;
+  dependencies: AmbleDaemonDependencies;
   hostMachineKindReady: Promise<HostMachineKind | null>;
   database: DaemonDatabase;
   timeline: AgentTimeline;
@@ -1251,7 +1256,146 @@ async function startOwnerIpcListener(input: {
   return ownerListener;
 }
 
-async function assemblePaseoDaemon({
+function resolveBootstrapRuntimeSettings(config: PaseoDaemonConfig) {
+  return {
+    daemonVersion: config.daemonVersion ?? resolveDaemonVersion(import.meta.url),
+    foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
+    relayEnabledMutable: config.relayEnabledMutable ?? true,
+    pluginRegistryUrl: config.pluginRegistryUrl?.trim() || AMBLE_PLUGINS_REGISTRY_URL,
+    downloadTokenTtlMs: config.downloadTokenTtlMs ?? 60000,
+    hostnames: config.hostnames ?? config.allowedHosts,
+    appBaseUrl: config.appBaseUrl ?? "https://app.amblecode.com",
+    mcpEnabled: config.mcpEnabled ?? true,
+  };
+}
+
+function createBootstrapPublicLinks(
+  config: PaseoDaemonConfig,
+  listenTarget: ListenTarget,
+  logger: Logger,
+) {
+  const serviceProxyPublicBaseUrl = config.serviceProxy?.publicBaseUrl
+    ? config.serviceProxy.publicBaseUrl
+    : null;
+  // ADR-0033: the host-owned grant file is the only thing that can make a public alias reachable.
+  // No grant means every public request is denied before it reaches a service.
+  const publicLinks = new PublicLinkStore(config.paseoHome, serviceProxyPublicBaseUrl, {
+    recoverCorrupt: true,
+  });
+  if (publicLinks.recoveredCorrupt)
+    logger.warn(
+      { code: "PUBLIC_LINK_STORE_RECOVERED" },
+      "The public-link grant file was unreadable; it was kept aside and public links start disabled",
+    );
+  const daemonListenerIsLoopback =
+    listenTarget.type !== "tcp" || isLoopbackListenHost(listenTarget.host);
+  // Public links are mounted only when the supported public topology is present: a dedicated
+  // service-only listener, and a daemon listener that is either loopback-only or password-gated.
+  // The daemon listener itself keeps serving local previews; the public listener is the one that
+  // grant-gates or denies local aliases (see startStandalone).
+  const publicLinksEnabled =
+    Boolean(serviceProxyPublicBaseUrl) &&
+    Boolean(config.serviceProxy?.standaloneListen) &&
+    (daemonListenerIsLoopback || Boolean(config.auth?.password));
+  const publicLinksDisabledReason =
+    serviceProxyPublicBaseUrl && !publicLinksEnabled
+      ? !config.serviceProxy?.standaloneListen
+        ? "service_proxy_listener_required"
+        : "daemon_password_required"
+      : null;
+  if (publicLinksDisabledReason)
+    logger.warn(
+      { code: "PUBLIC_LINK_NOT_MOUNTED", reason: publicLinksDisabledReason },
+      "Public service links are not mounted: configure the dedicated serviceProxy.listen listener and keep the daemon listener loopback-only or password-gated",
+    );
+  const serviceProxy = createServiceProxySubsystem({
+    logger,
+    publicBaseUrl: serviceProxyPublicBaseUrl,
+    publicLinks: publicLinksEnabled ? publicLinks : undefined,
+    trustProxy: resolveExpressTrustProxySetting(config),
+  });
+  return {
+    serviceProxyPublicBaseUrl,
+    publicLinks,
+    publicLinksEnabled,
+    publicLinksDisabledReason,
+    serviceProxy,
+  };
+}
+
+function createBootstrapPasswordStore(
+  config: PaseoDaemonConfig,
+  daemonConfigStore: DaemonConfigStore,
+) {
+  return (
+    config.auth?.passwordStore ??
+    new DaemonPasswordStore({
+      initialHash: config.auth?.password,
+      managedByEnv: config.auth?.managedByEnv === true,
+      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
+    })
+  );
+}
+
+function createBootstrapAccountAccessStore(paseoHome: string, serverId: string, logger: Logger) {
+  let accountAccessStore: AccountAccessStore | null = null;
+  try {
+    accountAccessStore = new AccountAccessStore(paseoHome, serverId);
+  } catch {
+    logger.warn({ code: "ACCOUNT_ACCESS_SETUP_REQUIRED" }, "Account host binding is unavailable");
+  }
+  return accountAccessStore;
+}
+
+function createBootstrapAccountVerifiers(config: PaseoDaemonConfig, logger: Logger) {
+  let verifyAccountHostProof: ReturnType<typeof createAccountHostProofVerifier> | null = null;
+  let verifyAccountSession: ReturnType<typeof createAccountSessionVerifier> | null = null;
+  try {
+    if (config.accountAccess) {
+      verifyAccountHostProof = createAccountHostProofVerifier(config.accountAccess);
+      verifyAccountSession = createAccountSessionVerifier(config.accountAccess);
+    }
+  } catch {
+    logger.warn({ code: "ACCOUNT_ACCESS_SETUP_REQUIRED" }, "Account host binding is unavailable");
+  }
+  return { verifyAccountHostProof, verifyAccountSession };
+}
+
+function createBootstrapTeamVerification(
+  config: PaseoDaemonConfig,
+  verifyAccountSession: ReturnType<typeof createAccountSessionVerifier> | null,
+) {
+  return {
+    // The configuration was already validated where account verifiers were made.
+    verify:
+      config.accountAccess && verifyAccountSession
+        ? createTeamProofVerifier(config.accountAccess)
+        : null,
+    enabled: config.accountAccess
+      ? createTeamSwitch(config.accountAccess)
+      : () => Promise.resolve(false),
+  };
+}
+
+function resolveBootstrapRelaySettings(config: PaseoDaemonConfig) {
+  const relayEnabled = config.relayEnabled ?? true;
+  const relayEndpoint = config.relayEndpoint ?? "relay.amblecode.com:443";
+  const relayPublicEndpoint = config.relayPublicEndpoint ?? relayEndpoint;
+  const relayUseTls = config.relayUseTls ?? relayEndpoint === "relay.amblecode.com:443";
+  const relayPublicUseTls = config.relayPublicUseTls ?? relayUseTls;
+  return { relayEnabled, relayEndpoint, relayPublicEndpoint, relayUseTls, relayPublicUseTls };
+}
+
+async function prepareBootstrapCloud(config: PaseoDaemonConfig, logger: Logger) {
+  // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.
+  const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.paseoHome);
+  const cloudAdmission = cloudRuntimeConfig ? new CloudRuntimeAdmission() : undefined;
+  // Before any agent or terminal starts, so they inherit git's proxy configuration (no token on disk).
+  if (cloudRuntimeConfig) await startCloudGitProxy({ config: cloudRuntimeConfig, logger });
+  return { cloudRuntimeConfig, cloudAdmission };
+}
+
+async function assembleAmbleDaemon({
   config,
   logger,
   dependencies,
@@ -1262,10 +1406,11 @@ async function assemblePaseoDaemon({
   startupCleanups,
   recoveredDatabase,
   releaseProcessLauncher,
-}: PaseoDaemonAssembly): Promise<PaseoDaemon> {
+}: AmbleDaemonAssembly): Promise<PaseoDaemon> {
+  const runtimeSettings = resolveBootstrapRuntimeSettings(config);
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
-  const daemonVersion = config.daemonVersion ?? resolveDaemonVersion(import.meta.url);
+  const daemonVersion = runtimeSettings.daemonVersion;
   const initialMutableConfig = createInitialMutableDaemonConfig(config);
   // Read before any agent tool can ask, so a saved choice applies from the first call.
   await loadAgentProtections(config.paseoHome);
@@ -1301,7 +1446,7 @@ async function assemblePaseoDaemon({
   const speechService = dependencies.speechService ?? createManagedSpeechService();
   logger.info({ elapsed: elapsed() }, "Speech service created");
   const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
-    relayEnabledMutable: config.relayEnabledMutable ?? true,
+    relayEnabledMutable: runtimeSettings.relayEnabledMutable,
     startupPersisted: config.configReload?.startupPersisted,
     speech: createSpeechSettingsOwner({
       paseoHome: config.paseoHome,
@@ -1401,7 +1546,7 @@ async function assemblePaseoDaemon({
   });
   let stopTrustedPluginUpdates: () => void = () => {};
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
-    foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
+    foundationVersion: runtimeSettings.foundationVersion,
     tunnelManager,
     usageResets: createHostProviderUsageResets({
       logger,
@@ -1419,7 +1564,7 @@ async function assemblePaseoDaemon({
     usageNow: dependencies.usageSourcesNow,
     managedSources: new ManagedPluginSources(config.paseoHome, {
       registries: config.pluginRegistries,
-      defaultUrl: config.pluginRegistryUrl?.trim() || AMBLE_PLUGINS_REGISTRY_URL,
+      defaultUrl: runtimeSettings.pluginRegistryUrl,
     }),
     builtinPlugins: resolveBuiltinPluginLoader(dependencies),
     bundledAddons: resolveBundledAddonLoader(dependencies),
@@ -1443,11 +1588,7 @@ async function assemblePaseoDaemon({
   });
 
   const serverId = getOrCreateServerId(config.paseoHome, { logger });
-  // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.
-  const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.paseoHome);
-  const cloudAdmission = cloudRuntimeConfig ? new CloudRuntimeAdmission() : undefined;
-  // Before any agent or terminal starts, so they inherit git's proxy configuration (no token on disk).
-  if (cloudRuntimeConfig) await startCloudGitProxy({ config: cloudRuntimeConfig, logger });
+  const { cloudRuntimeConfig, cloudAdmission } = await prepareBootstrapCloud(config, logger);
   let cloudRuntime: CloudRuntimeAssembly | null = null;
   let releaseCloudTerminalGuard: () => void = () => {};
   const assertCloudNewWork = () => {
@@ -1509,7 +1650,7 @@ async function assemblePaseoDaemon({
   });
   const computerUseTalk = new TalkService({ service: computerUse });
 
-  const downloadTokenTtlMs = config.downloadTokenTtlMs ?? 60000;
+  const downloadTokenTtlMs = runtimeSettings.downloadTokenTtlMs;
 
   const downloadTokenStore = new DownloadTokenStore({
     ttlMs: downloadTokenTtlMs,
@@ -1557,46 +1698,13 @@ async function assemblePaseoDaemon({
     fileObserver: workspaceFileObserver,
     logger: logger.child({ module: "project-config" }),
   });
-  const serviceProxyPublicBaseUrl = config.serviceProxy?.publicBaseUrl
-    ? config.serviceProxy.publicBaseUrl
-    : null;
-  // ADR-0033: the host-owned grant file is the only thing that can make a public alias reachable.
-  // No grant means every public request is denied before it reaches a service.
-  const publicLinks = new PublicLinkStore(config.paseoHome, serviceProxyPublicBaseUrl, {
-    recoverCorrupt: true,
-  });
-  if (publicLinks.recoveredCorrupt)
-    logger.warn(
-      { code: "PUBLIC_LINK_STORE_RECOVERED" },
-      "The public-link grant file was unreadable; it was kept aside and public links start disabled",
-    );
-  const daemonListenerIsLoopback =
-    listenTarget.type !== "tcp" || isLoopbackListenHost(listenTarget.host);
-  // Public links are mounted only when the supported public topology is present: a dedicated
-  // service-only listener, and a daemon listener that is either loopback-only or password-gated.
-  // The daemon listener itself keeps serving local previews; the public listener is the one that
-  // grant-gates or denies local aliases (see startStandalone).
-  const publicLinksEnabled =
-    Boolean(serviceProxyPublicBaseUrl) &&
-    Boolean(config.serviceProxy?.standaloneListen) &&
-    (daemonListenerIsLoopback || Boolean(config.auth?.password));
-  const publicLinksDisabledReason =
-    serviceProxyPublicBaseUrl && !publicLinksEnabled
-      ? !config.serviceProxy?.standaloneListen
-        ? "service_proxy_listener_required"
-        : "daemon_password_required"
-      : null;
-  if (publicLinksDisabledReason)
-    logger.warn(
-      { code: "PUBLIC_LINK_NOT_MOUNTED", reason: publicLinksDisabledReason },
-      "Public service links are not mounted: configure the dedicated serviceProxy.listen listener and keep the daemon listener loopback-only or password-gated",
-    );
-  const serviceProxy = createServiceProxySubsystem({
-    logger,
-    publicBaseUrl: serviceProxyPublicBaseUrl,
-    publicLinks: publicLinksEnabled ? publicLinks : undefined,
-    trustProxy: resolveExpressTrustProxySetting(config),
-  });
+  const {
+    serviceProxyPublicBaseUrl,
+    publicLinks,
+    publicLinksEnabled,
+    publicLinksDisabledReason,
+    serviceProxy,
+  } = createBootstrapPublicLinks(config, listenTarget, logger);
   const scriptRuntimeStore = new WorkspaceScriptRuntimeStore({
     serviceHints: new WorkspaceServiceHintStore(
       path.join(config.paseoHome, "workspace-service-hints.json"),
@@ -1604,8 +1712,8 @@ async function assemblePaseoDaemon({
   });
   const workspaceSetupRuntime = new WorkspaceSetupRuntime();
   const workspaceArchiveOperations = new WorkspaceArchiveOperations();
-  let configuredHostnames = config.hostnames ?? config.allowedHosts;
-  let appBaseUrl = config.appBaseUrl ?? "https://app.amblecode.com";
+  let configuredHostnames = runtimeSettings.hostnames;
+  let appBaseUrl = runtimeSettings.appBaseUrl;
   daemonConfigStore.onFieldChange("hostnames", (value) => {
     configuredHostnames = value as HostnamesConfig | undefined;
   });
@@ -1756,12 +1864,7 @@ async function assemblePaseoDaemon({
     { serverId, daemonPublicKeyB64: daemonKeyPair.publicKeyB64 },
     verifyPinnedReviewerPolicy,
   );
-  let accountAccessStore: AccountAccessStore | null = null;
-  try {
-    accountAccessStore = new AccountAccessStore(config.paseoHome, serverId);
-  } catch {
-    logger.warn({ code: "ACCOUNT_ACCESS_SETUP_REQUIRED" }, "Account host binding is unavailable");
-  }
+  const accountAccessStore = createBootstrapAccountAccessStore(config.paseoHome, serverId, logger);
   const accountOwnerChange: { current?: (accountId: string | null) => void } = {};
   // `ownerChange` fires only on a verified bind or explicit sign-out, never at startup or lease
   // expiry, so background cloud sync can tell "no proof yet" from "signed out".
@@ -1769,16 +1872,10 @@ async function assemblePaseoDaemon({
     known: false,
     accountId: null,
   };
-  let verifyAccountHostProof: ReturnType<typeof createAccountHostProofVerifier> | null = null;
-  let verifyAccountSession: ReturnType<typeof createAccountSessionVerifier> | null = null;
-  try {
-    if (config.accountAccess) {
-      verifyAccountHostProof = createAccountHostProofVerifier(config.accountAccess);
-      verifyAccountSession = createAccountSessionVerifier(config.accountAccess);
-    }
-  } catch {
-    logger.warn({ code: "ACCOUNT_ACCESS_SETUP_REQUIRED" }, "Account host binding is unavailable");
-  }
+  const { verifyAccountHostProof, verifyAccountSession } = createBootstrapAccountVerifiers(
+    config,
+    logger,
+  );
   const accountHostBinding = createAccountHostBinding({
     hostId: serverId,
     daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
@@ -1961,13 +2058,7 @@ async function assemblePaseoDaemon({
   // Amble's owner routes are served by Amble's desktop pipe. The owner IPC listener gets them
   // only when it is the daemon's one listener.
   let ownerIpcServesOwnerRoutes = false;
-  const passwordStore =
-    config.auth?.passwordStore ??
-    new DaemonPasswordStore({
-      initialHash: config.auth?.password,
-      managedByEnv: config.auth?.managedByEnv === true,
-      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-    });
+  const passwordStore = createBootstrapPasswordStore(config, daemonConfigStore);
   daemonConfigStore.attachPasswordOwner(passwordStore);
   const daemonAuth: DaemonAuthConfig = {
     getPasswordHash: () => passwordStore.getPasswordHash(),
@@ -2092,6 +2183,11 @@ async function assemblePaseoDaemon({
       saveDesktopEnabled: (enabled) => daemonConfigStore.saveLockedDesktop(enabled),
       onChanged: () => wholeDesktop?.reconcileNativeAccess(),
     }),
+  );
+  // Before the other local-owner routes: an agent driving Amble may not click its way into them.
+  app.use(
+    ["/api/web-access", "/api/browser-access", "/api/browser-press-guard", "/api/remote-access"],
+    refuseOwnerWritesWhileAmbleControlled(computerUse),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
@@ -2882,7 +2978,7 @@ async function assemblePaseoDaemon({
     createWorkspaceArchive: createDaemonWorkspaceArchive,
   });
 
-  const createPaseoWorktreeForTools = async (
+  const createAmbleWorktreeForTools = async (
     input: Parameters<typeof createPaseoWorktreeWorkflow>[1],
   ) => {
     return createPaseoWorktreeWorkflow(
@@ -2891,7 +2987,7 @@ async function assemblePaseoDaemon({
         paseoHome: config.paseoHome,
         worktreesRoot: config.worktreesRoot,
         createPaseoWorktree: async (workflowInput) => {
-          return createRegisteredPaseoWorktree(workflowInput, {
+          return createRegisteredAmbleWorktree(workflowInput, {
             lifecycle: pluginRuntime,
             worktreeManagers: pluginRuntime,
             github,
@@ -2938,7 +3034,7 @@ async function assemblePaseoDaemon({
     worktreesRoot: config.worktreesRoot,
     terminalManager,
     providerSnapshotManager,
-    createPaseoWorktree: createPaseoWorktreeForTools,
+    createPaseoWorktree: createAmbleWorktreeForTools,
     ensureWorkspaceForCreate: ensureWorkspaceForCreateAndBroadcastExternal,
   };
   const createAgent = (input: Parameters<typeof createAgentCommand>[1]) =>
@@ -2963,7 +3059,7 @@ async function assemblePaseoDaemon({
     worktreesRoot: config.worktreesRoot,
     agentManager,
     workspaceArchive: createDaemonWorkspaceArchive(),
-    createPaseoWorktreeWorkflow: createPaseoWorktreeForTools,
+    createPaseoWorktreeWorkflow: createAmbleWorktreeForTools,
     archiveAgentForClose: (agentId) =>
       archiveAgentCommand({ agentManager, agentStorage, logger }, agentId),
     emit: emitExternalSessionMessage,
@@ -3038,11 +3134,11 @@ async function assemblePaseoDaemon({
     await emitWorkspaceUpdatesExternal([workspace.workspaceId]);
     return workspace;
   };
-  const createSchedulePaseoWorktreeExternal = async (input: {
+  const createScheduleAmbleWorktreeExternal = async (input: {
     cwd: string;
     firstAgentContext: FirstAgentContext;
   }) => {
-    const result = await createPaseoWorktreeForTools({
+    const result = await createAmbleWorktreeForTools({
       cwd: input.cwd,
       firstAgentContext: input.firstAgentContext,
       // A schedule/automation run created this worktree, not a person.
@@ -3097,7 +3193,7 @@ async function assemblePaseoDaemon({
     agentStorage,
     createAgent,
     createDirectoryWorkspace: createScheduleLocalWorkspaceExternal,
-    createPaseoWorktreeWorkspace: createSchedulePaseoWorktreeExternal,
+    createPaseoWorktreeWorkspace: createScheduleAmbleWorktreeExternal,
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     recordRunReceipt: createHostScheduleReceiptWriter({
@@ -3457,14 +3553,7 @@ async function assemblePaseoDaemon({
     pairings,
     hostId: serverId,
     daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
-    // The configuration was already validated where account verifiers were made.
-    verify:
-      config.accountAccess && verifyAccountSession
-        ? createTeamProofVerifier(config.accountAccess)
-        : null,
-    enabled: config.accountAccess
-      ? createTeamSwitch(config.accountAccess)
-      : () => Promise.resolve(false),
+    ...createBootstrapTeamVerification(config, verifyAccountSession),
     ports: {
       chats: () => agentStorage.listActive(),
       workspaceProject: async (workspaceId) => {
@@ -4433,6 +4522,8 @@ async function assemblePaseoDaemon({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
     controlEnabled: () => daemonConfigStore.getAgentDesktopControl(),
+    inputBlocked: () => computerUse.hasPendingApproval(),
+    noteInput: () => computerUse.noteDesktopInput(),
     logger,
   });
   const syncStreamGrants = () => {
@@ -4494,8 +4585,8 @@ async function assemblePaseoDaemon({
   const connectedBuild = previewComposition.connectedBuild;
   remoteOwner.setPreviewManagement(previewComposition.previewManagement);
   const createAgentToolHostDependencies = (
-    runtime: PaseoToolRuntimeContext,
-  ): PaseoToolHostDependencies => ({
+    runtime: AmbleToolRuntimeContext,
+  ): AmbleToolHostDependencies => ({
     routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
     hostMemory,
@@ -4774,9 +4865,9 @@ async function assemblePaseoDaemon({
     logger,
   });
   // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
-  const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
+  const createAgentToolCatalog = (runtime: AmbleToolRuntimeContext) =>
     hideDisabledMemoryTools(
-      createPaseoToolCatalog(createAgentToolHostDependencies(runtime)),
+      createAmbleToolCatalog(createAgentToolHostDependencies(runtime)),
       (id) => agentManager.memoryForAgent(id),
       runtime.callerAgentId,
     );
@@ -4793,8 +4884,8 @@ async function assemblePaseoDaemon({
         : null,
     tunnels: tunnelManager,
     createMcpServer: async (permissions) =>
-      createPaseoMcpServer(
-        await createPaseoToolCatalog({
+      createAmbleMcpServer(
+        await createAmbleToolCatalog({
           ...createAgentToolHostDependencies({}),
           toolsConfig: undefined,
           allowedPermissions: new Set(permissions),
@@ -4808,10 +4899,10 @@ async function assemblePaseoDaemon({
     logger: logger.child({ module: "mcp-server" }),
   });
   mcpServerRoutes = mcpServer.routes;
-  let mcpEnabled = config.mcpEnabled ?? true;
+  let mcpEnabled = runtimeSettings.mcpEnabled;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
     agentProviderRuntime.setPaseoToolCatalogFactory(
-      enabled ? () => createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
+      enabled ? () => createAmbleAgentToolManifest(createAgentToolHostDependencies({})) : null,
     );
   };
   agentManager.setPaseoToolCatalogFactory(createAgentToolCatalog);
@@ -4945,9 +5036,9 @@ async function assemblePaseoDaemon({
           return;
         }
         const policy = callerAgentId ? agentManager.getPaseoToolPolicy(callerAgentId) : undefined;
-        const generalPaseoToolsEnabled =
-          mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
-        const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
+        const generalAmbleToolsEnabled =
+          mcpEnabled && agentManager.isPaseoToolsEnabled() && isAmbleToolPolicyEnabled(policy);
+        const voiceOnly = voiceActive && !generalAmbleToolsEnabled;
         // Authentication already required the owner pipe or a credential for an unscoped URL.
         const owner =
           !boundAgentId &&
@@ -5098,6 +5189,88 @@ async function assemblePaseoDaemon({
       }),
   });
 
+  function logListening(boundTarget: ListenTarget) {
+    if (boundTarget.type === "tcp") {
+      logger.info(
+        {
+          host: boundTarget.host,
+          port: boundTarget.port,
+          authRequired: !!passwordStore.getPasswordHash(),
+          elapsed: elapsed(),
+        },
+        `Server listening on http://${boundTarget.host}:${boundTarget.port}`,
+      );
+    } else {
+      logger.info(
+        {
+          path: boundTarget.path,
+          authRequired: !!passwordStore.getPasswordHash(),
+          elapsed: elapsed(),
+        },
+        `Server listening on ${boundTarget.path}`,
+      );
+    }
+    if (passwordStore.getPasswordHash()) {
+      logger.info("Daemon password authentication enabled");
+    }
+  }
+
+  async function initializeAgentEndpoint(boundTarget: ListenTarget) {
+    if (!loopbackAgentEndpoint) {
+      throw new Error("Loopback agent endpoint was not initialized");
+    }
+    const startedAgentEndpoint = await loopbackAgentEndpoint.start(boundTarget);
+    if (startedAgentEndpoint.dedicated) {
+      logger.info(
+        {
+          host: startedAgentEndpoint.target.host,
+          port: startedAgentEndpoint.target.port,
+          elapsed: elapsed(),
+        },
+        `Internal loopback agent endpoint listening on http://${startedAgentEndpoint.target.host}:${startedAgentEndpoint.target.port}`,
+      );
+    }
+    // Socket and pipe daemons inject their local channel instead of a TCP URL.
+    const mcpBaseUrl = boundTarget.type === "tcp" ? loopbackAgentEndpoint.getMcpBaseUrl() : null;
+    agentManager.setMcpBaseUrl(
+      !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl,
+    );
+    const mcpSocketPath = boundTarget.type === "tcp" ? null : boundTarget.path;
+    agentManager.setMcpSocketPath(
+      mcpEnabled && config.mcpInjectIntoAgents !== false ? mcpSocketPath : null,
+    );
+    const syncAgentToolsState = () => {
+      const currentTools = getCurrentToolsConfig();
+      const inject = mcpEnabled && currentTools.enabled;
+      agentManager.setPaseoToolsEnabled(inject);
+      setAgentProviderToolsEnabled(inject);
+      agentManager.setMcpBaseUrl(inject ? mcpBaseUrl : null);
+      agentManager.setMcpSocketPath(inject ? mcpSocketPath : null);
+    };
+    syncAgentToolsState();
+    daemonConfigStore.onFieldChange("mcp.servers", () => {
+      void applyHostMcpServers();
+    });
+    daemonConfigStore.onFieldChange("mcp.enabled", (value) => {
+      mcpEnabled = value !== false;
+      syncAgentToolsState();
+    });
+    daemonConfigStore.onFieldChange("tools", () => {
+      syncAgentToolsState();
+    });
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep older config watchers in sync.
+    daemonConfigStore.onFieldChange("mcp.injectIntoAgents", () => {
+      syncAgentToolsState();
+    });
+    daemonConfigStore.onFieldChange("browserTools.enabled", () => {
+      syncAgentToolsState();
+    });
+    daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
+      agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");
+    });
+    return mcpBaseUrl;
+  }
+
   const start = async () => {
     let mainStarted = false;
     try {
@@ -5160,87 +5333,15 @@ async function assemblePaseoDaemon({
           mainStarted = true;
           const logAndResolve = async () => {
             boundListenTarget = resolveBoundListenTarget(listenTarget, httpServer);
-            if (!loopbackAgentEndpoint) {
-              throw new Error("Loopback agent endpoint was not initialized");
-            }
-            const startedAgentEndpoint = await loopbackAgentEndpoint.start(boundListenTarget);
-            if (startedAgentEndpoint.dedicated) {
-              logger.info(
-                {
-                  host: startedAgentEndpoint.target.host,
-                  port: startedAgentEndpoint.target.port,
-                  elapsed: elapsed(),
-                },
-                `Internal loopback agent endpoint listening on http://${startedAgentEndpoint.target.host}:${startedAgentEndpoint.target.port}`,
-              );
-            }
-            // Socket and pipe daemons inject their local channel instead of a TCP URL.
-            const mcpBaseUrl =
-              boundListenTarget.type === "tcp" ? loopbackAgentEndpoint.getMcpBaseUrl() : null;
-            agentManager.setMcpBaseUrl(
-              !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl,
-            );
-            const mcpSocketPath = boundListenTarget.type === "tcp" ? null : boundListenTarget.path;
-            agentManager.setMcpSocketPath(
-              mcpEnabled && config.mcpInjectIntoAgents !== false ? mcpSocketPath : null,
-            );
-            const syncAgentToolsState = () => {
-              const currentTools = getCurrentToolsConfig();
-              const inject = mcpEnabled && currentTools.enabled;
-              agentManager.setPaseoToolsEnabled(inject);
-              setAgentProviderToolsEnabled(inject);
-              agentManager.setMcpBaseUrl(inject ? mcpBaseUrl : null);
-              agentManager.setMcpSocketPath(inject ? mcpSocketPath : null);
-            };
-            syncAgentToolsState();
-            daemonConfigStore.onFieldChange("mcp.servers", () => {
-              void applyHostMcpServers();
-            });
-            daemonConfigStore.onFieldChange("mcp.enabled", (value) => {
-              mcpEnabled = value !== false;
-              syncAgentToolsState();
-            });
-            daemonConfigStore.onFieldChange("tools", () => {
-              syncAgentToolsState();
-            });
-            // COMPAT(legacyToolsConfig): added in v0.18.2, keep older config watchers in sync.
-            daemonConfigStore.onFieldChange("mcp.injectIntoAgents", () => {
-              syncAgentToolsState();
-            });
-            daemonConfigStore.onFieldChange("browserTools.enabled", () => {
-              syncAgentToolsState();
-            });
-            daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
-              agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");
-            });
-            const relayEnabled = config.relayEnabled ?? true;
-            const relayEndpoint = config.relayEndpoint ?? "relay.amblecode.com:443";
-            const relayPublicEndpoint = config.relayPublicEndpoint ?? relayEndpoint;
-            const relayUseTls = config.relayUseTls ?? relayEndpoint === "relay.amblecode.com:443";
-            const relayPublicUseTls = config.relayPublicUseTls ?? relayUseTls;
-            if (boundListenTarget.type === "tcp") {
-              logger.info(
-                {
-                  host: boundListenTarget.host,
-                  port: boundListenTarget.port,
-                  authRequired: !!passwordStore.getPasswordHash(),
-                  elapsed: elapsed(),
-                },
-                `Server listening on http://${boundListenTarget.host}:${boundListenTarget.port}`,
-              );
-            } else {
-              logger.info(
-                {
-                  path: boundListenTarget.path,
-                  authRequired: !!passwordStore.getPasswordHash(),
-                  elapsed: elapsed(),
-                },
-                `Server listening on ${boundListenTarget.path}`,
-              );
-            }
-            if (passwordStore.getPasswordHash()) {
-              logger.info("Daemon password authentication enabled");
-            }
+            const mcpBaseUrl = await initializeAgentEndpoint(boundListenTarget);
+            const {
+              relayEnabled,
+              relayEndpoint,
+              relayPublicEndpoint,
+              relayUseTls,
+              relayPublicUseTls,
+            } = resolveBootstrapRelaySettings(config);
+            logListening(boundListenTarget);
 
             wsServer = new VoiceAssistantWebSocketServer(
               httpServer,
@@ -5873,6 +5974,94 @@ async function assemblePaseoDaemon({
     }
   };
 
+  async function stopAgentIngress() {
+    agentMcpTokens.clear();
+    // Stop tracking plugin provider registrations before anything tears plugins
+    // down, so plugin shutdown cannot withdraw a provider from under an agent
+    // that is still open. Plugins themselves are stopped once every session
+    // they serve has been closed, further down.
+    unsubscribePluginProviders();
+    unsubscribeObservedUsage();
+    unsubscribeRunningAgentInvalidation();
+    runningAgentCwdById.clear();
+    unsubscribeServiceTunnelStatus();
+    // Stop outside apps before agents close, so no tool call starts work mid-shutdown.
+    await mcpServer
+      .stop()
+      .catch((error) => logger.warn({ err: error }, "Failed to stop MCP Server"));
+    await hubRelationships.stop();
+    workOnThisComputerBroker.close();
+    workspaceReconciliation.dispose();
+    managerShutdownRequested = true;
+    multitaskTaskQueue?.stop();
+    agentRestartRecovery.stop();
+    hostAccountRefresher?.close();
+    scriptHealthMonitor.stop();
+    unsubscribeIdleRuntimeCleanup();
+    await idleRuntimeCleanup.close();
+    // Freeze both ingress and registration before taking the agent closure snapshot.
+    closePreviewTestSession?.();
+    closeLocalPreviews?.();
+    closeOwnerLocalPreviews?.();
+    streamRelayHost?.close();
+    remoteAccessTime.close();
+    wholeDesktop?.agentDesktop?.revokeAll();
+    wholeDesktop?.close();
+    wsServer?.prepareForShutdown();
+  }
+
+  async function closeCloudRuntime() {
+    await cloudRuntime?.close();
+    await cloudProjectSync?.close();
+    await cloudCheckpoints?.close();
+    releaseCloudTerminalGuard();
+  }
+
+  async function closeServiceRuntimes() {
+    scheduleWebhooks?.close();
+    await channelAgentService?.dispose();
+    await a2aService?.dispose();
+    await externalBotsService?.dispose();
+    await slackAgentService?.dispose();
+    await workspaceManagement?.dispose();
+    await harnessExperiments.dispose();
+    runEvidenceAdmission.dispose();
+    hostFolderAccess.close();
+    await semanticSearch.service.dispose();
+    await engineeringSourceFiles.close();
+    await providerInstallation.close();
+    managedVoice.close();
+    await speechService.stop();
+    await scheduleService.stop().catch(() => undefined);
+    await relayRuntime?.stop().catch(() => undefined);
+    ownerLanRearm.dispose();
+    stopLanDiscovery();
+    stopLanDiscovery = () => {};
+    await ownerLan?.close().catch(() => undefined);
+    ownerLan = undefined;
+    await ownerOverlay.close();
+    await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
+    ownerIpcListener = null;
+    remoteOwner.close();
+    previewRtcSessions?.closeAll();
+    lanPreviewEndpoint = undefined;
+    lanPreviewAvailable = false;
+    await lanPreviewDirect?.close().catch(() => undefined);
+    lanPreviewDirect = undefined;
+    disconnectAgentPreview();
+    await agentPreview.dispose().catch(() => undefined);
+    await previewComposition.dispose().catch(() => undefined);
+    await listeners.stop();
+    if (wsServer) {
+      await wsServer.close();
+    }
+    pairings.close();
+    forgeResolver.dispose();
+    publicLinks.dispose();
+    await serviceProxy.stopStandalone();
+    await loopbackAgentEndpoint?.stop();
+  }
+
   const stop = async (options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }) => {
     try {
       clearInterval(mcpOauthTimer);
@@ -5882,39 +6071,7 @@ async function assemblePaseoDaemon({
       credentialPool.runtime.dispose();
       const keepTerminals = options?.keepTerminals === true && config.terminalSurvival !== false;
       let terminalShutdownError: unknown = null;
-      agentMcpTokens.clear();
-      // Stop tracking plugin provider registrations before anything tears plugins
-      // down, so plugin shutdown cannot withdraw a provider from under an agent
-      // that is still open. Plugins themselves are stopped once every session
-      // they serve has been closed, further down.
-      unsubscribePluginProviders();
-      unsubscribeObservedUsage();
-      unsubscribeRunningAgentInvalidation();
-      runningAgentCwdById.clear();
-      unsubscribeServiceTunnelStatus();
-      // Stop outside apps before agents close, so no tool call starts work mid-shutdown.
-      await mcpServer
-        .stop()
-        .catch((error) => logger.warn({ err: error }, "Failed to stop MCP Server"));
-      await hubRelationships.stop();
-      workOnThisComputerBroker.close();
-      workspaceReconciliation.dispose();
-      managerShutdownRequested = true;
-      multitaskTaskQueue?.stop();
-      agentRestartRecovery.stop();
-      hostAccountRefresher?.close();
-      scriptHealthMonitor.stop();
-      unsubscribeIdleRuntimeCleanup();
-      await idleRuntimeCleanup.close();
-      // Freeze both ingress and registration before taking the agent closure snapshot.
-      closePreviewTestSession?.();
-      closeLocalPreviews?.();
-      closeOwnerLocalPreviews?.();
-      streamRelayHost?.close();
-      remoteAccessTime.close();
-      wholeDesktop?.agentDesktop?.revokeAll();
-      wholeDesktop?.close();
-      wsServer?.prepareForShutdown();
+      await stopAgentIngress();
       // Refuse new bot messages (with a notice), wait a bounded time for admitted turns, then
       // cut the rest short with an "interrupted, send again" notice; /stop stays honored.
       await drainChatAgents(
@@ -5925,10 +6082,7 @@ async function assemblePaseoDaemon({
           log: logger,
         },
       );
-      await cloudRuntime?.close();
-      await cloudProjectSync?.close();
-      await cloudCheckpoints?.close();
-      releaseCloudTerminalGuard();
+      await closeCloudRuntime();
       await changeRequestWatches.close();
       await agentSubscriptions.close();
       // Queued messages stay saved. Only a dispatch already in flight is given time to commit.
@@ -6027,48 +6181,7 @@ async function assemblePaseoDaemon({
       unsubscribeContextHandoffConfig();
       unsubscribeContextHandoffWorkspaces();
       unsubscribeContextHandoffProjects();
-      scheduleWebhooks?.close();
-      await channelAgentService?.dispose();
-      await a2aService?.dispose();
-      await externalBotsService?.dispose();
-      await slackAgentService?.dispose();
-      await workspaceManagement?.dispose();
-      await harnessExperiments.dispose();
-      runEvidenceAdmission.dispose();
-      hostFolderAccess.close();
-      await semanticSearch.service.dispose();
-      await engineeringSourceFiles.close();
-      await providerInstallation.close();
-      managedVoice.close();
-      await speechService.stop();
-      await scheduleService.stop().catch(() => undefined);
-      await relayRuntime?.stop().catch(() => undefined);
-      ownerLanRearm.dispose();
-      stopLanDiscovery();
-      stopLanDiscovery = () => {};
-      await ownerLan?.close().catch(() => undefined);
-      ownerLan = undefined;
-      await ownerOverlay.close();
-      await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
-      ownerIpcListener = null;
-      remoteOwner.close();
-      previewRtcSessions?.closeAll();
-      lanPreviewEndpoint = undefined;
-      lanPreviewAvailable = false;
-      await lanPreviewDirect?.close().catch(() => undefined);
-      lanPreviewDirect = undefined;
-      disconnectAgentPreview();
-      await agentPreview.dispose().catch(() => undefined);
-      await previewComposition.dispose().catch(() => undefined);
-      await listeners.stop();
-      if (wsServer) {
-        await wsServer.close();
-      }
-      pairings.close();
-      forgeResolver.dispose();
-      publicLinks.dispose();
-      await serviceProxy.stopStandalone();
-      await loopbackAgentEndpoint?.stop();
+      await closeServiceRuntimes();
       // Force-drop remaining sockets so httpServer.close() resolves promptly.
       // We've already closed wsServer (which sent ws-layer close frames) and
       // stopped every other service, so anything still attached is a TCP

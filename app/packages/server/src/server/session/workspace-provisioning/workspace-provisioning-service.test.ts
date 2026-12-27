@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 
 import { getCheckoutStatus } from "../../../utils/checkout-git.js";
 import {
-  setPaseoWorktreeBaseRef,
+  setAmbleWorktreeBaseRef,
   writePaseoWorktreeMetadata,
 } from "../../../utils/worktree-metadata.js";
 import { createWorkspaceBaseBranchService } from "../workspace-base-branch/service.js";
@@ -26,7 +26,7 @@ import {
   type WorkspaceRegistry,
 } from "../../workspace-registry.js";
 import { checkoutLiteFromGitSnapshot } from "../../workspace-registry-model.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../../worktree-session.js";
 import {
   createWorkspaceProvisioningService,
   WorkspaceProvisioningError,
@@ -170,7 +170,7 @@ test("a workspace created during a base change records the new base", async () =
   const change = bases.withCheckoutLock(cwd, async () => {
     entered();
     await gate;
-    await setPaseoWorktreeBaseRef({ worktreeRoot: cwd, baseRef: "refs/heads/release" });
+    await setAmbleWorktreeBaseRef({ worktreeRoot: cwd, baseRef: "refs/heads/release" });
   });
   await locked;
   const creator = createWorkspaceProvisioningService({
@@ -731,7 +731,7 @@ test("resolveOrCreateWorkspaceIdForCreateAgent returns a created worktree's id w
   // The branch only reads workspace.workspaceId off the worktree result.
   const createdWorktree = {
     workspace: { workspaceId: "ws-from-worktree" },
-  } as unknown as CreatePaseoWorktreeWorkflowResult;
+  } as unknown as CreateAmbleWorktreeWorkflowResult;
 
   const id = await provisioning.resolveOrCreateWorkspaceIdForCreateAgent({
     createdWorktree,

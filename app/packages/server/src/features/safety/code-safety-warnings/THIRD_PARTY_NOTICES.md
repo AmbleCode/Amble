@@ -8,7 +8,7 @@ https://github.com/NousResearch/hermes-agent at `plugins/security-guidance/patte
 (commit 2028f79137e0e48d01b1f8490028b16bcd83dba1).
 
 Copyright (c) Anthropic, PBC. and the security-guidance contributors. Licensed under the Apache
-License, Version 2.0; the full text is in the repository `LICENSE`.
+License, Version 2.0; the full text is in the repository `LICENSES/Apache-2.0.txt`.
 
 Changes by Amble Contributors: translated from Python to TypeScript. The rule names, triggers and
 path filters are the upstream ones.

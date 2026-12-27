@@ -13,6 +13,8 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
 import {
   closeCompactSettings,
+  openCompactSidebarOverSettings,
+  closeCompactSidebarToSettings,
   captureCompactSidebarReturn,
   openSettingsFromCompactSidebar,
   captureCompactSidebarContext,
@@ -669,7 +671,10 @@ test.describe("Settings — compact master-detail", () => {
     );
     await openSettingsSection(page, "appearance");
     await goBackInSettings(page);
-    const frames = await captureCompactSidebarReturn(page, () => closeCompactSettings(page));
+    // Back from the phone's Settings list opens the sidebar over Settings.
+    const frames = await captureCompactSidebarReturn(page, () =>
+      openCompactSidebarOverSettings(page),
+    );
     await writeFile(
       testInfo.outputPath("sidebar-return-frames.json"),
       JSON.stringify(frames, null, 2),
@@ -678,13 +683,9 @@ test.describe("Settings — compact master-detail", () => {
       body: JSON.stringify(frames, null, 2),
       contentType: "application/json",
     });
-    const workspaceFrames = frames.filter((frame) => !frame.pathname.startsWith("/settings"));
-    expect(workspaceFrames.length).toBeGreaterThan(0);
-    expect(workspaceFrames.every((frame) => frame.sidebarVisible)).toBe(true);
-    const firstX = workspaceFrames[0]!.closeX;
-    expect(
-      workspaceFrames.every((frame) => Math.abs((frame.closeX ?? Infinity) - firstX!) < 1),
-    ).toBe(true);
+    expect(frames.length).toBeGreaterThan(0);
+    expect(frames.every((frame) => frame.sidebarVisible || frame.settingsVisible)).toBe(true);
+    expect(frames.at(-1)!.sidebarVisible).toBe(true);
     await expectCompactSidebarOpen(page);
     await expectContextPreserved();
     await openSettingsFromCompactSidebar(page);
@@ -720,11 +721,10 @@ test.describe("Settings — compact master-detail", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await goBackInSettings(page);
     await expectCompactSettingsList(page);
-    await closeCompactSettings(page);
+    // The widened window's sidebar does not carry over as an open phone sidebar.
     await expectMobileAgentSidebarHidden(page);
-    await expect(
-      page.getByRole("button", { name: "Open menu", exact: true }).first(),
-    ).toBeInViewport();
+    await openCompactSidebarOverSettings(page);
+    await closeCompactSidebarToSettings(page);
   });
 
   test("the compact tab switcher reopens after Settings hides its workspace", async ({ page }) => {
@@ -753,7 +753,9 @@ test.describe("Settings — compact master-detail", () => {
       await expectAppRoute(page, buildSettingsRoute());
       await expect(newAgent).toHaveCount(0);
 
-      await closeCompactSettings(page);
+      await openCompactSidebarOverSettings(page);
+      await page.goBack();
+      await expect(page).not.toHaveURL(/\/settings(\/|$)/);
       await closeCompactSidebar(page);
       await expect(switcher).toBeVisible();
       await expect(newAgent).toHaveCount(0);
@@ -791,8 +793,7 @@ test.describe("Settings — compact master-detail", () => {
       await expectAppRoute(page, buildSettingsRoute());
       await expectSettingsSidebarVisible(page);
       await expectSettingsBackButton(page);
-      await goBackInSettings(page);
-      await expect(page).not.toHaveURL(/\/settings(\/|$)/);
+      await openCompactSidebarOverSettings(page);
     });
   });
 
@@ -814,7 +815,8 @@ test.describe("Settings — compact master-detail", () => {
     await goBackInSettings(page);
     await expectCompactSettingsList(page);
 
-    await goBackInSettings(page);
+    await openCompactSidebarOverSettings(page);
+    await page.goBack();
     await expectAppRoute(page, workspaceRoute);
   });
 

@@ -2,7 +2,7 @@
   "name": "amble-client-preview",
   "version": "0.1.0",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "scripts": {
     "test:ios": "node --test tests/presentation-source.test.mjs tests/floating-controls-source.test.mjs tests/media-fallback-source.test.mjs && node tests/run-presentation.mjs --ios && node tests/run-workspace-controls.mjs && node tests/run-media.mjs && node tests/run-ios.mjs",
     "test:media-fallback": "node --test tests/media-fallback-source.test.mjs",

@@ -368,6 +368,8 @@ export const ru: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Этой части пока нет в новом макете.",
   "Bot limit reached. Delete a bot before adding another.":
     "Достигнут предел числа ботов. Удалите бота, прежде чем добавлять нового.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} не в сети. Это последний известный список ботов. Подключитесь снова, чтобы обновить его.",
   "Connect a computer that keeps Bots to see them here.":
     "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь.",
   "{{count}} need you": "Требуют вашего внимания: {{count}}",
@@ -375,7 +377,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Create project": "Создать проект",
   "This creates a new project with its own new Space.":
     "Будет создан новый проект со своим новым пространством Space.",
-  "Skills & learning": "Навыки и обучение",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "Не удалось изменить проекты этого Bot. Ничего не изменено. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -698,4 +699,16 @@ export const ru: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Только если в первом сообщении есть одно из них. Пусто: всегда.",
   "Save keywords": "Сохранить ключевые слова",
+  "Project settings": "Настройки проекта",
+  Unread: "Не прочитано",
+  "Finished, not seen yet": "Завершено, ещё не просмотрено",
+  "Start a group with {{name}}": "Создать группу с {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Перетащите одного Bot на другого, чтобы создать группу.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Удерживайте Bot, затем перетащите его на другого, чтобы создать группу.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Не удалось создать группу. Ничего не изменено. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Создать группу из {{first}} и {{second}}?",
+  "Start group": "Создать группу",
 };

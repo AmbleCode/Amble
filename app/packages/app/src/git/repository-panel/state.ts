@@ -5,17 +5,19 @@ export const REPOSITORY_SECTIONS = [
   "history",
   "worktrees",
   "pullRequest",
-  "dependencyAlerts",
   "gitTools",
 ] as const;
 export type RepositorySection = (typeof REPOSITORY_SECTIONS)[number];
 
 export const repositoryStateSchema = z
   .object({
-    // Accept the retired destination so decoding saved tabs preserves their other fields.
+    // Accept retired destinations so decoding saved tabs preserves their other fields.
     section: z
-      .enum(["branches", ...REPOSITORY_SECTIONS])
-      .transform((section): RepositorySection => (section === "branches" ? "history" : section))
+      .enum(["branches", "dependencyAlerts", ...REPOSITORY_SECTIONS])
+      .transform((section): RepositorySection => {
+        if (section === "branches") return "history";
+        return section === "dependencyAlerts" ? "changes" : section;
+      })
       .default("changes"),
     historyQuery: z.string().default(""),
     changesQuery: z.string().default(""),

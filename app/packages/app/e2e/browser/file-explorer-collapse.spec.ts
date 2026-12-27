@@ -54,7 +54,7 @@ test("collapses an image folder and refreshes neighboring folder contents", asyn
   await test.step("Refresh and reopen the cached folder after a file is created", async () => {
     await collapseFolder(page, "docs");
     await expectExplorerEntryHidden(page, "guide.md");
-    await createFileOutsidePaseo("docs/NEW.md");
+    await createFileOutsideAmble("docs/NEW.md");
     await refreshFiles(page);
     await expandFolder(page, "docs");
     await expectExplorerEntryVisible(page, "guide.md");
@@ -62,7 +62,7 @@ test("collapses an image folder and refreshes neighboring folder contents", asyn
   });
 
   await test.step("Refresh the expanded folder after another file is created", async () => {
-    await createFileOutsidePaseo("docs/NEXT.md");
+    await createFileOutsideAmble("docs/NEXT.md");
     await refreshFiles(page);
     await expectExplorerEntryVisible(page, "NEXT.md");
   });
@@ -74,7 +74,7 @@ async function refreshFiles(page: import("@playwright/test").Page): Promise<void
   await expect(refresh).toBeEnabled();
 }
 
-async function createFileOutsidePaseo(filePath: string): Promise<void> {
+async function createFileOutsideAmble(filePath: string): Promise<void> {
   await writeFile(path.join(workspace.repoPath, filePath), "# New output\n");
 }
 
@@ -87,7 +87,7 @@ test("Files Refresh ignores an old reply for a folder collapsed while loading", 
   await expandFolder(page, "docs");
   await reply.waitUntilHeld();
   await collapseFolder(page, "docs");
-  await createFileOutsidePaseo("docs/DELAYED.md");
+  await createFileOutsideAmble("docs/DELAYED.md");
   await refreshFiles(page);
   await reply.release();
   await expandFolder(page, "docs");

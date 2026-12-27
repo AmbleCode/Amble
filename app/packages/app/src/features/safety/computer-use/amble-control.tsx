@@ -3,7 +3,6 @@ import { View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings";
 import { RowHintText } from "@/components/settings/row-hint-text";
-import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -54,12 +53,6 @@ export function AmbleControlSetting({
     },
     [onChange, t, value],
   );
-  const chooseAsk = useCallback(() => onChange({ ...value, mode: "ask" }), [onChange, value]);
-  const chooseAllowed = useCallback(
-    () => onChange({ ...value, mode: "allowed_apps" }),
-    [onChange, value],
-  );
-
   return (
     <View testID="computer-use-amble-control">
       <View style={settingsStyles.rowBorder}>
@@ -87,45 +80,14 @@ export function AmbleControlSetting({
       {value.enabled ? (
         <View style={settingsStyles.rowBorder}>
           <SettingsRow
-            label={t("computerUseAmble.modeLabel")}
+            label={t("computerUseAmble.modeAsk")}
             hint={
               <>
-                <RowHintText>
-                  {t(
-                    value.mode === "ask"
-                      ? "computerUseAmble.modeAskHint"
-                      : "computerUseAmble.modeAllowedHint",
-                  )}
-                </RowHintText>
+                <RowHintText>{t("computerUseAmble.modeAskHint")}</RowHintText>
                 <RowHintText>{t("computerUseAmble.safeguards")}</RowHintText>
               </>
             }
-          >
-            <View accessibilityRole="radiogroup">
-              <Button
-                variant={value.mode === "ask" ? "default" : "outline"}
-                size="sm"
-                onPress={chooseAsk}
-                disabled={pending}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: value.mode === "ask" }}
-                testID="computer-use-amble-mode-ask"
-              >
-                {t("computerUseAmble.modeAsk")}
-              </Button>
-              <Button
-                variant={value.mode === "allowed_apps" ? "default" : "outline"}
-                size="sm"
-                onPress={chooseAllowed}
-                disabled={pending}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: value.mode === "allowed_apps" }}
-                testID="computer-use-amble-mode-allowed"
-              >
-                {t("computerUseAmble.modeAllowed")}
-              </Button>
-            </View>
-          </SettingsRow>
+          />
         </View>
       ) : null}
     </View>

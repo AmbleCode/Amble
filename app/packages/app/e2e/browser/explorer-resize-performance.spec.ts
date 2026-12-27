@@ -120,7 +120,7 @@ test("Explorer drag previews without rerendering panes or changing the shared st
     globalThis.__PASEO_RENDER_PROFILE_ENABLED__ = true;
     // The sidebar's computer stats poll every two seconds and recolor with CPU load, which swaps
     // shared style rules whenever that happens to fall inside the drag.
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ sidebarComputerStats: false }));
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ sidebarComputerStats: false }));
   });
   const workspace = await withWorkspace();
   await workspace.navigateTo();

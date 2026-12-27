@@ -264,10 +264,13 @@ it("creates the link in the same panel and keeps Renew and Stop with who has acc
 });
 
 it.each(SURFACES)("shows the new link with Copy link, as a %s at %spx", async (surface, width) => {
+  const unshared = fixture.shares;
   await open(surface, width);
   await page.getByTestId("shared-chat-create").click();
   await expect.element(page.getByTestId("shared-chat-invitation")).toBeVisible();
   await expect.element(page.getByTestId("shared-chat-copy")).toBeVisible();
+  // The screenshots replay the click, so they start again from a chat that is not shared.
+  fixture.shares = unshared;
   await shootThemes("link", surface, width, createSetup);
 });
 

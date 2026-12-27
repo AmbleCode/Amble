@@ -362,6 +362,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "이 부분은 아직 새 레이아웃에 없습니다.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}}이(가) 오프라인입니다. 마지막으로 확인된 Bot 목록입니다. 다시 연결하면 목록이 업데이트됩니다.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
   "{{count}} need you": "{{count}}건이 응답을 기다림",
@@ -369,7 +371,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Create project": "프로젝트 만들기",
   "This creates a new project with its own new Space.":
     "자체 새 Space가 있는 새 프로젝트를 만듭니다.",
-  "Skills & learning": "스킬 및 학습",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "이 Bot의 프로젝트를 변경하지 못했습니다. 변경된 것은 없습니다. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -690,4 +691,15 @@ export const ko: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",
   "Save keywords": "키워드 저장",
+  "Project settings": "프로젝트 설정",
+  Unread: "읽지 않음",
+  "Finished, not seen yet": "완료됨, 아직 확인 안 함",
+  "Start a group with {{name}}": "{{name}}와(과) 그룹 시작",
+  "Drag one Bot onto another to start a group.": "Bot을 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot을 길게 누른 뒤 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "이 그룹을 시작할 수 없습니다. 변경된 내용은 없습니다. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "{{first}}, {{second}}(으)로 그룹을 시작할까요?",
+  "Start group": "그룹 시작",
 };

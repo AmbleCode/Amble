@@ -2,7 +2,7 @@ import type { SupportedLocale } from "../locales";
 
 // Settings > this computer > Memory: what agents remember between chats.
 const en = {
-  title: "Memory",
+  title: "Memory for regular chats",
   enabled: "Agent notes",
   enabledHint: "Regular chats only: facts about this computer, your projects and lessons learned.",
   profile: "About you",
@@ -33,7 +33,7 @@ const en = {
 type Copy = typeof en;
 
 const es: Copy = {
-  title: "Memoria",
+  title: "Memoria de chats normales",
   enabled: "Notas del agente",
   enabledHint:
     "Solo chats normales: datos sobre este equipo, tus proyectos y lo que han aprendido.",
@@ -63,7 +63,7 @@ const es: Copy = {
   loading: "Cargando memoria…",
 };
 const fr: Copy = {
-  title: "Mémoire",
+  title: "Mémoire des discussions ordinaires",
   enabled: "Notes des agents",
   enabledHint:
     "Conversations ordinaires uniquement : faits sur cet ordinateur, vos projets et leçons apprises.",
@@ -94,7 +94,7 @@ const fr: Copy = {
   loading: "Chargement de la mémoire…",
 };
 const ptBR: Copy = {
-  title: "Memória",
+  title: "Memória das conversas comuns",
   enabled: "Anotações dos agentes",
   enabledHint:
     "Apenas conversas comuns: fatos sobre este computador, seus projetos e lições aprendidas.",
@@ -124,7 +124,7 @@ const ptBR: Copy = {
   loading: "Carregando memória…",
 };
 const ru: Copy = {
-  title: "Память",
+  title: "Память обычных чатов",
   enabled: "Заметки агентов",
   enabledHint: "Только для обычных чатов: сведения о компьютере, ваших проектах и усвоенные уроки.",
   profile: "О вас",
@@ -152,7 +152,7 @@ const ru: Copy = {
   loading: "Загрузка памяти…",
 };
 const uk: Copy = {
-  title: "Пам’ять",
+  title: "Пам’ять звичайних чатів",
   enabled: "Нотатки агентів",
   enabledHint: "Лише для звичайних чатів: відомості про комп’ютер, ваші проєкти та засвоєні уроки.",
   profile: "Про вас",
@@ -181,7 +181,7 @@ const uk: Copy = {
   loading: "Завантаження пам’яті…",
 };
 const ar: Copy = {
-  title: "الذاكرة",
+  title: "ذاكرة المحادثات العادية",
   enabled: "ملاحظات الوكلاء",
   enabledHint: "للمحادثات العادية فقط: حقائق عن هذا الحاسوب ومشاريعك والدروس المستفادة.",
   profile: "عنك",
@@ -209,7 +209,7 @@ const ar: Copy = {
   loading: "جارٍ تحميل الذاكرة…",
 };
 const ja: Copy = {
-  title: "メモリー",
+  title: "通常のチャットのメモリー",
   enabled: "エージェントのメモ",
   enabledHint: "通常のチャットのみ：このコンピューターやプロジェクトの情報、学んだこと。",
   profile: "あなたについて",
@@ -237,7 +237,7 @@ const ja: Copy = {
   loading: "メモリーを読み込み中…",
 };
 const ko: Copy = {
-  title: "메모리",
+  title: "일반 채팅 메모리",
   enabled: "에이전트 노트",
   enabledHint: "일반 대화 전용: 이 컴퓨터와 프로젝트에 대한 사실, 배운 점.",
   profile: "사용자 정보",
@@ -265,7 +265,7 @@ const ko: Copy = {
   loading: "메모리 불러오는 중…",
 };
 const zhCN: Copy = {
-  title: "记忆",
+  title: "普通聊天的记忆",
   enabled: "智能体笔记",
   enabledHint: "仅限常规对话：关于这台电脑、你的项目以及学到的经验。",
   profile: "关于你",

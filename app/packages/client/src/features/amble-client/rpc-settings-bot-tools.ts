@@ -1856,22 +1856,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return response.result;
   }
 
-  async getDependencyAlerts(input: {
-    workspaceId: string;
-    cwd: string;
-  }): Promise<import("@getpaseo/protocol/dependency-alerts").DependencyAlertsSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.dependencyAlerts !== true)
-      throw new Error("DEPENDENCY_ALERTS_UNAVAILABLE");
-    const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"workspace.dependency_alerts.response">({
-        message: { type: "workspace.dependency_alerts.request", ...input },
-        timeout: 45000,
-      });
-    if (response.workspaceId !== input.workspaceId || response.cwd !== input.cwd)
-      throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");
-    return response.result;
-  }
-
   async executeSemanticSearch(input: {
     agentId: string;
     workspaceId: string;

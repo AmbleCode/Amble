@@ -158,6 +158,9 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeClient: () => ({ nativePreview: { control: fixture.control } }),
 }));
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureAvailability: () => false,
+  useHostFeatureAvailabilityMap: () => new Map(),
+  useHostFeatureMap: () => new Map(),
   useHostFeature: (_server: string, feature: string) => {
     if (feature === "nativeWatchPreview") return fixture.watchSupported;
     return feature === "nativeWearPreview" && fixture.wearSupported;

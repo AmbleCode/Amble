@@ -10,6 +10,8 @@ import {
   HostMcpPage,
   HostToolsAndPromptsPage,
 } from "@/screens/settings/amble-host-pages";
+import { HostPermissionsPage } from "@/screens/settings/permissions-page";
+import { HostWorkspacesPage } from "@/screens/settings/workspaces-page";
 import { isExperimentsAvailable } from "@/screens/settings/experiments-availability";
 import { hostRailSlug } from "@/screens/settings/task-groups";
 import { PluginGalleryPage } from "@/plugins/gallery";
@@ -50,6 +52,10 @@ export function renderAmbleHostSection(view: Extract<SettingsView, { kind: "host
     case "integrations":
     case "service-connections":
       return <HostConnectionsServicesPage serverId={view.serverId} />;
+    case "permissions":
+      return <HostPermissionsPage serverId={view.serverId} />;
+    case "workspaces":
+      return <HostWorkspacesPage serverId={view.serverId} />;
     case "performance":
       return <HostPerformancePage serverId={view.serverId} />;
     // The MCP row: the MCP Server, then the saved MCP tools.

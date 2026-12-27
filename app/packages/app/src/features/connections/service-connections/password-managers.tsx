@@ -1,17 +1,11 @@
 import { useCallback, useRef, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useQueryClient } from "@tanstack/react-query";
 import type { SettingsInputHandle } from "@getpaseo/plugin/client/ui";
 import { useTranslation } from "react-i18next";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
-import {
-  SettingsAction,
-  SettingsCard,
-  SettingsInput,
-  SettingsRow,
-  SettingsSection,
-  SettingsSwitch,
-} from "@/components/settings";
+import { SettingsAction, SettingsCard, SettingsInput, SettingsSwitch } from "@/components/settings";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
@@ -189,7 +183,7 @@ export function usePasswordManagerStatus(serverId: string, refetchInterval?: num
 }
 
 /**
- * Settings > Passwords & Logins > Password managers. Detected managers are on by default. The
+ * Connections > Password managers, shown in its sheet. Detected managers are on by default. The
  * master password goes to the host once and is not stored; the agent never sees a login.
  */
 export function PasswordManagers({ serverId }: { serverId: string }) {
@@ -230,22 +224,33 @@ export function PasswordManagers({ serverId }: { serverId: string }) {
   const managers = query.data ?? [];
 
   return (
-    <SettingsSection
-      title={t("passwordManagers.title", { defaultValue: "Password managers" })}
-      testID="password-managers"
-    >
-      <SettingsCard>
-        <SettingsRow
-          label={t("passwordManagers.introAsks", {
-            defaultValue:
-              "Installed password managers are picked up automatically. Unlock one here to let agents sign in with its saved logins. Amble asks you before each use; only a session token stays in memory, and the agent never sees your master password or any login.",
-          })}
-        />
-        {managers.map((manager) => (
-          <ManagerRows key={manager.id} manager={manager} busy={busy} onAction={run} />
-        ))}
-      </SettingsCard>
-      {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-    </SettingsSection>
+    <View style={styles.stack} testID="password-managers">
+      <Text style={styles.note}>
+        {t("passwordManagers.introAsks", {
+          defaultValue:
+            "Installed password managers are picked up automatically. Unlock one here to let agents sign in with its saved logins. Amble asks you before each use; only a session token stays in memory, and the agent never sees your master password or any login.",
+        })}
+      </Text>
+      {query.isError ? (
+        <Text accessibilityRole="alert" style={styles.note}>
+          {t("connectionLists.couldNotCheck")}
+        </Text>
+      ) : null}
+      {managers.map((manager) => (
+        <SettingsCard key={manager.id}>
+          <ManagerRows manager={manager} busy={busy} onAction={run} />
+        </SettingsCard>
+      ))}
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.note}>
+          {error}
+        </Text>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  stack: { gap: theme.spacing[3] },
+  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, lineHeight: 18 },
+}));

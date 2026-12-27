@@ -8,7 +8,7 @@ import { jaRestored } from "@/i18n/resources/amble-restored-ported";
 import { jaOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { jaRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { jaLocalePorted } from "@/i18n/resources/amble-locale-ja";
-import { ja as paseoJa } from "@/i18n/resources/ja";
+import { ja as ambleJa } from "@/i18n/resources/ja";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +25,12 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -67,9 +69,11 @@ export const jaDelta = {
   voicePreview: voicePreviewResources.ja,
   botsHeadings: botsHeadingsResources.ja,
   replySpeed: replySpeedResources.ja,
+  generativeUiCards: generativeUiCardsResources.ja,
   failedReply: failedReplyResources.ja,
   builtInTools: builtInToolsResources.ja,
   botCostHistory: botCostHistoryResources["ja"],
+  settingsTabs: settingsTabsResources.ja,
   browserPush: browserPushResources["ja"],
   agentLimit: agentLimitResources.ja,
   connectorOutcome: connectorOutcomeResources.ja,
@@ -265,7 +269,7 @@ export const jaDelta = {
   },
 } satisfies AmbleOverride;
 
-const jaBase = mergeResources(paseoJa, jaDelta);
+const jaBase = mergeResources(ambleJa, jaDelta);
 
 export const ja: AmbleResources = brandResources(
   mergeResources(

@@ -179,12 +179,12 @@ describe("owner-ipc", () => {
         root,
         "a-very-long-os-tmpdir-path-exceeding-seventy-bytes-like-macos-var-folders-t",
       );
-      const paseoHomeA = join(root, "home-a");
-      const paseoHomeB = join(root, "home-b");
+      const ambleHomeA = join(root, "home-a");
+      const ambleHomeB = join(root, "home-b");
       await mkdir(longXdg, { recursive: true });
       await mkdir(longTmp, { recursive: true });
-      await mkdir(paseoHomeA, { recursive: true });
-      await mkdir(paseoHomeB, { recursive: true });
+      await mkdir(ambleHomeA, { recursive: true });
+      await mkdir(ambleHomeB, { recursive: true });
 
       const uid = process.getuid!();
       const expectedDir = join("/tmp", `paseo-${uid}`);
@@ -192,10 +192,10 @@ describe("owner-ipc", () => {
       let listenerB: Awaited<ReturnType<typeof startOwnerListener>> = null;
 
       try {
-        listenerA = await startOwnerListener(paseoHomeA, createHttpServer(), {
+        listenerA = await startOwnerListener(ambleHomeA, createHttpServer(), {
           env: { XDG_RUNTIME_DIR: longXdg },
         });
-        listenerB = await startOwnerListener(paseoHomeB, createHttpServer(), {
+        listenerB = await startOwnerListener(ambleHomeB, createHttpServer(), {
           env: {},
           tmpDir: longTmp,
         });

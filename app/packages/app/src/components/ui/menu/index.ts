@@ -40,6 +40,8 @@ export {
 } from "./menu-item";
 export { MENU_ITEM_HEIGHT } from "./menu-geometry";
 export {
+  MenuContextProvider,
+  useEnclosingMenu,
   useMenuContext,
   useMenuDepth,
   type MenuCompactMode,
