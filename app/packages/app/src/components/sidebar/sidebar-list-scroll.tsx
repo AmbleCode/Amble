@@ -8,10 +8,21 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { ScrollView, View, type CellRendererProps, type ViewStyle } from "react-native";
+import {
+  ScrollView,
+  View,
+  type CellRendererProps,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ViewStyle,
+} from "react-native";
 import { NestableScrollContainer } from "react-native-draggable-flatlist";
 import { StyleSheet } from "react-native-unistyles";
 import { EdgeFade } from "@/components/ui/edge-fade";
+import {
+  SidebarScrollAnchorProvider,
+  useSidebarScrollPlace,
+} from "@/components/sidebar/sidebar-scroll-anchor";
 import { SidebarToastClearance } from "@/components/sidebar/sidebar-toast-region";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isNative } from "@/constants/platform";
@@ -100,12 +111,26 @@ export function SidebarListScroll({
   const contentRef = useRef<View>(null);
   const scrollRef = useRef<ScrollView>(null);
   const prevScrollResetKeyRef = useRef(scrollResetKey);
+  const scrollToRestored = useCallback((y: number) => {
+    scrollRef.current?.scrollTo({ y, animated: false });
+  }, []);
+  const place = useSidebarScrollPlace({ viewportRef, contentRef, scrollTo: scrollToRestored });
+  const { onScrolled, abandonRestore, forget } = place;
+  const handleWebScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      // Past the top before the restore has run means the person got there first.
+      if (event.nativeEvent.contentOffset.y > 1) abandonRestore();
+      onScrolled();
+    },
+    [abandonRestore, onScrolled],
+  );
   useEffect(() => {
     if (scrollResetKey !== undefined && prevScrollResetKeyRef.current !== scrollResetKey) {
       prevScrollResetKeyRef.current = scrollResetKey;
       scrollRef.current?.scrollTo({ y: 0, animated: false });
+      forget();
     }
-  }, [scrollResetKey]);
+  }, [forget, scrollResetKey]);
   const bottomInsets = useSidebarListBottomInsets();
   const isCompact = useIsCompactFormFactor();
   const topScrimHeight = useContext(TopScrimHeightContext);
@@ -131,10 +156,12 @@ export function SidebarListScroll({
   }, []);
 
   const content = (
-    <View ref={contentRef} style={FILL} collapsable={false}>
+    <View ref={contentRef} style={FILL} collapsable={false} onLayout={place.onContentLayout}>
       {leading}
       <View style={[styles.rows, isCompact && styles.rowsCompact]}>
-        <RevealContext.Provider value={reveal}>{children}</RevealContext.Provider>
+        <SidebarScrollAnchorProvider value={place.register}>
+          <RevealContext.Provider value={reveal}>{children}</RevealContext.Provider>
+        </SidebarScrollAnchorProvider>
       </View>
       <SidebarToastClearance />
       {bottomInsets.list > 0 ? <View style={endClearanceStyle} /> : null}
@@ -154,6 +181,10 @@ export function SidebarListScroll({
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           testID={testID}
+          // The container keeps onScroll for itself; these report where a scroll comes to rest.
+          onScrollBeginDrag={abandonRestore}
+          onScrollEndDrag={onScrolled}
+          onMomentumScrollEnd={onScrolled}
         >
           {content}
         </NestableScrollContainer>
@@ -164,6 +195,8 @@ export function SidebarListScroll({
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           testID={testID}
+          onScroll={handleWebScroll}
+          scrollEventThrottle={100}
         >
           {content}
         </ScrollView>
