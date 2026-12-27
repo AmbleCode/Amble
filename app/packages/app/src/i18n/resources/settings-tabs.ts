@@ -2,7 +2,6 @@
 export const settingsTabsResources = {
   en: {
     agentControl: "What agents may control",
-    accessFromComputers: "Access from other computers",
     cleanup: "Cleanup",
     limits: "Limits",
     thisComputerApp: "This computer’s app",
@@ -10,7 +9,6 @@ export const settingsTabsResources = {
   },
   ar: {
     agentControl: "ما يمكن للوكلاء التحكم فيه",
-    accessFromComputers: "الوصول من أجهزة أخرى",
     cleanup: "التنظيف",
     limits: "الحدود",
     thisComputerApp: "تطبيق هذا الكمبيوتر",
@@ -18,7 +16,6 @@ export const settingsTabsResources = {
   },
   es: {
     agentControl: "Lo que los agentes pueden controlar",
-    accessFromComputers: "Acceso desde otros equipos",
     cleanup: "Limpieza",
     limits: "Límites",
     thisComputerApp: "Aplicación de este equipo",
@@ -26,7 +23,6 @@ export const settingsTabsResources = {
   },
   fr: {
     agentControl: "Ce que les agents peuvent contrôler",
-    accessFromComputers: "Accès depuis d’autres ordinateurs",
     cleanup: "Nettoyage",
     limits: "Limites",
     thisComputerApp: "Application de cet ordinateur",
@@ -34,7 +30,6 @@ export const settingsTabsResources = {
   },
   ja: {
     agentControl: "エージェントが操作できるもの",
-    accessFromComputers: "ほかのコンピュータからのアクセス",
     cleanup: "クリーンアップ",
     limits: "上限",
     thisComputerApp: "このコンピュータのアプリ",
@@ -42,7 +37,6 @@ export const settingsTabsResources = {
   },
   ko: {
     agentControl: "에이전트가 제어할 수 있는 항목",
-    accessFromComputers: "다른 컴퓨터에서의 접근",
     cleanup: "정리",
     limits: "한도",
     thisComputerApp: "이 컴퓨터의 앱",
@@ -50,7 +44,6 @@ export const settingsTabsResources = {
   },
   "pt-BR": {
     agentControl: "O que os agentes podem controlar",
-    accessFromComputers: "Acesso de outros computadores",
     cleanup: "Limpeza",
     limits: "Limites",
     thisComputerApp: "Aplicativo deste computador",
@@ -58,7 +51,6 @@ export const settingsTabsResources = {
   },
   ru: {
     agentControl: "Чем могут управлять агенты",
-    accessFromComputers: "Доступ с других компьютеров",
     cleanup: "Очистка",
     limits: "Ограничения",
     thisComputerApp: "Приложение этого компьютера",
@@ -66,7 +58,6 @@ export const settingsTabsResources = {
   },
   uk: {
     agentControl: "Чим можуть керувати агенти",
-    accessFromComputers: "Доступ з інших комп’ютерів",
     cleanup: "Очищення",
     limits: "Обмеження",
     thisComputerApp: "Застосунок цього комп’ютера",
@@ -74,7 +65,6 @@ export const settingsTabsResources = {
   },
   "zh-CN": {
     agentControl: "智能体可以控制的内容",
-    accessFromComputers: "来自其他电脑的访问",
     cleanup: "清理",
     limits: "限制",
     thisComputerApp: "本机应用",

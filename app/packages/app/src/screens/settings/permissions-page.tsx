@@ -56,13 +56,11 @@ export function HostPermissionsPage({ serverId }: { serverId: string }) {
               <AgentRemoteDesktopSetting serverId={serverId} />
               <WorkOnThisComputerSettingsSection serverId={serverId} />
             </SettingsSection>
-            <SettingsSection title={t("settingsTabs.accessFromComputers")}>
-              <HostRemoteAccessPolicy
-                serverId={serverId}
-                hostLabel={host.label ?? "This computer"}
-                capabilities={CROSS_COMPUTER_CAPABILITIES}
-              />
-            </SettingsSection>
+            <HostRemoteAccessPolicy
+              serverId={serverId}
+              hostLabel={host.label ?? "This computer"}
+              capabilities={CROSS_COMPUTER_CAPABILITIES}
+            />
           </>
         ) : null}
       </View>
