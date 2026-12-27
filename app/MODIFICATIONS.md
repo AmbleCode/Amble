@@ -970,6 +970,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/fullscreen-exit.browser.test.tsx`
 - `packages/app/src/composer/input/fullscreen-exit.ts`
 - `packages/app/src/composer/input/height.types.ts`
+- `packages/app/src/composer/input/height.web.ts`
 - `packages/app/src/composer/input/input.tsx`
 - `packages/app/src/composer/input/presentation.tsx`
 - `packages/app/src/composer/input/state.test.ts`

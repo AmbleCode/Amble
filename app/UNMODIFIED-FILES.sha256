@@ -916,7 +916,6 @@ e5829aea33a675b03874dec2a2a6be61322733583bc67a9dd040b4ee437aeabc  app/packages/a
 cb452590f2f0b79f19faef8735c24cb7d6d48d412d88557478e54cc4015593a8  app/packages/app/src/composer/input/height.d.ts
 4a05f3bed7d3b8ca7214d37844618d372fe8215b84be34af093c7b94218ecb27  app/packages/app/src/composer/input/height.native.ts
 129f012cfc22b942cbcc325c7fbfff1af843f5c587297b51d83dff33d0ad9fa0  app/packages/app/src/composer/input/height.web.browser.test.tsx
-992079d63f9129ceede675b2aabdf6f56206d6b05e02b59da5ebc42fe4452b70  app/packages/app/src/composer/input/height.web.ts
 d6ca36861dd5dbc970fa3c7340a15fb70dc3cbc507a2c8b7183cb30cfb7f3f7e  app/packages/app/src/composer/input/labels.test.ts
 03376595bc6bed2b1c312eedd7375bfe8d54dc3557e403f8c6e9a193aa9f710c  app/packages/app/src/composer/input/labels.ts
 7c43c689ee1c81d50da8b38687f4ceb3b01361cc157d22d143f8cb444063a889  app/packages/app/src/composer/input/toolbar-rails.ts

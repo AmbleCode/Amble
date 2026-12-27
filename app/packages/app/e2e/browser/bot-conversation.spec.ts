@@ -63,7 +63,7 @@ async function openBot(page: Page, width: number, name: string) {
 async function expectCenteredBotsComposer(page: Page) {
   const source = page
     .getByRole("textbox", { name: "Source page URL", exact: true })
-    .locator("xpath=ancestor::*[@tabindex='0'][1]");
+    .locator("xpath=ancestor::*[@tabindex][1]");
   const editor = page.getByTestId("message-input-root").filter({ visible: true });
   const landing = page.getByTestId("bots-next-chat");
   await expect

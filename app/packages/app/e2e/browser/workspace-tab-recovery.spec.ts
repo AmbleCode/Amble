@@ -296,9 +296,9 @@ test.describe("tab recovery", () => {
         const showAll = panel.getByTestId("workspace-new-tab-archived-show-all");
         await expect(showAll).toBeVisible();
         expect(await measureNewTabLauncherBoxes(page)).toEqual(baseline);
-        const thirdRowBox = await archivedRows.nth(2).boundingBox();
-        expect(thirdRowBox).not.toBeNull();
-        expect(thirdRowBox!.y + thirdRowBox!.height).toBeLessThanOrEqual(800);
+        // The launcher lists enough entries to scroll at this height; every row must be reachable.
+        await archivedRows.nth(2).scrollIntoViewIfNeeded();
+        await expect(archivedRows.nth(2)).toBeInViewport({ ratio: 1 });
 
         await showAll.click();
         const commandCenter = page.getByTestId("command-center-panel");

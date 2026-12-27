@@ -1694,7 +1694,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botLiveBrowser(request: BotLiveBrowserRequest): Promise<BotLiveBrowserResult> {
-    if (this.getLastServerInfoMessage()?.features?.botLiveBrowser !== true)
+    // COMPAT(botRemoteTakeover): the computer's switch exists without a running live view, so its
+    // two actions need only that feature.
+    const takeoverSwitch =
+      request.action === "takeover_access" || request.action === "set_takeover_access";
+    const feature = takeoverSwitch ? "botRemoteTakeover" : "botLiveBrowser";
+    if (this.getLastServerInfoMessage()?.features?.[feature] !== true)
       throw new Error("BOT_LIVE_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.live-browser.response">(
       {
