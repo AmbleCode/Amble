@@ -11,7 +11,6 @@ const styles = StyleSheet.create({
   secondary: { fontSize: 16, marginLeft: 8 },
   stackedSecondary: { marginLeft: 0 },
 });
-const SECONDARY = [styles.secondary, styles.stackedSecondary];
 const MEASUREMENTS = {
   rowSize: { width: 260, height: 40 },
   labelSpan: { x: 0, width: 40 },
@@ -28,6 +27,7 @@ afterEach(() => {
 
 it("lays the highlight exactly over the stacked labels of a phone", async () => {
   await page.viewport(390, 800);
+  const secondaryStyle = [styles.secondary, styles.stackedSecondary];
   const container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -35,7 +35,7 @@ it("lays the highlight exactly over the stacked labels of a phone", async () => 
     root!.render(
       <View style={styles.stacked}>
         <Text style={styles.label}>Shell</Text>
-        <Text style={SECONDARY}>sleep 600</Text>
+        <Text style={secondaryStyle}>sleep 600</Text>
         <LabelShimmer
           label="Shell"
           secondaryLabel="sleep 600"
