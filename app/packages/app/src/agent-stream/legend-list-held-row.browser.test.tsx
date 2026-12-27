@@ -121,8 +121,19 @@ function mountList(heldRowId: string) {
     if (!scroller) throw new Error("The list has no scroll element");
     return scroller;
   };
+  // On a device a scroll adjustment moves the native offset with it. The DOM offset here stays
+  // put, so a late scroll event would write the old offset back over an adjustment.
+  let scrolling = true;
+  host.addEventListener(
+    "scroll",
+    (event) => {
+      if (!scrolling) event.stopPropagation();
+    },
+    { capture: true },
+  );
   // Small steps: a large jump suspends LegendList's anchoring until the rows re-measure.
   const scrollTo = async (offset: number) => {
+    scrolling = true;
     for (let step = 20; step <= offset; step += 20) {
       scrollElement().scrollTop = step;
       await expect
@@ -130,6 +141,7 @@ function mountList(heldRowId: string) {
         .toBeLessThanOrEqual(1);
     }
     await expect.poll(() => listRef.current?.getState().scrollVelocity ?? 1).toBe(0);
+    scrolling = false;
   };
   const heldRowTop = () => {
     const state = listRef.current?.getState();
