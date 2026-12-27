@@ -125,7 +125,8 @@ vi.mock("@/contexts/toast-api-context", async (importOriginal) => ({
   useToast: () => fixture.toast,
 }));
 vi.mock("@/utils/navigate-to-agent", () => ({ navigateToAgent: vi.fn() }));
-vi.mock("@/hooks/use-providers-snapshot", () => ({
+vi.mock("@/hooks/use-providers-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-providers-snapshot")>()),
   useProvidersSnapshot: (serverId: string) => ({
     entries: fixture.providerSnapshots[serverId],
     isLoading: false,

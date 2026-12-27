@@ -5,7 +5,7 @@ import path from "node:path";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { expectComposerVisible } from "../support/helpers/composer";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
-import { openUsageAccounts } from "../support/helpers/usage-sidebar-item";
+import { openCompactSidebar, openUsageAccounts } from "../support/helpers/usage-sidebar-item";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHostSection } from "../support/helpers/settings";
 
@@ -13,6 +13,8 @@ import { openSettingsHostSection } from "../support/helpers/settings";
 // the host Settings Usage section, inside its account's drawer.
 async function openHostUsageSection(page: import("@playwright/test").Page): Promise<void> {
   await gotoAppShell(page);
+  // A phone starts with the sidebar closed, and Settings is reached through it.
+  if ((page.viewportSize()?.width ?? 0) < 600) await openCompactSidebar(page);
   await openSettings(page);
   await openSettingsHostSection(page, getServerId(), "usage");
   await openUsageAccounts(page.locator("body"));

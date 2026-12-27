@@ -142,7 +142,8 @@ for (const { width, theme } of [
       }),
       contentType: "image/png",
     });
-    await page.goto("/");
+    // "/" opens New workspace; the Projects page has its own address.
+    await page.goto("/open-project");
     if (width === 1100) {
       await expect(page.getByText("Ваші проєкти", { exact: true }).first()).toBeVisible({
         timeout: 45_000,

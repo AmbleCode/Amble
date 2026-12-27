@@ -15,6 +15,7 @@ import type { Theme } from "@/styles/theme";
 import { emptyDotsData } from "../model";
 import { BotsResearchSetup } from "../research-setup";
 import { BotsKnowledgeModal } from "./modal";
+import { SkillProposalReview } from "./panel";
 
 const appearance = vi.hoisted(() => ({ mode: "dark" as "light" | "dark" }));
 
@@ -189,7 +190,26 @@ async function mount(policy: BotKnowledgePolicy | "denied", width = 1440) {
     await act(async () => root.unmount());
     container.remove();
   };
-  return { ports, close, show };
+  // A skill proposal is read from the Bot's Skills list, which draws this review for it.
+  const review = (proposalId: string) =>
+    act(async () =>
+      root.render(
+        <SkillProposalReview
+          target={{
+            serverId: chat.serverId,
+            workspaceId: chat.workspaceId,
+            agentId: chat.agentId,
+            draftId: "",
+            dotId: dot.id,
+          }}
+          proposalId={proposalId}
+          data={data}
+          ports={ports}
+          onChanged={close}
+        />,
+      ),
+    );
+  return { ports, close, show, review };
 }
 
 const AGENT = "agent-7f3a";
@@ -291,9 +311,11 @@ async function open(tab: "Research" | "Learning", width = 1440) {
       },
     };
   });
-  await ui.show(false);
-  await ui.show(true);
-  if (tab === "Learning") await page.getByRole("button", { name: "Learning", exact: true }).click();
+  if (tab === "Learning") await ui.review(proposal.id);
+  else {
+    await ui.show(false);
+    await ui.show(true);
+  }
   return ui;
 }
 

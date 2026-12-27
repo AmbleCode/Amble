@@ -491,9 +491,11 @@ test("long computer names fit at 320px", async () => {
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
   const card = document.querySelector('[data-testid="two-machine-computer-B"]');
   expect(card?.scrollWidth).toBeLessThanOrEqual(card?.clientWidth ?? 0);
-  const dialog = document.querySelector('[role="dialog"]');
-  const body = dialog?.querySelector('[style*="flex-grow: 1;"]');
-  expect(body?.scrollWidth).toBeLessThanOrEqual(body?.clientWidth ?? 0);
+  // Nothing around the computer card scrolls sideways, up to the page itself.
+  expect(card).not.toBeNull();
+  for (let node = card!.parentElement!; node !== document.body; node = node.parentElement!) {
+    expect(node.scrollWidth).toBeLessThanOrEqual(Math.max(node.clientWidth, 320));
+  }
   await page.screenshot({ path: "../../../../.vitest-screenshots/two-machine-long-name-320.png" });
 });
 

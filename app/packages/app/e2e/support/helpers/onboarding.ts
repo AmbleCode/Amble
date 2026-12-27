@@ -68,7 +68,7 @@ export async function recordFirstLaunch(page: Page): Promise<void> {
       }
       if (
         document.querySelector(
-          '[data-testid="open-project-submit"], [data-testid="sidebar-account-menu"], [data-testid="library-empty-projects-action"], [data-testid="sidebar-settings"]',
+          '[data-testid="open-project-submit"], [data-testid="sidebar-account-menu"], [data-testid="library-empty-projects-action"], [data-testid="sidebar-settings"], [data-testid="new-workspace-header"]',
         )
       ) {
         record.appBeforeSetup = true;
@@ -89,9 +89,9 @@ export function loadingScreen(page: Page): Locator {
   return page.getByTestId("startup-splash");
 }
 
-/** The empty home a host with no projects lands on. */
+/** The home a host with no projects lands on: the New workspace screen. */
 export function emptyHome(page: Page): Locator {
-  return page.getByTestId("library-empty-projects-action");
+  return page.getByTestId("new-workspace-header");
 }
 
 export function setupModal(page: Page): Locator {
@@ -166,7 +166,7 @@ export async function addProjectFromSetup(page: Page, projectPath: string): Prom
 
 export async function showSetupAgainFromSettings(page: Page): Promise<void> {
   await openSidebarSettings(page);
-  await page.getByRole("button", { name: "Show setup again", exact: true }).click();
+  await page.getByRole("button", { name: "Show", exact: true }).click();
 }
 
 /** Jumps straight to a step through the desktop step menu. */
@@ -176,7 +176,8 @@ export async function goToSetupStep(page: Page, label: string): Promise<void> {
 }
 
 export function ambleToolsSwitch(scope: Page | Locator): Locator {
-  return scope.getByRole("switch", { name: "Enable tools", exact: true });
+  // The row reads "Enable Amble tools"; its switch is named for what it does.
+  return scope.getByRole("switch", { name: "Inject Amble tools", exact: true });
 }
 
 /** Whether the host gives its agents Amble tools, read from the host itself. */

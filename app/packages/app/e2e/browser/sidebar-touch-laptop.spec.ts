@@ -8,8 +8,9 @@ import {
 import { openAccountMenu } from "../support/helpers/quick-access";
 
 // Chromium's pointer bitmasks expose both inputs while the mouse is primary.
+// Below 1100pt the Quick Access Bar holds Usage and the account.
 test.use({
-  viewport: { width: 1280, height: 800 },
+  viewport: { width: 1000, height: 800 },
   launchOptions: {
     args: [
       "--blink-settings=primaryPointerType=4,availablePointerTypes=6,primaryHoverType=2,availableHoverTypes=3",

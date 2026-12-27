@@ -1,6 +1,7 @@
 import React, { act } from "react";
 import type { Root } from "react-dom/client";
-import { createRegistriesRoot } from "@/core-actions/testing";
+import { createRoot } from "react-dom/client";
+import { CoreRegistriesProvider } from "@/core-actions/testing";
 import { page } from "vitest/browser";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -255,8 +256,11 @@ const queryClient = new QueryClient();
 
 function library(props: LibraryContentProps) {
   return (
+    // The query client sits outside the sheet and portal hosts, as in the app, so menus reach it.
     <QueryClientProvider client={queryClient}>
-      <LibraryContent {...props} />
+      <CoreRegistriesProvider>
+        <LibraryContent {...props} />
+      </CoreRegistriesProvider>
     </QueryClientProvider>
   );
 }
@@ -264,7 +268,7 @@ function library(props: LibraryContentProps) {
 function mount(props: LibraryContentProps): HTMLDivElement {
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRegistriesRoot(container);
+  const root = createRoot(container);
   act(() => root.render(library(props)));
   mounted.push({ root, container });
   return container;
@@ -926,8 +930,10 @@ describe("LibraryContent in a real browser", () => {
     document.body.style.zoom = "";
     act(() => primaryAction!.click());
     expect(props.onOpenProject).toHaveBeenCalledOnce();
-    act(() => menu.click());
-    expect(document.querySelector('[data-testid="library-project-menu-pin-p-1"]')).not.toBeNull();
+    await act(async () => menu.click());
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-testid="library-project-menu-pin-p-1"]')).not.toBeNull(),
+    );
   });
 
   it("renders the distinct empty states", () => {

@@ -156,6 +156,8 @@ for (const width of [390, 1200]) {
       path: absolutePath,
       fileName: "Amble-Foundation-Setup-0.1.7-x64.exe",
     });
+    // The menu just used is still closing; open the next one once it has gone.
+    await expect.poll(() => defaultApplication.elements().length).toBe(0);
     openMenu();
     await defaultApplication.click();
     expect(desktop.open).toHaveBeenCalledExactlyOnceWith({
@@ -171,6 +173,8 @@ for (const width of [390, 1200]) {
           external.href,
       ),
     );
+    // The menu just used is still closing; open the next one once it has gone.
+    await expect.poll(() => defaultApplication.elements().length).toBe(0);
     openMenu();
     await defaultApplication.click();
     await expect

@@ -196,7 +196,7 @@ test.describe("tab recovery", () => {
         await expect(terminalTab).toBeVisible({ timeout: 15_000 });
         const confirmTerminal = acceptNextDialog(page);
         await terminalTab.click({ button: "right" });
-        await page.getByRole("menuitem", { name: "Close", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Stop and close terminal", exact: true }).click();
         await confirmTerminal;
         await expect(terminalTab).toHaveCount(0);
 

@@ -46,7 +46,7 @@ test("Preview in the New tab menu opens the chooser without starting a service",
     await expect(page.getByTestId("preview-start-panel")).toBeVisible();
     await expect(page.getByRole("button", { name: "Start preview", exact: true })).toBeEnabled();
     await page.getByTestId("preview-start-script-trigger").click();
-    await page.getByRole("button", { name: "admin", exact: true }).click();
+    await page.getByRole("option", { name: "admin", exact: true }).click();
     await expect(page.getByTestId("preview-start-script-trigger")).toContainText("admin");
     await page.getByRole("button", { name: "Native", exact: true }).click();
     await expect(page.getByTestId("unified-preview-native")).toBeVisible();

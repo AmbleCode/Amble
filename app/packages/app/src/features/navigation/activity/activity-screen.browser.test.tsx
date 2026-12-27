@@ -162,7 +162,21 @@ vi.mock("@/runtime/host-runtime", async () => {
   const { useMemo } = await import("react");
   // One set, as the store returns: a snapshot that changes every call never settles.
   const noPendingArchives = new Set<string>();
+  const archives = new Map<string, Promise<unknown>>();
   const store = {
+    // Archiving goes through the host runtime, which sends it with the host's client.
+    setAgentArchiveDesired: (
+      serverId: string,
+      agentId: string,
+      _desired: "archived",
+      options: { onError(error: unknown): void },
+    ) => {
+      const client = useSessionStore.getState().sessions[serverId]?.client;
+      archives.set(agentId, Promise.resolve(client?.archiveAgent(agentId)).catch(options.onError));
+    },
+    whenAgentArchiveSettled: async (_serverId: string, agentId: string) => {
+      await archives.get(agentId);
+    },
     fetchAgentTimeline: agentActions.timeline,
     archiveAgentSnapshot: vi.fn(),
     restoreAgentSnapshot: vi.fn(),

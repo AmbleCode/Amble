@@ -161,6 +161,15 @@ test.describe("provider removal", () => {
           exact: true,
         }),
       ).toHaveCount(0);
+
+      await test.step("adding it back offers Remove again, ready to use", async () => {
+        await openAddProvider(page);
+        await installAcpCatalogProvider(page, CUSTOM_PROVIDER.name);
+        await expectProviderInstalledInSettings(page, CUSTOM_PROVIDER.name);
+        await openProviderDetail(page, CUSTOM_PROVIDER.name);
+        await expect(removeButton).toHaveText("Remove");
+        await expect(removeButton).toBeEnabled();
+      });
     } finally {
       await removeCustomProvider(client).catch(() => undefined);
       await client.close().catch(() => undefined);
