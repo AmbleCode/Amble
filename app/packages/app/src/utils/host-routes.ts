@@ -578,6 +578,7 @@ export const HOST_SECTION_SLUGS = [
   "remote-desktop",
   "devices",
   "simulators",
+  "permissions",
   "daemon",
 ] as const;
 
@@ -587,7 +588,8 @@ const LEGACY_HOST_SECTION_SLUGS: Record<string, HostSectionSlug> = {
   "pair-device": "devices",
   agents: "tools",
   orchestration: "tools",
-  metadata: "tools",
+  // Metadata generation moved to the Workspaces tab.
+  metadata: "workspaces",
   host: "daemon",
   connections: "daemon",
   // The slug Paseo gives its MCP Server tab; Amble's MCP tab is `mcp`.

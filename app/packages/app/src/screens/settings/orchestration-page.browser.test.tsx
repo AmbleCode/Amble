@@ -76,6 +76,7 @@ const fixture = vi.hoisted(() => ({
     agentReplyDelivery: undefined as "steer" | "interrupt" | "queue" | undefined,
     browserTools: { enabled: false },
     autoContextHandoff: false,
+    autoArchiveAfterMerge: false,
     metadataGeneration: { providers: [] as { provider: string; model?: string }[] },
     appendSystemPrompt: "Keep tasks scoped to the selected project.",
     features: {
@@ -337,6 +338,7 @@ vi.mock("expo-router/react-navigation", () => ({
 }));
 vi.mock("./host-page", () => {
   return {
+    HostAgentRuntimeSection: () => null,
     HostAiConnectionsPage: () => <div>Model connections</div>,
     HostAgentSoftwarePage: () => <div>Agent software</div>,
     HostAgentSkillsPage: () => <div>Skill catalog</div>,
@@ -350,7 +352,9 @@ vi.mock("./host-page", () => {
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import { HostAiAgentsPage } from "./ai-agents-page";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
-import { HostAmbleToolsSection } from "./amble-tools-page";
+import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
+import { HostPermissionsPage } from "./permissions-page";
+import { HostWorkspacesPage } from "./workspaces-page";
 import { clearSettingsReveal, getSettingsReveal, requestSettingsReveal } from "./settings-reveal";
 import { permissionDestination } from "@/features/safety/permissions-settings";
 
@@ -382,37 +386,32 @@ async function open(width = 1280, scheme: "light" | "dark" = "light") {
   );
 }
 
-function ambleTools(focused = true, serverId = "host") {
+function panel(children: React.ReactNode, focused = true) {
   return (
     <QueryClientProvider client={new QueryClient()}>
       <div style={pageStyle}>
-        <PanelVisibilityProvider visible={focused}>
-          <HostAmbleToolsSection serverId={serverId} />
-        </PanelVisibilityProvider>
+        <PanelVisibilityProvider visible={focused}>{children}</PanelVisibilityProvider>
       </div>
     </QueryClientProvider>
   );
 }
+const permissions = (focused = true, serverId = "host") =>
+  panel(<HostPermissionsPage serverId={serverId} />, focused);
+const workspaces = (focused = true, serverId = "host") =>
+  panel(<HostWorkspacesPage serverId={serverId} />, focused);
 
-test("Amble tools exposes existing controls without enabling anything on open", async () => {
+test("Permissions and Workspaces expose their controls without enabling anything on open", async () => {
   await page.viewport(1280, 1000);
-  render(ambleTools());
-  await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeVisible();
+  const view = render(permissions());
+  await expect.element(page.getByTestId("host-permissions-page")).toBeVisible();
+  view.rerender(workspaces());
   await expect.element(page.getByTestId("metadata-generation-settings")).toBeVisible();
-  // The rows above this section on Tools & prompts own these; they are not repeated here.
-  for (const testID of [
-    "host-page-tools-row",
-    "host-page-browser-tools-card",
-    "host-agent-skills-card",
-    "host-page-append-system-prompt-edit",
-  ])
-    expect(document.querySelector(`[data-testid="${testID}"]`)).toBeNull();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("Amble tools owns the cross-computer access switches", async () => {
+test("Permissions owns the cross-computer access switches", async () => {
   await page.viewport(1280, 1200);
-  render(ambleTools());
+  render(permissions());
   for (const capability of ["models", "orchestration", "files"])
     await expect
       .element(page.getByTestId(`host-remote-access-enabled-${capability}`))
@@ -424,10 +423,10 @@ test("Amble tools owns the cross-computer access switches", async () => {
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("a permission link's row comes into view and takes focus on Tools & prompts", async () => {
+test("a permission link's row comes into view and takes focus on Permissions", async () => {
   await page.viewport(1280, 700);
   requestSettingsReveal(permissionDestination("host", "orchestration").reveal);
-  render(ambleTools());
+  render(permissions());
   await waitFor(() => expect(getSettingsReveal()).toBeNull());
   const row = page.getByTestId("host-remote-access-orchestration").element();
   expect(row.contains(document.activeElement)).toBe(true);
@@ -435,22 +434,14 @@ test("a permission link's row comes into view and takes focus on Tools & prompts
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("Amble tools reuses the host continuity switch and keeps metadata Manual draft on return", async () => {
+test("Workspaces keeps the metadata Manual draft on return", async () => {
   await page.viewport(1280, 1200);
   fixture.patchConfig.mockImplementation(async (patch) => ({ ...fixture.config, ...patch }));
-  const view = render(ambleTools());
-  await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeVisible();
-  await expect.element(page.getByTestId("metadata-generation-settings")).toBeVisible();
-  expect(fixture.patchConfig).not.toHaveBeenCalled();
-  await page.getByTestId("autoContextHandoff-switch").click();
-  await waitFor(() =>
-    expect(fixture.patchConfig).toHaveBeenCalledWith({ autoContextHandoff: true }),
-  );
-  fixture.patchConfig.mockClear();
+  const view = render(workspaces());
   await page.getByRole("button", { name: "Manual", exact: true }).click();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
-  view.rerender(ambleTools(false));
-  view.rerender(ambleTools());
+  view.rerender(workspaces(false));
+  view.rerender(workspaces());
   await expect.element(page.getByText("Model", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Automatic", exact: true }).click();
   await waitFor(() =>
@@ -458,15 +449,24 @@ test("Amble tools reuses the host continuity switch and keeps metadata Manual dr
   );
 });
 
-test("Amble tools retains continuity capability and offline gates", async () => {
+test("Workspaces saves the archive-after-merge switch", async () => {
+  fixture.patchConfig.mockImplementation(async (patch) => ({ ...fixture.config, ...patch }));
+  render(workspaces());
+  await page.getByTestId("host-page-auto-archive-merged-workspaces-switch").click();
+  await waitFor(() =>
+    expect(fixture.patchConfig).toHaveBeenCalledWith({ autoArchiveAfterMerge: true }),
+  );
+});
+
+test("the continuity switch retains its capability and offline gates", async () => {
+  const limits = () => panel(<ContextHandoffSettings serverId="host" />);
   delete (fixture.config as Partial<typeof fixture.config>).autoContextHandoff;
-  const view = render(ambleTools());
+  const view = render(limits());
   expect(document.querySelector('[data-testid="autoContextHandoff-switch"]')).toBeNull();
   fixture.config.autoContextHandoff = false;
   fixture.connected = false;
-  view.rerender(ambleTools());
+  view.rerender(limits());
   await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeDisabled();
-  await expect.element(page.getByTestId("amble-tools-metadata")).not.toBeVisible();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
@@ -474,16 +474,16 @@ test.each(["unfocus", "disconnect"])(
   "metadata closes its actual picker on %s and retains Manual",
   async (reason) => {
     await page.viewport(1280, 1200);
-    const view = render(ambleTools());
+    const view = render(workspaces());
     await page.getByRole("button", { name: "Manual", exact: true }).click();
     await page.getByRole("button", { name: /Select model/ }).click();
     await expect.element(page.getByTestId("combobox-desktop-container")).toBeVisible();
     fixture.connected = reason !== "disconnect";
-    view.rerender(ambleTools(reason !== "unfocus"));
+    view.rerender(workspaces(reason !== "unfocus"));
     await expect.element(page.getByTestId("combobox-desktop-container")).not.toBeInTheDocument();
     expect(fixture.patchConfig).not.toHaveBeenCalled();
     fixture.connected = true;
-    view.rerender(ambleTools());
+    view.rerender(workspaces());
     await expect
       .element(page.getByRole("button", { name: "Manual", exact: true }))
       .toHaveAttribute("aria-selected", "true");
@@ -492,12 +492,14 @@ test.each(["unfocus", "disconnect"])(
   },
 );
 
-test("Amble tools explains offline and unknown computers without editing controls", async () => {
+test("Workspaces explains offline, and unknown computers render no controls", async () => {
   fixture.connected = false;
-  const view = render(ambleTools());
-  await expect.element(page.getByTestId("amble-tools-offline")).toBeVisible();
-  view.rerender(ambleTools(true, "unknown-host"));
-  expect(document.querySelector('[data-testid="amble-tools-settings-page"]')).toBeNull();
+  const view = render(workspaces());
+  await expect.element(page.getByTestId("host-workspaces-offline")).toBeVisible();
+  view.rerender(workspaces(true, "unknown-host"));
+  expect(document.querySelector('[data-testid="host-workspaces-page"]')).toBeNull();
+  view.rerender(permissions(true, "unknown-host"));
+  expect(document.querySelector('[data-testid="host-permissions-page"]')).toBeNull();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
@@ -506,18 +508,18 @@ for (const [width, scheme] of [
   [390, "light"],
   [320, "dark"],
 ] as const) {
-  test(`Amble tools stays readable at ${width}px in ${scheme}`, async () => {
+  test(`Permissions stays readable at ${width}px in ${scheme}`, async () => {
     await page.viewport(width, 1100);
     fixture.compact = width <= 390;
     fixture.themeMode = scheme;
     document.body.style.backgroundColor = (
       scheme === "dark" ? darkTheme : lightTheme
     ).colors.surface0;
-    render(ambleTools());
+    render(permissions());
     await expect.element(page.getByTestId("host-remote-access-models")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     await page.screenshot({
-      path: `../../../output/amble-tools-settings-20261016/${scheme}-${width}.png`,
+      path: `../../../output/permissions-settings-029/${scheme}-${width}.png`,
       fullPage: true,
     });
   });

@@ -8,10 +8,12 @@ import {
   SettingsDetailRow,
   SettingsRow,
   SettingsSection,
+  SettingsSwitch,
 } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { BotIsolationSetting } from "@/features/conversations/context-handoff";
 import { hostDisplayName } from "@/hosts/host-display-name";
+import { useAppSettings } from "@/hooks/use-settings";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
@@ -176,7 +178,7 @@ function ComputerBotsSettings({
       ) : null}
       {ready && admin ? (
         <SettingsSection title={t("botsSettings.defaults")} testID="bots-settings-defaults">
-          <BotsPolicyControls data={data} actions={policyActions} />
+          <BotsPolicyControls data={data} actions={policyActions} heading={false} />
           <SettingsCard>
             <View style={styles.block}>
               <HostBotLookProvider host={serverId}>
@@ -189,6 +191,7 @@ function ComputerBotsSettings({
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}
       {admin ? null : <SignInsSection key={serverId} serverId={serverId} />}
+      <BotCostHistorySetting />
       {ready ? <BotsAdvancedSection data={data} hosts={importHosts} /> : null}
       {opened ? (
         <BotOverridesSheet
@@ -206,6 +209,29 @@ function ComputerBotsSettings({
         />
       ) : null}
     </View>
+  );
+}
+
+/** Stored on this device, so everyone sees it whatever their access to the computer. */
+function BotCostHistorySetting() {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useAppSettings();
+  const change = useCallback(
+    (value: boolean) => void updateSettings({ botCostHistory: value }),
+    [updateSettings],
+  );
+  return (
+    <SettingsSection title={t("settings.groups.app")}>
+      <SettingsCard>
+        <SettingsSwitch
+          label={t("botCostHistory.settingTitle")}
+          hint={t("botCostHistory.settingHint")}
+          value={settings.botCostHistory}
+          onValueChange={change}
+          testID="settings-bot-cost-history"
+        />
+      </SettingsCard>
+    </SettingsSection>
   );
 }
 

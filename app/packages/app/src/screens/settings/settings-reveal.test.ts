@@ -125,13 +125,42 @@ test("a saved-tools reveal that names Tools & prompts lands on the MCP tab", () 
     });
     expect(intent).toMatchObject({ section: "mcp", anchor: "mcp-tools-add", serverId: "s1" });
   }
-  // Other Tools & prompts controls stay on their page.
+  // Unrelated Tools & prompts controls stay on their page.
   expect(
     requestSettingsReveal({
       kind: "host-section",
       section: "tools",
       serverId: "s1",
-      anchor: "host-remote-access-models",
+      anchor: "host-page-tools-row",
     }),
   ).toMatchObject({ section: "tools" });
+});
+
+test("legacy permission reveals follow their rows without changing the selected computer", () => {
+  for (const section of ["tools", "amble-tools"]) {
+    expect(
+      requestSettingsReveal({
+        kind: "host-section",
+        section,
+        serverId: "remote-computer",
+        anchor: "host-remote-access-models",
+      }),
+    ).toMatchObject({
+      section: "permissions",
+      serverId: "remote-computer",
+      anchor: "host-remote-access-models",
+    });
+  }
+  for (const section of ["daemon", "host"]) {
+    for (const anchor of ["host-wake-setup-toggle", "host-options-settings"]) {
+      expect(
+        requestSettingsReveal({
+          kind: "host-section",
+          section,
+          serverId: "remote-computer",
+          anchor,
+        }),
+      ).toMatchObject({ section: "permissions", anchor, serverId: "remote-computer" });
+    }
+  }
 });

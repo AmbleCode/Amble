@@ -22,7 +22,7 @@ test("shows automatic provider updates under AI & agents, not Overview", async (
   await openSettingsHost(page, getServerId());
   await expectSettingsHeader(page, "Daemon");
   const toggle = page.getByRole("switch", { name: "Automatically update provider CLIs" });
-  await expect(page.getByTestId("host-options-settings")).toBeVisible();
+  await expect(page.getByTestId("host-page-identity")).toBeVisible();
   await expect(toggle).toHaveCount(0);
   await openSettingsHostSection(page, getServerId(), "providers");
   await expect(toggle).toBeVisible();

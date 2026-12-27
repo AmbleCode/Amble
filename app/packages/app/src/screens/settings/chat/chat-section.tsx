@@ -13,6 +13,7 @@ import { useAppSettings, type ChatDisplay } from "@/hooks/use-settings";
 import { AccountHandoffSetting } from "@/features/providers/harness-experiments";
 import { ReasoningVisibilitySettings } from "@/features/conversations/reasoning-visibility/settings/index";
 import { ReplySpeedSetting } from "@/features/agent-session/reply-speed";
+import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
 import { PromptSuggestionsSetting } from "@/features/prompt-suggestions";
 import { PromptCacheSetting } from "@/features/prompt-cache";
 import { DraftGuessesSetting } from "@/features/draft-guesses";
@@ -62,6 +63,7 @@ export function ChatSection() {
             />
           )}
           <ReplySpeedSetting />
+          <AgentTelemetrySetting />
           <PromptSuggestionsSetting />
           <PromptCacheSetting />
           <DraftGuessesSetting />

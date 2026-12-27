@@ -46,6 +46,7 @@ import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -88,6 +89,7 @@ export const enDelta = {
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   botCostHistory: botCostHistoryResources["en"],
+  settingsTabs: settingsTabsResources.en,
   browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
   connectorOutcome: connectorOutcomeResources.en,

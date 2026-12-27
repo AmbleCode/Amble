@@ -5,6 +5,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -147,7 +148,10 @@ function Connected({
     <View testID="sandbox-tools-settings">
       <View style={settingsStyles.row}>
         <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>{t("sandboxTools.title")}</Text>
+          <View style={styles.titleRow}>
+            <Text style={settingsStyles.rowTitle}>{t("sandboxTools.title")}</Text>
+            {alphaBadge}
+          </View>
           <Text style={settingsStyles.rowHint}>{t("sandboxTools.hint")}</Text>
           <Text style={settingsStyles.rowHint} testID="sandbox-tools-covered">
             {t("sandboxTools.covered")}
@@ -260,8 +264,17 @@ function Connected({
   );
   if (renderRows) return renderRows(rows);
   return (
-    <SettingsSection title={t("sandboxTools.title")} trailing={alphaBadge}>
+    <SettingsSection title={t("sandboxTools.title")} heading={false}>
       <View style={settingsStyles.card}>{rows}</View>
     </SettingsSection>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  titleRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+}));

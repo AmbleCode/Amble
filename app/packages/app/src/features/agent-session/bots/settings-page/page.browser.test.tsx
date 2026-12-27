@@ -8,6 +8,7 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { BotAccessRequest, BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
@@ -207,6 +208,8 @@ afterEach(() => {
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };
 const fill = { flex: 1 };
 /** The page inside what the app wraps around a sheet. */
+// The device's own settings on this page are read through React Query.
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 async function show() {
   const frame = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   await act(async () =>
@@ -216,7 +219,9 @@ async function show() {
           <GestureHandlerRootView style={fill}>
             <BottomSheetModalProvider>
               <ReducedMotionConfig mode={ReduceMotion.Always} />
-              <BotsSettingsPage serverId="host" />
+              <QueryClientProvider client={queryClient}>
+                <BotsSettingsPage serverId="host" />
+              </QueryClientProvider>
             </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>

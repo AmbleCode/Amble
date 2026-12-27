@@ -12,6 +12,14 @@ const OPEN_LOCATION_ROW_KEYS = [
   "settings.layout.openInSidePane.sources.pullRequests.label",
 ] as const;
 
+/** General's "This computer's app" rows, which only the desktop app renders. */
+export const DESKTOP_APP_ROW_KEYS = [
+  "settings.hostSections.startup.label",
+  "desktopBackground.keepRunning.label",
+  "desktopBackground.keepAwakeWhileAgents.label",
+  "desktopBackground.shortcut.label",
+] as const;
+
 export const COMMAND_LINE_ROW_KEYS = [
   "settings.integrations.commandLine.title",
   "settings.integrations.docs.cli",
@@ -40,6 +48,8 @@ export const DESKTOP_BROWSER_ROW_KEYS = [
 export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly string[]>> = {
   general: [
     "settings.general.language.label",
+    ...DESKTOP_APP_ROW_KEYS,
+
     "settings.general.setup.label",
     "settings.general.sidebarHaptics.label",
     "settings.general.sidebarHaptics.description",
@@ -202,34 +212,46 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.integrations.github.description",
     "settings.integrations.notion.description",
   ],
-  daemon: [
-    "settings.host.agents.resumeOnStartup.title",
-    "settings.host.agents.idleRuntimeCleanup.title",
-    "agentLimit.title",
+  daemon: ["settings.host.daemon.restart.title", "settings.host.wake.title"],
+  permissions: [
+    "dangerousCommands.title",
+    "settings.hostSections.lockedHost.label",
+    "settings.hostSections.webAccess.label",
+    "browserAgentAccess.label",
+    "settings.host.wake.allow",
+    "settings.host.wake.setup",
+    "builtInTools.codeSafety.title",
+    "toolApprovalRules.title",
+    "agentProtections.title",
+    "settings.ambleTools.computerUse.label",
+    "settings.ambleTools.computerUse.allowlistLabel",
+    "agentRemoteDesktopSetting.label",
+    "botsComputerPane.settings.takeoverTitle",
+  ],
+  workspaces: [
+    "settings.host.workspaces.archiveAfterMerge.label",
+    "worktreeDirectory.title",
     "worktreeRetention.title",
     "worktreeRetention.autoCleanup.title",
     "worktreeRetention.keepCount.title",
     "worktreeRetention.list.title",
-    "settings.host.daemon.restart.title",
-    "dangerousCommands.title",
-    "toolApprovalRules.title",
-    "agentProtections.title",
-    "settings.hostSections.webAccess.label",
-    "browserAgentAccess.label",
-    "settings.hostSections.lockedHost.label",
-    "settings.host.wake.title",
-    "settings.host.wake.allow",
-    "settings.host.wake.setup",
+    "settings.metadataGeneration.title",
+    "settings.metadataGeneration.selection",
   ],
   projects: [
     "settings.projects",
     "settings.project.scripts.title",
     "settings.project.worktree.title",
   ],
-  performance: [],
+  performance: [
+    "settings.host.agents.resumeOnStartup.title",
+    "settings.host.agents.idleRuntimeCleanup.title",
+    "agentLimit.title",
+  ],
   devices: ["settings.sections.pairDevice"],
   ai: ["settings.aiAgents.title", "settings.aiAgents.tabs.connections"],
   bots: [
+    "botCostHistory.settingTitle",
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",
@@ -237,20 +259,10 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "botsSettings.defaults",
   ],
   skills: ["settings.host.skills.sectionTitle"],
-  // Tools & prompts, in page order: the agent configuration rows, then Amble Tools. The saved MCP
-  // tools moved to the MCP tab. Usage limits (Auto Restart) is a hardcoded row with no indexed copy, so it is
-  // not findable from search; add it here once its copy moves into i18n.
+  // Tools & prompts, in page order: instructions, the Amble tools switch and sandboxed tools.
   tools: [
-    // Instructions, Agent tools and Orchestration skills.
     "settings.host.tools.instructionsTitle",
     "settings.host.tools.toolsTitle",
-    "settings.host.skills.sectionTitle",
-    // Amble Tools and sandboxed tools, composed below the agent configuration rows.
-    "settings.metadataGeneration.title",
-    "settings.metadataGeneration.selection",
-    "settings.ambleTools.browserAccess",
-    "settings.ambleTools.computerUse.label",
-    "settings.ambleTools.computerUse.allowlistLabel",
     "sandboxTools.title",
   ],
   // The MCP tab, in page order: the MCP Server, its URLs, access and setup guides, then the saved
@@ -274,7 +286,7 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.aiAgents.agentSoftware.browseCatalog",
     "settings.hostSections.providerUpdates.label",
   ],
-  usage: ["settings.hostSections.usage"],
+  usage: ["settings.hostSections.usage", "builtInTools.replyCosts.limitTitle"],
   terminals: ["settings.hostSections.terminals"],
   containers: [
     "settings.containers.create.title",

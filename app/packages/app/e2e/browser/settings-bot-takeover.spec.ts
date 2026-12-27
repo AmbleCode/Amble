@@ -3,13 +3,13 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHost, openSettingsHostSection } from "../support/helpers/settings";
 
-test("the computer's Amble Tools settings offer the Bot take-over switch", async ({
+test("the computer's Permissions settings offer the Bot take-over switch", async ({
   page,
 }, testInfo) => {
   await gotoAppShell(page);
   await openSettings(page);
   await openSettingsHost(page, getServerId());
-  await openSettingsHostSection(page, getServerId(), "tools");
+  await openSettingsHostSection(page, getServerId(), "permissions");
 
   const toggle = page.getByRole("switch", { name: "Allow Bot take-over from other devices" });
   await expect(toggle).toBeChecked({ timeout: 30_000 });
