@@ -22,6 +22,7 @@ import {
 } from "@/git/working-diff-comparison";
 import { defaultChangesState, type ChangesState } from "@/panels/changes/state";
 import { useSessionStore } from "@/stores/session-store";
+import { workspaceRef } from "@/workspace/ref";
 import { pluginRegistry } from "../registry";
 import type { InstalledPlugin } from "../types";
 
@@ -192,7 +193,7 @@ function renderSurface(
           <ToastApiProvider api={toast}>
             <DiffDocumentWorkspaceCacheProvider>
               <ChangesSurface
-                workspace={{ serverId: "srv-1", workspaceId: "ws-1" }}
+                workspace={workspaceRef("srv-1", "ws-1")}
                 cwd="/repo"
                 presentation={presentation}
                 state={changesState}
