@@ -856,29 +856,29 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.1.2",
+    "version": "0.2.9",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.1.2",
+    "releaseTag": "craft-anything-v0.2.9",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
-      "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
-      "The agent you pick is the builder. Craft Anything's own builder and desktop app are not used."
+      "Study how a website, app or game works, then have your connected agent build your own version. A native Amble panel covers projects, the Study, Build, Check and Ready stages, approvals and questions, pinned builds, game files and the inspection workbench.",
+      "The agent you pick is the builder and keeps its own permissions. Craft Anything's own AI settings and setup are left out; its interface remains available as a debug panel."
     ],
     "dataAccess": [
-      "Nothing is downloaded until you press Install. The plugin then downloads the pinned Craft Anything release for this computer, checks its SHA-256 and unpacks it into the plugin's data folder. A craft-anything-cli already on your PATH is used when nothing is installed.",
+      "Nothing is downloaded until you ask to install. The add-on then downloads the Amble-built Craft Anything panel and command-line tool for this computer, checks its SHA-256 and unpacks it into the add-on's data folder. A craft-anything-panel already on your PATH is used when nothing is installed.",
       "Clean room is the default and tools that run code or change a device stay off until you allow them. Clean room limits what the tools offer; it is not an operating-system sandbox, and the agent still acts with its own permissions. Use it only on software you own or may examine."
     ],
     "credits": [
-      "Wraps Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). This add-on contains no Craft Anything code: it downloads an unmodified release on request. The ArtCraft name and logos are trademarks of the ArtCraft Team."
+      "Built on Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). The downloaded panel program is built from a pinned upstream commit with Amble's changes, listed in the add-on's NOTICE.md, and embeds fonts under the SIL Open Font License. The ArtCraft name and logos are trademarks of the ArtCraft Team."
     ],
-    "reason": "Release 0.1.1 is prepared from the current source. The add-on wraps Craft Anything (MIT OR Apache-2.0); its own installer downloads a pinned Craft Anything release only after you press Install. Installed-host and panel acceptance are pending.",
+    "reason": "Release 0.2.9 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not. The installed panel program reports version 0.2.7.",
     "requirements": [
       "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
-      "Owner access to the selected host is required. The add-on downloads the pinned Craft Anything release for this computer and checks its SHA-256 only when you press Install."
+      "Owner access to the selected host is required. The add-on downloads the pinned panel for this computer and checks its SHA-256 only when you ask to install."
     ],
     "setup": [
       "Choose Install from this entry, or verify the ZIP's SHA-256 against the release's SHA256SUMS and install the extracted folder through Settings > Plugins. Review the source first: plugins run trusted code.",
-      "Enable it, open its panel and press Install to fetch the Craft Anything runtime. Nothing is downloaded before that.",
+      "Enable it, open its panel and install the Craft Anything runtime from there. Nothing is downloaded before that.",
       "The agent you pick is the builder. Machine-acting tools stay off unless you allow them in the panel's settings."
     ]
   },
