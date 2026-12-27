@@ -4,7 +4,7 @@ interface NamedHistoryEntry {
   agent: { title?: string | null };
   project?: {
     projectName: string;
-    workspaceName?: string;
+    workspaceName?: string | null;
     checkout: { currentBranch?: string | null };
   } | null;
   contentMatch?: unknown;
