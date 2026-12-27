@@ -331,6 +331,9 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
   test("routed: a local origin authenticates with the owner socket", async () => {
     const port = await httpTarget("local origin ok");
     const pair = await routedPair({ originPassword: "origin-secret" });
+    // A Windows owner pipe is looked up again in the daemon home before dialling: this daemon's,
+    // never the default home of the computer running the test.
+    vi.stubEnv("AMBLE_HOME", pair.a.paseoHome);
     const wire = await open(
       { via: pair.a.ownerEndpoint!, serverId: pair.serverId },
       await pair.mintTicket(),

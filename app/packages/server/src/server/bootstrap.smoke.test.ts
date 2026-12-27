@@ -956,17 +956,18 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("closes paseo.db when an earlier shutdown step fails", async () => {
     const daemonHandle = await createTestPaseoDaemon();
-    const credentialPath = path.join(daemonHandle.paseoHome, "local-credential");
+    const step = vi
+      .spyOn(daemonHandle.daemon.agentManager, "prepareForShutdown")
+      .mockImplementation(() => {
+        throw new Error("blocked shutdown step");
+      });
     try {
-      // A directory where the local credential belongs makes the first shutdown step throw.
-      await rm(credentialPath, { force: true });
-      await mkdir(path.join(credentialPath, "blocked"), { recursive: true });
-      await expect(daemonHandle.daemon.stop()).rejects.toThrow();
+      await expect(daemonHandle.daemon.stop()).rejects.toThrow("blocked shutdown step");
       await expect(access(path.join(daemonHandle.paseoHome, "paseo.db-wal"))).rejects.toMatchObject(
         { code: "ENOENT" },
       );
     } finally {
-      await removeTempDir(credentialPath);
+      step.mockRestore();
       await daemonHandle.close().catch(() => undefined);
     }
   });
