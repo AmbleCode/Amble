@@ -1282,8 +1282,7 @@ describe("Suite D: Provider Tools", () => {
   test("list_profiles returns configured agent profiles, including notes", async () => {
     const payload = await callToolStructured(topLevelClient, "list_profiles");
     const profiles = recordArr(payload.profiles);
-    // The host also reports each profile's options and thinking level, null when unset.
-    expect(profiles).toEqual([{ ...seededAgentProfile, options: null, thinkingOptionId: null }]);
+    expect(profiles).toEqual([seededAgentProfile]);
   });
 });
 

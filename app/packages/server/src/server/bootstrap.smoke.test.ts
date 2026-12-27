@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { execFileSync } from "node:child_process";
 import { isRestartRecoveryPending } from "./agent/restart-recovery/recovery.js";
 import { hash } from "bcryptjs";
 import { resolveDaemonVersion } from "./daemon-version.js";
@@ -1007,6 +1008,10 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
+      // Windows keeps the narrowed ACL through chmod, which would block the cleanup.
+      if (process.platform === "win32") {
+        execFileSync("icacls", [keyPairPath, "/reset", "/T"], { stdio: "ignore" });
+      }
       await removeTempDir(paseoHomeRoot);
     }
   });

@@ -76,10 +76,15 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
     const release = password ? deps.budget.acquireAuthentication(req, res) : () => {};
     if (!release) return false;
     let authorized: boolean;
+    let throttled = false;
     try {
       authorized = await isAgentMcpRequestAuthorized({
         password,
-        verifyPassword: (token) => deps.verifyPassword(token),
+        verifyPassword: async (token) => {
+          const verification = await deps.verifyPassword(token);
+          throttled = verification.throttled;
+          return verification;
+        },
         capabilityToken: deps.capabilityRoot,
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
@@ -98,7 +103,9 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
       release();
     }
     if (req.aborted || res.destroyed || res.writableEnded) return false;
-    if (!authorized) res.status(401).json({ error: "Unauthorized" });
+    if (!authorized && throttled)
+      res.status(429).json({ error: "Too many authentication attempts" });
+    else if (!authorized) res.status(401).json({ error: "Unauthorized" });
     return authorized;
   };
   return (req: Request, res: Response, next: NextFunction) => {

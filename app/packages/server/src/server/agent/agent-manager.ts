@@ -290,6 +290,7 @@ import {
   type ProviderOptionsPatch,
 } from "./option-controls.js";
 import { answerFromToolPolicy, inheritToolPolicy, preapprovedMcpTools } from "./tool-policy.js";
+import { stripVoiceModeToolPolicy } from "../voice-config.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
@@ -1985,6 +1986,7 @@ export class AgentManager {
   >();
   private readonly agentStreamCoalescer: AgentStreamCoalescer;
   private mcpBaseUrl: string | null;
+  private voiceMcpBaseUrl: string | null = null;
   private mcpSocketPath: string | null;
   private readonly mcpTokenRegistry: AgentMcpTokenRegistry;
   private readonly launchingAgents = new Set<string>();
@@ -2547,6 +2549,15 @@ export class AgentManager {
 
   setAgentDetachedCallback(callback: AgentDetachedCallback): void {
     this.onAgentDetached = callback;
+  }
+
+  /** The loopback endpoint a running voice session keeps while agent tool injection is off. */
+  setVoiceMcpBaseUrl(url: string | null): void {
+    this.voiceMcpBaseUrl = url;
+  }
+
+  private mcpBaseUrlFor(voiceActive: boolean): string | null {
+    return this.mcpBaseUrl ?? (voiceActive ? this.voiceMcpBaseUrl : null);
   }
 
   setMcpBaseUrl(url: string | null): void {
@@ -14487,7 +14498,12 @@ export class AgentManager {
   }
 
   private applyProviderConfiguration(config: AgentSessionConfig): AgentSessionConfig {
-    this.validateToolPolicyServers(config);
+    // Voice mode appends its own speak approvals, and delivers that tool even while agent tool
+    // injection is off, so only what the request itself approves needs a server in it.
+    this.validateToolPolicyServers({
+      ...config,
+      toolPolicy: stripVoiceModeToolPolicy(config.toolPolicy),
+    });
     return config;
   }
 
@@ -14696,15 +14712,15 @@ export class AgentManager {
     const generalEnabled = this.isGeneralPaseoToolsEnabled(paseoToolPolicy);
     const supportsNativeTools = clientCapabilities.supportsNativePaseoTools === true;
     const deliversViaNative = supportsNativeTools && this.paseoToolCatalogFactory !== null;
-    const deliversViaHttpMcp =
-      supportsHttpMcpServers(clientCapabilities) && this.mcpBaseUrl !== null;
+    const mcpBaseUrl = this.mcpBaseUrlFor(voiceActive);
+    const deliversViaHttpMcp = supportsHttpMcpServers(clientCapabilities) && mcpBaseUrl !== null;
     const wantsAmbleTools =
       !isInternal && hasCustomPaseoMcpServer !== true && (generalEnabled || voiceActive);
     let delivery: AmbleToolsDelivery = "none";
     if (wantsAmbleTools) {
       if (deliversViaNative) {
         delivery = "native";
-      } else if (this.mcpBaseUrl !== null || this.mcpSocketPath !== null) {
+      } else if (mcpBaseUrl !== null || this.mcpSocketPath !== null) {
         delivery = "http";
       }
     }
@@ -15017,7 +15033,7 @@ export class AgentManager {
     return withRuntimePaseoMcpServer({
       config,
       ipcAgentId: agentId,
-      mcpBaseUrl: this.mcpBaseUrl,
+      mcpBaseUrl: this.mcpBaseUrlFor(this.hasActiveVoiceTools(agentId)),
       mcpSocketPath: socketAllowed ? this.mcpSocketPath : null,
       mcpAuthToken: this.mcpTokenRegistry.issue(agentId),
     });

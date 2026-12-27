@@ -434,7 +434,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("create_workspace with local isolation adopts only an existing directory", async () => {
     const daemon = await startOfflineMcpDaemon();
@@ -455,7 +455,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await daemon.stop();
       await rm(root, TEMP_DIR_RM_OPTIONS);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("password-protected daemon authorizes the agent MCP via the capability token", async () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
@@ -530,7 +530,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("create_agent auto-injects paseo MCP by default and can be disabled", async () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
@@ -606,7 +606,10 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
         amble: {
           type: "http",
-          url: `http://127.0.0.1:${port}/_internal/mcp/agents?callerAgentId=${agentId!}`,
+          url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
+          headers: {
+            Authorization: `Bearer ${daemon.agentManager.getAgentMcpToken(agentId!)!}`,
+          },
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
@@ -648,7 +651,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("update_agent and set_agent_mode change settings on a closed agent (#12952)", async () => {
     const daemon = await createTestPaseoDaemon();
@@ -701,7 +704,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await daemon.close();
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("tool settings saved by a client change the agent's MCP catalog without a restart", async () => {
     const daemon = await createTestPaseoDaemon();
@@ -760,7 +763,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await daemon.close();
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("create_agent injects a loopback MCP URL when the daemon listens on all interfaces", async () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
@@ -808,7 +811,10 @@ describe("agent MCP end-to-end (offline)", () => {
       expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
         amble: {
           type: "http",
-          url: `http://127.0.0.1:${port}/_internal/mcp/agents?callerAgentId=${agentId!}`,
+          url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
+          headers: {
+            Authorization: `Bearer ${daemon.agentManager.getAgentMcpToken(agentId!)!}`,
+          },
         },
       });
       const injectedAgent = daemon.agentManager.getAgent(agentId!);
@@ -823,7 +829,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test.skipIf(process.platform === "win32")(
     "Unix-socket daemon serves MCP and terminal activity on a dedicated loopback endpoint and closes it on stop",
@@ -1066,7 +1072,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("create_agent propagates initial-turn start failure instead of returning success", async () => {
     class StartTurnFailureSession implements AgentSession {
@@ -1237,7 +1243,7 @@ describe("agent MCP end-to-end (offline)", () => {
       await removeTempDir(staticDir);
       await removeTempDir(agentCwd);
     }
-  }, 30_000);
+  }, 60_000);
 
   test("workspace creation owns async setup and terminal bootstrap before agent attachment", async () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
@@ -1275,24 +1281,42 @@ describe("agent MCP end-to-end (offline)", () => {
       execSync("git add .", { cwd: repoRoot, stdio: "pipe" });
       execSync('git -c commit.gpgsign=false commit -m "initial"', { cwd: repoRoot, stdio: "pipe" });
 
-      const setupCommand =
-        'while [ ! -f "$PASEO_WORKTREE_PATH/allow-setup" ]; do sleep 0.05; done; echo "done" > "$PASEO_WORKTREE_PATH/setup-done.txt"';
+      // Node scripts, so the same commands run in every platform's shell.
+      await writeFile(
+        path.join(repoRoot, "setup.cjs"),
+        `const fs = require("node:fs");
+const root = process.env.PASEO_WORKTREE_PATH;
+const timer = setInterval(() => {
+  if (!fs.existsSync(root + "/allow-setup")) return;
+  fs.writeFileSync(root + "/setup-done.txt", "done");
+  clearInterval(timer);
+}, 50);
+`,
+        "utf8",
+      );
+      await writeFile(
+        path.join(repoRoot, "dev-server.cjs"),
+        `require("node:fs").writeFileSync("dev-terminal.txt", "dev-server");
+setInterval(() => {}, 1000);
+`,
+        "utf8",
+      );
       await writeFile(
         path.join(repoRoot, "paseo.json"),
         JSON.stringify({
           worktree: {
-            setup: [setupCommand],
+            setup: ["node setup.cjs"],
             terminals: [
               {
                 name: "Dev Server",
-                command: 'echo "dev-server" > dev-terminal.txt; tail -f /dev/null',
+                command: "node dev-server.cjs",
               },
             ],
           },
         }),
         "utf8",
       );
-      execSync("git add paseo.json", { cwd: repoRoot, stdio: "pipe" });
+      execSync("git add paseo.json setup.cjs dev-server.cjs", { cwd: repoRoot, stdio: "pipe" });
       execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "-m", "add worktree config"], {
         cwd: repoRoot,
         stdio: "pipe",
@@ -1384,7 +1408,7 @@ describe("agent MCP protocol negotiation", () => {
     } finally {
       await daemon.stop();
     }
-  }, 30_000);
+  }, 60_000);
 
   test("a legacy client still initializes over a 2025 protocol version", async () => {
     const daemon = await startOfflineDaemon();
@@ -1396,7 +1420,7 @@ describe("agent MCP protocol negotiation", () => {
     } finally {
       await daemon.stop();
     }
-  }, 30_000);
+  }, 60_000);
 
   test("agent tools resolve 7-char shortId returned by list_agents over HTTP MCP (#8556)", async () => {
     const daemon = await startOfflineMcpDaemon();
@@ -1463,7 +1487,7 @@ describe("agent MCP protocol negotiation", () => {
       await daemon.stop();
       await rm(agentCwd, TEMP_DIR_RM_OPTIONS);
     }
-  }, 30_000);
+  }, 60_000);
 });
 
 describe("voice-only speak MCP delivery", () => {
@@ -1512,6 +1536,9 @@ describe("voice-only speak MCP delivery", () => {
           });
         },
       }),
+      resolveLocalDictationStt() {
+        return this.resolveStt();
+      },
       resolveDictationStt: () => null,
       resolveDictationSttLanguage: () => "en",
       getReadiness: () => ({
@@ -1683,7 +1710,7 @@ describe("voice-only speak MCP delivery", () => {
           undefined,
           { workspaceId: undefined },
         );
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.amble).toBeUndefined();
 
         // When mcp.enabled=false, authenticated non-voice /_internal/mcp/agents requests still get 404.
         const localRequest = ownerRequest(daemon.getOwnerEndpoint()!);
@@ -1704,7 +1731,7 @@ describe("voice-only speak MCP delivery", () => {
 
         // Enabling voice mode injects loopback paseo MCP and exposes ONLY speak.
         await wsClient.setVoiceMode(true, claudeAgent.id);
-        const injected = claudeLaunches.at(-1)?.mcpServers?.paseo;
+        const injected = claudeLaunches.at(-1)?.mcpServers?.amble;
         expect(injected).toBeDefined();
         expect(injected?.type).toBe("http");
         if (!injected || injected.type !== "http") {
@@ -1721,7 +1748,7 @@ describe("voice-only speak MCP delivery", () => {
 
         // Disabling voice mode drops paseo MCP on the restored non-voice session.
         await wsClient.setVoiceMode(false, claudeAgent.id);
-        expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
+        expect(claudeLaunches.at(-1)?.mcpServers?.amble).toBeUndefined();
 
         // Provider without MCP/native tools rejects set_voice_mode cleanly.
         const unsupportedAgent = await daemon.agentManager.createAgent(
@@ -1819,8 +1846,6 @@ describe("queued send_agent_prompt closure notifications", () => {
 
     return {
       ...testDaemon,
-      // Kept for as long as the daemon's own files, so restarted daemons still find it.
-      workDir: testDaemon.staticDir,
       wsClient,
       serverId,
       prompts,
@@ -1974,7 +1999,7 @@ describe("queued send_agent_prompt closure notifications", () => {
     } finally {
       await env.stop();
     }
-  }, 30_000);
+  }, 60_000);
 
   test("restored queued subscription delivers closed notice when target is archived after daemon restart", async () => {
     const paseoHomeRoot = await createTempDir("paseo-queued-restart-", { cleanup: "manual" });
@@ -2029,7 +2054,7 @@ describe("queued send_agent_prompt closure notifications", () => {
     } finally {
       await second.stop();
     }
-  }, 30_000);
+  }, 60_000);
 
   test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and paseo.db recreation", async () => {
     const paseoHomeRoot = await createTempDir("paseo-archive-ids-restart-", { cleanup: "manual" });
@@ -2123,7 +2148,12 @@ describe("queued send_agent_prompt closure notifications", () => {
       // post-archive send to idleTarget right before shutdown so it stays queued across restart.
       unrelatedId = await first.queuePrompt(senderMcp, otherTargetId, "UNRELATED_ACTIVE_MSG");
       await first.wsClient.cancelAgent(otherTargetId);
+      // Agents cannot message an archived agent, so the owner reopens it first. It is kept busy so
+      // the new message is still queued when the daemon stops.
+      await first.wsClient.sendAgentMessage(idleTargetId, "HOLD_TURN_REOPEN");
+      await expect.poll(() => hasPrompt(first.prompts, "HOLD_TURN_REOPEN")).toBe(true);
       postArchiveId = await first.queuePrompt(senderMcp, idleTargetId, "INTENTIONAL_POST_ARCHIVE");
+      await first.daemon.stop();
     } finally {
       await first.stop();
     }

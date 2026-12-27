@@ -1444,6 +1444,8 @@ async function assembleAmbleDaemon({
     return service;
   };
   const speechService = dependencies.speechService ?? createManagedSpeechService();
+  // Voice input admission reads the local model of the speech service in use.
+  localSpeech = speechService;
   logger.info({ elapsed: elapsed() }, "Speech service created");
   const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
     relayEnabledMutable: runtimeSettings.relayEnabledMutable,
@@ -5235,6 +5237,7 @@ async function assembleAmbleDaemon({
     agentManager.setMcpBaseUrl(
       !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl,
     );
+    agentManager.setVoiceMcpBaseUrl(mcpBaseUrl);
     const mcpSocketPath = boundTarget.type === "tcp" ? null : boundTarget.path;
     agentManager.setMcpSocketPath(
       mcpEnabled && config.mcpInjectIntoAgents !== false ? mcpSocketPath : null,
