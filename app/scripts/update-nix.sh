@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Fix workspace-local lockfile entries and update the Nix dependency hash.
 # Requires: node, npm, nix
 #
@@ -37,7 +38,8 @@ NIXPKGS_URL="$(node -p "
 STDERR_LOG="$(mktemp)"
 trap "rm -f '$STDERR_LOG'" EXIT
 
-if ! NEW_HASH="$(nix shell "${NIXPKGS_URL}#prefetch-npm-deps" -c prefetch-npm-deps "$LOCK_FILE" 2>"$STDERR_LOG")"; then
+# Matches npmDepsFetcherVersion in nix/package.nix.
+if ! NEW_HASH="$(NPM_FETCHER_VERSION=2 nix shell "${NIXPKGS_URL}#prefetch-npm-deps" -c prefetch-npm-deps "$LOCK_FILE" 2>"$STDERR_LOG")"; then
   echo "ERROR: prefetch-npm-deps failed:" >&2
   tail -20 "$STDERR_LOG" >&2
   exit 1

@@ -8,6 +8,10 @@ on:
       - .github/workflows/docker.yml
       - .dockerignore
       - app/docker/**
+      # The image installs from the lockfile and applies patches/, so these can break it too.
+      - app/package-lock.json
+      - app/patches/**
+      - app/scripts/postinstall-patches.mjs
   push:
     tags:
       - "v*"
@@ -102,3 +106,19 @@ jobs:
           docker buildx build --platform "$platforms" -f app/docker/base/Dockerfile "${base[@]}" --push .
           docker buildx build --platform "$platforms" -f app/docker/agents/Dockerfile \
             --build-arg BASE_IMAGE="$IMAGE:$version" "${agents[@]}" --push app/docker/agents
+
+      # A new GHCR package is private, and only an organisation owner can make it public in
+      # the package settings. Fail the release rather than ship images nobody can pull.
+      - name: Check that anyone can pull the images
+        env:
+          REQUESTED: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          docker logout ghcr.io
+          version="${REQUESTED#v}"
+          for tag in "$version" "$version-agents"; do
+            if ! docker manifest inspect "$IMAGE:$tag" >/dev/null; then
+              echo "::error::$IMAGE:$tag was pushed but cannot be pulled without signing in. Set the package visibility to Public: https://github.com/orgs/AmbleCode/packages/container/amble/settings"
+              exit 1
+            fi
+          done
