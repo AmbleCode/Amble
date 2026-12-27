@@ -170,6 +170,7 @@ export default applyAmbleIdentity({
     userInterfaceStyle: "automatic",
     newArchEnabled: true,
     ios: {
+      icon: "./assets/images/Amble.icon",
       usesAppleSignIn: true,
       supportsTablet: true,
       // Required for the client Wake-on-LAN broadcast; declaring it does not obtain
