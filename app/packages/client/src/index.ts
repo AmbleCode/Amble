@@ -187,8 +187,6 @@ export interface PaseoClientConfig {
   appVersion?: string;
   runtimeGeneration?: number | null;
   password?: string;
-  /** Owner proof supplied by a host integration; never inferred from loopback. */
-  localCredential?: DaemonClientConfig["localCredential"];
   /** Runtime-owned WebSocket adapter, including explicit local IPC transports. */
   webSocketFactory?: DaemonClientConfig["webSocketFactory"];
   authHeader?: string;

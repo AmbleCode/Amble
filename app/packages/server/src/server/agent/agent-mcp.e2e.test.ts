@@ -18,7 +18,7 @@ import pino from "pino";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
-import { readLocalCredential } from "../local-credential.js";
+import { ownerRequest } from "../test-utils/owner-request.js";
 import { createPaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
@@ -161,13 +161,9 @@ async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<O
     if (target?.type !== "tcp") {
       throw new Error("Offline MCP daemon did not expose a TCP listen target");
     }
-    const localToken = readLocalCredential(paseoHome);
-    if (!localToken) {
-      throw new Error("Expected daemon local-credential to be written on startup");
-    }
     return {
       mcpUrl: `http://${target.host}:${target.port}/_internal/mcp/agents`,
-      localRequest: { headers: { Authorization: `Bearer ${localToken}` } },
+      localRequest: ownerRequest(daemon.getOwnerEndpoint()!),
       stop,
     };
   } catch (error) {
@@ -391,7 +387,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     let agentId: string | null = null;
@@ -484,8 +480,6 @@ describe("agent MCP end-to-end (offline)", () => {
     await daemon.start();
 
     const mcpUrl = `http://127.0.0.1:${port}/_internal/mcp/agents`;
-    const localToken = readLocalCredential(paseoHome);
-    expect(typeof localToken).toBe("string");
 
     let agentId: string | null = null;
     let client: McpClient | null = null;
@@ -501,7 +495,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
       // The local credential authenticates owner calls through the password-gated
       // /_internal/mcp/agents route, and the created agent receives its own capability token.
-      client = await createMcpClient(mcpUrl, localToken!);
+      client = await createMcpClient(mcpUrl, ownerRequest(daemon.getOwnerEndpoint()!));
       const result = await client.callTool({
         name: "create_agent",
         args: {
@@ -562,7 +556,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     const disabledAmbleHome = await createTempDir("paseo-home-disabled-", { cleanup: "manual" });
@@ -589,7 +583,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const disabledClient = await createMcpClient(
       `http://127.0.0.1:${disabledPort}/_internal/mcp/agents`,
-      readLocalCredential(disabledAmbleHome)!,
+      ownerRequest(disabledDaemon.getOwnerEndpoint()!),
     );
 
     let agentId: string | null = null;
@@ -661,7 +655,7 @@ describe("agent MCP end-to-end (offline)", () => {
     const agentCwd = await createTempDir("paseo-agent-cwd-closed-", { cleanup: "manual" });
     const client = await createMcpClient(
       `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`,
-      readLocalCredential(daemon.paseoHome)!,
+      ownerRequest(daemon.ownerEndpoint!),
     );
     try {
       const created = await client.callTool({
@@ -713,7 +707,7 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createTestPaseoDaemon();
     const agentCwd = await createTempDir("paseo-agent-cwd-tools-", { cleanup: "manual" });
     const mcpUrl = `http://127.0.0.1:${daemon.port}/_internal/mcp/agents`;
-    const client = await createMcpClient(mcpUrl, readLocalCredential(daemon.paseoHome)!);
+    const client = await createMcpClient(mcpUrl, ownerRequest(daemon.ownerEndpoint!));
     const settingsClient = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.2",
@@ -792,7 +786,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     let agentId: string | null = null;
@@ -1035,7 +1029,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     let agentId: string | null = null;
@@ -1218,7 +1212,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     try {
@@ -1268,7 +1262,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
-      readLocalCredential(paseoHome)!,
+      ownerRequest(daemon.getOwnerEndpoint()!),
     );
 
     let agentId: string | null = null;
@@ -1692,8 +1686,7 @@ describe("voice-only speak MCP delivery", () => {
         expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
 
         // When mcp.enabled=false, authenticated non-voice /_internal/mcp/agents requests still get 404.
-        const localToken = readLocalCredential(paseoHome)!;
-        const localRequest = { headers: { Authorization: `Bearer ${localToken}` } };
+        const localRequest = ownerRequest(daemon.getOwnerEndpoint()!);
         if (!mcpEnabled) {
           const nonVoiceRes = await fetch(
             `http://127.0.0.1:${port}/_internal/mcp/agents?callerAgentId=${claudeAgent.id}`,

@@ -208,7 +208,6 @@ async function tryConnectLiveClient(
       target,
       instance,
       timeout: 2_000,
-      preferLocalCredential: true,
     });
     return {
       client,

@@ -1,10 +1,7 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
 import type { ScreenAskImage, ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
-import {
-  readDesktopManagedLocalCredential,
-  resolveDesktopDaemonStatus,
-} from "../../daemon/daemon-manager.js";
+import { resolveDesktopDaemonStatus } from "../../daemon/daemon-manager.js";
 
 export interface AskInput {
   provider: string;
@@ -23,10 +20,10 @@ export interface AskHost {
 const PIPE = /^(?:unix|pipe):\/\//u;
 const LOOPBACK = /^(?:127\.0\.0\.1|localhost|\[::1\]):\d+$/u;
 
-/** A connection to the host on this computer only: a local pipe or socket, or loopback. */
+/** A connection to the host on this computer only: its owner endpoint, or else its local listener. */
 async function connectLocal() {
   const status = await resolveDesktopDaemonStatus();
-  const listen = status.status === "running" ? status.listen : null;
+  const listen = status.status === "running" ? (status.ownerEndpoint ?? status.listen) : null;
   if (!listen) throw new Error("SCREEN_ASK_HOST_UNAVAILABLE");
   const address = listen.replace(PIPE, "");
   const socketPath =
@@ -39,7 +36,6 @@ async function connectLocal() {
     clientType: "cli",
     reconnect: { enabled: false },
     connectTimeoutMs: 5000,
-    localCredential: async () => (await readDesktopManagedLocalCredential(listen)) ?? undefined,
     webSocketFactory: (url, options) => {
       const socket = new WebSocket(url, options?.protocols, {
         headers: options?.headers,

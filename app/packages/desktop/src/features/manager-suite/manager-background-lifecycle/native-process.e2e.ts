@@ -14,7 +14,6 @@ import { ManagerSnapshotSchema, type ManagerTask } from "@getpaseo/protocol/mana
 import { ManagerLifecycleResultSchema } from "@getpaseo/protocol/manager-lifecycle";
 import {
   readDaemonInstance,
-  readLocalCredentialForTarget,
   resolveDaemonInstancePath,
   startDaemonInstance,
   waitForDaemonInstanceExit,
@@ -233,28 +232,20 @@ async function owner(
   artifacts: Artifacts,
 ): Promise<DaemonClient> {
   await current(prepared.daemonHome, captured);
-  assert(captured.listen, "Native listen missing");
-  assert(
-    readLocalCredentialForTarget(prepared.daemonHome, captured.listen),
-    "Native credential unavailable",
-  );
-  const socketPath = ipcPath(captured.listen);
+  assert(captured.ownerEndpoint, "Native owner endpoint missing");
+  const socketPath = captured.ownerEndpoint;
   const client = new DaemonClient({
-    url: socketPath ? "ws://localhost/ws" : "ws://" + captured.listen + "/ws",
+    url: "ws://localhost/ws",
     clientId: randomUUID(),
     clientType: "cli",
     appVersion: artifacts.appVersion,
     reconnect: { enabled: false },
     runtimeMetricsIntervalMs: 0,
     connectTimeoutMs: 10_000,
-    localCredential: async () => {
-      await current(prepared.daemonHome, captured);
-      return readLocalCredentialForTarget(prepared.daemonHome, captured.listen!) ?? undefined;
-    },
     webSocketFactory: (url, options) =>
       new WebSocket(url, options?.protocols, {
         headers: options?.headers,
-        ...(socketPath ? { createConnection: () => connect({ path: socketPath }) } : {}),
+        createConnection: () => connect({ path: socketPath }),
       }) as unknown as WebSocketLike,
   });
   try {

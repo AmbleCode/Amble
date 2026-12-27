@@ -1,9 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import {
-  extractHttpBearerToken,
-  isAgentMcpRequestAuthorized,
-  isLocalSocketRequest,
-} from "../../../server/auth.js";
+import { extractHttpBearerToken, isAgentMcpRequestAuthorized } from "../../../server/auth.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
@@ -28,8 +24,6 @@ export interface AgentMcpAuthDeps {
   verifyPassword(token: string): Promise<{ ok: boolean; throttled: boolean }>;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
-  /** This computer's local credential, accepted as owner proof on an unscoped URL. */
-  localCredential?(): string | null;
   agentExists(agentId: string): boolean;
   /** The agent a per-agent token was issued to. */
   resolveAgentToken?(token: string): string | null;
@@ -87,8 +81,6 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
         password,
         verifyPassword: (token) => deps.verifyPassword(token),
         capabilityToken: deps.capabilityRoot,
-        localCredential: deps.localCredential?.(),
-        allowLocalCredential: isLocalSocketRequest(req),
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
         ...(Object.hasOwn(req.query, "callerAgentId")

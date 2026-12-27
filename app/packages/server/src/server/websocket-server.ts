@@ -1029,20 +1029,6 @@ function pluginNotificationFocus(
     : null;
 }
 
-/**
- * A local credential that cannot count on this connection is a stale file credential. A daemon
- * with no password admits that client like any other, as Paseo does; a protected one refuses it.
- */
-function dropStaleLocalCredential<T extends { kind?: string } | undefined>(
-  credential: T,
-  allowLocalCredential: boolean,
-  passwordHash: string | null | undefined,
-): T | undefined {
-  return credential?.kind === "localCredential" && !allowLocalCredential && !passwordHash
-    ? undefined
-    : credential;
-}
-
 export class VoiceAssistantWebSocketServer {
   private readonly logger: pino.Logger;
   private readonly wss: WebSocketServer;
@@ -1163,7 +1149,6 @@ export class VoiceAssistantWebSocketServer {
     return createToolHosts(this.connectedHosts, permissions);
   }
   private readonly passwordStore: DaemonPasswordStore;
-  private readonly credentialSource: DaemonAuthConfig | undefined;
   private readonly worktreesRoot: string | undefined;
   private readonly daemonConfigStore: DaemonConfigStore;
   private readonly pushNotifications: PushNotifications;
@@ -1353,7 +1338,6 @@ export class VoiceAssistantWebSocketServer {
       throw new MissingDaemonVersionError();
     }
     this.daemonVersion = daemonVersion.trim();
-    this.credentialSource = auth;
     this.daemonRuntimeConfig = daemonRuntimeConfig;
     this.browserToolsBroker = browserToolsBroker ?? null;
     this.workOnThisComputerBroker = workOnThisComputerBroker ?? null;
@@ -1754,7 +1738,6 @@ export class VoiceAssistantWebSocketServer {
     this.pushNotifications = push.pushNotifications;
     this.pushNotificationSender = push.pushNotificationSender;
     this.voipRing = voipRing;
-    this.credentialSource = auth;
 
     this.agentManager.setAgentAttentionCallback((params) => {
       void this.broadcastAgentAttention(params).catch((err) => {
@@ -3878,15 +3861,9 @@ export class VoiceAssistantWebSocketServer {
     try {
       const versionBefore = this.passwordStore.getVersion();
       const passwordHash = this.passwordStore.getPasswordHash();
-      // The local credential proves a process on this computer, never a relayed or network peer.
-      const allowLocalCredential =
-        pending.identity.transport === "direct" &&
-        (pending.identity.peer === "loopback" || pending.identity.peer === "local_ipc");
       const resolved = await resolveSessionAdmission({
-        credential: dropStaleLocalCredential(message.auth, allowLocalCredential, passwordHash),
+        credential: message.auth,
         passwordHash,
-        localCredential: this.credentialSource?.localCredential?.() ?? null,
-        allowLocalCredential,
         verifyPassword: (candidate) => this.passwordStore.verify(candidate),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;

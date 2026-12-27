@@ -53,7 +53,6 @@ import { useSessionStore, type Agent } from "@/stores/session-store";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { queryClient } from "@/data/query-client";
 import { checkoutStatusQueryKey } from "@/git/query-keys";
-import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
 import { upsertDesktopDaemonConnection } from "./daemon-start-service";
 import {
   buildRoutedProbeClientConfig,
@@ -68,28 +67,6 @@ import type { ReplicaRow, ReplicaRowSize, ReplicaRowStore } from "./replica-cach
 
 import { subscriptionFixture } from "./subscription-fixture";
 import type { HostConfirmationRequest } from "./host-confirmation";
-
-it("requests the managed connection credential through desktop main without a web hint", async () => {
-  const requests: string[] = [];
-  const connection: HostConnection = {
-    id: "direct:localhost:6777",
-    type: "directTcp",
-    endpoint: "localhost:6777",
-  };
-  let token = "local-token";
-  const invoke = async (listen: string) => {
-    requests.push(listen);
-    return token;
-  };
-  expect(
-    await readDesktopManagedLocalCredential({ serverId: "srv-local", connection }, invoke),
-  ).toBe("local-token");
-  token = "rotated-token";
-  expect(
-    await readDesktopManagedLocalCredential({ serverId: "srv-local", connection }, invoke),
-  ).toBe("rotated-token");
-  expect(requests).toEqual(["localhost:6777", "localhost:6777"]);
-});
 
 class FakeDaemonClient {
   supportsBackgroundWorkspaces(): boolean {
@@ -5981,48 +5958,6 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
     });
     await waitForHostOnline(store, host.serverId);
     expect(probes).toContain("socket:/tmp/owner.sock");
-    store.syncHosts([]);
-  });
-  it("resolves a local credential for a reopened saved desktop host connection", async () => {
-    const host = makeHost({
-      serverId: "srv_desktop_reopened",
-      connections: [{ id: "direct:localhost:6799", type: "directTcp", endpoint: "localhost:6799" }],
-    });
-    const storage = createMemoryHostRuntimeStorage();
-    await storage.setItem("@amble:daemon-registry", JSON.stringify([host]));
-    const credentialRequests: string[] = [];
-    const store = new HostRuntimeStore({
-      storage,
-      deps: {
-        createClient: () => new FakeDaemonClient() as unknown as DaemonClient,
-        connectToDaemon: async ({ host: probeHost, connection }) => {
-          expect(probeHost.password).toBeUndefined();
-          const credential = await readDesktopManagedLocalCredential(
-            { serverId: probeHost.serverId, connection },
-            async (listen) => {
-              credentialRequests.push(listen);
-              return listen === "localhost:6799" ? "local-token" : null;
-            },
-          );
-          expect(credential).toBe("local-token");
-          return {
-            client: makeConnectedProbeClient(5) as unknown as DaemonClient,
-            serverId: host.serverId,
-            hostname: host.label,
-          };
-        },
-        getClientId: async () => "cid_desktop_reopened",
-      },
-    });
-    startHostRuntimeBootstrap({
-      store,
-      shouldStartDaemon: true,
-      daemonStartService: {
-        startIfEnabled: async () => ({ ok: true }),
-      },
-    });
-    await waitForHostOnline(store, host.serverId);
-    expect(credentialRequests).toContain("localhost:6799");
     store.syncHosts([]);
   });
   it("requires a new password and stops reconnecting after a previously connected client is rejected", async () => {

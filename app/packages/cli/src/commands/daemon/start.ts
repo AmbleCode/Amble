@@ -6,7 +6,7 @@ import { launchLocalDaemon, parseTimeoutMs, rejectRemovedLaunchFlags } from "./l
 import { withOutput, type CommandOptions } from "../../output/index.js";
 
 const TCP_PASSWORD_HELP =
-  "\nRecommended for TCP: set an optional password with amble daemon set-password --home <path>.\nWithout a password, other local programs and OS users can connect with full owner access.\nRestart after setting a password. Local CLI connections use the local credential automatically.";
+  "\nRecommended for TCP: set an optional password with amble daemon set-password --home <path>.\nWithout a password, other local programs and OS users can connect with full owner access.\nRestart after setting a password. Local CLI connections use a private local endpoint and need no password.";
 
 export function startCommand(): Command {
   return rejectRemovedLaunchFlags(addLocalDaemonOptions(new Command("start")))

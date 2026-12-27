@@ -2,10 +2,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test } from "vitest";
-import {
-  readLegacyLocalCredentialForTarget,
-  readLocalCredentialForTarget,
-} from "./local-credential.js";
+import { readLegacyLocalCredentialForTarget } from "./local-credential.js";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
 
 const token = "A".repeat(43);
@@ -55,14 +52,14 @@ test.each(["lyre.pid", "paseo.pid"])(
         "tcp://127.0.0.1:54321",
         "54321",
       ])
-        expect(readLocalCredentialForTarget(home, target)).toBe(token);
+        expect(readLegacyLocalCredentialForTarget(home, target)).toBe(token);
       for (const target of [
         "localhost:54322",
         "other-host:54321",
         "tcp://other-host:54321",
         "tcp://[",
       ])
-        expect(readLocalCredentialForTarget(home, target)).toBeNull();
+        expect(readLegacyLocalCredentialForTarget(home, target)).toBeNull();
     });
   },
 );
@@ -74,8 +71,8 @@ test("Amble lock takes precedence over conflicting legacy endpoints without rewr
     const before = ["lyre.pid", "paseo.pid"].map((filename) =>
       readFileSync(path.join(home, filename)),
     );
-    expect(readLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
-    expect(readLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
+    expect(readLegacyLocalCredentialForTarget(home, "localhost:54321")).toBe(token);
+    expect(readLegacyLocalCredentialForTarget(home, "localhost:54322")).toBeNull();
     expect(
       ["lyre.pid", "paseo.pid"].map((filename) => readFileSync(path.join(home, filename))),
     ).toEqual(before);
@@ -88,19 +85,19 @@ test.each(["", "{", "null", "{}", '{"listen":null}', '{"listen":54321}'])(
     fixture((home) => {
       lock(home, "paseo.pid", "127.0.0.1:54321");
       writeFileSync(path.join(home, "lyre.pid"), record);
-      expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
+      expect(readLegacyLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     });
   },
 );
 
 test("missing lock and missing or malformed credential fail closed", () => {
   fixture((home) => {
-    expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
+    expect(readLegacyLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     lock(home, "lyre.pid", "127.0.0.1:54321");
     writeFileSync(path.join(home, "local-credential"), "invalid credential");
-    expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
+    expect(readLegacyLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
     rmSync(path.join(home, "local-credential"));
-    expect(readLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
+    expect(readLegacyLocalCredentialForTarget(home, "localhost:54321")).toBeNull();
   });
 });
 
@@ -114,8 +111,8 @@ test.each([
 ])("socket endpoint %s retains exact normalized matching", (listen, target, other) => {
   fixture((home) => {
     lock(home, "lyre.pid", listen);
-    expect(readLocalCredentialForTarget(home, target)).toBe(token);
-    expect(readLocalCredentialForTarget(home, other)).toBeNull();
+    expect(readLegacyLocalCredentialForTarget(home, target)).toBe(token);
+    expect(readLegacyLocalCredentialForTarget(home, other)).toBeNull();
   });
 });
 
@@ -133,7 +130,6 @@ test("a daemon that publishes an owner endpoint gets no legacy credential at its
       }),
     );
     expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBeNull();
-    expect(readLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
     lock(home, "lyre.pid", "127.0.0.1:54321");
     expect(readLegacyLocalCredentialForTarget(home, "127.0.0.1:54321")).toBe(token);
   });

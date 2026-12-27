@@ -13,7 +13,7 @@ import { createPaseoApi } from "@getpaseo/client";
 import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
-import { readLocalCredential } from "../local-credential.js";
+import { ownerRequest } from "../test-utils/owner-request.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
@@ -51,19 +51,15 @@ function readSavedSubscriptions(home: string) {
 }
 
 function mcpTransport(
-  host: Pick<TestAmbleDaemon, "port" | "paseoHome" | "mcpAuthorization">,
+  host: Pick<TestAmbleDaemon, "port" | "ownerEndpoint" | "mcpAuthorization">,
   callerAgentId?: string,
 ): StreamableHTTPClientTransport {
   const url = new URL(`http://127.0.0.1:${host.port}/_internal/mcp/agents`);
   if (callerAgentId) url.searchParams.set("callerAgentId", callerAgentId);
-  // Agent tools take the agent's own capability; an unscoped connection takes the local credential.
-  const requestInit = {
-    headers: {
-      Authorization: callerAgentId
-        ? host.mcpAuthorization(callerAgentId)
-        : `Bearer ${readLocalCredential(host.paseoHome)!}`,
-    },
-  };
+  // Agent tools take the agent's own capability; an unscoped connection uses the owner endpoint.
+  const requestInit = callerAgentId
+    ? { headers: { Authorization: host.mcpAuthorization(callerAgentId) } }
+    : ownerRequest(host.ownerEndpoint!);
   return new StreamableHTTPClientTransport(url, {
     requestInit,
   });

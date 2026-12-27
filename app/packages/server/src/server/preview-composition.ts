@@ -191,10 +191,7 @@ export interface PreviewComposition {
    * Mounts the local-IPC preview endpoints (private, RTC, Studio and native) on a server.
    * Each admits only the OS socket with this host's identity. Returns one disposer.
    */
-  mountLocalPreviews(
-    server: Server,
-    local: { rtc: PreviewRtcSessions; readLocalProof: () => string | null },
-  ): () => void;
+  mountLocalPreviews(server: Server, local: { rtc: PreviewRtcSessions }): () => void;
   nativeTargets: () => Promise<ReturnType<ReturnType<typeof createNativeWorkspaceHost>["targets"]>>;
   previewLanSettings: PreviewLanSettings;
   /** COMPAT(previewOverlayDirect): true while an owner-overlay direct preview listener is live. */
@@ -709,7 +706,6 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
         mountStudioLocalPreview(server, {
           identity,
           authorities: studioLocalAuthorities,
-          readLocalProof: local.readLocalProof,
           isConfiguredTarget: (target) => deps.scripts.isConfiguredService(target),
           offer: () => buildCurrentPreviewOffer(offerInput()),
           host: privatePreview,

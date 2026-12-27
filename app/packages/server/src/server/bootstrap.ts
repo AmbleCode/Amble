@@ -642,7 +642,6 @@ import {
 import { AgentMcpTokenRegistry } from "./agent/mcp-token-registry.js";
 import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { requirePasswordForNetworkHttp } from "../features/password-connections/index.js";
-import { deleteLocalCredential, writeLocalCredential } from "./local-credential.js";
 import {
   isOwnerSocket,
   isUnixOwnerEndpoint,
@@ -2024,7 +2023,6 @@ async function assembleAmbleDaemon({
     ),
   );
 
-  let localCredential: string | null = null;
   let scheduleWebhooks: ScheduleWebhookService | undefined;
   // Signed webhook deliveries authenticate with their own binding token, not the daemon bearer.
   app.use(
@@ -2065,7 +2063,6 @@ async function assembleAmbleDaemon({
   const daemonAuth: DaemonAuthConfig = {
     getPasswordHash: () => passwordStore.getPasswordHash(),
     verifyPassword: (token) => passwordStore.verify(token),
-    localCredential: () => localCredential,
     managedByEnv: passwordStore.getStatus().managedByEnv,
     passwordStore,
   };
@@ -2132,7 +2129,6 @@ async function assembleAmbleDaemon({
     getPasswordHash: () => passwordStore.getPasswordHash(),
     verifyPassword: (token) => passwordStore.verify(token),
     capabilityRoot: agentMcpAuthToken,
-    localCredential: () => localCredential,
     resolveAgentToken: (token) => agentMcpTokens.resolve(token),
     isAgentActive: (agentId) => agentManager.isAgentMcpCallerActive(agentId),
     agentExists: (agentId) =>
@@ -5279,19 +5275,15 @@ async function assembleAmbleDaemon({
     let mainStarted = false;
     try {
       let machineKindTimeout: ReturnType<typeof setTimeout> | null = null;
-      const [nextLocalCredential] = await Promise.all([
-        writeLocalCredential(config.paseoHome),
-        Promise.race([
-          hostMachineKindReady,
-          new Promise<void>((resolve) => {
-            machineKindTimeout = setTimeout(resolve, 150);
-            machineKindTimeout.unref();
-          }),
-        ]).finally(() => {
-          if (machineKindTimeout) clearTimeout(machineKindTimeout);
+      await Promise.race([
+        hostMachineKindReady,
+        new Promise<void>((resolve) => {
+          machineKindTimeout = setTimeout(resolve, 150);
+          machineKindTimeout.unref();
         }),
-      ]);
-      localCredential = nextLocalCredential;
+      ]).finally(() => {
+        if (machineKindTimeout) clearTimeout(machineKindTimeout);
+      });
       // Revocation closes over later-composed owners. Reconcile only after composition has
       // completed, before opening any client listener.
       reviewerPairing.reconcile((id) => remoteOwner.access.revoke(id));
@@ -5616,7 +5608,6 @@ async function assembleAmbleDaemon({
             wsServer.setPreviewOverlayDirect(() => previewComposition.previewOverlayAvailable());
             closeLocalPreviews = previewComposition.mountLocalPreviews(httpServer, {
               rtc: previewRtcSessions,
-              readLocalProof: () => localCredential,
             });
             wsServer.setConnectedBuild(connectedBuild);
             wsServer.setSemanticSearch(semanticSearch);
@@ -5907,7 +5898,6 @@ async function assembleAmbleDaemon({
       if (ownerIpcListener && previewRtcSessions) {
         closeOwnerLocalPreviews = previewComposition.mountLocalPreviews(ownerIpcListener.server, {
           rtc: previewRtcSessions,
-          readLocalProof: () => localCredential,
         });
       }
 
@@ -5946,8 +5936,6 @@ async function assembleAmbleDaemon({
     } catch (error) {
       multitaskTaskQueue?.stop();
       agentRestartRecovery.stop();
-      localCredential = null;
-      await deleteLocalCredential(config.paseoHome);
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
       await scheduleService.stop().catch(() => undefined);
@@ -5987,8 +5975,6 @@ async function assembleAmbleDaemon({
   };
 
   async function stopAgentIngress() {
-    localCredential = null;
-    await deleteLocalCredential(config.paseoHome);
     agentMcpTokens.clear();
     // Stop tracking plugin provider registrations before anything tears plugins
     // down, so plugin shutdown cannot withdraw a provider from under an agent

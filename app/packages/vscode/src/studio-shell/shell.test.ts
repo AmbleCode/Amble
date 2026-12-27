@@ -59,7 +59,7 @@ vi.mock("../studio", async (load) => ({
   },
 }));
 vi.mock("../runtime-client", () => ({ createRuntimeTransport: vi.fn() }));
-vi.mock("../local-connection", () => ({ localCredential: vi.fn() }));
+vi.mock("../local-connection", () => ({ currentLocalTarget: vi.fn() }));
 vi.mock("../studio-connection", () => ({
   createStudioTransportBridge: (options: Parameters<typeof createStudioTransportBridge>[0]) => {
     const entry = { options, dispose: vi.fn(), received: [] as unknown[] };

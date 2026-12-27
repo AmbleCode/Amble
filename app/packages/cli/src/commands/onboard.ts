@@ -124,7 +124,7 @@ function printNextSteps(paseoHome: string, richUi: boolean): void {
     `5. Daemon logs: ${daemonLogPath}`,
     `Recommended optional password for TCP: amble daemon set-password --home ${JSON.stringify(paseoHome)}`,
     "Without a password, other local programs and OS users can connect with full owner access.",
-    "Local CLI connections use the local credential automatically; restart after setting a password.",
+    "Local CLI connections need no password; restart after setting one.",
   ];
 
   if (!richUi) {

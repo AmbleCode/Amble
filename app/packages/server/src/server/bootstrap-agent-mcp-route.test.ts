@@ -11,7 +11,7 @@ import { createPaseoDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
-import { readLocalCredential } from "./local-credential.js";
+import { ownerRequest } from "./test-utils/owner-request.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
 import { createAgentMcpSocketConfig } from "../features/agent-tools/agent-mcp-transport/index.js";
 import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
@@ -117,10 +117,14 @@ describe("/_internal/mcp/agents scoped capability (real route)", () => {
     expect((await post(daemon.port, "", `Bearer ${PASSWORD}`)).status).toBe(200);
   });
 
-  test("the local credential authenticates an unscoped URL and never a caller-named one", async () => {
-    const authorization = `Bearer ${readLocalCredential(daemon.paseoHome)!}`;
-    expect((await post(daemon.port, "", authorization)).status).toBe(200);
-    expect((await post(daemon.port, `?callerAgentId=${agentA}`, authorization)).status).toBe(401);
+  test("the owner endpoint needs no credential on an unscoped URL, and TCP does", async () => {
+    const response = await fetch(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`, {
+      method: "POST",
+      ...ownerRequest(daemon.ownerEndpoint!),
+    });
+    // The handler answers a body-less POST as an unsupported media type once admitted.
+    expect(response.status).toBe(415);
+    expect((await post(daemon.port, "", `Bearer ${"a".repeat(43)}`)).status).toBe(401);
   });
 });
 
@@ -139,8 +143,7 @@ describe("/_internal/mcp/agents without a daemon password (real route)", () => {
     expect((await post(open.port, "", null)).status).toBe(401);
     expect((await post(open.port, "", "Bearer wrong")).status).toBe(401);
     expect((await post(open.port, "", open.mcpAuthorization(randomUUID()))).status).toBe(401);
-    const local = `Bearer ${readLocalCredential(open.paseoHome)!}`;
-    expect((await post(open.port, "", local)).status).toBe(200);
+    expect((await post(open.port, "", `Bearer ${"a".repeat(43)}`)).status).toBe(401);
   });
 });
 

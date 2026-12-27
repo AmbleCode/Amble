@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { z } from "zod";
 
 import { AGENT_WAIT_TIMEOUT_MS } from "./mcp-shared.js";
-import { readLocalCredential } from "../local-credential.js";
+import { ownerRequest } from "../test-utils/owner-request.js";
 import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import type { AgentClient, AgentProvider, AgentSessionConfig } from "./agent-sdk-types.js";
@@ -311,7 +311,7 @@ beforeAll(async () => {
   });
   topLevelClient = await createMcpClient(
     `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`,
-    `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`,
+    ownerRequest(daemonHandle.ownerEndpoint!),
   );
 
   const parentPayload = await callToolStructured(topLevelClient, "create_agent", {
@@ -1246,7 +1246,7 @@ describe("Suite D: Provider Tools", () => {
     const cwdB = await makeCwd("list-models-b");
     const agentA = await createTopLevelAgent({ cwd: cwdA });
     const agentB = await createTopLevelAgent({ cwd: cwdB });
-    const localRequest = `Bearer ${readLocalCredential(daemonHandle.paseoHome)!}`;
+    const localRequest = ownerRequest(daemonHandle.ownerEndpoint!);
     const clientA = await createMcpClient(
       `http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents?callerAgentId=${agentA}`,
       localRequest,

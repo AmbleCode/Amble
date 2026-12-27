@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const LOCAL_SPEECH_ENV_KEYS = [
   "PASEO_LOCAL_MODELS_DIR",
   "PASEO_DICTATION_LOCAL_STT_MODEL",

@@ -36,10 +36,6 @@ export interface StudioBridgeDependencies {
   isTrusted: () => boolean;
   /** Inject the existing authenticated paired owner or the exact local IPC factory. */
   createTransport: (selected: Readonly<SelectedStudioConnection>) => DaemonTransport;
-  /** Invoked only after explicit connect and a validated hello, never during activation. */
-  readLocalProof: (
-    selected: Readonly<Extract<SelectedStudioConnection, { kind: "local" }>>,
-  ) => string | undefined | Promise<string | undefined>;
   /** Explicit password connection only; value stays in the extension, including hello auth. */
   readPassword?: (
     selected: Readonly<Extract<SelectedStudioConnection, { kind: "password" }>>,

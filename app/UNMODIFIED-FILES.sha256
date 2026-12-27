@@ -265,7 +265,6 @@ deb5a9e376f8eb10576c82c975ea91483b4aebc7edfb52209e2628b352ca6288  app/packages/a
 4606b93442f76f72e023b520cc7b3ff9a729707765d7ed7f3cb304e13d9909d6  app/packages/app/e2e/support/helpers/running-indicators.ts
 017e161cd41c000f66e66e9518150f4ad06c18a761e6a2118b4f713f2ffa5724  app/packages/app/e2e/support/helpers/server-id.ts
 7d7154ab9fe47713fb9b1d222f96ed203df6752ab97ffa3d96696a0687113fda  app/packages/app/e2e/support/helpers/shared-stylesheet.ts
-b38eb2c76b60d51effb65fac8f184bc41329955f0ec18a23f0a0ac09b67b54da  app/packages/app/e2e/support/helpers/speech-env.ts
 e260091fdec905245fb888d769772beb6bb269743064115bc60bcbe663d39c2f  app/packages/app/e2e/support/helpers/steady-state-activity.ts
 8c8ce78e12bc7f66a6d2eb3ec900ce07ff2615e30d747b9f7c1cc090038575f9  app/packages/app/e2e/support/helpers/stream-smoothness.test.ts
 ef31bec91f43122c09f498d572a7b65f67bdb65149dc9ed222596c11cafbd6b2  app/packages/app/e2e/support/helpers/stream-smoothness.ts
@@ -972,7 +971,6 @@ dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/a
 ac7d8efc60b36ff1354d81ef5504e262dd201ecaf2a552b61a45de7e4c1c0117  app/packages/app/src/desktop/daemon/daemon-management-error.ts
 f2ccc2b1ad59674cda6aff9b93099a100e81b40e381d42eb3039d409ddd4bfd1  app/packages/app/src/desktop/daemon/daemon-management-toggle.test.ts
 e80ea6530f5e47cf19236f82c0c2b3a4e182cf782e132d99b8a76f5321008e6f  app/packages/app/src/desktop/daemon/daemon-management-toggle.ts
-12577506ad9c0b6e33368658642835344be65be4cfeaa5593b68d16520a7fd3a  app/packages/app/src/desktop/daemon/local-credential.ts
 a0a66ce09d0c357166e00a92d7bc0b22dae6a4f8eea893fae73c9e5187f4f793  app/packages/app/src/desktop/daemon/test-local-daemon-transport-rpc.ts
 bd0f8bd3a5979cf6da3d4cd6d006ecf5bdba21b313cf96331b0e8a67652f2bee  app/packages/app/src/desktop/electron/events.ts
 0dd5e8b9824cc31cf444f8e1ed0568257e78ec8e84f6a564c4c1324aa3950198  app/packages/app/src/desktop/electron/idle.test.ts

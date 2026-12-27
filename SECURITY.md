@@ -36,6 +36,19 @@ separately.
   (`PASEO_PASSWORD`, or `auth.password` in the daemon configuration). Without one, assume that
   anything able to reach the daemon's socket can control it. If you expose it beyond your own
   computer, restricting that access is your responsibility.
+- The password applies to network connections, including `localhost`. The desktop app, the command
+  line and the VS Code extension on the same computer use a private endpoint instead, published as
+  `ownerEndpoint` in the daemon's PID file. A connection over it has owner access with no password.
+  There is no file token any more.
+  - On macOS and Linux it is a socket with mode `0600` in a `0700` directory owned by the daemon's
+    user. Other users cannot connect.
+  - On Windows it is a named pipe with a new random name on each start, using the default pipe
+    permissions. Only the daemon's user, Administrators and SYSTEM can send anything over it. Other
+    users, anonymous logons and low-integrity processes of the same user can still open it for
+    reading, but cannot send a request. The name is not a secret. The pipe also accepts
+    connections over Windows file sharing: someone who can sign in to this computer over the
+    network as the daemon's user, or as an administrator, gets owner access without the daemon
+    password.
 - A client with full access to a daemon is a trusted operator of the user account the daemon runs
   as.
 - Traffic that goes through a relay is encrypted between the client and the daemon. The daemon
