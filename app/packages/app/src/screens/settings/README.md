@@ -155,7 +155,8 @@ Paseo's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 `docs/mcp-server.md`.
 
 `amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
-real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata
+real-browser profile, computer use, Bot take-over from other
+devices, Conversation continuity, AG-UI providers and Metadata
 generation. It leaves out the controls the rows above it already own: the appended system
 prompt, Enable Amble tools, Browser tools and skills. It has no links to other pages: Skills
 is a tab of AI & agents and Terminals has its own row.

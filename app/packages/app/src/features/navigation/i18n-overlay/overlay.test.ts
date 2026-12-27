@@ -563,6 +563,13 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   // Added with the VPN row in Ways to connect.
   "phoneAudit.connect.ownVpn",
   "phoneAudit.connect.ownVpnHint",
+  // Added with the Generative UI card switches in Appearance settings, present in all ten locales.
+  "generativeUiCards",
+  // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.
+  "botsComputerPane.settings.takeoverTitle",
+  "botsComputerPane.settings.takeoverHint",
+  "botsComputerPane.settings.takeoverFailed",
+  "botsComputerPane.detail.takeoverOff",
 ];
 
 interface Node {

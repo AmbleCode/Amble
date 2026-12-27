@@ -1,11 +1,13 @@
 import { useCallback } from "react";
+import { View } from "react-native";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@/components/settings";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { settingsStyles } from "@/styles/settings";
 import { botsComputerSettingsKeys as K } from "./computer-pane-keys";
 
 /** The request names a Bot; the switch belongs to the computer, so this one stands for none. */
@@ -13,7 +15,7 @@ const NO_BOT = "computer";
 
 /**
  * One computer's switch for take-over of its Bots from other devices. The computer keeps and
- * enforces it; this row only reads and asks. Renders nothing for a computer without the switch.
+ * enforces it; this card only reads and asks. Renders nothing for a computer without the switch.
  */
 export function BotTakeoverSetting({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
@@ -46,19 +48,23 @@ export function BotTakeoverSetting({ serverId }: { serverId: string }) {
   const change = useCallback((next: boolean) => mutate(next), [mutate]);
   if (!supported || query.data === undefined) return null;
   return (
-    <SettingsRow
-      label={t(K.takeoverTitle)}
-      hint={t(K.takeoverHint)}
-      error={mutation.error?.message}
-      testID="bot-takeover-setting"
-    >
-      <Switch
-        value={query.data}
-        onValueChange={change}
-        disabled={mutation.isPending}
-        accessibilityLabel={t(K.takeoverTitle)}
-        testID="bot-takeover-setting-switch"
-      />
-    </SettingsRow>
+    <View style={settingsStyles.section}>
+      <SettingsCard>
+        <SettingsRow
+          label={t(K.takeoverTitle)}
+          hint={t(K.takeoverHint)}
+          error={mutation.error?.message}
+          testID="bot-takeover-setting"
+        >
+          <Switch
+            value={query.data}
+            onValueChange={change}
+            disabled={mutation.isPending}
+            accessibilityLabel={t(K.takeoverTitle)}
+            testID="bot-takeover-setting-switch"
+          />
+        </SettingsRow>
+      </SettingsCard>
+    </View>
   );
 }

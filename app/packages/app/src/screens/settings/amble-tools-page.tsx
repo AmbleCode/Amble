@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { SettingsCard } from "@/components/settings";
 import { BrowserPressGuardSettingsSection } from "@/features/browser-access/browser-press-guard";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { BotTakeoverSetting } from "@/features/agent-session/bots/computer";
 import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
 import { ArtifactRetentionSettings } from "@/features/agent-session/agent-artifacts";
@@ -74,6 +75,7 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
           </View>
           <BrowserPressGuardSettingsSection serverId={serverId} renderRows={pressGuardCard} />
           <AgentRemoteDesktopSetting serverId={serverId} />
+          <BotTakeoverSetting serverId={serverId} />
           <ContextHandoffSettings serverId={serverId} />
           <ArtifactRetentionSettings serverId={serverId} />
           <AgUiProvidersSection serverId={serverId} />

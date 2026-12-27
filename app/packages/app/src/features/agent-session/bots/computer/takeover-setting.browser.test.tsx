@@ -5,7 +5,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { SettingsCard } from "@/components/settings";
 import { i18n } from "@/i18n/i18next";
 import {
   HostRuntimeStore,
@@ -56,9 +55,7 @@ test("shows the computer's switch, on by default, and saves what the owner picks
         <HostRuntimeStoreProvider store={store}>
           <QueryClientProvider client={queries}>
             <View style={NARROW}>
-              <SettingsCard>
-                <BotTakeoverSetting serverId="main-pc" />
-              </SettingsCard>
+              <BotTakeoverSetting serverId="main-pc" />
             </View>
           </QueryClientProvider>
         </HostRuntimeStoreProvider>
