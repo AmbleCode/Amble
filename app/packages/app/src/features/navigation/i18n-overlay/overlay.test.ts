@@ -174,17 +174,18 @@ import { mergeResources } from "./merge";
 // Re-pinned for #884 after comparing all served catalogs with its release parent.
 // In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
 // and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
+// Re-pinned on 2026-12-27: the History page was removed and Bots settings reworded some lines.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "3822b666465763d59b4adfb6d9051c2effdf0c14737619cecb6946c53e5ef50b",
-  en: "c9d939c6c91366abc9b1fc27e88e6827e6d861cbe72577aed0449027f2aaa737",
-  es: "c995d52a96e1cf29ff516f74f9b86d8a53e8b0dd8412c8f538e269bdee6c435f",
-  fr: "e85ea3cb72c62f9dd337ae16170716ebdb275eaf05d8515445be5655b365f5df",
-  ja: "93c3f46f293b219eaf8ad9b81efcfa599c76c178346e926e81f0da2ae18c0323",
-  ko: "2cbaf6035fa81640c43a08ba82f05d5218c0b95a58db0039d6242ffd3bbcbf3c",
-  "pt-BR": "121bb2626fbf191c58e591c38440a1430e73f3059c62af8d34ef6975a55803da",
-  ru: "cfb9ff34b5cf1651c9fcc15de062c70b906150d58a1556136603d7469c37b363",
-  "zh-CN": "577f995d7f00d06227e23aec23ba4e03c41ac76bedf0b5ef90d3f00d9ad0655f",
-  uk: "649d866bfe2c2ac6274d3f97015dc3324f735f2de69c51fbcd763040092ea0c8",
+  ar: "b431bcfbd775ab66d2411985715c89c69f8eabef08f820a52c40d638f3be329f",
+  en: "d717d05209a46364062f3bfba11287824f2c8602e53b339d54a7ecb1c87f3bdd",
+  es: "d5354b64511d28ddb5ad33ca50b21d74f09613b4e0e73a695076bfce9f6a2aac",
+  fr: "81496a71b65db508fcd43713c2ed4521a9c6328af04ed10c2e84bc099e34a9ab",
+  ja: "cc330a8b817df0e518f3d71905be918e50bbf93d1ebf8e36eba17f5e2e5735c5",
+  ko: "d8ad36bca2e6383b48c626ae538b71da61a462b9a6e6d72eee70f7bb09e478f9",
+  "pt-BR": "9a38e45656f88a5c301b44f7a14be42d38475ff86cdbe11f0b094e50dbf53f62",
+  ru: "ba63df1ed6282fecc09203c3c275fbebb65fde8a1b17b8a7d34d36b8dcab3405",
+  "zh-CN": "2d787b14312f420e6f621a05a94f5d150438393bd92c0b6d5b5d6ada153331db",
+  uk: "9fb95b306df835fc17dcaa4f1a4e60d7ec3f11da4dff25697154fc399f4f20c5",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

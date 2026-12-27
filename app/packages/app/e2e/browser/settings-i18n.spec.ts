@@ -117,7 +117,9 @@ test.describe("Korean schedule creation", () => {
     await page.getByTestId("schedule-advanced-toggle").click();
     await page.getByTestId("schedule-cadence-cron-toggle").click();
     await expect(page.getByTestId("cadence-cron-expression")).toHaveValue("0 9 * * 1-5");
-    await expect(page.getByTestId("schedule-cadence-summary")).toHaveText("평일 09:00 (Asia/Seoul)");
+    await expect(page.getByTestId("schedule-cadence-summary")).toHaveText(
+      "평일 09:00 (Asia/Seoul)",
+    );
     await expect(page.getByTestId("schedule-form-submit")).toHaveText("예약 만들기");
   });
 });
