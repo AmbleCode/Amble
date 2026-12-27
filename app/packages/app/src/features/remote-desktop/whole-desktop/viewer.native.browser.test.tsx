@@ -1,5 +1,6 @@
+import { createRegistriesRoot } from "@/core-actions/testing";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AppState, BackHandler, Platform } from "react-native";
@@ -333,7 +334,7 @@ afterEach(async () => {
 async function render(onBack?: () => void, title = "Computer") {
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <DesktopViewer serverId="host" title={title} onBack={onBack} onStop={stopViewer} />,
@@ -2017,7 +2018,7 @@ test("quality survives same-source reopen and stop/remount; hiding retains the c
     );
     expect(fixture.open).toHaveBeenCalledTimes(2);
     await act(async () => root.unmount());
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     await act(async () =>
       root.render(<DesktopViewer serverId="host" title="Computer" onStop={stopViewer} />),
     );
@@ -2671,7 +2672,7 @@ test.each(["hidden", "background"])(
 test("embedded viewer omits top and bottom safe-area insets while standalone viewer keeps them", async () => {
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -3000,7 +3001,7 @@ describe("docked key bar", () => {
     await page.viewport(390, 844);
     container = document.createElement("div");
     document.body.appendChild(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     fixture.open.mockResolvedValue({
       result: {
         status: "opened",
