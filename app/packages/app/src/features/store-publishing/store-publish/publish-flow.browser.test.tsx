@@ -159,13 +159,14 @@ test.each([320, 1200])(
         fixture.publishAllowed = denial !== "disabled policy";
         await act(async () =>
           root.render(
-            <>
+            // The app's sheet hosts add their own elements around the tree, so count inside it.
+            <div data-testid="denied">
               <StorePublishButton serverId="s1" cwd="/denied-browser" />
               <StorePublishSheet serverId="s1" cwd="/denied-browser" onClose={closeDeniedSheet} />
-            </>,
+            </div>,
           ),
         );
-        expect(container.childElementCount).toBe(0);
+        expect(container.querySelector('[data-testid="denied"]')?.childElementCount).toBe(0);
       }
       expect(fixture.inspect).not.toHaveBeenCalled();
       expect(fixture.publish).not.toHaveBeenCalled();
