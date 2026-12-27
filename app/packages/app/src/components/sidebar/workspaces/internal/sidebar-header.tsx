@@ -132,7 +132,7 @@ const openInNewWindowLeadingIcon = (
   <ThemedExternalLink size={14} uniProps={foregroundMutedColorMapping} />
 );
 
-function DisplayMenuAction() {
+export function DisplayMenuAction() {
   const { t } = useTranslation();
   return (
     <Tooltip delayDuration={300}>

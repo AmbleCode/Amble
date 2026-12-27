@@ -34,7 +34,7 @@ function getSessionMessage(message: WebSocketMessage): Record<string, unknown> |
 /** Projects is listed under Computers in the Settings sidebar. */
 export async function selectProjectsSection(page: Page): Promise<void> {
   await ensureSettingsScopeOpen(page, "computer");
-  await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await page.getByTestId("settings-host-section-projects").click();
 }
 
 export async function openProjects(page: Page): Promise<void> {

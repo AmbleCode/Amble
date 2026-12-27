@@ -41,7 +41,7 @@ import {
   SidebarListBottomInsetsProvider,
   type SidebarListBottomInsets,
 } from "@/components/sidebar/sidebar-list-scroll";
-import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
+import { DisplayMenuAction } from "@/components/sidebar/workspaces/internal/sidebar-header";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { SidebarToastRegion, SidebarToastStage } from "@/components/sidebar/sidebar-toast-region";
 import {
@@ -746,7 +746,7 @@ function SectionHeaderActions({ onBeforeNavigate }: { onBeforeNavigate: () => vo
   // The Projects header replaces the list's Workspaces header, so it carries the Display menu.
   return (
     <View style={styles.workspacesSectionActions}>
-      <SidebarDisplayPreferencesMenu />
+      <DisplayMenuAction />
       <SidebarArchivedButton onBeforeNavigate={onBeforeNavigate} />
       <SidebarAddProjectButton />
     </View>

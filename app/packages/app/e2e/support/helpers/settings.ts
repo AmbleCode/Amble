@@ -889,11 +889,19 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
   await expect(sidebar.getByRole("button", { name: "Diagnostics", exact: true })).toHaveCount(0);
 
   // Computer rows are flat (no drill-in), one per destination.
-  for (const section of ["daemon", "projects", "ai", "tools", "integrations", "plugins"]) {
+  for (const section of [
+    "daemon",
+    "projects",
+    "workspaces",
+    "ai",
+    "tools",
+    "integrations",
+    "plugins",
+  ]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toBeVisible();
   }
   // Rows that moved onto another page are not listed a second time.
-  for (const section of ["agents", "workspaces", "providers", "usage", "host"]) {
+  for (const section of ["agents", "providers", "usage", "host"]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toHaveCount(0);
   }
 
