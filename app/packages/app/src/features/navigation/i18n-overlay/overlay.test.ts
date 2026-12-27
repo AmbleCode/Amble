@@ -574,6 +574,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsComputerPane.settings.takeoverHint",
   "botsComputerPane.settings.takeoverFailed",
   "botsComputerPane.detail.takeoverOff",
+  // Added with the PolyForm Shield licence row in About, present in all ten locales.
+  "phoneAudit.legal.amble",
 ];
 
 interface Node {

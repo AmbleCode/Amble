@@ -531,6 +531,7 @@ export class PluginService {
       }
       return { plugins };
     });
+    this.configStore.recordStartupPluginEntries(stale.map((addon) => addon.id));
     for (const folder of superseded) {
       await rm(folder, { recursive: true, force: true }).catch((error: unknown) =>
         this.logger.warn({ err: error, folder }, "Could not remove a superseded add-on download"),

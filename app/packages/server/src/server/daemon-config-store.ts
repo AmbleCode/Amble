@@ -846,7 +846,7 @@ export class DaemonConfigStore {
   private readonly fieldChangeHandlers = new Map<string, Set<FieldChangeHandler>>();
   private readonly relayEnabledMutable: boolean;
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
-  private readonly startupPersisted: PersistedConfig;
+  private startupPersisted: PersistedConfig;
   private readonly speechOwner: SpeechSettingsOwner | undefined;
   private passwordOwner?: DaemonPasswordReloadOwner;
   private listeners?: ReturnType<typeof createDaemonListeners>;
@@ -1525,6 +1525,21 @@ export class DaemonConfigStore {
       restartRequiredPaths,
       overrideControlledPaths,
     };
+  }
+
+  /**
+   * Plugin entries the daemon saved itself while starting, and then started from: they are part of
+   * what this run started with, so a later reload must not ask for a restart over them. Entries
+   * edited on disk by anyone else still do.
+   */
+  recordStartupPluginEntries(pluginIds: readonly string[]): void {
+    const saved = loadPersistedConfig(this.paseoHome, this.logger);
+    const plugins = { ...this.startupPersisted.plugins };
+    for (const id of pluginIds) {
+      const entry = saved.plugins?.[id];
+      if (entry) plugins[id] = entry;
+    }
+    this.startupPersisted = { ...this.startupPersisted, plugins };
   }
 
   private readReloadTarget(source: DaemonConfigReloadSource) {

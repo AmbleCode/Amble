@@ -22,17 +22,24 @@ async function setup(initial: Record<string, unknown> = {}) {
     path.join(addons, "sample", "paseo-plugin.json"),
     JSON.stringify({ id: "sample" }),
   );
-  const store = new DaemonConfigStore(home, {
-    mcp: { injectIntoAgents: true },
-    browserTools: { enabled: false },
-    providers: {},
-    metadataGeneration: { providers: [] },
-    autoArchiveAfterMerge: false,
-    enableTerminalAgentHooks: false,
-    appendSystemPrompt: "",
-    pluginsEnabled: true,
-    plugins: initial as never,
-  });
+  const store: DaemonConfigStore = new DaemonConfigStore(
+    home,
+    {
+      mcp: { injectIntoAgents: true },
+      browserTools: { enabled: false },
+      providers: {},
+      metadataGeneration: { providers: [] },
+      autoArchiveAfterMerge: false,
+      enableTerminalAgentHooks: false,
+      appendSystemPrompt: "",
+      pluginsEnabled: true,
+      plugins: initial as never,
+    },
+    undefined,
+    {
+      reloadSource: { resolve: () => ({ mutable: store.get(), overrideControlledPaths: [] }) },
+    },
+  );
   const service = new PluginService(pino({ level: "silent" }), store, "0.0.0", {
     foundationVersion: "0.0.0",
     settingsDirectory: path.join(home, "plugin-settings"),
@@ -65,6 +72,12 @@ describe("bundled add-on registration", () => {
       enabled: true,
       path: directory,
     });
+  });
+
+  it("does not ask for a restart over the entry it saved while starting", async () => {
+    const { store, register } = await setup();
+    await register();
+    expect((await store.reload()).restartRequiredPaths).toEqual([]);
   });
 
   it("repoints a moved add-on and keeps the person's disabled choice", async () => {
