@@ -1,7 +1,6 @@
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { join, resolve, sep } from "node:path";
-import { randomUUID } from "node:crypto";
+import { resolve, sep } from "node:path";
 import { expect, test, vi } from "vitest";
 import { PrivatePreviewHost } from "../client-preview/index.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
