@@ -13,7 +13,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Search chats": "채팅 검색",
   "No matches": "일치하는 항목 없음",
   "No chats yet": "아직 채팅이 없습니다",
-  "No chat has those words in it.": "해당 단어가 들어 있는 채팅이 없습니다.",
+  "No chat has that name.": "해당 이름의 채팅이 없습니다.",
   "Start one with the + button.": "+ 버튼으로 시작하세요.",
   "Older chats": "이전 채팅",
   Notifications: "알림",

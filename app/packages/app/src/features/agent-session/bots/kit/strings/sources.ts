@@ -23,7 +23,7 @@ export const SOURCES = [
   "Search chats",
   "No matches",
   "No chats yet",
-  "No chat has those words in it.",
+  "No chat has that name.",
   "Start one with the + button.",
   "Older chats",
   "Notifications",
