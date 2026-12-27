@@ -201,9 +201,9 @@
     "id": "video-editor",
     "category": "addon",
     "name": "Video editor",
-    "version": "0.2.1",
+    "version": "0.2.3",
     "directory": "extensions/video-editor",
-    "releaseTag": "video-editor-v0.2.1",
+    "releaseTag": "video-editor-v0.2.3",
     "license": "Apache-2.0",
     "summary": "Edit imported footage in the workspace panel, with Amble agents operating the same project.",
     "overview": [
@@ -215,14 +215,14 @@
       "The full desktop editor uses the models and files in the add-on package and makes no network request for them. The previous editor downloads Whisper tiny English for auto-captions from huggingface.co after you press Download. No account, cloud service or provider key is used."
     ],
     "credits": [
-      "The full desktop editor interface includes OpenReel v2.0.2 (MIT, Copyright (c) 2024-2026 Augustus Otu and Contributors), adapted for Amble. The editor includes mediabunny (MPL-2.0), @mediabunny/aac-encoder with FFmpeg's AAC encoder (LGPL-2.1-or-later), Eigen in WebAssembly (MPL-2.0) and other bundled packages and notices.",
+      "The full desktop editor interface includes OpenReel v2.0.5 (MIT, Copyright (c) 2024-2026 Augustus Otu and Contributors), adapted for Amble. The editor includes mediabunny (MPL-2.0, with OpenReel's patches), @mediabunny/aac-encoder with FFmpeg's AAC encoder (LGPL-2.1-or-later), Eigen in WebAssembly (MPL-2.0) and other bundled packages and notices.",
       "The previous editor, project model, history and Amble agent tools are original Amble code except where their NOTICE.md credits adapted MIT work. Full licences and source offers are in the package's THIRD-PARTY-NOTICES.md and NOTICE.md.",
       "Local auto-captions use Transformers.js (Hugging Face, Apache-2.0), ONNX Runtime Web (Microsoft, MIT) and OpenAI Whisper converted by Xenova (Apache-2.0): Whisper tiny in the full desktop editor, Whisper tiny English in the previous one. The package's notice files carry the licences."
     ],
     "status": "source",
-    "reason": "Release 0.2.1 is published from AmbleCode/amble-video-editor on OpenReel 2.0.2; package checks and packaged desktop tests on Linux, Windows and macOS pass. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
+    "reason": "Release 0.2.3 is published from AmbleCode/amble-video-editor on OpenReel 2.0.5. Creating a project, importing audio, adding a clip and undoing it were checked on an isolated Amble 0.2.9 daemon; the editor panel was not. Agents cannot export MP3, and their AAC, FLAC and OGG exports contain WAV data, so use WAV. The full editor needs a desktop app that serves add-on interfaces; older apps keep the previous editor.",
     "requirements": [
-      "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.1.9 <1.0.0. The full editor interface needs a desktop app that serves add-on interfaces; browsers, phones and older desktop apps keep the previous editor.",
+      "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.2.4 <1.0.0. The full editor interface needs a desktop app that serves add-on interfaces; browsers, phones and older desktop apps keep the previous editor.",
       "Owner access to the selected computer is required to install, enable and use it. The add-on carries its caption and segmentation models (about 102 MB download, 150 MB archive limit)."
     ],
     "setup": [
