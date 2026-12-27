@@ -419,6 +419,9 @@
       }
     }
   ],
+  "shippedWithApp": [
+    "app/extensions/genui"
+  ],
   "authorRecipes": [
     "app/plugin-examples/agent-chat",
     "app/plugin-examples/agent-configuration",
