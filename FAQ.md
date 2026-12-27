@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-Honesty is a policy here. If something costs money, is not open source or does not work yet, these
+Honesty is a policy here. If something costs money, is not open to you or does not work yet, these
 answers should say so. If one is wrong or missing, please
 [ask in Discussions](https://github.com/AmbleCode/Amble/discussions).
 
@@ -28,8 +28,8 @@ own computer or local network.
 
 ## What costs money?
 
-The code in this repository is free under the [Apache 2.0 licence](LICENSE). Services that I have
-to run and pay for are not all free:
+The code in this repository is free to use and source available under
+[PolyForm Shield 1.0.0](LICENSE). Services that I have to run and pay for are not all free:
 
 - Amble's hosted relay, which connects you when you are away from your own network, needs a paid
   plan, with monthly limits. That covers remote messaging, app previews and Remote Desktop.
@@ -54,11 +54,17 @@ the work while you see and control it from somewhere else.
 Yes. Your agents, code and terminals are on it. If it is off or asleep, the other apps have
 nothing to connect to.
 
-## Is all of Amble open source?
+## Is Amble open source?
 
-No. The apps, the program that runs on your computer, the command-line tool and the code they use
-to talk through a relay are in this repository. The relay service, Amble Cloud, and the services
-behind accounts, subscriptions and billing are not. Some dependencies are not open source either.
+No. It is source available. You can read, use, change and share Amble's code under
+[PolyForm Shield 1.0.0](LICENSE), but not to provide a product that competes with Amble. Code from
+other projects keeps its own licence, the plugin SDK, protocol and client packages remain under
+Apache-2.0, and versions published before this change stay under Apache-2.0. [NOTICE](NOTICE) has
+the details.
+
+The apps, the program that runs on your computer, the command-line tool and the code they use to
+talk through a relay are in this repository. The relay service, Amble Cloud, and the services behind
+accounts, subscriptions and billing are not.
 
 ## Is cloud hosting available?
 

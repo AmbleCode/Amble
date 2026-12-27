@@ -5384,6 +5384,7 @@ export const jaLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "ソースアベイラブルライセンス",
       licenses: "サードパーティのライセンス",
       scope: "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
       loading: "同梱の通知を読み込み中…",

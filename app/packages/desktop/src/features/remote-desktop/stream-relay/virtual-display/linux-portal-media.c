@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Shield-1.0.0
  * Local PipeWire RGBA frame adapter for one portal-owned virtual stream.
  * The portal owner passes an already-consented PipeWire FD and stream serial.
  * It never connects to the unrestricted PipeWire daemon socket or chooses a

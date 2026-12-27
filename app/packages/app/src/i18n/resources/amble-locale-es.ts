@@ -3805,6 +3805,7 @@ export const esLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licencia de código disponible",
       licenses: "Licencias de terceros",
       scope:
         "Avisos de los componentes identificados. No es un inventario completo de las dependencias incluidas.",

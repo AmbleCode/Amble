@@ -4571,6 +4571,7 @@ export const zhCNLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "源码可用许可证",
       licenses: "第三方许可",
       scope: "已识别组件的声明。这不是打包依赖项的完整清单。",
       loading: "正在加载内置声明…",

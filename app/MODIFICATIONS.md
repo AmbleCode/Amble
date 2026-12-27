@@ -1970,6 +1970,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/tsconfig.json`
 - `packages/app/vitest-environment.test.ts`
 - `packages/app/vitest.setup.ts`
+- `packages/cli/LICENSE`
 - `packages/cli/package.json`
 - `packages/cli/scripts/build.mjs`
 - `packages/cli/src/cli-surface.test.ts`
@@ -2289,6 +2290,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/expo-two-way-audio/examples/basic-usage/package.json`
 - `packages/expo-two-way-audio/examples/flow-api/package.json`
 - `packages/expo-two-way-audio/package.json`
+- `packages/highlight/LICENSE`
 - `packages/highlight/package.json`
 - `packages/highlight/src/__tests__/dependency-closure.test.ts`
 - `packages/highlight/src/__tests__/highlighter.test.ts`
@@ -2498,6 +2500,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/src/web/utils.ts`
 - `packages/react-native-enriched-markdown/src/web/wasm/md4c.js`
 - `packages/react-native-enriched-markdown/vendor-grammars.mjs`
+- `packages/relay/LICENSE`
 - `packages/relay/package.json`
 - `packages/relay/src/crypto.ts`
 - `packages/relay/src/e2ee.ts`
@@ -2510,6 +2513,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/relay/tsconfig.json`
 - `packages/server/.env.example`
 - `packages/server/.gitignore`
+- `packages/server/LICENSE`
 - `packages/server/package.json`
 - `packages/server/scripts/dictation-generate-baseline.ts`
 - `packages/server/scripts/measure-agent-tools-context.ts`
@@ -3514,6 +3518,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/worktree.ts`
 - `packages/server/tsconfig.server.json`
 - `packages/server/vitest.config.ts`
+- `packages/workflows/LICENSE`
 - `packages/workflows/package.json`
 - `paseo.json`
 - `patches/@legendapp+list+3.7.1.patch`

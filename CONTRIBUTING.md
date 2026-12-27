@@ -215,8 +215,9 @@ be detected from content: update the lists by hand for those. Commit the result 
 
 If you copy or adapt code or assets from elsewhere:
 
-- Use only licences compatible with Apache-2.0. GPL, AGPL, SSPL and non-commercial terms are not
-  accepted.
+- Use only permissive licences, such as MIT, BSD, ISC or Apache-2.0, that let Amble ship the code
+  alongside work under PolyForm Shield. GPL, LGPL, AGPL, SSPL, source-available and non-commercial
+  terms are not accepted.
 - Keep the original header, add the licence text beside the code or under `legal/licenses/`, and
   record the source and revision in `legal/third-party-notices.txt`. Say in the pull request what
   you copied.
@@ -239,10 +240,23 @@ Maintainers may ask for changes, reshape a contribution or decline it.
 
 ## Licence of contributions
 
-Amble is licensed under the [Apache License 2.0](LICENSE). As section 5 of that licence says, a
-contribution you intentionally submit for inclusion is provided under the same terms, without
-additional conditions, unless you state otherwise explicitly. Do not submit work you do not have
-the right to contribute.
+Amble is source available under [PolyForm Shield 1.0.0](LICENSE), with the exceptions listed in
+[NOTICE](NOTICE). The terms below are a **draft that has not had legal review**.
+
+By intentionally submitting a contribution for inclusion, you agree that:
+
+1. You keep the copyright in your contribution.
+2. You grant the Amble project's copyright holder a perpetual, worldwide, non-exclusive,
+   royalty-free, irrevocable licence to use, copy, change, make new works from, sublicense and
+   distribute your contribution, so that it can be distributed under PolyForm Shield 1.0.0.
+3. You grant the same holder, and everyone who receives your contribution, a licence to any patent
+   claims you can license that your contribution would otherwise infringe.
+4. A contribution to `app/packages/plugin`, `app/packages/protocol`, `app/packages/client` or
+   `app/plugin-examples` is provided under the Apache License 2.0, the licence of those folders.
+5. You wrote the contribution, or have the right to submit it on these terms, including any
+   permission your employer must give. It is provided as is, without warranty.
+
+Say clearly in the pull request if part of it comes from somewhere else.
 
 ### Sign-off (proposed, not yet final)
 

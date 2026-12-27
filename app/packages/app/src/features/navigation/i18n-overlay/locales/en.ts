@@ -1372,6 +1372,7 @@ export const enDelta = {
   },
   phoneAudit: {
     legal: {
+      amble: "Source available licence",
       licenses: "Third-party licenses",
       scope:
         "Notices for identified components. This is not a complete inventory of packaged dependencies.",

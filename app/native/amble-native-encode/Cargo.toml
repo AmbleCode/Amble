@@ -3,7 +3,7 @@ name = "amble-native-encode"
 version = "0.0.1"
 edition = "2021"
 description = "Windows helper: capture the display and hardware-encode 10-bit HEVC/AV1 for Amble remote desktop (prototype, off by default)"
-license = "Apache-2.0"
+license-file = "../../../LICENSE"
 publish = false
 
 [workspace]

@@ -279,6 +279,13 @@ export function readArguments(args, allowed) {
   return result;
 }
 
+// The plugin SDK, protocol and client stay Apache-2.0; see NOTICE.
+const APACHE_LIBRARIES = new Set(['plugin', 'protocol', 'client']);
+
+export function distributionLicense(library) {
+  return APACHE_LIBRARIES.has(library) ? 'Apache-2.0' : 'SEE LICENSE IN LICENSE';
+}
+
 export function sourcePackageName(library) {
   return library === 'plugin' ? '@amble/plugin' : `@getpaseo/${library}`;
 }
@@ -296,7 +303,7 @@ export function distributionManifest(original, versions, library, sourceVersions
   delete manifest.bundleDependencies;
   delete manifest.bundledDependencies;
   delete manifest.private;
-  manifest.license = 'Apache-2.0';
+  manifest.license = distributionLicense(library);
   manifest.homepage = 'https://www.amblecode.com';
   manifest.repository = { type: 'git', url: 'git+https://github.com/AmbleCode/Amble.git' };
   manifest.bugs = { url: 'https://github.com/AmbleCode/Amble/issues' };

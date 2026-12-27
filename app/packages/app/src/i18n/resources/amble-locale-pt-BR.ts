@@ -3844,6 +3844,7 @@ export const ptBRLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licença de código disponível",
       licenses: "Licenças de terceiros",
       scope:
         "Avisos dos componentes identificados. Não é um inventário completo das dependências incluídas.",
