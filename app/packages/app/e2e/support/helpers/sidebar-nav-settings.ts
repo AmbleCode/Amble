@@ -16,7 +16,6 @@ const SHELL_ROW_TEST_IDS = {
   activity: "sidebar-activity",
   artifacts: "sidebar-artifacts",
   "shared-apps": "sidebar-shared-apps",
-  history: "sidebar-sessions",
 } as const;
 
 export type SidebarNavKey = keyof typeof SHELL_ROW_TEST_IDS;
@@ -31,12 +30,7 @@ export const FRESH_INSTALL_ROWS: SidebarNavKey[] = [
 ];
 
 /** The rows a fresh install keeps hidden, in the order Settings lists them after the shown ones. */
-export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = [
-  "activity",
-  "artifacts",
-  "shared-apps",
-  "history",
-];
+export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = ["activity", "artifacts", "shared-apps"];
 
 export interface SidebarNavPreference {
   key: string;
@@ -59,8 +53,8 @@ function settingsRow(page: Page, key: string): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
-function itemLabel(key: "history" | "schedules"): string {
-  return { history: "History", schedules: "Schedules" }[key];
+function itemLabel(key: "schedules"): string {
+  return { schedules: "Schedules" }[key];
 }
 
 async function rowTop(locator: Locator): Promise<number | null> {
@@ -128,7 +122,7 @@ export async function moveSidebarNavItemUp(page: Page, key: string): Promise<voi
 
 export async function setSidebarNavItemVisible(
   page: Page,
-  key: "history" | "schedules",
+  key: "schedules",
   visible: boolean,
   label = itemLabel(key),
 ): Promise<void> {

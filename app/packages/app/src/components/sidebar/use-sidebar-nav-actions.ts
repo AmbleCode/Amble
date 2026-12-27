@@ -3,7 +3,6 @@ import Activity from "lucide-react-native/icons/activity";
 import Files from "lucide-react-native/icons/files";
 import AppWindow from "lucide-react-native/icons/app-window";
 import CalendarClock from "lucide-react-native/icons/calendar-clock";
-import History from "lucide-react-native/icons/rotate-ccw-clock";
 import FolderOpen from "lucide-react-native/icons/folder-open";
 import Plus from "lucide-react-native/icons/plus";
 import Search from "lucide-react-native/icons/search";
@@ -24,7 +23,6 @@ import {
   buildActivityRoute,
   buildOpenProjectRoute,
   buildSchedulesRoute,
-  buildSessionsRoute,
 } from "@/utils/host-routes";
 
 export interface SidebarNavAction {
@@ -60,7 +58,6 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
   // Shared apps are a different grant from a project this device develops, so they open the
   // restricted app-only viewer and never a workspace or a Studio tab.
   const openSharedApps = useCallback(() => router.push("/viewer" as Href), []);
-  const openHistory = useCallback(() => router.push(buildSessionsRoute()), []);
   const openSearch = useCallback(() => setCommandCenterOpen(true), [setCommandCenterOpen]);
   const openSchedules = useCallback(() => router.push(buildSchedulesRoute()), []);
 
@@ -114,15 +111,6 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
         testID: "sidebar-dots",
         onPress: () => router.push("/dots" as Href),
       },
-      history: {
-        id: "history",
-        label: t(builtinSidebarNavLabelKey("history")),
-        icon: History,
-        isActive: pathname.includes("/sessions"),
-        shortcutKeys: null,
-        testID: "sidebar-sessions",
-        onPress: openHistory,
-      },
       "shared-apps": {
         id: "shared-apps",
         label: t(builtinSidebarNavLabelKey("shared-apps")),
@@ -154,7 +142,6 @@ export function useSidebarNavActions(): Record<SidebarNavAction["id"], SidebarNa
     [
       newWorkspaceShortcuts,
       openActivity,
-      openHistory,
       openLibrary,
       openNewWorkspace,
       openSchedules,

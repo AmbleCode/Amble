@@ -13,7 +13,7 @@ export const uk: Readonly<Record<Source, string>> = {
   "Search chats": "Пошук у чатах",
   "No matches": "Нічого не знайдено",
   "No chats yet": "Чатів ще немає",
-  "No chat has those words in it.": "Жоден чат не містить цих слів.",
+  "No chat has that name.": "Немає чату з такою назвою.",
   "Start one with the + button.": "Почніть чат кнопкою +.",
   "Older chats": "Старіші чати",
   Notifications: "Сповіщення",

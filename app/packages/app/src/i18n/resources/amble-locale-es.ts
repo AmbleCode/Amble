@@ -1423,23 +1423,11 @@ export const esLocalePorted = {
     },
   },
   sessions: {
-    empty: "Aún no hay sesiones",
-    tooManyMatches: "Demasiadas coincidencias: acota la búsqueda",
-    actions: {
-      loadMore: "Cargar más",
-      clearSearch: "Borrar búsqueda",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
-    dateSections: {
-      older: "Más viejo",
-    },
-    badges: {
-      attention: "Atención",
-    },
     archiveSheet: {
       hostOffline: "Host fuera de línea",
       runningAgent: "Este agente todavía está ejecutándose. Archivarlo detendrá al agente.",

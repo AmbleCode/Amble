@@ -1516,22 +1516,10 @@ export const frLocalePorted = {
     },
   },
   sessions: {
-    empty: "Aucune session pour l’instant",
-    tooManyMatches: "Trop de résultats — affinez la recherche",
-    hostLoadFailed: "{{host}} : impossible de charger l’historique",
-    searchPlaceholder: "Rechercher dans l’historique",
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
-    dateSections: {
-      recent: "Récents",
-      today: "Aujourd’hui",
-    },
-    status: {
-      initializing: "Démarrage…",
-      closed: "Fermé",
-    },
     badges: {
       archived: "Archivé",
     },

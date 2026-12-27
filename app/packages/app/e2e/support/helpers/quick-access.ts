@@ -50,10 +50,6 @@ export async function openSidebarSearch(page: Page): Promise<void> {
   await clickSidebarDestination(page, "sidebar-search");
 }
 
-export async function openSidebarHistory(page: Page): Promise<void> {
-  await clickSidebarDestination(page, "sidebar-sessions");
-}
-
 export async function openSidebarHelp(page: Page): Promise<void> {
   await clickSidebarDestination(page, "sidebar-help");
 }

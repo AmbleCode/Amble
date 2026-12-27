@@ -1585,40 +1585,13 @@ export const jaLocalePorted = {
     },
   },
   sessions: {
-    title: "履歴",
-    empty: "セッションがまだありません",
-    noMatches: "一致するセッションはありません",
-    tooManyMatches: "一致が多すぎます — 検索条件を絞ってください",
-    hostLoadFailed: "{{host}}: 履歴を読み込めませんでした",
-    searchPlaceholder: "履歴を検索",
-    actions: {
-      loadMore: "さらに読み込む",
-      clearSearch: "検索をクリア",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "新しいセッション",
-    dateSections: {
-      recent: "最近",
-      today: "今日",
-      yesterday: "昨日",
-      thisWeek: "今週",
-      thisMonth: "今月",
-      older: "以前",
-    },
-    status: {
-      initializing: "起動中",
-      idle: "アイドル",
-      running: "実行中",
-      error: "エラー",
-      closed: "クローズ",
-    },
     badges: {
       archived: "アーカイブ済み",
-      pending: "{{count}}件保留中",
-      attention: "注意",
     },
     archiveSheet: {
       hostOffline: "ホストオフライン",
@@ -2726,7 +2699,6 @@ export const jaLocalePorted = {
       whatsNew: "新着情報",
     },
     sections: {
-      sessions: "履歴",
       search: "検索",
       schedules: "スケジュール",
       bots: "Bots",

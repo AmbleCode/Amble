@@ -1287,16 +1287,6 @@ const ukBase = {
     },
   },
   sessions: {
-    title: "Історія",
-    empty: "Сесій ще немає",
-    noMatches: "Немає відповідних сесій",
-    tooManyMatches: "Забагато збігів — уточніть пошук",
-    hostLoadFailed: "{{host}}: не вдалося завантажити історію",
-    searchPlaceholder: "Шукати імена або збережені повідомлення",
-    actions: {
-      loadMore: "Завантажити ще",
-      clearSearch: "Очистити пошук",
-    },
     contentSearchPartial:
       "{{host}}: Пошук у збережених знімках повідомлень. Частина історії може бути відсутня.",
     contentSearchUnavailable: "{{host}}: Пошук лише за іменами, назвами та гілками.",
@@ -1321,25 +1311,8 @@ const ukBase = {
   },
   agentList: {
     fallbackTitle: "Нова сесія",
-    dateSections: {
-      recent: "Нещодавні",
-      today: "Сьогодні",
-      yesterday: "Учора",
-      thisWeek: "Цього тижня",
-      thisMonth: "Цього місяця",
-      older: "Давніші",
-    },
-    status: {
-      initializing: "Запуск",
-      idle: "Очікує",
-      running: "Працює",
-      error: "Помилка",
-      closed: "Закрито",
-    },
     badges: {
       archived: "В архіві",
-      pending: "В очікуванні: {{count}}",
-      attention: "Увага",
     },
     archiveSheet: {
       hostOffline: "Хост не в мережі",
@@ -2543,7 +2516,6 @@ const ukBase = {
       appName: "Amble",
     },
     sections: {
-      sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",

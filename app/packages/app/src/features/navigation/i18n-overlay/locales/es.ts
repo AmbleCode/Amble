@@ -162,9 +162,6 @@ export const esDelta = {
     },
   },
   agentList: {
-    badges: {
-      pending: "{{count}} pendiente",
-    },
     archiveSheet: {
       hostOffline: "Host fuera de línea",
     },

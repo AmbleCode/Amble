@@ -27,7 +27,6 @@ import {
   expectFooterSettingsKeys,
   expectSidebarItemHidden,
   expectSidebarNavSettingsOrder,
-  expectSidebarNavSettingsRow,
   expectPhoneSidebarRows,
   expectStoredSidebarNav,
   leaveSettings,
@@ -149,11 +148,6 @@ test.describe("Sidebar items in Appearance settings", () => {
         ...WIDE_SETTINGS_ROWS,
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
-      await expectSidebarNavSettingsRow(page, {
-        key: "history",
-        label: "History",
-        visible: false,
-      });
     });
 
     await test.step("a phone's Settings lists New too", async () => {

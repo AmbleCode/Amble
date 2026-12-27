@@ -38,8 +38,6 @@ import { expectComposerDraft, fillComposerDraft, submitMessage } from "../suppor
 import { awaitAssistantMessage, expectAgentIdle } from "../support/helpers/agent-stream";
 import { expectAgentTabActive } from "../support/helpers/launcher";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 test.describe("Archive tab reconciliation", () => {
   let client: Awaited<ReturnType<typeof connectSeedClient>>;
   let tempRepo: { path: string; cleanup: () => Promise<void> };

@@ -135,7 +135,6 @@ import { observeRequestPhase, type RequestTimings } from "./request-timings/inde
 import {
   createConversationSearch,
   type ConversationContentMatch,
-  type ConversationSearchCoverage,
 } from "../features/conversations/conversation-search/index.js";
 import { projectAgentHistoryEntries } from "../features/agent-tools/agent-history/index.js";
 import {
@@ -14126,11 +14125,11 @@ export class Session {
       const active = () => !signal.aborted && this.historyAuthorityCurrent();
       const query = agentDirectorySearchQuery(request);
       const authorizedProjects = new Map<string, string | null>();
+      // Names only: without the message cache, no message text is read or matched.
       const search = query
         ? createConversationSearch({
             query,
             scope: { oneWorkspace: Boolean(request.filter?.workspaceId) },
-            cache: this.agentHistoryCache,
             readRecord: (id) => this.agentStorage.get(id),
             resolveProjectId: async (id) =>
               id ? ((await this.workspaceRegistry.get(id))?.projectId ?? null) : null,
@@ -14161,14 +14160,12 @@ export class Session {
         payload.entries = payload.entries.filter(
           (entry) => authorizedProjects.has(entry.agent.id) && this.historyAuthorityCurrent(),
         );
-      const contentSearch: ConversationSearchCoverage | undefined = search?.coverage();
       this.emit({
         type: "fetch_agent_history_response",
         payload: {
           requestId: request.requestId,
           ...payload,
           entries: projectAgentHistoryEntries(payload.entries),
-          ...(contentSearch ? { contentSearch } : {}),
         },
       });
     } catch (error) {

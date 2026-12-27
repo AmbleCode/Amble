@@ -13,7 +13,7 @@ export const fr: Readonly<Record<Source, string>> = {
   "Search chats": "Rechercher des discussions",
   "No matches": "Aucun résultat",
   "No chats yet": "Aucune discussion pour l'instant",
-  "No chat has those words in it.": "Aucune discussion ne contient ces mots.",
+  "No chat has that name.": "Aucune discussion ne porte ce nom.",
   "Start one with the + button.": "Commencez-en une avec le bouton +.",
   "Older chats": "Discussions plus anciennes",
   Notifications: "Notifications",

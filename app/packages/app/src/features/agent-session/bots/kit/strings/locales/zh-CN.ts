@@ -13,7 +13,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Search chats": "搜索聊天",
   "No matches": "没有匹配项",
   "No chats yet": "还没有聊天",
-  "No chat has those words in it.": "没有聊天包含这些词。",
+  "No chat has that name.": "没有这个名称的聊天。",
   "Start one with the + button.": "用 + 按钮开始一个。",
   "Older chats": "更早的聊天",
   Notifications: "通知",

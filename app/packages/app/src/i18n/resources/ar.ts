@@ -471,26 +471,8 @@ export const ar: TranslationResources = {
     fallbackTitle: "جلسة جديدة",
     badges: {
       archived: "مؤرشف",
-
-      pending: "{{count}}معلق",
-      attention: "انتباه",
     },
 
-    dateSections: {
-      recent: "مؤخرًا",
-      today: "اليوم",
-      yesterday: "أمس",
-      thisWeek: "هذا الاسبوع",
-      thisMonth: "هذا الشهر",
-      older: "أقدم",
-    },
-    status: {
-      initializing: "البدء",
-      idle: "عاطل",
-      running: "جري",
-      error: "خطأ",
-      closed: "مغلق",
-    },
     archiveSheet: {
       hostOffline: "Host غير متصل",
       runningAgent: "هذا الوكيل لا يزال قيد التشغيل. ستؤدي أرشفته إلى إيقاف الوكيل.",
@@ -1636,8 +1618,6 @@ export const ar: TranslationResources = {
     sections: {
       search: "بحث",
       schedules: "الجداول",
-
-      sessions: "السجل",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",
@@ -2252,7 +2232,10 @@ export const ar: TranslationResources = {
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
-    relay: { title: "التتابع", hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR" },
+    relay: {
+      title: "التتابع",
+      hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR",
+    },
     tailscale: {
       hint: "اتصال مباشر عبر شبكة tailnet الخاصة بك، أدخل عنوانًا",
       unavailable: "Tailscale لا يعمل على هذا المضيف",
@@ -4196,18 +4179,6 @@ export const ar: TranslationResources = {
   publicLinks: publicLinkResources["ar"],
   heldQueue: heldQueueResources.ar,
 
-  sessions: {
-    title: "السجل",
-    empty: "لا توجد جلسات بعد",
-    noMatches: "لا توجد جلسات مطابقة",
-    tooManyMatches: "نتائج كثيرة جدًا — ضيّق نطاق البحث",
-    hostLoadFailed: "{{host}}: تعذر تحميل السجل",
-    searchPlaceholder: "البحث في السجل",
-    actions: {
-      loadMore: "تحميل المزيد",
-      clearSearch: "مسح البحث",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

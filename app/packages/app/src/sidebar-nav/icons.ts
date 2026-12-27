@@ -5,7 +5,6 @@ import CalendarClock from "lucide-react-native/icons/calendar-clock";
 import CircleGauge from "lucide-react-native/icons/circle-gauge";
 import Files from "lucide-react-native/icons/files";
 import FolderOpen from "lucide-react-native/icons/folder-open";
-import History from "lucide-react-native/icons/rotate-ccw-clock";
 import Plus from "lucide-react-native/icons/plus";
 import Search from "lucide-react-native/icons/search";
 import { AmbleBotIcon } from "@/components/icons/amble-bot-icon";
@@ -20,7 +19,6 @@ const BUILTIN_ICONS: Record<BuiltinSidebarItemId, LucideIcon> = {
   activity: Activity,
   artifacts: Files,
   dots: AmbleBotIcon,
-  history: History,
   library: FolderOpen,
   search: Search,
   "shared-apps": AppWindow,

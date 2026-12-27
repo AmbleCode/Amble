@@ -34,8 +34,6 @@ import {
 } from "../support/helpers/shared-stylesheet";
 import { openSidebarSettings } from "../support/helpers/quick-access";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 const GITHUB_REMOTE_URL = "https://github.com/test-owner/test-repo.git";
 
 function getWorkspaceRowTestId(workspaceId: string): string {

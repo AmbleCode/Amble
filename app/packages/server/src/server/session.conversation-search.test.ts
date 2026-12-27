@@ -171,26 +171,22 @@ function fixture(options: Partial<SessionOptions> = {}) {
 }
 
 describe("fork-next History Session integration", () => {
-  test("finds saved content through the RPC and reports partial snapshot coverage", async () => {
+  test("matches names only and reads no saved messages", async () => {
     const f = fixture();
-    await f.session.handleMessage({
-      type: "fetch_agent_history_request",
-      requestId: "history",
-      search: "needle",
-    });
-    expect(f.read).toHaveBeenCalled();
-    const reply = f.messages.find((msg) => msg.type === "fetch_agent_history_response");
-    expect(reply).toMatchObject({
-      payload: {
-        contentSearch: { status: "partial" },
-        entries: [
-          {
-            agent: { id: f.record.id },
-            contentMatch: { source: "user", snippet: "The visible needle is saved here." },
-          },
-        ],
-      },
-    });
+    for (const [requestId, search] of [
+      ["said", "needle"],
+      ["named", "unrelated"],
+    ]) {
+      await f.session.handleMessage({ type: "fetch_agent_history_request", requestId, search });
+    }
+    expect(f.read).not.toHaveBeenCalled();
+    const replies = f.messages.filter((msg) => msg.type === "fetch_agent_history_response");
+    expect(replies).toMatchObject([
+      { payload: { requestId: "said", entries: [] } },
+      { payload: { requestId: "named", entries: [{ agent: { id: f.record.id } }] } },
+    ]);
+    expect(replies[1]).not.toHaveProperty("payload.contentSearch");
+    expect(replies[1]).not.toHaveProperty("payload.entries.0.contentMatch");
   });
   test("does not read a transcript before workspace admission", async () => {
     const f = fixture({ permissions: ["daemon.read"] });
@@ -203,17 +199,16 @@ describe("fork-next History Session integration", () => {
     expect(f.getRecord).not.toHaveBeenCalled();
     expect(f.messages.some((msg) => msg.type === "fetch_agent_history_response")).toBe(false);
   });
-  test("suppresses a response after permission revocation during cache read", async () => {
+  test("suppresses a response after permission revocation during the search", async () => {
     const f = fixture();
-    const original = f.read.getMockImplementation()!;
-    f.read.mockImplementationOnce(async () => {
+    f.getRecord.mockImplementationOnce(async () => {
       f.session.setPermissions([]);
-      return original();
+      return f.record;
     });
     await f.session.handleMessage({
       type: "fetch_agent_history_request",
       requestId: "revoked",
-      search: "needle",
+      search: "unrelated",
     });
     expect(f.messages.some((msg) => msg.type === "fetch_agent_history_response")).toBe(false);
   });

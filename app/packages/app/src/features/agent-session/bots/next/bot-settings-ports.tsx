@@ -195,7 +195,6 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           chat={currentChat(data.chats, dot.id, shownDraftId)}
           data={data}
           saveBots={saveBots}
-          leaveToRoute={leaveToRoute}
           close={close}
           section={section}
           onOpenCompanion={openCompanion}

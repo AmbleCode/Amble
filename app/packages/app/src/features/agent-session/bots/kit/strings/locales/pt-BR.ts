@@ -13,7 +13,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Search chats": "Buscar conversas",
   "No matches": "Nenhum resultado",
   "No chats yet": "Ainda não há conversas",
-  "No chat has those words in it.": "Nenhuma conversa tem essas palavras.",
+  "No chat has that name.": "Nenhuma conversa tem esse nome.",
   "Start one with the + button.": "Comece uma com o botão +.",
   "Older chats": "Conversas anteriores",
   Notifications: "Notificações",

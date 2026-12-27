@@ -24,7 +24,6 @@ import {
   openProjectViaDaemon,
 } from "../support/helpers/new-workspace";
 import { connectSeedClient } from "../support/helpers/seed-client";
-import { seedSidebarRows } from "../support/helpers/sidebar-rows";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
@@ -131,7 +130,6 @@ test.describe("Worktree restore after daemon restart", () => {
       ownProjects: false,
     });
 
-    await seedSidebarRows(page.context(), ["history"]);
     await seedBrowser(page);
     await gotoAppShell(page);
     await waitForSidebarHydration(page);

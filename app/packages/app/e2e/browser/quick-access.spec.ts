@@ -206,7 +206,7 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
 }) => {
   await seedSidebarNavPreferences(
     page,
-    ["history", "search", "new-workspace", "library", "schedules", "dots", "artifacts"].map(
+    ["activity", "search", "new-workspace", "library", "schedules", "dots", "artifacts"].map(
       (key) => ({ key, visible: false }),
     ),
   );
@@ -224,8 +224,8 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
   }
   await openAccountMenu(page);
   const menu = page.getByTestId("quick-access-account-menu");
-  const history = (await menu.getByTestId("sidebar-sessions").boundingBox())!;
+  const activity = (await menu.getByTestId("sidebar-activity").boundingBox())!;
   const search = (await menu.getByTestId("sidebar-search").boundingBox())!;
-  expect(history.y).toBeLessThan(search.y);
+  expect(activity.y).toBeLessThan(search.y);
   await seeded.cleanup();
 });

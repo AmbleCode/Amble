@@ -13,7 +13,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Search chats": "チャットを検索",
   "No matches": "一致するものはありません",
   "No chats yet": "チャットはまだありません",
-  "No chat has those words in it.": "その言葉を含むチャットはありません。",
+  "No chat has that name.": "その名前のチャットはありません。",
   "Start one with the + button.": "+ ボタンで開始しましょう。",
   "Older chats": "以前のチャット",
   Notifications: "通知",

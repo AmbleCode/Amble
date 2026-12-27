@@ -20,8 +20,6 @@ import {
   openMobileAgentSidebar,
 } from "../support/helpers/sidebar";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 const APP_SETTINGS_KEY = "@amble:app-settings";
 
 function visibleMainPane(page: Page) {

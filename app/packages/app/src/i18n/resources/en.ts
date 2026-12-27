@@ -462,26 +462,8 @@ export const en = {
     fallbackTitle: "New session",
     badges: {
       archived: "Archived",
-
-      pending: "{{count}} pending",
-      attention: "Attention",
     },
 
-    dateSections: {
-      recent: "Recent",
-      today: "Today",
-      yesterday: "Yesterday",
-      thisWeek: "This week",
-      thisMonth: "This month",
-      older: "Older",
-    },
-    status: {
-      initializing: "Starting",
-      idle: "Idle",
-      running: "Running",
-      error: "Error",
-      closed: "Closed",
-    },
     archiveSheet: {
       hostOffline: "Host offline",
       runningAgent: "This agent is still running. Archiving it will stop the agent.",
@@ -1631,8 +1613,6 @@ export const en = {
     sections: {
       search: "Search",
       schedules: "Schedules",
-
-      sessions: "History",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",
@@ -2249,7 +2229,10 @@ export const en = {
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
-    relay: { title: "Relay", hint: "No setup, end-to-end encrypted, scan a QR code" },
+    relay: {
+      title: "Relay",
+      hint: "No setup, end-to-end encrypted, scan a QR code",
+    },
     tailscale: {
       hint: "Direct over your tailnet, enter an address",
       unavailable: "Tailscale is not running on this host",
@@ -3161,7 +3144,12 @@ export const en = {
         errorTitle: "Unable to load plugin logs",
         empty: "No plugin output yet",
       },
-      status: { running: "running", disabled: "disabled", failed: "failed", required: "required" },
+      status: {
+        running: "running",
+        disabled: "disabled",
+        failed: "failed",
+        required: "required",
+      },
       required: {
         label: "Required",
         description: "Stop daemon if this plugin fails",
@@ -4304,18 +4292,6 @@ export const en = {
   publicLinks: publicLinkResources.en,
   heldQueue: heldQueueResources.en,
 
-  sessions: {
-    title: "History",
-    empty: "No sessions yet",
-    noMatches: "No sessions match",
-    tooManyMatches: "Too many matches — narrow your search",
-    hostLoadFailed: "{{host}}: Could not load history",
-    searchPlaceholder: "Search history",
-    actions: {
-      loadMore: "Load more",
-      clearSearch: "Clear search",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

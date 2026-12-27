@@ -312,8 +312,6 @@ async function capture(page: Page, testInfo: TestInfo, name: string): Promise<vo
   await testInfo.attach(name, { path: screenshot, contentType: "image/png" });
 }
 
-test.use({ e2eSidebarRows: ["history"] });
-
 test.describe("plugin workspace panels and Command Center", () => {
   test.describe.configure({ timeout: 240_000 });
 

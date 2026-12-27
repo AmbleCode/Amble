@@ -469,26 +469,8 @@ export const es: TranslationResources = {
     fallbackTitle: "Nueva sesión",
     badges: {
       archived: "Archivado",
-
-      pending: "{{count}}pendiente",
-      attention: "Atención",
     },
 
-    dateSections: {
-      recent: "Reciente",
-      today: "Hoy",
-      yesterday: "Ayer",
-      thisWeek: "Esta semana",
-      thisMonth: "este mes",
-      older: "Más viejo",
-    },
-    status: {
-      initializing: "A partir de",
-      idle: "Inactivo",
-      running: "Correr",
-      error: "Error",
-      closed: "Cerrado",
-    },
     archiveSheet: {
       hostOffline: "Hostfuera de línea",
       runningAgent: "Este agente todavía está ejecutándose. Archivarlo detendrá al agente.",
@@ -1658,8 +1640,6 @@ export const es: TranslationResources = {
     sections: {
       search: "Buscar",
       schedules: "Horarios",
-
-      sessions: "Historial",
     },
     worktreeSetup: {
       title: "Configurar secuencias de comandos del árbol de trabajo",
@@ -4209,18 +4189,6 @@ export const es: TranslationResources = {
   publicLinks: publicLinkResources["es"],
   heldQueue: heldQueueResources.es,
 
-  sessions: {
-    title: "Historial",
-    empty: "Aún no hay sesiones",
-    noMatches: "No hay sesiones que coincidan",
-    tooManyMatches: "Demasiadas coincidencias: acota la búsqueda",
-    hostLoadFailed: "{{host}}: No se pudo cargar el historial",
-    searchPlaceholder: "Buscar en el historial",
-    actions: {
-      loadMore: "Cargar más",
-      clearSearch: "Borrar búsqueda",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {
