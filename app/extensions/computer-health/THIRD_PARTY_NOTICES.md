@@ -4,7 +4,7 @@
 
 This plugin is adapted from `plugins/host-monitor` in https://github.com/a31521424/paseo-kit
 (commit d3a502c33e8842ffc2650418427996bc4bdd5ca5). Licensed under the Apache License, Version 2.0;
-the full text is in `LICENSE`.
+the full text is in `LICENSE-APACHE-2.0`.
 
 Changes by Amble Contributors: removed the network readout, added macOS memory from `vm_stat`, read
 the home disk outside Linux, and renamed the plugin and its labels.

@@ -5362,6 +5362,7 @@ export const koLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "소스 공개(source-available) 라이선스",
       licenses: "서드파티 라이선스",
       scope: "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
       loading: "포함된 고지를 불러오는 중…",

@@ -2,7 +2,7 @@
   "name": "@getpaseo/workflows",
   "version": "0.1.0",
   "description": "Durable, subject-keyed workflow state machine, IR, DSL, and YAML compiler for Amble",
-  "license": "Apache-2.0",
+  "license": "SEE LICENSE IN LICENSE",
   "files": [
     "dist",
     "!dist/**/*.map",

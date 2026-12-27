@@ -1,8 +1,11 @@
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
 Notice revision: 2026-12-21
 
-The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
-and NOTICE in the source repository). The licenses below apply only to the
+Amble's own code is source available under the PolyForm Shield License 1.0.0
+(https://polyformproject.org/licenses/shield/1.0.0; see LICENSE and NOTICE in the source
+repository).
+Required Notice: Copyright (c) 2026 Lyre LLC, a Texas limited liability company
+That license covers only Amble's own work. The licenses below apply to the
 identified third-party material, which keeps its own license. Amble is not
 affiliated with or endorsed by the projects named below. Project names identify
 provenance; no trademark rights are granted.

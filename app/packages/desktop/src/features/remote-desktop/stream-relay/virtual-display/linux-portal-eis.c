@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0
+/* SPDX-License-Identifier: LicenseRef-PolyForm-Shield-1.0.0
  * One portal-owned EIS sender. The parent supplies the exact consented EIS FD
  * and mapping id; no global input socket or compositor shortcut is opened.
  */

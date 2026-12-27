@@ -4548,6 +4548,7 @@ export const frLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licence à code source disponible",
       licenses: "Licences tierces",
       scope:
         "Mentions relatives aux composants identifiés. Il ne s’agit pas d’un inventaire complet des dépendances incluses.",

@@ -281,7 +281,14 @@ buildNpmPackage {
   meta = {
     description = "Amble desktop app (Electron wrapper)";
     homepage = "https://github.com/getpaseo/paseo";
-    license = lib.licenses.asl20;
+    license = {
+      spdxId = "LicenseRef-PolyForm-Shield-1.0.0";
+      fullName = "PolyForm Shield License 1.0.0";
+      url = "https://polyformproject.org/licenses/shield/1.0.0";
+      # Source available, not open source.
+      free = false;
+      redistributable = true;
+    };
     mainProgram = "paseo-desktop";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

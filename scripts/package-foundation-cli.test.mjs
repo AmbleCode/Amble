@@ -440,7 +440,8 @@ test('document readers use the same exact public package contract before server 
   assert.equal(reader.version, '0.1.0');
   assert.equal(reader.private, undefined);
   assert.equal(reader.scripts, undefined);
-  assert.equal(reader.license, 'Apache-2.0');
+  assert.equal(reader.license, 'SEE LICENSE IN LICENSE');
+  assert.equal(plugin.license, 'Apache-2.0');
   assert.deepEqual(reader.exports, manifests['document-readers'].exports);
   assert.deepEqual(reader.dependencies, manifests['document-readers'].dependencies);
   assert.ok(reader.files.includes('dist') && reader.files.includes('legal'));

@@ -7,6 +7,7 @@ npmRebuild: false
 # There is intentionally no top-level executableName: a platform that forgot one would fall back to
 # productName and rename its install.
 appId: net.lyrestudio.lyre.desktop
+copyright: "Copyright (c) 2026 Lyre LLC, a Texas limited liability company"
 productName: Amble
 beforePack: ./scripts/before-pack.js
 protocols:

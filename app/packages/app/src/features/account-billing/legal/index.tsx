@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { legalDocuments, type LegalDocument } from "./documents";
 import { loadLegalDocument } from "./load-document";
+import { AmbleLicenseLink } from "./license";
 import { PrivacyPolicyLink } from "./policy";
 
 function DocumentButton({
@@ -55,6 +56,10 @@ export function LegalSection() {
   return (
     <>
       <View style={styles.links}>
+        <AmbleLicenseLink />
+        <Text style={styles.separator} accessible={false} importantForAccessibility="no">
+          ·
+        </Text>
         <Button variant="ghost" size="sm" testID="open-third-party-licenses" onPress={show}>
           {t("phoneAudit.legal.licenses")}
         </Button>

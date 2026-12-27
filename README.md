@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><img src="https://img.shields.io/github/v/release/AmbleCode/amble-releases?style=flat&logo=github&label=Release&color=3B3B3B&labelColor=1A1A1A" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm_Shield_1.0.0-3B3B3B?labelColor=1A1A1A" alt="License: PolyForm Shield 1.0.0 (source available)"></a>
   <a href="https://amblecode.com" target="_blank"><img src="https://img.shields.io/badge/Website-amblecode.com-3B3B3B?labelColor=1A1A1A" alt="Website"></a>
   <a href="https://discord.gg/2DvqFBDa2V" target="_blank"><img src="https://img.shields.io/badge/Discord-Join-3B3B3B?logo=discord&logoColor=white&labelColor=1A1A1A" alt="Discord"></a>
   <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
@@ -69,7 +69,7 @@ You ask for a fix. The agent says checkout works. You read the diff and it looks
 - It's free on your home Wi-Fi. Away from home is $15/month, or bring your own Tailscale
 - It's best for web apps today. Native app preview is experimental
 
-Free and open source. **[amblecode.com](https://amblecode.com)**
+Free and source available. **[amblecode.com](https://amblecode.com)**
 
 ## ✨ Features
 
@@ -253,14 +253,23 @@ guaranteed response time.
 
 ## 📄 Licence
 
-Copyright 2026 Amble Contributors.
+Copyright (c) 2026 Lyre LLC, a Texas limited liability company.
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). This product includes
-software from the [Paseo project](https://github.com/getpaseo/paseo), licensed under the Apache License 2.0
-([app/LICENSE](app/LICENSE)); changed files are listed in [app/MODIFICATIONS.md](app/MODIFICATIONS.md). [legal/third-party-notices.txt](legal/third-party-notices.txt)
-and the licence files beside third-party code apply to the components they cover, which keep their
-own licences. Some dependencies are not open source, so a built application is not wholly open
-source.
+Amble is **source available**, not open source. Amble's own code is under the
+[PolyForm Shield License 1.0.0](LICENSE): you may use, change and share it for any purpose except
+providing a product that competes with Amble or with another product offered using it. The licence
+text decides; this sentence is only a summary.
 
-The Apache License does not grant rights to the Amble name or logos. See
+That restriction covers only Amble's own work. This product includes software from the
+[Paseo project](https://github.com/getpaseo/paseo), licensed under the Apache License 2.0
+([app/LICENSE](app/LICENSE)); changed files are listed in
+[app/MODIFICATIONS.md](app/MODIFICATIONS.md). The plugin SDK, protocol, client and relay
+packages, the plugin examples and the add-ons that have their own repositories remain under Apache-2.0.
+[NOTICE](NOTICE), [legal/third-party-notices.txt](legal/third-party-notices.txt) and the licence
+files beside third-party code apply to the components they cover, which keep their own licences.
+
+Versions published before this change were released under the Apache License 2.0 and remain
+available under it.
+
+Neither licence grants rights to the Amble name or logos. See
 [TRADEMARKS.md](TRADEMARKS.md).
