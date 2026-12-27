@@ -10,6 +10,10 @@ import { describe, expect, test } from "vitest";
 import { experimental_createMCPClient } from "ai";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
+  getDefaultEnvironment,
+  StdioClientTransport,
+} from "@modelcontextprotocol/sdk/client/stdio.js";
+import {
   Client as StandardMcpClient,
   StreamableHTTPClientTransport as StandardMcpHttpTransport,
   type VersionNegotiationMode,
@@ -32,6 +36,7 @@ import type {
   AgentRunResult,
   AgentSession,
   AgentSessionConfig,
+  McpStdioServerConfig,
   AgentStreamEvent,
 } from "./agent-sdk-types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
@@ -106,6 +111,23 @@ async function createMcpClient(url: string, authToken?: string | RequestInit): P
         }
       : undefined,
   );
+  return connectMcpClient(transport);
+}
+
+/** The local bridge a socket-only daemon hands its agents, run as the agent would run it. */
+async function createBridgeMcpClient(config: McpStdioServerConfig): Promise<McpClient> {
+  return connectMcpClient(
+    new StdioClientTransport({
+      command: config.command,
+      args: config.args,
+      env: { ...getDefaultEnvironment(), ...config.env },
+    }),
+  );
+}
+
+async function connectMcpClient(
+  transport: Parameters<typeof experimental_createMCPClient>[0]["transport"],
+): Promise<McpClient> {
   const rawClient = await experimental_createMCPClient({ transport });
   const boundCallTool: McpClient["callTool"] = Reflect.get(rawClient, "callTool").bind(rawClient);
   return { callTool: boundCallTool, close: () => rawClient.close() };
@@ -118,6 +140,11 @@ const TEMP_DIR_RM_OPTIONS = {
   maxRetries: 10,
   retryDelay: 100,
 } as const;
+
+/** The agent's own latest launch; the daemon's internal helpers (branch naming) run without tools. */
+function lastAgentLaunch(recorder: LaunchRecorder): AgentSessionConfig | undefined {
+  return recorder.recordedLaunches.findLast((launch) => !launch.internal);
+}
 
 interface OfflineDaemon {
   mcpUrl: string;
@@ -604,7 +631,7 @@ describe("agent MCP end-to-end (offline)", () => {
       agentId = typeof payload?.agentId === "string" ? payload.agentId : null;
       expect(agentId).toBeTruthy();
 
-      expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
+      expect(lastAgentLaunch(recorder)?.mcpServers).toMatchObject({
         amble: {
           type: "http",
           url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -631,7 +658,7 @@ describe("agent MCP end-to-end (offline)", () => {
         typeof disabledPayload?.agentId === "string" ? disabledPayload.agentId : null;
       expect(disabledAgentId).toBeTruthy();
 
-      expect(disabledRecorder.recordedLaunches.at(-1)?.mcpServers?.amble).toBeUndefined();
+      expect(lastAgentLaunch(disabledRecorder)?.mcpServers?.amble).toBeUndefined();
       const disabledAgent = disabledDaemon.agentManager.getAgent(disabledAgentId!);
       expect(disabledAgent?.config.mcpServers?.amble).toBeUndefined();
     } finally {
@@ -809,7 +836,7 @@ describe("agent MCP end-to-end (offline)", () => {
       agentId = typeof payload?.agentId === "string" ? payload.agentId : null;
       expect(agentId).toBeTruthy();
 
-      expect(recorder.recordedLaunches.at(-1)?.mcpServers).toMatchObject({
+      expect(lastAgentLaunch(recorder)?.mcpServers).toMatchObject({
         amble: {
           type: "http",
           url: `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -833,7 +860,7 @@ describe("agent MCP end-to-end (offline)", () => {
   }, 60_000);
 
   test.skipIf(process.platform === "win32")(
-    "Unix-socket daemon serves MCP and terminal activity on a dedicated loopback endpoint and closes it on stop",
+    "Unix-socket daemon serves agent MCP over its local bridge and terminal activity on a loopback endpoint closed on stop",
     async () => {
       const paseoHome = await createTempDir("paseo-u-", { cleanup: "manual" });
       const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
@@ -878,70 +905,30 @@ describe("agent MCP end-to-end (offline)", () => {
         );
         agentId = agent.id;
 
-        const injectedMcp = recorder.recordedLaunches.at(-1)?.mcpServers?.amble;
-        expect(injectedMcp).toBeDefined();
-        expect(injectedMcp?.type).toBe("http");
-        if (!injectedMcp || injectedMcp.type !== "http") {
-          throw new Error("Expected injected HTTP Paseo MCP server");
+        const injectedMcp = lastAgentLaunch(recorder)?.mcpServers?.amble;
+        if (injectedMcp?.type !== "stdio") {
+          throw new Error("Expected the local Amble MCP bridge");
         }
-
-        const mcpUrl = new URL(injectedMcp.url);
-        expect(mcpUrl.hostname).toBe("127.0.0.1");
-        expect(mcpUrl.pathname).toBe("/_internal/mcp/agents");
-        expect(mcpUrl.searchParams.get("callerAgentId")).toBe(agentId);
-        loopbackPort = Number(mcpUrl.port);
-        expect(loopbackPort).toBeGreaterThan(0);
-
-        // Capability token auth is enforced on the internal loopback endpoint.
-        const unauthorized = await fetch(`http://127.0.0.1:${loopbackPort}/_internal/mcp/agents`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: "{}",
-        });
-        expect(unauthorized.status).toBe(401);
-
-        // Non-agent daemon routes are not exposed on the internal loopback server.
-        const statusResponse = await fetch(`http://127.0.0.1:${loopbackPort}/api/status`);
-        expect(statusResponse.status).toBe(404);
-
-        // Non-loopback Host headers are rejected (DNS rebinding protection).
-        const badHostStatus = await new Promise<number>((resolve, reject) => {
-          const req = http.request(
-            {
-              host: "127.0.0.1",
-              port: loopbackPort!,
-              path: "/_internal/mcp/agents",
-              method: "POST",
-              headers: {
-                host: `evil.example:${loopbackPort!}`,
-                "content-type": "application/json",
-              },
-            },
-            (res) => {
-              res.resume();
-              resolve(res.statusCode ?? 0);
-            },
-          );
-          req.once("error", reject);
-          req.end("{}");
-        });
-        expect(badHostStatus).toBe(403);
-
-        // Authenticated MCP calls work end-to-end against the loopback endpoint.
         const capabilityToken = daemon.agentManager.getAgentMcpToken(agentId)!;
         expect(typeof capabilityToken).toBe("string");
-        expect(injectedMcp.headers?.Authorization).toBe(`Bearer ${capabilityToken!}`);
-        mcpClient = await createMcpClient(injectedMcp.url, capabilityToken!);
+        expect(injectedMcp.env).toMatchObject({
+          LYRE_AGENT_MCP_SOCKET: socketPath,
+          LYRE_AGENT_MCP_AGENT_ID: agentId,
+          LYRE_AGENT_MCP_CAPABILITY: capabilityToken,
+        });
+
+        // Authenticated MCP calls work end-to-end through the bridge.
+        mcpClient = await createBridgeMcpClient(injectedMcp);
         expect(await listWorkspaces(mcpClient)).toEqual([]);
         const createdWorkspace = await createLocalWorkspace(mcpClient, agentCwd);
         if (
           !("workspaceId" in createdWorkspace) ||
           typeof createdWorkspace.workspaceId !== "string"
         ) {
-          throw new Error("Expected create_workspace over loopback MCP to return a workspaceId");
+          throw new Error("Expected create_workspace over the bridge to return a workspaceId");
         }
 
-        // Terminal activity URL points to the same loopback endpoint and accepts reports.
+        // Terminal activity is reported to the dedicated loopback endpoint.
         const envPath = path.join(agentCwd, "terminal-activity-env.json");
         const terminal = await daemon.terminalManager.createTerminal({
           workspaceId: createdWorkspace.workspaceId,
@@ -969,7 +956,11 @@ describe("agent MCP end-to-end (offline)", () => {
           token: string;
           url: string;
         };
-        expect(terminalEnv.url).toBe(`http://127.0.0.1:${loopbackPort}/api/terminal-activity`);
+        const activityUrl = new URL(terminalEnv.url);
+        expect(activityUrl.hostname).toBe("127.0.0.1");
+        expect(activityUrl.pathname).toBe("/api/terminal-activity");
+        loopbackPort = Number(activityUrl.port);
+        expect(loopbackPort).toBeGreaterThan(0);
 
         const activityResponse = await fetch(terminalEnv.url, {
           method: "POST",
@@ -982,6 +973,46 @@ describe("agent MCP end-to-end (offline)", () => {
         });
         expect(activityResponse.status).toBe(204);
         await expect.poll(() => terminal.getActivity()?.state, { timeout: 5_000 }).toBe("working");
+
+        // The loopback endpoint refuses agent tools on a socket daemon, even to the agent's token.
+        for (const authorization of [undefined, `Bearer ${capabilityToken}`]) {
+          const refused = await fetch(`http://127.0.0.1:${loopbackPort}/_internal/mcp/agents`, {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              ...(authorization ? { authorization } : {}),
+            },
+            body: "{}",
+          });
+          expect(refused.status).toBe(404);
+        }
+
+        // Non-agent daemon routes are not exposed on the internal loopback server.
+        const statusResponse = await fetch(`http://127.0.0.1:${loopbackPort}/api/status`);
+        expect(statusResponse.status).toBe(404);
+
+        // Non-loopback Host headers are rejected (DNS rebinding protection).
+        const badHostStatus = await new Promise<number>((resolve, reject) => {
+          const req = http.request(
+            {
+              host: "127.0.0.1",
+              port: loopbackPort!,
+              path: "/_internal/mcp/agents",
+              method: "POST",
+              headers: {
+                host: `evil.example:${loopbackPort!}`,
+                "content-type": "application/json",
+              },
+            },
+            (res) => {
+              res.resume();
+              resolve(res.statusCode ?? 0);
+            },
+          );
+          req.once("error", reject);
+          req.end("{}");
+        });
+        expect(badHostStatus).toBe(403);
       } finally {
         if (terminalId) {
           await daemon.terminalManager.killTerminalAndWait(terminalId).catch(() => undefined);
