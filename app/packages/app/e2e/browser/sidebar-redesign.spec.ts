@@ -8,7 +8,7 @@ import {
 } from "../support/helpers/sidebar";
 import { chooseFromAccountMenu } from "../support/helpers/quick-access";
 
-test.use({ e2eSidebarRows: ["activity", "history"] });
+test.use({ e2eSidebarRows: ["activity"] });
 
 const visible = (page: import("@playwright/test").Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`).first();
@@ -21,7 +21,6 @@ const BAR_ROWS = [
   "sidebar-schedules",
   "sidebar-dots",
   "sidebar-activity",
-  "sidebar-sessions",
 ];
 
 /**
@@ -88,12 +87,9 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   );
   expect(projectBounds?.height).toBeGreaterThan(300);
   expect(footerBounds && footerBounds.y + footerBounds.height).toBeGreaterThan(850);
-  await expect(visible(page, "sidebar-sessions")).toBeVisible();
+  await expect(visible(page, "sidebar-activity")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("desktop.png") });
 
-  await visible(page, "sidebar-sessions").click();
-  await expect(page).toHaveURL(/\/sessions$/);
-  await expect(visible(page, "sidebar-sessions")).toHaveAttribute("aria-current", "page");
   await visible(page, "sidebar-schedules").click();
   await expect(page).toHaveURL(/\/schedules$/);
   await expect(visible(page, "sidebar-schedules")).toHaveAttribute("aria-current", "page");
@@ -119,9 +115,9 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await visible(page, "menu-button").click();
   await expect(visible(page, "sidebar-global-new-workspace")).toBeVisible();
 
-  // History persistence also holds.
-  await visible(page, "sidebar-sessions").click();
-  await expect(page).toHaveURL(/\/sessions$/);
+  // The preference also holds from another route.
+  await visible(page, "sidebar-schedules").click();
+  await expect(page).toHaveURL(/\/schedules$/);
   await visible(page, "sidebar-close").click();
   await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await page.reload();
@@ -165,14 +161,14 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await page.screenshot({ path: testInfo.outputPath("tablet.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await openMobileAgentSidebar(page);
-  // The compact drawer keeps the workspace list; History and Schedules live in the More sheet.
+  // The compact drawer keeps the workspace list; Schedules lives in the More sheet.
   await expectCompactDrawerFlush(page, 390);
   await expect(visible(page, "sidebar-settings")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("mobile.png") });
   await expect(visible(page, "sidebar-search")).toBeVisible();
   await visible(page, "sidebar-more").click();
-  await page.getByTestId("sidebar-sessions").click();
-  await expect(page).toHaveURL(/\/sessions$/);
+  await page.getByTestId("sidebar-schedules").click();
+  await expect(page).toHaveURL(/\/schedules$/);
   await expectMobileAgentSidebarHidden(page);
 });
 
@@ -206,7 +202,7 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await page.mouse.move(before.x + before.width / 2 + 50, before.y + 180, { steps: 12 });
   await page.mouse.up();
   await expect.poll(async () => (await handle.boundingBox())?.x).toBeGreaterThan(before.x + 20);
-  await visible(page, "sidebar-sessions").hover();
+  await visible(page, "sidebar-schedules").hover();
   await page.screenshot({ path: testInfo.outputPath("light-workspace.png") });
   await page.setViewportSize({ width: 1024, height: 400 });
   await expect(visible(page, "sidebar-account-menu")).toBeInViewport();

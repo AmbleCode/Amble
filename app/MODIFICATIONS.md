@@ -225,9 +225,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
-- `packages/app/e2e/browser/sessions-empty.spec.ts`
-- `packages/app/e2e/browser/sessions-search-hosts.spec.ts`
-- `packages/app/e2e/browser/sessions-search.spec.ts`
 - `packages/app/e2e/browser/settings-host-page.spec.ts`
 - `packages/app/e2e/browser/settings-i18n.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`

@@ -1418,26 +1418,11 @@ export const ptBRLocalePorted = {
     },
   },
   sessions: {
-    title: "Histórico de agentes",
-    empty: "Nenhuma sessão ainda",
-    noMatches: "Nenhuma sessão corresponde",
-    tooManyMatches: "Muitos resultados — refine a busca",
-    hostLoadFailed: "{{host}}: Não foi possível carregar o histórico",
-    searchPlaceholder: "Buscar no histórico",
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "Nova sessão",
-    dateSections: {
-      thisMonth: "Este mês",
-    },
-    status: {
-      running: "Em execução",
-    },
-    badges: {
-      attention: "Atenção",
-    },
     archiveSheet: {
       runningAgent: "Este agente ainda está em execução. Arquivá-lo interromperá o agente.",
     },
@@ -2075,7 +2060,6 @@ export const ptBRLocalePorted = {
       diagnostics: "Executar diagnóstico",
     },
     sections: {
-      sessions: "Histórico",
       bots: "Bots",
     },
     worktreeSetup: {
