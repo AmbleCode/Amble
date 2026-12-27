@@ -319,6 +319,12 @@ test.each([320, 390, 720])(
           document.body.style.background = (
             mode === "dark" ? layoutDarkTheme : layoutLightTheme
           ).colors.surface1;
+          // The previous round's sheet stays in the page while it animates closed. Wait for it to
+          // leave before rendering the next one, or a count of one can still mean the old sheet.
+          await act(async () => root.render(null));
+          await expect
+            .poll(() => document.querySelectorAll('[data-testid="native-preview-sheet"]').length)
+            .toBe(0);
           await act(async () =>
             root.render(
               <NativePreviewSheet
@@ -331,7 +337,6 @@ test.each([320, 390, 720])(
               />,
             ),
           );
-          // The previous round's sheet stays in the page while it animates closed.
           await expect
             .poll(() => document.querySelectorAll('[data-testid="native-preview-sheet"]').length)
             .toBe(1);
