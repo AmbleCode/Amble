@@ -16,6 +16,7 @@ import { page, userEvent } from "vitest/browser";
 import { FloatingHeaderLayout } from "@/components/floating-header";
 import { DesktopSidebarFooter, LeftSidebar } from "@/components/left-sidebar";
 import { EditingTextInput } from "@/components/ui/text-input";
+import { getSavedScrollPlace, saveScrollPlace } from "@/components/sidebar/sidebar-scroll-place";
 import { SidebarModelProvider } from "@/components/sidebar/workspaces";
 import { SidebarCalloutProvider } from "@/contexts/sidebar-callout-context";
 import { ToastProvider } from "@/contexts/toast-context";
@@ -40,6 +41,10 @@ import {
 } from "@/screens/workspace/workspace-desktop-tabs-row";
 import { workspaceRef } from "@/workspace/ref";
 import { type MobilePanelView, usePanelStore } from "@/stores/panel-store";
+import { useSessionStore, type WorkspaceDescriptor } from "@/stores/session-store";
+import { defaultHostAppearance } from "@/hosts/appearance";
+import type { HostProfile } from "@/types/host-connection";
+import { seedSessionWorkspaces } from "@/test/seed-session";
 import { WindowChromeProvider } from "@/utils/desktop-window";
 import { NewTabLauncherProvider, type NewTabLauncher } from "@/workspace-tabs/launcher";
 import {
@@ -1189,8 +1194,72 @@ const THEMED_STACK_FILL_STYLE = { flex: 1, width: "100%" as const };
 const THEMED_STACK_NESTED_SCREENS = ["h/[serverId]"] as const;
 const THEMED_STACK_OWNED_APPEARANCE = ["workspace/[workspaceId]/index"] as const;
 
+const SCROLL_HOST_ID = "shell-layout-scroll-host";
+
+/** Enough projects that the sidebar list has somewhere to scroll. */
+function seedManyProjects() {
+  const hosts = getHostRuntimeStore() as unknown as {
+    setHostsAndSync: (hosts: HostProfile[]) => void;
+  };
+  hosts.setHostsAndSync([
+    {
+      serverId: SCROLL_HOST_ID,
+      label: SCROLL_HOST_ID,
+      appearance: defaultHostAppearance(),
+      lifecycle: {},
+      connections: [],
+      preferredConnectionId: null,
+      createdAt: "2026-09-01T00:00:00.000Z",
+      updatedAt: "2026-09-01T00:00:00.000Z",
+    },
+  ]);
+  useSessionStore.getState().initializeSession(SCROLL_HOST_ID, null as never, 1);
+  seedSessionWorkspaces(
+    SCROLL_HOST_ID,
+    new Map(
+      Array.from({ length: 30 }, (_, index) => {
+        const name = `project-${index + 1}`;
+        const workspace: WorkspaceDescriptor = {
+          id: `ws-${name}`,
+          projectId: name,
+          projectDisplayName: name,
+          projectRootPath: `/repo/${name}`,
+          workspaceDirectory: `/repo/${name}`,
+          projectKind: "git",
+          workspaceKind: "local_checkout",
+          name: "main",
+          status: "done",
+          statusEnteredAt: null,
+          archivingAt: null,
+          diffStat: null,
+          scripts: [],
+          createdAt: null,
+          lastUserMessageAt: null,
+        };
+        return [workspace.id, workspace];
+      }),
+    ),
+  );
+  useSessionStore.getState().setHasWorkspaceDirectorySnapshot(SCROLL_HOST_ID, true);
+  useSessionStore.getState().markCachedDirectoryRestored(SCROLL_HOST_ID);
+}
+
+function projectRow(shell: HTMLElement, index: number) {
+  return (
+    Array.from(shell.querySelectorAll<HTMLElement>('[data-testid^="sidebar-project-row-"]')).find(
+      (row) => row.textContent?.includes(`project-${index}`),
+    ) ?? null
+  );
+}
+
+/** How far a project's heading sits below the top of the sidebar list. */
+function belowListTop(shell: HTMLElement, index: number) {
+  const list = shell.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')!;
+  return projectRow(shell, index)!.getBoundingClientRect().top - list.getBoundingClientRect().top;
+}
+
 describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and viewport snap", () => {
-  it("keeps real LeftSidebar mounted in RegionSlot without unmounting across 480 <-> 800 <-> 1280px", async () => {
+  it("keeps the leading slot and the list's place across 480 <-> 800 <-> 1280px", async () => {
     const initialPanelState = usePanelStore.getState();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const hostRuntime = getHostRuntimeStore() as unknown as {
@@ -1199,12 +1268,16 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
     };
     const previousRegistryLoaded = hostRuntime.hostRegistryLoaded;
     hostRuntime.markHostRegistryLoaded();
+    const initialSessions = useSessionStore.getState().sessions;
+    saveScrollPlace(null);
 
     try {
       await setBrowserViewport(1280, 800);
       await act(async () => {
         root.render(<PersistentLeadingShell queryClient={queryClient} trailingOpen={false} />);
       });
+      act(() => seedManyProjects());
+      await expect.poll(() => projectRow(container, 12)).not.toBeNull();
 
       const slot = container.querySelector<HTMLElement>('[data-testid="leading-region-slot"]');
       const footer = container.querySelector<HTMLElement>('[data-testid="sidebar-footer"]');
@@ -1229,6 +1302,8 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
       expect(getComputedStyle(slot!).position).toBe("relative");
       expect(slot!.getBoundingClientRect().height).toBe(600);
       expect(footer!.getBoundingClientRect().height).toBeGreaterThan(0);
+      listScroll!.scrollTop += belowListTop(container, 12);
+      await expect.poll(() => getSavedScrollPlace()?.id).toContain("project-12");
 
       // Narrow to 800px with Explorer open -> leading yields to overlay in place (no unmount)
       await setBrowserViewport(800, 1280);
@@ -1243,31 +1318,28 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
       );
       expect(container.querySelector('[data-testid="sidebar-library"]')).not.toBeNull();
 
-      // Fold across 600px to 480px compact -> workspace list stays mounted in exact same RegionSlot
-      // while the phone chrome replaces the desktop footer and header.
+      // Fold across 600px to 480px compact -> the same RegionSlot holds the phone chrome, whose list
+      // is a new tree with taller rows that opens on the same project.
       await setBrowserViewport(480, 800);
       await expect
         .poll(() => container.querySelector('[data-testid="sidebar-view-library"]'))
         .not.toBeNull();
       expect(container.querySelector('[data-testid="leading-region-slot"]')).toBe(slot);
-      expect(container.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')).toBe(
-        listScroll,
-      );
+      await expect.poll(() => Math.round(belowListTop(container, 12))).toBe(0);
       expect(container.querySelector('[data-testid="sidebar-library"]')).toBeNull();
       expect(container.querySelector('[data-testid="sidebar-footer"]')).toBeNull();
       expect(getComputedStyle(slot!).position).toBe("absolute");
 
-      // Unfold back to 1280px -> switches back to relative dock in place without remounting list
+      // Unfold back to 1280px -> switches back to the relative dock, still on the same project
       await setBrowserViewport(1280, 800);
       await expect.poll(() => getComputedStyle(slot!).position).toBe("relative");
       expect(container.querySelector('[data-testid="sidebar-view-library"]')).toBeNull();
       expect(container.querySelector('[data-testid="sidebar-footer"]')).not.toBeNull();
       expect(container.querySelector('[data-testid="sidebar-library"]')).not.toBeNull();
       expect(container.querySelector('[data-testid="leading-region-slot"]')).toBe(slot);
-      expect(container.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]')).toBe(
-        listScroll,
-      );
+      await expect.poll(() => Math.round(belowListTop(container, 12))).toBe(0);
     } finally {
+      act(() => useSessionStore.setState({ sessions: initialSessions }));
       hostRuntime.hostRegistryLoaded = previousRegistryLoaded;
       usePanelStore.setState(initialPanelState, true);
     }
