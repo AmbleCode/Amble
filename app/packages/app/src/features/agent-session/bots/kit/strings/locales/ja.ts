@@ -233,14 +233,13 @@ export const ja: Readonly<Record<Source, string>> = {
   "No skills yet.": "スキルはまだありません。",
   "No skills yet": "スキルはまだありません",
   "Your skills": "あなたのスキル",
-  "Organization skills": "組織のスキル",
-  "New skill": "新しいスキル",
-  "Write one with New skill, and your Bots can use it.":
-    "「新しいスキル」で作成すると、Bot が使えるようになります。",
+  "Your Bots' skills": "Bot のスキル",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot は作業しながらスキルを提案します。承認するか却下するかはあなたが決めます。",
   "Edit skill": "スキルを編集",
   "This skill no longer exists.": "このスキルはもう存在しません。",
-  "This is your organization's skill. Only an admin can change it.":
-    "これは組織のスキルです。変更できるのは管理者のみです。",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "スキルが変わるのは、Bot が提案してあなたが承認したときだけです。",
   "Actions it needs": "必要な操作",
   "Delete skill": "スキルを削除",
   "Delete this skill?": "このスキルを削除しますか？",
@@ -278,9 +277,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "管理者がアプリを追加すると、ここに表示されます。",
   "Add apps in Amble on your computer, then connect them here.":
     "コンピュータの Amble でアプリを追加し、ここで接続してください。",
-  Vault: "保管庫",
-  "Website logins you saved when signing a Bot in.":
-    "Bot にサインインさせたときに保存したウェブサイトのログイン情報。",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} を追加しました。コンピュータの Amble でサインインを設定してから、ここで接続してください。",
   "Disconnect {0}": "{0} の接続を解除",

@@ -221,13 +221,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "No skills yet.": "还没有技能。",
   "No skills yet": "还没有技能",
   "Your skills": "你的技能",
-  "Organization skills": "组织技能",
-  "New skill": "新建技能",
-  "Write one with New skill, and your Bots can use it.": "用“新建技能”写一个，你的 Bot 就能使用。",
+  "Your Bots' skills": "你的 Bot 的技能",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot 会在工作时提出技能。每一项都由你决定批准或拒绝。",
   "Edit skill": "编辑技能",
   "This skill no longer exists.": "此技能已不存在。",
-  "This is your organization's skill. Only an admin can change it.":
-    "这是你所在组织的技能，只有管理员可以更改。",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "只有当 Bot 提出更改并经你批准后，技能才会改变。",
   "Actions it needs": "它需要的操作",
   "Delete skill": "删除技能",
   "Delete this skill?": "删除此技能？",
@@ -265,8 +265,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "管理员添加应用后会显示在这里。",
   "Add apps in Amble on your computer, then connect them here.":
     "在电脑上的 Amble 中添加应用，然后在这里连接。",
-  Vault: "保管库",
-  "Website logins you saved when signing a Bot in.": "你让 Bot 登录时保存的网站登录信息。",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} 已添加。请在电脑上的 Amble 中设置它的登录，然后在这里连接。",
   "Disconnect {0}": "断开 {0}",

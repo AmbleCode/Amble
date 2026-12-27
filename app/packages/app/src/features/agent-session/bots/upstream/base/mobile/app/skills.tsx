@@ -1,4 +1,4 @@
-import { Redirect, router, Stack } from "@/features/agent-session/bots/kit/compat/expo-router";
+import { Redirect, router } from "@/features/agent-session/bots/kit/compat/expo-router";
 import { ORGANIZATION_ID } from "../src/api";
 import { listSkills } from "../src/api/generated/skills/skills";
 import { authClient } from "../src/auth";
@@ -11,8 +11,7 @@ import {
   Section,
   LoadMore,
 } from "../src/components";
-import { headerActions } from "../src/header";
-import { IconBook, IconPlus } from "../src/icons";
+import { IconBook } from "../src/icons";
 import { mayChange } from "../src/skill-form";
 import { useFocusRefresh } from "../src/use-focus-refresh";
 import { useLoad } from "../src/use-load";
@@ -21,8 +20,8 @@ import { usePull } from "../src/use-pull";
 import { whoChangesSkills } from "../src/your-skills";
 
 /**
- * Skills: what your Bots know how to do. Your own skills first, which you read, write, change and delete here, then
- * the organization's, which you read here and an admin changes. New skill writes one.
+ * Skills: what your Bots know how to do. A skill changes only when a Bot proposes it and the person approves it,
+ * so these screens read skills and offer no way to write one.
  */
 export default function Skills() {
   const { data: session, isPending } = authClient.useSession();
@@ -46,7 +45,7 @@ export default function Skills() {
     },
     Boolean(session),
   );
-  // Back from writing or deleting a skill, or from the web app: the list shows it.
+  // Back from another screen: the list shows what changed.
   useFocusRefresh(skills.refresh);
   const pull = usePull(skills.refresh, whoChanges.refresh);
   if (!session && !isPending) return <Redirect href="/" />;
@@ -56,7 +55,7 @@ export default function Skills() {
     edition: undefined,
   };
   const yours = all.filter((skill) => mayChange(skill, who));
-  // The organization's: another person's own skill, which an admin can see, isn't listed, as on the web app.
+  // The Bots' skills. Another person's own skill isn't listed.
   const organization = all.filter(
     (skill) => skill.ownerId === null && !mayChange(skill, who),
   );
@@ -64,16 +63,6 @@ export default function Skills() {
     router.push({ pathname: "/skill", params: { slug } });
   return (
     <ScrollScreen refreshing={pull.refreshing} onRefresh={pull.onRefresh}>
-      <Stack.Screen
-        options={headerActions([
-          {
-            label: "New skill",
-            sf: "plus",
-            icon: IconPlus,
-            onPress: () => router.push("/skill-form"),
-          },
-        ])}
-      />
       <Notice message={skills.error ?? whoChanges.error} />
       {yours.length ? (
         <Section title="Your skills">
@@ -91,7 +80,7 @@ export default function Skills() {
         </Section>
       ) : null}
       {organization.length ? (
-        <Section title="Organization skills">
+        <Section title="Your Bots' skills">
           <Rows>
             {organization.map((skill) => (
               <Row
@@ -114,7 +103,7 @@ export default function Skills() {
         <EmptyState
           icon={IconBook}
           title="No skills yet"
-          description="Write one with New skill, and your Bots can use it."
+          description="Bots propose skills as they work. Each one is yours to approve or decline."
         />
       ) : null}
     </ScrollScreen>

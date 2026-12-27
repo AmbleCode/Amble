@@ -231,14 +231,13 @@ export const es: Readonly<Record<Source, string>> = {
   "No skills yet.": "Aún no hay habilidades.",
   "No skills yet": "Aún no hay habilidades",
   "Your skills": "Tus habilidades",
-  "Organization skills": "Habilidades de la organización",
-  "New skill": "Nueva habilidad",
-  "Write one with New skill, and your Bots can use it.":
-    "Escribe una con «Nueva habilidad» y tus Bots podrán usarla.",
+  "Your Bots' skills": "Habilidades de tus Bots",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Los Bots proponen habilidades mientras trabajan. Tú apruebas o rechazas cada una.",
   "Edit skill": "Editar habilidad",
   "This skill no longer exists.": "Esta habilidad ya no existe.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Es una habilidad de tu organización. Solo un administrador puede cambiarla.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Una habilidad solo cambia cuando un Bot propone el cambio y tú lo apruebas.",
   "Actions it needs": "Acciones que necesita",
   "Delete skill": "Eliminar habilidad",
   "Delete this skill?": "¿Eliminar esta habilidad?",
@@ -278,9 +277,6 @@ export const es: Readonly<Record<Source, string>> = {
     "Las apps aparecerán aquí cuando un administrador las añada.",
   "Add apps in Amble on your computer, then connect them here.":
     "Añade apps en Amble en tu computadora y conéctalas aquí.",
-  Vault: "Bóveda",
-  "Website logins you saved when signing a Bot in.":
-    "Inicios de sesión en sitios web que guardaste al iniciar sesión con un Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} está añadida. Configura su inicio de sesión en Amble en tu computadora y luego conéctala aquí.",
   "Disconnect {0}": "Desconectar {0}",

@@ -64,6 +64,14 @@ const fixture = vi.hoisted(() => ({
   requests: [] as unknown[],
   access: null as unknown,
   push: vi.fn(),
+  // Set where the computer offers Proactive Bots; the page reaches it through this client.
+  client: null as unknown,
+  // The computer whose local owner this desktop app is, where it is one.
+  localServer: null as string | null,
+}));
+vi.mock("@/hooks/use-is-local-daemon", async (original) => ({
+  ...(await original<object>()),
+  useIsLocalDaemon: (serverId: string) => serverId === fixture.localServer,
 }));
 vi.mock("expo-router", () => ({
   router: { push: fixture.push },
@@ -77,7 +85,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Studio PC", connections: [] }],
   useHostRuntimeIsConnected: () => true,
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => fixture.client,
   useHostRuntimeSnapshot: () => null,
   useHostRegistryLoaded: () => true,
   useHostMutations: () => ({}),
@@ -107,7 +115,11 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
       host: {
         serverInfo: {
           permissions: ["daemon.manage"],
-          features: { botAccess: fixture.supported, botIsolation: true },
+          features: {
+            botAccess: fixture.supported,
+            botIsolation: true,
+            botProactivity: fixture.client !== null,
+          },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
         agentStreamTail: new Map(),
@@ -164,6 +176,8 @@ beforeEach(async () => {
   fixture.supported = true;
   fixture.link = {};
   fixture.requests = [];
+  fixture.client = null;
+  fixture.localServer = null;
   fixture.push.mockReset();
   fixture.access = {
     revision: "a".repeat(64),
@@ -290,6 +304,46 @@ test.each([
     await expect.element(page.getByTestId(`bot-mode-${mode}`)).toBeVisible();
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 700)));
   await page.screenshot({ path: `${OUT}/mode-menu-${width}.png` });
+});
+
+test("Proactive Bots settings are on the page where the computer offers them", async () => {
+  const botProactivity = vi.fn(async () => ({
+    enabled: true,
+    wantsToHear: [],
+    doNotWantToHear: [],
+    style: "",
+    lookTimes: [],
+    lookEvery: null,
+    allowedWithoutAsking: [],
+  }));
+  fixture.client = { botProactivity };
+  await show();
+  await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
+  await expect.poll(() => botProactivity.mock.calls.length).toBeGreaterThan(0);
+});
+
+test("the local owner finds the switch for Bots controlling Amble, off until turned on", async () => {
+  const computerUse = vi.fn(async () => ({
+    enabled: true,
+    appAllowlist: [],
+    ambleControl: { enabled: true, mode: "ask", bots: false },
+  }));
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  fixture.localServer = "host";
+  await show();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).toBeVisible();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).not.toBeChecked();
+  // Reading the setting writes nothing.
+  expect(computerUse.mock.calls).toEqual([[undefined]]);
+});
+
+test("a device that is not the local owner is not offered that switch", async () => {
+  const computerUse = vi.fn();
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  await show();
+  await expect.element(page.getByTestId("bots-settings-list")).toBeVisible();
+  expect(document.querySelector('[data-testid="bots-amble-control-toggle"]')).toBeNull();
+  expect(computerUse).not.toHaveBeenCalled();
 });
 
 test("Backup & restore is reached from Settings, under Advanced", async () => {

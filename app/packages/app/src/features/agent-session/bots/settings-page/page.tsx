@@ -18,12 +18,14 @@ import { useHostFeatureMap } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { SignInsSection } from "@/features/connections/service-connections/saved-sections";
+import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amble-control";
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
 import { BotLookChooser } from "../bot-look-chooser";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import { HostBotLookProvider } from "../pets/look-store";
 import { RunAuditSection } from "../run-audit";
+import { BotsProactivitySection } from "../hermes";
 import { BotsRuntimeSettings } from "../runtime-settings";
 import { BotsStyleScope } from "../style-scope";
 import { BotsAdvancedSection } from "./advanced";
@@ -188,6 +190,9 @@ function ComputerBotsSettings({
           </SettingsCard>
         </SettingsSection>
       ) : null}
+      {/* Draws only for this computer's local owner, in the desktop app. */}
+      <BotsAmbleControlSetting serverId={serverId} />
+      {admin ? <BotsProactivitySection serverId={serverId} /> : null}
       {admin ? <RunAuditSection serverId={serverId} /> : null}
       {/* An administrator has these in Settings > Connections. */}
       {admin ? null : <SignInsSection key={serverId} serverId={serverId} />}

@@ -235,14 +235,13 @@ export const fr: Readonly<Record<Source, string>> = {
   "No skills yet.": "Aucune compétence pour l'instant.",
   "No skills yet": "Aucune compétence pour l'instant",
   "Your skills": "Vos compétences",
-  "Organization skills": "Compétences de l'organisation",
-  "New skill": "Nouvelle compétence",
-  "Write one with New skill, and your Bots can use it.":
-    "Écrivez-en une avec « Nouvelle compétence » et vos Bots pourront l'utiliser.",
+  "Your Bots' skills": "Compétences de vos Bots",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Les Bots proposent des compétences en travaillant. À vous d’approuver ou de refuser chacune.",
   "Edit skill": "Modifier la compétence",
   "This skill no longer exists.": "Cette compétence n'existe plus.",
-  "This is your organization's skill. Only an admin can change it.":
-    "C'est une compétence de votre organisation. Seul un administrateur peut la modifier.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Une compétence ne change que lorsqu’un Bot le propose et que vous l’approuvez.",
   "Actions it needs": "Actions nécessaires",
   "Delete skill": "Supprimer la compétence",
   "Delete this skill?": "Supprimer cette compétence ?",
@@ -283,9 +282,6 @@ export const fr: Readonly<Record<Source, string>> = {
     "Les applis apparaissent ici dès qu'un administrateur les ajoute.",
   "Add apps in Amble on your computer, then connect them here.":
     "Ajoutez des applis dans Amble sur votre ordinateur, puis connectez-les ici.",
-  Vault: "Coffre",
-  "Website logins you saved when signing a Bot in.":
-    "Identifiants de sites web enregistrés lors de la connexion d'un Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} est ajoutée. Configurez sa connexion dans Amble sur votre ordinateur, puis connectez-la ici.",
   "Disconnect {0}": "Déconnecter {0}",
