@@ -225,6 +225,10 @@ test.each([390, 1024])("recent prompts fit %ipx in both product themes", async (
       document.querySelectorAll<HTMLElement>('[data-testid^="recent-prompt-option-"]'),
     );
     expect(rows).toHaveLength(2);
+    // The phone's bottom sheet slides up; measure once it has come to rest.
+    await expect
+      .poll(() => Math.max(...rows.map((row) => row.getBoundingClientRect().bottom)))
+      .toBeLessThanOrEqual(window.innerHeight);
     for (const row of rows) {
       expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
       const bounds = row.getBoundingClientRect();
