@@ -846,7 +846,8 @@ export class DaemonConfigStore {
   private readonly fieldChangeHandlers = new Map<string, Set<FieldChangeHandler>>();
   private readonly relayEnabledMutable: boolean;
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
-  private startupPersisted: PersistedConfig;
+  private readonly startupPersisted: PersistedConfig;
+  private readonly startupPluginEntries = new Map<string, unknown>();
   private readonly speechOwner: SpeechSettingsOwner | undefined;
   private passwordOwner?: DaemonPasswordReloadOwner;
   private listeners?: ReturnType<typeof createDaemonListeners>;
@@ -1487,6 +1488,10 @@ export class DaemonConfigStore {
         if (path === "daemon.listen" && listenChange) return false;
         if (this.passwordOwner && pathBelongsTo(path, "daemon.auth.password")) return false;
         if (path === "$schema" || path === "version") return false;
+        for (const [id, entry] of this.startupPluginEntries) {
+          if (pathBelongsTo(path, `plugins.${id}`) && isEqualValue(persisted.plugins?.[id], entry))
+            return false;
+        }
         // A persisted migration marker consumed during startup, not a runtime policy.
         if (pathBelongsTo(path, "agents.initialProviderChecksPending")) return false;
         if (RELOADABLE_PATHS.some((owner) => pathBelongsTo(path, owner))) return false;
@@ -1528,18 +1533,15 @@ export class DaemonConfigStore {
   }
 
   /**
-   * Plugin entries the daemon saved itself while starting, and then started from: they are part of
-   * what this run started with, so a later reload must not ask for a restart over them. Entries
-   * edited on disk by anyone else still do.
+   * Plugin entries the daemon saved itself while starting, and then started from. A reload that
+   * finds one unchanged must not ask for a restart over it; one edited since still does.
    */
   recordStartupPluginEntries(pluginIds: readonly string[]): void {
     const saved = loadPersistedConfig(this.paseoHome, this.logger);
-    const plugins = { ...this.startupPersisted.plugins };
     for (const id of pluginIds) {
       const entry = saved.plugins?.[id];
-      if (entry) plugins[id] = entry;
+      if (entry) this.startupPluginEntries.set(id, entry);
     }
-    this.startupPersisted = { ...this.startupPersisted, plugins };
   }
 
   private readReloadTarget(source: DaemonConfigReloadSource) {
