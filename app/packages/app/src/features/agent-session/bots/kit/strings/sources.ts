@@ -597,6 +597,15 @@ export const SOURCES = [
   "{0}: keywords",
   "Only when the first message has one. Blank: always.",
   "Save keywords",
+  "Project settings",
+  "Unread",
+  "Finished, not seen yet",
+  "Start a group with {{name}}",
+  "Drag one Bot onto another to start a group.",
+  "Hold one Bot, then drag it onto another to start a group.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?",
+  "Start group",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

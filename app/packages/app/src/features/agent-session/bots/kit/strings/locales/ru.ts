@@ -699,4 +699,16 @@ export const ru: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Только если в первом сообщении есть одно из них. Пусто: всегда.",
   "Save keywords": "Сохранить ключевые слова",
+  "Project settings": "Настройки проекта",
+  Unread: "Не прочитано",
+  "Finished, not seen yet": "Завершено, ещё не просмотрено",
+  "Start a group with {{name}}": "Создать группу с {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Перетащите одного Bot на другого, чтобы создать группу.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Удерживайте Bot, затем перетащите его на другого, чтобы создать группу.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Не удалось создать группу. Ничего не изменено. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Создать группу из {{first}} и {{second}}?",
+  "Start group": "Создать группу",
 };

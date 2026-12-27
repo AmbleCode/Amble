@@ -699,4 +699,17 @@ export const ja: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "最初のメッセージにキーワードがある場合のみ。空欄なら常に。",
   "Save keywords": "キーワードを保存",
+  "Project settings": "プロジェクト設定",
+  Unread: "未読",
+  "Finished, not seen yet": "完了（未確認）",
+  "Start a group with {{name}}": "{{name}} とグループを作成",
+  "Drag one Bot onto another to start a group.":
+    "Bot を別の Bot にドラッグするとグループを作成できます。",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot を長押ししてから別の Bot にドラッグするとグループを作成できます。",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "このグループを作成できませんでした。何も変更されていません。DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?":
+    "{{first}} と {{second}} のグループを作成しますか？",
+  "Start group": "グループを作成",
 };

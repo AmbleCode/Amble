@@ -57,11 +57,14 @@ function RosterMenuSurface({
   dot,
   actions,
   extra,
+  header,
 }: {
   dot: Dot;
   actions: BotRosterActions;
   /** Items only one place offers, above Remove. */
   extra?: ReactNode;
+  /** What one place shows about the Bot above the actions. */
+  header?: ReactNode;
 }) {
   const { t } = useBotsStrings();
   const [draftName, setDraftName] = useState(dot.name);
@@ -157,6 +160,7 @@ function RosterMenuSurface({
       width={240}
       testID={`bot-roster-menu-${dot.id}`}
     >
+      {header}
       <MenuItem onSelect={open} testID={`bot-roster-open-${dot.id}`}>
         {t("Open")}
       </MenuItem>
@@ -210,34 +214,55 @@ export function BotRosterMore({
   triggerStyle,
   icon,
   editSettings,
+  header,
+  moreItems,
+  open,
+  onOpenChange,
+  triggerProps,
+  testID,
 }: {
   dot: Dot;
   actions: BotRosterActions;
   triggerStyle: StyleProp<ViewStyle>;
   icon: ReactNode;
-  editSettings(): void;
+  editSettings?(): void;
+  header?: ReactNode;
+  /** Items only this place offers, after the Bot's settings. */
+  moreItems?: ReactNode;
+  /** For a place that also opens the menu by holding or right-clicking the Bot. */
+  open?: boolean;
+  onOpenChange?(open: boolean): void;
+  triggerProps?: { onFocus(): void; onBlur(): void };
+  /** Where the list's own row stands beside this place, its button needs another name. */
+  testID?: string;
 }): ReactElement {
   const { t } = useBotsStrings();
   const name = botLabel(dot, t("Unnamed bot"));
   const extra = useMemo(
     () => (
-      <MenuItem onSelect={editSettings} testID={`bot-roster-settings-${dot.id}`}>
-        {t("Edit {{name}} settings", { name })}
-      </MenuItem>
+      <>
+        {editSettings ? (
+          <MenuItem onSelect={editSettings} testID={`bot-roster-settings-${dot.id}`}>
+            {t("Edit {{name}} settings", { name })}
+          </MenuItem>
+        ) : null}
+        {moreItems}
+      </>
     ),
-    [dot.id, editSettings, name, t],
+    [dot.id, editSettings, moreItems, name, t],
   );
   return (
-    <MenuRoot compactMode="sheet">
+    <MenuRoot compactMode="sheet" open={open} onOpenChange={onOpenChange}>
       <MenuTrigger
+        {...triggerProps}
         accessibilityRole="button"
         accessibilityLabel={t("More actions for {{name}}", { name })}
         style={triggerStyle}
-        testID={`bot-roster-more-${dot.id}`}
+        testID={testID ?? `bot-roster-more-${dot.id}`}
       >
         {icon}
       </MenuTrigger>
-      <RosterMenuSurface dot={dot} actions={actions} extra={extra} />
+      <RosterMenuSurface dot={dot} actions={actions} extra={extra} header={header} />
     </MenuRoot>
   );
 }

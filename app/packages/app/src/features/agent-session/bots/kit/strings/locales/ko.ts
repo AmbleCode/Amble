@@ -691,4 +691,15 @@ export const ko: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",
   "Save keywords": "키워드 저장",
+  "Project settings": "프로젝트 설정",
+  Unread: "읽지 않음",
+  "Finished, not seen yet": "완료됨, 아직 확인 안 함",
+  "Start a group with {{name}}": "{{name}}와(과) 그룹 시작",
+  "Drag one Bot onto another to start a group.": "Bot을 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot을 길게 누른 뒤 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "이 그룹을 시작할 수 없습니다. 변경된 내용은 없습니다. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "{{first}}, {{second}}(으)로 그룹을 시작할까요?",
+  "Start group": "그룹 시작",
 };

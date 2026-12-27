@@ -1,12 +1,13 @@
 // Home in the Bots layout (`DESIGN.md` §2, §5): one centred page (`../bots-overview/panel.tsx`) with
-// the message box, what needs the person, every Bot as a pet card under its project, then the team
-// chats. Beside the selector it takes the chat's place; on a phone it is the Bots tab. Needs you,
+// every Bot as a picture tile under its project, the team chats, the message box and what needs
+// the person. Beside the selector, which lists the Bots and team chats, it takes the chat's place and draws neither; on a phone it is the Bots tab. Needs you,
 // the shared screen, takes the page's place when the person asks for it or a notification does.
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { confirmDialog } from "@/utils/confirm-dialog";
 import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { assignProjectBot } from "../actions";
 import { BotsOverview } from "../bots-overview";
@@ -25,6 +26,7 @@ import { HiddenBots } from "./hidden-bots";
 import { chooseReportsHost } from "./host-binding";
 import { useDeviceRoster } from "./selector";
 import { BotsRosterConnectionNotice } from "./roster-notice";
+import { useStartGroupChat } from "./use-start-group";
 
 const BACK = buttonGlyph(ArrowLeft);
 
@@ -105,6 +107,27 @@ export function BotsHomePage({
       void repository.change((current) => moveBotsProject(current, projectId, step, shown)),
     [],
   );
+  const startGroupChat = useStartGroupChat(data, openRoom, notify);
+  const mergeBots = useCallback(
+    (source: string, target: string) => {
+      const nameOf = (id: string) =>
+        data.dots.find((dot) => dot.id === id)?.name.trim() || t("Unnamed bot");
+      // A drop is easy to make by accident, and a group stays until its project is removed.
+      void confirmDialog({
+        title: t("New group"),
+        message: t("Start a group with {{first}} and {{second}}?", {
+          first: nameOf(target),
+          second: nameOf(source),
+        }),
+        confirmLabel: t("Start group"),
+        cancelLabel: t("Cancel"),
+      }).then((confirmed) => {
+        if (confirmed) startGroupChat([target, source]);
+        return undefined;
+      });
+    },
+    [data.dots, startGroupChat, t],
+  );
   const footer = useMemo(
     () => (alone ? <HiddenBots enabled={Boolean(hostId)} notify={notify} /> : null),
     [alone, hostId, notify],
@@ -143,6 +166,8 @@ export function BotsHomePage({
           tools={tools}
           footer={footer}
           listBeside={!alone}
+          startGroup={startGroupChat}
+          mergeBots={mergeBots}
         />
       </BotMentionProvider>
     </ScrollView>

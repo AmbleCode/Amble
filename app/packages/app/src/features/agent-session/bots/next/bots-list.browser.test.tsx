@@ -853,3 +853,33 @@ describe("a notification link in the new layout", () => {
     expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
   });
 });
+
+describe("the desktop's Bots list", () => {
+  it("keeps the Bots and their groups in the list, not a second time on Home", async () => {
+    await mount(device(), 1440);
+    await scoutIsReady();
+    expect(document.querySelector('[data-testid="bot-roster"]')).toBeNull();
+    expect(document.querySelector('[data-testid="bot-overview-projects"]')).toBeNull();
+  });
+
+  it("shows a pinned Bot as a picture above the rows, with the row's menu", async () => {
+    await mount(device(), 1440);
+    await page.getByTestId("bot-roster-more-scout").click();
+    await page.getByTestId("bot-roster-pin-scout").click();
+    const band = page.getByTestId("bot-board-pinned");
+    await expect.element(band.getByTestId("bot-board-bot-scout")).toBeVisible();
+    expect(tileNames()).toEqual(["Scout", "Writer"]);
+    await band.getByRole("button", { name: "More actions for Scout" }).click();
+    for (const item of ["open", "rename", "pet", "export", "remove"]) {
+      await expect.element(page.getByTestId(`bot-roster-${item}-scout`)).toBeVisible();
+    }
+  });
+
+  it("starts a group from the list's + menu", async () => {
+    await mount(device(), 1440);
+    await page.getByTestId("bot-board-add").click();
+    await page.getByTestId("bot-board-new-group").click();
+    await expect.element(page.getByTestId("bot-group-member-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-group-member-scout")).toBeVisible();
+  });
+});
