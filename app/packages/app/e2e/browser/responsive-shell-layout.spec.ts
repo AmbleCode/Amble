@@ -9,6 +9,7 @@ import {
   capturePersistentShellNodes,
   openPortraitExplorerAndVerifySingleFrame,
   openPortraitWorkspace,
+  PORTRAIT_MAIN_WIDTH,
   resizeViewportAndExpectSingleFrameGeometry,
 } from "../support/helpers/responsive-shell";
 import { seedWorkspace } from "../support/helpers/seed-client";
@@ -51,7 +52,7 @@ test.describe("Single-frame responsive shell layout", () => {
         viewport: { width: 800, height: 1280 },
         expected: {
           leadingPosition: "absolute",
-          mainWidth: 480,
+          mainWidth: PORTRAIT_MAIN_WIDTH,
           explorerWidth: 320,
           desktopTabRailVisible: false,
         },

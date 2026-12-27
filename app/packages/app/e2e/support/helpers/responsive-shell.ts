@@ -1,6 +1,13 @@
+import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { expect, type ElementHandle, type Page } from "@playwright/test";
 import { getServerId } from "./server-id";
+
+/**
+ * The main pane of an 800px window beside a 320px sidebar or Explorer. Below the merge width the
+ * Quick Access Bar stands left of the sidebar and takes its own width.
+ */
+export const PORTRAIT_MAIN_WIDTH = 800 - 320 - QUICK_ACCESS_BAR_WIDTH;
 
 export interface ShellFrameSample {
   viewportWidth: number;
@@ -114,7 +121,7 @@ export async function openPortraitWorkspace(page: Page, workspaceId: string): Pr
   await expect(page.getByTestId("workspace-pane-main")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("leading-region-slot")).toBeVisible();
   await expectElementWidth(page, "leading-region-slot", 320);
-  await expectElementWidth(page, "workspace-pane-main", 480);
+  await expectElementWidth(page, "workspace-pane-main", PORTRAIT_MAIN_WIDTH);
 }
 
 export async function openPortraitExplorerAndVerifySingleFrame(page: Page): Promise<void> {
@@ -131,7 +138,7 @@ export async function openPortraitExplorerAndVerifySingleFrame(page: Page): Prom
 
   for (const sample of samples) {
     expect(sample.leadingWidth > 0 && sample.explorerWidth > 0).toBe(false);
-    expect(sample.mainWidth).toBe(480);
+    expect(sample.mainWidth).toBe(PORTRAIT_MAIN_WIDTH);
     expect(sample.desktopTabRailVisible).toBe(false);
   }
   for (const sample of openedSamples) {

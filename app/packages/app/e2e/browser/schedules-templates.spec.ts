@@ -75,9 +75,9 @@ for (const mode of ["developer"] as const) {
       );
 
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.getByTestId("schedules-compact-new")).toBeVisible();
+      await expect(page.getByTestId("schedules-new")).toBeVisible();
       await expectStableHeight(page.getByTestId("schedule-templates"));
-      await page.getByTestId("schedules-compact-new").click();
+      await page.getByTestId("schedules-new").click();
       await expect(sheet).toBeVisible();
       await expect(page.getByTestId("schedule-prompt-input")).toHaveValue("");
       await page.getByRole("button", { name: "Cancel", exact: true }).click();
@@ -129,7 +129,7 @@ for (const mode of ["developer"] as const) {
       await capture(`schedules-populated-${mode}-desktop.png`);
       await page.setViewportSize({ width: 390, height: 844 });
       // The sidebar stays for a moment after the resize and squeezes the row; wait for the phone layout.
-      await expect(page.getByTestId("schedules-compact-new")).toBeVisible();
+      await expect(page.getByTestId("schedules-new")).toBeVisible();
       await expectStableHeight(row);
       await capture(`schedules-populated-${mode}-mobile.png`);
       await menu.click();

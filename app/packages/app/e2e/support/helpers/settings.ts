@@ -711,7 +711,7 @@ export async function expectHostConnectionsCard(page: Page, port: string): Promi
 export async function expectHostInjectMcpCard(page: Page): Promise<void> {
   const card = page.getByTestId("host-page-inject-mcp-card");
   await expect(card).toBeVisible();
-  await expect(card.getByRole("switch", { name: "Enable tools" })).toBeVisible();
+  await expect(card.getByRole("switch", { name: "Inject Amble tools" })).toBeVisible();
 }
 
 function idleAgentReleaseSwitch(page: Page) {

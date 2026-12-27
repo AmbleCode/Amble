@@ -543,7 +543,8 @@ test("a Manual drag in a collapsed group keeps the open workspace's saved place"
     await quickDragFirstRowAfterSecond(workspaceRows(page, [ids[0]!, ids[1]!]), pressWorkspaceRow);
     await expectWorkspaceOrder(rows, [ids[9]!, ids[1]!, ids[0]!, ...ids.slice(2, 7)]);
     await reconnectSidebar(page);
-    await expectWorkspaceOrder(rows, [ids[1]!, ids[0]!, ...ids.slice(2, 7)]);
+    // The reload reopens the same workspace, so it is still promoted.
+    await expectWorkspaceOrder(rows, [ids[9]!, ids[1]!, ids[0]!, ...ids.slice(2, 7)]);
     await toggle.click();
     await expectWorkspaceOrder(rows, [ids[1]!, ids[0]!, ...ids.slice(2)]);
   } finally {

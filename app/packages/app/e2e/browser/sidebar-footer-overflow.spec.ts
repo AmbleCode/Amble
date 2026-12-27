@@ -13,12 +13,12 @@ const MIN_SIDEBAR_WIDTH = 200;
 test.describe("Docked sidebar and Quick Access Bar on a touch screen", () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: true });
 
-  test("a narrow docked sidebar keeps Add project, and the bar keeps the other actions", async ({
+  test("a narrow docked sidebar keeps Add project, Usage and the account actions", async ({
     page,
   }) => {
     await seedDockedSidebarWidth(page, MIN_SIDEBAR_WIDTH);
     await gotoAppShell(page);
-    await expectBarTouchControls(page);
+    await expectBarTouchControls(page, "sidebar-usage");
     await expect(page.getByTestId("sidebar-add-project")).toBeInViewport({ ratio: 1 });
 
     await test.step("Help opens as a page of the account menu", async () => {
@@ -28,8 +28,8 @@ test.describe("Docked sidebar and Quick Access Bar on a touch screen", () => {
       await expect(page.getByTestId("quick-access-account-menu")).toBeHidden();
     });
 
-    await test.step("Usage opens from the bar", async () => {
-      await page.getByTestId("sidebar-usage-icon").click();
+    await test.step("Usage opens from its footer row", async () => {
+      await page.getByTestId("sidebar-usage").click();
       await expect(page.getByTestId("usage-modal")).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.getByTestId("usage-modal")).toBeHidden();

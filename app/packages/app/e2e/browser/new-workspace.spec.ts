@@ -106,16 +106,15 @@ async function startTrackingSidebarStatusGroups(page: import("@playwright/test")
     const capture = () => {
       const events = win.__workspaceStatusGroupEvents;
       if (!events) return;
-      const groups = document.querySelectorAll<HTMLElement>(
-        '[data-testid^="sidebar-status-group-"]',
+      // Each status group lists its rows in an element of its own, named for the group.
+      const lists = document.querySelectorAll<HTMLElement>(
+        '[data-testid^="sidebar-status-group-rows-"]',
       );
-      for (const group of groups) {
-        const groupTestId = group.getAttribute("data-testid") ?? "";
-        const bucket = groupTestId.replace("sidebar-status-group-", "");
-        const label = group.textContent ?? "";
-        const block = group.parentElement?.parentElement;
-        if (!block) continue;
-        const rows = block.querySelectorAll<HTMLElement>('[data-testid^="sidebar-workspace-row-"]');
+      for (const list of lists) {
+        const listTestId = list.getAttribute("data-testid") ?? "";
+        const bucket = listTestId.replace("sidebar-status-group-rows-", "");
+        const label = list.textContent ?? "";
+        const rows = list.querySelectorAll<HTMLElement>('[data-testid^="sidebar-workspace-row-"]');
         for (const row of rows) {
           const rowTestId = row.getAttribute("data-testid");
           if (!rowTestId) continue;

@@ -252,10 +252,11 @@ test.describe("Plugin sidebar items", () => {
       const before = await boxOf(workspace);
       await visibleTestId(page, "sidebar-nav-scroll").hover();
       await page.mouse.wheel(0, 800);
-      await expect(botRow(page, "status")).toBeInViewport({ ratio: 1 });
+      await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeInViewport({ ratio: 1 });
       await expect(workspace).toBeInViewport({ ratio: 1 });
       expect((await boxOf(workspace)).y).toBe(before.y);
       await qaScreenshot(page, "desktop-short-sidebar-nav-scrolled");
+      // At this height navigation is down to one row, so the row above needs its own scroll.
       await botRow(page, "status").click();
       await expect(page.getByText("Bot status details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Close bot status", exact: true }).click();
@@ -540,7 +541,12 @@ test.describe("Plugin sidebar items", () => {
         page.getByTestId("sidebar-nav-section-footer"),
       );
       await page.setViewportSize(COMPACT);
-      await expect(page.getByTestId("sidebar-nav-section-footer").first()).toBeAttached();
+      // The phone has no footer: it lists footer plugin items in the card for its More sheet.
+      await expect(
+        page
+          .getByTestId("sidebar-nav-section-more")
+          .getByTestId(`sidebar-nav-item-plugin:${SHOWCASE_PLUGIN_ID}:sync`),
+      ).toBeAttached();
       await qaScreenshot(page, "phase2-compact-settings-sidebar");
     });
   });
