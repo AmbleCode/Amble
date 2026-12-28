@@ -38,6 +38,15 @@ async function longOptionLayout(page: Page) {
     range.selectNodeContents(element);
     const bounds = element.getBoundingClientRect();
     const fragments = Array.from(range.getClientRects());
+    function wordRects(root: Node): DOMRect[] {
+      if (!(root instanceof Text)) return Array.from(root.childNodes).flatMap(wordRects);
+      return Array.from(root.data.matchAll(/\S+/g)).flatMap((word) => {
+        const wordRange = document.createRange();
+        wordRange.setStart(root, word.index);
+        wordRange.setEnd(root, word.index + word[0].length);
+        return Array.from(wordRange.getClientRects());
+      });
+    }
     const lines = new Set(fragments.map((fragment) => Math.round(fragment.top)));
     return {
       fitsButtonBounds:
@@ -47,7 +56,8 @@ async function longOptionLayout(page: Page) {
         bounds.bottom <= box.y + box.height,
       fitsLabelHeight: element.scrollHeight <= element.clientHeight,
       wrapsAcrossLines: lines.size > 1,
-      fitsLabelBounds: fragments.every(
+      // Words only: a space at a wrapped line's end hangs past the box without showing.
+      fitsLabelBounds: wordRects(element).every(
         (rect) =>
           rect.left >= bounds.left - 1 &&
           rect.right <= bounds.right + 1 &&
