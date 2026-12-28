@@ -807,7 +807,7 @@ test.describe("Half-screen desktop layout", () => {
 
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
     await expect(page.getByTestId("settings-detail-pane")).toBeVisible();
-    await expect(page.getByTestId("sidebar-account-menu")).not.toBeVisible();
+    await expect(page.getByTestId("sidebar-settings")).not.toBeVisible();
   });
 
   test("yields app navigation to Explorer and restores it when Explorer closes", async ({

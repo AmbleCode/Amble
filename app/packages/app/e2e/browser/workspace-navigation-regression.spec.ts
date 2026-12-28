@@ -215,7 +215,7 @@ test.describe("Workspace navigation regression", () => {
       label: "Notification Host",
     });
     await expect(
-      page.getByTestId("sidebar-account-menu").filter({ visible: true }).first(),
+      page.getByTestId("sidebar-settings").filter({ visible: true }).first(),
     ).toBeVisible({
       timeout: 30_000,
     });

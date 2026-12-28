@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * Wide windows keep Settings, Help, search, history and import in the account menu of the Quick
- * Access Bar. Compact windows keep them in the sidebar itself: Search and Settings in the bottom bar,
- * the rest in the More sheet, so these helpers cover all three.
+ * The Quick Access Bar, and the signed-in wide sidebar, keep Settings, Help and import in the
+ * account menu. The signed-out wide sidebar has Settings and Help buttons of its own. Compact
+ * windows keep Search and Settings in the bottom bar and the rest in the More sheet. These helpers
+ * cover each.
  */
 
 function visibleTestId(page: Page, testId: string): Locator {

@@ -24,7 +24,7 @@ test("browser paired access retains local pairing and relay boundaries", async (
   });
   try {
     await gotoAppShell(page);
-    await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
+    await expect(page.getByTestId("sidebar-settings")).toBeVisible();
     await addConnectedHostAndReload(page, {
       serverId: daemon.serverId,
       label: "Browser pairing host",

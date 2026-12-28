@@ -1,11 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
+import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
+import { openAccountMenu } from "../support/helpers/quick-access";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
 // Settings > Sidebar's fresh-install destinations, minus New (its own row) and Projects (the list heading).
 const DESTINATIONS = ["sidebar-search", "sidebar-schedules", "sidebar-dots"];
-const FOOT = ["sidebar-hosts-trigger", "sidebar-account-menu"];
+// Signed out, Settings and Help stand where the bar has the account menu.
+const BAR_FOOT = ["sidebar-hosts-trigger", "sidebar-account-menu"];
+const SIDEBAR_FOOT = ["sidebar-hosts-trigger", "sidebar-settings", "sidebar-help"];
 
 const shown = (page: Page, testId: string) => page.locator(`[data-testid="${testId}"]:visible`);
 
@@ -33,8 +37,10 @@ test("from 1100pt the sidebar lists the destinations and the icon bar is gone", 
     ...DESTINATIONS,
     "sidebar-library",
     "sidebar-global-new-workspace",
-    ...FOOT,
+    ...SIDEBAR_FOOT,
   ]);
+  await expect(page.getByTestId("sidebar-account-menu")).toHaveCount(0);
+  await expect(page.getByTestId("sidebar-settings")).toHaveText("Settings");
   await expect(page.getByTestId("sidebar-account-footer")).toBeVisible();
   // The rows sit above the project list, the account below it.
   const rowsBox = (await rows.boundingBox())!;
@@ -60,7 +66,7 @@ test("the breakpoint is 1100pt: the bar below it, the labelled rows from it", as
     await expect(page.getByTestId("quick-access-bar")).toHaveCount(merged ? 0 : 1);
     await expect(page.getByTestId("sidebar-destination-rows")).toHaveCount(merged ? 1 : 0);
     // Every destination is reachable, once, at every width.
-    await expectEachOnce(page, [...DESTINATIONS, ...FOOT]);
+    await expectEachOnce(page, [...DESTINATIONS, ...(merged ? SIDEBAR_FOOT : BAR_FOOT)]);
   }
 });
 
@@ -71,10 +77,36 @@ test("a collapsed sidebar keeps the bar at every width, and reopening lists the 
   await page.getByTestId("sidebar-close").click();
   await expect(page.getByTestId("quick-access-bar")).toBeVisible();
   await expect(page.getByTestId("sidebar-destination-rows")).toHaveCount(0);
-  await expectEachOnce(page, [...DESTINATIONS, ...FOOT]);
+  await expectEachOnce(page, [...DESTINATIONS, ...BAR_FOOT]);
   await page.getByTestId("menu-button").filter({ visible: true }).first().click();
   await expect(page.getByTestId("quick-access-bar")).toHaveCount(0);
   await expect(page.getByTestId("sidebar-destination-rows")).toBeVisible();
+});
+
+test("signed out, sign-in is reached through the Settings button", async ({ page }) => {
+  await gotoAppShell(page);
+  await page.getByTestId("sidebar-settings").click();
+  await page
+    .getByTestId("settings-sidebar")
+    .getByRole("button", { name: "Account", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/settings\/account$/);
+  await expect(page.getByTestId("account-settings")).toBeVisible();
+});
+
+test("signed in, the foot keeps the account, and Settings is in its menu", async ({ page }) => {
+  await installLocalDesktopHost(page, "demo");
+  await page.addInitScript(() => {
+    const host = (window as unknown as { paseoDesktop: Record<string, unknown> }).paseoDesktop;
+    host.account = {
+      request: async () => ({ phase: "connected", userId: "demo-user", email: "alex@example.com" }),
+    };
+  });
+  await gotoAppShell(page);
+  await expect(page.getByTestId("sidebar-account-name")).toHaveText("alex@example.com");
+  await expect(page.getByTestId("sidebar-settings")).toHaveCount(0);
+  await openAccountMenu(page);
+  await expect(page.getByTestId("sidebar-settings")).toBeVisible();
 });
 
 test("a destination row opens its page and shows as current", async ({ page }) => {

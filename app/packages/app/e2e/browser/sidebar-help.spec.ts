@@ -54,7 +54,7 @@ async function expectExternalPage(
 
 test("opens troubleshooting and support destinations", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
+  await expect(page.getByTestId("sidebar-settings")).toBeVisible();
 
   await test.step("opens diagnostics and keyboard shortcuts", async () => {
     await openHelpMenu(page);

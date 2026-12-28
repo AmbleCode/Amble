@@ -72,6 +72,8 @@ interface SidebarHeaderRowProps {
    */
   trailing?: ReactNode;
   rowRef?: Ref<View>;
+  /** A finger gets a 44pt target on this row, as on the rail. */
+  touchTarget?: boolean;
 }
 
 export function SidebarHeaderRow({
@@ -89,6 +91,7 @@ export function SidebarHeaderRow({
   trailingCount = 0,
   trailing,
   rowRef,
+  touchTarget = false,
 }: SidebarHeaderRowProps) {
   const isCompact = useIsCompactFormFactor();
   const rail = useContext(SidebarRailContext) && variant === "compact";
@@ -120,6 +123,10 @@ export function SidebarHeaderRow({
     () => [styles.buttonRail, touchScreen && styles.railTouch],
     [touchScreen],
   );
+  const buttonStyle = useMemo(
+    () => [styles.button, touchTarget && touchScreen && styles.rowTouch],
+    [touchTarget, touchScreen],
+  );
   const rowStyle = useMemo(
     () => [
       styles.row,
@@ -129,9 +136,10 @@ export function SidebarHeaderRow({
       isPressed && styles.rowPressed,
       rail && styles.rowRail,
       rail && touchScreen && styles.railTouch,
+      touchTarget && touchScreen && styles.rowTouch,
       focused && styles.rowFocused,
     ],
-    [variant, isHovered, isActive, isPressed, rail, touchScreen, focused],
+    [variant, isHovered, isActive, isPressed, rail, touchTarget, touchScreen, focused],
   );
 
   const button = (
@@ -151,7 +159,7 @@ export function SidebarHeaderRow({
       accessibilityState={isActive ? SELECTED_STATE : undefined}
       aria-selected={isActive}
       aria-current={isActive ? "page" : undefined}
-      style={rail ? railButtonStyle : styles.button}
+      style={rail ? railButtonStyle : buttonStyle}
     >
       {icon ? (
         <DensityIcon
@@ -319,6 +327,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   rowRail: { width: 40, minHeight: 40, justifyContent: "center" },
   railTouch: { width: 44, minHeight: 44 },
+  rowTouch: { minHeight: 44 },
   rowFocused: {
     outlineColor: theme.colors.accentBright,
     outlineWidth: 2,

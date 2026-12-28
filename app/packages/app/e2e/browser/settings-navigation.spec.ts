@@ -88,7 +88,6 @@ import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon
 import { expectAppRoute } from "../support/helpers/route-assertions";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-import { openAccountMenu } from "../support/helpers/quick-access";
 import { expectMobileAgentSidebarHidden, revealSidebarAction } from "../support/helpers/sidebar";
 
 async function openWorkspace(
@@ -103,7 +102,6 @@ async function openWorkspace(
 
 test("Settings never shows a blank frame before its content", async ({ page }) => {
   await gotoAppShell(page);
-  await openAccountMenu(page);
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
   await expect(settingsButton).toBeVisible();
 

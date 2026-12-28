@@ -317,7 +317,7 @@ test.describe("Plugin sidebar items", () => {
       );
       await expect(footerItem(page, SHOWCASE_PLUGIN_ID, "broken")).toHaveCount(0);
       await expect(page.getByText("Plugin failed", { exact: false })).toHaveCount(0);
-      await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
+      await expect(visibleTestId(page, "sidebar-settings")).toBeVisible();
     });
 
     await test.step("the header row highlights while its screen is open", async () => {

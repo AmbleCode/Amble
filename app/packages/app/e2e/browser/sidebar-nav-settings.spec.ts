@@ -235,7 +235,7 @@ test.describe("Sidebar items in Appearance settings", () => {
     // Wide: New chat heads the project sidebar whatever the rows say, under the one strip that
     // drags the window. No empty divider is left behind.
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
+    await expect(page.getByTestId("sidebar-settings")).toBeVisible();
     const strip = page.locator('[data-testid="sidebar-nav-drag-strip"]:visible');
     await expect(strip).toHaveCount(1);
     const stripBox = (await strip.boundingBox())!;

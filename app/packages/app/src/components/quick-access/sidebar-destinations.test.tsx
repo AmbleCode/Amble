@@ -3,9 +3,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { SidebarNavItem } from "@/sidebar-nav/model";
-import { SidebarDestinationRows } from "./sidebar-destinations";
+import { SidebarAccountFooter, SidebarDestinationRows } from "./sidebar-destinations";
 
-const state = vi.hoisted(() => ({ items: [] as unknown[] }));
+const state = vi.hoisted(() => ({ items: [] as unknown[], signedIn: false }));
 
 vi.mock("react-native", () => ({
   ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
@@ -71,6 +71,18 @@ vi.mock("./computers-button", () => ({
   QuickAccessComputers: () => <div data-testid="sidebar-hosts-trigger" />,
 }));
 vi.mock("./usage-button", () => ({ UsageButton: () => <div data-testid="sidebar-usage-icon" /> }));
+vi.mock("./use-account-identity", () => ({
+  useAccountIdentity: () => ({ signedIn: state.signedIn, email: null }),
+}));
+vi.mock("@/components/sidebar/sidebar-help-menu", () => ({
+  SidebarHelpMenu: () => <div data-testid="sidebar-help" />,
+}));
+vi.mock("@/keyboard", () => ({ useShortcutKeys: () => null }));
+vi.mock("@/navigation/settings-navigation", () => ({ openSettingsFromSidebar: vi.fn() }));
+vi.mock("@/stores/navigation-active-workspace-store", () => ({
+  useActiveWorkspaceSelection: () => null,
+}));
+vi.mock("lucide-react-native/icons/settings", () => ({ default: () => null }));
 vi.mock("./use-new-chat-route", () => ({ useNewChatRoute: () => "/new" }));
 
 afterEach(cleanup);
@@ -114,4 +126,19 @@ test("every visible plugin header item is a row, Design included", () => {
   render(<SidebarDestinationRows onBeforeNavigate={() => {}} />);
   expect(screen.getAllByTestId("plugin-sidebar-amble-design-design")).toHaveLength(1);
   expect(screen.getAllByTestId("plugin-sidebar-notes-inbox")).toHaveLength(1);
+});
+
+test("signed out, the foot line has Settings and Help where the account was", () => {
+  state.signedIn = false;
+  render(<SidebarAccountFooter onBeforeNavigate={() => {}} />);
+  expect(screen.getByTestId("sidebar-settings").textContent).toBe("sidebar.actions.settings");
+  expect(screen.getByTestId("sidebar-help")).toBeTruthy();
+  expect(screen.queryByTestId("sidebar-account-menu")).toBeNull();
+});
+
+test("signed in, the foot line keeps the account and its menu", () => {
+  state.signedIn = true;
+  render(<SidebarAccountFooter onBeforeNavigate={() => {}} />);
+  expect(screen.getByTestId("sidebar-account-menu")).toBeTruthy();
+  expect(screen.queryByTestId("sidebar-settings")).toBeNull();
 });
