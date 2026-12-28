@@ -5,8 +5,8 @@ import { useConfirmedAgentArchive } from "@/features/agent-session/agent-archive
 import { useUnloadAgent } from "@/features/conversations/chat-unloading";
 import { Keyboard, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import Plus from "lucide-react-native/icons/plus";
 import SquarePen from "lucide-react-native/icons/square-pen";
-import SquareTerminal from "lucide-react-native/icons/square-terminal";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
@@ -154,9 +154,8 @@ interface MobileWorkspaceTabSwitcherProps {
   activeTabKey: string;
   workspace: WorkspaceRef;
   onSelectSwitcherTab: (key: string) => void;
-  createTerminalDisabled: boolean;
   onCreateDraftTab: (input?: { paneId?: string }) => void;
-  onCreateTerminal: (input?: { paneId?: string }) => void;
+  onCreateNewTab: (input?: { paneId?: string }) => void;
   onCopyResumeCommand: (agentId: string) => Promise<void> | void;
   onCopyAgentId: (agentId: string) => Promise<void> | void;
   onCopyTerminalId: (terminalId: string) => Promise<void> | void;
@@ -376,9 +375,8 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
   activeTabKey,
   workspace,
   onSelectSwitcherTab,
-  createTerminalDisabled,
   onCreateDraftTab,
-  onCreateTerminal,
+  onCreateNewTab,
   paneId,
   onCopyResumeCommand,
   onCopyAgentId,
@@ -450,10 +448,10 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
     onCreateDraftTab({ paneId });
   }, [onCreateDraftTab, paneId]);
 
-  const handleNewTerminal = useCallback(() => {
+  const handleNewTab = useCallback(() => {
     setIsOpen(false);
-    onCreateTerminal({ paneId });
-  }, [onCreateTerminal, paneId]);
+    onCreateNewTab({ paneId });
+  }, [onCreateNewTab, paneId]);
 
   const footer = useMemo(
     () => (
@@ -468,18 +466,17 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
           {t("workspace.header.actions.newAgent")}
         </Button>
         <Button
-          testID="workspace-tab-switcher-new-terminal"
+          testID="workspace-tab-switcher-new-tab"
           style={styles.tabSwitcherFooterButton}
           variant="secondary"
-          leftIcon={SquareTerminal}
-          disabled={createTerminalDisabled}
-          onPress={handleNewTerminal}
+          leftIcon={Plus}
+          onPress={handleNewTab}
         >
-          {t("workspace.header.actions.newTerminal")}
+          {t("workspace.tabs.actions.newTab")}
         </Button>
       </View>
     ),
-    [createTerminalDisabled, handleNewAgent, handleNewTerminal, t],
+    [handleNewAgent, handleNewTab, t],
   );
 
   const dismissSwitcher = useCallback(() => setIsOpen(false), []);

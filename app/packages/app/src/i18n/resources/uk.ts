@@ -7968,6 +7968,7 @@ const ukBase = {
       back: "До переглядів та інструментів",
       previewErrorsTitle: "Помилки перегляду",
       previewErrorsSubtitle: "Попередження й помилки запущеного застосунку",
+      newTabHint: "Агент, термінал, перегляд та інше",
     },
   },
   clientPreview: {
