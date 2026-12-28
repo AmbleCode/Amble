@@ -2538,6 +2538,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry-service.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
+- `packages/server/src/git-metadata/git-metadata.parity.test.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
 - `packages/server/src/server/agent-history-search.test.ts`
