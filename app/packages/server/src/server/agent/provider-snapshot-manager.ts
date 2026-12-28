@@ -2169,7 +2169,8 @@ export class ProviderSnapshotManager {
       current.result &&
       keepsPublishedResult({ published: current.result, next: result, incomplete })
     ) {
-      if (entry.status !== "ready" || incomplete) {
+      // Only a ready catalogue kept over a failed refresh is worth a warning.
+      if (current.result.entry.status === "ready" && (entry.status !== "ready" || incomplete)) {
         this.logger.warn(
           {
             provider,
