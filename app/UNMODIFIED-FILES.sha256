@@ -3251,16 +3251,9 @@ a68f20e3a3e26ebadb7f9cfc7de22b6ccc020c5d8e5edc776042016848f7efbb  app/packages/s
 3af0d062ead050976726aee8c6a61fdcbd14d5c584dc132fa9fc103235bdf273  app/packages/server/src/server/agent/provider-history-timestamps.test.ts
 72e4e59577d6e5f4458386e6bd37100b04485785a0b66a5afe0ff7eb801b530f  app/packages/server/src/server/agent/provider-history-timestamps.ts
 e55f3c8efd7c1b1e3458e0dd0b313f357173927a6fdc1bcc198960fcee607b02  app/packages/server/src/server/agent/provider-installation/provider-update-operation.ts
-1db075507ff0d09bf77b948ac4e3b1431bfb00f28d8b02c3331b2b432b022d24  app/packages/server/src/server/agent/provider-instances/index.ts
 adbfb107ef587d05c275a386944438f0c87141233b855425f5037ce21092ee25  app/packages/server/src/server/agent/provider-instances/internal/directories.ts
-a2f678415ae512b480a1ce605ef90b1c9487361ae6e4d1834b537092a1f47d9a  app/packages/server/src/server/agent/provider-instances/internal/fields.ts
-9739fa8c990d01e589fedcf07c03d28d8890bb097d8680793c897045807ae5ce  app/packages/server/src/server/agent/provider-instances/internal/hook-adapter.ts
-7d7deb91a84780092681f5a1027a6a67b6b680d221979077c317e2019eb3ad08  app/packages/server/src/server/agent/provider-instances/internal/in-process-adapter.ts
 9d2b78d65421b006b9923fc6f7dc9b2177f45a066b37f061c185005cbeef26ac  app/packages/server/src/server/agent/provider-instances/internal/secrets.ts
-7c21dcaa6eda56fe3660b2421391ce8d7b2aa39d215d21174e0035869b8fb7fb  app/packages/server/src/server/agent/provider-instances/internal/storage.ts
 6d145b926cef4cc005cc0778179bef667c39c6e831c67d4ec4fccd1ad931a979  app/packages/server/src/server/agent/provider-instances/internal/symlinks.ts
-49d08dd17abdd1aba30ba502babcab180315a8583fa661e646f5142db8d8341a  app/packages/server/src/server/agent/provider-instances/provider-instances.test.ts
-272f5c0da1135b2fa30634a520fca26c14b243cfb24378b8807e90929ef1aa80  app/packages/server/src/server/agent/provider-instances/worker.ts
 f0555c7e39ab296f23ed5fc49edde254baa591a5906af7d7070db005476ebfe3  app/packages/server/src/server/agent/provider-notices.ts
 345e07a558880611e8f926e5cabbc51323c859d39048a7cf6879b1aa7225007c  app/packages/server/src/server/agent/provider-refresh-deadline.ts
 941a684de529b9e894cbfaa49ee4bc79758d393ad2665db1246493ec3c2fb386  app/packages/server/src/server/agent/provider-refresh-schedule.ts

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { ProviderConfigField } from "@getpaseo/protocol/provider-config";

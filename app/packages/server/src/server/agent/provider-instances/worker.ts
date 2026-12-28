@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import type { ResolvedProviderInstance } from "@getpaseo/plugin/server/provider";
 import { JsonWireValueSchema, type ProviderConfigField } from "@getpaseo/protocol/provider-config";

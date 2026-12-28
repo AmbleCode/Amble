@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ProviderInstanceConfigurationError } from "./hook-adapter.js";
 import { createInstanceDirectories, type InstanceDirectories } from "./directories.js";
 import { createInstanceSecrets, type InstanceSecrets } from "./secrets.js";

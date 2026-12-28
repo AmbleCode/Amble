@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
 import { buildInstanceContext } from "./fields.js";
 import { ProviderInstanceConfigurationError, type InstanceHookAdapter } from "./hook-adapter.js";
