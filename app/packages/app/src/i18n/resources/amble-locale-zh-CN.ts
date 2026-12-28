@@ -43,6 +43,7 @@ import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -114,6 +115,7 @@ export const zhCNLocalePorted = {
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],
   botsPresets: botsPresetsResources["zh-CN"],
+  connectionCheck: connectionCheckResources["zh-CN"],
   connectors: connectorsResources["zh-CN"],
   botsLearning: botsLearningResources["zh-CN"],
   botsTeach: botsTeachResources["zh-CN"],

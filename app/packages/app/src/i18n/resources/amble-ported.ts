@@ -42,6 +42,7 @@ import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -105,6 +106,7 @@ export const enPorted = {
   agUiSettings: agUiSettingsResources["en"],
   eventTriggers: eventTriggersResources["en"],
   botsPresets: botsPresetsResources["en"],
+  connectionCheck: connectionCheckResources["en"],
   connectors: connectorsResources["en"],
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
