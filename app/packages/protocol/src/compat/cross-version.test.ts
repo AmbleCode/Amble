@@ -449,6 +449,8 @@ describe("current -> previous release", () => {
     "daemon.auth.password.set.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
+    // Sent only when the host advertises features.storePublishPhoneApp.
+    "publish.web.phone.request",
     // Sent only when the host advertises features.sandboxTools.
     "sandbox.tools.get.request",
     "sandbox.tools.set.request",
@@ -561,6 +563,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    // Answers only the request gated on features.storePublishPhoneApp.
+    "publish.web.phone.response",
     "sandbox.tools.get.response",
     "sandbox.tools.set.response",
     "screen_ask.ask.response",
