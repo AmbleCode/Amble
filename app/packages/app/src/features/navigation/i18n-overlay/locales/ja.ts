@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ja catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -275,23 +276,26 @@ export const ja: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        jaNavPorted,
         mergeResources(
-          jaWiringPorted,
+          mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          jaNavPorted,
           mergeResources(
-            mergeResources(jaRestored, {
-              settings: { host: { orchestration: jaOrchestrationPorted } },
-            }),
-            jaRepositoryPorted,
+            jaWiringPorted,
+            mergeResources(
+              mergeResources(jaRestored, {
+                settings: { host: { orchestration: jaOrchestrationPorted } },
+              }),
+              jaRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources.ja,
     ),
-    archivedViewResources.ja,
+    ambleToolsResources["ja"],
   ),
 );
 

@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ru catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -201,23 +202,26 @@ export const ru: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        ruNavPorted,
         mergeResources(
-          ruWiringPorted,
+          mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          ruNavPorted,
           mergeResources(
-            mergeResources(ruRestored, {
-              settings: { host: { orchestration: ruOrchestrationPorted } },
-            }),
-            ruRepositoryPorted,
+            ruWiringPorted,
+            mergeResources(
+              mergeResources(ruRestored, {
+                settings: { host: { orchestration: ruOrchestrationPorted } },
+              }),
+              ruRepositoryPorted,
+            ),
           ),
         ),
       ),
+      mergeResources(archivedViewResources.ru, pluralFormResources.ru),
     ),
-    mergeResources(archivedViewResources.ru, pluralFormResources.ru),
+    ambleToolsResources["ru"],
   ),
 );
 

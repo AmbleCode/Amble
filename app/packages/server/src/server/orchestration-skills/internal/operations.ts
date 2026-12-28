@@ -278,18 +278,18 @@ export async function autoUpdateInstalledSkills(
   selection: SkillSelection,
 ): Promise<SkillsStatus> {
   const status = await getSkillsStatus(targets, selection);
-  if (status.state !== "drift") return status;
-  const blocked = await renameInstalledSkills(
-    targets,
-    resolveDesiredSkills(selection, status.available),
+  const installed = new Set(status.installed.flatMap((name) => [name, currentSkillName(name)]));
+  const desired = new Set(
+    [...resolveDesiredSkills(selection, status.available)].filter((name) => installed.has(name)),
   );
-  // Automatic maintenance may repair selected skills, but removal is an
-  // interactive operation because managed directories can contain user files.
-  return applySkills(
-    targets,
-    selection,
-    nonDestructivePlan(await getSkillsStatus(targets, selection), blocked),
-  );
+  // Keep the existing safe rename/legacy-folder migration for selected installations.
+  const blocked = await renameInstalledSkills(targets, desired);
+  const plan = nonDestructivePlan(await getSkillsStatus(targets, selection), blocked);
+  // A saved "all" selection is not consent to install newly bundled skills on upgrade.
+  return applySkills(targets, selection, {
+    ...plan,
+    ops: plan.ops.filter((op) => desired.has(op.name)),
+  });
 }
 
 export async function uninstallSkills(

@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base es catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -743,23 +744,26 @@ export const es: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(esBase, esLocalePorted), esPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        esNavPorted,
         mergeResources(
-          esWiringPorted,
+          mergeResources(mergeResources(esBase, esLocalePorted), esPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          esNavPorted,
           mergeResources(
-            mergeResources(esRestored, {
-              settings: { host: { orchestration: esOrchestrationPorted } },
-            }),
-            esRepositoryPorted,
+            esWiringPorted,
+            mergeResources(
+              mergeResources(esRestored, {
+                settings: { host: { orchestration: esOrchestrationPorted } },
+              }),
+              esRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources.es,
     ),
-    archivedViewResources.es,
+    ambleToolsResources["es"],
   ),
 );
 

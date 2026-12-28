@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base zh-CN catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -274,26 +275,29 @@ export const zhCN: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        zhCNNavPorted,
         mergeResources(
-          zhCNWiringPorted,
+          mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          zhCNNavPorted,
           mergeResources(
-            mergeResources(zhCNRestored, {
-              settings: { host: { orchestration: zhCNOrchestrationPorted } },
-            }),
-            zhCNRepositoryPorted,
+            zhCNWiringPorted,
+            mergeResources(
+              mergeResources(zhCNRestored, {
+                settings: { host: { orchestration: zhCNOrchestrationPorted } },
+              }),
+              zhCNRepositoryPorted,
+            ),
           ),
         ),
       ),
+      mergeResources(
+        mergeResources(archivedViewResources["zh-CN"], zhCNTranslated),
+        zhCNRelease028Gaps,
+      ),
     ),
-    mergeResources(
-      mergeResources(archivedViewResources["zh-CN"], zhCNTranslated),
-      zhCNRelease028Gaps,
-    ),
+    ambleToolsResources["zh-CN"],
   ),
 );
 

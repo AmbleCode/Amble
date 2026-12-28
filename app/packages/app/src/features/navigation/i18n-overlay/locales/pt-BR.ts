@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base pt-BR catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -285,23 +286,26 @@ export const ptBR: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        ptBRNavPorted,
         mergeResources(
-          ptBRWiringPorted,
+          mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          ptBRNavPorted,
           mergeResources(
-            mergeResources(ptBRRestored, {
-              settings: { host: { orchestration: ptBROrchestrationPorted } },
-            }),
-            ptBRRepositoryPorted,
+            ptBRWiringPorted,
+            mergeResources(
+              mergeResources(ptBRRestored, {
+                settings: { host: { orchestration: ptBROrchestrationPorted } },
+              }),
+              ptBRRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources["pt-BR"],
     ),
-    archivedViewResources["pt-BR"],
+    ambleToolsResources["pt-BR"],
   ),
 );
 

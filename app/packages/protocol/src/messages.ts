@@ -829,6 +829,12 @@ export const MutableDaemonToolGroupsSchema = z
     schedules: z.boolean().optional(),
     changeRequests: z.boolean().optional(),
     browser: z.boolean().optional(),
+    bots: z.boolean().optional(),
+    publishing: z.boolean().optional(),
+    remoteDesktop: z.boolean().optional(),
+    crossHost: z.boolean().optional(),
+    genui: z.boolean().optional(),
+    amble: z.boolean().optional(),
   })
   .passthrough();
 

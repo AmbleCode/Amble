@@ -45,6 +45,7 @@ import {
   type ComputerUseSettings,
 } from "../features/safety/computer-use/index.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
+import { BUILTIN_TOOL_GROUPS } from "@getpaseo/protocol/tool-groups";
 
 export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
 
@@ -165,6 +166,12 @@ interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeR
       schedules?: boolean;
       changeRequests?: boolean;
       browser?: boolean;
+      bots?: boolean;
+      publishing?: boolean;
+      remoteDesktop?: boolean;
+      crossHost?: boolean;
+      genui?: boolean;
+      amble?: boolean;
     };
   };
   usage?: { enabled: boolean };
@@ -470,6 +477,12 @@ const RELOADABLE_PATHS = [
   "daemon.tools.groups.schedules",
   "daemon.tools.groups.changeRequests",
   "daemon.tools.groups.browser",
+  "daemon.tools.groups.bots",
+  "daemon.tools.groups.publishing",
+  "daemon.tools.groups.remoteDesktop",
+  "daemon.tools.groups.crossHost",
+  "daemon.tools.groups.genui",
+  "daemon.tools.groups.amble",
   "daemon.usage.enabled",
   "daemon.browserTools.enabled",
   "daemon.hostnames",
@@ -528,6 +541,12 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.tools.groups.schedules", "tools.groups.schedules"],
   ["daemon.tools.groups.changeRequests", "tools.groups.changeRequests"],
   ["daemon.tools.groups.browser", "tools.groups.browser"],
+  ["daemon.tools.groups.bots", "tools.groups.bots"],
+  ["daemon.tools.groups.publishing", "tools.groups.publishing"],
+  ["daemon.tools.groups.remoteDesktop", "tools.groups.remoteDesktop"],
+  ["daemon.tools.groups.crossHost", "tools.groups.crossHost"],
+  ["daemon.tools.groups.genui", "tools.groups.genui"],
+  ["daemon.tools.groups.amble", "tools.groups.amble"],
   ["daemon.usage.enabled", "usage.enabled"],
   ["daemon.browserTools.enabled", "browserTools.enabled"],
   ["daemon.hostnames", "hostnames"],
@@ -652,12 +671,10 @@ function mergePatchedToolGroups(
   patch: Pick<SupportedMutableConfigPatch, "tools" | "browserTools">,
 ) {
   const patchGroups = patch.tools?.groups;
-  return {
-    orchestration: patchGroups?.orchestration ?? currentGroups.orchestration,
-    schedules: patchGroups?.schedules ?? currentGroups.schedules,
-    changeRequests: patchGroups?.changeRequests ?? currentGroups.changeRequests,
-    browser: patchGroups?.browser ?? patch.browserTools?.enabled ?? currentGroups.browser,
-  };
+  const merged = { ...currentGroups };
+  for (const group of BUILTIN_TOOL_GROUPS) merged[group] = patchGroups?.[group] ?? merged[group];
+  merged.browser = patchGroups?.browser ?? patch.browserTools?.enabled ?? currentGroups.browser;
+  return merged;
 }
 
 function syncToolsConfigOnMerged(
@@ -715,16 +732,11 @@ function pickToolsPatch(
   tools: MutableDaemonConfigPatch["tools"],
 ): Pick<SupportedMutableConfigPatch, "tools"> {
   if (!tools) return {};
-  const groups: NonNullable<NonNullable<SupportedMutableConfigPatch["tools"]>["groups"]> = {
-    ...(tools.groups?.orchestration !== undefined
-      ? { orchestration: tools.groups.orchestration }
-      : {}),
-    ...(tools.groups?.schedules !== undefined ? { schedules: tools.groups.schedules } : {}),
-    ...(tools.groups?.changeRequests !== undefined
-      ? { changeRequests: tools.groups.changeRequests }
-      : {}),
-    ...(tools.groups?.browser !== undefined ? { browser: tools.groups.browser } : {}),
-  };
+  const groups: NonNullable<NonNullable<SupportedMutableConfigPatch["tools"]>["groups"]> = {};
+  for (const group of BUILTIN_TOOL_GROUPS) {
+    const enabled = tools.groups?.[group];
+    if (enabled !== undefined) groups[group] = enabled;
+  }
   const picked: NonNullable<SupportedMutableConfigPatch["tools"]> = {
     ...(tools.enabled !== undefined ? { enabled: tools.enabled } : {}),
     ...(Object.keys(groups).length > 0 ? { groups } : {}),

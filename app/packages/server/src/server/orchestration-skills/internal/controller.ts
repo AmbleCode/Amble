@@ -126,8 +126,15 @@ export function createSkillsController({
   }
 
   async function converge(apply: Converge): Promise<SkillsSnapshot> {
-    const selection = await selectionStore.get();
+    let selection = await selectionStore.get();
     await recoverInterruptedSkillTransactions(resolveTargets(), selection);
+    if (!(await selectionStore.isSet())) {
+      const status = await getSkillsStatus(resolveTargets(), selection);
+      if (status.installed.length > 0) {
+        // Adopt installed bundled skills without copying, renaming or removing files.
+        selection = await selectionStore.set({ mode: "custom", skills: status.installed });
+      }
+    }
     return { ...(await apply(resolveTargets(), selection)), selection };
   }
 

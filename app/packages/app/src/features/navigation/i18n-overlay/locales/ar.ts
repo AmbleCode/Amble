@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ar catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -274,23 +275,26 @@ export const ar: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        arNavPorted,
         mergeResources(
-          arWiringPorted,
+          mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          arNavPorted,
           mergeResources(
-            mergeResources(arRestored, {
-              settings: { host: { orchestration: arOrchestrationPorted } },
-            }),
-            arRepositoryPorted,
+            arWiringPorted,
+            mergeResources(
+              mergeResources(arRestored, {
+                settings: { host: { orchestration: arOrchestrationPorted } },
+              }),
+              arRepositoryPorted,
+            ),
           ),
         ),
       ),
+      mergeResources(archivedViewResources.ar, pluralFormResources.ar),
     ),
-    mergeResources(archivedViewResources.ar, pluralFormResources.ar),
+    ambleToolsResources["ar"],
   ),
 );
 
