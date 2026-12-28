@@ -4,6 +4,7 @@ import {
   type SlackAgentConnectionConfig,
 } from "@getpaseo/protocol/slack-agent";
 import {
+  SLACK_HOST_FEATURES,
   SlackHostError,
   SlackInboundJobSchema,
   type SlackHostResult,
@@ -15,6 +16,12 @@ export interface SlackHostTransportOptions {
   fetch?: typeof fetch;
   timeoutMs?: number;
 }
+const PollAnswer = z
+  .object({
+    jobs: z.array(SlackInboundJobSchema).max(10),
+    features: z.array(z.string().max(40)).max(20).optional(),
+  })
+  .strict();
 export function createSlackHostTransport(options: SlackHostTransportOptions): SlackHostTransport {
   const endpoint = SlackAgentEndpointSchema.parse(options.endpoint);
   const request = options.fetch ?? fetch;
@@ -39,6 +46,7 @@ export function createSlackHostTransport(options: SlackHostTransportOptions): Sl
         headers: {
           authorization: `Bearer ${connection.connectionToken}`,
           "content-type": "application/json",
+          "x-amble-host-features": SLACK_HOST_FEATURES.join(","),
         },
         body: JSON.stringify(body),
       });
@@ -73,7 +81,19 @@ export function createSlackHostTransport(options: SlackHostTransportOptions): Sl
       signal.removeEventListener("abort", abort);
     }
   }
+  const offered = new Map<string, readonly string[]>();
+  async function poll(
+    connection: SlackAgentConnectionConfig,
+    body: Record<string, string>,
+    signal: AbortSignal,
+  ) {
+    const answer = PollAnswer.parse(await post(connection, "poll", body, signal));
+    offered.set(connection.connectionId, answer.features ?? []);
+    return answer.jobs;
+  }
   return {
+    supports: (connection, feature) =>
+      offered.get(connection.connectionId)?.includes(feature) === true,
     async configure(connection, signal) {
       await post(
         connection,
@@ -90,24 +110,10 @@ export function createSlackHostTransport(options: SlackHostTransportOptions): Sl
       await post(connection, "revoke", { connectionId: connection.connectionId }, signal);
     },
     async poll(connection, signal) {
-      return z
-        .object({ jobs: z.array(SlackInboundJobSchema).max(10) })
-        .strict()
-        .parse(await post(connection, "poll", { connectionId: connection.connectionId }, signal))
-        .jobs;
+      return poll(connection, { connectionId: connection.connectionId }, signal);
     },
     async pollStops(connection, signal) {
-      return z
-        .object({ jobs: z.array(SlackInboundJobSchema).max(10) })
-        .strict()
-        .parse(
-          await post(
-            connection,
-            "poll",
-            { connectionId: connection.connectionId, only: "stop" },
-            signal,
-          ),
-        ).jobs;
+      return poll(connection, { connectionId: connection.connectionId, only: "stop" }, signal);
     },
     async result(connection, result: SlackHostResult, signal) {
       if (result.connectionId !== connection.connectionId)
@@ -123,6 +129,9 @@ export function createSlackHostTransport(options: SlackHostTransportOptions): Sl
               jobId: result.jobId,
               status: result.status,
               text: result.text,
+              ...(result.botName && offered.get(connection.connectionId)?.includes("bot-name")
+                ? { botName: result.botName }
+                : {}),
               ...(result.agentId ? { agentId: result.agentId } : {}),
               ...(result.workspaceId ? { workspaceId: result.workspaceId } : {}),
             },

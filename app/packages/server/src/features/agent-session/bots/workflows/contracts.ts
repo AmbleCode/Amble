@@ -101,6 +101,9 @@ export interface BotsWorkflowsPersistence {
   ): Promise<BotsSlackRetirement | null>;
   /** Immutable per-ID deny record outside bounded active metadata. Never delete it. */
   retire(record: BotsSlackRetirement): Promise<void>;
+  /** The Bot a direct message was last handed to. A display name from the channel's Bots. */
+  loadHandoff?(agentId: string): Promise<string | null>;
+  saveHandoff?(agentId: string, botName: string): Promise<void>;
 }
 export interface BotsWorkflowsAccess {
   ownerId: string;

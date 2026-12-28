@@ -167,6 +167,19 @@ export function createSlackAgentExecutionAdapter(
     botChatProfileQualified(provider, deps.providerDefinition?.(provider));
   return {
     supportsChat: chatQualified,
+    async exists(conversation) {
+      // An archived workspace can no longer answer, so its DM starts over instead of going quiet.
+      const workspace = await deps.workspaces.get(conversation.workspaceId);
+      if (!workspace || workspace.archivedAt) return false;
+      if (deps.agentManager.getAgent(conversation.agentId)) return true;
+      try {
+        await deps.agentManager.loadStoredAgentHistory(conversation.agentId);
+        return true;
+      } catch (error) {
+        // Only a missing record counts; any other failure keeps the saved conversation.
+        return !(error instanceof Error && error.message.startsWith("Agent not found"));
+      }
+    },
     async authorize(connection, job, conversation) {
       if (!connection.enabled) return false;
       if (job.mode === "project") {
