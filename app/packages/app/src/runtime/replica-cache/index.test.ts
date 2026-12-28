@@ -1387,7 +1387,7 @@ describe("ReplicaCache", () => {
       const streaming = (id: string): Agent => ({
         ...agent(id),
         status: "running",
-        turn: { phase: "open", turnId: "turn-1", startedAt: null },
+        turn: { phase: "open", turnId: "turn-1", startedAt: null, cancellationRequestId: null },
       });
       async function streamingCache() {
         const storage = new MemoryStorage();
