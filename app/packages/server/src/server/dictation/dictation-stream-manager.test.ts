@@ -743,6 +743,31 @@ describe("DictationStreamManager (live dictation)", () => {
     expect(session.commitCalls).toBe(0);
   });
 
+  it("finishes a silent recording with an empty transcript without transcribing it", async () => {
+    const session = new FakeRealtimeSession();
+    const emitted: Array<{ type: string; payload: unknown }> = [];
+    const manager = new DictationStreamManager({
+      logger: pino({ level: "silent" }),
+      emit: (message) => emitted.push(message),
+      sessionId: "s-live",
+      stt: new FakeSttProvider(session),
+      autoCommitSeconds: 30,
+    });
+    await manager.handleStart("d-silent", format);
+    await manager.handleChunk({
+      dictationId: "d-silent",
+      seq: 0,
+      audioBase64: buildPcmBase64(0, 24000),
+      format,
+    });
+    await manager.handleFinish("d-silent", 0);
+    await tick();
+
+    expect(session.commitCalls).toBe(0);
+    const final = emitted.find((message) => message.type === "dictation_stream_final");
+    expect((final?.payload as { text?: string } | undefined)?.text).toBe("");
+  });
+
   it("finds pauses in a noisy room by learning the noise floor", async () => {
     const session = new FakeRealtimeSession();
     const { send } = await startStream(session);
