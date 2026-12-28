@@ -176,16 +176,16 @@ import { mergeResources } from "./merge";
 // and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 // Re-pinned on 2026-12-27: the History page was removed and Bots settings reworded some lines.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b431bcfbd775ab66d2411985715c89c69f8eabef08f820a52c40d638f3be329f",
-  en: "d717d05209a46364062f3bfba11287824f2c8602e53b339d54a7ecb1c87f3bdd",
-  es: "d5354b64511d28ddb5ad33ca50b21d74f09613b4e0e73a695076bfce9f6a2aac",
-  fr: "81496a71b65db508fcd43713c2ed4521a9c6328af04ed10c2e84bc099e34a9ab",
-  ja: "cc330a8b817df0e518f3d71905be918e50bbf93d1ebf8e36eba17f5e2e5735c5",
-  ko: "d8ad36bca2e6383b48c626ae538b71da61a462b9a6e6d72eee70f7bb09e478f9",
-  "pt-BR": "9a38e45656f88a5c301b44f7a14be42d38475ff86cdbe11f0b094e50dbf53f62",
-  ru: "ba63df1ed6282fecc09203c3c275fbebb65fde8a1b17b8a7d34d36b8dcab3405",
-  "zh-CN": "2d787b14312f420e6f621a05a94f5d150438393bd92c0b6d5b5d6ada153331db",
-  uk: "9fb95b306df835fc17dcaa4f1a4e60d7ec3f11da4dff25697154fc399f4f20c5",
+  ar: "18b5ad40755c57b92dd5b9bf31501ec4affb6fc98a38de3f02a751fadcd012ff",
+  en: "6edf844947b93093a3b25e7cb4c57a58a653b2f3dd3673d0f74e2e2e2be0b78e",
+  es: "5df89e4d05391a300437496cf00a84290f1077feae5cea90afc382a7892dec38",
+  fr: "a85e1d9ce15bb37ea99c045c1765eee3f91dae8dc238ee397f850c48d2c1f3df",
+  ja: "e5ca1421d90c76423fe931282d8cdf96076e3bff2424a1b02c7a6fd0b75a38d0",
+  ko: "aac7a8cf2bed125aa2d19e45e10c2a85be5286d2bbd03c60862ed85e8a09e7b8",
+  "pt-BR": "192f13348c642d9f2c09e7e4b2e143de6be0fc873e3f52599e699e666bb3d189",
+  ru: "ca7db9573a4bb117763b28456a418e1996127915a0fd8982c9668d071065b6b5",
+  "zh-CN": "331b1dc680c4e5850e4f13b57f68f5adc63b56d25f29903c9d67e2c401d4e55d",
+  uk: "2b8799f37794792aa0e0127736c4512872b8fbc5e1db204ffa2b774f51d180f0",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -589,6 +589,37 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsComputerPane.detail.takeoverOff",
   // Added with the PolyForm Shield licence row in About, present in all ten locales.
   "phoneAudit.legal.amble",
+  // Added with Check connection, the Amble tool group switches, New tab on phones and Wear OS.
+  "connectionCheck.action",
+  "connectionCheck.checking",
+  "connectionCheck.hint",
+  "connectionCheck.problem.incorrectPassword",
+  "connectionCheck.problem.noAnswer",
+  "connectionCheck.problem.otherComputer",
+  "connectionCheck.problem.pairingRequired",
+  "connectionCheck.problem.passwordRequired",
+  "connectionCheck.problem.refused",
+  "connectionCheck.problem.unreachable",
+  "connectionCheck.stage.live",
+  "connectionCheck.stage.reach",
+  "connectionCheck.stage.signIn",
+  "connectionCheck.status.passed",
+  "connectionCheck.status.skipped",
+  "connectionCheck.title",
+  "productNavigation.workspaceTools.newTabHint",
+  "settings.host.tools.groups.amble.hint",
+  "settings.host.tools.groups.amble.title",
+  "settings.host.tools.groups.bots.hint",
+  "settings.host.tools.groups.bots.title",
+  "settings.host.tools.groups.crossHost.hint",
+  "settings.host.tools.groups.crossHost.title",
+  "settings.host.tools.groups.genui.hint",
+  "settings.host.tools.groups.genui.title",
+  "settings.host.tools.groups.publishing.hint",
+  "settings.host.tools.groups.publishing.title",
+  "settings.host.tools.groups.remoteDesktop.hint",
+  "settings.host.tools.groups.remoteDesktop.title",
+  "watchCompanion.wearTitle",
 ];
 
 interface Node {
