@@ -41,6 +41,7 @@ import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -112,6 +113,7 @@ export const ptBRLocalePorted = {
   agUiSettings: agUiSettingsResources["pt-BR"],
   eventTriggers: eventTriggersResources["pt-BR"],
   botsPresets: botsPresetsResources["pt-BR"],
+  connectionCheck: connectionCheckResources["pt-BR"],
   connectors: connectorsResources["pt-BR"],
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],

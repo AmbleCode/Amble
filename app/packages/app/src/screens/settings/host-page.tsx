@@ -89,6 +89,7 @@ import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { CodeSafetyWarningsRow } from "./code-safety-warnings-row";
 import { RepairConnectionCard } from "@/features/host-presence/hosts";
+import { ConnectionCheckCard } from "@/features/host-presence/connection-check/card";
 import { WorktreeDirectoryRow } from "@/features/workspaces/worktree-directory/settings-row";
 import { WorktreeRetentionSection } from "@/features/workspaces/worktree-retention/settings-section";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
@@ -568,6 +569,7 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <View style={settingsStyles.card}>
           <RepairConnectionCard key={host.serverId} host={host} />
+          <ConnectionCheckCard key={`check-${host.serverId}`} host={host} />
         </View>
         <RestartDaemonCard host={host} />
       </SettingsSection>
