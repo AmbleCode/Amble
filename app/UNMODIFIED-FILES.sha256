@@ -137,6 +137,7 @@ a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/a
 42a67415b10bf56c07e5093cc47dba502b984e3cc54236e71078af41453b3fe7  app/packages/app/e2e/browser/workspace-scripts-menu-resize.spec.ts
 c5a41abd786bbcdb2b6b0da7c804a9ffb3935e2d12ba81302b55cdc0d0925b93  app/packages/app/e2e/browser/workspace-setup-runtime.spec.ts
 cd0776791a4539c2e1dbd789a7d8c78336775c53819e2090171f7735b8d12cde  app/packages/app/e2e/browser/workspace-split-header.spec.ts
+a9a6df798bc0d6d2e9ccc228561737d9289e7185d6aec6022747421a4cfba1f5  app/packages/app/e2e/browser/workspace-tab-recovery.spec.ts
 312db8a024beb808876dca9c6f3248abfcc8190e7f2ec27da7c0bca5bd1fb8a8  app/packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts
 00fad8b7a1be18bbd12947d4f5b2e196c434b9b80e0a84445b077d60c2c6fe2d  app/packages/app/e2e/fixtures/builtin-settings/daemon.mts
 84ac531956a570a3e28f4460baf496e82775f5d9942c0247210e91ddf7ac757a  app/packages/app/e2e/fixtures/catalog-codex.mjs
