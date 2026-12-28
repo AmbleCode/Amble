@@ -395,6 +395,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/recovery-app.tsx`
 - `packages/app/eas.json`
 - `packages/app/global.d.ts`
+- `packages/app/gpui/markdown.native.test.ts`
 - `packages/app/index.ts`
 - `packages/app/maestro/assert-online.yaml`
 - `packages/app/maestro/flows/launch.yaml`
@@ -2448,6 +2449,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/TestAstFactory.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/desktop/cpp/GpuiMarkdownBridge.cpp`
+- `packages/react-native-enriched-markdown/desktop/src/model.rs`
 - `packages/react-native-enriched-markdown/ios/EnrichedMarkdown.mm`
 - `packages/react-native-enriched-markdown/ios/EnrichedMarkdownText.mm`
 - `packages/react-native-enriched-markdown/ios/internals/ENRMViewFreeMeasurement.h`

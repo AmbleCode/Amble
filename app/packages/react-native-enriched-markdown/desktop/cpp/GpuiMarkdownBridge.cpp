@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 #ifndef BOOST_ALL_NO_LIB
 #define BOOST_ALL_NO_LIB 1
 #endif
@@ -644,6 +645,8 @@ std::shared_ptr<const std::string> buildSnapshotJson(
   key.push_back(props.md4cFlags.latexMath ? '1' : '0');
   key.push_back(props.md4cFlags.preserveBlankLines ? '1' : '0');
   key.push_back('\0');
+  key.append(std::to_string(colorInt(props.selectionColor)));
+  key.push_back('\0');
   key.append(std::to_string(props.numberOfLines));
   key.push_back('\0');
   key.append(props.linkRecognition.text.pattern);
@@ -779,6 +782,8 @@ std::shared_ptr<const std::string> buildSnapshotJson(
   snapshot["isGFM"] = isGFM;
   snapshot["allowTrailingMargin"] = props.allowTrailingMargin;
   snapshot["selectable"] = props.selectable;
+  snapshot["selectionColor"] =
+      static_cast<int64_t>(colorInt(props.selectionColor));
   snapshot["enableImagePress"] = props.enableImagePress;
   snapshot["enableCodeBlockPress"] = props.enableCodeBlockPress;
   snapshot["enableTaskListItemToggle"] = props.enableTaskListItemToggle;
