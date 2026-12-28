@@ -47,6 +47,10 @@ jobs:
           npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
           npm ci --include=dev --ignore-scripts --no-audit --no-fund
           npm run postinstall
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE"
+          rm -rf packages/react-native-enriched-markdown/ios/vendor
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')")
       - name: Plugin tests
         working-directory: app/packages/app
         run: node --test plugins/with-wear-companion.test.cjs
