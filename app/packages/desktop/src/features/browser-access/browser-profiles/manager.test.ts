@@ -84,6 +84,23 @@ describe("named browser identities", () => {
       code: "BROWSER_PROFILE_DEFAULT",
     });
   });
+  it("removes a profile's data for tabs routed through other computers", async () => {
+    const env = fixture();
+    const routed: string[] = [];
+    const released: string[] = [];
+    const manager = await BrowserProfilesManager.open({
+      ...env.deps,
+      routedPartitions: async () => routed,
+      releaseRouted: (id) => released.push(id),
+    });
+    const profile = await manager.create("Remote");
+    routed.push(`persist:paseo-browser-host-${"a".repeat(16)}-profile-${profile.id}`);
+    const store = env.deps.fromPartition(routed[0]!).cookies;
+    await store.set({ ...cookie("example.com"), url: "https://example.com/" });
+    await manager.delete(profile.id);
+    expect(await store.get({})).toEqual([]);
+    expect(released).toEqual([profile.id]);
+  });
   it("denies deletion, cloning and import for active/parked tabs and popup windows", async () => {
     const env = fixture();
     const manager = await BrowserProfilesManager.open(env.deps);

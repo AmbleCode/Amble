@@ -19,6 +19,7 @@ import type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-contr
 import { renderSplitDisplayFrame } from "./split-display-frame";
 import { findBrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
 import { useDeviceEmulation } from "./use-device-emulation";
+import { resolvePaneSessionProfile } from "./session-profile";
 import { useDisplayFeature } from "./use-display-feature";
 import { usePreviewSizeMemory } from "./use-preview-size-memory";
 import type { PreviewSizeScope } from "@/desktop/browser/store";
@@ -1424,18 +1425,18 @@ export function BrowserPane({
   const setBrowserViewport = useBrowserStore((state) => state.setBrowserViewport);
   const setBrowserDevice = useBrowserStore((state) => state.setBrowserDevice);
   const setBrowserRoutingMode = useBrowserStore((state) => state.setBrowserRoutingMode);
-  // Amble: private previews, named profiles and the app-only viewer keep their own session on
-  // this computer, so they are never routed through the workspace computer.
-  const keepsLocalSession = Boolean(
-    browser?.profilePartition ||
-    (browser?.profileId && browser.profileId !== "default") ||
-    renderAppControls,
+  // Amble: private previews and the app-only viewer are never routed through the workspace computer.
+  const { keepsLocalSession, profileSlug } = resolvePaneSessionProfile(
+    browser,
+    Boolean(renderAppControls),
   );
   const proxyState = useHostBrowserProxy({
     serverId,
     routingMode: keepsLocalSession ? "local" : browser?.routingMode,
-    profileSlug: browser?.profileSlug ?? "default",
+    profileSlug,
   });
+  // Each route has its own partition for a named profile; only this computer's is the saved one.
+  const routedThroughHost = proxyState.effectiveRoutingMode === "host";
   const activePartition = proxyState.kind === "ready" ? proxyState.partition : null;
   // Fullscreen changes the available space, not the selected device layout.
   const browserViewport = appViewport(renderAppControls, browser);
@@ -1660,7 +1661,8 @@ export function BrowserPane({
       if (!resolvedPartition && savedProfileId && savedProfileId !== "default") {
         const profiles = getDesktopHost()?.browser?.profiles;
         if (!profiles) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
-        resolvedPartition = (await resolveBrowserIdentity(profiles, savedProfileId)).partition;
+        const identity = await resolveBrowserIdentity(profiles, savedProfileId);
+        if (!routedThroughHost) resolvedPartition = identity.partition;
       }
       if (cancelled) return;
       host.replaceChildren();
@@ -2807,6 +2809,11 @@ export function BrowserPane({
         Boolean(useBrowserStore.getState().browsersById[browserId]) &&
         useBrowserStore.getState().browsersById[browserId]?.profileId === browser?.profileId,
       replaceGuest: async (profile: BrowserIdentity, isCurrent) => {
+        // Through the workspace computer the tab reopens in that computer's session for the profile.
+        if (proxyState.effectiveRoutingMode === "host") {
+          updateBrowser(browserId, { profileId: profile.id, lastError: null });
+          return;
+        }
         await replaceResidentBrowserProfile({
           browserId,
           serverId,
@@ -2824,7 +2831,7 @@ export function BrowserPane({
         });
       },
     }),
-    [browserId, serverId, workspaceId, browser],
+    [browserId, serverId, workspaceId, browser, proxyState.effectiveRoutingMode, updateBrowser],
   );
   const proxyStatus = useMemo(
     () =>

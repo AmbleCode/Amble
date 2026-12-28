@@ -13,6 +13,12 @@ Profile switching is confirmed and replaces only the chosen ordinary guest throu
 the existing browser lifecycle owner. Private preview storage is never in this
 catalog. Phone/browser-only builds show the actual desktop availability limit.
 
+A tab of a workspace on another computer uses the chosen profile through that
+computer, in a separate partition for each computer. Sign-ins and imported cookies
+saved on this computer are used when the tab is set to browse locally. Removing a
+profile clears its data for every computer. Private previews and the app-only viewer
+are always local.
+
 Cookie values never leave main. A native picker supplies the file; renderer calls
 cannot pass paths. Files are bounded to 2 MiB and 5,000 cookies. Reviews last five
 minutes and are bound to the requesting window and profile. Select exact domains

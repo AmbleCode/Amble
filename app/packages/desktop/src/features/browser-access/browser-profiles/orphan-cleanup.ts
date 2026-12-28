@@ -3,10 +3,11 @@ import { join } from "node:path";
 
 /**
  * Directory Chromium creates under userData/Partitions for `persist:lyre-browser-profile-<id>` (before the
- * rename) or `persist:amble-browser-profile-<id>` (v0.2.0).
+ * rename) or `persist:amble-browser-profile-<id>` (v0.2.0), and for the same profile's tabs routed
+ * through another computer (`paseo-browser-host-<hash>-profile-<id>`).
  */
 const PROFILE_DIRECTORY =
-  /^(?:lyre|amble)-browser-profile-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+  /^(?:(?:lyre|amble)-browser-profile|paseo-profile|paseo-browser-host-[0-9a-f]{16}-profile)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * Delete Chromium partition directories of named profiles that are not in the catalog.
