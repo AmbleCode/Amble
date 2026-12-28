@@ -144,6 +144,7 @@ vi.mock("./display-preferences/menu", () => ({
 }));
 vi.mock("@/usage/sidebar-item", () => ({
   useOpenSidebarUsage: () => () => {},
+  UsageSidebarItem: () => null,
 }));
 vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
 vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));

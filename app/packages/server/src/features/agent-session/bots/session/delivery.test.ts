@@ -148,6 +148,7 @@ test.each([false, true])(
       botLearning: false,
       botComputerActions: ownerAllowed,
       botLiveBrowser: false,
+      botComputerErase: false,
       botLiveBrowserHelpCancel: false,
       agentBrowserPreview: false,
       botLiveBrowserGeneration: false,
