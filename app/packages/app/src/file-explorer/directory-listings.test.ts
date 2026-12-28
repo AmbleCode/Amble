@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { AgentFileExplorerState, ExplorerDirectory } from "@/stores/session-store";
 import {
@@ -122,9 +123,13 @@ describe("directory listings across Refresh", () => {
     const docs = directory("docs", ["guide.md"]);
     await model.load("docs", Promise.resolve(docs));
     await model.load("assets", Promise.resolve(directory("assets", ["logo.png"])));
-    model.refresh([".", "docs"]);
+    const root = model.state().directories.get(".");
+    model.refresh([".", "docs", "uncached"]);
 
-    expect(model.state().directories.get("docs")).toEqual(docs);
+    expect(model.state().directories.size).toBe(2);
+    expect(model.state().directories.get(".")).toBe(root);
+    expect(model.state().directories.get("docs")).toBe(docs);
+    expect(model.state().directories.has("uncached")).toBe(false);
     expect(model.state().directories.has("assets")).toBe(false);
     expect(model.state().currentPath).toBe(".");
     expect(model.state().history).toEqual(["."]);

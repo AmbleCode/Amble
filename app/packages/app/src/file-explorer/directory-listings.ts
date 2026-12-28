@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentFileExplorerState, ExplorerDirectory } from "@/stores/session-store";
 
 export const DIRECTORY_LISTING_INVALIDATED = Symbol("directory-listing-invalidated");
@@ -79,13 +80,19 @@ export function invalidateExplorerDirectoryListings(
   updateState: UpdateExplorerState,
   retainedPaths: readonly string[],
 ): void {
-  const retained = new Set(retainedPaths);
-  updateState((state) => ({
-    ...state,
-    listingGeneration: state.listingGeneration + 1,
-    directories: new Map([...state.directories].filter(([path]) => retained.has(path))),
-    isLoading: false,
-    pendingRequest: null,
-    lastError: null,
-  }));
+  updateState((state) => {
+    const directories = new Map<string, ExplorerDirectory>();
+    for (const path of retainedPaths) {
+      const listing = state.directories.get(path);
+      if (listing) directories.set(path, listing);
+    }
+    return {
+      ...state,
+      listingGeneration: state.listingGeneration + 1,
+      directories,
+      isLoading: false,
+      pendingRequest: null,
+      lastError: null,
+    };
+  });
 }

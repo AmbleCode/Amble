@@ -1096,6 +1096,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/features/models/remote-models/remote-agent-panel.tsx`
 - `packages/app/src/features/navigation/pending-input/permission-card.tsx`
 - `packages/app/src/features/remote-desktop/whole-desktop/README.md`
+- `packages/app/src/file-explorer/directory-listings.test.ts`
+- `packages/app/src/file-explorer/directory-listings.ts`
 - `packages/app/src/file-explorer/filter/index.ts`
 - `packages/app/src/file-explorer/filter/internal/field.tsx`
 - `packages/app/src/file-explorer/filter/internal/store.ts`
