@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
-import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectorAccountState, ConnectorRow } from "@getpaseo/protocol/connectors";
 import { useAgentAutocomplete } from "./use-agent-autocomplete";
 
@@ -109,6 +109,9 @@ beforeEach(() => {
     app("google-drive", "Google Drive", "connected"),
   ];
 });
+
+// Unmounting clears the hook's debounce timer before the test environment goes away.
+afterEach(cleanup);
 
 describe("apps after @", () => {
   it("lists a matching app with its state and action", () => {
