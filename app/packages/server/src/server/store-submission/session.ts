@@ -1183,7 +1183,8 @@ export class StoreSubmissionSession {
         {
           home: this.phoneAppHome,
           assertAllowed: () => {
-            if (!this.canExport()) throw new Error("This connection cannot publish on this computer.");
+            if (!this.canExport())
+              throw new Error("This connection cannot publish on this computer.");
           },
           install: async (cwd, packageName) =>
             (

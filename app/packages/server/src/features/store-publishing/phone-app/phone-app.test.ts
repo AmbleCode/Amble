@@ -29,8 +29,12 @@ const PAGE = "<html><head><title>Plant Diary</title></head><body></body></html>"
 const PUBLIC_KEY = "B".repeat(87);
 const vite = {
   "index.html": PAGE,
-  "package.json": JSON.stringify({ scripts: { build: "vite build" }, devDependencies: { vite: "1" } }),
-  "vite.config.ts": 'import { defineConfig } from "vite";\nexport default defineConfig({\n  plugins: [],\n});\n',
+  "package.json": JSON.stringify({
+    scripts: { build: "vite build" },
+    devDependencies: { vite: "1" },
+  }),
+  "vite.config.ts":
+    'import { defineConfig } from "vite";\nexport default defineConfig({\n  plugins: [],\n});\n',
 };
 const deps = () => ({
   install: vi.fn(async () => true),
@@ -106,7 +110,10 @@ describe("planning and applying", () => {
       data: { json: () => ({ title: "Water", body: "Now" }) },
       waitUntil: () => undefined,
     });
-    expect(showNotification).toHaveBeenCalledWith("Water", expect.objectContaining({ body: "Now" }));
+    expect(showNotification).toHaveBeenCalledWith(
+      "Water",
+      expect.objectContaining({ body: "Now" }),
+    );
   });
 });
 
@@ -171,7 +178,13 @@ describe("address", () => {
     expect(publicAppAddress("https://plants.vercel.app/x?y=1#z")).toBe(
       "https://plants.vercel.app/x/",
     );
-    for (const bad of ["http://a.example.com", "https://127.0.0.1", "https://[::1]", "https://nas.local", "https://localhost"])
+    for (const bad of [
+      "http://a.example.com",
+      "https://127.0.0.1",
+      "https://[::1]",
+      "https://nas.local",
+      "https://localhost",
+    ])
       expect(publicAppAddress(bad)).toBeNull();
   });
 

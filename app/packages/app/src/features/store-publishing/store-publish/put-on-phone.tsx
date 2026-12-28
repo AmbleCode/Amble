@@ -250,9 +250,7 @@ export function PutOnPhoneCard({
           <Text style={styles.hint}>{text.cost[provider]}</Text>
         </View>
       ) : null}
-      {state ? (
-        <ScanStep state={state} publishedUrl={publishedUrl} busy={busy} run={run} />
-      ) : null}
+      {state ? <ScanStep state={state} publishedUrl={publishedUrl} busy={busy} run={run} /> : null}
       {state?.ready ? <NotifyStep state={state} busy={busy} run={run} /> : null}
       {busy ? <Text style={styles.hint}>{text.working}</Text> : null}
       {message ? (

@@ -64,8 +64,7 @@ export function createNotificationOpenSource(): NotificationOpenSource {
   void registerNotificationCategories();
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
-      const isReplyFailure =
-        notification.request.content.data?.localReplyFailure === true;
+      const isReplyFailure = notification.request.content.data?.localReplyFailure === true;
       return {
         shouldShowAlert: isReplyFailure,
         shouldShowBanner: isReplyFailure,

@@ -59,11 +59,7 @@ export function parsePhoneCode(code: string, publicKey: string) {
 /** Changes to one app's list run one at a time. */
 const queues = new Map<string, Promise<unknown>>();
 
-export function createPhoneStore(options: {
-  home: string;
-  cwd: string;
-  sender?: WebPushSender;
-}) {
+export function createPhoneStore(options: { home: string; cwd: string; sender?: WebPushSender }) {
   const key = createHash("sha256").update(realpathSync.native(options.cwd)).digest("hex");
   const folder = join(options.home, key.slice(0, 32));
   const file = join(folder, "phones.json");

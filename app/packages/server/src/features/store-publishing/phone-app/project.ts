@@ -231,7 +231,10 @@ function staticPlan(cwd: string, publicKey: string): PhonePlan {
     return refuse(
       "This app is the whole project folder, and that folder holds saved publishing keys that a web host could make public. Remove the saved keys, sign in to the host instead, then check again.",
     );
-  if (!html.includes(MARKER) && (/rel=["']manifest["']/i.test(html) || existsSync(join(cwd, "sw.js"))))
+  if (
+    !html.includes(MARKER) &&
+    (/rel=["']manifest["']/i.test(html) || existsSync(join(cwd, "sw.js")))
+  )
     return refuse(
       "This app already has its own offline app setup, so Amble will not change it. Publish it as it is.",
     );
@@ -252,7 +255,12 @@ function staticPlan(cwd: string, publicKey: string): PhonePlan {
       // Keeps Amble's local folder out of a Vercel upload of the project folder.
       ...(/^\.amble\/?\r?$/m.test(ignored)
         ? []
-        : [{ path: ".vercelignore", content: `${ignored}${ignored && !ignored.endsWith("\n") ? "\n" : ""}.amble\n` }]),
+        : [
+            {
+              path: ".vercelignore",
+              content: `${ignored}${ignored && !ignored.endsWith("\n") ? "\n" : ""}.amble\n`,
+            },
+          ]),
     ],
     icons: ICON_SIZES.map(([file]) => file),
   });
@@ -274,7 +282,10 @@ export function planPhoneApp(cwd: string, publicKey: string): PhonePlan {
 
 export async function renderIcon(name: string, size: number): Promise<Buffer> {
   const { default: sharp } = await import("sharp");
-  return sharp(Buffer.from(iconSvg(name))).resize(size, size).png().toBuffer();
+  return sharp(Buffer.from(iconSvg(name)))
+    .resize(size, size)
+    .png()
+    .toBuffer();
 }
 
 /** Writes exactly the reviewed plan. Nothing is written when the install fails. */
