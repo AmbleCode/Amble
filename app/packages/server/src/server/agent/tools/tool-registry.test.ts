@@ -308,11 +308,14 @@ describe("Paseo Tool Registry grouping, scope, and permission metadata", () => {
       }),
     );
 
-    // Amble's own tools (group "amble") are a separate owner's catalogue, and the memory tools
+    // Amble's own tools are a separate owner's catalogue, whichever switch they follow, and the memory tools
     // exist only on a host that offers memory, which these minimal dependencies do not.
     const hostMemoryTools: readonly string[] = HOST_MEMORY_TOOL_NAMES;
     const typedBuiltins = [...catalog.tools.values()].filter(
-      (tool) => tool.group !== "plugin" && tool.group !== "browser" && tool.group !== "amble",
+      (tool) =>
+        Object.hasOwn(BUILTIN_TOOL_METADATA, tool.name) &&
+        tool.group !== "plugin" &&
+        tool.group !== "browser",
     );
     const expectedTypedBuiltinNames = Object.entries(BUILTIN_TOOL_METADATA)
       .filter(
