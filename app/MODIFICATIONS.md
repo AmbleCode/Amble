@@ -2875,6 +2875,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/agent/tts-manager.test.ts`
 - `packages/server/src/server/agent/tts-manager.ts`
+- `packages/server/src/server/archive/test/archive-host.ts`
 - `packages/server/src/server/atomic-file.test.ts`
 - `packages/server/src/server/atomic-file.ts`
 - `packages/server/src/server/auth.test.ts`
