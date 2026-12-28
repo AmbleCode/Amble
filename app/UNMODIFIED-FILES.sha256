@@ -1992,7 +1992,7 @@ d34c51d5c40c96fc51ec50ef77df04a957cd3e94ab67386e634525c85071622c  app/packages/c
 2e7c074a8f798076c0470acce7db3180f6834f944cec9a61de2c121376126d03  app/packages/cli/tests/40-daemon-stale-boot-lock.test.ts
 7183bfe9f2ef1f77f55dc4bf520490f90c9c08c0cd837ccf1ae646b6c5df981f  app/packages/cli/tests/42-agent-open.test.ts
 7e83b4aa981456cd4284002a51f37fd52c5371fe3fd3dd49f6f1fac9b2c856f6  app/packages/cli/tests/42-test-daemon-ephemeral-port.test.ts
-58c0b200c9ed02502e25934fcfc522cba1f7ede52a6aef2e21f4b462c17616e4  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
+d73b2902e61579b82cd603e7a3f28104fea7a8be356ebc93009820f2f2aa7360  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
 12cf3ca5d8c01845a6157eb099232cc40ef45dfa33fc664cdcda3ce86dde99f2  app/packages/cli/tests/48-cursor-inspect.test.ts
 f4d157bc9cd6514b6763fe8eb40ef13b3299b45e5b450d7f4859d13096497177  app/packages/cli/tests/49-clone.test.ts
 f60b08c6bb49639d396281ce15b18ac48595c5fcbb363bb9383cba84d9d5c78d  app/packages/cli/tests/49-script-workspace.test.ts
