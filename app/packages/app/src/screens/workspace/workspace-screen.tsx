@@ -3466,9 +3466,8 @@ function WorkspaceScreenContent({
           activeTabKey={headerActiveTabKey}
           workspace={workspace}
           onSelectSwitcherTab={commands.tabs.reveal}
-          createTerminalDisabled={createTerminalDisabled}
           onCreateDraftTab={handleCreateDraftTab}
-          onCreateTerminal={handleCreateTerminal}
+          onCreateNewTab={commands.tabs.openNewTab}
           onCopyResumeCommand={handleCopyResumeCommand}
           onCopyAgentId={handleCopyAgentId}
           onCopyTerminalId={handleCopyTerminalId}
@@ -3486,9 +3485,7 @@ function WorkspaceScreenContent({
     [
       workspace,
       commands,
-      createTerminalDisabled,
       handleCreateDraftTab,
-      handleCreateTerminal,
       handleCopyResumeCommand,
       handleCopyAgentId,
       handleCopyTerminalId,
@@ -3904,7 +3901,7 @@ function WorkspaceScreenContent({
           active={isRouteFocused}
           onAgent={openMobileAgentTool}
           onChanges={openMobileChangesTool}
-          onTerminal={handleCreateTerminal}
+          onNewTab={createFallbackTab}
           onOpenPreview={handleOpenScriptInStudio}
           onScriptTerminalStarted={handleScriptTerminalStarted}
           onViewTerminal={handleViewScriptTerminal}
@@ -3917,7 +3914,7 @@ function WorkspaceScreenContent({
       isRouteFocused,
       openMobileAgentTool,
       openMobileChangesTool,
-      handleCreateTerminal,
+      createFallbackTab,
       handleOpenScriptInStudio,
       handleScriptTerminalStarted,
       handleViewScriptTerminal,
