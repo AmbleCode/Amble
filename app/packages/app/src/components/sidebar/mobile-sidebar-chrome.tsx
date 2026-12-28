@@ -44,7 +44,8 @@ import type { Theme } from "@/styles/theme";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
 import { useSidebarNavItems } from "@/sidebar-nav";
-import { useOpenSidebarUsage } from "@/usage/sidebar-item";
+import { UsageSidebarItem, useOpenSidebarUsage } from "@/usage/sidebar-item";
+import { useUsageInSidebar } from "@/usage/in-sidebar";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { hexColorWithAlpha } from "@/utils/color";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
@@ -320,6 +321,7 @@ export function MobileSidebarNavigation({
   const sharedApps = useSharedAppsNavState();
   const counts = useActivityCounts();
   const openUsage = useOpenSidebarUsage();
+  const { inSidebar: showUsage } = useUsageInSidebar();
   const bots = actions.dots;
   const BotsIcon = bots.icon;
   const newWorkspace = actions["new-workspace"];
@@ -443,6 +445,12 @@ export function MobileSidebarNavigation({
           </PressHighlight>
         </GlassPill>
       </View>
+      {/* As upstream Paseo's phone sidebar: the Usage summary strip sits under the top line. */}
+      {showUsage ? (
+        <View style={styles.usageStrip}>
+          <UsageSidebarItem />
+        </View>
+      ) : null}
       {visibleBots ? (
         <PressHighlight
           accessibilityRole="button"
@@ -617,6 +625,7 @@ function MobileMoreBackground({ style, theme }: BottomSheetBackgroundProps & { t
 const styles = StyleSheet.create((theme) => ({
   sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: "hidden" },
   navigation: { paddingTop: 8, paddingBottom: 18 },
+  usageStrip: { paddingTop: 4, paddingBottom: 4 },
   firstRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },
   primaryRow: {
