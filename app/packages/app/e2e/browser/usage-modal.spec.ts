@@ -1066,7 +1066,8 @@ async function switchToJapanese(page: Page) {
 }
 
 async function openJapaneseUsage(page: Page) {
-  await page.getByRole("button", { name: "使用状況", exact: true }).click();
+  // The footer's Usage item names the pinned limits after the word, in the chosen language.
+  await usageItem(page).click();
   await expect(page.getByTestId("usage-modal").first()).toBeVisible();
 }
 
@@ -1364,6 +1365,7 @@ test("transient rate-limit backoff stays calm until explicitly refreshed, and su
 
   // Usage card stays calm: no Error badge, no red banner, no inline notice yet.
   await openUsageFromItem(page);
+  await openUsageAccounts(usageModal(page));
   const card = usageModal(page).getByTestId("usage-report-claude:default");
   await expect(card).toBeVisible();
   await expect(card.getByText("Error", { exact: true })).toHaveCount(0);
