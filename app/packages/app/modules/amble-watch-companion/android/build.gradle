@@ -4,10 +4,16 @@ def wearEnabled = System.getenv("LYRE_WEAR_COMPANION") == "1" &&
   System.getenv("PASEO_FDROID_BUILD") != "1"
 
 apply plugin: "com.android.library"
+group = "org.amble.watch"
+version = "0.1.0"
 apply plugin: "expo-module-gradle-plugin"
 
 android {
   namespace "org.amble.watch"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
   sourceSets {
     main {
       def flavor = wearEnabled ? "enabled" : "disabled"
