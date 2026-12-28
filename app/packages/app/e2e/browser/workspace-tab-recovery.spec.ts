@@ -347,8 +347,9 @@ test.describe("compact phone tab recovery", () => {
 
       // Dismiss the tab switcher sheet by tapping the backdrop near the top edge, then open `...`.
       const backdrop = page.getByRole("button", { name: "Bottom sheet backdrop" });
-      await expect(backdrop.first()).toBeVisible();
-      await backdrop.first().click({ position: { x: 20, y: 80 } });
+      // The row menu's sheet closes on its own and covers the switcher's backdrop until it has.
+      await expect(backdrop).toHaveCount(1);
+      await backdrop.click({ position: { x: 20, y: 80 } });
       await expect(backdrop).toHaveCount(0);
       await openCompactWorkspaceMenu(page);
       const reopenRow = page.getByTestId("workspace-header-reopen-closed-tab");

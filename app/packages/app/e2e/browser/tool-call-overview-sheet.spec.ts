@@ -574,13 +574,16 @@ for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
       // A reloaded transcript can remount its group once more, which closes the disclosure just
       // opened. Open it again until the tool headers stay on screen.
       const opener = display === "collapseTurns" ? page.getByTestId("turn-summary").first() : group;
+      // The same remount can replace the header between starting the measurement and pressing it,
+      // so reopening and measuring are retried together.
+      let expandedFrames: Awaited<ReturnType<typeof toggleAndMeasureTool>> = [];
       await expect(async () => {
         if ((await scope.getByTestId("tool-call-badge").count()) === 0) {
           await openToolDetails(opener);
         }
         await expect(badge).toBeVisible({ timeout: 3_000 });
-      }).toPass({ timeout: 30_000 });
-      const expandedFrames = await toggleAndMeasureTool(badge);
+        expandedFrames = await toggleAndMeasureTool(badge);
+      }).toPass({ timeout: 45_000 });
       for (const frame of expandedFrames)
         expect(frame.height).toBeLessThanOrEqual(frame.containerHeight);
       expect(
