@@ -142,6 +142,12 @@ function mountList(heldRowId: string) {
     }
     await expect.poll(() => listRef.current?.getState().scrollVelocity ?? 1).toBe(0);
     scrolling = false;
+    // The DOM offset follows the list from here on, so reading it back cannot undo an adjustment.
+    Object.defineProperty(scrollElement(), "scrollTop", {
+      configurable: true,
+      get: () => listRef.current?.getState().scroll ?? offset,
+      set: () => {},
+    });
   };
   const heldRowTop = () => {
     const state = listRef.current?.getState();
