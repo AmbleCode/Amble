@@ -3,14 +3,15 @@ import { createHostClient } from "@getpaseo/client/node";
 import { expect, test } from "../support/fixtures";
 import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
+import { reportPaidPlan } from "../support/helpers/onboarding";
 import { openSettingsHost, selectSettingsHost } from "../support/helpers/settings";
 import { addConnectedHostAndReload } from "../support/helpers/hosts";
 import {
+  connectedClientList,
   expandConnectedClientRow,
   expectCompletePairingQr,
   expectConnectedClientRow,
   expectPairingOffer,
-  expectRelayConsent,
   openDevicesPage,
   openPairDeviceModal,
   preparePairingHost,
@@ -65,19 +66,21 @@ test("lists connected clients with scopes and navigates Pair a device → Relay 
     reconnect: { enabled: false },
   });
   try {
+    await reportPaidPlan(page, daemon);
     await openDevicesPage(page, daemon);
     await expectConnectedClientRow(page, /^Chrome on /, "Full access");
     await expandConnectedClientRow(page, /^Chrome on /);
-    const card = page.getByTestId("devices-connected-clients-card");
+    const card = connectedClientList(page);
     await expect(card.getByText("IP address", { exact: true })).toBeVisible();
     await expect(card.getByText("127.0.0.1", { exact: true })).toBeVisible();
-    await expect(card.getByText("access.manage", { exact: true })).toHaveCount(0);
+    // Amble lists each permission with its identifier, so the owner sees exactly what is granted.
+    await expect(card.getByText("access.manage", { exact: true })).toBeVisible();
 
     await viewer.connect();
     await expectConnectedClientRow(page, "Test Phone", "Read-only");
     await expandConnectedClientRow(page, "Test Phone");
-    await expect(card.getByText("daemon.read", { exact: true })).toBeVisible();
-    await expect(card.getByText("workspace.read", { exact: true })).toBeVisible();
+    await expect(card.getByText("daemon.read", { exact: true }).last()).toBeVisible();
+    await expect(card.getByText("workspace.read", { exact: true }).last()).toBeVisible();
 
     await openPairDeviceModal(page);
     await expectPairingOffer(page);
@@ -96,14 +99,20 @@ test("lists connected clients with scopes and navigates Pair a device → Relay 
   }
 });
 
-test("opens relay consent in browser web", async ({ page }) => {
+test("states that setting up the relay needs a paid plan", async ({ page }) => {
   const daemon = await startIsolatedHostDaemon("pair-device-browser-relay-off", {
     mutableRelay: { enabled: false },
   });
   try {
     await preparePairingHost(page, daemon);
-    await openPairDeviceModal(page);
-    await expectRelayConsent(page);
+    // An isolated computer is on the Free plan, where the hosted relay is not offered.
+    await expect(page.getByRole("button", { name: "Relay", exact: true })).toBeDisabled();
+    await expect(
+      page.getByText("Premium and above. Free connects over your local network or Tailscale.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByTestId("devices-relay-pairing")).toHaveCount(0);
   } finally {
     await daemon.close();
   }
