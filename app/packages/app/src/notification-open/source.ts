@@ -4,6 +4,8 @@ export interface NotificationTap {
   data: Record<string, unknown> | undefined;
   /** The notification action button that was pressed; absent or the OS default for a plain tap. */
   actionIdentifier?: string;
+  /** Inline reply text entered in a notification text-input action. */
+  userText?: string;
 }
 
 export interface NotificationOpenSource {

@@ -54,6 +54,9 @@ export async function getPresentedNotificationsAsync() {
   return [];
 }
 export async function dismissNotificationAsync() {}
+export async function scheduleNotificationAsync() {
+  return "";
+}
 export function addNotificationReceivedListener() {
   return { remove() {} };
 }

@@ -6,6 +6,11 @@ import {
   resolvePermissionNotificationResponse,
   type PermissionNotificationResponse,
 } from "@/push-notifications/internal/permission-actions";
+import {
+  isReplyNotificationAction,
+  resolveReplyNotificationResponse,
+  type ReplyNotificationResponse,
+} from "@/push-notifications/internal/reply-actions";
 import type { NotificationOpenSource, NotificationTap } from "./source";
 
 export const WEB_NOTIFICATION_CLICK_EVENT = "paseo:web-notification-click";
@@ -103,6 +108,11 @@ interface NotificationOpenRouterDeps {
    * host is not connected or the answer could not be sent, so the tap opens the agent instead.
    */
   respondToPermission?: (action: PermissionNotificationResponse) => Promise<boolean>;
+  /**
+   * Sends an inline notification reply without opening the app. Uses the same host connection
+   * and authority checks as an in-app reply.
+   */
+  replyToAgent?: (action: ReplyNotificationResponse) => Promise<boolean>;
 }
 
 export function createNotificationOpenRouter(deps: NotificationOpenRouterDeps) {
@@ -111,8 +121,22 @@ export function createNotificationOpenRouter(deps: NotificationOpenRouterDeps) {
   async function receive(tap: NotificationTap) {
     if (handledIds.has(tap.id)) return;
     handledIds.add(tap.id);
+    const actionIdentifier = tap.actionIdentifier ?? "";
+    if (isReplyNotificationAction(actionIdentifier) && deps.replyToAgent) {
+      const replyAction = resolveReplyNotificationResponse({
+        actionIdentifier,
+        userText: tap.userText,
+        data: tap.data,
+      });
+      if (replyAction) {
+        // Inline replies must not wait for navigation or open the app.
+        await deps.replyToAgent(replyAction).catch(() => false);
+      }
+      deps.source.acknowledge(tap);
+      return;
+    }
     const permissionAction = resolvePermissionNotificationResponse({
-      actionIdentifier: tap.actionIdentifier ?? "",
+      actionIdentifier,
       data: tap.data,
     });
     if (permissionAction && deps.respondToPermission) {

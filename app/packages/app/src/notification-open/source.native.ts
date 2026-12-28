@@ -4,6 +4,8 @@ import {
   AGENT_PERMISSION_APPROVE_ACTION_ID,
   AGENT_PERMISSION_DENY_ACTION_ID,
   AGENT_PERMISSION_NOTIFICATION_CATEGORY,
+  AGENT_REPLY_ACTION_ID,
+  AGENT_REPLY_NOTIFICATION_CATEGORY,
 } from "@getpaseo/protocol/agent-attention-notification";
 import type { NotificationOpenSource, NotificationTap } from "./source";
 
@@ -12,14 +14,16 @@ function toTap(response: Notifications.NotificationResponse): NotificationTap {
     id: response.notification.request.identifier,
     data: response.notification.request.content.data,
     actionIdentifier: response.actionIdentifier,
+    ...(response.userText !== undefined ? { userText: response.userText } : {}),
   };
 }
 
 /**
- * Registers the permission category so a remote push can offer Approve and Deny buttons.
- * A platform without category support (F-Droid builds) keeps taps on the default open path.
+ * Registers the permission and inline reply categories so notifications can offer Approve/Deny
+ * and Reply actions without opening Amble. Platforms without category support (F-Droid builds)
+ * keep taps on the default open path.
  */
-async function registerPermissionCategory(): Promise<void> {
+async function registerNotificationCategories(): Promise<void> {
   try {
     await Notifications.setNotificationCategoryAsync(AGENT_PERMISSION_NOTIFICATION_CATEGORY, [
       {
@@ -36,18 +40,40 @@ async function registerPermissionCategory(): Promise<void> {
   } catch {
     // Taps still open the agent without the buttons.
   }
+  try {
+    await Notifications.setNotificationCategoryAsync(AGENT_REPLY_NOTIFICATION_CATEGORY, [
+      {
+        identifier: AGENT_REPLY_ACTION_ID,
+        buttonTitle: "Reply",
+        textInput: {
+          submitButtonTitle: "Send",
+          placeholder: "Reply...",
+        },
+        options: {
+          opensAppToForeground: false,
+          isAuthenticationRequired: true,
+        },
+      },
+    ]);
+  } catch {
+    // Taps still open the agent without the reply input.
+  }
 }
 
 export function createNotificationOpenSource(): NotificationOpenSource {
-  void registerPermissionCategory();
+  void registerNotificationCategories();
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: false,
-      shouldShowBanner: false,
-      shouldShowList: true,
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-    }),
+    handleNotification: async (notification) => {
+      const isReplyFailure =
+        notification.request.content.data?.localReplyFailure === true;
+      return {
+        shouldShowAlert: isReplyFailure,
+        shouldShowBanner: isReplyFailure,
+        shouldShowList: true,
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+      };
+    },
   });
   return {
     subscribe(onTap) {
