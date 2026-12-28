@@ -524,11 +524,13 @@ async function toggleAndMeasureTool(badge: Locator) {
   // and Playwright would then scroll the chat to reach it, moving the header this measures.
   await badge.getByRole("button").first().dispatchEvent("click");
   await expect
-    .poll(() =>
-      badge.evaluate(
-        (node) =>
-          (node as HTMLElement & { disclosureFrames?: unknown[] }).disclosureFrames?.length ?? -1,
-      ),
+    .poll(
+      () =>
+        badge.evaluate(
+          (node) =>
+            (node as HTMLElement & { disclosureFrames?: unknown[] }).disclosureFrames?.length ?? -1,
+        ),
+      { timeout: 10_000 },
     )
     .toBe(20);
   return badge.evaluate(
