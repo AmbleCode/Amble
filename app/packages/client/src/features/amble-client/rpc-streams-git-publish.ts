@@ -2601,6 +2601,17 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
+  async runPhoneApp(input: {
+    cwd: string;
+    operation: import("@getpaseo/protocol/phone-app").PhoneAppOperation;
+  }) {
+    return this.sendNamespacedCorrelatedSessionRequest<"publish.web.phone.response">({
+      message: { type: "publish.web.phone.request", ...input },
+      // Adding the Vite plugin downloads packages.
+      timeout: 10 * 60 * 1000,
+    });
+  }
+
   async saveStoreAppIdentity(input: {
     cwd: string;
     platform: "ios" | "android";

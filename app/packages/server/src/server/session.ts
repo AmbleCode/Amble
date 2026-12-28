@@ -2949,6 +2949,7 @@ export class Session {
       logger: this.sessionLogger,
       allowed: () => this.allowsAppAction("publish"),
       environment: publishEnvironment,
+      phoneAppHome: join(paseoHome, "phone-apps"),
       ownerScripts: createOwnerPublishScripts({
         home: paseoHome,
         projects: () => this.projectRegistry.list(),

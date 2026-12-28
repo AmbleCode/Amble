@@ -40,6 +40,8 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { publishFailureMessage } from "./publish-errors";
 import { useWebConnection } from "./use-web-connection";
+import { PutOnPhoneCard } from "./put-on-phone";
+import { putOnPhoneText } from "@/i18n/resources/put-on-phone";
 import type { WebConnectionClient, WebConnectionState } from "./web-connection-model";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 
@@ -698,7 +700,9 @@ function WebReviewCard({
   onToggleAck,
   onDeploy,
   onReview,
+  forPhone,
 }: {
+  forPhone: boolean;
   current: WebState;
   ack: boolean;
   busy: boolean;
@@ -747,6 +751,7 @@ function WebReviewCard({
         </View>
         <Text style={styles.ackText}>
           {t("storePublishTools.web.review.ack", { provider: current.label })}
+          {forPhone ? ` ${putOnPhoneText.anyone}` : ""}
         </Text>
       </Pressable>
       <Button
@@ -908,6 +913,11 @@ function ScopedWebReleasePanel({
   const [selected, setSelected] = useState<WebProvider | null>(null);
   const [tokenDrafts, setTokenDrafts] = useState<Partial<Record<WebProvider, string>>>({});
   const [ack, setAck] = useState(false);
+  const [forPhone, setForPhone] = useState(false);
+  const startForPhone = useCallback(() => {
+    setForPhone(true);
+    setAck(false);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [message, setMessage] = useState("");
@@ -1181,6 +1191,13 @@ function ScopedWebReleasePanel({
           onSelect={selectProvider}
         />
         <ExtraProvidersNotice serverId={serverId} />
+        <PutOnPhoneCard
+          serverId={serverId}
+          cwd={cwd}
+          provider={current.id}
+          publishedUrl={successOutcome?.url ?? null}
+          onStart={startForPhone}
+        />
         <View style={styles.detailColumn}>
           <View style={styles.card} testID="store-publish-web-current">
             <Text style={styles.cardHint}>{current.detail}</Text>
@@ -1217,6 +1234,7 @@ function ScopedWebReleasePanel({
                 />
               ) : (
                 <WebReviewCard
+                  forPhone={forPhone}
                   current={current}
                   ack={ack}
                   busy={webBusy}

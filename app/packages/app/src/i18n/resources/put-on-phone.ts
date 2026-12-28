@@ -1,0 +1,45 @@
+/** "Put on my phone". English only until translated. */
+export const putOnPhoneText = {
+  title: "Put on my phone",
+  intro:
+    "Make this app installable on your phone, publish it, then scan a code. No app store and no Mac needed.",
+  open: "Put on my phone",
+  updateHost: "Update Amble on this computer to use Put on my phone.",
+  working: "Working…",
+  failed: "That did not finish. Check that this computer is connected, then try again.",
+  prepare: "1. Make it installable",
+  prepareHint:
+    "Adds an app icon, offline use and notifications to this project. These changes will be made:",
+  confirm: "Make these changes",
+  checkAgain: "Check again",
+  prepared: "Done: the app has an icon, works offline and can receive notifications.",
+  publish: "2. Publish it",
+  publishHint:
+    "Choose a web host below, sign in with your own account and publish. Anyone with the link can open your app.",
+  cost: {
+    vercel: "Vercel has a free Hobby plan for personal, non-commercial use. Other use is paid.",
+    netlify: "Netlify has a free plan with monthly limits. Going beyond it can cost money.",
+    cloudflare: "Cloudflare has a free plan with limits. Going beyond it can cost money.",
+    surge: "Surge publishes to a surge.sh address for free.",
+    railway: "Railway can charge you: after its trial it is a paid service.",
+    fly: "Fly.io can charge you: it bills for use and asks for a payment card.",
+    replit: "Replit can charge you for publishing.",
+  },
+  anyone: "Anyone with the link can open it.",
+  scan: "3. Open it on your phone",
+  address: "App address",
+  check: "Check address and show code",
+  scanHint: "Scan with your phone's camera.",
+  iphone: "iPhone: open in Safari, tap Share, then Add to Home Screen.",
+  android: "Android: open in Chrome, open the menu, then Install app or Add to Home screen.",
+  notify: "4. Notifications (optional)",
+  notifyHint:
+    "This computer sends them, so they arrive only while it is on and you press Send here. In the app on your phone, tap Notifications, then send yourself the code it shows and paste it here. On iPhone, add the app to the Home Screen first.",
+  code: "Code from your phone",
+  phoneName: "Phone name",
+  addPhone: "Add phone",
+  remove: "Remove",
+  messageTitle: "Title",
+  messageBody: "Message",
+  send: "Send notification",
+} as const;

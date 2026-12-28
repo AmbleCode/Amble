@@ -646,6 +646,7 @@ import {
   StoreScaffoldWriteRequestSchema,
   StoreScaffoldWriteResponseSchema,
 } from "./store-submission.js";
+import { PhoneAppRequestSchema, PhoneAppResponseSchema } from "./phone-app.js";
 import {
   RenderedPreviewEngineOpenSchema,
   RenderedPreviewEngineFrameSchema,
@@ -5930,6 +5931,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WebInstallRequestSchema,
   WebRunRequestSchema,
   StoreScaffoldInspectRequestSchema,
+  PhoneAppRequestSchema,
   WebSetupRequestSchema,
   StoreScaffoldWriteRequestSchema,
   StreamAppLaunchRequestSchema,
@@ -6939,6 +6941,8 @@ export const ServerInfoStatusPayloadSchema = z
         // supported host floor includes it.
         storePublishWeb: z.boolean().optional(),
         storePublishWebConnections: z.boolean().optional(),
+        // COMPAT(storePublishPhoneApp): added 2026-12-28, remove the gate after 2027-06-28.
+        storePublishPhoneApp: z.boolean().optional(),
         // COMPAT(storePublishOwnerScripts), COMPAT(storePublishWebExtraProviders): added
         // 2026-11-25, remove the gates after 2027-05-25.
         storePublishOwnerScripts: z.boolean().optional(),
@@ -12025,6 +12029,7 @@ type SessionOutboundMessageOptions = [
   typeof WebInstallResponseSchema,
   typeof WebRunResponseSchema,
   typeof StoreScaffoldInspectResponseSchema,
+  typeof PhoneAppResponseSchema,
   typeof WebSetupResponseSchema,
   typeof StoreScaffoldWriteResponseSchema,
   typeof StreamAppLaunchResponseSchema,
@@ -12731,6 +12736,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WebInstallResponseSchema,
   WebRunResponseSchema,
   StoreScaffoldInspectResponseSchema,
+  PhoneAppResponseSchema,
   WebSetupResponseSchema,
   StoreScaffoldWriteResponseSchema,
   StreamAppLaunchResponseSchema,
