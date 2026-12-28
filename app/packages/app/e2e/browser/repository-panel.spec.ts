@@ -118,12 +118,11 @@ async function filterBranches(page: Page, query: string) {
 
 async function chooseBranch(page: Page, branch: string) {
   await filterBranches(page, branch);
-  const options =
-    (page.viewportSize()?.width ?? 1440) >= 768
-      ? page.getByTestId("combobox-desktop-container")
-      : page;
+  // The desktop dropdown is a list of options; the phone sheet's rows are buttons.
+  const wide = (page.viewportSize()?.width ?? 1440) >= 768;
+  const options = wide ? page.getByTestId("combobox-desktop-container") : page;
   const option = options
-    .getByRole("button", { name: branch, exact: true })
+    .getByRole(wide ? "option" : "button", { name: branch, exact: true })
     .filter({ visible: true })
     .last();
   const selectedAt = Date.now();
@@ -480,7 +479,7 @@ test("GitHub horizontal toolbar Refresh replaces fresh branch suggestions after 
     await expect(
       page
         .getByTestId("combobox-desktop-container")
-        .getByRole("button", { name: refreshed, exact: true }),
+        .getByRole("option", { name: refreshed, exact: true }),
     ).toBeVisible();
     const elapsedSinceBeforePrimingMs = Date.now() - primedAt;
     expect(elapsedSinceBeforePrimingMs).toBeLessThan(15_000);
