@@ -176,8 +176,7 @@ export async function goToSetupStep(page: Page, label: string): Promise<void> {
 }
 
 export function ambleToolsSwitch(scope: Page | Locator): Locator {
-  // The row reads "Enable Amble tools"; its switch is named for what it does.
-  return scope.getByRole("switch", { name: "Inject Amble tools", exact: true });
+  return scope.getByRole("switch", { name: "Amble tools", exact: true });
 }
 
 /** Whether the host gives its agents Amble tools, read from the host itself. */

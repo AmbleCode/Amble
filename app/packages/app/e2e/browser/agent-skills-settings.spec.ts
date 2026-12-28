@@ -42,6 +42,8 @@ test.describe("Host agent skills", () => {
     await openAgentSkillsSettings(page, skills);
 
     await openSkillSelection(page);
+    // Amble's skills are off until the person turns them on.
+    await expect(page.getByRole("switch", { name: "All skills", exact: true })).not.toBeChecked();
     await chooseCustomSkills(page, custom);
     await saveSkillSelection(page);
     await expectInstalledSkills(skills, custom);
@@ -159,7 +161,7 @@ test.describe("Host agent skills", () => {
     ).toBeVisible();
     await expect(page.getByRole("switch", { name: "All skills", exact: true })).toBeVisible();
     await skills.unblockAgentsDirectory();
-    await expectSavedSelection(skills, { mode: "all" });
+    await expectSavedSelection(skills, { mode: "custom", skills: [] });
   });
 
   test("serializes concurrent saves through the daemon command surface", async ({ skills }) => {
