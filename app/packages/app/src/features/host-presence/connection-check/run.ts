@@ -1,4 +1,3 @@
-import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import {
   connectToDaemon,
@@ -16,8 +15,6 @@ export function runConnectionCheck(input: {
       connectToDaemon(connection, {
         serverId: host.serverId,
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () =>
-          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
       }),
     readRefusal: (error) => ({
       passwordProblem: getConnectionAuthFailureReason(error),
