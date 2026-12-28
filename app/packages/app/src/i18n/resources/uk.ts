@@ -127,6 +127,7 @@ import { ambleRoutingResources } from "./amble-routing";
 // Copyright (c) 2025-present Mohamed Boudra. Ukrainian contribution by Chechulin Serhii.
 // Modified by Amble on 2026-10-16: current resources, Amble wording and Ukrainian plural forms.
 // Modified by Amble on 2026-10-24: Ukrainian interface copy and core help guides; preserve technical literals.
+import { ambleToolsResources } from "./amble-tools";
 import { mergeResources } from "@/features/navigation/i18n-overlay";
 import { ukCurrent } from "./uk-current";
 import {
@@ -8067,4 +8068,7 @@ const ukMerged = mergeResources(
 );
 
 // Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
-export const uk = mergeResources(ukMerged, archivedViewResources.uk);
+export const uk = mergeResources(
+  mergeResources(ukMerged, archivedViewResources.uk),
+  ambleToolsResources.uk,
+);
