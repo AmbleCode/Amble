@@ -184,6 +184,16 @@ export class AgentDirectoryReplica {
     return accepted;
   }
 
+  /** Hosts without workspace ownership: the workspace whose directory the agent runs in. */
+  private legacyWorkspaceId(cwd: string): string | undefined {
+    const session = useSessionStore.getState().sessions[this.serverId];
+    if (session?.serverInfo?.features?.workspaceMultiplicity === true) return undefined;
+    for (const workspace of session?.workspaces.values() ?? []) {
+      if (workspace.workspaceDirectory === cwd) return workspace.id;
+    }
+    return undefined;
+  }
+
   applyDelta(delta: AgentDirectoryDelta): void {
     const targetId = delta.kind === "remove" ? delta.agentId : delta.agent.id;
     const before = this.members.has(targetId);
@@ -207,19 +217,12 @@ export class AgentDirectoryReplica {
     }
 
     const normalized = normalizeAgentSnapshot(delta.agent, this.serverId);
-    const session = useSessionStore.getState().sessions[this.serverId];
     const previous = this.getObservedAgent(normalized.id);
-    let workspaceId = normalized.workspaceId ?? previous?.workspaceId;
-    if (workspaceId == null && session?.serverInfo?.features?.workspaceMultiplicity !== true) {
-      for (const workspace of session?.workspaces.values() ?? []) {
-        if (workspace.workspaceDirectory !== normalized.cwd) continue;
-        workspaceId = workspace.id;
-        break;
-      }
-    }
+    const workspaceId =
+      normalized.workspaceId ?? previous?.workspaceId ?? this.legacyWorkspaceId(normalized.cwd);
     const accepted = this.acceptObserved({
       ...normalized,
-      workspaceId: workspaceId ?? undefined,
+      workspaceId,
       // An update without a project keeps the one already known; null means no project.
       projectPlacement: resolveProjectPlacement({
         projectPlacement: delta.project === undefined ? previous?.projectPlacement : delta.project,

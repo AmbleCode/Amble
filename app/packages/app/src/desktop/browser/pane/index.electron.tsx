@@ -22,7 +22,7 @@ import { useDeviceEmulation } from "./use-device-emulation";
 import { resolvePaneSessionProfile } from "./session-profile";
 import { useDisplayFeature } from "./use-display-feature";
 import { usePreviewSizeMemory } from "./use-preview-size-memory";
-import type { PreviewSizeScope } from "@/desktop/browser/store";
+import type { BrowserRecord, PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
   PREVIEW_TOOLBAR_CONTROL_HEIGHT,
@@ -790,6 +790,21 @@ function deviceSizeIdForViewport(viewport: BrowserViewport): DeviceSizeId | null
       (preset) => preset.width === viewport.width && preset.height === viewport.height,
     )?.id ?? null
   );
+}
+
+/** The partition saved for this tab on this computer; undefined leaves it to the tab's route. */
+async function resolveSavedPartition(
+  browser: Pick<BrowserRecord, "profileId" | "profilePartition"> | null | undefined,
+  routedThroughHost: boolean,
+): Promise<string | undefined> {
+  if (browser?.profilePartition) return browser.profilePartition;
+  const profileId = browser?.profileId;
+  if (!profileId || profileId === "default") return undefined;
+  const profiles = getDesktopHost()?.browser?.profiles;
+  if (!profiles) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
+  // A removed profile fails here on every route.
+  const identity = await resolveBrowserIdentity(profiles, profileId);
+  return routedThroughHost ? undefined : identity.partition;
 }
 
 function acquirePartitionedWebview(input: {
@@ -1656,14 +1671,7 @@ export function BrowserPane({
     let cancelled = false;
     let cleanupGuest = () => {};
     const initializeGuest = async () => {
-      let resolvedPartition = browserRef.current?.profilePartition;
-      const savedProfileId = browserRef.current?.profileId;
-      if (!resolvedPartition && savedProfileId && savedProfileId !== "default") {
-        const profiles = getDesktopHost()?.browser?.profiles;
-        if (!profiles) throw new Error("BROWSER_PROFILE_UNAVAILABLE");
-        const identity = await resolveBrowserIdentity(profiles, savedProfileId);
-        if (!routedThroughHost) resolvedPartition = identity.partition;
-      }
+      const resolvedPartition = await resolveSavedPartition(browserRef.current, routedThroughHost);
       if (cancelled) return;
       host.replaceChildren();
 

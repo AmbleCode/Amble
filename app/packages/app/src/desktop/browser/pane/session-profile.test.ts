@@ -11,10 +11,12 @@ describe("browser tab session profile", () => {
   });
 
   it("keeps the saved slug for a tab without a named profile", () => {
-    expect(resolvePaneSessionProfile({ profileId: "default", profileSlug: "work" }, false)).toEqual({
-      keepsLocalSession: false,
-      profileSlug: "work",
-    });
+    expect(resolvePaneSessionProfile({ profileId: "default", profileSlug: "work" }, false)).toEqual(
+      {
+        keepsLocalSession: false,
+        profileSlug: "work",
+      },
+    );
   });
 
   it("keeps private previews and the app-only viewer on this computer", () => {
