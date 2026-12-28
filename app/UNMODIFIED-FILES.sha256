@@ -1483,9 +1483,6 @@ c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/a
 5889d053718ffd139fdc59f66ed3f162d16c300799da9463b27ca38ac88cc7b0  app/packages/app/src/screens/new-workspace/project-icon-targets.ts
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
-48e7f37555fdd7717a1ca62a235519c49d59485aa5efc9ced005018f1451da9f  app/packages/app/src/screens/settings/agent-tools-config.test.ts
-59d80224876a58cf65b9af281c5051fe7fcf638f5211fb1e49ebd55e4c86c25c  app/packages/app/src/screens/settings/agent-tools-config.ts
-ab23b6852fc2aad28c7642f375f4be0e32a55ee643e8e5043edbf099700c1b1a  app/packages/app/src/screens/settings/agent-tools-row.browser.test.tsx
 e373d1c5dc83e27dbf97b2f746ccbfc7d07f3c366f239028223a0b9cefdce0ff  app/packages/app/src/screens/settings/daemon-lifecycle.test.ts
 a7175a8fba0b452690e7924fa3329b862dc959d722fa9050dacd4d9bdd75ede3  app/packages/app/src/screens/settings/daemon-lifecycle.ts
 8416eb178d10e0686ff9709afd2d95d985f1787905cf2796c47b6ee71f4cc29d  app/packages/app/src/screens/settings/daemon-reconnect.test.ts
@@ -2279,7 +2276,6 @@ abc646022d9f81a9504ae458d3fdbe9205f073449c0654646b0302c77e007504  app/packages/p
 0159aed056d5b38ce971d1a6f2eade41ee9f4f4677b73742313896838d4fbc25  app/packages/protocol/src/timeline-identity.test.ts
 1b62c114d63a90d22b00b725e7a58110dc0fcb60a74bfb2df649da7ef8716631  app/packages/protocol/src/timeline-identity.ts
 a946986dbc20cb46f17b7e76fd4fde22d5098f9556a1aa7c69a31d95704b0671  app/packages/protocol/src/timeline-turn.test.ts
-4be60e284efb7494e0076931bbab610b78f9b0cf81b6e5d557d1d9820741f8e0  app/packages/protocol/src/tool-groups.ts
 7d5085742059bbfbe4be85c722d85bd3777c2c3a0a3e0f2833f71f2f70b83479  app/packages/protocol/src/tunnels.test.ts
 50158782adf74d2e5f921c22db76808fca66996b2cc6d7d4814a1dcd22211145  app/packages/protocol/src/tunnels.ts
 605a37f42e238dca9577c30c7e26fceec9c9627018f82b89612d6c39e4f10fb1  app/packages/protocol/src/validation/unknown-variants.ts
@@ -3569,7 +3565,6 @@ efee586e90b042ba68d2d04ee138bfd5092c94dbdf5d03ae336858ffe37793cb  app/packages/s
 e7c42a1abc2685a86c8a37e6b637873dfb9b5c19672a3d610ff8a59f77429fea  app/packages/server/src/server/test-utils/question-response-daemon.ts
 cf4802e8ba3734ddb7ab0d70420e1f1b8c4c0735c135abd524822699591323fe  app/packages/server/src/server/test-utils/relay-latency-fixture.ts
 7d4b27c6f84e73d1621839b83763b214c3095ac3bcac7beb0243a299eb66a4df  app/packages/server/src/server/test-utils/tailscale-daemon.ts
-085a2fa99fd4107eb6d02494212d425e4bb063bf0a299a95b83a843a53454d2d  app/packages/server/src/server/tools-config.ts
 61bdc55d4e8a2dbdd93a4af3d4e4cf5790714b7f5eef12490e6ea68909ec882a  app/packages/server/src/server/tunnels/index.ts
 64d8be2d5ea64bd2dad32bdd8bb228cbffff05421df27452bb5916f19039c219  app/packages/server/src/server/tunnels/service-tunnels.test.ts
 3cd9d4efa96c06d80bcb253d38fe55a39cb2714ecc60d31fdf85609728d930da  app/packages/server/src/server/tunnels/service-tunnels.ts

@@ -1639,6 +1639,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/schedules-screen-state.ts`
 - `packages/app/src/screens/schedules-screen.tsx`
 - `packages/app/src/screens/settings-screen.tsx`
+- `packages/app/src/screens/settings/agent-tools-config.test.ts`
+- `packages/app/src/screens/settings/agent-tools-config.ts`
+- `packages/app/src/screens/settings/agent-tools-row.browser.test.tsx`
 - `packages/app/src/screens/settings/agent-tools-row.tsx`
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`
@@ -2460,6 +2463,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
+- `packages/protocol/src/tool-groups.ts`
 - `packages/protocol/src/tool-name-normalization.ts`
 - `packages/protocol/src/validation/message-defaults.ts`
 - `packages/protocol/src/validation/wire-schema-audit.ts`
@@ -3386,6 +3390,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/test-utils/test-database-path.ts`
 - `packages/server/src/server/test-utils/versioned-daemon.ts`
 - `packages/server/src/server/test-utils/workspace-git-service-stub.ts`
+- `packages/server/src/server/tools-config.ts`
 - `packages/server/src/server/tunnels/manager.test.ts`
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`

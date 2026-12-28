@@ -1,5 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MutableDaemonConfig, MutableDaemonToolGroups } from "@getpaseo/protocol/messages";
-import { DEFAULT_DAEMON_TOOL_GROUPS, type BuiltInToolGroup } from "@getpaseo/protocol/tool-groups";
+import {
+  BUILTIN_TOOL_GROUPS,
+  DEFAULT_DAEMON_TOOL_GROUPS,
+  type BuiltInToolGroup,
+} from "@getpaseo/protocol/tool-groups";
 
 export type ResolvedDaemonToolGroups = Record<BuiltInToolGroup, boolean>;
 
@@ -12,13 +17,11 @@ export function normalizeDaemonToolGroups(
   groups?: MutableDaemonToolGroups,
   legacyBrowserEnabled?: boolean,
 ): ResolvedDaemonToolGroups {
-  return {
-    orchestration: groups?.orchestration ?? DEFAULT_DAEMON_TOOL_GROUPS.orchestration,
-    schedules: groups?.schedules ?? DEFAULT_DAEMON_TOOL_GROUPS.schedules,
-    changeRequests: groups?.changeRequests ?? DEFAULT_DAEMON_TOOL_GROUPS.changeRequests,
-    // COMPAT(legacyBrowserToolsConfig): added in v0.18.2, remove after 2027-06-01.
-    browser: groups?.browser ?? legacyBrowserEnabled ?? DEFAULT_DAEMON_TOOL_GROUPS.browser,
-  };
+  const resolved: ResolvedDaemonToolGroups = { ...DEFAULT_DAEMON_TOOL_GROUPS };
+  for (const group of BUILTIN_TOOL_GROUPS) resolved[group] = groups?.[group] ?? resolved[group];
+  // COMPAT(legacyBrowserToolsConfig): added in v0.18.2, remove after 2027-06-01.
+  resolved.browser = groups?.browser ?? legacyBrowserEnabled ?? DEFAULT_DAEMON_TOOL_GROUPS.browser;
+  return resolved;
 }
 
 export function resolveDaemonToolsFromMutableConfig(

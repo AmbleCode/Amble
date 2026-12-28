@@ -1495,3 +1495,31 @@ describe("skills controller", () => {
     ]);
   });
 });
+
+it("adopts only existing bundled skills when no selection was saved", async () => {
+  let selection: SkillSelection | undefined;
+  const store: SkillSelectionStore = {
+    get: async () => selection ?? { mode: "custom", skills: [] },
+    isSet: async () => selection !== undefined,
+    set: async (next) => {
+      selection = next as SkillSelection;
+      return selection;
+    },
+  };
+  const local = await makeHarness(store);
+  try {
+    const installed = path.join(local.targets.agentsDir, "amble");
+    const personal = path.join(local.targets.agentsDir, "personal");
+    await mkdir(installed, { recursive: true });
+    await mkdir(personal, { recursive: true });
+    await writeFile(path.join(installed, "SKILL.md"), "existing Amble skill");
+    await writeFile(path.join(personal, "SKILL.md"), "personal skill");
+    const status = await local.controller.status();
+    expect(status.selection).toEqual({ mode: "custom", skills: ["amble"] });
+    expect(await readFile(path.join(installed, "SKILL.md"), "utf8")).toBe("existing Amble skill");
+    expect(await readFile(path.join(personal, "SKILL.md"), "utf8")).toBe("personal skill");
+    expect(await installedSkills(local.targets.agentsDir)).toEqual(["amble", "personal"]);
+  } finally {
+    await removeTempDir(local.root);
+  }
+});

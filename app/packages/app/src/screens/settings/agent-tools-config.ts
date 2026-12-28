@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   BUILTIN_TOOL_GROUPS,
   DEFAULT_DAEMON_TOOL_GROUPS,
@@ -16,6 +17,7 @@ export interface ResolvedAgentToolsState {
   enabled: boolean;
   groups: AgentToolGroupsState;
   supportsGroupControls: boolean;
+  supportsAmbleGroupControls: boolean;
 }
 
 export function isHostAgentToolsEnabled(config: MutableDaemonConfig | null | undefined): boolean {
@@ -30,18 +32,19 @@ export function resolveAgentToolsState(input: {
 }): ResolvedAgentToolsState {
   const { config, supportsToolsConfig } = input;
   const enabled = isHostAgentToolsEnabled(config);
-  const groups: AgentToolGroupsState = {
-    orchestration: config?.tools?.groups?.orchestration ?? DEFAULT_AGENT_TOOL_GROUPS.orchestration,
-    schedules: config?.tools?.groups?.schedules ?? DEFAULT_AGENT_TOOL_GROUPS.schedules,
-    changeRequests:
-      config?.tools?.groups?.changeRequests ?? DEFAULT_AGENT_TOOL_GROUPS.changeRequests,
-    // COMPAT(daemonToolsConfig): added in v0.18.2, remove after 2027-06-01.
-    browser: config?.tools?.groups?.browser ?? config?.browserTools.enabled === true,
-  };
+  const groups: AgentToolGroupsState = { ...DEFAULT_AGENT_TOOL_GROUPS };
+  for (const group of AGENT_TOOL_GROUP_ORDER) {
+    groups[group] = config?.tools?.groups?.[group] ?? groups[group];
+  }
+  // COMPAT(daemonToolsConfig): added in v0.18.2, remove after 2027-06-01.
+  groups.browser = config?.tools?.groups?.browser ?? config?.browserTools.enabled === true;
   return {
     enabled,
     groups,
     supportsGroupControls: supportsToolsConfig,
+    // Older group-aware hosts report only the original four groups.
+    supportsAmbleGroupControls:
+      supportsToolsConfig && typeof config?.tools?.groups?.amble === "boolean",
   };
 }
 
@@ -60,7 +63,13 @@ export function createAgentToolGroupPatch(input: {
   group: AgentToolGroupId;
   enabled: boolean;
   supportsToolsConfig: boolean;
+  supportsAmbleGroupControls?: boolean;
 }): MutableDaemonConfigPatch | null {
+  if (
+    !["orchestration", "schedules", "changeRequests", "browser"].includes(input.group) &&
+    !input.supportsAmbleGroupControls
+  )
+    return null;
   if (input.supportsToolsConfig) {
     return { tools: { groups: { [input.group]: input.enabled } } };
   }

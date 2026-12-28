@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ko catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -274,23 +275,26 @@ export const ko: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        koNavPorted,
         mergeResources(
-          koWiringPorted,
+          mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          koNavPorted,
           mergeResources(
-            mergeResources(koRestored, {
-              settings: { host: { orchestration: koOrchestrationPorted } },
-            }),
-            koRepositoryPorted,
+            koWiringPorted,
+            mergeResources(
+              mergeResources(koRestored, {
+                settings: { host: { orchestration: koOrchestrationPorted } },
+              }),
+              koRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources.ko,
     ),
-    archivedViewResources.ko,
+    ambleToolsResources["ko"],
   ),
 );
 

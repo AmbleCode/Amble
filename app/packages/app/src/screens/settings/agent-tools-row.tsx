@@ -26,14 +26,50 @@ const GROUP_TRANSLATION_KEYS: Record<
       | "settings.host.tools.groups.orchestration.title"
       | "settings.host.tools.groups.schedules.title"
       | "settings.host.tools.groups.changeRequests.title"
-      | "settings.host.tools.groups.browser.title";
+      | "settings.host.tools.groups.browser.title"
+      | "settings.host.tools.groups.bots.title"
+      | "settings.host.tools.groups.publishing.title"
+      | "settings.host.tools.groups.remoteDesktop.title"
+      | "settings.host.tools.groups.crossHost.title"
+      | "settings.host.tools.groups.genui.title"
+      | "settings.host.tools.groups.amble.title";
     hint:
       | "settings.host.tools.groups.orchestration.hint"
       | "settings.host.tools.groups.schedules.hint"
       | "settings.host.tools.groups.changeRequests.hint"
-      | "settings.host.tools.groups.browser.hint";
+      | "settings.host.tools.groups.browser.hint"
+      | "settings.host.tools.groups.bots.hint"
+      | "settings.host.tools.groups.publishing.hint"
+      | "settings.host.tools.groups.remoteDesktop.hint"
+      | "settings.host.tools.groups.crossHost.hint"
+      | "settings.host.tools.groups.genui.hint"
+      | "settings.host.tools.groups.amble.hint";
   }
 > = {
+  bots: {
+    title: "settings.host.tools.groups.bots.title",
+    hint: "settings.host.tools.groups.bots.hint",
+  },
+  publishing: {
+    title: "settings.host.tools.groups.publishing.title",
+    hint: "settings.host.tools.groups.publishing.hint",
+  },
+  remoteDesktop: {
+    title: "settings.host.tools.groups.remoteDesktop.title",
+    hint: "settings.host.tools.groups.remoteDesktop.hint",
+  },
+  crossHost: {
+    title: "settings.host.tools.groups.crossHost.title",
+    hint: "settings.host.tools.groups.crossHost.hint",
+  },
+  genui: {
+    title: "settings.host.tools.groups.genui.title",
+    hint: "settings.host.tools.groups.genui.hint",
+  },
+  amble: {
+    title: "settings.host.tools.groups.amble.title",
+    hint: "settings.host.tools.groups.amble.hint",
+  },
   orchestration: {
     title: "settings.host.tools.groups.orchestration.title",
     hint: "settings.host.tools.groups.orchestration.hint",
@@ -95,11 +131,16 @@ export function HostAgentToolsRow({ serverId }: { serverId: string }) {
 
   const handleGroupChange = useCallback(
     (group: AgentToolGroupId, enabled: boolean) => {
-      const patch = createAgentToolGroupPatch({ group, enabled, supportsToolsConfig });
+      const patch = createAgentToolGroupPatch({
+        group,
+        enabled,
+        supportsToolsConfig,
+        supportsAmbleGroupControls: state.supportsAmbleGroupControls,
+      });
       if (!patch) return;
       mutation.mutate(patch);
     },
-    [mutation, supportsToolsConfig],
+    [mutation, supportsToolsConfig, state.supportsAmbleGroupControls],
   );
 
   if (!isConnected) return null;
@@ -109,6 +150,7 @@ export function HostAgentToolsRow({ serverId }: { serverId: string }) {
       enabled={state.enabled}
       groups={state.groups}
       supportsGroupControls={state.supportsGroupControls}
+      supportsAmbleGroupControls={state.supportsAmbleGroupControls}
       onEnabledChange={handleEnabledChange}
       onGroupChange={handleGroupChange}
       isPending={mutation.isPending}
@@ -148,6 +190,7 @@ export function AgentToolsRow({
   enabled,
   groups,
   supportsGroupControls,
+  supportsAmbleGroupControls = false,
   onEnabledChange,
   onGroupChange,
   disabled,
@@ -157,6 +200,7 @@ export function AgentToolsRow({
   enabled: boolean;
   groups: AgentToolGroupsState;
   supportsGroupControls: boolean;
+  supportsAmbleGroupControls?: boolean;
   onEnabledChange: (enabled: boolean) => void;
   onGroupChange: (group: AgentToolGroupId, enabled: boolean) => void;
   disabled?: boolean;
@@ -165,7 +209,11 @@ export function AgentToolsRow({
 }) {
   const { t } = useTranslation();
   const visibleGroups: readonly AgentToolGroupId[] = supportsGroupControls
-    ? AGENT_TOOL_GROUP_ORDER
+    ? AGENT_TOOL_GROUP_ORDER.filter(
+        (group) =>
+          supportsAmbleGroupControls ||
+          ["orchestration", "schedules", "changeRequests", "browser"].includes(group),
+      )
     : ["browser"];
   const controlsDisabled = Boolean(disabled || isPending);
   const hint = error ?? t("settings.host.orchestration.enableTools.hint");
@@ -204,7 +252,7 @@ export function AgentToolsRow({
       ))}
       <View style={styles.noteRow}>
         <Text style={styles.noteText}>
-          {supportsGroupControls
+          {supportsAmbleGroupControls
             ? t("settings.host.tools.pluginNote")
             : t("settings.host.tools.updateHostForGroups")}
         </Text>

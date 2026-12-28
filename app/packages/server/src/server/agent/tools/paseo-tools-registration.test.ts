@@ -279,3 +279,39 @@ test("a chat answering a shared-chat guest can run no Amble tool, plugin ones in
   const listed = await catalog.getTool("list_hosts")!.handler({}, {}).catch(String);
   expect(String(listed)).not.toContain("shared-chat guest");
 });
+
+test("host switches remove Amble tools from both discovery and execution", async () => {
+  const { normalizeDaemonToolGroups } = await import("../../tools-config.js");
+  for (const [group, name] of [
+    ["bots", "bot_browser_click"],
+    ["publishing", "app_build_status"],
+    ["amble", "desktop_click"],
+  ] as const) {
+    const f = fixture();
+    expect(f.build().getTool(name), name).toBeDefined();
+    f.options.toolsConfig = {
+      enabled: true,
+      groups: normalizeDaemonToolGroups({ [group]: false }),
+    };
+    const disabled = f.build();
+    expect(disabled.getTool(name), name).toBeUndefined();
+    expect([...disabled.tools.values()].some((tool) => tool.name === name)).toBe(false);
+    await expect(disabled.executeTool(name, {})).rejects.toThrow();
+  }
+});
+
+test("every Amble family has a host switch and unknown tools use the remaining Amble group", async () => {
+  const { resolveToolMetadata } =
+    await import("../../../features/agent-tools/amble-tool-metadata/index.js");
+  for (const [name, group] of [
+    ["remote_desktop_click", "remoteDesktop"],
+    ["create_bot", "bots"],
+    ["get_publish_preparation", "publishing"],
+    ["cross_host_agent", "crossHost"],
+    ["show_table", "genui"],
+    ["publish_artifact", "amble"],
+    ["future_amble_tool", "amble"],
+  ]) {
+    expect(resolveToolMetadata(name).group, name).toBe(group);
+  }
+});
