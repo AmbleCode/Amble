@@ -135,11 +135,14 @@ const openInNewWindowLeadingIcon = (
 /** `inRow` drops the lone action's rail spacing, which would draw the next action over it. */
 export function DisplayMenuAction({ inRow = false }: { inRow?: boolean }) {
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The trigger is a wrapper that never sees the press, so without this the hover timer would
+  // open the tooltip over the menu just opened and dismiss it.
   return (
-    <Tooltip delayDuration={300}>
+    <Tooltip delayDuration={300} enabledOnDesktop={!menuOpen}>
       <TooltipTrigger asChild>
         <View style={inRow ? undefined : styles.displayMenuRailSlot}>
-          <SidebarDisplayPreferencesMenu />
+          <SidebarDisplayPreferencesMenu open={menuOpen} onOpenChange={setMenuOpen} />
         </View>
       </TooltipTrigger>
       <TooltipContent side="bottom" align="center" offset={8}>
