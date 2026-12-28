@@ -613,6 +613,14 @@ interface ComposerKeyboardActionArgs {
   isConnected: boolean;
   handleCancelAgent: () => void;
   focusMessageInputForKeyboardAction: () => void;
+  /** A prompt suggestion is on screen, which Escape in the focused input dismisses. */
+  hasSuggestion: boolean;
+}
+
+function isComposerFocused(input: MessageInputRef | null): boolean {
+  if (typeof document === "undefined") return false;
+  const element = input?.getNativeElement?.() ?? null;
+  return element !== null && element === document.activeElement;
 }
 
 function runComposerKeyboardAction(
@@ -629,7 +637,11 @@ function runComposerKeyboardAction(
 
   if (invocation.actionId === "paseo/agent.interrupt") {
     if (messageInputRef.current?.runKeyboardAction("dictation-cancel")) return;
-    if (!isAgentRunning || !isConnected) return DECLINED;
+    if (!isAgentRunning || !isConnected) {
+      // Taken without acting, so the key only dismisses the suggestion and closes nothing behind.
+      if (args.hasSuggestion && isComposerFocused(messageInputRef.current)) return;
+      return DECLINED;
+    }
     handleCancelAgent();
     return;
   }
@@ -3382,6 +3394,7 @@ function ComposerContentImpl({
         isConnected={isConnected}
         handleCancelAgent={handleCancelAgent}
         focusMessageInputForKeyboardAction={focusMessageInputForKeyboardAction}
+        hasSuggestion={Boolean(ghostSuggestionText)}
       />
       <View
         style={

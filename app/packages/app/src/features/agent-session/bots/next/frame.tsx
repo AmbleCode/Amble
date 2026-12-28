@@ -65,6 +65,7 @@ import type { BotsCompanionRequest, BotsCompanionView } from "../computer/compan
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
+import { useBotPanelEscape } from "./panel-escape";
 import type { FrameSettingsHost } from "./bot-settings-ports";
 import { BotsChat, type BotsChatRequest } from "./chat";
 import {
@@ -118,6 +119,8 @@ export interface BotsFrameProps {
   hosts?: readonly CreateBotHost[];
   /** Opens Bots settings (the computer's Bots page in Settings). */
   showBotsSettings?(): void;
+  /** Whether the Bots route is the one in front, so its keys are its own. */
+  focused?: boolean;
 }
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -541,6 +544,7 @@ function FrameBody({
   linkedPage,
   linkedChat,
   showBotsSettings,
+  focused,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useBotsStrings();
@@ -1084,6 +1088,18 @@ function FrameBody({
   const routinesOpen = routinesAreOpen(stack);
   const upkeepOpen = upkeepIsOpen(stack);
   const newChatOpen = newChatIsOpen(stack);
+  useBotPanelEscape(
+    {
+      size,
+      focused,
+      home,
+      dot,
+      panel,
+      covering: [routinesOpen, upkeepOpen, newChatOpen, chatsOpen],
+      chatPushed,
+    },
+    closePanel,
+  );
   const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
