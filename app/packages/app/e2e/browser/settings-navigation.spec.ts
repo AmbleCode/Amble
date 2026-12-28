@@ -689,6 +689,7 @@ test.describe("Settings — compact master-detail", () => {
     await expectCompactSidebarOpen(page);
     await expectContextPreserved();
     await openSettingsFromCompactSidebar(page);
+    await expectMobileAgentSidebarHidden(page);
     const backFrames = await captureCompactSidebarReturn(page, async () => {
       await page.goBack();
     });
@@ -700,12 +701,14 @@ test.describe("Settings — compact master-detail", () => {
       body: JSON.stringify(backFrames, null, 2),
       contentType: "application/json",
     });
+    // Browser Back lands on the workspace as it was left, with the sidebar closed throughout.
     const backWorkspaceFrames = backFrames.filter(
       (frame) => !frame.pathname.startsWith("/settings"),
     );
     expect(backWorkspaceFrames.length).toBeGreaterThan(0);
-    expect(backWorkspaceFrames.every((frame) => frame.sidebarVisible)).toBe(true);
-    await expectCompactSidebarOpen(page);
+    expect(backWorkspaceFrames.every((frame) => !frame.sidebarVisible)).toBe(true);
+    await expectMobileAgentSidebarHidden(page);
+    await openCompactSidebar(page);
     await closeCompactSidebar(page);
   });
 

@@ -3,7 +3,11 @@
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost, TEST_HOST_LABEL } from "./daemon-registry";
 import { getServerId } from "./server-id";
-import { closeMobileAgentSidebar, expectMobileAgentSidebarVisible } from "./sidebar";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+} from "./sidebar";
 import { expectAppRoute } from "./route-assertions";
 import {
   buildClientHostSettingsRoute,
@@ -483,8 +487,9 @@ export async function openCompactSidebarOverSettings(page: Page): Promise<void> 
 }
 
 export async function closeCompactSidebarToSettings(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeHidden();
+  // The phone sidebar has no close button.
+  await closeMobileAgentSidebar(page);
+  await expectMobileAgentSidebarHidden(page);
   await expectCompactSettingsList(page);
 }
 
