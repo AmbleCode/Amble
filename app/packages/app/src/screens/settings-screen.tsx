@@ -843,7 +843,9 @@ function SettingsSidebar({
   const sidebarBody = (
     <>
       <View style={sidebarStyles.searchWrap}>
+        {/* Mounted afresh with the font: on web a live size change leaves its padding behind. */}
         <SearchField
+          key={theme.fontSize.base}
           inputRef={searchInputRef}
           value={searchQuery}
           onChangeText={setSearchQuery}
