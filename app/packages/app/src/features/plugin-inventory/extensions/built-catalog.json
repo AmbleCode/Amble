@@ -383,9 +383,9 @@
     "id": "amble-design",
     "category": "addon",
     "name": "Amble Design",
-    "version": "0.2.1",
+    "version": "0.2.3",
     "directory": "extensions/amble-design",
-    "releaseTag": "amble-design-v0.2.1",
+    "releaseTag": "amble-design-v0.2.3",
     "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in the workspace panel while Amble agents edit the same artifacts.",
     "overview": [
@@ -397,13 +397,13 @@
       "The preview runs in a sandboxed frame, or the desktop app's isolated preview frame, with no access to Amble's storage or session. A development-server preview or remote fonts and images can use the network; PNG, PDF and editable PowerPoint export use a local browser or renderer on the computer running Amble."
     ],
     "credits": [
-      "The Design screen, studio, files, design-system editor, history and agent tools are original Amble code. Parts of the authoring guide and artifact markup adapt Open CoDesign (MIT, Copyright (c) 2026 OpenCoworkAI Contributors).",
+      "The Design screen mounts the interface of Open CoDesign v0.5.1 (MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours and controls; parts of the authoring guide and artifact markup adapt Open CoDesign too. The artifact store, revision history and agent tools are Amble code.",
       "Bundled design systems, craft rulebooks, templates, skills and scaffolds come from OpenDesign (Apache-2.0) and Open CoDesign (MIT) at pinned commits, plus templates converted from Amble Marketplace listings. Full notices and licence texts are in the package."
     ],
     "status": "source",
-    "reason": "Release 0.2.1 is published from AmbleCode/amble-design on the latest Open CoDesign source; package checks and packaged desktop tests on Linux, Windows and macOS pass.",
+    "reason": "Release 0.2.3 is published from AmbleCode/amble-design on Open CoDesign v0.5.1; its desktop tests pass on Linux, Windows and macOS. Creating, rereading, updating and undoing a design were checked on an isolated Amble 0.2.9 daemon; the panel and exports were not. Motion and token overlays, child pages, animated PowerPoint and the token report have not been checked in the desktop app.",
     "requirements": [
-      "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.1.9 <1.0.0. Agent tools require a host advertising Amble extension tools.",
+      "Requires foundation >=0.11.2 <1.0.0 and Amble >=0.2.4 <1.0.0. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected computer is required to install, enable and use it. The live preview runs in Amble desktop or a browser; phones show an availability state. The desktop app's isolated preview frame is needed for design scripts in previews."
     ],
     "setup": [
