@@ -3257,7 +3257,7 @@ bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/s
 91cfc73d22ef9e66339f0180e2fbec155a0794568c1cefebd0b784d23358dbf7  app/packages/server/src/server/agent/chat-search/index.ts
 0f0819cbdfb5a53ba5ba53f2a926993252955dc59f9c950ceab43c69ed8275be  app/packages/server/src/server/agent/dictation-debug.ts
 5b55dce35355a5caf4c6195acc24619c83c564e321acba61f83eec2906045fcf  app/packages/server/src/server/agent/exif-orientation.ts
-0c403691e4bee58cd2f076869e754a312b8d971d21ced5a609320ad05b532cbc  app/packages/server/src/server/agent/idle-runtime-cleanup/idle-runtime-cleanup.test.ts
+34d3100a3e5674d5557e5b1eb87d38e6e20dc2f5ac955fc9e38989ffc54ecd97  app/packages/server/src/server/agent/idle-runtime-cleanup/idle-runtime-cleanup.test.ts
 8889147be6392e3ad76ec5615fa29f292e66a8e6ed78e37d04f54598d5334b4b  app/packages/server/src/server/agent/idle-runtime-cleanup/index.ts
 04786ffcae144a2c72b27c9749245c7b5e048ad9951bc9c90c56e7f98c7b458b  app/packages/server/src/server/agent/image-dimensions.test.ts
 567ded80a4fdc87f0b26ec7af71da224ef68de710fc7fa5f02ebf1f60afde251  app/packages/server/src/server/agent/image-dimensions.ts
