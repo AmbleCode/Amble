@@ -1489,7 +1489,7 @@ d62e60b2307fc2e1c9505a67510b430476048ce955b1ee880c7d3670c6c7fa6d  app/packages/a
 e6caacac2d4ff7976e0f8286796ca167b74c46d0c718960c85ac088113005657  app/packages/app/src/runtime/host-logger.test.ts
 b717707e35f58e8970aedaa394dabe031558a87efc54abc7528f3619357899c5  app/packages/app/src/runtime/host-logger.ts
 16115a50b14579de6f23966eef8427c4531b033c7371175137595d623b6760ab  app/packages/app/src/runtime/replica-cache/index.browser.test.ts
-fd9cca36074504456a35c6a163381ec21ad355bd44381a324b29be41328c9792  app/packages/app/src/runtime/replica-cache/index.sqlite.test.ts
+9286ab874b6c3f1d3b20db3da735d2cf02215b4f94197f2646e8765e9b9be805  app/packages/app/src/runtime/replica-cache/index.sqlite.test.ts
 4e4a428d6bd4b4cab706ac00fc6a391601c32cea1233565f5364d9650ec1a698  app/packages/app/src/runtime/replica-cache/legacy-cleanup.ts
 65ba789b95512be5b126cf3b1f9a4eb5aee22d57ddb3a447b5f5745633cec6f8  app/packages/app/src/runtime/replica-cache/legacy-cleanup.web.test.ts
 8f69cb3c0500a9323df20b2746e62e6cdbe61a7efc4311ddae183743b55bbbfa  app/packages/app/src/runtime/replica-cache/legacy-cleanup.web.ts
@@ -1498,12 +1498,12 @@ fd9cca36074504456a35c6a163381ec21ad355bd44381a324b29be41328c9792  app/packages/a
 2a102a349f4476fbaf688dae28729f2139d7788a59a5826a0bea4b71150e69c5  app/packages/app/src/runtime/replica-cache/row-store-factory.ts
 2a102a349f4476fbaf688dae28729f2139d7788a59a5826a0bea4b71150e69c5  app/packages/app/src/runtime/replica-cache/row-store-factory.web.ts
 cdc884e6d94c1eb037e1078bc1386241214a215ebf5c1bb4b5e8eb73d9ca3a74  app/packages/app/src/runtime/replica-cache/row-store-schema.ts
-768adc85950d51b657d0222711e0358c48d15430575b72abddc88d65cd39eeba  app/packages/app/src/runtime/replica-cache/row-store-sqlite.test-driver.ts
-1fb9643116e38ad8a6d0fdb2114defe49d4aa83af5d24a8cf0292942ab1d3af0  app/packages/app/src/runtime/replica-cache/row-store-sqlite.ts
+6e55732b77f7aa8141b05f29a03a14af362d6ffcd66c11a798d55e1e2741302a  app/packages/app/src/runtime/replica-cache/row-store-sqlite.test-driver.ts
+f94660e5c2275b5a6d90d6846b558a2897e1b401270809935abccd0e98acc449  app/packages/app/src/runtime/replica-cache/row-store-sqlite.ts
 bd10838ad9b4a2a73d91340bbd1bfe36797a0f47dfd07e93b28dc8ae14c65068  app/packages/app/src/runtime/replica-cache/row-store.contract.ts
-78112bcf1be2b174aabc3ef2f436ba6bb4c13144d5bdeb0cd20ee0c73e277782  app/packages/app/src/runtime/replica-cache/row-store.native.test.ts
-1352f379265d967508109e0d7aab4be0a636acdb59e5e3dd62aff132909b274c  app/packages/app/src/runtime/replica-cache/row-store.native.ts
-91e18e7798a527c45dc3f364674c78cf6c5023db5daaf24f7a92e217e55a8d71  app/packages/app/src/runtime/replica-cache/row-store.ts
+96d6b5624cf4c1a93e694569a1bb7ec180d10975df8cf8190cfb880429e28731  app/packages/app/src/runtime/replica-cache/row-store.native.test.ts
+9022efa588ab449e45fa334dd9f19a65241df5b1b8b9ef5031e9c115cde6f3a2  app/packages/app/src/runtime/replica-cache/row-store.native.ts
+67350d7d0f7deb62616572c3cdec6dd17eb3dcad97c4b3435119adaf6579c52c  app/packages/app/src/runtime/replica-cache/row-store.ts
 52ffd002a557b5b90d66d8e6b611c19e51ea6964dec8feae4ae1f64458c9b708  app/packages/app/src/runtime/replica-cache/row-store.web.browser.test.ts
 5f6f2748c9f9963ecece9e005532d5b518fec221ac35c6c72b46716c91cb9f58  app/packages/app/src/runtime/replica-cache/row-store.web.test.ts
 5ea6e984089508c3d3e01fbd09bffad651be8b844eb5daccbdf0eb30fd81186b  app/packages/app/src/runtime/replica-cache/row-store.web.ts
@@ -1683,6 +1683,7 @@ e68e8b76f303650ca6543ea9d9b9ab13eb00037fdce348833392b374b01c66be  app/packages/a
 ec5619ec777b55e940ebedefcafae31c5e29b5b94a9eb1325efe134c5ff6137c  app/packages/app/src/terminal/runtime/terminal-stream-controller.ts
 2e5b2e83317460f9f9a6548ad59dc52ede967a22b4496297e513b2a571133f22  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.test.ts
 22a9f1d521a1cd8d51bd28c634ff87fd672e8e9aefc53157883fc98c89536238  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
+916c86dfb8fdf4576d1992cf2bcbd7c4c4c5b4499ae316a4050d43210b6f2b5f  app/packages/app/src/test-utils/deferred.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
 b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts
 32bea9919fb182d175e84e221c834a52c6d5bb8547251d22539088d207463328  app/packages/app/src/timeline/fetch-agent-timeline-once.ts
