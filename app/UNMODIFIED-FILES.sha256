@@ -1848,7 +1848,7 @@ e1020d604ff0cf01b3148dfb6536ba878d036461edcf4e45e5d275a4a47cf4f4  app/packages/a
 a5e2fcf30aac8361af8502b0f716a87a1e55dfa79ce02139370997896bcb42e5  app/packages/app/src/window-layout/model.ts
 99146844765c58a78ec4530fbe049adf009330e51772b5d6a81ca712036f15ad  app/packages/app/src/workspace-labels/chip.tsx
 8e5a6a07317a3a8ac794bc291ed0530be960db69792fef3390e9c42197d76a70  app/packages/app/src/workspace-labels/command-center-icon.tsx
-aadb2d9945ac56eec7bcc52727fecdfeff297bc4cf04812864c3b3e11927c98c  app/packages/app/src/workspace-labels/internal/host-replica.ts
+95570630c966b39e2b163abf66743695e1c7b783e042589fa3f328f8fde7de47  app/packages/app/src/workspace-labels/internal/host-replica.ts
 adbad26cf777172a553819d0950d339f6293012cd389cbb54cca282defb8416a  app/packages/app/src/workspace-labels/internal/merge.ts
 ba136edb3bc2b34aaabfb5a9fb3faaedc335e8e702dabc429181c32d31a3cd41  app/packages/app/src/workspace-labels/internal/picker-model.ts
 bcf4b34116f2c34ac032c1dfbd7e1ddf738f2dbff2d453cc645917f443b98bf9  app/packages/app/src/workspace-labels/internal/workflow-model.ts
