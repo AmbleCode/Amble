@@ -32,6 +32,7 @@ function setup(
     windows?: ScreenWindow[];
     fields?: Guard["passwords"];
     missing?: ControllerPorts["missingPermissions"];
+    followUps?: boolean;
   } = {},
 ) {
   const focus = { pid: 10, password: false, secureInput: false, app: "notepad", ...options.focus };
@@ -75,9 +76,12 @@ function setup(
       encode: (bitmap) => ({ mimeType: "image/png", data: bitmap.data.toString("base64") }),
     },
     host: {
-      targets: async () => [
-        { provider: "claude", providerLabel: "Claude", models: [{ id: "m1", label: "M1" }] },
-      ],
+      targets: async () => ({
+        targets: [
+          { provider: "claude", providerLabel: "Claude", models: [{ id: "m1", label: "M1" }] },
+        ],
+        followUps: options.followUps ?? true,
+      }),
       ask,
     },
     changed: () => undefined,
@@ -218,6 +222,84 @@ describe("pictures", () => {
     controller.selectRegion(whole);
     expect(restore).not.toHaveBeenCalled();
     expect(controller.state()).toMatchObject({ capture: null, notice: "permissions" });
+  });
+});
+
+describe("the chat window", () => {
+  it("sends a follow-up with the same capture, the same model and the earlier turns", async () => {
+    const { controller, ask } = setup({ selected: "captured text" });
+    await open(controller);
+    await send(controller, { text: "approved text" });
+    controller.keepChat();
+    await controller.followUp("And then?");
+    expect(ask).toHaveBeenLastCalledWith(
+      {
+        provider: "claude",
+        model: "m1",
+        text: "approved text",
+        question: "And then?",
+        history: [{ question: "What is this?", answer: "An answer" }],
+      },
+      expect.anything(),
+    );
+    expect(controller.state().turns.map((turn) => turn.question)).toEqual([
+      "What is this?",
+      "And then?",
+    ]);
+  });
+
+  it("captures and changes nothing once the chat has taken over", async () => {
+    const { controller, ask, restore, seen } = setup({ windows: [window_(3, "chrome", 40)] });
+    await open(controller);
+    controller.selectRegion(whole);
+    await send(controller);
+    const sent = controller.state().capture;
+    controller.keepChat();
+    restore.mockClear();
+    expect(controller.state()).toMatchObject({ frozen: null, windows: [], capture: sent });
+    expect(seen.overlay).toBeDefined();
+    controller.selectRegion({ x: 0, y: 0, width: 5, height: 5 });
+    await controller.pickWindow(3);
+    controller.blackOut(whole);
+    controller.remove();
+    await send(controller);
+    expect(controller.state().capture).toEqual(sent);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(restore).not.toHaveBeenCalled();
+  });
+
+  it("keeps a failed question and lets it be asked again", async () => {
+    const { controller, ask } = setup({ selected: "text" });
+    ask.mockRejectedValueOnce(new Error("offline"));
+    await open(controller);
+    await send(controller, { text: "text" });
+    controller.keepChat();
+    expect(controller.state()).toMatchObject({
+      notice: "answer-failed",
+      question: "What is this?",
+      turns: [],
+    });
+    await controller.followUp("What is this?");
+    expect(controller.state()).toMatchObject({ notice: null, question: null });
+    expect(controller.state().turns).toHaveLength(1);
+  });
+
+  it("offers no follow-up on a host without it", async () => {
+    const { controller, ask } = setup({ selected: "text", followUps: false });
+    await open(controller);
+    await send(controller, { text: "text" });
+    await controller.followUp("More?");
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing more after it is closed", async () => {
+    const { controller, ask } = setup({ selected: "text" });
+    await open(controller);
+    await send(controller, { text: "text" });
+    controller.close();
+    await controller.followUp("More?");
+    expect(controller.state().turns).toEqual([]);
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
 

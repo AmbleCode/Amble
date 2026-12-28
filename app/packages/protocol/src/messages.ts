@@ -7393,6 +7393,8 @@ export const ServerInfoStatusPayloadSchema = z
         promptSuggestions: z.boolean().optional(),
         // COMPAT(screenAsk): added 2026-12-13; remove gate after 2027-12-13.
         screenAsk: z.boolean().optional(),
+        // COMPAT(screenAskFollowUp): added 2026-12-27; remove gate after 2027-12-27.
+        screenAskFollowUp: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),
         // COMPAT(dangerousCommandPolicy): added 2026-11-26 with ADR-0230's Settings switch;
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.

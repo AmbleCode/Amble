@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; script-src 'self'; style-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ask Amble</title>
+    <link rel="stylesheet" href="chat.css" />
+  </head>
+  <body>
+    <header id="title">
+      <span id="source"></span>
+      <button type="button" id="close" aria-label="Close">✕</button>
+    </header>
+    <div id="about">
+      <img id="picture" alt="Picture that was sent" hidden />
+      <p id="excerpt" hidden></p>
+    </div>
+    <main id="log" aria-live="polite"></main>
+    <p id="notice" role="status" hidden></p>
+    <form id="form">
+      <textarea
+        id="question"
+        rows="2"
+        maxlength="4000"
+        aria-label="Follow-up question"
+        placeholder="Ask a follow-up"
+      ></textarea>
+      <div class="row">
+        <p id="destination" class="hint"></p>
+        <button type="submit" id="send" class="primary">Send</button>
+      </div>
+    </form>
+    <script src="chat.js"></script>
+  </body>
+</html>

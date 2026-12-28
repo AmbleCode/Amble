@@ -14,6 +14,7 @@ import { getDesktopSettingsStore } from "../../settings/desktop-settings-electro
 import { desktopHostDistribution } from "../host-presence/mac-app-store/index.js";
 import { ActionSchema, type Action } from "./actions.js";
 import { loadScreenCapture, type ScreenCapture } from "./capture.js";
+import { createChatWindow } from "./chat-window.js";
 import { setScreenAskControl } from "./commands.js";
 import { ScreenAskController, type AskState, type Display, type Permission } from "./controller.js";
 import { localAskHost } from "./daemon.js";
@@ -126,9 +127,9 @@ export function registerScreenAsk(): () => void {
   }
 
   const trigger = () => {
-    // The shortcut over the overlay closes it.
+    // The shortcut over the overlay closes it; from the chat window it starts a new ask.
     const open = alive();
-    if (open?.isFocused()) {
+    if (open?.isFocused() && !controller.chatting()) {
       open.close();
       return;
     }
@@ -143,6 +144,35 @@ export function registerScreenAsk(): () => void {
     open?.destroy();
     void controller.open(showOverlay).catch(() => log.warn("[screen-ask] could not open"));
   };
+
+  /** After Send, the overlay gives way to a small window that stays on top. */
+  async function openChat(): Promise<void> {
+    const overlay = alive();
+    if (!overlay) return;
+    const { window, show } = createChatWindow(overlay.getBounds());
+    // Before loading: the page asks for its state as soon as it runs.
+    askWindow = window;
+    window.on("closed", () => {
+      if (askWindow !== window) return;
+      askWindow = null;
+      controller.close();
+    });
+    try {
+      await show();
+    } catch {
+      // Closed or replaced while loading: the overlay must not stay on the screen.
+      if (askWindow !== window) return overlay.destroy();
+      log.warn("[screen-ask] could not open the chat window");
+      // The answer still arrives in the overlay. Restored first, so that destroying the
+      // failed window does not close the session.
+      askWindow = overlay;
+      window.destroy();
+      overlay.webContents.send("lyre:screen-ask:state", controller.state());
+      return;
+    }
+    overlay.destroy();
+    controller.keepChat();
+  }
 
   function apply(next: ScreenAskSettings): void {
     const wanted = next.enabled ? next.shortcut : null;
@@ -172,10 +202,16 @@ export function registerScreenAsk(): () => void {
         return controller.blackOut(action.rect);
       case "remove":
         return controller.remove();
-      case "send":
-        return controller.send(action);
+      case "send": {
+        const sent = controller.send(action);
+        if (controller.state().busy === "sending") await openChat();
+        return sent;
+      }
+      case "follow-up":
+        return controller.followUp(action.question);
       case "copy": {
-        const { answer } = controller.state();
+        const { turns, answer: latest } = controller.state();
+        const answer = action.turn === undefined ? latest : turns[action.turn]?.answer;
         if (answer) clipboard.writeText(answer);
         return;
       }
