@@ -195,6 +195,26 @@ export async function openWorkspaceWithAgents(
   }
 }
 
+/**
+ * A tab opened from a link is held until the computer's chat list has loaded. Wait for that
+ * before archiving, or the window keeps the chat as one deliberately opened from a link.
+ */
+export async function expectLinkPinsSpent(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const saved = localStorage.getItem("workspace-layout-state");
+          const pins: Record<string, unknown[]> = saved
+            ? (JSON.parse(saved).state.pinnedAgentIdsByWorkspace ?? {})
+            : {};
+          return Object.values(pins).flat();
+        }),
+      { timeout: 60_000 },
+    )
+    .toEqual([]);
+}
+
 export async function expectWorkspaceTabVisible(page: Page, agentId: string): Promise<void> {
   await expect(
     page.getByTestId(`workspace-tab-agent_${agentId}`).filter({ visible: true }).first(),

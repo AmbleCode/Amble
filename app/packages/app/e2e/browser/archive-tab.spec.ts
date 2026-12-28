@@ -12,6 +12,7 @@ import {
   createIdleAgent,
   createMockIdleAgent,
   expectWorkspaceArchiveOutcome,
+  expectLinkPinsSpent,
   expectWorkspaceTabHidden,
   expectWorkspaceTabVisible,
   fetchAgentArchivedAt,
@@ -109,6 +110,7 @@ test.describe("Archive tab reconciliation", () => {
       await resetSeededPageState(passivePage);
       await openWorkspaceWithAgents(page, [archived, surviving]);
       await openWorkspaceWithAgents(passivePage, [archived, surviving]);
+      await expectLinkPinsSpent(passivePage);
       await archiveAgentFromDaemon(client, archived.id);
       await expectWorkspaceArchiveOutcome(page, {
         archivedAgentId: archived.id,
@@ -144,6 +146,7 @@ test.describe("Archive tab reconciliation", () => {
       await resetSeededPageState(passivePage);
       await openWorkspaceWithAgents(page, [archived, surviving]);
       await openWorkspaceWithAgents(passivePage, [archived, surviving]);
+      await expectLinkPinsSpent(passivePage);
       await page
         .getByTestId(`workspace-tab-agent_${archived.id}`)
         .filter({ visible: true })
