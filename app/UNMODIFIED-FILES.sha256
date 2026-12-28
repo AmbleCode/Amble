@@ -824,6 +824,7 @@ a66964a2b33aed25b1580c4795b3953ef51585f915596f5a06f0a8995554017f  app/packages/a
 09b25224fb4021c406fd18359b72c681955a7e0cedbdd73470e027ae622fab90  app/packages/app/src/components/ui/bottom-sheet-scope.tsx
 d3a81f68d9e5fc14b458eef5628f26d00419cf00c656fd3bc1262ebff01d509f  app/packages/app/src/components/ui/combobox-keyboard.test.ts
 2d7ba3a9d49145ef317ec9d588a367990596936bb41afcf6b50496168792bd67  app/packages/app/src/components/ui/combobox-keyboard.ts
+a39a3749739140ccd448ecb9eb258ece2dc052587034c49d56f205c30493615f  app/packages/app/src/components/ui/combobox-search-input.test.tsx
 c38a389cb1a44911e917ece7cec0f1dfce20edfe637b1ed38091e7fd03d302a2  app/packages/app/src/components/ui/content-drag.browser.test.tsx
 df891820adf0386473c2393cb4bc25c43aa71e66f69a6f0f167060df07df2873  app/packages/app/src/components/ui/content-drag.tsx
 afcb2d0336ea3062f73e0a2e2bfd5b71d8c56bb77aca3bd4cb8a4b61353c89d7  app/packages/app/src/components/ui/context-menu.test.tsx
