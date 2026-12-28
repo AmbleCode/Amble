@@ -419,6 +419,7 @@ test("post-build verification admits exactly the reviewed native module output f
   assert.deepEqual(roots.sort(), [
     "amble-client-preview/build",
     "amble-wake/build",
+    "amble-watch-companion/build",
     "expo-two-way-audio/build",
     "paseo-compression/build",
     "paseo-diff-prototype/.cxx",
@@ -599,7 +600,12 @@ function signingFixture(t) {
   mkdirSync(input);
   const commit = "b".repeat(40);
   const version = "0.2.4";
-  const artifacts = ["app-release-unsigned.apk", "app-release.aab"].map(
+  const artifacts = [
+    "app-release-unsigned.apk",
+    "app-release.aab",
+    "wear-release-unsigned.apk",
+    "wear-release.aab",
+  ].map(
     (name) => {
       writeFileSync(join(input, name), name);
       return {
@@ -898,9 +904,19 @@ function rehearseSigning(t) {
     content,
     ".",
   ]);
+  for (const [from, to] of [
+    ["app-release-unsigned.apk", "wear-release-unsigned.apk"],
+    ["app-release.aab", "wear-release.aab"],
+  ])
+    writeFileSync(join(input, to), readFileSync(join(input, from)));
   const commit = "a".repeat(40);
   const version = "0.1.1";
-  const artifacts = ["app-release-unsigned.apk", "app-release.aab"].map(
+  const artifacts = [
+    "app-release-unsigned.apk",
+    "app-release.aab",
+    "wear-release-unsigned.apk",
+    "wear-release.aab",
+  ].map(
     (name) => {
       const data = readFileSync(join(input, name));
       return {
@@ -939,7 +955,12 @@ function rehearseSigning(t) {
   };
   const keyOnly = { temporary: join(root, "check-temp"), javaHome };
   checkAndroidKeystore(keyOnly, env);
-  assert.equal(signAndroid(options, env).length, 2);
+  assert.deepEqual(
+    signAndroid(options, env).map((file) => file.name),
+    ["android-arm64.apk", "android-arm64.aab", "wear-os.apk", "wear-os.aab"].map(
+      (suffix) => `Amble-Foundation-${version}-${suffix}`,
+    ),
+  );
   assert.equal(existsSync(options.temporary), false);
 
   const rejected = {

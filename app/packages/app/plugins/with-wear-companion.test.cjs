@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const wear = require("./with-wear-companion");
+const { wearVersionCode } = require("../amble-product.cjs");
 
 const root = path.join(__dirname, "..");
 
@@ -18,9 +19,9 @@ test("the watch module and Compose compiler are added once", () => {
 });
 
 test("the watch release never reuses a phone version code", () => {
-  assert.equal(wear.wearVersionCode(9041), 1_000_009_041);
+  assert.equal(wearVersionCode(9041), 1_000_009_041);
   for (const code of [undefined, 0, 2_026_122_801])
-    assert.throws(() => wear.wearVersionCode(code), /WEAR_CONFIGURATION/);
+    assert.throws(() => wearVersionCode(code), /WEAR_CONFIGURATION/);
 });
 
 test("the generated watch app takes the phone app's identity", (t) => {

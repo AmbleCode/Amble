@@ -33,8 +33,16 @@ import {
   verifyAndroidSource,
   configureEngineeringBundler,
 } from './lib/foundation-android-candidate.mjs';
-import { auditAndroidPayload, auditManifestXml } from './audit-foundation-android-payload.mjs';
+import {
+  auditAndroidPayload,
+  auditManifestXml,
+  auditWearManifestXml,
+  auditWearPayload,
+} from './audit-foundation-android-payload.mjs';
+import ambleProduct from '../app/packages/app/amble-product.cjs';
 import { verifyPreparedGrammars } from './lib/prepared-grammars.mjs';
+
+const { wearVersionCode } = ambleProduct;
 
 const repository = fileURLToPath(new URL('../', import.meta.url));
 const tooling = [
@@ -97,6 +105,10 @@ export function parseArguments(args) {
   );
   return { ...options, diagnosticProfile: options.diagnosticProfile === 'true' };
 }
+
+// The Wear OS link needs Google Play services, so only a Play build may carry it.
+export const wearEnabled = (options, ambient = process.env) =>
+  options.distribution === 'play' && ambient.LYRE_WEAR_COMPANION === '1';
 
 export function engineeringEnvironment(options, ambient = process.env) {
   assert.ok(
@@ -170,6 +182,7 @@ export function engineeringEnvironment(options, ambient = process.env) {
     ...(options.distribution === 'play' && ambient.LYRE_SHARE_IN === '1'
       ? { LYRE_SHARE_IN: '1' }
       : {}),
+    ...(wearEnabled(options, ambient) ? { LYRE_WEAR_COMPANION: '1' } : {}),
     PASEO_FDROID_BUILD: options.distribution === 'fdroid' ? '1' : '0',
     PASEO_PROFILE_BUILD: options.diagnosticProfile === true ? '1' : '0',
     // The hosted producer audits and ships an unsigned Gradle artifact; the separate
@@ -198,14 +211,26 @@ export function engineeringEnvironment(options, ambient = process.env) {
 export function commandPlan(
   options,
   platform = process.platform,
-  { downloadDependencies = false } = {},
+  { downloadDependencies = false, wear = false } = {},
 ) {
   assert.ok(['win32', 'linux', 'darwin'].includes(platform), 'Unsupported engineering build host.');
   const java = join(options.javaHome, 'bin', platform === 'win32' ? 'java.exe' : 'java');
   const android = join(options.stage, appPath, 'android');
   const apk = join(android, 'app/build/outputs/apk/release/app-release-unsigned.apk');
   const aab = join(android, 'app/build/outputs/bundle/release/app-release.aab');
+  const wearApk = join(android, 'wear/build/outputs/apk/release/wear-release-unsigned.apk');
+  const wearAab = join(android, 'wear/build/outputs/bundle/release/wear-release.aab');
   const bundletool = ['-Xmx512m', '-jar', options.bundletool];
+  const analyzerArguments = (file) => [
+    '-Xmx512m',
+    `-Dcom.android.sdklib.toolsdir=${join(options.sdk, 'cmdline-tools/21.0')}`,
+    '-classpath',
+    join(options.sdk, 'cmdline-tools/21.0/lib/apkanalyzer-classpath.jar'),
+    'com.android.tools.apk.analyzer.ApkAnalyzerCli',
+    'manifest',
+    'print',
+    file,
+  ];
   return {
     java,
     apk,
@@ -219,16 +244,16 @@ export function commandPlan(
     expo: join(options.stage, foundation, 'node_modules/expo/bin/cli'),
     template: join(options.stage, foundation, 'node_modules/expo/template.tgz'),
     analyzer: join(options.sdk, 'cmdline-tools/21.0/lib/apkanalyzer-classpath.jar'),
-    analyzerArguments: [
-      '-Xmx512m',
-      `-Dcom.android.sdklib.toolsdir=${join(options.sdk, 'cmdline-tools/21.0')}`,
-      '-classpath',
-      join(options.sdk, 'cmdline-tools/21.0/lib/apkanalyzer-classpath.jar'),
-      'com.android.tools.apk.analyzer.ApkAnalyzerCli',
-      'manifest',
-      'print',
-      apk,
-    ],
+    analyzerArguments: analyzerArguments(apk),
+    ...(wear
+      ? {
+          wearApk,
+          wearAab,
+          wearAnalyzerArguments: analyzerArguments(wearApk),
+          wearBundleValidate: [...bundletool, 'validate', `--bundle=${wearAab}`],
+          wearBundleManifest: [...bundletool, 'dump', 'manifest', `--bundle=${wearAab}`, '--module=base'],
+        }
+      : {}),
     zipalign: join(
       options.sdk,
       'build-tools/36.0.0',
@@ -253,6 +278,7 @@ export function commandPlan(
       `-PreactNativeArchitectures=${options.abi}`,
       ':app:assembleRelease',
       ':app:bundleRelease',
+      ...(wear ? [':wear:assembleRelease', ':wear:bundleRelease'] : []),
     ],
   };
 }
@@ -314,7 +340,8 @@ export function executeAndroidEngineering(
   const dependencies = verifyPreparedDependencies(options.stage);
   const config = preflight({ source: options.stage, distribution: options.distribution });
   const expected = expectedAndroid(config, options.abi);
-  const commands = commandPlan(options, process.platform, { downloadDependencies });
+  const wear = wearEnabled(options, ambient);
+  const commands = commandPlan(options, process.platform, { downloadDependencies, wear });
   onPhase('android-toolchain-prerequisites');
   for (const path of [
     commands.java,
@@ -492,6 +519,24 @@ export function executeAndroidEngineering(
         'PAGE_ALIGNMENT_16K',
         'Bundle does not request 16 KB alignment.',
       );
+    let wearArtifacts;
+    if (wear) {
+      onPhase('android-payload-audit');
+      const watch = {
+        applicationId: expected.applicationId,
+        versionName: expected.versionName,
+        versionCode: wearVersionCode(expected.versionCode),
+      };
+      const audit = (kind, file, label, args) => ({
+        ...auditWearPayload(file, kind),
+        manifest: auditWearManifestXml(execute(label, commands.java, args), watch),
+      });
+      execute('wear-aab-validate', commands.java, commands.wearBundleValidate);
+      wearArtifacts = [
+        audit('apk', commands.wearApk, 'wear-apk-manifest', commands.wearAnalyzerArguments),
+        audit('aab', commands.wearAab, 'wear-aab-manifest', commands.wearBundleManifest),
+      ];
+    }
     onPhase('android-postbuild-source');
     verifyAndroidSource(sourceOptions, derived, derivedSha256, { allowBuildOutputs: true });
     const report = {
@@ -513,6 +558,7 @@ export function executeAndroidEngineering(
         { ...apk, manifest: apkManifest },
         { ...aab, manifest: aabManifest },
       ],
+      ...(wearArtifacts ? { wear: wearArtifacts } : {}),
       finalV1Candidate: false,
       readyForDistribution: false,
       publication: 'never',
