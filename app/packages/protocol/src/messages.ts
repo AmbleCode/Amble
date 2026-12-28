@@ -125,7 +125,14 @@ import { AGENT_LIFECYCLE_STATUSES } from "./agent-lifecycle.js";
 import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "./agent-title-limits.js";
 import { AgentProviderSchema } from "./provider-manifest.js";
 import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
-import { ProviderPaseoToolsPolicySchema } from "./provider-config.js";
+import {
+  JsonWireValueSchema,
+  PROVIDER_ID_PATTERN,
+  ProviderInstanceSettingsSnapshotSchema,
+  ProviderOverrideSchema,
+  ProviderPaseoToolsPolicySchema,
+  ProviderProfileModelSchema,
+} from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
 import { HostLimitPolicySchema } from "./limit-policy.js";
 import { WORKSPACE_LABEL_COLORS } from "./workspace-labels.js";
@@ -1096,7 +1103,6 @@ import type {
   ToolCallDetail,
   ToolCallTimelineItem,
   AgentUsage,
-  JsonValue,
 } from "./agent-types.js";
 import {
   FileTransferCommitRequestSchema,
@@ -1753,10 +1759,6 @@ export type { ArchivedWorkspaceEntry } from "./archived-workspaces.js";
 import { ArtifactsRequestMessageSchema, ArtifactsResponseMessageSchema } from "./artifacts-rpc.js";
 export type { ArtifactsRequestMessage, ArtifactsResponseMessage } from "./artifacts-rpc.js";
 
-// WebSocket payloads have already crossed JSON serialization. Keeping this as
-// unknown avoids zod-aot's recursive z.json() object-codegen regression.
-const JsonWireValueSchema = z.unknown() as z.ZodType<JsonValue>;
-
 /** Plugin-owned data on an agent or workspace. Amble stores it and never reads a key. */
 const EntityMetadataSchema = z.record(z.string(), JsonWireValueSchema);
 
@@ -1909,6 +1911,7 @@ export const ProviderSnapshotEntrySchema = z.object({
   preferredDefault: z.boolean().optional(),
   launchWrap: z.boolean().optional(),
   shownModels: z.array(z.string()).optional(),
+  instanceSettings: ProviderInstanceSettingsSnapshotSchema.optional(),
 });
 
 export const CompactProviderSnapshotModelSchema = AgentModelDefinitionSchema.omit({
@@ -3800,6 +3803,15 @@ export const ProviderInstallationUpdateRequestMessageSchema = z.object({
 export const ProviderInstallationUpdateSubscribeRequestMessageSchema = z.object({
   type: z.literal("provider.installation.update.subscribe.request"),
   provider: AgentProviderSchema,
+  requestId: z.string(),
+});
+
+export const ProviderInstanceSecretsSetRequestMessageSchema = z.object({
+  type: z.literal("provider.instance.secrets.set.request"),
+  /** The provider instance ID. */
+  provider: AgentProviderSchema,
+  /** A string stores the secret for that field; null clears it. Keys left out are unchanged. */
+  secrets: z.record(z.string(), z.string().nullable()),
   requestId: z.string(),
 });
 
@@ -6213,6 +6225,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ProviderInstallationCheckUpdatesRequestMessageSchema,
   ProviderInstallationUpdateRequestMessageSchema,
   ProviderInstallationUpdateSubscribeRequestMessageSchema,
+  ProviderInstanceSecretsSetRequestMessageSchema,
   ProviderUsageListRequestMessageSchema,
   UsageListReportsRequestMessageSchema,
   ComputerStatsGetRequestMessageSchema,
@@ -11053,6 +11066,17 @@ export const ProviderInstallationUpdateSubscribeResponseMessageSchema = z.object
   }),
 });
 
+export const ProviderInstanceSecretsSetResponseMessageSchema = z.object({
+  type: z.literal("provider.instance.secrets.set.response"),
+  payload: z.object({
+    provider: AgentProviderSchema,
+    /** Whether each secret field has a stored value. Never a value. Null when `error` is set. */
+    secretStatus: z.record(z.string(), z.boolean()).nullable(),
+    error: z.string().nullable(),
+    requestId: z.string(),
+  }),
+});
+
 /**
  * Sent to `provider.installation.update.subscribe` owners when an update starts, reports output
  * or finishes. `output` holds only the entries new since the previous progress for `operation.id`.
@@ -13188,6 +13212,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ProviderInstallationCheckUpdatesResponseMessageSchema,
   ProviderInstallationUpdateResponseMessageSchema,
   ProviderInstallationUpdateSubscribeResponseMessageSchema,
+  ProviderInstanceSecretsSetResponseMessageSchema,
   ProviderInstallationUpdateProgressMessageSchema,
   ProviderInstallationUpdateClearedMessageSchema,
   ProviderUsageListResponseMessageSchema,
@@ -13587,6 +13612,12 @@ export type ProviderDiagnosticResponseMessage = z.infer<
   typeof ProviderDiagnosticResponseMessageSchema
 >;
 export type ProviderInstallation = z.infer<typeof ProviderInstallationSchema>;
+export type ProviderInstanceSecretsSetRequestMessage = z.infer<
+  typeof ProviderInstanceSecretsSetRequestMessageSchema
+>;
+export type ProviderInstanceSecretsSetResponseMessage = z.infer<
+  typeof ProviderInstanceSecretsSetResponseMessageSchema
+>;
 export type ProviderInstallationInspection = z.infer<typeof ProviderInstallationInspectionSchema>;
 export type ProviderInstallationInspectResponseMessage = z.infer<
   typeof ProviderInstallationInspectResponseMessageSchema

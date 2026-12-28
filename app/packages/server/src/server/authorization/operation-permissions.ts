@@ -245,6 +245,7 @@ const INBOUND_PERMISSION = {
   // Runs the provider's updater on the host.
   "provider.installation.update.request": "daemon.manage",
   "provider.installation.update.subscribe.request": "daemon.read",
+  "provider.instance.secrets.set.request": "daemon.manage",
   "provider.usage.list.request": "daemon.read",
   "usage.list_reports.request": "daemon.read",
   "daemon.get_computer_stats.request": "daemon.read",
@@ -937,6 +938,7 @@ const OUTBOUND_PERMISSION = {
   "provider.installation.check_updates.response": "daemon.read",
   "provider.installation.update.response": "daemon.manage",
   "provider.installation.update.subscribe.response": "daemon.read",
+  "provider.instance.secrets.set.response": "daemon.manage",
   "provider.installation.update.progress": "daemon.read",
   "provider.installation.update.cleared": "daemon.read",
   "provider.usage.list.response": "daemon.read",

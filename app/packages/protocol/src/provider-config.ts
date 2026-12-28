@@ -1,10 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { RemoteModelRefSchema } from "./remote-models.js";
 import { z } from "zod";
-import type { AgentProvider } from "./agent-types.js";
+import type { AgentProvider, JsonValue } from "./agent-types.js";
 import { AgentProviderSchema } from "./provider-manifest.js";
 import { OpenRouterRoutingConfigSchema } from "./openrouter-routing.js";
 export * from "./openrouter-routing.js";
+
+// WebSocket payloads and config files have already crossed JSON serialization. Keeping this as
+// unknown avoids zod-aot's recursive z.json() object-codegen regression.
+export const JsonWireValueSchema = z.unknown() as z.ZodType<JsonValue>;
 
 const ProviderCommandDefaultSchema = z.object({
   mode: z.literal("default"),
@@ -29,6 +33,8 @@ export const ProviderCommandSchema = z.discriminatedUnion("mode", [
 export const ProviderRuntimeSettingsSchema = z.object({
   command: ProviderCommandSchema.optional(),
   env: z.record(z.string(), z.string()).optional(),
+  /** Removed from the inherited environment before `env` applies, so `env` can set them again. */
+  unsetEnv: z.array(z.string()).optional(),
   disallowedTools: z.array(z.string()).optional(),
 });
 
@@ -50,6 +56,54 @@ export const ProviderProfileModelSchema = z.object({
   description: z.string().optional(),
   isDefault: z.boolean().optional(),
   thinkingOptions: z.array(ProviderProfileThinkingOptionSchema).optional(),
+});
+
+/** A field is shown only while the instance setting at `key` equals `equals` (any member of an array). */
+const ProviderConfigFieldVisibilitySchema = z.object({
+  key: z.string(),
+  equals: JsonWireValueSchema,
+});
+
+const ProviderConfigFieldBase = {
+  key: z.string().min(1),
+  label: z.string(),
+  description: z.string().optional(),
+  visibleWhen: ProviderConfigFieldVisibilitySchema.optional(),
+};
+
+/**
+ * One setting a provider instance exposes. Readers skip a `type` they do not know
+ * (`safeParseSkippingUnknownVariants`), so new field types are additive.
+ */
+export const ProviderConfigFieldSchema = z.discriminatedUnion("type", [
+  z.object({
+    ...ProviderConfigFieldBase,
+    type: z.enum(["text", "secret"]),
+    placeholder: z.string().optional(),
+    required: z.boolean().optional(),
+  }),
+  z.object({
+    ...ProviderConfigFieldBase,
+    type: z.literal("toggle"),
+    default: z.boolean().optional(),
+  }),
+  z.object({
+    ...ProviderConfigFieldBase,
+    type: z.literal("select"),
+    default: z.string().optional(),
+    options: z.array(
+      z.object({ value: z.string(), label: z.string(), description: z.string().optional() }),
+    ),
+  }),
+]);
+
+/** What a client needs to render an instance's settings form. Carries no secret value. */
+export const ProviderInstanceSettingsSnapshotSchema = z.object({
+  fields: z.array(ProviderConfigFieldSchema),
+  /** Current non-secret values, keyed by field. */
+  values: z.record(z.string(), JsonWireValueSchema),
+  /** Whether each `secret` field has a stored value. */
+  secretStatus: z.record(z.string(), z.boolean()),
 });
 
 export const ProviderOverrideSchema = z.object({
@@ -75,6 +129,10 @@ export const ProviderOverrideSchema = z.object({
   openRouterRouting: OpenRouterRoutingConfigSchema.optional(),
   enabled: z.boolean().optional(),
   order: z.number().optional(),
+  /** Give this instance its own directory under the daemon home. */
+  instanceDir: z.literal(true).optional(),
+  /** Non-secret values for the fields the base provider declares. Secrets never live here. */
+  instanceSettings: z.record(z.string(), JsonWireValueSchema).optional(),
 });
 
 const BUILTIN_PROVIDER_IDS = [
@@ -89,7 +147,7 @@ const BUILTIN_PROVIDER_IDS = [
   "amble-ai",
   "omniroute",
 ] as const;
-const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
+export const PROVIDER_ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 
 export const ProviderOverridesSchema = z
   .record(z.string(), ProviderOverrideSchema)
@@ -183,6 +241,10 @@ export type ProviderCommand = z.infer<typeof ProviderCommandSchema>;
 export type ProviderRuntimeSettings = z.infer<typeof ProviderRuntimeSettingsSchema>;
 export type ProviderPaseoToolsPolicy = z.infer<typeof ProviderPaseoToolsPolicySchema>;
 export type ProviderProfileModel = z.infer<typeof ProviderProfileModelSchema>;
+export type ProviderConfigField = z.infer<typeof ProviderConfigFieldSchema>;
+export type ProviderInstanceSettingsSnapshot = z.infer<
+  typeof ProviderInstanceSettingsSnapshotSchema
+>;
 export type ProviderOverride = z.infer<typeof ProviderOverrideSchema>;
 export type ProviderOverrides = z.infer<typeof ProviderOverridesSchema>;
 export type AgentProviderRuntimeSettingsMap = Partial<

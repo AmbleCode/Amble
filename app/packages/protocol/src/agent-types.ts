@@ -7,6 +7,7 @@ import type {
   AgentOptionToggleControlSchema,
   PromptTaskMode,
 } from "./messages.js";
+import type { ProviderInstanceSettingsSnapshot } from "./provider-config.js";
 import type { z } from "zod";
 import type { NativeAccountProvider } from "./native-cli-accounts.js";
 import type { AgentMessage } from "./agent-message.js";
@@ -219,6 +220,8 @@ export interface ProviderSnapshotEntry {
   launchWrap?: boolean;
   /** User-picked model IDs, in display order. Pickers show these first and fold the rest. */
   shownModels?: string[];
+  /** Absent when the provider declares no instance settings. */
+  instanceSettings?: ProviderInstanceSettingsSnapshot;
 }
 
 export interface AgentFeatureToggle {
