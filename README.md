@@ -39,8 +39,8 @@
 ## 🔀 Two ways to work
 
 **Workspace** is where you work. Claude Code, Codex and others run as their own tools, and you drive
-each task. Amble adds its own tools and a guide to using them, and keeps no memory unless you turn it
-on.
+each task. Amble adds its own tools and only a short note about them, and keeps no memory unless you
+turn it on.
 
 **Bots** are always-on specialists. Each has its own memory, can run on a schedule or a webhook while
 you are away, and you can message or call it. Your computer has to stay on.
