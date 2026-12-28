@@ -132,12 +132,13 @@ const openInNewWindowLeadingIcon = (
   <ThemedExternalLink size={14} uniProps={foregroundMutedColorMapping} />
 );
 
-export function DisplayMenuAction() {
+/** `inRow` drops the lone action's rail spacing, which would draw the next action over it. */
+export function DisplayMenuAction({ inRow = false }: { inRow?: boolean }) {
   const { t } = useTranslation();
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
-        <View style={styles.displayMenuRailSlot}>
+        <View style={inRow ? undefined : styles.displayMenuRailSlot}>
           <SidebarDisplayPreferencesMenu />
         </View>
       </TooltipTrigger>

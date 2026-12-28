@@ -290,6 +290,11 @@ export async function expectWorkspaceAbsentFromSidebar(
 // row. Every caller has to walk the same path, so it lives here: when the menu's shape moves
 // again, this is the only place that has to follow.
 export async function openSidebarDisplayPage(page: Page, branchTestID: string): Promise<void> {
+  // A menu opened over the loading placeholders is discarded when the list replaces them.
+  const listRows = '[data-testid^="sidebar-project-row-"], [data-testid^="sidebar-workspace-row-"]';
+  await expect(page.locator(listRows).first()).toBeVisible({
+    timeout: 30_000,
+  });
   await page.getByTestId("sidebar-display-preferences-menu").click();
   await page.getByTestId(branchTestID).click();
 }

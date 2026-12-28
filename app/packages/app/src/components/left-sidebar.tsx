@@ -746,7 +746,7 @@ function SectionHeaderActions({ onBeforeNavigate }: { onBeforeNavigate: () => vo
   // The Projects header replaces the list's Workspaces header, so it carries the Display menu.
   return (
     <View style={styles.workspacesSectionActions}>
-      <DisplayMenuAction />
+      <DisplayMenuAction inRow />
       <SidebarArchivedButton onBeforeNavigate={onBeforeNavigate} />
       <SidebarAddProjectButton />
     </View>
