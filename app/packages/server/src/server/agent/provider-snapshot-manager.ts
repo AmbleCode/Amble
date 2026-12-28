@@ -19,6 +19,7 @@ import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import type { Logger } from "pino";
+import type { ProviderInstanceHooks } from "@getpaseo/plugin/server/provider";
 import type { UsageScope } from "@getpaseo/plugin/server/usage";
 import pLimit, { type LimitFunction } from "p-limit";
 
@@ -81,6 +82,7 @@ import { piCliIdentity } from "./providers/pi/index.js";
 import { openCodeCliIdentity, resolveOpenCodeProfileIconSvg } from "./providers/opencode/index.js";
 import { ompCliIdentity } from "./providers/omp/index.js";
 import { codexCliIdentity } from "./providers/codex/index.js";
+import type { ProviderInstanceSettingsSnapshot } from "@getpaseo/protocol/provider-config";
 import { applyMutableProviderConfigToOverrides } from "../daemon-config-store.js";
 import {
   formatProviderDiagnostic,
@@ -104,7 +106,12 @@ import {
   type InstallationOutcome,
 } from "./provider-installation-check-cache.js";
 import { convertLegacyClaudeUltracode, resolveAdapter } from "./option-controls.js";
-import { removeSavedInstance, type ProviderInstanceStorage } from "./provider-instances/index.js";
+import {
+  removeSavedInstance,
+  type ProviderInstancePort,
+  type ProviderInstanceStorage,
+} from "./provider-instances/index.js";
+import { LatestReading } from "./latest-reading.js";
 import { ProviderInstallations } from "./provider-installation/provider-installations.js";
 import {
   ProviderRefreshSchedule,
@@ -233,6 +240,8 @@ export interface ProviderSnapshotManagerOptions {
   installationCache?: InstallationCheckCacheOptions;
   /** Where provider instances keep their directories and secrets; without it they cannot be configured. */
   instanceStorage?: ProviderInstanceStorage;
+  /** Instance hooks of built-in providers, by provider id. */
+  builtinInstanceHooks?: Record<string, ProviderInstanceHooks>;
   /** Optional path to persist non-background provider catalogs across daemon restarts. */
   catalogCachePath?: string;
   /** Refreshes enabled providers in the background; omitted, catalogues refresh only on request. */
@@ -424,6 +433,13 @@ export class ProviderSnapshotManager {
   private readonly storeInProcessRuntime?: StoreInProcessRuntime;
   private readonly migratedFeatures: readonly MigratedFeature[];
   private readonly instanceStorage?: ProviderInstanceStorage;
+  private readonly builtinInstanceHooks?: Record<string, ProviderInstanceHooks>;
+  // Keyed by port, so a reconfigured instance never shows what was read from its predecessor.
+  private readonly instanceSettings = new LatestReading<
+    ProviderInstancePort,
+    ProviderInstanceSettingsSnapshot
+  >();
+  private readonly signInCommands = new LatestReading<ProviderInstancePort, string>();
   private readonly isDev: boolean;
   private readonly extraClients: Partial<Record<AgentProvider, AgentClient>>;
   private runtimeSettings: AgentProviderRuntimeSettingsMap | undefined;
@@ -475,6 +491,7 @@ export class ProviderSnapshotManager {
     this.migratedFeatures = options.migratedFeatures ?? [];
     this.installationChecks = new InstallationCheckCache(options.installationCache);
     this.instanceStorage = options.instanceStorage;
+    this.builtinInstanceHooks = options.builtinInstanceHooks;
     this.isDev = options.isDev === true;
     this.remoteTerminalHost = options.remoteTerminalHost;
     this.remoteContextStore = options.remoteContextStore;
@@ -528,6 +545,40 @@ export class ProviderSnapshotManager {
     const providers = this.resolveRefreshProviders(options.providers);
     const providersToRefresh = providers ?? this.getProviderIds();
     await this.refreshProviders(target, providersToRefresh, "manual");
+  }
+
+  /** Invalidate credential-dependent discovery without renewing idle logins or replacing sessions. */
+  invalidateProviders(providers: readonly AgentProvider[]): void {
+    for (const provider of providers) {
+      this.catalogCache?.deleteProvider(provider);
+      // A cached usage scope holds the environment the old credentials produced.
+      this.targetUsageScopes.delete(provider);
+      this.usageActivityCache.delete(provider);
+    }
+    this.clearProviderSnapshots(providers);
+  }
+
+  /**
+   * Invalidate providers whose credentials changed. Returns them plus the base providers derived
+   * ones run on, which is what usage sources are keyed by.
+   */
+  private invalidateCredentials(providers: readonly AgentProvider[]): AgentProvider[] {
+    this.invalidateProviders(providers);
+    const bases = providers.flatMap(
+      (provider) => this.generation.definitions[provider]?.derivedFromProviderId ?? [],
+    );
+    return [...new Set([...providers, ...bases])];
+  }
+
+  private clearProviderSnapshots(providers: readonly AgentProvider[]): void {
+    for (const [key, catalogs] of this.catalogs) {
+      for (const provider of providers) catalogs.delete(provider);
+      if (catalogs.size === 0) this.catalogs.delete(key);
+    }
+    for (const target of this.targets.values()) {
+      for (const provider of providers) target.bindings.delete(provider);
+    }
+    this.publishTargets(this.targets.keys());
   }
 
   async refreshSettingsSnapshot(
@@ -1447,7 +1498,7 @@ export class ProviderSnapshotManager {
 
   /**
    * Store or clear secrets of a provider instance, then re-check the provider with them. Returns
-   * which secret fields now have a value, never the values.
+   * which secret fields now have a value, never the values. The snapshot shows the change by then.
    */
   async setInstanceSecrets(
     provider: AgentProvider,
@@ -1458,12 +1509,29 @@ export class ProviderSnapshotManager {
       throw new Error(`Provider "${provider}" has no configurable instance settings`);
     }
     const secretStatus = await port.setSecrets(updates);
-    // A cached usage scope holds the environment the old keys produced.
-    this.targetUsageScopes.delete(provider);
+    this.instanceSettings.expire(port);
+    this.signInCommands.expire(port);
+    const definition = this.generation.definitions[provider];
+    let described: Promise<unknown> | undefined;
+    if (definition) {
+      this.events.emit("instance-secrets-changed", this.invalidateCredentials([provider]));
+      described = Promise.all([
+        this.readInstanceSettings(provider, definition),
+        this.readSignInCommand(provider, definition),
+      ]);
+    }
+    // The refresh shares the reads under way rather than asking the provider again.
     this.refreshSettingsSnapshot({ providers: [provider] }).catch((error: unknown) => {
       this.logger.warn({ err: error, provider }, "Failed to refresh provider after secret change");
     });
+    await described;
     return secretStatus;
+  }
+
+  /** Hear which providers a secret change made stale. Returns the unsubscribe. */
+  onInstanceSecretsChanged(listener: (providers: readonly AgentProvider[]) => void): () => void {
+    this.events.on("instance-secrets-changed", listener);
+    return () => this.events.off("instance-secrets-changed", listener);
   }
 
   private installGeneration(
@@ -1472,6 +1540,10 @@ export class ProviderSnapshotManager {
     changed: ReadonlySet<AgentProvider>,
   ): void {
     this.targetUsageScopes.clear();
+    // A replaced client releases what it holds once no session runs on it.
+    for (const [provider, client] of Object.entries(this.providerClients)) {
+      if (clients[provider] !== client) client.retire?.();
+    }
     for (const provider of changed) {
       this.generation.providerStates.get(provider)?.discoveryLimit.clearQueue();
       this.usageActivityCache.delete(provider);
@@ -1598,6 +1670,7 @@ export class ProviderSnapshotManager {
       remoteContextStore: this.remoteContextStore,
       remoteContextAuthority: this.remoteContextAuthority,
       instanceStorage: this.instanceStorage,
+      builtinInstanceHooks: this.builtinInstanceHooks,
       isDev: this.isDev,
     });
 
@@ -1853,13 +1926,36 @@ export class ProviderSnapshotManager {
   /** The record a snapshot publishes: the provider's result with the current shown models. */
   private publishedRecord(record: ProviderSnapshotRecord): ProviderSnapshotRecord {
     const shownModels = this.generation.shownModels.get(record.entry.provider);
-    if (isDeepStrictEqual(record.entry.shownModels, shownModels)) return record;
+    const definition = this.generation.definitions[record.entry.provider];
+    const label = definition?.label ?? record.entry.label;
+    const description = definition?.description ?? record.entry.description;
+    const port = definition?.instancePort;
+    const instanceSettings = port ? this.instanceSettings.get(port) : undefined;
+    // A disabled provider offers nothing to run.
+    const signInCommand = port && definition?.enabled ? this.signInCommands.get(port) : undefined;
+    const matchesPublished = (entry: ProviderSnapshotEntry) =>
+      isDeepStrictEqual(entry.instanceSettings, instanceSettings) &&
+      entry.signInCommand === signInCommand &&
+      isDeepStrictEqual(entry.shownModels, shownModels) &&
+      entry.label === label &&
+      entry.description === description;
+    if (matchesPublished(record.entry)) return record;
     const cached = this.shownModelRecords.get(record);
-    if (cached && isDeepStrictEqual(cached.entry.shownModels, shownModels)) return cached;
-    const { shownModels: _previous, ...entry } = record.entry;
-    const published = identifyEntry(
-      shownModels ? { ...entry, shownModels: [...shownModels] } : entry,
-    );
+    if (cached && matchesPublished(cached.entry)) return cached;
+    const {
+      shownModels: _shownModels,
+      instanceSettings: _instanceSettings,
+      signInCommand: _signInCommand,
+      ...entry
+    } = record.entry;
+    const published = identifyEntry({
+      ...entry,
+      ...(label !== undefined ? { label } : {}),
+      ...(description !== undefined ? { description } : {}),
+      ...(shownModels ? { shownModels: [...shownModels] } : {}),
+      ...(instanceSettings ? { instanceSettings } : {}),
+      ...(signInCommand ? { signInCommand } : {}),
+    });
     this.shownModelRecords.set(record, published);
     return published;
   }
@@ -1917,10 +2013,16 @@ export class ProviderSnapshotManager {
       promise: Promise.resolve(),
     };
     bindings.set(options.provider, binding);
-    binding.promise = this.resolveCatalog(
+    // Beside the catalogue, not ahead of it: a slow hook never holds up discovery.
+    const signIn = this.readSignInCommand(
+      options.provider,
+      this.generation.definitions[options.provider]!,
+    );
+    const resolved = this.resolveCatalog(
       { ...options, refresh: binding.refresh, retryError: binding.retryError },
       binding,
     );
+    binding.promise = Promise.all([signIn, resolved]).then(() => undefined);
     return binding.promise;
   }
 
@@ -2158,15 +2260,17 @@ export class ProviderSnapshotManager {
     const { provider, snapshotCwd, refresh } = options;
     const definition = this.generation.definitions[provider]!;
     this.getOrCreateTarget(snapshotCwd);
-    // Every outcome carries the settings, so a client can ask for a missing secret. Only an instance
-    // waits for them: other providers must not yield before their binding is claimed.
-    const initial = definition.instancePort
-      ? await this.describedInitialEntry(provider, definition)
-      : this.generation.providerStates.get(provider)!.initial.entry;
+    // Ahead of the catalogue, and for disabled providers too, so every outcome carries the settings
+    // and a client can ask for what is missing. Only an instance waits: other providers must not
+    // yield before their binding is claimed.
+    if (definition.instancePort) await this.readInstanceSettings(provider, definition);
+    const initial = this.generation.providerStates.get(provider)!.initial.entry;
     const currentBinding = () => this.targets.get(snapshotCwd)?.bindings.get(provider);
     const catalogOptions = createFetchCatalogOptions(options.catalogScope, refresh === "manual");
     // Only the Settings catalog needs installation state for disabled software.
-    if (!definition.enabled && catalogOptions.scope !== "global") return;
+    // A disabled instance is never resolved: it may be missing the secret a launch needs.
+    if (!definition.enabled && (definition.instancePort || catalogOptions.scope !== "global"))
+      return;
     const client = this.ensureClient(provider, definition);
     let key: string;
     try {
@@ -2434,19 +2538,46 @@ export class ProviderSnapshotManager {
     return probe;
   }
 
-  /** The provider's initial entry, with the instance's settings when it has any. */
-  private async describedInitialEntry(
+  private readInstanceSettings(
     provider: AgentProvider,
     definition: ProviderDefinition,
-  ): Promise<ProviderSnapshotEntry> {
-    const initial = this.generation.providerStates.get(provider)!.initial.entry;
-    try {
-      const instanceSettings = await definition.instancePort?.describeSettings();
-      return instanceSettings ? { ...initial, instanceSettings } : initial;
-    } catch (error) {
-      this.logger.warn({ err: error, provider }, "Failed to describe provider instance settings");
-      return initial;
-    }
+  ): Promise<void> {
+    const port = definition.instancePort;
+    if (!port) return Promise.resolve();
+    const load = async () => {
+      try {
+        return await port.describeSettings();
+      } catch (error) {
+        this.logger.warn({ err: error, provider }, "Failed to describe provider instance settings");
+        return undefined;
+      }
+    };
+    return this.instanceSettings.read(port, load, () => this.publishTargets(this.targets.keys()));
+  }
+
+  /** Omitted when the instance cannot resolve, such as while a required secret is missing. */
+  private readSignInCommand(
+    provider: AgentProvider,
+    definition: ProviderDefinition,
+  ): Promise<void> {
+    const port = definition.instancePort;
+    if (!port || !definition.enabled) return Promise.resolve();
+    const load = async () => {
+      try {
+        return await withTimeout(
+          port.signInCommand(),
+          this.refreshTimeoutMs,
+          `Timed out resolving the ${provider} sign-in command`,
+        );
+      } catch (error) {
+        this.logger.warn({ err: error, provider }, "Failed to resolve provider sign-in command");
+        return undefined;
+      }
+    };
+    // Resolving for the command runs provider hooks, which shutdown waits for like a probe.
+    return this.trackProbe(
+      this.signInCommands.read(port, load, () => this.publishTargets(this.targets.keys())),
+    );
   }
 
   private async refreshProvider(options: {

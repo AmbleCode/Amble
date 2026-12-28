@@ -123,10 +123,7 @@ export interface ProviderDefinition extends AgentProviderDefinition {
   /** Allows ownership checks even when the profile has no active client. */
   nativeSessionStoreKey?: AgentClient["nativeSessionStoreKey"];
   /** Effective inputs after overrides and inheritance; plugin registrations are owned separately. */
-  configuration: Omit<
-    ResolvedProvider,
-    "createBaseClient" | "contract" | "instancePort" | "retireBaseClient"
-  > | null;
+  configuration: Omit<ResolvedProvider, "createBaseClient" | "contract" | "instancePort"> | null;
   iconSvg?: string;
   enabled: boolean;
   /**
@@ -183,11 +180,6 @@ export interface RegisteredProviderDefinition extends AgentProviderDefinition {
   /** Present when instances of this provider are configurable (it declares instance hooks). */
   createInstancePort?: (input: CreateProviderInstancePortInput) => ProviderInstancePort;
   createClient: (logger: Logger, runtimeSettings?: ProviderRuntimeSettings) => AgentClient;
-  /**
-   * Release a client that an instance's new runtime replaced, once nothing runs on it. Absent for
-   * providers whose clients hold nothing to release.
-   */
-  retireClient?: (client: AgentClient) => void;
   /** Build on a built-in adapter; the plugin supplies its environment and catalogue. */
   derive?: HostProviderDerivation;
 }
@@ -287,7 +279,6 @@ interface ResolvedProvider {
   instancePort?: ProviderInstancePort;
   /** `settings` are the effective launch settings: configured ones plus what the instance added. */
   createBaseClient: (logger: Logger, settings?: ProviderRuntimeSettings) => AgentClient;
-  retireBaseClient?: (client: AgentClient) => void;
   contract: ProviderContract;
 }
 
@@ -632,6 +623,7 @@ function mergeModelAdditions(
 function bindClientDirectMethods(inner: AgentClient) {
   return {
     shutdown: inner.shutdown?.bind(inner),
+    retire: inner.retire?.bind(inner),
     resolveCreateConfig: inner.resolveCreateConfig?.bind(inner),
     resolveConfiguredModel: inner.resolveConfiguredModel?.bind(inner),
     isCreateConfigUnattended: inner.isCreateConfigUnattended?.bind(inner),
@@ -971,7 +963,6 @@ function createRegistryEntry(
     createBaseClient: _createBaseClient,
     contract: _contract,
     instancePort,
-    retireBaseClient: _retireBaseClient,
     ...configuration
   } = resolved;
   return {
@@ -979,7 +970,7 @@ function createRegistryEntry(
     ...(instancePort ? { instancePort } : {}),
     launchRuntimeSettings: async () =>
       launchSettings(resolved, await instancePort?.resolveRuntime()),
-    nativeSessionStoreKey: modelClient.nativeSessionStoreKey?.bind(modelClient),
+    nativeSessionStoreKey: sessionStoreKey(modelClient, instancePort),
     catalogRefresh:
       resolved.definition.catalogRefresh ?? modelClient.catalogRefresh ?? "background",
     configuration,
@@ -1068,7 +1059,6 @@ function createResolvedProviderClient(
         port: resolved.instancePort,
         createClient: (runtime) =>
           resolved.createBaseClient(logger, launchSettings(resolved, runtime)),
-        retire: resolved.retireBaseClient,
       })
     : resolved.createBaseClient(logger, resolved.runtimeSettings);
   // Account setup launches with the settings at hand, without the instance's own directory or
@@ -1122,6 +1112,17 @@ function adapterProviderParams(params: unknown): unknown {
     ...adapterParams
   } = values;
   return adapterParams;
+}
+
+/** An instance with its own directory names its store from that directory, not the default one. */
+function sessionStoreKey(
+  client: AgentClient,
+  port: ProviderInstancePort | undefined,
+): AgentClient["nativeSessionStoreKey"] {
+  const providerKey = client.nativeSessionStoreKey?.bind(client);
+  if (!providerKey || !port?.directory) return providerKey;
+  const { directory, env } = port;
+  return () => providerKey({ directory, env });
 }
 
 /** What a launch uses: the configured settings, plus the instance's contribution once resolved. */
@@ -1448,7 +1449,6 @@ function addDerivedProviders(
         override,
         storage: options.instanceStorage,
       }),
-      retireBaseClient: pluginBase?.retireClient,
       createBaseClient: (logger, settings) => {
         if (!baseFactory) return pluginBase!.createClient(logger, settings);
         return baseFactory(logger, settings, {
@@ -1577,7 +1577,6 @@ export function buildProviderRegistry(
         storage: options.instanceStorage,
       }),
       createBaseClient: (clientLogger, settings) => definition.createClient(clientLogger, settings),
-      retireBaseClient: definition.retireClient,
       contract: {
         optionsSchema: z.record(z.string(), z.json()),
         supportsLaunchWrap: definition.supportsLaunchWrap,

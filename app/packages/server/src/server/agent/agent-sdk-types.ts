@@ -209,6 +209,8 @@ export interface ProviderSnapshotEntry {
   shownModels?: string[];
   /** Settings schema, non-secret values and secret presence for provider instances. */
   instanceSettings?: ProviderInstanceSettingsSnapshot;
+  /** A line to paste into a terminal on the host to sign this instance in. Holds no secret. */
+  signInCommand?: string;
 }
 
 export interface AgentCreateConfigParent {
@@ -1320,6 +1322,13 @@ export async function checkClientAvailability(
   return { status: (await client.isAvailable(signal, options)) ? "available" : "unavailable" };
 }
 
+/** A provider instance that has a directory of its own. */
+export interface NativeSessionStoreInstance {
+  directory: string;
+  /** What the user set in the instance's own `env`. */
+  env: Readonly<Record<string, string>>;
+}
+
 export interface AgentClient {
   /** Explicit provider opt-in; setup process lifetime belongs to the requesting session. */
   createNativeAccountSetup?: (
@@ -1327,8 +1336,11 @@ export interface AgentClient {
   ) => import("../../features/providers/provider-setup/index.js").NativeAccountSetup | undefined;
   /** Trusted adapter admission before any managed native initialization; final session proof is still required. */
   assertNativeMcpIsolation?(isolation: NonNullable<AgentLaunchContext["mcpIsolation"]>): void;
-  /** Internal identity of a native session store shared across provider profiles. */
-  nativeSessionStoreKey?(): string;
+  /**
+   * Internal identity of a native session store shared across provider profiles. Pass `instance`
+   * for one with its own directory: its launch is not resolved yet, so the settings do not show it.
+   */
+  nativeSessionStoreKey?(instance?: NativeSessionStoreInstance): string;
 
   resolveUsageLaunch?(): Promise<
     import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined
@@ -1463,4 +1475,9 @@ export interface AgentClient {
    * shuts down. Must be idempotent.
    */
   shutdown?(): Promise<void>;
+  /**
+   * This client was replaced by one built from newer configuration. Release what it holds once no
+   * session runs on it. Unlike `shutdown`, it never ends a session or anything other clients share.
+   */
+  retire?(): void;
 }
