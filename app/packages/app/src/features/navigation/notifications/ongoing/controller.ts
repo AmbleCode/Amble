@@ -19,7 +19,8 @@ export interface OngoingChatsControllerDeps {
 export function createOngoingChatsController(deps: OngoingChatsControllerDeps) {
   let disposed = false;
   let channelReady = false;
-  let shownSignature: string | null = null;
+  // Unknown until the first update: an earlier run of the app may have left a notification up.
+  let shownSignature: string | null | undefined;
   let queue: Promise<void> = Promise.resolve();
 
   const enqueue = (work: () => Promise<void>) => {
@@ -58,7 +59,7 @@ export function createOngoingChatsController(deps: OngoingChatsControllerDeps) {
     },
     dispose() {
       disposed = true;
-      if (shownSignature !== null) {
+      if (typeof shownSignature === "string") {
         shownSignature = null;
         void deps.dismiss().catch(() => {});
       }

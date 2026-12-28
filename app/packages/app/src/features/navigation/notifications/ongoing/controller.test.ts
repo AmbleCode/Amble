@@ -25,7 +25,9 @@ describe("createOngoingChatsController", () => {
     await controller.flush();
     expect(ensureChannel).not.toHaveBeenCalled();
     expect(show).not.toHaveBeenCalled();
-    expect(dismiss).not.toHaveBeenCalled();
+    // Clears anything an earlier run of the app left behind.
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    dismiss.mockClear();
 
     chats = [chat("a-1", "Build app")];
     await controller.flush();
