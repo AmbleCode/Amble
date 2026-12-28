@@ -483,7 +483,7 @@ export const BotComputerEraseRequestSchema = z.strictObject({
   dotId: Id,
 });
 export type BotComputerEraseRequest = z.infer<typeof BotComputerEraseRequestSchema>;
-export const BotComputerEraseResultSchema = z.strictObject({
+export const BotComputerEraseResultSchema = z.object({
   type: z.literal("bot_computer_erased"),
   serverId: Id,
   dotId: Id,

@@ -119,6 +119,9 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
+    "bot.computer.request":
+      "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",
     // COMPAT(permissionsManage): the client leaves `permissions.manage` out of requests to a host
     // that does not advertise features.permissionsManage.
     "daemon.get_pairing_offer.request":
@@ -224,6 +227,9 @@ describe("current -> previous release", () => {
       "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botComputerErase): the erase result answers only the erase action.
+    "bot.computer.response":
+      "COMPAT(botComputerErase): the bot_computer_erased result answers only the erase action, which 0.2.8 clients never send",
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
     "paired.devices.response":
       "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
