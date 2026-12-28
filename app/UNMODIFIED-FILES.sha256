@@ -1940,7 +1940,7 @@ f6b0ccf082261eb8f57c19b09f8833d51300db10762e8eea654db0c33f56d1f6  app/packages/c
 1b5d72f5ce8742c8b410b90727f7f413184a9b435e09eb2cdac9d9f59ed4c52f  app/packages/cli/src/commands/schedule/run-once.ts
 f2df37a248a3ca05db24fde595ff64384ab1744b5dc37940cec9da7abae1b76b  app/packages/cli/src/commands/schedule/schema.test.ts
 55c97d9e09a130edd1b97f39cf399b36e5f3bca81ba16e2dd5b5c544db5d97c2  app/packages/cli/src/commands/schedule/schema.ts
-21429330f35b2def64e94ef6d378a4e778f3460b2dcd974b969ffe5feef19dfd  app/packages/cli/src/commands/schedule/update.ts
+980587cb3987e7e433defd44a0c2bde1285b156ad8cf397345fccdf3680b509e  app/packages/cli/src/commands/schedule/update.ts
 680e2ef393d6574d101056f56fcdf3a92fbad1c8f17e6422e93c0bb958e514c1  app/packages/cli/src/commands/script/index.ts
 37c73942457dbee664a11d26c3a486427d634e2b7c110d9a06be959bbb41760c  app/packages/cli/src/commands/script/ls.ts
 90dab0863ac2fea4d6eb2d20ad277999b0c04fb2c60500ca21136626e87adb5e  app/packages/cli/src/commands/script/schema.test.ts
