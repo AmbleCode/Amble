@@ -2,7 +2,7 @@ import { createECDH } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runInNewContext } from "node:vm";
+import { Script, runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkAddress, publicAppAddress } from "./address.js";
 import { CODE_PREFIX, PUSH_WORKER, phoneClientScript, staticWorker } from "./assets.js";
@@ -83,9 +83,10 @@ describe("planning and applying", () => {
   });
 
   it("generates scripts that parse and a real PNG icon", async () => {
+    // Parse syntax only with vm.Script (never executed).
     for (const source of [phoneClientScript(PUBLIC_KEY, "sw.js"), staticWorker(["a.js"])])
-      expect(() => new Function(source)).not.toThrow();
-    expect(() => new Function(PUSH_WORKER)).not.toThrow();
+      expect(() => new Script(source)).not.toThrow();
+    expect(() => new Script(PUSH_WORKER)).not.toThrow();
     const icon = await renderIcon("Plant Diary", 180);
     expect(icon.subarray(1, 4).toString()).toBe("PNG");
   });
