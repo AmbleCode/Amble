@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComponentType } from "react";
+import { Platform } from "react-native";
 import Settings from "lucide-react-native/icons/settings";
 import Palette from "lucide-react-native/icons/palette";
 import Server from "lucide-react-native/icons/server";
@@ -67,7 +68,7 @@ export const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
   { id: "general", labelKey: "settings.sections.general", icon: Settings },
   {
     id: "watch",
-    labelKey: "settings.sections.watch",
+    labelKey: Platform.OS === "android" ? "watchCompanion.wearTitle" : "settings.sections.watch",
     icon: Watch,
     requiresWatchCompanion: true,
   },
