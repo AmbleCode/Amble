@@ -1696,10 +1696,12 @@ e4ea5430c1fc68be8dd53c445612f1747e7450462605886b7ca88afc5cd8522e  app/packages/a
 c8c59beb3338df848d75afcbeb622879714bc6ce55af1edd40c22606cf867a98  app/packages/app/src/tool-calls/presentation.test.ts
 94b98328745de0cc3aa93602d33b245a2570cf52fa638e641edf76ae51a1c81c  app/packages/app/src/types/agent-activity.test.ts
 bdc0b3caefa679fa98f78e506112ca8d55218adabab1e273c1e04f6869712375  app/packages/app/src/types/agent-activity.ts
+601fc0d8854b6044a88d399fac6ff87366abfef62c4e2c6adfe676a4f202e92c  app/packages/app/src/types/hydration.bench.ts
 4ad2aa1f8290798e0b97afe93e2833e459d1e89d71f89ba2ea1ba6a4010f9113  app/packages/app/src/types/react-native-dataset.d.ts
 1d8dfc6b57dd4b81edd1445eca49ceedb6e826fc6c2a6f4014938859216358a2  app/packages/app/src/types/react-native-flat-list.d.ts
 7fbd7223002a58b66548615fd598ee33618469bc990a061a6228f83e5baeb50c  app/packages/app/src/types/shared.ts
 88a2245ca267833808cd5d57e6570ac4ba6e9c08790636621ac9025f9c0f6515  app/packages/app/src/types/stream-event.test.ts
+82f383924d7496e6614072b29077ef2e2baf95a39f4745080cdf4e1f068e957f  app/packages/app/src/types/stream.fixtures.ts
 a1b0728c29d6f5b6c35cc156f06dc20973a4144581614b3ef15231dadf23aa77  app/packages/app/src/types/stream.harness.test.ts
 f8e9bb352c010b7ad0f88482709253f6b1b4aad69ec613119244fc5174da3bf2  app/packages/app/src/types/turndown-plugin-gfm.d.ts
 4ab157998a37b69310355225eb2e3201d8fe4bcba6e826d15dbacca7a287170e  app/packages/app/src/types/use-sync-external-store-with-selector.d.ts
