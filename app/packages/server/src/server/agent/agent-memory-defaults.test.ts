@@ -4,15 +4,12 @@ import { join, resolve as resolvePath } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
-import {
-  HostMemory,
-  hideDisabledMemoryTools,
-} from "../../features/agent-tools/host-memory/index.js";
+import { HostMemory } from "../../features/agent-tools/host-memory/index.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
-import { createAgentMcpServer } from "./mcp-server.js";
-import { createAmbleToolCatalog, type AmbleToolHostDependencies } from "./tools/paseo-tools.js";
+import { createAgentMcpServer, createAgentToolCatalog } from "./mcp-server.js";
+import type { AmbleToolHostDependencies } from "./tools/paseo-tools.js";
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import type {
   AgentClient,
@@ -104,7 +101,7 @@ class RecordingClient implements AgentClient {
   }
 }
 
-function setup() {
+function setup(specialist = false) {
   const workdir = createTempDirSync("amble-memory-defaults-", { cleanup: "manual" });
   const memoryDir = join(workdir, "memory");
   const storage = new AgentStorage(join(workdir, "agents"), logger);
@@ -127,14 +124,15 @@ function setup() {
     providerSnapshotManager,
     hostMemory,
     callerAgentId,
+    botComputer: {
+      isSpecialist: async () => specialist,
+      resolve: async () => null,
+      service: {} as never,
+    },
     logger,
   });
   manager.setPaseoToolCatalogFactory((runtime) =>
-    hideDisabledMemoryTools(
-      createAmbleToolCatalog(toolDeps(runtime.callerAgentId)),
-      (id) => manager.memoryForAgent(id),
-      runtime.callerAgentId,
-    ),
+    createAgentToolCatalog(toolDeps(runtime.callerAgentId)),
   );
   onTestFinished(async () => {
     manager.prepareForShutdown();
@@ -286,3 +284,22 @@ test("every Bot chat of the owner gets the shared facts, however it was started"
   await create(undefined, agentId);
   expect(prompt()).toContain("Shared: likes metric.");
 });
+
+for (const specialist of [false, true]) {
+  test(`native and MCP catalogs agree on Bot browser visibility (specialist=${specialist})`, async () => {
+    const f = setup(specialist);
+    const agent = await f.manager.createAgent({ provider: "codex", cwd: f.workdir }, undefined, {});
+    const native = f.client.launches.at(-1)!.context!.paseoTools!;
+    const mcp = await createAgentMcpServer(f.toolDeps(agent.id));
+    const nativeNames = [...native.tools.keys()].filter((name) => name.startsWith("bot_browser_"));
+    const mcpNames = mcpToolNames(mcp).filter((name) => name.startsWith("bot_browser_"));
+    expect(nativeNames).toEqual(mcpNames);
+    expect(nativeNames.length > 0).toBe(specialist);
+    expect(native.getTool("memory")).toBeUndefined();
+    if (!specialist) {
+      await expect(native.executeTool("bot_browser_snapshot", {})).rejects.toMatchObject({
+        code: "BOT_COMPUTER_DENIED",
+      });
+    }
+  });
+}

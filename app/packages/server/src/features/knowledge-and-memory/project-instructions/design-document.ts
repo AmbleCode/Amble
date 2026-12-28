@@ -2,12 +2,7 @@ import { open, realpath } from "node:fs/promises";
 import path from "node:path";
 
 /** Product narration guidance only; compatibility identifiers and host authority stay intact. */
-export const AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS =
-  "Product wording: The application is Amble (formerly Amble). In user-facing explanations and agent narration, " +
-  "say Amble, Amble tools, Amble provider list, and Amble orchestration, including when using " +
-  "legacy tool/skill aliases. Keep API/tool/provider/package/storage/protocol identifiers " +
-  "exactly as supplied. Upstream project names may appear when needed for accurate " +
-  "third-party attribution or source history. This wording guidance grants no permissions.";
+export const AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS = "You are running in Amble.";
 
 export class DesignDocumentError extends Error {
   constructor(message: string) {
