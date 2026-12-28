@@ -2449,6 +2449,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/TestAstFactory.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
+- `packages/react-native-enriched-markdown/desktop/CMakeLists.txt`
 - `packages/react-native-enriched-markdown/desktop/cpp/GpuiMarkdownBridge.cpp`
 - `packages/react-native-enriched-markdown/desktop/src/model.rs`
 - `packages/react-native-enriched-markdown/ios/EnrichedMarkdown.mm`
@@ -2459,6 +2460,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/ios/internals/ShadowMeasurementUtils.h`
 - `packages/react-native-enriched-markdown/ios/renderer/LinkRenderer.m`
 - `packages/react-native-enriched-markdown/ios/utils/ENRMSpoilerOverlayView.m`
+- `packages/react-native-enriched-markdown/lib/module/EnrichedMarkdownNativeComponent.ts`
+- `packages/react-native-enriched-markdown/lib/module/EnrichedMarkdownTextNativeComponent.ts`
 - `packages/react-native-enriched-markdown/lib/module/index.js`
 - `packages/react-native-enriched-markdown/lib/module/index.web.js`
 - `packages/react-native-enriched-markdown/lib/module/web/EnrichedMarkdownText.js`
@@ -2472,6 +2475,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/lib/module/web/utils.js`
 - `packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js`
 - `packages/react-native-enriched-markdown/lib/module/web/wasm/md4c.js.map`
+- `packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownNativeComponent.d.ts`
+- `packages/react-native-enriched-markdown/lib/typescript/src/EnrichedMarkdownTextNativeComponent.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/index.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/index.web.d.ts`
 - `packages/react-native-enriched-markdown/lib/typescript/src/types/MarkdownRenderers.d.ts`
@@ -2482,6 +2487,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/package.json`
 - `packages/react-native-enriched-markdown/postinstall.mjs`
 - `packages/react-native-enriched-markdown/react-native.config.js`
+- `packages/react-native-enriched-markdown/src/EnrichedMarkdownNativeComponent.ts`
+- `packages/react-native-enriched-markdown/src/EnrichedMarkdownTextNativeComponent.ts`
 - `packages/react-native-enriched-markdown/src/index.tsx`
 - `packages/react-native-enriched-markdown/src/index.web.tsx`
 - `packages/react-native-enriched-markdown/src/types/MarkdownRenderers.ts`
