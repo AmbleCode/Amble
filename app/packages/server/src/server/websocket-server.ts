@@ -4594,6 +4594,8 @@ export class VoiceAssistantWebSocketServer {
         storePublishOwnerScripts: true,
         // COMPAT(storePublishWebExtraProviders): Cloudflare, Fly.io and Surge.
         storePublishWebExtraProviders: true,
+        // COMPAT(storePublishPhoneApp): Put on my phone.
+        storePublishPhoneApp: true,
         // COMPAT(storePublishWebConnections): `publish.web.run` accepts `useCliConnection`
         // only when the session may publish with workspace access and terminals exist, the
         // same gate the handler enforces. Remove after 2027-09-20.

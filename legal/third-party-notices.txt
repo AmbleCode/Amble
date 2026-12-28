@@ -459,6 +459,15 @@ Copyright (c) 2026 Hermes Conduit
 Quoting several messages with a note under each is adapted from these files and
 changed by Amble. Each adapted file says what it took and changed.
 
+VITE-PLUGIN-PWA AND WORKBOX — MIT License (installed into user projects, not bundled)
+Sources: https://github.com/vite-pwa/vite-plugin-pwa (MIT, Copyright (c) 2020-present
+Anthony Fu) and https://github.com/GoogleChrome/workbox (MIT).
+Amble's "Put on my phone" feature runs `npm install --save-dev --ignore-scripts
+vite-plugin-pwa@^2.0.0` in a user's own Vite project when the user confirms setup.
+Neither package is bundled with or redistributed by Amble. Push notifications reuse
+Amble's own Node.js crypto Web Push sender (app/packages/server/src/server/push/web-push.ts;
+browser side follows CopilotKit/OpenBot, MIT, recorded below) with no added push library.
+
 OPENBOT, OPENDOTS AND OPENFUSE - MIT License
 
 OPENBOT, OPENDOTS AND OPENFUSE — MIT License

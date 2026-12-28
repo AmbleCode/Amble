@@ -99,6 +99,7 @@ export function restrictedRequestOperation(
       "publish.web.install.request",
       "publish.web.run.request",
       "publish.web.setup.request",
+      "publish.web.phone.request",
     ].includes(type)
   )
     return "store-publish";
