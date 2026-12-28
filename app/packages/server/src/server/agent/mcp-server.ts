@@ -44,20 +44,27 @@ function createProgressNotifier(context?: McpToolContext): (() => void) | undefi
   };
 }
 
-export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
+/** Apply the same caller filters to native bridges and HTTP MCP. */
+export async function createAgentToolCatalog(
+  options: AgentMcpServerOptions,
+): Promise<AmbleToolCatalog> {
   const browserFiltered = await hideBotBrowserToolsFromOrdinaryAgent(
     createAmbleToolCatalog(options),
     options.botComputer,
     options.callerAgentId,
   );
   // Hide host memory tools from callers whose memory/search switches are off (ordinary agents by default).
-  const catalog = await hideDisabledMemoryTools(
+  return hideDisabledMemoryTools(
     browserFiltered,
     options.hostMemory && typeof options.agentManager.memoryForAgent === "function"
       ? (id) => options.agentManager.memoryForAgent(id)
       : undefined,
     options.callerAgentId,
   );
+}
+
+export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
+  const catalog = await createAgentToolCatalog(options);
   return createAmbleMcpServer(catalog, { name: "agent-mcp", version: "2.0.0" });
 }
 

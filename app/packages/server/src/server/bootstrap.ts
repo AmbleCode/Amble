@@ -4,11 +4,7 @@ import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
 import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
 import { startCodeSafetyWarnings } from "../features/safety/code-safety-warnings/index.js";
-import {
-  HostMemory,
-  HostMemoryReview,
-  hideDisabledMemoryTools,
-} from "../features/agent-tools/host-memory/index.js";
+import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
 import { startWindowsConsoleHostSweep } from "./managed-processes/windows-console-host-sweep.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
@@ -487,7 +483,11 @@ import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-re
 import { toRecoveredDatabaseNotice } from "./recovered-database-notice.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
-import { createAgentMcpServer, createAmbleMcpServer } from "./agent/mcp-server.js";
+import {
+  createAgentMcpServer,
+  createAgentToolCatalog as createFilteredAgentToolCatalog,
+  createAmbleMcpServer,
+} from "./agent/mcp-server.js";
 import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import {
   currentAgentProtections,
@@ -4869,11 +4869,7 @@ async function assembleAmbleDaemon({
   });
   // Omit host memory tools when memory/search is off for the caller (ordinary agents by default).
   const createAgentToolCatalog = (runtime: AmbleToolRuntimeContext) =>
-    hideDisabledMemoryTools(
-      createAmbleToolCatalog(createAgentToolHostDependencies(runtime)),
-      (id) => agentManager.memoryForAgent(id),
-      runtime.callerAgentId,
-    );
+    createFilteredAgentToolCatalog(createAgentToolHostDependencies(runtime));
   const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
   const mcpServer = new PaseoMcpServer({
     database,

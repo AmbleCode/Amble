@@ -404,6 +404,7 @@ export class RemoteAgentClient implements AgentClient {
       additionalReadOnlyTools: ambleTools ? ["amble_tools", "lyre_tools"] : [],
       additionalWriteTools: ambleTools ? ["amble_call", "lyre_call"] : [],
       writeToolDescription: "The agent wants to run the named Amble tool on this computer.",
+      toolPermissionIdentity: ambleTools?.permissionIdentity,
       complete: async (request, signal, assertDispatch) => {
         await assertContextAuthority();
         // Managed sessions keep vendor IDs/reasoning for their own timeline. The

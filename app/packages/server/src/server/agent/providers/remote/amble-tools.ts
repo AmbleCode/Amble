@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AgentRunOptions } from "../../agent-sdk-types.js";
+import type { AgentPermissionRequest, AgentRunOptions } from "../../agent-sdk-types.js";
 import type { AmbleToolCatalog } from "../../tools/types.js";
 import {
   addModelVisibleStructuredContent,
@@ -64,6 +64,19 @@ export function createRemoteAmbleTools(options: {
   });
   return {
     toolDefinitions: () => definitions,
+    permissionIdentity(
+      name: string,
+      input: Record<string, unknown>,
+    ): Pick<AgentPermissionRequest, "name" | "mcp" | "input"> | undefined {
+      if (canonicalRemoteAmbleToolName(name) !== "amble_call") return undefined;
+      const call = callSchema.parse(input);
+      if (!options.catalog.getTool(call.name)) throw new Error("REMOTE_TOOL_UNSUPPORTED");
+      return {
+        name: call.name,
+        mcp: { server: "amble", tool: call.name },
+        input: call.arguments,
+      };
+    },
     async executeTool(
       name: string,
       input: Record<string, unknown>,

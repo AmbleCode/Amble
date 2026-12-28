@@ -10,7 +10,12 @@ import type {
 import type { ToolApprovalTestResult } from "@getpaseo/protocol/tool-approval-rules";
 import { dangerousCommandOf, isOneTimeAction } from "../dangerous-commands/floor.js";
 import { redactSecrets } from "../secret-redaction/index.js";
-import { evaluateToolRules, type ToolRule, type ToolRulesEvaluation } from "./rules.js";
+import {
+  evaluateToolRules,
+  ruleMatches,
+  type ToolRule,
+  type ToolRulesEvaluation,
+} from "./rules.js";
 import { readToolRules } from "./store.js";
 
 const DISPLAY_ARGS_CHARS = 600;
@@ -25,6 +30,42 @@ export function toolNamesOf(request: Pick<AgentPermissionRequest, "name" | "mcp"
   const names = [request.name];
   if (request.mcp) names.push(`mcp__${request.mcp.server}__${request.mcp.tool}`);
   return names;
+}
+
+/** The dispatcher call that carried a request, when its name and mcp show the tool it runs. */
+export interface ToolWrapperCall {
+  name: string;
+  input: Record<string, unknown>;
+}
+
+export function toolWrapperOf(
+  request: Pick<AgentPermissionRequest, "metadata">,
+): ToolWrapperCall | undefined {
+  return request.metadata?.toolWrapper as ToolWrapperCall | undefined;
+}
+
+/**
+ * The rules for one request. A deny or ask rule written for the dispatcher still applies to what it
+ * carries. An allow rule for the dispatcher never covers the tool underneath.
+ */
+export function evaluateRequestRules(
+  rules: readonly ToolRule[],
+  toolNames: readonly string[],
+  input: unknown,
+  wrapper?: ToolWrapperCall,
+): ToolRulesEvaluation {
+  const own = evaluateToolRules(rules, toolNames, input);
+  if (!wrapper) return own;
+  const matched = rules.filter(
+    (rule) =>
+      own.matched.includes(rule) ||
+      (rule.verb !== "allow" && ruleMatches(rule, [wrapper.name], wrapper.input)),
+  );
+  if (matched.length === 0) return own;
+  let verb: ToolRule["verb"] = "allow";
+  if (matched.some((rule) => rule.verb === "deny")) verb = "deny";
+  else if (matched.some((rule) => rule.verb === "ask")) verb = "ask";
+  return { verb, deciding: matched.filter((rule) => rule.verb === verb), matched };
 }
 
 export function toolRuleMetadataOf(request: AgentPermissionRequest): ToolRuleMetadata | null {
@@ -99,7 +140,12 @@ export function applyToolApprovalRules(
   if (read.rules.length === 0) return { kind: "none" };
   let evaluation: ToolRulesEvaluation;
   try {
-    evaluation = evaluateToolRules(read.rules, toolNamesOf(request), request.input ?? {});
+    evaluation = evaluateRequestRules(
+      read.rules,
+      toolNamesOf(request),
+      request.input ?? {},
+      toolWrapperOf(request),
+    );
   } catch {
     return {
       kind: "respond",
