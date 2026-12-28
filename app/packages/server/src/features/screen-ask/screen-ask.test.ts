@@ -56,6 +56,29 @@ describe("screen ask on the host", () => {
     }
   });
 
+  it("gives the model the earlier turns, dropping the oldest when they do not fit", async () => {
+    const { session, createSession } = setup();
+    const run = vi.fn(async () => {
+      throw new Error("stop here");
+    });
+    createSession.mockResolvedValue({
+      run,
+      subscribe: () => () => undefined,
+      interrupt: async () => undefined,
+      close: async () => undefined,
+    });
+    const long = "a".repeat(8_000);
+    const history = Array.from({ length: 10 }, (_, index) => ({
+      question: `question ${index} ${"q".repeat(3_900)}`,
+      answer: long,
+    }));
+    await session.handle({ ...ask, text: "t".repeat(32_000), history });
+    const sent = JSON.stringify([createSession.mock.calls, run.mock.calls]);
+    expect(sent).toContain("earlierTurns");
+    expect(sent).toContain("question 9 ");
+    expect(sent).not.toContain("question 0 ");
+  });
+
   it("starts an unsaved session with no tools or MCP servers and returns a code on failure", async () => {
     const { session, emitted, createSession } = setup();
     createSession.mockRejectedValue(new Error("provider said: captured"));

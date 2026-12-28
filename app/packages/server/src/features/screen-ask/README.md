@@ -1,6 +1,7 @@
 # Ask about your screen (host side)
 
-Answers one question about text or a picture the person selected in the desktop app.
+Answers a question about text or a picture the person selected in the desktop app. A follow-up
+carries the same capture and the earlier turns; nothing is kept here between requests.
 
 - Offered providers: those whose adapter enforces a tool-free turn and accepts pictures
   (Claude, and OpenAI API-key profiles). The model gets no tools, MCP servers, workspace

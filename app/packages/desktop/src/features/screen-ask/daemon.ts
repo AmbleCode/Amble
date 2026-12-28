@@ -1,6 +1,6 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
-import type { ScreenAskImage, ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
+import type { ScreenAskImage, ScreenAskTarget, ScreenAskTurn } from "@getpaseo/protocol/screen-ask";
 import { resolveDesktopDaemonStatus } from "../../daemon/daemon-manager.js";
 
 export interface AskInput {
@@ -9,10 +9,12 @@ export interface AskInput {
   question: string;
   text?: string;
   image?: ScreenAskImage;
+  /** Only for a host that offers follow-ups. */
+  history?: ScreenAskTurn[];
 }
 
 export interface AskHost {
-  targets(): Promise<ScreenAskTarget[]>;
+  targets(): Promise<{ targets: ScreenAskTarget[]; followUps: boolean }>;
   /** Aborting closes the connection, which cancels the request on the host. */
   ask(input: AskInput, signal: AbortSignal): Promise<string>;
 }
@@ -73,7 +75,9 @@ export const localAskHost: AskHost = {
     try {
       const result = await client.screenAskTargets();
       if (result.error) throw new Error(result.error);
-      return result.targets;
+      // COMPAT(screenAskFollowUp): added 2026-12-27; remove gate after 2027-12-27.
+      const followUps = client.getLastServerInfoMessage()?.features?.screenAskFollowUp === true;
+      return { targets: result.targets, followUps };
     } finally {
       await client.close();
     }
