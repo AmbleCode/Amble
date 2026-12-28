@@ -27,13 +27,13 @@ export async function runPhoneApp(
   operation: PhoneAppOperation,
 ): Promise<{ message: string; state: PhoneAppState }> {
   deps.assertAllowed();
-  const store = (deps.store ?? createPhoneStore)({ home: deps.home, cwd });
+  const store = await (deps.store ?? createPhoneStore)({ home: deps.home, cwd });
   const publicKey = await store.publicKey();
   let message = "";
   let check: PhoneAppState["check"];
 
   if (operation.action === "apply") {
-    const plan = planPhoneApp(cwd, publicKey);
+    const plan = await planPhoneApp(cwd, publicKey);
     if (plan.planId !== operation.planId)
       throw new Error("The project changed since you reviewed it. Check the list again.");
     await applyPhonePlan(cwd, plan, {
@@ -62,7 +62,7 @@ export async function runPhoneApp(
       message += ` ${sent.removed} no longer accept notifications and were removed.`;
   }
 
-  const plan = planPhoneApp(cwd, publicKey);
+  const plan = await planPhoneApp(cwd, publicKey);
   const saved = await store.load();
   return {
     message,

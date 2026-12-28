@@ -1,14 +1,11 @@
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { hostedProject } from "../store-submission/hosted-project.js";
+import {
+  LEGACY_STORE_LOCAL_DIRECTORY,
+  STORE_LOCAL_DIRECTORY,
+} from "../store-submission/store-paths.js";
 import {
   MARKER,
   PUSH_WORKER,
@@ -46,35 +43,49 @@ export interface PhonePlan {
 const UNSUPPORTED =
   "Amble sets this up automatically for Vite apps and plain HTML apps, and this project is neither. You can still publish it and open the link on your phone, but it will not work offline or send notifications. You can ask Amble in chat to add those for your framework.";
 
-function read(cwd: string, path: string): string | null {
+async function read(cwd: string, path: string): Promise<string | null> {
   try {
-    return readFileSync(join(cwd, path), "utf8");
+    return await readFile(join(cwd, path), "utf8");
   } catch {
     return null;
   }
 }
 
-function environment(cwd: string) {
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The project checks are synchronous, so what they ask about is looked up first. */
+async function environment(cwd: string) {
+  const found = new Set<string>();
+  for (const folder of [STORE_LOCAL_DIRECTORY, LEGACY_STORE_LOCAL_DIRECTORY]) {
+    const saved = join(cwd, folder, "store");
+    if (await exists(saved)) found.add(saved);
+  }
+  const resolved = new Map<string, string>();
+  for (const path of [cwd, join(cwd, "public")]) {
+    const real = await realpath(path).catch(() => null);
+    if (real) resolved.set(path, real);
+  }
   return hostedProject(
     {
-      readTextFile: (path) => read("", path),
-      exists: existsSync,
+      readTextFile: () => null,
+      exists: (path) => found.has(path),
       join,
-      realPath: (path) => {
-        try {
-          return realpathSync.native(path);
-        } catch {
-          return null;
-        }
-      },
+      realPath: (path) => resolved.get(path) ?? null,
     },
     cwd,
   );
 }
 
-function packageJson(cwd: string): Record<string, unknown> | null {
+async function packageJson(cwd: string): Promise<Record<string, unknown> | null> {
   try {
-    return JSON.parse(read(cwd, "package.json") ?? "null");
+    return JSON.parse((await read(cwd, "package.json")) ?? "null");
   } catch {
     return null;
   }
@@ -116,11 +127,11 @@ function viteConfigWithPlugin(source: string, name: string): string | null {
 }
 
 /** Top-level files and `assets/`, for the plain HTML offline copy. */
-function staticFiles(cwd: string): string[] {
+async function staticFiles(cwd: string): Promise<string[]> {
   const shown = /\.(html|js|mjs|css|json|png|jpe?g|svg|webp|gif|ico|woff2?)$/i;
-  const list = (folder: string) => {
+  const list = async (folder: string) => {
     try {
-      return readdirSync(join(cwd, folder), { withFileTypes: true })
+      return (await readdir(join(cwd, folder), { withFileTypes: true }))
         .filter((entry) => entry.isFile() && !/^(\.|amble[-.])/.test(entry.name))
         .filter((entry) => shown.test(entry.name))
         .map((entry) => (folder ? `${folder}/${entry.name}` : entry.name));
@@ -131,7 +142,9 @@ function staticFiles(cwd: string): string[] {
   const skipped = new Set(["sw.js", "package.json", "package-lock.json"]);
   // Amble's own files are named here, so writing them does not change the list.
   const added = ["amble.webmanifest", "amble-phone.js", "amble-icon-192.png"];
-  const own = [...list(""), ...list("assets")].filter((file) => !skipped.has(file)).sort();
+  const own = [...(await list("")), ...(await list("assets"))]
+    .filter((file) => !skipped.has(file))
+    .sort();
   return [...own.slice(0, 100), ...added];
 }
 
@@ -145,9 +158,12 @@ interface Draft {
 }
 
 /** Keeps only the changes still needed and names the reviewed set. */
-function finish(cwd: string, draft: Draft): PhonePlan {
-  const writes = (draft.writes ?? []).filter((file) => read(cwd, file.path) !== file.content);
-  const icons = (draft.icons ?? []).filter((path) => !existsSync(join(cwd, path)));
+async function finish(cwd: string, draft: Draft): Promise<PhonePlan> {
+  const writes: Draft["writes"] & {} = [];
+  for (const file of draft.writes ?? [])
+    if ((await read(cwd, file.path)) !== file.content) writes.push(file);
+  const icons: string[] = [];
+  for (const path of draft.icons ?? []) if (!(await exists(join(cwd, path)))) icons.push(path);
   const install = draft.install;
   const planId = createHash("sha256")
     .update(JSON.stringify([draft.kind, writes, icons, install]))
@@ -166,21 +182,30 @@ function finish(cwd: string, draft: Draft): PhonePlan {
 }
 
 /** A file with Amble's name that Amble did not write is left alone. */
-function foreignFile(cwd: string, paths: string[]): string | null {
-  return paths.find((path) => read(cwd, path)?.includes(MARKER) === false) ?? null;
+async function foreignFile(cwd: string, paths: string[]): Promise<string | null> {
+  for (const path of paths) if ((await read(cwd, path))?.includes(MARKER) === false) return path;
+  return null;
 }
 
-function vitePlan(cwd: string, publicKey: string, pkg: Record<string, unknown>): PhonePlan {
-  const html = read(cwd, "index.html")!;
+async function vitePlan(
+  cwd: string,
+  publicKey: string,
+  pkg: Record<string, unknown>,
+): Promise<PhonePlan> {
+  const html = (await read(cwd, "index.html"))!;
   const name = appName(cwd, html, pkg);
   const refuse = (problem: string) => finish(cwd, { kind: "vite", appName: name, problem });
   const dependencies = {
     ...(pkg.dependencies as object),
     ...(pkg.devDependencies as object),
   } as Record<string, unknown>;
-  const config = VITE_CONFIGS.find((path) => existsSync(join(cwd, path))) ?? "vite.config.js";
+  const present = async (paths: readonly string[]) => {
+    for (const path of paths) if (await exists(join(cwd, path))) return path;
+    return undefined;
+  };
+  const config = (await present(VITE_CONFIGS)) ?? "vite.config.js";
   const source =
-    read(cwd, config) ??
+    (await read(cwd, config)) ??
     'import { defineConfig } from "vite";\n\nexport default defineConfig({\n});\n';
   if (!source.includes(MARKER) && /VitePWA|vite-plugin-pwa/.test(source))
     return refuse(
@@ -190,15 +215,16 @@ function vitePlan(cwd: string, publicKey: string, pkg: Record<string, unknown>):
     return refuse(
       `${config} moves the app's folders, so Amble cannot place the files safely. Ask Amble in chat to add them.`,
     );
-  const otherLock = ["pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"].find((path) =>
-    existsSync(join(cwd, path)),
-  );
+  const otherLock = await present(["pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"]);
   const installNeeded = !dependencies["vite-plugin-pwa"];
   if (installNeeded && otherLock)
     return refuse(
       `This project uses ${otherLock}. Add ${VITE_PWA_PACKAGE} as a development dependency with that tool (or ask Amble in chat), then check again.`,
     );
-  if (existsSync(join(cwd, "public")) && !environment(cwd).isPublishableFolder("public"))
+  if (
+    (await exists(join(cwd, "public"))) &&
+    !(await environment(cwd)).isPublishableFolder("public")
+  )
     return refuse("The public folder points outside this project.");
   const nextConfig = viteConfigWithPlugin(source, name);
   const nextHtml = htmlWithPhoneTags(html, false);
@@ -207,7 +233,7 @@ function vitePlan(cwd: string, publicKey: string, pkg: Record<string, unknown>):
       `Amble could not find where to add this in ${nextConfig ? "index.html" : config}. Ask Amble in chat to add it.`,
     );
   const scripts = ["public/amble-phone.js", "public/amble-push-sw.js"];
-  const foreign = foreignFile(cwd, scripts);
+  const foreign = await foreignFile(cwd, scripts);
   if (foreign) return refuse(`${foreign} already exists and was not written by Amble.`);
   return finish(cwd, {
     kind: "vite",
@@ -223,33 +249,33 @@ function vitePlan(cwd: string, publicKey: string, pkg: Record<string, unknown>):
   });
 }
 
-function staticPlan(cwd: string, publicKey: string): PhonePlan {
-  const html = read(cwd, "index.html")!;
+async function staticPlan(cwd: string, publicKey: string): Promise<PhonePlan> {
+  const html = (await read(cwd, "index.html"))!;
   const name = appName(cwd, html, null);
   const refuse = (problem: string) => finish(cwd, { kind: "static", appName: name, problem });
-  if (environment(cwd).holdsSavedKeys())
+  if ((await environment(cwd)).holdsSavedKeys())
     return refuse(
       "This app is the whole project folder, and that folder holds saved publishing keys that a web host could make public. Remove the saved keys, sign in to the host instead, then check again.",
     );
   if (
     !html.includes(MARKER) &&
-    (/rel=["']manifest["']/i.test(html) || existsSync(join(cwd, "sw.js")))
+    (/rel=["']manifest["']/i.test(html) || (await exists(join(cwd, "sw.js"))))
   )
     return refuse(
       "This app already has its own offline app setup, so Amble will not change it. Publish it as it is.",
     );
   const nextHtml = htmlWithPhoneTags(html, true);
   if (!nextHtml) return refuse("Amble could not find </head> in index.html.");
-  const foreign = foreignFile(cwd, ["sw.js", "amble-phone.js", "amble-push-sw.js"]);
+  const foreign = await foreignFile(cwd, ["sw.js", "amble-phone.js", "amble-push-sw.js"]);
   if (foreign) return refuse(`${foreign} already exists and was not written by Amble.`);
-  const ignored = read(cwd, ".vercelignore") ?? "";
+  const ignored = (await read(cwd, ".vercelignore")) ?? "";
   return finish(cwd, {
     kind: "static",
     appName: name,
     writes: [
       { path: "amble-phone.js", content: phoneClientScript(publicKey, "sw.js") },
       { path: "amble-push-sw.js", content: PUSH_WORKER },
-      { path: "sw.js", content: staticWorker(staticFiles(cwd)) },
+      { path: "sw.js", content: staticWorker(await staticFiles(cwd)) },
       { path: "amble.webmanifest", content: `${JSON.stringify(manifestObject(name), null, 2)}\n` },
       { path: "index.html", content: nextHtml },
       // Keeps Amble's local folder out of a Vercel upload of the project folder.
@@ -266,9 +292,9 @@ function staticPlan(cwd: string, publicKey: string): PhonePlan {
   });
 }
 
-export function planPhoneApp(cwd: string, publicKey: string): PhonePlan {
-  const pkg = packageJson(cwd);
-  const hasPage = existsSync(join(cwd, "index.html"));
+export async function planPhoneApp(cwd: string, publicKey: string): Promise<PhonePlan> {
+  const pkg = await packageJson(cwd);
+  const hasPage = await exists(join(cwd, "index.html"));
   const dependencies = { ...(pkg?.dependencies as object), ...(pkg?.devDependencies as object) };
   if (hasPage && pkg && "vite" in dependencies) return vitePlan(cwd, publicKey, pkg);
   const builds = Boolean((pkg?.scripts as Record<string, unknown> | undefined)?.build);
@@ -312,7 +338,7 @@ export async function applyPhonePlan(
   );
   deps.assertAllowed();
   for (const file of [...icons, ...plan.writes]) {
-    mkdirSync(dirname(join(cwd, file.path)), { recursive: true });
-    writeFileSync(join(cwd, file.path), file.content);
+    await mkdir(dirname(join(cwd, file.path)), { recursive: true });
+    await writeFile(join(cwd, file.path), file.content);
   }
 }

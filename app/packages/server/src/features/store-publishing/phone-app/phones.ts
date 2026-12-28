@@ -1,8 +1,7 @@
 // The phones one app may notify. Kept in Amble's own folder on this computer, never in the
 // project. A code comes from a public web page, so everything in it is checked and bounded.
 import { createHash, randomUUID } from "node:crypto";
-import { realpathSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { writePrivateFileAtomic } from "../../../server/private-files.js";
 import {
@@ -59,8 +58,14 @@ export function parsePhoneCode(code: string, publicKey: string) {
 /** Changes to one app's list run one at a time. */
 const queues = new Map<string, Promise<unknown>>();
 
-export function createPhoneStore(options: { home: string; cwd: string; sender?: WebPushSender }) {
-  const key = createHash("sha256").update(realpathSync.native(options.cwd)).digest("hex");
+export async function createPhoneStore(options: {
+  home: string;
+  cwd: string;
+  sender?: WebPushSender;
+}) {
+  const key = createHash("sha256")
+    .update(await realpath(options.cwd))
+    .digest("hex");
   const folder = join(options.home, key.slice(0, 32));
   const file = join(folder, "phones.json");
   const sender = options.sender ?? createWebPushSender({ filePath: join(folder, "keys.json") });

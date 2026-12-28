@@ -893,6 +893,23 @@ export function WebReleasePanel({
   return <ScopedWebReleasePanel key={`${props.serverId}:${props.cwd}`} {...props} />;
 }
 
+function forProvider<T, F>(values: Record<string, T>, id: string | null, fallback: F): T | F {
+  return (id ? values[id] : undefined) ?? fallback;
+}
+
+/** Keeps the chosen host while it is listed, else prefers one that can deploy. */
+function chooseProvider<
+  I extends string,
+  T extends { id: I; canDeploy?: boolean; configured?: boolean },
+>(providers: readonly T[], current: I | null): I | null {
+  if (current && providers.some((provider) => provider.id === current)) return current;
+  const fallback =
+    providers.find((provider) => provider.canDeploy) ??
+    providers.find((provider) => provider.configured) ??
+    providers[0];
+  return fallback?.id ?? null;
+}
+
 function ScopedWebReleasePanel({
   serverId,
   cwd,
@@ -965,20 +982,12 @@ function ScopedWebReleasePanel({
 
   useEffect(() => {
     if (!providers) return;
-    setSelected((current) =>
-      current && providers.some((provider) => provider.id === current)
-        ? current
-        : ((
-            providers.find((provider) => provider.canDeploy) ??
-            providers.find((provider) => provider.configured) ??
-            providers[0]
-          )?.id ?? null),
-    );
+    setSelected((current) => chooseProvider(providers, current));
   }, [providers]);
 
   const current = providers?.find((provider) => provider.id === selected) ?? null;
-  const tokenDraft = selected ? (tokenDrafts[selected] ?? "") : "";
-  const outcome = selected ? (outcomes[selected] ?? null) : null;
+  const tokenDraft = forProvider(tokenDrafts, selected, "");
+  const outcome = forProvider(outcomes, selected, null);
   const uncertain = outcome?.status === "unknown";
   const refresh = inspection.refresh;
   const selectProvider = useCallback((provider: WebProvider) => {

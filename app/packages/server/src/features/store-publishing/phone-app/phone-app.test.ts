@@ -1,9 +1,9 @@
 import { createECDH } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Script, runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 import { checkAddress, publicAppAddress } from "./address.js";
 import { CODE_PREFIX, PUSH_WORKER, phoneClientScript, staticWorker } from "./assets.js";
 import { MAX_PHONES, createPhoneStore, parsePhoneCode } from "./phones.js";
@@ -12,11 +12,11 @@ import { runPhoneApp } from "./service.js";
 
 const folders: string[] = [];
 afterEach(() => {
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+  for (const folder of folders.splice(0)) removeTempDirSync(folder);
 });
 
 function project(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "amble-phone-"));
+  const root = createTempDirSync("amble-phone-");
   folders.push(root);
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(join(root, path, ".."), { recursive: true });
@@ -45,7 +45,7 @@ const deps = () => ({
 describe("planning and applying", () => {
   it("adds the plugin to a Vite app only after the install succeeds", async () => {
     const root = project(vite);
-    const plan = planPhoneApp(root, PUBLIC_KEY);
+    const plan = await planPhoneApp(root, PUBLIC_KEY);
     expect(plan).toMatchObject({ kind: "vite", ready: false, install: "vite-plugin-pwa@^2.0.0" });
 
     await expect(
@@ -63,27 +63,35 @@ describe("planning and applying", () => {
 
   it("makes a plain HTML app offline and is ready afterwards", async () => {
     const root = project({ "index.html": PAGE, "app.js": "1" });
-    const plan = planPhoneApp(root, PUBLIC_KEY);
+    const plan = await planPhoneApp(root, PUBLIC_KEY);
     expect(plan).toMatchObject({ kind: "static", appName: "Plant Diary" });
     await applyPhonePlan(root, plan, deps());
-    expect(planPhoneApp(root, PUBLIC_KEY)).toMatchObject({ ready: true, writes: [], icons: [] });
+    expect(await planPhoneApp(root, PUBLIC_KEY)).toMatchObject({
+      ready: true,
+      writes: [],
+      icons: [],
+    });
     expect(readFileSync(join(root, "sw.js"), "utf8")).toContain('"app.js"');
     expect(readFileSync(join(root, ".vercelignore"), "utf8")).toBe(".amble\n");
 
     // A CRLF .vercelignore already listing .amble is left alone.
     writeFileSync(join(root, ".vercelignore"), "node_modules\r\n.amble\r\n");
-    expect(planPhoneApp(root, PUBLIC_KEY)).toMatchObject({ ready: true, writes: [], icons: [] });
+    expect(await planPhoneApp(root, PUBLIC_KEY)).toMatchObject({
+      ready: true,
+      writes: [],
+      icons: [],
+    });
   });
 
-  it("says why it will not change other projects", () => {
-    expect(planPhoneApp(project({ "package.json": "{}" }), PUBLIC_KEY)).toMatchObject({
+  it("says why it will not change other projects", async () => {
+    expect(await planPhoneApp(project({ "package.json": "{}" }), PUBLIC_KEY)).toMatchObject({
       kind: "unsupported",
       problem: expect.stringContaining("will not work offline"),
     });
     const saved = project({ "index.html": PAGE, ".amble/store/web-vercel-token": "x" });
-    expect(planPhoneApp(saved, PUBLIC_KEY).problem).toContain("saved publishing keys");
+    expect((await planPhoneApp(saved, PUBLIC_KEY)).problem).toContain("saved publishing keys");
     const own = project({ "index.html": PAGE, "sw.js": "// theirs" });
-    expect(planPhoneApp(own, PUBLIC_KEY).problem).toContain("its own offline app setup");
+    expect((await planPhoneApp(own, PUBLIC_KEY)).problem).toContain("its own offline app setup");
   });
 
   it("generates scripts that parse and a real PNG icon", async () => {
@@ -151,7 +159,7 @@ describe("phones", () => {
   it("keeps keys outside the project, caps phones and drops expired ones", async () => {
     const cwd = project({ "index.html": PAGE });
     const home = project({});
-    const store = createPhoneStore({ home, cwd });
+    const store = await createPhoneStore({ home, cwd });
     const key = await store.publicKey();
     for (let index = 0; index < MAX_PHONES; index++)
       await store.add(code(key, `${endpoint}${index}`), "Phone");
@@ -159,7 +167,7 @@ describe("phones", () => {
     expect(existsSync(join(cwd, ".amble"))).toBe(false);
 
     const results = ["gone", "delivered"];
-    const sending = createPhoneStore({
+    const sending = await createPhoneStore({
       home,
       cwd,
       sender: {
@@ -202,7 +210,7 @@ describe("service", () => {
   it("inspects, rejects stale plans, applies, checks address, adds phone and sends", async () => {
     const cwd = project({ "index.html": PAGE, "app.js": "1" });
     const home = project({});
-    const store = createPhoneStore({
+    const store = await createPhoneStore({
       home,
       cwd,
       sender: {
