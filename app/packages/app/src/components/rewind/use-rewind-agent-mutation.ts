@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentMetadata } from "@/attachments/types";
 import { acquireUserMessageImage } from "@/attachments/daemon-uploaded-image";
+import { persistAttachmentFromDataUrl } from "@/attachments/service";
 import type { UserMessageItem } from "@/types/stream";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { useCallback, useMemo, useRef } from "react";
@@ -22,6 +23,7 @@ interface UseRewindAgentMutationInput {
   messageId?: string;
   client?: DaemonClient | null;
   images: UserMessageItem["images"];
+  inlineImages?: UserMessageItem["inlineImages"];
   attachments: UserMessageItem["attachments"];
 }
 
@@ -79,6 +81,17 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
         const reads = (input.images ?? []).map((image) =>
           acquireUserMessageImage({ image, client, serverId: input.serverId }),
         );
+        // After a reload the message carries only the host's copy of its pictures.
+        if (reads.length === 0) {
+          for (const image of input.inlineImages ?? []) {
+            reads.push(
+              persistAttachmentFromDataUrl({
+                dataUrl: `data:${image.mimeType};base64,${image.data}`,
+                mimeType: image.mimeType,
+              }),
+            );
+          }
+        }
         images = await Promise.allSettled(reads);
       }
       if (providerRestore)

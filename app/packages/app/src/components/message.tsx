@@ -632,6 +632,7 @@ export const UserMessage = memo(function UserMessage({
     client,
     messageId,
     images,
+    inlineImages,
     attachments,
   });
   const fileRewind = useHostFileRewind(serverId, capabilities);
