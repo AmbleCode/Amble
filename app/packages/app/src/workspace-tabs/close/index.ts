@@ -67,7 +67,10 @@ export function useCanReopenClosedWorkspaceTab(workspaceKey: string | null): boo
 /** Reads whether this workspace has a closed tab synchronously for shortcut dispatch. */
 export function canReopenClosedWorkspaceTabNow(workspaceKey: string | null): boolean {
   if (!workspaceKey) return false;
-  return (workspaceTabClose.closedTabs.getState()[workspaceKey]?.length ?? 0) > 0;
+  return (
+    workspaceTabClose.hasWaitingClose(workspaceKey) ||
+    (workspaceTabClose.closedTabs.getState()[workspaceKey]?.length ?? 0) > 0
+  );
 }
 
 /** Shows close failures and undo prompts as app toasts. Mounted once, under the app's toast provider. */

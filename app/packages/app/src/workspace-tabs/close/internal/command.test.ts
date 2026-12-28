@@ -120,7 +120,7 @@ function createFakeDialog() {
 
 let activeReplica: AgentDirectoryReplica | null = null;
 
-function setup() {
+function setup(confirmSharedChatClose: () => Promise<boolean> = async () => true) {
   const daemon = createFakeDaemon();
   let currentDaemon = daemon;
   const dialog = createFakeDialog();
@@ -160,7 +160,7 @@ function setup() {
   );
   const tabs = createWorkspaceTabClose({
     confirm: dialog.confirm,
-    confirmSharedChatClose: async () => true,
+    confirmSharedChatClose,
     closeClientWhenConnected: () => currentDaemon as unknown as DaemonClient,
     reportError: (message) => errors.push(message),
     reportWarning: (message) => warnings.push(message),
@@ -579,6 +579,33 @@ describe("closing one tab concurrently", () => {
     await expect(second).resolves.toBe(false);
     await vi.waitFor(() => expect(daemon.requests).toEqual([["archiveAgent", "a-race"]]));
     expect(toasts).toHaveLength(1);
+  });
+});
+
+describe("reopening while a chat close is still waiting", () => {
+  it("calls the close off, and a repeated close puts it back on", async () => {
+    const answers: Array<(confirmed: boolean) => void> = [];
+    const { closeTab, reopenClosedTab, daemon } = setup(
+      () => new Promise<boolean>((resolve) => answers.push(resolve)),
+    );
+    seedAgent("a-waiting");
+    const tabId = open({ kind: "agent", agentId: "a-waiting" });
+
+    const calledOff = closeTab(WORKSPACE_KEY, tabId);
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    expect(reopenClosedTab(WORKSPACE_KEY)).toBe(true);
+    answers[0]!(true);
+    await expect(calledOff).resolves.toBe(false);
+    expect(openTabIds()).toContain(tabId);
+    expect(daemon.requests).toEqual([]);
+
+    const closed = closeTab(WORKSPACE_KEY, tabId);
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    reopenClosedTab(WORKSPACE_KEY);
+    void closeTab(WORKSPACE_KEY, tabId);
+    answers[1]!(true);
+    await expect(closed).resolves.toBe(true);
+    expect(openTabIds()).not.toContain(tabId);
   });
 });
 

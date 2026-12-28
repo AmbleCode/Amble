@@ -292,6 +292,8 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
   const closing = createStore<ClosingWorkspaceTabs>(() => ({}));
   const closedTabs = createClosedWorkspaceTabsStore();
   let nextEntryId = 0;
+  /** Chat closes still waiting on a prompt or the computer, which a reopen can call off. */
+  const waitingCloses = new Map<string, { workspaceKey: string; calledOff: boolean }>();
 
   let activeToast: {
     workspaceKey: string;
@@ -492,6 +494,15 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
     const identity = parseWorkspaceTabPersistenceKey(workspaceKey);
     if (!identity) return false;
 
+    // A close still waiting is the newest one, and its tab is still open.
+    const waiting = [...waitingCloses.values()]
+      .toReversed()
+      .find((close) => close.workspaceKey === workspaceKey && !close.calledOff);
+    if (waiting) {
+      waiting.calledOff = true;
+      return true;
+    }
+
     while (true) {
       const entry = closedTabs.pop(workspaceKey);
       if (!entry) return false;
@@ -524,6 +535,9 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
     close: () => Promise<boolean>,
   ): Promise<boolean> {
     if (closing.getState()[workspaceKey]?.has(tabId)) {
+      // Closing again after a reopen puts the waiting close back on.
+      const waiting = waitingCloses.get(`${workspaceKey}\n${tabId}`);
+      if (waiting) waiting.calledOff = false;
       return false;
     }
     setClosing(workspaceKey, tabId, true);
@@ -637,7 +651,18 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
         return false;
       }
     }
-    if (!(await confirmClosingChats(serverId, [{ kind: "agent", agentId }]))) {
+    // Asking the computer about sharing takes a round trip, during which a reopen calls this off.
+    const key = `${workspaceKey}\n${tabId}`;
+    const waiting = { workspaceKey, calledOff: false };
+    waitingCloses.set(key, waiting);
+    try {
+      if (!(await confirmClosingChats(serverId, [{ kind: "agent", agentId }]))) {
+        return false;
+      }
+    } finally {
+      waitingCloses.delete(key);
+    }
+    if (waiting.calledOff) {
       return false;
     }
 
@@ -947,7 +972,15 @@ export function createWorkspaceTabClose(ports: WorkspaceTabClosePorts) {
     return true;
   }
 
+  /** True while a reopen would call a waiting close off. */
+  function hasWaitingClose(workspaceKey: string): boolean {
+    return [...waitingCloses.values()].some(
+      (close) => close.workspaceKey === workspaceKey && !close.calledOff,
+    );
+  }
+
   return {
+    hasWaitingClose,
     closing,
     closedTabs: closedTabs.store,
     closeTab,
