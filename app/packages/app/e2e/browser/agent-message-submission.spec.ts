@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
+import { expectHostConnected } from "../support/helpers/sidebar";
 import { expect, test as baseTest } from "../support/fixtures";
 import {
   awaitToolCall,
@@ -979,6 +980,8 @@ test.describe("Agent message submission", () => {
       await expect(submittedPrompt).toHaveCount(1);
       await expect(submittedPrompt).toHaveAttribute("aria-busy", "false");
       await expectVisibleAgentSurfacesIdle(page);
+      // The saved chat shows before the computer answers; sending needs the connection.
+      await expectHostConnected(page);
       for (const [index, nextPrompt] of [
         "emit 1 coalesced agent stream updates for the second turn.",
         "emit 1 coalesced agent stream updates for the third turn.",
