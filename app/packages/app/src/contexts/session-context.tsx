@@ -383,7 +383,7 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           if (shouldInitialize && getInitDeferred(initKey)) {
             refreshAgentInitializationTimeout({ key: initKey, agentId, setAgentInitializing });
           }
-          return { hasNewer: page.hasNewer, endCursor: page.endCursor, outcome };
+          return { hasNewer: page.hasNewer, endCursor: page.endCursor, cached: page.cached, outcome };
         } catch (error) {
           if (shouldInitialize) {
             setAgentInitializing(agentId, false);
