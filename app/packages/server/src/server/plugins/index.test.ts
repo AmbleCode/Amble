@@ -1,18 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
-import {
-  cp,
-  rename,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readdir,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { cp, rename, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import pino from "pino";
@@ -516,7 +505,7 @@ describe("PluginService", () => {
   });
 
   it("fails a plugin whose provider declares instance hooks without a command", async () => {
-    const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
+    const home = await createTempDir("paseo-plugin-home-", { cleanup: "manual" });
     roots.push(home);
     const directory = await createPlugin(
       "provider-instance-without-command",
