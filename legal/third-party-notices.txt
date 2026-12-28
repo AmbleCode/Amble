@@ -463,7 +463,7 @@ Amble's "Put on my phone" feature runs `npm install --save-dev --ignore-scripts
 vite-plugin-pwa@^2.0.0` in a user's own Vite project when the user confirms setup.
 Neither package is bundled with or redistributed by Amble. Push notifications reuse
 Amble's own Node.js crypto Web Push sender (app/packages/server/src/server/push/web-push.ts;
-browser side follows CopilotKit/OpenBot, MIT, recorded above) with no added push library.
+browser side follows CopilotKit/OpenBot, MIT, recorded below) with no added push library.
 
 OPENBOT, OPENDOTS AND OPENFUSE - MIT License
 
