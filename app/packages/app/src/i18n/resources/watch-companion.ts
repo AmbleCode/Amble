@@ -2,6 +2,7 @@
 export const watchCompanionResources = {
   en: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "Paired",
       installed: "Watch app installed",
@@ -82,6 +83,7 @@ export const watchCompanionResources = {
   },
   ar: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "مقترنة",
       installed: "تطبيق الساعة مثبّت",
@@ -160,6 +162,7 @@ export const watchCompanionResources = {
   },
   es: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "Emparejado",
       installed: "App del reloj instalada",
@@ -242,6 +245,7 @@ export const watchCompanionResources = {
   },
   fr: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "Jumelée",
       installed: "App de la montre installée",
@@ -327,6 +331,7 @@ export const watchCompanionResources = {
   },
   ja: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "ペアリング済み",
       installed: "ウォッチアプリをインストール済み",
@@ -408,6 +413,7 @@ export const watchCompanionResources = {
   },
   ko: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "페어링됨",
       installed: "워치 앱 설치됨",
@@ -488,6 +494,7 @@ export const watchCompanionResources = {
   },
   "pt-BR": {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "Emparelhado",
       installed: "App do relógio instalado",
@@ -570,6 +577,7 @@ export const watchCompanionResources = {
   },
   ru: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "Сопряжены",
       installed: "Приложение часов установлено",
@@ -651,6 +659,7 @@ export const watchCompanionResources = {
   },
   uk: {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "З'єднано",
       installed: "Застосунок годинника встановлено",
@@ -734,6 +743,7 @@ export const watchCompanionResources = {
   },
   "zh-CN": {
     title: "Apple Watch",
+    wearTitle: "Wear OS",
     status: {
       paired: "已配对",
       installed: "已安装手表应用",

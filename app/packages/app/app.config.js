@@ -18,6 +18,7 @@ const withLegalAssets = require("./plugins/with-legal-assets");
 const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
 const withWatchCompanion = require("./plugins/with-watch-companion");
 const withWatchLaunch = require("./plugins/with-watch-launch");
+const withWearCompanion = require("./plugins/with-wear-companion");
 const withWidgets = require("./plugins/with-widgets");
 const withNotificationAvatars = require("./plugins/with-notification-avatars");
 const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
@@ -275,6 +276,8 @@ export default applyAmbleIdentity({
       withWidgets,
       withClientPreview,
       withLegalAssets,
+      // The Wear OS app. Opt-in, and never in F-Droid builds (it needs Google Play services).
+      ...(process.env.LYRE_WEAR_COMPANION === "1" && !isFdroidBuild ? [withWearCompanion] : []),
       withAndroidScroll,
       withAndroidDisplayMetrics,
       withAndroidSavedState,
@@ -338,6 +341,7 @@ export default applyAmbleIdentity({
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
+      ambleWearCompanionEnabled: process.env.LYRE_WEAR_COMPANION === "1" && !isFdroidBuild,
       // iOS widgets and the Live Activity; normal release builds include them.
       ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.

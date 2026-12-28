@@ -1,0 +1,68 @@
+name: Wear OS
+
+# Builds the opt-in Wear OS app and the phone end of its link. Uses no secrets and signs nothing.
+on:
+  pull_request:
+    paths:
+      - 'app/packages/app/wearos/**'
+      - 'app/packages/app/modules/amble-watch-companion/**'
+      - 'app/packages/app/plugins/with-wear-companion.js'
+      - '.github/workflows/wear-os.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wear-os-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Wear OS app and phone link
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      APP_VARIANT: development
+      LYRE_WEAR_COMPANION: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 36
+        run: |
+          sdkmanager_path="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Install dependencies
+        working-directory: app
+        run: |
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE"
+          rm -rf packages/react-native-enriched-markdown/ios/vendor
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')")
+      - name: Plugin tests
+        working-directory: app/packages/app
+        run: node --test plugins/with-wear-companion.test.cjs
+      - name: Generate the Android project
+        working-directory: app/packages/app
+        run: npx expo prebuild --platform android --no-install
+      - name: Test and build
+        working-directory: app/packages/app/android
+        run: ./gradlew :wear:testDebugUnitTest :wear:assembleDebug :wear:assembleRelease :amble-watch-companion:compileDebugKotlin --no-daemon
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wear-os-debug-apk
+          path: app/packages/app/android/wear/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
