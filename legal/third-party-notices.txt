@@ -5533,3 +5533,12 @@ Bundled, with changes, in app/extensions/genui/. The changes are listed in
 app/extensions/genui/NOTICE.md and the licence text is
 app/extensions/genui/LICENSE. Its Excalifont font is under the SIL Open Font
 License 1.1: app/extensions/genui/assets/fonts/Excalifont-OFL.txt.
+
+WEAR OS APP AND PHONE LINK (Android; not in F-Droid builds)
+The Wear OS app, and the Android phone app's link to it, use Google Play services
+for Wearables (com.google.android.gms:play-services-wearable 19.0.0), proprietary
+software of Google used under the Android Software Development Kit License
+(https://developer.android.com/studio/terms). The Wear OS app also includes
+AndroidX libraries (Activity, Wear and Compose for Wear OS), the Kotlin standard
+library and kotlinx.coroutines, under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).

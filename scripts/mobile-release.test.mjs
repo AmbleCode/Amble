@@ -10,6 +10,8 @@ import {
   plan,
   playClient,
   promoteAndroid,
+  promoteWear,
+  uploadWearBundle,
   promoteExistingAndroid,
   storeNotes,
   submitIos,
@@ -282,4 +284,64 @@ test('the promote-only dispatch runs only the Android promotion, behind store-su
   assert.match(jobs.get('android-promote-existing'), /environment: store-submission\n/u);
   assert.match(jobs.get('android-promote-existing'), /needs: android-promotion-check\n/u);
   assert.match(jobs.get('android-promote-existing'), /run: node scripts\/mobile-release\.mjs android-promote-existing\n/u);
+});
+
+test('Wear OS version codes never count against the phone Play counter', () => {
+  assert.equal(
+    highestPlayCode({
+      bundles: [{ versionCode: 9041 }, { versionCode: 1_000_009_041 }],
+      tracks: [{ releases: [{ versionCodes: ['1000009041'] }] }],
+    }),
+    9041,
+  );
+});
+
+function wearPlay({ bundles = [], uploadedCode = 1_000_009_042 } = {}) {
+  const calls = [];
+  const client = {
+    uploadBundle: async () => {
+      calls.push('upload');
+      return { versionCode: uploadedCode };
+    },
+    api: async (method, route, body) => {
+      calls.push([method, route, body]);
+      if (route.endsWith('/bundles')) return { bundles };
+      return { releases: [{ name: '0.2.9', versionCodes: ['1000009042'] }] };
+    },
+    withEdit: async (work) => assert.equal(await work('/edits/1'), true),
+  };
+  return { client, calls };
+}
+
+test('the Wear OS bundle goes to the Wear OS tracks, not the phone tracks', async () => {
+  const release = { versionCode: 9042, version: '0.2.9' };
+  const internal = wearPlay();
+  await uploadWearBundle(internal.client, { ...release, bytes: Buffer.from('aab') });
+  assert.ok(internal.calls.includes('upload'));
+  assert.equal(internal.calls.at(-1)[1], '/edits/1/tracks/wear%3Aqa');
+  assert.deepEqual(internal.calls.at(-1)[2].releases[0].versionCodes, ['1000009042']);
+
+  const again = wearPlay({ bundles: [{ versionCode: 1_000_009_042 }] });
+  await uploadWearBundle(again.client, { ...release, bytes: Buffer.from('aab') });
+  assert.ok(!again.calls.includes('upload'), 'a rerun does not upload the same code twice');
+
+  await assert.rejects(
+    uploadWearBundle(wearPlay({ uploadedCode: 9042 }).client, { ...release, bytes: Buffer.from('a') }),
+    /another version code/,
+  );
+
+  const production = wearPlay();
+  await promoteWear(production.client, { ...release, notes: 'New' });
+  assert.equal(production.calls.at(-1)[1], '/edits/1/tracks/wear%3Aproduction');
+});
+
+test('a Wear OS failure cannot fail the phone release', () => {
+  const text = readFileSync(new URL('../.github/workflows/mobile-release.yml', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
+  const steps = text.split(/^      - /mu).filter((step) => /android-wear-(?:internal|promote)/u.test(step));
+  assert.equal(steps.length, 3);
+  for (const step of steps) assert.match(step, /^        continue-on-error: true$/mu);
+  // Each Wear OS step follows the phone's own, and the phone upload names only the phone bundle.
+  assert.ok(text.indexOf('track: internal') < text.indexOf('android-wear-internal --bundle'));
+  assert.match(text, /releaseFiles: .*-android-arm64\.aab$/mu);
+  assert.ok(!text.includes('amble-android-signed/*.aab'));
 });

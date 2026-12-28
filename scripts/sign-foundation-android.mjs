@@ -361,10 +361,15 @@ export function verifyApkCertificate(output, expected) {
 }
 
 function readUnsignedReceipt(input, commit, version) {
-  const names = ["app-release-unsigned.apk", "app-release.aab"];
+  const names = [
+    "app-release-unsigned.apk",
+    "app-release.aab",
+    "wear-release-unsigned.apk",
+    "wear-release.aab",
+  ];
   check(
     readdirSync(input).sort().join("\n") ===
-      [...names, "unsigned.json"].join("\n"),
+      [...names, "unsigned.json"].sort().join("\n"),
     "unexpected-files",
     "Unsigned artifact has unexpected files.",
   );
@@ -389,7 +394,7 @@ function readUnsignedReceipt(input, commit, version) {
     receipt.artifacts
       .map((file) => file.name)
       .sort()
-      .join("\n") === names.join("\n"),
+      .join("\n") === [...names].sort().join("\n"),
     "receipt-files-differ",
     "Receipt lists other files.",
   );
@@ -469,90 +474,93 @@ export function signAndroid(
       "build-tools/36.0.0",
       process.platform === "win32" ? "zipalign.exe" : "zipalign",
     );
-    const apk = join(
-      temporary,
-      `Amble-Foundation-${version}-android-arm64.apk`,
-    );
-    const aab = join(
-      temporary,
-      `Amble-Foundation-${version}-android-arm64.aab`,
-    );
-    const unsignedApk = join(input, "app-release-unsigned.apk");
-    const unsignedAab = join(input, "app-release.aab");
-    phase = "apk-sign";
-    execute(javaTool("java"), [
-      ...apksigner,
-      "sign",
-      "--ks",
-      keystore,
-      "--ks-key-alias",
-      signingInput("KEY_ALIAS"),
-      "--ks-pass",
-      "env:ANDROID_KEYSTORE_PASSWORD",
-      "--key-pass",
-      "env:ANDROID_KEY_PASSWORD",
-      "--v1-signing-enabled",
-      "false",
-      "--v2-signing-enabled",
-      "true",
-      "--v3-signing-enabled",
-      "true",
-      "--v4-signing-enabled",
-      "false",
-      "--out",
-      apk,
-      unsignedApk,
-    ]);
-    phase = "apk-verify";
-    verifyApkCertificate(
+    // The phone app and the Wear OS app are signed with the same key: the Data Layer links
+    // two apps only when their package name and signer match.
+    const apps = [
+      { suffix: "android-arm64", module: "app" },
+      { suffix: "wear-os", module: "wear" },
+    ].map(({ suffix, module }) => ({
+      apk: join(temporary, `Amble-Foundation-${version}-${suffix}.apk`),
+      aab: join(temporary, `Amble-Foundation-${version}-${suffix}.aab`),
+      unsignedApk: join(input, `${module}-release-unsigned.apk`),
+      unsignedAab: join(input, `${module}-release.aab`),
+    }));
+    for (const { apk, aab, unsignedApk, unsignedAab } of apps) {
+      phase = "apk-sign";
       execute(javaTool("java"), [
         ...apksigner,
-        "verify",
-        "--verbose",
-        "--print-certs",
+        "sign",
+        "--ks",
+        keystore,
+        "--ks-key-alias",
+        signingInput("KEY_ALIAS"),
+        "--ks-pass",
+        "env:ANDROID_KEYSTORE_PASSWORD",
+        "--key-pass",
+        "env:ANDROID_KEY_PASSWORD",
+        "--v1-signing-enabled",
+        "false",
+        "--v2-signing-enabled",
+        "true",
+        "--v3-signing-enabled",
+        "true",
+        "--v4-signing-enabled",
+        "false",
+        "--out",
         apk,
-      ]),
-      expected,
-    );
-    phase = "apk-align";
-    execute(zipalign, ["-c", "-P", "16", "4", apk]);
-    phase = "aab-sign";
-    execute(javaTool("jarsigner"), [
-      "-keystore",
-      keystore,
-      "-storepass:env",
-      "ANDROID_KEYSTORE_PASSWORD",
-      "-keypass:env",
-      "ANDROID_KEY_PASSWORD",
-      "-digestalg",
-      "SHA-256",
-      "-sigalg",
-      "SHA256withRSA",
-      "-sigfile",
-      "LYRE",
-      "-signedjar",
-      aab,
-      unsignedAab,
-      signingInput("KEY_ALIAS"),
-    ]);
-    phase = "aab-verify";
-    // Supplying the pinned keystore/alias trusts this self-signed Android certificate,
-    // while strict verification still rejects unsigned entries or another signing key.
-    execute(javaTool("jarsigner"), [
-      "-verify",
-      "-strict",
-      "-keystore",
-      keystore,
-      "-storepass:env",
-      "ANDROID_KEYSTORE_PASSWORD",
-      aab,
-      signingInput("KEY_ALIAS"),
-    ]);
+        unsignedApk,
+      ]);
+      phase = "apk-verify";
+      verifyApkCertificate(
+        execute(javaTool("java"), [
+          ...apksigner,
+          "verify",
+          "--verbose",
+          "--print-certs",
+          apk,
+        ]),
+        expected,
+      );
+      phase = "apk-align";
+      execute(zipalign, ["-c", "-P", "16", "4", apk]);
+      phase = "aab-sign";
+      execute(javaTool("jarsigner"), [
+        "-keystore",
+        keystore,
+        "-storepass:env",
+        "ANDROID_KEYSTORE_PASSWORD",
+        "-keypass:env",
+        "ANDROID_KEY_PASSWORD",
+        "-digestalg",
+        "SHA-256",
+        "-sigalg",
+        "SHA256withRSA",
+        "-sigfile",
+        "LYRE",
+        "-signedjar",
+        aab,
+        unsignedAab,
+        signingInput("KEY_ALIAS"),
+      ]);
+      phase = "aab-verify";
+      // Supplying the pinned keystore/alias trusts this self-signed Android certificate,
+      // while strict verification still rejects unsigned entries or another signing key.
+      execute(javaTool("jarsigner"), [
+        "-verify",
+        "-strict",
+        "-keystore",
+        keystore,
+        "-storepass:env",
+        "ANDROID_KEYSTORE_PASSWORD",
+        aab,
+        signingInput("KEY_ALIAS"),
+      ]);
+    }
     phase = "payload-compare";
-    const artifacts = [
+    const artifacts = apps.flatMap(({ apk, aab, unsignedApk, unsignedAab }) => [
       { name: basename(apk), ...compareSignedPayload(unsignedApk, apk) },
       { name: basename(aab), ...compareSignedPayload(unsignedAab, aab) },
-    ];
+    ]);
     phase = "stage-output";
     mkdirSync(output);
     for (const artifact of artifacts)

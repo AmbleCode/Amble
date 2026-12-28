@@ -5,21 +5,10 @@ const {
   withProjectBuildGradle,
   withSettingsGradle,
 } = require("expo/config-plugins");
+const { wearVersionCode } = require("../amble-product.cjs");
 
-// Play takes each version code once per app, across the phone and watch releases.
-const WEAR_VERSION_OFFSET = 1_000_000_000;
 const COMPOSE_CLASSPATH =
   "classpath(\"org.jetbrains.kotlin:compose-compiler-gradle-plugin:${findProperty('android.kotlinVersion') ?: '2.1.20'}\")";
-
-function wearVersionCode(phoneVersionCode) {
-  if (
-    !Number.isSafeInteger(phoneVersionCode) ||
-    phoneVersionCode <= 0 ||
-    phoneVersionCode >= WEAR_VERSION_OFFSET
-  )
-    throw new Error("WEAR_CONFIGURATION: A release Android versionCode is required.");
-  return WEAR_VERSION_OFFSET + phoneVersionCode;
-}
 
 function addWearModule(contents) {
   return contents.includes("include ':wear'")
@@ -97,5 +86,4 @@ module.exports = withWearCompanion;
 module.exports.addComposeCompiler = addComposeCompiler;
 module.exports.addWearModule = addWearModule;
 module.exports.wearBuildGradle = wearBuildGradle;
-module.exports.wearVersionCode = wearVersionCode;
 module.exports.writeWearProject = writeWearProject;
