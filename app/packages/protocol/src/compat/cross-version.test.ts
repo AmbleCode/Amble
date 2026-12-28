@@ -346,6 +346,8 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // Sent only for a provider the host reports instance settings for, which older hosts never do.
+    "provider.instance.secrets.set.request",
     // Sent only by a current client that opens the managed worktree list; an older host answers
     // `unknown_schema`.
     "list_managed_worktrees_request",
@@ -470,6 +472,8 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    // Answers provider.instance.secrets.set.request, which an older client cannot send.
+    "provider.instance.secrets.set.response",
     // Answers list_managed_worktrees_request, which 0.2.3 cannot send.
     "list_managed_worktrees_response",
     // Answers watch.call.request, which 0.2.3 cannot send.
