@@ -988,17 +988,17 @@ async function createAgentMcpServer(
   return server;
 }
 
-describe("bundled Paseo skill", () => {
+describe("bundled Amble skill", () => {
   it("keeps agent launch examples independent of provider models and modes", async () => {
     const skill = await readFile(
-      new URL("../../../../../skills/paseo/SKILL.md", import.meta.url),
+      new URL("../../../../../skills/amble/SKILL.md", import.meta.url),
       "utf8",
     );
     const lines = skill.split("\n");
     const createAgent = lines.find((line) => line.startsWith("**`create_agent`**"));
     expect(createAgent).toContain("<provider>/<model>");
     expect(createAgent).not.toMatch(/[\w.-]+\/[\w.-]+/);
-    const commands = lines.filter((line) => line.startsWith("paseo run "));
+    const commands = lines.filter((line) => line.startsWith("amble-foundation run "));
     const launches = commands.map((command) => {
       expect(command).not.toMatch(/--(?:mode|model)(?:=|\s)/);
       const providers = [...command.matchAll(/--provider(?:=|\s+)(\S+)/g)];

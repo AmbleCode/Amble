@@ -1383,6 +1383,12 @@ describe("ReplicaCache", () => {
   describe.each(["timeline", "directory"] as const)(
     "while another agent streams %s updates",
     (kind) => {
+      // A streaming agent has an open turn. An idle one is saved at once.
+      const streaming = (id: string): Agent => ({
+        ...agent(id),
+        status: "running",
+        turn: { phase: "open", turnId: "turn-1", startedAt: null },
+      });
       async function streamingCache() {
         const storage = new MemoryStorage();
         const cache = createCache(storage);
@@ -1403,7 +1409,7 @@ describe("ReplicaCache", () => {
           } else {
             cache.commitDirectoryMutations(
               SERVER_ID,
-              [{ type: "upsert", kind: "agent", id: "agent-2", value: agent("agent-2") }],
+              [{ type: "upsert", kind: "agent", id: "agent-2", value: streaming("agent-2") }],
               { agents: { generation: "g", afterSeq: 12 + chunks } },
             );
           }
