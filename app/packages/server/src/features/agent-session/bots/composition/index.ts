@@ -159,6 +159,8 @@ import {
 } from "../handoff-recovery/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
+import { createBotComputerEraseHost } from "../computer-erase/index.js";
+import type { TerminalManager } from "../../../../terminal/terminal-manager.js";
 import {
   BotCapabilityDefaultsService,
   createCapabilityFollow,
@@ -257,6 +259,7 @@ export interface BotsCompositionInput {
   providerSnapshotManager: ProviderSnapshotManager;
   agentHistoryCache: AgentHistoryCache;
   agentManager: AgentManager;
+  terminalManager: TerminalManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
   agentSubscriptions: AgentSubscriptions;
@@ -873,9 +876,28 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopIfCurrent: (agentId, runToken) => agentManager.cancelBotRunIfCurrent(agentId, runToken),
     diagnostic: (code) => logger.warn({ code }, "Bots turn cleanup requires attention"),
   });
+  // Erasing a Bot's computer holds that Bot's new turns until it is done.
+  const botComputerErase = createBotComputerEraseHost({
+    serverId,
+    paseoHome: config.paseoHome,
+    agentManager,
+    agentStorage,
+    terminalManager: input.terminalManager,
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+    enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+    stopDesktop: async (dotId) => {
+      await botDesktopSession?.stop(dotId);
+    },
+    audit: {
+      startRun: (binding) => chordsHardening.audit.startRun(binding),
+      failRun: (runId, reason) => chordsHardening.audit.failRun(runId, reason),
+    },
+  });
   agentManager.setBotTurnAdmission(
-    withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
-      logger.warn({ err: error }, message),
+    botComputerErase.guard(
+      withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
+        logger.warn({ err: error }, message),
+      ),
     ),
   );
   const botsLearningTools = {
@@ -2399,6 +2421,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ...(input.botCloudRunAvailable ? { botCloudRun: { available: true as const } } : {}),
     learning: botsLearning,
     computer: botsComputerHost.service,
+    computerErase: botComputerErase.service,
     // ADR-0173: the Owner's computer rules editor, on the existing computer request.
     computerPolicy: createBotsComputerPolicyRpc({
       serverId,

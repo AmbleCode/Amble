@@ -36,6 +36,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -100,6 +101,7 @@ export const ruLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
   botsMoveData: botsMoveDataResources["ru"],
+  botsEraseComputer: botsEraseComputerResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,

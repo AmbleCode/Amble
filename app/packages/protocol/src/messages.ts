@@ -7099,6 +7099,8 @@ export const ServerInfoStatusPayloadSchema = z
         botChordsMemory: z.boolean().optional(),
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
         agentMemory: z.boolean().optional(),
+        // COMPAT(botComputerErase): added in 0.2.9. The owner can erase one Bot's computer.
+        botComputerErase: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),

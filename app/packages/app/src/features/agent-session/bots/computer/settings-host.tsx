@@ -11,6 +11,7 @@ import {
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerSettings } from "./computer-settings";
 import { BotDataMoveRows } from "../computer-move/bot-data-rows";
+import { BotComputerEraseRow } from "../computer-erase/erase-row";
 import { effectiveComputerBinding, resolveDotComputerServerId } from "./resolve-computer";
 import { createBotComputerRulesPort } from "./rules-port";
 import type { BotComputerRulesPort } from "./rules-model";
@@ -165,6 +166,7 @@ export function BotComputerSettingsHost({
         onOpenCompanion={onOpenCompanion}
       />
       <BotDataMoveRows dot={dot} data={data} />
+      <BotComputerEraseRow dot={dot} data={data} />
     </>
   );
 }

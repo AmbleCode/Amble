@@ -36,6 +36,7 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -100,6 +101,7 @@ export const koLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
   botsMoveData: botsMoveDataResources["ko"],
+  botsEraseComputer: botsEraseComputerResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,

@@ -56,6 +56,8 @@ export function botsSessionFeatureFlags(session: {
     botRuntime: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),
+    // COMPAT(botComputerErase): added in 0.2.9.
+    botComputerErase: session.allowsBotCapability("computerErase"),
     // COMPAT(botLiveBrowser): true only when the host built a live view service (a real channel).
     botLiveBrowser: session.allowsBotCapability("liveBrowserChannel"),
     // COMPAT(botLiveBrowserHelpCancel): the host can end a waiting help request without take-over.

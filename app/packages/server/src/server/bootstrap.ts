@@ -3770,6 +3770,7 @@ async function assembleAmbleDaemon({
     providerSnapshotManager,
     agentHistoryCache,
     agentManager,
+    terminalManager,
     emitWorkspaceUpdatesExternal,
     scheduleService,
     agentSubscriptions,
