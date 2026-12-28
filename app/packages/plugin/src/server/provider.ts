@@ -176,7 +176,7 @@ export type ProviderRegistration = ProviderRegistrationBase &
       }
   );
 
-/** What Paseo hands every instance hook. One instance is one configured copy of a provider. */
+/** What Amble hands every instance hook. One instance is one configured copy of a provider. */
 export interface ProviderInstanceContext<S = Record<string, JsonValue>> {
   /** The ID the user's configuration gives this instance. */
   readonly id: string;
@@ -231,7 +231,7 @@ export interface ProviderInstanceHooks<
    */
   prepareInstance?(ctx: ProviderInstanceContext<S>): Promise<void>;
   /**
-   * Remove what the instance left outside `instanceDir`. Paseo then removes the directory and
+   * Remove what the instance left outside `instanceDir`. Amble then removes the directory and
    * secrets. It runs even when the instance can no longer launch, such as after its key was
    * cleared; `resolved` is then empty.
    */
@@ -241,7 +241,7 @@ export interface ProviderInstanceHooks<
   ): Promise<void>;
   /**
    * The command a user runs in a terminal to sign this instance in. Leading `NAME=value` entries
-   * set its environment. Paseo shows it as one line to copy, and shows nothing when the command
+   * set its environment. Amble shows it as one line to copy, and shows nothing when the command
    * contains a secret.
    */
   signInCommand?(
