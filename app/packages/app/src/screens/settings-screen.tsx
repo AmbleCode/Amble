@@ -1219,7 +1219,12 @@ export default function SettingsScreen({
         scope.querySelectorAll<HTMLElement>(
           'button, a[href], input, select, textarea, [role="button"], [tabindex]',
         ),
-      ).filter((element) => element.offsetParent !== null);
+      )
+        .filter((element) => element.offsetParent !== null)
+        // A field's pressable frame is not the control: focus goes to the field inside it.
+        .filter(
+          (element) => !(element.tabIndex < 0 && element.querySelector("input, textarea, select")),
+        );
       const labelTarget =
         needle.length > 0
           ? (candidates.find((element) => accessibleLabel(element) === needle) ??
