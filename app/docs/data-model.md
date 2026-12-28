@@ -548,7 +548,7 @@ workspace together with its owning project.
 
 **Path:** `$PASEO_HOME/projects/workspaces.v2.json`
 
-Array of workspace records. A workspace is a specific working directory within a project, or a standalone Paseo-managed directory when `projectId` is `null`.
+Array of workspace records. A workspace is a specific working directory within a project, or a standalone Amble-managed directory when `projectId` is `null`.
 
 | Field                          | Type                                                         | Description                                                                                                                                                                                   |
 | ------------------------------ | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

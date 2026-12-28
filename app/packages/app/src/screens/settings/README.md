@@ -161,11 +161,11 @@ control and cross-computer access; Workspaces owns metadata and cleanup; AI &
 agents > Usage owns Auto Restart and automatic context handoff.
 
 **MCP** (2026-12-21) is its own computer row, slug `mcp`, placed after Tools & prompts in
-the work group. It inherits Paseo's MCP Server settings (`mcp-server/settings-page.tsx`:
+the work group. It inherits the upstream MCP Server settings (`mcp-server/settings-page.tsx`:
 server switch, addresses, access, setup guides) and appends Amble's saved MCP tools
 (`McpToolsSection`, with **Test a saved tool connection**) below them. `HostMcpPage` in
 `amble-host-pages.tsx` composes the two and `renderAmbleHostSection` routes `mcp` to it.
-Paseo's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
+The upstream slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 (`tools` or `amble-tools` with an `mcp-tools*` anchor) are rewritten to `mcp` by
 `normalizeLegacyReveal`. Search entries for saved tools moved with the page. See
 `docs/mcp-server.md`.

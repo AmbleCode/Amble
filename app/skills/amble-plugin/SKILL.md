@@ -122,7 +122,7 @@ The manifest supplies the default installation ID and the supported foundation r
 Keep `requirements.paseo` correct each time you create or edit a plugin:
 
 - `init` writes `>=` followed by the version of the installed CLI. Keep that value. Do not replace it with a version from memory, an example, or this skill.
-- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `paseo --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
+- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `amble --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
 - Add an upper bound when a later release breaks the plugin.
 - A missing `requirements.paseo` means `<0.8.0`. Finish the migration to the 0.8 runtime entries before you add `>=0.8.0`.
 
