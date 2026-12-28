@@ -65,6 +65,9 @@ import {
   BotComputerAutoReviewRequestSchema,
   BotComputerAutoReviewResultSchema,
   BotComputerLegacyAutoReviewResultSchema,
+  BotComputerEraseRequestSchema,
+  BotComputerEraseResultSchema,
+  type BotComputerEraseResult,
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
   type BotComputerLegacyAutoReviewResult,
@@ -1618,6 +1621,25 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
     if (response.error) throw new Error(response.error);
     return BotComputerStatusSchema.parse(response.result);
+  }
+
+  /** COMPAT(botComputerErase): added in 0.2.9. The owner erases one Bot's computer on this host. */
+  async botComputerErase(target: {
+    serverId: string;
+    dotId: string;
+  }): Promise<BotComputerEraseResult> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerErase !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerEraseRequestSchema.parse({ action: "erase", ...target }),
+      },
+      // Stopping work and removing a large folder both take a while.
+      timeout: 600000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerEraseResultSchema.parse(response.result);
   }
 
   /**

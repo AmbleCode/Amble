@@ -471,6 +471,31 @@ export const BotComputerLegacyAutoReviewResultSchema = z.strictObject({
 export type BotComputerLegacyAutoReviewResult = z.infer<
   typeof BotComputerLegacyAutoReviewResultSchema
 >;
+/**
+ * COMPAT(botComputerErase): added in 0.2.9. The owner erases what one Bot's computer holds. The Bot is
+ * named by id only; the host works out its folder. Sent only to a host advertising
+ * `features.botComputerErase`, so an older host never receives it and an older client, which never
+ * sends it, never receives the result.
+ */
+export const BotComputerEraseRequestSchema = z.strictObject({
+  action: z.literal("erase"),
+  serverId: Id,
+  dotId: Id,
+});
+export type BotComputerEraseRequest = z.infer<typeof BotComputerEraseRequestSchema>;
+export const BotComputerEraseResultSchema = z.strictObject({
+  type: z.literal("bot_computer_erased"),
+  serverId: Id,
+  dotId: Id,
+  removed: z.number().int().nonnegative(),
+  /** Entries the system would not remove, such as a file another program holds open. */
+  remaining: z.number().int().nonnegative(),
+});
+export type BotComputerEraseResult = z.infer<typeof BotComputerEraseResultSchema>;
+export const isBotComputerEraseRequest = (request: {
+  action: string;
+}): request is BotComputerEraseRequest => request?.action === "erase";
+
 export const BotComputerCallRequestSchema = z.strictObject({
   type: z.literal("bot.computer.request"),
   requestId: Id,
@@ -478,6 +503,7 @@ export const BotComputerCallRequestSchema = z.strictObject({
     BotComputerRequestSchema,
     BotComputerPolicyRequestSchema,
     BotComputerAutoReviewRequestSchema,
+    BotComputerEraseRequestSchema,
   ]),
 });
 export const BotComputerCallResponseSchema = z.strictObject({
@@ -491,6 +517,7 @@ export const BotComputerCallResponseSchema = z.strictObject({
         BotComputerPolicyResultSchema,
         BotComputerAutoReviewResultSchema,
         BotComputerLegacyAutoReviewResultSchema,
+        BotComputerEraseResultSchema,
       ])
       .nullable(),
     error: z.string().max(160).nullable(),

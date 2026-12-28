@@ -34,11 +34,13 @@ import type {
 } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
+import type { BotComputerErase } from "../computer-erase/index.js";
 import type { BotsLearningService } from "../learning/index.js";
 import type { BotsComputerService } from "../computer-actions/index.js";
 import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
   isBotComputerAutoReviewRequest,
+  isBotComputerEraseRequest,
   isBotComputerPolicyRequest,
 } from "@getpaseo/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
@@ -258,6 +260,8 @@ export interface BotsSessionServices {
   botCloudRun?: { readonly available: true };
   learning?: BotsLearningService;
   computer?: BotsComputerService;
+  /** COMPAT(botComputerErase): the owner erases one Bot's computer, on `bot.computer.request`. */
+  computerErase?: Pick<BotComputerErase, "execute">;
   /** ADR-0173: the Owner's computer rules, carried by `bot.computer.request` (`policy_*` actions). */
   computerPolicy?: BotsComputerPolicyRpc;
   autoReview?: BotsAutoReviewRpc;
@@ -1091,6 +1095,19 @@ export function createBotsSessionHandler(ports: {
           "autoReview",
           "BOT_COMPUTER",
           () => ports.services!.autoReview!.execute(access(), request, signal),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (message.type === "bot.computer.request" && isBotComputerEraseRequest(message.request)) {
+        const request = message.request;
+        return guarded(
+          "computerErase",
+          "BOT_COMPUTER",
+          () => ports.services!.computerErase!.execute(access(), request),
           (result, error) =>
             ports.emit({
               type: "bot.computer.response",

@@ -3683,6 +3683,7 @@ async function assemblePaseoDaemon({
     providerSnapshotManager,
     agentHistoryCache,
     agentManager,
+    terminalManager,
     emitWorkspaceUpdatesExternal,
     scheduleService,
     agentSubscriptions,
