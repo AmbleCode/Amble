@@ -20,8 +20,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.wear.compose.foundation.lazy.AutoCenteringParams
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
 import androidx.wear.compose.material.ChipDefaults
 import androidx.wear.compose.material.MaterialTheme
@@ -123,7 +125,12 @@ private fun AmbleWatch(link: PhoneLink) {
     notice = null
   }
 
-  ScalingLazyColumn(modifier = Modifier.fillMaxWidth()) {
+  // The default centres the second item, so a round screen cuts off the first one for good.
+  ScalingLazyColumn(
+    modifier = Modifier.fillMaxWidth(),
+    state = rememberScalingLazyListState(initialCenterItemIndex = 0),
+    autoCentering = AutoCenteringParams(itemIndex = 0),
+  ) {
     notice?.let { line(it) }
     when (val open = screen) {
       Screen.Home -> {
