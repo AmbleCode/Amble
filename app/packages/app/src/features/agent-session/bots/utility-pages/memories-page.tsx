@@ -370,16 +370,17 @@ export function BotsMemoriesPage({
             {data.dots.map((dot, index) => (
               <MemoriesBotRow key={dot.id} dot={dot} open={openMemories} first={index === 0} />
             ))}
-            {memoryServerIds.map((serverId) => (
-              <AgentMemoryControls
-                key={serverId}
-                serverId={serverId}
-                computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
-              />
-            ))}
           </View>
         </SettingsSection>
       ) : null}
+      {/* Outside the Bot list: these are ordinary chats' switches, needed with no Bot at all. */}
+      {memoryServerIds.map((serverId) => (
+        <AgentMemoryControls
+          key={serverId}
+          serverId={serverId}
+          computerName={memoryServerIds.length > 1 ? computerNameOf(serverId) : null}
+        />
+      ))}
     </View>
   );
 }
