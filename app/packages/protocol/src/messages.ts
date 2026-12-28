@@ -127,11 +127,8 @@ import { AgentProviderSchema } from "./provider-manifest.js";
 import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
 import {
   JsonWireValueSchema,
-  PROVIDER_ID_PATTERN,
   ProviderInstanceSettingsSnapshotSchema,
-  ProviderOverrideSchema,
   ProviderPaseoToolsPolicySchema,
-  ProviderProfileModelSchema,
 } from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
 import { HostLimitPolicySchema } from "./limit-policy.js";
@@ -12503,6 +12500,7 @@ type SessionOutboundMessageOptions = [
   typeof ProviderInstallationCheckUpdatesResponseMessageSchema,
   typeof ProviderInstallationUpdateResponseMessageSchema,
   typeof ProviderInstallationUpdateSubscribeResponseMessageSchema,
+  typeof ProviderInstanceSecretsSetResponseMessageSchema,
   typeof ProviderInstallationUpdateProgressMessageSchema,
   typeof ProviderInstallationUpdateClearedMessageSchema,
   typeof ProviderUsageListResponseMessageSchema,

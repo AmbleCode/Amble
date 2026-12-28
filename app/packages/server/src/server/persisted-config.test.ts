@@ -479,7 +479,8 @@ describe("provider overrides (new format)", () => {
     expect(result.success).toBe(false);
   });
 
-  test("extends unknown provider → error", () => {
+  // The base may be a plugin that registers after config loads; the registry reports a missing one.
+  test("extends a provider that is not built in → accepted", () => {
     const result = PersistedConfigSchema.safeParse({
       agents: {
         providers: {
@@ -491,7 +492,7 @@ describe("provider overrides (new format)", () => {
       },
     });
 
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   test("invalid provider ID format → error", () => {

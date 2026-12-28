@@ -12,6 +12,7 @@ import type {
   ProviderInstallation,
   ProviderRegistration,
 } from "@getpaseo/plugin/server/provider";
+import type { HostedProviderRegistration } from "../agent/plugin-provider.js";
 import {
   PluginIdSchema,
   type PluginLogEntry,
@@ -114,6 +115,7 @@ interface PluginRuntimePort {
   resolveProviderDerivation?: PluginRuntime["resolveProviderDerivation"];
   getLegacyMessages?: PluginRuntime["getLegacyMessages"];
   invokeLegacyMessage?: PluginRuntime["invokeLegacyMessage"];
+  callProviderInstance?: PluginRuntime["callProviderInstance"];
   inspectProviderInstallation?: PluginRuntime["inspectProviderInstallation"];
   checkProviderUpdates?: PluginRuntime["checkProviderUpdates"];
   updateProvider?: PluginRuntime["updateProvider"];
@@ -182,7 +184,7 @@ export class PluginService {
   private readonly requiredRestarts = new Set<Promise<void>>();
   private readonly connectedAccounts: ConnectedAccountGrants;
   private readonly listeners = new Set<(pluginId: string) => void>();
-  private readonly providers = new Map<string, ProviderRegistration>();
+  private readonly providers = new Map<string, HostedProviderRegistration>();
   private readonly usageSources: UsageSourceRegistry;
   private readonly usageSourceIdsByPlugin = new Map<string, string[]>();
   private readonly tunnelManager: TunnelManager | null;
@@ -408,7 +410,7 @@ export class PluginService {
     return this.migratedFeatures.find((feature) => feature.pluginId === pluginId)?.legacyAccess;
   }
 
-  getProviderRegistrations(): readonly ProviderRegistration[] {
+  getProviderRegistrations(): readonly HostedProviderRegistration[] {
     return [...this.providers.values()].sort((left, right) => left.id.localeCompare(right.id));
   }
 
@@ -1690,48 +1692,8 @@ export class PluginService {
       }
     }
     const registrations = await Promise.all(
-      metadata.map(
-        async (provider): Promise<ProviderRegistration> => ({
-          id: provider.id,
-          label: provider.label,
-          description: provider.description,
-          docsUrl: provider.docsUrl,
-          command: provider.command,
-          launchWrap: provider.launchWrap,
-          requiresConfiguration: provider.requiresConfiguration,
-          catalogRefresh: provider.catalogRefresh,
-          status: provider.hasStatus
-            ? (request) => {
-                if (!this.runtime.getProviderStatus)
-                  throw new Error("Plugin runtime cannot resolve provider status");
-                return this.runtime.getProviderStatus(pluginId, provider.id, request);
-              }
-            : undefined,
-          getCatalogCacheKey: provider.hasCatalogCacheKey
-            ? (options) => {
-                if (!this.runtime.getProviderCatalogCacheKey)
-                  throw new Error("Plugin runtime cannot resolve catalogue keys");
-                return this.runtime.getProviderCatalogCacheKey(pluginId, provider.id, options);
-              }
-            : undefined,
-          installation: provider.installation
-            ? this.providerInstallation(pluginId, provider.id, provider.installation)
-            : undefined,
-          icon: provider.iconPath
-            ? await readPluginProviderIcon(pluginDirectory, provider.iconPath)
-            : undefined,
-          connect: (request) => this.runtime.connectProvider(pluginId, provider.id, request),
-          derive: provider.derive
-            ? {
-                from: provider.derive.from as DerivableAdapter,
-                resolve: () => {
-                  if (!this.runtime.resolveProviderDerivation)
-                    throw new Error("Plugin runtime cannot resolve provider derivations");
-                  return this.runtime.resolveProviderDerivation(pluginId, provider.id);
-                },
-              }
-            : undefined,
-        }),
+      metadata.map((provider) =>
+        this.workerProviderRegistration(pluginId, pluginDirectory, provider),
       ),
     );
     const ids = registrations.map((provider) => provider.id);
@@ -1768,6 +1730,66 @@ export class PluginService {
     }
     this.legacyTypesByPlugin.delete(pluginId);
     return types.length > 0;
+  }
+
+  private async workerProviderRegistration(
+    pluginId: string,
+    pluginDirectory: string,
+    provider: PluginProviderMetadata,
+  ): Promise<HostedProviderRegistration> {
+    const registration: Omit<ProviderRegistration, "command" | "instance"> = {
+      id: provider.id,
+      label: provider.label,
+      description: provider.description,
+      docsUrl: provider.docsUrl,
+      launchWrap: provider.launchWrap,
+      requiresConfiguration: provider.requiresConfiguration,
+      catalogRefresh: provider.catalogRefresh,
+      status: provider.hasStatus
+        ? (request) => {
+            if (!this.runtime.getProviderStatus)
+              throw new Error("Plugin runtime cannot resolve provider status");
+            return this.runtime.getProviderStatus(pluginId, provider.id, request);
+          }
+        : undefined,
+      getCatalogCacheKey: provider.hasCatalogCacheKey
+        ? (options) => {
+            if (!this.runtime.getProviderCatalogCacheKey)
+              throw new Error("Plugin runtime cannot resolve catalogue keys");
+            return this.runtime.getProviderCatalogCacheKey(pluginId, provider.id, options);
+          }
+        : undefined,
+      installation: provider.installation
+        ? this.providerInstallation(pluginId, provider.id, provider.installation)
+        : undefined,
+      icon: provider.iconPath
+        ? await readPluginProviderIcon(pluginDirectory, provider.iconPath)
+        : undefined,
+      connect: (request) => this.runtime.connectProvider(pluginId, provider.id, request),
+      derive: provider.derive
+        ? {
+            from: provider.derive.from as DerivableAdapter,
+            resolve: () => {
+              if (!this.runtime.resolveProviderDerivation)
+                throw new Error("Plugin runtime cannot resolve provider derivations");
+              return this.runtime.resolveProviderDerivation(pluginId, provider.id);
+            },
+          }
+        : undefined,
+    };
+    if (!provider.instance) return { ...registration, command: provider.command };
+    return {
+      ...registration,
+      command: provider.command,
+      workerInstance: {
+        metadata: provider.instance,
+        call: (request) => {
+          if (!this.runtime.callProviderInstance)
+            throw new Error("Plugin runtime cannot run provider instance hooks");
+          return this.runtime.callProviderInstance(pluginId, provider.id, request);
+        },
+      },
+    };
   }
 
   private providerInstallation(

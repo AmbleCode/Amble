@@ -145,7 +145,9 @@ export interface ProviderDerivation {
 
 /** A registration whose sessions run on a built-in adapter instead of a plugin connection. */
 export function createDerivedProvider(
-  registration: Omit<ProviderRegistration, "connect" | "derive"> & { derive: ProviderDerivation },
+  registration: Omit<ProviderRegistration, "connect" | "derive" | "instance"> & {
+    derive: ProviderDerivation;
+  },
 ): ProviderRegistration {
   return {
     ...registration,
