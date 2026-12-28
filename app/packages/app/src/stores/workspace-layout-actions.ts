@@ -2646,10 +2646,12 @@ export function reconcileWorkspaceTabs(
   // Once an agent joins this workspace's active directory, normal archive rules apply.
   const pinnedAgentIds = new Set(
     [...(state.pinnedAgentIds ?? [])].filter((agentId) => {
-      if (!snapshot.agentsHydrated) {
-        return true;
+      // A listed chat has joined the directory, even from the cache: it needs no pin, and
+      // keeping one would hold its tab open if it is archived before the list finishes loading.
+      if (activeAgentIds.has(agentId)) {
+        return false;
       }
-      return !activeAgentIds.has(agentId) && !foreignAgentIds.has(agentId);
+      return !snapshot.agentsHydrated || !foreignAgentIds.has(agentId);
     }),
   );
   const standaloneTerminalIds = normalizeStringSet(snapshot.standaloneTerminalIds);

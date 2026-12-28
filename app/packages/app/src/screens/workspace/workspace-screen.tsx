@@ -1723,7 +1723,7 @@ function WorkspaceScreenContent({
       workspaceKey,
     });
   }, [isMobile, workspaceKey]);
-  const _pinnedAgentIds = useWorkspaceLayoutStore(
+  const pinnedAgentIds = useWorkspaceLayoutStore(
     (state) => state.pinnedAgentIdsByWorkspace[workspaceKey] ?? EMPTY_PINNED_AGENT_IDS,
   );
   const hiddenAgentIds = useWorkspaceLayoutStore(
@@ -1911,6 +1911,8 @@ function WorkspaceScreenContent({
     terminalsSettledForTabs,
     uiTabs,
     workspaceAgentVisibility,
+    // A link can pin a chat whose tab is already open; reconciling then drops the spent pin.
+    pinnedAgentIds,
   ]);
 
   const activeTabId = focusedPaneTabState.activeTabId;
