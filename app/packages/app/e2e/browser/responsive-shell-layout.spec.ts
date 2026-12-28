@@ -57,6 +57,7 @@ test.describe("Single-frame responsive shell layout", () => {
           desktopTabRailVisible: false,
         },
       });
+      await persistentNodes.expectUnchanged(page);
 
       await resizeViewportAndExpectSingleFrameGeometry(page, {
         viewport: { width: 480, height: 800 },
@@ -81,7 +82,8 @@ test.describe("Single-frame responsive shell layout", () => {
         },
       });
 
-      await persistentNodes.expectUnchanged(page);
+      // The phone sidebar is its own layout, so the project list is mounted again after it.
+      await persistentNodes.expectComposerUnchanged(page);
       await expectComposerDraft(page, draftText);
     } finally {
       await workspace.cleanup();

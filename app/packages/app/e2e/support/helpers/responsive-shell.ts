@@ -149,6 +149,7 @@ export async function openPortraitExplorerAndVerifySingleFrame(page: Page): Prom
 
 export interface PersistentShellNodes {
   expectUnchanged(page: Page): Promise<void>;
+  expectComposerUnchanged(page: Page): Promise<void>;
 }
 
 async function queryShellNodes(page: Page): Promise<{
@@ -178,6 +179,11 @@ export async function capturePersistentShellNodes(page: Page): Promise<Persisten
       expect(
         await initial.sidebarListScroll!.evaluate((a, b) => a === b, current.sidebarListScroll),
       ).toBe(true);
+      expect(await initial.composer!.evaluate((a, b) => a === b, current.composer)).toBe(true);
+    },
+    async expectComposerUnchanged(currentPage: Page): Promise<void> {
+      const current = await queryShellNodes(currentPage);
+      expect(current.sidebarListScroll).not.toBeNull();
       expect(await initial.composer!.evaluate((a, b) => a === b, current.composer)).toBe(true);
     },
   };
