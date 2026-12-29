@@ -135,13 +135,13 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await page.screenshot({ path: testInfo.outputPath("3-projects.png") });
     });
 
-    await test.step("Orchestration starts with its switches on", async () => {
+    await test.step("Orchestration starts with tools on and Amble skills off", async () => {
       await continueSetup(page);
       await expectSetupStep(page, "Let agents use Amble");
       await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
         setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
-      ).toBeChecked();
+      ).not.toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("4-orchestration.png") });
     });
 
@@ -528,7 +528,6 @@ test("in the compact layout, Orchestration applies its switches before setup fin
     await expect(ambleToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
     const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
-    await skillsSwitch.click();
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");
     await primary("Continue").click();
