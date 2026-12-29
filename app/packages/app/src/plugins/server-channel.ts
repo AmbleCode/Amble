@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   createPaseoApi,
   type OwnedSubscription,
@@ -5,6 +6,7 @@ import {
   type SubscriptionObserver,
 } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { decodeProviderSnapshotUpdates, readDecodedProvidersSnapshot } from "./provider-snapshots";
 
 type SubscriptionSnapshot<T> = T & { subscriptionId: string };
 type TimelineSubscription = ReturnType<DaemonClient["subscribeAgentTimeline"]>;
@@ -553,9 +555,17 @@ export function createServerPaseoApi(input: {
         ) =>
           observeBound(
             (client, attachmentSignal) =>
-              client.observeEvents(events, { ...options, signal: attachmentSignal }),
+              decodeProviderSnapshotUpdates(
+                client,
+                channel.serverId,
+                client.observeEvents(events, { ...options, signal: attachmentSignal }),
+              ),
             options?.signal,
           );
+      }
+      if (key === "getProvidersSnapshot") {
+        return async (options?: Parameters<DaemonClient["getProvidersSnapshot"]>[0]) =>
+          readDecodedProvidersSnapshot(resolveClient(), channel.serverId, options);
       }
       if (key === "observeWorkspaces") {
         return (options?: Parameters<DaemonClient["observeWorkspaces"]>[0]) =>

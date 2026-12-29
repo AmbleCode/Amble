@@ -1393,6 +1393,8 @@ f1269a2735e6da9d3f965c9c4ad034c8f4b42bebab2c59a854b28cdbeb65135f  app/packages/a
 3da22b855716d6ed7ce61fb3d5c368fd5815f22cb49404afb3a5dc6a7e3a28aa  app/packages/app/src/plugins/new-workspace-items/index.tsx
 d22d398e85af6658a3280c95c7ddc9791c880dd83f63289e7442f5ea140f0c9b  app/packages/app/src/plugins/new-workspace-items/model.ts
 a632f554ffaab8f4524a441d3b50b42dc736d1df032a7b2c1cee35f9f886b6b6  app/packages/app/src/plugins/plugin-list.ts
+26b270d26e2c8a2db0e00f53e6ab6f1a8eac749c554db65d3a06843405ae4ae9  app/packages/app/src/plugins/provider-snapshots.test.ts
+ea5a9e2c1f69b25371451360345474b4407b267057de732b5601ac18357e7c1b  app/packages/app/src/plugins/provider-snapshots.ts
 26cc0bc4b5091a43673238420f29f7ef4b6cb3cdb380bac613a6c1f1578a1048  app/packages/app/src/plugins/react-native/clipboard.ts
 e852c935776a07ebb410aff51fb14de1699ff88c9c5635283222d7df382fd580  app/packages/app/src/plugins/react-native/clipboard.web.ts
 8b046fd274fba1da27218ff7a7dfb3a73ce28c7042b036aea4c44ba49d6e6996  app/packages/app/src/plugins/react-native/composer-controls.tsx

@@ -1478,6 +1478,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/registry.test.ts`
 - `packages/app/src/plugins/registry.ts`
 - `packages/app/src/plugins/routes.ts`
+- `packages/app/src/plugins/server-channel.ts`
 - `packages/app/src/plugins/settings/index.tsx`
 - `packages/app/src/plugins/sidebar-groups.test.ts`
 - `packages/app/src/plugins/sidebar-groups.ts`
