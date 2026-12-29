@@ -56,7 +56,6 @@ vi.mock("@/features/app-development/app-preview/presentation", () => ({
 vi.mock("@/features/app-development/app-preview", async () => ({
   ...(await import("@/features/app-development/app-preview/dimensions")),
   ...(await import("@/features/app-development/app-preview/device-sizes")),
-  ...(await import("@/features/app-development/app-preview/verification")),
   ...(await import("@/features/app-development/app-preview/expanded-controls")),
   ...(await import("@/features/app-development/app-preview/presentation")),
 }));
