@@ -2,7 +2,7 @@
 import { router } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Image, ScrollView, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
 import type { PluginListingIndex, PluginListing } from "@getpaseo/protocol/plugin-registry";
@@ -11,8 +11,6 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
-import { PressHighlight } from "@/components/ui/press-highlight";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { usePluginActions } from "./actions";
 import { ListingInstallControl } from "./install-control";
@@ -24,21 +22,27 @@ import {
   formatInstallCount,
   listingAuthor,
   listingAuthorAvatar,
-  listingFirstImage,
   listingText,
   type DirectorySort,
 } from "./listing";
 import { usePluginOperation } from "./operations";
-import { PluginMeta, PluginRow, PluginTile } from "./plugin-row";
+import { PluginRow } from "./plugin-row";
 import { usePluginDirectory, usePrefetchPluginListing } from "./queries";
 import { buildPluginListingRoute } from "./routes";
 import { PluginRowsSkeleton } from "./skeletons";
 import { pluginErrorText } from "./error-text";
 
 const SORTS: DirectorySort[] = ["popular", "recent", "name"];
-// Below this width the featured grid has two columns instead of four.
-const FEATURED_FOUR_COLUMNS = 760;
+const FEATURED_TWO_COLUMNS = 700;
 const LISTING_PAGE = 50;
+
+// The host's bundled catalog remains available when the configured registry is offline.
+const FEATURED_AMBLE_RELEASES = [
+  "amble/terminal-appearance",
+  "amble/amble-notebooks",
+  "amble/amble-design",
+  "amble/code-safety",
+];
 
 /** "author · 1.1k installs". */
 export function useListingMeta() {
@@ -72,10 +76,12 @@ function ListingRow({
   onUninstall(plugin: PluginListItem): void;
   onPrepareOpen(listingId: string): void;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const meta = useListingMeta();
   const operation = usePluginOperation(serverId, listing.id);
   const { name, description } = listingText(listing, i18n.language);
+  const reviewed = listing.scorecardSummary?.review?.status === "passed";
+  const label = reviewed ? `${name}, ${t("settings.explore.reviewed")}` : name;
   const open = useCallback(
     () => router.push(buildPluginListingRoute(serverId, listing.id)),
     [listing.id, serverId],
@@ -86,12 +92,19 @@ function ListingRow({
       name={name}
       icon={listing.icon}
       description={description}
-      meta={meta(listing)}
+      meta={`${t("settings.explore.plugin")} ? ${meta(listing)}`}
+      badge={
+        reviewed ? (
+          <Text style={styles.reviewedBadge} accessibilityElementsHidden>
+            ?
+          </Text>
+        ) : undefined
+      }
       authorAvatar={listingAuthorAvatar(listing)}
       error={!installedPlugin && operation?.status === "failed" ? operation.error : undefined}
       onPress={open}
       onPrepareOpen={prepare}
-      accessibilityLabel={name}
+      accessibilityLabel={label}
       testID={`plugin-listing-${listing.id}`}
     >
       <ListingInstallControl
@@ -103,102 +116,6 @@ function ListingRow({
         onUninstall={onUninstall}
       />
     </PluginRow>
-  );
-}
-
-type HoverState = PressableStateCallbackType & { hovered?: boolean };
-
-function FeaturedCard({
-  serverId,
-  listing,
-  onPrepareOpen,
-}: {
-  serverId: string;
-  listing: PluginListing;
-  onPrepareOpen(listingId: string): void;
-}) {
-  const { i18n } = useTranslation();
-  const meta = useListingMeta();
-  const { name, description } = listingText(listing, i18n.language);
-  const image = listingFirstImage(listing, i18n.language);
-  const source = useMemo(() => (image ? { uri: image } : null), [image]);
-  const open = useCallback(
-    () => router.push(buildPluginListingRoute(serverId, listing.id)),
-    [listing.id, serverId],
-  );
-  const prepare = useCallback(() => onPrepareOpen(listing.id), [listing.id, onPrepareOpen]);
-  const cardStyle = useCallback(
-    ({ hovered }: HoverState) => [styles.featured, hovered && styles.featuredHovered],
-    [],
-  );
-  return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={name}
-      onPress={open}
-      onHoverIn={prepare}
-      onPressIn={prepare}
-      style={cardStyle}
-      highlightStyle={styles.featuredPressed}
-      testID={`plugin-featured-${listing.id}`}
-    >
-      <View style={styles.media}>
-        {source ? <Image source={source} style={styles.mediaImage} resizeMode="cover" /> : null}
-      </View>
-      <View style={styles.featuredBody}>
-        <View style={styles.featuredTitle}>
-          <PluginTile name={name} icon={listing.icon} />
-          <Text style={styles.featuredName} numberOfLines={1}>
-            {name}
-          </Text>
-        </View>
-        <Text style={styles.featuredDescription} numberOfLines={2}>
-          {description}
-        </Text>
-        <PluginMeta text={meta(listing)} authorAvatar={listingAuthorAvatar(listing)} />
-      </View>
-    </PressHighlight>
-  );
-}
-
-/** Every featured listing: a row to swipe on a phone, a grid of four or two columns otherwise. */
-function Featured({
-  serverId,
-  listings,
-  onPrepareOpen,
-}: {
-  serverId: string;
-  listings: PluginListing[];
-  onPrepareOpen(listingId: string): void;
-}) {
-  const { t } = useTranslation();
-  const compact = useIsCompactFormFactor();
-  const grid = useContainerWidthBelow(FEATURED_FOUR_COLUMNS, { initialIsBelow: false });
-  const cellStyle = grid.isBelow ? styles.cellHalf : styles.cellQuarter;
-  return (
-    <SettingsSection title={t("settings.plugins.gallery.sections.featured")}>
-      {compact ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.featuredRow}
-        >
-          {listings.map((listing) => (
-            <View key={listing.id} style={styles.cellSwipe}>
-              <FeaturedCard serverId={serverId} listing={listing} onPrepareOpen={onPrepareOpen} />
-            </View>
-          ))}
-        </ScrollView>
-      ) : (
-        <View style={styles.featuredGrid} onLayout={grid.onLayout}>
-          {listings.map((listing) => (
-            <View key={listing.id} style={cellStyle}>
-              <FeaturedCard serverId={serverId} listing={listing} onPrepareOpen={onPrepareOpen} />
-            </View>
-          ))}
-        </View>
-      )}
-    </SettingsSection>
   );
 }
 
@@ -266,14 +183,17 @@ function ListingList({
   installed,
   onInstall,
   onPrepareOpen,
+  grid = false,
 }: {
   serverId: string;
   listings: PluginListing[];
   installed: ReadonlyMap<string, PluginListItem>;
   onInstall(listing: PluginListing): void;
   onPrepareOpen(listingId: string): void;
+  grid?: boolean;
 }) {
   const { t } = useTranslation();
+  const columns = useContainerWidthBelow(FEATURED_TWO_COLUMNS, { initialIsBelow: true });
   const actions = usePluginActions(serverId);
   const uninstall = useCallback(
     (plugin: PluginListItem) => void actions.run("remove", plugin),
@@ -289,25 +209,36 @@ function ListingList({
         </View>
       </SettingsCard>
     );
+  const rows = listings
+    .slice(0, limit)
+    .map((listing) => (
+      <ListingRow
+        key={listing.id}
+        serverId={serverId}
+        listing={listing}
+        installedPlugin={installed.get(listing.id)}
+        uninstalling={
+          actions.pending?.action === "remove" &&
+          actions.pending.pluginId === installed.get(listing.id)?.id
+        }
+        onInstall={onInstall}
+        onUninstall={uninstall}
+        onPrepareOpen={onPrepareOpen}
+      />
+    ));
   return (
     <>
-      <SettingsCard testID="plugin-directory-list">
-        {listings.slice(0, limit).map((listing) => (
-          <ListingRow
-            key={listing.id}
-            serverId={serverId}
-            listing={listing}
-            installedPlugin={installed.get(listing.id)}
-            uninstalling={
-              actions.pending?.action === "remove" &&
-              actions.pending.pluginId === installed.get(listing.id)?.id
-            }
-            onInstall={onInstall}
-            onUninstall={uninstall}
-            onPrepareOpen={onPrepareOpen}
-          />
-        ))}
-      </SettingsCard>
+      {grid ? (
+        <View style={styles.grid} onLayout={columns.onLayout} testID="plugin-featured-grid">
+          {rows.map((row) => (
+            <View key={row.key} style={columns.isBelow ? styles.full : styles.half}>
+              <SettingsCard>{row}</SettingsCard>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <SettingsCard testID="plugin-directory-list">{rows}</SettingsCard>
+      )}
       {listings.length > limit ? (
         <View style={styles.more}>
           <Button variant="outline" onPress={showMore} testID="plugin-directory-more">
@@ -325,9 +256,13 @@ function Directory({
   installed,
   query,
   onInstall,
+  featuredOnly,
+  onShowAll,
 }: {
   serverId: string;
   index: PluginListingIndex;
+  featuredOnly: boolean;
+  onShowAll(): void;
   installed: ReadonlyMap<string, PluginListItem>;
   query: string;
   onInstall(listing: PluginListing): void;
@@ -335,10 +270,14 @@ function Directory({
   const { t, i18n } = useTranslation();
   const prefetchListing = usePrefetchPluginListing(serverId);
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
-  const [sort, setSort] = useState<DirectorySort>("popular");
+  const [sort, setSort] = useState<DirectorySort>("name");
   const listings = filterDirectory(index, { query, category, sort }, i18n.language);
   const browsing = !query.trim() && category === ALL_CATEGORIES;
-  const featured = browsing ? featuredListings(index) : [];
+  const featured = browsing
+    ? featuredListings(
+        index.featured.length ? index : { ...index, featured: FEATURED_AMBLE_RELEASES },
+      )
+    : [];
   const categoryOptions = useMemo(
     () => [
       { value: ALL_CATEGORIES, label: t("settings.plugins.gallery.filters.allCategories") },
@@ -355,37 +294,57 @@ function Directory({
     category === ALL_CATEGORIES
       ? t("settings.plugins.gallery.sections.all")
       : categoryLabel(index, category);
+  const compact = featuredOnly && featured.length > 0;
   return (
     <>
-      <View style={styles.filters}>
-        <FilterMenu
-          label={t("settings.plugins.gallery.filters.category")}
-          value={category}
-          options={categoryOptions}
-          onChange={setCategory}
-          testID="plugin-category-filter"
-        />
-        <FilterMenu<DirectorySort>
-          label={t("settings.plugins.gallery.filters.sort")}
-          value={sort}
-          options={sortOptions}
-          onChange={setSort}
-          testID="plugin-sort"
-        />
-      </View>
+      {compact ? null : (
+        <View style={styles.filters}>
+          <FilterMenu
+            label={t("settings.plugins.gallery.filters.category")}
+            value={category}
+            options={categoryOptions}
+            onChange={setCategory}
+            testID="plugin-category-filter"
+          />
+          <FilterMenu<DirectorySort>
+            label={t("settings.plugins.gallery.filters.sort")}
+            value={sort}
+            options={sortOptions}
+            onChange={setSort}
+            testID="plugin-sort"
+          />
+        </View>
+      )}
       {featured.length ? (
-        <Featured serverId={serverId} listings={featured} onPrepareOpen={prefetchListing} />
+        <SettingsSection title={t("settings.plugins.gallery.sections.featured")}>
+          <ListingList
+            grid
+            serverId={serverId}
+            listings={featured}
+            installed={installed}
+            onInstall={onInstall}
+            onPrepareOpen={prefetchListing}
+          />
+        </SettingsSection>
       ) : null}
-      <SettingsSection title={listTitle}>
-        <ListingList
-          key={`${query}\n${category}\n${sort}`}
-          serverId={serverId}
-          listings={listings}
-          installed={installed}
-          onInstall={onInstall}
-          onPrepareOpen={prefetchListing}
-        />
-      </SettingsSection>
+      {compact ? (
+        <View style={styles.more}>
+          <Button variant="outline" onPress={onShowAll}>
+            {t("settings.explore.showAllPlugins")}
+          </Button>
+        </View>
+      ) : (
+        <SettingsSection title={listTitle}>
+          <ListingList
+            key={`${query}\n${category}\n${sort}`}
+            serverId={serverId}
+            listings={listings}
+            installed={installed}
+            onInstall={onInstall}
+            onPrepareOpen={prefetchListing}
+          />
+        </SettingsSection>
+      )}
     </>
   );
 }
@@ -395,8 +354,12 @@ export function BrowseTab({
   installed,
   query,
   onInstall,
+  featuredOnly,
+  onShowAll,
 }: {
   serverId: string;
+  featuredOnly: boolean;
+  onShowAll(): void;
   /** Installed plugins by the listing they came from. */
   installed: ReadonlyMap<string, PluginListItem>;
   query: string;
@@ -427,6 +390,8 @@ export function BrowseTab({
     <Directory
       serverId={serverId}
       index={directory.query.data}
+      featuredOnly={featuredOnly}
+      onShowAll={onShowAll}
       installed={installed}
       query={query}
       onInstall={onInstall}
@@ -435,54 +400,17 @@ export function BrowseTab({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  reviewedBadge: { color: theme.colors.foregroundMuted, fontWeight: theme.fontWeight.semibold },
   filters: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing[2],
-    marginBottom: theme.spacing[6],
-  },
-  featuredRow: { flexDirection: "row", gap: theme.spacing[3] },
-  // Percent widths and a gap would overflow the row, so each cell carries half the gap on each side
-  // and the grid pulls out by the same amount to keep the cards on the section's edges.
-  featuredGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    marginHorizontal: -theme.spacing[3] / 2,
-    marginBottom: -theme.spacing[3],
-  },
-  cellQuarter: {
-    width: "25%",
-    paddingHorizontal: theme.spacing[3] / 2,
     marginBottom: theme.spacing[3],
   },
-  cellHalf: {
-    width: "50%",
-    paddingHorizontal: theme.spacing[3] / 2,
-    marginBottom: theme.spacing[3],
-  },
-  cellSwipe: { width: 260 },
-  featured: {
-    flexGrow: 1,
-    backgroundColor: theme.colors.surface1,
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    overflow: "hidden",
-  },
-  featuredHovered: { backgroundColor: theme.colors.surface2 },
-  featuredPressed: { backgroundColor: theme.colors.surface3 },
-  media: {
-    aspectRatio: 16 / 10,
-    backgroundColor: theme.colors.surface2,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  mediaImage: { width: "100%", height: "100%" },
-  featuredBody: { padding: theme.spacing[3], gap: theme.spacing[1] },
-  featuredTitle: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  featuredName: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  featuredDescription: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  empty: { padding: theme.spacing[6], alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -theme.spacing[1] },
+  full: { width: "100%", paddingHorizontal: theme.spacing[1], marginBottom: theme.spacing[2] },
+  half: { width: "50%", paddingHorizontal: theme.spacing[1], marginBottom: theme.spacing[2] },
+  empty: { alignItems: "center", padding: theme.spacing[6] },
   emptyText: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  more: { alignItems: "center", marginTop: theme.spacing[3] },
+  more: { alignItems: "flex-start", marginTop: theme.spacing[3] },
 }));

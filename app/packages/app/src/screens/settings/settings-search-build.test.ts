@@ -157,8 +157,16 @@ describe("settings search index", () => {
     // The composed page's agent configuration rows are findable by their own names.
     expect(ids("Instructions")).toContain("tools");
     expect(ids("Agent tools")).toContain("tools");
+  });
+
+  it("finds Explore and opens the legacy Skills link with the Skills filter", () => {
+    const index = build({
+      hostDestinations: [{ id: "explore", labelKey: "settings.explore.title" }],
+    });
+    const ids = (query: string) => searchSettings(index, query).map((result) => result.id);
+    expect(ids("Explore")).toContain("explore");
     expect(ids("skills")).toContain("skills");
-    expect(ids("skills")).not.toContain("tools");
+    expect(ids("plugins")).toContain("explore");
   });
 
   it("finds the desktop app switches in General only on desktop", () => {

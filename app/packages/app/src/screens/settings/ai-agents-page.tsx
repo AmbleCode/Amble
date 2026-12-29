@@ -24,7 +24,6 @@ import {
   HostRoutingPage,
   HostUsagePage,
 } from "./host-page";
-import { HostAgentSkillsPage } from "./amble-host-pages";
 import { HostOrchestrationPage } from "./orchestration-page";
 import type { Theme } from "@/styles/theme";
 import type { AiAgentsTab } from "./ai-agents-tabs";
@@ -35,7 +34,6 @@ const AI_AGENTS_TABS: readonly AiAgentsTab[] = [
   "agentSoftware",
   "connections",
   "orchestration",
-  "skills",
   "routing",
   "usage",
 ];
@@ -44,7 +42,6 @@ const TAB_LABEL_KEYS: Record<AiAgentsTab, string> = {
   connections: "settings.aiAgents.tabs.connections",
   agentSoftware: "settings.aiAgents.tabs.agentSoftware",
   orchestration: "settings.host.orchestration.title",
-  skills: "settings.host.skills.docs",
   routing: "settings.aiAgents.tabs.routing",
   usage: "settings.aiAgents.tabs.usage",
 };
@@ -297,13 +294,6 @@ function AiAgentsPageBody({
             tabIndex={-1}
           >
             <HostOrchestrationPage serverId={serverId} />
-          </View>
-        </PanelVisibilityProvider>
-      ) : null}
-      {visited.has("skills") ? (
-        <PanelVisibilityProvider visible={panelVisible("skills")}>
-          <View style={panelStyle("skills")} testID="ai-agents-panel-skills" tabIndex={-1}>
-            <HostAgentSkillsPage serverId={serverId} />
           </View>
         </PanelVisibilityProvider>
       ) : null}
