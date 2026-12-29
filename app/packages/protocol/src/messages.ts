@@ -7746,7 +7746,7 @@ export const ServerInfoStatusPayloadSchema = z
         "terminal-grapheme-widths": z.boolean().optional(),
         // COMPAT(rewind): added in v0.1.X, drop the gate when floor >= v0.1.X.
         rewind: z.boolean().optional(),
-        // COMPAT(nativeReview): new clients must not send review requests to an older host.
+        // COMPAT(nativeReview): removed in 0.2.10 and no longer sent. Older hosts still send it.
         nativeReview: z.boolean().optional(),
         promptRefinement: z.boolean().optional(),
         // COMPAT(timelineRewindOperations): added in v0.18.0, remove gate after 2027-05-25.

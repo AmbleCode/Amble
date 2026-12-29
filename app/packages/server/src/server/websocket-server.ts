@@ -4348,7 +4348,6 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT: explicitly retire the optional notification destination for older clients.
         ntfyNotifications: false,
         taskBudgets: true,
-        nativeReview: true,
         // COMPAT(siteLogins): saved site sign-ins list/forget.
         siteLogins: session.allowsOwnerAccountTransfer(),
         // COMPAT(checkoutVault): saved cards and delivery addresses list/forget.

@@ -1489,48 +1489,21 @@ test.each(["code-plan", "renamed-claude"] as const)(
   },
 );
 
-const review = (cwd: string, agentId: string): SessionInboundMessage => ({
-  type: "agent.native_review.request",
-  requestId: "review",
-  agentId,
-  workspaceId: "workspace",
-  cwd,
-  action: "inspect",
-});
-
-test.each(["code-plan", "renamed-claude"] as const)(
-  "a remote native review never inspects an already running %s chat",
-  async (provider) => {
-    const { f, id } = await restrictedChat(provider);
-    try {
-      const inspect = vi.spyOn(f.manager, "inspectNativeReview");
-      await f.session.handleMessage(review(f.root, id));
-      expect(inspect).not.toHaveBeenCalled();
-      expect(f.messages.at(-1)).toMatchObject({
-        type: "agent.native_review.response",
-        payload: { supported: false, error: "NATIVE_REVIEW_ACCESS_DENIED" },
-      });
-    } finally {
-      await f.close();
-    }
-  },
-);
-
-test("a locked computer refuses a remote native review before touching the provider", async () => {
+test("an old app asking for the removed native review is refused", async () => {
   const f = await nativeFixture();
   try {
-    const { id } = await runningChat(f, "ordinary");
-    const inspect = vi.spyOn(f.manager, "inspectNativeReview");
-    Object.assign(f.session, {
-      lockedHost: {
-        admitRemotePrompt: () => {
-          throw Object.assign(new Error("This computer is locked"), { code: "HOST_LOCKED" });
-        },
-      },
+    await f.session.handleMessage({
+      type: "agent.native_review.request",
+      requestId: "review",
+      agentId: "agent",
+      workspaceId: "workspace",
+      cwd: f.root,
+      action: "inspect",
     });
-    await f.session.handleMessage(review(f.root, id));
-    expect(inspect).not.toHaveBeenCalled();
-    Object.assign(f.session, { lockedHost: undefined });
+    expect(f.messages.at(-1)).toMatchObject({
+      type: "agent.native_review.response",
+      payload: { requestId: "review", supported: false, error: "NATIVE_REVIEW_UNAVAILABLE" },
+    });
   } finally {
     await f.close();
   }
