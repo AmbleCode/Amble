@@ -86,6 +86,7 @@ import {
 import {
   ConnectorAccountStore,
   ConnectorsService,
+  isConnectorDisabledForAgent,
 } from "../features/connections/connectors/index.js";
 import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
 import { startAlwaysOnBackfill } from "../features/agent-session/bots/agent-tools/index.js";
@@ -4236,6 +4237,8 @@ async function assembleAmbleDaemon({
   const serviceConnectionTools = createServiceConnectionToolPort({
     paseoHome: config.paseoHome,
     connectionsIncluded: planIncludesConnections,
+    isConnectorDisabledForAgent: (agentId, connectorId) =>
+      isConnectorDisabledForAgent(config.paseoHome, agentId, connectorId),
     getAgent: (id) => {
       const agent = agentManager.getAgent(id);
       return agent
@@ -4936,6 +4939,7 @@ async function assembleAmbleDaemon({
   // host-private files and registry entries are ordinary MCP servers reached through the
   // existing Tools and Bots connections path.
   const connectors = new ConnectorsService({
+    home: config.paseoHome,
     planAllows: planIncludesConnections,
     accounts: new ConnectorAccountStore(path.join(config.paseoHome, "connectors", "accounts.json")),
     oauth: mcpOauth,

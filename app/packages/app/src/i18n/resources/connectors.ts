@@ -162,6 +162,47 @@ export const connectorsResources = {
     errors_MCP_OAUTH_PORT_BUSY:
       "That return port is already in use. Close what is using it, or choose another port and update the address with the vendor.",
     errors_MCP_OAUTH_PORT_INVALID: "The return port must be a whole number from 1024 to 65535.",
+    availabilityTitle: "Available to this agent",
+    availabilityHint:
+      "When off, this agent stops seeing and using the app's tools. The account stays connected and other agents keep it.",
+    availabilityLoading: "Checking availability for this agent…",
+    availabilityReloadNote:
+      "Calls are blocked immediately. Reload this agent to hide the app's tool list.",
+    availabilityWithheld:
+      "Unavailable for this agent because it does not receive this computer's app servers.",
+    availabilityUnsupported:
+      "Unavailable for this provider. Per-agent switching is not enforced for its own tools.",
+    availabilityUnknownAgent: "Open this app from an agent to change its availability.",
+    availabilityUnreadable:
+      "The per-agent availability file could not be read, so app tools are blocked until it is fixed.",
+    availabilityError: "Could not update availability ({{code}}).",
+    accountHeading: "Account",
+    accountsHeading: "Accounts",
+    accountNumber: "Account {{number}}",
+    accountLabelPrompt: "Account label (optional)",
+    accountLabelPlaceholder: "e.g. Work or Personal",
+    connectedOn: "Connected {{date}}",
+    addAnotherAccount: "Add another account",
+    accountCountBadge: "{{count}} accounts",
+    cancelAddAccount: "Cancel",
+    toolPermissionsHeading: "Tool permissions",
+    toolPermissionsInfo: "About tool permissions",
+    toolPermissionsExplain:
+      "Turning a group off adds a host deny rule for those tool names. Turning it on restores asking before each call; nothing auto-allows.",
+    toolPermissionsUnreadable:
+      "The approval rules file could not be read, so tool toggles are disabled until it is fixed.",
+    toolPermissionsError: "Could not save tool permission rules.",
+    reviewAllTools: "Review all {{count}}",
+    toolsLoadingShort: "Loading tools…",
+    permGroupRead: "Read",
+    permGroupReadHint: "View only",
+    permGroupWrite: "Write",
+    permGroupWriteHint: "Create and edit",
+    permGroupDestructive: "Destructive",
+    permGroupDestructiveHint: "Permanent deletion",
+    permGroupMixed: "{{enabled}} of {{total}} enabled · {{hint}}",
+    toolCountOne: "{{count}} tool",
+    toolCountMany: "{{count}} tools",
   },
   es: {
     title: "Conexiones de apps",

@@ -9,6 +9,10 @@ import type { ConnectorAccountState, ConnectorAuthKind } from "@getpaseo/protoco
  */
 export interface ConnectorAccountRecord {
   connectorId: string;
+  /** Optional account identifier. Absent or `"default"` means the primary legacy account slot. */
+  accountId?: string;
+  /** Optional owner-chosen display label (e.g. "Work"). Never a secret. */
+  label?: string;
   authKind: ConnectorAuthKind;
   state: ConnectorAccountState;
   connectedAt: number;
@@ -26,6 +30,8 @@ export interface ConnectorAccountRecord {
   clientId?: string;
   /** The fixed loopback port the last sign-in asked for. */
   callbackPort?: number;
+  /** Additional saved accounts beyond the default slot (multi-account support). */
+  extraAccounts?: ConnectorAccountRecord[];
 }
 
 export class ConnectorStoreError extends Error {

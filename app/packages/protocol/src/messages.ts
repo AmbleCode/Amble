@@ -1334,6 +1334,8 @@ import {
   ConnectorsAgentAppsResponseSchema,
   ConnectorsToolsRequestSchema,
   ConnectorsToolsResponseSchema,
+  ConnectorsAvailabilityRequestSchema,
+  ConnectorsAvailabilityResponseSchema,
 } from "./connectors.js";
 // COMPAT(omniroute): OmniRoute was removed 2026-11-25 (ADR-0246). Its previous-release messages
 // stay parseable (loosely) until 2027-06-01; no host answers them.
@@ -6469,6 +6471,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ConnectorsComposioRequestSchema,
   ConnectorsAgentAppsRequestSchema,
   ConnectorsToolsRequestSchema,
+  ConnectorsAvailabilityRequestSchema,
   McpAppsListRequestSchema,
   McpAppsReadRequestSchema,
   McpAppsCancelRequestSchema,
@@ -6995,6 +6998,11 @@ export const ServerInfoStatusPayloadSchema = z
         // reuse flag only when this is set, so an older host never silently ignores them.
         // Remove after 2027-12-05.
         connectorOauthOptions: z.boolean().optional(),
+        // COMPAT(connectorAgentAvailability): added 2026-12-28. Owner-only per-agent connector
+        // availability switch enforced at launch and runtime tool calls.
+        connectorAgentAvailability: z.boolean().optional(),
+        // COMPAT(connectorMultiAccount): added 2026-12-28. Multiple accounts per connector.
+        connectorMultiAccount: z.boolean().optional(),
         // COMPAT(connectionsIncluded): added in 0.2.6. Whether the computer's plan lets agents use
         // Connections. Absent on older hosts, where clients read `hostTier`. Remove the fallback
         // after 2027-12-16.
@@ -12643,6 +12651,7 @@ type SessionOutboundMessageOptions = [
   typeof ConnectorsComposioResponseSchema,
   typeof ConnectorsAgentAppsResponseSchema,
   typeof ConnectorsToolsResponseSchema,
+  typeof ConnectorsAvailabilityResponseSchema,
   typeof McpAppsListResponseSchema,
   typeof McpAppsReadResponseSchema,
   typeof McpAppsCancelResponseSchema,
@@ -13352,6 +13361,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ConnectorsComposioResponseSchema,
   ConnectorsAgentAppsResponseSchema,
   ConnectorsToolsResponseSchema,
+  ConnectorsAvailabilityResponseSchema,
   McpAppsListResponseSchema,
   McpAppsReadResponseSchema,
   McpAppsCancelResponseSchema,

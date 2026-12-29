@@ -22,6 +22,7 @@ import type {
 vi.mock("react-i18next", async () => {
   const { connectorsResources: resources } = await import("@/i18n/resources/connectors");
   return {
+    initReactI18next: { type: "3rdParty", init() {} },
     useTranslation: () => ({
       t: (key: string, values: Record<string, unknown> = {}) => {
         const template = key.startsWith("connectors.")

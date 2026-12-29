@@ -11,6 +11,7 @@ const OPERATIONS = [
   "connectors.composio",
   "connectors.agent_apps.list",
   "connectors.tools.list",
+  "connectors.availability",
 ] as const;
 
 describe("connectors are Owner-only at the host boundary", () => {
