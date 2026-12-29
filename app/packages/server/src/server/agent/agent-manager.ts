@@ -13348,13 +13348,15 @@ export class AgentManager {
       }
     }
 
-    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+    // The owner's rules come first: they are approvals given in advance. Whatever they do not
+    // answer is still refused in a pre-approved-only chat.
+    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
     }
 
-    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
