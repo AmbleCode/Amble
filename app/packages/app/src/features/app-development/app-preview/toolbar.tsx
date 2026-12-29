@@ -18,9 +18,7 @@ import { ProjectTestsControl, useProjectTestsAction } from "./tests-button";
 import { PreviewActionHint as ActionHint } from "./toolbar-layout";
 
 /**
- * In-preview actions. Preview selection, the services list and Check preview all
- * live elsewhere — the workspace header owns the previews picker and the browser
- * chrome's Browser tools menu owns Check preview — so this rail stays small.
+ * In-preview actions. The workspace header owns the preview picker and services list.
  */
 export function StudioToolbar({
   compact: compactControls = false,
