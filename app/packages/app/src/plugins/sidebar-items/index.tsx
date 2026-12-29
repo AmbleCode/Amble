@@ -81,7 +81,13 @@ type PluginSidebarItemHostProps = Omit<PluginSidebarItemEntryProps, "group"> & {
  */
 export function PluginSidebarItem({ group, ...props }: PluginSidebarItemEntryProps) {
   if (group.kind === "legacy") {
-    return <LegacyPluginSidebarRow group={group} onBeforeNavigate={props.onBeforeNavigate} />;
+    return (
+      <LegacyPluginSidebarRow
+        group={group}
+        onBeforeNavigate={props.onBeforeNavigate}
+        presentation={props.presentation}
+      />
+    );
   }
   return <ThemedPluginSidebarItem {...props} group={group} uniProps={pluginThemeMapping} />;
 }

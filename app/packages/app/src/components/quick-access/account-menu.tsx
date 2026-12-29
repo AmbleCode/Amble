@@ -28,6 +28,7 @@ import { isWeb } from "@/constants/platform";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { useImportSession } from "@/hooks/use-import-session";
 import { useShortcutKeys } from "@/keyboard";
+import { density } from "@/styles/density";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
 import { useSidebarNavItems } from "@/sidebar-nav";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
@@ -100,10 +101,13 @@ function ProfilePicture({ initial }: { initial: string }) {
 export function QuickAccessAccountMenu({
   onBeforeNavigate,
   showName = false,
+  asIcon = false,
 }: {
   onBeforeNavigate: () => void;
   /** Draws the account's name beside the picture, for the wide sidebar's footer. */
   showName?: boolean;
+  /** Sizes it as one of the sidebar's bottom-row icons. */
+  asIcon?: boolean;
 }) {
   const { t } = useTranslation();
   const pathname = usePathname();
@@ -165,10 +169,11 @@ export function QuickAccessAccountMenu({
       styles.trigger,
       showName && styles.triggerNamed,
       touchScreen && styles.triggerTouch,
+      asIcon && styles.triggerIcon,
       (hovered || selected) && styles.triggerHighlighted,
       focused && styles.triggerFocused,
     ],
-    [focused, selected, showName, touchScreen],
+    [asIcon, focused, selected, showName, touchScreen],
   );
 
   return (
@@ -273,6 +278,7 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   triggerTouch: { width: 44, height: 44 },
+  triggerIcon: { width: density.iconButton, height: density.iconButton },
   triggerHighlighted: { backgroundColor: theme.colors.surfaceSidebarHover },
   triggerFocused: {
     outlineColor: theme.colors.accentBright,

@@ -114,15 +114,18 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
               testID="quick-access-home"
               variant="compact"
             />
-            {destinations.map((item) => (
-              <DestinationButton
-                key={item.key}
-                action={actions[item.id]}
-                badge={item.id === "activity" ? activity.total : undefined}
-                trailingCount={item.id === "shared-apps" ? sharedApps.count : undefined}
-                onBeforeNavigate={closeOverlay}
-              />
-            ))}
+            {destinations
+              // The docked project sidebar has Search in its top line.
+              .filter((item) => !(sidebarDocked && item.id === "search"))
+              .map((item) => (
+                <DestinationButton
+                  key={item.key}
+                  action={actions[item.id]}
+                  badge={item.id === "activity" ? activity.total : undefined}
+                  trailingCount={item.id === "shared-apps" ? sharedApps.count : undefined}
+                  onBeforeNavigate={closeOverlay}
+                />
+              ))}
             {pluginItems.map((item) => (
               <PluginSidebarItem
                 key={item.key}

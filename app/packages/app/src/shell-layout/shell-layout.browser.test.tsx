@@ -142,6 +142,8 @@ const FOOTER_TEST_INTENT = makeIntent({
   leadingUsageItemShown: false,
 });
 
+const HOSTS = { onAddHost: NOOP, onManageHosts: NOOP, onOpenHostSettings: NOOP };
+
 function SidebarFooterHarness({
   queryClient,
   intent = FOOTER_TEST_INTENT,
@@ -166,7 +168,7 @@ function SidebarFooterHarness({
         <ViewportProvider>
           <ShellLayoutProvider intent={intent} reconcileOverlayStore={false}>
             <View testID="footer-harness" style={harnessStyle}>
-              <DesktopSidebarFooter onBeforeNavigate={NOOP} />
+              <DesktopSidebarFooter onBeforeNavigate={NOOP} hosts={HOSTS} />
             </View>
           </ShellLayoutProvider>
         </ViewportProvider>
@@ -184,7 +186,7 @@ function SyncShellHarness({ queryClient }: { queryClient: QueryClient }) {
     <TabRailProviders queryClient={queryClient}>
       <ViewportProvider>
         <ShellLayoutProvider intent={intent}>
-          <DesktopSidebarFooter onBeforeNavigate={NOOP} />
+          <DesktopSidebarFooter onBeforeNavigate={NOOP} hosts={HOSTS} />
           <AdaptiveWorkspaceChrome compactHeader={COMPACT_HEADER_LABEL}>
             {FULL_HEADER_LABEL}
           </AdaptiveWorkspaceChrome>
@@ -596,7 +598,7 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
     }
   });
 
-  it("wraps plugin icons on a narrow sidebar and keeps keyboard activation and popover", async () => {
+  it("moves plugin icons behind the caret on a narrow sidebar and keeps activation and popover", async () => {
     await setBrowserViewport(1000, 700);
     const host = "sample-host";
     const plugin = "sample-footer";
@@ -658,15 +660,13 @@ describe("Phase 2 ShellLayout Frame-1 rendering", () => {
         );
       });
 
-      // Every icon stays on the footer, on further lines, instead of moving into a menu.
-      const tools = page.getByRole("button", { name: "Tools (2), 2" });
-      const inspect = page.getByRole("button", { name: "Inspect" });
+      // Icons that do not fit on the line are rows of the caret's menu.
+      const caret = page.getByTestId("sidebar-footer-overflow");
+      const tools = page.getByRole("menuitem", { name: "Tools (2), 2" });
+      const inspect = page.getByRole("menuitem", { name: "Inspect" });
+      await caret.click();
       await expect.element(tools).toBeVisible();
       await expect.element(inspect).toBeVisible();
-      expect(inspect.element().getBoundingClientRect().top).toBeGreaterThan(
-        tools.element().getBoundingClientRect().top,
-      );
-      await expect.element(page.getByTestId("sidebar-footer-overflow")).not.toBeInTheDocument();
 
       (tools.element() as HTMLElement).focus();
       await userEvent.keyboard("{Enter}");
@@ -1284,20 +1284,19 @@ describe("Phase 3 persistent RegionSlot, LeftSidebar, WorkspaceCenterColumn, and
       const listScroll = container.querySelector<HTMLElement>(
         '[data-testid="sidebar-project-workspace-list-scroll"]',
       );
-      // Amble divides the destination rows from the list with a line, and heads the list with its
-      // Projects link.
-      const navSeparator = container.querySelector<HTMLElement>(
-        '[data-testid="sidebar-nav-separator"]',
+      // Amble draws New above the list, which it heads with its Projects link.
+      const newChat = container.querySelector<HTMLElement>(
+        '[data-testid="sidebar-global-new-workspace"]',
       );
       const projectsLink = container.querySelector<HTMLElement>('[data-testid="sidebar-library"]');
       expect(slot).not.toBeNull();
       expect(footer).not.toBeNull();
       expect(listScroll).not.toBeNull();
-      expect(navSeparator).not.toBeNull();
+      expect(newChat).not.toBeNull();
       expect(projectsLink).not.toBeNull();
-      // Resting section header sits completely clear of the line at scroll y = 0.
+      // Resting section header sits completely clear of New at scroll y = 0.
       expect(projectsLink!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-        navSeparator!.getBoundingClientRect().bottom,
+        newChat!.getBoundingClientRect().bottom,
       );
       expect(getComputedStyle(slot!).position).toBe("relative");
       expect(slot!.getBoundingClientRect().height).toBe(600);

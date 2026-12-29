@@ -1,10 +1,14 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { router, usePathname } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { SidebarHeaderRow } from "@/components/sidebar/sidebar-header-row";
 import { usePanelStore } from "@/stores/panel-store";
 import { rememberPluginContributionHost } from "../contribution-host";
 import { pluginIconComponent } from "../icons";
+import { FooterIconButton } from "@/components/sidebar/sidebar-footer-icon-button";
+import { DensityIcon } from "@/components/ui/density-icon";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import type { SidebarItemPresentation } from "./frame";
 import { buildPluginSurfaceRoute, hostIdFromPathname } from "../routes";
 import { selectPluginSidebarTarget, type PluginSidebarGroup } from "../sidebar-groups";
 
@@ -16,9 +20,11 @@ import { selectPluginSidebarTarget, type PluginSidebarGroup } from "../sidebar-g
 export function LegacyPluginSidebarRow({
   group,
   onBeforeNavigate,
+  presentation,
 }: {
   group: Extract<PluginSidebarGroup, { kind: "legacy" }>;
   onBeforeNavigate?: () => void;
+  presentation?: SidebarItemPresentation;
 }) {
   const pathname = usePathname();
   const identity = { kind: "sidebar", id: group.contributionId } as const;
@@ -34,13 +40,37 @@ export function LegacyPluginSidebarRow({
     usePanelStore.getState().showMobileAgent();
     router.push(route);
   }, [group.key, onBeforeNavigate, route, target.plugin.serverId]);
+  const testID = `plugin-sidebar-${group.pluginId}-${group.contributionId}`;
+  const Icon = pluginIconComponent(group.icon);
+  const menuLeading = useMemo(
+    () => <DensityIcon icon={Icon} size="sm" color="foregroundMuted" />,
+    [Icon],
+  );
+  if (presentation === "rail") {
+    return (
+      <FooterIconButton
+        testID={testID}
+        label={group.title}
+        icon={Icon}
+        active={isActive}
+        onPress={navigate}
+      />
+    );
+  }
+  if (presentation === "menu") {
+    return (
+      <DropdownMenuItem testID={testID} leading={menuLeading} onSelect={navigate}>
+        {group.title}
+      </DropdownMenuItem>
+    );
+  }
   return (
     <SidebarHeaderRow
-      icon={pluginIconComponent(group.icon)}
+      icon={Icon}
       label={group.title}
       onPress={navigate}
       isActive={isActive}
-      testID={`plugin-sidebar-${group.pluginId}-${group.contributionId}`}
+      testID={testID}
       variant="compact"
     />
   );

@@ -1,5 +1,5 @@
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import React, { useCallback, useState } from "react";
+import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRegistriesRoot } from "@/core-actions/testing";
@@ -114,6 +114,9 @@ vi.mock("@/sidebar-nav", () => ({
     setVisible: () => {},
     move: () => {},
   }),
+  useVisibleSidebarNavItems: () => mocks.items.filter((item) => item.visible),
+  builtinSidebarNavIcon: () => mocks.StubIcon,
+  footerIconKey: (key: string) => key,
 }));
 
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
@@ -145,6 +148,7 @@ vi.mock("./display-preferences/menu", () => ({
 vi.mock("@/usage/sidebar-item", () => ({
   useOpenSidebarUsage: () => () => {},
   UsageSidebarItem: () => null,
+  UsageSidebarRoot: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
 vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
@@ -421,10 +425,10 @@ const closeMobileSidebar = () => {
 };
 const noOp = () => {};
 
-/** The phone sidebar's two halves share the More sheet's open state, as LeftSidebar holds it. */
+const phoneHosts = { onAddHost: noOp, onManageHosts: noOp, onOpenHostSettings: noOp };
+
+/** The phone sidebar's two halves, as LeftSidebar draws them. */
 function MobileNavigationWithDock() {
-  const [moreOpen, setMoreOpen] = useState(false);
-  const openMore = useCallback(() => setMoreOpen(true), []);
   return (
     <>
       <MobileSidebarNavigation
@@ -432,13 +436,6 @@ function MobileNavigationWithDock() {
         closeSidebar={closeMobileSidebar}
         target={mobileBlurTarget}
         handleOpenProject={noOp}
-        handleImportSession={noOp}
-        handleAddHost={noOp}
-        handleManageHosts={noOp}
-        handleOpenHostSettings={noOp}
-        hostsLabel="Computers"
-        moreOpen={moreOpen}
-        onMoreOpenChange={setMoreOpen}
       />
       <MobileSidebarDock
         theme={lightTheme}
@@ -446,13 +443,15 @@ function MobileNavigationWithDock() {
         handleSettings={noOp}
         settingsLabel="Settings"
         target={mobileBlurTarget}
-        onOpenMore={openMore}
+        handleOpenProject={noOp}
+        handleImportSession={noOp}
+        hosts={phoneHosts}
       />
     </>
   );
 }
 
-test("mobile navigation opens More and launches New from the dock", async () => {
+test("the phone dock keeps what does not fit behind the caret and launches New", async () => {
   await page.viewport(390, 844);
   const initialItems = mocks.items;
   const searchIcon = mocks.actions.search.icon;
@@ -480,15 +479,20 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     );
     container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
     document.body.style.margin = "0";
-    await expect.element(page.getByTestId("sidebar-dots")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-home")).toHaveTextContent("Home");
-    await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
+    // Search is at the top, the first destinations and Settings are on the bottom line.
+    await expect.element(page.getByTestId("sidebar-search")).toBeVisible();
+    await expect.element(page.getByTestId("sidebar-library")).toBeVisible();
+    await expect.element(page.getByTestId("sidebar-settings")).toBeVisible();
+    expect(page.getByTestId("sidebar-archived").query()).toBeNull();
     await page.getByTestId("sidebar-more").click();
+    await expect.element(page.getByTestId("sidebar-archived")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
     // At this width the menu opens as a bottom sheet, which Escape closes.
     await userEvent.keyboard("{Escape}");
     await expect.element(page.getByTestId("sidebar-more-add-project")).not.toBeInTheDocument();
+    mocks.presses.length = 0;
     await page.getByTestId("sidebar-global-new-workspace").click();
     expect(mocks.presses).toEqual(["close", "new-workspace"]);
   } finally {
@@ -530,8 +534,10 @@ test("the phone dock paints the accent pill while its hidden retained sidebar wa
                   closeSidebar={closeMobileSidebar}
                   handleSettings={noOp}
                   settingsLabel="Settings"
-                  onOpenMore={noOp}
                   target={mobileBlurTarget}
+                  handleOpenProject={noOp}
+                  handleImportSession={noOp}
+                  hosts={phoneHosts}
                 />
               </div>
             </RetainedPanelActivity>

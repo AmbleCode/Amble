@@ -1,4 +1,11 @@
-import { useMemo, type ComponentProps, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 // oxlint-disable-next-line paseo/no-raw-pressable -- Sidebar footer buttons draw their own interaction highlight.
 import { Pressable, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -8,6 +15,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { useShortcutKeys } from "@/keyboard";
 import { density } from "@/styles/density";
 import { SidebarFooterIconHighlight } from "./sidebar-footer-icon-highlight";
+
+/** What holding an icon of the bottom row does: it opens the reorder sheet. */
+export const IconLongPressContext = createContext<(() => void) | undefined>(undefined);
 
 export function FooterIconButton({
   buttonRef,
@@ -34,6 +44,7 @@ export function FooterIconButton({
   buttonRef?: RefObject<View | null>;
 }) {
   const accessibilityState = useMemo(() => ({ selected: active }), [active]);
+  const onLongPress = useContext(IconLongPressContext);
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
@@ -49,6 +60,7 @@ export function FooterIconButton({
           aria-selected={Boolean(active)}
           accessibilityRole="button"
           onPress={onPress}
+          onLongPress={onLongPress}
         >
           {({ hovered, pressed }) => (
             <>
