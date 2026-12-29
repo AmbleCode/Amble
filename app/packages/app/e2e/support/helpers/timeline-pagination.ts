@@ -707,10 +707,14 @@ export async function scrollTimelineUntilOlderHistoryIsReachable(
       return;
     }
     const previousHeight = await readTimelineViewport(page);
-    await userScrollsTimelineToHistoryStart(page);
-    await expect
-      .poll(async () => (await readTimelineViewport(page)).scrollHeight)
-      .toBeGreaterThan(previousHeight.scrollHeight);
+    // A reloaded list pins itself to the end while it measures its rows, which can swallow a
+    // scroll. Scroll again until older rows arrive.
+    await expect(async () => {
+      await userScrollsTimelineToHistoryStart(page);
+      await expect
+        .poll(async () => (await readTimelineViewport(page)).scrollHeight, { timeout: 5_000 })
+        .toBeGreaterThan(previousHeight.scrollHeight);
+    }).toPass({ timeout: 30_000 });
     await waitForTimelineGeometryToSettle(page);
   }
   await expect(prompt).toBeVisible();
