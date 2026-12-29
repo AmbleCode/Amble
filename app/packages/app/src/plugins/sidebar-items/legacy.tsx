@@ -53,6 +53,7 @@ export function LegacyPluginSidebarRow({
         label={group.title}
         icon={Icon}
         active={isActive}
+        current={isActive}
         onPress={navigate}
       />
     );

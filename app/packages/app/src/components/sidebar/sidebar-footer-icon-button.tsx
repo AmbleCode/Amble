@@ -28,6 +28,7 @@ export function FooterIconButton({
   iconSizeAdjustment = 0,
   shortcutKeys,
   active,
+  current,
   badge,
   accessibilityLabel = label,
 }: {
@@ -36,6 +37,8 @@ export function FooterIconButton({
   label: string;
   icon: ComponentProps<typeof DensityIcon>["icon"];
   active?: boolean;
+  /** The icon leads to the screen that is open. */
+  current?: boolean;
   badge?: ReactNode;
   accessibilityLabel?: string;
   /** Only for a glyph that reads larger than the others at the same size. */
@@ -58,6 +61,7 @@ export function FooterIconButton({
           accessibilityLabel={accessibilityLabel}
           accessibilityState={accessibilityState}
           aria-selected={Boolean(active)}
+          aria-current={current ? "page" : undefined}
           accessibilityRole="button"
           onPress={onPress}
           onLongPress={onLongPress}

@@ -9,6 +9,8 @@ import {
   type ComponentType,
   type ReactElement,
   type ReactNode,
+  isValidElement,
+  useLayoutEffect,
 } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -54,6 +56,13 @@ export function SidebarRow({ id, icon, label, onPress, active, trailing }: Sideb
   if (frame.kind === "icon" || presentation === "icon") {
     throw new Error("SidebarRow cannot render inside addSidebarFooterIcon; use SidebarFooterIcon");
   }
+  // A control beside the row cannot live inside an icon.
+  const hasControl = isValidElement(trailing);
+  const { claimRailRow } = frame;
+  useLayoutEffect(() => {
+    if (presentation === "rail") return claimRailRow?.(hasControl);
+    return undefined;
+  }, [claimRailRow, hasControl, presentation]);
   let row: ReactElement;
   if (presentation === "rail") {
     row = (
@@ -127,6 +136,7 @@ function RailButton({
       label={label}
       icon={icon ?? Blocks}
       active={active}
+      current={active}
       onPress={onPress}
       badge={badge}
     />
@@ -176,6 +186,11 @@ const ROW_VARIANTS = {
 /** The sidebar's separator line, run edge to edge across the section like the app's own. */
 export function SidebarSeparator() {
   const frame = useSidebarItemFrame("SidebarSeparator");
+  const { claimRailRow, presentation } = frame;
+  useLayoutEffect(() => {
+    if (presentation === "rail") return claimRailRow?.(true);
+    return undefined;
+  }, [claimRailRow, presentation]);
   if (frame.kind === "icon" || frame.presentation === "icon") {
     throw new Error("SidebarSeparator cannot render inside addSidebarFooterIcon");
   }

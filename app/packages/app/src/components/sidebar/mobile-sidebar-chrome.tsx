@@ -232,19 +232,22 @@ export function MobileSidebarDock({
     (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width),
     [],
   );
+  // Items that cannot be one icon are rows of the More sheet.
+  const icons = ordered.filter((entry) => !entry.row);
   const [moreOpen, setMoreOpen] = useState(false);
   const [displayOpen, setDisplayOpen] = useState(false);
   const split = splitSidebarIconRow({
     width,
     slot: DOCK_SLOT,
-    icons: ordered.length,
+    icons: icons.length,
     fixed: 1,
     help: false,
     // The sheet also holds what has no icon, so the caret always shows.
     alwaysOverflow: true,
   });
-  const inline = ordered.slice(0, split.inline);
-  const overflow = ordered.slice(split.inline);
+  const inline = icons.slice(0, split.inline);
+  const shownInline = new Set(inline.map((entry) => entry.key));
+  const overflow = ordered.filter((entry) => !shownInline.has(entry.key));
   const showNew = items.some((item) => item.key === "new-workspace" && item.visible);
   const newWorkspace = actions["new-workspace"];
   const openNew = useCallback(() => {
@@ -446,7 +449,7 @@ export function MobileSidebarDock({
       />
       <ReorderIconsSheet
         visible={reordering}
-        items={ordered}
+        items={icons}
         onMove={move}
         onClose={stopReordering}
       />

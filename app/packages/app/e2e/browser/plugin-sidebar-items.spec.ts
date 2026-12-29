@@ -475,7 +475,7 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
       await visibleTestId(page, "sidebar-more").click();
-      await expectListedAboveSchedules(page, entry);
+      await expectListedAboveSchedules(page, `plugin-sidebar-${LEGACY_PLUGIN_ID}-entry`);
       await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
@@ -692,13 +692,17 @@ test.describe("Plugin sidebar items", () => {
   });
 });
 
-/** The More sheet is still sliding up when it first appears, so measure until it has settled. */
-async function expectListedAboveSchedules(page: Page, row: Locator): Promise<void> {
-  const schedules = page
-    .getByTestId("sidebar-mobile-more-content")
-    .getByTestId("sidebar-schedules");
-  await expect(async () => {
-    const [rowBox, schedulesBox] = await Promise.all([row.boundingBox(), schedules.boundingBox()]);
-    expect(rowBox!.y).toBeLessThan(schedulesBox!.y);
-  }).toPass();
+/** The bottom bar comes first, then the More sheet. */
+async function expectListedAboveSchedules(page: Page, rowTestId: string): Promise<void> {
+  const selector = `[data-testid="${rowTestId}"],[data-testid="sidebar-schedules"]`;
+  const testIds = (root: Locator) =>
+    root
+      .locator(selector)
+      .evaluateAll((found) => found.map((element) => element.getAttribute("data-testid")));
+  await expect
+    .poll(async () => [
+      ...(await testIds(page.locator('[data-testid="sidebar-icon-row"]:visible'))),
+      ...(await testIds(page.getByTestId("sidebar-mobile-more-content"))),
+    ])
+    .toEqual([rowTestId, "sidebar-schedules"]);
 }

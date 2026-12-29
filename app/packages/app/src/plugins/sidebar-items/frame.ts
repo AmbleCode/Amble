@@ -19,6 +19,11 @@ export interface SidebarItemFrame {
   presentation: SidebarItemPresentation;
   title: string;
   testID: string;
+  /**
+   * A row, or a separator, of an item drawn as an icon says it is there, and whether it can only
+   * be drawn as a row. Returns its release.
+   */
+  claimRailRow?: (needsRow: boolean) => () => void;
   /** Enforces at most one mounted `SidebarFooterIcon` per `addSidebarFooterIcon` registration. */
   claimFooterIcon: (instanceId: string) => () => void;
   /** A row calls this before its `onPress`, so a popover that press opens anchors to it. */

@@ -21,6 +21,7 @@ import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { useOpenSidebarUsage } from "@/usage/sidebar-item";
 import { useUsageInSidebar } from "@/usage/in-sidebar";
 import type { SidebarIconEntry } from "./entry";
+import { useSidebarItemsNeedingRows } from "./item-rows";
 
 export interface SidebarIconHostActions {
   onAddHost: () => void;
@@ -74,6 +75,7 @@ function DestinationIcon({
       accessibilityLabel={count > 0 ? `${action.label}. ${count}` : action.label}
       icon={action.icon}
       active={action.isActive}
+      current={action.isActive}
       shortcutKeys={action.shortcutKeys}
       onPress={handlePress}
       badge={badge}
@@ -179,12 +181,23 @@ function pluginEntry(
   group: ComponentProps<typeof PluginSidebarItem>["group"],
   buttonPresentation: "rail" | "icon",
   context: Omit<ComponentProps<typeof PluginSidebarItem>, "group" | "presentation">,
+  needsRows = false,
 ): SidebarIconEntry {
+  const onNeedsRows = () => useSidebarItemsNeedingRows.getState().add(key);
   return {
     key,
     label: group.title,
+    row: needsRows ? (
+      <PluginSidebarItem key={key} group={group} {...context} presentation="row" />
+    ) : undefined,
     button: (
-      <PluginSidebarItem key={key} group={group} {...context} presentation={buttonPresentation} />
+      <PluginSidebarItem
+        key={key}
+        group={group}
+        {...context}
+        presentation={buttonPresentation}
+        onNeedsRows={onNeedsRows}
+      />
     ),
     menu: <PluginSidebarItem key={key} group={group} {...context} presentation="menu" />,
   };
@@ -277,6 +290,7 @@ export function useSidebarIconEntries({
   );
   const { items: footerItems } = useSidebarNavItems("footer");
   const { inSidebar: usageHasRow } = useUsageInSidebar();
+  const needingRows = useSidebarItemsNeedingRows((state) => state.keys);
 
   const entries: SidebarIconEntry[] = [];
   for (const item of ordered) {
@@ -286,7 +300,8 @@ export function useSidebarIconEntries({
         fallbackAnchorRef: anchorRef,
         onBeforeNavigate,
       };
-      entries.push(pluginEntry(item.key, item.group, "rail", context));
+      const needsRows = needingRows.has(item.key);
+      entries.push(pluginEntry(item.key, item.group, "rail", context, needsRows));
       continue;
     }
     if (besideBar || !isRowDestination(item.id, phone, sharedApps.available)) continue;

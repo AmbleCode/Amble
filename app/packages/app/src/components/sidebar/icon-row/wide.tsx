@@ -4,7 +4,7 @@ import Settings from "lucide-react-native/icons/settings";
 import { usePathname } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { View, type LayoutChangeEvent } from "react-native";
+import { ScrollView, View, type LayoutChangeEvent } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { QuickAccessAccountMenu } from "@/components/quick-access/account-menu";
 import { useAccountIdentity } from "@/components/quick-access/use-account-identity";
@@ -77,20 +77,28 @@ export function SidebarIconRow({
   }, [activeWorkspace]);
 
   if (besideBar && entries.length === 0) return null;
+  // Items that cannot be one icon keep their rows, above the line of icons.
+  const rows = ordered.flatMap((entry) => entry.row ?? []);
+  const icons = ordered.filter((entry) => !entry.row);
 
   const split = splitSidebarIconRow({
     width,
     slot: footerControlSize,
-    icons: ordered.length,
+    icons: icons.length,
     fixed: besideBar ? 0 : 1 + (signedIn ? 1 : 0),
     help: !besideBar && !signedIn,
   });
-  const inline = ordered.slice(0, split.inline);
+  const inline = icons.slice(0, split.inline);
   const byKey = new Map(inline.map((entry) => [entry.key, entry]));
   const settingsLabel = t("sidebar.actions.settings");
 
   return (
     <View style={styles.frame}>
+      {rows.length > 0 ? (
+        <ScrollView style={styles.itemRows} testID="sidebar-item-rows">
+          {rows}
+        </ScrollView>
+      ) : null}
       <View
         ref={anchorRef}
         collapsable={false}
@@ -112,7 +120,7 @@ export function SidebarIconRow({
         {split.helpInline ? <SidebarHelpMenu /> : null}
         {split.overflow && width > 0 ? (
           <OverflowMenu
-            entries={ordered.slice(split.inline)}
+            entries={icons.slice(split.inline)}
             help={!besideBar && !signedIn && !split.helpInline}
             onReorder={startReordering}
           />
@@ -127,13 +135,14 @@ export function SidebarIconRow({
             icon={Settings}
             shortcutKeys={settingsKeys}
             active={pathname.startsWith("/settings")}
+            current={pathname.startsWith("/settings")}
             onPress={openSettings}
           />
         )}
       </View>
       <ReorderIconsSheet
         visible={reordering}
-        items={ordered}
+        items={icons}
         onMove={move}
         onClose={stopReordering}
       />
@@ -196,5 +205,7 @@ function OverflowMenu({
 const styles = StyleSheet.create((theme) => ({
   frame: { paddingHorizontal: theme.spacing[2], paddingBottom: theme.spacing[2] },
   row: { flexDirection: "row", alignItems: "center" },
+  // Rows scroll before they crowd out the workspaces.
+  itemRows: { flexGrow: 0, maxHeight: 200 },
   icons: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", overflow: "hidden" },
 }));
