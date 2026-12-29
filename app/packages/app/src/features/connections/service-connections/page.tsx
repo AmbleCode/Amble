@@ -1671,6 +1671,39 @@ function emptyListKey(input: {
   return input.total > 0 ? "serviceConnections.noSearchResults" : null;
 }
 
+function directoryDisplay({
+  sharedSearch,
+  entryCount,
+  itemCount,
+  view,
+  query,
+  checking,
+  unchecked,
+  installedCount,
+}: {
+  sharedSearch?: string;
+  entryCount: number;
+  itemCount: number;
+  view: ConnectionView;
+  query: string;
+  checking: boolean;
+  unchecked: boolean;
+  installedCount: number;
+}) {
+  const total = entryCount + itemCount;
+  const standalone = sharedSearch === undefined;
+  const browsingAll = view === "all" && !query.trim();
+  return {
+    total,
+    showToolbar: standalone && total > 0,
+    searchable: total > SERVICE_CONNECTION_SEARCH_THRESHOLD,
+    showUnchecked: view === "connected" && unchecked && !checking && installedCount > 0,
+    showPopular: standalone && browsingAll && installedCount === 0,
+    collapsible: browsingAll,
+    toolbarInstalledCount: checking ? null : installedCount,
+  };
+}
+
 /** The one app list: search, filter, categories and whichever sheet the selected app needs. */
 function AppDirectory({
   connections,
@@ -1683,6 +1716,7 @@ function AppDirectory({
   accountUnchecked = false,
   sharedSearch,
   agentTools,
+  onManageOther,
 }: {
   /** What each account connection gives agents, by providerId. */
   agentTools: ServiceConnectionAgentTools;
@@ -1732,9 +1766,19 @@ function AppDirectory({
     [selected, showTools, toolList.access],
   );
 
+  const display = directoryDisplay({
+    sharedSearch,
+    entryCount: entries.length,
+    itemCount: items.length,
+    view,
+    query,
+    checking,
+    unchecked,
+    installedCount,
+  });
   const emptyKey = emptyListKey({
     listed: groups.length + shownItems.length,
-    total: entries.length + items.length,
+    total: display.total,
     view,
     installedCount,
     checking,
@@ -1743,33 +1787,33 @@ function AppDirectory({
 
   return (
     <>
-      {sharedSearch === undefined && (entries.length > 0 || items.length > 0) ? (
+      {display.showToolbar ? (
         <DirectoryToolbar
-          searchable={entries.length + items.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+          searchable={display.searchable}
           query={query}
           onQuery={setQuery}
           view={view}
           onView={selectView}
-          installedCount={checking ? null : installedCount}
+          installedCount={display.toolbarInstalledCount}
         />
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
 
-      {view === "connected" && unchecked && !checking && installedCount > 0 ? (
+      {display.showUnchecked ? (
         <SettingsCard testID="service-connections-unchecked">
           <SettingsRow label={t("serviceConnections.connected.unchecked")} />
         </SettingsCard>
       ) : null}
 
-      {sharedSearch === undefined && view === "all" && !query.trim() && installedCount === 0 ? (
+      {display.showPopular ? (
         <PopularRow entries={popular} onOpen={open} tools={toolList.access} />
       ) : null}
 
       <DirectoryGroups
         groups={groups}
         emptyText={emptyKey ? t(emptyKey) : null}
-        collapsible={view === "all" && !query.trim()}
+        collapsible={display.collapsible}
         onOpen={open}
         tools={toolList.access}
       />

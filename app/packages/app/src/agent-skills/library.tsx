@@ -170,36 +170,21 @@ export function SkillLibrarySection({
   const showOptional = useCallback(() => setGroup("optional"), []);
 
   if (!connected || !supported || !canManage) return null;
-  const searching = search.trim().length > 0;
   if (featuredOnly) {
-    const rows = STARTERS.flatMap(([name, prompt]) => {
-      const item = query.data?.find((candidate) => candidate.name === name && !candidate.installed);
-      return item ? [{ item, prompt }] : [];
-    });
-    if (!rows.length) return null;
     return (
-      <SettingsSection title={t("settings.explore.starterSkills")}>
-        <View style={styles.starters}>
-          {rows.map(({ item, prompt }) => (
-            <LibraryRow
-              key={item.id}
-              item={item}
-              prompt={t(prompt)}
-              open={openId === item.id}
-              instructions={openId === item.id ? instructions : null}
-              busy={busyId !== null}
-              onView={view}
-              onAdd={add}
-              onRemove={remove}
-            />
-          ))}
-        </View>
-        <Button size="sm" variant="outline" onPress={onShowAll}>
-          {t("settings.explore.showAllSkills")}
-        </Button>
-      </SettingsSection>
+      <StarterSkillsSection
+        items={query.data}
+        openId={openId}
+        instructions={instructions}
+        busy={busyId !== null}
+        onView={view}
+        onAdd={add}
+        onRemove={remove}
+        onShowAll={onShowAll}
+      />
     );
   }
+  const searching = search.trim().length > 0;
   return (
     <SettingsSection
       title={t(
@@ -220,36 +205,13 @@ export function SkillLibrarySection({
           />
         ) : null}
         {searching || installedOnly ? null : (
-          <View style={styles.tabs}>
-            <Button
-              size="sm"
-              variant={group === "built-in" ? "secondary" : "ghost"}
-              onPress={showBuiltIn}
-              testID="skill-library-built-in"
-            >
-              {t("settings.host.skills.library.builtIn")}
-            </Button>
-            <Button
-              size="sm"
-              variant={group === "optional" ? "secondary" : "ghost"}
-              onPress={showOptional}
-              testID="skill-library-optional"
-            >
-              {t("settings.host.skills.library.optional")}
-            </Button>
-          </View>
+          <LibraryGroupTabs group={group} onBuiltIn={showBuiltIn} onOptional={showOptional} />
         )}
-        {query.isLoading ? (
-          <Text style={styles.muted}>{t("settings.host.skills.catalog.loading")}</Text>
-        ) : null}
-        {query.error ? (
-          <Text style={settingsStyles.rowError}>
-            {t("settings.host.skills.library.loadFailed")}
-          </Text>
-        ) : null}
-        {query.data && categories.length === 0 ? (
-          <Text style={styles.muted}>{t("settings.host.skills.catalog.noResults")}</Text>
-        ) : null}
+        <LibraryStatus
+          loading={query.isLoading}
+          error={Boolean(query.error)}
+          empty={Boolean(query.data && categories.length === 0)}
+        />
         <ScrollView
           style={styles.list}
           contentContainerStyle={styles.listContent}
@@ -277,6 +239,112 @@ export function SkillLibrarySection({
         </ScrollView>
       </View>
     </SettingsSection>
+  );
+}
+
+function StarterSkillsSection({
+  items,
+  openId,
+  instructions,
+  busy,
+  onView,
+  onAdd,
+  onRemove,
+  onShowAll,
+}: {
+  items: AgentSkillCatalogItem[] | undefined;
+  openId: string | null;
+  instructions: string | null;
+  busy: boolean;
+  onView(item: AgentSkillCatalogItem): Promise<void>;
+  onAdd(item: AgentSkillCatalogItem): Promise<void>;
+  onRemove(item: AgentSkillCatalogItem): Promise<void>;
+  onShowAll?(): void;
+}) {
+  const { t } = useTranslation();
+  const rows = STARTERS.flatMap(([name, prompt]) => {
+    const item = items?.find((candidate) => candidate.name === name && !candidate.installed);
+    return item ? [{ item, prompt }] : [];
+  });
+  if (!rows.length) return null;
+  return (
+    <SettingsSection title={t("settings.explore.starterSkills")}>
+      <View style={styles.starters}>
+        {rows.map(({ item, prompt }) => (
+          <LibraryRow
+            key={item.id}
+            item={item}
+            prompt={t(prompt)}
+            open={openId === item.id}
+            instructions={openId === item.id ? instructions : null}
+            busy={busy}
+            onView={onView}
+            onAdd={onAdd}
+            onRemove={onRemove}
+          />
+        ))}
+      </View>
+      <Button size="sm" variant="outline" onPress={onShowAll}>
+        {t("settings.explore.showAllSkills")}
+      </Button>
+    </SettingsSection>
+  );
+}
+
+function LibraryGroupTabs({
+  group,
+  onBuiltIn,
+  onOptional,
+}: {
+  group: Group;
+  onBuiltIn(): void;
+  onOptional(): void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.tabs}>
+      <Button
+        size="sm"
+        variant={group === "built-in" ? "secondary" : "ghost"}
+        onPress={onBuiltIn}
+        testID="skill-library-built-in"
+      >
+        {t("settings.host.skills.library.builtIn")}
+      </Button>
+      <Button
+        size="sm"
+        variant={group === "optional" ? "secondary" : "ghost"}
+        onPress={onOptional}
+        testID="skill-library-optional"
+      >
+        {t("settings.host.skills.library.optional")}
+      </Button>
+    </View>
+  );
+}
+
+function LibraryStatus({
+  loading,
+  error,
+  empty,
+}: {
+  loading: boolean;
+  error: boolean;
+  empty: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {loading ? (
+        <Text style={styles.muted}>{t("settings.host.skills.catalog.loading")}</Text>
+      ) : null}
+      {error ? (
+        <Text style={settingsStyles.rowError}>{t("settings.host.skills.library.loadFailed")}</Text>
+      ) : null}
+      {empty ? (
+        <Text style={styles.muted}>{t("settings.host.skills.catalog.noResults")}</Text>
+      ) : null}
+    </>
   );
 }
 

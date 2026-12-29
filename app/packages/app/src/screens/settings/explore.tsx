@@ -1,6 +1,6 @@
-﻿import { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AgentSkillsSection, SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
@@ -19,6 +19,38 @@ import { hostDisplayName } from "@/types/host-connection";
 
 type ExploreFilter = "all" | "skills" | "plugins" | "connectors";
 type ExploreTab = "browse" | "installed";
+
+function resolveExploreState({
+  tab,
+  filter,
+  query,
+  pluginSource,
+}: {
+  tab: ExploreTab;
+  filter: ExploreFilter;
+  query: string;
+  pluginSource: "browse" | "community";
+}) {
+  const matches = (kind: ExploreFilter) => filter === "all" || filter === kind;
+  const searching = query.trim().length > 0;
+  const browse = tab === "browse";
+  const overview = browse && filter === "all" && !searching;
+  const pluginView: PluginGalleryView =
+    tab === "installed" ? "installed" : filter === "plugins" ? pluginSource : "browse";
+  return {
+    browse,
+    searching,
+    skillsVisible: !browse && matches("skills"),
+    pluginsVisible: matches("plugins"),
+    browseSkillsVisible: browse && matches("skills"),
+    pluginSourceVisible: browse && filter === "plugins",
+    connectorsVisible: filter === "connectors" || (filter === "all" && (!browse || searching)),
+    pluginView,
+    includeCommunity: browse && pluginView === "browse" && searching,
+    compactBrowse: overview,
+    featuredSkillsOnly: overview,
+  };
+}
 
 export function ExplorePage({
   serverId,
@@ -49,32 +81,27 @@ export function ExplorePage({
   }, []);
   const importSkills = useCallback(() => setImportOpen(true), []);
 
-  const matches = (kind: ExploreFilter) => filter === "all" || filter === kind;
-  const searching = query.trim().length > 0;
-  const browse = tab === "browse";
-  const skillsVisible = !browse && matches("skills");
-  const pluginsVisible = matches("plugins");
-  const connectorsVisible = filter === "connectors" || (filter === "all" && (!browse || searching));
-  const pluginView: PluginGalleryView =
-    tab === "installed" ? "installed" : filter === "plugins" ? pluginSource : "browse";
+  const view = resolveExploreState({ tab, filter, query, pluginSource });
 
   return (
     <View style={styles.page} testID="explore-page">
       <View style={styles.toolbar}>
-        <SegmentedControl<ExploreTab>
-          value={tab}
-          onValueChange={chooseTab}
-          options={[
-            { value: "browse", label: t("settings.explore.browse"), testID: "explore-browse" },
-            {
-              value: "installed",
-              label: t("settings.explore.installed"),
-              testID: "explore-installed",
-            },
-          ]}
-          variant="pills"
-          wrap
-        />
+        <View style={styles.toolbarTabs}>
+          <SegmentedControl<ExploreTab>
+            value={tab}
+            onValueChange={chooseTab}
+            options={[
+              { value: "browse", label: t("settings.explore.browse"), testID: "explore-browse" },
+              {
+                value: "installed",
+                label: t("settings.explore.installed"),
+                testID: "explore-installed",
+              },
+            ]}
+            variant="pills"
+            wrap
+          />
+        </View>
         <PluginGalleryMenu
           serverId={serverId}
           addLabel={t("settings.explore.add")}
@@ -119,7 +146,7 @@ export function ExplorePage({
           onOpenChange={setImportOpen}
         />
       </View>
-      {browse && filter === "plugins" ? (
+      {view.pluginSourceVisible ? (
         <SegmentedControl
           options={[
             {
@@ -139,28 +166,28 @@ export function ExplorePage({
           wrap
         />
       ) : null}
-      {browse && matches("skills") ? (
+      {view.browseSkillsVisible ? (
         <SkillLibrarySection
           serverId={serverId}
           computerName={computerName}
           search={query}
-          featuredOnly={filter === "all" && !searching}
+          featuredOnly={view.featuredSkillsOnly}
           onShowAll={() => setFilter("skills")}
         />
       ) : null}
-      {pluginsVisible ? (
+      {view.pluginsVisible ? (
         <PluginGalleryPage
           serverId={serverId}
-          view={pluginView}
+          view={view.pluginView}
           query={query}
-          includeCommunity={browse && pluginView === "browse" && searching}
-          compactBrowse={browse && filter === "all" && !searching}
+          includeCommunity={view.includeCommunity}
+          compactBrowse={view.compactBrowse}
           onBrowse={showAllPlugins}
         />
       ) : null}
       {visitedInstalledSkills ? (
-        <PanelVisibilityProvider visible={skillsVisible}>
-          <View style={skillsVisible ? styles.page : styles.hidden}>
+        <PanelVisibilityProvider visible={view.skillsVisible}>
+          <View style={view.skillsVisible ? styles.page : styles.hidden}>
             <SkillCatalogSection serverId={serverId} computerName={computerName} search={query} />
             <SkillLibrarySection
               serverId={serverId}
@@ -168,16 +195,19 @@ export function ExplorePage({
               search={query}
               installedOnly
             />
-            <View style={searching ? styles.hidden : styles.page}>
+            <View style={view.searching ? styles.hidden : styles.page}>
               <SkillProposalsSection serverId={serverId} />
               <AgentSkillsSection serverId={serverId} />
             </View>
           </View>
         </PanelVisibilityProvider>
       ) : null}
-      {connectorsVisible ? (
+      {view.connectorsVisible ? (
         <SettingsSection title={t("settings.explore.connectors")}>
-          <ServiceConnectionsPage serverId={serverId} discovery={{ query, installed: !browse }} />
+          <ServiceConnectionsPage
+            serverId={serverId}
+            discovery={{ query, installed: !view.browse }}
+          />
         </SettingsSection>
       ) : null}
     </View>
@@ -190,8 +220,8 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    justifyContent: "space-between",
     gap: theme.spacing[3],
   },
+  toolbarTabs: { flexGrow: 1, flexShrink: 1 },
   hidden: { display: "none" },
 }));

@@ -25,7 +25,6 @@ import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/setti
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { hostDisplayName } from "@/types/host-connection";
 
 function useHostProfile(serverId: string) {
   const hosts = useHosts();

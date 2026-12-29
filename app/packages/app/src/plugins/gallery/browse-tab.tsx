@@ -87,19 +87,22 @@ function ListingRow({
     [listing.id, serverId],
   );
   const prepare = useCallback(() => onPrepareOpen(listing.id), [listing.id, onPrepareOpen]);
+  const badge = useMemo(
+    () =>
+      reviewed ? (
+        <Text style={styles.reviewedBadge} accessibilityElementsHidden>
+          {"\u2713"}
+        </Text>
+      ) : undefined,
+    [reviewed],
+  );
   return (
     <PluginRow
       name={name}
       icon={listing.icon}
       description={description}
       meta={`${t("settings.explore.plugin")} \u00b7 ${meta(listing)}`}
-      badge={
-        reviewed ? (
-          <Text style={styles.reviewedBadge} accessibilityElementsHidden>
-            {"\u2713"}
-          </Text>
-        ) : undefined
-      }
+      badge={badge}
       authorAvatar={listingAuthorAvatar(listing)}
       error={!installedPlugin && operation?.status === "failed" ? operation.error : undefined}
       onPress={open}
