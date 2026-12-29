@@ -1053,8 +1053,14 @@ test.describe("Agent message submission", () => {
 
       // The complete turn arrives on reload; scrolling mounts its oldest rows
       // without requiring another page or an increase in total content height.
-      await userScrollsTimelineToHistoryStart(page);
-      await expect(submittedPrompt).toBeVisible();
+      // The reloaded list pins itself to the end while it measures its rows, which can swallow
+      // the first scroll up. Scroll again until the oldest rows are on screen.
+      await expectVisibleAgentSurfacesIdle(page);
+      await expect(page.getByTestId("assistant-message").last()).toBeVisible({ timeout: 30_000 });
+      await expect(async () => {
+        await userScrollsTimelineToHistoryStart(page);
+        await expect(submittedPrompt).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 60_000 });
       await expect(submittedPrompt).toHaveCount(1);
       await expect(submittedPrompt).toHaveAttribute("aria-busy", "false");
     } finally {
