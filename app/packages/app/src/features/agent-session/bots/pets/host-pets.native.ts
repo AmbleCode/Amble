@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { Directory, File, Paths } from "expo-file-system";
 import { createHostPetsStore, type HostPetsDependencies } from "./host-pets-store";
 

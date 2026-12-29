@@ -9,17 +9,11 @@ import { returnFromSettings } from "@/navigation/settings-navigation";
 import { useSettingsContentPresented } from "@/navigation/settings-presentation";
 import { createLazyPanel } from "@/panels/lazy-panel";
 import { PanelLoading } from "@/panels/panel-loading";
-import type { SettingsScreenProps } from "@/screens/settings-screen";
+import SettingsScreen, { type SettingsScreenProps } from "@/screens/settings-screen";
 
 export type LazySettingsScreenProps = Pick<SettingsScreenProps, "view" | "openAddHostIntent">;
 
 export type LoadSettingsScreen = () => Promise<ComponentType<SettingsScreenProps>>;
-
-async function defaultLoadSettingsScreen(): Promise<ComponentType<SettingsScreenProps>> {
-  // SettingsScreen pulls in all settings sections and project/host pages, so load it on first
-  // visit to any settings route instead of shipping it in the initial entry bundle.
-  return (await import("@/screens/settings-screen")).default;
-}
 
 function logSettingsRenderError(error: unknown, componentStack: string | null | undefined): void {
   console.error("[Settings] Render failed", error, componentStack);
@@ -54,16 +48,20 @@ function SettingsRenderError({ error, onRetry }: { error: string; onRetry: () =>
 }
 
 /**
- * Mounts Settings navigation presentation & back-guard hooks eagerly around the lazy screen chunk
- * + error boundary so compact root transitions, Android Back, and retry recovery stay intact.
+ * Mounts Settings navigation presentation & back-guard hooks eagerly around the screen + error
+ * boundary so compact root transitions, Android Back, and retry recovery stay intact.
+ *
+ * The screen is the Settings shell and defers its section bodies itself, so it is not split again:
+ * a second split would show a spinner in place of the sidebar on the first visit. `loadScreen`
+ * stands in for a screen that loads on demand.
  */
-export function createLazySettingsScreen(
-  loadScreen: LoadSettingsScreen = defaultLoadSettingsScreen,
-) {
-  const LazySettingsBody = createLazyPanel<SettingsScreenProps>(
-    loadScreen,
-    <PanelLoading testID="settings-screen-loading" />,
-  );
+export function createLazySettingsScreen(loadScreen?: LoadSettingsScreen) {
+  const LazySettingsBody = loadScreen
+    ? createLazyPanel<SettingsScreenProps>(
+        loadScreen,
+        <PanelLoading testID="settings-screen-loading" />,
+      )
+    : SettingsScreen;
 
   return function LazySettingsScreen(props: LazySettingsScreenProps) {
     // Register native transition listeners + Android Back guard immediately when the route

@@ -782,6 +782,23 @@ export function useCenterChromeLayout(): CenterChromeGeometry {
   );
 }
 
+/** Gives one subtree its own trailing region, for views that show two workspaces in one shell. */
+export function TrailingRegionOverride({
+  value,
+  children,
+}: {
+  value: TrailingRegionGeometry;
+  children: ReactNode;
+}) {
+  return (
+    <TrailingRegionContext.Provider value={value}>
+      <FrozenTrailingRegionContext.Provider value={value}>
+        {children}
+      </FrozenTrailingRegionContext.Provider>
+    </TrailingRegionContext.Provider>
+  );
+}
+
 /** Subscribes strictly to trailing region geometry (placement, width, containerWidth, tabRailWidth). */
 export function useTrailingRegionLayout(): TrailingRegionGeometry {
   const insideFreezeBoundary = useContext(FreezeBoundaryActiveContext);

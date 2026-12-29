@@ -50,7 +50,7 @@ test("compact app launch shows the frontend terminal while services are starting
     await expect(page.getByTestId("workspace-open-app")).toBeEnabled({ timeout: 30_000 });
     await page.getByTestId("workspace-open-app").click();
     await page.getByTestId("project-preview-choice-trigger").click();
-    await page.getByRole("button", { name: "preview", exact: true }).click();
+    await page.getByRole("option", { name: "preview", exact: true }).click();
     await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toBeVisible();
     await expect.poll(() => getTerminalBufferText(page)).toContain("Building frontend...");
     const scripts = await workspace.client.listWorkspaceScripts(workspace.workspaceId);

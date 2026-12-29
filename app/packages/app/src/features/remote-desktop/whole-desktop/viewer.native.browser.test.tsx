@@ -1,5 +1,6 @@
+import { createRegistriesRoot } from "@/core-actions/testing";
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AppState, BackHandler, Platform } from "react-native";
@@ -92,6 +93,7 @@ vi.mock("react-native-unistyles", async () => {
 vi.mock("@/features/remote-desktop/remote-app", async () => ({
   ...(await import("../remote-app/viewing-store")),
   ...(await import("../remote-app/stream-quality")),
+  ...(await import("../remote-app/signals")),
 }));
 
 interface WebViewStubProps {
@@ -332,7 +334,7 @@ afterEach(async () => {
 async function render(onBack?: () => void, title = "Computer") {
   container = document.createElement("div");
   document.body.appendChild(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <DesktopViewer serverId="host" title={title} onBack={onBack} onStop={stopViewer} />,
@@ -379,11 +381,23 @@ test("consent, header and live viewing notice use the resolved computer name", a
   container.remove();
 });
 async function press(label: string) {
-  const button = Array.from(
-    document.querySelectorAll<HTMLElement>("button,[role='menuitem']"),
-  ).find((node) => node.textContent?.includes(label) || node.getAttribute("aria-label") === label);
-  if (!button) throw new Error(`Missing button: ${label}`);
+  // Menu items sit in a bottom sheet, which mounts them a few frames after it is opened.
+  const button = await vi.waitFor(() => {
+    const found = Array.from(
+      document.querySelectorAll<HTMLElement>("button,[role='menuitem']"),
+    ).find(
+      (node) => node.textContent?.includes(label) || node.getAttribute("aria-label") === label,
+    );
+    if (!found) throw new Error(`Missing button: ${label}`);
+    return found;
+  });
+  const items = () => document.querySelectorAll("[role='menuitem']").length;
+  const inMenu = button.getAttribute("role") === "menuitem";
+  const opensMenu = label === "Desktop options" && items() === 0;
   await act(async () => button.click());
+  // As a person would, wait for the sheet to arrive, or to leave, before going on.
+  if (inMenu) await vi.waitFor(() => expect(items()).toBe(0));
+  if (opensMenu) await vi.waitFor(() => expect(items()).toBeGreaterThan(0));
 }
 
 let fullscreenTouchTimestamp = 10_000;
@@ -1592,7 +1606,9 @@ test("phone viewer requires an explicit start and uses relay TURN credentials fo
   await act(async () => hostSignal("desktop-1", { kind: "candidate", candidate: "candidate:1" }));
   expect(fixture.injected).toEqual([]);
   await act(async () => fixture.props?.onLoadEnd?.());
-  expect(fixture.injected[0]).toContain("ambleSetDesktopAudioActive");
+  // The page gets its audio bitrate cap first, then whether to play audio at all.
+  expect(fixture.injected[0]).toContain("ambleSetDesktopAudioKbps");
+  expect(fixture.injected[1]).toContain("ambleSetDesktopAudioActive");
   const iceIndex = fixture.injected.findIndex((script) => script.includes("__lyreRemoteAppIce"));
   expect(iceIndex).toBeGreaterThan(0);
   expect(fixture.injected[iceIndex]).toContain("turn:relay.example");
@@ -1618,7 +1634,8 @@ test("iOS whole-desktop mirror can start over an authenticated relay", async () 
     await vi.waitFor(() => expect(fixture.attach).toHaveBeenCalledWith("desktop-1", "join-token"));
     await act(async () => hostSignal("desktop-1", { kind: "offer", sdp: "offer" }));
     await act(async () => fixture.props?.onLoadEnd?.());
-    expect(fixture.injected[0]).toContain("ambleSetDesktopAudioActive");
+    expect(fixture.injected[0]).toContain("ambleSetDesktopAudioKbps");
+    expect(fixture.injected[1]).toContain("ambleSetDesktopAudioActive");
     const iceIndex = fixture.injected.findIndex((script) => script.includes("__lyreRemoteAppIce"));
     expect(iceIndex).toBeGreaterThan(0);
     expect(fixture.injected[iceIndex]).toContain("turn:relay.example");
@@ -2016,7 +2033,7 @@ test("quality survives same-source reopen and stop/remount; hiding retains the c
     );
     expect(fixture.open).toHaveBeenCalledTimes(2);
     await act(async () => root.unmount());
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     await act(async () =>
       root.render(<DesktopViewer serverId="host" title="Computer" onStop={stopViewer} />),
     );
@@ -2670,7 +2687,7 @@ test.each(["hidden", "background"])(
 test("embedded viewer omits top and bottom safe-area insets while standalone viewer keeps them", async () => {
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -2999,7 +3016,7 @@ describe("docked key bar", () => {
     await page.viewport(390, 844);
     container = document.createElement("div");
     document.body.appendChild(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
     fixture.open.mockResolvedValue({
       result: {
         status: "opened",

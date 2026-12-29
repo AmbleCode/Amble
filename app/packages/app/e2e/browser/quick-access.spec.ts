@@ -73,6 +73,8 @@ test("the bar works with the sidebar collapsed, and reopening restores the proje
     await expect(list).toHaveCount(0);
     const reopen = page.getByTestId("menu-button").filter({ visible: true }).first();
     await expect(reopen).toBeVisible();
+    // With the sidebar closed, Search is on the bar.
+    await expect(page.getByTestId("quick-access-bar").getByTestId("sidebar-search")).toBeVisible();
     // The workspace moved up to the bar.
     await expect.poll(async () => (await reopen.boundingBox())!.x).toBeLessThan(160);
     await footerScreenshot(page, "sidebar-collapsed");
@@ -206,7 +208,7 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
 }) => {
   await seedSidebarNavPreferences(
     page,
-    ["history", "search", "new-workspace", "library", "schedules", "dots", "artifacts"].map(
+    ["activity", "search", "new-workspace", "library", "schedules", "dots", "artifacts"].map(
       (key) => ({ key, visible: false }),
     ),
   );
@@ -215,7 +217,7 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
   for (const testID of ["quick-access-home", ...BAR_LOWER_CONTROLS]) {
     await expect(bar.getByTestId(testID)).toBeVisible();
   }
-  for (const testID of [...BAR_UPPER_CONTROLS.slice(1), "sidebar-artifacts"]) {
+  for (const testID of [...BAR_UPPER_CONTROLS.slice(1), "sidebar-search", "sidebar-artifacts"]) {
     await expect(bar.getByTestId(testID)).toHaveCount(0);
   }
   // The project sidebar's own New chat button and Projects heading are not rows; they stay.
@@ -224,8 +226,8 @@ test("hiding rows takes them off the bar; the account menu keeps its destination
   }
   await openAccountMenu(page);
   const menu = page.getByTestId("quick-access-account-menu");
-  const history = (await menu.getByTestId("sidebar-sessions").boundingBox())!;
+  const activity = (await menu.getByTestId("sidebar-activity").boundingBox())!;
   const search = (await menu.getByTestId("sidebar-search").boundingBox())!;
-  expect(history.y).toBeLessThan(search.y);
+  expect(activity.y).toBeLessThan(search.y);
   await seeded.cleanup();
 });

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ProjectToolsEntry } from "./view";
@@ -67,7 +67,8 @@ const fixture = vi.hoisted(() => ({
     ),
   },
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => (fixture.clientAvailable ? fixture.client : null),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHosts: () => [{ serverId: "host", label: "Design workstation", name: "Design workstation" }],
@@ -89,6 +90,8 @@ vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspaceStructure: () => ({ projects: [] }),
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
@@ -113,6 +116,7 @@ vi.mock("react-native-svg", () => ({
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
+    initReactI18next: { type: "3rdParty", init: () => {} },
     useTranslation: () => ({
       t: (key: string) => {
         const value = key
@@ -181,7 +185,7 @@ async function mount() {
   container.style.background = "#121214";
   container.style.minHeight = "100vh";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = () =>
     root.render(
       <RetainedPanelActivity active={fixture.retainedActive}>
@@ -701,7 +705,7 @@ async function mountQuickAccess(query = "") {
   const container = document.createElement("div");
   container.style.cssText = "background:#121214;min-height:100vh;padding:16px";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const render = () =>
     root.render(<QuickAccessProjectTools serverId="host" query={query} onOpen={fixture.opened} />);
   await act(async () => render());

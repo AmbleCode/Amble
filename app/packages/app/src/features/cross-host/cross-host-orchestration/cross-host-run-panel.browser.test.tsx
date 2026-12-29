@@ -105,7 +105,8 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => fixture.hosts,
   useHostRuntimeConnectionStatuses: () => fixture.statuses,
   getHostRuntimeStore: () => ({
@@ -116,12 +117,18 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: fixture.config }),
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (selector: (state: { sessions: typeof fixture.sessions }) => unknown) =>
     selector({ sessions: fixture.sessions }),
 }));
-vi.mock("@/contexts/toast-api-context", () => ({ useToast: () => fixture.toast }));
+vi.mock("@/contexts/toast-api-context", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/contexts/toast-api-context")>()),
+  useToast: () => fixture.toast,
+}));
 vi.mock("@/utils/navigate-to-agent", () => ({ navigateToAgent: vi.fn() }));
-vi.mock("@/hooks/use-providers-snapshot", () => ({
+vi.mock("@/hooks/use-providers-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-providers-snapshot")>()),
   useProvidersSnapshot: (serverId: string) => ({
     entries: fixture.providerSnapshots[serverId],
     isLoading: false,

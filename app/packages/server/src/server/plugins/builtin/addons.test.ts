@@ -26,14 +26,22 @@ describe("BundledAddonLoader", () => {
     );
   });
 
-  it("lists nothing from an older installer's add-on folder: no add-on ships with the app", () => {
+  it("lists only the shipped add-ons from the bundled folder", () => {
     const root = createTempDirSync("bundled-addons-", { cleanup: "manual" });
-    for (const id of ["amble-design", "video-editor", "amble-teams", "terminal-appearance"]) {
+    for (const id of [
+      "genui",
+      "amble-design",
+      "video-editor",
+      "amble-teams",
+      "terminal-appearance",
+    ]) {
       mkdirSync(path.join(root, id));
-      writeFileSync(path.join(root, id, "paseo-plugin.json"), "{}");
+      writeFileSync(path.join(root, id, "amble-plugin.json"), "{}");
     }
-    expect(BUNDLED_ADDON_IDS).toEqual([]);
-    expect(new BundledAddonLoader(root).list()).toEqual([]);
+    expect(BUNDLED_ADDON_IDS).toEqual(["genui"]);
+    expect(new BundledAddonLoader(root).list()).toEqual([
+      { id: "genui", directory: path.join(root, "genui") },
+    ]);
     expect(UNBUNDLED_ADDON_IDS).toEqual(expect.arrayContaining(["amble-design", "video-editor"]));
   });
 

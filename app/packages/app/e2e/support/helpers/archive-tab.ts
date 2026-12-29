@@ -5,13 +5,7 @@ import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry"
 import { getE2EDaemonPort } from "./daemon-port";
 import { getServerId } from "./server-id";
 import { waitForWorkspaceTabsVisible } from "./workspace-tabs";
-import {
-  buildHostAgentDetailRoute,
-  buildHostWorkspaceRoute,
-  buildSessionsRoute,
-} from "@/utils/host-routes";
-import { openSidebarHistory } from "./quick-access";
-import { expectAppRoute } from "./route-assertions";
+import { buildHostAgentDetailRoute, buildHostWorkspaceRoute } from "@/utils/host-routes";
 
 export interface ArchiveTabAgent {
   id: string;
@@ -151,9 +145,9 @@ export async function primeAdditionalPage(page: Page): Promise<void> {
 
       localStorage.setItem("@paseo:e2e", "1");
       localStorage.setItem("@paseo:e2e-seed-nonce", nonce);
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.removeItem("@paseo:settings");
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.removeItem("@amble:settings");
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(seededPreferences));
     },
     { daemon, preferences, seedNonce },
   );
@@ -166,13 +160,13 @@ export async function resetSeededPageState(page: Page): Promise<void> {
   await page.evaluate(
     ({ daemon: seededDaemon, preferences: seededPreferences }) => {
       // The saved settings stay: they hold the sidebar rows this spec turned on.
-      const settings = localStorage.getItem("@paseo:app-settings");
+      const settings = localStorage.getItem("@amble:app-settings");
       localStorage.clear();
-      if (settings) localStorage.setItem("@paseo:app-settings", settings);
+      if (settings) localStorage.setItem("@amble:app-settings", settings);
       localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([seededDaemon]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(seededPreferences));
-      localStorage.removeItem("@paseo:settings");
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([seededDaemon]));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(seededPreferences));
+      localStorage.removeItem("@amble:settings");
     },
     { daemon, preferences },
   );
@@ -199,6 +193,26 @@ export async function openWorkspaceWithAgents(
     await waitForWorkspaceTabsVisible(page);
     await expectWorkspaceTabVisible(page, agent.id);
   }
+}
+
+/**
+ * A tab opened from a link is held until the computer's chat list has loaded. Wait for that
+ * before archiving, or the window keeps the chat as one deliberately opened from a link.
+ */
+export async function expectLinkPinsSpent(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const saved = localStorage.getItem("workspace-layout-state");
+          const pins: Record<string, unknown[]> = saved
+            ? (JSON.parse(saved).state.pinnedAgentIdsByWorkspace ?? {})
+            : {};
+          return Object.values(pins).flat();
+        }),
+      { timeout: 60_000 },
+    )
+    .toEqual([]);
 }
 
 export async function expectWorkspaceTabVisible(page: Page, agentId: string): Promise<void> {
@@ -260,75 +274,6 @@ export async function reloadWorkspace(page: Page, workspaceId: string): Promise<
   const serverId = getServerId();
   await page.goto(buildHostWorkspaceRoute(serverId, workspaceId));
   await waitForWorkspaceTabsVisible(page);
-}
-
-export async function openSessions(page: Page): Promise<void> {
-  await openSidebarHistory(page);
-  await expectAppRoute(page, buildSessionsRoute(), { timeout: 30_000 });
-  await expect(page.getByText("History", { exact: true }).last()).toBeVisible({
-    timeout: 30_000,
-  });
-}
-
-const AGENT_ROW_SELECTOR = '[data-testid^="agent-row-"]';
-
-function getSessionRowByTitle(page: Page, title: string) {
-  return page.locator(AGENT_ROW_SELECTOR).filter({ hasText: title }).first();
-}
-
-export async function expectSessionRowVisible(page: Page, title: string): Promise<void> {
-  await expect(getSessionRowByTitle(page, title)).toBeVisible({ timeout: 30_000 });
-}
-
-export async function expectSessionRowArchived(page: Page, title: string): Promise<void> {
-  await expect(getSessionRowByTitle(page, title)).toContainText("Archived", { timeout: 30_000 });
-}
-
-export async function expectSessionRowNotArchived(page: Page, title: string): Promise<void> {
-  await expect(getSessionRowByTitle(page, title)).not.toContainText("Archived", {
-    timeout: 30_000,
-  });
-}
-
-export async function clickSessionRow(page: Page, title: string): Promise<void> {
-  const row = getSessionRowByTitle(page, title);
-  await expect(row).toBeVisible({ timeout: 30_000 });
-  await row.click();
-}
-
-export async function expectSessionsEmptyState(page: Page): Promise<void> {
-  // Guard: the sessions-empty spec owns a pristine daemon, so this helper only
-  // needs to distinguish an empty result from the expected seeded rows.
-  await expect(page.locator(AGENT_ROW_SELECTOR)).toHaveCount(0, { timeout: 5_000 });
-  await expect(page.getByText("No sessions yet")).toBeVisible({ timeout: 30_000 });
-}
-
-export async function archiveAgentFromSessions(
-  page: Page,
-  input: { agentId: string; title: string },
-): Promise<void> {
-  const row = getSessionRowByTitle(page, input.title);
-  await expect(row).toBeVisible({ timeout: 30_000 });
-  const box = await row.boundingBox();
-  if (!box) {
-    throw new Error(`Could not read bounding box for session row ${input.agentId}.`);
-  }
-
-  // Long-press the row. Idle agents are archived immediately (no modal).
-  // Running/initializing agents show a confirmation modal instead.
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(900);
-  await page.mouse.up();
-
-  // If a confirmation modal appears (running agent), click the archive button.
-  const archiveButton = page.getByTestId("agent-action-archive").first();
-  const modalVisible = await archiveButton.isVisible().catch(() => false);
-  if (modalVisible) {
-    await archiveButton.click();
-  }
-
-  await expectSessionRowArchived(page, input.title);
 }
 
 export async function openArchivedAgent(

@@ -23,7 +23,7 @@ import type { ProjectRegistry, WorkspaceRegistry } from "../../workspace-registr
 import { ensureUnarchivedAgentLoaded } from "../agent-loading.js";
 import { toStoredAgentRecord } from "../agent-projections.js";
 import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+import { isAmbleToolEnabled } from "../paseo-tool-policy.js";
 import {
   authorizeRestartRecovery,
   type RestartRecoveryAuthority,
@@ -194,9 +194,9 @@ export function createTaskQueueRuntime(
   const assertPolicy = (parentId: string) => {
     const policy = agentManager.getPaseoToolPolicy(parentId);
     if (
-      !isPaseoToolEnabled(policy, "create_agent") ||
-      !isPaseoToolEnabled(policy, "send_agent_prompt") ||
-      !isPaseoToolEnabled(policy, "queue_agent_tasks")
+      !isAmbleToolEnabled(policy, "create_agent") ||
+      !isAmbleToolEnabled(policy, "send_agent_prompt") ||
+      !isAmbleToolEnabled(policy, "queue_agent_tasks")
     )
       denied();
   };

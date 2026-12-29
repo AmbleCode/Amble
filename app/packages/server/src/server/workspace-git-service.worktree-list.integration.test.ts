@@ -3,7 +3,7 @@ import { mkdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import pino from "pino";
 import { expect, test } from "vitest";
-import { getPaseoWorktreesRoot } from "../utils/worktree.js";
+import { getAmbleWorktreesRoot } from "../utils/worktree.js";
 import { writePaseoWorktreeMetadata } from "../utils/worktree-metadata.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -36,7 +36,7 @@ const normalize = (p: string) => realpathSync.native(p).replace(/\\/g, "/");
 test("worktree list reflects a git worktree add and remove made outside Paseo", async () => {
   const { root, repo, home, git, service } = await fixture();
   try {
-    const worktreesRoot = await getPaseoWorktreesRoot(await service.resolveRepoRoot(repo), home);
+    const worktreesRoot = await getAmbleWorktreesRoot(await service.resolveRepoRoot(repo), home);
     mkdirSync(worktreesRoot, { recursive: true });
     const path = join(worktreesRoot, "topic");
     expect(await service.listWorktrees(repo)).toEqual([]);

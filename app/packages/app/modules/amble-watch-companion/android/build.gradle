@@ -1,0 +1,33 @@
+// The Wear OS link is opt-in. Without LYRE_WEAR_COMPANION=1 this is an empty module with no
+// Google Play services dependency and no service in the manifest. F-Droid builds never get it.
+def wearEnabled = System.getenv("LYRE_WEAR_COMPANION") == "1" &&
+  System.getenv("PASEO_FDROID_BUILD") != "1"
+
+apply plugin: "com.android.library"
+group = "org.amble.watch"
+version = "0.1.0"
+apply plugin: "expo-module-gradle-plugin"
+
+android {
+  namespace "org.amble.watch"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  sourceSets {
+    main {
+      def flavor = wearEnabled ? "enabled" : "disabled"
+      java.srcDirs = ["src/${flavor}/java"]
+      if (wearEnabled) {
+        manifest.srcFile "src/enabled/AndroidManifest.xml"
+        res.srcDirs = ["src/enabled/res"]
+      }
+    }
+  }
+}
+
+dependencies {
+  if (wearEnabled) {
+    implementation "com.google.android.gms:play-services-wearable:19.0.0"
+  }
+}

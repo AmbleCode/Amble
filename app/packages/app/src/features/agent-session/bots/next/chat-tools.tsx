@@ -1,11 +1,9 @@
-// The tools of one Bot's chat beyond the chat itself: Skills & learning for this chat, and a
+// The tools of one Bot's chat beyond the chat itself: the Bot's skills, and a
 // Coordinator's room transcript. Each is Amble's own control or panel over its existing
 // owner and host checks; this file only places them in the chat's header.
 import { useCallback, useMemo, useState } from "react";
-import { View } from "react-native";
 import BookOpen from "lucide-react-native/icons/book-open";
 import ScrollText from "lucide-react-native/icons/scroll-text";
-import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
@@ -39,7 +37,7 @@ export interface ChatToolsProps {
   startChat(): void;
 }
 
-/** Skills & learning and the room transcript, in the chat's header. */
+/** Skills and the room transcript, in the chat's header. */
 export function ChatHeaderTools({
   data,
   dot,
@@ -64,7 +62,7 @@ export function ChatHeaderTools({
   );
 }
 
-/** Skills & learning for the shown chat: review captured work and prepare a reusable skill. */
+/** The Bot's skills, opened from the shown chat. */
 function ChatLearningButton({
   data,
   dot,
@@ -82,7 +80,6 @@ function ChatLearningButton({
     setOpen(false);
     startChat();
   }, [startChat]);
-  const header = useMemo(() => ({ title: t("Skills & learning") }), [t]);
   if (!chat) return null;
   return (
     <>
@@ -91,33 +88,22 @@ function ChatLearningButton({
         variant="ghost"
         leftIcon={LearningIcon}
         onPress={show}
-        accessibilityLabel={t("Skills & learning")}
+        accessibilityLabel={t("Skills")}
         testID="bot-learn-skill"
       >
-        {showLabel ? t("Skills & learning") : undefined}
+        {showLabel ? t("Skills") : undefined}
       </Button>
+      {/* The place is its own sheet: a second one here would sit empty behind it. */}
       {open ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={close}
-          header={header}
-          desktopMaxWidth={720}
-          desktopHeight="90%"
-          snapPoints={SNAP_POINTS}
-          testID="bots-next-chat-learning"
-        >
-          <View style={styles.sheet}>
-            <KnowledgePlace
-              data={data}
-              bot={dot}
-              chat={chat}
-              tab="learning"
-              close={close}
-              notify={say}
-              startChat={start}
-            />
-          </View>
-        </AdaptiveModalSheet>
+        <KnowledgePlace
+          data={data}
+          bot={dot}
+          chat={chat}
+          tab="learning"
+          close={close}
+          notify={say}
+          startChat={start}
+        />
       ) : null}
     </>
   );
@@ -168,5 +154,3 @@ function RoomTranscriptButton({
     </>
   );
 }
-
-const styles = StyleSheet.create(() => ({ sheet: { minHeight: 480 } }));

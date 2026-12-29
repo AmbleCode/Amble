@@ -35,6 +35,8 @@ export function openSlackSetupForm(deps: SlackSetupDependencies) {
     projects: [] as { id: string; name: string }[],
     providers: [] as string[],
     connections: [] as SlackAgentConnectionStatus[],
+    /** A list has arrived at least once, so an empty one means there are no connections. */
+    loaded: false,
     error: null as string | null,
   };
   const listeners = new Set<() => void>();
@@ -89,7 +91,8 @@ export function openSlackSetupForm(deps: SlackSetupDependencies) {
       publish({ phase: "loading", error: null });
       try {
         const data = await deps.load();
-        if (current(id)) publish({ ...data, phase: state.preview ? "review" : "idle" });
+        if (current(id))
+          publish({ ...data, loaded: true, phase: state.preview ? "review" : "idle" });
       } catch {
         if (current(id))
           publish({

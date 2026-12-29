@@ -72,6 +72,7 @@ import {
 } from "@/components/user-message/expansion-context";
 import { ToolCallSheetProvider } from "@/components/tool-call-sheet";
 import { createStreamPresentation } from "./presentation";
+import { drawsCardWhenAlone } from "@/tool-calls/call-cards";
 import { isGroupableToolCall } from "@/tool-calls/detail-level/grouping";
 import {
   TOOL_CALL_RUN_DETAIL_MAX_HEIGHT,
@@ -1176,7 +1177,9 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         if (
           !group &&
           item.kind === "tool_call" &&
-          !isGroupableToolCall(item, autoExpandReasoning)
+          (!isGroupableToolCall(item, autoExpandReasoning) ||
+            // Amble: the lone row the group component draws has no card under it.
+            (item.payload.source === "agent" && drawsCardWhenAlone(item.payload.data)))
         ) {
           return renderSingleToolCallItem(item, layoutItem.isLastInToolSequence);
         }

@@ -24,7 +24,6 @@ import {
   openProjectViaDaemon,
 } from "../support/helpers/new-workspace";
 import { connectSeedClient } from "../support/helpers/seed-client";
-import { seedSidebarRows } from "../support/helpers/sidebar-rows";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
@@ -69,9 +68,9 @@ test.describe("Worktree restore after daemon restart", () => {
     await page.addInitScript(
       ({ host, preferences }) => {
         localStorage.setItem("@paseo:e2e", "1");
-        localStorage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
-        localStorage.removeItem("@paseo:settings");
-        localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+        localStorage.setItem("@amble:daemon-registry", JSON.stringify([host]));
+        localStorage.removeItem("@amble:settings");
+        localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
       },
       {
         host: buildSeededHost({
@@ -131,7 +130,6 @@ test.describe("Worktree restore after daemon restart", () => {
       ownProjects: false,
     });
 
-    await seedSidebarRows(page.context(), ["history"]);
     await seedBrowser(page);
     await gotoAppShell(page);
     await waitForSidebarHydration(page);

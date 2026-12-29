@@ -58,6 +58,50 @@ export function legacyStorageKey(key: string): string | null {
 }
 
 /**
+ * COMPAT(atStorageKeys): added in 0.2.9. Every `@paseo:<name>` and `@lyre:<name>` key listed here
+ * is now written as `@amble:<name>`, on every platform. The rules are those of the Bots keys below:
+ * the first read copies the value to the current key, the former key is left in place so 0.2.8
+ * still opens after a downgrade, and a removal clears every spelling. A key that carries a suffix
+ * (`@amble:expo-push-token:<host>`) is matched by its first segment.
+ *
+ * No date is set for removing this: an install may skip any number of releases.
+ */
+const AT_KEY_PREFIXES: ReadonlyMap<string, "paseo" | "lyre"> = new Map([
+  ["app-settings", "paseo"],
+  ["changes-preferences", "paseo"],
+  ["changes-ship-default", "paseo"],
+  ["client-id-v1", "paseo"],
+  ["create-agent-preferences", "paseo"],
+  ["daemon-registry", "paseo"],
+  ["expo-push-token", "paseo"],
+  ["external-protocols", "paseo"],
+  ["keyboard-shortcut-overrides", "paseo"],
+  ["legacy-favorites-to-agent-profiles", "paseo"],
+  ["onboarding", "paseo"],
+  ["pinned-upload-attachments", "paseo"],
+  ["plugin-device-settings", "paseo"],
+  ["plugin-execution-approval-bypass", "paseo"],
+  ["plugin-execution-approvals", "paseo"],
+  ["preferred-editor", "paseo"],
+  ["project-icon-cache", "paseo"],
+  ["review-draft-store", "paseo"],
+  ["settings", "paseo"],
+  ["settings-migrations", "paseo"],
+  ["sidebar-callout-dismissals", "paseo"],
+  ["workspace-file-cache", "paseo"],
+  ["local-project-icons", "lyre"],
+  ["shared-app-icons", "lyre"],
+]);
+
+/** The `@paseo:` or `@lyre:` spelling of a current `@amble:` key, or null when it never had one. */
+function formerAtKey(key: string): string | null {
+  if (!key.startsWith("@amble:")) return null;
+  const rest = key.slice("@amble:".length);
+  const former = AT_KEY_PREFIXES.get(rest.split(":", 1)[0]!);
+  return former ? `@${former}:${rest}` : null;
+}
+
+/**
  * COMPAT(botsStorageKeys): added in 0.2.4. The Bots device keys changed from `amble-song-<name>`
  * (`amble-music-host-sync-v1` for host sync) to `amble-bot-<name>`. A current key therefore also
  * finds what 0.2.3 wrote (and, for the bases that existed then, what 0.1.11 wrote under `lyre-`).
@@ -79,6 +123,8 @@ export function previousStorageKeys(key: string): string[] {
   }
   const legacy = legacyStorageKey(key);
   if (legacy !== null) keys.push(legacy);
+  const formerAt = formerAtKey(key);
+  if (formerAt !== null) keys.push(formerAt);
   return keys;
 }
 
@@ -99,7 +145,7 @@ export function withLegacyKeyFallback<T extends LegacyKeyStorageBase>(storage: T
           for (const previous of previousStorageKeys(key)) {
             const value = await target.getItem(previous);
             if (value === null) continue;
-            if (previous.startsWith("amble-")) {
+            if (!previous.startsWith("lyre-")) {
               // One-way, idempotent: the current key is written only when it is still empty.
               try {
                 if ((await target.getItem(key)) === null) await target.setItem(key, value);

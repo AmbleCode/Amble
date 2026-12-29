@@ -3,7 +3,11 @@
 import { expect, type Page } from "@playwright/test";
 import { buildCreateAgentPreferences, buildSeededHost, TEST_HOST_LABEL } from "./daemon-registry";
 import { getServerId } from "./server-id";
-import { closeMobileAgentSidebar, expectMobileAgentSidebarVisible } from "./sidebar";
+import {
+  closeMobileAgentSidebar,
+  expectMobileAgentSidebarHidden,
+  expectMobileAgentSidebarVisible,
+} from "./sidebar";
 import { expectAppRoute } from "./route-assertions";
 import {
   buildClientHostSettingsRoute,
@@ -16,7 +20,7 @@ import {
 
 const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
 const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
-const REGISTRY_KEY = "@paseo:daemon-registry";
+const REGISTRY_KEY = "@amble:daemon-registry";
 
 export async function openSidebarHostPicker(page: Page) {
   await page.getByRole("button", { name: "Computers", exact: true }).click();
@@ -29,7 +33,7 @@ export function sidebarHostRowButton(page: Page) {
 export async function bindCommandCenterToEnter(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:keyboard-shortcut-overrides",
+      "@amble:keyboard-shortcut-overrides",
       JSON.stringify({
         "command-center-toggle-cmd-k-mac": "Enter",
         "command-center-toggle-ctrl-k-non-mac": "Enter",
@@ -410,7 +414,7 @@ export async function seedSavedSettingsHosts(
       }
 
       localStorage.setItem(keys.registry, JSON.stringify(storedRegistry));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(storedPreferences));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(storedPreferences));
       localStorage.setItem(keys.disableDefaultSeedOnce, nonce);
     },
     {
@@ -483,8 +487,9 @@ export async function openCompactSidebarOverSettings(page: Page): Promise<void> 
 }
 
 export async function closeCompactSidebarToSettings(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Close sidebar", exact: true })).toBeHidden();
+  // The phone sidebar has no close button.
+  await closeMobileAgentSidebar(page);
+  await expectMobileAgentSidebarHidden(page);
   await expectCompactSettingsList(page);
 }
 
@@ -711,7 +716,7 @@ export async function expectHostConnectionsCard(page: Page, port: string): Promi
 export async function expectHostInjectMcpCard(page: Page): Promise<void> {
   const card = page.getByTestId("host-page-inject-mcp-card");
   await expect(card).toBeVisible();
-  await expect(card.getByRole("switch", { name: "Enable tools" })).toBeVisible();
+  await expect(card.getByRole("switch", { name: "Amble tools", exact: true })).toBeVisible();
 }
 
 function idleAgentReleaseSwitch(page: Page) {
@@ -889,11 +894,19 @@ export async function expectRetiredSidebarSectionsAbsent(page: Page): Promise<vo
   await expect(sidebar.getByRole("button", { name: "Diagnostics", exact: true })).toHaveCount(0);
 
   // Computer rows are flat (no drill-in), one per destination.
-  for (const section of ["daemon", "projects", "ai", "tools", "integrations", "plugins"]) {
+  for (const section of [
+    "daemon",
+    "projects",
+    "workspaces",
+    "ai",
+    "tools",
+    "integrations",
+    "plugins",
+  ]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toBeVisible();
   }
   // Rows that moved onto another page are not listed a second time.
-  for (const section of ["agents", "workspaces", "providers", "usage", "host"]) {
+  for (const section of ["agents", "providers", "usage", "host"]) {
     await expect(sidebar.getByTestId(`settings-host-section-${section}`)).toHaveCount(0);
   }
 

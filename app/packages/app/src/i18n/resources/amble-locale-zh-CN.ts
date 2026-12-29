@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -58,7 +60,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
 export const zhCNLocalePorted = {
@@ -101,6 +102,7 @@ export const zhCNLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["zh-CN"],
   botsHandoffRecovery: botsHandoffRecoveryResources["zh-CN"],
   botsMoveData: botsMoveDataResources["zh-CN"],
+  botsEraseComputer: botsEraseComputerResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,
@@ -109,11 +111,11 @@ export const zhCNLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
   setupWalkthrough: setupWalkthroughResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],
   botsPresets: botsPresetsResources["zh-CN"],
+  connectionCheck: connectionCheckResources["zh-CN"],
   connectors: connectorsResources["zh-CN"],
   botsLearning: botsLearningResources["zh-CN"],
   botsTeach: botsTeachResources["zh-CN"],
@@ -1474,40 +1476,13 @@ export const zhCNLocalePorted = {
     },
   },
   sessions: {
-    title: "历史",
-    empty: "还没有会话",
-    noMatches: "没有匹配的会话",
-    tooManyMatches: "匹配过多 — 请缩小搜索范围",
-    hostLoadFailed: "{{host}}：无法加载历史",
-    searchPlaceholder: "搜索历史",
-    actions: {
-      loadMore: "加载更多",
-      clearSearch: "清除搜索",
-    },
     matchUser: "用户消息",
     matchAssistant: "助手回复",
   },
   agentList: {
     fallbackTitle: "新会话",
-    dateSections: {
-      recent: "最近",
-      today: "今天",
-      yesterday: "昨天",
-      thisWeek: "本周",
-      thisMonth: "本月",
-      older: "更早",
-    },
-    status: {
-      initializing: "正在启动",
-      idle: "空闲",
-      running: "运行中",
-      error: "错误",
-      closed: "已关闭",
-    },
     badges: {
       archived: "已归档",
-      pending: "{{count}} 个待处理",
-      attention: "需要注意",
     },
     archiveSheet: {
       hostOffline: "主机离线",
@@ -2380,7 +2355,6 @@ export const zhCNLocalePorted = {
       whatsNew: "新功能",
     },
     sections: {
-      sessions: "历史",
       search: "搜索",
       schedules: "计划",
       bots: "Bot",
@@ -4571,6 +4545,7 @@ export const zhCNLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "源码可用许可证",
       licenses: "第三方许可",
       scope: "已识别组件的声明。这不是打包依赖项的完整清单。",
       loading: "正在加载内置声明…",

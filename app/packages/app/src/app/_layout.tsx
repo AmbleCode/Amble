@@ -187,6 +187,7 @@ import { useGlobalNewWorkspaceAction } from "@/hooks/use-global-new-workspace-ac
 import { useLatchedBoolean } from "@/hooks/use-latched-boolean";
 import { useFaviconStatus } from "@/hooks/use-favicon-status";
 import { useAppIconBadge } from "@/features/navigation/app-badge";
+import { useOngoingChatsNotification } from "@/features/navigation/notifications/ongoing";
 import { reportNativeUserActivity } from "@/hooks/native-user-activity";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useCompactWebViewportZoomLock } from "@/hooks/use-compact-web-viewport-zoom-lock";
@@ -1034,6 +1035,7 @@ function OpenProjectListener() {
 function FaviconStatusSync() {
   useFaviconStatus();
   useAppIconBadge();
+  useOngoingChatsNotification();
   return null;
 }
 

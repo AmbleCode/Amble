@@ -97,6 +97,8 @@ import {
 } from "@/plugins/gallery";
 import { PairDeviceHeaderAction } from "@/devices";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
+import { ThisComputerAppSection } from "@/screens/settings/this-computer-app-section";
+import { RealBrowserProfileCard } from "@/screens/settings/real-browser-profile-card";
 import ProjectsScreen from "@/screens/projects-screen";
 import ProjectSettingsScreen from "@/screens/project-settings-screen";
 import { ProviderDetailPage } from "@/provider-settings";
@@ -130,8 +132,6 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return null;
     case "projects":
       return <ProjectsScreen serverId={view.serverId} canManageHost />;
-    case "workspaces":
-      return <ProjectsScreen serverId={view.serverId} canManageHost revealWorkspaces />;
     case "voice":
       return <HostVoicePage serverId={view.serverId} />;
     case "terminals":
@@ -945,6 +945,7 @@ function renderSectionBody(
             settings={context.settings}
             handleLanguageChange={context.handleLanguageChange}
           />
+          {context.isDesktopApp ? <ThisComputerAppSection /> : null}
           {context.isDesktopApp ? <IntegrationsSection /> : null}
         </>
       );
@@ -966,6 +967,11 @@ function renderSectionBody(
           <TerminalSection />
           <FilesSection />
           {context.isDesktopApp ? <BrowserSettingsSection /> : null}
+          {context.isDesktopApp ? (
+            <View style={settingsStyles.section}>
+              <RealBrowserProfileCard />
+            </View>
+          ) : null}
         </>
       );
     case "notifications":

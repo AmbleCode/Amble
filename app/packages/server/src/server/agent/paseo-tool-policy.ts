@@ -1,29 +1,30 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
 
-interface ProviderPaseoToolSettings {
+interface ProviderAmbleToolSettings {
   paseoTools?: ProviderPaseoToolsPolicy;
 }
 
 export function resolvePaseoToolPolicy(
   providerId: string,
-  providerSettings: Readonly<Record<string, ProviderPaseoToolSettings>> | undefined,
+  providerSettings: Readonly<Record<string, ProviderAmbleToolSettings>> | undefined,
 ): ProviderPaseoToolsPolicy | undefined {
   return providerSettings?.[providerId]?.paseoTools;
 }
 
-export function isPaseoToolEnabled(
+export function isAmbleToolEnabled(
   policy: ProviderPaseoToolsPolicy | undefined,
   toolName: string,
 ): boolean {
   if (toolName === "speak") {
     return true;
   }
-  if (!isPaseoToolPolicyEnabled(policy)) {
+  if (!isAmbleToolPolicyEnabled(policy)) {
     return false;
   }
   return !policy?.disabledTools?.includes(toolName);
 }
 
-export function isPaseoToolPolicyEnabled(policy: ProviderPaseoToolsPolicy | undefined): boolean {
+export function isAmbleToolPolicyEnabled(policy: ProviderPaseoToolsPolicy | undefined): boolean {
   return policy?.enabled !== false;
 }

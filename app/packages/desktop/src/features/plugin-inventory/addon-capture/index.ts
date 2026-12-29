@@ -12,6 +12,7 @@ import {
   type Session,
   type WebContents,
 } from "electron";
+import { withNativeApproval } from "../../safety/native-approval/index.js";
 import {
   createDocumentPermissionHandlers,
   type DocumentPermissionHandlers,
@@ -75,10 +76,11 @@ const defaults: AddonCaptureDeps = {
       noLink: true,
     };
     const parent = BrowserWindow.fromWebContents(contents);
-    const result =
+    const result = await withNativeApproval(() =>
       parent && !parent.isDestroyed()
-        ? await dialog.showMessageBox(parent, box)
-        : await dialog.showMessageBox(box);
+        ? dialog.showMessageBox(parent, box)
+        : dialog.showMessageBox(box),
+    );
     return result.response;
   },
   async sources(kind) {

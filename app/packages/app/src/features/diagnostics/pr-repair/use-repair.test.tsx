@@ -88,8 +88,8 @@ vi.mock("@/stores/session-store", () => {
 });
 vi.mock("@/components/retained-panel", () => ({ useRetainedPanelActive: () => boundary.active }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => `message-${++boundary.nextId}` }));
-vi.mock("@/features/review/review-packet/evidence", () => ({
-  useReviewTestEvidence: () => ({ busy: false, checkContent: async () => {} }),
+vi.mock("@/features/verification/project-tests/use-test-evidence", () => ({
+  useTestEvidenceReceipts: () => ({ busy: false, checkContent: async () => {} }),
 }));
 vi.mock("@/features/verification/project-tests", () => {
   const state = () => ({ records: {} });

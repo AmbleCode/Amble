@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
 import { describe, expect, it } from "vitest";
 import {
@@ -30,6 +31,12 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
         tools: {
           enabled: true,
           groups: {
+            bots: true,
+            publishing: true,
+            remoteDesktop: true,
+            crossHost: true,
+            genui: true,
+            amble: true,
             orchestration: true,
             schedules: false,
             changeRequests: true,
@@ -45,12 +52,19 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
     expect(state).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: false,
         changeRequests: true,
         browser: true,
       },
       supportsGroupControls: true,
+      supportsAmbleGroupControls: true,
     });
   });
 
@@ -60,6 +74,12 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
         tools: {
           enabled: false,
           groups: {
+            bots: true,
+            publishing: true,
+            remoteDesktop: true,
+            crossHost: true,
+            genui: true,
+            amble: true,
             orchestration: false,
             schedules: true,
             changeRequests: false,
@@ -74,6 +94,12 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
 
     expect(state.enabled).toBe(false);
     expect(state.groups).toEqual({
+      bots: true,
+      publishing: true,
+      remoteDesktop: true,
+      crossHost: true,
+      genui: true,
+      amble: true,
       orchestration: false,
       schedules: true,
       changeRequests: false,
@@ -97,6 +123,7 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
         browser: true,
       },
       supportsGroupControls: false,
+      supportsAmbleGroupControls: false,
     });
   });
 
@@ -175,4 +202,22 @@ describe("agent tools UI state and legacy daemon compatibility", () => {
     expect(isHostAgentToolsEnabled(makeConfig({ tools: { enabled: false } }))).toBe(false);
     expect(isHostAgentToolsEnabled(makeConfig({ mcp: { injectIntoAgents: false } }))).toBe(false);
   });
+});
+
+it("does not offer unsupported Amble switches to a host with only the original groups", () => {
+  const config = makeConfig({ tools: { enabled: true, groups: { browser: true } } });
+  expect(
+    resolveAgentToolsState({ config, supportsToolsConfig: true }).supportsAmbleGroupControls,
+  ).toBe(false);
+  expect(
+    createAgentToolGroupPatch({ group: "bots", enabled: false, supportsToolsConfig: true }),
+  ).toBeNull();
+  expect(
+    createAgentToolGroupPatch({
+      group: "bots",
+      enabled: false,
+      supportsToolsConfig: true,
+      supportsAmbleGroupControls: true,
+    }),
+  ).toEqual({ tools: { groups: { bots: false } } });
 });

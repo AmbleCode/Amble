@@ -48,6 +48,9 @@ async function assertBuiltinPluginsStarted(listen) {
   const { DaemonClient } = await import("@getpaseo/client/internal/daemon-client");
   const { builtinPlugins } =
     await import("../../server/dist/server/server/plugins/builtin/index.js");
+  // Add-ons that ship with the app and start by default.
+  const { BUNDLED_ADDON_IDS } =
+    await import("../../server/dist/server/server/plugins/builtin/addons.js");
   const client = new DaemonClient({
     url: `ws://${listen}/ws`,
     clientId: "packaged-builtin-smoke",
@@ -57,7 +60,7 @@ async function assertBuiltinPluginsStarted(listen) {
   try {
     await client.connect();
     // Amble loads plugins after the daemon reports ready, so wait for the full list.
-    const expected = [...builtinPlugins].sort();
+    const expected = [...builtinPlugins, ...BUNDLED_ADDON_IDS].sort();
     const deadline = Date.now() + SMOKE_TIMEOUT_MS;
     let started = [];
     for (;;) {
@@ -1284,7 +1287,7 @@ async function openSmokeWorkspace({ appPath, env, page, daemonHome }) {
   });
   // The fresh daemon had no projects at launch, so first-run setup is open over the sidebar.
   await page.evaluate(() =>
-    localStorage.setItem("@paseo:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
+    localStorage.setItem("@amble:onboarding", JSON.stringify({ completedAt: "1970-01-01" })),
   );
   await page.reload();
   await page.getByRole("button", { name: "Sandbox smoke workspace", exact: true }).click();

@@ -2690,7 +2690,7 @@ describe("live view commands", () => {
   const live = (browser: BrowserAutomationHarness) =>
     browser.execute({ command: "live_frame", args: { browserId: BROWSER_A } });
 
-  test("live_frame returns a JPEG q70 no larger than 1280x800 with the tab viewport", async () => {
+  test("live_frame returns a JPEG q82 no larger than 1920x1200 with the tab viewport", async () => {
     const browser = new BrowserAutomationHarness();
     const image = new FakeImage(undefined, { width: 2560, height: 1600 });
     browser.tab.nextImage = image;
@@ -2701,15 +2701,15 @@ describe("live view commands", () => {
         command: "live_frame",
         mimeType: "image/jpeg",
         dataBase64: "/9j/AQ==",
-        width: 1280,
-        height: 800,
+        width: 1920,
+        height: 1200,
         viewportWidth: 1600,
         viewportHeight: 1000,
         paused: null,
       },
     });
-    expect(image.resizedTo).toEqual({ width: 1280, height: 800 });
-    expect(image.lastResized?.jpegQuality).toBe(70);
+    expect(image.resizedTo).toEqual({ width: 1920, height: 1200 });
+    expect(image.lastResized?.jpegQuality).toBe(82);
   });
 
   test("a focused secret field withholds the page without capturing", async () => {

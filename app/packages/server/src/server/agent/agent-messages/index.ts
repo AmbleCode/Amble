@@ -24,6 +24,8 @@ export {
 export {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
+  replySettingBehavior,
+  type AgentReplySetting,
   type AgentMessageBehavior,
 } from "./guidance.js";
 export {
@@ -46,3 +48,4 @@ export {
   agentMessageQueueSchema,
   createSqliteAgentMessageQueueStore,
 } from "./internal/sqlite-store.js";
+export { createKeepsSteering } from "./keeps-steering.js";

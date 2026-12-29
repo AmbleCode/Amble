@@ -5,8 +5,8 @@ import {
   buildSelfNodeCommand,
   createExternalCommandProcessEnv,
   createExternalProcessEnv,
-  createPaseoInternalEnv,
-  resolvePaseoNodeEnv,
+  createAmbleInternalEnv,
+  resolveAmbleNodeEnv,
   stripAppImageRuntimeEnv,
 } from "./paseo-env.js";
 import { stripAppImageRuntimeEnv as stripFromProcess } from "../utils/spawn.js";
@@ -35,7 +35,7 @@ describe("paseo env contract", () => {
   ] as const;
 
   test("builds internal daemon child env by preserving pass-through and control vars", () => {
-    const env = createPaseoInternalEnv(baseEnv);
+    const env = createAmbleInternalEnv(baseEnv);
 
     expect(env).toMatchObject({
       [ELECTRON_RUN_AS_NODE]: "1",
@@ -164,11 +164,11 @@ describe("paseo env contract", () => {
   });
 
   test("does not use user NODE_ENV as Paseo runtime mode", () => {
-    expect(resolvePaseoNodeEnv({ NODE_ENV: "development" })).toBeUndefined();
-    expect(resolvePaseoNodeEnv({ NODE_ENV: "development", PASEO_NODE_ENV: "production" })).toBe(
+    expect(resolveAmbleNodeEnv({ NODE_ENV: "development" })).toBeUndefined();
+    expect(resolveAmbleNodeEnv({ NODE_ENV: "development", PASEO_NODE_ENV: "production" })).toBe(
       "production",
     );
-    expect(resolvePaseoNodeEnv({ NODE_ENV: "test", PASEO_NODE_ENV: "local" })).toBeUndefined();
+    expect(resolveAmbleNodeEnv({ NODE_ENV: "test", PASEO_NODE_ENV: "local" })).toBeUndefined();
   });
 
   test.runIf(process.platform === "linux")(

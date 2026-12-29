@@ -212,6 +212,12 @@ describe("trustedDirectoryCheckpoint", () => {
     ).toBeUndefined();
   });
 
+  it("drops the cursors when no saved row is left behind them", () => {
+    expect(
+      trustedDirectoryCheckpoint({ workspaces: new Map(), projects: new Map(), checkpoint }),
+    ).toBeUndefined();
+  });
+
   it("has nothing to trust without a checkpoint", () => {
     expect(
       trustedDirectoryCheckpoint({ workspaces: new Map(), projects: new Map() }),

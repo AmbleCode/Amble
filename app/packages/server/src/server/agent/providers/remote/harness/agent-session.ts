@@ -208,6 +208,11 @@ export interface HarnessAgentSessionOptions {
   additionalReadOnlyTools?: readonly string[];
   additionalWriteTools?: readonly string[];
   writeToolDescription?: string;
+  /** Resolve dispatcher calls to the underlying identity before policy and owner review. */
+  toolPermissionIdentity?: (
+    name: string,
+    input: Record<string, unknown>,
+  ) => Pick<AgentPermissionRequest, "name" | "mcp" | "input"> | undefined;
   executeTool?: (
     cwd: string,
     name: string,
@@ -417,14 +422,19 @@ export class HarnessAgentSession implements AgentSession {
     input: Record<string, unknown>,
     detail: HarnessWorkspaceToolResult["detail"],
   ): Promise<AgentPermissionResponse> {
+    const identity = this.options.toolPermissionIdentity?.(call.name, input);
+    const name = identity?.name ?? call.name;
     const request: AgentPermissionRequest = {
       id: call.id,
       provider: this.provider,
-      name: call.name,
+      name,
+      ...(identity?.mcp ? { mcp: identity.mcp } : {}),
+      // Owner deny and ask rules written for the dispatcher still apply to the call it carries.
+      ...(identity ? { metadata: { toolWrapper: { name: call.name, input } } } : {}),
       kind: "tool",
-      title: `Approve ${call.name}`,
+      title: `Approve ${name}`,
       description: this.toolPermissionDescription(call.name),
-      input,
+      input: identity?.input ?? input,
       detail,
       actions: [
         { id: "allow", label: "Allow", behavior: "allow", variant: "primary" },
@@ -464,7 +474,15 @@ export class HarnessAgentSession implements AgentSession {
       if (refusal) return { detail: fallbackDetail, denied: true, error: refusal };
     }
     if (isWrite && this.modeId !== "auto") {
-      const response = await this.requestPermission(call, input, fallbackDetail);
+      let response: AgentPermissionResponse;
+      try {
+        response = await this.requestPermission(call, input, fallbackDetail);
+      } catch (error) {
+        return {
+          detail: fallbackDetail,
+          error: error instanceof Error ? error.message : "Invalid tool call.",
+        };
+      }
       if (response.behavior !== "allow") {
         return { detail: fallbackDetail, denied: true, error: "Denied by the user." };
       }

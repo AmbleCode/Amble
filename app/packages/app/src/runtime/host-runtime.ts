@@ -65,7 +65,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import equal from "fast-deep-equal/es6";
 import {
   DaemonClient,
@@ -158,7 +158,6 @@ import {
   forgetNativeOwnerHost,
   closeRemotePreviewsForHost,
 } from "@/features/remote-routes/remote-access/client";
-import { readDesktopManagedLocalCredential } from "@/desktop/daemon/local-credential";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import {
   archiveProviderSubagentsOptimistic,
@@ -812,8 +811,6 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
         providerSnapshots: "wire",
         createPluginClientBundleStore: createHostPluginClientBundleStore,
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () =>
-          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
       } satisfies Omit<DaemonClientConfig, "url">;
       // Saved routes through another computer are removed on load; none is ever opened.
       if (connection.type === "routed") throw new Error("ROUTE_THROUGH_COMPUTER_REFUSED");
@@ -889,8 +886,6 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
       return connectToDaemon(connection, {
         ...(host.serverId ? { serverId: host.serverId } : {}),
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () =>
-          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
         ...(timeoutMs !== undefined ? { timeoutMs } : {}),
         capabilities: appCapabilities,
         trace: createPerformanceTrace({ host: host.serverId, connection: connection.id }),
@@ -2369,7 +2364,7 @@ export class HostRuntimeController {
   }
 }
 
-const REGISTRY_STORAGE_KEY = "@paseo:daemon-registry";
+const REGISTRY_STORAGE_KEY = "@amble:daemon-registry";
 /**
  * Replace only the relay route that belongs to the repaired account identity.
  * Manual sockets, SSH routes and other paired relays keep their saved order and

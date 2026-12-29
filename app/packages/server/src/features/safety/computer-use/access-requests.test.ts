@@ -267,7 +267,7 @@ describe("one-action approval for Amble", () => {
     await result;
     expect(harness.saves[0]?.ambleControl).toEqual({
       enabled: true,
-      mode: "allowed_apps",
+      mode: "ask",
       bots: false,
     });
   });

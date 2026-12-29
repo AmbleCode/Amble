@@ -1,4 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { buildDraftStoreKey } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import { collectAllTabs, useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";

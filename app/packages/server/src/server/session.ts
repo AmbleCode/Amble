@@ -135,7 +135,6 @@ import { observeRequestPhase, type RequestTimings } from "./request-timings/inde
 import {
   createConversationSearch,
   type ConversationContentMatch,
-  type ConversationSearchCoverage,
 } from "../features/conversations/conversation-search/index.js";
 import { projectAgentHistoryEntries } from "../features/agent-tools/agent-history/index.js";
 import {
@@ -356,7 +355,7 @@ import {
   listImportableProviderSessions,
   normalizeImportAgentRequest,
 } from "./agent/import-sessions.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveAmbleWorktreesBaseRoot } from "../utils/worktree.js";
 import { listProjectSuggestions, ProjectSuggestionsRequestError } from "./project-suggestions.js";
 import { DaemonStateGuard } from "./daemon-state-guard.js";
 import { checkoutFromPersistedWorkspacePlacement } from "./workspace-registry-model.js";
@@ -700,13 +699,13 @@ import {
 import {
   createPaseoWorktree,
   type CreatePaseoWorktreeInput,
-  type CreatePaseoWorktreeResult,
+  type CreateAmbleWorktreeResult,
   type FirstAgentSelection,
 } from "./paseo-worktree-service.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
 import {
   createPaseoWorktreeWorkflow as createWorktreeWorkflow,
-  type CreatePaseoWorktreeWorkflowResult,
+  type CreateAmbleWorktreeWorkflowResult,
   handleCreatePaseoWorktreeRequest as handleCreateWorktreeRequest,
   handlePaseoWorktreeArchiveRequest as handleWorktreeArchiveRequest,
   handlePaseoWorktreeListRequest as handleWorktreeListRequest,
@@ -783,6 +782,8 @@ import {
 import {
   ComputerControlSession,
   type DesktopPreviewSource,
+  AMBLE_UI_LOCKED,
+  ambleUiLockWindow,
 } from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
 import {
@@ -845,6 +846,15 @@ type DeleteFencedAgentStorage = AgentStorage & {
   beginDelete(agentId: string): void;
   abandonDelete(agentId: string): void;
 };
+
+/** COMPAT(agentReplyAlwaysSteer): older clients reject the new value and are shown "steer". */
+function publicReplyDelivery(
+  config: MutableDaemonConfig,
+  clientKnowsAlwaysSteer: boolean,
+): MutableDaemonConfig {
+  if (clientKnowsAlwaysSteer || config.agentReplyDelivery !== "always-steer") return config;
+  return { ...config, agentReplyDelivery: "steer" };
+}
 
 function beginAgentDeleteIfSupported(agentStorage: AgentStorage, agentId: string): void {
   if ("beginDelete" in agentStorage && typeof agentStorage.beginDelete === "function") {
@@ -1030,6 +1040,7 @@ export interface SessionOptions {
   deviceToggles?: () => ReadonlySet<DeviceToggle> | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];
   clientId: string;
+  botTakeoverClient?(source: object | undefined): { remote: boolean; app: boolean };
   permissions: readonly DaemonPermission[];
   appVersion?: string | null;
   clientCapabilities?: Record<string, unknown> | null;
@@ -2278,6 +2289,7 @@ export class Session {
   private readonly peerSession: PeerSession;
   private readonly connectedCliSession: ConnectedCliSession;
   private readonly backgroundProcessSession: BackgroundProcessSession;
+  private readonly computerUse: SessionOptions["computerUse"];
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
   private readonly formDraftsSession: FormDraftsSession;
@@ -2656,6 +2668,7 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
+    this.computerUse = options.computerUse;
     this.computerControlSession = new ComputerControlSession({
       service: options.computerUse,
       canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
@@ -2957,6 +2970,7 @@ export class Session {
       logger: this.sessionLogger,
       allowed: () => this.allowsAppAction("publish"),
       environment: publishEnvironment,
+      phoneAppHome: join(paseoHome, "phone-apps"),
       ownerScripts: createOwnerPublishScripts({
         home: paseoHome,
         projects: () => this.projectRegistry.list(),
@@ -3251,6 +3265,12 @@ export class Session {
       ownerAllowed: () =>
         (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer(),
       callerId: () => this.principalId ?? "local-owner",
+      remoteDevice: () =>
+        options.botTakeoverClient?.(this.delivery.currentSource)?.remote ?? this.isRemote,
+      manageBotTakeoverAccess: () =>
+        options.botTakeoverClient?.(this.delivery.currentSource)?.app === true &&
+        !this.principalId?.startsWith("hub:") &&
+        this.isOwnerClient(),
       // Developer-scoped specialists need the Developer policy, which this host does not
       // carry yet; only the owner session gets a specialist scope.
       specialistAccess: () => {
@@ -5057,11 +5077,36 @@ export class Session {
   }
 
   /**
+   * While an agent is sending input to this computer, its click cannot be told from the person's,
+   * so requests that answer an approval or widen permissions are refused for a short time.
+   */
+  private refuseWhileAmbleControlled(msg: SessionInboundMessage, source?: object): boolean {
+    const windowMs = ambleUiLockWindow(msg);
+    if (windowMs === 0 || !this.computerUse?.isAmbleUnderControl(windowMs)) return false;
+    const requestId = sessionRequestId(msg);
+    if (requestId)
+      this.emitForSource(
+        {
+          type: "rpc_error",
+          payload: {
+            requestId,
+            requestType: msg.type,
+            code: AMBLE_UI_LOCKED,
+            error: AMBLE_UI_LOCKED,
+          },
+        },
+        source,
+      );
+    return true;
+  }
+
+  /**
    * On an Amble Cloud computer, new work holds a quiesce-drain slot while it runs and is refused
    * once a stop is draining. The refusal is sent from inside the delivery context, otherwise the
    * delivery layer drops it and the client waits forever.
    */
   private async handleAdmittedRequest(msg: SessionInboundMessage, source?: object): Promise<void> {
+    if (this.refuseWhileAmbleControlled(msg, source)) return;
     if (PERSON_ACTIONS.has(msg.type)) this.scheduleService?.notePersonAction?.();
     if (disabledFeatureForRequest(msg.type)) {
       const requestId = sessionRequestId(msg);
@@ -6657,7 +6702,6 @@ export class Session {
   ): Promise<void> | undefined {
     return msg.type.startsWith("tool.diagnostics.") ||
       msg.type === "workspace.engineering.request" ||
-      msg.type === "workspace.dependency_alerts.request" ||
       msg.type === "project.skill_effectiveness.request"
       ? this.engineeringWorkbench.dispatch(msg, source)
       : undefined;
@@ -11004,7 +11048,7 @@ export class Session {
       }`,
     );
 
-    let createdWorktreeForCleanup: CreatePaseoWorktreeWorkflowResult | null = null;
+    let createdWorktreeForCleanup: CreateAmbleWorktreeWorkflowResult | null = null;
     let createdAgentId: string | null = null;
     try {
       const requestedCwd = resolve(config.cwd);
@@ -11184,7 +11228,7 @@ export class Session {
 
   private async resolveSessionCreateAgentIntent(input: {
     request: CreateAgentRequestMessage;
-    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+    createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
     workspacePromptTitle: string | null;
   }): Promise<ResolvedSessionCreateAgentIntent> {
     const { request, createdWorktree } = input;
@@ -13191,7 +13235,7 @@ export class Session {
   }
 
   private async describeCreatedWorktreeWorkspace(
-    result: CreatePaseoWorktreeResult,
+    result: CreateAmbleWorktreeResult,
   ): Promise<WorkspaceDescriptorPayload> {
     const projectRecord = result.workspace.projectId
       ? await this.projectRegistry.get(result.workspace.projectId)
@@ -13579,7 +13623,7 @@ export class Session {
 
   private async createPaseoWorktree(
     input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeResult> {
+  ): Promise<CreateAmbleWorktreeResult> {
     const configuredDirectory = this.daemonConfigStore.get().worktreeDirectory?.trim() || undefined;
     const worktreeDirectory = input.worktreeDirectory ?? configuredDirectory;
     const result = await createPaseoWorktree(
@@ -14091,11 +14135,11 @@ export class Session {
       const active = () => !signal.aborted && this.historyAuthorityCurrent();
       const query = agentDirectorySearchQuery(request);
       const authorizedProjects = new Map<string, string | null>();
+      // Names only: without the message cache, no message text is read or matched.
       const search = query
         ? createConversationSearch({
             query,
             scope: { oneWorkspace: Boolean(request.filter?.workspaceId) },
-            cache: this.agentHistoryCache,
             readRecord: (id) => this.agentStorage.get(id),
             resolveProjectId: async (id) =>
               id ? ((await this.workspaceRegistry.get(id))?.projectId ?? null) : null,
@@ -14126,14 +14170,12 @@ export class Session {
         payload.entries = payload.entries.filter(
           (entry) => authorizedProjects.has(entry.agent.id) && this.historyAuthorityCurrent(),
         );
-      const contentSearch: ConversationSearchCoverage | undefined = search?.coverage();
       this.emit({
         type: "fetch_agent_history_response",
         payload: {
           requestId: request.requestId,
           ...payload,
           entries: projectAgentHistoryEntries(payload.entries),
-          ...(contentSearch ? { contentSearch } : {}),
         },
       });
     } catch (error) {
@@ -14534,7 +14576,7 @@ export class Session {
         agentManager: this.agentManager,
         projectRegistry: this.projectRegistry,
         workspaceGitService: this.workspaceGitService,
-        paseoWorktreesRoot: resolvePaseoWorktreesBaseRoot({
+        paseoWorktreesRoot: resolveAmbleWorktreesBaseRoot({
           paseoHome: this.paseoHome,
           worktreesRoot: this.worktreesRoot,
         }),
@@ -15734,7 +15776,7 @@ export class Session {
 
   private async createPaseoWorktreeWorkflow(
     input: CreatePaseoWorktreeInput,
-  ): Promise<CreatePaseoWorktreeWorkflowResult> {
+  ): Promise<CreateAmbleWorktreeWorkflowResult> {
     return createWorktreeWorkflow(
       {
         lifecycle: this.commandLifecycle,
@@ -18439,7 +18481,10 @@ export class Session {
     );
     const copy = {
       ...message,
-      payload: { ...message.payload, config: projected },
+      payload: {
+        ...message.payload,
+        config: publicReplyDelivery(projected, has(CLIENT_CAPS.agentReplyAlwaysSteer)),
+      },
     } as SessionOutboundMessage;
     this.delivery.carryProof(message, copy);
     return copy;
@@ -18625,7 +18670,6 @@ export class Session {
     this.reconcileAppIdleActors();
     this.storeSubmissionSession.dispose();
     this.wholeDesktop.revoke();
-    this.workspaceScripts.dispose();
     this.messageReactionsSession.dispose();
     this.chatShellSession.dispose();
     this.unsubscribeMcpRegistryChange();

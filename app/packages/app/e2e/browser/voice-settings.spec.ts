@@ -19,7 +19,10 @@ import {
 const ENV_API_KEY = "sk-e2e-env-fallback";
 const SAVED_API_KEY = "sk-e2e-saved-key";
 const BASE_URL = "http://127.0.0.1:9/v1";
-const ENV_HINT = "Set by an environment variable on this computer";
+// A row the environment pins names the variable that pins it.
+const ENV_HINT = /^Set by /;
+const PROVIDER_HINT = "Set by PASEO_VOICE_STT_PROVIDER";
+const API_KEY_HINT = "Set by OPENAI_API_KEY";
 
 test.use({ e2eDaemonEnvironment: { OPENAI_API_KEY: ENV_API_KEY } });
 
@@ -33,6 +36,8 @@ test("configures an env-pinned OpenAI site and keeps the saved key on later save
     const sheet = await test.step("the env var decides the provider", async () => {
       const opened = await openSpeechSite(page, "Listening");
       await expect(opened.getByText(ENV_HINT)).toHaveCount(2);
+      await expect(opened.getByText(PROVIDER_HINT, { exact: true })).toBeVisible();
+      await expect(opened.getByText(API_KEY_HINT, { exact: true })).toBeVisible();
       await expect(providerOption(opened, "Local")).toBeDisabled();
       await expect(providerOption(opened, "OpenAI")).toHaveAttribute("aria-selected", "true");
       return opened;
@@ -53,6 +58,7 @@ test("configures an env-pinned OpenAI site and keeps the saved key on later save
       await expect(apiKeyInput(reopened)).toHaveValue("");
       await expect(apiKeyInput(reopened)).toHaveAttribute("placeholder", "Saved");
       await expect(reopened.getByText(ENV_HINT)).toHaveCount(1);
+      await expect(reopened.getByText(PROVIDER_HINT, { exact: true })).toBeVisible();
       await expect(baseUrlInput(reopened)).toHaveValue(BASE_URL);
       await expect(reopened.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
     });

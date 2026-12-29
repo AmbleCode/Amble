@@ -79,7 +79,6 @@ export {
   type DeviceSizePreset,
   type FoldLayout,
 } from "./device-sizes";
-export { PreviewVerificationSheet } from "./verification";
 export { useProjectTestsAction } from "./tests-button";
 export { RemoteStudioSession } from "./remote-studio";
 export { RemoteStudioStatus } from "./remote-studio-status";

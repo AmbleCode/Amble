@@ -2,6 +2,7 @@
 // `--package <id> <directory>` runs the package checks on an unpacked published add-on instead.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -206,6 +207,21 @@ for (const entry of catalog) {
   }
   products.set(entry.directory, entry);
 }
+// Compiled into the app by the server build, so there is no download to catalogue. The list must be
+// the one the build ships, and each package still carries its manifest, licence and notice.
+const shippedWithApp = new Set((inventory.shippedWithApp ?? []).map(inventoryPath));
+const { SHIPPED_ADDON_IDS } = createRequire(import.meta.url)(
+  path.join(root, 'app/packages/server/scripts/build-bundled-addons.cjs'),
+);
+const builtIds = SHIPPED_ADDON_IDS.map((id) => `extensions/${id}`);
+if (builtIds.length !== shippedWithApp.size || !builtIds.every((dir) => shippedWithApp.has(dir)))
+  fail('Add-ons shipped with the app differ between the inventory and the server build.');
+for (const directory of shippedWithApp) {
+  for (const file of ['amble-plugin.json', 'LICENSE', 'NOTICE.md'])
+    if (!existsSync(path.join(root, 'app', directory, file)))
+      fail(`Shipped add-on lacks ${file}: ${directory}`);
+  if (products.has(directory)) fail(`Shipped add-on is also catalogued: ${directory}`);
+}
 let productCount = 0;
 let recipeCount = 0;
 for (const entry of products.values()) {
@@ -220,7 +236,7 @@ for (const parent of ['extensions', 'plugin-examples']) {
   for (const directory of readdirSync(path.join(root, 'app', parent), { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
     const relative = `${parent}/${directory.name}`;
-    if (elsewhere.has(relative)) continue;
+    if (elsewhere.has(relative) || shippedWithApp.has(relative)) continue;
     const source = path.join(root, 'app', relative);
     // Products carry amble-plugin.json; older recipes still carry paseo-plugin.json.
     const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>

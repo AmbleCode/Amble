@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useCallback, useMemo } from "react";
 import type { OrchestrationModelRef } from "@getpaseo/protocol/messages";
 import { create } from "zustand";

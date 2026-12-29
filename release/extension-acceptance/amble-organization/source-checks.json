@@ -3,26 +3,9 @@
   "product": "amble-organization",
   "version": "0.1.0-preview.3",
   "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
-  "observedAt": "2026-12-23T19:02:50.775Z",
-  "hostCommit": "612c13dfbeb41017afefa704187df71f190c95e4",
-  "steps": [
-    {
-      "name": "package tests (vitest)",
-      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/amble-organization --maxWorkers=1",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 4,
-      "output": "\n RUN  v4.1.12 <repo>/app/extensions/amble-organization\n\n\n Test Files  8 passed (8)\n      Tests  84 passed (84)\n   Start at  13:02:52\n   Duration  3.40s (transform 207ms, setup 0ms, import 863ms, tests 1.19s, environment 1ms)\n\n"
-    },
-    {
-      "name": "TypeScript check (tsc --noEmit)",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/amble-organization/tsconfig.json",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 3,
-      "output": ""
-    }
-  ],
+  "observedAt": "2026-12-29T10:22:58.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "steps": [],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-organization",
     "commit": "370db6e1bdaeaf6fb0aba9cf71920a58133b4551",

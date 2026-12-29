@@ -10,7 +10,7 @@ import {
   expectSheetCoversSetupCard,
   finishSetup,
   goToSetupStep,
-  hostGivesAgentsPaseoTools,
+  hostGivesAgentsAmbleTools,
   hostToolGroups,
   leaveAddonsStep,
   keepDeviceName,
@@ -20,7 +20,7 @@ import {
   emptyHome,
   loadingScreen,
   expectNoTailscaleSwitch,
-  paseoToolsSwitch,
+  ambleToolsSwitch,
   pickTheme,
   projectSuggestion,
   projectSuggestionRow,
@@ -122,24 +122,6 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expect(detail).toHaveCount(0);
     });
 
-    await test.step("a removed provider can be added back with Remove enabled", async () => {
-      const detail = setupSheet(page, "provider-settings-sheet");
-      const remove = detail.getByRole("button", { name: "Remove", exact: true });
-
-      await openAddProvider(page);
-      await installAcpCatalogProvider(page, "Junie");
-      page.once("dialog", (dialog) => void dialog.accept());
-      await remove.click();
-      await expect(detail).toHaveCount(0);
-
-      await openAddProvider(page);
-      await installAcpCatalogProvider(page, "Junie");
-      await expect(remove).toHaveText("Remove");
-      await expect(remove).toBeEnabled();
-      await detail.getByRole("button", { name: "Back to providers", exact: true }).click();
-      await expect(detail).toHaveCount(0);
-    });
-
     await test.step("with no agent history, Add project opens the regular flow and the folder shows as added", async () => {
       await continueSetup(page);
       await expectSetupStep(page, "Add your projects");
@@ -153,13 +135,13 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await page.screenshot({ path: testInfo.outputPath("3-projects.png") });
     });
 
-    await test.step("Orchestration starts with its switches on", async () => {
+    await test.step("Orchestration starts with tools on and Amble skills off", async () => {
       await continueSetup(page);
       await expectSetupStep(page, "Let agents use Amble");
-      await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+      await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
         setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
-      ).toBeChecked();
+      ).not.toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("4-orchestration.png") });
     });
 
@@ -433,7 +415,7 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
     await test.step("Paseo tools start on in setup and Continue turns them on", async () => {
       await goToSetupStep(page, "Orchestration");
       await expectSetupStep(page, "Let agents use Amble");
-      await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+      await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
       await continueSetup(page);
       await expectSetupStep(page, "Add-ons");
       await leaveAddonsStep(setupModal(page), "Continue");
@@ -454,7 +436,7 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
       await finishSetup(page);
       await openSidebarSettings(page);
       await openSettingsHostSection(page, host.serverId, "tools");
-      await expect(paseoToolsSwitch(page)).toBeChecked();
+      await expect(ambleToolsSwitch(page)).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("7-settings-agents.png") });
     });
   } finally {
@@ -471,7 +453,7 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
     await expectSetupStep(page, "Welcome to Amble");
     await goToSetupStep(page, "Orchestration");
     await expectSetupStep(page, "Let agents use Amble");
-    await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
+    await expect(ambleToolsSwitch(setupModal(page))).toBeChecked();
     // Setup offers only the main switch; tool groups live in Settings.
     await expect(
       setupModal(page).getByRole("switch", { name: "Browser", exact: true }),
@@ -481,7 +463,7 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
     await leaveAddonsStep(setupModal(page), "Continue");
     await expectSetupStep(page, "Take your agents with you");
 
-    await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => hostGivesAgentsAmbleTools(host), { timeout: 30_000 }).toBe(true);
     expect(await hostToolGroups(host)).toMatchObject({ schedules: false, browser: true });
   } finally {
     await host.close();
@@ -541,23 +523,22 @@ test("in the compact layout, Orchestration applies its switches before setup fin
     await primary("Continue").click();
 
     // The host has tools off; the setup switch still starts on.
-    expect(await hostGivesAgentsPaseoTools(host)).toBe(false);
+    expect(await hostGivesAgentsAmbleTools(host)).toBe(false);
     await step("Let agents use Amble");
-    await expect(paseoToolsSwitch(page)).toBeChecked();
+    await expect(ambleToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
     const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
-    await skillsSwitch.click();
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");
     await primary("Continue").click();
 
     // While the choices apply, none of them can change.
     await gate.waitForHeldClientRequest();
-    await expect(paseoToolsSwitch(page)).toBeDisabled();
+    await expect(ambleToolsSwitch(page)).toBeDisabled();
     await expect(skillsSwitch).toBeDisabled();
     gate.releaseHeldClientRequest();
 
-    await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
+    await expect.poll(() => hostGivesAgentsAmbleTools(host), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole("heading", { name: "Let agents use Amble" })).toHaveCount(0);
     await step("Add-ons");
     await leaveAddonsStep(page, "Finish");

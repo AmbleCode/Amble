@@ -70,10 +70,12 @@ function sidebarViews(
     ).toBeVisible();
     await expect(builtinRow()).toHaveCount(0);
     await expect(visibleTestId(page, "sidebar-global-new-workspace")).toBeVisible();
-    // The phone sidebar keeps Settings in its bottom bar; wide windows have the account menu.
-    const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+    // The phone sidebar and the signed-out wide sidebar have a Settings button; between them the
+    // Quick Access Bar holds the account menu.
+    const width = page.viewportSize()?.width ?? Number.POSITIVE_INFINITY;
+    const onBar = width >= 600 && width < 1100;
     await expect(
-      visibleTestId(page, compact ? "sidebar-settings" : "sidebar-account-menu"),
+      visibleTestId(page, onBar ? "sidebar-account-menu" : "sidebar-settings"),
     ).toBeVisible();
   }
   return {

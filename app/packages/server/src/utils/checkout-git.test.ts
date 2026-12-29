@@ -94,8 +94,8 @@ function createLegacyWorktreeForTest(
   });
 }
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
   writePaseoWorktreeMetadata,
 } from "./worktree-metadata.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -350,7 +350,7 @@ describe("checkout git utilities", () => {
 
   it("rejects changing the base of a local checkout without creating metadata", async () => {
     await expect(setCheckoutBaseBranch({ cwd: repoDir, baseRef: "main" })).rejects.toThrow();
-    expect(existsSync(await getPaseoWorktreeMetadataPath(repoDir))).toBe(false);
+    expect(existsSync(await getAmbleWorktreeMetadataPath(repoDir))).toBe(false);
   });
 
   it("changing a managed worktree base preserves its runtime and PR identity", async () => {
@@ -362,14 +362,14 @@ describe("checkout git utilities", () => {
       paseoHome,
       runSetup: false,
     });
-    const original = await readPaseoWorktreeMetadata(worktree.worktreePath);
+    const original = await readAmbleWorktreeMetadata(worktree.worktreePath);
     execFileSync("git", ["branch", "release"], { cwd: repoDir });
     await setCheckoutBaseBranch({
       cwd: worktree.worktreePath,
       baseRef: "release",
       context: { paseoHome },
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toEqual({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toEqual({
       ...original,
       baseRefName: "release",
       baseRef: "refs/heads/release",
@@ -393,13 +393,13 @@ describe("checkout git utilities", () => {
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "main", context }),
     ).resolves.toBe("refs/remotes/origin/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "refs/heads/main", context }),
     ).resolves.toBe("refs/heads/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/heads/main",
     });
   });
@@ -466,7 +466,7 @@ describe("checkout git utilities", () => {
       paseoHome,
       runSetup: false,
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/team/company/main",
     });
     commitFile(worktree.worktreePath, "change.txt", "feature work\n", "feature");
@@ -3968,7 +3968,7 @@ const x = 1;
 
     await renameCurrentBranch(workspaceCwd, "feature/renamed");
     expect(
-      (await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
+      (await readAmbleWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
     ).toMatchObject({
       localBranchName: "feature/renamed",
     });
@@ -4015,7 +4015,7 @@ const x = 1;
 
     await renameCurrentBranch(workspaceDir, "feature/generated");
 
-    expect((await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
+    expect((await readAmbleWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
       headRef: "feature/generated",
       localBranchName: "feature/generated",
     });
@@ -5008,7 +5008,7 @@ const x = 1;
       cwd: worktree.worktreePath,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAmbleWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
     const baseDiff = await getCheckoutDiff(worktree.worktreePath, { mode: "base" }, { paseoHome });
@@ -5027,7 +5027,7 @@ const x = 1;
       paseoHome,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAmbleWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
     const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
@@ -5077,15 +5077,15 @@ const x = 1;
     });
 
     it("matches worktrees under a custom PASEO_HOME", () => {
-      const customPaseoHome = process.platform === "win32" ? "C:\\paseo" : "/var/lib/paseo";
+      const customAmbleHome = process.platform === "win32" ? "C:\\paseo" : "/var/lib/paseo";
       const worktreePath =
         process.platform === "win32"
-          ? win32.join(customPaseoHome, "worktrees", "project", "feature")
-          : `${customPaseoHome}/worktrees/project/feature`;
+          ? win32.join(customAmbleHome, "worktrees", "project", "feature")
+          : `${customAmbleHome}/worktrees/project/feature`;
 
       expect(
         isPaseoWorktreePath(worktreePath, {
-          paseoHome: customPaseoHome,
+          paseoHome: customAmbleHome,
         }),
       ).toBe(true);
     });

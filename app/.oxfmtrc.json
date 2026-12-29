@@ -20,6 +20,7 @@
     "packages/app/public/archive-preview/native-decoder.html",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
+    "extensions/genui/**",
     "extensions/*/vendor/**",
     "extensions/*/upstream/**",
     "extensions/*/tools/panel/overrides/**",

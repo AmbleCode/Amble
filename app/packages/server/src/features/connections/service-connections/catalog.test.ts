@@ -3,11 +3,11 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  createPaseoAgentToolManifest,
-  createPaseoToolCatalog,
-  type PaseoToolHostDependencies,
+  createAmbleAgentToolManifest,
+  createAmbleToolCatalog,
+  type AmbleToolHostDependencies,
 } from "../../../server/agent/tools/paseo-tools.js";
-import { assertPaseoToolOutputCurrent } from "../../../server/agent/tools/paseo-tool-serialization.js";
+import { assertAmbleToolOutputCurrent } from "../../../server/agent/tools/paseo-tool-serialization.js";
 import { createAgentMcpServer } from "../../../server/agent/mcp-server.js";
 import { createRemoteAmbleTools } from "../../../server/agent/providers/remote/amble-tools.js";
 import {
@@ -89,7 +89,7 @@ describe("Connections production tool wiring", () => {
       agentStorage: {},
       providerSnapshotManager: {},
       logger,
-    } as unknown as PaseoToolHostDependencies;
+    } as unknown as AmbleToolHostDependencies;
     return {
       home,
       state,
@@ -98,7 +98,7 @@ describe("Connections production tool wiring", () => {
       workspaces,
       port,
       dependencies,
-      catalog: createPaseoToolCatalog(dependencies),
+      catalog: createAmbleToolCatalog(dependencies),
     };
   }
 
@@ -145,7 +145,7 @@ describe("Connections production tool wiring", () => {
 
   it("registers the schema in native manifests but denies unbound execution and retains profile/provider filtering", async () => {
     const f = await setup();
-    const manifest = createPaseoAgentToolManifest({ ...f.dependencies, callerAgentId: undefined });
+    const manifest = createAmbleAgentToolManifest({ ...f.dependencies, callerAgentId: undefined });
     expect(manifest.tools.has("connections_get_context")).toBe(true);
     const resolveAccess = vi.spyOn(f.port, "resolveAccess");
     await expect(
@@ -169,12 +169,12 @@ describe("Connections production tool wiring", () => {
       },
     ])
       expect(
-        createPaseoToolCatalog({
+        createAmbleToolCatalog({
           ...f.dependencies,
           ...overrides,
-        } as PaseoToolHostDependencies).getTool("connections_get_context"),
+        } as AmbleToolHostDependencies).getTool("connections_get_context"),
       ).toBeUndefined();
-    const restricted = createPaseoToolCatalog({
+    const restricted = createAmbleToolCatalog({
       ...f.dependencies,
       assertBotSlackToolDispatch: async () => {
         throw new Error("BOT_SLACK_TOOL_DENIED");
@@ -231,7 +231,7 @@ describe("Connections production tool wiring", () => {
         await f.workspaces.update("workspace", (record) => ({ ...record, projectId: "foreign" }));
       if (kind === "session") f.state.agent!.session = {};
       if (kind === "cancellation") abort.abort();
-      expect(() => assertPaseoToolOutputCurrent(result)).toThrow();
+      expect(() => assertAmbleToolOutputCurrent(result)).toThrow();
     },
   );
 
@@ -247,7 +247,7 @@ describe("Connections production tool wiring", () => {
     expect(result.isError).not.toBe(true);
     // A later turn, even another owner turn, does not inherit this result.
     f.state.localTurn = {};
-    expect(() => assertPaseoToolOutputCurrent(result)).toThrow();
+    expect(() => assertAmbleToolOutputCurrent(result)).toThrow();
     f.state.localTurn = null;
     await expect(call()).rejects.toThrow("CONNECTIONS_ACCESS_DENIED");
   });

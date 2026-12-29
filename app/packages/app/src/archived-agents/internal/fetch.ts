@@ -1,5 +1,6 @@
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";
+import { nameOnlyMatches } from "@/utils/name-only-matches";
 
 export type ArchivedAgentsClient = Pick<DaemonClient, "fetchAgentHistory">;
 
@@ -50,15 +51,17 @@ export async function fetchArchivedAgentsPage(input: {
     page: input.cursor ? { limit: input.limit, cursor: input.cursor } : { limit: input.limit },
   });
   return {
-    agents: payload.entries.map(({ agent }) => ({
-      kind: "archived-agent" as const,
-      serverId: input.serverId,
-      workspaceId: input.workspaceId,
-      id: agent.id,
-      title: agent.title ?? null,
-      provider: agent.provider,
-      archivedAt: new Date(agent.archivedAt ?? agent.updatedAt),
-    })),
+    agents: nameOnlyMatches(payload.entries, input.search, { titlesOnly: true }).map(
+      ({ agent }) => ({
+        kind: "archived-agent" as const,
+        serverId: input.serverId,
+        workspaceId: input.workspaceId,
+        id: agent.id,
+        title: agent.title ?? null,
+        provider: agent.provider,
+        archivedAt: new Date(agent.archivedAt ?? agent.updatedAt),
+      }),
+    ),
     nextCursor: payload.pageInfo.hasMore ? payload.pageInfo.nextCursor : null,
   };
 }

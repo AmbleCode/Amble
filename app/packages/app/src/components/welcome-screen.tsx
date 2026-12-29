@@ -189,7 +189,7 @@ export function WelcomeScreen() {
     [router],
   );
 
-  const handleOpenPaseoSite = useCallback(() => {
+  const handleOpenAmbleSite = useCallback(() => {
     void openExternalUrl(LYRE_WEBSITE_URL);
   }, []);
 
@@ -298,7 +298,7 @@ export function WelcomeScreen() {
             <Text style={styles.title}>{t("onboarding.title")}</Text>
             <Text style={styles.subtitle}>{t("onboarding.subtitle")}</Text>
             {isNative ? (
-              <Pressable style={styles.setupLink} onPress={handleOpenPaseoSite}>
+              <Pressable style={styles.setupLink} onPress={handleOpenAmbleSite}>
                 <Text style={styles.setupLinkText}>amblecode.com</Text>
                 <ExternalLink size={14} color={theme.colors.accent} />
               </Pressable>

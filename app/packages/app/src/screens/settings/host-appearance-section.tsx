@@ -428,7 +428,7 @@ export function HostAppearanceSection({ host }: { host: HostProfile }) {
   );
 
   return (
-    <SettingsSection title={t("settings.host.appearance.title")}>
+    <SettingsSection title={t("settings.host.appearance.title")} testID="host-appearance-section">
       <SettingsCard>
         <SettingsRow label={t("settings.host.appearance.name.label")}>
           <View style={styles.nameValue}>

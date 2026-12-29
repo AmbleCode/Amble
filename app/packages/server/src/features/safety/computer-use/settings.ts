@@ -19,10 +19,10 @@ export interface ComputerUseSettings {
 }
 
 /**
- * - `ask`: every action on Amble shows the owner an approval first, each time, and an Allow adds
- *   nothing to the allowlist.
- * - `allowed_apps`: Amble is controlled without a per-call prompt only while it is on the
- *   allowlist; otherwise it is an unlisted app and the normal app-access request applies.
+ * Every action on Amble shows the owner an approval first, each time, and an Allow adds nothing to
+ * the allowlist. `allowed_apps` (no per-action prompt) let an agent click its own permission mode,
+ * so it is no longer honoured: it is still accepted from older clients and saved files and read as
+ * `ask`.
  */
 export const AMBLE_CONTROL_MODES = ["ask", "allowed_apps"] as const;
 export type AmbleControlMode = (typeof AMBLE_CONTROL_MODES)[number];
@@ -102,7 +102,7 @@ export function normalizeAmbleControl(input: unknown): AmbleControlSettings {
   const record = input as { enabled?: unknown; mode?: unknown; bots?: unknown };
   return {
     enabled: record.enabled === true,
-    mode: record.mode === "allowed_apps" ? "allowed_apps" : "ask",
+    mode: "ask",
     bots: record.bots === true,
   };
 }
@@ -112,24 +112,17 @@ export function ambleControlOf(settings: ComputerUseSettings): AmbleControlSetti
 }
 
 /**
- * True when `next` gives an agent more reach over Amble than `prev`: the switch turned on, the
- * mode moved from asking to allowed apps, Bots newly allowed, or Amble newly listed while allowed apps is the mode.
- * Narrowing changes are never widening.
+ * True when `next` gives an agent more reach on this computer than `prev`: computer use or Amble
+ * control turned on, Bots newly allowed, or an application newly listed. Any of them is a way out
+ * of its own permissions for an agent clicking through Settings. Narrowing is never widening.
  */
-export function widensAmbleControl(
-  prev: ComputerUseSettings,
-  next: ComputerUseSettings,
-  isAmbleName: (name: string) => boolean,
-): boolean {
+export function widensComputerUse(prev: ComputerUseSettings, next: ComputerUseSettings): boolean {
   const before = ambleControlOf(prev);
   const after = ambleControlOf(next);
-  if (!after.enabled) return false;
-  if (!before.enabled) return true;
+  if (next.enabled && !prev.enabled) return true;
+  if (after.enabled && !before.enabled) return true;
   if (after.bots && !before.bots) return true;
-  if (before.mode === "ask" && after.mode === "allowed_apps") return true;
-  const listed = (settings: ComputerUseSettings) =>
-    settings.appAllowlist.some((entry) => isAmbleName(entry));
-  return after.mode === "allowed_apps" && listed(next) && !listed(prev);
+  return next.appAllowlist.some((entry) => !isAppAllowlisted(prev, entry));
 }
 
 export function isAppAllowlisted(settings: ComputerUseSettings, app: string): boolean {

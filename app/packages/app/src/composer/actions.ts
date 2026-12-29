@@ -157,6 +157,8 @@ export async function pickAndPersistImages(input: {
 export async function uploadFileAttachments(input: {
   client: Pick<ComposerSendClient, "uploadFile">;
   files: SelectedFile[];
+  /** Reports each file the host accepted, so a later failure does not lose the earlier ones. */
+  onUploaded?: (attachment: Extract<ComposerAttachment, { kind: "file" }>) => void;
 }): Promise<Extract<ComposerAttachment, { kind: "file" }>[]> {
   const result: Extract<ComposerAttachment, { kind: "file" }>[] = [];
   const prepared: FileUploadInput[] = [];
@@ -191,7 +193,9 @@ export async function uploadFileAttachments(input: {
       if (response.error || !response.file) {
         throw new Error(response.error ?? "Upload failed.");
       }
-      result.push({ kind: "file", attachment: response.file });
+      const attachment = { kind: "file" as const, attachment: response.file };
+      result.push(attachment);
+      input.onUploaded?.(attachment);
     }
     return result;
   } finally {

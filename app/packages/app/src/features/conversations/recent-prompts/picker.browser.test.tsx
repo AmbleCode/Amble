@@ -214,15 +214,21 @@ test.each([390, 1024])("recent prompts fit %ipx in both product themes", async (
     fixture.mode = mode;
     document.body.style.backgroundColor = mode === "dark" ? "#151a19" : "#ffffff";
     mountPicker(FIXTURE_ITEMS);
-    await openPicker();
+    // Compact widths present the picker as a bottom sheet rather than a popover.
+    if (width >= 600) await openPicker();
 
     await expect.element(page.getByText(PARSER_TEXT)).toBeVisible();
+    if (width < 600) await expect.element(popover()).not.toBeInTheDocument();
     await expect.element(page.getByText(MULTILINE_EXCERPT)).toBeVisible();
 
     const rows = Array.from(
       document.querySelectorAll<HTMLElement>('[data-testid^="recent-prompt-option-"]'),
     );
     expect(rows).toHaveLength(2);
+    // The phone's bottom sheet slides up; measure once it has come to rest.
+    await expect
+      .poll(() => Math.max(...rows.map((row) => row.getBoundingClientRect().bottom)))
+      .toBeLessThanOrEqual(window.innerHeight);
     for (const row of rows) {
       expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
       const bounds = row.getBoundingClientRect();

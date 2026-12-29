@@ -64,7 +64,7 @@ test("Files and Changes stay reachable with a saved replacement main pane", asyn
   const workspace = await seedWorkspace({ repoPrefix: "explorer-opener-" });
   try {
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
       localStorage.setItem(key, JSON.stringify({ ...settings, theme: "light" }));
     });

@@ -1,6 +1,11 @@
-import { SCREEN_ASK_MAX_TEXT, type ScreenAskTarget } from "@getpaseo/protocol/screen-ask";
+import {
+  SCREEN_ASK_MAX_HISTORY,
+  SCREEN_ASK_MAX_TEXT,
+  type ScreenAskTarget,
+  type ScreenAskTurn,
+} from "@getpaseo/protocol/screen-ask";
 import type { Frame, ScreenCapture, ScreenWindow } from "./capture.js";
-import type { AskHost } from "./daemon.js";
+import type { AskHost, AskInput } from "./daemon.js";
 import { isExcludedApp } from "./exclusions.js";
 import type { FocusFacts, Guard } from "./guard.js";
 import {
@@ -81,6 +86,12 @@ export interface AskState {
   provider: string | null;
   model: string | null;
   answer: string | null;
+  /** Every answered question about this capture, oldest first. */
+  turns: ScreenAskTurn[];
+  /** The question being answered, or the one that failed. */
+  question: string | null;
+  /** The host can take a follow-up. */
+  followUps: boolean;
 }
 
 interface Picture {
@@ -114,6 +125,10 @@ interface Session {
   display: Display;
   screen: Screen | null;
   showing: "text" | "picture" | null;
+  /** What the person approved with Send. Follow-ups send exactly this again. */
+  sent: Pick<AskInput, "provider" | "model" | "text" | "image"> | null;
+  /** In the chat window: nothing more can be captured, picked or changed. */
+  chatting: boolean;
   state: AskState;
 }
 
@@ -131,6 +146,9 @@ function emptyState(): AskState {
     provider: null,
     model: null,
     answer: null,
+    turns: [],
+    question: null,
+    followUps: false,
   };
 }
 
@@ -162,6 +180,8 @@ export class ScreenAskController {
       display,
       screen: null,
       showing: null,
+      sent: null,
+      chatting: false,
       state: { ...emptyState(), cursor: display.cursor },
     };
     this.session = session;
@@ -284,7 +304,7 @@ export class ScreenAskController {
 
   private async loadTargets(session: Session): Promise<void> {
     try {
-      const [targets, saved] = await Promise.all([
+      const [{ targets, followUps }, saved] = await Promise.all([
         this.ports.host.targets(),
         this.ports.settings(),
       ]);
@@ -293,6 +313,7 @@ export class ScreenAskController {
         provider?.models.find((entry) => entry.id === saved.model) ?? provider?.models[0];
       this.update(session, {
         targets,
+        followUps,
         provider: provider?.provider ?? null,
         model: model?.id ?? null,
         ...(targets.length ? {} : { notice: "no-model" }),
@@ -303,7 +324,7 @@ export class ScreenAskController {
   }
 
   useText(): void {
-    const session = this.idle();
+    const session = this.editing();
     if (!session?.selected) return;
     session.showing = "text";
     this.update(session, { notice: null, answer: null });
@@ -311,7 +332,7 @@ export class ScreenAskController {
 
   /** A rectangle dragged on the frozen screen, in overlay units. */
   selectRegion(rect: Rect): void {
-    const session = this.idle();
+    const session = this.editing();
     if (!session?.screen) return;
     const { bitmap, scale } = session.screen;
     const area = clipRect(
@@ -335,7 +356,7 @@ export class ScreenAskController {
   }
 
   async pickWindow(id: number): Promise<void> {
-    const session = this.idle();
+    const session = this.editing();
     if (!session || !this.mayCapturePictures(session)) return;
     await this.capturing(session, async () => {
       const { excludedApps } = await this.ports.settings();
@@ -368,14 +389,14 @@ export class ScreenAskController {
 
   /** The person's own black-out, in picture pixels. */
   blackOut(rect: Rect): void {
-    const session = this.idle();
+    const session = this.editing();
     if (!session?.picture || session.showing !== "picture") return;
     blackOut(session.picture.bitmap, [rect]);
     this.update(session, {});
   }
 
   remove(): void {
-    const session = this.idle();
+    const session = this.editing();
     if (!session) return;
     if (session.showing === "text") session.selected = null;
     else session.picture = null;
@@ -393,7 +414,7 @@ export class ScreenAskController {
     provider: string;
     model: string;
   }): Promise<void> {
-    const session = this.idle();
+    const session = this.editing();
     if (!session?.showing) return;
     const target = session.state.targets.find((entry) => entry.provider === input.provider);
     if (!target?.models.some((entry) => entry.id === input.model)) return;
@@ -408,24 +429,66 @@ export class ScreenAskController {
     } else {
       content = { image: this.ports.images.encode(session.picture!.bitmap) };
     }
+    session.sent = { provider: input.provider, model: input.model, ...content };
     this.update(session, {
-      busy: "sending",
-      answer: null,
-      notice: null,
+      turns: [],
       provider: input.provider,
       model: input.model,
     });
+    await this.ask(session, input.question, () =>
+      this.ports.remember({ provider: input.provider, model: input.model }),
+    );
+  }
+
+  /** Another question about the same capture, to the same model. */
+  async followUp(question: string): Promise<void> {
+    const session = this.idle();
+    if (!session?.sent || !question.trim()) return;
+    if (session.state.turns.length && !session.state.followUps) return;
+    await this.ask(session, question);
+  }
+
+  private async ask(
+    session: Session,
+    question: string,
+    before?: () => Promise<void>,
+  ): Promise<void> {
+    const { turns } = session.state;
+    this.update(session, { busy: "sending", question, answer: null, notice: null });
     try {
-      await this.ports.remember({ provider: input.provider, model: input.model });
+      await before?.();
       session.abort.signal.throwIfAborted();
+      const history = turns.slice(-SCREEN_ASK_MAX_HISTORY);
       const answer = await this.ports.host.ask(
-        { provider: input.provider, model: input.model, question: input.question, ...content },
+        { ...session.sent!, question, ...(history.length ? { history } : {}) },
         session.abort.signal,
       );
-      this.update(session, { answer, busy: null });
+      this.update(session, {
+        answer,
+        turns: [...turns, { question, answer }],
+        question: null,
+        busy: null,
+      });
     } catch {
       this.update(session, { busy: null, notice: "answer-failed" });
     }
+  }
+
+  /**
+   * The chat window has taken over from the overlay. The picture of the whole screen is
+   * dropped; only what was sent stays.
+   */
+  keepChat(): void {
+    const session = this.session;
+    if (!session?.sent) return;
+    session.chatting = true;
+    session.screen?.bitmap.data.fill(0);
+    session.screen = null;
+    this.update(session, { frozen: null, windows: [] });
+  }
+
+  chatting(): boolean {
+    return this.session?.chatting === true;
   }
 
   /** Drops everything captured and cancels anything in flight. */
@@ -439,11 +502,18 @@ export class ScreenAskController {
     session.screen = null;
     session.picture = null;
     session.selected = null;
+    session.sent = null;
     session.state = emptyState();
   }
 
   private idle(): Session | null {
     return this.session && !this.session.state.busy && !this.opening ? this.session : null;
+  }
+
+  /** The session, while the overlay may still change what will be sent. */
+  private editing(): Session | null {
+    const session = this.idle();
+    return session && !session.chatting ? session : null;
   }
 
   private mayCapturePictures(session: Session): boolean {

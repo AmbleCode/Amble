@@ -28,7 +28,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function fixture(selected: SelectedStudioConnection = local) {
+// A password connection is the one whose hello gains a secret, so it drives the privacy tests.
+const password: SelectedStudioConnection = { kind: "password", connectionId: "explicit-choice" };
+function fixture(selected: SelectedStudioConnection = password) {
   const handlers = {
     open: new Set<() => void>(),
     message: new Set<(data: unknown, binary: boolean) => void>(),
@@ -60,7 +62,7 @@ function fixture(selected: SelectedStudioConnection = local) {
     selected,
     isTrusted: () => trusted,
     createTransport: create,
-    readLocalProof: proof,
+    readPassword: proof,
     postMessage: (m) => {
       posted.push(m);
     },
@@ -132,12 +134,21 @@ it("reads no proof or host until explicit open; proof is target-bound and never 
   expect(f.proof).not.toHaveBeenCalled();
   f.bridge.receive(f.frame(1));
   await settle();
-  expect(f.proof).toHaveBeenCalledExactlyOnceWith(local);
+  expect(f.proof).toHaveBeenCalledExactlyOnceWith(password);
   expect(JSON.parse(f.send.mock.calls[0][0])).toMatchObject({
-    auth: { kind: "localCredential", token: "private-owner-proof" },
+    auth: { kind: "password", password: "private-owner-proof" },
     capabilities: { "future.feature": true },
   });
   expect(JSON.stringify(f.posted)).not.toContain("private-owner-proof");
+});
+
+it("sends a local host's hello without any credential over its owner endpoint", async () => {
+  const f = fixture(local);
+  f.open();
+  f.bridge.receive(f.frame(1));
+  await settle();
+  expect(f.proof).not.toHaveBeenCalled();
+  expect(JSON.parse(f.send.mock.calls[0][0])).not.toHaveProperty("auth");
 });
 
 it.each(["sessionId", "channelId", "generation"])(
@@ -183,7 +194,6 @@ it("denies TCP owner fallback and mismatch before creation", () => {
         selected: { ...local, ...changed },
         isTrusted: () => true,
         createTransport: vi.fn(),
-        readLocalProof: vi.fn(),
         postMessage: vi.fn(),
       }),
     ).toThrow("AMBLE_STUDIO_INVALID_TARGET");
@@ -329,20 +339,19 @@ it("requires existing admitted paired factory and does not read local proof", as
 it("password mode privately injects hello auth without being mislabeled as paired", async () => {
   const f = fixture();
   const posted: StudioTransportMessage[] = [];
-  const password = vi.fn(async () => "private-password");
+  const readSecret = vi.fn(async () => "private-password");
   const bridge = createStudioTransportBridge({
     identity,
     selected: { kind: "password", connectionId: "explicit-password-choice" },
     isTrusted: () => true,
     createTransport: f.create,
-    readLocalProof: f.proof,
-    readPassword: password,
+    readPassword: readSecret,
     postMessage: (m) => {
       posted.push(m);
     },
   });
   cleanup.push(() => bridge.dispose());
-  expect(password).not.toHaveBeenCalled();
+  expect(readSecret).not.toHaveBeenCalled();
   bridge.receive({ ...envelope(identity, 1), kind: "open" });
   for (const h of f.handlers.open) h();
   bridge.receive(f.frame(1));
@@ -422,7 +431,7 @@ it("round-trips full browser transport with native event timing, ACKs and dispos
         return () => {};
       },
     }),
-    readLocalProof: f.proof,
+    readPassword: f.proof,
     postMessage: (m) => {
       for (const l of listeners) l(m);
     },

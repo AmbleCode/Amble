@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ru: TranslationResources = {
@@ -472,26 +471,8 @@ export const ru: TranslationResources = {
     fallbackTitle: "Новая сессия",
     badges: {
       archived: "В архиве",
-
-      pending: "На рассмотрении: {{count}}",
-      attention: "Внимание",
     },
 
-    dateSections: {
-      recent: "Недавние",
-      today: "Сегодня",
-      yesterday: "Вчера",
-      thisWeek: "На этой неделе",
-      thisMonth: "В этом месяце",
-      older: "Более ранние",
-    },
-    status: {
-      initializing: "Запускается",
-      idle: "Ожидает",
-      running: "Работает",
-      error: "Ошибка",
-      closed: "Закрыт",
-    },
     archiveSheet: {
       hostOffline: "Хост не в сети",
       runningAgent: "Этот агент всё ещё работает. Перемещение в архив остановит его.",
@@ -1463,7 +1444,10 @@ export const ru: TranslationResources = {
     creating: "Создание…",
     name: "Название метки",
     updateHostUse: "Обновите этот хост, чтобы использовать метки.",
-    errors: { update: "Не удалось обновить метку", load: "Не удалось загрузить метки" },
+    errors: {
+      update: "Не удалось обновить метку",
+      load: "Не удалось загрузить метки",
+    },
     colors: {
       violet: "Фиолетовый",
       sky: "Голубой",
@@ -1651,8 +1635,6 @@ export const ru: TranslationResources = {
     sections: {
       search: "Поиск",
       schedules: "Расписания",
-
-      sessions: "История",
     },
     worktreeSetup: {
       title: "Настроить скрипты worktree",
@@ -4266,22 +4248,9 @@ export const ru: TranslationResources = {
   },
   mcpServer: mcpServer.ru,
 
-  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   heldQueue: heldQueueResources.ru,
 
-  sessions: {
-    title: "История",
-    empty: "Сессий пока нет",
-    noMatches: "Подходящих сессий не найдено",
-    tooManyMatches: "Слишком много совпадений — уточните запрос",
-    hostLoadFailed: "{{host}}: не удалось загрузить историю",
-    searchPlaceholder: "Поиск по истории",
-    actions: {
-      loadMore: "Загрузить ещё",
-      clearSearch: "Очистить поиск",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

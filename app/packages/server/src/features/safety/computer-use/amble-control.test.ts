@@ -28,6 +28,11 @@ interface HarnessOptions {
   bot?: boolean;
   pendingOwnerApproval?: () => boolean;
   onList?: () => void;
+  /** Answer every one-action card with Allow, for tests about what happens after approval. */
+  approve?: boolean;
+  onSend?: (name: string) => void;
+  now?: () => number;
+  startup?: () => Promise<void>;
 }
 
 function createHarness(initial: ComputerUseSettings, options: HarnessOptions = {}) {
@@ -41,7 +46,20 @@ function createHarness(initial: ComputerUseSettings, options: HarnessOptions = {
       saved.push(next);
       settings = next;
     },
-    emitAccessEvent: (agentId, event) => events.push({ agentId, event }),
+    emitAccessEvent: (agentId, event) => {
+      events.push({ agentId, event });
+      if (options.approve && event.type === "requested" && event.once) {
+        queueMicrotask(() =>
+          service.accessRequests.respond({
+            agentId,
+            requestId: event.requestId,
+            allow: true,
+            owner: true,
+          }),
+        );
+      }
+    },
+    ...(options.now ? { now: options.now } : {}),
     hasPromptSurface: () => true,
     ...(options.pendingOwnerApproval
       ? { hasPendingOwnerApproval: options.pendingOwnerApproval }
@@ -54,22 +72,26 @@ function createHarness(initial: ComputerUseSettings, options: HarnessOptions = {
     ownedIdentity: () => OWNED,
     resolveSupport: () => ({ supported: true }),
     resolveLaunch: () => ({ command: "ocu", args: ["mcp"] }),
-    createTransport: async (): Promise<OcuTransport> => ({
-      async listToolNames() {
-        return ["list_apps"];
-      },
-      async callTool(name, args) {
-        helperCalls.push({ name, args });
-        if (name === "list_apps") {
-          options.onList?.();
-          return { content: [{ type: "text", text: WINDOWS_LIST }] };
-        }
-        const pid = String(args.app ?? "");
-        const label = options.platform === "win32" ? `App=Amble (pid ${pid})\n` : "";
-        return { content: [{ type: "text", text: `${label}${name} ok` }] };
-      },
-      async close() {},
-    }),
+    createTransport: async (): Promise<OcuTransport> => (
+      await options.startup?.(),
+      {
+        async listToolNames() {
+          return ["list_apps"];
+        },
+        async callTool(name, args) {
+          helperCalls.push({ name, args });
+          options.onSend?.(name);
+          if (name === "list_apps") {
+            options.onList?.();
+            return { content: [{ type: "text", text: WINDOWS_LIST }] };
+          }
+          const pid = String(args.app ?? "");
+          const label = options.platform === "win32" ? `App=Amble (pid ${pid})\n` : "";
+          return { content: [{ type: "text", text: `${label}${name} ok` }] };
+        },
+        async close() {},
+      }
+    ),
   });
   const requested = () =>
     events.filter(
@@ -230,51 +252,115 @@ describe("Amble control, Always ask", () => {
   });
 });
 
-describe("Amble control, Allowed apps", () => {
-  it("controls a listed Amble without any prompt", async () => {
-    const harness = createHarness(settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble"]));
-    const result = await harness.service.call("a1", "desktop_click", click("Amble"));
-    expect(result.isError).toBeUndefined();
-    expect(harness.requested()).toEqual([]);
-    expect(harness.helperCalls.map((call) => call.name)).toEqual(["click"]);
-  });
+describe("a stored or submitted Allowed apps mode", () => {
+  const old = settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble", "amble.exe"]);
 
-  it("treats an unlisted Amble like any unlisted app and files the normal request", async () => {
-    const harness = createHarness(settingsWith({ enabled: true, mode: "allowed_apps" }));
-    expect(await codeOf(() => harness.service.call("a1", "desktop_click", click("Amble")))).toBe(
-      "COMPUTER_USE_APP_NOT_ALLOWED",
-    );
-    expect(harness.helperCalls).toEqual([]);
-    const pending = harness.service.requestAppAccess("a1", { app: "Amble" });
+  it("still asks for every action, even with Amble on the allowlist", async () => {
+    const harness = createHarness(old);
+    const run = harness.service.call("a1", "desktop_click", click("AMBLE"));
     await harness.settle();
     expect(harness.requested()).toHaveLength(1);
-    expect(harness.requested()[0]?.event.once).toBeUndefined();
-    harness.answer(true);
-    expect(await pending).toEqual({ status: "allowed", app: "Amble" });
-    expect(harness.saved[0]?.appAllowlist).toEqual(["Amble"]);
-    // The grant keeps the owner's Amble choice, it does not reset it.
-    expect(harness.saved[0]?.ambleControl).toEqual({
-      enabled: true,
-      mode: "allowed_apps",
-      bots: false,
-    });
+    expect(harness.helperCalls).toEqual([]);
+    harness.answer(false);
+    expect(await codeOf(() => run)).toBe("COMPUTER_USE_APP_NOT_ALLOWED");
+    expect(harness.helperCalls).toEqual([]);
   });
 
-  it("matches Amble by its name regardless of case or .exe", async () => {
-    const harness = createHarness(
-      settingsWith({ enabled: true, mode: "allowed_apps" }, ["amble.exe"]),
-    );
-    await harness.service.call("a1", "desktop_click", click("AMBLE"));
-    expect(harness.helperCalls).toHaveLength(1);
+  it("shows the person what the Allow is for", async () => {
+    const harness = createHarness(old);
+    const run = harness.service.call("a1", "desktop_type_text", { app: "Amble", text: "bypass" });
+    await harness.settle();
+    expect(harness.requested()[0]?.event.action).toBe('type text {"text":"bypass"}');
+    harness.answer(false);
+    await expect(run).rejects.toBeInstanceOf(ComputerUseError);
+  });
+
+  it("says when a long action is cut off on the card", async () => {
+    const harness = createHarness(old);
+    const run = harness.service.call("a1", "desktop_type_text", {
+      app: "Amble",
+      text: "x".repeat(2000),
+    });
+    await harness.settle();
+    expect(harness.requested()[0]?.event.action).toMatch(/cut off, \d+ characters/);
+    harness.answer(false);
+    await expect(run).rejects.toBeInstanceOf(ComputerUseError);
+  });
+
+  it.each(["Amble.app", "/Applications/Amble.app", "net.lyrestudio.lyre.desktop"])(
+    "treats %s as Amble, so listing it gives no unasked control",
+    async (name) => {
+      const harness = createHarness(settingsWith({ enabled: true, mode: "ask" }, [name]));
+      const run = harness.service.call("a1", "desktop_click", click(name));
+      await harness.settle();
+      expect(harness.requested()).toHaveLength(1);
+      harness.answer(false);
+      await expect(run).rejects.toBeInstanceOf(ComputerUseError);
+      expect(harness.helperCalls).toEqual([]);
+
+      const off = createHarness(settingsWith(undefined, [name]));
+      expect(await codeOf(() => off.service.call("a1", "desktop_click", click(name)))).toBe(
+        "COMPUTER_USE_APP_PROTECTED",
+      );
+    },
+  );
+});
+
+describe("turning it off takes effect before the action is sent", () => {
+  const on = settingsWith({ enabled: true, mode: "ask" }, ["Notepad"]);
+
+  it.each([
+    ["Amble control", settingsWith({ enabled: false, mode: "ask" }, ["Notepad"]), "Amble"],
+    ["computer use", { ...on, enabled: false }, "Amble"],
+    ["computer use for another app", { ...on, enabled: false }, "Notepad"],
+    ["an app's listing", settingsWith({ enabled: true, mode: "ask" }), "Notepad"],
+  ])(
+    "stops an approved action when %s is removed while the helper starts",
+    async (_, next, app) => {
+      let release = () => {};
+      const starting = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const harness = createHarness(on, { approve: true, startup: () => starting });
+      const run = harness.service.call("a1", "desktop_click", click(app));
+      await harness.settle();
+      harness.setSettings(next);
+      release();
+      await expect(run).rejects.toBeInstanceOf(ComputerUseError);
+      expect(harness.helperCalls).toEqual([]);
+      expect(harness.service.isAmbleUnderControl()).toBe(false);
+    },
+  );
+
+  it("stops an approved action when a card appears while the helper starts", async () => {
+    let pending = false;
+    let release = () => {};
+    const starting = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const harness = createHarness(on, {
+      approve: true,
+      startup: () => starting,
+      pendingOwnerApproval: () => pending,
+    });
+    const run = harness.service.call("a1", "desktop_click", click("Amble"));
+    await harness.settle();
+    pending = true;
+    release();
+    expect(await codeOf(() => run)).toBe("COMPUTER_USE_APPROVAL_PENDING");
+    expect(harness.helperCalls).toEqual([]);
   });
 });
 
 describe("pending-approval guard", () => {
-  const allowed = settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble", "Notepad"]);
+  const allowed = settingsWith({ enabled: true, mode: "ask" }, ["Notepad"]);
 
   it("refuses Amble while an owner approval is pending elsewhere", async () => {
     let pending = true;
-    const harness = createHarness(allowed, { pendingOwnerApproval: () => pending });
+    const harness = createHarness(allowed, {
+      approve: true,
+      pendingOwnerApproval: () => pending,
+    });
     expect(await codeOf(() => harness.service.call("a1", "desktop_click", click("Amble")))).toBe(
       "COMPUTER_USE_APPROVAL_PENDING",
     );
@@ -293,7 +379,10 @@ describe("pending-approval guard", () => {
     );
     harness.answer(false);
     await other;
-    await harness.service.call("a1", "desktop_click", click("Amble"));
+    const run = harness.service.call("a1", "desktop_click", click("Amble"));
+    await harness.settle();
+    harness.answer(true, 1);
+    await run;
   });
 
   it("refuses Always ask when another card is already waiting, without adding one", async () => {
@@ -322,6 +411,7 @@ describe("pending-approval guard", () => {
     let pending = false;
     const harness = createHarness(allowed, {
       platform: "win32",
+      approve: true,
       pendingOwnerApproval: () => pending,
       onList: () => {
         pending = true;
@@ -406,18 +496,41 @@ describe("agents cannot widen Amble control", () => {
     expect(harness.saved).toEqual([]);
   });
 
-  it("reports Amble under control for a minute after an action, and not after Stop", async () => {
-    const harness = createHarness(settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble"]));
+  it("counts Amble as driven for a minute after an action, and Stop does not clear it", async () => {
+    let now = 1_000;
+    const harness = createHarness(settingsWith({ enabled: true, mode: "ask" }), {
+      approve: true,
+      now: () => now,
+    });
     expect(harness.service.isAmbleUnderControl()).toBe(false);
     await harness.service.call("a1", "desktop_click", click("Amble"));
-    expect(harness.service.isAmbleUnderControl()).toBe(true);
     await harness.service.stopControl("a1");
+    expect(harness.service.isAmbleUnderControl()).toBe(true);
+    now += 59_999;
+    expect(harness.service.isAmbleUnderControl()).toBe(true);
+    expect(harness.service.isAmbleUnderControl(3_000)).toBe(false);
+    now += 1;
     expect(harness.service.isAmbleUnderControl()).toBe(false);
+  });
+
+  it("counts Amble as driven while the action is in flight, however long it takes", async () => {
+    let now = 1_000;
+    let seen = false;
+    const harness = createHarness(settingsWith({ enabled: true, mode: "ask" }), {
+      approve: true,
+      now: () => now,
+      onSend: () => {
+        now += 10 * 60_000;
+        seen = harness.service.isAmbleUnderControl(1);
+      },
+    });
+    await harness.service.call("a1", "desktop_click", click("Amble"));
+    expect(seen).toBe(true);
   });
 
   it("does not count another app as controlling Amble", async () => {
     const harness = createHarness(
-      settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble", "Notepad"]),
+      settingsWith({ enabled: true, mode: "ask" }, ["Amble", "Notepad"]),
     );
     await harness.service.call("a1", "desktop_click", click("Notepad"));
     expect(harness.service.isAmbleUnderControl()).toBe(false);
@@ -480,22 +593,14 @@ describe("Bots need their own switch on top of the main one", () => {
     expect(harness.saved).toEqual([]);
   });
 
-  it("controls a listed Amble natively in Allowed apps and treats an unlisted one as any app", async () => {
-    const listed = createHarness(both("allowed_apps", ["Amble"]), botOptions);
-    await listed.service.call("bot-1", "desktop_click", click("Amble"));
-    expect(listed.requested()).toEqual([]);
-    expect(listed.helperCalls).toHaveLength(1);
-
-    const unlisted = createHarness(both("allowed_apps"), botOptions);
-    expect(
-      await codeOf(() => unlisted.service.call("bot-1", "desktop_click", click("Amble"))),
-    ).toBe("COMPUTER_USE_APP_NOT_ALLOWED");
-    const pending = unlisted.service.requestAppAccess("bot-1", { app: "Amble" });
-    await unlisted.settle();
-    expect(unlisted.requested()).toHaveLength(1);
-    unlisted.answer(true);
-    expect(await pending).toEqual({ status: "allowed", app: "Amble" });
-    expect(unlisted.saved[0]?.ambleControl).toMatchObject({ bots: true });
+  it("asks a Bot for every action even with the old Allowed apps mode", async () => {
+    const harness = createHarness(both("allowed_apps", ["Amble"]), botOptions);
+    const run = harness.service.call("bot-1", "desktop_click", click("Amble"));
+    await harness.settle();
+    expect(harness.requested()).toHaveLength(1);
+    expect(harness.helperCalls).toEqual([]);
+    harness.answer(false);
+    await expect(run).rejects.toBeInstanceOf(ComputerUseError);
   });
 
   it("is still refused while an approval is pending", async () => {
@@ -518,17 +623,12 @@ describe("Bots need their own switch on top of the main one", () => {
     ).toBe("COMPUTER_USE_APP_PROTECTED");
   });
 
-  it("does not gate agents or Talk on the Bots switch", async () => {
-    const agent = createHarness(
-      settingsWith({ enabled: true, mode: "allowed_apps", bots: false }, ["Amble"]),
-    );
+  it("does not gate agents on the Bots switch", async () => {
+    const agent = createHarness(settingsWith({ enabled: true, mode: "ask", bots: false }), {
+      approve: true,
+    });
     await agent.service.call("agent-1", "desktop_click", click("Amble"));
     expect(agent.helperCalls).toHaveLength(1);
-    const talk = createHarness(
-      settingsWith({ enabled: true, mode: "allowed_apps", bots: false }, ["Amble"]),
-    );
-    await talk.service.callAsOwner("desktop_type_text", { app: "Amble", text: "x" });
-    expect(talk.helperCalls).toHaveLength(1);
   });
 });
 
@@ -547,23 +647,6 @@ describe("Talk, it clicks obeys the same switch and modes", () => {
     expect(result.ok).toBe(false);
     expect(harness.helperCalls).toEqual([]);
     expect(() => harness.service.checkOwnerApp("Amble")).toThrow(ComputerUseError);
-  });
-
-  it("runs natively in Allowed apps when Amble is listed", async () => {
-    const { harness, talk } = withTalk(
-      settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble"]),
-    );
-    const result = await talk.request(typeHello);
-    expect(result).toMatchObject({ ok: true, status: "done" });
-    expect(harness.helperCalls.map((call) => call.name)).toContain("type_text");
-    expect(harness.requested()).toEqual([]);
-  });
-
-  it("treats an unlisted Amble as any unlisted app in Allowed apps", async () => {
-    const { harness, talk } = withTalk(settingsWith({ enabled: true, mode: "allowed_apps" }));
-    const result = await talk.request(typeHello);
-    expect(result.ok).toBe(false);
-    expect(harness.helperCalls).toEqual([]);
   });
 
   it("asks for the owner's confirmation on every command in Always ask", async () => {
@@ -591,10 +674,9 @@ describe("Talk, it clicks obeys the same switch and modes", () => {
   });
 
   it("is still refused while an approval is pending", async () => {
-    const { harness, talk } = withTalk(
-      settingsWith({ enabled: true, mode: "allowed_apps" }, ["Amble"]),
-      { pendingOwnerApproval: () => true },
-    );
+    const { harness, talk } = withTalk(settingsWith({ enabled: true, mode: "ask" }), {
+      pendingOwnerApproval: () => true,
+    });
     const result = await talk.request(typeHello);
     expect(result.ok).toBe(false);
     expect(result.message).toMatch(/approval is waiting/);

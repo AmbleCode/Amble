@@ -56,6 +56,8 @@ export function botsSessionFeatureFlags(session: {
     botRuntime: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),
+    // COMPAT(botComputerErase): added in 0.2.9.
+    botComputerErase: session.allowsBotCapability("computerErase"),
     // COMPAT(botLiveBrowser): true only when the host built a live view service (a real channel).
     botLiveBrowser: session.allowsBotCapability("liveBrowserChannel"),
     // COMPAT(botLiveBrowserHelpCancel): the host can end a waiting help request without take-over.
@@ -67,6 +69,10 @@ export function botsSessionFeatureFlags(session: {
     botLiveBrowserGeneration:
       session.allowsBotCapability("liveBrowserChannel") &&
       session.supports?.(CLIENT_CAPS.botLiveBrowserGeneration) === true,
+    // COMPAT(botRemoteTakeover): the computer's switch for take-over from other devices.
+    ...(session.supports?.(CLIENT_CAPS.botRemoteTakeover) === true
+      ? { botRemoteTakeover: session.allowsBotCapability("liveBrowser") }
+      : {}),
     // COMPAT(botTeachRecorder, ADR-0182): the host built the live view and this client understands the recording result.
     botTeachRecorder:
       session.allowsBotCapability("liveBrowserChannel") &&

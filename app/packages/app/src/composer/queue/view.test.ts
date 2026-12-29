@@ -94,6 +94,18 @@ describe("presentQueue", () => {
     ]);
   });
 
+  it("marks a notice waiting to join the running turn", () => {
+    const sender = {
+      kind: "agent_notification" as const,
+      agentId: "child",
+      event: "finished" as const,
+    };
+    const rows = present([item("a", { sender, steering: true }), item("b", { sender })]).rows;
+
+    expect(rows[0]?.steeringLabel).toBe("Joining the current turn");
+    expect(rows[1]?.steeringLabel).toBeUndefined();
+  });
+
   it("names the agent that sent a message and does not offer Edit", () => {
     const sender = { kind: "agent_message" as const, agentId: "child", title: "Old title" };
     const [row] = present([item("a", { sender })], { titles: { child: "Reviewer" } }).rows;

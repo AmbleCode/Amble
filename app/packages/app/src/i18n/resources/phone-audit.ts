@@ -141,6 +141,7 @@ const en = {
     loadFailed: "Unable to load sessions",
   },
   legal: {
+    amble: "Source available licence",
     licenses: "Third-party licenses",
     scope:
       "Notices for identified components. This is not a complete inventory of packaged dependencies.",
@@ -346,6 +347,7 @@ const es = {
     loadFailed: "No se pudieron cargar las sesiones",
   },
   legal: {
+    amble: "Licencia de código disponible",
     licenses: "Licencias de terceros",
     scope:
       "Avisos de los componentes identificados. No es un inventario completo de las dependencias incluidas.",
@@ -553,6 +555,7 @@ const fr = {
     loadFailed: "Impossible de charger les sessions",
   },
   legal: {
+    amble: "Licence à code source disponible",
     licenses: "Licences tierces",
     scope:
       "Mentions relatives aux composants identifiés. Il ne s’agit pas d’un inventaire complet des dépendances incluses.",
@@ -756,6 +759,7 @@ const ja = {
     loadFailed: "セッションを読み込めません",
   },
   legal: {
+    amble: "ソースアベイラブルライセンス",
     licenses: "サードパーティのライセンス",
     scope: "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
     loading: "同梱の通知を読み込み中…",
@@ -951,6 +955,7 @@ const ko = {
     loadFailed: "세션을 불러올 수 없습니다",
   },
   legal: {
+    amble: "소스 공개(source-available) 라이선스",
     licenses: "서드파티 라이선스",
     scope: "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
     loading: "포함된 고지를 불러오는 중…",
@@ -1152,6 +1157,7 @@ const ptBR = {
     loadFailed: "Não foi possível carregar as sessões",
   },
   legal: {
+    amble: "Licença de código disponível",
     licenses: "Licenças de terceiros",
     scope:
       "Avisos dos componentes identificados. Não é um inventário completo das dependências incluídas.",
@@ -1356,6 +1362,7 @@ const ru = {
     loadFailed: "Не удалось загрузить сеансы",
   },
   legal: {
+    amble: "Лицензия с доступным исходным кодом",
     licenses: "Лицензии третьих сторон",
     scope:
       "Уведомления для выявленных компонентов. Это не полный перечень входящих в пакет зависимостей.",
@@ -1560,6 +1567,7 @@ const uk = {
     loadFailed: "Не вдалося завантажити сеанси",
   },
   legal: {
+    amble: "Ліцензія з доступним вихідним кодом",
     licenses: "Ліцензії третіх сторін",
     scope:
       "Повідомлення для визначених компонентів. Це не повний перелік залежностей, що входять до пакета.",
@@ -1749,6 +1757,7 @@ const zhCN = {
     loadFailed: "无法加载会话",
   },
   legal: {
+    amble: "源码可用许可证",
     licenses: "第三方许可",
     scope: "已识别组件的声明。这不是打包依赖项的完整清单。",
     loading: "正在加载内置声明…",
@@ -1939,6 +1948,7 @@ const ar = {
     loadFailed: "تعذّر تحميل الجلسات",
   },
   legal: {
+    amble: "ترخيص المصدر المتاح",
     licenses: "تراخيص الجهات الخارجية",
     scope: "إشعارات للمكوّنات المحددة. هذه ليست قائمة كاملة بالاعتمادات المضمّنة.",
     loading: "جارٍ تحميل الإشعارات المضمّنة…",

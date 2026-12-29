@@ -258,11 +258,20 @@ describe("Android Bold text opt-out", () => {
 
 describe("app icons", () => {
   it("points every native icon at an Amble asset that exists", async () => {
-    const { existsSync } = await import("node:fs");
+    const { existsSync, readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
-    // Amble ships a flat iOS icon, not an Icon Composer bundle.
-    expect(exp.ios?.icon).toBeUndefined();
+    // iOS takes Amble's Icon Composer bundle, so the system can draw the dark,
+    // tinted and clear variants from it.
+    expect(exp.ios?.icon).toBe("./assets/images/Amble.icon");
+    const bundle = resolve(__dirname, "assets/images/Amble.icon");
+    const layers = JSON.parse(readFileSync(resolve(bundle, "icon.json"), "utf8")).groups.flatMap(
+      (group: { layers: Array<{ "image-name": string }> }) => group.layers,
+    );
+    expect(layers.length).toBeGreaterThan(0);
+    for (const layer of layers) {
+      expect(existsSync(resolve(bundle, "Assets", layer["image-name"]))).toBe(true);
+    }
     const adaptive = exp.android?.adaptiveIcon;
     for (const icon of [
       exp.icon,
@@ -557,4 +566,22 @@ describe("F-Droid shared-root Android autolinking", () => {
       rmSync(workspaceRoot, { recursive: true, force: true });
     }
   }, 30_000);
+});
+
+describe("iOS app icon", () => {
+  it("builds from the Icon Composer bundle, whose layers exist", async () => {
+    const { existsSync, readFileSync } = requireFromExpo("node:fs") as typeof import("node:fs");
+    const { join } = requireFromExpo("node:path") as typeof import("node:path");
+    const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
+    const bundle = join(__dirname, exp.ios.icon);
+    const icon = JSON.parse(readFileSync(join(bundle, "icon.json"), "utf8"));
+    const layers = icon.groups.flatMap(
+      (group: { layers: { "image-name": string }[] }) => group.layers,
+    );
+
+    expect(layers.length).toBeGreaterThan(0);
+    for (const layer of layers) {
+      expect(existsSync(join(bundle, "Assets", layer["image-name"]))).toBe(true);
+    }
+  });
 });

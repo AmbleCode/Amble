@@ -9,7 +9,7 @@ import { createTestAgentClients } from "../../test-utils/fake-agent-client.js";
 import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../../worktree-session.js";
 import { createAgentCommand } from "./create.js";
 import { ForegroundPromptStart } from "../agent-run-state.js";
 import type { ManagedAgent } from "../agent-manager.js";
@@ -55,14 +55,14 @@ function fakeWorktreeCreator(args: { repoRoot: string; createdWorkspaceId: strin
   const worktreePath = join(args.repoRoot, "worktree");
   const workspaceCwd = join(worktreePath, "packages", "app");
   mkdirSync(workspaceCwd, { recursive: true });
-  return async (): Promise<CreatePaseoWorktreeWorkflowResult> =>
+  return async (): Promise<CreateAmbleWorktreeWorkflowResult> =>
     ({
       worktree: { worktreePath },
       intent: {},
       workspace: { workspaceId: args.createdWorkspaceId, cwd: workspaceCwd },
       repoRoot: args.repoRoot,
       created: true,
-    }) as unknown as CreatePaseoWorktreeWorkflowResult;
+    }) as unknown as CreateAmbleWorktreeWorkflowResult;
 }
 
 test("session create forwards clientMessageId to the initial prompt run options", async () => {
@@ -476,7 +476,7 @@ test("mcp create exposes the created worktree before dispatching the initial pro
   })();
   let observed:
     | {
-        createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+        createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
         lifecycle: ManagedAgent["lifecycle"] | null;
       }
     | undefined;

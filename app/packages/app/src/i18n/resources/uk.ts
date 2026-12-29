@@ -29,10 +29,12 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { generativeUiCardsResources } from "./generative-ui-cards";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
+import { settingsTabsResources } from "./settings-tabs";
 import { agentLimitResources } from "./agent-limit";
 import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
@@ -86,12 +88,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -105,7 +109,6 @@ import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
@@ -124,16 +127,17 @@ import { ambleRoutingResources } from "./amble-routing";
 // Copyright (c) 2025-present Mohamed Boudra. Ukrainian contribution by Chechulin Serhii.
 // Modified by Amble on 2026-10-16: current resources, Amble wording and Ukrainian plural forms.
 // Modified by Amble on 2026-10-24: Ukrainian interface copy and core help guides; preserve technical literals.
+import { ambleToolsResources } from "./amble-tools";
 import { mergeResources } from "@/features/navigation/i18n-overlay";
 import { ukCurrent } from "./uk-current";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
-  ukPaseo0175Gaps,
-  ukPaseo0181Gaps,
-  ukPaseo0182Gaps,
+  ukAmble0175Gaps,
+  ukAmble0181Gaps,
+  ukAmble0182Gaps,
 } from "./uk-catalog-gaps";
-import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
+import { ukAmble019Gaps } from "./uk-paseo-019-gaps";
 import { ukRelease028Gaps } from "./uk-release-028-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
@@ -190,9 +194,11 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  generativeUiCards: generativeUiCardsResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  settingsTabs: settingsTabsResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   connectorOutcome: connectorOutcomeResources.uk,
@@ -251,6 +257,7 @@ const ukBase = {
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
   botsMoveData: botsMoveDataResources["uk"],
+  botsEraseComputer: botsEraseComputerResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -259,7 +266,6 @@ const ukBase = {
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
-  dependencyAlerts: dependencyAlertsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
   mcpServer: mcpServer.uk,
   tunnels: {
@@ -273,6 +279,7 @@ const ukBase = {
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],
+  connectionCheck: connectionCheckResources["uk"],
   connectors: connectorsResources["uk"],
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
@@ -1285,16 +1292,6 @@ const ukBase = {
     },
   },
   sessions: {
-    title: "Історія",
-    empty: "Сесій ще немає",
-    noMatches: "Немає відповідних сесій",
-    tooManyMatches: "Забагато збігів — уточніть пошук",
-    hostLoadFailed: "{{host}}: не вдалося завантажити історію",
-    searchPlaceholder: "Шукати імена або збережені повідомлення",
-    actions: {
-      loadMore: "Завантажити ще",
-      clearSearch: "Очистити пошук",
-    },
     contentSearchPartial:
       "{{host}}: Пошук у збережених знімках повідомлень. Частина історії може бути відсутня.",
     contentSearchUnavailable: "{{host}}: Пошук лише за іменами, назвами та гілками.",
@@ -1319,25 +1316,8 @@ const ukBase = {
   },
   agentList: {
     fallbackTitle: "Нова сесія",
-    dateSections: {
-      recent: "Нещодавні",
-      today: "Сьогодні",
-      yesterday: "Учора",
-      thisWeek: "Цього тижня",
-      thisMonth: "Цього місяця",
-      older: "Давніші",
-    },
-    status: {
-      initializing: "Запуск",
-      idle: "Очікує",
-      running: "Працює",
-      error: "Помилка",
-      closed: "Закрито",
-    },
     badges: {
       archived: "В архіві",
-      pending: "В очікуванні: {{count}}",
-      attention: "Увага",
     },
     archiveSheet: {
       hostOffline: "Хост не в мережі",
@@ -2541,7 +2521,6 @@ const ukBase = {
       appName: "Amble",
     },
     sections: {
-      sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
@@ -7363,52 +7342,6 @@ const ukBase = {
     use_few: "Додати матеріалів до запиту: {{count}}",
     use_many: "Додати матеріалів до запиту: {{count}}",
   },
-  reviewPacket: {
-    reviewResult: "Переглянути результат",
-    changes: "Зміни",
-    close: "Закрити",
-    checksUnavailable: "Не вдалося зафіксувати перевірки перегляду.",
-    filesUnavailable: "Не вдалося зафіксувати змінені файли.",
-    omittedChecks: "Пропущено перевірок через обмеження пакета: {{count}}.",
-    omittedFiles: "Пропущено файлів через обмеження пакета: {{count}}.",
-    imageLimit: "Виберіть до 8 знімків PNG або JPEG (по 8 МБ, разом до 24 МБ).",
-    listLimit: "Показано до 40 знімків екрана з цієї розмови та позначок перегляду.",
-    imageName: "{{name}} ({{number}})",
-    viewImage: "Переглянути {{name}}",
-    previewUnavailable: "Перегляд знімка недоступний. Виберіть недавній знімок PNG або JPEG.",
-    title: "Підготувати перевірку",
-    scope: "{{project}} на {{computer}}",
-    explanation:
-      "Зафіксуйте перевірки перегляду та зведення змінених файлів, а потім виберіть знімки екрана для архіву перевірки.",
-    prepare: "Зафіксувати поточні результати",
-    captureHint:
-      "Збирає зведення змінених файлів, HTTP-перевірки попереднього перегляду та доступні записи консолі для перегляду або експорту. Запускайте тести проєкту окремо.",
-    refresh: "Зафіксувати знову",
-    checking: "Фіксація результатів…",
-    checkLimit:
-      "Перевірки перегляду перевіряють відповіді HTTP. Тести проєкту й помилки браузера не перевіряються.",
-    noChecks: "Зареєстрованих перевірок перегляду не отримано.",
-    noFiles: "Змінених файлів не отримано.",
-    unavailable: "Під’єднайте цей робочий простір, щоб зафіксувати результати перевірки.",
-    captured: "Зафіксовано: {{time}}",
-    screenshots: "Знімки екрана й позначки",
-    noScreenshots:
-      "Прикріпіть знімок до розмови або додайте позначки до перегляду, щоб він з’явився тут.",
-    select: "Додати {{name}}",
-    selected: "Додано",
-    include: "Додати",
-    notes: "Нотатки для перевірки",
-    notesPlaceholder: "Що перевірити або на що звернути увагу?",
-    export: "Експортувати ZIP для перевірки",
-    exporting: "Підготовка архіву…",
-    exported: "Архів для перевірки підготовлено.",
-    failed: "Не вдалося підготувати архів. Повторіть спробу з меншою кількістю знімків.",
-    share: "Поділитися застосунком",
-    shareHint: "Надання доступу використовує наявні дозволи застосунку та запрошення.",
-    files: "Змінені файли (без коміту)",
-    checks: "Перевірки перегляду",
-    partial: "Частина результатів недоступна. Їхній стан залишиться видимим в архіві.",
-  },
   clientErrors: {
     sendToAgent: "Надіслати агенту",
     sending: "Надсилання…",
@@ -8036,6 +7969,7 @@ const ukBase = {
       back: "До переглядів та інструментів",
       previewErrorsTitle: "Помилки перегляду",
       previewErrorsSubtitle: "Попередження й помилки запущеного застосунку",
+      newTabHint: "Агент, термінал, перегляд та інше",
     },
   },
   clientPreview: {
@@ -8094,8 +8028,8 @@ const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps), ukRelease028Gaps),
+      mergeResources(mergeResources(ukIntakeGaps, ukAmble0175Gaps), ukAmble0181Gaps),
+      mergeResources(mergeResources(ukAmble0182Gaps, ukAmble019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,
@@ -8134,4 +8068,7 @@ const ukMerged = mergeResources(
 );
 
 // Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
-export const uk = mergeResources(ukMerged, archivedViewResources.uk);
+export const uk = mergeResources(
+  mergeResources(ukMerged, archivedViewResources.uk),
+  ambleToolsResources.uk,
+);

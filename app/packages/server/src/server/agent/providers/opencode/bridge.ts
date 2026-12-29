@@ -11,12 +11,12 @@ import type { Logger } from "pino";
 import { writeFileAtomic } from "../../../atomic-file.js";
 import {
   addModelVisibleStructuredContent,
-  serializePaseoToolInputParameters,
+  serializeAmbleToolInputParameters,
 } from "../../tools/paseo-tool-serialization.js";
 import {
   PaseoToolInputError,
-  type PaseoToolCatalog,
-  type PaseoToolResult,
+  type AmbleToolCatalog,
+  type AmbleToolResult,
 } from "../../tools/types.js";
 import type { McpClientTool } from "../../mcp-client-connection.js";
 
@@ -74,12 +74,12 @@ export interface OpenCodeBridgeMcp {
   readonly tools: readonly OpenCodeBridgeMcpTool[];
   /** Server instructions for the model, which the plugin adds to each request of the session. */
   readonly instructions: string | undefined;
-  execute(name: string, input: unknown, signal?: AbortSignal): Promise<PaseoToolResult>;
+  execute(name: string, input: unknown, signal?: AbortSignal): Promise<AmbleToolResult>;
 }
 
 interface OpenCodeSessionBinding {
   env: Record<string, string>;
-  tools?: PaseoToolCatalog;
+  tools?: AmbleToolCatalog;
   mcp?: OpenCodeBridgeMcp;
   /** Prepares a descendant session before its first model request. */
   adoptDescendant?: (sessionId: string) => Promise<void>;
@@ -118,8 +118,8 @@ export class OpenCodeBridge {
   private baseUrl: string | null = null;
   private pluginUrl: string | null = null;
   private v2PluginUrl: string | null = null;
-  private manifestCatalogFactory: (() => Pick<PaseoToolCatalog, "tools">) | null = null;
-  private manifestCatalog: Pick<PaseoToolCatalog, "tools"> | null = null;
+  private manifestCatalogFactory: (() => Pick<AmbleToolCatalog, "tools">) | null = null;
+  private manifestCatalog: Pick<AmbleToolCatalog, "tools"> | null = null;
 
   constructor(options: OpenCodeBridgeOptions) {
     this.paseoHome = options.paseoHome;
@@ -151,7 +151,7 @@ export class OpenCodeBridge {
 
   // Building the catalog is synchronous schema work. Config changes only replace the
   // factory; the catalog is built when OpenCode asks for the unbound manifest.
-  setManifestCatalogFactory(factory: (() => Pick<PaseoToolCatalog, "tools">) | null): void {
+  setManifestCatalogFactory(factory: (() => Pick<AmbleToolCatalog, "tools">) | null): void {
     this.manifestCatalogFactory = factory;
     this.manifestCatalog = null;
   }
@@ -325,14 +325,14 @@ export class OpenCodeBridge {
     };
   }
 
-  private readManifestCatalog(): Pick<PaseoToolCatalog, "tools"> | null {
+  private readManifestCatalog(): Pick<AmbleToolCatalog, "tools"> | null {
     if (!this.manifestCatalog && this.manifestCatalogFactory) {
       this.manifestCatalog = this.manifestCatalogFactory();
     }
     return this.manifestCatalog;
   }
 
-  private readSessionCatalog(sessionId: string): Pick<PaseoToolCatalog, "tools"> | undefined {
+  private readSessionCatalog(sessionId: string): Pick<AmbleToolCatalog, "tools"> | undefined {
     const binding = this.sessions.get(sessionId);
     if (!binding) {
       throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to an Amble agent");
@@ -348,7 +348,7 @@ export class OpenCodeBridge {
       const definition: Record<string, unknown> = {
         name: tool.name,
         description: tool.description,
-        inputSchema: serializePaseoToolInputParameters(tool),
+        inputSchema: serializeAmbleToolInputParameters(tool),
       };
       if (tool.title) definition.title = tool.title;
       return definition;

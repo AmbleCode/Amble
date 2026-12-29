@@ -276,17 +276,3 @@ Current checks/captures and the output-only integration record are in
 full-app Workspace unavailable attempt remain historical evidence; they do not
 qualify the current source or installed app. No packaging or installed acceptance
 is part of this next-build source release.
-
-## Dependency alerts
-
-Repository views > Dependency alerts opens the optional Owner-only GitHub
-Dependabot workflow through features/dependency-alerts. Opening does not refresh
-or sign in. Explicit refresh reads this checkout's github.com origin through the
-current host GitHub CLI identity. Alert severity and upstream state are separate
-from unassessed project impact. Prepare and Add to conversation each re-read the
-source; the latter appends an editable unsent draft through the existing owner.
-Older hosts, missing CLI/sign-in and unavailable repository security access have
-explicit recovery states. All existing repository destinations and saved state
-remain reachable. See the feature README and further-workflow implementation
-record for validation and provenance; fixture screenshots are not live GitHub or
-installed-device acceptance.

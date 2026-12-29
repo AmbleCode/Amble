@@ -188,18 +188,18 @@ test.describe("Usage item", () => {
     await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeHiding);
 
-    // The phone sidebar has no summary, so opening it starts no polling.
     await openCompactSidebar(page);
+    await expectPinnedUsage(page, ["47% 5h"]);
     await expect(page.getByTestId("agent-list-backdrop")).toBeVisible();
-    await expect(usageItem(page)).toHaveCount(0);
+    usedPct = 53;
     await page.clock.fastForward(5 * 60_000);
-    expect(usage.listRequests()).toEqual(requestsBeforeHiding);
+    await expectPinnedUsage(page, ["53% 5h"]);
     await expect(usageModal(page)).toHaveCount(0);
 
     await page.setViewportSize(WIDE);
     // The phone sidebar has its own Settings button; wait until it has been replaced.
     await expect(page.getByTestId("agent-list-backdrop")).toBeHidden();
-    await expect(page.getByRole("navigation", { name: "Quick Access Bar" })).toBeVisible();
+    await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(1);
     await openSidebarNavSettings(page);
     await setFooterItemVisible(page, "usage", false);
     await leaveSettings(page);
@@ -288,7 +288,7 @@ test.describe("Usage item", () => {
 
   const layouts = {
     desktop: { viewport: WIDE, showSidebar: async (_page: Page) => {}, open: openUsageFromItem },
-    compact: { viewport: COMPACT, showSidebar: openCompactSidebar, open: openUsageFromIcon },
+    compact: { viewport: COMPACT, showSidebar: openCompactSidebar, open: openUsageFromItem },
   };
   for (const [size, { viewport, showSidebar, open }] of Object.entries(layouts)) {
     test(`long usage reports scroll between their first and last windows on ${size}`, async ({
@@ -301,6 +301,7 @@ test.describe("Usage item", () => {
         await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
         await gotoAppShell(page);
         await showSidebar(page);
+        await expect(usageItem(page)).toBeInViewport();
         await open(page);
         const content = usageModal(page);
         await openUsageAccounts(content);
@@ -339,7 +340,8 @@ test.describe("Usage item", () => {
       await expect(page.getByTestId("sidebar-nav-section-listTop")).toHaveCount(0);
       await gotoAppShell(page);
       await openCompactSidebar(page);
-      await expect(usageItem(page)).toHaveCount(0);
+      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
+      await qaScreenshot(page, "compact-footer-defaults");
       await page.setViewportSize(WIDE);
       await gotoAppShell(page);
       await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
@@ -395,8 +397,10 @@ test.describe("Usage item", () => {
       await closeUsage(page);
       await page.setViewportSize(COMPACT);
       await openCompactSidebar(page);
-      await expect(usageItem(page)).toHaveCount(0);
-      await openUsageFromIcon(page);
+      await expect(usageItem(page)).toBeInViewport();
+      await expectPinnedUsage(page, ["69% 5h", "88% wk"]);
+      await qaScreenshot(page, "compact-footer");
+      await openUsageFromItem(page);
       const sheet = usageModal(page);
       await openUsageAccounts(sheet);
       // A drawer is named by its account.

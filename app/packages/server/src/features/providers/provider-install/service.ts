@@ -17,7 +17,7 @@ import {
   type AutomaticUpdateOptions,
 } from "./automatic-updates.js";
 import { createFileAutomaticUpdateState } from "./automatic-update-state.js";
-import { createPaseoSystemUpdates, type PaseoInstallations } from "./paseo-system-updates.js";
+import { createAmbleSystemUpdates, type AmbleInstallations } from "./paseo-system-updates.js";
 
 type Inspection = Awaited<ReturnType<NonNullable<ProviderInstallationHost["inspect"]>>>;
 
@@ -130,14 +130,14 @@ export class HostProviderInstallation {
    * through the provider update, the same one the manual Update button runs.
    */
   startAutomaticUpdates(
-    options: AutomaticUpdateOptions & { installations?: PaseoInstallations },
+    options: AutomaticUpdateOptions & { installations?: AmbleInstallations },
   ): void {
     if (resolveHostDistribution().edition === "mac-app-store-host") return;
     if (this.closed || this.automaticUpdates) return;
     this.automaticUpdates = new AutomaticProviderUpdates({
       ...options,
       ...(options.installations && !options.systemUpdates
-        ? { systemUpdates: createPaseoSystemUpdates(options.installations) }
+        ? { systemUpdates: createAmbleSystemUpdates(options.installations) }
         : {}),
       installer: this.installer,
       serverId: this.serverId,

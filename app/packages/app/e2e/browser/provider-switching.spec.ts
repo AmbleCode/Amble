@@ -201,7 +201,7 @@ async function stageProviderDesktop(
 async function rememberDirectProviderOptions(page: Page): Promise<void> {
   await page.addInitScript((provider) => {
     localStorage.setItem(
-      "@paseo:create-agent-preferences",
+      "@amble:create-agent-preferences",
       JSON.stringify({
         providerPreferences: {
           [provider]: { options: { sandbox_mode: null, retired: true, voice: "direct" } },

@@ -10,6 +10,9 @@ const RELEASES = 'AmbleCode/amble-releases';
 const SOURCE = 'AmbleCode/Amble';
 const EXTENSIONS = ['lyrestudio.amble-studio', 'lyrestudio.amble-agents'];
 const APK = ['Amble-Foundation-android-arm64.apk', 'SHA256SUMS-android.txt'];
+const WEAR_APK = ['Amble-Foundation-wear-os.apk', 'SHA256SUMS-wear-os.txt'];
+// The first release that ships the Wear OS app.
+const hasWear = (version) => version.localeCompare('0.2.9', 'en', { numeric: true }) >= 0;
 
 export const desktopAssets = (version) => [
   `Amble-Setup-${version}-x64.exe`,
@@ -125,6 +128,11 @@ export async function channelChecks(version, { fetcher = fetch, token = '' } = {
       assert.equal(runs[0]?.conclusion, 'success', 'the latest Nix run on main did not pass');
     },
   };
+
+  if (hasWear(version)) {
+    checks['Wear OS APK'] = () => requireAssets(WEAR_APK);
+    checks['Google Play Wear OS'] = () => storeStep('Wear OS reached Play production');
+  }
 
   const results = [];
   for (const [channel, check] of Object.entries(checks)) {

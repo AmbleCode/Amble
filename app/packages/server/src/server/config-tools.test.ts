@@ -12,7 +12,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
+async function createAmbleHome(config: unknown): Promise<string> {
   const root = await createTempDir("paseo-config-tools-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
@@ -27,12 +27,18 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("defaults tools.enabled to true and browser group to false on fresh installs", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const config = loadConfig(home, { env: {} });
 
     expect(config.tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: true,
         changeRequests: true,
@@ -44,12 +50,18 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("reads explicit daemon.tools config including individual group overrides", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         tools: {
           enabled: true,
           groups: {
+            bots: true,
+            publishing: true,
+            remoteDesktop: true,
+            crossHost: true,
+            genui: true,
+            amble: true,
             orchestration: false,
             schedules: false,
             changeRequests: true,
@@ -63,6 +75,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(config.tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: false,
         schedules: false,
         changeRequests: true,
@@ -73,19 +91,19 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("falls back to legacy daemon.mcp.enabled and daemon.mcp.injectIntoAgents when daemon.tools is absent", async () => {
-    const disabledMcpHome = await createPaseoHome({
+    const disabledMcpHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: false } },
     });
     expect(loadConfig(disabledMcpHome, { env: {} }).tools?.enabled).toBe(false);
 
-    const disabledInjectHome = await createPaseoHome({
+    const disabledInjectHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: true, injectIntoAgents: false } },
     });
     expect(loadConfig(disabledInjectHome, { env: {} }).tools?.enabled).toBe(false);
 
-    const enabledInjectHome = await createPaseoHome({
+    const enabledInjectHome = await createAmbleHome({
       version: 1,
       daemon: { mcp: { enabled: true, injectIntoAgents: true } },
     });
@@ -93,7 +111,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("falls back to legacy daemon.browserTools.enabled when daemon.tools.groups.browser is absent", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { browserTools: { enabled: true } },
     });
@@ -102,6 +120,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(config.tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: true,
         changeRequests: true,
@@ -112,7 +136,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("prefers explicit daemon.tools over legacy daemon.mcp and daemon.browserTools fields", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         mcp: { enabled: false, injectIntoAgents: false },
@@ -128,6 +152,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(config.tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: true,
         changeRequests: true,
@@ -138,7 +168,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("preserves legacy CLI override flags (--no-mcp, --no-inject-mcp)", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { tools: { enabled: true } },
     });
@@ -150,12 +180,18 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("DaemonConfigStore patches tools, preserves group choices across master off/on, and syncs legacy fields", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const store = new DaemonConfigStore(home, {
       relay: { enabled: false },
       tools: {
         enabled: true,
         groups: {
+          bots: true,
+          publishing: true,
+          remoteDesktop: true,
+          crossHost: true,
+          genui: true,
+          amble: true,
           orchestration: true,
           schedules: true,
           changeRequests: true,
@@ -178,6 +214,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(store.get().tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: false,
         changeRequests: true,
@@ -192,6 +234,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(store.get().tools).toEqual({
       enabled: false,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: false,
         changeRequests: true,
@@ -204,6 +252,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     // Turning master switch back on restores saved group selections.
     await store.patch({ tools: { enabled: true } });
     expect(store.get().tools?.groups).toEqual({
+      bots: true,
+      publishing: true,
+      remoteDesktop: true,
+      crossHost: true,
+      genui: true,
+      amble: true,
       orchestration: true,
       schedules: false,
       changeRequests: true,
@@ -221,7 +275,7 @@ describe("daemon.tools config resolution and backward compatibility", () => {
   });
 
   test("legacy patches update tools and live reload applies daemon.tools changes without restart", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
     const toMutable = (persisted: ReturnType<typeof loadPersistedConfig>) => {
       const reloaded = resolveReloadableConfig(persisted, { env: {} });
       const tools = resolveDaemonToolsFromConfigOptions({
@@ -255,6 +309,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(store.get().tools).toEqual({
       enabled: false,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: true,
         schedules: true,
         changeRequests: true,
@@ -288,6 +348,12 @@ describe("daemon.tools config resolution and backward compatibility", () => {
     expect(store.get().tools).toEqual({
       enabled: true,
       groups: {
+        bots: true,
+        publishing: true,
+        remoteDesktop: true,
+        crossHost: true,
+        genui: true,
+        amble: true,
         orchestration: false,
         schedules: true,
         changeRequests: false,
@@ -295,4 +361,34 @@ describe("daemon.tools config resolution and backward compatibility", () => {
       },
     });
   });
+});
+
+test("persists each new tool switch, preserves its neighbors and reloads it", async () => {
+  const home = await createAmbleHome({ version: 1 });
+  const store = new DaemonConfigStore(home, {
+    mcp: { injectIntoAgents: true },
+    browserTools: { enabled: false },
+    providers: {},
+    metadataGeneration: { providers: [] },
+    autoArchiveAfterMerge: false,
+    enableTerminalAgentHooks: false,
+    appendSystemPrompt: "",
+  });
+  for (const group of [
+    "bots",
+    "publishing",
+    "remoteDesktop",
+    "crossHost",
+    "genui",
+    "amble",
+  ] as const) {
+    await store.patch({ tools: { groups: { [group]: false } } });
+    expect(store.get().tools?.groups?.[group]).toBe(false);
+    expect(loadPersistedConfig(home).daemon?.tools?.groups?.[group]).toBe(false);
+    expect(loadConfig(home, { env: {} }).tools?.groups[group]).toBe(false);
+  }
+  await store.patch({ tools: { enabled: false } });
+  await store.patch({ tools: { enabled: true } });
+  expect(store.get().tools?.groups?.bots).toBe(false);
+  expect(store.get().tools?.groups?.browser).toBe(false);
 });

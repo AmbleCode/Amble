@@ -42,8 +42,6 @@ import {
   openMobileAgentSidebarWithKeyboard,
 } from "../support/helpers/sidebar";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 async function composerHeight(page: Page): Promise<number> {
   return composerLocator(page).evaluate((element) => element.getBoundingClientRect().height);
 }
@@ -496,8 +494,8 @@ test("image paste stays attached to the active editor across fullscreen entry an
     await enterComposerFullscreen(page);
     expect(await pasteComposerTestImage(page)).toBe(true);
     await exitComposerFullscreen(page);
-    // On a phone, several attachments are one summary line rather than a pill each.
-    await expect(page.getByTestId("attachment-summary")).toContainText("2 attachments");
+    // Attachments stay one line: pills while they fit, one summary once they would not.
+    await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(2);
     expect(await pasteComposerTestImage(page)).toBe(true);
     await expect(page.getByTestId("attachment-summary")).toContainText("3 attachments");
   } finally {

@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -58,7 +60,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the pt-BR catalog, kept apart from the base resource
 export const ptBRLocalePorted = {
@@ -101,6 +102,7 @@ export const ptBRLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["pt-BR"],
   botsHandoffRecovery: botsHandoffRecoveryResources["pt-BR"],
   botsMoveData: botsMoveDataResources["pt-BR"],
+  botsEraseComputer: botsEraseComputerResources["pt-BR"],
   botsLiveVoice: botsLiveVoiceResources["pt-BR"],
   botsTracking: botsTrackingResources["pt-BR"],
   botCheckpoints: botsHermesResources["pt-BR"].checkpoints,
@@ -109,11 +111,11 @@ export const ptBRLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["pt-BR"],
   setupWalkthrough: setupWalkthroughResources["pt-BR"],
   botsActions: botsActionsResources["pt-BR"],
-  dependencyAlerts: dependencyAlertsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
   eventTriggers: eventTriggersResources["pt-BR"],
   botsPresets: botsPresetsResources["pt-BR"],
+  connectionCheck: connectionCheckResources["pt-BR"],
   connectors: connectorsResources["pt-BR"],
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],
@@ -432,7 +434,7 @@ export const ptBRLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -1418,26 +1420,11 @@ export const ptBRLocalePorted = {
     },
   },
   sessions: {
-    title: "Histórico de agentes",
-    empty: "Nenhuma sessão ainda",
-    noMatches: "Nenhuma sessão corresponde",
-    tooManyMatches: "Muitos resultados — refine a busca",
-    hostLoadFailed: "{{host}}: Não foi possível carregar o histórico",
-    searchPlaceholder: "Buscar no histórico",
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "Nova sessão",
-    dateSections: {
-      thisMonth: "Este mês",
-    },
-    status: {
-      running: "Em execução",
-    },
-    badges: {
-      attention: "Atenção",
-    },
     archiveSheet: {
       runningAgent: "Este agente ainda está em execução. Arquivá-lo interromperá o agente.",
     },
@@ -2075,7 +2062,6 @@ export const ptBRLocalePorted = {
       diagnostics: "Executar diagnóstico",
     },
     sections: {
-      sessions: "Histórico",
       bots: "Bots",
     },
     worktreeSetup: {
@@ -3844,6 +3830,7 @@ export const ptBRLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licença de código disponível",
       licenses: "Licenças de terceiros",
       scope:
         "Avisos dos componentes identificados. Não é um inventário completo das dependências incluídas.",

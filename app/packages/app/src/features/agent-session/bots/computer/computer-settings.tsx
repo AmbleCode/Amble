@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Text, View } from "react-native";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { BOT_SCOPED_HISTORY_AVAILABLE } from "../history-presentation";
-import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useExecutionLocation } from "@/features/agent-session/execution-location/use-execution-location";
@@ -54,7 +52,6 @@ export interface BotsComputerSettingsProps {
   /** Pick the bot's workspace and browser from where it runs (default); false leaves both manual. */
   autoSelect?: boolean;
   automation?: ReactNode;
-  onOpenHistory?(): void;
   /** COMPAT(botComputerPolicy): host rules port for the bot's computer; null/absent hides the editor. */
   rulesPort?(serverId: string): BotComputerRulesPort | null;
   /** COMPAT(botComputerAutoReview, ADR-0185): host port for the Owner's auto-review setting; null/absent hides it. */
@@ -575,11 +572,6 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
                 openDisabled={interaction.openDisabled}
               />
               {props.automation}
-              {BOT_SCOPED_HISTORY_AVAILABLE && props.onOpenHistory && (
-                <Button variant="ghost" onPress={props.onOpenHistory}>
-                  {t(S.history)}
-                </Button>
-              )}
             </>
           )}
         </>

@@ -149,7 +149,9 @@ describe("Unistyles native theme-only invariant", () => {
       findUnistylesBreakpointViolations,
     );
     expect(violations).toEqual([]);
-  });
+    // Reading every source file takes seconds, and longer beside other workers. The invariant
+    // is about the files' contents, not about how fast the disk answers.
+  }, 60_000);
 
   it("emits scalar numbers from bySizing and mapLayout on touch-primary devices without reading rt.breakpoint", () => {
     const scalar = bySizing({ touch: 44, pointer: 32 }, true);

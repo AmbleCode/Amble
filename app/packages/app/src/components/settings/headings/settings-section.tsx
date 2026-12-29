@@ -18,6 +18,8 @@ interface SettingsSectionProps {
    * controls stay; `title` still names the info tooltip.
    */
   heading?: boolean;
+  /** A short line under the title, such as which computer the section acts on. */
+  subtitle?: string;
   /**
    * What this section is for. Renders as an info tooltip on the header; a
    * paragraph between the header and the card is wrong (docs/design.md §7).
@@ -57,6 +59,7 @@ export function SettingsBlock({ children }: { children: ReactNode }) {
 export function SettingsSection({
   title,
   heading = true,
+  subtitle,
   leading,
   info,
   link,
@@ -103,6 +106,7 @@ export function SettingsSection({
           <HeadingTrailing>{trailing}</HeadingTrailing>
         </View>
       ) : null}
+      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       <View style={styles.content}>{children}</View>
     </View>
   );
@@ -133,6 +137,15 @@ const styles = StyleSheet.create((theme) => ({
   },
   title: {
     flexShrink: 1,
+  },
+  // Sits close under the title; the header's bottom margin moves below it.
+  subtitle: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    marginTop: -theme.spacing[2],
+    marginBottom: theme.spacing[3],
+    marginLeft: theme.spacing[1],
   },
   content: {
     gap: theme.spacing[3],

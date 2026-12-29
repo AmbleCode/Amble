@@ -437,7 +437,6 @@ export const ukCurrent = {
     },
     header: {
       actions: {
-        dependencyAlerts: "Сповіщення про залежності",
         previews: "Попередній перегляд",
       },
     },
@@ -573,6 +572,7 @@ export const ukCurrent = {
   },
   phoneAudit: {
     legal: {
+      amble: "Ліцензія з доступним вихідним кодом",
       licenses: "Ліцензії сторонніх компонентів",
       scope:
         "Повідомлення про визначені компоненти. Це не повний перелік усіх пакетних залежностей.",

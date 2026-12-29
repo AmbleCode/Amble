@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * Wide windows keep Settings, Help, search, history and import in the account menu of the Quick
- * Access Bar. Compact windows keep them in the sidebar itself: Search and Settings in the bottom bar,
- * the rest in the More sheet, so these helpers cover all three.
+ * The Quick Access Bar keeps Settings, Help and import in the account menu. The wide sidebar's
+ * bottom row has Settings, with Help beside it or behind its caret when signed out. Compact windows
+ * keep Search in the top row, Settings in the bottom bar and the rest in the More sheet. These
+ * helpers cover each.
  */
 
 function visibleTestId(page: Page, testId: string): Locator {
@@ -31,13 +32,17 @@ async function clickSidebarDestination(page: Page, testId: string): Promise<void
   const direct = visibleTestId(page, testId);
   const accountMenu = visibleTestId(page, "sidebar-account-menu");
   const more = visibleTestId(page, "sidebar-more");
-  await expect(direct.or(accountMenu).or(more).first()).toBeVisible({ timeout: 30_000 });
+  const caret = visibleTestId(page, "sidebar-footer-overflow");
+  await expect(direct.or(accountMenu).or(more).or(caret).first()).toBeVisible({ timeout: 30_000 });
   if (await direct.isVisible()) {
     await direct.click();
   } else if (await accountMenu.isVisible()) {
     await chooseFromAccountMenu(page, testId);
-  } else {
+  } else if (await more.isVisible()) {
     await more.click();
+    await direct.click();
+  } else {
+    await caret.click();
     await direct.click();
   }
 }
@@ -48,10 +53,6 @@ export async function openSidebarSettings(page: Page): Promise<void> {
 
 export async function openSidebarSearch(page: Page): Promise<void> {
   await clickSidebarDestination(page, "sidebar-search");
-}
-
-export async function openSidebarHistory(page: Page): Promise<void> {
-  await clickSidebarDestination(page, "sidebar-sessions");
 }
 
 export async function openSidebarHelp(page: Page): Promise<void> {

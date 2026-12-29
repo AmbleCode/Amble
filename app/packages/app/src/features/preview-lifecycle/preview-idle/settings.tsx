@@ -11,6 +11,9 @@ import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 
+/** A computer too old to report this setting still stops previews on these fixed limits. */
+const FIXED_LIMITS_WITHOUT_SETTING: PreviewIdleSettings = { localMinutes: 120, relayMinutes: 30 };
+
 export function PreviewIdleSettingsSection(props: {
   serverId: string | null;
   computerName: string;
@@ -36,7 +39,8 @@ function ComputerPreviewIdleSettings({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [error, setError] = useState<string>();
-  const settings = config?.previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS;
+  const settings =
+    config?.previewIdle ?? (config ? FIXED_LIMITS_WITHOUT_SETTING : DEFAULT_PREVIEW_IDLE_SETTINGS);
   const options = PREVIEW_IDLE_MINUTES.map((minutes) => ({
     value: String(minutes),
     label:

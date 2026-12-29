@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -58,7 +60,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the es catalog, kept apart from the base resource
 export const esLocalePorted = {
@@ -101,6 +102,7 @@ export const esLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["es"],
   botsHandoffRecovery: botsHandoffRecoveryResources["es"],
   botsMoveData: botsMoveDataResources["es"],
+  botsEraseComputer: botsEraseComputerResources["es"],
   botsLiveVoice: botsLiveVoiceResources["es"],
   botsTracking: botsTrackingResources["es"],
   botCheckpoints: botsHermesResources["es"].checkpoints,
@@ -109,11 +111,11 @@ export const esLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["es"],
   setupWalkthrough: setupWalkthroughResources["es"],
   botsActions: botsActionsResources["es"],
-  dependencyAlerts: dependencyAlertsResources["es"],
   publicLinks: publicLinkResources["es"],
   agUiSettings: agUiSettingsResources["es"],
   eventTriggers: eventTriggersResources["es"],
   botsPresets: botsPresetsResources["es"],
+  connectionCheck: connectionCheckResources["es"],
   connectors: connectorsResources["es"],
   botsLearning: botsLearningResources["es"],
   botsTeach: botsTeachResources["es"],
@@ -432,7 +434,7 @@ export const esLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -1425,23 +1427,11 @@ export const esLocalePorted = {
     },
   },
   sessions: {
-    empty: "Aún no hay sesiones",
-    tooManyMatches: "Demasiadas coincidencias: acota la búsqueda",
-    actions: {
-      loadMore: "Cargar más",
-      clearSearch: "Borrar búsqueda",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
-    dateSections: {
-      older: "Más viejo",
-    },
-    badges: {
-      attention: "Atención",
-    },
     archiveSheet: {
       hostOffline: "Host fuera de línea",
       runningAgent: "Este agente todavía está ejecutándose. Archivarlo detendrá al agente.",
@@ -3805,6 +3795,7 @@ export const esLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licencia de código disponible",
       licenses: "Licencias de terceros",
       scope:
         "Avisos de los componentes identificados. No es un inventario completo de las dependencias incluidas.",

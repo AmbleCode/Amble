@@ -26,7 +26,14 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   the Bot, Talk, review note, Mute and End) and a scrollable transcript of what the person sent
   and what the Bot answered during the call. A call ends with a summary that offers **Try
   again** and **Done**. While a call is active, a pending approval shows as a sheet on the same
-  screen (Allow once with confirmation, Deny, or Later).
+  screen (Allow once with confirmation, Deny, or Later). The reply to a note sent during a call is
+  captioned and read aloud, whether or not talk mode is on.
+- A Bot that asks to call rings the watch while Amble is open on the iPhone, for a Bot set to
+  ring. Answering, declining or expiry on the iPhone ends the watch's ring.
+- A call the watch lost (app closed or iPhone out of reach before it could end) is ended when the
+  watch next reaches the iPhone, and never blocks a new one.
+- The iPhone reads the newest reply of chats the watch sent to, called or opened, and of unread
+  ones, so replies do not depend on the chat being open on the iPhone.
 - Call on open (off by default), **Voice** settings, and a **Call log** screen of this watch's
   own metadata-only call events with Clear. Calls also start from Siri and the Shortcuts app
   (**Talk to Amble**), a watchOS 26 control, and the Talk to Amble watch face complication.
@@ -101,7 +108,8 @@ unlocked once.
 - The phone and watch add no background modes. No VoIP push or CallKit is enabled.
 - A closed watch app cannot sound or vibrate for a call.
 - The call transcript and call summary live only in memory; the call log is metadata-only event
-  text and times, cleared on the watch, and also reaches the iPhone with the problem log.
+  text and times. The watch keeps its last 100 entries until cleared there; the same events also
+  reach the iPhone with the problem log.
 - `Int` is 32 bits on arm64_32 watches. Keep millisecond times in `Int64` or `Double`, and convert
   durations with `watchMilliseconds` or `watchDurationText`; the plugin test scans for this.
 - Watch App Intent strings must not name Apple or a device (iPhone, iPad, Mac) (ITMS-90626); the

@@ -9,6 +9,7 @@ import {
   type ToolCallItem,
   type TurnSummaryItem,
 } from "@/types/stream";
+import { hasStandingCard } from "@/tool-calls/call-cards";
 import { summarizeToolCalls, type OverviewSummary } from "@/tool-calls/detail-level/overview/model";
 
 /** The turn still running, and the ids of the calls the reader could have opened inside it. */
@@ -117,6 +118,10 @@ function summaryRow(
 }
 
 function staysVisibleWhenCollapsed(item: StreamItem): boolean {
+  // Amble: folding a turn must not take away a card the person has to see or answer.
+  if (item.kind === "tool_call" && item.payload.source === "agent") {
+    if (hasStandingCard(item.payload.data)) return true;
+  }
   return isTurnTrigger(item) || item.kind === "compaction" || item.kind === "provider_switch";
 }
 
@@ -193,7 +198,11 @@ export function collapseTurns(input: CollapseTurnsInput): TurnCollapse {
     }
     const folded = tail.slice(runStart, replyIndex);
     const tools = summarizeTurn(folded, input.getGroupedCalls);
-    if (!hasWork(tools) && !folded.some((item) => getAssistantReply(item))) {
+    // A summary row over nothing but what stays visible would open onto nothing.
+    if (
+      folded.every((item) => staysVisibleWhenCollapsed(item)) ||
+      (!hasWork(tools) && !folded.some((item) => getAssistantReply(item)))
+    ) {
       output.push(...tail.slice(runStart, runEnd));
       return;
     }

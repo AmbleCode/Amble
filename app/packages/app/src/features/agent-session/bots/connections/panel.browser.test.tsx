@@ -496,7 +496,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
       f.request.mock.calls.find(([, input]) => input.action === "decide_action")![1],
     );
     await click("Conversation (Conversation A)");
-    await click("Conversation B");
+    await clickOption("Conversation B");
     await expect
       .element(page.getByRole("button", { name: "Refresh status", exact: true }))
       .toBeEnabled();
@@ -506,7 +506,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
     await click("Registered server (Choose a server)");
     await clickOption("mail");
     await click("Conversation (Conversation B)");
-    await click("Conversation A");
+    await clickOption("Conversation A");
     await expect
       .element(page.getByRole("button", { name: "Hide reviewed schema", exact: true }))
       .toBeVisible();

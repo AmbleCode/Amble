@@ -589,7 +589,7 @@ describe("upsertDesktopDaemonConnection", () => {
       host.preferredConnectionId = stale.id;
       const before = structuredClone(host);
       const values = new Map([
-        ["@paseo:daemon-registry", JSON.stringify([host])],
+        ["@amble:daemon-registry", JSON.stringify([host])],
         ["draft-fixture", "Keep my unsent text"],
       ]);
       const probe = vi.fn(async () => {
@@ -619,7 +619,7 @@ describe("upsertDesktopDaemonConnection", () => {
         expect(
           await upsertDesktopDaemonConnection(store, makeStatus({ listen: "127.0.0.1:53123" })),
         ).toEqual({ ok: true });
-        const persisted = JSON.parse(values.get("@paseo:daemon-registry")!) as HostProfile[];
+        const persisted = JSON.parse(values.get("@amble:daemon-registry")!) as HostProfile[];
         expect(persisted).toHaveLength(1);
         expect(store.getHosts()).toEqual(persisted);
         expect(persisted[0]).toMatchObject({

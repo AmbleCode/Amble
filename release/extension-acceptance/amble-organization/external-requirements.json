@@ -5,12 +5,11 @@
   "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-23",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "Real Bots using the organization tools in a chat",
-    "Usage reporting and over-budget warnings from real provider usage",
-    "Cost (dollar) budgets (the screen has no field for them)",
+    "Organization actions on this host",
+    "Real Bots using the organization tools",
     "Mac, Linux, phone app"
   ]
 }

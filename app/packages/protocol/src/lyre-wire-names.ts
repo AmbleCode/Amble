@@ -37,8 +37,6 @@ export const TEAM_VIEWER_V1_KINDS = ["lyre-team-viewer-v1", "amble-team-viewer-v
 export const TEAM_VIEWER_V1_EMIT = "lyre-team-viewer-v1" as const;
 
 // Signed / MAC'd context labels. The verifier derives the label from what the peer sent.
-export const STUDIO_LOCAL_PROOF_LABELS = ["lyre-studio-local-v1", "amble-studio-local-v1"] as const;
-export const STUDIO_LOCAL_PROOF_EMIT = "lyre-studio-local-v1" as const;
 
 // Record owners and provenance values (wire and persisted project files).
 export const PROJECT_BRIEF_OWNERS = ["lyre-project-brief", "amble-project-brief"] as const;

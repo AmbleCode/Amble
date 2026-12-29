@@ -526,6 +526,12 @@ export const PersistedConfigSchema = z
                 schedules: z.boolean().optional(),
                 changeRequests: z.boolean().optional(),
                 browser: z.boolean().optional(),
+                bots: z.boolean().optional(),
+                publishing: z.boolean().optional(),
+                remoteDesktop: z.boolean().optional(),
+                crossHost: z.boolean().optional(),
+                genui: z.boolean().optional(),
+                amble: z.boolean().optional(),
               })
               .strict()
               .optional(),
@@ -627,8 +633,9 @@ export const PersistedConfigSchema = z
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
         cleanUpAgentScratchFiles: z.boolean().optional(),
-        // Absent means steer. How child and agent replies reach a working agent.
-        agentReplyDelivery: z.enum(["steer", "interrupt", "queue"]).optional(),
+        // Absent means always-steer. How child and agent replies reach a working agent. The host
+        // leaves "always-steer" out when saving, so an older host can still read the file.
+        agentReplyDelivery: z.enum(["steer", "interrupt", "queue", "always-steer"]).optional(),
         chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
         loadOnlyVisibleChats: z.boolean().optional(),
         // COMPAT(botsBotsOnOwnComputer): absent means on; unreadable also counts as on.

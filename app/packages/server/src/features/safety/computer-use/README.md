@@ -19,13 +19,13 @@ MCP registry as a shortcut; that path bypasses every check below.
 
 ## The boundary
 
-| Layer                             | Owner                     | Effect                                                                                                     |
-| --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                      |
-| `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. Windows calls are bound to that app's process id; see below. |
-| `daemon.computerUse.ambleControl` | host-local owner route    | Off by default, which keeps Amble a never-target. When on, one of two modes; see "Controlling Amble".      |
-| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/_internal/mcp/agents?callerAgentId=…`. One helper session per agent.    |
-| Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                           |
+| Layer                             | Owner                     | Effect                                                                                                        |
+| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                         |
+| `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. Windows calls are bound to that app's process id; see below.    |
+| `daemon.computerUse.ambleControl` | host-local owner route    | Off by default, which keeps Amble a never-target. When on, every action is approved; see "Controlling Amble". |
+| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/_internal/mcp/agents?callerAgentId=…`. One helper session per agent.       |
+| Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                              |
 
 ## App identity (Windows)
 
@@ -55,28 +55,29 @@ The owner can let an agent target Amble itself, for example to change a setting 
 This is a per-computer switch in Settings > Computer use, written only through the host-local owner
 route (`ambleControl: { enabled, mode, bots }`), never by an agent, a Bot, a paired device or a tool. It
 is off by default, and a stored config without the field reads as off, so a host that never touches
-it behaves exactly as before. The mode is kept while the switch is off. The setting does nothing
+it behaves exactly as before. The setting does nothing
 unless computer use itself is on.
 
-| Mode           | What happens on a call whose `app` is Amble                                                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ask`          | Always ask. The owner sees an approval card for every call and the call runs only after Allow. An Allow covers that one call and adds nothing to the allowlist. |
-| `allowed_apps` | Allowed apps. Amble is controlled with no per-call prompt while it is on the allowlist. Unlisted, it is any other unlisted app and the normal request applies.  |
+Every call whose `app` is Amble shows the owner an approval card naming the tool and its arguments
+(cut off, and marked as cut off, when long). The call runs only after Allow, and an Allow covers that
+one call. There is no unprompted mode: an earlier `allowed_apps` mode let an agent click its own
+permission mode. That value is still accepted from older clients and saved files and read as `ask`.
 
-In `ask` mode `desktop_request_app_access` for Amble answers `ask_each_time`: a list entry would
-change nothing, so the agent just makes its call and waits. Switching the mode or the switch off while
-a card is open means its Allow runs nothing.
+`desktop_request_app_access` for Amble answers `ask_each_time`: a list entry would change nothing, so
+the agent just makes its call and waits. The switches are read again immediately before the helper
+is sent the action, so turning one off stops an approved call that has not been sent. An action the
+helper already has cannot be recalled.
 
-**Who follows what.** Agents, and Talk, it clicks, follow the main switch and mode only.
+**Who follows what.** Agents, and Talk, it clicks, follow the main switch only.
 
-- **Talk, it clicks** has no conversation to show a card in, so in Always ask its own one-use
+- **Talk, it clicks** has no conversation to show a card in, so its own one-use
   confirmation (bound to the exact plan, shown in the Settings panel) is the approval: every command
   needs it, nothing runs on Amble before it (not even the read the preview normally makes), and it
-  is passed to the service as `ownerApproved`. In Allowed apps a listed Amble runs natively. Talk's
+  is passed to the service as `ownerApproved`. Talk's
   waiting confirmation also counts as a pending approval for every agent (below).
 - **Bots** need a second switch, `ambleControl.bots`, in the Bots settings (default off). A Bot may
-  target Amble only when the main switch **and** the Bots switch are on, and then follows the main
-  switch's mode. With the Bots switch off, a Bot gets `COMPUTER_USE_APP_PROTECTED` with a message
+  target Amble only when the main switch **and** the Bots switch are on, and is approved per action
+  like any agent. With the Bots switch off, a Bot gets `COMPUTER_USE_APP_PROTECTED` with a message
   pointing at the Bots settings, and an access request for Amble answers `protected_app`. The Bots
   switch is written through the same owner route, is never written by an agent or a Bot, and turning
   it on is a widening write for the lock below. The Bots row shows the Potentially dangerous
@@ -87,43 +88,58 @@ a card is open means its Allow runs nothing.
 ### The guard
 
 The approval cards and the settings are drawn in the Amble window, and an operating-system click
-cannot be told from the person's own. Three things hold even with the switch on:
+cannot be told from the person's own. On top of the per-action approval:
 
-1. **No approval pending.** While any owner approval is waiting on this computer, every call that
-   targets Amble is refused with `COMPUTER_USE_APPROVAL_PENDING`, and the message says not to retry in
-   a loop. That covers this feature's app-access and Amble cards for any agent, and any agent
-   permission or host card on the same prompt stream (sign-in, keys, publish and so on), read through
-   `AgentManager.hasPendingOwnerPrompts`. The check runs before the call, again after an Always ask
-   answer, and again right before the helper action begins (after the Windows process lookup), so an
-   approval is resolved before the call runs, never during it.
-2. **No widening while an agent acts on Amble.** `POST /api/computer-use` refuses with `409
-COMPUTER_USE_AMBLE_CONTROL_ACTIVE` any write that would widen Amble control (switch off to on,
-   `ask` to `allowed_apps`, the Bots switch off to on, or Amble newly listed in `allowed_apps`) while an agent is acting on Amble
-   or did so in the last 60 seconds (`control.ts`). The same refusal covers switching a Bot on and
-   switching agent remote-desktop control on. Narrowing is always allowed, and Stop ends the window.
-   So an agent that opens Settings through Amble and presses Save cannot widen its own access: the
-   save is refused while its own action is the one that is running.
-3. **The helper is never a target.** The guard and the lock apply to every caller: agents, Bots and Talk.
+1. **No approval pending.** While an app-access card, an Amble card, a Talk confirmation or any agent
+   permission or host card waits, calls that target Amble are refused with
+   `COMPUTER_USE_APPROVAL_PENDING`, checked again immediately before the action is sent. Agent remote
+   desktop input is refused too.
+2. **Approval answers are held for 3 seconds** after agent input that can reach Amble (an Amble call,
+   or any agent remote desktop input), so a click cannot answer a card that appeared while it was on
+   its way. Declining is never held.
+3. **Permission-changing requests are refused for 60 seconds** after that input: agent modes and
+   features, new, resumed, imported and scheduled agents, daemon and project config, passwords, pairing, keys, preapprovals, approval
+   rules, dangerous-command blocking, plugin install and trust, MCP approval codes, team access,
+   model lending, terminal input, and writes on the other local-owner routes. The list is in `ui-lock.ts`. It applies to every
+   client of this host, the owner's own included. Stop does not end it.
+4. **No widening.** For the same 60 seconds the computer-use route refuses turning computer use,
+   Amble control, the Bots switch, a Bot or agent remote desktop control on, and listing a new app.
+   Turning things off is always accepted.
+5. **The helper is never a target.**
 
 ### What the guard does not do
 
-- It does **not** stop an agent controlling Amble from changing other settings, or from narrowing
-  things. That is what turning this on allows, which is why the warning sits under the switch.
-- It does **not** detect the Settings > Computer use screen. The helper reports one window title per
-  process, and Amble's window title follows the open workspace tab, not the settings section, so a
-  title check would be unreliable and was not built. There is no claim of protection by screen.
-- A card that appears **during** a running action (another agent's request, a permission) is not
-  stopped; the next call is refused. Actions are short, but the window exists.
-- The 60 second window means the owner's own widening is also refused for a minute after an agent
-  last acted on Amble, until Stop is pressed.
-- Amble is matched by typed name (`Amble`, `Amble.exe`, a dev build's executable when the desktop
-  passes it). On macOS and Linux an agent naming Amble another way (a bundle id) is not recognised as
-  Amble, which was already true of the original rule.
-- Approvals that are not on the agent prompt stream, and any other route into the daemon's settings
-  that does not use the computer-use owner route, are not covered.
-- Not verified here: the real Windows and macOS helpers acting on the Amble window, or the card and
-  Settings flow in a live desktop session. Only the server logic and the settings screen contracts are
-  tested.
+These are real gaps. An approved action can still be used to widen what an agent may do.
+
+- The card shows the tool and arguments, not what is under the pointer. The person can approve a
+  click without knowing it lands on a permission control. Closing this needs protected permission
+  controls that reject synthetic input, with authorization bound to the actual operation.
+- The request list in (3) covers what is known. Other settings can still be changed by an approved
+  click, including choices the app keeps on the client, such as the mode offered for the next agent.
+  Closing this needs a complete host authorization boundary for permission changes and matching
+  protection for client-held choices and approval routes.
+- Only this host is guarded. A card or setting that belongs to another computer, shown in the same
+  Amble window, is not held. Closing this needs input-origin enforcement at every destination host
+  and Amble instance sharing the desktop.
+- Only the computer-use and agent remote desktop paths are counted as agent input. An agent that can
+  run commands on this computer can drive the desktop, or edit the config file, without either.
+  Closing this needs operating-system isolation of input, owner IPC and permission files from agent
+  processes; a tool-level refusal cannot supply that isolation.
+- The 3-second and 60-second holds expire. They cannot prove delayed input or a deferred UI action
+  has finished. Closing this needs trusted input provenance and protected controls rather than
+  elapsed-time assumptions.
+- Agent remote desktop control cannot tell which window it clicks. With that switch on, an agent can
+  operate Amble without the Amble switch or a per-action card; (1) to (4) still apply to it.
+  Closing this needs the same live Amble permission check on every remote desktop input, plus a
+  native boundary that can identify and protect Amble windows.
+- Amble is matched by name, bundle path or bundle id. A renamed copy is not recognised on macOS or
+  Linux. Closing this needs process and executable identity on every supported platform, including
+  renamed and development instances, instead of names alone.
+- Switching off refuses actions that have not been sent. An action already sent to the helper can
+  finish, so immediate revocation for running input is not established. Closing this needs helper
+  cancellation and a live grant check at native input dispatch, including queued events.
+- Not verified: the real Windows and macOS helpers acting on the Amble window, or the cards and
+  Settings flow in a live desktop session.
 
 `desktop_list_apps` needs no identity check because it only reads names, and its result appends the
 allowlist so the model cannot believe an unlisted app is usable. It stays available after Stop
@@ -305,11 +321,10 @@ as a pid and a title-only name never reaches the helper, Amble and the approval 
 sessions are reused per agent, one agent's session is not shared with another, and `list_apps`
 carries the allowlist note. `control.test.ts` proves Stop refuses a detached agent and a caller on
 another computer, and `bot-access.test.ts` proves switching a Bot off withdraws its waiting card.
-`amble-control.test.ts` covers the Amble switch: off unchanged, Always ask, Allowed apps, an unlisted
-Amble in Allowed apps, the pending-approval refusal (including the late recheck), the helper as a
-never-target, Bots needing both switches under each mode, Talk, it clicks and agents ignoring the Bots
-switch, Talk's confirmation counting as a pending approval, and that a call or card never writes
-settings; `owner-routes.test.ts` covers the widening refusal (including the Bots switch) and
-local-only writes.
+`amble-control.test.ts` covers the Amble switch: off unchanged, per-action approval, the old Allowed apps value, name
+spellings, switching off before the action is sent, the pending-approval refusal, the helper as a
+never-target, Bots needing both switches, Talk, and that a call or card never writes settings.
+`owner-routes.test.ts` covers the widening refusal and local-only writes, `ui-lock.test.ts` and
+`session.amble-control-lock.test.ts` the held requests.
 None of this proves installed-helper behaviour, real desktop permissions or provider tool delivery;
 those need a live run on each platform.

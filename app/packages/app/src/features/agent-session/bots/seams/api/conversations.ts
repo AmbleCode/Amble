@@ -117,28 +117,6 @@ export async function listConversations(
   return { conversations: items, nextCursor };
 }
 
-/**
- * The conversations where the words were said, each showing the line that matched. The computer's
- * History search answers: it reads the messages it has saved, so it can miss older ones, and a
- * computer without that search finds nothing here.
- */
-export async function searchConversationContent(words: string): Promise<ConversationSummary[]> {
-  const search = words.trim().slice(0, 256);
-  const host = currentSeamHost();
-  if (search.length < 2 || !host) return [];
-  const [{ entries }, rows] = await Promise.all([
-    host.client.fetchAgentHistory({ search, page: { limit: 200 } }),
-    conversationRows(),
-  ]);
-  const said = new Map(entries.map((entry) => [entry.agent.id, entry.contentMatch?.snippet]));
-  return rows.flatMap((row) => {
-    const snippet = said.get(row.threadId);
-    if (!snippet) return [];
-    keepAsWritten(snippet);
-    return [{ ...row, lastMessage: snippet }];
-  });
-}
-
 export async function getConversation(
   _organizationId: string,
   conversationId: string,

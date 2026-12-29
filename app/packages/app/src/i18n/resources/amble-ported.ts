@@ -35,12 +35,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -95,6 +97,7 @@ export const enPorted = {
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsHandoffRecovery: botsHandoffRecoveryResources["en"],
   botsMoveData: botsMoveDataResources["en"],
+  botsEraseComputer: botsEraseComputerResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
   botsTracking: botsTrackingResources["en"],
   botCheckpoints: botsHermesResources["en"].checkpoints,
@@ -103,6 +106,7 @@ export const enPorted = {
   agUiSettings: agUiSettingsResources["en"],
   eventTriggers: eventTriggersResources["en"],
   botsPresets: botsPresetsResources["en"],
+  connectionCheck: connectionCheckResources["en"],
   connectors: connectorsResources["en"],
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],

@@ -9,7 +9,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
+async function createAmbleHome(config: unknown): Promise<string> {
   const root = await createTempDir("paseo-config-relay-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
@@ -24,12 +24,12 @@ describe("daemon relay config", () => {
   });
 
   test("preserves implicit relay-on for a legacy config without enabled", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     expect(loadConfig(home, { env: {} }).relayEnabled).toBe(true);
   });
 
   test("keeps explicit persisted relay state and marks it mutable", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
@@ -39,7 +39,7 @@ describe("daemon relay config", () => {
   });
 
   test("removing enabled from a modern config keeps relay disabled", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
@@ -57,7 +57,7 @@ describe("daemon relay config", () => {
   });
 
   test("legacy configs retain relay-on compatibility when enabled remains absent", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     const startup = loadConfig(home, { env: {} });
     const reloaded = resolveConfigFromPersisted(
       home,
@@ -72,7 +72,7 @@ describe("daemon relay config", () => {
   });
 
   test("marks environment relay overrides immutable", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { enabled: false } },
     });
@@ -84,7 +84,7 @@ describe("daemon relay config", () => {
   test.each(["", "treu"])(
     "ignores invalid relay override %j without locking config",
     async (value) => {
-      const home = await createPaseoHome({
+      const home = await createAmbleHome({
         version: 1,
         daemon: { relay: { enabled: false } },
       });
@@ -95,7 +95,7 @@ describe("daemon relay config", () => {
   );
 
   test("loads relay TLS from env, persisted config, and hosted relay fallback", async () => {
-    const persistedHome = await createPaseoHome({
+    const persistedHome = await createAmbleHome({
       version: 1,
       daemon: {
         relay: {
@@ -106,7 +106,7 @@ describe("daemon relay config", () => {
     });
     expect(loadConfig(persistedHome, { env: {} }).relayUseTls).toBe(true);
 
-    const envHome = await createPaseoHome({
+    const envHome = await createAmbleHome({
       version: 1,
       daemon: {
         relay: {
@@ -117,7 +117,7 @@ describe("daemon relay config", () => {
     });
     expect(loadConfig(envHome, { env: { PASEO_RELAY_USE_TLS: "true" } }).relayUseTls).toBe(true);
 
-    const hostedHome = await createPaseoHome({
+    const hostedHome = await createAmbleHome({
       version: 1,
       daemon: { relay: {} },
     });
@@ -134,7 +134,7 @@ describe("daemon relay config", () => {
     ["0", false],
     [" no ", false],
   ])("accepts %j for PASEO_RELAY_USE_TLS", async (value, expected) => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: !expected } } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: { useTls: !expected } } });
     expect(loadConfig(home, { env: { PASEO_RELAY_USE_TLS: value } }).relayUseTls).toBe(expected);
   });
 
@@ -142,7 +142,7 @@ describe("daemon relay config", () => {
     ["true", true],
     ["NO", false],
   ])("accepts %j for PASEO_RELAY_PUBLIC_USE_TLS", async (value, expected) => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { publicUseTls: !expected } },
     });
@@ -152,7 +152,7 @@ describe("daemon relay config", () => {
   });
 
   test.each(["", "   "])("treats %j as unset and inherits persisted config", async (value) => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { useTls: true, publicUseTls: true } },
     });
@@ -164,14 +164,14 @@ describe("daemon relay config", () => {
   });
 
   test("rejects an unrecognized PASEO_RELAY_USE_TLS instead of disabling TLS", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: true } } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: { useTls: true } } });
     expect(() => loadConfig(home, { env: { PASEO_RELAY_USE_TLS: "ture" } })).toThrow(
       expect.objectContaining({ variable: "PASEO_RELAY_USE_TLS", reason: "invalid_boolean" }),
     );
   });
 
   test("rejects an unrecognized PASEO_RELAY_PUBLIC_USE_TLS instead of disabling TLS", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: { useTls: true } } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: { useTls: true } } });
     expect(() => loadConfig(home, { env: { PASEO_RELAY_PUBLIC_USE_TLS: "ture" } })).toThrow(
       expect.objectContaining({
         variable: "PASEO_RELAY_PUBLIC_USE_TLS",
@@ -181,13 +181,13 @@ describe("daemon relay config", () => {
   });
 
   test("relayPublicUseTls falls back to relayUseTls when unset", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     // Default: both true (hosted relay)
     expect(loadConfig(home, { env: {} }).relayPublicUseTls).toBe(true);
   });
 
   test("PASEO_RELAY_PUBLIC_USE_TLS overrides relayUseTls for public side", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     const config = loadConfig(home, {
       env: { PASEO_RELAY_USE_TLS: "false", PASEO_RELAY_PUBLIC_USE_TLS: "true" },
     });
@@ -196,14 +196,14 @@ describe("daemon relay config", () => {
   });
 
   test("relayPublicUseTls falls back to relayUseTls when only PASEO_RELAY_USE_TLS is set", async () => {
-    const home = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const home = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     const config = loadConfig(home, { env: { PASEO_RELAY_USE_TLS: "false" } });
     expect(config.relayUseTls).toBe(false);
     expect(config.relayPublicUseTls).toBe(false);
   });
 
   test("persisted publicUseTls overrides relayUseTls fallback", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { useTls: false, publicUseTls: true } },
     });
@@ -213,19 +213,19 @@ describe("daemon relay config", () => {
   });
 
   test("defaults requireProtectedSecurity to true when omitted and honors explicit false opt-out", async () => {
-    const omittedHome = await createPaseoHome({ version: 1 });
+    const omittedHome = await createAmbleHome({ version: 1 });
     expect(loadConfig(omittedHome, { env: {} }).relayRequireProtectedSecurity).toBe(true);
 
-    const emptyRelayHome = await createPaseoHome({ version: 1, daemon: { relay: {} } });
+    const emptyRelayHome = await createAmbleHome({ version: 1, daemon: { relay: {} } });
     expect(loadConfig(emptyRelayHome, { env: {} }).relayRequireProtectedSecurity).toBe(true);
 
-    const optOutHome = await createPaseoHome({
+    const optOutHome = await createAmbleHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: false } },
     });
     expect(loadConfig(optOutHome, { env: {} }).relayRequireProtectedSecurity).toBe(false);
 
-    const explicitTrueHome = await createPaseoHome({
+    const explicitTrueHome = await createAmbleHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: true } },
     });
@@ -233,7 +233,7 @@ describe("daemon relay config", () => {
   });
 
   test("reloading config returns requireProtectedSecurity to true when removed", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: { relay: { requireProtectedSecurity: false } },
     });
@@ -258,7 +258,7 @@ describe("daemon serviceProxy config", () => {
   });
 
   test("honours persisted daemon.serviceProxy", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         serviceProxy: {
@@ -282,13 +282,13 @@ describe("daemon trusted proxy config", () => {
   });
 
   test("trusts loopback proxies by default", async () => {
-    const home = await createPaseoHome({ version: 1 });
+    const home = await createAmbleHome({ version: 1 });
 
     expect(loadConfig(home, { env: {} }).trustedProxies).toEqual(["loopback"]);
   });
 
   test("loads trusted proxies from persisted config", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         trustedProxies: ["loopback", "10.0.0.0/8"],
@@ -299,7 +299,7 @@ describe("daemon trusted proxy config", () => {
   });
 
   test("PASEO_TRUSTED_PROXIES overrides persisted config", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       daemon: {
         trustedProxies: ["loopback"],
@@ -314,12 +314,12 @@ describe("daemon trusted proxy config", () => {
   });
 
   test("PASEO_TRUSTED_PROXIES supports explicit trust-all and trust-none modes", async () => {
-    const trustAllHome = await createPaseoHome({ version: 1 });
+    const trustAllHome = await createAmbleHome({ version: 1 });
     expect(
       loadConfig(trustAllHome, { env: { PASEO_TRUSTED_PROXIES: "true" } }).trustedProxies,
     ).toBe(true);
 
-    const trustNoneHome = await createPaseoHome({ version: 1 });
+    const trustNoneHome = await createAmbleHome({ version: 1 });
     expect(
       loadConfig(trustNoneHome, { env: { PASEO_TRUSTED_PROXIES: "false" } }).trustedProxies,
     ).toEqual([]);
@@ -332,7 +332,7 @@ describe("daemon worktree root config", () => {
   });
 
   test("resolves relative worktrees.root against PASEO_HOME", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       worktrees: { root: "custom-worktrees" },
     });
@@ -341,7 +341,7 @@ describe("daemon worktree root config", () => {
   });
 
   test("keeps absolute worktrees.root absolute", async () => {
-    const home = await createPaseoHome({
+    const home = await createAmbleHome({
       version: 1,
       worktrees: { root: path.join(os.tmpdir(), "paseo-custom-worktrees") },
     });

@@ -196,7 +196,7 @@ test.describe("tab recovery", () => {
         await expect(terminalTab).toBeVisible({ timeout: 15_000 });
         const confirmTerminal = acceptNextDialog(page);
         await terminalTab.click({ button: "right" });
-        await page.getByRole("menuitem", { name: "Close", exact: true }).click();
+        await page.getByRole("menuitem", { name: "Stop and close terminal", exact: true }).click();
         await confirmTerminal;
         await expect(terminalTab).toHaveCount(0);
 
@@ -296,9 +296,9 @@ test.describe("tab recovery", () => {
         const showAll = panel.getByTestId("workspace-new-tab-archived-show-all");
         await expect(showAll).toBeVisible();
         expect(await measureNewTabLauncherBoxes(page)).toEqual(baseline);
-        const thirdRowBox = await archivedRows.nth(2).boundingBox();
-        expect(thirdRowBox).not.toBeNull();
-        expect(thirdRowBox!.y + thirdRowBox!.height).toBeLessThanOrEqual(800);
+        // The launcher lists enough entries to scroll at this height; every row must be reachable.
+        await archivedRows.nth(2).scrollIntoViewIfNeeded();
+        await expect(archivedRows.nth(2)).toBeInViewport({ ratio: 1 });
 
         await showAll.click();
         const commandCenter = page.getByTestId("command-center-panel");
@@ -347,8 +347,9 @@ test.describe("compact phone tab recovery", () => {
 
       // Dismiss the tab switcher sheet by tapping the backdrop near the top edge, then open `...`.
       const backdrop = page.getByRole("button", { name: "Bottom sheet backdrop" });
-      await expect(backdrop.first()).toBeVisible();
-      await backdrop.first().click({ position: { x: 20, y: 80 } });
+      // The row menu's sheet closes on its own and covers the switcher's backdrop until it has.
+      await expect(backdrop).toHaveCount(1);
+      await backdrop.click({ position: { x: 20, y: 80 } });
       await expect(backdrop).toHaveCount(0);
       await openCompactWorkspaceMenu(page);
       const reopenRow = page.getByTestId("workspace-header-reopen-closed-tab");

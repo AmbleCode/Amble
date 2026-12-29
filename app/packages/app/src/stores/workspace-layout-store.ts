@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { create } from "zustand";
 import { persist, type StateStorage } from "zustand/middleware";
@@ -8,6 +8,7 @@ import { getDetachedWindowStorage } from "@/workspace-tabs/detached-window-stora
 import { WorkspaceLayoutPersistedStateSchema } from "./workspace-layout-storage";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { WorkspaceTab, WorkspaceTabTarget } from "@/workspace-tabs/model";
+import { workspaceTabTargetsEqual } from "@/workspace-tabs/identity";
 import {
   allocateWorkspaceTabId,
   createWorkspaceTabInstanceId,
@@ -3009,11 +3010,21 @@ export function usePendingWorkspaceOpen({
   const pending = useWorkspaceLayoutStore((state) =>
     workspaceKey ? state.pendingOpenByWorkspace[workspaceKey] : undefined,
   );
+  // The chat list can open the tab before the workspace is ready. Focus it then, so a later
+  // focus by the link does not undo a tab the person has picked in the meantime.
+  const alreadyOpen = useWorkspaceLayoutStore((state) => {
+    const layout = workspaceKey ? state.layoutByWorkspace[workspaceKey] : undefined;
+    if (!layout || !pending) return false;
+    return collectAllTabs(layout.root).some((tab) =>
+      workspaceTabTargetsEqual(tab.target, pending.target),
+    );
+  });
+  const openable = workspaceReady || alreadyOpen;
   const layoutHydrated = useWorkspaceLayoutStoreHydrated();
   useLayoutEffect(() => {
-    if (workspaceKey && workspaceReady && layoutHydrated && pending) {
+    if (workspaceKey && openable && layoutHydrated && pending) {
       onOpened(workspaceKey, useWorkspaceLayoutStore.getState().consumePendingOpen(workspaceKey));
     }
-  }, [workspaceKey, workspaceReady, layoutHydrated, pending, onOpened]);
+  }, [workspaceKey, openable, layoutHydrated, pending, onOpened]);
   return pending ? pending.target : null;
 }

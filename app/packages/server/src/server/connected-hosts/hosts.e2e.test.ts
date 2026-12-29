@@ -11,9 +11,9 @@ import { afterAll, afterEach, expect, test } from "vitest";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import { createPaseoApi } from "@getpaseo/client";
 import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
-import { readLocalCredential } from "../local-credential.js";
+import { ownerRequest } from "../test-utils/owner-request.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
@@ -51,19 +51,15 @@ function readSavedSubscriptions(home: string) {
 }
 
 function mcpTransport(
-  host: Pick<TestPaseoDaemon, "port" | "paseoHome" | "mcpAuthorization">,
+  host: Pick<TestAmbleDaemon, "port" | "ownerEndpoint" | "mcpAuthorization">,
   callerAgentId?: string,
 ): StreamableHTTPClientTransport {
   const url = new URL(`http://127.0.0.1:${host.port}/_internal/mcp/agents`);
   if (callerAgentId) url.searchParams.set("callerAgentId", callerAgentId);
-  // Agent tools take the agent's own capability; an unscoped connection takes the local credential.
-  const requestInit = {
-    headers: {
-      Authorization: callerAgentId
-        ? host.mcpAuthorization(callerAgentId)
-        : `Bearer ${readLocalCredential(host.paseoHome)!}`,
-    },
-  };
+  // Agent tools take the agent's own capability; an unscoped connection uses the owner endpoint.
+  const requestInit = callerAgentId
+    ? { headers: { Authorization: host.mcpAuthorization(callerAgentId) } }
+    : ownerRequest(host.ownerEndpoint!);
   return new StreamableHTTPClientTransport(url, {
     requestInit,
   });
@@ -114,12 +110,12 @@ afterEach(async () => {
 });
 async function daemon(
   options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
+): Promise<TestAmbleDaemon> {
   const instance = await createTestPaseoDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
 }
-async function api(instance: TestPaseoDaemon) {
+async function api(instance: TestAmbleDaemon) {
   const client = createHostClient(`127.0.0.1:${instance.port}`, {
     clientId: crypto.randomUUID(),
     reconnect: { enabled: false },
@@ -135,7 +131,7 @@ async function api(instance: TestPaseoDaemon) {
   return { paseo, client };
 }
 /** The computer's own plugin code: the only kind of session that may pass through to a saved host. */
-async function ownCode(instance: TestPaseoDaemon) {
+async function ownCode(instance: TestAmbleDaemon) {
   const client = await connectComputerCode(instance);
   const paseo = createPaseoApi(client);
   cleanup.push(async () => {
@@ -1395,7 +1391,7 @@ test("source-key registration remains idempotent at directory capacity", async (
 });
 
 /** Real WebSocket proxy records the A–B physical wire without replacing either daemon. */
-async function hostWire(b: TestPaseoDaemon, options: { legacyFlowControl?: boolean } = {}) {
+async function hostWire(b: TestAmbleDaemon, options: { legacyFlowControl?: boolean } = {}) {
   const http = createServer();
   const wss = new WebSocketServer({ server: http });
   const frames: { binary: boolean; bytes: Buffer; direction: "toB" | "fromB" }[] = [];
@@ -1524,6 +1520,7 @@ test("a resumed physical link re-admits every logical session under its current 
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./index.js";
 import { SessionDelivery } from "../session/owned-subscriptions/index.js";
 import { sendBoundedPhysicalFrameAndWait } from "../websocket/physical-socket.js";
+import { saveAgentProtections } from "../../features/safety/agent-protections/settings.js";
 
 test("channel output accounts for escaped text, awaits physical drain, and preserves its sibling", async () => {
   const http = createServer();
@@ -2165,7 +2162,7 @@ test(
       title: "Batch child",
       labels: { "paseo.parent-agent-id": parent.id, "paseo.parent-server-id": aId },
     });
-    const caller = async (host: TestPaseoDaemon, agentId: string) => {
+    const caller = async (host: TestAmbleDaemon, agentId: string) => {
       const mcp = new Client({ name: "batching-agent", version: "1" });
       await mcp.connect(mcpTransport(host, agentId));
       cleanup.push(() => mcp.close());
@@ -2531,6 +2528,8 @@ test(
     // Only the caller's host gives "careful" a tier, and nothing has loaded that catalog yet.
     const a = await daemon({ mcpEnabled: true, agentClients: withCarefulMode("safe") });
     const b = await daemon({ agentClients: withCarefulMode() });
+    // Off unless the owner turns it on.
+    await saveAgentProtections(a.paseoHome, { limitHelperFreedom: true });
     const origin = await api(a);
     const destination = await api(b);
     await origin.paseo.hosts.add({ connection: `127.0.0.1:${b.port}` });

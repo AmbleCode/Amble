@@ -65,6 +65,9 @@ import {
   BotComputerAutoReviewRequestSchema,
   BotComputerAutoReviewResultSchema,
   BotComputerLegacyAutoReviewResultSchema,
+  BotComputerEraseRequestSchema,
+  BotComputerEraseResultSchema,
+  type BotComputerEraseResult,
   type BotComputerAutoReviewRequest,
   type BotComputerAutoReviewResult,
   type BotComputerLegacyAutoReviewResult,
@@ -1620,6 +1623,25 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotComputerStatusSchema.parse(response.result);
   }
 
+  /** COMPAT(botComputerErase): added in 0.2.9. The owner erases one Bot's computer on this host. */
+  async botComputerErase(target: {
+    serverId: string;
+    dotId: string;
+  }): Promise<BotComputerEraseResult> {
+    if (this.getLastServerInfoMessage()?.features?.botComputerErase !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: {
+        type: "bot.computer.request",
+        request: BotComputerEraseRequestSchema.parse({ action: "erase", ...target }),
+      },
+      // Stopping work and removing a large folder both take a while.
+      timeout: 600000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotComputerEraseResultSchema.parse(response.result);
+  }
+
   /**
    * COMPAT(botComputerPolicy, ADR-0173): the Owner's computer rules, on the existing computer request.
    * An older host answers a policy action with its own "unknown request" failure, which rejects here.
@@ -1694,7 +1716,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   async botLiveBrowser(request: BotLiveBrowserRequest): Promise<BotLiveBrowserResult> {
-    if (this.getLastServerInfoMessage()?.features?.botLiveBrowser !== true)
+    // COMPAT(botRemoteTakeover): the computer's switch exists without a running live view, so its
+    // two actions need only that feature.
+    const takeoverSwitch =
+      request.action === "takeover_access" || request.action === "set_takeover_access";
+    const feature = takeoverSwitch ? "botRemoteTakeover" : "botLiveBrowser";
+    if (this.getLastServerInfoMessage()?.features?.[feature] !== true)
       throw new Error("BOT_LIVE_UNAVAILABLE");
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.live-browser.response">(
       {
@@ -1853,22 +1880,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       });
     if (response.workspaceId !== input.workspaceId || response.cwd !== input.cwd)
       throw new Error("PROJECT_REVIEW_SCOPE_CHANGED");
-    return response.result;
-  }
-
-  async getDependencyAlerts(input: {
-    workspaceId: string;
-    cwd: string;
-  }): Promise<import("@getpaseo/protocol/dependency-alerts").DependencyAlertsSnapshot> {
-    if (this.getLastServerInfoMessage()?.features?.dependencyAlerts !== true)
-      throw new Error("DEPENDENCY_ALERTS_UNAVAILABLE");
-    const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"workspace.dependency_alerts.response">({
-        message: { type: "workspace.dependency_alerts.request", ...input },
-        timeout: 45000,
-      });
-    if (response.workspaceId !== input.workspaceId || response.cwd !== input.cwd)
-      throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");
     return response.result;
   }
 

@@ -12,7 +12,7 @@ export interface SkillSelectionStore {
   isSet(): Promise<boolean>;
 }
 
-const DEFAULT_SKILL_SELECTION: SkillSelection = { mode: "all" };
+const DEFAULT_SKILL_SELECTION: SkillSelection = { mode: "custom", skills: [] };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

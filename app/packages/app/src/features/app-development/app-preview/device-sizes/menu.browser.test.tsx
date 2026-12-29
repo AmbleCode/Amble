@@ -52,8 +52,9 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 // The repository's native presenter stub renders nothing. Adapt only that boundary
 // to a bounded DOM sheet; the production menu, pages, fields and responsive rows remain real.
 // Native Gorhom animation and physical keyboards require installed-device acceptance.
-vi.mock("@gorhom/bottom-sheet", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@gorhom/bottom-sheet")>()),
+vi.mock("@gorhom/bottom-sheet", async () => ({
+  // The stub carries every other name the app imports from the package.
+  ...(await import("../../../../../test-stubs/gorhom-bottom-sheet")),
   BottomSheetModal: forwardRef(function Sheet(
     {
       children,

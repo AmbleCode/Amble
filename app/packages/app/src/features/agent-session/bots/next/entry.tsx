@@ -247,6 +247,7 @@ export function NextBotsScreen() {
               data={snapshot.data}
               hostId={serverId}
               loading={loading}
+              focused={routeFocused}
               hosts={createHosts}
               linkedBotId={linkedBot}
               linkedAsk={linkedAsk}

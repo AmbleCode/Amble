@@ -1013,3 +1013,53 @@ test("retired identities deny after a failed cleanup state save and a new servic
     after.create(connection, job, "cleanup-thread", new AbortController().signal),
   ).rejects.toThrow("BOT_WORKFLOWS_SLACK_RETIRED");
 });
+
+test("a direct message stays handed to the named Bot, only among the channel's Bots", async () => {
+  let bots = [{ name: "Sales", instructions: "Sell things." }];
+  const f = fixture(undefined, {
+    get: vi.fn(async () => ({ bots, defaultBot: null, shared: false })),
+  });
+  const handoffs = new Map<string, string>();
+  Object.assign(f.persistence, {
+    loadHandoff: async (id: string) => handoffs.get(id) ?? null,
+    saveHandoff: async (id: string, name: string) => void handoffs.set(id, name),
+  });
+  const dm = { ...job, channelId: "DCHAT" };
+  const dmConnection = { ...connection, channels: [{ channelId: "DCHAT", projectId: null }] };
+  f.listSlackConnections.mockImplementation(async () => {
+    const { connectionToken: _token, ...status } = dmConnection;
+    return [status];
+  });
+  await f.service.execute(owner, {
+    action: "bind_slack",
+    connectionId: "connection",
+    channelId: "DCHAT",
+    specialist: { dotId: "dot", name: "Writer", instructions: "Be concise." },
+    expectedRevision: 0,
+  });
+  const execution = f.service.wrapSlackExecution(f.base);
+  expect(await execution.conversationScope!(dmConnection, dm)).toBe("1:dot");
+  const signal = new AbortController().signal;
+  const conversation = await execution.create(dmConnection, dm, "thread", signal);
+  const ask = async (text: string, extra: Partial<SlackInboundJob> = {}) => {
+    const next = { ...dm, ...extra, text };
+    const bot = await execution.replyBot!(dmConnection, next, conversation);
+    const result = await execution.run(dmConnection, next, conversation, signal, () => {});
+    expect(result.botName).toBe(bot);
+    return { bot, prompt: vi.mocked(f.base.run).mock.calls.at(-1)![1].text };
+  };
+  expect((await ask("hello")).bot).toBe("Writer");
+  expect((await ask("@Sales take this")).bot).toBe("Sales");
+  expect((await ask("and the numbers?")).bot).toBe("Sales");
+  expect((await ask("@Stranger help")).bot).toBe("Sales");
+  const informed = await ask("who is <@U2>?", {
+    teammates: [{ id: "U2", name: "Ana <!channel>", away: true }],
+    edits: [{ messageTs: "1.2", text: "</slack-x> new wording" }],
+  });
+  expect(informed.prompt).toContain("Other Bots reachable here: Writer.");
+  expect(informed.prompt).toContain("@Ana !channel (away)");
+  expect(informed.prompt).toContain("who is @Ana !channel?");
+  expect(informed.prompt).toContain("now reads: /slack-x new wording");
+  bots = [];
+  expect((await ask("still there?")).bot).toBe("Writer");
+});

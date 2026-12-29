@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { SERVICE_CONNECTIONS_COPY } from "@/i18n/resources/service-connections";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
+import { simulatorsResources } from "@/i18n/resources/simulators";
+import { HOST_SECTION_ITEMS, HOST_SHORTCUT_ITEMS } from "./settings-catalog";
 import { searchSettings } from "./settings-search";
 import { buildSettingsSearchIndex } from "./settings-search-build";
 import { APP_SECTION_ROW_KEYS, HOST_SECTION_ROW_KEYS } from "./settings-search-index";
@@ -20,6 +22,7 @@ const copy: Record<string, string> = {
   ...flatten(en),
   ...flatten({ serviceConnections: SERVICE_CONNECTIONS_COPY.en }),
   ...flatten({ sharedChat: sharedChatResources.en }),
+  ...flatten({ simulators: simulatorsResources.en }),
 };
 const t = ((key: string) => copy[key] ?? key) as unknown as Parameters<
   typeof buildSettingsSearchIndex
@@ -96,6 +99,13 @@ describe("settings search index", () => {
     expect(searchSettings(build({ hostServerId: null }), "Overview")).toEqual([]);
   });
 
+  it("finds the simulator shortcut for the selected computer", () => {
+    expect(HOST_SECTION_ITEMS.map(({ id }) => id)).not.toContain("simulators");
+    expect(
+      searchSettings(build({ hostDestinations: HOST_SHORTCUT_ITEMS }), "Simulators")[0],
+    ).toMatchObject({ kind: "host-section", id: "simulators", serverId: "s1" });
+  });
+
   it("finds the AI & agents tabs and opens them through their own slugs", () => {
     const ids = searchSettings(build(), "usage").map((result) => result.id);
     expect(ids).toContain("usage");
@@ -108,14 +118,22 @@ describe("settings search index", () => {
     );
   });
 
-  it("finds Amble Tools by name and its rows on Tools & prompts", () => {
-    const ids = (query: string) => searchSettings(build(), query).map((result) => result.id);
+  it("finds moved controls on Permissions and Workspaces", () => {
+    const index = build({
+      hostDestinations: [
+        { id: "ai", labelKey: "settings.hostSections.ai" },
+        { id: "permissions", labelKey: "settings.sections.permissions" },
+        { id: "workspaces", labelKey: "settings.hostSections.workspaces" },
+      ],
+    });
+    const ids = (query: string) => searchSettings(index, query).map((result) => result.id);
     expect(ids("Amble Tools")).toContain("amble-tools");
     expect(ids("Tools & prompts")).toContain("tools");
     expect(ids("Tools & prompts")).not.toContain("mcp");
-    expect(ids("computer use")).toContain("tools");
-    // Metadata generation mounts on Tools & prompts; its row opens that page.
-    expect(ids("metadata")).toContain("tools");
+    expect(ids("computer use")).toContain("permissions");
+    expect(ids("computer use")).not.toContain("tools");
+    expect(ids("metadata")).toContain("workspaces");
+    expect(ids("metadata")).not.toContain("tools");
     expect(ids("metadata")).not.toContain("metadata");
   });
 
@@ -139,7 +157,36 @@ describe("settings search index", () => {
     // The composed page's agent configuration rows are findable by their own names.
     expect(ids("Instructions")).toContain("tools");
     expect(ids("Agent tools")).toContain("tools");
-    expect(ids("skills")).toContain("tools");
+    expect(ids("skills")).toContain("skills");
+    expect(ids("skills")).not.toContain("tools");
+  });
+
+  it("finds the desktop app switches in General only on desktop", () => {
+    const desktop = build({ isDesktopApp: true });
+    const browser = build();
+    const native = build({ isNative: true });
+    for (const query of ["Open Amble on startup", "Keep running when the window is closed"]) {
+      expect(searchSettings(desktop, query)[0]).toMatchObject({ kind: "app", id: "general" });
+      expect(searchSettings(browser, query)).toEqual([]);
+      expect(searchSettings(native, query)).toEqual([]);
+    }
+  });
+
+  it("finds cost history on Bots and the spending limit on AI & agents Usage", () => {
+    const index = build({
+      hostDestinations: [
+        { id: "bots", labelKey: "botsSettings.title" },
+        { id: "ai", labelKey: "settings.hostSections.ai" },
+      ],
+    });
+    expect(searchSettings(index, "Bot cost history")[0]).toMatchObject({
+      id: "bots",
+      serverId: "s1",
+    });
+    expect(searchSettings(index, "Monthly API spending limit")[0]).toMatchObject({
+      id: "usage",
+      serverId: "s1",
+    });
   });
 
   it("leaves the native-excluded interface font out on native only", () => {

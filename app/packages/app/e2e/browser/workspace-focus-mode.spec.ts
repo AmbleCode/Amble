@@ -71,8 +71,8 @@ test("focus mode only applies to the active workspace screen", async ({ page, wi
   const workspace = await withWorkspace({ prefix: "focus-mode-boundary-" });
   await workspace.navigateTo();
   const exitFocusMode = exitFocusModeButton(page);
-  // Settings sits in the account menu of the Quick Access Bar, which focus mode hides.
-  const settingsButton = page.getByTestId("sidebar-account-menu");
+  // The signed-out sidebar has a Settings button, which focus mode hides.
+  const settingsButton = page.getByTestId("sidebar-settings");
   const settingsSidebar = page.getByRole("navigation", { name: "Settings" });
 
   await expect(settingsButton).toBeVisible();

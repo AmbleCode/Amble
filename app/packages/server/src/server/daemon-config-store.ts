@@ -45,6 +45,7 @@ import {
   type ComputerUseSettings,
 } from "../features/safety/computer-use/index.js";
 import { resolveDaemonToolsFromMutableConfig } from "./tools-config.js";
+import { BUILTIN_TOOL_GROUPS } from "@getpaseo/protocol/tool-groups";
 
 export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
 
@@ -69,8 +70,9 @@ const HOST_PREFERENCE_DEFAULTS = {
   autoArchiveFinishedSubagents: false,
   cleanUpAgentScratchFiles: false,
   autoContextHandoff: false,
-  // Owner decision (2026-12-14): child replies steer the parent's running turn unless changed.
-  agentReplyDelivery: "steer",
+  // Owner decision (2026-12-28): child replies and notices always steer the parent's running
+  // turn unless changed.
+  agentReplyDelivery: "always-steer",
   chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
@@ -165,6 +167,12 @@ interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeR
       schedules?: boolean;
       changeRequests?: boolean;
       browser?: boolean;
+      bots?: boolean;
+      publishing?: boolean;
+      remoteDesktop?: boolean;
+      crossHost?: boolean;
+      genui?: boolean;
+      amble?: boolean;
     };
   };
   usage?: { enabled: boolean };
@@ -470,6 +478,12 @@ const RELOADABLE_PATHS = [
   "daemon.tools.groups.schedules",
   "daemon.tools.groups.changeRequests",
   "daemon.tools.groups.browser",
+  "daemon.tools.groups.bots",
+  "daemon.tools.groups.publishing",
+  "daemon.tools.groups.remoteDesktop",
+  "daemon.tools.groups.crossHost",
+  "daemon.tools.groups.genui",
+  "daemon.tools.groups.amble",
   "daemon.usage.enabled",
   "daemon.browserTools.enabled",
   "daemon.hostnames",
@@ -528,6 +542,12 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.tools.groups.schedules", "tools.groups.schedules"],
   ["daemon.tools.groups.changeRequests", "tools.groups.changeRequests"],
   ["daemon.tools.groups.browser", "tools.groups.browser"],
+  ["daemon.tools.groups.bots", "tools.groups.bots"],
+  ["daemon.tools.groups.publishing", "tools.groups.publishing"],
+  ["daemon.tools.groups.remoteDesktop", "tools.groups.remoteDesktop"],
+  ["daemon.tools.groups.crossHost", "tools.groups.crossHost"],
+  ["daemon.tools.groups.genui", "tools.groups.genui"],
+  ["daemon.tools.groups.amble", "tools.groups.amble"],
   ["daemon.usage.enabled", "usage.enabled"],
   ["daemon.browserTools.enabled", "browserTools.enabled"],
   ["daemon.hostnames", "hostnames"],
@@ -652,12 +672,10 @@ function mergePatchedToolGroups(
   patch: Pick<SupportedMutableConfigPatch, "tools" | "browserTools">,
 ) {
   const patchGroups = patch.tools?.groups;
-  return {
-    orchestration: patchGroups?.orchestration ?? currentGroups.orchestration,
-    schedules: patchGroups?.schedules ?? currentGroups.schedules,
-    changeRequests: patchGroups?.changeRequests ?? currentGroups.changeRequests,
-    browser: patchGroups?.browser ?? patch.browserTools?.enabled ?? currentGroups.browser,
-  };
+  const merged = { ...currentGroups };
+  for (const group of BUILTIN_TOOL_GROUPS) merged[group] = patchGroups?.[group] ?? merged[group];
+  merged.browser = patchGroups?.browser ?? patch.browserTools?.enabled ?? currentGroups.browser;
+  return merged;
 }
 
 function syncToolsConfigOnMerged(
@@ -715,16 +733,11 @@ function pickToolsPatch(
   tools: MutableDaemonConfigPatch["tools"],
 ): Pick<SupportedMutableConfigPatch, "tools"> {
   if (!tools) return {};
-  const groups: NonNullable<NonNullable<SupportedMutableConfigPatch["tools"]>["groups"]> = {
-    ...(tools.groups?.orchestration !== undefined
-      ? { orchestration: tools.groups.orchestration }
-      : {}),
-    ...(tools.groups?.schedules !== undefined ? { schedules: tools.groups.schedules } : {}),
-    ...(tools.groups?.changeRequests !== undefined
-      ? { changeRequests: tools.groups.changeRequests }
-      : {}),
-    ...(tools.groups?.browser !== undefined ? { browser: tools.groups.browser } : {}),
-  };
+  const groups: NonNullable<NonNullable<SupportedMutableConfigPatch["tools"]>["groups"]> = {};
+  for (const group of BUILTIN_TOOL_GROUPS) {
+    const enabled = tools.groups?.[group];
+    if (enabled !== undefined) groups[group] = enabled;
+  }
   const picked: NonNullable<SupportedMutableConfigPatch["tools"]> = {
     ...(tools.enabled !== undefined ? { enabled: tools.enabled } : {}),
     ...(Object.keys(groups).length > 0 ? { groups } : {}),
@@ -847,6 +860,7 @@ export class DaemonConfigStore {
   private readonly relayEnabledMutable: boolean;
   private readonly reloadSource: DaemonConfigReloadSource | undefined;
   private readonly startupPersisted: PersistedConfig;
+  private readonly startupPluginEntries = new Map<string, unknown>();
   private readonly speechOwner: SpeechSettingsOwner | undefined;
   private passwordOwner?: DaemonPasswordReloadOwner;
   private listeners?: ReturnType<typeof createDaemonListeners>;
@@ -1487,6 +1501,10 @@ export class DaemonConfigStore {
         if (path === "daemon.listen" && listenChange) return false;
         if (this.passwordOwner && pathBelongsTo(path, "daemon.auth.password")) return false;
         if (path === "$schema" || path === "version") return false;
+        for (const [id, entry] of this.startupPluginEntries) {
+          if (pathBelongsTo(path, `plugins.${id}`) && isEqualValue(persisted.plugins?.[id], entry))
+            return false;
+        }
         // A persisted migration marker consumed during startup, not a runtime policy.
         if (pathBelongsTo(path, "agents.initialProviderChecksPending")) return false;
         if (RELOADABLE_PATHS.some((owner) => pathBelongsTo(path, owner))) return false;
@@ -1525,6 +1543,18 @@ export class DaemonConfigStore {
       restartRequiredPaths,
       overrideControlledPaths,
     };
+  }
+
+  /**
+   * Plugin entries the daemon saved itself while starting, and then started from. A reload that
+   * finds one unchanged must not ask for a restart over it; one edited since still does.
+   */
+  recordStartupPluginEntries(pluginIds: readonly string[]): void {
+    const saved = loadPersistedConfig(this.paseoHome, this.logger);
+    for (const id of pluginIds) {
+      const entry = saved.plugins?.[id];
+      if (entry) this.startupPluginEntries.set(id, entry);
+    }
   }
 
   private readReloadTarget(source: DaemonConfigReloadSource) {
@@ -1866,6 +1896,11 @@ function mergeMutableAgentPatch(
   return Object.keys(next).length > 0 ? (next as PersistedConfig["agents"]) : undefined;
 }
 
+/** The default is saved as absent: hosts older than 0.2.9 cannot read the value. */
+function omitDefaultReplyDelivery(daemon: { agentReplyDelivery?: string }): void {
+  if (daemon.agentReplyDelivery === "always-steer") delete daemon.agentReplyDelivery;
+}
+
 function mergeMutableDaemonPatch(
   persistedDaemon: PersistedConfig["daemon"],
   patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
@@ -1899,6 +1934,7 @@ function mergeMutableDaemonPatch(
     next.enableTerminalAgentHooks = patch.enableTerminalAgentHooks;
   }
   Object.assign(next, pickHostPreferencePatch(patch));
+  omitDefaultReplyDelivery(next);
   if (patch.appendSystemPrompt !== undefined) next.appendSystemPrompt = patch.appendSystemPrompt;
   if (patch.terminalProfiles !== undefined) next.terminalProfiles = patch.terminalProfiles;
   if (patch.agentProfiles !== undefined) next.agentProfiles = patch.agentProfiles;

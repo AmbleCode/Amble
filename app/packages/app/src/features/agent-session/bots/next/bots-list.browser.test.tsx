@@ -269,8 +269,8 @@ describe("the Bot selector in the new layout", () => {
       await mount(device(), width);
       const column = page.getByTestId("bots-next-column");
       await expect.element(column.getByText("Ready to review · 1 approval")).toBeVisible();
-      // Writer's Home card takes the same status as its row.
-      await expect.element(page.getByTestId("bot-status-writer-needs_input")).toBeInTheDocument();
+      // Beside the list, Home does not draw the same Bots a second time.
+      expect(document.querySelector('[data-testid="bot-status-writer-needs_input"]')).toBeNull();
       await scoutIsReady();
       expect(document.body.textContent).not.toContain("Ready when you are");
       await expect.element(page.getByTestId("bot-board-dot-writer")).toBeInTheDocument();
@@ -280,6 +280,14 @@ describe("the Bot selector in the new layout", () => {
       expect(tileNames()).toEqual(["Writer", "Scout"]);
     });
   }
+
+  it("390px: a Home card's menu holds the same actions as the Bot's row in the list", async () => {
+    await mount(device(), 390);
+    await page.getByRole("button", { name: "More actions for Writer" }).click();
+    for (const item of ["open", "new-task", "rename", "pet", "export", "remove", "settings"]) {
+      await expect.element(page.getByTestId(`bot-roster-${item}-writer`)).toBeVisible();
+    }
+  });
 
   it("R77 shows what the computer reported under a Bot: its next run, a paused schedule, a stop and the cost", async () => {
     rowFacts.facts = new Map<string, unknown>([
@@ -843,5 +851,35 @@ describe("a notification link in the new layout", () => {
     await mount(device(), 1440, { bot: "writer", chat: { draftId: "gone", panel: "computer" } });
     await expect.element(page.getByText("This conversation is not on this device.")).toBeVisible();
     expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
+  });
+});
+
+describe("the desktop's Bots list", () => {
+  it("keeps the Bots and their groups in the list, not a second time on Home", async () => {
+    await mount(device(), 1440);
+    await scoutIsReady();
+    expect(document.querySelector('[data-testid="bot-roster"]')).toBeNull();
+    expect(document.querySelector('[data-testid="bot-overview-projects"]')).toBeNull();
+  });
+
+  it("shows a pinned Bot as a picture above the rows, with the row's menu", async () => {
+    await mount(device(), 1440);
+    await page.getByTestId("bot-roster-more-scout").click();
+    await page.getByTestId("bot-roster-pin-scout").click();
+    const band = page.getByTestId("bot-board-pinned");
+    await expect.element(band.getByTestId("bot-board-bot-scout")).toBeVisible();
+    expect(tileNames()).toEqual(["Scout", "Writer"]);
+    await band.getByRole("button", { name: "More actions for Scout" }).click();
+    for (const item of ["open", "rename", "pet", "export", "remove"]) {
+      await expect.element(page.getByTestId(`bot-roster-${item}-scout`)).toBeVisible();
+    }
+  });
+
+  it("starts a group from the list's + menu", async () => {
+    await mount(device(), 1440);
+    await page.getByTestId("bot-board-add").click();
+    await page.getByTestId("bot-board-new-group").click();
+    await expect.element(page.getByTestId("bot-group-member-writer")).toBeVisible();
+    await expect.element(page.getByTestId("bot-group-member-scout")).toBeVisible();
   });
 });

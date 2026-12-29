@@ -39,7 +39,6 @@ const DEFAULT_HEADER = [
   "activity",
   "artifacts",
   "shared-apps",
-  "history",
   "schedules",
   "new-workspace",
   "dots",
@@ -76,7 +75,6 @@ describe("resolveSidebarNavItems", () => {
       { key: "activity", visible: false },
       { key: "artifacts", visible: false },
       { key: "shared-apps", visible: false },
-      { key: "history", visible: false },
       { key: kanbanKey, visible: true },
     ]);
   });
@@ -125,7 +123,6 @@ describe("resolveSidebarNavItems", () => {
       { key: "library", visible: true },
       { key: "activity", visible: true },
       { key: "shared-apps", visible: true },
-      { key: "history", visible: true },
       { key: notesKey, visible: true },
     ]);
   });
@@ -135,19 +132,18 @@ describe("resolveSidebarNavItems", () => {
       section: "header",
       pluginGroups: [],
       preferences: [
-        { key: "history", visible: true },
+        { key: "artifacts", visible: true },
         { key: "search", visible: false },
         { key: "new-workspace", visible: true },
       ],
     });
 
     expect(summarize(items)).toEqual([
-      { key: "history", visible: true },
+      { key: "artifacts", visible: true },
       { key: "search", visible: false },
       { key: "library", visible: true },
       { key: "activity", visible: true },
       { key: "new-workspace", visible: true },
-      { key: "artifacts", visible: true },
       { key: "shared-apps", visible: true },
       { key: "schedules", visible: true },
       { key: "dots", visible: true },
@@ -159,7 +155,7 @@ describe("resolveSidebarNavItems", () => {
       section: "header",
       pluginGroups: [],
       preferences: [
-        { key: "history", visible: true },
+        { key: "artifacts", visible: true },
         { key: "library", visible: false },
         { key: "search", visible: true },
       ],
@@ -167,7 +163,7 @@ describe("resolveSidebarNavItems", () => {
 
     // Activity, which this order predates, follows the Projects row it was saved after.
     expect(summarize(items).slice(0, 4)).toEqual([
-      { key: "history", visible: true },
+      { key: "artifacts", visible: true },
       { key: "library", visible: false },
       { key: "activity", visible: true },
       { key: "search", visible: true },
@@ -181,16 +177,15 @@ describe("resolveSidebarNavItems", () => {
       preferences: [
         { key: notesKey, visible: false },
         { key: "bogus", visible: true },
-        { key: "history", visible: true },
+        { key: "artifacts", visible: true },
       ],
     });
 
     expect(items.map((item) => item.key)).toEqual([
-      "history",
+      "artifacts",
       "search",
       "library",
       "activity",
-      "artifacts",
       "shared-apps",
       "schedules",
       "new-workspace",
@@ -203,13 +198,13 @@ describe("resolveSidebarNavItems", () => {
       section: "header",
       pluginGroups: [],
       preferences: [
-        { key: "history", visible: false },
-        { key: "history", visible: true },
+        { key: "artifacts", visible: false },
+        { key: "artifacts", visible: true },
       ],
     });
 
-    expect(summarize(items)[0]).toEqual({ key: "history", visible: false });
-    expect(items.filter((item) => item.key === "history")).toHaveLength(1);
+    expect(summarize(items)[0]).toEqual({ key: "artifacts", visible: false });
+    expect(items.filter((item) => item.key === "artifacts")).toHaveLength(1);
   });
 });
 
@@ -243,7 +238,7 @@ describe("setSidebarNavItemVisible", () => {
   it("carries preferences for unavailable plugins through an unrelated edit", () => {
     const previous: SidebarNavPreference[] = [
       { key: notesKey, visible: false },
-      { key: "history", visible: true },
+      { key: "artifacts", visible: true },
     ];
     const items = resolveSidebarNavItems({
       section: "header",
@@ -251,15 +246,14 @@ describe("setSidebarNavItemVisible", () => {
       preferences: previous,
     });
 
-    const next = setSidebarNavItemVisible({ items, key: "history", visible: false, previous });
+    const next = setSidebarNavItemVisible({ items, key: "artifacts", visible: false, previous });
 
     expect(next).toEqual([
       { key: notesKey, visible: false },
-      { key: "history", visible: false },
+      { key: "artifacts", visible: false },
       { key: "search", visible: true },
       { key: "library", visible: true },
       { key: "activity", visible: true },
-      { key: "artifacts", visible: true },
       { key: "shared-apps", visible: true },
       { key: "schedules", visible: true },
       { key: "new-workspace", visible: true },
@@ -282,14 +276,14 @@ describe("setSidebarNavItemVisible", () => {
       preferences: previous,
     });
 
-    const next = setSidebarNavItemVisible({ items, key: "history", visible: false, previous });
+    const next = setSidebarNavItemVisible({ items, key: "artifacts", visible: false, previous });
 
     expect(next.slice(0, 2)).toEqual([
       { key: "new-workspace", visible: true },
       { key: notesKey, visible: false },
     ]);
-    expect(next.find((preference) => preference.key === "history")).toEqual({
-      key: "history",
+    expect(next.find((preference) => preference.key === "artifacts")).toEqual({
+      key: "artifacts",
       visible: false,
     });
     expect(
@@ -338,7 +332,6 @@ describe("moveSidebarNavItem", () => {
       "activity",
       "artifacts",
       "shared-apps",
-      "history",
       "schedules",
       "new-workspace",
       "dots",
@@ -361,7 +354,6 @@ describe("moveSidebarNavItem", () => {
       "activity",
       "artifacts",
       "shared-apps",
-      "history",
       "new-workspace",
       "schedules",
       "dots",
@@ -444,7 +436,7 @@ describe("moveSidebarNavItem", () => {
     const next = moveSidebarNavItem({
       items,
       among: items.map((item) => item.key),
-      key: "history",
+      key: "artifacts",
       direction: "up",
       previous,
     });
@@ -459,7 +451,7 @@ describe("builtinSidebarNavShortcutAction", () => {
   it("maps only the builtins that have a keyboard shortcut", () => {
     expect(builtinSidebarNavShortcutAction("new-workspace")).toBe("paseo/workspace.new");
     expect(builtinSidebarNavShortcutAction("search")).toBe("paseo/command-center.toggle");
-    expect(builtinSidebarNavShortcutAction("history")).toBeNull();
+    expect(builtinSidebarNavShortcutAction("artifacts")).toBeNull();
     expect(builtinSidebarNavShortcutAction("schedules")).toBeNull();
   });
 });
@@ -485,7 +477,7 @@ describe("footer section", () => {
     const items = resolveSidebarNavItems({
       section: "footer",
       pluginGroups: [],
-      preferences: [{ key: "history", visible: false }],
+      preferences: [{ key: "artifacts", visible: false }],
     });
 
     expect(summarize(items)).toEqual([{ key: "usage", visible: true }]);

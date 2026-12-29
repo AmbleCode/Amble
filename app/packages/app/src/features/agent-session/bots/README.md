@@ -327,20 +327,28 @@ column at every width:
    chat, and its button is named for the outcome (Review, See what happened). Waiting requests can be
    answered in place through `PendingInputAnswerInPlace`, closed until opened, so viewing answers
    and acknowledges nothing. With nothing waiting, the "all caught up" strip shows instead.
-3. **Your Bots** (`pets-roster.tsx`): every Bot as an equal pet card with its status in words and a
-   mark, Current bot, draft or latest chat, reported facts and plugin badges, plus the per-Bot menu.
-   Arrow keys, Home and End move between cards. The hero pet and tray of 2026-11-20 are retired.
-4. **Team chats**, then, whenever the side list is hidden (below `BOTS_BOARD_MIN_WIDTH`, 900px),
-   Scheduled & activity, Memories & research and Bots settings as labelled rows (`utility-rows.tsx`).
+3. **The grid** (`pets-roster.tsx`, `tile.tsx`): every Bot as a picture and its name, with no
+   box around it, and a dot only for a state that needs the person or is live. Its menu holds the
+   status in words, draft or latest chat, reported facts, plugin badges and the per-Bot actions.
+   Arrow keys, Home and End move between tiles. Holding one Bot over another (`tile-merge.ts`)
+   starts a group.
+4. **Team chats**, the message box, then, whenever the side list is hidden, the tool icons.
+
+The order is grid, team chats, message box; Needs you moves above the grid while it has something.
+Beside the side list Home draws no grid and no team chats: the list (`board-list.tsx`, with
+`pinned-band.tsx` for the pinned Bots) holds them, after kaishi00/hermes-conduit-desktop (MIT).
+The grid is adapted from kaishi00/hermes-conduit (MIT); see `DESIGN.md` §5.
 
 Grouping is pure (`bots-overview/hub-model.ts`) and reads each bot's own agent status through
 `useMascotStates()` (the same source as the mascot). A saved chat link or an unsent draft never
 places a bot in Needs you or Working. No wait time is shown: permission requests carry no start
 time.
 
-**Team chats** (`bots-overview/team-chats.tsx`) has one card per project on every layout: the
-Coordinator's pet or icon, the members' pets, the Coordinator's newest chat or draft, and its
-status. Pressing it opens the project room. A Coordinator that needs the person or is working is
+**Team chats** (`bots-overview/team-chats.tsx`) has one tile per project on every layout: the
+members' pictures, the name, an unread dot and the Coordinator's status dot. Its menu holds the
+newest chat or draft, the members' names, Open and Project settings. Pressing it opens the project
+room. **New group** (`new-group-sheet.tsx`) picks two or more Bots; a group of the same Bots that
+already exists is opened instead. A Coordinator that needs the person or is working is
 counted in the subtitle, and one that needs the person is also listed in Needs you.
 
 **Project headings** (2026-11-28, [README](project-headings/README.md)). Bots at rest are listed

@@ -183,7 +183,7 @@ test.describe("New workspace: launching a terminal", () => {
 // Wide headers carry no sidebar toggle while the sidebar is open; compact ones carry only it.
 function newWorkspaceHeader(page: Page) {
   return page
-    .getByTestId("composer-dock-header")
+    .getByTestId("new-workspace-header")
     .or(page.getByTestId("menu-button"))
     .filter({ visible: true });
 }

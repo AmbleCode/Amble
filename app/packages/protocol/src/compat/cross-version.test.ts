@@ -46,6 +46,17 @@ const typeOf = (value: unknown): string | undefined =>
     ? String((value as { type: unknown }).type)
     : undefined;
 
+// Removed with their feature. Every released client sends the request only to a host that
+// advertises the capability (client getDependencyAlerts), which no current host does, so neither
+// message crosses the wire. A request that arrives anyway is answered with `unknown_schema`
+// (server daemon-e2e/retired-requests.e2e.test.ts).
+const RETIRED = new Set([
+  // Dependency alerts, removed in 0.2.9 (features.dependencyAlerts).
+  "workspace.dependency_alerts.request",
+  "workspace.dependency_alerts.response",
+]);
+const isLive = (value: unknown): boolean => !RETIRED.has(typeOf(value) ?? "");
+
 describe("previous release -> current", () => {
   const unions = {
     SessionInboundMessageSchema,
@@ -56,7 +67,9 @@ describe("previous release -> current", () => {
 
   for (const [name, schema] of Object.entries(unions)) {
     test(`${name}: every message the previous release sends still parses`, () => {
-      const recorded = (samples[name] ?? []).map((value) => botsWireToCurrent(value));
+      const recorded = (samples[name] ?? [])
+        .filter(isLive)
+        .map((value) => botsWireToCurrent(value));
       expect(recorded.length).toBeGreaterThan(name.startsWith("WS") ? 3 : 400);
       const failures = recorded
         .filter((value) => !schema.safeParse(value).success)
@@ -71,6 +84,7 @@ describe("previous release -> current", () => {
       ["SessionOutboundMessageSchema", WSOutboundMessageSchema, "WSOutbound"],
     ] as const) {
       const failures = (samples[session] ?? [])
+        .filter(isLive)
         .filter((message) => !ws.safeParse(botsWireToCurrent({ type: "session", message })).success)
         .map(typeOf);
       expect({ envelope, failures }).toEqual({ envelope, failures: [] });
@@ -85,7 +99,7 @@ describe("previous release -> current", () => {
       const result = compareMessageUnions(legacyToCurrent(writer), reader);
       expect(result.compared).toBeGreaterThan(450);
       expect(result.incompatible).toEqual([]);
-      expect(result.missingInReader).toEqual([]);
+      expect(result.missingInReader.filter((type) => !RETIRED.has(type))).toEqual([]);
     }
   });
 
@@ -105,6 +119,9 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(botComputerErase): the erase action is sent only to a host advertising it.
+    "bot.computer.request":
+      "COMPAT(botComputerErase): client rpc-settings-bot-tools.ts botComputerErase checks features.botComputerErase",
     // COMPAT(permissionsManage): the client leaves `permissions.manage` out of requests to a host
     // that does not advertise features.permissionsManage.
     "daemon.get_pairing_offer.request":
@@ -210,6 +227,9 @@ describe("current -> previous release", () => {
       "COMPAT(toolPolicyEvaluation): no Amble client sends it; server hub/execution-controller.ts reports toolPolicyApplied",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botComputerErase): the erase result answers only the erase action.
+    "bot.computer.response":
+      "COMPAT(botComputerErase): the bot_computer_erased result answers only the erase action, which 0.2.8 clients never send",
     // COMPAT(permissionsManage): permission lists an older client reads as a closed set.
     "paired.devices.response":
       "COMPAT(permissionsManage): server session.ts emit drops the name for clients without the capability",
@@ -236,6 +256,9 @@ describe("current -> previous release", () => {
     // not advertise the capability (server bots/session/index.ts projectBotsResult).
     "bot.bots.response":
       "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
+    // COMPAT(botRemoteTakeover): the switch for take-over from other devices.
+    "bot.live-browser.response":
+      "COMPAT(botRemoteTakeover): server live-browser host.ts leaves takeoverOff out without the capability, and takeoverAllowed answers only the switch actions, which 0.2.3 clients never send",
     // COMPAT(botApprovalDefaults): `bot-ask-kinds` answers only the per-kind actions.
     "bot.connections.response":
       "COMPAT(botApprovalDefaults): the bot-ask-kinds result answers only the per-kind actions, which 0.2.3 clients never send",
@@ -426,6 +449,8 @@ describe("current -> previous release", () => {
     "daemon.auth.password.set.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
+    // Sent only when the host advertises features.storePublishPhoneApp.
+    "publish.web.phone.request",
     // Sent only when the host advertises features.sandboxTools.
     "sandbox.tools.get.request",
     "sandbox.tools.set.request",
@@ -538,6 +563,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    // Answers only the request gated on features.storePublishPhoneApp.
+    "publish.web.phone.response",
     "sandbox.tools.get.response",
     "sandbox.tools.set.response",
     "screen_ask.ask.response",

@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { createStartAction, nativeInspectionAction, nativeTargetGrant } from "./native-target";
+import {
+  createStartAction,
+  describeNativeTarget,
+  nativeInspectionAction,
+  nativeTargetGrant,
+} from "./native-target";
 
 const target = {
   id: "target",
@@ -57,4 +62,15 @@ test("negotiates Wear separately and starts the chosen debug variant with view a
     includeWearos: true,
   });
   expect(nativeTargetGrant(wear)).toBe("view");
+});
+
+test("shows the device first and the project and computer second", () => {
+  expect(describeNativeTarget("Trail / iPhone 16 Pro Max / iOS 18.5", "Studio Mac")).toEqual({
+    title: "iPhone 16 Pro Max / iOS 18.5",
+    subtitle: "Trail · Studio Mac",
+  });
+  expect(describeNativeTarget("Android app", "Studio Mac")).toEqual({
+    title: "Android app",
+    subtitle: "Studio Mac",
+  });
 });

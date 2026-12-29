@@ -15,6 +15,9 @@ import {
  * files the installed add-on listed (size and SHA-256 checked) load, and its content policy allows
  * no network. Here the guest also gets: no Node, no popups, no navigation away, every request
  * outside its own origin cancelled, WebRTC off, and permissions refused except MIDI.
+ *
+ * Request filtering does not see WebRTC, so the session also sends everything to a proxy that
+ * reaches nothing: with non-proxied UDP disabled, no connection leaves the computer either way.
  */
 
 export const ADDON_WEB_RELAY_CHANNEL = "lyre:addon-web:message";
@@ -25,8 +28,16 @@ const MIDI_PERMISSIONS = new Set(["midi", "midiSysex"]);
 
 export const addonWebPartition = (addon: string) => `persist:amble-addon-${addon}`;
 
+/** `.invalid` never resolves (RFC 2606). The bypass rule keeps loopback behind the proxy too. */
+const NO_NETWORK_PROXY = {
+  mode: "fixed_servers" as const,
+  proxyRules: "http://proxy.invalid:9",
+  proxyBypassRules: "<-loopback>",
+};
+
 type GuestSession = Pick<
   Session,
+  | "setProxy"
   | "webRequest"
   | "protocol"
   | "setPermissionRequestHandler"
@@ -91,8 +102,16 @@ export function setupAddonWebGuests(input: {
     guest.setPermissionCheckHandler((_contents, permission) => permitted(permission));
     guest.setDevicePermissionHandler(() => false);
     guest.on("will-download", (event: { preventDefault(): void }) => event.preventDefault());
-    guest.protocol.handle(input.scheme, (request) => {
-      const page = input.respond(new URL(request.url));
+    // Attaching cannot wait, so the page does: nothing is served until the proxy is in place.
+    const offline = guest.setProxy(NO_NETWORK_PROXY).then(
+      () => true,
+      () => {
+        input.warn("[addon-web] a guest was not loaded: its network could not be closed");
+        return false;
+      },
+    );
+    guest.protocol.handle(input.scheme, async (request) => {
+      const page = (await offline) ? await input.respond(new URL(request.url)) : null;
       return page ?? new Response("Not found", { status: 404 });
     });
     guest.webRequest.onBeforeRequest((details, callback) => {

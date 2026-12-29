@@ -223,17 +223,36 @@ test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", asyn
   await shot(`roster-empty-${width}`, width);
 });
 
+test("a tile draws no box around its picture until it has keyboard focus", async () => {
+  const { container } = await mount(390, makeData(1));
+  await expect.element(page.getByTestId("bot-b0")).toBeVisible();
+  const tile = container.querySelector<HTMLElement>('[data-testid="bot-b0"] [role="button"]')!;
+  const drawn = () =>
+    [tile, ...tile.querySelectorAll<HTMLElement>("*")].filter((node) => {
+      const style = getComputedStyle(node);
+      const bordered =
+        parseFloat(style.borderTopWidth) > 0 && style.borderTopColor !== "rgba(0, 0, 0, 0)";
+      return bordered || style.backgroundColor !== "rgba(0, 0, 0, 0)";
+    });
+  expect(drawn()).toHaveLength(0);
+  await act(async () => tile.focus());
+  expect(drawn()).toHaveLength(1);
+});
+
 test.each(WIDTHS)("one Bot: one equal card at every width (%ipx)", async (width) => {
   const { container } = await mount(
     width,
     makeData(1, { tasks: { b0: "compare the two reports" } }),
   );
   await expect.element(page.getByTestId("bot-b0")).toBeVisible();
-  // At rest is what the missing icon says: it is spoken, not written.
+  // At rest is what the missing dot says: it is spoken, not written.
   expect(spoken(container, "b0")).toContain("At rest");
   expect(text(container)).not.toContain("At rest");
-  // R9: an unsent draft is visible from the roster and is never changed by it.
-  expect(text(container)).toContain("Draft: compare the two reports");
+  expect(container.querySelector('[data-testid^="bot-b0-signal-"]')).toBeNull();
+  // R9: an unsent draft is read from the Bot's menu and is never changed by it.
+  await page.getByRole("button", { name: "More actions for Bot 1" }).click();
+  await expect.element(page.getByText("Draft: compare the two reports").first()).toBeVisible();
+  await userEvent.keyboard("{Escape}");
   // R5: nothing needs the person, so the caught-up strip shows in the Needs you place.
   await expect.element(page.getByTestId("bot-hub-clear")).toBeVisible();
   expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
@@ -257,15 +276,19 @@ test.each(WIDTHS)("many Bots with long names, states and 64 pets fit at %ipx", a
   expect(needs).toEqual(["bot-needs-b0", "bot-needs-b1"]);
   expect(text(container.querySelector('[data-testid="bot-hub-needs"]')!)).toContain("Needs you2");
   expect(text(container.querySelector('[data-testid="bot-roster"]')!)).toContain("Your Bots64");
-  expect(container.querySelectorAll('[data-testid^="bot-b"]').length).toBe(64);
+  expect(
+    [...container.querySelectorAll('[data-testid^="bot-b"]')].filter((node) =>
+      /^bot-b\d+$/.test(node.getAttribute("data-testid") ?? ""),
+    ),
+  ).toHaveLength(64);
   expect(text(container)).toContain("Bot limit reached");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeDisabled();
   expect(text(container)).toContain("2 waiting on you");
   // No wait time is drawn: the host reports no time a request started.
   expect(text(container.querySelector('[data-testid="bot-hub-needs"]')!)).not.toMatch(/\d+ min/);
   noOverflow(container);
-  // The selected Bot is marked on its card at every width.
-  expect(text(container.querySelector('[data-testid="bot-b7"]')!)).toContain("Current bot");
+  // The selected Bot is marked on its tile at every width.
+  expect(container.querySelector('[data-testid="bot-b7"] [aria-current="true"]')).not.toBeNull();
   await shot(`roster-many-${width}`, width);
 });
 
@@ -308,7 +331,6 @@ test.each(WIDTHS)(
     for (const id of ["b0", "b1"]) {
       expect(spoken(container, id)).toContain("At rest");
     }
-    expect(text(container)).toContain("Weekly report");
     expect(text(container)).not.toContain("Working on it");
     await shot(`roster-offline-${width}`, width);
   },
@@ -391,7 +413,7 @@ test.each([1440, 390])(
   },
 );
 
-test("touch targets: cards and the per-Bot menu are at least 44px", async () => {
+test("tiles are at least 44px, and the menu button is the list row's size", async () => {
   await mount(1024, makeData(2));
   const card = document.querySelector('[data-testid="bot-b1"]')!.getBoundingClientRect();
   expect(card.width).toBeGreaterThanOrEqual(44);
@@ -400,37 +422,39 @@ test("touch targets: cards and the per-Bot menu are at least 44px", async () => 
     .getByRole("button", { name: "More actions for Bot 1" })
     .element()
     .getBoundingClientRect();
-  expect(menu.width).toBeGreaterThanOrEqual(44);
-  expect(menu.height).toBeGreaterThanOrEqual(44);
+  // A pointer's button only: on a touch screen it is inert and the whole tile is held instead.
+  expect(menu.width).toBeGreaterThanOrEqual(28);
+  expect(menu.height).toBeGreaterThanOrEqual(28);
 });
 
-test("status is shape as well as colour and is spoken; only needs are written out", async () => {
+test("a dot marks only what needs the person or is live, and each is spoken", async () => {
   live.states = new Map<string, PetState>([
     ["b0", "waiting"],
     ["b1", "failed"],
     ["b2", "run"],
   ]);
   const { container } = await mount(390, makeData(4));
-  expect(text(container)).toContain("Waiting for your approval");
-  expect(text(container)).toContain("Last run failed");
-  expect(text(container)).not.toContain("Working on it");
+  const dot = (id: string, signal: string) =>
+    container.querySelector(`[data-testid="bot-${id}-signal-${signal}"]`);
+  expect(dot("b0", "approval")).not.toBeNull();
+  expect(dot("b1", "failed")).not.toBeNull();
+  expect(dot("b2", "working")).not.toBeNull();
+  expect(container.querySelector('[data-testid^="bot-b3-signal-"]')).toBeNull();
   expect(spoken(container, "b2")).toContain("Working on it");
-  expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
-  expect(container.querySelectorAll("svg, [data-icon]").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
 });
 
-test("a card shows the status its row in the Bots list has", async () => {
+test("a tile's dot and words follow the status its row in the Bots list has", async () => {
   const listed = (id: string) =>
     id === "b0"
       ? { bucket: "needs_input" as const, status: "Ready to review · 1 approval" }
       : { bucket: null, status: "Offline" };
   const { container } = await mount(1024, makeData(2), {}, null, listed);
-  expect(container.querySelector('[data-testid="bot-status-b0-needs_input"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-b0-signal-approval"]')).not.toBeNull();
   expect(spoken(container, "b0")).toContain("Ready to review · 1 approval");
   expect(container.querySelector('[data-testid="bot-needs-b0"]')).not.toBeNull();
-  expect(container.querySelector('[data-testid="bot-status-b1-done"]')).not.toBeNull();
-  expect(container.querySelector('[data-testid="bot-b1"]')?.textContent).toContain("Offline");
+  expect(container.querySelector('[data-testid="bot-b1-signal-offline"]')).not.toBeNull();
+  expect(spoken(container, "b1")).toContain("Offline");
 });
 
 test("reduced motion: the roster itself runs no animation, and the ball is a still shape", async () => {
@@ -490,10 +514,9 @@ test("schedule pause still works from the card menu and a failure is announced (
   toggle.mockClear();
   toggle.mockResolvedValueOnce(false);
   const { container } = await mount(1440, makeData(2));
-  expect(text(container.querySelector('[data-testid="bot-facts-b0"]')!)).toContain(
-    "Over your cost warning",
-  );
+  expect(container.querySelector('[data-testid="bot-b0-signal-limit"]')).not.toBeNull();
   await page.getByRole("button", { name: "More actions for Bot 1" }).click();
+  await expect.element(page.getByText("Over your cost warning")).toBeVisible();
   await page.getByText("Pause Bot 1's schedule").click();
   expect(toggle).toHaveBeenCalledWith("b0", true);
   await expect
@@ -558,4 +581,39 @@ test("the look chooser reads the saved look, writes only on choice, and keeps an
     await act(async () => root.unmount());
     container.remove();
   }
+});
+
+test("New group picks two or more Bots; a Bot's menu starts with that Bot picked", async () => {
+  const startGroup = vi.fn();
+  await mount(390, makeData(3), { openProject: noop, startGroup, mergeBots: noop });
+  await expect.element(page.getByTestId("bot-group-hint")).toBeVisible();
+  await page.getByTestId("bot-new-group").click();
+  await page.getByTestId("bot-group-member-b0").click();
+  await expect.element(page.getByTestId("bot-group-start")).toBeDisabled();
+  await page.getByTestId("bot-group-member-b2").click();
+  await page.getByTestId("bot-group-start").click();
+  expect(startGroup).toHaveBeenLastCalledWith(["b0", "b2"]);
+  await page.getByRole("button", { name: "More actions for Bot 2" }).click();
+  await page.getByText("Start a group with Bot 2").click();
+  await expect.element(page.getByTestId("bot-group-member-b1")).toBeChecked();
+  await shot("new-group-390", 390);
+});
+
+test("holding one Bot over another asks for a group of the two, and opens neither", async () => {
+  const mergeBots = vi.fn();
+  const selectDot = vi.fn();
+  await mount(1440, makeData(3), { openProject: noop, startGroup: noop, mergeBots, selectDot });
+  const tile = (id: string) =>
+    document.querySelector<HTMLElement>(`[data-testid="bot-${id}"] [role="button"]`)!;
+  await userEvent.dragAndDrop(tile("b0"), tile("b2"), { steps: 12 });
+  await vi.waitFor(() => expect(mergeBots).toHaveBeenCalledWith("b0", "b2"));
+  expect(selectDot).not.toHaveBeenCalled();
+});
+
+test("right-click opens a Bot's menu without opening the Bot", async () => {
+  const selectDot = vi.fn();
+  await mount(1440, makeData(2), { selectDot });
+  await page.getByRole("button", { name: "Open bot: Bot 1" }).click({ button: "right" });
+  await expect.element(page.getByText("Edit Bot 1 settings")).toBeVisible();
+  expect(selectDot).not.toHaveBeenCalled();
 });

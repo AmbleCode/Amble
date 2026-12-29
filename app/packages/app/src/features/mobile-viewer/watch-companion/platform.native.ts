@@ -4,10 +4,13 @@ import { requireOptionalNativeModule } from "expo-modules-core";
 import type { NativeWatchModule, WatchBridge } from "./bridge";
 import type { WatchReply } from "./contract";
 
-/** The optional AmbleWatchCompanion module, or null on another platform or a build without it. */
+/** The optional AmbleWatchCompanion module, or null in a build without this platform's watch app. */
 export function watchCompanionModule(): NativeWatchModule | null {
-  if (Platform.OS !== "ios" || Constants.expoConfig?.extra?.ambleWatchCompanionEnabled !== true)
-    return null;
+  const extra = Constants.expoConfig?.extra;
+  const enabled =
+    (Platform.OS === "ios" && extra?.ambleWatchCompanionEnabled === true) ||
+    (Platform.OS === "android" && extra?.ambleWearCompanionEnabled === true);
+  if (!enabled) return null;
   return requireOptionalNativeModule<NativeWatchModule>("AmbleWatchCompanion");
 }
 

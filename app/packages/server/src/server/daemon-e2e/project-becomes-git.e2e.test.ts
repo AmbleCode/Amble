@@ -9,12 +9,12 @@ import { afterEach, expect, test } from "vitest";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { DaemonClient, type DaemonEvent } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { type PersistedProjectRecord } from "../workspace-registry.js";
 import { createTempDirSync, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const cleanupPaths = new Set<string>();
-const cleanupDaemons = new Set<TestPaseoDaemon>();
+const cleanupDaemons = new Set<TestAmbleDaemon>();
 const cleanupClients = new Set<DaemonClient>();
 const cleanupListeners = new Set<() => void>();
 const execFile = promisify(execFileCallback);
@@ -213,7 +213,7 @@ function waitForGitStatus(client: DaemonClient, cwd: string): Promise<CheckoutSt
   });
 }
 
-async function connectStatusObserver(daemon: TestPaseoDaemon): Promise<DaemonClient> {
+async function connectStatusObserver(daemon: TestAmbleDaemon): Promise<DaemonClient> {
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,
     capabilities: { [CLIENT_CAPS.projectlessWorkspaces]: true },

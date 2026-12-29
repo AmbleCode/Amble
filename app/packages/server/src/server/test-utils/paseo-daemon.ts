@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
+import { BundledAddonLoader } from "../plugins/builtin/addons.js";
 import { randomUUID } from "node:crypto";
 import { deriveAgentMcpCapability } from "../agent/runtime-mcp-config.js";
 import path from "node:path";
@@ -10,9 +11,9 @@ import pino from "pino";
 import {
   createPaseoDaemon,
   type PaseoDaemonConfig,
-  type PaseoDaemonDependencies,
-  type PaseoOpenAIConfig,
-  type PaseoSpeechConfig,
+  type AmbleDaemonDependencies,
+  type AmbleOpenAIConfig,
+  type AmbleSpeechConfig,
 } from "../bootstrap.js";
 import type { AgentClient, AgentProvider } from "../agent/agent-sdk-types.js";
 import { createTestAgentClients } from "./fake-agent-client.js";
@@ -20,7 +21,7 @@ import type { PushNotifications, PushNotificationSender } from "../push/index.js
 import type { AgentProfile } from "@getpaseo/protocol/messages";
 import type { TailscaleNetwork } from "../listeners.js";
 
-interface TestPaseoDaemonOptions {
+interface TestAmbleDaemonOptions {
   daemonVersion?: string;
   /** Runtime line plugin `requirements.paseo` is checked against; defaults to `daemonVersion`. */
   foundationVersion?: string;
@@ -53,9 +54,9 @@ interface TestPaseoDaemonOptions {
   paseoHomeRoot?: string;
   workDir?: string;
   cleanup?: boolean;
-  openai?: PaseoOpenAIConfig;
+  openai?: AmbleOpenAIConfig;
   // localModelsDir defaults to the local provider's modelsDir, then to a dir under paseoHome.
-  speech?: Omit<PaseoSpeechConfig, "localModelsDir"> & { localModelsDir?: string };
+  speech?: Omit<AmbleSpeechConfig, "localModelsDir"> & { localModelsDir?: string };
   voiceLlmProvider?: PaseoDaemonConfig["voiceLlmProvider"];
   voiceLlmProviderExplicit?: boolean;
   voiceLlmModel?: string | null;
@@ -72,13 +73,14 @@ interface TestPaseoDaemonOptions {
   pluginsEnabled?: PaseoDaemonConfig["pluginsEnabled"];
   pluginRegistryUrl?: PaseoDaemonConfig["pluginRegistryUrl"];
   builtinPlugins?: BuiltinPluginLoader;
+  bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
   plugins?: PaseoDaemonConfig["plugins"];
   onLifecycleIntent?: PaseoDaemonConfig["onLifecycleIntent"];
-  startOwnerListener?: PaseoDaemonDependencies["startOwnerListener"];
+  startOwnerListener?: AmbleDaemonDependencies["startOwnerListener"];
 }
 
-export interface TestPaseoDaemon {
+export interface TestAmbleDaemon {
   /** The Authorization header value that lets a test connect to /_internal/mcp/agents as `agentId`. */
   mcpAuthorization(agentId: string): string;
   /** The Authorization header value for an unscoped /_internal/mcp/agents connection (no callerAgentId). */
@@ -122,8 +124,8 @@ async function startDaemonWithTimeout(
 }
 
 export async function createTestPaseoDaemon(
-  options: TestPaseoDaemonOptions = {},
-): Promise<TestPaseoDaemon> {
+  options: TestAmbleDaemonOptions = {},
+): Promise<TestAmbleDaemon> {
   const maxAttempts = 8;
   let lastError: unknown;
 
@@ -137,6 +139,7 @@ export async function createTestPaseoDaemon(
       usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),
+      bundledAddons: options.bundledAddons ?? new BundledAddonLoader(""),
       lazyTerminalWorker: options.lazyTerminalWorker ?? true,
       startOwnerListener: options.startOwnerListener,
       serverFeatureOverrides: {
@@ -209,7 +212,7 @@ async function createTrackedTempDir(prefix: string, createdDirs: string[]): Prom
 }
 
 async function prepareTestDaemonConfig(
-  options: TestPaseoDaemonOptions,
+  options: TestAmbleDaemonOptions,
 ): Promise<PreparedTestDaemonConfig> {
   const createdDirs: string[] = [];
   const paseoHomeRoot =

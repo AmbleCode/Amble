@@ -4,7 +4,7 @@
   "private": true,
   "description": "Amble desktop app",
   "homepage": "https://www.amblecode.com",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "author": {
     "name": "Amble Contributors",
     "email": "support@lyrestudio.net"

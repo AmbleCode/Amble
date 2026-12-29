@@ -13,7 +13,10 @@ import { useSidebarViewStore } from "@/stores/sidebar-view-store";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { resolveBotNotificationRoute } from "@/features/agent-session/bots/notification-route/index";
 import { clearSettingsSidebarVisit } from "@/navigation/settings-presentation/session";
+import { generateMessageId } from "@/types/stream";
 import { createNotificationOpenRouter } from "../model";
+import { deliverNotificationReply } from "../reply";
+import { notifyReplyFailure } from "../reply-failure";
 import { createNotificationOpenSource } from "../source";
 
 let ready = false;
@@ -72,6 +75,17 @@ const notificationRouter = createNotificationOpenRouter({
     void dismissChatNotifications({ serverId, agentId });
     return true;
   },
+  replyToAgent: (action) =>
+    deliverNotificationReply(action, {
+      isHostRegistered: (serverId) =>
+        getHostRuntimeStore()
+          .getHosts()
+          .some((host) => host.serverId === serverId),
+      getClient: (serverId) => getHostRuntimeStore().getClient(serverId),
+      createMessageId: generateMessageId,
+      dismissChatNotifications,
+      notifyFailure: notifyReplyFailure,
+    }),
   whenReadyToNavigate: () =>
     ready
       ? Promise.resolve()

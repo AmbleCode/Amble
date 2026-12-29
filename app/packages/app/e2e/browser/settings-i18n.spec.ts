@@ -5,6 +5,7 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
   clickSettingsBackToWorkspace,
+  ensureSettingsScopeOpen,
   openHostSection,
   openSettingsSection,
 } from "../support/helpers/settings";
@@ -25,7 +26,8 @@ test("Settings language selector switches General labels", async ({ page }) => {
 
   await expect(page.getByText("语言", { exact: true }).first()).toBeVisible();
   const sidebar = page.getByTestId("settings-sidebar");
-  for (const name of ["提供商", "工作区", "终端", "守护进程"]) {
+  await ensureSettingsScopeOpen(page, "computer");
+  for (const name of ["AI 与代理", "工作区", "终端", "守护进程"]) {
     await expect(sidebar.getByRole("button", { name, exact: true })).toBeVisible();
   }
   await sidebar.getByRole("button", { name: "聊天与面板", exact: true }).click();
@@ -70,7 +72,7 @@ test("Settings language selector switches to Korean", async ({ page }) => {
   await expect(page.getByText("Language", { exact: true }).first()).toBeVisible();
 });
 
-test("Settings language selector translates the sidebar Workspaces header to French", async ({
+test("Settings language selector translates the sidebar Projects heading to French", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -78,8 +80,8 @@ test("Settings language selector translates the sidebar Workspaces header to Fre
 
   try {
     await gotoAppShell(page);
-    const workspacesTitle = page.getByTestId("sidebar-workspaces-section-header-title");
-    await expect(workspacesTitle).toHaveText("Workspaces", { timeout: 30_000 });
+    const projectsHeading = page.getByTestId("sidebar-library");
+    await expect(projectsHeading).toHaveText("Projects", { timeout: 30_000 });
 
     await openSettings(page);
     await openSettingsSection(page, "general");
@@ -88,7 +90,7 @@ test("Settings language selector translates the sidebar Workspaces header to Fre
     await expect(page.getByRole("navigation", { name: "Paramètres" })).toBeVisible();
 
     await gotoAppShell(page);
-    await expect(workspacesTitle).toHaveText("Espaces de travail", { timeout: 30_000 });
+    await expect(projectsHeading).toHaveText("Projets", { timeout: 30_000 });
     const displayPreferences = page.getByLabel("Préférences d’affichage", { exact: true });
     await expect(displayPreferences).toBeVisible();
     await displayPreferences.hover();
@@ -111,8 +113,13 @@ test.describe("Korean schedule creation", () => {
     await create.click();
     await page.getByTestId("schedule-cadence-preset-trigger").click();
     await page.getByText("평일 오전 9시", { exact: true }).click();
+    // The raw expression is kept under Advanced, behind its own control.
+    await page.getByTestId("schedule-advanced-toggle").click();
+    await page.getByTestId("schedule-cadence-cron-toggle").click();
     await expect(page.getByTestId("cadence-cron-expression")).toHaveValue("0 9 * * 1-5");
-    await expect(page.getByText("평일 09:00 (Asia/Seoul)", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("schedule-cadence-summary")).toHaveText(
+      "평일 09:00 (Asia/Seoul)",
+    );
     await expect(page.getByTestId("schedule-form-submit")).toHaveText("예약 만들기");
   });
 });

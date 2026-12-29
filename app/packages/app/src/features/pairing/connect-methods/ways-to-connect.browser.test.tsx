@@ -73,8 +73,12 @@ vi.mock("@/devices/pair-device-modal", () => ({
 
 vi.mock("@/hooks/use-is-local-daemon", () => ({
   useIsLocalDaemon: () => device.localDaemon,
+  useLocalDaemonServerId: () => null,
 }));
 vi.mock("@/desktop/host", () => ({
+  isElectronRuntimeMac: () => false,
+  getDesktopWindowChromeMode: () => null,
+  getInstalledDesktopAppVersion: () => null,
   isElectronRuntime: () => device.desktop,
   getDesktopHost: () =>
     device.vpnBridge
@@ -88,6 +92,13 @@ vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({ children, testID }: { children: React.ReactNode; testID: string }) => (
     <div data-testid={testID}>{children}</div>
   ),
+  FULL_SHEET_SNAP_POINTS: ["92%"],
+  SHEET_HORIZONTAL_PADDING_SCALE: 6,
+  SheetBackground: () => null,
+  SheetHandle: () => null,
+  InlineHeaderView: () => null,
+  SheetHeaderView: () => null,
+  SheetHeaderSubtitle: () => null,
 }));
 
 import { WaysToConnect } from "@/devices/ways-to-connect";

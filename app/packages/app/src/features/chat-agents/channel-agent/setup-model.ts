@@ -237,14 +237,16 @@ export function normalizePrivateKey(text: string): string {
   const lines = body.match(/.{1,64}/gu)?.join("\n") ?? "";
   return `${begin}\n${lines}\n${end}\n`;
 }
-/** Plain wording for the host's setup states on callback platforms. */
-export function describeChannelDiagnostic(code: string | undefined): string | null {
-  if (!code) return null;
-  if (/^CHANNEL_(GOOGLE_CHAT|WHATSAPP|TEAMS|NEXTCLOUD|SYNOLOGY)_CALLBACK_REQUIRED$/u.test(code))
-    return "Add the public HTTPS callback URL for this connection, then save again.";
-  if (/^CHANNEL_(GOOGLE_CHAT|WHATSAPP|TEAMS|NEXTCLOUD|SYNOLOGY)_AWAITING_CALLBACK$/u.test(code))
-    return "Waiting for the platform to call your callback URL. Register it in the platform, then refresh.";
-  return null;
+/** The host's setup states on callback platforms, which have their own plain wording. */
+export function channelDiagnosticState(
+  code: string | undefined,
+): "callbackRequired" | "awaitingCallback" | null {
+  const match =
+    /^CHANNEL_(?:GOOGLE_CHAT|WHATSAPP|TEAMS|NEXTCLOUD|SYNOLOGY)_(CALLBACK_REQUIRED|AWAITING_CALLBACK)$/u.exec(
+      code ?? "",
+    );
+  if (!match) return null;
+  return match[1] === "CALLBACK_REQUIRED" ? "callbackRequired" : "awaitingCallback";
 }
 const identifiers = (text: string) => text.split(/[\s,]+/u).filter(Boolean);
 /** The access policy fields (ADR-0202); only defaults that differ are sent. */
@@ -543,6 +545,8 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
     draft: fresh("telegram"),
     reviewed: null as ChannelAgentConnectionConfig | null,
     connections: [] as ChannelAgentConnectionStatus[],
+    /** A list has arrived at least once, so an empty one means there are no connections. */
+    loaded: false,
     projects: [] as { id: string; name: string }[],
     bots: [] as ChannelBotChoice[],
     /** Whether the selected host accepts a connection that names a Bot (ADR-0350). */
@@ -672,7 +676,7 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
         ]);
         if (!closed && id === loadEpoch) {
           loadedProviders = loaded.providers;
-          publish({ ...loaded, bots, phase: "idle" });
+          publish({ ...loaded, bots, loaded: true, phase: "idle" });
         }
       } catch {
         if (!closed && id === loadEpoch)

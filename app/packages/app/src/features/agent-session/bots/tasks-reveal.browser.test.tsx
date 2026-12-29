@@ -252,13 +252,17 @@ test("See all tasks scrolls the desktop settings bar to this Bot's tasks, every 
       initialGroupKey={request}
     />
   );
-  await act(async () => root.render(bar(1)));
+  await act(async () =>
+    root.render(<QueryClientProvider client={queryClient}>{bar(1)}</QueryClientProvider>),
+  );
   await pause(1600);
   await page.screenshot({ path: `${OUT}/tasks-${PHASE}-desktop.png` });
   await expectTasksRevealed();
 
   scroller().scrollTop = 0;
-  await act(async () => root.render(bar(2)));
+  await act(async () =>
+    root.render(<QueryClientProvider client={queryClient}>{bar(2)}</QueryClientProvider>),
+  );
   await pause(1600);
   await expectTasksRevealed();
 });

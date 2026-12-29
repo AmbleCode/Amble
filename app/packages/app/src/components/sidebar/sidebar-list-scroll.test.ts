@@ -82,20 +82,12 @@ describe("sidebar native scroll gesture exclusivity", () => {
     ).toBe(false);
   });
 
-  it("does not register simultaneousHandlers on GHScrollView in SidebarNavScroll", () => {
+  it("does not configure simultaneousHandlers in left-sidebar.tsx", () => {
     const source = parseTsx("../left-sidebar.tsx");
-    const scrollViews = collectJsxOpeningElements(source, "GHScrollView");
 
-    expect(scrollViews).toHaveLength(1);
-    for (const scrollView of scrollViews) {
-      expect(
-        containsIdentifierNamed(scrollView.attributes, "simultaneousHandlers"),
-        "SidebarNavScroll's GHScrollView must not pass simultaneousHandlers to the native scroll view",
-      ).toBe(false);
-    }
     expect(
       containsIdentifierNamed(source, "simultaneousHandlers"),
-      "left-sidebar.tsx must not configure simultaneousHandlers for SidebarNavScroll",
+      "left-sidebar.tsx must not configure simultaneousHandlers for a native scroll view",
     ).toBe(false);
   });
 

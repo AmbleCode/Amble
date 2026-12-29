@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { execFileSync } from "node:child_process";
 import { isRestartRecoveryPending } from "./agent/restart-recovery/recovery.js";
 import { hash } from "bcryptjs";
 import { resolveDaemonVersion } from "./daemon-version.js";
@@ -30,7 +31,6 @@ import { ensureAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
 import { AgentManagerShuttingDownError } from "./agent/agent-manager.js";
 import { generateLocalPairingOffer } from "./pairing-offer.js";
 import { ownerRequest } from "./test-utils/owner-request.js";
-import { readLocalCredential } from "./local-credential.js";
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
@@ -670,7 +670,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       expect(beforeCors.headers.get("access-control-allow-origin")).toBe(
         "https://before.example.test",
       );
-      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!, readLocalCredential(paseoHome));
+      const localRequest = ownerRequest(daemon.getOwnerEndpoint()!);
       const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/_internal/mcp/agents`, {
         method: "POST",
         ...localRequest,
@@ -957,17 +957,18 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("closes paseo.db when an earlier shutdown step fails", async () => {
     const daemonHandle = await createTestPaseoDaemon();
-    const credentialPath = path.join(daemonHandle.paseoHome, "local-credential");
+    const step = vi
+      .spyOn(daemonHandle.daemon.agentManager, "prepareForShutdown")
+      .mockImplementation(() => {
+        throw new Error("blocked shutdown step");
+      });
     try {
-      // A directory where the local credential belongs makes the first shutdown step throw.
-      await rm(credentialPath, { force: true });
-      await mkdir(path.join(credentialPath, "blocked"), { recursive: true });
-      await expect(daemonHandle.daemon.stop()).rejects.toThrow();
+      await expect(daemonHandle.daemon.stop()).rejects.toThrow("blocked shutdown step");
       await expect(access(path.join(daemonHandle.paseoHome, "paseo.db-wal"))).rejects.toMatchObject(
         { code: "ENOENT" },
       );
     } finally {
-      await removeTempDir(credentialPath);
+      step.mockRestore();
       await daemonHandle.close().catch(() => undefined);
     }
   });
@@ -1007,6 +1008,10 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
+      // Windows keeps the narrowed ACL through chmod, which would block the cleanup.
+      if (process.platform === "win32") {
+        execFileSync("icacls", [keyPairPath, "/reset", "/T"], { stdio: "ignore" });
+      }
       await removeTempDir(paseoHomeRoot);
     }
   });
@@ -1358,12 +1363,10 @@ export default function contribute(plugin: unknown) {
     });
 
     try {
-      const localToken = readLocalCredential(daemonHandle.paseoHome);
-      expect(localToken).toBeTruthy();
       const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/_internal/mcp/agents`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${localToken!}`,
+          Authorization: "Bearer test-owner-password",
           Accept: "application/json, text/event-stream",
           "Content-Type": "application/json",
         },
@@ -1383,7 +1386,6 @@ export default function contribute(plugin: unknown) {
       expect(logs).toContain("[redacted]");
       expect(logs).toContain('"method":"tools/call"');
       expect(logs).toContain('"hasParams":true');
-      expect(logs).not.toContain(localToken!);
       expect(logs).not.toContain("secret-body-token");
       expect(logs).not.toContain("test-owner-password");
       expect(logs).not.toContain("apiKey");

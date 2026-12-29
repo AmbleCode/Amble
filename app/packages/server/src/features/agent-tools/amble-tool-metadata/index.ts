@@ -1,32 +1,66 @@
 import {
   BUILTIN_TOOL_METADATA,
-  type PaseoToolMetadata,
+  type AmbleToolMetadata,
 } from "../../../server/agent/tools/tool-metadata.js";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 
-/**
- * Metadata for Amble's own agent tools, which are not in Amble's built-in table.
- *
- * Amble added tool groups and per-tool permissions in its 20261202 snapshot. Amble's tools keep
- * the behavior they had before that: offered in both catalogs, outside Amble's group switches
- * (the `amble` group is not a built-in group), and still off when agent tools are turned off.
- * Folding them into Amble's groups is the "One Enable-tools switch" follow-up, not this module.
- * A restricted caller needs workspace write authority, the same bar Amble sets for plugin tools.
- */
-export const AMBLE_TOOL_METADATA: PaseoToolMetadata = {
+/** Amble tools retain their existing permissions and now follow the host group switches. */
+export const AMBLE_TOOL_METADATA: AmbleToolMetadata = {
   group: "amble",
   scope: "both",
   permission: "workspace.write",
 };
 
-export function resolveToolMetadata(name: string): PaseoToolMetadata {
-  return Object.hasOwn(BUILTIN_TOOL_METADATA, name)
-    ? BUILTIN_TOOL_METADATA[name as keyof typeof BUILTIN_TOOL_METADATA]
-    : AMBLE_TOOL_METADATA;
+export function resolveToolMetadata(name: string): AmbleToolMetadata {
+  if (Object.hasOwn(BUILTIN_TOOL_METADATA, name)) {
+    return BUILTIN_TOOL_METADATA[name as keyof typeof BUILTIN_TOOL_METADATA];
+  }
+  let group = AMBLE_TOOL_METADATA.group;
+  if (name.startsWith("remote_desktop_")) group = "remoteDesktop";
+  else if (
+    [
+      "inspect_publish",
+      "prepare_publish",
+      "get_publish_preparation",
+      "get_publish_setup",
+      "change_publish_setup",
+      "app_build_status",
+      "read_native_build_status",
+    ].includes(name)
+  )
+    group = "publishing";
+  else if (
+    name.startsWith("work_computer_") ||
+    name === "list_work_computers" ||
+    name === "cross_host_agent" ||
+    name === "send_file_to_computer"
+  )
+    group = "crossHost";
+  else if (
+    /(?:^|_)(?:bot|bots|space|spaces|coordinator)(?:_|$)/.test(name) ||
+    name.startsWith("copilotkit_")
+  )
+    group = "bots";
+  else if (name.startsWith("show_")) group = "genui";
+  else if (
+    name.startsWith("peer_") ||
+    [
+      "create_agents",
+      "get_multitask_teams",
+      "get_orchestration",
+      "get_usage_status",
+      "unload_agent",
+      "list_agent_switch_targets",
+      "switch_agent_account",
+    ].includes(name)
+  )
+    group = "orchestration";
+  else if (name === "schedule_message" || name === "list_scheduled_messages") group = "schedules";
+  return { ...AMBLE_TOOL_METADATA, group };
 }
 
 /**
@@ -35,7 +69,7 @@ export function resolveToolMetadata(name: string): PaseoToolMetadata {
  */
 export type AmbleRegisterTool = (
   name: string,
-  config: PaseoToolConfig,
+  config: AmbleToolConfig,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
-  handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+  handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
 ) => void;

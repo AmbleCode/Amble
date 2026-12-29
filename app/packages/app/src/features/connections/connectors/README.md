@@ -16,6 +16,8 @@ ordinary host MCP server, listed under MCP.
 | `setup-steps.tsx`        | The guided steps: vendor requirements, OAuth client, client ID, sign-in, or key (copy, links).   |
 | `sheet-sections.tsx`     | Permissions, the details toggle, the footer with the main action and the menu, the hint line.    |
 | `app-commands.ts`        | Pure app-command names, collision fallback, prompt and refusal codes (ADR-0333).                 |
+| `app-mentions.ts`        | Pure matching and row action for apps offered after `@` in a chat composer.                      |
+| `use-app-mentions.ts`    | The `@` menu's apps and the sheet that connects one (`app-mention-sheet.tsx`). Text only.        |
 | `tool-list.ts`           | Readable tool names, tool search and the tool-list states.                                       |
 | `use-connector-tools.ts` | One connected app's tools: capability, Owner check, the listing request (ADR-0334).              |
 | `tools-section.tsx`      | The sheet's searchable tool list and its states.                                                 |

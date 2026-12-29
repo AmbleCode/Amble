@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsInfoTip, SettingsRow } from "@/components/settings";
 import { RowHintText } from "@/components/settings/row-hint-text";
 import { Switch } from "@/components/ui/switch";
 import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
+import { settingsStyles } from "@/styles/settings";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AMBLE_CONTROL_OFF, type ComputerUseState, type OwnerRequest } from "./settings-section";
 
@@ -99,31 +100,33 @@ function LocalBotsAmbleControl({ request }: { request: OwnerRequest }) {
   );
   if (!state) return null;
   return (
-    <SettingsCard testID="bots-amble-control">
-      <SettingsRow
-        label={t("computerUseAmble.botsTitle")}
-        labelAccessory={riskTip}
-        hint={
-          <>
-            <RowHintText>
-              {t(mainOn ? "computerUseAmble.botsHint" : "computerUseAmble.botsNeedsMain")}
-            </RowHintText>
-            <RowHintText testID="bots-amble-control-warning">
-              {t("computerUseAmble.botsWarning")}
-            </RowHintText>
-          </>
-        }
-        error={failed ? t("computerUseAmble.saveFailed") : undefined}
-      >
-        <Switch
-          value={mainOn && control.bots === true}
-          onValueChange={toggle}
-          disabled={pending || !mainOn}
-          accessibilityLabel={t("computerUseAmble.botsTitle")}
-          testID="bots-amble-control-toggle"
-        />
-      </SettingsRow>
-    </SettingsCard>
+    <View style={settingsStyles.section}>
+      <SettingsCard testID="bots-amble-control">
+        <SettingsRow
+          label={t("computerUseAmble.botsTitle")}
+          labelAccessory={riskTip}
+          hint={
+            <>
+              <RowHintText>
+                {t(mainOn ? "computerUseAmble.botsHint" : "computerUseAmble.botsNeedsMain")}
+              </RowHintText>
+              <RowHintText testID="bots-amble-control-warning">
+                {t("computerUseAmble.botsWarning")}
+              </RowHintText>
+            </>
+          }
+          error={failed ? t("computerUseAmble.saveFailed") : undefined}
+        >
+          <Switch
+            value={mainOn && control.bots === true}
+            onValueChange={toggle}
+            disabled={pending || !mainOn}
+            accessibilityLabel={t("computerUseAmble.botsTitle")}
+            testID="bots-amble-control-toggle"
+          />
+        </SettingsRow>
+      </SettingsCard>
+    </View>
   );
 }
 

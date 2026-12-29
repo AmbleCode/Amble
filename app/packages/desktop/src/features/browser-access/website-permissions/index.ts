@@ -1,4 +1,5 @@
 import { BrowserWindow, dialog, type Session, type WebContents } from "electron";
+import { withNativeApproval } from "../../safety/native-approval/index.js";
 
 type Capability = "camera" | "microphone" | "notifications";
 export interface WebsitePermissionPrompt {
@@ -63,10 +64,11 @@ async function askPermission(input: WebsitePermissionPrompt): Promise<boolean> {
     noLink: true,
   };
   const parent = BrowserWindow.fromWebContents(input.contents.hostWebContents ?? input.contents);
-  const result =
+  const result = await withNativeApproval(() =>
     parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options);
+      ? dialog.showMessageBox(parent, options)
+      : dialog.showMessageBox(options),
+  );
   return result.response === 1;
 }
 

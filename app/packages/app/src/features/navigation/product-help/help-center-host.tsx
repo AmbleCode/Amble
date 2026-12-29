@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { create } from "zustand";
-import { LYRE_ISSUES_URL } from "@/features/navigation/branding";
+import { AMBLE_ISSUES_URL } from "@/features/navigation/branding";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
 import { useOpenOnboarding } from "@/onboarding/use-open-onboarding";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -38,7 +38,7 @@ export function HelpCenterHost() {
     openDiagnostic();
   }, [hide, openDiagnostic]);
   const reportIssue = useCallback(() => {
-    void openExternalUrl(LYRE_ISSUES_URL);
+    void openExternalUrl(AMBLE_ISSUES_URL);
   }, []);
   if (!open) return null;
   return (

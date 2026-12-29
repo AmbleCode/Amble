@@ -215,7 +215,7 @@ test.describe("Workspace navigation regression", () => {
       label: "Notification Host",
     });
     await expect(
-      page.getByTestId("sidebar-account-menu").filter({ visible: true }).first(),
+      page.getByTestId("sidebar-settings").filter({ visible: true }).first(),
     ).toBeVisible({
       timeout: 30_000,
     });
@@ -726,14 +726,13 @@ test.describe("Workspace navigation regression", () => {
         await expectRootLayoutUnbroken(page);
       });
 
-      await test.step("legacy /sessions and host /sessions routes redirect without an error or blank screen", async () => {
-        for (const legacyRoute of ["/sessions", `/h/${serverId}/sessions`]) {
-          await page.goto(legacyRoute);
-          await expect(page).not.toHaveURL(/\/sessions$/);
+      // History is gone; its stored addresses still lead somewhere.
+      await test.step("old History addresses redirect without an error or blank screen", async () => {
+        for (const route of ["/sessions", `/h/${serverId}/sessions`]) {
+          await page.goto(route);
+          await expect(page).not.toHaveURL(/\/sessions$/, { timeout: 30_000 });
+          await expect(page.getByTestId("sidebar-schedules")).toBeVisible({ timeout: 30_000 });
           await expect(page.getByText("Unmatched Route")).toHaveCount(0);
-          await expectAppRoute(page, buildHostWorkspaceRoute(serverId, createdWorkspaceId!), {
-            timeout: 30_000,
-          });
         }
       });
     } finally {

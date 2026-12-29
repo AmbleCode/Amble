@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { AppState } from "react-native";
 import { resolveAppVersion } from "@/utils/app-version";
 import { createRatingPrompt } from "./policy";

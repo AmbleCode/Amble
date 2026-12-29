@@ -377,7 +377,7 @@ test("Native guided replay reviews and saves the exact host plan without applyin
     client = await connectDaemonClient<ReplayClient>({ clientIdPrefix: "native-replay-proof" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       localStorage.setItem(
         key,
         JSON.stringify({

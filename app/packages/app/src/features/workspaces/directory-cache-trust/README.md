@@ -9,7 +9,8 @@ computers: their workspaces had no project rows, and the sidebar lists a workspa
 its project.
 
 `trustedDirectoryCheckpoint(cached)` returns the saved checkpoint only when every cached
-workspace's project row is present. Otherwise the directory starts without cursors, the host
+workspace's project row is present and workspace or project cursors have at least one such row
+behind them. Otherwise the directory starts without cursors, the host
 sends full snapshots, and that refresh rewrites the saved directory. Nothing the person added is
 removed, and no connection or permission check changes.
 

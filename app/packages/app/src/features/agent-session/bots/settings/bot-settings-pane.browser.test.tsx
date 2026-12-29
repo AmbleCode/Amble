@@ -223,8 +223,8 @@ const openPage = (name: string) =>
 test("the overview names the Bot above one full-width row per page, with Delete apart", async () => {
   await renderPane(actions());
   await expect.element(page.getByText("Launch scout", { exact: true })).toBeVisible();
-  const rows = ["Profile", "Abilities", "Sharing and work", "Usage", "Settings", "Delete bot"];
-  const [profile, abilities, sharing, runsOn, deleteBot] = rows.map((name) =>
+  const rows = ["Profile", "Abilities", "Sharing and work", "Delete bot"];
+  const [profile, abilities, sharing, deleteBot] = rows.map((name) =>
     page
       .getByRole("button", { name: new RegExp(`^${name}(,|$)`) })
       .element()
@@ -235,9 +235,7 @@ test("the overview names the Bot above one full-width row per page, with Delete 
   expect(abilities!.width).toBe(profile!.width);
   expect(abilities!.top).toBeGreaterThanOrEqual(profile!.bottom);
   expect(sharing!.top).toBeGreaterThanOrEqual(abilities!.bottom);
-  expect(runsOn!.top).toBeGreaterThanOrEqual(sharing!.bottom);
-  expect(runsOn!.left).toBe(sharing!.left);
-  expect(deleteBot!.top).toBeGreaterThan(runsOn!.bottom);
+  expect(deleteBot!.top).toBeGreaterThan(sharing!.bottom);
 });
 
 test("Abilities shows the capability switches in their card without another step", async () => {
@@ -274,7 +272,7 @@ test("Title edits the stored identity field", async () => {
 
 test("Manage pins and hides this Bot on this device", async () => {
   await renderPane(actions());
-  await openPage("Sharing and work");
+  await openPage("Profile");
   await act(async () => page.getByRole("switch", { name: "Pinned", exact: true }).click());
   expect(useBotsRosterPreferences.getState().pinned.bot).toBe(true);
   await act(async () => page.getByRole("switch", { name: "Hidden", exact: true }).click());
@@ -284,7 +282,7 @@ test("Manage pins and hides this Bot on this device", async () => {
 test("Duplicate adds a copy with no host-owned settings", async () => {
   const pane = actions();
   await renderPane(pane);
-  await openPage("Sharing and work");
+  await openPage("Profile");
   await act(async () => page.getByRole("button", { name: "Duplicate", exact: true }).click());
   const updater = (pane.change as unknown as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[0] as (
     current: DotsData,
@@ -360,7 +358,7 @@ function frameOf(node: Element): Element {
 }
 
 for (const width of [1200, 390]) {
-  for (const name of ["Profile", "Abilities", "Sharing and work", "Usage", "Settings"]) {
+  for (const name of ["Profile", "Abilities", "Sharing and work"]) {
     test(`${name} lines its fields up in cards at ${width}`, async () => {
       // A computer that offers call rules and handoff rules, so their rows are checked too.
       const features = { botCallRules: true, botHandoffRules: true };

@@ -1,4 +1,4 @@
-import { act, StrictMode, type ElementType } from "react";
+import { act, Fragment, StrictMode, type ElementType } from "react";
 import { createElement } from "react";
 import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
@@ -77,13 +77,16 @@ afterEach(async () => {
 });
 async function render(change: Partial<DesktopKeyboardToolsProps> = {}) {
   props = { ...props, ...change };
+  // The sheet library does not present under StrictMode's effect replay, which the app does not
+  // use, so the phone sheet is mounted without it.
+  const Wrapper = window.innerWidth < 600 ? Fragment : StrictMode;
   await act(async () =>
     root.render(
-      <StrictMode>
+      <Wrapper>
         <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
           <DesktopKeyboardTools {...props} />
         </SafeAreaProvider>
-      </StrictMode>,
+      </Wrapper>,
     ),
   );
 }
@@ -115,6 +118,18 @@ test.each([
     expect(send).not.toHaveBeenCalled();
     await expect.element(page.getByText("Next key: Ctrl", { exact: true })).toBeVisible();
     const content = page.getByTestId("desktop-keyboard-tools-content").element();
+    // The phone sheet slides in, so it is measured once it has stopped moving.
+    let settledTop = Number.NaN;
+    await expect
+      .poll(
+        () => {
+          const previous = settledTop;
+          settledTop = content.getBoundingClientRect().top;
+          return settledTop === previous;
+        },
+        { interval: 250, timeout: 5000 },
+      )
+      .toBe(true);
     for (const button of content.querySelectorAll("button")) {
       const rect = button.getBoundingClientRect();
       expect(rect.left).toBeGreaterThanOrEqual(0);
@@ -123,7 +138,10 @@ test.each([
       // segments sit 2px inside their control, so 40), 32 pointer-sized from md up (28 for a segment).
       expect(rect.height).toBeGreaterThanOrEqual(width < 600 ? 40 : 28);
     }
-    const dialog = page.getByRole("dialog").element().getBoundingClientRect();
+    const dialog = page
+      .getByTestId("desktop-keyboard-tools-sheet")
+      .element()
+      .getBoundingClientRect();
     expect(dialog.top).toBeGreaterThanOrEqual(0);
     expect(dialog.bottom).toBeLessThanOrEqual(569);
     expect(container.getBoundingClientRect().height).toBe(launcherHeight);
@@ -169,7 +187,7 @@ test("cancel, sheet close, hide, disconnect, revoke and generation replacement d
     send.mockClear();
     if (action === "collapse") {
       await press("Close");
-      await expect.poll(() => page.getByRole("dialog").query()).toBeNull();
+      await expect.poll(() => page.getByTestId("desktop-keyboard-tools-sheet").query()).toBeNull();
       await press("Keyboard tools");
     }
     if (action === "hide") {
@@ -239,7 +257,7 @@ test("a user can choose Meta editing shortcuts without host metadata or a letter
   ]);
   send.mockClear();
   await press("Close");
-  await expect.poll(() => page.getByRole("dialog").query()).toBeNull();
+  await expect.poll(() => page.getByTestId("desktop-keyboard-tools-sheet").query()).toBeNull();
   await press("Keyboard tools");
   await press("Meta+V · Paste host clipboard");
   expect(send.mock.calls.map(([event]) => event.key)).toEqual(["Meta", "v", "v", "Meta"]);

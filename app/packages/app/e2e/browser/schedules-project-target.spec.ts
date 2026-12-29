@@ -113,9 +113,7 @@ async function expectScheduleKnobs(input: {
 }
 
 async function openNewScheduleSheet(page: Page): Promise<void> {
-  await page
-    .locator('[data-testid="schedules-new"]:visible, [data-testid="schedules-compact-new"]:visible')
-    .click();
+  await page.getByTestId("schedules-new").click();
   const formSheet = page.getByTestId("schedule-form-sheet");
   await expect(formSheet).toBeVisible({ timeout: 10_000 });
   // A phone sheet can still be settling into its snap point on a loaded runner; retry until one
@@ -213,7 +211,7 @@ async function expectPartialEmptySchedules(page: Page): Promise<void> {
     page.getByText("No tasks available from connected computers", { exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Connecting host: Still connecting", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeVisible();
+  await expect(page.getByTestId("schedules-new")).toHaveText("New schedule");
 }
 
 async function expectScheduleCreationAvailable(page: Page): Promise<void> {
@@ -246,12 +244,12 @@ test.describe("Schedules project target", () => {
     await waitForSidebarHydration(page);
     await page.goto(buildSchedulesRoute());
     await page.setViewportSize(MOBILE_SHEET_VIEWPORT);
-    await expect(page.getByTestId("schedules-compact-new")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("schedules-new")).toBeVisible({ timeout: 30_000 });
 
     await openNewScheduleSheet(page);
     await dismissScheduleSheetWithBackdrop(page);
     await expectScheduleSheetClosedAndStable(page);
-    await expect(page.getByTestId("schedules-compact-new")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("schedules-new")).toBeVisible({ timeout: 30_000 });
 
     await openNewScheduleSheet(page);
     await page.getByRole("button", { name: "Cancel" }).click();

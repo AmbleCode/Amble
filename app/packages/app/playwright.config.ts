@@ -9,6 +9,10 @@ const baseURL =
   process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_METRO_PORT ?? "8081"}`;
 const relayDeploymentSpec = "**/relay-deployment-reconnect.real.spec.ts";
 
+// Test daemons load no add-ons that ship with the app, as the server's test daemons do: each new
+// browser would otherwise be asked to allow them before it could click anything.
+process.env.PASEO_BUNDLED_ADDONS ??= "0";
+
 function videoMode(): "on" | "on-first-retry" | "retain-on-failure" {
   if (process.env.E2E_RECORD_VIDEO === "1") return "on";
   if (process.env.CI) return "on-first-retry";

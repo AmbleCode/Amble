@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "product": "amble-teams",
-  "version": "0.1.0-preview.6",
-  "archiveSha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",
+  "version": "0.1.0-preview.7",
+  "archiveSha256": "f4b4033a9d477fbe32bbb9bc9ed2b84712e3424874f56687d5f251f03f7b6bf6",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "People tasks (needs the deployed Amble account service)",
-    "A real model provider doing team work",
-    "Phone app, Mac, Linux"
+    "People tasks",
+    "Real agents doing team work",
+    "Mac, Linux, phone app"
   ]
 }

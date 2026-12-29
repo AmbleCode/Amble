@@ -10,10 +10,10 @@ Explicit remote connections require a `/ws` WebSocket URL and password. Local
 connections require `url: "ws://localhost/ws"` and a parent-resolved
 `local: { home, listen, socketPath }`, without a password. The service never
 reads credentials. The injected factory receives `(config, input)` and must
-bind IPC to the exact socket/pipe, use the existing owner credential reader,
-and fail closed if that proof disappears. It must never fall back to TCP or
-replace global WebSocket. The public SDK's optional `webSocketFactory` and
-`localCredential` are owned by the parent SDK change.
+bind IPC to the owner socket/pipe the host publishes now, send no credential,
+and fail closed if that endpoint is absent. It must never fall back to TCP or
+replace global WebSocket. The public SDK's optional `webSocketFactory` is owned
+by the parent SDK change.
 
 DTOs project names, stable identifiers, statuses, supported permission action
 IDs/labels and authorized conversation text. Raw SDK errors, connection inputs,

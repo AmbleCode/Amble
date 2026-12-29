@@ -125,17 +125,19 @@ export function stageAndroid(stage, evidence, output, commit, manifestDigest, ve
   assert.equal(record.source.manifestSha256, manifestDigest);
   assert.equal(record.publication, 'never');
   assert.equal(record.artifacts.length, 2);
-  const artifacts = ['apk', 'aab'].map((kind) => {
-    const file = record.artifacts.find((entry) => entry.kind === kind);
+  // Releases ship the Wear OS app, so a build without it is not staged.
+  assert.equal(record.wear?.length, 2, 'The Wear OS app was not built.');
+  const staged = (module, kind, file) => {
     assert.equal(file.signing, 'unsigned-structural-audit');
     assert.equal(file.manifest.applicationId, 'net.lyrestudio.lyre');
     assert.equal(file.manifest.versionName, version);
-    assert.equal(file.manifest.distribution, 'play');
-    assert.equal(file.manifest.abi, 'arm64-v8a');
-    const name = kind === 'apk' ? 'app-release-unsigned.apk' : 'app-release.aab';
+    const build = `${module}-release`;
+    const name = kind === 'apk' ? `${build}-unsigned.apk` : `${build}.aab`;
     const path = join(
       stage,
-      'app/packages/app/android/app/build/outputs',
+      'app/packages/app/android',
+      module,
+      'build/outputs',
       kind === 'apk' ? 'apk/release' : 'bundle/release',
       name,
     );
@@ -143,6 +145,13 @@ export function stageAndroid(stage, evidence, output, commit, manifestDigest, ve
     assert.equal(sha256(bytes), file.sha256);
     assert.equal(bytes.length, file.bytes);
     return { name, path, bytes: file.bytes, sha256: file.sha256 };
+  };
+  const artifacts = ['apk', 'aab'].flatMap((kind) => {
+    const phone = record.artifacts.find((entry) => entry.kind === kind);
+    assert.equal(phone.manifest.distribution, 'play');
+    assert.equal(phone.manifest.abi, 'arm64-v8a');
+    const watch = record.wear.find((entry) => entry.kind === kind);
+    return [staged('app', kind, phone), staged('wear', kind, watch)];
   });
   mkdirSync(output);
   for (const file of artifacts) copyFileSync(file.path, join(output, file.name));

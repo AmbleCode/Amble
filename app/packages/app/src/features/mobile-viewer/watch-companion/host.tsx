@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
@@ -46,14 +46,22 @@ import { createWatchRoutines } from "./routines-source";
 import { ownerWaitingByBot, readWatchRequests } from "./requests-source";
 import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
+import { createWatchReplySync, watchReplyStamp } from "./reply-sync";
+import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { createWatchBridge } from "./platform";
 import { mountWatchCompanion } from "./lifetime";
 import type { WatchTarget } from "./controller";
+import { WATCH_VOICE_MAX_BYTES } from "./contract";
 import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
 import { useWatchLiveCallsSetting } from "./live-calls-setting";
-import { announceBotCallWatchHandled, onBotCallPhoneEnded, onBotCallRing } from "./bot-call-ring";
+import {
+  announceBotCallWatchHandled,
+  onBotCallPhoneEnded,
+  onBotCallRing,
+  ringWatchForBot,
+} from "./bot-call-ring";
 
 /** Composition only; hosts retain all RPC, project and provider authority. */
 export function WatchCompanionHost() {
@@ -124,6 +132,30 @@ export function WatchCompanionHost() {
         permissions: info?.permissions,
       };
     };
+    let repliesArrived: (() => void) | null = null;
+    const replies = createWatchReplySync({
+      chats: () =>
+        !presence.permitted()
+          ? []
+          : runtime.getHosts().flatMap((host) => {
+              if (connectionFor(host.serverId)?.online !== true) return [];
+              const agents = useSessionStore.getState().sessions[host.serverId]?.agents;
+              return Array.from(agents?.values() ?? [], (agent) => ({
+                serverId: host.serverId,
+                agentId: agent.id,
+                stamp: watchReplyStamp(agent),
+                running: agent.status === "running" || agent.status === "initializing",
+                ready: agent.requiresAttention === true && agent.attentionReason === "finished",
+              }));
+            }),
+      async fetch(serverId, agentId) {
+        // The app's own timeline read: it also settles a note the phone sent for the watch.
+        const page = await runtime.fetchAgentTimeline(serverId, agentId, planTimelineTailFetch());
+        const last = page.entries.findLast((entry) => entry.item.type === "assistant_message");
+        return last?.item.type === "assistant_message" ? last.item.text : "";
+      },
+      changed: () => repliesArrived?.(),
+    });
     const readTargets = () =>
       presence.permitted()
         ? readPhoneWatchTargets({
@@ -133,6 +165,8 @@ export function WatchCompanionHost() {
             isWorking: (serverId, agent) =>
               selectAgentTurnPresentation(useSessionStore.getState().sessions[serverId], agent.id)
                 .isActive,
+            reply: (serverId, agent, held) =>
+              replies.reply(serverId, agent.id, watchReplyStamp(agent), held),
           })
         : [];
     const readCapabilities = () => {
@@ -160,7 +194,9 @@ export function WatchCompanionHost() {
         speechReady,
         // False only when this iPhone may not act right now.
         phoneActive: presence.permitted(),
+        // The Wear OS app has no calls.
         liveCallsEnabled:
+          Platform.OS === "ios" &&
           Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true &&
           useWatchLiveCallsSetting.getState().enabled,
         // The optional host runtime serves streamed audio; the default turn-taking call uses the
@@ -209,9 +245,7 @@ export function WatchCompanionHost() {
     // Nothing starts until Answer on the Watch, as on the phone.
     const stopBotCallRing = onBotCallRing((ring) => {
       if (!presence.permitted() || ring.expiresAt <= Date.now()) return;
-      const identity = connectionFor(ring.serverId)?.identity;
-      if (!identity) return;
-      const call = liveCall.ringIncoming(JSON.stringify([ring.serverId, ring.agentId]), identity);
+      const call = ringWatchForBot(ring, readTargets(), liveCall);
       if (call) botCallRequests.set(call.id, ring.requestId);
     });
     // The phone's ring ended first: the Watch call is dropped here; the Watch's own ring expires.
@@ -219,7 +253,8 @@ export function WatchCompanionHost() {
       for (const [callId, pending] of botCallRequests) {
         if (pending !== requestId) continue;
         botCallRequests.delete(callId);
-        liveCall.decline(callId);
+        // Still ringing: the phone settled it first, so the watch stops ringing too.
+        if (liveCall.decline(callId)) void bridge.ring?.({ id: callId, title: "", state: "ended" });
       }
     });
     // The live connection still grants this computer's workspace to this device.
@@ -371,6 +406,10 @@ export function WatchCompanionHost() {
     });
     const cleanup = mountWatchCompanion(bridge, {
       readTargets,
+      catchUp: () => replies.sync(),
+      // The Wear OS bridge takes one chunk at a time.
+      ...(Platform.OS === "ios" ? { voiceBytes: WATCH_VOICE_MAX_BYTES } : {}),
+      follow: (target) => replies.follow(target.serverId, target.agentId),
       uuid: Crypto.randomUUID,
       now: Date.now,
       // Rechecked at send time, including a queued send. The controller also compares the
@@ -504,6 +543,7 @@ export function WatchCompanionHost() {
         void dismissChatNotifications(target);
       },
       subscribe(listener) {
+        repliesArrived = () => listener(false);
         const stopSession = useSessionStore.subscribe((next, previous) => {
           let contentChanged = false;
           for (const host of runtime.getHosts()) {
@@ -522,6 +562,7 @@ export function WatchCompanionHost() {
               current.workspaces !== old.workspaces ||
               current.hasHydratedAgents !== old.hasHydratedAgents
             ) {
+              if (current.agents !== old.agents) void replies.sync();
               listener(true);
               return;
             }
@@ -571,6 +612,7 @@ export function WatchCompanionHost() {
           stopPets();
           stopAsks();
           picturesReady = null;
+          repliesArrived = null;
           stopSession();
           stopRuntime();
           appState.remove();
@@ -584,6 +626,7 @@ export function WatchCompanionHost() {
       stopBotCallPhoneEnded();
       botCallRequests.clear();
       liveCall.dispose();
+      replies.clear();
     };
   }, []);
   if (!watchInUse || !allowed) return null;

@@ -719,7 +719,7 @@ test.each([1440, 320])(
         await expect.element(search).toHaveValue("");
         await search.fill("reporting");
         await expect
-          .element(page.getByRole("button", { name: "web-17", exact: true }))
+          .element(page.getByRole("option", { name: "web-17", exact: true }))
           .toBeVisible();
         await search.fill("web-17");
         // The search replaces the selector at its position, rather than adding
@@ -752,7 +752,7 @@ test.each([1440, 320])(
           path: `../../../../.vitest-screenshots/viewer-script-search-${mode}-${width}.png`,
         });
         if (width === 1440) await userEvent.keyboard("{Enter}");
-        else await page.getByRole("button", { name: "web-17", exact: true }).click();
+        else await page.getByRole("option", { name: "web-17", exact: true }).click();
         await expect
           .element(page.getByTestId("viewer-app-script-picker"))
           .toHaveTextContent("web-17");

@@ -106,5 +106,6 @@ const styles = StyleSheet.create((theme) => ({
   row: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[3] },
   rowCompact: { flexDirection: "column" },
   rowContent: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  rowContentCompact: { flex: 0 },
+  // In the stacked layout `flex: 0` alone gives a zero basis on web, and the button covers the text.
+  rowContentCompact: { flex: 0, flexBasis: "auto" },
 }));

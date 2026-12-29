@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ptBR: TranslationResources = {
@@ -469,26 +468,8 @@ export const ptBR: TranslationResources = {
     fallbackTitle: "Nova sessão",
     badges: {
       archived: "Arquivado",
-
-      pending: "{{count}} pendente(s)",
-      attention: "Atenção",
     },
 
-    dateSections: {
-      recent: "Recentes",
-      today: "Hoje",
-      yesterday: "Ontem",
-      thisWeek: "Esta semana",
-      thisMonth: "Este mês",
-      older: "Mais antigas",
-    },
-    status: {
-      initializing: "Iniciando",
-      idle: "Ocioso",
-      running: "Em execução",
-      error: "Erro",
-      closed: "Fechada",
-    },
     archiveSheet: {
       hostOffline: "Host offline",
       runningAgent: "Este agente ainda está em execução. Arquivá-lo interromperá o agente.",
@@ -1649,8 +1630,6 @@ export const ptBR: TranslationResources = {
     sections: {
       search: "Buscar",
       schedules: "Agendamentos",
-
-      sessions: "Histórico",
     },
     worktreeSetup: {
       title: "Configurar scripts de worktree",
@@ -4188,22 +4167,9 @@ export const ptBR: TranslationResources = {
   },
   mcpServer: mcpServer["pt-BR"],
 
-  dependencyAlerts: dependencyAlertsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   heldQueue: heldQueueResources["pt-BR"],
 
-  sessions: {
-    title: "Histórico de agentes",
-    empty: "Nenhuma sessão ainda",
-    noMatches: "Nenhuma sessão corresponde",
-    tooManyMatches: "Muitos resultados — refine a busca",
-    hostLoadFailed: "{{host}}: Não foi possível carregar o histórico",
-    searchPlaceholder: "Buscar no histórico",
-    actions: {
-      loadMore: "Carregar mais",
-      clearSearch: "Limpar busca",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

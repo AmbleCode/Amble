@@ -1,27 +1,36 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.2.1",
-  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+  "version": "0.2.3",
+  "archiveSha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "The desktop editor loads and exports: I probed the tester's desktop-export.mp4 and it holds H.264 plus AAC, 14.23 s, mean -26 dB. The browser (previous) editor drops all audio when any clip's file has no audio stream; it warns, but this should be fixed with priority.",
+  "reviewerStatement": "Both editors a person can reach now pass play, seek and export. The bundled OpenReel 2.0.5 desktop editor loaded from this archive through the real desktop add-on server, opened the host's project and exported a 3 s H.264 and AAC file that I probed. Editing in the desktop editor and saving back, and the packaged installer, were not exercised.",
   "findings": [
-    "Confirmed in source: client/export/fast-export.ts wraps renderOfflineMix in one try; one decode failure (client/audio/offline.ts, decode.ts) sets audioTrack=null for the whole export with no fallback. The warning is shown. Screen recordings without a microphone are a common trigger. Web clients use this editor.",
-    "Packaged-desktop detection was not exercised: the harness supplied the /addon-web-status answer. Host addon-web unit tests pass.",
-    "amble-plugin.json in the ZIP differs from the pinned commit only by the removed 'build' guard. 685 built files are not in the commit; editor-web/manifest.json hashes all 684 listed files correctly, but that does not prove they were built from the pinned upstream commit.",
-    "Recording and agent editing tools untested with a real model. Minor: stale inspector duration after split; Mac key symbol on Windows."
+    "Desktop editor verified from the tester's run: it showed the project, both media files and the timeline clip, played to 00:00:01:13, went to end and start, and reported 'Export finished'. The MP4 matches the recorded SHA-256 and 793111 bytes; ffprobe shows H.264 1920x1080, stereo AAC, 3.000 s; full decode reports no errors; mean -24.1 dB, max -20.7 dB; a frame at 1.5 s shows the source picture.",
+    "Not exercised in the desktop editor: importing media, any edit, undo, saving the project back to the host, the export queue, MP3, and choosing a file location. The media it opened had been imported through the browser editor. Save-back is the most important of these to try next.",
+    "Harness limits: unpackaged desktop, /addon-web-status answered by the test web server (the real answer at addon-web/index.ts:183-193 I only read), and the download's save path set by the script, so the save dialog a person would see was not observed.",
+    "run/e3.log has one unidentified 404 and repeated 'PreviewRtc Host registration failed: PREVIEW_RTC_LOCAL_OWNER_REQUIRED' messages. Playback and export worked; neither was traced to a cause.",
+    "Minor: the desktop editor shows the Mac command symbol for Undo on Windows (d2-playing.png).",
+    "Record tidy-up: viewing-client.json's top-level notTried still lists 'The Electron desktop window', and 'client' names only headless Edge, although desktopBundle now records an Electron run.",
+    "Browser editor verified: both exports in the test home match the recorded SHA-256 and sizes; ffprobe shows VP9 and Opus 3.000 s and H.264 and AAC 3.008 s at 1920x1080, full decode reports no errors, mean -21.1 dB and max -17.6 dB. Saving a copy from the export jobs list was not tried.",
+    "By reading, the 0.2.8 audio defect is fixed: a clip whose media has no sound track is now skipped instead of dropping all audio (client/audio/offline.ts, audio-track.ts). Other decode failures still omit the whole audio track with a warning.",
+    "Null projectId: in a No project workspace client/panel.tsx:40 and client/editor-panel.tsx:70 pass null to calls that require a string (shared/actions/scope.ts:6), so the editor cannot load or create projects and shows a validation error. Fails closed. By reading; not run.",
+    "amble-plugin.json differs from the pinned commit only by the removed 'build' guard. editor-web/manifest.json hashes all 685 listed files correctly, which does not prove they were built from the pinned upstream commit.",
+    "The first enable failed with a 60 s timeout on a memory-starved run (video-first-run.json) and passed on repeat. Disclosed."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "888 tests and tsc 0.",
-    "Read export-audio.ts, fast-export.ts call path, offline.ts, decode.ts, editor-panel/frame message checks, media-store path guard.",
-    "ffprobe/volumedetect on desktop-export.mp4.",
-    "Verified editor-web manifest hashes.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed desktop export-dialog screenshot (it shows the dialog, not a finished export)."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 265 identical, 1 different (amble-plugin.json), 686 built members not in the commit.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read the tool-call script: create project, import WAV, add clip, reread, undo.",
+    "Diffed against 0.2.1: decode.ts, offline.ts, fast-export.ts, editor-service.ts, format.ts, speed.ts, audio-track.ts, reframe.ts.",
+    "Verified editor-web manifest hashes and read its upstream version and commit in both versions.",
+    "Re-review: hashed, ffprobed, fully decoded and volume-checked both exported files; read u5.mjs, u6.mjs and u7.mjs; viewed v3-playing.png and v5-export-MP4.png.",
+    "Re-review: traced the desktop path in the pinned add-on source, the archive's index.client.tsx and the desktop main process of the 029-final worktree.",
+    "Second re-review: read electron.mjs, e3.mjs, e4.mjs and run/e3.log; hashed, ffprobed, fully decoded, volume-checked and sampled a frame from the desktop export; viewed d2-playing.png and d4a.png."
   ]
 }

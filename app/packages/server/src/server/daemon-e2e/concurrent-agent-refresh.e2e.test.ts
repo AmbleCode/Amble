@@ -6,7 +6,7 @@ import { afterEach, expect, test } from "vitest";
 import type { AgentClient, AgentSession } from "../agent/agent-sdk-types.js";
 import { createTestAgentClient } from "../test-utils/fake-agent-client.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 function deferred() {
@@ -19,7 +19,7 @@ function deferred() {
 
 const artifactRoot = path.resolve(".artifacts");
 mkdirSync(artifactRoot, { recursive: true });
-const resources: { daemon: TestPaseoDaemon; clients: DaemonClient[]; cwd: string }[] = [];
+const resources: { daemon: TestAmbleDaemon; clients: DaemonClient[]; cwd: string }[] = [];
 const releases: (() => void)[] = [];
 afterEach(async () => {
   releases.splice(0).forEach((release) => release());

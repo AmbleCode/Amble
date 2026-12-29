@@ -440,7 +440,7 @@ function buildUnknownSections(detail: UnknownDetail, ds: DetailStyles, t: TFunct
   return out;
 }
 
-function PaseoDetailSection({ section }: { section: PaseoToolDetailSection }) {
+function AmbleDetailSection({ section }: { section: PaseoToolDetailSection }) {
   return (
     <View style={styles.paseoSection}>
       <Text style={styles.paseoSectionTitle}>{section.title}</Text>
@@ -464,7 +464,7 @@ function PaseoDetailSection({ section }: { section: PaseoToolDetailSection }) {
   );
 }
 
-function buildPaseoUnknownSections(
+function buildAmbleUnknownSections(
   toolName: string | undefined,
   mcp: McpToolIdentity | undefined,
   detail: UnknownDetail,
@@ -472,7 +472,7 @@ function buildPaseoUnknownSections(
   if (!toolName) return null;
   const sections = buildPaseoToolDetailSections(toolName, detail.input, detail.output, mcp);
   if (!sections) return null;
-  return sections.map((section) => <PaseoDetailSection key={section.title} section={section} />);
+  return sections.map((section) => <AmbleDetailSection key={section.title} section={section} />);
 }
 
 function buildDetailSections(
@@ -529,7 +529,7 @@ function buildDetailSections(
     return [<ScrollablePlainTextSection key="plain-text" text={detail.text} ds={ds} />];
   }
   if (detail.type === "unknown") {
-    return buildPaseoUnknownSections(toolName, mcp, detail) ?? buildUnknownSections(detail, ds, t);
+    return buildAmbleUnknownSections(toolName, mcp, detail) ?? buildUnknownSections(detail, ds, t);
   }
   return [];
 }
