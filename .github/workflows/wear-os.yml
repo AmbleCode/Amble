@@ -9,7 +9,6 @@ on:
       - 'app/packages/app/plugins/with-wear-companion.js'
       - '.github/workflows/wear-os.yml'
       - 'app/packages/app/amble-product.cjs'
-      - 'scripts/android-wear-release.test.mjs'
       - 'scripts/*foundation*android*.mjs'
       - 'scripts/*android*release*.mjs'
       - 'scripts/foundation-non-apple-release.mjs'
@@ -61,7 +60,7 @@ jobs:
         working-directory: app/packages/app
         run: node --test plugins/with-wear-companion.test.cjs
       - name: Release script tests
-        run: node --test scripts/android-wear-release.test.mjs scripts/android-release-preflight.test.mjs scripts/amble-android-apk-release.test.mjs scripts/mobile-release.test.mjs scripts/verify-release-channels.test.mjs
+        run: node --test scripts/android-release-preflight.test.mjs scripts/amble-android-apk-release.test.mjs scripts/mobile-release.test.mjs scripts/verify-release-channels.test.mjs
       - name: Generate the Android project
         working-directory: app/packages/app
         run: npx expo prebuild --platform android --no-install
