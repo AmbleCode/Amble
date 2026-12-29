@@ -1624,6 +1624,7 @@ eb6a18611bbd8e4756dfe7ce3b0bacf8477f71f641ca99da3c4e806923efad4c  app/packages/a
 15b6858e8277bd802ae7fb0be144ec24cbf92cc47136b055597a8300d41fc536  app/packages/app/src/subagents/detach-subagent.test.ts
 80083f2f86e0d13b8da382139d4b93e13539332e39570a657cd6e62c8be9eea3  app/packages/app/src/subagents/detach-subagent.ts
 58703ff4a532503d56dffd2a18343b467a11c91a7a9e60aa95d724380c488c4c  app/packages/app/src/subagents/policies.ts
+e645c41149800614b97bd0c26eeff435cd232306f08356ea7733a3ee489ca014  app/packages/app/src/subagents/provider-index.ts
 0a9afa62fedc486a8880b01dfaf910aa6a415d8837d3c4610992852471648b35  app/packages/app/src/subagents/use-archive-subagent.ts
 6ce760ba991f60d3f6b96bf68f002821e4773d7302915b02c8ea9284ecc58665  app/packages/app/src/subagents/use-detach-subagent.ts
 46a1e4e40779770101f79f95f0b94fe439316e8017b8db880335c04567577aed  app/packages/app/src/sync/host-store.ts
