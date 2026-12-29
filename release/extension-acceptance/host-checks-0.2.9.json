@@ -1,0 +1,64 @@
+{
+  "observedAt": "2026-12-29T10:30:12.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "groups": {
+    "all add-ons: download, install and listing": [
+      {
+        "name": "host tests (server)",
+        "command": "vitest run src/features/plugin-inventory/addon-download/install.test.ts src/features/plugin-inventory/curated-plugins/releases.test.ts src/server/plugins/built-extension-candidates.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/server\n\n\n Test Files  3 passed (3)\n      Tests  36 passed (36)\n   Start at  04:27:29\n   Duration  6.91s (transform 1.97s, setup 138ms, import 2.86s, tests 3.18s, environment 0ms)\n\n"
+      },
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/plugin-inventory/extensions/built-catalog.test.ts src/features/plugin-inventory/extensions/release-downloads.test.ts src/features/plugin-inventory/extensions/public-addons.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  3 passed (3)\n      Tests  50 passed (50)\n   Start at  04:27:56\n   Duration  3.33s (transform 2.21s, setup 101ms, import 3.04s, tests 95ms, environment 1ms)\n\n"
+      }
+    ],
+    "github-panel": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/git/repository-panel/plugin-action.test.ts src/workspace-tabs/launcher/index.test.tsx",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  2 passed (2)\n      Tests  8 passed (8)\n   Start at  04:28:16\n   Duration  31.07s (transform 23.90s, setup 80ms, import 30.86s, tests 16ms, environment 0ms)\n\n(node:64312) [DEP0151] DeprecationWarning: Package <repo>\\app\\node_modules\\react-native-worklets\\ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib\\module\\index.js\", imported from <repo>\\app\\node_modules\\react-native-reanimated\\lib\\module\\initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n"
+      }
+    ],
+    "vscodium-ide": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/plugin-inventory/extensions/vscodium-routing.test.ts src/features/plugin-inventory/extensions/vscodium-remote-failure.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  2 passed (2)\n      Tests  16 passed (16)\n   Start at  04:29:02\n   Duration  338ms (transform 145ms, setup 77ms, import 173ms, tests 6ms, environment 0ms)\n\n"
+      },
+      {
+        "name": "host tests (desktop)",
+        "command": "vitest run src/features/app-development/vscodium/controller.test.ts src/features/app-development/vscodium/view-handlers.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/desktop\n\n\n Test Files  2 passed (2)\n      Tests  19 passed (19)\n   Start at  04:29:03\n   Duration  2.14s (transform 90ms, setup 0ms, import 219ms, tests 1.89s, environment 0ms)\n\n"
+      }
+    ],
+    "terminal-appearance": [
+      {
+        "name": "host tests (app)",
+        "command": "vitest run src/features/workspaces/terminal-appearance/appearance.test.ts src/features/workspaces/terminal-appearance/extension/extension.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/app\n\n\n Test Files  2 passed (2)\n      Tests  84 passed (84)\n   Start at  04:29:22\n   Duration  21.09s (transform 31.93s, setup 69ms, import 41.72s, tests 38ms, environment 0ms)\n\n(node:150416) [DEP0151] DeprecationWarning: Package <repo>\\app\\node_modules\\react-native-worklets\\ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib\\module\\index.js\", imported from <repo>\\app\\node_modules\\react-native-reanimated\\lib\\module\\initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:76164) [DEP0151] DeprecationWarning: Package <repo>\\app\\node_modules\\react-native-worklets\\ has a \"main\" field set to \"./lib/module/index\", excluding the full filename and extension to the resolved file at \"lib\\module\\index.js\", imported from <repo>\\app\\node_modules\\react-native-reanimated\\lib\\module\\initializers.js.\n Automatic extension resolution of the \"main\" field is deprecated for ES modules.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n"
+      },
+      {
+        "name": "host tests (server)",
+        "command": "vitest run src/server/plugins/terminal-appearance.test.ts src/server/session.plugin-terminal-appearance.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/server\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  04:29:44\n   Duration  26.17s (transform 18.56s, setup 84ms, import 24.74s, tests 1.07s, environment 0ms)\n\n"
+      }
+    ],
+    "video-editor": [
+      {
+        "name": "host tests (desktop)",
+        "command": "vitest run src/features/plugin-inventory/addon-web/index.test.ts src/features/plugin-inventory/addon-capture/index.test.ts src/features/safety/renderer-security/index.test.ts",
+        "exit": 0,
+        "output": "\n RUN  v4.1.12 <repo>/app/packages/desktop\n\n\n Test Files  3 passed (3)\n      Tests  22 passed (22)\n   Start at  04:30:11\n   Duration  1.52s (transform 996ms, setup 0ms, import 1.17s, tests 617ms, environment 0ms)\n\n"
+      }
+    ]
+  }
+}

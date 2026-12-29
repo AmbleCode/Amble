@@ -1,38 +1,17 @@
 {
   "schemaVersion": 1,
   "product": "terminal-appearance",
-  "version": "0.1.0-preview.3",
-  "archiveSha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
-  "observedAt": "2026-12-22T03:38:31.783Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "steps": [
-    {
-      "name": "package tests (vitest)",
-      "skipped": "The package has no tests directory or vitest configuration."
-    },
-    {
-      "name": "TypeScript check (tsc --noEmit)",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/terminal-appearance/tsconfig.json",
-      "cwd": "<repo>/app",
-      "exit": 2,
-      "seconds": 2,
-      "output": "extensions/terminal-appearance/client/editor.ts(10,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/editor.ts(24,18): error TS18048: 'raw' is possibly 'undefined'.\r\nextensions/terminal-appearance/client/ghostty-import.ts(13,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/preview.tsx(9,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/settings.tsx(20,8): error TS2307: Cannot find module '@lyre/plugin/client/terminal-appearance' or its corresponding type declarations.\r\nextensions/terminal-appearance/client/settings.tsx(119,28): error TS7006: Parameter 'saved' implicitly has an 'any' type.\r\nextensions/terminal-appearance/client/settings.tsx(205,23): error TS7006: Parameter 'saved' implicitly has an 'any' type.\r\nextensions/terminal-appearance/index.client.tsx(1,42): error TS2307: Cannot find module '@lyre/plugin/client' or its corresponding type declarations.\r\nextensions/terminal-appearance/index.client.tsx(17,16): error TS7031: Binding element 'openSettings' implicitly has an 'any' type.\r\n"
-    },
-    {
-      "name": "TypeScript check with @lyre/plugin mapped to packages/plugin/src",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/tsconfig.acceptance.terminal-appearance.json",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 3,
-      "output": ""
-    }
-  ],
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
+  "observedAt": "2026-12-29T10:22:52.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "steps": [],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-terminal-appearance",
-    "commit": "560cbc21389fc7330e7e288f243740097ca2324f",
+    "commit": "819410360d975d417b1c2a482181733918621023",
     "matchesPin": true,
-    "zipMembers": 15,
-    "identicalToCommit": 15,
+    "zipMembers": 21,
+    "identicalToCommit": 21,
     "differFromCommit": [],
     "builtMembersNotInCommit": 0
   }
