@@ -42,6 +42,7 @@ import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
@@ -114,6 +115,7 @@ export const koLocalePorted = {
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
   eventTriggers: eventTriggersResources["ko"],
+  whenChooser: whenChooserResources["ko"],
   botsPresets: botsPresetsResources["ko"],
   connectionCheck: connectionCheckResources["ko"],
   connectors: connectorsResources["ko"],

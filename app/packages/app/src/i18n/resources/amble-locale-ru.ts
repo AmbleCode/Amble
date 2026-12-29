@@ -42,6 +42,7 @@ import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
+import { whenChooserResources } from "./when-chooser";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
@@ -114,6 +115,7 @@ export const ruLocalePorted = {
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
   eventTriggers: eventTriggersResources["ru"],
+  whenChooser: whenChooserResources["ru"],
   botsPresets: botsPresetsResources["ru"],
   connectionCheck: connectionCheckResources["ru"],
   connectors: connectorsResources["ru"],
