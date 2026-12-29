@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // COMPAT(botCorrections): additive wire shapes for rules suggested from the owner's corrections.
-// Added in 0.2.10. Hosts advertise server_info.features.botCorrections; remove the gate after
+// Added in 0.2.9. Hosts advertise server_info.features.botCorrections; remove the gate after
 // 2027-12-28 once the supported host floor has it.
 
 export const BOT_CORRECTION_RULE_MAX = 300;

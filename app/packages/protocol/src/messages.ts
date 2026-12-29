@@ -7098,9 +7098,9 @@ export const ServerInfoStatusPayloadSchema = z
         botRunRecall: z.boolean().optional(),
         // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
         botRunReflection: z.boolean().optional(),
-        // COMPAT(botCorrections): added in 0.2.10; remove the gate after 2027-12-28.
+        // COMPAT(botCorrections): added in 0.2.9; remove the gate after 2027-12-28.
         botCorrections: z.boolean().optional(),
-        // COMPAT(botSkillCompare): added in 0.2.10; remove the gate after 2027-12-28.
+        // COMPAT(botSkillCompare): added in 0.2.9; remove the gate after 2027-12-28.
         botSkillCompare: z.boolean().optional(),
         // Optional; absent hosts offer no proactivity setting.
         botProactivity: z.boolean().optional(),

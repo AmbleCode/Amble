@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // COMPAT(botSkillCompare): additive wire shapes for trying a skill change before approving it.
-// Added in 0.2.10. Hosts advertise server_info.features.botSkillCompare; remove the gate after
+// Added in 0.2.9. Hosts advertise server_info.features.botSkillCompare; remove the gate after
 // 2027-12-28 once the supported host floor has it.
 
 export const SKILL_COMPARE_MAX_TASKS = 3;
