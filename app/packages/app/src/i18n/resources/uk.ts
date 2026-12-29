@@ -4856,6 +4856,7 @@ const ukBase = {
       providers: {
         local: "Локальний",
         openai: "OpenAI",
+        openaiCompatible: "Сумісно з OpenAI",
       },
       voice: "Голос",
       save: "Зберегти",
@@ -4891,6 +4892,11 @@ const ukBase = {
         baseUrl: "Базова URL-адреса",
         baseUrlHint:
           "Для серверів, сумісних з OpenAI. Залиште порожнім, щоб використовувати OpenAI.",
+        speechServerHint: "Адреса вашого мовного сервера, сумісного з OpenAI.",
+        speechServerRequired: "Введіть адресу мовного сервера.",
+        speechServerOfficial: "OpenAI більше не озвучує текст. Вкажіть інший сервер.",
+        voiceRemoved:
+          "Озвучення OpenAI видалено. Цей комп’ютер і його боти тепер використовують локальний голос.",
       },
       models: {
         loading: "Завантаження голосових моделей...",

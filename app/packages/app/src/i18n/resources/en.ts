@@ -3220,6 +3220,7 @@ export const en = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI-compatible",
       },
       voice: "Voice",
       save: "Save",
@@ -3254,6 +3255,11 @@ export const en = {
         missingKey: "API key missing",
         baseUrl: "Base URL",
         baseUrlHint: "For OpenAI-compatible servers. Leave empty to use OpenAI.",
+        speechServerHint: "Address of your OpenAI-compatible speech server.",
+        speechServerRequired: "Enter your speech server's address.",
+        speechServerOfficial: "OpenAI no longer offers speech output. Enter another server.",
+        voiceRemoved:
+          "OpenAI speech output was removed. This computer and its Bots now use the local voice.",
       },
       models: {
         loading: "Loading voice models...",

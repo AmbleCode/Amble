@@ -3176,6 +3176,7 @@ export const fr: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatible OpenAI",
       },
       voice: "Voix",
       save: "Enregistrer",
@@ -3210,6 +3211,12 @@ export const fr: TranslationResources = {
         missingKey: "Clé d'API manquante",
         baseUrl: "URL de base",
         baseUrlHint: "Pour les serveurs compatibles OpenAI. Laissez vide pour utiliser OpenAI.",
+        speechServerHint: "Adresse de votre serveur vocal compatible OpenAI.",
+        speechServerRequired: "Saisissez l’adresse de votre serveur vocal.",
+        speechServerOfficial:
+          "OpenAI ne propose plus la synthèse vocale. Saisissez un autre serveur.",
+        voiceRemoved:
+          "La synthèse vocale d’OpenAI a été retirée. Cet ordinateur et ses bots utilisent désormais la voix locale.",
       },
       models: {
         loading: "Chargement des modèles vocaux...",

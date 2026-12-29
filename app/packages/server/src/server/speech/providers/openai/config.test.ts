@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { PersistedConfigSchema } from "../../../persisted-config.js";
 import { resolveOpenAiSpeechConfig } from "./config.js";
@@ -116,6 +117,7 @@ describe("resolveOpenAiSpeechConfig", () => {
       },
       {
         OPENAI_API_KEY: "key",
+        OPENAI_TTS_BASE_URL: "https://tts/v1",
         STT_MODEL: "override",
         TTS_MODEL: "tts-override",
         TTS_VOICE: "Nova",
@@ -143,5 +145,14 @@ describe("resolveOpenAiSpeechConfig", () => {
     });
     expect(result?.dictationStt).toBeUndefined();
     expect(result?.stt).toEqual({ apiKey: "voice-only" });
+  });
+  test("never configures speech output through OpenAI's own service", () => {
+    const tts = { provider: "openai", apiKey: "key" };
+    for (const baseUrl of [undefined, "https://api.openai.com/v1", "https://API.OpenAI.com/v1/"]) {
+      const result = resolve({
+        features: { voiceMode: { tts: { ...tts, ...(baseUrl ? { baseUrl } : {}) } } },
+      });
+      expect(result?.tts).toBeUndefined();
+    }
   });
 });

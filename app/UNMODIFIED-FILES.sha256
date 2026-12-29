@@ -1489,7 +1489,6 @@ ee37198e9b51ce567d71d6191f02fde38592454d4f6f5b55f0b1c1b4b8a0570e  app/packages/a
 56439b99dc54b89816703594bce5965003bd8aec78a727bf5ea896971577023e  app/packages/app/src/screens/settings/general/sending-section.tsx
 21b148cea7a6f7c7476868b8274f560fecd185d3dd6f67e8e5dc2da6863c5726  app/packages/app/src/screens/settings/idle-runtime-cleanup-card.tsx
 c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/app/src/screens/settings/terminal-profile-edit-modal.tsx
-757ca0730bc375a9c55fbf0bfc62579cf68484e1729b58831741dbf77d3f9f22  app/packages/app/src/screens/settings/voice/speech-provider-form.test.ts
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
 4e215b7e2f56bc78671c6b70b61ea3af1febea14153a711d47a6ee4af233e720  app/packages/app/src/screens/workspace/scripts/index.ts
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
@@ -3131,7 +3130,6 @@ d1ecf1a636d4652b3eda9f71988bdbb06ae4cf32f01354f7829adea382f33d92  app/packages/r
 a3ae574c7667c44ba9bb784dd2313d705c507ef8ab741e7f111560939126b4c6  app/packages/relay/src/noise/symmetric-state.ts
 891629abb900f76b64042ac593fba83ddd324500c57d51709242fbbe2decadc5  app/packages/relay/src/protected-records.test.ts
 4405226de9f052df471370c79a5bae89b7d6040eafcff740f7a4689f2c63bdd7  app/packages/relay/src/protected-records.ts
-ec21a3d53a6408cbdc3b8b3a11c3d32d398bb6bff33b34f73589c86c191e6c12  app/packages/server/README.md
 2ddb0a0c348f3feac9cc311bdfb20b414ed9f16270ea5eccfddf26d356e62297  app/packages/server/scripts/analyze-observer-metrics.ts
 0e6e586455614f74aa17aa099e57024e4e600d8b1ae18791c1396adaf2b9e630  app/packages/server/scripts/benchmark-startup-git-real-home.ts
 0a517e3c42be4a3f830b071fd84daa985ea114860f3d686ec68687e0f17ba8f6  app/packages/server/scripts/build-opencode-bridge-plugin.mjs
@@ -3537,8 +3535,6 @@ ca183d204e4faf92c362e4e3f50fd8808afe018551b2f7b616d2ba9a39b2366e  app/packages/s
 37a31a027183680dd612fdb5f5a85ec8bc4243c3165064ad6b40bfeb0fd4e984  app/packages/server/src/server/speech/providers/local/worker-bytes.test.ts
 1b7c486dee4a98ef881276e535c0d62e8b1222bc1def18519a7019b9fba93fed  app/packages/server/src/server/speech/providers/local/worker-bytes.ts
 e7a96e68c2d22b79a723adbc08836797e6a69ef844aefc72929d7856914e171a  app/packages/server/src/server/speech/providers/local/worker-process.local.e2e.test.ts
-0b45ffc8644685682e0d8d2181cc0968a41785627cc839880750d8fc541cb871  app/packages/server/src/server/speech/providers/openai/config.test.ts
-6a24f75e07050c82907a6b9e8b6da9509b4edc5ec384d069a774d7b5a51c81b3  app/packages/server/src/server/speech/providers/openai/config.ts
 19b6b7757275dc710fbe0be01aa7dcb82a7102ccc928b2a08c8b18f3db5ec3b9  app/packages/server/src/server/speech/providers/openai/runtime.test.ts
 69c26b779cc9ca3f6abfc7923da61a56afc3b2b517404f56949f8edf372c3564  app/packages/server/src/server/speech/providers/openai/runtime.ts
 8d1ca8843505d65f52b1f03eb3c137859caeb8991cd97e3369cb420eba7afb6d  app/packages/server/src/server/speech/providers/openai/test-utils/prefetched-playback.ts

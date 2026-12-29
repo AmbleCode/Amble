@@ -3122,6 +3122,7 @@ export const ar: TranslationResources = {
       providers: {
         local: "محلي",
         openai: "OpenAI",
+        openaiCompatible: "متوافق مع OpenAI",
       },
       voice: "الصوت",
       save: "حفظ",
@@ -3156,6 +3157,10 @@ export const ar: TranslationResources = {
         missingKey: "مفتاح API مفقود",
         baseUrl: "عنوان URL الأساسي",
         baseUrlHint: "للخوادم المتوافقة مع OpenAI. اتركه فارغًا لاستخدام OpenAI.",
+        speechServerHint: "عنوان خادم الكلام المتوافق مع OpenAI.",
+        speechServerRequired: "أدخل عنوان خادم الكلام.",
+        speechServerOfficial: "لم تعد OpenAI توفر إخراج الكلام. أدخل خادمًا آخر.",
+        voiceRemoved: "أُزيل إخراج الكلام من OpenAI. يستخدم هذا الحاسوب وبوتاته الآن الصوت المحلي.",
       },
       models: {
         loading: "جارٍ تحميل نماذج الصوت...",

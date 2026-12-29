@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Voice Assistant
 
 A voice-controlled terminal assistant that runs as a single local service.
@@ -64,7 +65,7 @@ npm start
 - LLM integration (OpenAI GPT-4)
 - Agent orchestrator
 - Speech-to-Text (Deepgram)
-- Text-to-Speech (OpenAI)
+- Text-to-Speech (local, or an OpenAI-compatible server)
 - Audio streaming
 - UI polish
 
@@ -73,7 +74,7 @@ See [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) for complete details.
 ## Environment Variables
 
 ```bash
-OPENAI_API_KEY=your-openai-key-here      # GPT-4 and TTS
+OPENAI_API_KEY=your-openai-key-here      # GPT-4 and speech-to-text
 DEEPGRAM_API_KEY=your-deepgram-key-here  # Streaming STT
 STT_MODEL=whisper-1        # Optional: override to gpt-4o-transcribe, etc.
 STT_CONFIDENCE_THRESHOLD=-3.0  # Optional: reject low-confidence clips
@@ -93,7 +94,7 @@ PASEO_HOME=~/.paseo-blue PASEO_LISTEN=127.0.0.1:7777 npm run dev
 - **Server**: Express, TypeScript, ws (WebSocket)
 - **Client**: React 18, Vite, TypeScript
 - **Terminal**: tmux (via child_process)
-- **AI**: OpenAI (LLM + TTS), Deepgram (STT)
+- **AI**: OpenAI (LLM), Deepgram (STT)
 
 ## Testing
 

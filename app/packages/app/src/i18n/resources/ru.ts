@@ -3158,6 +3158,7 @@ export const ru: TranslationResources = {
       providers: {
         local: "Локально",
         openai: "OpenAI",
+        openaiCompatible: "Совместимо с OpenAI",
       },
       voice: "Голос",
       save: "Сохранить",
@@ -3193,6 +3194,11 @@ export const ru: TranslationResources = {
         baseUrl: "Базовый URL",
         baseUrlHint:
           "Для серверов, совместимых с OpenAI. Оставьте пустым, чтобы использовать OpenAI.",
+        speechServerHint: "Адрес вашего речевого сервера, совместимого с OpenAI.",
+        speechServerRequired: "Введите адрес речевого сервера.",
+        speechServerOfficial: "OpenAI больше не озвучивает текст. Укажите другой сервер.",
+        voiceRemoved:
+          "Озвучивание OpenAI удалено. Этот компьютер и его боты теперь используют локальный голос.",
       },
       models: {
         loading: "Загрузка голосовых моделей...",

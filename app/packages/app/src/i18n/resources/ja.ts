@@ -3089,6 +3089,7 @@ export const ja: TranslationResources = {
       providers: {
         local: "ローカル",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 互換",
       },
       voice: "ボイス",
       save: "保存",
@@ -3123,6 +3124,11 @@ export const ja: TranslationResources = {
         missingKey: "API キーがありません",
         baseUrl: "ベース URL",
         baseUrlHint: "OpenAI 互換サーバー用です。OpenAI を使う場合は空欄のままにします。",
+        speechServerHint: "OpenAI 互換の音声サーバーのアドレスです。",
+        speechServerRequired: "音声サーバーのアドレスを入力してください。",
+        speechServerOfficial: "OpenAI の音声出力は提供終了です。別のサーバーを入力してください。",
+        voiceRemoved:
+          "OpenAI の音声出力は削除されました。このコンピューターとそのボットはローカル音声を使います。",
       },
       models: {
         loading: "音声モデルを読み込み中...",

@@ -3076,6 +3076,7 @@ export const zhCN: TranslationResources = {
       providers: {
         local: "本地",
         openai: "OpenAI",
+        openaiCompatible: "兼容 OpenAI",
       },
       voice: "音色",
       save: "保存",
@@ -3110,6 +3111,10 @@ export const zhCN: TranslationResources = {
         missingKey: "缺少 API 密钥",
         baseUrl: "基础 URL",
         baseUrlHint: "用于兼容 OpenAI 的服务器。留空则使用 OpenAI。",
+        speechServerHint: "兼容 OpenAI 的语音服务器地址。",
+        speechServerRequired: "请输入语音服务器地址。",
+        speechServerOfficial: "OpenAI 不再提供语音输出。请输入其他服务器。",
+        voiceRemoved: "已移除 OpenAI 语音输出。这台电脑及其机器人现在使用本地语音。",
       },
       models: {
         loading: "正在加载语音模型...",
