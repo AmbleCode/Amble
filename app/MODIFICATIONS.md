@@ -284,6 +284,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts`
 - `packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts`
 - `packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts`
+- `packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts`
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`
 - `packages/app/e2e/browser/worktree-archive.spec.ts`
 - `packages/app/e2e/browser/worktree-codex-restore.real.spec.ts`
