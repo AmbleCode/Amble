@@ -108,7 +108,7 @@ test.describe("AgentChat", () => {
           "Check the invoice PDFs next.",
         );
         // The message shows before the computer starts the turn, when the agent still reads idle.
-        await expect.poll(() => replies.count()).toBeGreaterThan(before);
+        await expect(replies.nth(before)).toBeVisible();
         await agent.client.waitForFinish(agent.agentId, 30_000);
       });
 
