@@ -77,6 +77,11 @@ async function expectFooterRow(page: Page, row: Locator) {
     .toEqual({ belowSeparator: true, alignedLeft: true, alignedRight: true });
 }
 
+/** The drawing without its line weight, which differs between an icon button and a list row. */
+function iconShape(markup: string): string {
+  return markup.replaceAll(/ stroke-width="[^"]*"/g, "");
+}
+
 function botRow(page: Page, rowId: string): Locator {
   return headerRow(page, BOTS_PLUGIN_ID, `bots-${rowId}`);
 }
@@ -528,8 +533,8 @@ test.describe("Plugin sidebar items", () => {
       const markup = await showcaseIcon.innerHTML();
       expect(await footerIcon.innerHTML()).toBe(markup);
       expect(await legacyIcon.innerHTML()).not.toBe(markup);
-      // The same registered icon the sidebar row draws.
-      expect(await legacyIcon.innerHTML()).toBe(entryIcon);
+      // The same registered icon the sidebar draws.
+      expect(iconShape(await legacyIcon.innerHTML())).toBe(iconShape(entryIcon));
       await qaScreenshot(page, "phase2-desktop-settings-sidebar");
       await qaScreenshot(
         page,

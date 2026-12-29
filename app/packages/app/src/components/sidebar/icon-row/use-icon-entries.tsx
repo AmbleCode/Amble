@@ -147,8 +147,7 @@ function PhoneComputersIcon({
   );
 }
 
-function UsageIcon({ label }: { label: string }) {
-  const openUsage = useOpenSidebarUsage();
+function UsageIcon({ label, openUsage }: { label: string; openUsage: () => void }) {
   return (
     <FooterIconButton
       icon={builtinSidebarNavIcon("usage")}
@@ -159,8 +158,8 @@ function UsageIcon({ label }: { label: string }) {
   );
 }
 
-function UsageMenuRow({ label }: { label: string }) {
-  const openUsage = useOpenSidebarUsage();
+/** A menu is drawn outside the sidebar's providers, so the command is handed to its row. */
+function UsageMenuRow({ label, openUsage }: { label: string; openUsage: () => void }) {
   const leading = useMemo(
     () => <DensityIcon icon={builtinSidebarNavIcon("usage")} size="sm" color="foregroundMuted" />,
     [],
@@ -291,6 +290,7 @@ export function useSidebarIconEntries({
   const { items: footerItems } = useSidebarNavItems("footer");
   const { inSidebar: usageHasRow } = useUsageInSidebar();
   const needingRows = useSidebarItemsNeedingRows((state) => state.keys);
+  const openUsage = useOpenSidebarUsage();
 
   const entries: SidebarIconEntry[] = [];
   for (const item of ordered) {
@@ -357,8 +357,8 @@ export function useSidebarIconEntries({
     entries.push({
       key: "usage",
       label,
-      button: <UsageIcon key="usage" label={label} />,
-      menu: <UsageMenuRow key="usage" label={label} />,
+      button: <UsageIcon key="usage" label={label} openUsage={openUsage} />,
+      menu: <UsageMenuRow key="usage" label={label} openUsage={openUsage} />,
     });
   }
   return entries;
