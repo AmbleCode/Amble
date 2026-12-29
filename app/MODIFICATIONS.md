@@ -1469,6 +1469,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/browse-tab.tsx`
 - `packages/app/src/plugins/gallery/funding-button.tsx`
 - `packages/app/src/plugins/gallery/gallery-page.tsx`
+- `packages/app/src/plugins/gallery/index.ts`
 - `packages/app/src/plugins/gallery/install-sheet.tsx`
 - `packages/app/src/plugins/gallery/installed-tab.tsx`
 - `packages/app/src/plugins/gallery/listing.test.ts`

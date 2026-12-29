@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export { PluginGalleryPage, type PluginGalleryView } from "./gallery-page";
 export { PluginGalleryMenu } from "./menus";
 export { PluginPage, type PluginPageSubject } from "./plugin-page";
