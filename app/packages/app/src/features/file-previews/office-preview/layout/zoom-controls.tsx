@@ -10,9 +10,12 @@ export function LayoutZoomControls({
   onFit,
   onIn,
   disabled = false,
+  inline = false,
 }: {
   scale?: number;
   disabled?: boolean;
+  /** Sits inside a bar that already draws its own border. */
+  inline?: boolean;
   onOut: () => void;
   onFit: () => void;
   onIn: () => void;
@@ -20,7 +23,7 @@ export function LayoutZoomControls({
   const { t } = useTranslation();
   const size = isNative ? "md" : "sm";
   return (
-    <View style={styles.controls}>
+    <View style={inline ? styles.inline : styles.controls}>
       <Button
         variant="ghost"
         size={size}
@@ -47,6 +50,7 @@ export function LayoutZoomControls({
   );
 }
 const styles = StyleSheet.create((theme) => ({
+  inline: { flexDirection: "row", alignItems: "center", marginLeft: "auto" },
   controls: {
     flexDirection: "row",
     alignItems: "center",

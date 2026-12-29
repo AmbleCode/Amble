@@ -7,6 +7,7 @@ import {
   type ViewportSnapshot,
 } from "@/features/file-previews/office-preview/surfaces/index";
 import type { LayoutFrameProps } from "./frame-props";
+import { BookBar } from "./book-bar";
 /** Root owns sandbox/CSP/bridge/media disposal; this adapter owns chapter location and geometry. */
 export function LayoutFrame({
   document,
@@ -17,6 +18,7 @@ export function LayoutFrame({
   sourceId,
   positions,
   isCurrent,
+  leading,
 }: LayoutFrameProps) {
   const surfaceRoot = useRef<View>(null);
   const windowWidth = useWindowDimensions().width;
@@ -107,7 +109,12 @@ export function LayoutFrame({
       testID={testID}
       accessibilityLabel={title}
     >
-      {enabled ? <LayoutZoomControls scale={scale} onOut={out} onFit={fit} onIn={inside} /> : null}
+      {enabled ? (
+        <BookBar>
+          {leading}
+          <LayoutZoomControls scale={scale} onOut={out} onFit={fit} onIn={inside} inline />
+        </BookBar>
+      ) : null}
       <ViewportSurface
         body={document.body}
         width={pageWidth}
