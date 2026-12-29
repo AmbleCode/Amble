@@ -25,21 +25,21 @@ export const BotCorrectionRuleSchema = z.object({
 export type BotCorrectionRule = z.infer<typeof BotCorrectionRuleSchema>;
 
 export const BotCorrectionsRequestSchema = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("get"), dotId: z.string().min(1).max(200) }),
-  z.strictObject({
+  z.object({ action: z.literal("get"), dotId: z.string().min(1).max(200) }),
+  z.object({
     action: z.literal("set"),
     dotId: z.string().min(1).max(200),
     enabled: z.boolean(),
   }),
-  z.strictObject({
+  z.object({
     action: z.literal("approve"),
     id: Id,
     expectedRevision: z.number().int().nonnegative(),
     /** The owner's edited wording; absent approves the suggestion as shown. */
     rule: z.string().trim().min(1).max(BOT_CORRECTION_RULE_MAX).optional(),
   }),
-  z.strictObject({ action: z.literal("dismiss"), id: Id }),
-  z.strictObject({ action: z.literal("remove"), id: Id }),
+  z.object({ action: z.literal("dismiss"), id: Id }),
+  z.object({ action: z.literal("remove"), id: Id }),
 ]);
 export type BotCorrectionsRequest = z.infer<typeof BotCorrectionsRequestSchema>;
 
@@ -53,15 +53,15 @@ export const BotCorrectionsResultSchema = z.object({
 });
 export type BotCorrectionsResult = z.infer<typeof BotCorrectionsResultSchema>;
 
-export const BotCorrectionsCallRequestSchema = z.strictObject({
+export const BotCorrectionsCallRequestSchema = z.object({
   type: z.literal("bot.corrections.request"),
   requestId: Id,
   request: BotCorrectionsRequestSchema,
 });
 
-export const BotCorrectionsCallResponseSchema = z.strictObject({
+export const BotCorrectionsCallResponseSchema = z.object({
   type: z.literal("bot.corrections.response"),
-  payload: z.strictObject({
+  payload: z.object({
     requestId: Id,
     result: BotCorrectionsResultSchema.nullable(),
     /** `BOT_CORRECTIONS_DENIED | _INVALID | _CHANGED | _LIMIT | _UNAVAILABLE`. */

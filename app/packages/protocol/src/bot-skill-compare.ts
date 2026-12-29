@@ -17,11 +17,11 @@ const Task = z.string().trim().min(1).max(SKILL_COMPARE_TASK_MAX);
 
 export const BotSkillCompareRequestSchema = z.discriminatedUnion("action", [
   /** The two texts of a skill change an agent proposed, and who proposed it. */
-  z.strictObject({ action: z.literal("proposal"), proposalId: Id }),
+  z.object({ action: z.literal("proposal"), proposalId: Id }),
   /** The owner's recent requests to this agent, offered as test tasks. */
-  z.strictObject({ action: z.literal("tasks"), agentId: Id }),
+  z.object({ action: z.literal("tasks"), agentId: Id }),
   /** Sizes a comparison without calling any model. */
-  z.strictObject({
+  z.object({
     action: z.literal("estimate"),
     agentId: Id,
     before: z.string().max(SKILL_MAX).nullable(),
@@ -29,7 +29,7 @@ export const BotSkillCompareRequestSchema = z.discriminatedUnion("action", [
     tasks: z.array(Task).min(1).max(SKILL_COMPARE_MAX_TASKS),
   }),
   /** One tool-free reply to one task. `skill: null` answers without any skill. */
-  z.strictObject({
+  z.object({
     action: z.literal("answer"),
     agentId: Id,
     skill: z.string().max(SKILL_MAX).nullable(),
@@ -69,15 +69,15 @@ export const BotSkillCompareResultSchema = z.discriminatedUnion("type", [
 ]);
 export type BotSkillCompareResult = z.infer<typeof BotSkillCompareResultSchema>;
 
-export const BotSkillCompareCallRequestSchema = z.strictObject({
+export const BotSkillCompareCallRequestSchema = z.object({
   type: z.literal("bot.skill-compare.request"),
   requestId: Id,
   request: BotSkillCompareRequestSchema,
 });
 
-export const BotSkillCompareCallResponseSchema = z.strictObject({
+export const BotSkillCompareCallResponseSchema = z.object({
   type: z.literal("bot.skill-compare.response"),
-  payload: z.strictObject({
+  payload: z.object({
     requestId: Id,
     result: BotSkillCompareResultSchema.nullable(),
     /** `BOT_SKILL_COMPARE_DENIED | _INVALID | _MODEL | _UNAVAILABLE`. */
