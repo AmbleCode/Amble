@@ -1167,6 +1167,7 @@ export const ru: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "Просмотр {{noun}} сейчас недоступен: {{brand}} не подключён.",
+          commitConflicts: "Разрешите конфликты слияния перед commit",
           pullNoRemote:
             "Получение изменений недоступно: эта ветка ещё не связана с удалённым репозиторием.",
           pullDirty:

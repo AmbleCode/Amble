@@ -15,6 +15,8 @@ export interface ReleaseSourceFacts {
   remote: string | null;
   dirty: boolean;
   unpushed: number;
+  /** Unresolved merge conflicts anywhere in the checkout. */
+  conflicted?: boolean;
 }
 
 export interface ReleaseBuildFacts {
@@ -259,14 +261,8 @@ function platformBlocker(facts: ReleasePlanFacts): ReleasePlan | null {
   return null;
 }
 
-/**
- * Plan a full release from the chosen source state. The source choice is honored
- * first, then the platform build, then submission. Any unmet requirement returns
- * one plain-language reason and the next step so the wizard never shows a dead end.
- */
-export function planRelease(facts: ReleasePlanFacts): ReleasePlan {
-  const { platform, source, build, submission } = facts;
-
+/** Why the chosen source state cannot be released, or null. */
+function sourceBlocker({ platform, source }: ReleasePlanFacts): ReleasePlan | null {
   if (source.choice === "push-uncommitted" && !source.branch) {
     return manual(
       platform,
@@ -279,6 +275,14 @@ export function planRelease(facts: ReleasePlanFacts): ReleasePlan {
       platform,
       "This project has no git remote to push to.",
       "Connect the project to a remote, or choose to publish the current tree.",
+    );
+  }
+  // Staging a conflicted file marks it resolved, conflict markers included.
+  if (source.choice === "push-uncommitted" && source.conflicted) {
+    return manual(
+      platform,
+      "Resolve merge conflicts before committing.",
+      "Resolve the conflicts, or finish or abort the merge or rebase, then try again.",
     );
   }
   if (source.choice === "branch") {
@@ -297,7 +301,18 @@ export function planRelease(facts: ReleasePlanFacts): ReleasePlan {
       );
     }
   }
-  const blocker = platformBlocker(facts);
+  return null;
+}
+
+/**
+ * Plan a full release from the chosen source state. The source choice is honored
+ * first, then the platform build, then submission. Any unmet requirement returns
+ * one plain-language reason and the next step so the wizard never shows a dead end.
+ */
+export function planRelease(facts: ReleasePlanFacts): ReleasePlan {
+  const { platform, source, build, submission } = facts;
+
+  const blocker = sourceBlocker(facts) ?? platformBlocker(facts);
   if (blocker) return blocker;
 
   // The build step runs before submission, so the artifact is not required to

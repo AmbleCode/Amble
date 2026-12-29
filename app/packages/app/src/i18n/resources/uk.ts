@@ -2096,6 +2096,7 @@ const ukBase = {
         },
         unavailable: {
           viewPrNoForge: "Перегляд {{noun}} зараз недоступний, бо {{brand}} не під'єднано",
+          commitConflicts: "Розв'яжіть конфлікти злиття перед комітом",
           pullNoRemote:
             "Pull тут недоступний, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pullDirty:

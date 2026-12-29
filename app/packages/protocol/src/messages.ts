@@ -9873,6 +9873,9 @@ const CheckoutStatusCommonSchema = z.object({
   cwd: z.string(),
   error: CheckoutErrorSchema.nullable(),
   requestId: z.string(),
+  // Unresolved merge conflicts. isDirty is also true while they exist. Absent from older daemons.
+  hasConflicts: z.boolean().optional(),
+  conflictedCount: z.number().int().min(0).optional(),
   baseRefExact: z.string().nullable().optional(),
   comparisonBaseRef: z.string().nullable().optional(),
   // The exact ref a worktree created from this repository starts from when no base is named:
