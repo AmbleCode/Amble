@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Command } from "commander";
+import { parseAgentSelection } from "../../utils/agent-directory.js";
 import { connectToDaemon } from "../../utils/client.js";
 import { isSameOrDescendantPath } from "../../utils/paths.js";
 import type {
@@ -42,15 +43,7 @@ export async function runStopCommand(
   options: AgentStopOptions,
   _command: Command,
 ): Promise<AgentStopResult> {
-  // Validate arguments - need either an id, --all, or --cwd
-  if (!id && !options.all && !options.cwd) {
-    const error: CommandError = {
-      code: "MISSING_ARGUMENT",
-      message: "Agent ID required unless --all or --cwd is specified",
-      details: "Usage: amble agent stop <id> | --all | --cwd <path>",
-    };
-    throw error;
-  }
+  const selection = parseAgentSelection("stop", id, options);
 
   const client = await connectToDaemon({ target: options.daemonTarget });
 
@@ -59,22 +52,22 @@ export async function runStopCommand(
     let agents = fetchPayload.entries.map((entry) => entry.agent);
     const stoppedIds: string[] = [];
 
-    if (options.all) {
+    if (selection.kind === "all") {
       // Stop all agents (not archived)
       agents = agents.filter((a) => !a.archivedAt);
-    } else if (options.cwd) {
+    } else if (selection.kind === "cwd") {
       // Stop agents in directory
       agents = agents.filter((a) => {
         if (a.archivedAt) return false;
-        return isSameOrDescendantPath(options.cwd!, a.cwd);
+        return isSameOrDescendantPath(selection.cwd, a.cwd);
       });
-    } else if (id) {
+    } else {
       // Stop specific agent
-      const fetchResult = await client.fetchAgent({ agentId: id });
+      const fetchResult = await client.fetchAgent({ agentId: selection.id });
       if (!fetchResult) {
         const error: CommandError = {
           code: "AGENT_NOT_FOUND",
-          message: `No agent found matching: ${id}`,
+          message: `No agent found matching: ${selection.id}`,
           details: "Use `amble ls` to list available agents",
         };
         throw error;
