@@ -8,6 +8,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
 import type { OrchestrationConfigPatch } from "@getpaseo/protocol/messages";
 import { settingsStyles } from "@/styles/settings";
 
@@ -83,7 +84,7 @@ function WorkerPermissionCard({ serverId }: { serverId: string }) {
   );
 }
 
-const REPLY_DELIVERIES = ["steer", "interrupt", "queue"] as const;
+const REPLY_DELIVERIES = ["always-steer", "steer", "interrupt", "queue"] as const;
 type ReplyDelivery = (typeof REPLY_DELIVERIES)[number];
 
 function AgentReplyDeliveryCard({ serverId }: { serverId: string }) {
@@ -92,13 +93,22 @@ function AgentReplyDeliveryCard({ serverId }: { serverId: string }) {
   const { config, patchConfig } = useDaemonConfig(serverId);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
+  const hasAlwaysSteer = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.agentReplyAlwaysSteer === true,
+  );
   const options = useMemo(
     () =>
-      REPLY_DELIVERIES.map((value) => ({
-        value,
-        label: t(`settings.general.defaultSend.options.${value}`),
-      })),
-    [t],
+      REPLY_DELIVERIES.filter((value) => hasAlwaysSteer || value !== "always-steer").map(
+        (value) => ({
+          value,
+          label:
+            value === "always-steer"
+              ? t("agentReplyDelivery.alwaysSteer")
+              : t(`settings.general.defaultSend.options.${value}`),
+        }),
+      ),
+    [hasAlwaysSteer, t],
   );
   const change = useCallback(
     (agentReplyDelivery: ReplyDelivery) => {

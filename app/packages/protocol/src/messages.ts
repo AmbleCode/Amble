@@ -949,7 +949,7 @@ export const MutableDaemonConfigSchema = z
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
-    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
+    agentReplyDelivery: z.lazy(() => AgentReplyDeliverySchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -1046,7 +1046,7 @@ export const MutableDaemonConfigPatchSchema = z
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
     // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
-    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
+    agentReplyDelivery: z.lazy(() => AgentReplyDeliverySchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -3007,6 +3007,14 @@ export type ActiveTurnBehavior = z.infer<typeof ActiveTurnBehaviorSchema>;
 export const AgentActiveTurnBehaviorSchema = z.enum(["interrupt", "steer", "queue"]);
 export type AgentActiveTurnBehavior = z.infer<typeof AgentActiveTurnBehaviorSchema>;
 
+/**
+ * The host's "Subagent replies" setting. COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9;
+ * hosts report "steer" to clients without the capability and apps offer "always-steer" only to
+ * hosts with the server_info feature. Remove the gates after 2027-12-01.
+ */
+export const AgentReplyDeliverySchema = z.enum(["interrupt", "steer", "queue", "always-steer"]);
+export type AgentReplyDelivery = z.infer<typeof AgentReplyDeliverySchema>;
+
 /** The provider a queued message moves its agent to, with the settings chosen for it. */
 export const QueuedProviderSwitchSchema = z.object({
   provider: AgentProviderSchema,
@@ -3997,6 +4005,9 @@ export const QueuedAgentMessagePayloadSchema = z.object({
   sender: QueuedMessageSenderSchema,
   held: z.boolean(),
   state: z.enum(["queued", "dispatching"]),
+  // COMPAT(queuedSteering): added in Amble 0.2.9, remove gate after 2027-12-01. Set on an agent's
+  // message or notice that is waiting to join the running turn.
+  steering: z.boolean().optional(),
   // The message moves the agent to this provider before it runs.
   providerSwitch: QueuedProviderSwitchSchema.optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
@@ -6813,6 +6824,8 @@ export const ServerInfoStatusPayloadSchema = z
         amblePreviewPlanning: z.boolean().optional(),
         // COMPAT(ambleChatWorkspaces): beta.3; gate until the supported host floor includes chat allocation.
         ambleChatWorkspaces: z.boolean().optional(),
+        // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
+        agentReplyAlwaysSteer: z.boolean().optional(),
         modelLending: z.boolean().optional(),
         crossHostToolAccess: z.boolean().optional(),
         // COMPAT(archiveDirtyWorktreeGuard): added 2026-09-29; retain until the host floor includes the guard.

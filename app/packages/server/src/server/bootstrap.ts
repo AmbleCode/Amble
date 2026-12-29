@@ -3359,7 +3359,7 @@ async function assembleAmbleDaemon({
     serverId,
     // Imports the finish notices an earlier build saved in finish-subscriptions.json.
     paseoHome: config.paseoHome,
-    replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "steer",
+    replyDelivery: () => daemonConfigStore.get().agentReplyDelivery ?? "always-steer",
     logger,
     checkReceipts: async (agentId) => {
       const child = agentManager.getAgent(agentId);
