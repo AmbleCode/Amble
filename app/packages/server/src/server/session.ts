@@ -2,7 +2,10 @@
 import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
-import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import {
+  parseSideQuestion,
+  savedDefaultForTyped,
+} from "../features/queueing/side-questions/index.js";
 import { isSuggestedRepliesRequest } from "../features/queueing/suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/index.js";
 import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
@@ -17826,8 +17829,22 @@ export class Session {
         "agent.session.send_agent_message",
       );
       observeRequestPhase(this.delivery.requestTimings, "prepare");
-      const followup = resolveCrossHostFollowup(msg);
-      const requested = msg.activeTurnBehavior;
+      const saved = await savedDefaultForTyped({
+        message: msg,
+        busy:
+          Boolean(this.agentManager.agentAssists?.hasBusyPreferences) &&
+          this.agentManager.hasInFlightRun(agentId) &&
+          !this.agentManager.hasPendingPermissions(agentId),
+        savedDefault: () =>
+          this.agentManager.agentAssists!.busyDefault(
+            undefined,
+            this.remoteTurnRunOptions(agentId, routingEntryBlocked),
+          ),
+      });
+      const followup = resolveCrossHostFollowup(
+        saved ? { ...msg, activeTurnBehavior: saved } : msg,
+      );
+      const requested = saved ?? msg.activeTurnBehavior;
       const request = {
         prompt,
         ...(clientUploadedImages.length > 0 ? { uploadedImages: clientUploadedImages } : {}),

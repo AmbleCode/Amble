@@ -10,6 +10,8 @@ export interface MessagePayload {
   cwd: string;
   taskMode?: PromptTaskMode;
   forceSend?: boolean;
+  /** Sent with the other send action, so it was chosen for this message. */
+  chosen?: boolean;
 }
 
 /**

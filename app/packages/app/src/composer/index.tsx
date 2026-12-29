@@ -1593,6 +1593,7 @@ function ComposerContentImpl({
         activeTurnBehavior: "interrupt" | "steer" | undefined,
         taskMode?: PromptTaskModeId,
         orchestration?: TaskModeOrchestrationHint,
+        chosen?: boolean,
       ) => Promise<void>)
     | null
   >(null);
@@ -1677,6 +1678,7 @@ function ComposerContentImpl({
       submitAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       onMessageSent?.();
       // `/hatch <description>` is the pet-hatching skill: the agent gets the instruction, not the bare command.
@@ -1708,6 +1710,7 @@ function ComposerContentImpl({
           ? "multitask"
           : submittedTaskMode,
         orchestration,
+        chosen,
       );
     },
     [
@@ -1734,6 +1737,7 @@ function ComposerContentImpl({
       activeTurnBehavior: "interrupt" | "steer" | undefined,
       submittedTaskMode: PromptTaskModeId = "agent",
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       if (!client) {
         throw new Error(t("workspace.terminal.hostDisconnected"));
@@ -1802,6 +1806,7 @@ function ComposerContentImpl({
             }
           },
           activeTurnBehavior,
+          behaviorFromSettings: !chosen,
           activeTurnId:
             activeTurnBehavior === "steer"
               ? (selectAgentTurnPresentation(
@@ -1855,6 +1860,7 @@ function ComposerContentImpl({
       queuedAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       const targetAgentId = agentIdRef.current;
       const { stagedProviderSwitch: sent } = captureComposerTarget(serverId, targetAgentId);
@@ -1877,6 +1883,8 @@ function ComposerContentImpl({
           supportsForgeAttachments: supportsForgeSearch,
         }),
         stagedProviderSwitch: sent?.snapshot,
+        // An edited message was already queued on purpose.
+        behaviorFromSettings: !chosen && !edit,
         waitForAgentArchiveSettled: () =>
           getHostRuntimeStore().whenAgentArchiveSettled(serverId, targetAgentId),
         // The host owns the switch now. A choice made since then stays staged.
@@ -1916,6 +1924,7 @@ function ComposerContentImpl({
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
       /** Queue even though no turn is running, as when the host cannot be reached. */
       queueAnyway = false,
+      chosen = false,
     ) => {
       const isCurrent = () =>
         composerMounted.current && submissionTargetRef.current.textSource === textSource;
@@ -1937,13 +1946,25 @@ function ComposerContentImpl({
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(queuedAttachments);
           }
-          await enqueueMessage(queuedText, queuedAttachments, run?.taskMode, run?.orchestration);
+          await enqueueMessage(
+            queuedText,
+            queuedAttachments,
+            run?.taskMode,
+            run?.orchestration,
+            chosen,
+          );
         },
         submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(submitAttachments);
           }
-          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
+          await submitMessage(
+            submitText,
+            submitAttachments,
+            run?.taskMode,
+            run?.orchestration,
+            chosen,
+          );
         },
         clearDraft,
         getDraftRevision,
@@ -2216,7 +2237,14 @@ function ComposerContentImpl({
         return;
       }
       const outgoing = prepareOutgoingMessage(payload.text, quoteComposer);
-      void sendMessageWithContent(outgoing.text, outgoingAttachments, payload.forceSend);
+      void sendMessageWithContent(
+        outgoing.text,
+        outgoingAttachments,
+        payload.forceSend,
+        undefined,
+        false,
+        payload.chosen,
+      );
       outgoing.afterSend();
     },
     [
@@ -2560,6 +2588,7 @@ function ComposerContentImpl({
         message.attachments,
         message.taskMode,
         message.orchestration,
+        true,
       ).catch((error) => {
         holdMessage(target, message, index);
         handleQueueError(error);
@@ -2588,7 +2617,14 @@ function ComposerContentImpl({
         return;
       }
       const offline = getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus !== "online";
-      void sendMessageWithContent(payload.text, outgoingAttachments, false, undefined, offline);
+      void sendMessageWithContent(
+        payload.text,
+        outgoingAttachments,
+        false,
+        undefined,
+        offline,
+        payload.chosen,
+      );
     },
     [
       handleSubmit,

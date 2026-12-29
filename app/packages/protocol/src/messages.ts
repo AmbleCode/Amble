@@ -3226,6 +3226,12 @@ export const SendAgentMessageRequestSchema = z.object({
   activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
   /** Opt-in targeted collaboration; preserves pending input and never replaces a turn. */
   safeFollowup: z.literal(true).optional(),
+  /**
+   * `activeTurnBehavior` is the sender's standing setting, not a choice made for this message, so
+   * the saved `/busy` default applies instead.
+   * COMPAT(savedBusyDefault): added in Amble 0.2.10, remove gate after 2027-12-01.
+   */
+  behaviorFromSettings: z.boolean().optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
   queuedMessage: QueuedMessageDetailsSchema.optional(),
   images: z.array(ImageAttachmentSchema).optional(),
@@ -7914,6 +7920,9 @@ export const ServerInfoStatusPayloadSchema = z
         queuedMessageDetails: z.boolean().optional(),
         // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
         agentQueueReorder: z.boolean().optional(),
+        // The saved `/busy` default applies to a person's messages that make no choice of their own.
+        // COMPAT(savedBusyDefault): added in Amble 0.2.10, remove gate after 2027-12-01.
+        savedBusyDefault: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(projectlessWorkspaces): added in v0.22.0, remove gate after 2027-06-10.
