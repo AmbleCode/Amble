@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
 import { BotExtrasSyncService, FileBotExtrasStore } from "./service.js";
 
 const owner = { actor: "owner", current: () => true };
@@ -9,11 +9,11 @@ let directory: string;
 let service: BotExtrasSyncService;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "bot-extras-"));
+  directory = await createTempDir("bot-extras-");
   service = new BotExtrasSyncService(new FileBotExtrasStore(directory));
 });
 afterEach(async () => {
-  await rm(directory, { recursive: true, force: true });
+  await removeTempDir(directory);
 });
 
 const save = (expectedGeneration: number, changes: Record<string, unknown>) =>

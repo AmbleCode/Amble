@@ -130,34 +130,35 @@ export class BotExtrasSyncService {
       }
       if (!allowed) throw new BotExtrasError("BOTS_DENIED");
     };
-    const run = this.tail.then(async (): Promise<BotsResult> => {
-      assertCurrent();
-      try {
-        const parsed = BotsRequestSchema.safeParse(input);
-        if (
-          !parsed.success ||
-          (parsed.data.action !== "extras" && parsed.data.action !== "save_extras")
-        )
-          throw new BotExtrasError("BOTS_INVALID");
-        const request = parsed.data;
-        const saved = await this.persistence.load();
-        assertCurrent();
-        if (request.action === "extras")
-          return BotsResultSchema.parse({ type: "extras", ...saved });
-        if (request.expectedGeneration !== saved.generation)
-          return BotsResultSchema.parse({ type: "conflict", generation: saved.generation });
-        const next = {
-          generation: saved.generation + 1,
-          items: applyChanges(saved.items, request.changes),
-        };
-        await this.persistence.save(next, assertCurrent);
-        return BotsResultSchema.parse({ type: "extras", ...next });
-      } catch (error) {
-        if (error instanceof BotExtrasError) throw error;
-        throw new BotExtrasError("BOTS_UNAVAILABLE");
-      }
-    });
+    const run = this.tail.then(() => this.answer(input, assertCurrent));
     this.tail = run.catch(() => {});
     return run;
+  }
+
+  private async answer(input: unknown, assertCurrent: () => void): Promise<BotsResult> {
+    assertCurrent();
+    try {
+      const parsed = BotsRequestSchema.safeParse(input);
+      if (
+        !parsed.success ||
+        (parsed.data.action !== "extras" && parsed.data.action !== "save_extras")
+      )
+        throw new BotExtrasError("BOTS_INVALID");
+      const request = parsed.data;
+      const saved = await this.persistence.load();
+      assertCurrent();
+      if (request.action === "extras") return BotsResultSchema.parse({ type: "extras", ...saved });
+      if (request.expectedGeneration !== saved.generation)
+        return BotsResultSchema.parse({ type: "conflict", generation: saved.generation });
+      const next = {
+        generation: saved.generation + 1,
+        items: applyChanges(saved.items, request.changes),
+      };
+      await this.persistence.save(next, assertCurrent);
+      return BotsResultSchema.parse({ type: "extras", ...next });
+    } catch (error) {
+      if (error instanceof BotExtrasError) throw error;
+      throw new BotExtrasError("BOTS_UNAVAILABLE");
+    }
   }
 }

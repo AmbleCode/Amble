@@ -55,6 +55,18 @@ function keepBoth(key: string, theirs: unknown, id: string): [string, unknown] |
   return [kind === "pb" ? `pb/${itemOwner(key)}/${id}` : `preset/${id}`, copy];
 }
 
+/** `lost` is the computer's value when both sides edited and this device's stays in place. */
+function chooseValue(
+  mine: unknown,
+  theirs: unknown,
+  before: unknown,
+): { value: unknown; lost?: unknown } {
+  if (equal(mine, theirs) || equal(theirs, before)) return { value: mine };
+  if (equal(mine, before)) return { value: theirs };
+  // Both changed. An edit beats a removal.
+  return mine === undefined ? { value: theirs } : { value: mine, lost: theirs };
+}
+
 function duplicateVersions(items: Map<string, unknown>): string[] {
   const dropped: string[] = [];
   const versions = [...items]
@@ -84,23 +96,16 @@ export function planExtrasRound(input: ExtrasRoundInput): ExtrasRound {
   for (const key of keys) {
     const mine = local.get(key);
     const theirs = input.remote[key];
-    const before = input.base[key];
     if (theirs !== undefined && !understood(key, theirs)) continue;
     if (!inScope(input, key, mine)) continue;
     scope.add(key);
-    let value: unknown;
-    if (equal(mine, theirs) || equal(theirs, before)) value = mine;
-    else if (equal(mine, before)) value = theirs;
-    else {
-      // Both changed. An edit beats a removal; between two edits this device's stays in place.
-      value = mine ?? theirs;
-      if (mine !== undefined && theirs !== undefined) {
-        const copy = keepBoth(key, theirs, input.createId());
-        if (copy) {
-          wanted.set(...copy);
-          scope.add(copy[0]);
-        } else replaced.push({ key, value: theirs });
-      }
+    const { value, lost } = chooseValue(mine, theirs, input.base[key]);
+    if (lost !== undefined) {
+      const copy = keepBoth(key, lost, input.createId());
+      if (copy) {
+        wanted.set(...copy);
+        scope.add(copy[0]);
+      } else replaced.push({ key, value: lost });
     }
     if (value !== undefined) wanted.set(key, value);
   }
