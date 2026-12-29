@@ -3994,6 +3994,7 @@ e3354675d761f2b27651dce3afda0fcf7351c174bc19ecffe6c907b7121165d5  app/plugins/ki
 0826f3f2437a5cf2f1f4dbd32e1bcc9ebc0f629b6815cbc57fadd1b2f4cec4f9  app/plugins/minimax-usage-source/server/usage.test.ts
 d78ebb178e1ee1167823499af0f068f3c556b7d31c10b1fa2d0a966c88a5615a  app/plugins/minimax-usage-source/server/usage.ts
 08f0a20e330d49bed4e5b38104ba52245fd01d8b81e08c08844b72676248da18  app/plugins/minimax-usage-source/shared/input.ts
+f63b42a1b0197fe072e8a4398c3ea04b44bf2a04c02c0f91cf4f83b5ac44435d  app/plugins/mistral-vibe-provider/server/provider.ts
 3af771d86c7701fa2b3148155f18dbad3cbde0e6b07eb5774b11df5ff907a4e9  app/plugins/muse-provider/icon.svg
 ab2dfc3943544487fc2e5222bec16d8f6e4796431f99c913954517d620545c43  app/plugins/muse-provider/index.server.ts
 c030a813f62785c4c50c69c184b4f59caed59a4d1be53065e374f470a66052f8  app/plugins/muse-provider/server/children.ts

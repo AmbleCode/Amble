@@ -3602,6 +3602,8 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/hermes-provider/server/provider.ts`
 - `plugins/hermes-provider/server/terminal-command.ts`
 - `plugins/kimi-usage-source/index.server.ts`
+- `plugins/mistral-vibe-provider/server/health.ts`
+- `plugins/mistral-vibe-provider/server/provider.test.ts`
 - `plugins/muse-provider/server/catalog.ts`
 - `plugins/muse-provider/server/connection.ts`
 - `plugins/muse-provider/test/fake-muse.mjs`
