@@ -22,6 +22,7 @@ import {
 // Hosted provider settings are exercised through their own browser fixture.
 vi.mock("@/features/providers/hosted/settings", () => ({
   HostedCatalogRow: () => null,
+  HostedProvidersList: () => null,
   useHostedProviderSettings: () => ({ supported: false, rows: null, error: null, sheet: null }),
 }));
 

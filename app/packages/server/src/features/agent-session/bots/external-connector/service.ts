@@ -806,10 +806,11 @@ export class ExternalConnectorService {
         providerName: bot.name,
         vendor: bot.vendor,
         wakeMethod: this.wakeMethod(bot, state),
-        tasks: tasks.map((task) => ({
-          ...publicTask(task),
-          instructions: task.chat?.text ?? task.instructions,
-        })),
+        tasks: tasks.map((task) => {
+          const entry = publicTask(task);
+          entry.instructions = task.chat?.text ?? task.instructions;
+          return entry;
+        }),
         questions: state.questions
           .filter((question) => question.taskId !== null && taskIds.has(question.taskId))
           .map((question) => publicQuestionWithContext(question, state)),

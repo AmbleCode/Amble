@@ -2,7 +2,7 @@
 import { HOSTED_CHAT_MESSAGE_LIMIT } from "@getpaseo/protocol/external-bots";
 import { randomUUID } from "expo-crypto";
 import { type Href, useRouter } from "expo-router";
-import { useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -30,6 +30,19 @@ function chatHref(serverId: string, botId: string, chatId: string | null): Href 
     pathname: "/h/[serverId]/hosted-chat",
     params: { serverId, botId, chatId: chatId ?? "earlier" },
   };
+}
+
+export function HostedChatPickerSlot({
+  serverId,
+  terminal,
+  fullscreen,
+}: {
+  serverId: string;
+  terminal: boolean;
+  fullscreen: boolean;
+}) {
+  if (terminal || fullscreen) return null;
+  return <HostedChatPicker serverId={serverId} />;
 }
 
 export function HostedChatPicker({ serverId }: { serverId: string }) {
@@ -335,23 +348,25 @@ export function HostedChatScreen({
       },
     );
   }
+  const backButton = useMemo(
+    () => (
+      <Button
+        variant="ghost"
+        onPress={() =>
+          router.canGoBack()
+            ? router.back()
+            : router.replace({ pathname: "/h/[serverId]", params: { serverId } })
+        }
+      >
+        Back
+      </Button>
+    ),
+    [router, serverId],
+  );
   const data = chat.data;
   return (
     <View style={styles.screen} testID="hosted-chat">
-      <MenuHeader
-        rightContent={
-          <Button
-            variant="ghost"
-            onPress={() =>
-              router.canGoBack()
-                ? router.back()
-                : router.replace({ pathname: "/h/[serverId]", params: { serverId } })
-            }
-          >
-            Back
-          </Button>
-        }
-      />
+      <MenuHeader rightContent={backButton} />
       <View style={styles.header}>
         <Text style={styles.title}>{data?.providerName ?? "Hosted chat"}</Text>
         {data ? (

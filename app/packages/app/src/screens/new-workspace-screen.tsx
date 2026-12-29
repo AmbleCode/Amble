@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { HostedChatPicker } from "@/features/providers/hosted/chat";
+import { HostedChatPickerSlot } from "@/features/providers/hosted/chat";
 import { useAddHost } from "@/hosts/add-host";
 import type { CreateWorkspaceRequestOptions } from "@getpaseo/client/internal/daemon-client";
 import type { AgentSnapshotPayload, CreationSnapshot } from "@getpaseo/protocol/messages";
@@ -1998,9 +1998,11 @@ export function NewWorkspaceScreen({
         {composerHeader}
         {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
-        {!isTerminalLaunch && !isComposerFullscreen ? (
-          <HostedChatPicker serverId={selectedServerId} />
-        ) : null}
+        <HostedChatPickerSlot
+          serverId={selectedServerId}
+          terminal={isTerminalLaunch}
+          fullscreen={isComposerFullscreen}
+        />
         {composer}
       </NewWorkspaceLayout>
       {importSession.sheet}

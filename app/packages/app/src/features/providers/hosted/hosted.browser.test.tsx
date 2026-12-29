@@ -31,10 +31,14 @@ vi.mock("@/runtime/host-runtime", () => ({
   isHostRuntimeConnected: () => true,
   isHostRuntimeDirectoryLoading: () => false,
   buildRoutedProbeClientConfig: async () => ({}),
-  HostRuntimeController: class {},
+  HostRuntimeController: class MockHostRuntimeController {
+    readonly mock = true;
+  },
   readInitialDaemonConnectionHint: () => null,
   hasConfiguredLocalDaemonOverride: () => false,
-  HostRuntimeStore: class {},
+  HostRuntimeStore: class MockHostRuntimeStore {
+    readonly mock = true;
+  },
   installHostRuntimeStore: () => undefined,
   getHostRuntimeStore: () => ({}),
   getHostRuntimeConnectionStatusSince: () => null,

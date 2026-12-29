@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ExternalBotsRequest, HostedProviderVendor } from "@getpaseo/protocol/external-bots";
+import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
@@ -114,8 +115,10 @@ export function useHostedQuery<T>(
   refetchInterval?: number,
 ) {
   const { client, available } = useHostedOwner(serverId);
-  const query = useQuery({
+  const query = useFetchQuery({
     queryKey: ["hosted-providers", serverId, request],
+    dataShape: "value",
+    staleTimeMs: 0,
     enabled: available && active,
     queryFn: async () => (await client!.requestExternalBots(request)).result as T,
     retry: false,

@@ -295,6 +295,10 @@ export function LibraryScreen() {
     [chatServerId],
   );
   const handleChatOpened = useCallback(() => setSubmittedChatServerId(null), []);
+  const hostedPicker = useMemo(
+    () => (chatServerId ? <HostedChatPicker serverId={chatServerId} /> : undefined),
+    [chatServerId],
+  );
   const chatComposer = useMemo(() => {
     if (!supportsChat || !chatServerId) return undefined;
     if ((data.allProjects.length > 0 || data.isLoading) && submittedChatServerId !== chatServerId)
@@ -304,7 +308,7 @@ export function LibraryScreen() {
         key={chatServerId}
         serverId={chatServerId}
         presentation="library-chat"
-        composerHeader={<HostedChatPicker serverId={chatServerId} />}
+        composerHeader={hostedPicker}
         // Without its own route the composer counts every send as made after leaving it.
         activePathname={buildOpenProjectRoute()}
         onComposerFullscreenChange={setChatComposerFullscreen}
@@ -319,6 +323,7 @@ export function LibraryScreen() {
     data.allProjects.length,
     data.isLoading,
     submittedChatServerId,
+    hostedPicker,
     handleChatSubmission,
     handleChatOpened,
   ]);
