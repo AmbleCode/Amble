@@ -2658,6 +2658,11 @@ async function assembleAmbleDaemon({
       });
     },
     quietHours: () => wsServer?.quietHours() ?? null,
+    chatGone: async (agentId) => {
+      const record = await agentStorage.get(agentId);
+      return !record || Boolean(record.archivedAt);
+    },
+    warn: (err, message) => logger.warn({ err }, message),
   });
   agentManager.subscribe(
     (event) => {
@@ -5705,6 +5710,9 @@ async function assembleAmbleDaemon({
             // Composition has installed Bot admission, the wake observer and the Chords schedule
             // guard. Scheduled runs open agents, so dispatch also waits for plugin startup.
             await scheduleService.start();
+            void proactiveNudges
+              .start()
+              .catch((err: unknown) => logger.warn({ err }, "Could not send held nudges"));
             // Bind failures are surfaced in owner-LAN state instead of a silent
             // `active: false`. EACCES/EPERM/EADDRINUSE most often mean a host
             // firewall or another process is holding the port.
@@ -5952,6 +5960,7 @@ async function assembleAmbleDaemon({
       agentRestartRecovery.stop();
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
+      await proactiveNudges.stop();
       await scheduleService.stop().catch(() => undefined);
       agentMcpTokens.clear();
       await ownerListener?.close().catch(() => undefined);
@@ -6046,6 +6055,7 @@ async function assembleAmbleDaemon({
     await providerInstallation.close();
     managedVoice.close();
     await speechService.stop();
+    await proactiveNudges.stop();
     await scheduleService.stop().catch(() => undefined);
     await relayRuntime?.stop().catch(() => undefined);
     ownerLanRearm.dispose();
