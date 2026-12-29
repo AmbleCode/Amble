@@ -74,7 +74,7 @@ function ProposalsBody({ serverId }: { serverId: string }) {
             error={state.error ?? undefined}
           />
           <View style={settingsStyles.row}>
-            <View>
+            <View style={settingsStyles.rowContent}>
               {review.diff.lines.slice(0, 200).map((line, index) => (
                 <Text
                   // eslint-disable-next-line react/no-array-index-key -- diff lines have no identity

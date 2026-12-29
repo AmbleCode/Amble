@@ -356,6 +356,13 @@ describe("the Bot panel in the new layout", () => {
     });
   }
 
+  it("shows the count for a Bot with learning off, which can still have a waiting rule", async () => {
+    owners.waitingRules = [{ id: "s1" }];
+    await mount({ data: device({ chats: [sentChat()] }) }, 1440);
+    await openPage("Abilities");
+    await expect.element(page.getByTestId("bots-next-skills-waiting")).toBeVisible();
+  });
+
   for (const width of [1440, 390]) {
     it(`${width}px: the Skills row carries a count only while something waits`, async () => {
       owners.waitingRules = [{ id: "s1" }];

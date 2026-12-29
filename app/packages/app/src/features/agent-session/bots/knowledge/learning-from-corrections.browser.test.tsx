@@ -1,4 +1,5 @@
 import React, { act } from "react";
+import { View } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
@@ -66,6 +67,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
+const rowStyle = { flexDirection: "row" } as const;
 const SHOTS = "../../../../../.vitest-screenshots/shots";
 const SIZES = [
   ["desktop", 1100],
@@ -256,6 +258,35 @@ test.each(SIZES)("no past requests and a model that cannot, at %s width", async 
   await render(width, <SkillCompare load={load} port={port} />);
   await click("skill-compare-open");
   await shot(`${size}-compare-7-model-cannot`);
+});
+
+// The review screen puts the comparison in a row, where a child is otherwise as wide as its text.
+test.each(SIZES)("long replies wrap inside a row at %s width", async (size, width) => {
+  const long = "Nothing in this request says where hiring, the supplier or the rewrite stand. ";
+  const port = comparePort(["Summarise for my manager where hiring and the supplier stand"]);
+  const answer = port.request.getMockImplementation()!;
+  port.request.mockImplementation(async (input) =>
+    input.action === "answer" ? { type: "answer", text: long.repeat(6) } : answer(input),
+  );
+  await render(
+    width,
+    <View style={rowStyle}>
+      <SkillCompare load={load} port={port} random={() => 0.9} />
+    </View>,
+  );
+  await click("skill-compare-open");
+  await act(async () => {
+    await userEvent.click(page.getByRole("checkbox").first());
+  });
+  await settle();
+  await click("skill-compare-run");
+  await expect.element(page.getByTestId("skill-compare-results")).toBeVisible();
+  const right = host!.getBoundingClientRect().right;
+  const texts = [...host!.querySelectorAll("*")].filter((node) => !node.children.length);
+  expect(Math.max(...texts.map((node) => node.getBoundingClientRect().right))).toBeLessThanOrEqual(
+    right,
+  );
+  await shot(`${size}-compare-8-long-replies`);
 });
 
 test.each(["ar", "ja", "ru"])("fits a phone in %s", async (language) => {

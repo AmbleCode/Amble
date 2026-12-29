@@ -14,10 +14,18 @@ const labels = {
   }),
 };
 
-function prepare(options: object | undefined, agentLabels: Record<string, string>) {
+function prepare(
+  options: object | undefined,
+  agentLabels: Record<string, string>,
+  recorded: string | null = null,
+) {
   const manager = new AgentManager({ logger: createTestLogger() });
   const observeOwnerMessage = vi.fn(async () => {});
-  manager.setBotCorrections({ observeOwnerMessage, turnContext: async () => "RULES" });
+  manager.setBotCorrections({
+    botIdOf: async (agent) => (BOT_AGENT_DESCRIPTOR_LABEL in agent.labels ? "dot-1" : recorded),
+    observeOwnerMessage,
+    turnContext: async () => "RULES",
+  });
   const run = Reflect.get(AgentManager.prototype, "withBotCorrections") as (
     this: AgentManager,
     params: unknown,
@@ -49,6 +57,16 @@ describe("corrections in a Bot turn", () => {
       expect(await turn.result).toBe("prepared\n\nRULES");
       expect(turn.observeOwnerMessage).not.toHaveBeenCalled();
     }
+  });
+
+  it("knows a Bot made in the app, whose chat carries no label", async () => {
+    const turn = prepare({ ownerMessage: true }, {}, "dot-app");
+    expect(await turn.result).toBe("prepared\n\nRULES");
+    expect(turn.observeOwnerMessage).toHaveBeenCalledWith({
+      agentId: "chat-1",
+      dotId: "dot-app",
+      text: "shorter please",
+    });
   });
 
   it("leaves ordinary chats alone", async () => {

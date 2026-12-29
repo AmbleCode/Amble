@@ -147,7 +147,7 @@ export function SkillCompare({
   );
 
   return (
-    <View style={styles.root} testID="skill-compare">
+    <View style={styles.outer} testID="skill-compare">
       {!!error && (
         <Text style={styles.error} accessibilityRole="alert">
           {error}
@@ -406,6 +406,8 @@ function Results({
 
 const styles = StyleSheet.create((theme) => ({
   root: { gap: theme.spacing[2], alignSelf: "stretch" },
+  // The host screen may be a row, where a child would otherwise be as wide as its longest line.
+  outer: { gap: theme.spacing[2], width: "100%", minWidth: 0, flexShrink: 1 },
   actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   sides: { flexDirection: "row", alignItems: "stretch", gap: theme.spacing[2] },
   column: { gap: theme.spacing[2] },

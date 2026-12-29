@@ -442,6 +442,8 @@ interface ActiveStopCancellation {
 
 /** The part of the Bot corrections service a turn uses. */
 interface BotCorrectionsTurnHost {
+  /** The Bot a chat belongs to, including one made in the app, which has no label. */
+  botIdOf(agent: { id: string; labels: Record<string, string> }): Promise<string | null>;
   observeOwnerMessage(message: { agentId: string; dotId: string; text: string }): Promise<void>;
   turnContext(dotId: string): Promise<string | null>;
 }
@@ -3357,12 +3359,10 @@ export class AgentManager {
     this.botCorrections = host;
   }
 
-  private observeBotCorrection(agent: ManagedAgent, prompt: AgentPromptInput): void {
-    const bot = readBotAgentDescriptor(agent.labels);
-    if (!bot) return;
+  private observeBotCorrection(dotId: string, agentId: string, prompt: AgentPromptInput): void {
     void this.botCorrections?.observeOwnerMessage({
-      agentId: agent.id,
-      dotId: bot.dotId,
+      agentId,
+      dotId,
       text: submittedPromptText(prompt),
     });
   }
@@ -3371,10 +3371,11 @@ export class AgentManager {
     params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
     prepared: AgentPromptInput,
   ): Promise<AgentPromptInput> {
-    const bot = readBotAgentDescriptor(params.agent.labels);
-    if (!bot || !this.botCorrections) return prepared;
-    if (params.options?.ownerMessage) this.observeBotCorrection(params.agent, params.prompt);
-    const rules = await this.botCorrections.turnContext(bot.dotId);
+    const dotId = await this.botCorrections?.botIdOf(params.agent);
+    if (!dotId || !this.botCorrections) return prepared;
+    if (params.options?.ownerMessage)
+      this.observeBotCorrection(dotId, params.agent.id, params.prompt);
+    const rules = await this.botCorrections.turnContext(dotId);
     if (!rules) return prepared;
     return typeof prepared === "string"
       ? `${prepared}\n\n${rules}`
@@ -9427,7 +9428,11 @@ export class AgentManager {
         if (running && options?.personRequest !== true) running.personRequest = false;
         if (running && options?.localOwnerRequest !== true) running.localOwnerRequest = false;
         // A correction often arrives while the Bot is still working.
-        if (options?.ownerMessage) this.observeBotCorrection(agent, prompt);
+        if (options?.ownerMessage)
+          void this.botCorrections?.botIdOf(agent).then((dotId) => {
+            if (dotId) this.observeBotCorrection(dotId, agent.id, prompt);
+            return undefined;
+          });
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;

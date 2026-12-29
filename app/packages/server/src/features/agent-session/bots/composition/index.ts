@@ -2166,6 +2166,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     store: daemonConfigStore,
     assertNewWork,
   });
+  // A Bot made in the app has no label; the host's own records say which chat is its.
+  const learningBotId = async (agent: { id: string; labels: Record<string, string> }) => {
+    const labelled = readBotAgentDescriptor(agent.labels)?.dotId;
+    const dotId = labelled ?? (await recordedBotDotId(agent.id).catch(() => null));
+    return dotId && !dotId.startsWith(COORDINATOR_DOT_PREFIX) ? dotId : null;
+  };
   const readChatModel = async (agentId: string) => {
     const agent = agentManager.getAgent(agentId);
     const model = agent?.config.model ?? agent?.runtimeInfo?.model;
@@ -2173,7 +2179,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   };
   const assertBotRunning = async (agentId: string) => {
     const agent = agentManager.getAgent(agentId);
-    if (agent && readBotAgentDescriptor(agent.labels))
+    if (agent && (await learningBotId(agent)))
       await botsTurnAdmission.admission.assertRunning(agentId);
   };
   // Rules learned from corrections: off per Bot until the owner turns it on; proposal only.
@@ -2189,7 +2195,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     scanner: createSkillGuardScanner(),
     diagnostic: (code) => logger.warn({ code }, "Bot corrections"),
   });
-  agentManager.setBotCorrections(botCorrections);
+  agentManager.setBotCorrections({ ...botCorrections, botIdOf: learningBotId });
   // Trying a skill change before approving it: owner-only, tool-free, runs only when asked.
   const skillCompare = createSkillCompare({
     // A chat that is not loaded keeps its provider and model in storage.
@@ -2214,18 +2220,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     assertRunning: assertBotRunning,
     call: toollessCall,
     pastRequests: async (agentId) => {
-      const dotId = (id: string) =>
-        readBotAgentDescriptor(agentManager.getAgent(id)?.labels ?? {})?.dotId;
-      const bot = dotId(agentId);
+      const agents = agentManager.listAgents();
+      const dots = await Promise.all(agents.map(learningBotId));
+      const bot = dots[agents.findIndex((agent) => agent.id === agentId)];
       const ids = [
         agentId,
-        ...(bot
-          ? agentManager
-              .listAgents()
-              .map((agent) => agent.id)
-              .filter((id) => id !== agentId && dotId(id) === bot)
-              .slice(0, 4)
-          : []),
+        ...agents
+          .filter((agent, index) => bot && agent.id !== agentId && dots[index] === bot)
+          .slice(0, 4)
+          .map((agent) => agent.id),
       ];
       const rows = await Promise.all(ids.map((id) => agentManager.getTimelineRows(id)));
       return rows

@@ -113,13 +113,14 @@ function usePlaceRows(
     if (has.activity) routines.push(row("activity", t("Activity")));
     const knowledge = [];
     if (has.memory) knowledge.push(row("memory", t("Memory"), t("What this Bot remembers")));
-    if (has.skills) {
+    // Rules from corrections do not need learning on, so a waiting one brings the row.
+    if (has.skills || waiting) {
       const badge = waiting ? (
         <StatusBadge label={String(waiting)} variant="warning" testID="bots-next-skills-waiting" />
       ) : undefined;
       knowledge.push(row("skills", t("Skills"), t("What this Bot knows how to do"), badge));
     }
-    const note = waiting && has.skills ? `${c("rulesTitle")}: ${waiting}` : undefined;
+    const note = waiting ? `${c("rulesTitle")}: ${waiting}` : undefined;
     return { routines, knowledge, waiting: note };
   }, [data.chats, dot, showRoutines, showUpkeep, t, waiting, c]);
 }
