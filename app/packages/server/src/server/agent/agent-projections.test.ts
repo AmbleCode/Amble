@@ -689,3 +689,21 @@ it("omits unknown background work and preserves known summary in list items", ()
     backgroundWork: { count: 2 },
   });
 });
+
+describe("review reports saved before 0.2.10", () => {
+  it("are not sent to clients", () => {
+    const agent = createManagedAgent({
+      runtimeInfo: {
+        provider: "claude",
+        sessionId: "session",
+        extra: { "lyre.nativeReview": { version: 1 }, runtimeModel: "model" },
+      },
+    });
+    expect(toAgentPayload(agent).runtimeInfo?.extra).toEqual({ runtimeModel: "model" });
+    const record = toStoredAgentRecord(agent);
+    record.runtimeInfo!.extra = { "lyre.nativeReview": { version: 1 }, runtimeModel: "model" };
+    expect(buildStoredAgentPayload(record, ["claude"], ownOptionsOnly).runtimeInfo?.extra).toEqual({
+      runtimeModel: "model",
+    });
+  });
+});

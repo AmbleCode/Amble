@@ -296,7 +296,7 @@ function buildStoredRuntimeInfo(record: StoredAgentRecord): AgentRuntimeInfo | u
     runtimeInfo.modeId = ri.modeId ?? null;
   }
   if (ri.extra) {
-    runtimeInfo.extra = ri.extra;
+    runtimeInfo.extra = withoutNativeReview(ri.extra);
   }
   return runtimeInfo;
 }
@@ -760,6 +760,13 @@ function sanitizeUsage(value: unknown): AgentUsage | undefined {
   return Object.keys(result).length ? result : undefined;
 }
 
+/** COMPAT(nativeReview): records saved before 0.2.10 can hold a review report; never send it. */
+function withoutNativeReview<T extends AgentRuntimeInfo["extra"]>(extra: T): T {
+  if (!extra || !("lyre.nativeReview" in extra)) return extra;
+  const { "lyre.nativeReview": _removed, ...rest } = extra;
+  return rest as T;
+}
+
 function sanitizeRuntimeInfo(
   runtimeInfo: AgentRuntimeInfo | undefined,
 ): AgentRuntimeInfo | undefined {
@@ -779,7 +786,7 @@ function sanitizeRuntimeInfo(
   if (runtimeInfo.modeId !== undefined) {
     sanitized.modeId = runtimeInfo.modeId;
   }
-  const extra = sanitizeMetadata(runtimeInfo.extra);
+  const extra = sanitizeMetadata(withoutNativeReview(runtimeInfo.extra));
   if (extra !== undefined) {
     sanitized.extra = extra;
   }

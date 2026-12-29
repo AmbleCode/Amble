@@ -297,12 +297,6 @@ export interface AgentRunOptions {
   /** Trusted explicit full local-owner input; never a wire field or recovery substitute. */
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */
-  nativeReview?: {
-    target: import("@getpaseo/protocol/native-review").NativeReviewTarget;
-    sessionId: string;
-    runtimeKey: string;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
-  };
   /** Host-attributed notification routing only; stripped before provider dispatch. */
   notificationSource?: import("../../features/navigation/notifications/index.js").PromptNotificationSource;
   /** Host-only wakes report through a durable outbox; errors and required input still alert. */
@@ -1165,7 +1159,6 @@ export interface AgentSession {
    */
   getAccountFailoverTurnSafety?(): Promise<"safe" | "busy" | "unknown">;
   /** Inspect an already running native runtime only; must not connect/resume/start one. */
-  inspectNativeReview?(): Promise<{ sessionId: string; runtimeKey: string } | null>;
   listCommands?(): Promise<AgentSlashCommand[]>;
   /** A returned model is the effective selection committed by this mutation.
    * Returning void means the requested selection was accepted. No status read is required. */

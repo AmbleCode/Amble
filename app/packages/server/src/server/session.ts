@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
@@ -504,10 +505,6 @@ import {
   handleTaskBudgetRequest,
   type TaskBudgetSessionContext,
 } from "../features/agent-session/task-budgets/index.js";
-import {
-  handleNativeReviewRequest,
-  type NativeReviewSessionContext,
-} from "../features/review/native-review/index.js";
 import {
   handleSiteLoginsRequest,
   type SiteLoginsSessionContext,
@@ -2239,7 +2236,6 @@ export class Session {
   private readonly trustedGitReplayRuntime?: SessionOptions["trustedGitReplayRuntime"];
   private readonly gitToolsQualification: SessionOptions["gitToolsQualification"];
   private readonly gitToolsDiffRefresh: (cwd: string) => void;
-  private readonly readNativeReviewDiff: NativeReviewSessionContext["readDiff"];
   private readonly timelineSubscriptions = new Map<
     string,
     { owner: OwnedSubscription; agentIds: Set<string> }
@@ -2831,8 +2827,6 @@ export class Session {
     this.renameCurrentBranch = renameCurrentBranch ?? renameCurrentBranchDefault;
     this.workspaceGitService = workspaceGitService;
     this.gitToolsDiffRefresh = (cwd) => checkoutDiffManager.scheduleRefreshForCwd(cwd);
-    this.readNativeReviewDiff = (cwd, compare) =>
-      checkoutDiffManager.read({ cwd: expandTilde(cwd), compare });
     this.onGitToolsReadinessChanged = options.onGitToolsReadinessChanged;
     this.trustedGitReplayRuntime = options.trustedGitReplayRuntime;
     this.gitToolsQualification = freezeGitToolsQualification(options.gitToolsQualification);
@@ -8677,22 +8671,6 @@ export class Session {
     agentManager: () => this.agentManager,
     emit: (message) => this.emit(message),
   };
-  private readonly nativeReviewContext: NativeReviewSessionContext = {
-    isCleanedUp: () => this.isCleanedUp,
-    allowsWorkspaceWrite: () => this.authorization.allowsPermission("workspace.write"),
-    assertTurnAllowed: (provider) => {
-      this.assertRemoteTurnAllowed(provider);
-      this.admitLockedHostPrompt();
-    },
-    actor: () => this,
-    agentManager: () => this.agentManager,
-    emit: (message) => this.emit(message),
-    readDiff: (cwd, compare) => this.readNativeReviewDiff(cwd, compare),
-    isRepositoryRoot: async (cwd) => {
-      const prefix = await runGitCommand(["rev-parse", "--show-prefix"], { cwd: expandTilde(cwd) });
-      return !prefix.stdout.trim();
-    },
-  };
   private readonly passwordManagersContext: PasswordManagersSessionContext = {
     allowsOwner: () => this.allowsOwnerAccountTransfer(),
     admin: () => this.agentManager.getPasswordManagersAdmin(),
@@ -8715,14 +8693,31 @@ export class Session {
     emit: (message) => this.emit(message),
   };
 
-  /** Task budgets, site sign-ins and native review: owner operations backed by AgentManager. */
+  /** COMPAT(nativeReview): the feature was removed in 0.2.10; answer old apps instead of hanging. */
+  private refuseNativeReview(
+    msg: Extract<SessionInboundMessage, { type: "agent.native_review.request" }>,
+  ): void {
+    this.emit({
+      type: "agent.native_review.response",
+      payload: {
+        requestId: msg.requestId,
+        agentId: msg.agentId,
+        supported: false,
+        token: null,
+        turnId: null,
+        error: NATIVE_REVIEW_DIAGNOSTIC_CODES.UNAVAILABLE,
+      },
+    });
+  }
+
+  /** Task budgets and site sign-ins: owner operations backed by AgentManager. */
   private dispatchAgentOwnerMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     switch (msg.type) {
       case "agent.task_budget.get.request":
       case "agent.task_budget.set.request":
         return handleTaskBudgetRequest(this.taskBudgetContext, msg);
       case "agent.native_review.request":
-        return handleNativeReviewRequest(this.nativeReviewContext, msg);
+        return Promise.resolve(this.refuseNativeReview(msg));
       case "password_managers.manage.request":
         return handlePasswordManagersRequest(this.passwordManagersContext, msg);
       case "api_keys.manage.request":

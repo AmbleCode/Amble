@@ -457,32 +457,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
-  async nativeReview(input: {
-    agentId: string;
-    workspaceId: string;
-    cwd: string;
-    action: "inspect" | "start";
-    token?: string;
-    target?: import("@getpaseo/protocol/native-review").NativeReviewTarget;
-  }) {
-    if (this.getLastServerInfoMessage()?.features?.nativeReview !== true)
-      throw new Error("NATIVE_REVIEW_HOST_UNSUPPORTED");
-    const requestId = this.createRequestId();
-    return this.sendRequest({
-      requestId,
-      message: SessionInboundMessageSchema.parse({
-        type: "agent.native_review.request",
-        requestId,
-        ...input,
-      }),
-      options: { skipQueue: true },
-      select: (message) =>
-        message.type === "agent.native_review.response" && message.payload.requestId === requestId
-          ? message.payload
-          : null,
-    });
-  }
-
   async importFile(input: {
     cwd: string;
     path: string;

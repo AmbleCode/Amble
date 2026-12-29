@@ -86,16 +86,6 @@ import {
   TASK_BUDGET_LABEL,
 } from "../../features/agent-session/task-budgets/index.js";
 import { TaskBudgetLimitsSchema, type TaskBudgetLimits } from "@getpaseo/protocol/task-budgets";
-import {
-  NativeReviewClaims,
-  retainNativeReview,
-  NativeReviewStartUnknown,
-  type NativeReviewBinding,
-} from "../../features/review/native-review/index.js";
-import {
-  NativeReviewTargetSchema,
-  type NativeReviewTarget,
-} from "@getpaseo/protocol/native-review";
 import type { RunEvidenceAdmissionLease } from "../../features/verification/run-evidence-admission/index.js";
 import type { PromptNotificationSource } from "../../features/navigation/notifications/index.js";
 import type { OwnerConnectionActor } from "../../features/pairing/owner-connection-authority/index.js";
@@ -1928,7 +1918,6 @@ export class AgentManager {
   private botTurnAdmission: BotsTurnAdmission | null = null;
   private standingIntents: Pick<StandingIntentHost, "beginAppTurn"> | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
-  private readonly nativeReviewClaims = new NativeReviewClaims();
   private readonly subscribers = new Set<SubscriptionRecord>();
   private readonly stopListeners = new Set<(agentId: string) => void>();
   private queuedFollowUpHook: {
@@ -7925,95 +7914,6 @@ export class AgentManager {
     return { result, tail };
   }
 
-  async inspectNativeReview(
-    agentId: string,
-    actor: object,
-    assertCanRun: () => void,
-  ): Promise<string | null> {
-    assertCanRun();
-    // Do not wake an unloaded or history-only runtime for capability inspection.
-    const agent = this.agents.get(agentId);
-    if (!agent || this.historySessions.has(agent.session) || this.collectingRuntimes.has(agentId))
-      return null;
-    const session = agent.session;
-    if (
-      !session.inspectNativeReview ||
-      this.hasInFlightRun(agentId) ||
-      session.getPendingPermissions().length
-    )
-      return null;
-    const configuration = JSON.stringify(agent.config);
-    const native = await session.inspectNativeReview();
-    assertCanRun();
-    if (
-      !native ||
-      this.agents.get(agentId) !== agent ||
-      agent.session !== session ||
-      JSON.stringify(agent.config) !== configuration ||
-      this.hasInFlightRun(agentId)
-    )
-      return null;
-    return this.nativeReviewClaims.issue(actor, { agentId, agent, session, configuration, native });
-  }
-
-  async startNativeReview(input: {
-    agentId: string;
-    actor: object;
-    token: string;
-    target: NativeReviewTarget;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
-    assertCanRun: () => void;
-    assertAdmissionCurrent: () => Promise<void>;
-  }): Promise<string> {
-    const target = NativeReviewTargetSchema.parse(input.target);
-    input.assertCanRun();
-    const claim = this.nativeReviewClaims.consume<{
-      agentId: string;
-      agent: LiveManagedAgent;
-      session: AgentSession;
-      configuration: string;
-      native: NativeReviewBinding;
-    }>(input.actor, input.token);
-    const assertCurrent = () => {
-      input.assertCanRun();
-      if (
-        claim.agentId !== input.agentId ||
-        this.agents.get(input.agentId) !== claim.agent ||
-        claim.agent.session !== claim.session ||
-        JSON.stringify(claim.agent.config) !== claim.configuration
-      )
-        throw new Error("NATIVE_REVIEW_REFRESH_REQUIRED");
-    };
-    assertCurrent();
-    if (this.hasInFlightRun(input.agentId) || claim.session.getPendingPermissions().length)
-      throw new Error("NATIVE_REVIEW_BUSY");
-    const stream = this.streamAgent(input.agentId, "", {
-      nativeReview: { ...claim.native, target, ...(input.source ? { source: input.source } : {}) },
-      assertCanRun: assertCurrent,
-      assertAdmissionCurrent: async () => {
-        await input.assertAdmissionCurrent();
-        assertCurrent();
-      },
-    });
-    const first = await stream.next();
-    if (first.done || first.value.type !== "turn_started" || !first.value.turnId)
-      throw new Error("NATIVE_REVIEW_START_UNKNOWN");
-    // Existing manager ingestion owns canonical events, persistence, Stop and disposal.
-    // Continue consuming the existing run stream, never create a second provider loop.
-    this.trackBackgroundTask(
-      (async () => {
-        try {
-          for await (const _event of stream) {
-            /* canonical ingestion already owns events */
-          }
-        } catch {
-          /* the owning run publishes its real failure; never replay review */
-        }
-      })(),
-    );
-    return first.value.turnId;
-  }
-
   async runAgent(
     agentId: string,
     prompt: AgentPromptInput,
@@ -8455,8 +8355,6 @@ export class AgentManager {
       }
       if (await this.refuseSettledGoalStart(params, attempt.providerTurnAttempted)) throw error;
       await this.rejectManagedGoalStart(params);
-      if (error instanceof NativeReviewStartUnknown)
-        return this.failUnknownNativeStart(params, error);
       const unknownImage =
         error instanceof Error ? this.imageInputUnknownErrors.get(error) : undefined;
       if (unknownImage && error instanceof Error) {
@@ -8537,7 +8435,7 @@ export class AgentManager {
       Boolean(options?.resolveHarnessExperiment) ||
       Boolean(this.runEvidenceAdmission) ||
       Boolean(this.authorizeManagedGoal) ||
-      (Boolean(this.botTurnAdmission) && !options?.nativeReview);
+      Boolean(this.botTurnAdmission);
     // Both are recorded for every foreground turn, host-admitted or not: the Multitask team that
     // this turn's workers join, and the origin its delegated managed work is attributed to.
     if (options?.taskMode === "multitask" && !options.multitaskWorkerFollowup) {
@@ -8564,13 +8462,13 @@ export class AgentManager {
         this.assertAcceptingAgentRegistrations();
         this.assertPendingHarnessRunCurrent(params.agentId, agent, pendingRun, options);
       }
-      const goalPrompt = options?.nativeReview
-        ? prompt
-        : this.managedGoals.prepare(params.agentId, pendingRun.token, prompt, options);
-      // A native review is an operation on the inspected runtime, never a Bot prompt.
-      const turnPrompt = options?.nativeReview
-        ? prompt
-        : await this.prepareBotForegroundPrompt(params, goalPrompt);
+      const goalPrompt = this.managedGoals.prepare(
+        params.agentId,
+        pendingRun.token,
+        prompt,
+        options,
+      );
+      const turnPrompt = await this.prepareBotForegroundPrompt(params, goalPrompt);
       const goalMode = this.managedGoals.requestMode(params.agentId, pendingRun.token);
       let admittedOptions = providerOptions;
       if (goalMode) admittedOptions = { ...admittedOptions, taskMode: goalMode };
@@ -8904,7 +8802,7 @@ export class AgentManager {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
-    if (this.ambleRouting && !options?.nativeReview && this.accountSwitch.isRouted(agentId)) {
+    if (this.ambleRouting && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
         yield* this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
@@ -11632,10 +11530,6 @@ export class AgentManager {
       await this.restoreManagerContextForRegistration(managed, options);
       if (retainedGoal) Object.assign(managed, retainedGoal);
       else await this.restoreManagedGoalForRegister(managed, options);
-      const previousReview = await this.readNativeReviewForRegistration(
-        resolvedAgentId,
-        options?.restoring,
-      );
 
       this.assertAcceptingAgentRegistrations();
       this.runtimeCleanupIdentities.set(session, Object.freeze({ openedAt: Date.now() }));
@@ -11649,7 +11543,6 @@ export class AgentManager {
       this.previousStatuses.set(resolvedAgentId, managed.lifecycle);
       await this.applyInitialRegisterTimeline(managed, session, timelineInit);
       await this.refreshRuntimeInfo(managed, { emit: false });
-      this.restoreNativeReviewForRegistration(managed, previousReview, config, session);
       this.assertAgentRegistrationActive(managed);
       await this.persistSnapshot(
         managed,
@@ -11766,35 +11659,6 @@ export class AgentManager {
         ...storedContext,
         state: options?.runtimePurpose === "history" ? storedContext.state : "ready",
       };
-  }
-
-  private async readNativeReviewForRegistration(
-    agentId: string,
-    restoring: boolean | undefined,
-  ): Promise<StoredAgentRecord | null | undefined> {
-    if (!restoring) return null;
-    return this.registry?.get(agentId);
-  }
-
-  /** Historical findings survive a restore only across the exactly identified native session. */
-  private restoreNativeReviewForRegistration(
-    managed: ActiveManagedAgent,
-    previousReview: StoredAgentRecord | null | undefined,
-    config: AgentSessionConfig,
-    session: AgentSession,
-  ): void {
-    if (
-      previousReview &&
-      previousReview.cwd === config.cwd &&
-      previousReview.provider === config.provider &&
-      managed.runtimeInfo
-    )
-      managed.runtimeInfo = retainNativeReview(
-        previousReview.runtimeInfo,
-        managed.runtimeInfo,
-        previousReview.persistence,
-        session.describePersistence(),
-      );
   }
 
   private async applyInitialRegisterTimeline(
@@ -12569,12 +12433,7 @@ export class AgentManager {
     // A history reader has no new runtime settings to replace the saved snapshot.
     if (this.historySessions.has(agent.session) && agent.runtimeInfo) return;
     try {
-      const newInfo = retainNativeReview(
-        agent.runtimeInfo,
-        await agent.session.getRuntimeInfo(),
-        agent.persistence,
-        agent.session.describePersistence(),
-      );
+      const newInfo = await agent.session.getRuntimeInfo();
       const changed =
         newInfo.model !== agent.runtimeInfo?.model ||
         newInfo.thinkingOptionId !== agent.runtimeInfo?.thinkingOptionId ||
@@ -13038,12 +12897,7 @@ export class AgentManager {
         this.emitState(agent);
         return undefined;
       case "model_changed":
-        agent.runtimeInfo = retainNativeReview(
-          agent.runtimeInfo,
-          event.runtimeInfo,
-          agent.persistence,
-          agent.session.describePersistence(),
-        );
+        agent.runtimeInfo = event.runtimeInfo;
         agent.config.model = event.runtimeInfo.model ?? agent.config.model;
         if (!agent.persistence && event.runtimeInfo.sessionId) {
           agent.persistence = normalizePersistenceForConfig(

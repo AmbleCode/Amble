@@ -2251,23 +2251,6 @@ export class AccountSwitchCoordinator {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     if (options?.goalUserRequest === true) void this.host.autoRestart?.cancel(agentId);
-    // A native review belongs to this exact inspected account/runtime. Never fail
-    // it over, replay it, or replace a different foreground operation.
-    if (options?.nativeReview)
-      return this.host.streamAgentTurn(
-        agentId,
-        prompt,
-        options,
-        {
-          providers: new Set(),
-          attempted: new Set(),
-          attemptedHomes: new Set(),
-          onSettled: new Set(),
-          switching: false,
-          steers: [],
-        },
-        promptStart,
-      );
     const previous = this.host.accountContinuations.get(agentId);
     this.retireAccountContinuation(agentId);
     if (previous?.switching) {
