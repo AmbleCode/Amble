@@ -25,6 +25,22 @@ function firstString(...values: (string | undefined)[]): string | undefined {
   return values.map((value) => value?.trim()).find((value) => Boolean(value));
 }
 
+// The shared OPENAI_API_KEY belongs to OpenAI, or to the address set beside it in the
+// environment. Another server gets only a key of its own; the client library needs some
+// value, so a keyless server receives a placeholder.
+function resolveApiKey(
+  ownKeys: (string | undefined)[],
+  baseUrl: string | undefined,
+  env: NodeJS.ProcessEnv,
+): string | undefined {
+  const own = firstString(...ownKeys);
+  if (own) return own;
+  if (isOfficialOpenAiBaseUrl(baseUrl) || baseUrl === env.OPENAI_BASE_URL?.trim()) {
+    return firstString(env.OPENAI_API_KEY);
+  }
+  return "no-key";
+}
+
 type Features = NonNullable<PersistedConfig["features"]>;
 type SttSite = NonNullable<NonNullable<Features["dictation"]>["stt"]>;
 type TtsSite = NonNullable<NonNullable<Features["voiceMode"]>["tts"]>;
@@ -34,9 +50,9 @@ function resolveStt(
   env: NodeJS.ProcessEnv,
 ): Partial<STTConfig> | undefined {
   const config = site?.provider === "openai" ? site : undefined;
-  const apiKey = firstString(config?.apiKey, env.OPENAI_STT_API_KEY, env.OPENAI_API_KEY);
-  if (!apiKey) return undefined;
   const baseUrl = firstString(config?.baseUrl, env.OPENAI_STT_BASE_URL, env.OPENAI_BASE_URL);
+  const apiKey = resolveApiKey([config?.apiKey, env.OPENAI_STT_API_KEY], baseUrl, env);
+  if (!apiKey) return undefined;
   const model = firstString(env.STT_MODEL, config?.model);
   const confidenceThreshold = OptionalFiniteNumberSchema.parse(
     firstString(env.STT_CONFIDENCE_THRESHOLD) ?? config?.confidenceThreshold,
@@ -70,11 +86,12 @@ function resolveTts(
   env: NodeJS.ProcessEnv,
 ): Partial<TTSConfig> | undefined {
   const config = site?.provider === "openai" ? site : undefined;
-  const apiKey = firstString(config?.apiKey, env.OPENAI_TTS_API_KEY, env.OPENAI_API_KEY);
+  const baseUrl = resolveTtsBaseUrl(site, env);
+  const apiKey = resolveApiKey([config?.apiKey, env.OPENAI_TTS_API_KEY], baseUrl, env);
   if (!apiKey || !hasOpenAiCompatibleTtsServer(site, env)) return undefined;
   return {
     apiKey,
-    baseUrl: resolveTtsBaseUrl(site, env),
+    baseUrl,
     model: firstString(env.TTS_MODEL, config?.model) ?? DEFAULT_OPENAI_TTS_MODEL,
     voice: firstString(env.TTS_VOICE, config?.voice) ?? "alloy",
     responseFormat: "pcm",

@@ -139,6 +139,25 @@ describe("resolveOpenAiSpeechConfig", () => {
     );
     expect(result).toEqual({ dictationStt: { apiKey: "dictation" } });
   });
+  test("never sends the shared OpenAI key to a server set elsewhere", () => {
+    const fromSettings = resolve(
+      {
+        features: {
+          dictation: { stt: { provider: "openai", baseUrl: "https://speech.example/v1" } },
+          voiceMode: { tts: { provider: "openai", baseUrl: "https://speech.example/v1" } },
+        },
+      },
+      { OPENAI_API_KEY: "shared" },
+    );
+    expect(fromSettings?.dictationStt?.apiKey).toBe("no-key");
+    expect(fromSettings?.tts?.apiKey).toBe("no-key");
+
+    const fromSpeechEnv = resolve(
+      {},
+      { OPENAI_API_KEY: "shared", OPENAI_STT_BASE_URL: "https://speech.example/v1" },
+    );
+    expect(fromSpeechEnv?.stt?.apiKey).toBe("no-key");
+  });
   test("does not borrow another site's key", () => {
     const result = resolve({
       features: { voiceMode: { stt: { provider: "openai", apiKey: "voice-only" } } },

@@ -130,7 +130,8 @@ describe("resolveSpeechConfig", () => {
       voice: "pt",
     });
     expect(result.openai?.stt?.apiKey).toBe("persisted-key");
-    expect(result.openai?.tts?.apiKey).toBe("env-key");
+    // The shared key does not follow a speech-only address.
+    expect(result.openai?.tts?.apiKey).toBe("no-key");
     expect(result.openai?.stt?.model).toBe("gpt-4o-transcribe");
   });
 
