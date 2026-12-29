@@ -27,6 +27,8 @@ const owners = vi.hoisted(() => ({
   /** The chat archive and delete the panel's ports hand to their own owners. */
   archiveChat: vi.fn(),
   deleteChat: vi.fn(),
+  /** Rule suggestions waiting on the Bot's computer. */
+  waitingRules: [] as unknown[],
   /** What the computer says about its agents (their archive state), as the chats list reads it. */
   agents: [] as unknown[],
 }));
@@ -164,6 +166,19 @@ vi.mock("./bot-removal", () => ({
   }),
 }));
 
+vi.mock("../knowledge/corrections-host", () => {
+  const port = {
+    serverIds: ["host"],
+    request: async () => ({
+      enabled: true,
+      problem: null,
+      suggestions: owners.waitingRules,
+      rules: [],
+    }),
+  };
+  return { useBotCorrectionsPort: () => port };
+});
+
 let cleanup: (() => Promise<void>) | null = null;
 afterEach(async () => {
   await cleanup?.();
@@ -174,6 +189,7 @@ afterEach(async () => {
   owners.archiveChat.mockReset();
   owners.deleteChat.mockReset();
   owners.agents = [];
+  owners.waitingRules = [];
   owners.approvals = [];
   owners.approvalRequests = [];
   vi.mocked(supportsBotsOwnerApprovals).mockReset();
@@ -305,6 +321,7 @@ describe("the Bot panel in the new layout", () => {
         await expect.element(page.getByTestId("bot-settings-permissions")).toBeVisible();
         await expect.element(page.getByTestId("fake-computer-rules")).toBeVisible();
         expect(places()).toEqual(["memory", "skills"]);
+        expect(testId("bots-next-skills-waiting")).toBeNull();
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         await backToSettings();
         await openPage("Sharing and work");
@@ -336,6 +353,25 @@ describe("the Bot panel in the new layout", () => {
         .poll(() => owners.approvalRequests)
         .toContainEqual({ action: "decide", approvalId: "ap1", decision: "approve" });
       await expect.element(page.getByTestId("space-grant-pending")).not.toBeInTheDocument();
+    });
+  }
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: the Skills row carries a count only while something waits`, async () => {
+      owners.waitingRules = [{ id: "s1" }];
+      await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width);
+      // Said on the overview too, so it is seen without opening the page.
+      await expect.element(page.getByText("Suggested rules: 1")).toBeVisible();
+      await page.screenshot({
+        path: `../../../../../.vitest-screenshots/shots/${width === 390 ? "phone" : "desktop"}-badge-overview.png`,
+        element: page.getByTestId("bots-next-bot-panel"),
+      });
+      await openPage("Abilities");
+      await expect.element(page.getByTestId("bots-next-skills-waiting")).toHaveTextContent("1");
+      await page.screenshot({
+        path: `../../../../../.vitest-screenshots/shots/${width === 390 ? "phone" : "desktop"}-badge-skills-row.png`,
+        element: page.getByTestId("bots-next-bot-panel"),
+      });
     });
   }
 

@@ -1788,6 +1788,15 @@ export class Session {
       : {};
   }
 
+  /** Marks words written with owner authority: the only ones learned from. */
+  private ownerMessage(person: boolean): { ownerMessage?: true } {
+    return person &&
+      this.allowsAppAction("publish") &&
+      this.authorization.allowsPermission("daemon.manage")
+      ? { ownerMessage: true }
+      : {};
+  }
+
   /** A request carried on after a switch is held to what a message from this person would be. */
   private cutOffTurnRunOptions(agentId: string): AgentRunOptions {
     return {
@@ -6024,6 +6033,7 @@ export class Session {
         runOptions: {
           ...remoteRunOptions,
           personMessage: this.allowsAppAction("publish"),
+          ...this.ownerMessage(true),
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           assertCanRun: managerTurn.assertCanRun,
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(entry.agentId),
@@ -10648,6 +10658,7 @@ export class Session {
           ...remoteRunOptions,
           personRequest: this.allowsAppAction("publish"),
           ...this.localOwnerRequest(taskMode !== "manager"),
+          ...this.ownerMessage(true),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -17727,6 +17738,7 @@ export class Session {
       initializationAdmission: this.remoteProviderInitializationAdmission(),
       goalUserRequest: true,
       personMessage: this.allowsAppAction("publish"),
+      ...this.ownerMessage(true),
       ...(reasoningSummary ? { reasoningSummary } : {}),
     };
     // The rest only a still-connected session can vouch for; the message is delivered either way.
@@ -17962,6 +17974,7 @@ export class Session {
               goalUserRequest: !msg.sourceAgentId,
               personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
               ...this.localOwnerRequest(!msg.sourceAgentId && followup.taskMode !== "manager"),
+              ...this.ownerMessage(!msg.sourceAgentId),
             },
             logger: this.sessionLogger,
           });

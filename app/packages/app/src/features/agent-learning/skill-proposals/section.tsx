@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { HostSkillCompare, type SkillComparePort } from "@/features/agent-learning/skill-compare";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -114,6 +115,17 @@ function ProposalsBody({ serverId }: { serverId: string }) {
               hint="The skill changed after it was proposed. Reject it and ask the agent to propose again."
             />
           ) : null}
+          {review.proposal.action !== "archive" &&
+          review.proposal.status === "pending" &&
+          !review.stale ? (
+            <View style={settingsStyles.row}>
+              <ProposalCompare
+                key={review.proposal.proposalId}
+                serverId={serverId}
+                proposalId={review.proposal.proposalId}
+              />
+            </View>
+          ) : null}
           {review.scan.requiresAcknowledgement && !review.stale ? (
             <SettingsRow label="I reviewed the diff and the skill guard findings">
               <Switch
@@ -155,6 +167,18 @@ function ProposalsBody({ serverId }: { serverId: string }) {
       </SettingsCard>
     </SettingsSection>
   );
+}
+
+function ProposalCompare({ serverId, proposalId }: { serverId: string; proposalId: string }) {
+  const load = useCallback(
+    async (port: SkillComparePort) => {
+      const result = await port.request({ action: "proposal", proposalId });
+      if (result.type !== "proposal") throw new Error("BOT_SKILL_COMPARE_UNAVAILABLE");
+      return result;
+    },
+    [proposalId],
+  );
+  return <HostSkillCompare serverId={serverId} load={load} />;
 }
 
 function ProposalRow({

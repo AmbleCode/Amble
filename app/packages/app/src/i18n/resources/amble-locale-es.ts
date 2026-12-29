@@ -52,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -125,6 +126,7 @@ export const esLocalePorted = {
   browserPressGuard: browserPressGuardResources["es"],
   browserPage: browserPageResources["es"],
   botsKnowledge: botsKnowledgeResources["es"],
+  botsCorrections: botsCorrectionsResources["es"],
   botsSettings: botsSettingsResources["es"],
   helpCenter: {
     browseTopics: "Explorar temas",

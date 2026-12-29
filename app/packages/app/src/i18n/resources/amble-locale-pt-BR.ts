@@ -52,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -125,6 +126,7 @@ export const ptBRLocalePorted = {
   browserPressGuard: browserPressGuardResources["pt-BR"],
   browserPage: browserPageResources["pt-BR"],
   botsKnowledge: botsKnowledgeResources["pt-BR"],
+  botsCorrections: botsCorrectionsResources["pt-BR"],
   botsSettings: botsSettingsResources["pt-BR"],
   helpCenter: {
     browseTopics: "Explorar tópicos",

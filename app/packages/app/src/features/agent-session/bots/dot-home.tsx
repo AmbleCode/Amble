@@ -332,7 +332,8 @@ export function DotSettings({
    * With them the Bot's chats and schedules follow who it is, so they are reached without a
    * scroll to the foot of the form.
    */
-  places?: { routines: ReactElement[]; knowledge: ReactElement[] };
+  /** `waiting` says on the Abilities row that something there waits for the person. */
+  places?: { routines: ReactElement[]; knowledge: ReactElement[]; waiting?: string };
   /** Shown last, after every section of the form: the upkeep panels. */
   trail?: ReactNode;
 }) {
@@ -906,7 +907,8 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              Abilities: computerServerId ? displays.computer.label : undefined,
+              Abilities:
+                places?.waiting ?? (computerServerId ? displays.computer.label : undefined),
             }}
             pages={{
               Profile: (
