@@ -111,6 +111,14 @@ export function ExplorePage({
         wrap
         touchLine
       />
+      <View style={importOpen ? undefined : styles.hidden}>
+        <SetupImportHostSection
+          serverId={serverId}
+          computerName={computerName}
+          open={importOpen}
+          onOpenChange={setImportOpen}
+        />
+      </View>
       {browse && filter === "plugins" ? (
         <SegmentedControl
           options={[
@@ -172,12 +180,6 @@ export function ExplorePage({
           <ServiceConnectionsPage serverId={serverId} discovery={{ query, installed: !browse }} />
         </SettingsSection>
       ) : null}
-      <SetupImportHostSection
-        serverId={serverId}
-        computerName={computerName}
-        open={importOpen}
-        onOpenChange={setImportOpen}
-      />
     </View>
   );
 }
