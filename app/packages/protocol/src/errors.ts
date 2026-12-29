@@ -365,7 +365,7 @@ export const RECOMMENDED_FEATURE_DIAGNOSTIC_CODES = {
   VERIFICATION_RUNS_SAVE_FAILED: "VERIFICATION_RUNS_SAVE_FAILED",
 } as const;
 
-/** COMPAT(nativeReview): the feature was removed in 0.2.10; old apps receive this refusal. */
+/** COMPAT(nativeReview): the feature was removed in 0.2.9; old apps receive this refusal. */
 export const NATIVE_REVIEW_DIAGNOSTIC_CODES = {
   UNAVAILABLE: "NATIVE_REVIEW_UNAVAILABLE",
 } as const;

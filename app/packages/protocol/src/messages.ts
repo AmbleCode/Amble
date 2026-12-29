@@ -3229,7 +3229,7 @@ export const SendAgentMessageRequestSchema = z.object({
   /**
    * `activeTurnBehavior` is the sender's standing setting, not a choice made for this message, so
    * the saved `/busy` default applies instead.
-   * COMPAT(savedBusyDefault): added in Amble 0.2.10, remove gate after 2027-12-01.
+   * COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
    */
   behaviorFromSettings: z.boolean().optional(),
   // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
@@ -7752,7 +7752,7 @@ export const ServerInfoStatusPayloadSchema = z
         "terminal-grapheme-widths": z.boolean().optional(),
         // COMPAT(rewind): added in v0.1.X, drop the gate when floor >= v0.1.X.
         rewind: z.boolean().optional(),
-        // COMPAT(nativeReview): removed in 0.2.10 and no longer sent. Older hosts still send it.
+        // COMPAT(nativeReview): removed in 0.2.9 and no longer sent. Older hosts still send it.
         nativeReview: z.boolean().optional(),
         promptRefinement: z.boolean().optional(),
         // COMPAT(timelineRewindOperations): added in v0.18.0, remove gate after 2027-05-25.
@@ -7921,7 +7921,7 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
         agentQueueReorder: z.boolean().optional(),
         // The saved `/busy` default applies to a person's messages that make no choice of their own.
-        // COMPAT(savedBusyDefault): added in Amble 0.2.10, remove gate after 2027-12-01.
+        // COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
         savedBusyDefault: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),

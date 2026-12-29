@@ -690,7 +690,7 @@ it("omits unknown background work and preserves known summary in list items", ()
   });
 });
 
-describe("review reports saved before 0.2.10", () => {
+describe("review reports saved before 0.2.9", () => {
   it("are not sent to clients", () => {
     const agent = createManagedAgent({
       runtimeInfo: {

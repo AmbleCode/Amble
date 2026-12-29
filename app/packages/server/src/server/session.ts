@@ -8696,7 +8696,7 @@ export class Session {
     emit: (message) => this.emit(message),
   };
 
-  /** COMPAT(nativeReview): the feature was removed in 0.2.10; answer old apps instead of hanging. */
+  /** COMPAT(nativeReview): the feature was removed in 0.2.9; answer old apps instead of hanging. */
   private refuseNativeReview(
     msg: Extract<SessionInboundMessage, { type: "agent.native_review.request" }>,
   ): void {

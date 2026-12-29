@@ -760,7 +760,7 @@ function sanitizeUsage(value: unknown): AgentUsage | undefined {
   return Object.keys(result).length ? result : undefined;
 }
 
-/** COMPAT(nativeReview): records saved before 0.2.10 can hold a review report; never send it. */
+/** COMPAT(nativeReview): records saved before 0.2.9 can hold a review report; never send it. */
 function withoutNativeReview<T extends AgentRuntimeInfo["extra"]>(extra: T): T {
   if (!extra || !("lyre.nativeReview" in extra)) return extra;
   const { "lyre.nativeReview": _removed, ...rest } = extra;
