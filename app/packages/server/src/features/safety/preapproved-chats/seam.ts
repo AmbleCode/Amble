@@ -34,7 +34,7 @@ function describe(request: AgentPermissionRequest): { kind: string; target: stri
 /**
  * A chat in pre-approved-only mode never asks: anything that reaches this point needs an answer, so
  * it is refused and listed. Earlier grants never get here (the provider answers them), and the
- * stricter owner rules run before this.
+ * owner's rules run before this.
  */
 export function refuseWhilePreapprovedOnly(
   chats: PreapprovedChats,

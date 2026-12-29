@@ -134,6 +134,7 @@ import { supportsHostApps } from "../features/remote-desktop/host-apps/index.js"
 import { supportsProjectToolRegistration } from "../features/app-development/project-tools/index.js";
 import type { HostProviderInstallation } from "../features/providers/provider-install/index.js";
 import type { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
+import { isOlderScreenControlApp } from "../features/remote-routes/remote-access/screen-control-compat.js";
 import type { HostWake } from "../features/host-presence/host-wake/index.js";
 import type { LockedHostService } from "../features/host-presence/locked-host/index.js";
 import type { WebAccessService } from "../features/browser-access/web-access/index.js";
@@ -2671,6 +2672,11 @@ export class VoiceAssistantWebSocketServer {
       throw error;
     }
     return { closed };
+  }
+
+  /** Whether this device is connected with an app that predates `desktop.control`. */
+  public isOlderScreenControlApp(principalId: string): boolean {
+    return isOlderScreenControlApp(this.externalSessionsByKey.values(), principalId);
   }
 
   public updatePrincipalPermissions(

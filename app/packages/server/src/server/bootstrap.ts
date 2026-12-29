@@ -1933,6 +1933,7 @@ async function assembleAmbleDaemon({
     undefined,
     buildInvitationOffer,
   );
+  remoteOwner.setOlderAppCheck((id) => wsServer?.isOlderScreenControlApp(id) === true);
   remoteOwner.access.onPermissionsChanged((principalId, permissions, removed) => {
     if (removed) {
       // Whatever was opened under the wider set ends, as it does when a device is revoked.
