@@ -102,6 +102,13 @@ export default function NewBotScreen() {
         };
         repository.change((current) => selectBotsModel(current, bot.id, binding));
       }
+      // The questions start with the first message; it is left unsent for the person to send.
+      if (guided) {
+        repository.change((current) => ({
+          ...current,
+          tasks: { ...current.tasks, [bot.id]: t("Get to know me. Ask me your questions.") },
+        }));
+      }
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
     } catch (failure) {

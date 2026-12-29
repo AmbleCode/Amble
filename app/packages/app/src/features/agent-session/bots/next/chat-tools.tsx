@@ -84,7 +84,7 @@ function ChatLearningButton({
   return (
     <>
       <Button
-        size="sm"
+        size={showLabel ? "md" : "sm"}
         variant="ghost"
         leftIcon={LearningIcon}
         onPress={show}
@@ -129,7 +129,7 @@ function RoomTranscriptButton({
   return (
     <>
       <Button
-        size="sm"
+        size={showLabel ? "md" : "sm"}
         variant="ghost"
         leftIcon={TranscriptIcon}
         onPress={show}
