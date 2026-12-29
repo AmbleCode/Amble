@@ -42,6 +42,7 @@ import {
   buildAccountForkContext,
   classifyProviderFailure,
 } from "../../../server/agent/providers/account-switching/index.js";
+import { isSpendLimitRefusal } from "../../work-tracking/reply-costs/spend-limit.js";
 import type { ProviderKeyHealth } from "../../../server/agent/providers/account-switching/key-health.js";
 import { planPoolRecovery } from "../../providers/credential-pool/index.js";
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
@@ -1182,6 +1183,8 @@ export class AccountSwitchCoordinator {
     failure: string,
     signal?: ProviderLimitSignal,
   ): boolean {
+    // Another account cannot lift the host's own cap.
+    if (isSpendLimitRefusal(failure)) return false;
     return (
       this.host.shouldFailoverDirectKey(agent, failure, signal) ||
       this.heldByLimitPolicy(agent, failure, signal) !== null

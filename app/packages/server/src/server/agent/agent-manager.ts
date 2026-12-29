@@ -1004,6 +1004,11 @@ export interface AgentManagerOptions {
   idleRuntimeScheduleGuard?: (agentId: string) => Promise<() => boolean>;
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
+  /**
+   * The Owner's monthly spending cap, asked before every new foreground turn. Returns null without
+   * reading anything when no cap is set, so an uncapped start stays synchronous.
+   */
+  spendRefusal?: () => Promise<string | null> | null;
   /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
   agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
@@ -1919,6 +1924,7 @@ export class AgentManager {
     }
   >();
   private runEvidenceAdmission: RunEvidenceAdmissionPort | null = null;
+  private spendRefusal: AgentManagerOptions["spendRefusal"];
   private botTurnAdmission: BotsTurnAdmission | null = null;
   private standingIntents: Pick<StandingIntentHost, "beginAppTurn"> | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
@@ -2267,6 +2273,7 @@ export class AgentManager {
     this.runEvidenceAdmission = options.runEvidenceAdmission ?? null;
     this.ambleRouting = options.ambleRouting;
     if (options.usageResets) this.usageResets = options.usageResets;
+    this.spendRefusal = options.spendRefusal;
     this.credentialPoolBridge = options.credentialPoolBridge;
   }
 
@@ -8381,6 +8388,11 @@ export class AgentManager {
     try {
       // A rewind still open from an earlier failure must settle before the conversation moves on.
       await this.settleOpenRewind(agent, { judge: false });
+      // Every way of starting paid work reserves its turn here: chats, schedules, Bots, channels
+      // and agent messages. Steering an already running turn starts none.
+      const spendCheck = this.spendRefusal?.();
+      const spendRefused = spendCheck ? await spendCheck : null;
+      if (spendRefused) throw new Error(spendRefused);
       effectivePrompt = await this.maybeAttachEmptySegmentHandoff(agent, prompt);
       this.trackPendingSubmittedPrompt(options, effectivePrompt);
       const admitted = { ...params, prompt: effectivePrompt };
