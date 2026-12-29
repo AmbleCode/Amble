@@ -3084,14 +3084,13 @@ export const ptBRLocalePorted = {
       },
       fonts: {
         systemDefault: "Sistema padrão",
-        interfaceFontHint: "Usada em todo o app. Deixe vazio para usar o padrão do sistema",
+        interfaceFontHint: "Usada em todo o app",
         interfaceFontAccessibility: "Família da fonte da interface",
         interfaceSizeHint: "Usado na navegação, nos controles e nos rótulos",
         contentSize: "Tamanho do conteúdo",
         contentSizeAccessibility: "Tamanho da fonte do conteúdo",
         codeFont: "Fonte de código",
-        codeFontHint:
-          "Usada em código, diffs e saída do terminal. Deixe vazio para usar o padrão do sistema",
+        codeFontHint: "Usada em código, diffs e saída do terminal",
         codeFontAccessibility: "Família da fonte de código",
         codeSize: "Tamanho do código",
         codeSizeHint: "Usado em código, diffs e saída do terminal",
