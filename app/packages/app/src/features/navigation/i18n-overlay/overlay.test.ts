@@ -223,6 +223,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "chatApps",
   "connectionLists",
   "remoteDesktopAgentVoice",
+  // The button that reorders the sidebar's bottom icon row.
+  "quickAccess.reorderIcons",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
