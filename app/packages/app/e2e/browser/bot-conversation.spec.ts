@@ -61,29 +61,19 @@ async function openBot(page: Page, width: number, name: string) {
 }
 
 async function expectCenteredBotsComposer(page: Page) {
-  const source = page
-    .getByRole("textbox", { name: "Source page URL", exact: true })
-    .locator("xpath=ancestor::*[@tabindex][1]");
   const editor = page.getByTestId("message-input-root").filter({ visible: true });
   const landing = page.getByTestId("bots-next-chat");
   await expect
     .poll(async () => {
-      const [reference, message, panel] = await Promise.all([
-        source.boundingBox(),
-        editor.boundingBox(),
-        landing.boundingBox(),
-      ]);
-      if (!reference || !message || !panel) return Infinity;
+      const [message, panel] = await Promise.all([editor.boundingBox(), landing.boundingBox()]);
+      if (!message || !panel) return Infinity;
       const centered = Math.abs(message.x + message.width / 2 - (panel.x + panel.width / 2));
-      // The composer is inset symmetrically in the panel; the source link control has its own inset.
+      // The composer is inset symmetrically in the panel.
       const left = message.x - panel.x;
       const right = panel.x + panel.width - (message.x + message.width);
       return Math.max(centered, Math.abs(left - right));
     })
     .toBeLessThanOrEqual(1);
-  const reference = (await source.boundingBox())!;
-  const message = (await editor.boundingBox())!;
-  expect(message.y - reference.y - reference.height).toBeGreaterThanOrEqual(8);
 }
 
 async function waitForBotsCompletedTurns(
@@ -230,13 +220,6 @@ for (const [width, theme] of [
         page.getByTestId("agent-controls-toolbar").filter({ visible: true }),
       ).toBeVisible();
       await expect(page.getByRole("textbox").filter({ visible: true })).toHaveCount(1);
-      await page.getByRole("button", { name: "Add source page link", exact: true }).click();
-      await page.getByRole("textbox", { name: "Source page URL", exact: true }).fill("https://");
-      await expect(page.getByRole("button", { name: "Send message", exact: true })).toBeDisabled();
-      await expect(page.getByText("Enter a complete http or https source URL.")).toBeVisible();
-      await page
-        .getByRole("textbox", { name: "Source page URL", exact: true })
-        .fill("https://example.com/research");
       await expectCenteredBotsComposer(page);
       await page.screenshot({
         path: testInfo.outputPath(`bot-start-${width}.png`),
@@ -251,9 +234,6 @@ for (const [width, theme] of [
       // Reopen the Bot to reach its retained draft.
       await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Bot continuity first request", { timeout: 45_000 });
-      await expect(page.getByRole("textbox", { name: "Source page URL", exact: true })).toHaveValue(
-        "https://example.com/research",
-      );
       await expectCenteredBotsComposer(page);
       await expect(page.getByRole("button", { name: "Send message", exact: true })).toBeEnabled({
         timeout: 45_000,

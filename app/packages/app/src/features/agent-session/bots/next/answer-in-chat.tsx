@@ -6,8 +6,8 @@
 import { useCallback, useMemo } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
-import { Button } from "@/components/ui/button";
 import { BotFace, Text } from "../kit/components";
 import { router } from "../kit/compat/expo-router";
 import { botsColor } from "../kit/tokens";
@@ -96,7 +96,14 @@ function ChatRow({ item, name, known }: { item: ChatItem; name: string; known: b
     [item.botId],
   );
   return (
-    <View style={styles.row} testID={`bots-next-answer-in-chat-${item.id}`}>
+    <PressHighlight
+      style={styles.row}
+      onPress={open}
+      disabled={!known}
+      accessibilityRole={known ? "button" : undefined}
+      accessibilityLabel={known ? t("Open {{name}}", { name }) : undefined}
+      testID={`bots-next-answer-in-chat-${item.id}`}
+    >
       <BotFace seed={item.botId || item.id} name={name} size={40} />
       <View style={styles.words}>
         <Text variant="caption" tone="muted">
@@ -104,15 +111,8 @@ function ChatRow({ item, name, known }: { item: ChatItem; name: string; known: b
         </Text>
         <Text variant="label">{item.text}</Text>
         <Text tone="muted">{t("Answer this in its chat.")}</Text>
-        {known ? (
-          <View style={styles.actions}>
-            <Button size="sm" variant="outline" onPress={open}>
-              {t("Open {{name}}", { name })}
-            </Button>
-          </View>
-        ) : null}
       </View>
-    </View>
+    </PressHighlight>
   );
 }
 
@@ -128,5 +128,4 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[4],
   },
   words: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  actions: { flexDirection: "row", marginTop: theme.spacing[2] },
 }));
