@@ -3,11 +3,13 @@ import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { useHostedProviderSettings } from "@/features/providers/hosted/settings";
+import type { HostedProvider } from "@/features/providers/hosted/state";
 import {
-  HostedCatalogRow,
-  HostedProvidersList,
-  useHostedProviderSettings,
-} from "@/features/providers/hosted/settings";
+  hostedProviderHint,
+  hostedVendorName,
+  type HostedCatalogEntry,
+} from "@/features/providers/hosted/vendors";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -66,6 +68,7 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Cloud from "lucide-react-native/icons/cloud";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import Server from "lucide-react-native/icons/server";
 import Trash2 from "lucide-react-native/icons/trash";
@@ -100,10 +103,18 @@ function getProviderStatus(
   notInstalled = false,
 ): ProviderStatus {
   if (status === "loading") {
-    return { tone: "loading", label: t("settings.providers.statuses.loading"), modelCount: null };
+    return {
+      tone: "loading",
+      label: t("settings.providers.statuses.loading"),
+      modelCount: null,
+    };
   }
   if (status === "error") {
-    return { tone: "danger", label: t("settings.providers.statuses.error"), modelCount: null };
+    return {
+      tone: "danger",
+      label: t("settings.providers.statuses.error"),
+      modelCount: null,
+    };
   }
   if (status === "ready") {
     return {
@@ -222,7 +233,9 @@ function ProviderActionsMenu({
         onPressIn={stopPressInPropagation}
         style={triggerStyle}
         accessibilityRole="button"
-        accessibilityLabel={t("settings.providers.actions.menu", { name: providerLabel })}
+        accessibilityLabel={t("settings.providers.actions.menu", {
+          name: providerLabel,
+        })}
         testID={`provider-actions-${providerId}`}
       >
         {({ hovered, open }) => (
@@ -299,7 +312,11 @@ function useProviderRowError(
   entry: Parameters<typeof readRowSummary>[0],
 ): { rowError: string | null; updateFailed: boolean } {
   const { t } = useTranslation();
-  const installation = useProviderInstallation({ serverId, provider, visible: true });
+  const installation = useProviderInstallation({
+    serverId,
+    provider,
+    visible: true,
+  });
   const summary = readRowSummary(entry, installation);
   if (entry.status === "error" && typeof entry.error === "string" && entry.error.trim()) {
     return { rowError: entry.error.trim(), updateFailed: false };
@@ -385,7 +402,9 @@ function ProviderRow({
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         accessibilityRole="button"
-        accessibilityLabel={t("settings.providers.providerDetails", { name: label })}
+        accessibilityLabel={t("settings.providers.providerDetails", {
+          name: label,
+        })}
         testID={`provider-row-${def.id}`}
       >
         <View style={styles.rowContent}>
@@ -427,7 +446,9 @@ function ProviderRow({
             size="sm"
             onPress={handleSetupPress}
             onPressIn={stopPressInPropagation}
-            accessibilityLabel={t("settings.providers.actions.setUpNamed", { name: label })}
+            accessibilityLabel={t("settings.providers.actions.setUpNamed", {
+              name: label,
+            })}
             testID={`provider-setup-${def.id}`}
           >
             {t("settings.providers.actions.setUp")}
@@ -451,7 +472,81 @@ function ProviderRow({
           value={isRoutingProvider ? providerStatus.tone === "success" : enabled}
           onValueChange={isRoutingProvider ? handleRoutingSwitch : handleToggleValueChange}
           disabled={isToggling || isRemoving}
-          accessibilityLabel={t("settings.providers.enableProvider", { name: label })}
+          accessibilityLabel={t("settings.providers.enableProvider", {
+            name: label,
+          })}
+        />
+      </View>
+    </View>
+  );
+}
+
+function hostedTone(provider: HostedProvider, connectorEnabled: boolean): StatusTone {
+  if (!connectorEnabled || provider.paused || !provider.enabled) return "muted";
+  if (provider.lastError) return "danger";
+  return provider.lastSeenAt ? "success" : "warning";
+}
+
+/** A hosted agent's row in the provider list: same shape and switch as every other provider. */
+function HostedProviderRow({
+  item,
+  connectorEnabled,
+  isFirst,
+  isToggling,
+  onPress,
+  onToggleEnabled,
+}: {
+  item: HostedProvider;
+  connectorEnabled: boolean;
+  isFirst: boolean;
+  isToggling: boolean;
+  onPress: (botId: string) => void;
+  onToggleEnabled: (botId: string, enabled: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  const handlePress = useCallback(() => onPress(item.id), [item.id, onPress]);
+  const handleToggle = useCallback(
+    (value: boolean) => onToggleEnabled(item.id, value),
+    [item.id, onToggleEnabled],
+  );
+  const status: ProviderStatus = {
+    tone: hostedTone(item, connectorEnabled),
+    label: `${hostedVendorName(item.vendor)} · ${hostedProviderHint(item, connectorEnabled)}`,
+    modelCount: null,
+  };
+  return (
+    <View style={providerRowStyle(isFirst, false, false)}>
+      <Pressable
+        style={styles.rowPressable}
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={t("settings.providers.providerDetails", {
+          name: item.name,
+        })}
+        testID={`hosted-provider-${item.id}`}
+      >
+        <View style={styles.rowContent}>
+          <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
+          <Cloud size={theme.iconSize.md} color={theme.colors.foreground} />
+          <View style={styles.textColumn}>
+            <View style={styles.titleRow}>
+              <Text style={settingsStyles.rowTitle} numberOfLines={1}>
+                {item.name}
+              </Text>
+              <StatusIndicator status={status} />
+            </View>
+          </View>
+        </View>
+      </Pressable>
+      <View style={styles.trailingControls}>
+        <Switch
+          value={item.enabled && !item.paused}
+          disabled={isToggling || !item.enabled}
+          onValueChange={handleToggle}
+          accessibilityLabel={t("settings.providers.enableProvider", {
+            name: item.name,
+          })}
         />
       </View>
     </View>
@@ -601,7 +696,9 @@ function StatusIndicator({ status }: { status: ProviderStatus }) {
           <Text style={styles.statusLabel}>
             {status.modelCount === 1
               ? t("settings.providers.models.one")
-              : t("settings.providers.models.many", { count: status.modelCount })}
+              : t("settings.providers.models.many", {
+                  count: status.modelCount,
+                })}
           </Text>
         </>
       ) : null}
@@ -650,7 +747,10 @@ function useCatalogSheetProps(frame: ProviderSheetFrame | undefined, onClose: ()
   const { t } = useTranslation();
   return useMemo(() => {
     const back = frame?.returns
-      ? { onPress: onClose, accessibilityLabel: t("settings.providers.detail.backToProviders") }
+      ? {
+          onPress: onClose,
+          accessibilityLabel: t("settings.providers.detail.backToProviders"),
+        }
       : undefined;
     const header: SheetHeader = { title: t("providerCatalog.title"), back };
     return {
@@ -821,7 +921,11 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
         router.push(buildSettingsHostSectionRoute(serverId, "omniroute"));
         return;
       }
-      openProviderSettings({ serverId, provider: providerId, frame: sheetFrame });
+      openProviderSettings({
+        serverId,
+        provider: providerId,
+        frame: sheetFrame,
+      });
     },
     [closeCatalog, openProviderSettings, router, serverId, sheetFrame],
   );
@@ -844,7 +948,10 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
       // guards against a duplicate save from any other caller.
       if (toggleInFlightRef.current.has(providerId)) return;
       toggleInFlightRef.current.add(providerId);
-      setOptimisticEnabled((current) => ({ ...current, [providerId]: enabled }));
+      setOptimisticEnabled((current) => ({
+        ...current,
+        [providerId]: enabled,
+      }));
       setPendingProviderIds((current) => new Set(current).add(providerId));
       try {
         await patchConfig({ providers: { [providerId]: { enabled } } });
@@ -892,7 +999,9 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
       setRemovingProviderId(providerId);
       try {
         const confirmed = await confirmDialog({
-          title: t("settings.providers.remove.confirmTitle", { name: providerLabel }),
+          title: t("settings.providers.remove.confirmTitle", {
+            name: providerLabel,
+          }),
           message: t("settings.providers.remove.confirmMessage"),
           confirmLabel: t("settings.providers.remove.confirm"),
           destructive: true,
@@ -953,6 +1062,14 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
   );
 
   const closeSetup = useCallback(() => setSetupProvider(null), []);
+  const openHostedAdd = hosted.openAdd;
+  const addHosted = useCallback(
+    (vendor: HostedCatalogEntry["vendor"]) => {
+      closeCatalog();
+      openHostedAdd(vendor);
+    },
+    [closeCatalog, openHostedAdd],
+  );
   const catalogSheet = useCatalogSheetProps(sheetFrame, closeCatalog);
   const catalogAvailable = hasServer && isConnected;
   const browseTrailing = useMemo(
@@ -993,7 +1110,10 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
           </View>
         ) : null}
         {hasServer && isConnected && isLoading ? <ProviderRowsSkeleton /> : null}
-        {hasServer && isConnected && !isLoading && providerDefinitions.length > 0 ? (
+        {hasServer &&
+        isConnected &&
+        !isLoading &&
+        providerDefinitions.length + hosted.providers.length > 0 ? (
           <View style={cardStyle}>
             {softwareGroups.map((group, index) => {
               const { def, entry } = group.entries[0]!;
@@ -1038,14 +1158,24 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
                 />
               );
             })}
+            {hosted.providers.map((item, index) => (
+              <HostedProviderRow
+                key={item.id}
+                item={item}
+                connectorEnabled={hosted.connectorEnabled}
+                isFirst={index === 0 && softwareGroups.length === 0}
+                isToggling={hosted.pending}
+                onPress={hosted.openProvider}
+                onToggleEnabled={hosted.setEnabled}
+              />
+            ))}
           </View>
         ) : null}
-        <HostedProvidersList
-          rows={hosted.rows}
-          error={hosted.error}
-          cardStyle={cardStyle}
-          errorStyle={styles.errorText}
-        />
+        {hosted.error ? (
+          <Text accessibilityRole="alert" style={styles.errorText}>
+            {hosted.error}
+          </Text>
+        ) : null}
       </SettingsSection>
       {hosted.sheet}
 
@@ -1067,13 +1197,6 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
               {installError}
             </Text>
           ) : null}
-          <HostedCatalogRow
-            supported={hosted.supported}
-            onPress={() => {
-              closeCatalog();
-              hosted.openAdd();
-            }}
-          />
           <ProviderCatalogBoundary>
             {missingSoftware.length > 0 ? (
               <View style={settingsStyles.card} testID="missing-agent-software">
@@ -1113,6 +1236,7 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
               onInstall={handleInstall}
               search={catalogSearch}
               onSearchChange={setCatalogSearch}
+              onAddHosted={hosted.supported ? addHosted : undefined}
             />
           </ProviderCatalogBoundary>
         </AdaptiveModalSheet>
