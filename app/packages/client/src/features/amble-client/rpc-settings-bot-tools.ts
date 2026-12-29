@@ -1060,7 +1060,10 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   /** Work on this computer (#16): offer this desktop app to a paired host and answer requests. */
   readonly crossHostComputer = {
-    register: (input: { computerId: string; label: string }, options?: { signal?: AbortSignal }) =>
+    register: (
+      input: { computerId: string; label: string; asksForOthers?: boolean },
+      options?: { signal?: AbortSignal },
+    ) =>
       this.observe(
         "cross.host.computer.register.response",
         { type: "cross.host.computer.register.request", ...input },
