@@ -295,6 +295,8 @@ export const enWiringPorted = {
       containers: "Containers",
     },
     host: {
+      containersPlugin: "Get the Containers plugin",
+      containersPluginHint: "Containers is now a plugin. Your containers stay as they are.",
       containersUnavailable:
         "This computer's Amble version has no temporary containers service. Update Amble on that computer to use containers.",
     },
@@ -594,6 +596,8 @@ export const arWiringPorted = {
       containers: "الحاويات",
     },
     host: {
+      containersPlugin: "احصل على إضافة الحاويات",
+      containersPluginHint: "أصبحت الحاويات إضافة. تبقى حاوياتك كما هي.",
       containersUnavailable:
         "إصدار Amble على هذا الكمبيوتر لا يتضمن خدمة الحاويات المؤقتة. حدّث Amble على ذلك الكمبيوتر لاستخدام الحاويات.",
     },
@@ -895,6 +899,8 @@ export const esWiringPorted = {
       containers: "Contenedores",
     },
     host: {
+      containersPlugin: "Obtener el plugin Contenedores",
+      containersPluginHint: "Contenedores ahora es un plugin. Tus contenedores no cambian.",
       containersUnavailable:
         "La versión de Amble de este equipo no incluye el servicio de contenedores temporales. Actualiza Amble en ese equipo para usar contenedores.",
     },
@@ -1197,6 +1203,9 @@ export const frWiringPorted = {
       containers: "Conteneurs",
     },
     host: {
+      containersPlugin: "Obtenir le plugin Conteneurs",
+      containersPluginHint:
+        "Les conteneurs sont désormais un plugin. Vos conteneurs ne changent pas.",
       containersUnavailable:
         "La version d'Amble de cet ordinateur n'inclut pas le service de conteneurs temporaires. Mettez Amble à jour sur cet ordinateur pour utiliser les conteneurs.",
     },
@@ -1499,6 +1508,8 @@ export const jaWiringPorted = {
       containers: "コンテナ",
     },
     host: {
+      containersPlugin: "コンテナ プラグインを入手",
+      containersPluginHint: "コンテナはプラグインになりました。既存のコンテナはそのままです。",
       containersUnavailable:
         "このコンピュータの Amble には一時コンテナ サービスがありません。コンテナを使うには、そのコンピュータの Amble を更新してください。",
     },
@@ -1795,6 +1806,8 @@ export const koWiringPorted = {
       containers: "컨테이너",
     },
     host: {
+      containersPlugin: "컨테이너 플러그인 받기",
+      containersPluginHint: "컨테이너는 이제 플러그인입니다. 기존 컨테이너는 그대로 유지됩니다.",
       containersUnavailable:
         "이 컴퓨터의 Amble 버전에는 임시 컨테이너 서비스가 없습니다. 컨테이너를 사용하려면 해당 컴퓨터의 Amble을 업데이트하세요.",
     },
@@ -2096,6 +2109,8 @@ export const ptBRWiringPorted = {
       containers: "Contêineres",
     },
     host: {
+      containersPlugin: "Obter o plugin Contêineres",
+      containersPluginHint: "Contêineres agora é um plugin. Seus contêineres continuam como estão.",
       containersUnavailable:
         "A versão do Amble deste computador não tem o serviço de contêineres temporários. Atualize o Amble nesse computador para usar contêineres.",
     },
@@ -2400,6 +2415,8 @@ export const ruWiringPorted = {
       containers: "Контейнеры",
     },
     host: {
+      containersPlugin: "Установить плагин «Контейнеры»",
+      containersPluginHint: "Контейнеры теперь плагин. Ваши контейнеры не изменятся.",
       containersUnavailable:
         "В версии Amble на этом компьютере нет службы временных контейнеров. Обновите Amble на этом компьютере, чтобы использовать контейнеры.",
     },
@@ -2692,6 +2709,8 @@ export const zhCNWiringPorted = {
       containers: "容器",
     },
     host: {
+      containersPlugin: "获取容器插件",
+      containersPluginHint: "容器现在是插件。你的容器保持不变。",
       containersUnavailable:
         "此电脑上的 Amble 版本没有临时容器服务。请更新该电脑上的 Amble 以使用容器。",
     },

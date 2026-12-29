@@ -50,6 +50,7 @@ function assertAppCompatibility(
       "plugin-dictation-audio-v1",
       "terminal-appearance-v1",
       "chords-v1",
+      "host-sidebar-settings-v1",
       "teams-storage-v1",
       "context-links-v1",
       ...(supportsPeopleClient ? ["teams-people-v1"] : []),
