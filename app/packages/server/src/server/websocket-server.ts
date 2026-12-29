@@ -1377,8 +1377,13 @@ export class VoiceAssistantWebSocketServer {
     this.queuedTurns = createQueuedTurnOptions({
       readSender: async (agentId, messageId) => {
         const kept = await this.queuedDetails.read(agentId, messageId);
-        if (!kept?.principalId && !kept?.reasoningSummary) return undefined;
-        return { principalId: kept.principalId, reasoningSummary: kept.reasoningSummary };
+        if (!kept) return undefined;
+        const { principalId, reasoningSummary, sourceAgentId, taskMode } = kept;
+        if (!principalId && !reasoningSummary && !sourceAgentId && !taskMode) return undefined;
+        return { principalId, reasoningSummary, sourceAgentId, taskMode };
+      },
+      authorizeSender: async (sourceAgentId, agentId) => {
+        await agentManager.authorizeAgentMessage?.(sourceAgentId, agentId);
       },
       assertSenderAllowed: (agentId, principalId) =>
         assertRemoteTurnAuthority({
@@ -1520,6 +1525,11 @@ export class VoiceAssistantWebSocketServer {
         queueRetry.failed(batch.recipientId, batch.messageIds, err);
       },
     });
+    this.agentMessages.keepSender = async (agentId, messageId, sender, live) => {
+      if (Object.keys(sender).length > 0)
+        await this.queuedDetails.record(agentId, messageId, sender);
+      this.queuedTurns.remember(agentId, messageId, live);
+    };
     agentManager.holdInitialPrompt = createInitialPromptHold(this.agentMessages);
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
