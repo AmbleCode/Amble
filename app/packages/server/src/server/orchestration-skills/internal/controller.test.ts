@@ -304,6 +304,30 @@ describe("skills controller", () => {
     });
   });
 
+  it("does not leave a failed first save looking installed", async () => {
+    let selection: SkillSelection = { mode: "custom", skills: [] };
+    let saved = false;
+    const { controller, targets } = await makeHarness({
+      get: async () => selection,
+      isSet: async () => saved,
+      set: async (next: unknown) => {
+        saved = true;
+        selection = next as SkillSelection;
+        return selection;
+      },
+    });
+    await mkdir(path.join(targets.sourceDir, "amble", "references", "deep"), { recursive: true });
+    await writeFile(path.join(targets.sourceDir, "amble", "references", "deep", "a.md"), "a");
+    // A file where a skills directory belongs makes the save fail part way.
+    await mkdir(path.dirname(targets.agentsDir), { recursive: true });
+    await writeFile(targets.agentsDir, "not a directory");
+
+    await expect(controller.save({ mode: "custom", skills: ["amble"] })).rejects.toThrow();
+
+    await expect(access(path.join(targets.claudeDir, "amble"))).rejects.toThrow();
+    expect((await controller.status()).selection).toEqual({ mode: "custom", skills: [] });
+  });
+
   it("installs every bundled skill while the selection is all", async () => {
     expect(await harness.controller.install()).toEqual({
       state: "up-to-date",
