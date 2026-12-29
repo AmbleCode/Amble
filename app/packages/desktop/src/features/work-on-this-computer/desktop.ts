@@ -8,6 +8,7 @@ import {
   CROSS_HOST_COMPUTER_CLASSES,
   type CrossHostComputerClass,
 } from "@getpaseo/protocol/cross-host-computer";
+import { withNativeApproval } from "../safety/native-approval/index.js";
 import {
   WorkOnThisComputerService,
   type WorkApprovalPresenterInput,
@@ -65,10 +66,11 @@ export function registerDesktopWorkOnThisComputer(
     };
     try {
       const parent = input.parentWindow;
-      const result =
+      const result = await withNativeApproval(() =>
         parent && !parent.isDestroyed()
-          ? await dialog.showMessageBox(parent, dialogOptions)
-          : await dialog.showMessageBox(dialogOptions);
+          ? dialog.showMessageBox(parent, dialogOptions)
+          : dialog.showMessageBox(dialogOptions),
+      );
       return result.response;
     } catch {
       return null;
