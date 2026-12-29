@@ -258,11 +258,20 @@ describe("Android Bold text opt-out", () => {
 
 describe("app icons", () => {
   it("points every native icon at an Amble asset that exists", async () => {
-    const { existsSync } = await import("node:fs");
+    const { existsSync, readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
     const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
-    // Amble ships a flat iOS icon, not an Icon Composer bundle.
-    expect(exp.ios?.icon).toBeUndefined();
+    // iOS takes Amble's Icon Composer bundle, so the system can draw the dark,
+    // tinted and clear variants from it.
+    expect(exp.ios?.icon).toBe("./assets/images/Amble.icon");
+    const bundle = resolve(__dirname, "assets/images/Amble.icon");
+    const layers = JSON.parse(readFileSync(resolve(bundle, "icon.json"), "utf8")).groups.flatMap(
+      (group: { layers: Array<{ "image-name": string }> }) => group.layers,
+    );
+    expect(layers.length).toBeGreaterThan(0);
+    for (const layer of layers) {
+      expect(existsSync(resolve(bundle, "Assets", layer["image-name"]))).toBe(true);
+    }
     const adaptive = exp.android?.adaptiveIcon;
     for (const icon of [
       exp.icon,
