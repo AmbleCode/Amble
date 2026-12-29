@@ -19,7 +19,7 @@ export interface RegisterProactiveNudgeToolOptions {
 
 const MESSAGES: Record<NudgeOutcome["status"], string> = {
   delivered: "The nudge was shown in this chat. Wait for the person's reply; do not send it again.",
-  held: "Quiet hours are on, so the nudge is held until the quiet-hours end. Do not send a duplicate now.",
+  held: "Quiet hours are on, so nothing was shown, and it will not be sent on its own. After quiet hours end, check the evidence again and call send_nudge again if the matter is still open.",
   awaiting_person:
     "This matter is already waiting for the person's reply. Do not repeat the nudge.",
   unchanged: "Nothing changed since the last nudge for this matter. Do not repeat it.",
