@@ -168,6 +168,19 @@ fun nextSnapshot(current: Snapshot?, incoming: Snapshot, now: Long): Snapshot? =
   else -> incoming
 }
 
+const val WAITING_SENTENCE = "Waiting for the chat to be free."
+
+/**
+ * What became of a note that was waiting for its chat, so it does not just disappear. A cancelled
+ * one was cancelled from this watch, which already says so.
+ */
+fun queueSentence(result: String?): String? = when (result) {
+  "sent" -> "The waiting message was sent."
+  "expired" -> "The waiting message expired and was not sent."
+  "unknown" -> "The waiting message is unconfirmed. Check on your phone."
+  else -> null
+}
+
 /** Refusals made before anything was sent. Any other failure leaves the outcome unknown. */
 private val REFUSED = setOf(
   "WATCH_APPROVAL_UNAVAILABLE", "WATCH_TARGET_UNAVAILABLE", "WATCH_CONSENT_REQUIRED",
@@ -177,7 +190,7 @@ private val REFUSED = setOf(
 /** The sentence to show for a reply to an answer or a note. Only a matching confirmation counts. */
 fun outcomeSentence(reply: JSONObject?, messageId: String, decision: String?): String {
   if (reply != null && reply.optBoolean("ok") && reply.text("messageId") == messageId) {
-    if (reply.has("queued")) return "Waiting for the chat to be free."
+    if (reply.has("queued")) return WAITING_SENTENCE
     if (decision == null) return "Sent."
     if (reply.text("resolved") == decision) return if (decision == "allow") "Allowed." else "Denied."
   }

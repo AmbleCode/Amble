@@ -42,6 +42,14 @@ class ModelTest {
     assertNull(nextSnapshot(current, retired, NOW))
   }
 
+  @Test fun aWaitingNoteThatLeftIsExplained() {
+    for (result in listOf("sent", "expired", "unknown")) {
+      assertTrue(queueSentence(result)!!.startsWith("The waiting message"))
+    }
+    assertNull(queueSentence("cancelled"))
+    assertNull(queueSentence(null))
+  }
+
   @Test fun onlyAMatchingConfirmationCounts() {
     val ok = JSONObject("""{"ok":true,"messageId":"m","resolved":"allow"}""")
     assertEquals("Allowed.", outcomeSentence(ok, "m", "allow"))

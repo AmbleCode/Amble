@@ -7,7 +7,8 @@ import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.wearable.WearableListenerService
 import java.util.UUID
 
-private const val MAX_BYTES = 48_000
+// The phone budgets a snapshot at 48,000 bytes, and the reply that carries it adds a few more.
+private const val MAX_BYTES = 49_000
 private const val MAX_REQUEST_BYTES = 12_000
 private const val MAX_PENDING = 8
 private const val ANSWER_MS = 20_000L
