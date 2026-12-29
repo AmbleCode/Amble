@@ -335,6 +335,11 @@ export interface AgentRunOptions {
    * of `personRequest`'s publishing authority.
    */
   personMessage?: boolean;
+  /**
+   * Host-owned: the message was written by someone with this computer's owner authority. Only
+   * such messages are read for rules learned from corrections.
+   */
+  ownerMessage?: boolean;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */

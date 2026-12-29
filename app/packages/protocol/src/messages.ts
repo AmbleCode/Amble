@@ -487,6 +487,14 @@ import {
   BotRunReflectionCallResponseSchema,
 } from "./bot-run-reflection.js";
 import {
+  BotCorrectionsCallRequestSchema,
+  BotCorrectionsCallResponseSchema,
+} from "./bot-corrections.js";
+import {
+  BotSkillCompareCallRequestSchema,
+  BotSkillCompareCallResponseSchema,
+} from "./bot-skill-compare.js";
+import {
   BotProactivityCallRequestSchema,
   BotProactivityCallResponseSchema,
 } from "./bot-proactivity.js";
@@ -6084,6 +6092,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentMemoryGetStateRequestSchema,
   AgentMemoryApplyChangeRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
+  BotCorrectionsCallRequestSchema, // COMPAT(botCorrections)
+  BotSkillCompareCallRequestSchema, // COMPAT(botSkillCompare)
   BotProactivityCallRequestSchema,
   BotResearchCallRequestSchema,
   BotSlackToolsCallRequestSchema,
@@ -7088,6 +7098,10 @@ export const ServerInfoStatusPayloadSchema = z
         botRunRecall: z.boolean().optional(),
         // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
         botRunReflection: z.boolean().optional(),
+        // COMPAT(botCorrections): added in 0.2.10; remove the gate after 2027-12-28.
+        botCorrections: z.boolean().optional(),
+        // COMPAT(botSkillCompare): added in 0.2.10; remove the gate after 2027-12-28.
+        botSkillCompare: z.boolean().optional(),
         // Optional; absent hosts offer no proactivity setting.
         botProactivity: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
@@ -12235,6 +12249,8 @@ type SessionOutboundMessageOptions = [
   typeof AgentMemoryGetStateResponseSchema,
   typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
+  typeof BotCorrectionsCallResponseSchema,
+  typeof BotSkillCompareCallResponseSchema,
   typeof BotProactivityCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
@@ -12943,6 +12959,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentMemoryGetStateResponseSchema,
   AgentMemoryApplyChangeResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
+  BotCorrectionsCallResponseSchema, // COMPAT(botCorrections)
+  BotSkillCompareCallResponseSchema, // COMPAT(botSkillCompare)
   BotProactivityCallResponseSchema,
   BotResearchCallResponseSchema,
   BotSlackToolsCallResponseSchema,

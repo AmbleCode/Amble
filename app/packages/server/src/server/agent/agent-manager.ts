@@ -430,6 +430,14 @@ interface ActiveStopCancellation {
   resultPromise: Promise<AgentRunCancellationResult>;
 }
 
+/** The part of the Bot corrections service a turn uses. */
+interface BotCorrectionsTurnHost {
+  /** The Bot a chat belongs to, including one made in the app, which has no label. */
+  botIdOf(agent: { id: string; labels: Record<string, string> }): Promise<string | null>;
+  observeOwnerMessage(message: { agentId: string; dotId: string; text: string }): Promise<void>;
+  turnContext(dotId: string): Promise<string | null>;
+}
+
 function submittedPromptText(prompt: AgentPromptInput): string {
   if (typeof prompt === "string") {
     return prompt;
@@ -1917,6 +1925,7 @@ export class AgentManager {
   private spendRefusal: AgentManagerOptions["spendRefusal"];
   private botTurnAdmission: BotsTurnAdmission | null = null;
   private standingIntents: Pick<StandingIntentHost, "beginAppTurn"> | null = null;
+  private botCorrections: BotCorrectionsTurnHost | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
   private readonly subscribers = new Set<SubscriptionRecord>();
   private readonly stopListeners = new Set<(agentId: string) => void>();
@@ -3339,6 +3348,34 @@ export class AgentManager {
   /** Host composition owns Bot membership, durable pause and prompt preparation. */
   setBotTurnAdmission(admission: BotsTurnAdmission): void {
     this.botTurnAdmission = admission;
+  }
+
+  /** Rules learned from corrections: only the owner's own messages to a Bot are read. */
+  setBotCorrections(host: BotCorrectionsTurnHost): void {
+    this.botCorrections = host;
+  }
+
+  private observeBotCorrection(dotId: string, agentId: string, prompt: AgentPromptInput): void {
+    void this.botCorrections?.observeOwnerMessage({
+      agentId,
+      dotId,
+      text: submittedPromptText(prompt),
+    });
+  }
+
+  private async withBotCorrections(
+    params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
+    prepared: AgentPromptInput,
+  ): Promise<AgentPromptInput> {
+    const dotId = await this.botCorrections?.botIdOf(params.agent);
+    if (!dotId || !this.botCorrections) return prepared;
+    if (params.options?.ownerMessage)
+      this.observeBotCorrection(dotId, params.agent.id, params.prompt);
+    const rules = await this.botCorrections.turnContext(dotId);
+    if (!rules) return prepared;
+    return typeof prepared === "string"
+      ? `${prepared}\n\n${rules}`
+      : [...prepared, { type: "text", text: rules }];
   }
 
   /** Host composition owns the store; only a person's own message to a Bot reaches it. */
@@ -8645,7 +8682,7 @@ export class AgentManager {
     if (!isCurrent()) throw new Error("BOT_RUNTIME_CANCELLED");
     this.assertAcceptingAgentRegistrations();
     options?.assertCanRun?.();
-    return this.withStandingIntents(params, prepared);
+    return this.withBotCorrections(params, await this.withStandingIntents(params, prepared));
   }
 
   private async withStandingIntents(
@@ -9300,6 +9337,12 @@ export class AgentManager {
         const running = this.runs.getPendingRun(agentId);
         if (running && options?.personRequest !== true) running.personRequest = false;
         if (running && options?.localOwnerRequest !== true) running.localOwnerRequest = false;
+        // A correction often arrives while the Bot is still working.
+        if (options?.ownerMessage)
+          void this.botCorrections?.botIdOf(agent).then((dotId) => {
+            if (dotId) this.observeBotCorrection(dotId, agent.id, prompt);
+            return undefined;
+          });
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;

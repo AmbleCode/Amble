@@ -1343,6 +1343,46 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRunReflectionResultSchema.parse(response.result);
   }
 
+  async botCorrections(
+    request: import("@getpaseo/protocol/bot-corrections").BotCorrectionsRequest,
+  ): Promise<import("@getpaseo/protocol/bot-corrections").BotCorrectionsResult> {
+    // COMPAT(botCorrections): older hosts have nothing to suggest.
+    if (this.getLastServerInfoMessage()?.features?.botCorrections !== true)
+      throw new Error("BOT_CORRECTIONS_UNAVAILABLE");
+    const { BotCorrectionsRequestSchema, BotCorrectionsResultSchema } =
+      await import("@getpaseo/protocol/bot-corrections");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.corrections.response">({
+      message: {
+        type: "bot.corrections.request",
+        request: BotCorrectionsRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotCorrectionsResultSchema.parse(response.result);
+  }
+
+  async botSkillCompare(
+    request: import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareRequest,
+  ): Promise<import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareResult> {
+    // COMPAT(botSkillCompare): older hosts cannot try a skill before approval.
+    if (this.getLastServerInfoMessage()?.features?.botSkillCompare !== true)
+      throw new Error("BOT_SKILL_COMPARE_UNAVAILABLE");
+    const { BotSkillCompareRequestSchema, BotSkillCompareResultSchema } =
+      await import("@getpaseo/protocol/bot-skill-compare");
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.skill-compare.response">({
+        message: {
+          type: "bot.skill-compare.request",
+          request: BotSkillCompareRequestSchema.parse(request),
+        },
+        // One reply waits on a model; the host gives up first.
+        timeout: 120000,
+      });
+    if (response.error) throw new Error(response.error);
+    return BotSkillCompareResultSchema.parse(response.result);
+  }
+
   async botProactivity(
     request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
   ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings> {

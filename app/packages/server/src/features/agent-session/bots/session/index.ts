@@ -222,6 +222,20 @@ export interface BotsSessionServices {
       request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
     ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult>;
   };
+  /** COMPAT(botCorrections): rules suggested from the owner's corrections. */
+  botCorrections?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-corrections").BotCorrectionsRequest,
+    ): Promise<import("@getpaseo/protocol/bot-corrections").BotCorrectionsResult>;
+  };
+  /** COMPAT(botSkillCompare): trying a skill change before approving it. */
+  skillCompare?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareRequest,
+    ): Promise<import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareResult>;
+  };
   /** Present only when the proactivity setting is mounted; drives the botProactivity flag. */
   proactivity?: {
     execute(
@@ -802,6 +816,36 @@ export function createBotsSessionHandler(ports: {
           (result, error) =>
             ports.emit({
               type: "bot.run-reflection.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      if (message.type === "bot.corrections.request")
+        return guarded(
+          "botCorrections",
+          "BOT_CORRECTIONS",
+          () =>
+            ports.services!.botCorrections!.execute(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.corrections.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      if (message.type === "bot.skill-compare.request")
+        return guarded(
+          "skillCompare",
+          "BOT_SKILL_COMPARE",
+          () =>
+            ports.services!.skillCompare!.execute(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.skill-compare.response",
               payload: { requestId: message.requestId, result, error },
             }),
         );
