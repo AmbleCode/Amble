@@ -12,9 +12,7 @@ test("the watch module and Compose compiler are added once", () => {
   const settings = wear.addWearModule("include ':app'\n");
   assert.match(settings, /include ':wear'/);
   assert.equal(wear.addWearModule(settings), settings);
-  const gradle = wear.addComposeCompiler(
-    "buildscript {\n  dependencies {\n  }\n}\n"
-  );
+  const gradle = wear.addComposeCompiler("buildscript {\n  dependencies {\n  }\n}\n");
   assert.match(gradle, /compose-compiler-gradle-plugin/);
   assert.equal(wear.addComposeCompiler(gradle), gradle);
   assert.throws(() => wear.addComposeCompiler(""), /WEAR_CONFIGURATION/);
@@ -37,18 +35,11 @@ test("the generated watch app takes the phone app's identity", (t) => {
     versionCode: 9041,
     versionName: "0.2.8",
   });
-  const gradle = fs.readFileSync(
-    path.join(platform, "wear", "build.gradle"),
-    "utf8"
-  );
+  const gradle = fs.readFileSync(path.join(platform, "wear", "build.gradle"), "utf8");
   assert.match(gradle, /applicationId "net\.example\.app"/);
   assert.match(gradle, /versionCode 1000009041/);
   assert.doesNotMatch(gradle, /__[A-Z_]+__/);
-  assert.ok(
-    fs.existsSync(
-      path.join(platform, "wear/src/main/res/mipmap-hdpi/ic_launcher.webp")
-    )
-  );
+  assert.ok(fs.existsSync(path.join(platform, "wear/src/main/res/mipmap-hdpi/ic_launcher.webp")));
 });
 
 test("resource shrinking keeps the capability both ends advertise", () => {
@@ -59,32 +50,20 @@ test("resource shrinking keeps the capability both ends advertise", () => {
     assert.match(
       fs.readFileSync(path.join(root, file), "utf8"),
       /tools:keep="@array\/android_wear_capabilities"/,
-      file
+      file,
     );
 });
 
 test("both ends use the same paths and capability names", () => {
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
   const phone = "modules/amble-watch-companion/android/src/enabled/";
-  const module = read(
-    `${phone}java/org/amble/watch/AmbleWatchCompanionModule.kt`
-  );
-  const service = read(
-    `${phone}java/org/amble/watch/AmbleWearListenerService.kt`
-  );
+  const module = read(`${phone}java/org/amble/watch/AmbleWatchCompanionModule.kt`);
+  const service = read(`${phone}java/org/amble/watch/AmbleWearListenerService.kt`);
   const link = read("wearos/src/main/java/org/amble/wear/PhoneLink.kt");
   for (const value of ["/amble/snapshot", "amble_watch_app"])
-    assert.ok(
-      (module + read("wearos/src/main/res/values/wear.xml") + link).includes(
-        value
-      ),
-      value
-    );
+    assert.ok((module + read("wearos/src/main/res/values/wear.xml") + link).includes(value), value);
   for (const value of ["/amble/request", "amble_phone_app"]) {
     assert.ok(link.includes(value), value);
-    assert.ok(
-      (service + read(`${phone}res/values/wear.xml`)).includes(value),
-      value
-    );
+    assert.ok((service + read(`${phone}res/values/wear.xml`)).includes(value), value);
   }
 });
