@@ -5541,6 +5541,7 @@ export const WorkspaceScriptListRequestSchema = z.object({
   type: z.literal("workspace.script.list.request"),
   workspaceId: z.string(),
   requestId: z.string(),
+  // COMPAT(verifyPreview): Accepted for older clients. The host ignores this flag.
   verifyPreview: z.boolean().optional(),
 });
 
@@ -8203,6 +8204,7 @@ export const WorkspaceScriptPayloadSchema = z.object({
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleStopped: z.boolean().optional(),
   idleStopFailed: z.boolean().optional(),
+  // COMPAT(verifyPreview): Accept older payloads carrying probe results.
   verification: z
     .object({
       code: z.enum([

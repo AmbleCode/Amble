@@ -18670,7 +18670,6 @@ export class Session {
     this.reconcileAppIdleActors();
     this.storeSubmissionSession.dispose();
     this.wholeDesktop.revoke();
-    this.workspaceScripts.dispose();
     this.messageReactionsSession.dispose();
     this.chatShellSession.dispose();
     this.unsubscribeMcpRegistryChange();
