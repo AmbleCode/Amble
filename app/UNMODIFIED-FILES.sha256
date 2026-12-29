@@ -191,7 +191,7 @@ f73f0009fa1171f0c56039a84122b9601637d1d22d1b75e6bcd77cd3ae053111  app/packages/a
 9488430444fb0e5c5088853acdc5a1607da09f6e8f5f7b175f6dc56f8ec12103  app/packages/app/e2e/mobile/appearance-keyboard/android.mjs
 f5291bf0b7904af69729ded6ccbec9f164dcc77a8cf9a8984f316f68ec45a4c1  app/packages/app/e2e/mobile/clipboard-image.mjs
 b5867a8c78e0a8b3c25c36985d4689e4f1347b185b70d4f98f0091edf05595b3  app/packages/app/e2e/mobile/composer-keyboard/autocomplete-placement.mjs
-9cf73360b262286a8941d1338a0c09829b2ba23b9e2940c2c9da5515e165ff5c  app/packages/app/e2e/mobile/composer-keyboard/ios.mjs
+e9889c3568643fe3fce72afb45eecb47c5ca9e8473b287d1135317b99ff80bc5  app/packages/app/e2e/mobile/composer-keyboard/ios.mjs
 1548b3eed039ee3849fa64595e3ac2f1c1fa99d85e89363d085b23b034e1e232  app/packages/app/e2e/mobile/composer-keyboard/lightbox-pinch.android.ad
 995d437656616c9de1679c5707706f2ecc8fc5d4aa1d2d03d66a1ec9fedace72  app/packages/app/e2e/mobile/composer-overlay/README.md
 d4a47749037e4ec06b2c3dff65adcb6ed97d8bb11078796549d9bcb3f289fe8d  app/packages/app/e2e/mobile/composer-overlay/assert-footer-clear.mjs
