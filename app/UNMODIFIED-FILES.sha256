@@ -205,6 +205,7 @@ f234983543c4cfb16fa9f92c4edb17bdabe2c95ac31fc43cac8c892038fbaaba  app/packages/a
 d8c627fbcc13161310e05730480e50993e61303834258424097f54352afff02e  app/packages/app/e2e/mobile/fixtures/native-preview.svg
 4fdb122066d534aa191a44bfe291f3c65d742f58e5c3a3ff625e9c1e89c4a350  app/packages/app/e2e/mobile/fold/android.mjs
 a9fdfe898204e7e1a781371245a9bee0a9dece028a9e77e890b8ecee820583c9  app/packages/app/e2e/mobile/image-preview/android.mjs
+a83894ecf9bab6df1a1c38df712aebce45fb89d574c411b28904455d52fe9ce4  app/packages/app/e2e/mobile/link-menu/linked-image.ios.ad
 3892b776355793ea7bc4c930209a75d13a56f2e8fe1af3ac6f7ab5304683065b  app/packages/app/e2e/mobile/markdown-formatting/README.md
 dac50cc68898403f8e9b43e54d7756039870ef8aa216b9c682bb99831018cccf  app/packages/app/e2e/mobile/markdown-formatting/android.mjs
 2d22567392254dd70e571d6639ce7670459353f7c7b65b2fb8002ff9ab3c192c  app/packages/app/e2e/mobile/markdown-formatting/native.tsx
