@@ -123,9 +123,7 @@ export function WhenChooserSheet({
         {choice === "webhook" ? (
           <EventOrWebhookStep kind="webhook" selectedHostId={selectedHostId} />
         ) : null}
-        {choice === "failed_script" ? (
-          <FailedScriptStep selectedHostId={selectedHostId} />
-        ) : null}
+        {choice === "failed_script" ? <FailedScriptStep selectedHostId={selectedHostId} /> : null}
       </View>
     </AdaptiveModalSheet>
   );
@@ -171,8 +169,7 @@ function EventOrWebhookStep({
   const hosts = useHosts();
   const { agents } = useAggregatedAgents({ includeArchived: false });
   const eligibleHosts = useMemo(
-    () =>
-      selectedHostId ? hosts.filter((host) => host.serverId === selectedHostId) : hosts,
+    () => (selectedHostId ? hosts.filter((host) => host.serverId === selectedHostId) : hosts),
     [hosts, selectedHostId],
   );
   const [serverId, setServerId] = useState<string | null>(() => eligibleHosts[0]?.serverId ?? null);
@@ -192,7 +189,8 @@ function EventOrWebhookStep({
   }, [agentId, hostAgents]);
 
   const hostOptions = useMemo<SelectFieldOption<string>[]>(
-    () => eligibleHosts.map((host) => ({ id: host.serverId, value: host.serverId, label: host.label })),
+    () =>
+      eligibleHosts.map((host) => ({ id: host.serverId, value: host.serverId, label: host.label })),
     [eligibleHosts],
   );
   const hostDisplay = useMemo(() => {
@@ -341,8 +339,7 @@ function FailedScriptStep({ selectedHostId }: { selectedHostId?: string | null }
   const hosts = useHosts();
   const sessions = useSessionStore((state) => state.sessions);
   const eligibleHosts = useMemo(
-    () =>
-      selectedHostId ? hosts.filter((host) => host.serverId === selectedHostId) : hosts,
+    () => (selectedHostId ? hosts.filter((host) => host.serverId === selectedHostId) : hosts),
     [hosts, selectedHostId],
   );
   const [serverId, setServerId] = useState<string | null>(() => eligibleHosts[0]?.serverId ?? null);
@@ -384,7 +381,8 @@ function FailedScriptStep({ selectedHostId }: { selectedHostId?: string | null }
   }, [scriptOptions, selectedKey]);
 
   const hostOptions = useMemo<SelectFieldOption<string>[]>(
-    () => eligibleHosts.map((host) => ({ id: host.serverId, value: host.serverId, label: host.label })),
+    () =>
+      eligibleHosts.map((host) => ({ id: host.serverId, value: host.serverId, label: host.label })),
     [eligibleHosts],
   );
   const hostDisplay = useMemo(() => {
@@ -438,7 +436,11 @@ function FailedScriptStep({ selectedHostId }: { selectedHostId?: string | null }
         />
       ) : null}
       {!supported ? (
-        <Text accessibilityRole="alert" style={styles.hint} testID="when-chooser-scripts-unavailable">
+        <Text
+          accessibilityRole="alert"
+          style={styles.hint}
+          testID="when-chooser-scripts-unavailable"
+        >
           {tx(t, "scriptUnavailableHost")}
         </Text>
       ) : scriptOptions.length === 0 ? (

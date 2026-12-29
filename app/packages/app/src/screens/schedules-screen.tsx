@@ -527,11 +527,7 @@ function SchedulesEmptyState({
           {t("schedules.new")}
         </Button>
         {onOpenWhenChooser ? (
-          <Button
-            variant="ghost"
-            onPress={onOpenWhenChooser}
-            testID="schedules-empty-when-chooser"
-          >
+          <Button variant="ghost" onPress={onOpenWhenChooser} testID="schedules-empty-when-chooser">
             {t("whenChooser.button", { defaultValue: whenChooserResources.en.button })}
           </Button>
         ) : null}

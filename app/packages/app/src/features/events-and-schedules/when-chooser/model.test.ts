@@ -57,7 +57,20 @@ describe("when-chooser model", () => {
       "h1:p1:w1:test",
       "h2:p2:w3:dev",
     ]);
-    expect(buildScriptTriggerOptions([{ ...options[0]!.scope, serverId: "h1", serverName: "Desktop", workspaceName: "Main", scripts: [{ scriptName: "build" }] }], "other")).toEqual([]);
+    expect(
+      buildScriptTriggerOptions(
+        [
+          {
+            ...options[0]!.scope,
+            serverId: "h1",
+            serverName: "Desktop",
+            workspaceName: "Main",
+            scripts: [{ scriptName: "build" }],
+          },
+        ],
+        "other",
+      ),
+    ).toEqual([]);
   });
 
   it("classifies only known responsibility diagnostic codes", () => {
@@ -66,7 +79,9 @@ describe("when-chooser model", () => {
       code: "event_responsibility_denied",
     });
     expect(
-      classifyResponsibilityError(new Error("sensitive path /tmp/x event_responsibility_storage_failed")),
+      classifyResponsibilityError(
+        new Error("sensitive path /tmp/x event_responsibility_storage_failed"),
+      ),
     ).toEqual({
       kind: "storageFailed",
       code: "event_responsibility_storage_failed",

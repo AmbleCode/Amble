@@ -248,9 +248,7 @@ async function mount(onChooseTimer = vi.fn(), onClose = vi.fn()) {
   document.body.appendChild(container);
   root = createRegistriesRoot(container);
   await act(async () => {
-    root?.render(
-      <WhenChooserSheet visible onClose={onClose} onChooseTimer={onChooseTimer} />,
-    );
+    root?.render(<WhenChooserSheet visible onClose={onClose} onChooseTimer={onChooseTimer} />);
   });
   return { onChooseTimer, onClose };
 }
@@ -301,9 +299,9 @@ afterEach(async () => {
 
 test("shows all four trigger choices and routes timer to ScheduleFormSheet", async () => {
   const { onChooseTimer, onClose } = await mount();
-  await expect.element(page.getByTestId("when-chooser-title")).toHaveTextContent(
-    "When should this happen?",
-  );
+  await expect
+    .element(page.getByTestId("when-chooser-title"))
+    .toHaveTextContent("When should this happen?");
   await expect.element(page.getByTestId("when-chooser-option-timer")).toBeVisible();
   await expect.element(page.getByTestId("when-chooser-option-event")).toBeVisible();
   await expect.element(page.getByTestId("when-chooser-option-failed-script")).toBeVisible();
@@ -347,9 +345,7 @@ test("webhook choice keeps one-time credentials visible after creation and notes
 
   await expect.element(page.getByTestId("event-trigger-issued")).toBeVisible();
   await expect.element(page.getByTestId("event-trigger-issued-token")).toHaveTextContent(TOKEN);
-  await expect
-    .element(page.getByTestId("event-trigger-issued-signing"))
-    .toHaveTextContent(SIGNING);
+  await expect.element(page.getByTestId("event-trigger-issued-signing")).toHaveTextContent(SIGNING);
 });
 
 test("failed script choice shows capability gate when unsupported and manages snapshot/claim", async () => {

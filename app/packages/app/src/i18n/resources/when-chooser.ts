@@ -112,7 +112,8 @@ export const whenChooserResources = {
     scriptClaimedTitle: "Contexto entregado",
     scriptFailDenied: "Solo los dispositivos autorizados pueden vigilar scripts.",
     scriptFailUnavailable: "La vigilancia de scripts fallidos no está disponible en este equipo.",
-    scriptFailUnknown: "No se pudo confirmar el resultado. Comprueba el estado antes de reintentar.",
+    scriptFailUnknown:
+      "No se pudo confirmar el resultado. Comprueba el estado antes de reintentar.",
     scriptFailAlreadyClaimed: "Esa propuesta ya fue entregada.",
     scriptFailStorage: "No se pudo guardar el estado en este equipo.",
     scriptFailGeneric: "Algo salió mal. Código: {{code}}",
@@ -121,7 +122,8 @@ export const whenChooserResources = {
   fr: {
     button: "Quand cela doit-il arriver ?",
     title: "Quand cela doit-il arriver ?",
-    subtitle: "Choisissez ce qui lance le travail. Vous pourrez le mettre en pause ou le supprimer.",
+    subtitle:
+      "Choisissez ce qui lance le travail. Vous pourrez le mettre en pause ou le supprimer.",
     back: "Retour aux choix",
     choiceTimerTitle: "Selon un horaire",
     choiceTimerHint: "Exécute une consigne à heure fixe ou à intervalle régulier.",
@@ -151,7 +153,8 @@ export const whenChooserResources = {
     noConversations: "Démarrez d’abord une conversation sur cet ordinateur.",
     addAnotherEvent: "Ajouter un autre déclencheur",
     addAnotherWebhook: "Ajouter un autre webhook",
-    scriptUnavailableHost: "Mettez à jour Amble sur cet ordinateur pour surveiller les échecs de script.",
+    scriptUnavailableHost:
+      "Mettez à jour Amble sur cet ordinateur pour surveiller les échecs de script.",
     scriptNoneConfigured: "Aucun script configuré dans les espaces liés à un projet.",
     scriptLoading: "Lecture de l’état du script…",
     scriptToggleLabel: "Surveiller les échecs de {{script}}",
@@ -169,7 +172,8 @@ export const whenChooserResources = {
     scriptProposalClaim: "Examiner le contexte",
     scriptClaimedTitle: "Contexte transmis",
     scriptFailDenied: "Seuls les appareils autorisés peuvent surveiller les scripts.",
-    scriptFailUnavailable: "La surveillance des scripts en échec n’est pas disponible sur cet ordinateur.",
+    scriptFailUnavailable:
+      "La surveillance des scripts en échec n’est pas disponible sur cet ordinateur.",
     scriptFailUnknown: "Résultat non confirmé. Vérifiez l’état avant de réessayer.",
     scriptFailAlreadyClaimed: "Cette proposition a déjà été transmise.",
     scriptFailStorage: "Impossible d’enregistrer l’état sur cet ordinateur.",
@@ -210,7 +214,8 @@ export const whenChooserResources = {
     addAnotherEvent: "Adicionar outro gatilho de eventos",
     addAnotherWebhook: "Adicionar outro webhook",
     scriptUnavailableHost: "Atualize o Amble neste computador para monitorar falhas de script.",
-    scriptNoneConfigured: "Nenhum script configurado encontrado em workspaces vinculados a projetos.",
+    scriptNoneConfigured:
+      "Nenhum script configurado encontrado em workspaces vinculados a projetos.",
     scriptLoading: "Lendo estado do script…",
     scriptToggleLabel: "Monitorar falhas em {{script}}",
     scriptStateListening: "Monitorando enquanto esta sessão estiver conectada.",
@@ -227,8 +232,10 @@ export const whenChooserResources = {
     scriptProposalClaim: "Revisar contexto",
     scriptClaimedTitle: "Contexto encaminhado",
     scriptFailDenied: "Apenas dispositivos autorizados podem monitorar scripts.",
-    scriptFailUnavailable: "O monitoramento de scripts com falha está indisponível neste computador.",
-    scriptFailUnknown: "Não foi possível confirmar o resultado. Verifique antes de tentar novamente.",
+    scriptFailUnavailable:
+      "O monitoramento de scripts com falha está indisponível neste computador.",
+    scriptFailUnknown:
+      "Não foi possível confirmar o resultado. Verifique antes de tentar novamente.",
     scriptFailAlreadyClaimed: "Essa proposta já foi encaminhada.",
     scriptFailStorage: "Não foi possível salvar o estado neste computador.",
     scriptFailGeneric: "Algo deu errado. Código: {{code}}",
@@ -494,13 +501,11 @@ export const whenChooserResources = {
     fieldScript: "워크스페이스 스크립트",
     scriptPlaceholder: "스크립트 선택",
     noConnectedHost: "먼저 컴퓨터를 연결하세요.",
-    eventUnavailableHost:
-      "이벤트 트리거와 웹훅을 관리하려면 이 컴퓨터의 Amble을 업데이트하세요.",
+    eventUnavailableHost: "이벤트 트리거와 웹훅을 관리하려면 이 컴퓨터의 Amble을 업데이트하세요.",
     noConversations: "먼저 이 컴퓨터에서 대화를 시작하세요.",
     addAnotherEvent: "다른 이벤트 트리거 추가",
     addAnotherWebhook: "다른 웹훅 추가",
-    scriptUnavailableHost:
-      "실패한 스크립트를 감시하려면 이 컴퓨터의 Amble을 업데이트하세요.",
+    scriptUnavailableHost: "실패한 스크립트를 감시하려면 이 컴퓨터의 Amble을 업데이트하세요.",
     scriptNoneConfigured: "프로젝트에 연결된 워크스페이스에 설정된 스크립트가 없습니다.",
     scriptLoading: "스크립트 상태 읽는 중…",
     scriptToggleLabel: "{{script}} 실패 감시",
@@ -538,14 +543,11 @@ export const whenChooserResources = {
     choiceFailedScriptHint: "监听工作区脚本并审查失败建议。",
     choiceWebhookTitle: "调用 Webhook 时",
     choiceWebhookHint: "当外部系统调用时启动对话。",
-    eventStepIntro:
-      "选择电脑和对话。沿用现有的仅限所有者规则、签名密钥和发送者限制。",
-    webhookStepIntro:
-      "选择电脑和对话。创建带有一次性投递路径、令牌和签名密钥的 Webhook 触发器。",
+    eventStepIntro: "选择电脑和对话。沿用现有的仅限所有者规则、签名密钥和发送者限制。",
+    webhookStepIntro: "选择电脑和对话。创建带有一次性投递路径、令牌和签名密钥的 Webhook 触发器。",
     webhookExistingScheduleNote:
       "如需为独立的现有计划绑定 Webhook，请继续使用仅限所有者的本地 API（/api/schedule-webhooks）。",
-    scriptStepIntro:
-      "选择要监听非零退出的已配置脚本。默认关闭，未经审查不会启动代理。",
+    scriptStepIntro: "选择要监听非零退出的已配置脚本。默认关闭，未经审查不会启动代理。",
     fieldComputer: "电脑",
     computerPlaceholder: "选择电脑",
     fieldConversation: "对话",
