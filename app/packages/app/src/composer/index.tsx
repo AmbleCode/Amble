@@ -287,6 +287,8 @@ import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
 import { resolveClientSlashCommand, type ClientSlashCommand } from "@/client-slash-commands";
+import { expandLearnCommand } from "@/features/agent-session/bots/bot-extras/learn-command";
+import { useComposerPurpose } from "@/composer/purpose";
 import { router } from "expo-router";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { togglePetVisibility } from "@/features/agent-session/bots";
@@ -1319,6 +1321,7 @@ function ComposerContentImpl({
   const pluginClientSlashCommands = handlesClientCommands
     ? installedPluginClientSlashCommands
     : NO_PLUGIN_CLIENT_SLASH_COMMANDS;
+  const composerPurpose = useComposerPurpose();
   const appCommands = useAppSlashCommands({
     serverId,
     agentId,
@@ -1680,7 +1683,8 @@ function ComposerContentImpl({
     ) => {
       onMessageSent?.();
       // `/hatch <description>` is the pet-hatching skill: the agent gets the instruction, not the bare command.
-      text = expandHatchCommand(text) ?? appCommands.expand(text) ?? text;
+      const learn = composerPurpose === "assistant" ? expandLearnCommand(text) : null;
+      text = learn ?? expandHatchCommand(text) ?? appCommands.expand(text) ?? text;
       if (onSubmitMessageRef.current) {
         assertManagerCreationSubmission(serverId, managerProviderRef.current, submittedTaskMode);
         await onSubmitMessageRef.current({
@@ -1714,6 +1718,7 @@ function ComposerContentImpl({
       agentState.goalTaskMode,
       appCommands,
       appSettings.sendBehavior,
+      composerPurpose,
       cwd,
       isNativeControl,
       onMessageSent,

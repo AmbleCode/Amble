@@ -32,6 +32,7 @@ import {
   removeBotsProject,
   setDefaultSpace,
 } from "../actions";
+import { TeamExtras } from "../bot-extras/team-extras";
 import { projectCoordinatorId, botRoleSummary, projectBotRows, projectSummary } from "./model";
 import { styles } from "./styles";
 
@@ -801,6 +802,7 @@ export function BotsProjectSettings(
           </Button>
         )}
       </SettingsSection>
+      <TeamExtras project={project} data={data} active={active} />
       {props.spaceRow && (
         <ProjectSpaceRow
           pageCount={space ? data.pages.filter((page) => page.spaceId === space.id).length : null}

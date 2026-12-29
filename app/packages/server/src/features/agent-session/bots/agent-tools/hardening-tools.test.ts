@@ -181,6 +181,7 @@ test("ask_person and handoff register with the bot tools and inherit the voice-o
     "create_bot",
     "list_bots",
     "offer_check_in",
+    "suggest_instructions",
     "show_bar_chart",
     "show_line_chart",
     "show_pie_chart",

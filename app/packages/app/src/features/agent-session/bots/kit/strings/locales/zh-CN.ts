@@ -673,4 +673,30 @@ export const zhCN: Readonly<Record<Source, string>> = {
     "无法创建此群组。未做任何更改。DOTS_GROUP_UNSAVED",
   "Start a group with {{first}} and {{second}}?": "要创建包含 {{first}} 和 {{second}} 的群组吗？",
   "Start group": "创建群组",
+  "Your presets": "我的预设",
+  "Delete preset {{name}}": "删除预设 {{name}}",
+  "General Assistant": "通用助手",
+  "Inbox Triage": "邮件分拣",
+  "Community Monitor": "社区监控",
+  Operations: "运营",
+  "Answers questions, drafts text and takes on what you hand it.":
+    "回答问题、起草文本，处理你交给它的事情。",
+  "Sorts your mail, flags what needs you and drafts replies for you to check.":
+    "整理邮件，标出需要你处理的内容，并起草回复供你检查。",
+  "Reads your community channels and reports what matters.": "阅读你的社区频道，汇报重要内容。",
+  "Keeps calendars, tasks and follow-ups moving before things slip.":
+    "在事情遗漏之前推进日程、任务和跟进。",
+  "Nothing to start. Give it files or apps as the work needs them.":
+    "开始时无需任何准备。工作需要时再给它文件或应用。",
+  "Give it your mail.": "把你的邮件交给它。",
+  "Give it the channels or forums to watch.": "告诉它要关注的频道或论坛。",
+  "Give it your calendar and task list.": "把你的日历和任务清单交给它。",
+  "Draft a reply to this message.": "帮我起草这条消息的回复。",
+  "Help me think this through.": "帮我理一理这件事。",
+  "What needs a reply today?": "今天哪些需要回复？",
+  "Summarize my unread mail.": "总结我的未读邮件。",
+  "What did I miss since yesterday?": "从昨天起我错过了什么？",
+  "Which questions are still unanswered?": "哪些问题还没人回答？",
+  "What is overdue?": "哪些已经逾期？",
+  "What do I owe people this week?": "这周我还欠别人什么？",
 };

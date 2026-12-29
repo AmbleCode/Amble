@@ -27,6 +27,11 @@ import { PROACTIVITY_GUIDANCE } from "./proactivity-guidance.js";
 import { PROACTIVITY_SETTINGS_GUIDANCE } from "../proactivity/guidance.js";
 import { CHECK_IN_OFFER_TOOL, CheckInOfferInputSchema, offerCheckIn } from "./check-in-offer.js";
 import {
+  INSTRUCTIONS_SUGGESTION_TOOL,
+  InstructionsSuggestionInputSchema,
+  suggestInstructions,
+} from "./instructions-suggestion.js";
+import {
   CALL_RULES_DESCRIPTION,
   CALL_RULES_TOOL,
   CallRulesInputSchema,
@@ -348,6 +353,19 @@ export function registerBotsAgentToolsInScope(
     async (raw) => {
       await requireBotCaller();
       return { content: [], structuredContent: offerCheckIn(raw) };
+    },
+  );
+  register(
+    INSTRUCTIONS_SUGGESTION_TOOL,
+    {
+      title: "Suggest new instructions",
+      description:
+        "Suggest a change to your own standing instructions when the person corrects how you work or asks you to always do something differently. This only shows them a card; nothing changes unless they accept it, and it grants no tool or permission. Send the whole new instructions, keeping what still applies. Suggest at most once per correction, and do not suggest again after they declined.",
+      inputSchema: InstructionsSuggestionInputSchema,
+    },
+    async (raw) => {
+      await requireBotCaller();
+      return { content: [], structuredContent: suggestInstructions(raw) };
     },
   );
   // Cards the Bot draws in its own conversation (ADR-0347). Render-only, like the offer.

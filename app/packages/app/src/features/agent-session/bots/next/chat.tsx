@@ -47,6 +47,7 @@ import {
   useBotsBrowserView,
 } from "../computer/browser-view";
 import { findAgentBrowser, openAgentBrowser } from "../computer";
+import { useDriftNotice } from "../bot-extras/drift-notice";
 import { BotsConversationPanel, type BotsConversationSelection } from "../conversation-panel";
 import { BotFace, Text } from "../kit/components";
 import { BotCallButton } from "./call-button";
@@ -793,6 +794,7 @@ export function BotsChat({
     setSelection,
   });
   const shownSelection = move.conversationOf(selection);
+  const driftNotice = useDriftNotice(dot, linkedChat, newChat);
   const header = useMemo(
     () => (
       <View style={styles.sourceHeader}>
@@ -872,6 +874,7 @@ export function BotsChat({
             onClose={closeChat}
             openCompanion={(view) => openView(dot.id, view)}
             computerSelector={move.selector}
+            headerNotice={driftNotice}
             coordinated={coordinated}
             botName={dot.name}
             readAloud={dot.readAloud === true}

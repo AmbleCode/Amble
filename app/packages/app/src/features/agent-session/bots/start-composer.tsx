@@ -19,7 +19,8 @@ import { buildDotContext, effectiveBotsPolicy, type Dot, type Page } from "./mod
 import { retainedComposerDraftId } from "./composer-draft";
 import { activeMove } from "./computer/resolve-computer";
 import type { ChatComputerMove } from "./computer-move/model";
-import { botsComposerDraftOwner, saveBotsDraftContext } from "./draft-policy";
+import { botsComposerDraftOwner, loadBotsDraftContext, saveBotsDraftContext } from "./draft-policy";
+import { botExtrasStore, withBotAdditions } from "./bot-extras";
 import type { DotsSnapshot } from "./repository";
 import type { DotsWorkspaceActions } from "./dot-home";
 import type { SpecialistSettingsGroup } from "./dot-home";
@@ -179,7 +180,20 @@ export function BotsStartComposer({
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (page-revision)");
       const instructions = buildDotContext(currentDot, currentPage, data.taskSources?.[dotId]);
       await saveBots();
-      await saveBotsDraftContext(draftId, instructions);
+      // A draft already saved without additions keeps its saved text.
+      const prepared = (await loadBotsDraftContext(draftId)) === instructions;
+      await saveBotsDraftContext(
+        draftId,
+        prepared
+          ? instructions
+          : await withBotAdditions(botExtrasStore, {
+              instructions,
+              data,
+              dotId,
+              draftId,
+              message: payload.text,
+            }),
+      );
       if (!getSnapshot().data.chats.some((chat) => chat.draftId === draftId)) {
         if (
           !change((snapshot) => ({

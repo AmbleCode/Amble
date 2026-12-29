@@ -35,7 +35,7 @@ import {
 import { CheckInOfferCard, parseCheckInOffer } from "../check-ins";
 import { GenerativeResultCard, parseGenerativeCard } from "../generative-results";
 import { useHostFeature } from "@/runtime/host-features";
-import type { Dot, DotChat } from "../model";
+import type { Dot, DotChat, DotsData } from "../model";
 import { BotsChatPageLinkNote, useBotsChatPageLink } from "../page-chat-link-hook";
 import { styles } from "../styles";
 import { BotsStyleScope } from "../style-scope";
@@ -49,6 +49,10 @@ import {
   botsTimelineComputerRoute,
   type BotsTimelineContext,
 } from "./model";
+import { botsHandoffCard, isBotsHandoffTool } from "./handoff";
+import { BotsHandoffCard } from "./handoff-card";
+import { BotsInstructionsCard } from "./instructions-card";
+import { botsInstructionsSuggestion, isBotsInstructionsTool } from "./instructions";
 import { openBotsTimelinePage } from "./open-page";
 import { BotsProposalCard } from "./proposal-card";
 
@@ -145,6 +149,8 @@ function BotsTimelineToolRowContent(props: Props) {
   isBotsPageTimelineTool,
   isBotsCheckInOfferTool,
   isBotsLearningProposalTool,
+  isBotsHandoffTool,
+  isBotsInstructionsTool,
 ];
 function botsTimelineCardTool(name: string): boolean {
   return botsTimelineCardTools.some((matches) => matches(name));
@@ -175,6 +181,27 @@ function proposalUnderCall(
     return null;
   const dot = dots.find((entry) => entry.id === chat.dotId);
   return dot ? { proposal, chat, dot } : null;
+}
+/** The cards read from a call alone: a hand-off, and suggested instructions. */
+function BotsCallCards({
+  call,
+  data,
+  serverId,
+  dotId,
+}: {
+  call: CallProps;
+  data: DotsData;
+  serverId: string;
+  dotId: string;
+}) {
+  const handoff = botsHandoffCard(call, data, serverId);
+  const suggestion = botsInstructionsSuggestion(call);
+  return (
+    <>
+      {handoff && <BotsHandoffCard card={handoff} open={pushBotsRoute} />}
+      {suggestion && <BotsInstructionsCard dotId={dotId} suggestion={suggestion} />}
+    </>
+  );
 }
 /** Ordinary rows never load Bot. Canonical details and MCP presentation retain their owners. */
 function BotsTimelineGatedRow(props: Props) {
@@ -302,6 +329,12 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
   return (
     <>
       {children}
+      <BotsCallCards
+        call={props}
+        data={snapshot.data}
+        serverId={hostId}
+        dotId={timelineChat.dotId}
+      />
       {offer && (
         <CheckInOfferCard
           serverId={props.serverId!}
