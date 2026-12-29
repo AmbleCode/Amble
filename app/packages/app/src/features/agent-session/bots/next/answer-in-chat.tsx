@@ -55,13 +55,13 @@ export function useNeedsYouCount(enabled: boolean): number {
  * Whether everything waiting is answered in its chat: the shared Needs you screen has read and has
  * nothing of its own to list, which it would show as nothing needing the person.
  */
-export function useSharedNeedsYou(enabled: boolean): { only: boolean } {
+export function useSharedNeedsYou(enabled: boolean, hostedCount = 0): { only: boolean } {
   const inbox = useLoad(queries.approvalInbox(), enabled);
   const items = useLoad(queries.checkIns(), enabled);
   const tasks = useLoad(queries.waitingTasks(), enabled);
   const shared = useWaitingCount(enabled);
   const read = Boolean(inbox.data && items.data && tasks.data);
-  return { only: read && shared === 0 && itemsInChat(inbox.data).length > 0 };
+  return { only: read && shared === 0 && itemsInChat(inbox.data).length + hostedCount > 0 };
 }
 
 /** The items answered in their chat, each opening the Bot whose chat asks it. */

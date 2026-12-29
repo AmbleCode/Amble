@@ -75,23 +75,24 @@ injected webhook sender; vendor UI clicks and live callbacks must be verified on
 Grok Build CLI is a separate local provider and is covered by the Grok ACP fix in this release, not
 by this connector.
 
-**Owner steps.** The same operations are in the app at **Settings → Connections → Chat apps →
-External hosted Bots (Amble Connector)**, and over the owner-only `external-bots.request` protocol.
+**Owner steps.** In Settings > Providers > Add provider, choose Hosted agent. Existing connector
+records and earlier assignments appear automatically. New chat offers active hosted providers
+and recent hosted chats.
 
-1. Turn the connector on with a public HTTPS origin from your own tunnel (`configure` action).
-2. Create an external Bot with name + vendor. The response shows its connector token and consent
-   key once; copy the connector URL
-   `https://<your-origin>/api/external-bots/connector`.
-3. In the hosted agent's app, add that URL as a custom MCP connector. Either paste the static
-   Bearer token (Grok Bot/custom headers) or complete OAuth: open the authorization URL, approve on
-   the consent page with the Bot's consent key, and let the client exchange its PKCE code.
-4. For supported wake, paste the Grok routine Webhook URL/key or Claude routine `/fire` URL/token
-   with `set_wake`; ChatGPT dots subscribe from the connector (`events/subscribe`). Otherwise give
-   the hosted agent a periodic check-in prompt that calls `check_in`.
-5. Assign tasks with `assign_task`. Answer questions from `needs_you` with `answer_question`; the
-   answer is delivered to the Bot on its next check-in/wake.
-6. Pause one Bot or all Bots with `set_paused`; revoke/rotate credentials with `rotate_tokens`,
-   `revoke_credentials` or `remove_bot`.
+1. Enter the public HTTPS origin of your own proxy or tunnel and enable the connector. Limit
+   ingress to the connector and its OAuth routes under `/api/external-bots`.
+2. Add the hosted provider. The settings sheet displays its connector URL and one-time
+   credentials. Add the URL as a custom MCP connector in the vendor app and configure the static
+   bearer token or complete OAuth with the consent key.
+3. For Grok Bot, save the documented routine webhook URL and key. For Claude Code scheduled
+   tasks, save the Anthropic `/fire` URL and routine token, and instruct the scheduled task to call
+   `check_in` from its saved prompt. For ChatGPT dots, subscribe from the vendor app using MCP
+   Events. For check-in-only setups, arrange manual or vendor-scheduled check-in.
+4. Start a hosted chat, write a message and follow the task in its timeline. The provider polls or
+   wakes, claims the task and reports progress or a result. Answer questions in the chat or in
+   Needs you. Follow-ups can include bounded, redacted text from that conversation as reference.
+5. Use the provider's switch to pause new work. Use its settings to rotate credentials or remove
+   the provider and its saved work. The connector itself can also be turned off for the host.
 
 **Tests.** `service.test.ts`, `http.test.ts`, plus protocol/session wiring tests cover off-by-default,
 encrypted at rest/corrupt fail-closed, per-Bot token isolation and rotation, task/result/question

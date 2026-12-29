@@ -12,6 +12,9 @@ const Vendor = z.enum([
   "claude-code-routine",
   "other",
 ]);
+export type HostedProviderVendor = z.infer<typeof Vendor>;
+export const HOSTED_CHAT_MESSAGE_LIMIT = 16000;
+const HostedChatId = z.uuid();
 const HttpsUrl = z
   .string()
   .max(2048)
@@ -80,6 +83,15 @@ export const ExternalBotsRequestSchema = z.discriminatedUnion("action", [
     instructions: z.string().trim().min(1).max(16000),
   }),
   z.object({ action: z.literal("list_tasks"), botId: Id.optional() }),
+  z.object({ action: z.literal("list_hosted_chats") }),
+  z.object({ action: z.literal("read_hosted_chat"), botId: Id, chatId: HostedChatId.nullable() }),
+  z.object({
+    action: z.literal("send_hosted_message"),
+    botId: Id,
+    chatId: HostedChatId,
+    messageId: HostedChatId,
+    text: z.string().trim().min(1).max(HOSTED_CHAT_MESSAGE_LIMIT),
+  }),
   z.object({ action: z.literal("list_questions"), botId: Id.optional() }),
   z.object({ action: z.literal("needs_you") }),
   z.object({
