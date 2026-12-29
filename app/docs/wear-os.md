@@ -21,7 +21,8 @@ it, because the watch link needs Google Play services.
 - Allow once (confirmed first) or Deny, under the same limits as the Apple Watch.
 - Reply with the watch's voice or keyboard input, reviewed before Send, including your quick asks.
   A note can wait for a busy chat and be cancelled.
-- **Check connection** asks the phone for a new snapshot and says what is wrong if it cannot.
+- Asks the phone for a new snapshot when it comes to the front and every 30 seconds while open.
+  **Check connection** does the same on demand and says what is wrong if it cannot.
 
 Not yet on Wear OS, although the Apple Watch has them: the Bots home with pictures, routines,
 calls, voice notes transcribed by your computer, spoken replies, complications and tiles, haptics,

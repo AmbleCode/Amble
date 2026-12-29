@@ -42,6 +42,18 @@ test("the generated watch app takes the phone app's identity", (t) => {
   assert.ok(fs.existsSync(path.join(platform, "wear/src/main/res/mipmap-hdpi/ic_launcher.webp")));
 });
 
+test("resource shrinking keeps the capability both ends advertise", () => {
+  for (const file of [
+    "wearos/src/main/res/raw/keep.xml",
+    "modules/amble-watch-companion/android/src/enabled/res/raw/amble_watch_keep.xml",
+  ])
+    assert.match(
+      fs.readFileSync(path.join(root, file), "utf8"),
+      /tools:keep="@array\/android_wear_capabilities"/,
+      file,
+    );
+});
+
 test("both ends use the same paths and capability names", () => {
   const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
   const phone = "modules/amble-watch-companion/android/src/enabled/";
