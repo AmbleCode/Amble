@@ -645,6 +645,8 @@ b6548757074259fca08435dadf00d31eb536fd73343f38568cc9496877f9a21f  app/packages/a
 0a4a6250b03c33593a444616193e26f13bb54487bfe5195375b440c0ec0d6581  app/packages/app/src/components/assistant-turn-footer-label.test.ts
 017547dc4b3a78a01a31bea338788538cca8f4f3870a37250ba60d668f2f8b48  app/packages/app/src/components/assistant-turn-footer-label.ts
 0bcb13f2475cbbd3a6b02f23e12b255dca26c73e7d99752e398257d7361a3441  app/packages/app/src/components/code-insets.ts
+0c869f923f9ff9e58cf72a6bb02faeb07a8ec4efb43215d4082dbf72a8ee3cc8  app/packages/app/src/components/compact-attachments/chip.tsx
+d3f615af346fa7ead30b95e7832b9e6326fab470b07c5be632ae53ea75a5aa91  app/packages/app/src/components/compact-attachments/chips.tsx
 035a7279d7e538d70f02305b8635299b6fdb7037f6fc26c229113ba39e0b746c  app/packages/app/src/components/context-window-meter.utils.test.ts
 3f0ed343f88a78915e28fa6376c8e98f2057a9202ef5e85c95b3caac83f276c9  app/packages/app/src/components/context-window-meter.utils.ts
 c7c3a6453b09727ba3566e28965803a9b34e2f737222b4d67cf5c05c82b7db6a  app/packages/app/src/components/desktop-sidebar-overlay.browser.test.tsx

@@ -622,6 +622,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/branch-switcher.tsx`
 - `packages/app/src/components/combined-model-selector.tsx`
 - `packages/app/src/components/community-links.tsx`
+- `packages/app/src/components/compact-attachments/compact-attachments.browser.test.tsx`
 - `packages/app/src/components/connection-failure-copy.test.ts`
 - `packages/app/src/components/connection-failure-copy.ts`
 - `packages/app/src/components/context-window-details.browser.test.tsx`
