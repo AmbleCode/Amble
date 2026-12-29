@@ -1392,6 +1392,7 @@ test("advertises client capabilities in hello", async () => {
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,
       desktop_control_v1: true,
+      agent_reply_always_steer_v1: true,
       agent_active_turn_behaviors: true,
       all_providers: true,
       selective_agent_timeline: true,

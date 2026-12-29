@@ -175,14 +175,15 @@ import { mergeResources } from "./merge";
 // In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
 // and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 // Re-pinned on 2026-12-27: the History page was removed and Bots settings reworded some lines.
+// Re-pinned for 0.2.9: the Help answer about Subagent replies now names Always steer.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "18b5ad40755c57b92dd5b9bf31501ec4affb6fc98a38de3f02a751fadcd012ff",
-  en: "6edf844947b93093a3b25e7cb4c57a58a653b2f3dd3673d0f74e2e2e2be0b78e",
-  es: "5df89e4d05391a300437496cf00a84290f1077feae5cea90afc382a7892dec38",
-  fr: "a85e1d9ce15bb37ea99c045c1765eee3f91dae8dc238ee397f850c48d2c1f3df",
-  ja: "e5ca1421d90c76423fe931282d8cdf96076e3bff2424a1b02c7a6fd0b75a38d0",
-  ko: "aac7a8cf2bed125aa2d19e45e10c2a85be5286d2bbd03c60862ed85e8a09e7b8",
-  "pt-BR": "192f13348c642d9f2c09e7e4b2e143de6be0fc873e3f52599e699e666bb3d189",
+  ar: "012e31c21f4266bb8744e81187973c4633cde68e3ad5bb15e22c5d4069731acb",
+  en: "4b33c71b6abf6941b5643cd5db8020c6bc8615ada660b7a32880f9f3706a6e51",
+  es: "d19eb60f5616ea12b4245b9fa823b19ebd52f8645864cd8eddcba2371c5c1dd1",
+  fr: "c509332d742e760395317d95c8b1902fbed7d1d1af4827836d8c6cec5c703485",
+  ja: "2f3f10aad9b114ffbb1a591adb14f9a4f12209601b44a26fa558b0bcf8aab4f4",
+  ko: "fad412274b68a895c03c285239988be07d2ed65d462ad046fbd1acd66d63df4e",
+  "pt-BR": "b37851b79d17f05e87afed120e4427c7b4c5a849fcdbbb1e233fe1537eb12194",
   ru: "ca7db9573a4bb117763b28456a418e1996127915a0fd8982c9668d071065b6b5",
   "zh-CN": "331b1dc680c4e5850e4f13b57f68f5adc63b56d25f29903c9d67e2c401d4e55d",
   uk: "2b8799f37794792aa0e0127736c4512872b8fbc5e1db204ffa2b774f51d180f0",

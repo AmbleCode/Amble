@@ -36,8 +36,10 @@ import {
 } from "@getpaseo/protocol/frame-transport";
 import { createNodeDeflateRawCodec } from "@getpaseo/protocol/node-frame-codec";
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import {
   createAgentMessageDelivery,
+  createKeepsSteering,
   createMemoryAgentMessageQueueStore,
   type AgentMessageDelivery,
   type AgentMessageQueueStore,
@@ -1447,6 +1449,11 @@ export class VoiceAssistantWebSocketServer {
       isRunning: (agentId) => agentManager.hasInFlightRun(agentId),
       canSteer: (agentId) => agentManager.canSteer(agentId),
       hasPendingPermission: (agentId) => agentManager.hasPendingPermissions(agentId),
+      keepsSteering: createKeepsSteering({
+        setting: () => this.daemonConfigStore.get().agentReplyDelivery,
+        parentOf: (agentId) =>
+          getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels) ?? null,
+      }),
       subscribe: (notify) =>
         agentManager.subscribe(
           (event) => {
@@ -4137,6 +4144,8 @@ export class VoiceAssistantWebSocketServer {
         connectedHosts: true,
         hostMultiplexing: true,
         hostRemoteAccessPolicy: true,
+        // COMPAT(agentReplyAlwaysSteer): added in Amble 0.2.9, remove gate after 2027-12-01.
+        agentReplyAlwaysSteer: true,
         // COMPAT(manager): additive task/presentation mode; retain absence handling through 2027-04-12.
         // A composed Manager host advertises its real provider readiness; crossing computers
         // remains withheld and is reported separately by `remoteSupported`.

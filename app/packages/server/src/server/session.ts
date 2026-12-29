@@ -847,6 +847,15 @@ type DeleteFencedAgentStorage = AgentStorage & {
   abandonDelete(agentId: string): void;
 };
 
+/** COMPAT(agentReplyAlwaysSteer): older clients reject the new value and are shown "steer". */
+function publicReplyDelivery(
+  config: MutableDaemonConfig,
+  clientKnowsAlwaysSteer: boolean,
+): MutableDaemonConfig {
+  if (clientKnowsAlwaysSteer || config.agentReplyDelivery !== "always-steer") return config;
+  return { ...config, agentReplyDelivery: "steer" };
+}
+
 function beginAgentDeleteIfSupported(agentStorage: AgentStorage, agentId: string): void {
   if ("beginDelete" in agentStorage && typeof agentStorage.beginDelete === "function") {
     (agentStorage as DeleteFencedAgentStorage).beginDelete(agentId);
@@ -18472,7 +18481,10 @@ export class Session {
     );
     const copy = {
       ...message,
-      payload: { ...message.payload, config: projected },
+      payload: {
+        ...message.payload,
+        config: publicReplyDelivery(projected, has(CLIENT_CAPS.agentReplyAlwaysSteer)),
+      },
     } as SessionOutboundMessage;
     this.delivery.carryProof(message, copy);
     return copy;
