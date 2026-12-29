@@ -45,6 +45,7 @@ export function mountWorkOnThisComputerBridge(
       const registration = client.crossHostComputer.register({
         computerId: status.computerId,
         label,
+        asksForOthers: true,
       });
       observation = registration;
       registration.subscribe({
@@ -67,6 +68,7 @@ export function mountWorkOnThisComputerBridge(
                 computerId: payload.computerId,
                 operationId: payload.operationId,
                 request: payload.request,
+                ...(payload.ownerAgent === undefined ? {} : { ownerAgent: payload.ownerAgent }),
                 ...(payload.agentId ? { agentId: payload.agentId } : {}),
                 ...(agentLabel ? { agentLabel } : {}),
               })
