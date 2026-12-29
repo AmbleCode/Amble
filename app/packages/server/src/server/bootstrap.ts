@@ -358,6 +358,7 @@ import {
   createAgentMcpAuthMiddleware,
   resolveMcpCaller,
 } from "../features/agent-tools/agent-mcp-auth/index.js";
+import { requireNativeAgentMcpRequest } from "./agent-mcp-browser-guard.js";
 import { randomUUID } from "node:crypto";
 import {
   getCachedHostMachineKind,
@@ -2139,7 +2140,7 @@ async function assembleAmbleDaemon({
     budget: httpResourceBudget,
     onError: (err) => logger.error({ err }, "Failed to authorize Agent MCP request"),
   });
-  app.use("/_internal/mcp/agents", authorizeAgentMcpRequest);
+  app.use("/_internal/mcp/agents", requireNativeAgentMcpRequest, authorizeAgentMcpRequest);
 
   app.use(express.json());
 
