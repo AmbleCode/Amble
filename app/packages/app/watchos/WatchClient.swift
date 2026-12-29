@@ -54,7 +54,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var voiceConversation: String?
   @Published private(set) var failure: WatchFailureState?
   @Published private(set) var audioNotice: String?
-  @Published private(set) var call: WatchCallInfo?
+  @Published private(set) var call: WatchCallInfo? {
+    didSet { if let id = call?.id { defaults.set(id, forKey: Self.openCallKey) } }
+  }
+  /// The last call the iPhone has not confirmed as ended. It outlives the app being closed.
+  private static let openCallKey = "amble.watch.call.v1"
+  private var endingCalls: Set<String> = []
   @Published private(set) var incomingCall: WatchCallInfo?
   @Published private(set) var endedCall: WatchEndedCall?
   /// What was said during the call, from the note the person sent and the newest Bot replies.
@@ -75,6 +80,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private let glances = WatchGlanceStore.shared()
   private let recorder = WatchVoiceRecorder()
   private let problems = WatchProblemLog()
+  private let callHistory = WatchProblemLog.callHistory()
   private let audio = WatchAudioObserver()
   private var voice: VoiceRun?
   private var foreground = false
@@ -234,6 +240,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private func problem(_ kind: String, code: String? = nil, count: Int? = nil,
                        bytes: Int? = nil, durationMs: Int? = nil) {
     problems.record(kind, code: code, count: count, bytes: bytes, durationMs: durationMs)
+    if kind == "call" { callHistory.record(kind, code: code, durationMs: durationMs) }
     if problems.shouldSendNow { flushProblems() } else { sendProblemsLater() }
   }
 
@@ -253,6 +260,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   func clearProblems() {
     problemBatches.removeAll()
     problems.clear()
+    callHistory.clear()
   }
 
   /// Batches stay on disk until WatchConnectivity reports the transfer finished.
@@ -315,12 +323,15 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   }
 
   private func checkReplies() {
-    guard talkMode, let snapshot, snapshot.isFresh() else { return }
+    guard let snapshot, snapshot.isFresh() else { return }
     for (conversation, wait) in awaitingReply {
       if Date().timeIntervalSince(wait.since) > 180 { awaitingReply[conversation] = nil; continue }
       guard let agent = snapshot.agents.first(where: { $0.conversationId == conversation }),
             let line = watchSpokenLine(for: agent, baseline: wait.baseline) else { continue }
       awaitingReply[conversation] = nil
+      // A call is spoken both ways; outside one, replies are read aloud in talk mode only.
+      let inCall = call != nil && callConversation == conversation
+      guard talkMode || inCall else { continue }
       // Ready for the next turn: clear the sent note so the mic is available again.
       if draft(conversation).sent { newNote(conversation) }
       if !voiceState.isBusy { speaker.speak(line) }
@@ -389,6 +400,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       checkReplies()
       fetchPictures()
       recordCallReply(value)
+      endLostCall()
       maybeStartPendingCall()
     }
   }
@@ -637,9 +649,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.problem("send", code: "SENT")
           self.appendCallTurn(.init(person: note.text), conversation: conversation)
           // The reply to an ended call's request is not read aloud.
-          if self.talkMode && !(duringCall && self.call == nil) {
+          if !(duringCall && self.call == nil) {
             self.awaitingReply[conversation] = (baseline: agent.latestReply, since: Date())
           }
+          // The next turn of a call needs no "New message" tap.
+          if duringCall && self.call != nil { self.drafts[conversation] = WatchDraft() }
         }
       } else {
         self.haptic(.failure)
@@ -819,6 +833,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
                                 botKey: botKey)
       self.callConversation = agent.conversationId
       self.callReplyBaseline = agent.latestReply
+      // A call starts ready to talk, whatever was last sent to this chat.
+      if self.draft(agent.conversationId).sent { self.newNote(agent.conversationId) }
       if active {
         self.haptic(.start)
         self.speaker.speak("Call connected.")
@@ -869,6 +885,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       } ?? self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
       if let conversation = self.callConversation {
         self.callReplyBaseline = snapshot.conversation(conversation)?.latestReply
+        if self.draft(conversation).sent { self.newNote(conversation) }
       }
       self.haptic(.start)
       self.speaker.speak("Call connected.")
@@ -895,8 +912,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     speaker.stop()
     let recording = voice != nil
     cancelVoice()
-    request(["version": 1, "action": "callEnd", "sessionId": snapshot?.sessionId ?? "",
-             "callId": active.id]) { _ in }
+    sendCallEnd(active.id)
     let duration: TimeInterval? = active.startedAt > 0
       ? Date().timeIntervalSince1970 - active.startedAt / 1000 : nil
     problem("call", code: "ENDED", durationMs: duration.flatMap(watchMilliseconds))
@@ -910,6 +926,25 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     callConversation = nil
   }
 
+  private func sendCallEnd(_ id: String) {
+    guard endingCalls.insert(id).inserted else { return }
+    request(["version": 1, "action": "callEnd", "sessionId": snapshot?.sessionId ?? "",
+             "callId": id]) { [weak self] reply in
+      self?.endingCalls.remove(id)
+      // Ended, or the iPhone no longer has it.
+      guard let self, reply?.ok == true || reply?.code == "WATCH_TARGET_UNAVAILABLE",
+            self.defaults.string(forKey: Self.openCallKey) == id else { return }
+      self.defaults.removeObject(forKey: Self.openCallKey)
+    }
+  }
+
+  /// A call left open when the app closed or lost the iPhone is ended once the iPhone answers.
+  private func endLostCall() {
+    guard call == nil, connectingCall == nil, incomingCall == nil, canAct,
+          let id = defaults.string(forKey: Self.openCallKey) else { return }
+    sendCallEnd(id)
+  }
+
   func dismissEndedCall() {
     endedCall = nil
     callTurns = []
@@ -919,16 +954,19 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   /// The newest call events from the watch's own metadata-only log, newest first.
   func recentCallProblems() -> [WatchProblemEvent] {
-    recentProblems().filter { $0.kind == "call" }
+    callHistory.recent(limit: 50)
   }
 
   /// Removes only this watch's call events; the rest of the problem log stays.
   func clearCallLog() {
+    callHistory.clear()
     problems.clear(kind: "call")
   }
 
   private func handleCallEvent(_ info: WatchCallInfo) {
     if info.state == "ringing" {
+      // An older iPhone also rings for a call this watch placed. One call at a time.
+      guard call == nil else { return }
       // A ring queued while the watch was away can arrive long after the phone dropped it.
       guard let remaining = watchRingRemaining(startedAt: info.startedAt) else {
         problem("call", code: "RING_LATE")
@@ -1045,7 +1083,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private func pumpVoice() {
     guard var run = voice, !run.inFlight, !run.dead else { return }
     if !run.queue.isEmpty {
-      let chunk = run.queue.removeFirst()
+      let chunk = watchTakeVoiceMessage(
+        &run.queue, limit: min(snapshot?.voiceBytes ?? WatchVoiceRecorder.chunkBytes, 32_000))
       let seq = run.seq
       run.inFlight = true
       voice = run
@@ -1257,6 +1296,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       self?.completeConnectivityTasks()
     }
   }
+  func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+    DispatchQueue.main.async { [weak self] in self?.receiveCall(message) }
+  }
   func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
@@ -1267,12 +1309,29 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
         }
         return
       }
-      guard let json = userInfo["ambleWatchCall"] as? String,
-            json.utf8.count <= 8_000,
-            let data = json.data(using: .utf8),
-            let info = try? JSONDecoder().decode(WatchCallInfo.self, from: data) else { return }
-      self.handleCallEvent(info)
+      self.receiveCall(userInfo)
     }
+  }
+  /// The iPhone's ring for this call ended: answered, declined or expired there.
+  private func stopRinging(_ id: String) {
+    guard incomingCall?.id == id else { return }
+    ringExpiry?.cancel()
+    ringExpiry = nil
+    incomingCall = nil
+    problem("call", code: "RING_EXPIRED")
+  }
+
+  private func receiveCall(_ payload: [String: Any]) {
+    if let json = payload["ambleWatchCallEnded"] as? String, json.utf8.count <= 8_000,
+       let data = json.data(using: .utf8),
+       let info = try? JSONDecoder().decode(WatchCallInfo.self, from: data) {
+      stopRinging(info.id)
+      return
+    }
+    guard let json = payload["ambleWatchCall"] as? String, json.utf8.count <= 8_000,
+          let data = json.data(using: .utf8),
+          let info = try? JSONDecoder().decode(WatchCallInfo.self, from: data) else { return }
+    handleCallEvent(info)
   }
   private func receiveContext(_ context: [String: Any]) {
     guard let json = context["ambleWatchSnapshot"] as? String, let data = json.data(using: .utf8),

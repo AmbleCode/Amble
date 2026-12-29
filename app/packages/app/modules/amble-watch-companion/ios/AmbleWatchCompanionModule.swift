@@ -267,11 +267,22 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
     UIApplication.shared.endBackgroundTask(task)
   }
 
-  /// A ring or call-state event. `transferUserInfo` survives the watch app being suspended;
-  /// the watch itself decides whether background ringing is allowed.
+  /// A ring or call-state event. A reachable watch gets it at once; otherwise
+  /// `transferUserInfo` keeps it for a suspended watch app. The watch itself decides whether
+  /// background ringing is allowed.
   func ring(_ value: String) {
     guard active, value.utf8.count <= 8_000 else { return }
-    _ = session.transferUserInfo(["ambleWatchCall": value])
+    // A ring taken back travels under its own name, so a watch app that does not know it ignores
+    // it rather than showing it as a call. Quotes in a title are escaped and cannot match.
+    let ended = value.contains("\"state\":\"ended\"")
+    let event = [ended ? "ambleWatchCallEnded" : "ambleWatchCall": value]
+    guard session.isReachable else {
+      _ = session.transferUserInfo(event)
+      return
+    }
+    session.sendMessage(event, replyHandler: nil) { [weak self] _ in
+      DispatchQueue.main.async { _ = self?.session.transferUserInfo(event) }
+    }
   }
 
   /// iOS allows only a short time after the app leaves the front. A note still waiting then is
@@ -309,7 +320,7 @@ private final class PhoneWatchSession: NSObject, WCSessionDelegate {
                replyHandler: @escaping ([String: Any]) -> Void) {
     DispatchQueue.main.async { [weak self] in
       guard let self, self.active, self.pending.count < 8,
-            let request = message["ambleWatchRequest"] as? String, request.utf8.count <= 12_000 else {
+            let request = message["ambleWatchRequest"] as? String, request.utf8.count <= 48_000 else {
         replyHandler(["ambleWatchReply": "{\"ok\":false,\"code\":\"WATCH_PHONE_UNAVAILABLE\"}"])
         return
       }

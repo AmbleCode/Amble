@@ -18,7 +18,9 @@ export const WATCH_ACCENT = /^#[0-9A-Fa-f]{6}$/;
 
 /** 0.2 s of 16 kHz mono PCM16 is 6,400 bytes, 8,536 base64 characters. */
 export const WATCH_VOICE_MAX_CHUNKS = 160;
-export const WATCH_VOICE_MAX_AUDIO_CHARS = 9000;
+/** Five 0.2 s chunks in one message: a watch that falls behind catches up in one round trip. */
+export const WATCH_VOICE_MAX_BYTES = 32_000;
+export const WATCH_VOICE_MAX_AUDIO_CHARS = Math.ceil(WATCH_VOICE_MAX_BYTES / 3) * 4;
 export const WATCH_VOICE_IDLE_MS = 20_000;
 const voiceBase = {
   version: z.literal(1),
@@ -310,6 +312,8 @@ export interface WatchSnapshot {
   accent?: string;
   /** Capability readiness with reason codes only. Optional for older phones. */
   capabilities?: WatchCapabilities;
+  /** The most audio one voice message may carry. Absent from a phone that takes one chunk. */
+  voiceBytes?: number;
   /** False when the snapshot was read while Amble on the iPhone was not in front. */
   phoneActive?: boolean;
   /** This iPhone also takes actions then. Absent from an older phone app, which only reads. */
