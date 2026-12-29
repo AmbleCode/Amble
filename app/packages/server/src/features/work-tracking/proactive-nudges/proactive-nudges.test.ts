@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { ProactiveNudges } from "./service.js";
+import { registerProactiveNudgeTool } from "./tool.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
 
 const dirs: string[] = [];
@@ -66,6 +67,23 @@ describe("ProactiveNudges", () => {
     );
     expect(urgent.status).toBe("delivered");
     expect(h.notifications).toHaveLength(1);
+  });
+
+  test("tells the agent that a held nudge is not sent on its own", async () => {
+    const night = new Date(2026, 11, 18, 23, 0);
+    const h = setup({ start: "22:00", end: "08:00" }, night);
+    let call: Parameters<Parameters<typeof registerProactiveNudgeTool>[0]["registerTool"]>[2];
+    registerProactiveNudgeTool({
+      registerTool: (_name, _config, handler) => {
+        call = handler;
+      },
+      service: h.nudges,
+      resolveCallerAgent: () => ({ id: "agent-1" }),
+    });
+    const result = await call!(input(night), {} as never);
+    expect(JSON.stringify(result.content)).toContain("will not be sent on its own");
+    h.setNow(new Date(2026, 11, 19, 8, 30));
+    expect(h.notifications).toHaveLength(0);
   });
 
   test("a held nudge goes out after quiet hours with the same fresh check", async () => {

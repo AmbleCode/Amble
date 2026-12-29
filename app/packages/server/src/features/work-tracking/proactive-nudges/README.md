@@ -19,8 +19,9 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
   answered. An answered matter with unchanged evidence returns `unchanged`; changed evidence may
   nudge once more. Dismissed matters stay dismissed.
 - **Quiet hours:** routine nudges during the active `quietHours` range (from an active device's
-  notification preferences) are recorded as open but held until the range ends; nothing is shown
-  and `heldUntil` is returned. `urgent: true` (an urgent deadline only) may break through.
+  notification preferences) are recorded as open but held: nothing is shown and `heldUntil` is
+  returned. The host does not send a held nudge later; the agent checks again after that time and
+  calls `send_nudge` with fresh evidence. `urgent: true` (an urgent deadline only) may break through.
 - The quiet-hours range is read at call time from the push token store's active subscriber
   preferences, so changing them in Notifications applies to nudges without a restart.
 
