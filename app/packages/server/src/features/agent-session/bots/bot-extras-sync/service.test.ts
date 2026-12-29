@@ -2,6 +2,12 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
+import {
+  buildScheduledNotification,
+  buildScheduleSendDetails,
+  scheduledSendBody,
+} from "../../../../server/schedule/send-details.js";
+import { botRunExtrasContext } from "./run-context.js";
 import { BotExtrasSyncService, FileBotExtrasStore } from "./service.js";
 
 const owner = { actor: "owner", current: () => true };
@@ -64,5 +70,50 @@ describe("BotExtrasSyncService", () => {
     await writeFile(path.join(directory, "extras.json"), "not json");
     await expect(save(0, { "team-text/p1": "one" })).rejects.toThrow("BOTS_UNAVAILABLE");
     await expect(readFile(path.join(directory, "extras.json"), "utf8")).resolves.toBe("not json");
+  });
+});
+
+describe("botRunExtrasContext", () => {
+  const input = {
+    items: {
+      "team-text/t": "Be brief.",
+      "pb/bot/a": { name: "Invoices", triggers: ["invoice"], steps: "Check totals." },
+      "pb/other/b": { name: "Other", triggers: ["invoice"], steps: "Not yours." },
+    },
+    document: {
+      projects: [{ id: "t", name: "Ops", spaceId: null, dotIds: ["bot"] }],
+    },
+    botId: "bot",
+    job: "File this week's invoice.",
+    known: "",
+  };
+
+  it("adds the team's instructions and the Bot's matching playbooks", () => {
+    const context = botRunExtrasContext(input);
+    expect(context).toContain('Shared instructions for the "Ops" team:\nBe brief.');
+    expect(context).toContain("Check totals.");
+    expect(context).not.toContain("Not yours.");
+  });
+
+  it("does not repeat what the chat was told, or add playbooks the job does not call for", () => {
+    expect(botRunExtrasContext({ ...input, known: "Be brief.\nCheck totals." })).toBeNull();
+    expect(botRunExtrasContext({ ...input, job: "Say hello.", known: "Be brief." })).toBeNull();
+  });
+
+  it("tells a scheduled send apart from a person's message", () => {
+    const details = buildScheduleSendDetails({
+      scheduleId: "s",
+      scheduleName: 'Weekly "books"',
+      runId: "r",
+      messageId: "m",
+      scheduledFor: null,
+      sentAt: "2026-12-05T09:30:00.000Z",
+      trigger: "event",
+      cadence: { type: "every", everyMs: 60_000 },
+    });
+    const sent = buildScheduledNotification("File the invoice.", details);
+    expect(scheduledSendBody(sent)).toContain("File the invoice.");
+    expect(scheduledSendBody(sent)).not.toContain("Weekly");
+    expect(scheduledSendBody("File the invoice.")).toBeNull();
   });
 });

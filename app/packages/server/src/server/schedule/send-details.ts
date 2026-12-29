@@ -58,6 +58,17 @@ export function buildScheduleSendDetails(facts: ScheduleSendFacts): ScheduleSend
   };
 }
 
+const DETAILS =
+  /\{"version":1,"scheduleId":"(?:[^"\\]|\\.)*".*?"usageWindowResetsAt":(?:null|"[^"]*")\}/;
+
+/**
+ * What a scheduled or triggered send asked for, without its details record; null for a message no
+ * schedule sent.
+ */
+export function scheduledSendBody(promptText: string): string | null {
+  return DETAILS.test(promptText) ? promptText.replace(DETAILS, "") : null;
+}
+
 /** The small context attachment that travels with a scheduled send. */
 export function buildScheduleDeferralAttachment(details: ScheduleSendDetails): AgentAttachment {
   return {

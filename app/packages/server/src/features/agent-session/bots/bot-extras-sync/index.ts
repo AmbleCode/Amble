@@ -6,3 +6,4 @@ export {
   type BotExtrasPersistence,
   type BotExtrasState,
 } from "./service.js";
+export { botRunExtrasContext } from "./run-context.js";
