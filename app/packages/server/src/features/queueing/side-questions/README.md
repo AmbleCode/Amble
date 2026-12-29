@@ -35,6 +35,14 @@ send behavior, Manager mode cannot be queued, and task-mode limits remain
 attached to queued prompts. The common prompt owner consumes defaults only when its caller leaves behavior
 unspecified. Surfaces that explicitly choose a behavior retain that choice.
 
+The default also applies to messages a person types in the app or CLI while a turn
+runs (`saved-default.ts`). A behavior chosen for one message wins: the CLI's
+`--behavior`, or the app's other send action. The app's Send setting is not such a
+choice; the app marks it `behaviorFromSettings` for hosts advertising
+`savedBusyDefault`. Commands, a pending permission question, and (for queue) a
+mode change or Manager mode keep what was sent. An app older than the mark sends
+its setting as a choice, so the saved default does not reach it.
+
 These commands return through MCP. The existing app message and CLI wire replies
 have no ephemeral-answer field, so this change does not advertise an app composer
 entry or claim a rendered side-question panel. No protocol or client schemas,

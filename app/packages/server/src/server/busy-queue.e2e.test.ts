@@ -1,6 +1,4 @@
 // `/busy queue` messages survive a host restart: sent once, in order, and Stop keeps holding them.
-// Typed app messages name their own behaviour, so the saved default applies to senders that do not:
-// here a tool client calling send_agent_prompt.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { afterEach, expect, test } from "vitest";
@@ -126,4 +124,67 @@ test("Stop holds the queue across a restart until the next message", async () =>
       timeout: 30_000,
     })
     .toEqual(["queued-first", "queued-second"]);
+}, 180_000);
+
+/** A chat held in a running turn with no permission question, and a saved `/busy` default. */
+async function runningChat(preference: string) {
+  const host = await start(await tempDir("busy-typed-home-"));
+  const agent = await host.client.createAgent({
+    provider: "codex",
+    modeId: "full-access",
+    cwd: await tempDir("busy-typed-cwd-"),
+  });
+  if (preference) await host.client.sendAgentMessage(agent.id, preference);
+  await host.client.sendAgentMessage(agent.id, "Hold the turn");
+  await expect
+    .poll(async () => (await host.client.fetchAgent(agent.id))?.agent.status, { timeout: 20_000 })
+    .toBe("running");
+  return { ...host, agentId: agent.id };
+}
+
+test("typed messages follow the saved default unless they choose for themselves", async () => {
+  const host = await runningChat("/busy queue");
+  // The CLI without --behavior sends none.
+  expect(await host.client.sendAgentMessage(host.agentId, "queued-cli")).toMatchObject({
+    deliveryStatus: "queued",
+  });
+  // The app sends its Send setting and says so.
+  expect(
+    await host.client.sendAgentMessage(host.agentId, "queued-app", {
+      activeTurnBehavior: "steer",
+      behaviorFromSettings: true,
+    }),
+  ).toMatchObject({ deliveryStatus: "queued" });
+  expect(deliveries(await sentTexts(host.client, host.agentId))).toEqual([]);
+  // A choice for one message, which is also all an older app sends, is kept.
+  const chosen = await host.client.sendAgentMessage(host.agentId, "carry on now", {
+    activeTurnBehavior: "interrupt",
+  });
+  expect(chosen.deliveryStatus).toBeUndefined();
+  await expect
+    .poll(async () => deliveries(await sentTexts(host.client, host.agentId)), { timeout: 30_000 })
+    .toEqual(["queued-cli", "queued-app"]);
+}, 180_000);
+
+test("a saved interrupt default replaces the app's Queue setting", async () => {
+  const host = await runningChat("/busy interrupt");
+  expect(
+    await host.client.sendAgentMessage(host.agentId, "queued-now", {
+      activeTurnBehavior: "queue",
+      behaviorFromSettings: true,
+    }),
+  ).toMatchObject({ sentNow: true });
+  await expect
+    .poll(async () => deliveries(await sentTexts(host.client, host.agentId)), { timeout: 30_000 })
+    .toEqual(["queued-now"]);
+}, 180_000);
+
+test("with nothing saved, the app's Queue setting still queues", async () => {
+  const host = await runningChat("");
+  expect(
+    await host.client.sendAgentMessage(host.agentId, "queued-app", {
+      activeTurnBehavior: "queue",
+      behaviorFromSettings: true,
+    }),
+  ).toMatchObject({ deliveryStatus: "queued" });
 }, 180_000);
