@@ -144,6 +144,8 @@ export interface AppSettings {
   sidebarNavItems: SidebarNavPreference[];
   /** Sidebar footer items in display order; empty means the default order, all visible. */
   sidebarFooterItems: SidebarNavPreference[];
+  /** The icons of the sidebar's bottom row in the person's order; empty means the default order. */
+  sidebarIconOrder: string[];
   /** How usage reads and which windows the sidebar summary shows. */
   usage: UsagePreferences;
   showThinking: boolean;
@@ -246,6 +248,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sidebarPluginRowBadgeItems: {},
   sidebarNavItems: [],
   sidebarFooterItems: [],
+  sidebarIconOrder: [],
   usage: DEFAULT_USAGE_PREFERENCES,
   showThinking: true,
   autoExpandReasoning: false,
@@ -386,6 +389,7 @@ const StoredAppSettingsSchema = z
     sidebarPluginRowBadgeItems: z.record(z.string(), z.boolean()).catch({}),
     sidebarNavItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
     sidebarFooterItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
+    sidebarIconOrder: z.array(z.string()).catch([]),
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),

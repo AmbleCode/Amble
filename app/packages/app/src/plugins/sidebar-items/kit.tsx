@@ -9,6 +9,8 @@ import {
   type ComponentType,
   type ReactElement,
   type ReactNode,
+  isValidElement,
+  useLayoutEffect,
 } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -18,6 +20,8 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdow
 import { SidebarSeparator as AppSidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { parsePluginIcon, pluginIconComponent } from "../icons";
 import { useSidebarItemFrame } from "./frame";
+import Blocks from "lucide-react-native/icons/blocks";
+import { FooterIconButton } from "@/components/sidebar/sidebar-footer-icon-button";
 
 /**
  * An item may render several rows. Any press inside a row, on the row or on its trailing content,
@@ -52,8 +56,26 @@ export function SidebarRow({ id, icon, label, onPress, active, trailing }: Sideb
   if (frame.kind === "icon" || presentation === "icon") {
     throw new Error("SidebarRow cannot render inside addSidebarFooterIcon; use SidebarFooterIcon");
   }
+  // A control beside the row cannot live inside an icon.
+  const hasControl = isValidElement(trailing);
+  const { claimRailRow } = frame;
+  useLayoutEffect(() => {
+    if (presentation === "rail") return claimRailRow?.(hasControl);
+    return undefined;
+  }, [claimRailRow, hasControl, presentation]);
   let row: ReactElement;
-  if (presentation === "menu") {
+  if (presentation === "rail") {
+    row = (
+      <RailButton
+        icon={iconComponent}
+        label={rowLabel}
+        active={active}
+        trailing={trailing}
+        onPress={handlePress}
+        testID={testID}
+      />
+    );
+  } else if (presentation === "menu") {
     row = (
       <MenuRow
         icon={iconComponent}
@@ -80,6 +102,44 @@ export function SidebarRow({ id, icon, label, onPress, active, trailing }: Sideb
     <View ref={rowRef} collapsable={false} onStartShouldSetResponderCapture={anchorHere}>
       {row}
     </View>
+  );
+}
+
+/** A row as an icon of the bottom row: its name in the tooltip, its trailing content as a badge. */
+function RailButton({
+  icon,
+  label,
+  active,
+  trailing,
+  onPress,
+  testID,
+}: {
+  icon: ComponentType<PluginIconProps> | null;
+  label: string;
+  active?: boolean;
+  trailing: ReactNode;
+  onPress: () => void;
+  testID: string;
+}) {
+  const badge = useMemo(
+    () =>
+      trailing == null ? null : (
+        <View pointerEvents="none" style={styles.railBadge}>
+          {trailing}
+        </View>
+      ),
+    [trailing],
+  );
+  return (
+    <FooterIconButton
+      testID={testID}
+      label={label}
+      icon={icon ?? Blocks}
+      active={active}
+      current={active}
+      onPress={onPress}
+      badge={badge}
+    />
   );
 }
 
@@ -126,6 +186,11 @@ const ROW_VARIANTS = {
 /** The sidebar's separator line, run edge to edge across the section like the app's own. */
 export function SidebarSeparator() {
   const frame = useSidebarItemFrame("SidebarSeparator");
+  const { claimRailRow, presentation } = frame;
+  useLayoutEffect(() => {
+    if (presentation === "rail") return claimRailRow?.(true);
+    return undefined;
+  }, [claimRailRow, presentation]);
   if (frame.kind === "icon" || frame.presentation === "icon") {
     throw new Error("SidebarSeparator cannot render inside addSidebarFooterIcon");
   }
@@ -138,6 +203,7 @@ export function SidebarSeparator() {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  railBadge: { position: "absolute", top: -2, right: -4, maxWidth: 32, overflow: "hidden" },
   // Header rows fill the sidebar width; the gap between them is 2px.
   header: {
     marginVertical: theme.spacing[1],

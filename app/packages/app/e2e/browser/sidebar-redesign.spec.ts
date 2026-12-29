@@ -5,6 +5,7 @@ import {
   expectWorkspaceHoverCardClosed,
   movePointerAwayFromWorkspaceHoverCard,
   openMobileAgentSidebar,
+  revealSidebarAction,
 } from "../support/helpers/sidebar";
 import { chooseFromAccountMenu } from "../support/helpers/quick-access";
 
@@ -16,7 +17,6 @@ const visible = (page: import("@playwright/test").Page, id: string) =>
 /** Wide layouts keep the navigation on the Quick Access Bar, top to bottom. */
 const BAR_ROWS = [
   "quick-access-home",
-  "sidebar-search",
   "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",
@@ -166,8 +166,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(visible(page, "sidebar-settings")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("mobile.png") });
   await expect(visible(page, "sidebar-search")).toBeVisible();
-  await visible(page, "sidebar-more").click();
-  await page.getByTestId("sidebar-schedules").click();
+  await (await revealSidebarAction(page, "sidebar-schedules")).click();
   await expect(page).toHaveURL(/\/schedules$/);
   await expectMobileAgentSidebarHidden(page);
 });
