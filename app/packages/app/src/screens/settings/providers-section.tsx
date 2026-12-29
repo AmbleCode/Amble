@@ -510,9 +510,12 @@ function HostedProviderRow({
     (value: boolean) => onToggleEnabled(item.id, value),
     [item.id, onToggleEnabled],
   );
+  const vendorName = hostedVendorName(item.vendor);
+  const hint = hostedProviderHint(item, connectorEnabled);
   const status: ProviderStatus = {
     tone: hostedTone(item, connectorEnabled),
-    label: `${hostedVendorName(item.vendor)} · ${hostedProviderHint(item, connectorEnabled)}`,
+    // A provider left with its default name already says what it is.
+    label: item.name === vendorName ? hint : `${vendorName} · ${hint}`,
     modelCount: null,
   };
   return (
