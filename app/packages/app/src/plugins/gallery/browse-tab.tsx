@@ -92,11 +92,11 @@ function ListingRow({
       name={name}
       icon={listing.icon}
       description={description}
-      meta={`${t("settings.explore.plugin")} ? ${meta(listing)}`}
+      meta={`${t("settings.explore.plugin")} \u00b7 ${meta(listing)}`}
       badge={
         reviewed ? (
           <Text style={styles.reviewedBadge} accessibilityElementsHidden>
-            ?
+            {"\u2713"}
           </Text>
         ) : undefined
       }
@@ -273,11 +273,12 @@ function Directory({
   const [sort, setSort] = useState<DirectorySort>("name");
   const listings = filterDirectory(index, { query, category, sort }, i18n.language);
   const browsing = !query.trim() && category === ALL_CATEGORIES;
-  const featured = browsing
-    ? featuredListings(
-        index.featured.length ? index : { ...index, featured: FEATURED_AMBLE_RELEASES },
-      )
-    : [];
+  const featured =
+    browsing && featuredOnly
+      ? featuredListings(
+          index.featured.length ? index : { ...index, featured: FEATURED_AMBLE_RELEASES },
+        )
+      : [];
   const categoryOptions = useMemo(
     () => [
       { value: ALL_CATEGORIES, label: t("settings.plugins.gallery.filters.allCategories") },

@@ -135,13 +135,6 @@ export function PluginGalleryPage({
 
   return (
     <View>
-      <View style={styles.submit}>
-        <ExternalLink
-          href={SUBMIT_PLUGIN_URL}
-          label={t("settings.plugins.gallery.actions.submit")}
-          testID="plugin-submit-link"
-        />
-      </View>
       {view === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
       {content}
       {includeCommunity && plugins.data && !plugins.isError ? (
@@ -154,6 +147,13 @@ export function PluginGalleryPage({
           />
         </SettingsSection>
       ) : null}
+      <View style={styles.submit}>
+        <ExternalLink
+          href={SUBMIT_PLUGIN_URL}
+          label={t("settings.plugins.gallery.actions.submit")}
+          testID="plugin-submit-link"
+        />
+      </View>
       {installTarget ? (
         <InstallPluginSheet serverId={serverId} target={installTarget} onClose={closeInstall} />
       ) : null}
@@ -162,5 +162,5 @@ export function PluginGalleryPage({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  submit: { alignItems: "flex-end", marginBottom: theme.spacing[4] },
+  submit: { alignItems: "flex-end", marginTop: theme.spacing[4] },
 }));

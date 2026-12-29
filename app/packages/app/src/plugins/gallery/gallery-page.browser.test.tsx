@@ -1,5 +1,6 @@
 import React, { act, type ElementType } from "react";
 import { Button } from "@/components/ui/button";
+import { ActionRegistryProvider, createActionRegistry, createActionScopeStore } from "@/actions";
 import { ExplorePage } from "@/screens/settings/explore";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -125,14 +126,29 @@ vi.mock("./plugins-off-alert", () => ({ PluginsOffAlert: () => null }));
 
 let container: HTMLDivElement;
 let root: Root;
+let actions: ReturnType<typeof createActionRegistry>;
+let scopes: ReturnType<typeof createActionScopeStore>;
+
+function renderInSettings(children: React.ReactNode) {
+  root.render(
+    <ActionRegistryProvider actions={actions} scopes={scopes}>
+      {children}
+    </ActionRegistryProvider>,
+  );
+}
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
+  fixture.confirm.mockClear();
   container = document.createElement("div");
   container.style.padding = "16px";
+  container.style.fontFamily = "system-ui, sans-serif";
+  container.dataset.testid = "explore-fixture";
   container.style.background = "#181b1a";
   document.body.appendChild(container);
   root = createRoot(container);
+  scopes = createActionScopeStore();
+  actions = createActionRegistry({ scopes });
 });
 
 afterEach(() => {
@@ -148,7 +164,7 @@ test.each([
   const tabs: PluginGalleryView[] = ["browse", "community", "installed"];
   for (const tab of tabs) {
     await act(async () => {
-      root.render(
+      renderInSettings(
         <PluginGalleryPage
           serverId="host"
           view={tab}
@@ -182,7 +198,7 @@ test.each([
   async (name, width, height) => {
     await page.viewport(width, height);
     await act(async () =>
-      root.render(
+      renderInSettings(
         <>
           <h1 style={{ marginTop: 0, color: "#f5f5f5" }}>Explore</h1>
           <ExplorePage serverId="host" />
@@ -201,7 +217,10 @@ test.each([
       })
       .toBe(true);
     expect(container.scrollWidth).toBeLessThanOrEqual(width);
-    await page.screenshot({ path: `../../../.vitest-screenshots/explore-${name}.png` });
+    await page.screenshot({
+      element: page.getByTestId("explore-fixture"),
+      path: `../../../.vitest-screenshots/explore-${name}.png`,
+    });
 
     await page.getByTestId("skill-library-add-weekly-review-planning").click();
     expect(fixture.confirm).toHaveBeenCalled();
