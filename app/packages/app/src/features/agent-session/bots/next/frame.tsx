@@ -49,7 +49,7 @@ import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
-import { HostedNeedsYou } from "@/features/providers/hosted/chat";
+import { HostedNeedsYou, useHostedNeedsYouCount } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { useMarkBotsSeen } from "../use-bots-unread";
@@ -272,7 +272,8 @@ function HostNeedsYou({
   params?: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
-  const shared = useSharedNeedsYou(true);
+  const hostedCount = useHostedNeedsYouCount(hostId ?? "");
+  const shared = useSharedNeedsYou(true, hostedCount);
   return (
     <View style={styles.fill}>
       <AnswerInChat enabled />

@@ -19,6 +19,12 @@ import {
   ProvidersSection,
 } from "./providers-section";
 
+// Hosted provider settings are exercised through their own browser fixture.
+vi.mock("@/features/providers/hosted/settings", () => ({
+  HostedCatalogRow: () => null,
+  useHostedProviderSettings: () => ({ supported: false, rows: null, error: null, sheet: null }),
+}));
+
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("expo-router", () => ({ useRouter: () => routerMock }));
 

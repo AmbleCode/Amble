@@ -179,6 +179,16 @@ function HostedQuestionCard({
   );
 }
 
+export function useHostedNeedsYouCount(serverId: string): number {
+  const { data } = useHostedQuery<HostedQuestion[]>(
+    serverId,
+    { action: "needs_you" },
+    true,
+    REFRESH_MS,
+  );
+  return data?.length ?? 0;
+}
+
 export function HostedNeedsYou({ serverId }: { serverId: string }) {
   const { data, isError, available, refetch } = useHostedQuery<HostedQuestion[]>(
     serverId,

@@ -291,6 +291,7 @@ test("vendor wake senders post only when enabled and refer to check_in, never le
   )!;
   expect(claudeRequest.headers.authorization).toBe("Bearer sk-ant-oat01-secret-token");
   expect(claudeRequest.headers["anthropic-version"]).toBe("2023-06-01");
+  expect(claudeRequest.headers["anthropic-beta"]).toBe("experimental-cc-routine-2026-04-01");
   expect(JSON.parse(claudeRequest.body.toString("utf8")).text).toContain("check_in");
   expect(JSON.stringify(await service.status())).not.toContain("grok-secret-key");
   expect(JSON.stringify(await service.status())).not.toContain("sk-ant-oat01-secret-token");

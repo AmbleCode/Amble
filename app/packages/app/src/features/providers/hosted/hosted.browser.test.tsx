@@ -17,18 +17,73 @@ const fixture = vi.hoisted(() => ({
   router: { canGoBack: () => true, back: vi.fn(), push: vi.fn(), replace: vi.fn() },
 }));
 vi.mock("expo-router", () => ({ useRouter: () => fixture.router }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
-vi.mock("@/runtime/host-runtime", async (original) => ({
-  ...(await original<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-features", () => ({
+  hostSupportsFeature: () => true,
+  selectHostFeature: () => true,
+  useHostFeature: () => true,
+  useHostFeatureAvailability: () => "supported",
+  useHostFeatureMap: () => ({}),
+  useHostFeatureAvailabilityMap: () => ({}),
+  onOnlineHostFeaturesChange: () => () => undefined,
+}));
+vi.mock("@/runtime/host-runtime", () => ({
+  shouldShowHostRuntimeConnectionWarning: () => false,
+  isHostRuntimeConnected: () => true,
+  isHostRuntimeDirectoryLoading: () => false,
+  buildRoutedProbeClientConfig: async () => ({}),
+  HostRuntimeController: class {},
+  readInitialDaemonConnectionHint: () => null,
+  hasConfiguredLocalDaemonOverride: () => false,
+  HostRuntimeStore: class {},
+  installHostRuntimeStore: () => undefined,
+  getHostRuntimeStore: () => ({}),
+  getHostRuntimeConnectionStatusSince: () => null,
+  HostRuntimeStoreProvider: ({ children }: { children: ReactNode }) => children,
+  useHostRuntimeStore: (select?: (state: unknown) => unknown) => (select ? select({}) : {}),
+  useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => fixture,
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "connected",
+  useHostRuntimeConnectionStatuses: () => ({}),
+  useHostsOnFirstConnection: () => new Set(),
+  useHostRuntimeLastError: () => null,
+  useHostRuntimeConnectionWarnings: () => [],
+  useHostRuntimeIsInitialConnectionPending: () => false,
+  useHostRuntimeHelloRejection: () => null,
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
+  useHostRuntimeIsDirectoryLoading: () => false,
+  useHosts: () => [],
+  useHostRegistryStatus: () => "ready",
+  useHostRegistryLoaded: () => true,
+  useHostConfirmation: () => ({ confirm: async () => false }),
+  useHostMutations: () => ({}),
 }));
-vi.mock("@/stores/session-store", async (original) => ({
-  ...(await original<typeof import("@/stores/session-store")>()),
-  useSessionStore: (select: (state: unknown) => unknown) =>
-    select({
-      sessions: { host: { serverInfo: { permissions: ["daemon.manage"] } } },
-    }),
+vi.mock("@/stores/session-store", () => ({
+  resolveWorkspaceBranch: () => null,
+  normalizeWorkspaceDescriptor: (value: unknown) => value,
+  normalizeProjectDescriptor: (value: unknown) => value,
+  getSessionAgentBase: () => null,
+  toDaemonServerInfo: (value: unknown) => value,
+  hasRestoredCachedTimeline: () => false,
+  selectAgentLoadingWait: () => null,
+  selectAgentTimelineState: () => null,
+  selectAgentSentMessages: () => [],
+  selectAgentTurnPresentation: () => null,
+  selectAgentTimelineTurnPresentation: () => null,
+  selectAgentUnsettledTurn: () => null,
+  useSessionStore: Object.assign(
+    (select: (state: unknown) => unknown) =>
+      select({
+        sessions: { host: { serverInfo: { permissions: ["daemon.manage"] } } },
+      }),
+    {
+      getState: () => ({
+        sessions: { host: { serverInfo: { permissions: ["daemon.manage"] } } },
+      }),
+      subscribe: () => () => undefined,
+    },
+  ),
+  useWorkspaceRestoreStatus: () => "idle",
 }));
 vi.mock("@/components/headers/menu-header", () => ({
   MenuHeader: ({ rightContent }: { rightContent: ReactNode }) => <div>{rightContent}</div>,
