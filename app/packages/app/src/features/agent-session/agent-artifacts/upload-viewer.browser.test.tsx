@@ -649,7 +649,16 @@ for (const width of [1200, 390]) {
       });
     expect(document.querySelector('[data-testid="agent-artifact-upload-sheet"]')).toBeNull();
     const frame = page.frameLocator(page.getByTestId("file-pdf-preview"));
+    // The artifacts sheet is still sliding away on a phone and would take a tap meant for the reader.
+    await expect
+      .poll(() => {
+        const box = page.getByTestId("file-pdf-preview").element().getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + 15)?.tagName;
+      })
+      .toBe("IFRAME");
     await frame.getByRole("button", { name: "Next page" }).click();
+    // Zoom once the reader has arrived; zooming mid-scroll keeps whichever page is on screen.
+    await expect.poll(() => commands.pdfFrameState()).toMatchObject({ page: "2" });
     await frame.getByRole("button", { name: "Zoom in" }).click();
     await expect
       .poll(() => commands.pdfFrameState())

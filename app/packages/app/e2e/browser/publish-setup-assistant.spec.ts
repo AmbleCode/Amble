@@ -22,8 +22,12 @@ test.beforeEach(async ({ page }) => {
 
 async function openPublishTab(page: import("@playwright/test").Page) {
   const tab = page.getByTestId("workspace-tab-publish").filter({ visible: true });
-  if (!(await tab.isVisible())) await page.getByTestId("workspace-explorer-toggle").first().click();
-  await tab.click();
+  // Resizing closes the explorer a moment later, so opening it and picking the tab retry together.
+  await expect(async () => {
+    if (!(await tab.isVisible()))
+      await page.getByTestId("workspace-explorer-toggle").first().click();
+    await tab.click({ timeout: 3_000 });
+  }).toPass({ timeout: 60_000 });
 }
 
 test("Publish and Release tools open the assistant with the request written", async ({
