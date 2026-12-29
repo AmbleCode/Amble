@@ -13,6 +13,7 @@ import {
 import { hostDisplayName } from "@/types/host-connection";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
+import { HostedChatPicker } from "@/features/providers/hosted/chat";
 import { NewWorkspaceScreen } from "@/screens/new-workspace-screen";
 import { useHostChooser } from "@/hosts/host-chooser";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
@@ -303,6 +304,7 @@ export function LibraryScreen() {
         key={chatServerId}
         serverId={chatServerId}
         presentation="library-chat"
+        composerHeader={<HostedChatPicker serverId={chatServerId} />}
         // Without its own route the composer counts every send as made after leaving it.
         activePathname={buildOpenProjectRoute()}
         onComposerFullscreenChange={setChatComposerFullscreen}

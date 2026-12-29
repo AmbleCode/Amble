@@ -51,6 +51,7 @@ function KnownHostRoute() {
       <Stack.Screen name="index" />
       <Stack.Screen name="workspace/[workspaceId]/index" />
       <Stack.Screen name="agent/[agentId]" options={AGENT_SCREEN_OPTIONS} />
+      <Stack.Screen name="hosted-chat" />
       <Stack.Screen name="manager" />
       <Stack.Screen name="manager-context" />
       <Stack.Screen name="sessions" />

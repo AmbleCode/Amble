@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, randomBytes, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Webhook } from "standardwebhooks";
@@ -539,4 +539,72 @@ test("OAuth 2.1 PKCE, DCR, refresh rotation and revocation bind tokens to one Bo
 test("service errors use stable codes", () => {
   const error = new ExternalConnectorError("EXTERNAL_BOTS_NOT_FOUND");
   expect(error.code).toBe("EXTERNAL_BOTS_NOT_FOUND");
+});
+
+test("hosted chat sends are idempotent and attach only bounded same-chat context", async () => {
+  const { service } = await fixture();
+  const { bot } = await enabledBot(service);
+  const other = await service.createBot({ name: "Other", vendor: "muse" });
+  const earlier = await service.assignTask({
+    botId: bot.id,
+    title: "Pre-upgrade assignment",
+    instructions: "Independent legacy task.",
+  });
+  const first = {
+    botId: bot.id,
+    chatId: randomUUID(),
+    messageId: randomUUID(),
+    text: "Summarize the options.",
+  };
+  const receipt = await service.sendHostedMessage(first);
+  await expect(service.sendHostedMessage(first)).resolves.toEqual(receipt);
+  await expect(service.sendHostedMessage({ ...first, text: "Different" })).rejects.toMatchObject({
+    code: "EXTERNAL_BOTS_CONFLICT",
+  });
+  await expect(service.sendHostedMessage({ ...first, botId: other.bot.id })).rejects.toMatchObject({
+    code: "EXTERNAL_BOTS_CONFLICT",
+  });
+
+  const claim = await service.claimTask(bot.id, receipt.taskId);
+  expect(claim).not.toHaveProperty("chat");
+  await service.reportProgress(bot.id, { task_id: receipt.taskId, text: "Comparing options" });
+  await service.askPerson(bot.id, { task_id: receipt.taskId, question: "Which option?" });
+  const [question] = await service.needsYou();
+  expect(question?.question).toBe("Which option?");
+  await service.answerQuestion(question!.id, "Use the first option.");
+  await service.reportResult(bot.id, {
+    task_id: receipt.taskId,
+    result: "The first option is ready.",
+  });
+
+  const follow = await service.sendHostedMessage({
+    ...first,
+    messageId: randomUUID(),
+    text: "Add a short introduction.",
+  });
+  const inbox = await service.checkIn(bot.id);
+  const queued = inbox.tasks.find((item) => item.id === follow.taskId);
+  expect(queued?.instructions).toContain("Add a short introduction.");
+  expect(queued?.instructions).toContain(first.text);
+  expect(queued?.instructions).toContain("Use the first option.");
+  expect(queued?.instructions).toContain("The first option is ready.");
+  expect(queued?.instructions).not.toContain("Independent legacy task.");
+  expect((await service.checkIn(other.bot.id)).tasks).toEqual([]);
+
+  const chat = await service.readHostedChat(bot.id, first.chatId);
+  expect(chat.tasks.map((item) => item.instructions)).toEqual([
+    first.text,
+    "Add a short introduction.",
+  ]);
+  expect(chat.tasks[0]?.progress).toMatchObject([{ text: "Comparing options", untrusted: true }]);
+  expect(chat.questions).toMatchObject([{ answer: "Use the first option.", untrusted: true }]);
+  expect((await service.readHostedChat(bot.id, null)).tasks).toMatchObject([{ id: earlier.id }]);
+  expect(await service.listHostedChats()).toHaveLength(2);
+  await service.setPaused(bot.id, true);
+  expect((await service.readHostedChat(bot.id, first.chatId)).canSend).toBe(false);
+  await expect(
+    service.sendHostedMessage({ ...first, messageId: randomUUID() }),
+  ).rejects.toMatchObject({
+    code: "EXTERNAL_BOTS_CONFLICT",
+  });
 });

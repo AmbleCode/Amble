@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsSection } from "@/components/settings";
 import { SettingsSubpageOverview, useSettingsSubpages } from "@/components/settings/subpage";
-import { useExternalBots } from "@/features/agent-session/bots/external-connector";
 import { useA2APeers } from "@/features/chat-agents/a2a-channel";
 import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
 import { ChatAppsOfflineNotice } from "@/features/chat-agents/offline-notice";
@@ -16,7 +15,6 @@ export function ChatAppsSection({ serverId }: { serverId: string | null }) {
   const online = useHostRuntimeIsConnected(serverId ?? "");
   const channels = useHostFeature(serverId, "channelAgents");
   const peers = useA2APeers(serverId);
-  const bots = useExternalBots(serverId);
   const overview = openId === null;
   return (
     <SettingsSection
@@ -28,16 +26,12 @@ export function ChatAppsSection({ serverId }: { serverId: string | null }) {
       {overview && !online && channels ? <ChatAppsOfflineNotice /> : null}
       <SlackAgentSection serverId={serverId} />
       <ChannelAgentSection serverId={serverId} />
-      {peers || bots ? (
+      {peers ? (
         <SettingsSubpageOverview>
-          <SettingsCard testID="chat-apps-agents">
-            {peers?.row}
-            {bots?.row}
-          </SettingsCard>
+          <SettingsCard testID="chat-apps-agents">{peers?.row}</SettingsCard>
         </SettingsSubpageOverview>
       ) : null}
       {peers?.page}
-      {bots?.page}
     </SettingsSection>
   );
 }

@@ -49,6 +49,7 @@ import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
+import { HostedNeedsYou } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { useMarkBotsSeen } from "../use-bots-unread";
@@ -280,6 +281,7 @@ function HostNeedsYou({
           style={styles.needsHandoffs}
           contentContainerStyle={styles.needsHandoffsContent}
         >
+          <HostedNeedsYou serverId={hostId} />
           <HandoffRecoveryBoard serverId={hostId} active />
         </ScrollView>
       ) : null}

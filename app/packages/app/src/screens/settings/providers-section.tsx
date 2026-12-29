@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { HostedCatalogRow, useHostedProviderSettings } from "@/features/providers/hosted/settings";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -683,6 +684,7 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supportsProviderRemoval = useHostFeature(serverId, "providerRemoval");
   const { entries: snapshotEntries, isLoading, refresh } = useProvidersSnapshot(serverId);
+  const hosted = useHostedProviderSettings(serverId);
   useSectionContentReport("agentSoftware", isLoading ? "loading" : "ready");
   const { config, patchConfig } = useDaemonConfig(serverId);
   const openProviderSettings = useProviderSettingsStore((state) => state.open);
@@ -959,7 +961,7 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
           accessibilityState={catalogOpenState}
           testID="browse-agent-catalog"
         >
-          {t("settings.aiAgents.agentSoftware.browseCatalog")}
+          {t("settings.providers.addProvider")}
         </Button>
       ) : undefined,
     [catalogAvailable, catalogOpenState, openCatalog, t],
@@ -1034,7 +1036,14 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
             })}
           </View>
         ) : null}
+        {hosted.rows?.length ? <View style={cardStyle}>{hosted.rows}</View> : null}
+        {hosted.error ? (
+          <Text accessibilityRole="alert" style={styles.errorText}>
+            {hosted.error}
+          </Text>
+        ) : null}
       </SettingsSection>
+      {hosted.sheet}
 
       <View style={settingsStyles.card} testID="host-page-provider-links">
         {children}
@@ -1053,6 +1062,14 @@ function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftw
             <Text accessibilityRole="alert" style={styles.errorText} testID="provider-add-error">
               {installError}
             </Text>
+          ) : null}
+          {hosted.supported ? (
+            <HostedCatalogRow
+              onPress={() => {
+                closeCatalog();
+                hosted.openAdd();
+              }}
+            />
           ) : null}
           <ProviderCatalogBoundary>
             {missingSoftware.length > 0 ? (

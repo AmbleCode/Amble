@@ -5,6 +5,7 @@
 // (Copyright (c) 2026 Agent Room contributors, MIT). Full notices in legal/licenses/.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { HOSTED_CHAT_MESSAGE_LIMIT } from "@getpaseo/protocol/external-bots";
 import {
   EXTERNAL_BOT_TOKEN_PREFIX,
   EXTERNAL_CONNECTOR_DEFAULT_SCOPE,
@@ -238,6 +239,7 @@ function stripControlCharacters(value: string): string {
 /** Strips control characters and credential-shaped strings from untrusted Bot output. */
 export function sanitizeExternalBotText(value: string): string {
   return stripControlCharacters(value.replace(/\r\n?/gu, "\n"))
+    .replace(/\b(?:amble_eb_|amk_)[A-Za-z0-9_-]+\b/gu, "[redacted]")
     .replace(/\b(?:sk|pk|ghp|gho|ghs|ghu|xox[baprs])[-_][A-Za-z0-9_-]{16,}\b/gu, "[redacted]")
     .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/gu, "[redacted]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*/gu, "Bearer [redacted]")
@@ -248,6 +250,31 @@ export function sanitizeExternalBotText(value: string): string {
 function boundedSanitized(value: string, maxChars: number): string {
   const clean = sanitizeExternalBotText(value).trim();
   return clean.length > maxChars ? clean.slice(0, maxChars) : clean;
+}
+
+function hostedInstructions(
+  text: string,
+  previous: ExternalTaskRecord[],
+  questions: ExternalQuestionRecord[],
+): string {
+  const intro = "\n\nEarlier messages from this Amble chat (reference only):\n";
+  const budget = Math.min(6000, HOSTED_CHAT_MESSAGE_LIMIT - text.length - intro.length);
+  if (budget <= 0 || !previous.length) return text;
+  const context = previous
+    .slice(-5)
+    .map((task) => {
+      const messages = ["Person: " + boundedSanitized(task.chat?.text ?? "", 1000)];
+      if (task.result) messages.push("Hosted agent: " + boundedSanitized(task.result.text, 1000));
+      for (const question of questions.filter((entry) => entry.taskId === task.id).slice(-3)) {
+        if (question.answer) {
+          messages.push("Hosted agent question: " + boundedSanitized(question.question, 300));
+          messages.push("Person's answer: " + boundedSanitized(question.answer, 500));
+        }
+      }
+      return messages.join("\n");
+    })
+    .join("\n\n");
+  return text + intro + context.slice(-budget);
 }
 
 function parseScopes(raw: string | undefined): ("connector:tools" | "events:read")[] {
@@ -441,6 +468,7 @@ export class ExternalConnectorService {
 
   async status() {
     return await this.readState((state) => ({
+      hostedChats: true as const,
       enabled: state.settings.enabled,
       publicBaseUrl: state.settings.publicBaseUrl,
       routePath: EXTERNAL_CONNECTOR_ROUTE,
@@ -468,7 +496,10 @@ export class ExternalConnectorService {
   private wakeMethod(bot: ExternalBotRecord, state: ExternalConnectorState): string {
     if (
       state.subscriptions.some(
-        (entry) => entry.botId === bot.id && entry.eventName === "task.created",
+        (entry) =>
+          entry.botId === bot.id &&
+          entry.eventName === "task.created" &&
+          entry.expiresAt > this.now(),
       )
     )
       return "chatgpt-mcp-events";
@@ -667,26 +698,122 @@ export class ExternalConnectorService {
   async assignTask(input: { botId: string; title: string; instructions: string }) {
     const title = TaskTitleSchema.parse(input.title);
     const instructions = TaskInstructionsSchema.parse(input.instructions);
-    const id = `task_${randomBytes(12).toString("hex")}`;
-    const at = this.now();
     return await this.transact((state) => {
       const bot = this.findBot(state, input.botId);
       if (!bot.enabled) throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Bot disabled");
-      if (state.tasks.length >= MAX_TASKS)
-        throw new ExternalConnectorError("EXTERNAL_BOTS_LIMIT", "Too many tasks");
-      const task: ExternalTaskRecord = {
-        id,
-        botId: bot.id,
+      return publicTask(this.queueTask(state, bot, { title, instructions }));
+    });
+  }
+
+  private queueTask(
+    state: ExternalConnectorState,
+    bot: ExternalBotRecord,
+    input: Pick<ExternalTaskRecord, "title" | "instructions" | "chat">,
+  ): ExternalTaskRecord {
+    if (state.tasks.length >= MAX_TASKS)
+      throw new ExternalConnectorError("EXTERNAL_BOTS_LIMIT", "Too many tasks");
+    const at = this.now();
+    const task: ExternalTaskRecord = {
+      id: "task_" + randomBytes(12).toString("hex"),
+      botId: bot.id,
+      ...input,
+      status: "queued",
+      createdAt: at,
+      updatedAt: at,
+      progress: [],
+    };
+    state.tasks.push(task);
+    this.enqueueTaskWake(state, bot, task, at);
+    return task;
+  }
+
+  async sendHostedMessage(input: {
+    botId: string;
+    chatId: string;
+    messageId: string;
+    text: string;
+  }) {
+    const text = TaskInstructionsSchema.parse(input.text);
+    return await this.transact((state) => {
+      const bot = this.findBot(state, input.botId);
+      const previous = state.tasks.filter((task) => task.chat?.id === input.chatId);
+      if (previous.some((task) => task.botId !== bot.id))
+        throw new ExternalConnectorError(
+          "EXTERNAL_BOTS_CONFLICT",
+          "Chat belongs to another provider",
+        );
+      const duplicate = previous.find((task) => task.chat?.messageId === input.messageId);
+      if (duplicate) {
+        if (duplicate.chat?.text !== text)
+          throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Message ID already used");
+        return { taskId: duplicate.id };
+      }
+      if (!state.settings.enabled || !bot.enabled || bot.paused)
+        throw new ExternalConnectorError("EXTERNAL_BOTS_CONFLICT", "Hosted provider is disabled");
+      // Keep wake metadata free of the owner's chat text. The authenticated task contains it.
+      const title = previous.length ? "Hosted chat follow-up" : "Hosted chat message";
+      const instructions = hostedInstructions(text, previous, state.questions);
+      const task = this.queueTask(state, bot, {
         title,
         instructions,
-        status: "queued",
-        createdAt: at,
-        updatedAt: at,
-        progress: [],
+        chat: { id: input.chatId, messageId: input.messageId, text },
+      });
+      return { taskId: task.id };
+    });
+  }
+
+  async listHostedChats() {
+    return await this.readState((state) => {
+      const chats = new Map<
+        string,
+        {
+          botId: string;
+          chatId: string | null;
+          title: string;
+          updatedAt: string;
+        }
+      >();
+      for (const task of state.tasks) {
+        const key = task.chat?.id ?? task.botId;
+        const entry = chats.get(key);
+        const updatedAt = iso(task.updatedAt);
+        if (entry) {
+          if (entry.updatedAt < updatedAt) entry.updatedAt = updatedAt;
+          continue;
+        }
+        chats.set(key, {
+          botId: task.botId,
+          chatId: task.chat?.id ?? null,
+          title: task.chat?.text.replace(/\s+/gu, " ").slice(0, 80) ?? "Earlier assignments",
+          updatedAt,
+        });
+      }
+      return [...chats.values()].sort((left, right) =>
+        right.updatedAt.localeCompare(left.updatedAt),
+      );
+    });
+  }
+
+  async readHostedChat(botId: string, chatId: string | null) {
+    return await this.readState((state) => {
+      const bot = this.findBot(state, botId);
+      const tasks = state.tasks.filter(
+        (task) => task.botId === bot.id && (task.chat?.id ?? null) === chatId,
+      );
+      const taskIds = new Set(tasks.map((task) => task.id));
+      return {
+        canSend: chatId !== null && state.settings.enabled && bot.enabled && !bot.paused,
+        providerName: bot.name,
+        vendor: bot.vendor,
+        wakeMethod: this.wakeMethod(bot, state),
+        tasks: tasks.map((task) => ({
+          ...publicTask(task),
+          instructions: task.chat?.text ?? task.instructions,
+        })),
+        questions: state.questions
+          .filter((question) => question.taskId !== null && taskIds.has(question.taskId))
+          .map((question) => publicQuestionWithContext(question, state)),
       };
-      state.tasks.push(task);
-      this.enqueueTaskWake(state, bot, task, at);
-      return publicTask(task);
     });
   }
 
@@ -1347,6 +1474,7 @@ export class ExternalConnectorService {
         "content-type": "application/json",
         authorization: `Bearer ${wake.token}`,
         "anthropic-version": "2023-06-01",
+        "anthropic-beta": "experimental-cc-routine-2026-04-01",
       },
     };
   }
