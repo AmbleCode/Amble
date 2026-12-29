@@ -165,6 +165,8 @@ export const es: SharedChatCopy = {
   contentRowHint: "Apps en vivo, compilaciones y vídeos",
   joinedRow: "Chats compartidos contigo",
   joinedRowHint: "Únete a un chat compartido o ábrelo de nuevo",
+  teamRow: "Compartir con tu equipo",
+  teamRowHint: "Lector o colaborador, por proyecto",
   endsAt: "Termina {{time}}",
 };
 
@@ -335,6 +337,8 @@ export const fr: SharedChatCopy = {
   contentRowHint: "Apps en direct, builds et vidéos",
   joinedRow: "Conversations partagées avec vous",
   joinedRowHint: "Rejoindre ou rouvrir une conversation partagée",
+  teamRow: "Partager avec votre équipe",
+  teamRowHint: "Lecteur ou collaborateur, par projet",
   endsAt: "Se termine {{time}}",
 };
 
@@ -503,6 +507,8 @@ export const ptBR: SharedChatCopy = {
   contentRowHint: "Apps ao vivo, builds e vídeos",
   joinedRow: "Chats compartilhados com você",
   joinedRowHint: "Entrar em um chat compartilhado ou reabri-lo",
+  teamRow: "Compartilhar com sua equipe",
+  teamRowHint: "Leitor ou colaborador, por projeto",
   endsAt: "Termina {{time}}",
 };
 
@@ -670,6 +676,8 @@ export const ru: SharedChatCopy = {
   contentRowHint: "Живые приложения, сборки и видео",
   joinedRow: "Чаты, которыми поделились с вами",
   joinedRowHint: "Присоединиться к общему чату или открыть его снова",
+  teamRow: "Поделиться с командой",
+  teamRowHint: "Читатель или соавтор, по проектам",
   endsAt: "Заканчивается {{time}}",
 };
 
@@ -837,5 +845,7 @@ export const uk: SharedChatCopy = {
   contentRowHint: "Живі застосунки, збірки та відео",
   joinedRow: "Чати, якими поділилися з вами",
   joinedRowHint: "Приєднатися до спільного чату або відкрити його знову",
+  teamRow: "Поділитися з командою",
+  teamRowHint: "Читач або співавтор, за проєктами",
   endsAt: "Закінчується {{time}}",
 };

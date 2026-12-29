@@ -21,6 +21,7 @@ import { PressHighlight } from "@/components/ui/press-highlight";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useToast } from "@/contexts/toast-context";
+import { useTeamShare } from "@/features/account-billing/organizations/share-entry";
 import { useHostFeature } from "@/runtime/host-features";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import {
@@ -541,6 +542,7 @@ export function SharePanel({
   const { t } = useTranslation();
   const panel = useSharePanel(serverId, agentId, onClose);
   const reason = panel.reason;
+  const openTeam = useTeamShare(serverId, agentId, onClose);
   return (
     <View style={styles.panel} testID="shared-chat-panel">
       {onClose ? <Heading onClose={onClose} /> : null}
@@ -553,6 +555,14 @@ export function SharePanel({
       ) : null}
       <NoticeSection panel={panel} />
       <View style={styles.more}>
+        {openTeam ? (
+          <NavRow
+            title={t("sharedChat.teamRow")}
+            hint={t("sharedChat.teamRowHint")}
+            onPress={openTeam}
+            testID="shared-chat-open-team"
+          />
+        ) : null}
         {onOpenContent ? (
           <NavRow
             title={t("sharedChat.contentRow")}

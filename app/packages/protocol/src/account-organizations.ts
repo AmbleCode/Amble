@@ -82,6 +82,8 @@ export const OrganizationSchema = OrganizationSummarySchema.extend({
         role: OrganizationRoleSchema,
         /** Shown to owners and admins only, so two people with one name can be told apart. */
         email: z.string().max(320).nullable().optional(),
+        /** The invitation this person joined with, shown to owners and admins only. */
+        inviteId: id.nullable().optional(),
       }),
     )
     .max(1000),
