@@ -184,7 +184,8 @@ function buildLocalSpeechResolutionInput(params: {
       persistedLocalFeatureModel(
         providers.voiceTts.provider,
         providers.voiceTts.enabled,
-        persisted.features?.voiceMode?.tts?.model,
+        // Never a model saved for another engine, such as a retired OpenAI choice.
+        localTts?.model,
       ),
       DEFAULT_LOCAL_TTS_MODEL,
     ]),

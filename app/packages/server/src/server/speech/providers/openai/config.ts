@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
 import { z } from "zod";
 
 import type { PersistedConfig } from "../../../persisted-config.js";
@@ -47,17 +49,32 @@ function resolveStt(
   };
 }
 
+function resolveTtsBaseUrl(site: TtsSite | undefined, env: NodeJS.ProcessEnv): string | undefined {
+  const config = site?.provider === "openai" ? site : undefined;
+  return firstString(config?.baseUrl, env.OPENAI_TTS_BASE_URL, env.OPENAI_BASE_URL);
+}
+
+/**
+ * OpenAI's own speech output was removed. The "openai" voice engine now means an
+ * OpenAI-compatible server, so it needs an address other than OpenAI's.
+ */
+export function hasOpenAiCompatibleTtsServer(
+  site: TtsSite | undefined,
+  env: NodeJS.ProcessEnv,
+): boolean {
+  return !isOfficialOpenAiBaseUrl(resolveTtsBaseUrl(site, env));
+}
+
 function resolveTts(
   site: TtsSite | undefined,
   env: NodeJS.ProcessEnv,
 ): Partial<TTSConfig> | undefined {
   const config = site?.provider === "openai" ? site : undefined;
   const apiKey = firstString(config?.apiKey, env.OPENAI_TTS_API_KEY, env.OPENAI_API_KEY);
-  if (!apiKey) return undefined;
-  const baseUrl = firstString(config?.baseUrl, env.OPENAI_TTS_BASE_URL, env.OPENAI_BASE_URL);
+  if (!apiKey || !hasOpenAiCompatibleTtsServer(site, env)) return undefined;
   return {
     apiKey,
-    ...(baseUrl ? { baseUrl } : {}),
+    baseUrl: resolveTtsBaseUrl(site, env),
     model: firstString(env.TTS_MODEL, config?.model) ?? DEFAULT_OPENAI_TTS_MODEL,
     voice: firstString(env.TTS_VOICE, config?.voice) ?? "alloy",
     responseFormat: "pcm",

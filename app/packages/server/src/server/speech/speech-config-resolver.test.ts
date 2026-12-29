@@ -78,6 +78,7 @@ describe("resolveSpeechConfig", () => {
       PASEO_VOICE_LANGUAGE: "pt",
       PASEO_LOCAL_MODELS_DIR: "/tmp/models",
       OPENAI_API_KEY: "env-key",
+      OPENAI_TTS_BASE_URL: "http://speech/v1",
       PASEO_VOICE_STT_PROVIDER: "openai",
       PASEO_DICTATION_STT_PROVIDER: "local",
       PASEO_VOICE_TTS_PROVIDER: "local",
@@ -176,7 +177,13 @@ describe("resolveSpeechConfig", () => {
         voiceMode: {
           enabled: true,
           stt: { provider: "openai", apiKey: "test-key", model: "gpt-4o-transcribe" },
-          tts: { provider: "openai", apiKey: "test-key", model: "gpt-4o-mini-tts", voice: "alloy" },
+          tts: {
+            provider: "openai",
+            apiKey: "test-key",
+            baseUrl: "http://speech/v1",
+            model: "tts-1",
+            voice: "alloy",
+          },
         },
       },
     });

@@ -3114,6 +3114,7 @@ export const es: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatible con OpenAI",
       },
       voice: "Voz",
       save: "Guardar",
@@ -3148,6 +3149,11 @@ export const es: TranslationResources = {
         missingKey: "Falta la clave de API",
         baseUrl: "URL base",
         baseUrlHint: "Para servidores compatibles con OpenAI. Déjala vacía para usar OpenAI.",
+        speechServerHint: "Dirección de tu servidor de voz compatible con OpenAI.",
+        speechServerRequired: "Introduce la dirección de tu servidor de voz.",
+        speechServerOfficial: "OpenAI ya no ofrece salida de voz. Introduce otro servidor.",
+        voiceRemoved:
+          "Se eliminó la salida de voz de OpenAI. Este equipo y sus bots usan ahora la voz local.",
       },
       models: {
         loading: "Cargando modelos de voz...",

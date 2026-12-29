@@ -3097,6 +3097,7 @@ export const ptBR: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatível com OpenAI",
       },
       voice: "Voz",
       save: "Salvar",
@@ -3131,6 +3132,11 @@ export const ptBR: TranslationResources = {
         missingKey: "Chave de API ausente",
         baseUrl: "URL base",
         baseUrlHint: "Para servidores compatíveis com a OpenAI. Deixe vazio para usar a OpenAI.",
+        speechServerHint: "Endereço do seu servidor de voz compatível com a OpenAI.",
+        speechServerRequired: "Digite o endereço do seu servidor de voz.",
+        speechServerOfficial: "A OpenAI não oferece mais saída de voz. Digite outro servidor.",
+        voiceRemoved:
+          "A saída de voz da OpenAI foi removida. Este computador e seus bots agora usam a voz local.",
       },
       models: {
         loading: "Carregando modelos de voz...",

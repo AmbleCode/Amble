@@ -3134,6 +3134,7 @@ export const ko: TranslationResources = {
       providers: {
         local: "로컬",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 호환",
       },
       voice: "목소리",
       save: "저장",
@@ -3168,6 +3169,12 @@ export const ko: TranslationResources = {
         missingKey: "API 키 없음",
         baseUrl: "기본 URL",
         baseUrlHint: "OpenAI 호환 서버용입니다. OpenAI를 사용하려면 비워 두세요.",
+        speechServerHint: "OpenAI 호환 음성 서버의 주소입니다.",
+        speechServerRequired: "음성 서버 주소를 입력하세요.",
+        speechServerOfficial:
+          "OpenAI는 더 이상 음성 출력을 제공하지 않습니다. 다른 서버를 입력하세요.",
+        voiceRemoved:
+          "OpenAI 음성 출력이 제거되었습니다. 이 컴퓨터와 봇은 이제 로컬 음성을 사용합니다.",
       },
       models: {
         loading: "음성 모델을 불러오는 중...",

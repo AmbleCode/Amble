@@ -1663,6 +1663,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/sidebar/sidebar-nav-section.tsx`
 - `packages/app/src/screens/settings/terminal-profile-edit-modal.test.tsx`
 - `packages/app/src/screens/settings/terminal/terminal-section.tsx`
+- `packages/app/src/screens/settings/voice/speech-provider-form.test.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-sheet.tsx`
 - `packages/app/src/screens/settings/voice/use-local-speech-models.ts`
@@ -2565,6 +2566,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/.env.example`
 - `packages/server/.gitignore`
 - `packages/server/LICENSE`
+- `packages/server/README.md`
 - `packages/server/package.json`
 - `packages/server/scripts/dictation-generate-baseline.ts`
 - `packages/server/scripts/measure-agent-tools-context.ts`
@@ -3367,6 +3369,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/providers/local/worker-paths.ts`
 - `packages/server/src/server/speech/providers/local/worker-process.ts`
 - `packages/server/src/server/speech/providers/local/worker-protocol.ts`
+- `packages/server/src/server/speech/providers/openai/config.test.ts`
+- `packages/server/src/server/speech/providers/openai/config.ts`
 - `packages/server/src/server/speech/providers/openai/stt.test.ts`
 - `packages/server/src/server/speech/providers/openai/stt.ts`
 - `packages/server/src/server/speech/providers/openai/tts.test.ts`
