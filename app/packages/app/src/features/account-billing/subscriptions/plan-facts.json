@@ -19,8 +19,8 @@
   },
   "team": {
     "business": {
-      "seatMonthlyCents": 3500,
-      "minSeats": 3,
+      "seatMonthlyCents": 2500,
+      "minSeats": 1,
       "desktopPurchaseOnly": true,
       "relayMonthlyBytesPerSeat": 100000000000,
       "estimatedTurnMonthlyBytes": 20000000000,
