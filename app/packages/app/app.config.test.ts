@@ -558,3 +558,21 @@ describe("F-Droid shared-root Android autolinking", () => {
     }
   }, 30_000);
 });
+
+describe("iOS app icon", () => {
+  it("builds from the Icon Composer bundle, whose layers exist", async () => {
+    const { existsSync, readFileSync } = requireFromExpo("node:fs") as typeof import("node:fs");
+    const { join } = requireFromExpo("node:path") as typeof import("node:path");
+    const { exp } = await getPrebuildConfigAsync(__dirname, { platforms: ["ios"] });
+    const bundle = join(__dirname, exp.ios.icon);
+    const icon = JSON.parse(readFileSync(join(bundle, "icon.json"), "utf8"));
+    const layers = icon.groups.flatMap(
+      (group: { layers: { "image-name": string }[] }) => group.layers,
+    );
+
+    expect(layers.length).toBeGreaterThan(0);
+    for (const layer of layers) {
+      expect(existsSync(join(bundle, "Assets", layer["image-name"]))).toBe(true);
+    }
+  });
+});
