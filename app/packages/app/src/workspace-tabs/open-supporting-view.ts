@@ -3,10 +3,10 @@ import { supportsDesktopPaneSplits } from "@/constants/layout";
 import { revealWorkspaceTab } from "./navigation";
 import {
   collectAllPanes,
-  collectAllTabs,
   createWorkspaceLayoutWithExplorerSidebar,
   DEFAULT_PANE_ID,
   findPaneContainingTab,
+  findTabMatching,
   resolveExplorerSidebarPaneId,
   useWorkspaceLayoutStore,
 } from "@/stores/workspace-layout-store";
@@ -100,7 +100,7 @@ export function autoOpenWorkspacePullRequest(input: {
     const layout =
       store.layoutByWorkspace[workspaceKey] ?? createWorkspaceLayoutWithExplorerSidebar();
     // A background open finds an existing PR tab wherever the user left it.
-    if (collectAllTabs(layout.root).some((tab) => tab.target.kind === "pull_request")) {
+    if (findTabMatching(layout.root, (tab) => tab.target.kind === "pull_request")) {
       return {};
     }
     const explorerPaneId = resolveExplorerSidebarPaneId(
@@ -119,7 +119,8 @@ export function autoOpenWorkspacePullRequest(input: {
     }
     const changes =
       input.destination === "explorer"
-        ? collectAllTabs(layout.root).find(
+        ? findTabMatching(
+            layout.root,
             (tab) =>
               tab.target.kind === "changes_tree" &&
               findPaneContainingTab(layout.root, tab.tabId)?.id === paneId,
