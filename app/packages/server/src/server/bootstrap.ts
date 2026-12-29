@@ -2,7 +2,10 @@
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
-import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
+import {
+  monthlySpendRefusal,
+  startReplyCosts,
+} from "../features/work-tracking/reply-costs/index.js";
 import { startCodeSafetyWarnings } from "../features/safety/code-safety-warnings/index.js";
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
@@ -2489,6 +2492,15 @@ async function assembleAmbleDaemon({
   const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
+    spendRefusal: () => {
+      const limitUsd = daemonConfigStore.get().monthlyApiLimitUsd;
+      if (typeof limitUsd !== "number") return null;
+      return monthlySpendRefusal({
+        home: config.paseoHome,
+        limitUsd,
+        warn: (err, message) => logger.warn({ err }, message),
+      });
+    },
     imageInputStaging: imageInput.owner,
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
     agentProtections: () => currentAgentProtections(config.paseoHome),

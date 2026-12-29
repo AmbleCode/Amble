@@ -245,12 +245,7 @@ import {
   createWorkspaceScriptsService,
   type WorkspaceScriptsService,
 } from "./session/workspace-scripts/workspace-scripts-service.js";
-import { readReplyCosts } from "../features/work-tracking/reply-costs/index.js";
-import {
-  evaluateMonthlyLimit,
-  localMonthBounds,
-  spendLimitMessage,
-} from "../features/work-tracking/reply-costs/spend-limit.js";
+import { monthlySpendRefusal } from "../features/work-tracking/reply-costs/index.js";
 import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-store.js";
 import { SharedConfigurationService } from "../features/knowledge-and-memory/shared-configuration/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
@@ -17756,17 +17751,11 @@ export class Session {
   private async monthlySpendRefusal(): Promise<string | null> {
     const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
     if (typeof limitUsd !== "number") return null;
-    const now = new Date();
-    try {
-      const { start } = localMonthBounds(now);
-      const summary = await readReplyCosts(this.paseoHome, start);
-      const state = evaluateMonthlyLimit({ limitUsd, summary, now });
-      return state.limited ? spendLimitMessage(state) : null;
-    } catch (error) {
-      // A broken cost ledger must not lock the person out of every chat.
-      this.sessionLogger.warn({ err: error }, "Could not read reply costs for the monthly limit");
-      return null;
-    }
+    return monthlySpendRefusal({
+      home: this.paseoHome,
+      limitUsd,
+      warn: (err, message) => this.sessionLogger.warn({ err }, message),
+    });
   }
 
   private async handleSendAgentMessageRequest(

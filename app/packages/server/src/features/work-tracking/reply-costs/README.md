@@ -10,12 +10,17 @@ The monthly spending cap idea is adapted from [n8n-io/nod](https://github.com/n8
   editable in Settings > This computer > Monthly API spending limit and shown in the sidebar's
   reply-cost details alongside this month's total. Setting it is owner-only like other host
   settings.
-- New turns (`send_agent_message_request`) are refused with a plain explanation when the local
-  calendar month's provider-reported cost reaches the cap. The window rolls over at local
+- Every new foreground turn is refused with a plain explanation when the local calendar month's
+  provider-reported cost reaches the cap: typed messages, new chats, schedules and heartbeats, Bots,
+  channel messages, agent-to-agent messages and queued messages. The window rolls over at local
   midnight on the first of the month, matching the sidebar's local-day totals.
+- Not covered: steering an already running turn (other than a typed message), turns a provider starts
+  on its own, and side questions sent between agents.
 - Only provider-reported prices count. Calls with no reported price are visible in the summary's
   `unpriced` count but never consume or block the cap. A damaged ledger fails open (the person is
   not locked out of every chat) and logs a warning.
-- The guard runs before a message is queued or resolves attachments, so no provider call is made
-  for a refused message. Raising or clearing the limit takes effect on the next message; there is
-  no restart. The limit does not stop work already running.
+- The agent manager checks the cap before asking the provider to start a turn. A typed message is
+  also refused before it is queued, so the composer keeps it; other refused prompts are recorded in
+  the chat as rejected. A queued or agent message refused this way is not retried. Account switching
+  ignores the refusal. Raising or clearing the limit takes effect on the next turn; there is no
+  restart. The limit does not stop work already running.
