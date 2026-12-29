@@ -44,7 +44,10 @@ export function createBotExtrasStore(
       const run = async () => {
         await read;
         if (!writable) throw new Error("BOT_EXTRAS_UNREADABLE");
-        const next = BotExtrasSchema.parse(update(snapshot));
+        const updated = update(snapshot);
+        // Returning what was given changes nothing, so nothing is written or announced.
+        if (updated === snapshot) return;
+        const next = BotExtrasSchema.parse(updated);
         await storage.setItem(key, JSON.stringify(next));
         snapshot = next;
         for (const listener of listeners) listener();

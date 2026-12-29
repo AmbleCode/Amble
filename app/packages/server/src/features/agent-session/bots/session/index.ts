@@ -9,6 +9,7 @@ import {
   downgradeHandoffNotes,
   downgradeHostBrowserSources,
   downgradeMascots,
+  type BotsResult,
 } from "@getpaseo/protocol/bots";
 import { ConnectorEventRequestSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
@@ -95,6 +96,14 @@ export interface BotsSessionServices {
       input: unknown,
       signal?: AbortSignal,
     ): Promise<import("@getpaseo/protocol/bots").BotsResult>;
+  };
+  /** COMPAT(botExtrasSync): playbooks and the other Bot extras; present only when mounted. */
+  botExtras?: {
+    execute(
+      access: { actor: string; current(): boolean } | null,
+      input: unknown,
+      signal?: AbortSignal,
+    ): Promise<BotsResult>;
   };
   /** COMPAT(botCapabilityDefaults): the Bots defaults; present only when mounted; drives the flag. */
   botCapabilityDefaults?: {
@@ -365,7 +374,14 @@ const isConnectorEventRequest = (
  */
 function botsRequestOwner(
   action: string,
-): "bots" | "botLook" | "botRunSchedules" | "botHandoffRules" | "botCapabilityDefaults" {
+):
+  | "bots"
+  | "botLook"
+  | "botRunSchedules"
+  | "botHandoffRules"
+  | "botCapabilityDefaults"
+  | "botExtras" {
+  if (action === "extras" || action === "save_extras") return "botExtras";
   if (action === "handoff_rule" || action === "set_handoff_rule") return "botHandoffRules";
   if (action === "look" || action === "set_look") return "botLook";
   if (action === "run_schedule" || action === "set_run_schedule") return "botRunSchedules";

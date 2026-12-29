@@ -166,6 +166,7 @@ import {
   createCapabilityFollow,
   FileBotCapabilityDefaultsStore,
 } from "../capability-defaults/index.js";
+import { BotExtrasSyncService, FileBotExtrasStore } from "../bot-extras-sync/index.js";
 import { BotRunScheduleService, FileBotRunScheduleStore } from "../bot-run-schedule/index.js";
 import {
   BotHandoffRuleService,
@@ -1754,6 +1755,9 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       await botCapabilities.afterOwnerSave(previous.document, next.document);
     },
   );
+  const botsExtras = new BotExtrasSyncService(
+    new FileBotExtrasStore(path.join(config.paseoHome, "bot", "bots")),
+  );
   const botsCapabilityDefaults = new BotCapabilityDefaultsService(
     new FileBotCapabilityDefaultsStore(path.join(config.paseoHome, "bot", "bots")),
     (previous, next) => void botCapabilities.afterDefaults(previous, next),
@@ -2346,6 +2350,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     }),
     botLook: botsBotLookService,
     botCapabilityDefaults: botsCapabilityDefaults,
+    botExtras: botsExtras,
     botRunSchedules: botsRunSchedules,
     botHandoffRules: botsHandoffRules,
     costHistory: {
