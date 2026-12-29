@@ -14,14 +14,15 @@ export async function seedDockedSidebarWidth(page: Page, width: number): Promise
 /**
  * The lower controls are on screen and large enough for a finger. Usage is the icon on the Quick
  * Access Bar, and its footer row in the docked sidebar, where `usageTestID` names the row. The bar
- * holds the account menu; the signed-out docked sidebar holds Settings and Help in its place.
+ * holds the computers and the account menu; the signed-out docked sidebar ends its bottom row with
+ * the caret and Settings.
  */
 export async function expectBarTouchControls(
   page: Page,
   usageTestID = "sidebar-usage-icon",
-  accountTestIDs: readonly string[] = ["sidebar-account-menu"],
+  controlTestIDs: readonly string[] = ["sidebar-hosts-trigger", "sidebar-account-menu"],
 ): Promise<void> {
-  for (const testID of ["sidebar-hosts-trigger", usageTestID, ...accountTestIDs]) {
+  for (const testID of [usageTestID, ...controlTestIDs]) {
     const control = page.getByTestId(testID);
     await expect(control).toBeInViewport({ ratio: 1 });
     const box = (await control.boundingBox())!;

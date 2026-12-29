@@ -199,7 +199,7 @@ test.describe("Usage item", () => {
     await page.setViewportSize(WIDE);
     // The phone sidebar has its own Settings button; wait until it has been replaced.
     await expect(page.getByTestId("agent-list-backdrop")).toBeHidden();
-    await expect(page.getByTestId("sidebar-destination-rows")).toBeVisible();
+    await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(1);
     await openSidebarNavSettings(page);
     await setFooterItemVisible(page, "usage", false);
     await leaveSettings(page);

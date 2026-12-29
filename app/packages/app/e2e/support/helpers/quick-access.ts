@@ -1,10 +1,10 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
- * The Quick Access Bar, and the signed-in wide sidebar, keep Settings, Help and import in the
- * account menu. The signed-out wide sidebar has Settings and Help buttons of its own. Compact
- * windows keep Search and Settings in the bottom bar and the rest in the More sheet. These helpers
- * cover each.
+ * The Quick Access Bar keeps Settings, Help and import in the account menu. The wide sidebar's
+ * bottom row has Settings, with Help beside it or behind its caret when signed out. Compact windows
+ * keep Search in the top row, Settings in the bottom bar and the rest in the More sheet. These
+ * helpers cover each.
  */
 
 function visibleTestId(page: Page, testId: string): Locator {
@@ -32,13 +32,17 @@ async function clickSidebarDestination(page: Page, testId: string): Promise<void
   const direct = visibleTestId(page, testId);
   const accountMenu = visibleTestId(page, "sidebar-account-menu");
   const more = visibleTestId(page, "sidebar-more");
-  await expect(direct.or(accountMenu).or(more).first()).toBeVisible({ timeout: 30_000 });
+  const caret = visibleTestId(page, "sidebar-footer-overflow");
+  await expect(direct.or(accountMenu).or(more).or(caret).first()).toBeVisible({ timeout: 30_000 });
   if (await direct.isVisible()) {
     await direct.click();
   } else if (await accountMenu.isVisible()) {
     await chooseFromAccountMenu(page, testId);
-  } else {
+  } else if (await more.isVisible()) {
     await more.click();
+    await direct.click();
+  } else {
+    await caret.click();
     await direct.click();
   }
 }

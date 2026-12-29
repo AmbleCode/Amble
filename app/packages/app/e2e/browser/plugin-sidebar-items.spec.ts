@@ -28,6 +28,7 @@ import {
 } from "../support/helpers/sidebar-nav-settings";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import { claudeAndCodexReports, openCompactSidebar } from "../support/helpers/usage-sidebar-item";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
@@ -188,7 +189,9 @@ test.describe("Plugin sidebar items", () => {
   let workspaceId: string;
   let cleanup: () => Promise<void>;
 
-  test.beforeEach(async () => {
+  test.beforeEach(async ({ page }) => {
+    // Wide enough that every plugin icon fits on the bottom row.
+    await seedDockedSidebarWidth(page, 600);
     const workspace = await seedWorkspace({ repoPrefix: "plugin-sidebar-items-" });
     const plugins = await installSidebarPlugins();
     workspaceId = workspace.workspaceId;
@@ -231,32 +234,25 @@ test.describe("Plugin sidebar items", () => {
     });
   });
 
-  test("a short desktop sidebar keeps workspaces usable while navigation scrolls", async ({
+  test("a short, narrow desktop sidebar keeps workspaces usable and reaches every icon", async ({
     page,
   }) => {
+    await seedDockedSidebarWidth(page, 200);
     await page.setViewportSize({ width: 1280, height: 370 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
-    await expect(botRow(page, "status")).toBeAttached();
+    const caret = visibleTestId(page, "sidebar-footer-overflow");
+    await expect(caret).toBeVisible({ timeout: 30_000 });
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
-    // Clipped by the navigation's scroll area: part of the row may show, all of it may not.
-    await expect(botRow(page, "status")).not.toBeInViewport({ ratio: 1 });
 
-    await test.step("navigation stays within half the sidebar", async () => {
-      const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
-      expect(nav.height).toBeLessThanOrEqual(370 / 2 + 1);
+    await test.step("the icons take one line", async () => {
+      const row = await boxOf(visibleTestId(page, "sidebar-icon-row"));
+      expect(row.height).toBeLessThan(60);
     });
 
-    await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
-      const before = await boxOf(workspace);
-      await visibleTestId(page, "sidebar-nav-scroll").hover();
-      await page.mouse.wheel(0, 800);
-      await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeInViewport({ ratio: 1 });
-      await expect(workspace).toBeInViewport({ ratio: 1 });
-      expect((await boxOf(workspace)).y).toBe(before.y);
-      await qaScreenshot(page, "desktop-short-sidebar-nav-scrolled");
-      // At this height navigation is down to one row, so the row above needs its own scroll.
+    await test.step("an icon behind the caret still presses", async () => {
+      await caret.click();
       await botRow(page, "status").click();
       await expect(page.getByText("Bot status details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Close bot status", exact: true }).click();
