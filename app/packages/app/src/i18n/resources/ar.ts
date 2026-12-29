@@ -1160,6 +1160,7 @@ export const ar: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "عرض {{noun}} غير متاح الآن لأن {{brand}} غير متصل",
+          commitConflicts: "حل تعارضات الدمج قبل الإيداع",
           pullNoRemote: "السحب غير متاح هنا لأن هذا الفرع غير متصل بجهاز التحكم عن بعد بعد",
           pullDirty: "السحب غير متاح أثناء وجود تغييرات محلية، لذا قم بتنفيذها أو تخزينها أولاً",
           pullUpToDate: "السحب غير متاح لأن هذا الفرع محدث بالفعل",

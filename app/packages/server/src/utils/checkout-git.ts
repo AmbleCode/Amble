@@ -903,6 +903,11 @@ export class NotGitRepoError extends Error {
   }
 }
 
+/** The checkout has a conflict that has to be resolved first. */
+export class CheckoutConflictError extends Error {
+  override name = "CheckoutConflictError";
+}
+
 export class MergeConflictError extends Error {
   readonly baseRef: string;
   readonly currentBranch: string;
@@ -948,6 +953,8 @@ export interface CheckoutStatusGitNonAmble {
   mainRepoRoot: string | null;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string | null;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -982,6 +989,8 @@ export interface CheckoutStatusGitAmble {
   mainRepoRoot: string;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -2716,6 +2725,7 @@ async function resolveCollectedBranchHead(input: {
     const worktreeStatus: GitWorktreeDirtyState = {
       isDirty: statusV2.isDirty,
       hasUntracked: statusV2.hasUntracked,
+      conflictedCount: statusV2.conflictedCount,
       headOid: statusV2.headOid,
     };
     if (statusV2.isUnborn) {
@@ -3292,6 +3302,7 @@ export async function getCheckoutStatus(
   const remoteUrl = facts.remoteUrl;
   const paseoWorktree = facts.paseoWorktree;
   const isDirty = await resolveCheckoutStatusDirty(cwd, facts, context);
+  const conflictedCount = facts.worktreeStatus?.conflictedCount;
   const hasRemote = remoteUrl !== null;
   const baseRef = facts.resolvedBaseRef;
   const mainRepoRoot = facts.mainRepoRoot;
@@ -3330,6 +3341,7 @@ export async function getCheckoutStatus(
       worktreeRelativeCwd,
       currentBranch,
       isDirty,
+      conflictedCount,
       baseRef: displayBaseRef ?? baseRef,
       baseRefExact: baseRef,
       comparisonBaseRef,
@@ -3351,6 +3363,7 @@ export async function getCheckoutStatus(
     worktreeRelativeCwd,
     currentBranch,
     isDirty,
+    conflictedCount,
     baseRef: displayBaseRef,
     baseRefExact: baseRef,
     comparisonBaseRef,
@@ -4315,6 +4328,7 @@ export async function getCheckoutRefDerivedState(
 
 export interface CheckoutWorktreeState {
   isDirty: boolean;
+  conflictedCount: number;
   diffStat: CheckoutShortstat | null;
 }
 
@@ -4348,7 +4362,7 @@ export async function getCheckoutWorktreeState(
       }),
     }),
   ]);
-  return { isDirty: status.isDirty, diffStat };
+  return { isDirty: status.isDirty, conflictedCount: status.conflictedCount, diffStat };
 }
 
 export function getCachedCheckoutShortstat(cwd: string): CheckoutShortstat | null | undefined {
@@ -4973,6 +4987,10 @@ export async function commitChanges(
 ): Promise<void> {
   await requireGitRepo(cwd, context);
   const runGit = getRunGitCommand(context);
+  // Staging a conflicted file marks it resolved, conflict markers included.
+  if (await hasUnresolvedConflicts(cwd, context)) {
+    throw new CheckoutConflictError("Resolve merge conflicts before committing.");
+  }
   if (options.addAll ?? true) {
     await runGit(["add", "-A"], { cwd, timeout: 120_000 });
   }
@@ -4980,6 +4998,15 @@ export async function commitChanges(
     cwd,
     timeout: 120_000,
   });
+}
+
+async function hasUnresolvedConflicts(cwd: string, context?: CheckoutContext): Promise<boolean> {
+  // The whole checkout counts, wherever `cwd` is in it and whatever diff.relative says.
+  const { exitCode } = await getRunGitCommand(context)(
+    ["diff", "--cached", "--quiet", "--no-relative", "--diff-filter=U", "--"],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV, acceptExitCodes: [0, 1] },
+  );
+  return exitCode === 1;
 }
 
 export async function commitAll(cwd: string, message: string): Promise<void> {

@@ -1162,6 +1162,7 @@ export const es: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Ver {{noun}} no está disponible en este momento porque {{brand}} no está conectado",
+          commitConflicts: "Resuelve los conflictos de fusión antes de hacer commit",
           pullNoRemote:
             "Pull no está disponible aquí porque esta rama aún no está conectada a un control remoto",
           pullDirty:

@@ -1150,6 +1150,7 @@ export const en = {
         unavailable: {
           viewPrNoForge:
             "View {{noun}} isn't available right now because {{brand}} isn't connected",
+          commitConflicts: "Resolve merge conflicts before committing",
           pullNoRemote:
             "Pull isn't available here because this branch is not connected to a remote yet",
           pullDirty:

@@ -1157,6 +1157,7 @@ export const ja: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "{{brand}}が接続されていないため、{{noun}}の表示は現在利用できません",
+          commitConflicts: "コミットする前にマージの競合を解決してください",
           pullNoRemote:
             "このブランチはまだリモートに接続されていないため、プルはここでは利用できません",
           pullDirty:

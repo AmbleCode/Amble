@@ -21,6 +21,7 @@ import {
   __resetPullRequestStatusCacheForTests,
   __setPullRequestStatusCacheTtlForTests,
   commitAll,
+  commitChanges,
   discardChanges,
   CHECKOUT_DIFF_MAX_STRUCTURED_BYTES,
   createPullRequest,
@@ -709,6 +710,64 @@ describe("checkout git utilities", () => {
       .toString()
       .trim();
     expect(message).toBe("update file");
+  });
+
+  describe("with an unresolved merge conflict", () => {
+    const refusal = {
+      name: "CheckoutConflictError",
+      message: "Resolve merge conflicts before committing.",
+    };
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: repoDir }).toString();
+
+    beforeEach(() => {
+      git("checkout", "-b", "other");
+      writeFileSync(join(repoDir, "file.txt"), "theirs\n");
+      git("commit", "-am", "theirs");
+      git("checkout", "main");
+      writeFileSync(join(repoDir, "file.txt"), "ours\n");
+      git("commit", "-am", "ours");
+      expect(spawnSync("git", ["merge", "other"], { cwd: repoDir }).status).toBe(1);
+    });
+
+    it.each([true, false])(
+      "refuses to commit with addAll %s and stages nothing",
+      async (addAll) => {
+        writeFileSync(join(repoDir, "unrelated.txt"), "new\n");
+        const head = git("rev-parse", "HEAD");
+        const before = git("status", "--porcelain");
+
+        await expect(commitChanges(repoDir, { message: "merge", addAll })).rejects.toMatchObject(
+          refusal,
+        );
+
+        expect(git("status", "--porcelain")).toBe(before);
+        expect(git("rev-parse", "HEAD")).toBe(head);
+      },
+    );
+
+    it("sees a conflict outside the folder it was asked to commit from", async () => {
+      mkdirSync(join(repoDir, "nested"));
+      git("config", "diff.relative", "true");
+
+      await expect(commitAll(join(repoDir, "nested"), "merge")).rejects.toMatchObject(refusal);
+    });
+
+    it("reports the conflict in status, then commits once it is resolved", async () => {
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({
+        isDirty: true,
+        conflictedCount: 1,
+      });
+      await expect(getCheckoutWorktreeState(repoDir, {})).resolves.toMatchObject({
+        conflictedCount: 1,
+      });
+
+      writeFileSync(join(repoDir, "file.txt"), "resolved\n");
+      git("add", "file.txt");
+      await commitAll(repoDir, "merge");
+
+      expect(git("show", "HEAD:file.txt")).toBe("resolved\n");
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({ conflictedCount: 0 });
+    });
   });
 
   it("counts untracked files as dirty when the repository hides them from status", async () => {

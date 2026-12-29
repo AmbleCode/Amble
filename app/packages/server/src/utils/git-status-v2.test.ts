@@ -24,6 +24,7 @@ describe("parseGitStatusPorcelainV2", () => {
       upstreamAheadBehind: { ahead: 2, behind: 1 },
       isDirty: true,
       hasUntracked: false,
+      conflictedCount: 0,
     });
 
     expect(
@@ -42,6 +43,7 @@ describe("parseGitStatusPorcelainV2", () => {
       upstreamAheadBehind: null,
       isDirty: true,
       hasUntracked: true,
+      conflictedCount: 0,
     });
 
     expect(
@@ -56,6 +58,7 @@ describe("parseGitStatusPorcelainV2", () => {
       upstreamAheadBehind: null,
       isDirty: false,
       hasUntracked: false,
+      conflictedCount: 0,
     });
 
     expect(
@@ -91,5 +94,17 @@ describe("parseGitStatusPorcelainV2", () => {
     });
 
     expect(parseGitStatusPorcelainV2("not porcelain output\n")).toBeNull();
+  });
+
+  it("counts unmerged entries as conflicted and dirty", () => {
+    expect(
+      parseGitStatusPorcelainV2(
+        [
+          "# branch.oid 0123456789abcdef0123456789abcdef01234567",
+          "# branch.head feature",
+          "u UU N... 100644 100644 100644 100644 a b c src/app.ts",
+        ].join("\n"),
+      ),
+    ).toMatchObject({ isDirty: true, conflictedCount: 1 });
   });
 });

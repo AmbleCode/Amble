@@ -1149,6 +1149,7 @@ export const zhCN: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "当前无法查看 {{noun}}，因为 {{brand}} 未连接",
+          commitConflicts: "提交前请先解决合并冲突",
           pullNoRemote: "此处无法拉取，因为此分支尚未连接到远程仓库",
           pullDirty: "有本地变更时无法拉取，请先提交或贮藏（stash）",
           pullUpToDate: "无法拉取，因为此分支已是最新",

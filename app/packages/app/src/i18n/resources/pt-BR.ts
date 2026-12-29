@@ -1158,6 +1158,7 @@ export const ptBR: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Ver {{noun}} não está disponível agora porque o {{brand}} não está conectado",
+          commitConflicts: "Resolva os conflitos de merge antes do commit",
           pullNoRemote:
             "Pull não está disponível aqui porque esta branch ainda não está conectada a um remoto",
           pullDirty:
