@@ -94,7 +94,7 @@ describe("checkConnection", () => {
 
 describe("when a check leads to a repair", () => {
   const passed = { status: "passed" } as const;
-  const failed = { status: "failed", problem: "unreachable" } as const;
+  const failed = { status: "failed", problem: "unreachable", detail: null } as const;
   const skipped = { status: "skipped" } as const;
   const working = { reach: passed, signIn: passed, live: passed };
   const broken = { reach: failed, signIn: skipped, live: skipped };
