@@ -2256,6 +2256,10 @@ export const es: TranslationResources = {
     relay: {
       title: "Relé",
       hint: "Sin configuración, cifrado de extremo a extremo, escanea un código QR",
+      switchLabel: "Relay activado",
+      offTitle: "¿Desactivar Relay?",
+      offMessage: "Los dispositivos conectados por Relay, incluido este, se desconectarán.",
+      offAction: "Desactivar",
     },
     tailscale: {
       hint: "Conexión directa por tu tailnet, introduce una dirección",

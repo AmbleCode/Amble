@@ -2231,6 +2231,10 @@ export const ja: TranslationResources = {
     relay: {
       title: "リレー",
       hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン",
+      switchLabel: "Relay を使用",
+      offTitle: "Relay をオフにしますか？",
+      offMessage: "このデバイスを含め、Relay 経由で接続中のデバイスは切断されます。",
+      offAction: "オフにする",
     },
     tailscale: {
       hint: "tailnet 経由で直接接続、アドレスを入力",
