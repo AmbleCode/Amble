@@ -3545,8 +3545,9 @@ const x = 1;
     execFileSync("git", ["checkout", "-b", "chore/docs"], { cwd: repoDir });
     execFileSync("git", ["checkout", "main"], { cwd: repoDir });
 
+    // Not a prefix of any branch: prefix matches sort first and would hide a missing filter.
     const branches = await listBranchSuggestions(repoDir, {
-      query: "FEATURE/",
+      query: "EATURE/",
       limit: 1,
     });
     expect(branches).toHaveLength(1);
