@@ -3,7 +3,7 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 
 /** Only desktop viewers hold an elevated device key; phones show the locked message instead. */
 export function LockScreenOverlay(_props: {
-  picture: ElevatedScreenPicture;
+  picture: ElevatedScreenPicture | null;
   label: string;
   send(event: StreamInputEvent): void;
 }): null {

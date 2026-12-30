@@ -27,15 +27,20 @@ struct InputEvent {
   int32_t x = 0, y = 0;    // Mouse
   int32_t dx = 0, dy = 0;  // Wheel
   std::vector<uint16_t> text;  // Text: UTF-16 units; 0x000A is sent as Return
+  uint32_t lock = 0;  // the lock instance of the picture this was made on; 0 is ordinary input
 };
+
+inline bool isRelease(const InputEvent& e) {
+  return (e.kind == EventKind::Key && !e.down) || e.kind == EventKind::MouseUp;
+}
 
 // Parses and validates one event. False for anything not exactly understood.
 bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out);
 
 // Service -> worker message (empty for Sas, which only the service handles): u16 LE length, then
-// level, capabilities, kind, down, extended, button, normalized, vk(u16), x, y, dx, dy (i32 LE), textCount(u16), text units (u16 LE).
+// level, capabilities, kind, down, extended, button, normalized, vk(u16), x, y, dx, dy, lock (i32 LE), textCount(u16), text units (u16 LE).
 // The worker decodes with the same strict bounds and trusts nothing it is sent.
-constexpr size_t kMaxWorkerBody = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 16 + 2 + 2 * kMaxTextUnits;
+constexpr size_t kMaxWorkerBody = 1 + 1 + 1 + 1 + 1 + 1 + 1 + 2 + 20 + 2 + 2 * kMaxTextUnits;
 std::vector<uint8_t> encodeWorkerMessage(uint8_t level, uint8_t caps, const InputEvent& event);
 bool decodeWorkerBody(const uint8_t* data, size_t size, uint8_t& level, uint8_t& caps, InputEvent& out);
 

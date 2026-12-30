@@ -19,6 +19,16 @@ constexpr bool mayReachLockScreen(Level level, uint8_t caps, bool computerSwitch
          lock == SessionLock::Locked && inputDesktopIsWinlogon;
 }
 
+// Whether the service passes one input event to its worker. An event made on a picture of
+// the lock screen names that picture's lock instance, which changes at every session change,
+// so typing queued for one lock screen never reaches another desktop. A release is always
+// passed: letting go of something already pressed is not an escalation.
+constexpr bool mayForwardInput(uint32_t eventLock, uint32_t currentLock, bool release, uint8_t caps,
+                               SessionLock lock) {
+  return release || eventLock == 0 ||
+         (eventLock == currentLock && (caps & kCapLockScreen) != 0 && lock == SessionLock::Locked);
+}
+
 // The switch file holds exactly "on" (with an optional newline). Anything else is off.
 inline bool parseLockSwitch(const std::string& text) {
   return text == "on" || text == "on\n" || text == "on\r\n";

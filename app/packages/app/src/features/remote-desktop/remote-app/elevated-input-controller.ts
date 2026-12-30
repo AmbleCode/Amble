@@ -14,6 +14,7 @@ import {
 } from "@getpaseo/protocol/desktop-elevated-device";
 import {
   elevatedInputPlaintext,
+  elevatedLockInputPlaintext,
   elevatedSecureAttentionPlaintext,
 } from "@getpaseo/protocol/desktop-elevated-input";
 import {
@@ -47,7 +48,8 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
  * reports the lock-screen capability for, it also asks for pictures of the lock
  * screen. Every event is then taken: sealed when the service can carry it and
  * dropped otherwise, never handed back to ordinary input, because it may be part
- * of a password.
+ * of a password. New input needs a picture on show and names its lock instance,
+ * so nothing typed for one lock screen is delivered to another desktop.
  *
  * Absence is detected, not assumed: a host that does not know the messages says
  * nothing, so an unanswered open request means "no elevated input" and the
@@ -172,6 +174,9 @@ const END_REASONS = new Set<string>(ELEVATED_END_REASONS);
 /** The service refuses more often than this; asking sooner only wastes a frame. */
 const SECURE_ATTENTION_MIN_INTERVAL_MS = 2000;
 
+/** Frames waiting to be opened; a whole picture is under 200. */
+const MAX_UNOPENED_FRAMES = 512;
+
 /** What a key or button event holds down or lets go; null for events that hold nothing. */
 function hold(event: StreamInputEvent): { id: string; down: boolean } | null {
   if (event.kind === "key")
@@ -221,7 +226,11 @@ export function createElevatedInputController(
   let screenTimer: ReturnType<typeof setTimeout> | undefined;
   /** Frames from the service are opened one at a time, in arrival order. */
   let opening: Promise<unknown> = Promise.resolve();
-  let showingScreen = false;
+  /** The lock instance of the picture on show; null when none is. */
+  let shownLock: number | null = null;
+  /** The instance of the last picture shown, for releasing what was pressed on it. */
+  let pressedLock = 0;
+  let unopened = 0;
   /** From the last READY; replaced by every READY and dropped on a refusal or stop. */
   let knownCapabilities: readonly DesktopPermissionCapability[] = [];
   /** A Ctrl+Alt+Del press waiting for the session that is opening. At most one. */
@@ -269,8 +278,8 @@ export function createElevatedInputController(
     if (screenTimer) clearTimeout(screenTimer);
     screenTimer = undefined;
     assembler.reset();
-    if (!showingScreen) return;
-    showingScreen = false;
+    if (shownLock === null) return;
+    shownLock = null;
     options.onScreen?.(null);
   };
 
@@ -282,6 +291,7 @@ export function createElevatedInputController(
     session = null;
     clearScreen();
     opening = Promise.resolve();
+    unopened = 0;
     pendingSecureAttention = false;
     pressedElevated.clear();
     inbox = [];
@@ -447,7 +457,11 @@ export function createElevatedInputController(
     if (!mayShowScreen() || !session) return;
     assembler.reset();
     sealAndSend(session, generation, elevatedScreenRequestPlaintext());
-    screenTimer = setTimeout(requestScreen, screenTimeoutMs);
+    screenTimer = setTimeout(() => {
+      // Unanswered: the picture on show may no longer be what is there.
+      clearScreen();
+      requestScreen();
+    }, screenTimeoutMs);
   };
 
   const nextScreen = (delayMs: number) => {
@@ -459,10 +473,18 @@ export function createElevatedInputController(
     const current = session;
     const mine = generation;
     if (!current) return;
+    if (unopened >= MAX_UNOPENED_FRAMES) {
+      teardown(true);
+      set({ phase: "ended", reason: "overload" });
+      return;
+    }
+    unopened += 1;
     const take = async () => {
       if (mine !== generation) return;
       const plaintext = await current.openFromService(frame).catch(() => null);
-      if (mine === generation) showScreen(plaintext);
+      if (mine !== generation) return;
+      unopened -= 1;
+      showScreen(plaintext);
     };
     opening = opening.then(take);
   };
@@ -472,7 +494,7 @@ export function createElevatedInputController(
     // Not locked any more: whatever was on its way is not shown.
     if (!mayShowScreen()) return;
     if (step.status === "picture") {
-      showingScreen = true;
+      shownLock = step.picture.lock;
       options.onScreen?.(step.picture);
       nextScreen(screenIntervalMs);
     } else if (step.status === "none") {
@@ -630,16 +652,22 @@ export function createElevatedInputController(
   const sendLocked = (event: StreamInputEvent) => {
     if (!mayShowScreen() || !session) return;
     if (event.kind === "pointer" && event.space !== "normalized") return;
-    const plaintext = elevatedInputPlaintext(event);
+    const item = hold(event);
+    const release = item !== null && !item.down;
+    // A release follows its press even when the picture has gone; anything else needs one.
+    const lock = release && pressedElevated.has(item.id) ? pressedLock : shownLock;
+    if (lock === null) return;
+    const plaintext = elevatedLockInputPlaintext(event, lock);
     if (plaintext === null) return;
     if (queued >= maxQueued) {
       teardown(true);
       set({ phase: "ended", reason: "overload" });
       return;
     }
-    const item = hold(event);
-    if (item?.down) pressedElevated.add(item.id);
-    else if (item) pressedElevated.delete(item.id);
+    if (item?.down) {
+      pressedElevated.add(item.id);
+      pressedLock = lock;
+    } else if (item) pressedElevated.delete(item.id);
     sealAndSend(session, generation, plaintext);
   };
 

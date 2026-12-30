@@ -22,6 +22,8 @@ export class DesktopSessionController {
       nativeAllowed?(): boolean;
       /** True while the host's screen is locked and therefore cannot be shown. */
       screenLocked?: () => boolean | Promise<boolean>;
+      /** True while the screen is locked but this host lets it be reached another way. */
+      lockedButAllowed?: () => boolean;
       captureLost?: () => boolean;
       /** Records why a desktop session was refused or ended. Codes only. */
       note?: (event: "refused" | "ended", code: string, locked: boolean) => void;
@@ -210,8 +212,8 @@ export class DesktopSessionController {
     if (availability.available && this.dependencies.controlAllowed?.() === false)
       availability.grant = "desktop-view";
     // `allowed` was checked before dispatch, so only a connection that may view learns this.
-    if ((await this.dependencies.screenLocked?.()))
-      availability.hostScreen = "locked";
+    if (await this.dependencies.screenLocked?.()) availability.hostScreen = "locked";
+    else if (this.dependencies.lockedButAllowed?.()) availability.hostScreen = "locked-allowed";
     this.dependencies.reply({
       type: "stream.desktop.status.response",
       payload: {

@@ -6,12 +6,15 @@
  *
  *   [0] 1 (screen chunk)  [1] 0
  *   u32 BE picture number, u16 BE chunk index, u16 BE chunk count,
- *   u16 BE width, u16 BE height, then JPEG bytes.
+ *   u16 BE width, u16 BE height, u32 BE lock instance, then JPEG bytes.
  *
+ * The lock instance names the lock screen the picture was made of. Input made
+ * on the picture carries it back, and the service drops it once that screen is
+ * gone.
  * A count of 0 means there is no picture to show. Everything is bounded, and a
  * chunk out of order discards the picture rather than guessing.
  */
-const HEADER = 14;
+const HEADER = 18;
 const MAX_PICTURE = 768 * 1024;
 const MAX_CHUNK = 4096;
 const MAX_CHUNKS = Math.ceil(MAX_PICTURE / (MAX_CHUNK - HEADER));
@@ -24,6 +27,8 @@ export interface ElevatedScreenPicture {
   jpeg: Uint8Array;
   width: number;
   height: number;
+  /** The lock instance to send back with input made on this picture. */
+  lock: number;
 }
 
 export type ElevatedScreenStep =
@@ -37,7 +42,13 @@ export function createElevatedScreenAssembler(): {
   reset(): void;
 } {
   let chunks: Uint8Array[] = [];
-  let expected: { picture: number; count: number; width: number; height: number } | null = null;
+  let expected: {
+    picture: number;
+    count: number;
+    width: number;
+    height: number;
+    lock: number;
+  } | null = null;
   let total = 0;
   const reset = () => {
     chunks = [];
@@ -64,6 +75,7 @@ export function createElevatedScreenAssembler(): {
       const count = view.getUint16(8);
       const width = view.getUint16(10);
       const height = view.getUint16(12);
+      const lock = view.getUint32(14);
       if (count === 0) {
         reset();
         return { status: "none" };
@@ -72,7 +84,7 @@ export function createElevatedScreenAssembler(): {
         reset();
         if (count > MAX_CHUNKS || width < 1 || height < 1 || width > MAX_SIDE || height > MAX_SIDE)
           return invalid();
-        expected = { picture, count, width, height };
+        expected = { picture, count, width, height, lock };
       }
       if (
         !expected ||
@@ -80,6 +92,7 @@ export function createElevatedScreenAssembler(): {
         expected.count !== count ||
         expected.width !== width ||
         expected.height !== height ||
+        expected.lock !== lock ||
         index !== chunks.length
       )
         return invalid();
@@ -95,7 +108,7 @@ export function createElevatedScreenAssembler(): {
         at += chunk.length;
       }
       reset();
-      return { status: "picture", picture: { jpeg, width, height } };
+      return { status: "picture", picture: { jpeg, width, height, lock } };
     },
   };
 }

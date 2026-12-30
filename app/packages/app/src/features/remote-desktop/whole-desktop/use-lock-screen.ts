@@ -14,7 +14,9 @@ export function useLockScreen(input: {
   enabled: boolean;
 }): boolean {
   const { client, enabled } = input;
-  const [locked, setLocked] = useState(false);
+  // Kept with the client it came from, and kept while polling is paused: the screen is not
+  // taken to be unlocked until the same computer says so.
+  const [seen, setSeen] = useState<{ client: unknown; locked: boolean } | null>(null);
   useEffect(() => {
     if (!client || !enabled) return;
     let disposed = false;
@@ -23,15 +25,17 @@ export function useLockScreen(input: {
       const status = await client.getDesktopStatus().catch(() => null);
       if (disposed) return;
       // No answer changes nothing: a locked screen is not forgotten because one reply was lost.
-      if (status) setLocked(status.availability.hostScreen === "locked");
+      if (status) {
+        const screen = status.availability.hostScreen;
+        setSeen({ client, locked: screen === "locked" || screen === "locked-allowed" });
+      }
       timer = setTimeout(() => void ask(), POLL_MS);
     };
     void ask();
     return () => {
       disposed = true;
       clearTimeout(timer);
-      setLocked(false);
     };
   }, [client, enabled]);
-  return locked;
+  return seen !== null && seen.client === client && seen.locked;
 }

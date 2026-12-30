@@ -49,6 +49,7 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
   let opens = 0;
   let last = 0;
   let sentToDevice = 0;
+  let answering = true;
   const pictures: Array<ElevatedScreenPicture | null> = [];
   let values: Parameters<typeof signElevatedTranscript>[2] | undefined;
   const reply = (frame: ElevatedPipeFrame) => {
@@ -85,8 +86,30 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
         const text = new TextDecoder().decode(plain);
         opened.push(text);
         // Answers the first request only, so the test sees one picture and then another ask.
-        if (text === '{"kind":"screen"}' && sentToDevice === 0) {
-          const chunk = Uint8Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0, 3, 9, 8, 7);
+        if (text === '{"kind":"screen"}' && sentToDevice === 0 && answering) {
+          const chunk = Uint8Array.of(
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            4,
+            0,
+            3,
+            0,
+            0,
+            0,
+            6,
+            9,
+            8,
+            7,
+          );
           sentToDevice += 1;
           reply({
             type: "sealed-input",
@@ -129,6 +152,7 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
     idleCloseMs: 30,
     now: () => clock,
     screenIntervalMs: 10,
+    screenTimeoutMs: 150,
     onScreen: (picture) => pictures.push(picture),
     fallback: (events) => fallback.push(...events),
   });
@@ -138,6 +162,9 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
     pictures,
     fallback,
     opens: () => opens,
+    silence: () => {
+      answering = false;
+    },
     advance: (ms: number) => {
       clock += ms;
     },
@@ -153,11 +180,15 @@ describe("the lock screen through the controller", () => {
     const f = await rig({ capabilities: ["lock-screen"] });
     f.controller.setLocked(true);
     await vi.waitFor(
-      () => expect(f.pictures).toEqual([{ jpeg: Uint8Array.of(9, 8, 7), width: 4, height: 3 }]),
+      () =>
+        expect(f.pictures).toEqual([
+          { jpeg: Uint8Array.of(9, 8, 7), width: 4, height: 3, lock: 6 },
+        ]),
       { timeout: 5000 },
     );
     expect(f.controller.send(typed)).toBe(true);
-    await vi.waitFor(() => expect(f.opened).toContain('{"kind":"text","text":"1234"}'));
+    // Input names the lock screen it was typed on.
+    await vi.waitFor(() => expect(f.opened).toContain('{"kind":"text","text":"1234","lock":6}'));
     // It asks for the next picture, and the idle close does not end a lock screen session.
     await vi.waitFor(() => expect(screenRequests(f.opened)).toBeGreaterThan(1));
     await wait(80);
@@ -165,6 +196,19 @@ describe("the lock screen through the controller", () => {
     f.controller.setLocked(false);
     expect(f.pictures.at(-1)).toBeNull();
     await vi.waitFor(() => expect(f.controller.status().phase).toBe("idle"), { timeout: 5000 });
+  });
+
+  test("an unanswered request drops the picture and takes no more typing", async () => {
+    const f = await rig({ capabilities: ["lock-screen"] });
+    f.controller.setLocked(true);
+    await vi.waitFor(() => expect(f.pictures).toHaveLength(1), { timeout: 5000 });
+    f.silence();
+    await vi.waitFor(() => expect(f.pictures.at(-1)).toBeNull(), { timeout: 5000 });
+    const before = f.opened.filter((event) => event.includes('"text"')).length;
+    expect(f.controller.send(typed)).toBe(true);
+    await wait(40);
+    expect(f.opened.filter((event) => event.includes('"text"'))).toHaveLength(before);
+    expect(f.fallback).toEqual([]);
   });
 
   test("without the capability nothing is asked for and typed text goes nowhere", async () => {

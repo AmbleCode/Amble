@@ -1027,6 +1027,7 @@ function DesktopViewerForHost({
   const elevatedRef = useRef<ReturnType<typeof createDesktopViewerElevated>>(null);
   const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
   const [lockPicture, setLockPicture] = useState<ElevatedScreenPicture | null>(null);
+  const lockModeRef = useRef(false);
   // True only after the host answered the gamepad probe; the Settings item shows then.
   const gamepadRef = useRef<GamepadController | null>(null);
   const [gamepadSupported, setGamepadSupported] = useState(false);
@@ -1641,6 +1642,14 @@ function DesktopViewerForHost({
             session.directInput === true && peer.sendInput?.(JSON.stringify(event)) === true,
           relay: (event) => client.sendDesktopNativeInput(session.sessionId, event),
         });
+        // Locked: typing may be a password, so only the elevated service may take it.
+        const deliverInput = (
+          event: Parameters<typeof client.sendDesktopNativeInput>[1],
+          release: boolean,
+        ) => {
+          if (lockModeRef.current && !release) elevated?.take(event);
+          else routeInput(event);
+        };
         const sendNativeInput = (event: Parameters<typeof client.sendDesktopNativeInput>[1]) => {
           const ownedRelease =
             retiringInput &&
@@ -1664,7 +1673,7 @@ function DesktopViewerForHost({
               inputDetachers.length === 0)
           )
             return;
-          routeInput(mapInput(event));
+          deliverInput(mapInput(event), Boolean(ownedRelease));
         };
         const keyInputAdmitted = () =>
           !disposed &&
@@ -2047,6 +2056,22 @@ function DesktopViewerForHost({
       },
     });
   }, [serverId, title, agentReturnScope?.workspaceId, nativeSessionId, client]);
+  // A Windows lock screen is shown and typed into through the elevated service, so the
+  // viewer has to know about the lock while the session is still open.
+  const screenLocked = useLockScreen({
+    client,
+    enabled: control && hostPlatform === "windows" && panelActive && clientActive && connected,
+  });
+  // While it is, the lock screen covers the stream and takes all input, and the clipboard
+  // is left alone: it must not carry a password either way.
+  const lockMode = control && hostPlatform === "windows" && screenLocked;
+  useEffect(() => {
+    lockModeRef.current = lockMode;
+    elevatedRef.current?.setLocked(lockMode);
+  }, [lockMode, live]);
+  const sendLockScreen = useCallback((event: StreamInputEvent) => {
+    elevatedRef.current?.take(event);
+  }, []);
   const nativeClipboard = useDesktopClipboard(
     client && nativeSessionId && protocol === "native"
       ? {
@@ -2056,6 +2081,7 @@ function DesktopViewerForHost({
           allowed:
             ownsNativeSession &&
             nativeClipboardAvailable &&
+            !lockMode &&
             live &&
             panelActive &&
             clientActive &&
@@ -2075,6 +2101,7 @@ function DesktopViewerForHost({
             ownsNativeSession &&
             nativeClipboardAvailable &&
             nativeClipboardSyncAvailable &&
+            !lockMode &&
             live &&
             panelActive &&
             connected,
@@ -2454,18 +2481,6 @@ function DesktopViewerForHost({
     failed: Boolean(errorCode) && panelActive && clientActive && connected,
     recover: reconnect,
   });
-  // A Windows lock screen is shown and typed into through the elevated service, so the
-  // viewer has to know about the lock while the session is still open.
-  const screenLocked = useLockScreen({
-    client,
-    enabled: control && hostPlatform === "windows" && panelActive && clientActive && connected,
-  });
-  useEffect(() => {
-    elevatedRef.current?.setLocked(screenLocked);
-  }, [screenLocked, live]);
-  const sendLockScreen = useCallback((event: StreamInputEvent) => {
-    elevatedRef.current?.take(event);
-  }, []);
   const openReplacement = useCallback(
     (next: DesktopSource) => chooseScreen(next.id),
     [chooseScreen],
@@ -2782,7 +2797,7 @@ function DesktopViewerForHost({
                     {i18n.t("remoteDesktopSession.viewer.returnToAgent")}
                   </DropdownMenuItem>
                 ) : null}
-                {protocol === "native" && nativeClipboardAvailable && live && (
+                {protocol === "native" && nativeClipboardAvailable && live && !lockMode && (
                   <>
                     {control && (
                       <DropdownMenuItem
@@ -2864,12 +2879,12 @@ function DesktopViewerForHost({
           {tElevated("elevatedInput.enrollWaiting")}
         </Text>
       ) : null}
-      {live && screenLocked && !lockPicture ? (
+      {live && lockMode && !lockPicture ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {i18n.t("remoteDesktopSession.errors.hostLocked")}
         </Text>
       ) : null}
-      {live && inputProtected && !screenLocked ? (
+      {live && inputProtected && !lockMode ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           Windows is protecting this window. Remote input can’t reach it; answer it at the computer.
         </Text>
@@ -2881,7 +2896,7 @@ function DesktopViewerForHost({
       ) : null}
       <View style={previewStyles.stage}>
         <View ref={surface} style={styles.display} testID="whole-desktop-display" />
-        {screenLocked && lockPicture && (
+        {live && lockMode && (
           <LockScreenOverlay
             picture={lockPicture}
             label={i18n.t("remoteDesktopSession.viewer.lockScreen")}

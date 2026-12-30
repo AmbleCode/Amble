@@ -53,6 +53,11 @@ class Session {
   // for this direction are separate, only go up, and use their own nonce space.
   bool sealToDevice(const Bytes& plaintext, Bytes& frame);
 
+  // The device's level and capabilities as saved now; false unless READY and still granted.
+  bool currentGrant(Level& level, uint8_t& caps) const {
+    return state_ == State::Ready && lookup(level, caps);
+  }
+
   bool ready() const { return state_ == State::Ready; }
   Level level() const { return level_; }
 

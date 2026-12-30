@@ -79,6 +79,11 @@ export class LockedHostService {
     );
   }
 
+  /** A lock was reported, whether or not it keeps anything from being shown. */
+  lockObserved(): boolean {
+    return this.desktopLocked;
+  }
+
   /** A lock was reported and this host cannot show or control its screen while locked. */
   lockBlocksDesktop(): boolean {
     return this.desktopLocked && !this.allowsLockedDesktopControl();

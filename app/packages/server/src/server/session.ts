@@ -5638,6 +5638,10 @@ export class Session {
       screenLocked: () =>
         this.lockedHost?.lockBlocksDesktop() === true ||
         (process.platform === "linux" && readLinuxScreenLocked()),
+      // Windows only: there the viewer must know about an allowed lock, to stop ordinary
+      // input and use the elevated service instead.
+      lockedButAllowed: () =>
+        process.platform === "win32" && this.lockedHost?.lockObserved() === true,
       captureLost: () =>
         process.platform === "win32" && this.lockedHost?.lockBlocksDesktop() === true,
       note: (event, code, locked) =>

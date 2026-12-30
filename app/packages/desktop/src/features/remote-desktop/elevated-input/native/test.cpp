@@ -564,7 +564,7 @@ static void testWorkerMessages() {
   std::vector<uint8_t> bad = body; bad[0] = 4; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
   bad = body; bad[2] = 9; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
   bad = body; bad[5] = 7; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
-  bad = body; bad[25] = 1; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));  // text on a mouse event
+  bad = body; bad[29] = 1; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));  // text on a mouse event
   bad = body; bad[12] = 0x7f; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));  // x out of range
   CHECK(!decodeWorkerBody(nullptr, 0, level, caps, back));
   CHECK(!decodeWorkerBody(body.data(), kMaxWorkerBody + 1, level, caps, back));
@@ -724,11 +724,43 @@ static void testLockScreen() {
 
   // Chunking: bounded, ordered, and "no picture" for anything that does not fit.
   Bytes jpeg(kScreenChunkData * 2 + 5, 7);
-  std::vector<Bytes> chunks = screenChunks(9, 1600, 900, jpeg);
+  std::vector<Bytes> chunks = screenChunks(9, 1600, 900, jpeg, 0x01020304);
   CHECK(chunks.size() == 3 && chunks[0].size() == kMaxPlaintext && chunks[2].size() == kScreenHeader + 5);
   CHECK(chunks[1][5] == 9 && chunks[1][7] == 1 && chunks[1][9] == 3);
-  CHECK(screenChunks(1, 1600, 900, Bytes{}).size() == 1 && screenChunks(1, 1600, 900, Bytes{})[0][9] == 0);
-  CHECK(screenChunks(1, 1600, 900, Bytes(kMaxScreenBytes + 1, 0))[0][9] == 0);
+  CHECK(chunks[0][14] == 1 && chunks[0][17] == 4 && chunks[2][17] == 4);  // the lock instance
+  CHECK(screenChunks(1, 1600, 900, Bytes{}, 1).size() == 1 && screenChunks(1, 1600, 900, Bytes{}, 1)[0][9] == 0);
+  CHECK(screenChunks(1, 1600, 900, Bytes(kMaxScreenBytes + 1, 0), 1)[0][9] == 0);
+
+  // Input made on a lock screen picture reaches only that lock screen.
+  const SessionLock locked = SessionLock::Locked;
+  CHECK(mayForwardInput(5, 5, false, kCapLockScreen, locked));
+  CHECK(!mayForwardInput(5, 6, false, kCapLockScreen, locked));  // another session change since
+  CHECK(!mayForwardInput(5, 5, false, kCapSecureAttention, locked));  // grant or switch gone
+  CHECK(!mayForwardInput(5, 5, false, kCapLockScreen, SessionLock::Unlocked));
+  CHECK(!mayForwardInput(5, 5, false, kCapLockScreen, SessionLock::Unknown));
+  CHECK(mayForwardInput(5, 6, true, 0, SessionLock::Unlocked));  // letting go
+  CHECK(mayForwardInput(0, 6, false, 0, SessionLock::Unlocked));  // ordinary input, the worker decides
+
+  // The instance travels with the event, and only input may carry one.
+  CHECK(parse("{\"kind\":\"text\",\"text\":\"1\",\"lock\":7}", e) && e.lock == 7 && !isRelease(e));
+  CHECK(parse("{\"kind\":\"key\",\"key\":\"Enter\",\"down\":false,\"lock\":7}", e) && isRelease(e));
+  wire = encodeWorkerMessage(1, kCapLockScreen, e);
+  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, caps, decoded) && decoded.lock == 7);
+  CHECK(parse("{\"kind\":\"text\",\"text\":\"1\"}", e) && e.lock == 0);
+  CHECK(!parse("{\"kind\":\"text\",\"text\":\"1\",\"lock\":0}", e));
+  CHECK(!parse("{\"kind\":\"text\",\"text\":\"1\",\"lock\":1.5}", e));
+  CHECK(!parse("{\"kind\":\"screen\",\"lock\":1}", e));
+
+  // An approval changes that device only, in the list as it is now.
+  {
+    Bytes other = a;
+    other[1] ^= 1;
+    GrantList now;
+    now.entries.push_back({other, L1, kCapSecureAttention});
+    CHECK(applyApproval(now, a, L1, kCapLockScreen) && now.entries.size() == 2);
+    CHECK(now.find(other)->caps == kCapSecureAttention && now.find(a)->caps == kCapLockScreen);
+    CHECK(applyApproval(now, a, L1, 0) && now.entries.size() == 2 && now.find(a)->caps == 0);
+  }
 
   // Frames toward the device: only after READY, counted separately, openable with the key.
   const KeyPair device = pairOf(vectors::deviceKeyPriv, vectors::deviceKeyPub);

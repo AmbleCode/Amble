@@ -120,6 +120,20 @@ inline std::string formatGrants(const GrantList& list) {
   return text;
 }
 
+// Applies one approval made at the computer: exactly this device, level and capabilities,
+// leaving every other entry as it is now. False when the list is full.
+inline bool applyApproval(GrantList& list, const Bytes& deviceKey, Level level, uint8_t caps) {
+  for (Grant& g : list.entries) {
+    if (g.deviceKey != deviceKey) continue;
+    g.level = level;
+    g.caps = effectiveCaps(level, caps);
+    return true;
+  }
+  if (list.entries.size() >= kMaxGrants) return false;
+  list.entries.push_back({deviceKey, level, effectiveCaps(level, caps)});
+  return true;
+}
+
 // Devices that have asked, newest information first. Only the service writes this file.
 struct PendingDevice {
   Bytes deviceKey;

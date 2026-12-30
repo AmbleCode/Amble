@@ -3,34 +3,44 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import React, { useCallback, useEffect, useMemo, useRef, type CSSProperties } from "react";
 
 /**
- * The lock screen of a Windows computer, drawn over the stream from the pictures
- * the elevated input service sends, with its own pointer and keyboard. Every
- * event goes to `send`, which seals it or drops it; nothing here reaches the
- * ordinary input path, because it may be part of a password.
+ * The lock screen of a Windows computer. It covers the stream for as long as the
+ * computer is locked, showing the pictures the elevated input service sends (or
+ * black while there is none), with its own pointer and keyboard. Every event goes
+ * to `send`, which seals it or drops it; nothing here reaches the ordinary input
+ * path, because it may be part of a password. Nothing can be pasted: a password
+ * on the clipboard would also travel by clipboard sync.
  */
 export function LockScreenOverlay({
   picture,
   label,
   send,
 }: {
-  picture: ElevatedScreenPicture;
+  picture: ElevatedScreenPicture | null;
   label: string;
   send(event: StreamInputEvent): void;
 }) {
   const image = useRef<HTMLImageElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const url = useMemo(
-    () => URL.createObjectURL(new Blob([picture.jpeg.slice()], { type: "image/jpeg" })),
+    () =>
+      picture
+        ? URL.createObjectURL(new Blob([picture.jpeg.slice()], { type: "image/jpeg" }))
+        : null,
     [picture],
   );
-  useEffect(() => () => URL.revokeObjectURL(url), [url]);
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
   useEffect(() => surface.current?.focus(), []);
 
   /** Fractions (0..16384) of the picture, which is the whole screen; null outside it. */
   const point = useCallback(
     (event: { clientX: number; clientY: number }) => {
       const box = image.current?.getBoundingClientRect();
-      if (!box || box.width <= 0 || box.height <= 0) return null;
+      if (!picture || !box || box.width <= 0 || box.height <= 0) return null;
       const scale = Math.min(box.width / picture.width, box.height / picture.height);
       const width = picture.width * scale;
       const height = picture.height * scale;
@@ -81,14 +91,6 @@ export function LockScreenOverlay({
     },
     [send],
   );
-  const onPaste = useCallback(
-    (event: React.ClipboardEvent) => {
-      event.preventDefault();
-      const text = event.clipboardData.getData("text/plain");
-      if (text) send({ kind: "text", text });
-    },
-    [send],
-  );
   const onWheel = useCallback(
     (event: React.WheelEvent) => {
       event.stopPropagation();
@@ -112,10 +114,10 @@ export function LockScreenOverlay({
       onContextMenu={swallow}
       onKeyDown={onKey}
       onKeyUp={onKey}
-      onPaste={onPaste}
+      onPaste={swallow}
       onWheel={onWheel}
     >
-      <img ref={image} src={url} alt={label} draggable={false} style={IMAGE} />
+      {url ? <img ref={image} src={url} alt={label} draggable={false} style={IMAGE} /> : null}
     </div>
   );
 }

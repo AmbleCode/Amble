@@ -156,6 +156,8 @@ export interface DesktopStreamEngineOptions {
    * Windows computer whose owner allowed it. The elevated service decides the rest.
    */
   lockScreenAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  /** While true, only `lockScreenAllowed` lets an elevated frame pass. */
+  hostLocked?: () => boolean;
   resizeAllowed?: () => boolean;
   bitrateAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   clipboard?: {
@@ -432,10 +434,11 @@ export class DesktopStreamEngine implements StreamEngineHost {
   elevatedAuthorized(sessionId: string): boolean {
     const session = this.liveControlSession(sessionId);
     if (!session) return false;
-    return (
-      this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false ||
-      this.options.lockScreenAllowed?.(session.sourceId, session.allowLockedDesktop) === true
-    );
+    if (this.options.hostLocked?.() === true)
+      return (
+        this.options.lockScreenAllowed?.(session.sourceId, session.allowLockedDesktop) === true
+      );
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
   }
 
   private liveControlSession(sessionId: string) {

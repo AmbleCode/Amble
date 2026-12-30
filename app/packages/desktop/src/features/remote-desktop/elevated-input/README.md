@@ -223,9 +223,9 @@ lowering and removing do not.
 
 ## Lock screen (owner decision 2026-12-30)
 
-**Unproven on a real lock screen, not packaged, and not to be enabled in a release before an
-independent security review and installed acceptance.** It replaces the earlier rule that the
-service never reaches the lock screen.
+**Unproven on a real lock screen, not packaged, and not to be enabled in a release before
+installed acceptance and a second look by a security reviewer.** It replaces the earlier rule
+that the service never reaches the lock screen.
 
 Both must be set from an administrator window on the computer:
 
@@ -240,10 +240,18 @@ Then, only while Windows reports the console session locked and the input deskto
   `desktop-elevated-screen.ts`), at most four a second;
 - the device's sealed keys, text, clicks and wheel are sent to that desktop.
 
-The picture is discarded if the computer unlocks while it is being taken. The daemon and Amble
+Each picture names a lock instance, which changes at every Windows session change. Input made
+on the picture carries it back and is dropped when it no longer matches, so typing queued for one
+lock screen never reaches another desktop; only releases of keys already pressed pass. Ordinary
+elevated input never reaches the lock screen. The viewer takes new input only while a picture is
+on show, and drops a picture that stops being refreshed.
+
+The picture is discarded if the session changes, the grant or the switch goes, or the computer
+unlocks while it is being taken. The daemon and Amble
 processes carry only sealed bytes. No password is stored or sent except as the keystrokes the
 person types, inside sealed frames; the viewer never hands input typed on the lock screen back
-to the ordinary path. `--drop-lock-screen N` and `--lock-screen off` apply to the next frame.
+to the ordinary path. While the computer is locked the viewer covers the stream with its own lock
+screen surface, offers no paste, and stops clipboard send, copy and sync. `--drop-lock-screen N` and `--lock-screen off` apply to the next frame.
 
 The daemon keeps a Windows session open across a lock only when the owner turned on "Allow
 remote desktop while locked", which is offered only where the service program is installed at
@@ -258,9 +266,26 @@ For the security reviewer:
 - A stolen granted device plus the Windows password or PIN unlocks the computer remotely.
 - The lock screen itself offers power, network and accessibility buttons to whoever can click it.
 - A guess at the password goes through Windows' own lockout policy; the service adds no limit.
-- The worker is SYSTEM with privileges disabled and now parses nothing new from the network, but
-  it does encode JPEG and hands bytes back to the service over a second anonymous pipe.
-- The pictures can show lock screen notifications.
+- The worker is SYSTEM with privileges disabled. It encodes JPEG and hands bytes back to the
+  service over a second anonymous pipe. Its two pipe ends are duplicated into it and named in a
+  SYSTEM-only mapping, because handles cannot be inherited across sessions.
+- The pictures can show lock screen notifications, and the characters of a password if someone
+  uses the sign-in screen's reveal button. The service cannot tell which providers mask.
+- Removing an Amble pairing does not remove the device's grant here. An administrator removes
+  that with `--remove` or `--drop-lock-screen`, or turns the computer's switch off.
+- The daemon's check that the service program exists is not a check that the service runs or is
+  the right version. The device's handshake with the pinned service is what decides.
+- The relay's pipe right includes creating another pipe instance; an impostor fails the service
+  key check and can only deny service.
+
+Installed acceptance still has to show: the signed worker starts from session 0; capture and
+input reach the Winlogon desktop; nothing crosses into UAC, sign-out, fast user switching, RDP
+or another lock instance; revocation and disconnect during capture and typing let go of held
+keys; and the ordinary input and clipboard channels carry none of the typed text.
+
+An installer must register the signed program with a quoted path under an administrator-only
+Program Files folder, leave the switch off and create no grants on install or upgrade, and remove
+the identity and grants on uninstall. None of that is built.
 
 ## Authority
 

@@ -339,6 +339,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
         (platform === "darwin" && allowLockedDesktop) ||
         !options.registry.listDesktopScreens().some((screen) => screen.id === sourceId)),
     lockScreenAllowed: lockScreenGate(platform, nativeInputAllowed, options.registry),
+    hostLocked: isHostLocked,
     ...(iceServers.length > 0 ? { iceServers } : {}),
     pipeline,
     onSessionRetired: (sessionId, reason) => {

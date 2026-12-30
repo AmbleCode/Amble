@@ -354,6 +354,12 @@ SasDecision handleSecureAttention(Level level, uint8_t caps, DWORD clientSession
 
 // ---- worker (in the console session) --------------------------------------------------------
 
+constexpr wchar_t kWorkerMappingPrefix[] = L"Global\\AmbleElevatedInputWorker-";
+
+// Raised at every Windows session change (lock, unlock, sign in or out, switch). A lock
+// screen picture carries it, and input made on the picture must still match it.
+std::atomic<uint32_t> g_lockInstance{1};
+
 struct WorkerLink {
   Handle process, job, write, read;
   bool alive() const { return process.h && WaitForSingleObject(process.h, 0) == WAIT_TIMEOUT; }
@@ -406,18 +412,18 @@ struct WorkerLink {
   }
 };
 
+// Handles cannot be inherited across Windows sessions, so the worker's two pipe ends are
+// duplicated into it while it is suspended and their values published in a SYSTEM-only
+// mapping with a random name. The worker must answer before the session may continue.
 bool launchWorker(DWORD sessionId, WorkerLink& link) {
   const std::wstring exe = selfPath();
   if (exe.empty()) return false;
-  SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
   HANDLE readEnd = nullptr, writeEnd = nullptr;
-  if (!CreatePipe(&readEnd, &writeEnd, &inherit, 64 * 1024)) return false;
+  if (!CreatePipe(&readEnd, &writeEnd, nullptr, 64 * 1024)) return false;
   Handle childRead(readEnd), parentWrite(writeEnd);
-  SetHandleInformation(parentWrite.h, HANDLE_FLAG_INHERIT, 0);
   HANDLE replyRead = nullptr, replyWrite = nullptr;
-  if (!CreatePipe(&replyRead, &replyWrite, &inherit, 64 * 1024)) return false;
+  if (!CreatePipe(&replyRead, &replyWrite, nullptr, 64 * 1024)) return false;
   Handle parentRead(replyRead), childWrite(replyWrite);
-  SetHandleInformation(parentRead.h, HANDLE_FLAG_INHERIT, 0);
 
   Handle self, token;
   if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &self.h)) return false;
@@ -435,37 +441,56 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   limits.BasicLimitInformation.ActiveProcessLimit = 1;
   if (!SetInformationJobObject(job.h, JobObjectExtendedLimitInformation, &limits, sizeof(limits))) return false;
 
-  SIZE_T attributeSize = 0;
-  InitializeProcThreadAttributeList(nullptr, 1, 0, &attributeSize);
-  std::vector<uint8_t> attributeStorage(attributeSize);
-  auto* attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributeStorage.data());
-  if (!InitializeProcThreadAttributeList(attributes, 1, 0, &attributeSize)) return false;
-  HANDLE inheritList[2] = {childRead.h, childWrite.h};
-  const bool listed = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inheritList, sizeof(inheritList), nullptr, nullptr);
+  Bytes random(16);
+  if (!randomBytes(random.data(), random.size())) return false;
+  const std::string hex = toHex(random);
+  const std::wstring mappingName = kWorkerMappingPrefix + std::wstring(hex.begin(), hex.end());
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:P(A;;GA;;;SY)", SDDL_REVISION_1, &sd, nullptr))
+    return false;
+  LocalMem free{sd};
+  SECURITY_ATTRIBUTES system = {sizeof(system), sd, FALSE};
+  Handle mapping(CreateFileMappingW(INVALID_HANDLE_VALUE, &system, PAGE_READWRITE, 0,
+                                    2 * sizeof(uint64_t), mappingName.c_str()));
+  if (!mapping.h || GetLastError() == ERROR_ALREADY_EXISTS) return false;
 
   wchar_t desktop[] = L"winsta0\\default";
-  STARTUPINFOEXW startup = {};
-  startup.StartupInfo.cb = sizeof(startup);
-  startup.StartupInfo.lpDesktop = desktop;
-  startup.lpAttributeList = attributes;
-  std::wstring command = L"\"" + exe + L"\" --worker " + std::to_wstring(reinterpret_cast<uintptr_t>(childRead.h)) +
-                         L" " + std::to_wstring(reinterpret_cast<uintptr_t>(childWrite.h));
+  STARTUPINFOW startup = {};
+  startup.cb = sizeof(startup);
+  startup.lpDesktop = desktop;
+  std::wstring command = L"\"" + exe + L"\" --worker " + mappingName;
   std::vector<wchar_t> mutableCommand(command.begin(), command.end());
   mutableCommand.push_back(0);
   PROCESS_INFORMATION info = {};
-  const BOOL created = listed && CreateProcessAsUserW(token.h, exe.c_str(), mutableCommand.data(), nullptr, nullptr, TRUE,
-                                                      CREATE_SUSPENDED | CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT,
-                                                      nullptr, nullptr, &startup.StartupInfo, &info);
-  DeleteProcThreadAttributeList(attributes);
-  if (!created) return false;
+  if (!CreateProcessAsUserW(token.h, exe.c_str(), mutableCommand.data(), nullptr, nullptr, FALSE,
+                            CREATE_SUSPENDED | CREATE_NO_WINDOW, nullptr, nullptr, &startup, &info))
+    return false;
   Handle thread(info.hThread), process(info.hProcess);
-  if (!AssignProcessToJobObject(job.h, process.h)) { TerminateProcess(process.h, 1); return false; }
-  if (ResumeThread(thread.h) == static_cast<DWORD>(-1)) { TerminateProcess(process.h, 1); return false; }
+  const auto abandon = [&]() {
+    TerminateProcess(process.h, 1);
+    return false;
+  };
+  if (!AssignProcessToJobObject(job.h, process.h)) return abandon();
+  HANDLE workerRead = nullptr, workerWrite = nullptr;
+  if (!DuplicateHandle(GetCurrentProcess(), childRead.h, process.h, &workerRead, 0, FALSE, DUPLICATE_SAME_ACCESS) ||
+      !DuplicateHandle(GetCurrentProcess(), childWrite.h, process.h, &workerWrite, 0, FALSE, DUPLICATE_SAME_ACCESS))
+    return abandon();
+  auto* mapped = static_cast<uint64_t*>(MapViewOfFile(mapping.h, FILE_MAP_WRITE, 0, 0, 2 * sizeof(uint64_t)));
+  if (!mapped) return abandon();
+  mapped[0] = reinterpret_cast<uintptr_t>(workerRead);
+  mapped[1] = reinterpret_cast<uintptr_t>(workerWrite);
+  UnmapViewOfFile(mapped);
+  if (ResumeThread(thread.h) == static_cast<DWORD>(-1)) return abandon();
+  childRead = Handle();
+  childWrite = Handle();  // so a dead worker reads as end of file
   link.process = Handle(process.release());
   link.job = Handle(job.release());
   link.write = Handle(parentWrite.release());
   link.read = Handle(parentRead.release());
-  return true;
+  uint8_t ready = 0;
+  if (link.receive(&ready, 1, GetTickCount64() + 5000) && ready == 1) return true;
+  link.end();
+  return false;
 }
 
 // ---- pipe I/O with deadlines -----------------------------------------------------------------
@@ -575,13 +600,15 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
     if (!readExact(io, body.data(), body.size(), session.ready() ? GetTickCount64() + kIdleMs : handshakeEnd)) break;
     const Bytes payload(body.begin() + 1, body.end());
     Session::Result result = session.onFrame(body[0], payload);
+    // The saved level is enforced by the worker; the service only places it in this session.
+    // READY is not sent until the worker that will act on it has answered.
+    if (session.ready() && !worker.process.h && !launchWorker(clientSession, worker)) {
+      debug(L"worker launch failed");
+      break;
+    }
     bool failed = false;
     for (const Bytes& reply : result.replies) failed = failed || !writeAll(io, reply);
     if (failed) break;
-    if (session.ready() && !worker.process.h) {
-      // The saved level is enforced by the worker; the service only places it in this session.
-      if (!launchWorker(clientSession, worker)) { debug(L"worker launch failed"); break; }
-    }
     if (result.hasInput) {
       InputEvent parsed;
       if (WTSGetActiveConsoleSessionId() != clientSession || !worker.alive()) break;
@@ -599,21 +626,34 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
         }
         continue;
       }
-      // While the session is locked only a device with the lock screen capability (already
-      // masked by the computer's switch) gets anything through; the worker checks again.
+      // Input made on a lock screen picture reaches only the lock screen it was made on, for a
+      // device that still holds the capability (already masked by the computer's switch).
+      // Ordinary input never reaches a lock screen. The worker checks again.
+      if (parsed.lock != 0 &&
+          !mayForwardInput(parsed.lock, g_lockInstance.load(), isRelease(parsed), result.caps,
+                           sessionLockState(clientSession)))
+        continue;
       const std::vector<uint8_t> message =
           encodeWorkerMessage(static_cast<uint8_t>(result.level), result.caps, parsed);
       if (parsed.kind == EventKind::Screen) {
         Bytes jpeg;
         uint16_t width = 0, height = 0;
+        const uint32_t instance = g_lockInstance.load();
         if ((result.caps & kCapLockScreen) && sessionLockState(clientSession) == SessionLock::Locked) {
           const ULONGLONG now = GetTickCount64();
           if (now - lastCapture < kCaptureIntervalMs) Sleep(static_cast<DWORD>(kCaptureIntervalMs - (now - lastCapture)));
           lastCapture = GetTickCount64();
           if (!worker.send(message) || !worker.receiveScreen(jpeg, width, height)) break;
+          // Read again after the capture: a picture taken across a session change, a removed
+          // grant or a switch turned off is not sent.
+          Level level = Level::Standard;
+          uint8_t caps = 0;
+          if (!session.currentGrant(level, caps) || !(caps & kCapLockScreen) ||
+              instance != g_lockInstance.load() || sessionLockState(clientSession) != SessionLock::Locked)
+            jpeg.clear();
         }
         bool sent = true;
-        for (const Bytes& chunk : screenChunks(++picture, width, height, jpeg)) {
+        for (const Bytes& chunk : screenChunks(++picture, width, height, jpeg, instance)) {
           Bytes frame;
           sent = session.sealToDevice(chunk, frame) && writeAll(io, frame);
           if (!sent) break;
@@ -626,13 +666,20 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
     if (result.close) break;
   }
   worker.end();  // releases held keys and buttons in the worker before anything else
-  FlushFileBuffers(pipe.h);
+  // Give the client a moment to read a final refusal and hang up. FlushFileBuffers would
+  // wait without a deadline on a client that never reads.
+  uint8_t ignored = 0;
+  const ULONGLONG drainEnd = GetTickCount64() + 1000;
+  while (GetTickCount64() < drainEnd && readExact(io, &ignored, 1, drainEnd)) {}
   DisconnectNamedPipe(pipe.h);
 }
 
 SECURITY_ATTRIBUTES* pipeSecurity(SECURITY_ATTRIBUTES& sa, LocalMem& holder) {
   // SYSTEM and Administrators full; network logons denied; the interactive user may read and
   // write (FILE_GENERIC_READ | FILE_GENERIC_WRITE). Anything else gets no access.
+  // The relay opens the pipe with GENERIC_WRITE, which includes the right to create another
+  // instance, so it cannot be narrowed; an impostor instance fails the device's check of the
+  // service key and can only deny service.
   PSECURITY_DESCRIPTOR sd = nullptr;
   if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(L"D:(D;;GA;;;NU)(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)",
                                                             SDDL_REVISION_1, &sd, nullptr)) return nullptr;
@@ -687,6 +734,7 @@ struct Injector {
   HDESK desktop = nullptr;
   std::wstring desktopName;
   std::wstring systemDirectory;
+  bool heldOnLockScreen = false;
 
   Injector() {
     wchar_t dir[MAX_PATH] = {};
@@ -816,8 +864,11 @@ struct Injector {
     out.clear();
     const bool unlocked = sessionUnlocked();
     // On the lock screen there are no window targets to tell apart: the whole screen is it.
-    const bool lockScreen = onLockScreen(level, caps);
-    const auto allowed = [&](HWND window) { return lockScreen || allowedAt(level, window, unlocked); };
+    // Input made on its picture goes there or nowhere, and other input never does.
+    const bool lockScreen = e.lock != 0 && onLockScreen(level, caps);
+    const auto allowed = [&](HWND window) {
+      return e.lock != 0 ? lockScreen : allowedAt(level, window, unlocked);
+    };
     switch (e.kind) {
       case EventKind::Key: {
         const auto id = std::make_pair(e.vk, e.extended);
@@ -882,7 +933,10 @@ struct Injector {
     return true;
   }
 
+  bool holding() const { return !keys.empty() || buttons[0] || buttons[1] || buttons[2]; }
+
   void record(const InputEvent& e) {
+    if (e.lock != 0 && !isRelease(e)) heldOnLockScreen = true;
     if (e.kind == EventKind::Key) {
       const auto id = std::make_pair(e.vk, e.extended);
       if (e.down) keys.insert(id); else keys.erase(id);
@@ -928,6 +982,7 @@ struct Injector {
       SendInput(1, &in, sizeof(INPUT));
       buttons[b] = false;
     }
+    heldOnLockScreen = false;
   }
 };
 
@@ -960,29 +1015,45 @@ bool writeFully(HANDLE pipe, const uint8_t* data, size_t size) {
   return true;
 }
 
-HANDLE inheritedPipe(const wchar_t* text) {
-  wchar_t* end = nullptr;
-  const unsigned long long value = std::wcstoull(text, &end, 10);
-  if (!end || *end || value == 0) return nullptr;
-  HANDLE pipe = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(value));
-  return GetFileType(pipe) == FILE_TYPE_PIPE ? pipe : nullptr;
+// Reads the two pipe ends the service duplicated into this process.
+bool workerPipes(const wchar_t* name, HANDLE& commands, HANDLE& reply) {
+  if (std::wcsncmp(name, kWorkerMappingPrefix, std::wcslen(kWorkerMappingPrefix)) != 0) return false;
+  Handle mapping(OpenFileMappingW(FILE_MAP_READ, FALSE, name));
+  if (!mapping.h) return false;
+  const auto* mapped =
+      static_cast<const uint64_t*>(MapViewOfFile(mapping.h, FILE_MAP_READ, 0, 0, 2 * sizeof(uint64_t)));
+  if (!mapped) return false;
+  commands = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(mapped[0]));
+  reply = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(mapped[1]));
+  UnmapViewOfFile(mapped);
+  return commands && reply && GetFileType(commands) == FILE_TYPE_PIPE && GetFileType(reply) == FILE_TYPE_PIPE;
 }
 
-int runWorker(const wchar_t* handleText, const wchar_t* replyText) {
+int runWorker(const wchar_t* mappingName) {
   if (!runningAsSystem()) return 3;  // only the service starts this, as SYSTEM
   using SetAwareness = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
   if (auto set = reinterpret_cast<SetAwareness>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext")))
     set(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-  HANDLE pipe = inheritedPipe(handleText), reply = inheritedPipe(replyText);
-  if (!pipe || !reply) return 2;
+  HANDLE pipe = nullptr, reply = nullptr;
+  if (!workerPipes(mappingName, pipe, reply)) return 2;
   // Multithreaded COM creates no window, so the thread can still change desktops.
   if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) return 2;
+  const uint8_t ready = 1;
+  if (!writeFully(reply, &ready, 1)) return 2;
   Injector injector;
   while (true) {
+    // Something pressed on the lock screen is let go as soon as that screen is gone, even
+    // when nothing more arrives from the viewer.
+    DWORD waiting = 0;
+    while (injector.heldOnLockScreen && injector.holding() &&
+           PeekNamedPipe(pipe, nullptr, 0, nullptr, &waiting, nullptr) && !waiting) {
+      if (Injector::ownLockState() != SessionLock::Locked) injector.releaseAll();
+      else Sleep(50);
+    }
     uint8_t header[2];
     if (!readFully(pipe, header, 2)) break;  // EOF: the session ended
     const size_t length = static_cast<size_t>(header[0] | header[1] << 8);
-    if (length < 27 || length > kMaxWorkerBody) break;
+    if (length < 31 || length > kMaxWorkerBody) break;
     std::vector<uint8_t> body(length);
     if (!readFully(pipe, body.data(), body.size())) break;
     uint8_t level = 0, caps = 0;
@@ -1014,7 +1085,8 @@ int runWorker(const wchar_t* handleText, const wchar_t* replyText) {
 void setState(DWORD state, DWORD exitCode = NO_ERROR) {
   g_state.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
   g_state.dwCurrentState = state;
-  g_state.dwControlsAccepted = state == SERVICE_RUNNING ? SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN : 0;
+  g_state.dwControlsAccepted =
+      state == SERVICE_RUNNING ? SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN | SERVICE_ACCEPT_SESSIONCHANGE : 0;
   g_state.dwWin32ExitCode = exitCode;
   g_state.dwWaitHint = state == SERVICE_START_PENDING || state == SERVICE_STOP_PENDING ? 10000 : 0;
   if (g_status) SetServiceStatus(g_status, &g_state);
@@ -1025,6 +1097,10 @@ DWORD WINAPI control(DWORD code, DWORD, LPVOID, LPVOID) {
     setState(SERVICE_STOP_PENDING);
     g_stopping = true;
     SetEvent(g_stopEvent);
+    return NO_ERROR;
+  }
+  if (code == SERVICE_CONTROL_SESSIONCHANGE) {
+    ++g_lockInstance;
     return NO_ERROR;
   }
   return code == SERVICE_CONTROL_INTERROGATE ? NO_ERROR : ERROR_CALL_NOT_IMPLEMENTED;
@@ -1086,6 +1162,25 @@ bool loadGrants(const Storage& s, GrantList& list) {
   return parseGrants(text, list);
 }
 
+// Only one administrator command changes the grant list at a time, and each change is made
+// to the list as it is now, so a removal is never undone by an older copy.
+Handle lockGrantList(const Storage& s) {
+  const std::wstring path = s.dir + L"\\grants.lock";
+  for (int attempt = 0; attempt < 50; ++attempt) {
+    Handle file(CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr));
+    if (file.h) return file;
+    Sleep(100);
+  }
+  return Handle();
+}
+
+bool changeGrants(const Storage& s, const std::function<bool(GrantList&)>& change) {
+  const Handle held = lockGrantList(s);
+  GrantList list;
+  return held.h && loadGrants(s, list) && change(list) &&
+         writeProtected(s.grants, formatGrants(list), true);
+}
+
 int commandLine(int argc, wchar_t** argv) {
   const std::wstring verb = argv[1];
   if (!isElevated()) {
@@ -1094,7 +1189,18 @@ int commandLine(int argc, wchar_t** argv) {
   }
   Storage storage;
   KeyPair identity;
-  if (!prepareStorage(storage) || !loadOrCreateIdentity(storage, identity, true)) {
+  const bool prepared = prepareStorage(storage);
+  // The switch is handled first: turning it off must not depend on the grants or the key.
+  if (prepared && verb == L"--lock-screen" && argc == 3) {
+    const std::wstring value = argv[2];
+    if (value != L"on" && value != L"off") { std::wcerr << L"usage: --lock-screen on|off\n"; return 2; }
+    if (!writeProtected(storage.lockSwitch, value == L"on" ? "on\n" : "off\n", true)) {
+      std::wcerr << L"Could not save the switch.\n";
+      return 1;
+    }
+    return 0;
+  }
+  if (!prepared || !loadOrCreateIdentity(storage, identity, true)) {
     std::wcerr << L"The Amble elevated input store is not trustworthy or could not be opened.\n";
     return 1;
   }
@@ -1103,7 +1209,20 @@ int commandLine(int argc, wchar_t** argv) {
     std::wcerr << L"The grant list is unreadable. Fix or remove it before continuing.\n";
     return 1;
   }
-  auto save = [&]() { return writeProtected(storage.grants, formatGrants(grants), true); };
+  // Changes one listed device, found again by its key in the list as it is when saved.
+  const auto changeListed = [&](int index, const std::function<void(GrantList&, size_t)>& change) {
+    const Bytes key = grants.entries[static_cast<size_t>(index - 1)].deviceKey;
+    const bool saved = changeGrants(storage, [&](GrantList& list) {
+      for (size_t i = 0; i < list.entries.size(); ++i) {
+        if (list.entries[i].deviceKey != key) continue;
+        change(list, i);
+        return true;
+      }
+      return false;
+    });
+    if (!saved) std::wcerr << L"Could not save the grant list.\n";
+    return saved ? 0 : 1;
+  };
 
   if (verb == L"--list") {
     for (size_t i = 0; i < grants.entries.size(); ++i)
@@ -1113,42 +1232,33 @@ int commandLine(int argc, wchar_t** argv) {
     std::cout << "Lock screen access on this computer: " << (lockSwitchOn(storage) ? "on" : "off") << "\n";
     return 0;
   }
-  if (verb == L"--lock-screen" && argc == 3) {
-    const std::wstring value = argv[2];
-    if (value != L"on" && value != L"off") { std::wcerr << L"usage: --lock-screen on|off\n"; return 2; }
-    if (!writeProtected(storage.lockSwitch, value == L"on" ? "on\n" : "off\n", true)) {
-      std::wcerr << L"Could not save the switch.\n";
-      return 1;
-    }
-    return 0;
-  }
   if ((verb == L"--drop-secure-attention" || verb == L"--drop-lock-screen") && argc == 3) {
     // Dropping a capability is lowering: no approval, no prompt.
     const int index = _wtoi(argv[2]);
     if (index < 1 || static_cast<size_t>(index) > grants.entries.size()) { std::wcerr << L"No such entry.\n"; return 1; }
     const uint8_t dropped = verb == L"--drop-lock-screen" ? kCapLockScreen : kCapSecureAttention;
-    grants.entries[static_cast<size_t>(index - 1)].caps &= static_cast<uint8_t>(~dropped);
-    if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
-    return 0;
+    return changeListed(index, [&](GrantList& list, size_t at) {
+      list.entries[at].caps &= static_cast<uint8_t>(~dropped);
+    });
   }
   if ((verb == L"--lower" && argc == 4) || (verb == L"--remove" && argc == 3)) {
     const int index = _wtoi(argv[2]);
     if (index < 1 || static_cast<size_t>(index) > grants.entries.size()) { std::wcerr << L"No such entry.\n"; return 1; }
-    Grant& grant = grants.entries[static_cast<size_t>(index - 1)];
-    if (verb == L"--remove") {
-      grants.entries.erase(grants.entries.begin() + (index - 1));
-    } else {
-      std::wstring wide = argv[3];
-      Level target;
-      if (!parseLevel(asciiOnly(wide), target) || static_cast<int>(target) >= static_cast<int>(grant.level)) {
-        std::wcerr << L"Lowering needs a level below the current one. Raising only works through --enroll.\n";
-        return 1;
-      }
-      grant.level = target;
-      grant.caps = effectiveCaps(target, grant.caps);  // standard keeps no capability
+    if (verb == L"--remove")
+      return changeListed(index, [](GrantList& list, size_t at) {
+        list.entries.erase(list.entries.begin() + static_cast<ptrdiff_t>(at));
+      });
+    Level target;
+    if (!parseLevel(asciiOnly(argv[3]), target) ||
+        static_cast<int>(target) >= static_cast<int>(grants.entries[static_cast<size_t>(index - 1)].level)) {
+      std::wcerr << L"Lowering needs a level below the current one. Raising only works through --enroll.\n";
+      return 1;
     }
-    if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
-    return 0;
+    return changeListed(index, [&](GrantList& list, size_t at) {
+      Grant& grant = list.entries[at];
+      if (static_cast<int>(target) < static_cast<int>(grant.level)) grant.level = target;
+      grant.caps = effectiveCaps(grant.level, grant.caps);  // standard keeps no capability
+    });
   }
   if (verb != L"--enroll") {
     std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] [--lock-screen] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N | --drop-lock-screen N | --lock-screen on|off\n";
@@ -1216,16 +1326,13 @@ int commandLine(int argc, wchar_t** argv) {
                  "lock screen access is on for this computer (--lock-screen on). Only grant it to a device you control.\n";
   std::cout << "Press Enter to grant it, or Ctrl+C to cancel: ";
   std::getline(std::cin, typed);
-  Grant* existing = nullptr;
-  for (Grant& g : grants.entries) if (g.deviceKey == match->deviceKey) existing = &g;
-  if (existing) {
-    existing->level = level;
-    existing->caps = effectiveCaps(level, wantedCaps);  // exactly what was approved just now
-  } else {
-    if (grants.entries.size() >= kMaxGrants) { std::cout << "The grant list is full.\n"; return 1; }
-    grants.entries.push_back({match->deviceKey, level, effectiveCaps(level, wantedCaps)});
+  // Exactly what was approved just now, added to the list as it is after the wait above.
+  if (!changeGrants(storage, [&](GrantList& list) {
+        return applyApproval(list, match->deviceKey, level, wantedCaps);
+      })) {
+    std::wcerr << L"Could not save the grant list (it may be full).\n";
+    return 1;
   }
-  if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
   std::cout << "Granted " << levelName(level) << capWords(wantedCaps) << " to " << code << ".\n";
   return 0;
 }
@@ -1233,7 +1340,7 @@ int commandLine(int argc, wchar_t** argv) {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-  if (argc == 4 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2], argv[3]);
+  if (argc == 3 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2]);
   if (argc >= 2) return commandLine(argc, argv);
   SERVICE_TABLE_ENTRYW table[] = {{const_cast<LPWSTR>(kServiceName), serviceMain}, {nullptr, nullptr}};
   if (!StartServiceCtrlDispatcherW(table)) {

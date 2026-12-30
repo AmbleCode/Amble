@@ -115,7 +115,17 @@ export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
     session.timer = setTimeout(() => end(session, "timeout"), wait);
   };
 
+  const controlLive = (session: RelaySession) => {
+    try {
+      return options.isControlSession(session.sessionId);
+    } catch {
+      return false;
+    }
+  };
+
   const fromService = (session: RelaySession, chunk: Buffer) => {
+    // Checked in this direction too: what the service sends may be a picture of the screen.
+    if (!controlLive(session)) return end(session, "revoked");
     let frames: ElevatedPipeFrame[];
     try {
       frames = session.fromService.push(chunk);
@@ -223,13 +233,7 @@ export function createElevatedInputRelay(options: ElevatedInputRelayOptions) {
     fromViewer(deviceId: string, bytes: Uint8Array): boolean {
       const session = sessions.get(deviceId);
       if (!session || session.done) return false;
-      let allowed = false;
-      try {
-        allowed = options.isControlSession(session.sessionId);
-      } catch {
-        allowed = false;
-      }
-      if (!allowed) {
+      if (!controlLive(session)) {
         end(session, "revoked");
         return false;
       }

@@ -10,8 +10,9 @@ function chunk(
   count: number,
   data: number[],
   size: [number, number] = [1600, 900],
+  lock = 9,
 ): Uint8Array {
-  const out = new Uint8Array(14 + data.length);
+  const out = new Uint8Array(18 + data.length);
   const view = new DataView(out.buffer);
   out[0] = 1;
   view.setUint32(2, picture);
@@ -19,7 +20,8 @@ function chunk(
   view.setUint16(8, count);
   view.setUint16(10, size[0]);
   view.setUint16(12, size[1]);
-  out.set(data, 14);
+  view.setUint32(14, lock);
+  out.set(data, 18);
   return out;
 }
 
@@ -33,7 +35,7 @@ describe("elevated screen pictures", () => {
     expect(assembler.push(chunk(4, 0, 2, [1, 2]))).toEqual({ status: "partial" });
     expect(assembler.push(chunk(4, 1, 2, [3]))).toEqual({
       status: "picture",
-      picture: { jpeg: Uint8Array.of(1, 2, 3), width: 1600, height: 900 },
+      picture: { jpeg: Uint8Array.of(1, 2, 3), width: 1600, height: 900, lock: 9 },
     });
   });
 
@@ -54,5 +56,8 @@ describe("elevated screen pictures", () => {
     expect(assembler.push(chunk(7, 0, 1, [1], [4000, 900])).status).toBe("invalid");
     expect(assembler.push(chunk(8, 0, 1, [])).status).toBe("invalid");
     expect(assembler.push(Uint8Array.of(1, 0, 0)).status).toBe("invalid");
+    // One picture is of one lock screen.
+    assembler.push(chunk(9, 0, 2, [1]));
+    expect(assembler.push(chunk(9, 1, 2, [1], [1600, 900], 10)).status).toBe("invalid");
   });
 });
