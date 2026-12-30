@@ -56,6 +56,8 @@ export function botsSessionFeatureFlags(session: {
     botRuntime: session.allowsBotCapability("runtime"),
     // COMPAT(botPause): added in 0.2.10.
     botPause: session.allowsBotCapability("runtime"),
+    // COMPAT(botNotifications): added in 0.2.10.
+    botNotifications: session.allowsBotCapability("runtime"),
     botLearning: session.allowsBotCapability("learning"),
     botComputerActions: session.allowsBotCapability("computer"),
     // COMPAT(botComputerErase): added in 0.2.9.

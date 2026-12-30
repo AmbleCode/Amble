@@ -47,6 +47,30 @@ export type BotPauseRequest = z.infer<typeof BotPauseRequestSchema>;
 export const isBotPauseRequest = (request: { action: string }): request is BotPauseRequest =>
   request?.action === "pause_list" || request?.action === "set_bot_paused";
 
+/**
+ * COMPAT(botNotifications): added in 0.2.10. How much one Bot may notify the Owner: everything, only
+ * its questions and approvals, or nothing. Sent only to a host advertising `features.botNotifications`.
+ */
+export const BotNotifyLevelSchema = z.enum(["all", "needsInput", "none"]);
+export type BotNotifyLevel = z.infer<typeof BotNotifyLevelSchema>;
+export const BotNotifyLevelsSchema = z.object({
+  type: z.literal("bot_notify_levels"),
+  /** Bots not listed notify for everything. */
+  levels: z.array(z.object({ dotId: Id, level: BotNotifyLevelSchema })).max(2048),
+});
+export type BotNotifyLevels = z.infer<typeof BotNotifyLevelsSchema>;
+export const BotNotifyRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("notify_list") }),
+  z.strictObject({
+    action: z.literal("set_bot_notify_level"),
+    dotId: Id,
+    level: BotNotifyLevelSchema,
+  }),
+]);
+export type BotNotifyRequest = z.infer<typeof BotNotifyRequestSchema>;
+export const isBotNotifyRequest = (request: { action: string }): request is BotNotifyRequest =>
+  request?.action === "notify_list" || request?.action === "set_bot_notify_level";
+
 export const BotRuntimeRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("status") }),
   z.strictObject({ action: z.literal("enroll_agent"), agentId: Id, dotId: Id }),
@@ -61,13 +85,13 @@ export type BotRuntimeRequest = z.infer<typeof BotRuntimeRequestSchema>;
 export const BotRuntimeCallRequestSchema = z.strictObject({
   type: z.literal("bot.runtime.request"),
   requestId: Id,
-  request: z.union([BotRuntimeRequestSchema, BotPauseRequestSchema]),
+  request: z.union([BotRuntimeRequestSchema, BotPauseRequestSchema, BotNotifyRequestSchema]),
 });
 export const BotRuntimeCallResponseSchema = z.strictObject({
   type: z.literal("bot.runtime.response"),
   payload: z.strictObject({
     requestId: Id,
-    result: z.union([BotRuntimeResultSchema, BotPausesSchema]).nullable(),
+    result: z.union([BotRuntimeResultSchema, BotPausesSchema, BotNotifyLevelsSchema]).nullable(),
     error: z.string().max(160).nullable(),
   }),
 });
