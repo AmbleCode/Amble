@@ -1,19 +1,20 @@
 // The small window the Quick Ask shortcut opens. Window behaviour ported from Hermes Conduit
 // Desktop, Copyright (c) 2026 Eric (MIT; see legal/third-party-notices.txt).
 import type { BrowserWindow, BrowserWindowConstructorOptions, Rectangle } from "electron";
+import { interfaceScale } from "../../../settings/interface-zoom.js";
 
 export const QUICK_ASK_WIDTH = 680;
 export const QUICK_ASK_HEIGHT = 128;
 export const QUICK_ASK_SHOWN_EVENT = "amble:quick-ask:shown";
 
 /** Centred on the display the pointer is on, a third of the way down. */
-export function quickAskBounds(workArea: Rectangle): Rectangle {
-  const width = Math.min(QUICK_ASK_WIDTH, workArea.width);
+export function quickAskBounds(workArea: Rectangle, scale = 1): Rectangle {
+  const width = Math.min(Math.round(QUICK_ASK_WIDTH * scale), workArea.width);
   return {
     x: Math.round(workArea.x + (workArea.width - width) / 2),
     y: Math.round(workArea.y + workArea.height / 3),
     width,
-    height: QUICK_ASK_HEIGHT,
+    height: Math.min(Math.round(QUICK_ASK_HEIGHT * scale), workArea.height),
   };
 }
 
@@ -35,8 +36,8 @@ export function createQuickAskWindow(input: QuickAskWindowDependencies) {
     const existing = alive();
     if (existing) return existing;
     const created = input.create({
-      width: QUICK_ASK_WIDTH,
-      height: QUICK_ASK_HEIGHT,
+      width: Math.round(QUICK_ASK_WIDTH * interfaceScale()),
+      height: Math.round(QUICK_ASK_HEIGHT * interfaceScale()),
       show: false,
       frame: false,
       resizable: false,
@@ -72,7 +73,7 @@ export function createQuickAskWindow(input: QuickAskWindowDependencies) {
 
   const present = (payload?: { botTitle?: string }): void => {
     const target = ensure();
-    target.setBounds(quickAskBounds(input.pointerWorkArea()));
+    target.setBounds(quickAskBounds(input.pointerWorkArea(), interfaceScale()));
     target.show();
     target.focus();
     target.webContents.send(QUICK_ASK_SHOWN_EVENT, payload ?? {});

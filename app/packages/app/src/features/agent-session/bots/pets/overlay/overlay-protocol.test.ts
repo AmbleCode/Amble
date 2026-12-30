@@ -7,6 +7,7 @@ import {
   readOverlayControl,
   readOverlayState,
   resizeAnchoredAtFeet,
+  zoomedRoom,
 } from "./overlay-protocol";
 
 const good = {
@@ -93,4 +94,12 @@ describe("isOpaqueAt", () => {
       ),
     ).toBe(true);
   });
+});
+
+it("sizes the pet window for the interface size, ignoring an unreadable one", () => {
+  const room = { width: 220, height: 300 };
+  expect(zoomedRoom(room, 330, 220)).toEqual({ width: 330, height: 450 });
+  expect(zoomedRoom(room, 220, 220)).toEqual(room);
+  expect(zoomedRoom(room, 220, 0)).toEqual(room);
+  expect(zoomedRoom(room, 2200, 220)).toEqual(room);
 });
