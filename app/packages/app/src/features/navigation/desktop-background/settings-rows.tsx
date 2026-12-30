@@ -3,18 +3,19 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { SettingsRow } from "@/components/settings";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useFetchQuery } from "@/data/query";
 import { useDesktopSettings } from "@/desktop/settings/desktop-settings";
+import { ModelChoice, type ModelChoiceValue } from "@/features/models/model-choice/model-choice";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { getQuickAskBridge } from "./bridge";
 import { shortcutFromEvent, shortcutLabel } from "./shortcut";
 
 const STATUS_KEY = ["desktop-quick-ask-shortcut"] as const;
 
-/** Settings for this computer's app: staying in the tray, and the Quick Ask shortcut. */
+/** Settings for this computer's app: staying in the tray. */
 export function DesktopBackgroundRows({
   serverId,
   renderRows,
@@ -28,10 +29,20 @@ export function DesktopBackgroundRows({
       <>
         <KeepRunningRow />
         <KeepAwakeWhileAgentsRow />
-        <ShortcutRow />
       </>
     ) : null;
   return <>{renderRows(rows)}</>;
+}
+
+/** The Quick Ask shortcut and its model, shown with the other way of asking from any app. */
+export function QuickAskSettingsCard({ serverId }: { serverId: string }) {
+  const isLocal = useIsLocalDaemon(serverId);
+  if (!isLocal || !getQuickAskBridge()) return null;
+  return (
+    <SettingsCard testID="quick-ask-settings">
+      <ShortcutRow serverId={serverId} />
+    </SettingsCard>
+  );
 }
 
 function KeepRunningRow() {
@@ -90,7 +101,39 @@ function KeepAwakeWhileAgentsRow() {
   );
 }
 
-function ShortcutRow() {
+/** The model a Quick Ask chat starts with. Default is the new chat's usual one. */
+function QuickAskModelChoice({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const { settings, isLoading, updateSettings } = useDesktopSettings();
+  const value = settings.background.quickAskModel;
+  const change = useCallback(
+    (quickAskModel: ModelChoiceValue | null) => {
+      void updateSettings({ background: { quickAskModel } }).catch(() => {
+        // useDesktopSettings owns the user-visible IPC error.
+      });
+    },
+    [updateSettings],
+  );
+  const reset = useCallback(() => change(null), [change]);
+  if (isLoading) return null;
+  return (
+    <>
+      <ModelChoice
+        serverId={serverId}
+        value={value}
+        onChange={change}
+        placeholder={t("desktopBackground.model.default")}
+      />
+      {value ? (
+        <Button variant="ghost" onPress={reset} testID="quick-ask-model-default">
+          {t("desktopBackground.model.useDefault")}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+function ShortcutRow({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const platform = navigator.platform.startsWith("Mac") ? "darwin" : "other";
@@ -164,9 +207,9 @@ function ShortcutRow() {
       testID="quick-ask-shortcut-setting"
     >
       <View style={styles.actions}>
+        <QuickAskModelChoice serverId={serverId} />
         <Button
           variant={listening ? "secondary" : "outline"}
-          size="sm"
           onPress={listen}
           disabled={status.isPending || save.isPending}
           loading={status.isPending || save.isPending}
@@ -179,7 +222,6 @@ function ShortcutRow() {
         {accelerator ? (
           <Button
             variant="ghost"
-            size="sm"
             onPress={turnOff}
             disabled={save.isPending}
             testID="quick-ask-shortcut-off"

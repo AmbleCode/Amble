@@ -83,6 +83,7 @@ export class ScreenAsk {
   async ask(input: {
     provider: string;
     model: string;
+    thinkingOptionId?: string;
     question: string;
     text?: string;
     image?: ScreenAskImage;
@@ -98,6 +99,7 @@ export class ScreenAsk {
       {
         provider: input.provider,
         model: input.model,
+        ...(input.thinkingOptionId ? { thinkingOptionId: input.thinkingOptionId } : {}),
         signal: AbortSignal.any([input.signal, AbortSignal.timeout(TIMEOUT_MS)]),
         input: {
           tools: [],

@@ -40,6 +40,8 @@ export interface DesktopSettings {
     keepRunningWhenClosed: boolean;
     /** The global Quick Ask keys; null turns the shortcut off. */
     quickAskShortcut: string | null;
+    /** The model a Quick Ask chat starts with; null is the new chat's usual model. */
+    quickAskModel: QuickAskModel | null;
     /** Off by default: hold idle sleep while agents start or run. The display may still sleep. */
     keepAwakeWhileAgents: boolean;
   };
@@ -85,6 +87,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   background: {
     keepRunningWhenClosed: true,
     quickAskShortcut: defaultQuickAskShortcut(),
+    quickAskModel: null,
     keepAwakeWhileAgents: false,
   },
   screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
@@ -124,6 +127,22 @@ function coerceBoolean(value: unknown): boolean | null {
   return typeof value === "boolean" ? value : null;
 }
 
+export interface QuickAskModel {
+  provider: string;
+  model: string;
+  thinkingOptionId: string | null;
+}
+
+function parseQuickAskModel(raw: unknown): QuickAskModel | null {
+  if (!isRecord(raw)) return null;
+  const id = (value: unknown) =>
+    typeof value === "string" && value.length > 0 && value.length <= 200 ? value : null;
+  const provider = id(raw.provider);
+  const model = id(raw.model);
+  if (!provider || !model) return null;
+  return { provider, model, thinkingOptionId: id(raw.thinkingOptionId) };
+}
+
 function parseBackgroundSettings(raw: unknown): StoredDesktopSettings["background"] {
   const rawBackground = isRecord(raw) ? raw : undefined;
   const keepRunningWhenClosed =
@@ -141,6 +160,7 @@ function parseBackgroundSettings(raw: unknown): StoredDesktopSettings["backgroun
     ...rawBackground,
     keepRunningWhenClosed,
     quickAskShortcut,
+    quickAskModel: parseQuickAskModel(rawBackground?.quickAskModel),
     keepAwakeWhileAgents,
   };
 }
@@ -259,6 +279,7 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
     background: {
       keepRunningWhenClosed: stored.background.keepRunningWhenClosed,
       quickAskShortcut: stored.background.quickAskShortcut,
+      quickAskModel: stored.background.quickAskModel,
       keepAwakeWhileAgents: stored.background.keepAwakeWhileAgents,
     },
     screenAsk: {
@@ -267,6 +288,7 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
       excludedApps: [...stored.screenAsk.excludedApps],
       provider: stored.screenAsk.provider,
       model: stored.screenAsk.model,
+      thinkingOptionId: stored.screenAsk.thinkingOptionId,
     },
     interfaceZoom: stored.interfaceZoom,
   };
@@ -279,6 +301,11 @@ function coerceBackgroundPatch(input: unknown): DesktopSettingsPatch["background
   if (keepRunningWhenClosed !== null) patch.keepRunningWhenClosed = keepRunningWhenClosed;
   const shortcut = input.quickAskShortcut;
   if (shortcut === null || isQuickAskShortcut(shortcut)) patch.quickAskShortcut = shortcut;
+  if (input.quickAskModel !== undefined) {
+    const quickAskModel = parseQuickAskModel(input.quickAskModel);
+    // Only null clears it: something unreadable changes nothing.
+    if (quickAskModel || input.quickAskModel === null) patch.quickAskModel = quickAskModel;
+  }
   const keepAwakeWhileAgents = coerceBoolean(input.keepAwakeWhileAgents);
   if (keepAwakeWhileAgents !== null) patch.keepAwakeWhileAgents = keepAwakeWhileAgents;
   return Object.keys(patch).length > 0 ? patch : null;

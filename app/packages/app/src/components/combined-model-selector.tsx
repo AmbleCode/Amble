@@ -1,5 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Keyboard, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -80,6 +88,8 @@ interface CombinedModelSelectorProps extends Omit<ModelPickerSwitching, "onCreat
   disabled?: boolean;
   serverId?: string | null;
   desktopPlacement?: ComboboxProps["desktopPlacement"];
+  /** Open as soon as it is shown, for a page that exists only to pick a model. */
+  defaultOpen?: boolean;
   /**
    * Render the custom trigger as a full-width form field: the outer Pressable
    * becomes a transparent passthrough that stretches its child edge-to-edge and
@@ -173,6 +183,8 @@ function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
     isRetryingProvider,
   };
   const pages = useModelPickerPages(source, pickerActions);
+
+  useDefaultOpen(props.defaultOpen, handleOpenChange);
 
   useKeyboardToggle({
     action: toggleAction,
@@ -308,6 +320,8 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
     handleOpenChange(!isOpen);
   }, [handleOpenChange, isOpen]);
 
+  useDefaultOpen(props.defaultOpen, handleOpenChange);
+
   useKeyboardToggle({
     action: toggleAction,
     disabled,
@@ -407,6 +421,14 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
       </AdaptiveModalSheet>
     </>
   );
+}
+
+function useDefaultOpen(defaultOpen: boolean | undefined, open: (open: boolean) => void): void {
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    if (defaultOpen) openRef.current(true);
+  }, [defaultOpen]);
 }
 
 /**
