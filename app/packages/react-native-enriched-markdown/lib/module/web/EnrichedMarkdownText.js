@@ -113,17 +113,18 @@ export const EnrichedMarkdownText = ({
       if (cancelled) return;
       indexTaskItems(result);
       markInlineImages(result);
-      const needsKatex = latexMath && hasMathNode(result);
-      const katexInstance = needsKatex ? getLoadedKaTeX() ?? (await loadKaTeX()) : getLoadedKaTeX();
-      if (cancelled) return;
+      // Show the text now, with any formula as its source, rather than
+      // leaving the message empty while the math engine downloads.
       setParseError(false);
-      if (katexInstance) {
-        setKatex(katexInstance);
-      }
       setParsed({
         markdown,
         ast: recognizeTextLinks(result, linkRecognitionRef.current?.text, linkRecognitionRef.current?.inlineCode)
       });
+      const needsKatex = latexMath && hasMathNode(result);
+      const katexInstance = needsKatex ? getLoadedKaTeX() ?? (await loadKaTeX()) : getLoadedKaTeX();
+      if (!cancelled && katexInstance) {
+        setKatex(katexInstance);
+      }
     }).catch(error => {
       if (!cancelled) {
         if (__DEV__) {

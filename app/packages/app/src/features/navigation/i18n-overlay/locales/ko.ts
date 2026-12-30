@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ko catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -8,7 +9,7 @@ import { koRestored } from "@/i18n/resources/amble-restored-ported";
 import { koOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { koRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { koLocalePorted } from "@/i18n/resources/amble-locale-ko";
-import { ko as paseoKo } from "@/i18n/resources/ko";
+import { ko as ambleKo } from "@/i18n/resources/ko";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +26,13 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -67,9 +71,12 @@ export const koDelta = {
   voicePreview: voicePreviewResources.ko,
   botsHeadings: botsHeadingsResources.ko,
   replySpeed: replySpeedResources.ko,
+  contextHandoffSetting: contextHandoffSettingResources.ko,
+  generativeUiCards: generativeUiCardsResources.ko,
   failedReply: failedReplyResources.ko,
   builtInTools: builtInToolsResources.ko,
   botCostHistory: botCostHistoryResources["ko"],
+  settingsTabs: settingsTabsResources.ko,
   browserPush: browserPushResources["ko"],
   agentLimit: agentLimitResources.ko,
   connectorOutcome: connectorOutcomeResources.ko,
@@ -264,29 +271,32 @@ export const koDelta = {
   },
 } satisfies AmbleOverride;
 
-const koBase = mergeResources(paseoKo, koDelta);
+const koBase = mergeResources(ambleKo, koDelta);
 
 export const ko: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        koNavPorted,
         mergeResources(
-          koWiringPorted,
+          mergeResources(mergeResources(koBase, koLocalePorted), koPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          koNavPorted,
           mergeResources(
-            mergeResources(koRestored, {
-              settings: { host: { orchestration: koOrchestrationPorted } },
-            }),
-            koRepositoryPorted,
+            koWiringPorted,
+            mergeResources(
+              mergeResources(koRestored, {
+                settings: { host: { orchestration: koOrchestrationPorted } },
+              }),
+              koRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources.ko,
     ),
-    archivedViewResources.ko,
+    ambleToolsResources["ko"],
   ),
 );
 

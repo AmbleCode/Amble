@@ -15,7 +15,6 @@ import { parseBrowserProxyTarget } from "./internal/target.js";
 import {
   openTunnelWireConnection,
   TunnelHandshakeError,
-  type LocalCredentialReader,
   type TunnelWireConnection,
 } from "./internal/tunnel-transport.js";
 
@@ -58,8 +57,6 @@ interface BrowserProxyIpc {
 
 export function createElectronBrowserProxyController(
   options: {
-    /** Authenticates routed tunnels whose origin is the desktop-managed local daemon. */
-    readLocalCredential?: LocalCredentialReader;
     openTunnelWire?: BrowserProxyManagerDeps["openTunnelWire"];
   } = {},
 ): {
@@ -118,8 +115,7 @@ export function createElectronBrowserProxyController(
 
   const manager = createBrowserProxyManager({
     requestTicket: requestTicketFromRenderer,
-    openTunnelWire: (input) =>
-      openTunnelWireConnection({ ...input, localCredential: options.readLocalCredential }),
+    openTunnelWire: (input) => openTunnelWireConnection(input),
     getSessionForPartition: (partition) => {
       const hostSession = electronSession.fromPartition(partition);
       // Host-routed tabs are website sessions, like every other browser tab.

@@ -176,7 +176,7 @@ labels this action Cancel selection, matching the existing handler.
 Compact Electron Studio hides chrome outside the Preview controls sheet and
 shows wrapping controls inside it. Phone/remote screenshot and crop flows keep
 their own capability checks and project-scoped draft owner. Screenshot success
-is shown only after a real draft attachment result. Share app, Check preview,
+is shown only after a real draft attachment result. Share app,
 app start/stop and return navigation retain their existing owners and scope.
 See [implementation/evidence](../../../../../../../docs/implementation/claude-guided-improvements-20261001.md).
 
@@ -818,8 +818,7 @@ compact touch layouts retain stacked labels and 44-point controls. Ordinary brow
 keep a readable address input. See [the compact sizing record](../../../../../../docs/implementation/preview-size-compact-20261017.md)
 and [the original layout verification](../../../../../../docs/implementation/preview-size-row-20261009.md).
 Selection lives in the workspace header, not the preview rail, so a set cannot be chosen
-from two places. Check preview sits in the rail's Browser tools menu and opens a read-only
-verification sheet.
+from two places.
 Existing named browser sessions retain their URL/history when revisited; native desktop
 
 targets use the existing host command path. `dimensions.tsx` owns size-picker presentation

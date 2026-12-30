@@ -13,7 +13,7 @@ export const uk: Readonly<Record<Source, string>> = {
   "Search chats": "Пошук у чатах",
   "No matches": "Нічого не знайдено",
   "No chats yet": "Чатів ще немає",
-  "No chat has those words in it.": "Жоден чат не містить цих слів.",
+  "No chat has that name.": "Немає чату з такою назвою.",
   "Start one with the + button.": "Почніть чат кнопкою +.",
   "Older chats": "Старіші чати",
   Notifications: "Сповіщення",
@@ -233,14 +233,13 @@ export const uk: Readonly<Record<Source, string>> = {
   "No skills yet.": "Навичок ще немає.",
   "No skills yet": "Навичок ще немає",
   "Your skills": "Ваші навички",
-  "Organization skills": "Навички організації",
-  "New skill": "Нова навичка",
-  "Write one with New skill, and your Bots can use it.":
-    "Напишіть навичку кнопкою «Нова навичка», і ваші боти зможуть її використовувати.",
+  "Your Bots' skills": "Навички ваших ботів",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Боти пропонують навички під час роботи. Схвалити чи відхилити кожну вирішуєте ви.",
   "Edit skill": "Редагувати навичку",
   "This skill no longer exists.": "Цієї навички більше немає.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Це навичка вашої організації. Змінити її може лише адміністратор.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Навичка змінюється лише за пропозицією бота і з вашого схвалення.",
   "Actions it needs": "Потрібні дії",
   "Delete skill": "Видалити навичку",
   "Delete this skill?": "Видалити цю навичку?",
@@ -280,9 +279,6 @@ export const uk: Readonly<Record<Source, string>> = {
     "Застосунки з'являться тут, коли адміністратор їх додасть.",
   "Add apps in Amble on your computer, then connect them here.":
     "Додайте застосунки в Amble на комп'ютері та підключіть їх тут.",
-  Vault: "Сховище",
-  "Website logins you saved when signing a Bot in.":
-    "Входи на сайти, збережені під час входу бота.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} додано. Налаштуйте вхід в Amble на комп'ютері, а потім підключіть його тут.",
   "Disconnect {0}": "Відключити {0}",
@@ -368,6 +364,8 @@ export const uk: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Цієї частини ще немає в новому макеті.",
   "Bot limit reached. Delete a bot before adding another.":
     "Досягнуто ліміту ботів. Видаліть бота, перш ніж додавати нового.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} не в мережі. Це останній відомий список ботів. Підключіться знову, щоб оновити його.",
   "Connect a computer that keeps Bots to see them here.":
     "Підключіть комп'ютер, на якому зберігаються боти, щоб побачити їх тут.",
   "{{count}} need you": "Потребують вашої уваги: {{count}}",
@@ -375,7 +373,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Create project": "Створити проєкт",
   "This creates a new project with its own new Space.":
     "Буде створено новий проєкт із власним новим простором Space.",
-  "Skills & learning": "Навички й навчання",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "Не вдалося змінити проєкти цього Bot. Нічого не змінено. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -569,8 +566,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "Запитайте будь-що. Введіть @, щоб вибрати бота",
   "Message for your Bots": "Повідомлення вашим ботам",
   Continue: "Продовжити",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "Відкриє чат {{name}}. Поки нічого не надіслано.",
-  "Nothing is sent yet.": "Поки нічого не надіслано.",
   "{{count}} waiting on you": "Чекають на вас: {{count}}",
   Review: "Переглянути",
   "Open bot: {{name}}": "Відкрити бота: {{name}}",
@@ -666,6 +661,7 @@ export const uk: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "Порівняй основні варіанти й наведи джерела.",
   "What is the evidence for this claim?": "Які є докази цього твердження?",
   "Get to know me first": "Спершу познайомитися",
+  "Get to know me. Ask me your questions.": "Познайомтеся зі мною. Поставте свої запитання.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "Спочатку бот поставить кілька запитань: чим йому допомагати, як розмовляти, а також ваше ім'я та часовий пояс.",
   "Change template": "Змінити шаблон",
@@ -698,4 +694,16 @@ export const uk: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Лише якщо в першому повідомленні є одне з них. Порожньо: завжди.",
   "Save keywords": "Зберегти ключові слова",
+  "Project settings": "Налаштування проєкту",
+  Unread: "Не прочитано",
+  "Finished, not seen yet": "Завершено, ще не переглянуто",
+  "Start a group with {{name}}": "Створити групу з {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Перетягніть одного Bot на іншого, щоб створити групу.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Утримуйте Bot, а потім перетягніть його на іншого, щоб створити групу.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "Не вдалося створити групу. Нічого не змінено. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "Створити групу з {{first}} і {{second}}?",
+  "Start group": "Створити групу",
 };

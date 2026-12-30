@@ -199,14 +199,14 @@ async function runArchiveFinished(
   deps: ArchiveFinishedSubagentsDeps,
 ): Promise<{ outcome: ArchiveFinishedOutcome; retryableFailureIds: Set<string> }> {
   const providerIds = rows.filter((row) => row.kind === "provider").map((row) => row.id);
-  const paseoAddresses = rows.filter((row) => row.kind === "paseo").map((row) => row.address);
+  const ambleAddresses = rows.filter((row) => row.kind === "paseo").map((row) => row.address);
   const outcome = emptyOutcome();
   const retryableFailureIds = new Set<string>();
 
-  const eligiblePaseoAddresses: AgentAddress[] = [];
-  for (const address of paseoAddresses) {
+  const eligibleAmbleAddresses: AgentAddress[] = [];
+  for (const address of ambleAddresses) {
     if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
-      eligiblePaseoAddresses.push(address);
+      eligibleAmbleAddresses.push(address);
     } else {
       outcome.skippedPaseoIds.push(address.agentId);
     }
@@ -214,32 +214,32 @@ async function runArchiveFinished(
 
   // Dispatch both Paseo and provider batches synchronously in the same frame so all finished
   // rows clear optimistically together, then await settlement in parallel.
-  const paseoFailures = new Map<string, unknown>();
-  if (eligiblePaseoAddresses.length > 0) {
+  const ambleFailures = new Map<string, unknown>();
+  if (eligibleAmbleAddresses.length > 0) {
     deps.archiveManagedSubagentsBatch(
-      eligiblePaseoAddresses.map((address) => ({
+      eligibleAmbleAddresses.map((address) => ({
         address,
         onError: (error) => {
-          paseoFailures.set(managedRowIdentity(address), error);
+          ambleFailures.set(managedRowIdentity(address), error);
         },
       })),
     );
   }
   const providerPromise =
     providerIds.length > 0 ? deps.archiveProviderSubagents(providerIds) : null;
-  const paseoSettledPromise =
-    eligiblePaseoAddresses.length > 0
+  const ambleSettledPromise =
+    eligibleAmbleAddresses.length > 0
       ? Promise.all(
-          eligiblePaseoAddresses.map((address) => deps.whenManagedSubagentSettled(address)),
+          eligibleAmbleAddresses.map((address) => deps.whenManagedSubagentSettled(address)),
         )
       : Promise.resolve([]);
 
-  const [, providerResult] = await Promise.all([paseoSettledPromise, providerPromise]);
+  const [, providerResult] = await Promise.all([ambleSettledPromise, providerPromise]);
 
-  for (const address of eligiblePaseoAddresses) {
+  for (const address of eligibleAmbleAddresses) {
     const identity = managedRowIdentity(address);
-    if (paseoFailures.has(identity)) {
-      outcome.failures.push({ id: address.agentId, error: paseoFailures.get(identity) });
+    if (ambleFailures.has(identity)) {
+      outcome.failures.push({ id: address.agentId, error: ambleFailures.get(identity) });
       if (canArchiveManagedSubagent(deps.getManagedSubagent(address), deps.parentAgentId)) {
         retryableFailureIds.add(identity);
       }

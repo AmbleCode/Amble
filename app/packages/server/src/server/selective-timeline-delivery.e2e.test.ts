@@ -8,7 +8,7 @@ import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { DaemonClient, type WebSocketLike } from "@getpaseo/client/internal/daemon-client";
 import { WebSocket } from "ws";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/paseo-daemon.js";
 import {
   MockLoadTestAgentClient,
   MockLoadTestAgentSession,
@@ -162,7 +162,7 @@ function legacyAttentionResult(message: SessionOutboundMessage) {
   };
 }
 
-let daemon: TestPaseoDaemon;
+let daemon: TestAmbleDaemon;
 const clients: ConnectedClient[] = [];
 
 beforeEach(async () => {

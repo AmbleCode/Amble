@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const f = vi.hoisted(() => ({
   os: "ios",
   enabled: true,
+  wear: false,
   listener: null as null | ((value: { requestId: string; request: string }) => void),
   remove: vi.fn(),
   start: vi.fn(async () => {}),
@@ -22,6 +23,9 @@ vi.mock("expo-constants", () => ({
       extra: {
         get ambleWatchCompanionEnabled() {
           return f.enabled;
+        },
+        get ambleWearCompanionEnabled() {
+          return f.wear;
         },
       },
     },
@@ -45,15 +49,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   f.os = "ios";
   f.enabled = true;
+  f.wear = false;
   f.listener = null;
 });
-it("does not activate on Android or a build without the optional watch target", () => {
+it("does not activate in a build without this platform's watch app", () => {
   f.os = "android";
   expect(createWatchBridge()).toBeNull();
   f.os = "ios";
   f.enabled = false;
   expect(createWatchBridge()).toBeNull();
   expect(f.start).not.toHaveBeenCalled();
+});
+it("activates on Android only in a build with the Wear OS app", () => {
+  f.os = "android";
+  f.wear = true;
+  expect(createWatchBridge()).not.toBeNull();
+  f.os = "ios";
+  f.enabled = false;
+  expect(createWatchBridge()).toBeNull();
 });
 it("correlates a phone result to the native request without leaking errors", async () => {
   const bridge = createWatchBridge()!;

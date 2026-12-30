@@ -15,6 +15,8 @@ behaves as before.
 - Slack (`slack` surface): extra Bots next to the channel's Bots Slack association. The Slack
   relay only carries the Owner's messages, so there is no group conversation. A channel with a
   tools review keeps its one Bot.
+- In a Slack direct message, `@Name` also hands off: that Bot keeps answering until another is
+  named, as long as it is still one of the channel's Bots.
 - Messages from accounts listed as other bots are ignored in a configured channel.
 - Slack `whenToSpeak` is optional and off (`mode: "off"`) by default; `mode: "when-needed"` uses
   a per-channel tool-free classifier only for authorised unmentioned messages delivered by the

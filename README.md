@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><img src="https://img.shields.io/github/v/release/AmbleCode/amble-releases?style=flat&logo=github&label=Release&color=3B3B3B&labelColor=1A1A1A" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-3B3B3B?labelColor=1A1A1A" alt="License: Apache 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm_Shield_1.0.0-3B3B3B?labelColor=1A1A1A" alt="License: PolyForm Shield 1.0.0 (source available)"></a>
   <a href="https://amblecode.com" target="_blank"><img src="https://img.shields.io/badge/Website-amblecode.com-3B3B3B?labelColor=1A1A1A" alt="Website"></a>
   <a href="https://discord.gg/2DvqFBDa2V" target="_blank"><img src="https://img.shields.io/badge/Discord-Join-3B3B3B?logo=discord&logoColor=white&labelColor=1A1A1A" alt="Discord"></a>
   <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
@@ -24,6 +24,7 @@
 
 <p align="center">
   <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><b>Download</b></a> ·
+  <a href="#-two-ways-to-work">Two ways to work</a> ·
   <a href="#-on-your-phone">On your phone</a> ·
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
@@ -33,6 +34,30 @@
 
 <p align="center">
   <img src=".github/assets/workspace-agent-preview.webp" alt="Two Amble windows showing a live web app preview and agent conversations across a Mac and a Windows PC" width="100%">
+</p>
+
+## 🔀 Two ways to work
+
+**Workspace** is where you work. Claude Code, Codex and others run as their own tools, and you drive
+each task. Amble adds its own tools and only a short note about them, and keeps no memory unless you
+turn it on.
+
+**Bots** are always-on specialists. Each has its own memory, can run on a schedule or a webhook while
+you are away, and you can message or call it. Your computer has to stay on.
+
+Both can use Amble's tools, and you choose which are on.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/two-ways-phone-dark-still.svg">
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset=".github/assets/two-ways-phone-light-still.svg">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/assets/two-ways-dark-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset=".github/assets/two-ways-light-still.svg">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/two-ways-phone-dark.svg">
+    <source media="(max-width: 600px)" srcset=".github/assets/two-ways-phone-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/two-ways-dark.svg">
+    <img src=".github/assets/two-ways-light.svg" alt="You, on phone, desktop or web, reach two paths. Workspace: your agent CLI, where you drive each task. Bots: specialists with their own memory, woken by a schedule, webhook or call. Both use the Amble tools you pick, on your computer." width="100%">
+  </picture>
 </p>
 
 ## 📱 On your phone
@@ -69,7 +94,9 @@ You ask for a fix. The agent says checkout works. You read the diff and it looks
 - It's free on your home Wi-Fi. Away from home is $15/month, or bring your own Tailscale
 - It's best for web apps today. Native app preview is experimental
 
-Free and open source. **[amblecode.com](https://amblecode.com)**
+Free and source available. **[amblecode.com](https://amblecode.com)**
+
+Amble is also meant to combine a lot of the best features from other existing AI Harness Solutions out there, to create a platform that can support many types of AI Development. 
 
 ## ✨ Features
 
@@ -188,9 +215,9 @@ Building from source grants no access to a hosted service and no paid plan. Host
 their own terms.
 
 Some defaults in the source point at services run for Amble, including the relay
-(`relay.amblecode.com`) and the web app (`app.amblecode.com`). Until Amble has its own plugin
-suite, the default plugin registry is one run by a third party (`plugins.paseo.sh`); you can
-configure another. To run a daemon without a relay, turn off Amble's relay setting
+(`relay.amblecode.com`) and the web app (`app.amblecode.com`). The default plugin registry is
+Amble's own, [amble-plugins](https://github.com/AmbleCode/amble-plugins); you can configure another.
+To run a daemon without a relay, turn off Amble's relay setting
 (the environment variable `PASEO_RELAY_ENABLED=false`), or set `daemon.relay.enabled` to `false` in the daemon's
 `config.json`. Some environment variables, package names and file names keep earlier names so that
 existing installations keep working.
@@ -253,14 +280,22 @@ guaranteed response time.
 
 ## 📄 Licence
 
-Copyright 2026 Amble Contributors.
+Copyright (c) 2026 Lyre LLC, a Texas limited liability company.
 
-Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). This product includes
-software from the [Paseo project](https://github.com/getpaseo/paseo), licensed under the Apache License 2.0
-([app/LICENSE](app/LICENSE)); changed files are listed in [app/MODIFICATIONS.md](app/MODIFICATIONS.md). [legal/third-party-notices.txt](legal/third-party-notices.txt)
-and the licence files beside third-party code apply to the components they cover, which keep their
-own licences. Some dependencies are not open source, so a built application is not wholly open
-source.
+Amble is **source available**, not open source. Amble's own code is under the
+[PolyForm Shield License 1.0.0](LICENSE): you may use, change and share it for any purpose except
+providing a product that competes with Amble or with another product offered using it. The licence
+text decides; this sentence is only a summary.
 
-The Apache License does not grant rights to the Amble name or logos. See
+That restriction covers only Amble's own work. This product includes third-party code licensed under
+the Apache License 2.0: see [NOTICE](NOTICE) and [app/LICENSE](app/LICENSE); changed files are listed
+in [app/MODIFICATIONS.md](app/MODIFICATIONS.md). The plugin SDK, protocol, client and relay
+packages, the plugin examples and the add-ons that have their own repositories remain under Apache-2.0.
+[NOTICE](NOTICE), [legal/third-party-notices.txt](legal/third-party-notices.txt) and the licence
+files beside third-party code apply to the components they cover, which keep their own licences.
+
+Versions published before this change were released under the Apache License 2.0 and remain
+available under it.
+
+Neither licence grants rights to the Amble name or logos. See
 [TRADEMARKS.md](TRADEMARKS.md).

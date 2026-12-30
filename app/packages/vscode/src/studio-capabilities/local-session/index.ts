@@ -17,15 +17,17 @@ export interface StudioLocalOwnerSessionDependencies {
   selected: Readonly<Extract<SelectedStudioConnection, { kind: "local" }>>;
   identity: StudioLocalIdentity;
   isCurrent(): boolean;
-  /** Exact selected home/listen reader supplied by the parent; no activation-time reads. */
-  readProof(
+  /** The selected home's owner endpoint as it is now, supplied by the parent. */
+  readTarget(
     selected: Readonly<Extract<SelectedStudioConnection, { kind: "local" }>>,
-  ): string | undefined | Promise<string | undefined>;
+  ):
+    | Readonly<Extract<SelectedStudioConnection, { kind: "local" }>>
+    | Promise<Readonly<Extract<SelectedStudioConnection, { kind: "local" }>>>;
   createHostedTransport: HostedPreviewTransportFactory;
   persistentFrames?: boolean;
 }
 
-/** Real HostedPreviewSession, over proof/target/pin authenticated IPC. Password/paired excluded. */
+/** Real HostedPreviewSession, over the owner endpoint and pinned identity. Password/paired excluded. */
 export function createStudioLocalOwnerSessionFactory(deps: StudioLocalOwnerSessionDependencies) {
   const selected = Object.freeze({ ...deps.selected });
   const identity = Object.freeze({ ...deps.identity });
@@ -59,15 +61,11 @@ export function createStudioLocalOwnerSessionFactory(deps: StudioLocalOwnerSessi
     ) => {
       if (!deps.isCurrent() || controller.signal.aborted || signal?.aborted)
         throw new Error("PREVIEW_ACCESS_REVOKED");
-      const proof = await deps.readProof(selected);
-      if (!proof || !deps.isCurrent() || controller.signal.aborted)
-        throw new Error("PREVIEW_ACCESS_DENIED");
       const channel = await openStudioLocalChannel({
-        selected,
+        selected: await deps.readTarget(selected),
         identity,
         target,
         path,
-        proof,
         signal: signal ?? controller.signal,
       });
       if (!deps.isCurrent() || controller.signal.aborted) {

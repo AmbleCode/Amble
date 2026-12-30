@@ -73,7 +73,7 @@ async function openRepositoryHelp(page: Page) {
 }
 async function setAppearance(page: Page, theme: "dark" | "light") {
   await page.addInitScript((selectedTheme) => {
-    const key = "@paseo:app-settings";
+    const key = "@amble:app-settings";
     const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
     localStorage.setItem(
       key,
@@ -118,12 +118,11 @@ async function filterBranches(page: Page, query: string) {
 
 async function chooseBranch(page: Page, branch: string) {
   await filterBranches(page, branch);
-  const options =
-    (page.viewportSize()?.width ?? 1440) >= 768
-      ? page.getByTestId("combobox-desktop-container")
-      : page;
+  // The desktop dropdown is a list of options; the phone sheet's rows are buttons.
+  const wide = (page.viewportSize()?.width ?? 1440) >= 768;
+  const options = wide ? page.getByTestId("combobox-desktop-container") : page;
   const option = options
-    .getByRole("button", { name: branch, exact: true })
+    .getByRole(wide ? "option" : "button", { name: branch, exact: true })
     .filter({ visible: true })
     .last();
   const selectedAt = Date.now();
@@ -480,7 +479,7 @@ test("GitHub horizontal toolbar Refresh replaces fresh branch suggestions after 
     await expect(
       page
         .getByTestId("combobox-desktop-container")
-        .getByRole("button", { name: refreshed, exact: true }),
+        .getByRole("option", { name: refreshed, exact: true }),
     ).toBeVisible();
     const elapsedSinceBeforePrimingMs = Date.now() - primedAt;
     expect(elapsedSinceBeforePrimingMs).toBeLessThan(15_000);
@@ -920,7 +919,9 @@ test("GitHub explains plain folders without duplicating Explorer at desktop and 
     await page.screenshot({ path: testInfo.outputPath("desktop-no-git-light.png") });
     await page.setViewportSize({ width: 390, height: 844 });
     // Until the phone layout draws, the header toggle still reports the desktop's open Explorer.
-    await expect(page.getByTestId("quick-access-bar").filter({ visible: true })).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Open menu", exact: true }).first(),
+    ).toBeVisible();
     await openRepository(page);
     await expect(page.getByTestId("repository-section-trigger")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("compact-no-git-light.png") });
@@ -940,7 +941,7 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     );
     await setAppearance(page, "light");
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
       localStorage.setItem(key, JSON.stringify({ ...settings, uiBaseFontSize: 18 }));
     });

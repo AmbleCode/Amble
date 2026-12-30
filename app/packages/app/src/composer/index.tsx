@@ -154,7 +154,7 @@ import {
   type PluginClientSlashCommand,
   usePluginClientSlashCommands,
 } from "@/plugins/client-slash-commands";
-import { useAppSlashCommands } from "@/features/connections/connectors";
+import { AppMentionSheet, useAppSlashCommands } from "@/features/connections/connectors";
 import {
   executePluginClientSlashCommand,
   resolvePluginClientSlashCommand,
@@ -613,6 +613,14 @@ interface ComposerKeyboardActionArgs {
   isConnected: boolean;
   handleCancelAgent: () => void;
   focusMessageInputForKeyboardAction: () => void;
+  /** A prompt suggestion is on screen, which Escape in the focused input dismisses. */
+  hasSuggestion: boolean;
+}
+
+function isComposerFocused(input: MessageInputRef | null): boolean {
+  if (typeof document === "undefined") return false;
+  const element = input?.getNativeElement?.() ?? null;
+  return element !== null && element === document.activeElement;
 }
 
 function runComposerKeyboardAction(
@@ -629,7 +637,11 @@ function runComposerKeyboardAction(
 
   if (invocation.actionId === "paseo/agent.interrupt") {
     if (messageInputRef.current?.runKeyboardAction("dictation-cancel")) return;
-    if (!isAgentRunning || !isConnected) return DECLINED;
+    if (!isAgentRunning || !isConnected) {
+      // Taken without acting, so the key only dismisses the suggestion and closes nothing behind.
+      if (args.hasSuggestion && isComposerFocused(messageInputRef.current)) return;
+      return DECLINED;
+    }
     handleCancelAgent();
     return;
   }
@@ -796,7 +808,9 @@ function ComposerAutocompleteBinding({
     onAutocompleteApplied: () => inputRef.current?.focus(),
   });
   // A recalled message is sent as is; its leading `/command` must not open the picker.
-  const isShown = show && !recall.isShowing(userInput);
+  // The menu also steps aside for the sheet that connects an app picked from it.
+  const { appSheet } = autocomplete;
+  const isShown = show && !appSheet && !recall.isShowing(userInput);
   const handleKeyPress = autocomplete.onKeyPress;
   useImperativeHandle(ref, () => ({ onKeyPress: (event) => isShown && handleKeyPress(event) }), [
     isShown,
@@ -814,16 +828,19 @@ function ComposerAutocompleteBinding({
     [selectOption, inputRef],
   );
   return (
-    <ComposerAutocomplete
-      visible={autocomplete.isVisible && isShown}
-      anchorStyle={anchorStyle}
-      options={autocomplete.options}
-      selectedIndex={autocomplete.selectedIndex}
-      onSelect={onSelect}
-      status={autocomplete.status}
-    >
-      {children}
-    </ComposerAutocomplete>
+    <>
+      <ComposerAutocomplete
+        visible={autocomplete.isVisible && isShown}
+        anchorStyle={anchorStyle}
+        options={autocomplete.options}
+        selectedIndex={autocomplete.selectedIndex}
+        onSelect={onSelect}
+        status={autocomplete.status}
+      >
+        {children}
+      </ComposerAutocomplete>
+      {appSheet ? <AppMentionSheet {...appSheet} /> : null}
+    </>
   );
 }
 
@@ -1576,6 +1593,7 @@ function ComposerContentImpl({
         activeTurnBehavior: "interrupt" | "steer" | undefined,
         taskMode?: PromptTaskModeId,
         orchestration?: TaskModeOrchestrationHint,
+        chosen?: boolean,
       ) => Promise<void>)
     | null
   >(null);
@@ -1660,6 +1678,7 @@ function ComposerContentImpl({
       submitAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       onMessageSent?.();
       // `/hatch <description>` is the pet-hatching skill: the agent gets the instruction, not the bare command.
@@ -1691,6 +1710,7 @@ function ComposerContentImpl({
           ? "multitask"
           : submittedTaskMode,
         orchestration,
+        chosen,
       );
     },
     [
@@ -1717,6 +1737,7 @@ function ComposerContentImpl({
       activeTurnBehavior: "interrupt" | "steer" | undefined,
       submittedTaskMode: PromptTaskModeId = "agent",
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       if (!client) {
         throw new Error(t("workspace.terminal.hostDisconnected"));
@@ -1785,6 +1806,7 @@ function ComposerContentImpl({
             }
           },
           activeTurnBehavior,
+          behaviorFromSettings: !chosen,
           activeTurnId:
             activeTurnBehavior === "steer"
               ? (selectAgentTurnPresentation(
@@ -1838,6 +1860,7 @@ function ComposerContentImpl({
       queuedAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
       orchestration?: TaskModeOrchestrationHint,
+      chosen?: boolean,
     ) => {
       const targetAgentId = agentIdRef.current;
       const { stagedProviderSwitch: sent } = captureComposerTarget(serverId, targetAgentId);
@@ -1860,6 +1883,8 @@ function ComposerContentImpl({
           supportsForgeAttachments: supportsForgeSearch,
         }),
         stagedProviderSwitch: sent?.snapshot,
+        // An edited message was already queued on purpose.
+        behaviorFromSettings: !chosen && !edit,
         waitForAgentArchiveSettled: () =>
           getHostRuntimeStore().whenAgentArchiveSettled(serverId, targetAgentId),
         // The host owns the switch now. A choice made since then stays staged.
@@ -1899,6 +1924,7 @@ function ComposerContentImpl({
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
       /** Queue even though no turn is running, as when the host cannot be reached. */
       queueAnyway = false,
+      chosen = false,
     ) => {
       const isCurrent = () =>
         composerMounted.current && submissionTargetRef.current.textSource === textSource;
@@ -1920,13 +1946,25 @@ function ComposerContentImpl({
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(queuedAttachments);
           }
-          await enqueueMessage(queuedText, queuedAttachments, run?.taskMode, run?.orchestration);
+          await enqueueMessage(
+            queuedText,
+            queuedAttachments,
+            run?.taskMode,
+            run?.orchestration,
+            chosen,
+          );
         },
         submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(submitAttachments);
           }
-          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
+          await submitMessage(
+            submitText,
+            submitAttachments,
+            run?.taskMode,
+            run?.orchestration,
+            chosen,
+          );
         },
         clearDraft,
         getDraftRevision,
@@ -2199,7 +2237,14 @@ function ComposerContentImpl({
         return;
       }
       const outgoing = prepareOutgoingMessage(payload.text, quoteComposer);
-      void sendMessageWithContent(outgoing.text, outgoingAttachments, payload.forceSend);
+      void sendMessageWithContent(
+        outgoing.text,
+        outgoingAttachments,
+        payload.forceSend,
+        undefined,
+        false,
+        payload.chosen,
+      );
       outgoing.afterSend();
     },
     [
@@ -2300,19 +2345,24 @@ function ComposerContentImpl({
 
       const placeholders = files.map((file) => ({ id: nextPendingFileId.current++, file }));
       setPendingFiles((pending) => [...pending, ...placeholders]);
+      const uploaded: Awaited<ReturnType<typeof uploadFileAttachments>> = [];
       try {
-        const uploaded = await uploadFileAttachments({ client, files });
-        addFiles(uploaded);
-        return uploaded;
+        await uploadFileAttachments({
+          client,
+          files,
+          onUploaded: (attachment) => uploaded.push(attachment),
+        });
       } catch (error) {
         console.error("[Composer] Failed to upload file:", error);
         toastErrorRef.current(
           error instanceof Error ? error.message : t("composer.errors.uploadFailed"),
         );
       } finally {
+        // Also after a failure: the files before the failed one are already on the host.
+        if (uploaded.length > 0) addFiles(uploaded);
         setPendingFiles((pending) => pending.filter((entry) => !placeholders.includes(entry)));
       }
-      return [];
+      return uploaded;
     },
     [addFiles, client, t],
   );
@@ -2538,6 +2588,7 @@ function ComposerContentImpl({
         message.attachments,
         message.taskMode,
         message.orchestration,
+        true,
       ).catch((error) => {
         holdMessage(target, message, index);
         handleQueueError(error);
@@ -2566,7 +2617,14 @@ function ComposerContentImpl({
         return;
       }
       const offline = getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus !== "online";
-      void sendMessageWithContent(payload.text, outgoingAttachments, false, undefined, offline);
+      void sendMessageWithContent(
+        payload.text,
+        outgoingAttachments,
+        false,
+        undefined,
+        offline,
+        payload.chosen,
+      );
     },
     [
       handleSubmit,
@@ -3372,6 +3430,7 @@ function ComposerContentImpl({
         isConnected={isConnected}
         handleCancelAgent={handleCancelAgent}
         focusMessageInputForKeyboardAction={focusMessageInputForKeyboardAction}
+        hasSuggestion={Boolean(ghostSuggestionText)}
       />
       <View
         style={

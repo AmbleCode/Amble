@@ -1,11 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AsyncStorage from "@/storage/legacy-key-storage";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { z } from "zod";
 import { readValidatedString } from "@/storage/validated-storage";
 
-const STORAGE_PREFIX = "@paseo:expo-push-token:";
+const STORAGE_PREFIX = "@amble:expo-push-token:";
 const ExpoPushTokenSchema = z.string().trim().min(1);
 
 function storageKey(serverId: string): string {

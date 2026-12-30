@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -50,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -58,7 +61,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ar catalog, kept apart from the base resource
 export const arLocalePorted = {
@@ -101,6 +103,7 @@ export const arLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ar"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ar"],
   botsMoveData: botsMoveDataResources["ar"],
+  botsEraseComputer: botsEraseComputerResources["ar"],
   botsLiveVoice: botsLiveVoiceResources["ar"],
   botsTracking: botsTrackingResources["ar"],
   botCheckpoints: botsHermesResources["ar"].checkpoints,
@@ -109,11 +112,11 @@ export const arLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ar"],
   setupWalkthrough: setupWalkthroughResources["ar"],
   botsActions: botsActionsResources["ar"],
-  dependencyAlerts: dependencyAlertsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],
   eventTriggers: eventTriggersResources["ar"],
   botsPresets: botsPresetsResources["ar"],
+  connectionCheck: connectionCheckResources["ar"],
   connectors: connectorsResources["ar"],
   botsLearning: botsLearningResources["ar"],
   botsTeach: botsTeachResources["ar"],
@@ -123,6 +126,7 @@ export const arLocalePorted = {
   browserPressGuard: browserPressGuardResources["ar"],
   browserPage: browserPageResources["ar"],
   botsKnowledge: botsKnowledgeResources["ar"],
+  botsCorrections: botsCorrectionsResources["ar"],
   botsSettings: botsSettingsResources["ar"],
   helpCenter: {
     browseTopics: "تصفّح المواضيع",
@@ -431,7 +435,7 @@ export const arLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -1561,40 +1565,13 @@ export const arLocalePorted = {
     },
   },
   sessions: {
-    title: "السجل",
-    empty: "لا توجد جلسات بعد",
-    noMatches: "لا توجد جلسات مطابقة",
-    tooManyMatches: "نتائج كثيرة جدًا — ضيّق نطاق البحث",
-    hostLoadFailed: "{{host}}: تعذر تحميل السجل",
-    searchPlaceholder: "البحث في السجل",
-    actions: {
-      loadMore: "تحميل المزيد",
-      clearSearch: "مسح البحث",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "جلسة جديدة",
-    dateSections: {
-      recent: "مؤخرًا",
-      today: "اليوم",
-      yesterday: "أمس",
-      thisWeek: "هذا الاسبوع",
-      thisMonth: "هذا الشهر",
-      older: "أقدم",
-    },
-    status: {
-      initializing: "البدء",
-      idle: "عاطل",
-      running: "جري",
-      error: "خطأ",
-      closed: "مغلق",
-    },
     badges: {
       archived: "مؤرشف",
-      pending: "{{count}}معلق",
-      attention: "انتباه",
     },
     archiveSheet: {
       hostOffline: "Host غير متصل",
@@ -2684,7 +2661,6 @@ export const arLocalePorted = {
       whatsNew: "ما الجديد",
     },
     sections: {
-      sessions: "السجل",
       search: "بحث",
       schedules: "الجداول",
       bots: "Bots",
@@ -4317,7 +4293,7 @@ export const arLocalePorted = {
         title: "الخطوط",
         systemDefault: "الافتراضي للنظام",
         interfaceFont: "خط الواجهة",
-        interfaceFontHint: "تستخدم عبر التطبيق. اتركه فارغًا للإعداد الافتراضي للنظام",
+        interfaceFontHint: "تستخدم عبر التطبيق",
         interfaceFontAccessibility: "عائلة خطوط الواجهة",
         interfaceSize: "حجم الواجهة",
         interfaceSizeHint: "يُستخدم للتنقل وعناصر التحكم والتسميات",
@@ -4326,8 +4302,7 @@ export const arLocalePorted = {
         contentSizeHint: "يُستخدم لنص الدردشة وملفات Markdown المعروضة",
         contentSizeAccessibility: "حجم خط المحتوى",
         codeFont: "خط الكود",
-        codeFontHint:
-          "تستخدم في الكود والاختلافات والمخرجات الطرفية. اتركه فارغًا للإعداد الافتراضي للنظام",
+        codeFontHint: "تستخدم في الكود والاختلافات والمخرجات الطرفية",
         codeFontAccessibility: "عائلة خطوط الكود",
         codeSize: "حجم الكود",
         codeSizeHint: "يُستخدم للكود والفروقات ومخرجات الطرفية",
@@ -5263,6 +5238,7 @@ export const arLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "ترخيص المصدر المتاح",
       licenses: "تراخيص الجهات الخارجية",
       scope: "إشعارات للمكوّنات المحددة. هذه ليست قائمة كاملة بالاعتمادات المضمّنة.",
       loading: "جارٍ تحميل الإشعارات المضمّنة…",

@@ -14,6 +14,9 @@ export const WORK_APPROVAL_BUTTONS = [
 
 export const WORK_APPROVAL_DENY_INDEX = 3;
 
+/** For an agent that is not the owner's own: nothing can be remembered. */
+export const WORK_APPROVAL_ONCE_BUTTONS = ["Allow once", "Deny"] as const;
+
 export interface WorkApprovalPrompt {
   title: string;
   message: string;
@@ -67,6 +70,7 @@ export function workApprovalPrompt(input: {
   agentId?: string;
   agentLabel?: string;
   firstUse?: boolean;
+  askEveryTime?: boolean;
   operation: CrossHostComputerOperation;
   class: CrossHostComputerClass;
 }): WorkApprovalPrompt {
@@ -74,15 +78,25 @@ export function workApprovalPrompt(input: {
   const agent = input.agentLabel?.trim() || input.agentId?.trim() || "An agent";
   const action = describeWorkOperation(input.operation);
   return {
-    title: input.firstUse ? "First use: allow this agent on this computer?" : "Amble",
-    message: input.firstUse
-      ? `Allow ${agent} on ${computer} to work on this computer?`
-      : `Allow ${computer} to work on this computer?`,
+    title:
+      input.firstUse && !input.askEveryTime
+        ? "First use: allow this agent on this computer?"
+        : "Amble",
+    message:
+      input.firstUse && !input.askEveryTime
+        ? `Allow ${agent} on ${computer} to work on this computer?`
+        : `Allow ${computer} to work on this computer?`,
     detail: [
-      ...(input.firstUse
+      ...(input.firstUse && !input.askEveryTime
         ? [
             `First use by ${agent} (${input.agentId ?? "unknown agent"}) on ${computer}.`,
             "Choose once, for this chat, or remember the permission for this computer. You can change each agent in Settings later.",
+            "",
+          ]
+        : []),
+      ...(input.askEveryTime
+        ? [
+            "This may not be your own agent: a shared-chat guest or a limited device may be driving it, or that computer runs an older Amble that cannot say. Your saved permissions do not apply.",
             "",
           ]
         : []),
@@ -97,9 +111,13 @@ export function workApprovalPrompt(input: {
       "",
       "Allow once runs only this exact request. Any other request asks again. Deny leaves the chat running.",
     ].join("\n"),
-    buttons: [...WORK_APPROVAL_BUTTONS],
-    defaultId: WORK_APPROVAL_DENY_INDEX,
-    cancelId: WORK_APPROVAL_DENY_INDEX,
+    ...(input.askEveryTime
+      ? { buttons: [...WORK_APPROVAL_ONCE_BUTTONS], defaultId: 1, cancelId: 1 }
+      : {
+          buttons: [...WORK_APPROVAL_BUTTONS],
+          defaultId: WORK_APPROVAL_DENY_INDEX,
+          cancelId: WORK_APPROVAL_DENY_INDEX,
+        }),
     noLink: true,
   };
 }

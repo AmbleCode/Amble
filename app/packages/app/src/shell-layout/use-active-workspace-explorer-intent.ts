@@ -9,6 +9,7 @@ import {
   selectIsExplorerSidebarVisible,
   useWorkspaceLayoutStore,
 } from "@/stores/workspace-layout-store";
+import type { WorkspaceRef } from "@/workspace/ref";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 
 const DEFAULT_EXPLORER_PREFERRED_WIDTH = 320;
@@ -28,7 +29,14 @@ export interface ActiveWorkspaceExplorerIntent {
 export function useActiveWorkspaceExplorerIntent(input: {
   enabled: boolean;
 }): ActiveWorkspaceExplorerIntent {
-  const activeWorkspace = useActiveWorkspaceRef();
+  return useWorkspaceExplorerIntent(useActiveWorkspaceRef(), input);
+}
+
+/** The same intent for one named workspace, such as each side of a paired view. */
+export function useWorkspaceExplorerIntent(
+  activeWorkspace: WorkspaceRef | null,
+  input: { enabled: boolean },
+): ActiveWorkspaceExplorerIntent {
   const activeWorkspaceKey = activeWorkspace?.key ?? null;
   const open = useWorkspaceLayoutStore((state) =>
     input.enabled && activeWorkspaceKey

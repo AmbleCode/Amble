@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base ru catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -8,7 +9,7 @@ import { ruRestored } from "@/i18n/resources/amble-restored-ported";
 import { ruOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { ruRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { ruLocalePorted } from "@/i18n/resources/amble-locale-ru";
-import { ru as paseoRu } from "@/i18n/resources/ru";
+import { ru as ambleRu } from "@/i18n/resources/ru";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +26,13 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -68,9 +72,12 @@ export const ruDelta = {
   voicePreview: voicePreviewResources.ru,
   botsHeadings: botsHeadingsResources.ru,
   replySpeed: replySpeedResources.ru,
+  contextHandoffSetting: contextHandoffSettingResources.ru,
+  generativeUiCards: generativeUiCardsResources.ru,
   failedReply: failedReplyResources.ru,
   builtInTools: builtInToolsResources.ru,
   botCostHistory: botCostHistoryResources["ru"],
+  settingsTabs: settingsTabsResources.ru,
   browserPush: browserPushResources["ru"],
   agentLimit: agentLimitResources.ru,
   connectorOutcome: connectorOutcomeResources.ru,
@@ -191,29 +198,32 @@ export const ruDelta = {
   },
 } satisfies AmbleOverride;
 
-const ruBase = mergeResources(paseoRu, ruDelta);
+const ruBase = mergeResources(ambleRu, ruDelta);
 
 export const ru: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        ruNavPorted,
         mergeResources(
-          ruWiringPorted,
+          mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          ruNavPorted,
           mergeResources(
-            mergeResources(ruRestored, {
-              settings: { host: { orchestration: ruOrchestrationPorted } },
-            }),
-            ruRepositoryPorted,
+            ruWiringPorted,
+            mergeResources(
+              mergeResources(ruRestored, {
+                settings: { host: { orchestration: ruOrchestrationPorted } },
+              }),
+              ruRepositoryPorted,
+            ),
           ),
         ),
       ),
+      mergeResources(archivedViewResources.ru, pluralFormResources.ru),
     ),
-    mergeResources(archivedViewResources.ru, pluralFormResources.ru),
+    ambleToolsResources["ru"],
   ),
 );
 

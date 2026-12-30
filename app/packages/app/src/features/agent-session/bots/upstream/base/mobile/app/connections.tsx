@@ -36,7 +36,6 @@ import { pressDirectory, searchDirectory } from "../src/directory";
 import { headerActions } from "../src/header";
 import {
   IconLayoutGrid,
-  IconLock,
   IconPlug,
   IconPlugOff,
   IconPlus,
@@ -91,7 +90,6 @@ const SETTLE_MS = 250;
  * - Connect an app: Amble's catalogue apps nobody has added (one press adds and connects them), the directory's
  *   matches for a search, and Browse apps for the whole directory. Somebody who can't add apps asks an admin for a
  *   directory app instead.
- * - The Vault, for the website logins Bots sign in with.
  * - The header's + adds a server by its address (Add custom MCP), for somebody who adds apps.
  *
  * An app's sign-in opens in the phone's browser, and ends back in the app where this Amble offers it
@@ -426,16 +424,6 @@ export default function Connections() {
               : "Add apps in Amble on your computer, then connect them here."
           }
         />
-      ) : null}
-      {data && !searching ? (
-        <Rows>
-          <Row
-            icon={IconLock}
-            title="Vault"
-            description="Website logins you saved when signing a Bot in."
-            onPress={() => router.push("/vault")}
-          />
-        </Rows>
       ) : null}
     </ScrollScreen>
   );

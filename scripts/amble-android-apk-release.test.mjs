@@ -7,6 +7,9 @@ import test from 'node:test';
 import {
   PUBLIC_APK_NAME,
   PUBLIC_CHECKSUM_NAME,
+  PUBLIC_WEAR_APK_NAME,
+  PUBLIC_WEAR_CHECKSUM_NAME,
+  producerWearApkName,
   parseReleaseTag,
   planRelease,
   producerApkName,
@@ -23,9 +26,11 @@ function signedFixture(root, version) {
   const producer = producerApkName(version);
   writeFileSync(join(signed, producer), apk);
   writeFileSync(join(signed, producer.replace('.apk', '.aab')), Buffer.from('aab'));
+  const wear = producerWearApkName(version);
+  writeFileSync(join(signed, wear), Buffer.from('wear apk bytes'));
   writeFileSync(
     join(signed, 'SHA256SUMS.txt'),
-    `${digest(apk)}  ${producer}\n${digest(Buffer.from('aab'))}  ${producer.replace('.apk', '.aab')}\n`,
+    `${digest(apk)}  ${producer}\n${digest(Buffer.from('aab'))}  ${producer.replace('.apk', '.aab')}\n${digest(Buffer.from('wear apk bytes'))}  ${wear}\n`,
   );
   writeFileSync(
     join(signed, 'signing.json'),
@@ -100,7 +105,14 @@ test('staging copies exact signed bytes under the public name and writes their d
     version: shippedVersion,
     tag: `v${shippedVersion}`,
   });
-  assert.deepEqual(result.assets.sort(), [PUBLIC_APK_NAME, PUBLIC_CHECKSUM_NAME].sort());
+  assert.deepEqual(
+    result.assets.sort(),
+    [PUBLIC_APK_NAME, PUBLIC_CHECKSUM_NAME, PUBLIC_WEAR_APK_NAME, PUBLIC_WEAR_CHECKSUM_NAME].sort(),
+  );
+  assert.equal(
+    readFileSync(join(output, PUBLIC_WEAR_CHECKSUM_NAME), 'utf8'),
+    `${digest(Buffer.from('wear apk bytes'))}  ${PUBLIC_WEAR_APK_NAME}\n`,
+  );
   assert.equal(result.sha256, digest(Buffer.from('reviewed review-fixture apk bytes')));
   assert.equal(result.keyEnvironmentPrefix, 'AMBLE_APK_');
   assert.equal(

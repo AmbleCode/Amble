@@ -7,6 +7,7 @@ import {
   type ToolCallItem,
   type ThoughtItem,
 } from "@/types/stream";
+import { hasStandingCard } from "@/tool-calls/call-cards";
 import { isGenerativeToolName } from "@/features/agent-session/bots/generative-results/tool-names/index";
 
 export interface ToolCallDescriptor {
@@ -82,9 +83,12 @@ export function isGroupableToolCall(
   if (item.kind !== "tool_call" || isTurnTrigger(item)) {
     return false;
   }
+  if (item.payload.source === "agent" && hasStandingCard(item.payload.data)) return false;
   const descriptor = describeToolCall(item);
   // Amble: a card a Bot draws stays visible instead of folding into a group (ADR-0347).
   if (isGenerativeToolName(descriptor.name)) return false;
+  // Amble: the browser help card is how the Owner takes over, and a grouped row draws no card.
+  if (/(?:^|__|[.:/])request_browser_help$/.test(descriptor.name)) return false;
   return descriptor.detail.type !== "plan" && descriptor.name.trim().toLowerCase() !== "speak";
 }
 

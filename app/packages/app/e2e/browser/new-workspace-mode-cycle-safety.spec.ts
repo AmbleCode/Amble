@@ -28,7 +28,7 @@ test.use({
   },
 });
 
-const CREATE_AGENT_PREFERENCES_KEY = "@paseo:create-agent-preferences";
+const CREATE_AGENT_PREFERENCES_KEY = "@amble:create-agent-preferences";
 
 type WebSocketMessage = string | Buffer;
 

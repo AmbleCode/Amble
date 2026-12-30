@@ -281,18 +281,20 @@ async function gridColumnsSettled(
   throw new Error(`The card grid did not reach ${columns} columns in ${MAX_LAYOUT_FRAMES} frames`);
 }
 
+function connectionCards(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'),
+  ).filter((element) => {
+    const id = element.getAttribute("data-testid") ?? "";
+    return (
+      element.tagName === "BUTTON" &&
+      catalog.some((entry) => id === `service-connection-${entry.providerId}`)
+    );
+  });
+}
+
 function cardRects(container: HTMLElement): DOMRect[] {
-  return Array.from(container.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'))
-    .filter((element) => {
-      const id = element.getAttribute("data-testid") ?? "";
-      return (
-        element.tagName === "BUTTON" &&
-        !id.endsWith("-open") &&
-        !id.endsWith("-action") &&
-        !id.includes("-sheet-")
-      );
-    })
-    .map((element) => element.getBoundingClientRect());
+  return connectionCards(container).map((element) => element.getBoundingClientRect());
 }
 
 beforeEach(() => {
@@ -378,11 +380,9 @@ describe("ServiceConnectionsPage layout", () => {
       </div>,
     );
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
-    const ids = Array.from(
-      view.container.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'),
-    )
-      .map((element) => element.getAttribute("data-testid") ?? "")
-      .filter((id) => !id.endsWith("-open") && !id.includes("-sheet-"));
+    const ids = connectionCards(view.container).map(
+      (element) => element.getAttribute("data-testid") ?? "",
+    );
     expect(ids.sort()).toEqual([
       "service-connection-google-calendar",
       "service-connection-google-drive",

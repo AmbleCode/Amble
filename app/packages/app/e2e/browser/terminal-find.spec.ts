@@ -635,6 +635,8 @@ async function openPhoneTerminal(page: Page) {
 }
 
 async function expectMouseWheelScrollsHistory(page: Page) {
+  // There is nothing to scroll back to until the history has arrived.
+  await expect.poll(() => viewport(page)).toBeGreaterThan(0);
   const beforeWheel = (await viewport(page))!;
   await page.mouse.move(200, 300);
   await page.mouse.wheel(0, -120);

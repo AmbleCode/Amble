@@ -18,12 +18,23 @@ import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
+import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { BotsFrame } from "./frame";
 import { BotsSafeArea } from "./safe-area";
 
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
+const rosterHosts = vi.hoisted(() => ({
+  hosts: [] as Array<{ serverId: string; label: string }>,
+  statuses: new Map<string, string>(),
+}));
+
+// Spies, not a factory: a factory that loads the real module waits on itself through its import
+// loop, and the file never starts.
+vi.mock("@/runtime/host-runtime", { spy: true });
+vi.mocked(useHosts).mockImplementation(() => rosterHosts.hosts as never);
+vi.mocked(useHostRuntimeConnectionStatuses).mockImplementation(() => rosterHosts.statuses as never);
 
 vi.mock("react-native-unistyles", async (importOriginal) => {
   const original = await importOriginal<typeof import("react-native-unistyles")>();
@@ -223,6 +234,8 @@ afterEach(async () => {
   cleanup = null;
   sharedNavigation.reset();
   vi.unstubAllGlobals();
+  rosterHosts.hosts = [];
+  rosterHosts.statuses.clear();
 });
 
 function saved(patch: Partial<DotsData> = {}): DotsData {
@@ -471,6 +484,51 @@ describe("the new Bots layout", () => {
     await expect
       .element(page.getByText("Connect a computer that keeps Bots to see them here."))
       .toBeVisible();
+  });
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: names an offline Bot computer and explains the saved list`, async () => {
+      rosterHosts.hosts = [{ serverId: "studio", label: "Studio Mac" }];
+      rosterHosts.statuses.set("studio", "offline");
+      await mount(
+        {
+          data: saved({
+            dots: [
+              {
+                id: "writer",
+                name: "Writer",
+                instructions: "",
+                spaceId: null,
+                computerBinding: { serverId: "studio", workspaceId: null, source: null },
+              },
+            ],
+          }),
+        },
+        width,
+      );
+      await expect
+        .element(
+          page.getByText(
+            "Studio Mac is offline. These are the last-known Bots. Reconnect to update the list.",
+          ),
+        )
+        .toBeVisible();
+      expect(
+        page.getByText("Connect a computer that keeps Bots to see them here.").query(),
+      ).toBeNull();
+      const shots = import.meta.env.VITE_BOTS_ROSTER_SHOTS;
+      if (shots) await page.screenshot({ path: `${shots}/bots-offline-${width}.png` });
+    });
+  }
+
+  it("keeps the connect instruction for a computer with no saved Bots", async () => {
+    rosterHosts.hosts = [{ serverId: "studio", label: "Studio Mac" }];
+    rosterHosts.statuses.set("studio", "offline");
+    await mount({ data: saved({ dots: [] }) }, 1440);
+    await expect
+      .element(page.getByText("Connect a computer that keeps Bots to see them here."))
+      .toBeVisible();
+    expect(page.getByText(/These are the last-known Bots/).query()).toBeNull();
   });
 
   it("a Bot's chat opens its panel here", async () => {

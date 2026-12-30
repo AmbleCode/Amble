@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { installSyntheticMicrophone, sessionMessage } from "../support/helpers/dictation";
+import {
+  enableDictationCapability,
+  installSyntheticMicrophone,
+  sessionMessage,
+} from "../support/helpers/dictation";
 import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
-import { parseWsJsonFrame } from "../support/helpers/ws-frames";
 import {
   openNewWorkspaceComposer,
   selectWorkspaceIsolation,
@@ -25,57 +28,14 @@ import {
 
 test.use({ channel: "chromium", launchOptions: { args: ["--use-fake-device-for-media-stream"] } });
 
-type WebSocketMessage = string | Buffer;
-
 const TRANSCRIPT = "Keep this spoken prompt visible while creating the workspace";
 const CREATE_FAILURE = "Synthetic workspace creation failure";
-
-function parseEnvelope(message: WebSocketMessage): {
-  type?: unknown;
-  message?: Record<string, unknown>;
-} | null {
-  return parseWsJsonFrame<{ type?: unknown; message?: Record<string, unknown> }>(message);
-}
 
 function sendSessionMessage(
   ws: { send(message: string): void },
   message: Record<string, unknown>,
 ): void {
   ws.send(JSON.stringify({ type: "session", message }));
-}
-
-function enableDictationCapability(message: WebSocketMessage): WebSocketMessage {
-  const envelope = parseEnvelope(message);
-  const payload = envelope?.message?.payload;
-  if (
-    envelope?.message?.type !== "status" ||
-    !payload ||
-    typeof payload !== "object" ||
-    (payload as { status?: unknown }).status !== "server_info"
-  ) {
-    return message;
-  }
-
-  (payload as Record<string, unknown>).capabilities = {
-    // Recording also needs the computer's own voice allowance; capabilities alone do not grant it.
-    ambleVoice: {
-      version: 1,
-      code: "ready",
-      usage: {
-        tier: "guest",
-        remainingMs: 300_000,
-        resetAt: new Date(Date.now() + 3_600_000).toISOString(),
-        expiresAt: new Date(Date.now() + 600_000).toISOString(),
-        maxAudioMs: 120_000,
-        allowed: true,
-      },
-    },
-    voice: {
-      dictation: { enabled: true, reason: "" },
-      voice: { enabled: false, reason: "Realtime voice is disabled in this test." },
-    },
-  };
-  return JSON.stringify(envelope);
 }
 
 async function installDictationFailureHarness(page: Page, beforeFinal?: () => Promise<void>) {

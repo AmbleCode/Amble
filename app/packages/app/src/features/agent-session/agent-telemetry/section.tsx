@@ -5,7 +5,7 @@ import { useAppSettings } from "@/hooks/use-settings";
 /**
  * Device-local switch for showing an estimated token rate in agent tab
  * tooltips. The value is derived from streamed text; it grants no provider or
- * host access and changes presentation only. Rendered in Settings > Appearance.
+ * host access and changes presentation only. Rendered in Settings > Chat & panes.
  */
 export function AgentTelemetrySetting() {
   const { settings, updateSettings } = useAppSettings();

@@ -29,6 +29,8 @@ vi.mock("@/screens/settings/ai-agents-page", () => ({
   aiAgentsTabForHostSection: () => null,
 }));
 vi.mock("@/screens/settings/amble-host-pages", () => ({}));
+vi.mock("@/screens/settings/permissions-page", () => ({}));
+vi.mock("@/screens/settings/workspaces-page", () => ({}));
 vi.mock("@/screens/settings/experiments-availability", () => ({}));
 vi.mock("@/screens/settings/task-groups", () => ({}));
 vi.mock("@/plugins/gallery", () => ({}));

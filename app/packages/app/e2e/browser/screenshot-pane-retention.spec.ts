@@ -86,7 +86,7 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
           },
         },
       };
-      const settingsKey = "@paseo:app-settings";
+      const settingsKey = "@amble:app-settings";
       const settings = JSON.parse(localStorage.getItem(settingsKey) ?? "{}");
       localStorage.setItem(
         settingsKey,
@@ -169,6 +169,9 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
     await screenshot.click();
     await expect(page.getByText(/Unable to capture the app viewport/)).toBeVisible();
     expect(await readLayout()).toEqual(before);
+    // In some layouts the failure toast covers the button, and it stays while the pointer is on it.
+    await page.mouse.move(0, 0);
+    await expect(page.getByTestId("app-toast-message")).toHaveCount(0);
     await screenshot.click();
     await expect(
       page.getByTestId("composer-image-attachment-pill").filter({ visible: true }),

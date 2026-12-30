@@ -420,7 +420,10 @@ function OrgChartBot({
           })}
         </Text>
       )}
-      <Text style={styles.muted}>{t(SPACE_STATUS[spaceState])}</Text>
+      {/* With no project Space the question is asked once, below, not on every Bot. */}
+      {spaceState === "no-space" ? null : (
+        <Text style={styles.muted}>{t(SPACE_STATUS[spaceState])}</Text>
+      )}
     </View>
   );
 }
@@ -817,19 +820,23 @@ export function BotsProjectSettings(
           onChangeText={changeName}
         />
       </Field>
-      {!project.spaceId && <Text style={styles.chooseSpace}>{t("Choose a project Space")}</Text>}
-      <SelectField
-        size={size}
-        label={t("Project Space")}
-        value={project.spaceId ?? ""}
-        selectedDisplay={display}
-        options={options}
-        placeholder={t("Choose a Space")}
-        emptyText={t("No Spaces")}
-        searchable
-        disabled={!active}
-        onChange={changeSpace}
-      />
+      {!project.spaceId && !props.spaceRow && (
+        <Text style={styles.chooseSpace}>{t("Choose a project Space")}</Text>
+      )}
+      {props.spaceRow && !space ? null : (
+        <SelectField
+          size={size}
+          label={t("Project Space")}
+          value={project.spaceId ?? ""}
+          selectedDisplay={display}
+          options={options}
+          placeholder={t("Choose a Space")}
+          emptyText={t("No Spaces")}
+          searchable
+          disabled={!active}
+          onChange={changeSpace}
+        />
+      )}
       {!!space && !props.spaceRow && (
         <Button size="sm" variant="ghost" disabled={!active} onPress={openSpace}>
           {t("Open project Space")}

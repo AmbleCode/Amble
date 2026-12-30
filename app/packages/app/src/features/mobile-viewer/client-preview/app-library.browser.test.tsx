@@ -294,7 +294,7 @@ test("every row's cells are the tier's fixed tile width, so columns line up", as
   const measure = () => {
     const rows = Array.from(
       container.querySelectorAll(
-        '[data-testid="app-library-content"] [style*="flex-direction: row"]',
+        '[data-testid="app-library-content"] [data-testid="app-library-row"]',
       ),
     ).map((row) => Array.from(row.children) as HTMLElement[]);
     const full = rows[0]?.length ?? 0;
@@ -354,7 +354,7 @@ test("keyboard: the grid is one tab stop, and the arrows walk it by grid positio
   // measured width, so an early snapshot can disagree with the settled grid.
   const columns = () =>
     Array.from(
-      root.querySelectorAll('[data-testid="app-library-content"] [style*="flex-direction: row"]'),
+      root.querySelectorAll('[data-testid="app-library-content"] [data-testid="app-library-row"]'),
     )[0]?.children.length ?? 0;
   // The grid settles once its measured width has produced a column count, so the count is
   // required to be stable across a frame before any key is pressed.

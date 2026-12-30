@@ -13,7 +13,7 @@ import type {
   SDKUserMessage,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeQueryFactory } from "./query.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import * as executableUtils from "../../../../executable-resolution/executable-resolution.js";
@@ -1495,7 +1495,7 @@ describe("ClaudeAgentSession features", () => {
       resolveBinary: async () => "/test/claude/bin",
       resolveVersion: async () => version,
     });
-    const paseoTools: PaseoToolCatalog = {
+    const paseoTools: AmbleToolCatalog = {
       tools: new Map([
         [
           "list_agents",
@@ -1622,7 +1622,7 @@ describe("ClaudeAgentSession features", () => {
 
     let slowAborted = false;
     let releaseSlow: (() => void) | null = null;
-    const paseoTools: PaseoToolCatalog = {
+    const paseoTools: AmbleToolCatalog = {
       tools: new Map([
         [
           "echo_note",
@@ -1787,7 +1787,7 @@ describe("ClaudeAgentSession features", () => {
         } as unknown as ReturnType<ClaudeQueryFactory>;
       });
 
-      const paseoTools: PaseoToolCatalog = {
+      const paseoTools: AmbleToolCatalog = {
         tools: new Map(),
         getTool: () => undefined,
         executeTool: async () => ({ content: [] }),

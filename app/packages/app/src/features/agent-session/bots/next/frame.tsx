@@ -49,6 +49,7 @@ import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
+import { HostedNeedsYou, useHostedNeedsYouCount } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { useMarkBotsSeen } from "../use-bots-unread";
@@ -65,6 +66,7 @@ import type { BotsCompanionRequest, BotsCompanionView } from "../computer/compan
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
+import { useBotPanelEscape } from "./panel-escape";
 import type { FrameSettingsHost } from "./bot-settings-ports";
 import { BotsChat, type BotsChatRequest } from "./chat";
 import {
@@ -84,6 +86,7 @@ import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
 import { BotsSelector } from "./selector";
 import { UpkeepPlace } from "./upkeep";
+import { KnowledgePlace } from "./knowledge-place";
 import type { UpkeepThing } from "./bot-panel-model";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
@@ -117,6 +120,8 @@ export interface BotsFrameProps {
   hosts?: readonly CreateBotHost[];
   /** Opens Bots settings (the computer's Bots page in Settings). */
   showBotsSettings?(): void;
+  /** Whether the Bots route is the one in front, so its keys are its own. */
+  focused?: boolean;
 }
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -267,7 +272,8 @@ function HostNeedsYou({
   params?: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
-  const shared = useSharedNeedsYou(true);
+  const hostedCount = useHostedNeedsYouCount(hostId ?? "");
+  const shared = useSharedNeedsYou(true, hostedCount);
   return (
     <View style={styles.fill}>
       <AnswerInChat enabled />
@@ -276,6 +282,7 @@ function HostNeedsYou({
           style={styles.needsHandoffs}
           contentContainerStyle={styles.needsHandoffsContent}
         >
+          <HostedNeedsYou serverId={hostId} />
           <HandoffRecoveryBoard serverId={hostId} active />
         </ScrollView>
       ) : null}
@@ -540,6 +547,7 @@ function FrameBody({
   linkedPage,
   linkedChat,
   showBotsSettings,
+  focused,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useBotsStrings();
@@ -879,6 +887,8 @@ function FrameBody({
   );
   // Memory and Skills: what a Bot remembers and the skills the Bots offer, drawn from the shared
   // stack like routines. Beside the chat the Bot panel stays where it is.
+  const [skillsBot, setSkillsBot] = useState<string | null>(null);
+  const closeSkills = useCallback(() => setSkillsBot(null), []);
   const showUpkeep = useCallback(
     (place: UpkeepThing, id: string) => {
       if (size !== "wide") setPanel(null);
@@ -1054,6 +1064,7 @@ function FrameBody({
       chatGone={leaveChat}
       showRoutines={showRoutines}
       showUpkeep={showUpkeep}
+      openSkills={setSkillsBot}
       notify={setNotice}
       top={top}
       openCompanion={(view) => requestCompanion(target.id, view)}
@@ -1080,6 +1091,18 @@ function FrameBody({
   const routinesOpen = routinesAreOpen(stack);
   const upkeepOpen = upkeepIsOpen(stack);
   const newChatOpen = newChatIsOpen(stack);
+  useBotPanelEscape(
+    {
+      size,
+      focused,
+      home,
+      dot,
+      panel,
+      covering: [routinesOpen, upkeepOpen, newChatOpen, chatsOpen],
+      chatPushed,
+    },
+    closePanel,
+  );
   const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
@@ -1219,6 +1242,13 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
+      <FrameSkills
+        data={data}
+        botId={skillsBot}
+        close={closeSkills}
+        notify={setNotice}
+        startChat={startChat}
+      />
       <CreatingModal
         creating={creating}
         agentAddress={agentAddress}
@@ -1226,6 +1256,41 @@ function FrameBody({
         created={projectCreated}
       />
     </BotGroups>
+  );
+}
+
+/** The skills sheet asked for from a Bot's panel. */
+function FrameSkills({
+  data,
+  botId,
+  close,
+  notify,
+  startChat,
+}: {
+  data: DotsData;
+  botId: string | null;
+  close(): void;
+  notify(message: string): void;
+  startChat(botId: string): void;
+}) {
+  const bot = data.dots.find((entry) => entry.id === botId);
+  const start = useCallback(
+    (id: string) => {
+      close();
+      startChat(id);
+    },
+    [close, startChat],
+  );
+  if (!bot) return null;
+  return (
+    <KnowledgePlace
+      data={data}
+      bot={bot}
+      tab="learning"
+      close={close}
+      notify={notify}
+      startChat={start}
+    />
   );
 }
 

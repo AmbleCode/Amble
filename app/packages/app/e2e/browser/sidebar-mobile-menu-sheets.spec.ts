@@ -20,6 +20,10 @@ test("display preferences and workspace kebabs open action sheets on compact lay
   const secondProject = await seedWorkspace({ repoPrefix: "sidebar-mobile-menu-filter-" });
 
   try {
+    // Labels belong to the host, which earlier specs share; any left behind adds a Labels row.
+    for (const { name } of (await seeded.client.listWorkspaceLabels()).labels) {
+      await seeded.client.deleteWorkspaceLabel({ name });
+    }
     await gotoAppShell(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
     await waitForSidebarHydration(page);

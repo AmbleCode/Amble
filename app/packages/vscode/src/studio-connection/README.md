@@ -17,8 +17,6 @@ Create `createStudioTransportBridge` only for a user-selected connection. Supply
 - `isTrusted`: live VS Code workspace trust.
 - `createTransport`: creates the selected local IPC transport, explicitly chosen
   password network transport, or existing authenticated paired transport.
-- `readLocalProof`: the parent-owned exact-target credential reader. It runs only
-  after connect and a validated hello. No reads occur during activation.
 - `readPassword`: required for password mode; the parent owns SecretStorage and
   any legacy upgrade-header compatibility. Password hello auth stays here.
 - `postMessage`: the panel's bounded delivery mechanism.
@@ -26,10 +24,11 @@ Create `createStudioTransportBridge` only for a user-selected connection. Supply
 `createLocalStudioTransport` opens only the exact pipe/socket, using Node `ws`
 with `createConnection`. It has no TCP fallback, redirects, owner header or
 credential reader. The bridge verifies the listen target against the socket
-before transport creation and proof reads.
+before transport creation. A local host's hello carries no credential: the
+owner endpoint is the proof.
 The shared public `local-transport/index.ts` exports `assertLocalStudioTarget`;
-the bridge, factory and local preview producer reuse it before networking/proof
-reads. The parent legacy client calls it before `createPaseoClient`.
+the bridge, factory and local preview producer reuse it before
+networking. The parent legacy client calls it before `createPaseoClient`.
 IPC handshake has a 15-second deadline. Binary reflection exclusion uses
 zero-copy native byte search, preserving token/escaped auth exclusion without
 decoding full media frames. Node-only metadata getters/observation retain

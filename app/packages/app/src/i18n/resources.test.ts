@@ -496,6 +496,7 @@ describe("translation resources", () => {
         "toolApprovalRules.add.placeholder",
         "voicePreview.testMessage.counter",
         "watchCompanion.title",
+        "watchCompanion.wearTitle",
         "workspaceSwitcher.hints.cycleKey",
         "worktreeDirectory.placeholder",
       ].sort(),
@@ -754,7 +755,7 @@ describe("translation resources", () => {
     expect(en.settings.host.notFound).toBe("Host not found");
     expect(en.settings.host.connections.title).toBe("Connections");
     expect(en.settings.host.daemon.restart.title).toBe("Restart daemon");
-    expect(en.settings.host.orchestration.enableTools.title).toBe("Enable Amble tools");
+    expect(en.settings.host.orchestration.enableTools.title).toBe("Amble tools");
     expect(en.settings.providers.title).toBe("Providers");
     expect(en.settings.providers.models.addModel).toBe("Add model");
     expect(en.settings.providers.diagnostic.title).toBe("Diagnostic");
@@ -913,7 +914,6 @@ describe("translation resources", () => {
     expect(en.sidebar.actions.hosts).toBe("Hosts");
     expect(en.sidebar.actions.settings).toBe("Settings");
     expect(en.sidebar.actions.closeSidebar).toBe("Close sidebar");
-    expect(en.sidebar.sections.sessions).toBe("History");
     expect(en.sidebar.workspace.actions.newWorkspace).toBe("New");
     expect(en.sidebar.workspace.actions.createWorkspaceFor).toBe(
       "Create a new workspace for {{projectName}}",

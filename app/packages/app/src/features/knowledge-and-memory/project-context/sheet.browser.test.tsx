@@ -1,5 +1,6 @@
+import { createRegistriesRoot } from "@/core-actions/testing";
 import React, { act, createElement, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ProjectContextSheet, type ProjectContextSheetProps } from "./sheet";
@@ -51,6 +52,7 @@ vi.mock("@/stores/session-store", () => {
 });
 // Connected public entries retain their real components; no host runtime is mounted here.
 vi.mock("@/runtime/host-runtime", () => ({
+  isHostRuntimeConnected: () => true,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
   useHostRuntimeConnectionStatus: () => "offline",
@@ -134,7 +136,7 @@ const mounts: { container: HTMLDivElement; root: Root }[] = [];
 function mount(node: React.ReactNode) {
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => root.render(node));
   mounts.push({ container, root });
   return (next: React.ReactNode) => act(() => root.render(next));

@@ -166,7 +166,7 @@ for (const { width, theme, uiBaseFontSize } of [
     await page.addInitScript(
       (settings) => {
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({ ...settings, language: "en", experienceMode: "developer" }),
         );
       },

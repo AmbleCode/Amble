@@ -163,18 +163,12 @@ async function connectClient(
   return { client, ws };
 }
 
-test("public SDK accepts an injected runtime transport and current local owner proof", async () => {
-  const readCredential = vi.fn(() => "current-owner-proof");
+test("public SDK accepts an injected runtime transport", async () => {
   const factory = vi.fn((url: string) => new FakeWebSocket(url));
-  const { client, ws } = await connectClient(undefined, {
-    localCredential: readCredential,
+  const { client } = await connectClient(undefined, {
     webSocketFactory: factory,
   });
-  expect(readCredential).toHaveBeenCalledOnce();
   expect(factory).toHaveBeenCalledOnce();
-  expect(parseSentFrame(ws.sent[0])).toMatchObject({
-    auth: { kind: "localCredential", token: "current-owner-proof" },
-  });
   await client.close();
 });
 

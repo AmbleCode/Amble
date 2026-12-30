@@ -155,7 +155,7 @@ function Connected({ client }: { client: ToolApprovalRulesClient }) {
   const statusText = status === "ready" ? null : t(`toolApprovalRules.status.${status}`);
 
   return (
-    <SettingsSection title={t("toolApprovalRules.title")}>
+    <SettingsSection title={t("toolApprovalRules.title")} heading={false}>
       <SettingsCard testID="approval-rules-settings">
         <HeaderRow
           statusText={statusText}

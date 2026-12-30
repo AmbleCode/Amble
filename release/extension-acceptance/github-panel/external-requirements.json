@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "version": "0.1.1",
+  "archiveSha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
     "A signed-in GitHub account: pull requests, checks, push, fetch",

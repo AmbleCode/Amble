@@ -12,10 +12,9 @@ import {
   expectHostBadgeName,
   expectHostBadgeTinted,
   expectHostSelectorStatusIcon,
-  expectHostsSettingsOpen,
+  expectComputerSettingsOpen,
   expectNoHostBadge,
   leaveHostAppearanceSettings,
-  manageHostsButton,
   openHostAppearanceSettings,
   reloadPreservingHostRegistry,
   renameHostFromSettings,
@@ -252,7 +251,7 @@ test("customizes a host badge and preserves its appearance after reload", async 
 });
 
 base(
-  "the sidebar host picker adds a host or opens the Hosts settings, by keyboard and click",
+  "the sidebar host picker adds a computer or manages the shown one, by keyboard and click",
   async ({ page }) => {
     await gotoAppShell(page);
     const trigger = page.getByTestId("sidebar-hosts-trigger");
@@ -283,29 +282,26 @@ base(
     await page.keyboard.press("Escape");
     await expect(addConnectionDialog).toBeHidden();
 
-    await base.step("the list keeps focus on open, and Tab moves to the cog and back", async () => {
+    const manageRow = page.getByRole("option", { name: "Manage computers", exact: true });
+    await base.step("Enter on Manage computers opens that computer's settings", async () => {
       await trigger.click();
-      await expect(manageHostsButton(page)).toBeVisible();
       await expect(listbox).toBeFocused();
-      await page.keyboard.press("Tab");
-      await expect(manageHostsButton(page)).toBeFocused();
-      await page.keyboard.press("Tab");
-      await expect(listbox).toBeFocused();
-      await page.keyboard.press("Shift+Tab");
-      await expect(manageHostsButton(page)).toBeFocused();
-    });
-
-    await base.step("Enter on the cog opens Hosts, not the highlighted option", async () => {
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      await expect(listbox).toHaveAttribute(
+        "aria-activedescendant",
+        (await manageRow.getAttribute("id"))!,
+      );
       await page.keyboard.press("Enter");
-      await expectHostsSettingsOpen(page);
+      await expectComputerSettingsOpen(page);
       await expect(addConnectionDialog).toHaveCount(0);
     });
 
-    await base.step("clicking the cog opens Hosts", async () => {
+    await base.step("clicking Manage computers opens the same screen", async () => {
       await clickSettingsBackToWorkspace(page);
       await trigger.click();
-      await manageHostsButton(page).click();
-      await expectHostsSettingsOpen(page);
+      await manageRow.click();
+      await expectComputerSettingsOpen(page);
       await expect(addConnectionDialog).toHaveCount(0);
     });
   },

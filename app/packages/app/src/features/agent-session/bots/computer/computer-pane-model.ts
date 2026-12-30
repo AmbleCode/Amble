@@ -153,6 +153,9 @@ function beforeResult(input: ComputerScreenInput): ComputerScreenModel | null {
 /** Maps the host's control state and the view's own pending state to one truthful screen model. */
 export function computerScreenModel(input: ComputerScreenInput): ComputerScreenModel {
   const model = controlModel(input);
+  // The computer refuses this device: say so instead of offering a button it will refuse.
+  if (input.result?.takeoverOff && model.action === "take")
+    return { ...model, action: null, actionLabel: null, detail: K.detail.takeoverOff };
   // Only the states that would offer Take control: a hold or a recovery still needs its own button.
   if (input.noGrant && model.action === "take") return noGrantModel(input.watched ?? null);
   return model;

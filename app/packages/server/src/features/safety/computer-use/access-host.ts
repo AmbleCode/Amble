@@ -47,7 +47,7 @@ function accessPrompt(
         ? `Let this agent control ${event.app} again?`
         : `Let this agent control ${event.app}?`,
     description: event.once
-      ? `This agent wants to act in ${event.app} itself. Allow covers this one action only, and you are asked again for the next. ${event.app} can change its own settings, so only allow what you asked for.`
+      ? `${event.action ? `Action: ${event.action}\n\n` : ""}This agent wants to act in ${event.app} itself. Allow covers this one action only, and you are asked again for the next. ${event.app} can change its own settings, so only allow what you asked for.`
       : event.resume
         ? `You pressed Stop on this agent or the agent that started it. Allow lets this agent read and operate ${event.app} on this computer again. Other applications ask separately.`
         : (event.reason ??

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Isolated build-only parser for release source-map policy",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "dependencies": {
     "acorn": "8.16.0",
     "acorn-jsx": "5.3.2",

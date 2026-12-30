@@ -43,15 +43,15 @@ export interface CommandResult {
   stderr: string;
 }
 
-export interface NpmGlobalPaseoInstall {
+export interface NpmGlobalAmbleInstall {
   version: string;
   packagePath: string;
   globalRootPath: string | null;
   isLinked: boolean;
 }
 
-export interface NpmGlobalPaseoCli {
-  inspect(options?: NpmGlobalOptions): Promise<NpmGlobalPaseoInstall>;
+export interface NpmGlobalAmbleCli {
+  inspect(options?: NpmGlobalOptions): Promise<NpmGlobalAmbleInstall>;
   install(distTag: NpmDistTag, options?: NpmGlobalOptions): Promise<CommandResult>;
 }
 
@@ -93,7 +93,7 @@ async function runExternalCommand(
   }
 }
 
-function parseNpmGlobalPaseoInstall(stdout: string): NpmGlobalPaseoInstall | null {
+function parseNpmGlobalAmbleInstall(stdout: string): NpmGlobalAmbleInstall | null {
   let parsedJson: unknown;
   try {
     parsedJson = JSON.parse(stdout);
@@ -122,10 +122,10 @@ function parseNpmGlobalPaseoInstall(stdout: string): NpmGlobalPaseoInstall | nul
   };
 }
 
-export class DefaultNpmGlobalPaseoCli implements NpmGlobalPaseoCli {
+export class DefaultNpmGlobalPaseoCli implements NpmGlobalAmbleCli {
   constructor(private readonly runCommand: CommandRunner = runExternalCommand) {}
 
-  async inspect(options: NpmGlobalOptions = {}): Promise<NpmGlobalPaseoInstall> {
+  async inspect(options: NpmGlobalOptions = {}): Promise<NpmGlobalAmbleInstall> {
     const prefixArgs = options.prefix ? ["--prefix", options.prefix] : [];
     const result = await this.runCommand(
       "npm",
@@ -140,7 +140,7 @@ export class DefaultNpmGlobalPaseoCli implements NpmGlobalPaseoCli {
       throw new Error(result.stderr.trim() || "npm is not available on this host");
     }
 
-    const install = parseNpmGlobalPaseoInstall(result.stdout);
+    const install = parseNpmGlobalAmbleInstall(result.stdout);
     if (!install) {
       throw new Error(`${PASEO_CLI_PACKAGE} is not installed with npm -g on this host`);
     }
@@ -160,4 +160,4 @@ export class DefaultNpmGlobalPaseoCli implements NpmGlobalPaseoCli {
   }
 }
 
-export const npmGlobalPaseoCli = new DefaultNpmGlobalPaseoCli();
+export const npmGlobalAmbleCli = new DefaultNpmGlobalPaseoCli();

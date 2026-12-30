@@ -32,7 +32,7 @@ import type {
   ProviderUpdateReport,
   ProviderUpdateResult,
 } from "@getpaseo/plugin/server/provider";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 
 export { AGENT_MODE_PERMISSION_TIERS };
 export type {
@@ -302,12 +302,6 @@ export interface AgentRunOptions {
   /** Trusted explicit full local-owner input; never a wire field or recovery substitute. */
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */
-  nativeReview?: {
-    target: import("@getpaseo/protocol/native-review").NativeReviewTarget;
-    sessionId: string;
-    runtimeKey: string;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
-  };
   /** Host-attributed notification routing only; stripped before provider dispatch. */
   notificationSource?: import("../../features/navigation/notifications/index.js").PromptNotificationSource;
   /** Host-only wakes report through a durable outbox; errors and required input still alert. */
@@ -346,6 +340,11 @@ export interface AgentRunOptions {
    * of `personRequest`'s publishing authority.
    */
   personMessage?: boolean;
+  /**
+   * Host-owned: the message was written by someone with this computer's owner authority. Only
+   * such messages are read for rules learned from corrections.
+   */
+  ownerMessage?: boolean;
   /** Host-owned context successor activation; durable intent is paused until acceptance. */
   goalHandoffStart?: { goalId: string; revision: number };
   /** The existing handoff owner requests a summary, without goal execution guidance. */
@@ -1005,7 +1004,7 @@ export interface AgentLaunchContext {
    * Runtime-only internal Amble tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
-  paseoTools?: PaseoToolCatalog;
+  paseoTools?: AmbleToolCatalog;
   /** True while Amble voice mode is active for this session launch (never persisted). */
   voiceToolsEnabled?: boolean;
 }
@@ -1170,7 +1169,6 @@ export interface AgentSession {
    */
   getAccountFailoverTurnSafety?(): Promise<"safe" | "busy" | "unknown">;
   /** Inspect an already running native runtime only; must not connect/resume/start one. */
-  inspectNativeReview?(): Promise<{ sessionId: string; runtimeKey: string } | null>;
   listCommands?(): Promise<AgentSlashCommand[]>;
   /** A returned model is the effective selection committed by this mutation.
    * Returning void means the requested selection was accepted. No status read is required. */

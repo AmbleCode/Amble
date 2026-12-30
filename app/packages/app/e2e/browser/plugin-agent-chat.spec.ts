@@ -101,10 +101,14 @@ test.describe("AgentChat", () => {
       });
 
       await test.step("a message sent from the embed streams into it", async () => {
+        const replies = embed(page).getByTestId("assistant-message");
+        const before = await replies.count();
         await sendFromEmbed(page, "Check the invoice PDFs next.");
         await expect(embed(page).getByTestId("user-message").last()).toContainText(
           "Check the invoice PDFs next.",
         );
+        // The message shows before the computer starts the turn, when the agent still reads idle.
+        await expect(replies.nth(before)).toBeVisible();
         await agent.client.waitForFinish(agent.agentId, 30_000);
       });
 

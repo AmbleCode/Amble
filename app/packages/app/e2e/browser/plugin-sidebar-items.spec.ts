@@ -28,6 +28,7 @@ import {
 } from "../support/helpers/sidebar-nav-settings";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import { claudeAndCodexReports, openCompactSidebar } from "../support/helpers/usage-sidebar-item";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
@@ -37,7 +38,7 @@ import {
   sendWsFrames,
 } from "../support/helpers/ws-frames";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 /** The widest window that still has the phone navigation. */
 const NARROW = { width: 599, height: 900 };
 
@@ -74,6 +75,11 @@ async function expectFooterRow(page: Page, row: Locator) {
       };
     })
     .toEqual({ belowSeparator: true, alignedLeft: true, alignedRight: true });
+}
+
+/** The drawing without its line weight, which differs between an icon button and a list row. */
+function iconShape(markup: string): string {
+  return markup.replaceAll(/ stroke-width="[^"]*"/g, "");
 }
 
 function botRow(page: Page, rowId: string): Locator {
@@ -188,7 +194,9 @@ test.describe("Plugin sidebar items", () => {
   let workspaceId: string;
   let cleanup: () => Promise<void>;
 
-  test.beforeEach(async () => {
+  test.beforeEach(async ({ page }) => {
+    // Wide enough that every plugin icon fits on the bottom row.
+    await seedDockedSidebarWidth(page, 600);
     const workspace = await seedWorkspace({ repoPrefix: "plugin-sidebar-items-" });
     const plugins = await installSidebarPlugins();
     workspaceId = workspace.workspaceId;
@@ -231,31 +239,25 @@ test.describe("Plugin sidebar items", () => {
     });
   });
 
-  test("a short desktop sidebar keeps workspaces usable while navigation scrolls", async ({
+  test("a short, narrow desktop sidebar keeps workspaces usable and reaches every icon", async ({
     page,
   }) => {
+    await seedDockedSidebarWidth(page, 200);
     await page.setViewportSize({ width: 1280, height: 370 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
-    await expect(botRow(page, "status")).toBeAttached();
+    const caret = visibleTestId(page, "sidebar-footer-overflow");
+    await expect(caret).toBeVisible({ timeout: 30_000 });
     const workspace = visibleTestId(page, `sidebar-workspace-row-${getServerId()}:${workspaceId}`);
     await expect(workspace).toBeInViewport({ ratio: 1 });
-    // Clipped by the navigation's scroll area: part of the row may show, all of it may not.
-    await expect(botRow(page, "status")).not.toBeInViewport({ ratio: 1 });
 
-    await test.step("navigation stays within half the sidebar", async () => {
-      const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
-      expect(nav.height).toBeLessThanOrEqual(370 / 2 + 1);
+    await test.step("the icons take one line", async () => {
+      const row = await boxOf(visibleTestId(page, "sidebar-icon-row"));
+      expect(row.height).toBeLessThan(60);
     });
 
-    await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
-      const before = await boxOf(workspace);
-      await visibleTestId(page, "sidebar-nav-scroll").hover();
-      await page.mouse.wheel(0, 800);
-      await expect(botRow(page, "status")).toBeInViewport({ ratio: 1 });
-      await expect(workspace).toBeInViewport({ ratio: 1 });
-      expect((await boxOf(workspace)).y).toBe(before.y);
-      await qaScreenshot(page, "desktop-short-sidebar-nav-scrolled");
+    await test.step("an icon behind the caret still presses", async () => {
+      await caret.click();
       await botRow(page, "status").click();
       await expect(page.getByText("Bot status details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Close bot status", exact: true }).click();
@@ -316,7 +318,7 @@ test.describe("Plugin sidebar items", () => {
       );
       await expect(footerItem(page, SHOWCASE_PLUGIN_ID, "broken")).toHaveCount(0);
       await expect(page.getByText("Plugin failed", { exact: false })).toHaveCount(0);
-      await expect(visibleTestId(page, "sidebar-account-menu")).toBeVisible();
+      await expect(visibleTestId(page, "sidebar-settings")).toBeVisible();
     });
 
     await test.step("the header row highlights while its screen is open", async () => {
@@ -478,7 +480,7 @@ test.describe("Plugin sidebar items", () => {
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
       await visibleTestId(page, "sidebar-more").click();
-      await expectListedAboveSchedules(page, entry);
+      await expectListedAboveSchedules(page, `plugin-sidebar-${LEGACY_PLUGIN_ID}-entry`);
       await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
@@ -531,8 +533,8 @@ test.describe("Plugin sidebar items", () => {
       const markup = await showcaseIcon.innerHTML();
       expect(await footerIcon.innerHTML()).toBe(markup);
       expect(await legacyIcon.innerHTML()).not.toBe(markup);
-      // The same registered icon the sidebar row draws.
-      expect(await legacyIcon.innerHTML()).toBe(entryIcon);
+      // The same registered icon the sidebar draws.
+      expect(iconShape(await legacyIcon.innerHTML())).toBe(iconShape(entryIcon));
       await qaScreenshot(page, "phase2-desktop-settings-sidebar");
       await qaScreenshot(
         page,
@@ -540,7 +542,12 @@ test.describe("Plugin sidebar items", () => {
         page.getByTestId("sidebar-nav-section-footer"),
       );
       await page.setViewportSize(COMPACT);
-      await expect(page.getByTestId("sidebar-nav-section-footer").first()).toBeAttached();
+      // The phone has no footer: it lists footer plugin items in the card for its More sheet.
+      await expect(
+        page
+          .getByTestId("sidebar-nav-section-more")
+          .getByTestId(`sidebar-nav-item-plugin:${SHOWCASE_PLUGIN_ID}:sync`),
+      ).toBeAttached();
       await qaScreenshot(page, "phase2-compact-settings-sidebar");
     });
   });
@@ -690,13 +697,17 @@ test.describe("Plugin sidebar items", () => {
   });
 });
 
-/** The More sheet is still sliding up when it first appears, so measure until it has settled. */
-async function expectListedAboveSchedules(page: Page, row: Locator): Promise<void> {
-  const schedules = page
-    .getByTestId("sidebar-mobile-more-content")
-    .getByTestId("sidebar-schedules");
-  await expect(async () => {
-    const [rowBox, schedulesBox] = await Promise.all([row.boundingBox(), schedules.boundingBox()]);
-    expect(rowBox!.y).toBeLessThan(schedulesBox!.y);
-  }).toPass();
+/** The bottom bar comes first, then the More sheet. */
+async function expectListedAboveSchedules(page: Page, rowTestId: string): Promise<void> {
+  const selector = `[data-testid="${rowTestId}"],[data-testid="sidebar-schedules"]`;
+  const testIds = (root: Locator) =>
+    root
+      .locator(selector)
+      .evaluateAll((found) => found.map((element) => element.getAttribute("data-testid")));
+  await expect
+    .poll(async () => [
+      ...(await testIds(page.locator('[data-testid="sidebar-icon-row"]:visible'))),
+      ...(await testIds(page.getByTestId("sidebar-mobile-more-content"))),
+    ])
+    .toEqual([rowTestId, "sidebar-schedules"]);
 }

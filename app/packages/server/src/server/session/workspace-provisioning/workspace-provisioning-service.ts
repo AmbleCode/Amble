@@ -29,14 +29,14 @@ import {
   type WorkspaceRegistry,
 } from "../../workspace-registry.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
-import type { CreatePaseoWorktreeWorkflowResult } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowResult } from "../../worktree-session.js";
 import { deriveProjectKey } from "../../project-key.js";
 import { areEquivalentPaths, createRealpathAwarePathMatcher } from "../../../utils/path.js";
 import type { UntrustedWorkspaceSource } from "../../workspace-automation-gate.js";
-import { readPaseoWorktreeMetadata } from "../../../utils/worktree-metadata.js";
+import { readAmbleWorktreeMetadata } from "../../../utils/worktree-metadata.js";
 
 export interface ResolveOrCreateWorkspaceIdInput {
-  createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+  createdWorktree: CreateAmbleWorktreeWorkflowResult | null;
   requestedWorkspaceId?: string;
   cwd: string;
   initialTitle: string | null;
@@ -371,7 +371,7 @@ export function createWorkspaceProvisioningService(deps: {
     const checkoutRoot = input.checkout.worktreeRoot ?? input.normalizedCwd;
     const baseMetadata =
       input.checkout.isGit && input.checkout.isPaseoOwnedWorktree
-        ? await readPaseoWorktreeMetadata(checkoutRoot)
+        ? await readAmbleWorktreeMetadata(checkoutRoot)
         : null;
     const { untrustedSource } = await resolveCheckoutUntrustedSource(
       checkoutRoot,
@@ -713,7 +713,7 @@ export function createWorkspaceProvisioningService(deps: {
   ): Promise<{ hasEvidence: boolean; untrustedSource: UntrustedWorkspaceSource | undefined }> {
     const metadataUntrustedSource =
       knownMetadataUntrustedSource ??
-      (await readPaseoWorktreeMetadata(checkoutRoot).catch(() => null))?.untrustedSource;
+      (await readAmbleWorktreeMetadata(checkoutRoot).catch(() => null))?.untrustedSource;
     if (metadataUntrustedSource) {
       return { hasEvidence: true, untrustedSource: metadataUntrustedSource };
     }

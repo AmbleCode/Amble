@@ -52,7 +52,6 @@ import { BotFace, Text } from "../kit/components";
 import { BotCallButton } from "./call-button";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
-import { validBotsSource } from "../composer-source";
 import { useChatComputerMove } from "../computer-move/controller";
 import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
@@ -61,7 +60,6 @@ import { useTranslation } from "react-i18next";
 import { StatusIcon } from "@/components/status-icon";
 import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { BotsStartComposer } from "../start-composer";
-import { BotsComposerSource, BotsComposerSourceError } from "../composer-source-row";
 import { BotQuickActions, useQuickDraft } from "./quick-actions";
 import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
 import { prepareBotsCreationDraft } from "../creation-receipts";
@@ -463,6 +461,50 @@ function useChatExtras({
 }
 
 /**
+ * The header's computer, Files and chat tools: in the row on a wide screen, behind More on a narrow
+ * one, where More is offered only when it has something in it.
+ */
+function HeaderExtras({
+  compact,
+  watch,
+  more,
+  moreOpen,
+  openMore,
+  children,
+}: {
+  compact: boolean;
+  watch: ReturnType<typeof useChatCompanion>;
+  /** The chat tools have something to offer. */
+  more: unknown;
+  moreOpen: boolean;
+  openMore(): void;
+  children: ReactNode;
+}) {
+  const { t } = useBotsStrings();
+  const expanded = useMemo(() => ({ expanded: moreOpen }), [moreOpen]);
+  if (!compact) {
+    return (
+      <>
+        <ChatCompanionButtons watch={watch} />
+        {children}
+      </>
+    );
+  }
+  if (![watch.started, watch.hasWorkspace, more].some(Boolean)) return null;
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      leftIcon={MoreIcon}
+      onPress={openMore}
+      accessibilityLabel={t("More")}
+      accessibilityState={expanded}
+      testID="bots-next-chat-more"
+    />
+  );
+}
+
+/**
  * One Bot's chat: its header, then the canonical composer or agent panel. The panel is keyed by
  * the draft it shows, so a new chat starts from a clean editor while an
  * open chat keeps its own caret and fullscreen state.
@@ -598,8 +640,8 @@ function NameNeeded({ panelOpen, onOpenSettings }: { panelOpen: boolean; onOpenS
   );
 }
 
-function composerDisabled(dot: Dot, data: DotsData, source: string): boolean {
-  return !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
+function composerDisabled(dot: Dot, data: DotsData): boolean {
+  return !dot.name.trim() || data.chats.length >= CHAT_LIMIT;
 }
 
 export function BotsChat({
@@ -637,7 +679,6 @@ export function BotsChat({
   useRememberLastChat(repository, data, dot.id, shownDraftId);
   const bucketOf = useChatBuckets();
   const waiting = useWaiting(Boolean(hostId) && !loading);
-  const source = data.taskSources?.[dot.id] ?? "";
   const connections = useHostRuntimeConnectionStatuses([
     startServerId(dot, hostId),
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "",
@@ -654,7 +695,7 @@ export function BotsChat({
       offline,
     });
   }, [bucketOf, data.chats, dot, offline, t, waiting]);
-  const disabled = composerDisabled(dot, data, source);
+  const disabled = composerDisabled(dot, data);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);
   const saveBot = useCallback(() => repository.flush(), []);
@@ -667,14 +708,6 @@ export function BotsChat({
     [dot.id],
   );
   const quickDraft = useQuickDraft(textRequest, onTextRequestApplied);
-  const changeSource = useCallback(
-    (text: string) =>
-      void repository.change((snapshot) => ({
-        ...snapshot,
-        taskSources: { ...snapshot.taskSources, [dot.id]: text },
-      })),
-    [dot.id],
-  );
   const prepareChat = useCallback(
     (owner: Dot, task: string, _page: Page | null, composer?: { draftId: string }) => {
       if (!composer) return undefined;
@@ -739,24 +772,16 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
+  const openMore = useCallback(() => setMoreOpen(true), []);
   const closeMore = useCallback(() => setMoreOpen(false), []);
   const hideInlineLabels = size !== "wide" || panelOpen;
-  const { linkedChat, coordinated, move } = useChatExtras({
+  const { linkedChat, coordinator, coordinated, move } = useChatExtras({
     data,
     dot,
     selection,
     setSelection,
   });
   const shownSelection = move.conversationOf(selection);
-  const header = useMemo(
-    () => (
-      <View style={styles.sourceHeader}>
-        <BotsComposerSource value={source} onChange={changeSource} />
-        <BotsComposerSourceError value={source} />
-      </View>
-    ),
-    [changeSource, source],
-  );
   return (
     <View style={styles.root} testID="bots-next-chat">
       <WindowControlsStrip testID="bots-next-chat-window-strip" />
@@ -786,22 +811,15 @@ export function BotsChat({
             size={size}
             hideLabel={hideInlineLabels}
           />
-          {size === "compact" ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              leftIcon={MoreIcon}
-              onPress={() => setMoreOpen(true)}
-              accessibilityLabel={t("More")}
-              accessibilityState={{ expanded: moreOpen }}
-              testID="bots-next-chat-more"
-            />
-          ) : (
-            <>
-              <ChatCompanionButtons watch={watch} />
-              <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />
-            </>
-          )}
+          <HeaderExtras
+            compact={size === "compact"}
+            watch={watch}
+            more={linkedChat || coordinator}
+            moreOpen={moreOpen}
+            openMore={openMore}
+          >
+            <ChatHeaderTools data={data} dot={dot} chat={linkedChat} startChat={newChat} />
+          </HeaderExtras>
           <Button
             size="sm"
             variant="ghost"
@@ -858,7 +876,6 @@ export function BotsChat({
               move={move.composer.move}
               dot={dot}
               page={null}
-              header={header}
               disabled={disabled}
               available={[available, move.composer.ready].includes(true)}
               prepareChat={prepareChat}
@@ -909,7 +926,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
-  sourceHeader: { paddingBottom: theme.spacing[2] },
   moreSheet: { gap: theme.spacing[2], padding: theme.spacing[3], alignItems: "flex-start" },
   nameNeeded: {
     flexDirection: "row",

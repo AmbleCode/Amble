@@ -12,7 +12,7 @@ import {
   type DaemonTestContext,
 } from "./test-utils/index.js";
 import type { SessionOutboundMessage } from "./messages.js";
-import { getPaseoWorktreesRoot } from "../utils/worktree.js";
+import { getAmbleWorktreesRoot } from "../utils/worktree.js";
 import { createTempDirSync } from "../test-utils/temp-dir.js";
 import { runPaseoCli } from "./test-utils/cli.js";
 
@@ -488,7 +488,7 @@ test("a local schedule run in an existing Paseo worktree stays in its project", 
 
 test("worktree isolation creates a run worktree and archiveOnFinish removes it", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getPaseoWorktreesRoot(
+  const expectedRoot = await getAmbleWorktreesRoot(
     repoDir,
     realpathSync(ctx.daemon.paseoHome),
     ctx.daemon.config.worktreesRoot,
@@ -536,7 +536,7 @@ test("worktree isolation creates a run worktree and archiveOnFinish removes it",
 
 test("update_schedule patches thinking, archive behavior, and isolation for the next run", async () => {
   const repoDir = createGitRepo();
-  const expectedRoot = await getPaseoWorktreesRoot(
+  const expectedRoot = await getAmbleWorktreesRoot(
     repoDir,
     realpathSync(ctx.daemon.paseoHome),
     ctx.daemon.config.worktreesRoot,

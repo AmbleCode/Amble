@@ -6,7 +6,7 @@ import { ProjectRemoveBlockedError } from "@getpaseo/client/internal/daemon-clie
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 
 import { DaemonClient } from "../test-utils/daemon-client.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDirSync, removeTempDirSync } from "../../test-utils/temp-dir.js";
 
 const roots: string[] = [];
@@ -56,7 +56,7 @@ export default function contribute(server) {
 }`;
 }
 
-async function startDaemon(): Promise<{ daemon: TestPaseoDaemon; client: DaemonClient }> {
+async function startDaemon(): Promise<{ daemon: TestAmbleDaemon; client: DaemonClient }> {
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({
     url: `ws://127.0.0.1:${daemon.port}/ws`,

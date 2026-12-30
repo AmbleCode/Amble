@@ -1,5 +1,4 @@
 import { connect } from "node:net";
-import { randomBytes } from "node:crypto";
 import { WebSocket } from "ws";
 import type { PreviewTarget } from "@getpaseo/protocol/preview-target";
 import {
@@ -7,7 +6,7 @@ import {
   STUDIO_LOCAL_CHANNEL_PATH,
   type StudioLocalIdentity,
 } from "@getpaseo/protocol/studio-local-preview";
-import { encodeStudioLocalTarget, studioLocalMac } from "./proof";
+import { encodeStudioLocalTarget } from "./target";
 import type { SelectedStudioConnection } from "../../studio-connection/index";
 import { assertLocalStudioTarget } from "../../studio-connection/local-transport/index";
 
@@ -22,7 +21,6 @@ export interface LocalPreviewChannelInput {
   identity: StudioLocalIdentity;
   target: PreviewTarget;
   path: typeof STUDIO_LOCAL_AUTHORITY_PATH | typeof STUDIO_LOCAL_CHANNEL_PATH;
-  proof: string;
   signal?: AbortSignal;
 }
 export async function openStudioLocalChannel(
@@ -37,11 +35,9 @@ export async function openStudioLocalChannel(
   } catch {
     throw new Error("PREVIEW_ACCESS_DENIED");
   }
-  if (!input.proof || !input.identity.serverId || !input.identity.daemonPublicKeyB64)
+  if (!input.identity.serverId || !input.identity.daemonPublicKeyB64)
     throw new Error("PREVIEW_ACCESS_DENIED");
   const target = encodeStudioLocalTarget(input.target);
-  const issuedAt = String(Date.now());
-  const nonce = randomBytes(32).toString("hex");
   const socket = new WebSocket(`ws+unix:/amble-local:${input.path}`, {
     createConnection: () => connect(selected.socketPath),
     perMessageDeflate: false,
@@ -53,15 +49,6 @@ export async function openStudioLocalChannel(
       "x-lyre-server-id": input.identity.serverId,
       "x-lyre-host-key": input.identity.daemonPublicKeyB64,
       "x-lyre-studio-target": target,
-      "x-lyre-studio-time": issuedAt,
-      "x-lyre-studio-nonce": nonce,
-      "x-lyre-studio-proof": studioLocalMac(input.proof, {
-        path: input.path,
-        identity: input.identity,
-        target,
-        issuedAt,
-        nonce,
-      }),
     },
   });
   const listeners = new Set<(data: string | ArrayBuffer) => void>();

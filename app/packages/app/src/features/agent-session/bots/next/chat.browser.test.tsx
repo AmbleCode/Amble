@@ -369,12 +369,8 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("bots-next-chat-name-needed")).toBeNull();
   });
 
-  it("R69 blocks Send for an incomplete source page URL and allows a complete one", async () => {
+  it("does not let a source link saved by an earlier version block Send", async () => {
     await mount({ data: device({ taskSources: { writer: "https://" } }) });
-    await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("true");
-    await cleanup?.();
-    cleanup = null;
-    await mount({ data: device({ taskSources: { writer: "https://example.com/source" } }) });
     await expect.element(page.getByTestId("start-disabled")).toHaveTextContent("false");
   });
 

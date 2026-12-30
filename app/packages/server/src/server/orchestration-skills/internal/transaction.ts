@@ -10,6 +10,7 @@ import {
   realpath,
   rename,
   rm,
+  rmdir,
   stat,
   writeFile,
 } from "node:fs/promises";
@@ -395,8 +396,26 @@ async function undoSyncedDirectory(
   if (hasConflict && backupPath !== null) {
     await quarantineStagedEntry(transactionDir, livePath, backupPath);
   }
+  await removeAddedEmptyDirectories(livePath, backupPath);
   if ((await readdir(livePath).catch(() => [])).length === 0) {
     await rm(livePath, { recursive: true, force: true });
+  }
+}
+
+// Folders the sync created stay behind once their files are undone, and a skill folder holding
+// only those would be read as an installed skill. Folders the backup also has were there before.
+async function removeAddedEmptyDirectories(
+  liveDir: string,
+  backupDir: string | null,
+): Promise<void> {
+  const entries = await readdir(liveDir, { withFileTypes: true }).catch(() => []);
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const live = path.join(liveDir, entry.name);
+    const backup = backupDir && path.join(backupDir, entry.name);
+    await removeAddedEmptyDirectories(live, backup);
+    if (backup && (await lstat(backup).catch(() => null))) continue;
+    if ((await readdir(live).catch(() => [])).length === 0) await rmdir(live);
   }
 }
 

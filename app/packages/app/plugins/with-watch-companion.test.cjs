@@ -93,7 +93,7 @@ test("creates one native watch application and embeds its exact product in the i
   const watchSources = watchTarget.buildPhases
     .map(({ value }) => project.hash.project.objects.PBXSourcesBuildPhase[value])
     .find(Boolean);
-  assert.equal(watchSources.files.length, 22);
+  assert.equal(watchSources.files.length, 24);
   // App Review 2.5.4: no background mode, push entitlement or VoIP capability by default.
   const projectText = project.writeSync();
   assert.doesNotMatch(projectText, /UIBackgroundModes|aps-environment|voip/i);
@@ -505,17 +505,20 @@ test("keeps the word Apple out of every watch App Intent and App Shortcut string
   }
 });
 
-test("keeps a full audio chunk inside the iPhone's message limit", () => {
+test("keeps the largest voice message inside the iPhone's message limit", () => {
   const read = (...parts) => fs.readFileSync(path.join(__dirname, "..", ...parts), "utf8");
   const number = (text, pattern) => Number(pattern.exec(text)[1].replaceAll("_", ""));
-  const chunk = number(read("watchos", "WatchVoiceRecorder.swift"), /chunkBytes = ([\d_]+)/);
+  const largest = number(
+    read("watchos", "WatchClient.swift"),
+    /WatchVoiceRecorder\.chunkBytes, ([\d_]+)\)/,
+  );
   const limit = number(
     read("modules", "amble-watch-companion", "ios", "AmbleWatchCompanionModule.swift"),
     /request\.utf8\.count <= ([\d_]+)/,
   );
   // Without this option Swift writes "/" as two bytes, and quiet audio is mostly "/".
   assert.match(read("watchos", "WatchClient.swift"), /options: \[\.withoutEscapingSlashes\]/);
-  const audio = Buffer.alloc(chunk, 0xff).toString("base64");
+  const audio = Buffer.alloc(largest, 0xff).toString("base64");
   const message = JSON.stringify({
     version: 1,
     action: "voiceChunk",

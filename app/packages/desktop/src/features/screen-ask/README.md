@@ -22,6 +22,10 @@ Windows and macOS. Not in the Mac App Store build. The select-then-act layout fo
   during a capture.
 - **Nothing is saved.** Captures and answers live in the main process until the window
   closes. The overlay cannot save or copy the picture.
+- **Send moves to a chat window.** A small window stays on top with the answer, takes
+  follow-ups and closes with its button or Escape. A follow-up sends the same approved
+  capture, the same model and the earlier turns. The chat window cannot capture. One ask at
+  a time: the shortcut starts a new one and drops the old conversation.
 - **Captured content is untrusted.** The host sends it to a model with no tools; the answer
   is shown as plain text.
 
@@ -40,6 +44,7 @@ administrator may not be readable on Windows.
 | `guard.ts`, `guard-macos.swift` | Focused app and password fields                                  |
 | `selection.ts`                  | Highlighted text                                                 |
 | `capture.ts`                    | Screen and window pictures (node-screenshots)                    |
-| `overlay.ts`, `ui/`             | The full-screen overlay: selection and question box              |
+| `overlay.ts`, `ui/ask.*`        | The full-screen overlay: selection and question box              |
+| `chat-window.ts`, `ui/chat.*`   | The small on-top window: answers and follow-ups                  |
 | `unpacked.ts`                   | Real-file paths for the pages loaded over `file://`              |
 | `daemon.ts`                     | Local connection to the host (`server/src/features/screen-ask/`) |

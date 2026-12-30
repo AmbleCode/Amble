@@ -7,24 +7,24 @@ import { dirname, join, resolve as resolvePath } from "node:path";
 // apart from terminal.ts so the daemon can resolve it without loading node-pty.
 
 const require = createRequire(import.meta.url);
-const PASEO_CLI_BIN_ENTRY = "@getpaseo/cli/bin/paseo";
+const AMBLE_CLI_BIN_ENTRY = "@getpaseo/cli/bin/paseo";
 
 export function resolveExternalProcessPath(filePath: string): string {
   return filePath.replace(/\.asar(?=[/\\]|$)/, ".asar.unpacked");
 }
 
-export function resolvePaseoCliBinDir(): string | null {
-  const cliExecutable = resolvePaseoCliExecutablePath();
+export function resolveAmbleCliBinDir(): string | null {
+  const cliExecutable = resolveAmbleCliExecutablePath();
   return cliExecutable ? dirname(cliExecutable) : null;
 }
 
-export function resolvePaseoCliExecutablePath(): string | null {
+export function resolveAmbleCliExecutablePath(): string | null {
   const configuredCli = process.env.PASEO_CLI?.trim();
   if (configuredCli) {
     return resolvePath(configuredCli);
   }
 
-  const cliEntrypoint = resolvePaseoCliBinEntrypoint();
+  const cliEntrypoint = resolveAmbleCliBinEntrypoint();
   if (!cliEntrypoint) {
     return null;
   }
@@ -32,7 +32,7 @@ export function resolvePaseoCliExecutablePath(): string | null {
   const externalCliEntrypoint = resolveExternalProcessPath(cliEntrypoint);
   const npmBinDir = findNpmBinDir(dirname(externalCliEntrypoint));
   if (npmBinDir) {
-    const shim = resolvePaseoCliShim(npmBinDir);
+    const shim = resolveAmbleCliShim(npmBinDir);
     if (shim) {
       return shim;
     }
@@ -41,9 +41,9 @@ export function resolvePaseoCliExecutablePath(): string | null {
   return externalCliEntrypoint;
 }
 
-function resolvePaseoCliBinEntrypoint(): string | null {
+function resolveAmbleCliBinEntrypoint(): string | null {
   try {
-    return require.resolve(PASEO_CLI_BIN_ENTRY);
+    return require.resolve(AMBLE_CLI_BIN_ENTRY);
   } catch {
     return null;
   }
@@ -53,7 +53,7 @@ function findNpmBinDir(startPath: string): string | null {
   let current = startPath;
   while (true) {
     const candidate = join(current, "node_modules", ".bin");
-    if (hasPaseoCliShim(candidate)) {
+    if (hasAmbleCliShim(candidate)) {
       return candidate;
     }
 
@@ -65,12 +65,12 @@ function findNpmBinDir(startPath: string): string | null {
   }
 }
 
-function hasPaseoCliShim(binDir: string): boolean {
-  return resolvePaseoCliShim(binDir) !== null;
+function hasAmbleCliShim(binDir: string): boolean {
+  return resolveAmbleCliShim(binDir) !== null;
 }
 
-function resolvePaseoCliShim(binDir: string): string | null {
-  for (const name of paseoCliShimNames()) {
+function resolveAmbleCliShim(binDir: string): string | null {
+  for (const name of ambleCliShimNames()) {
     const candidate = join(binDir, name);
     if (existsSync(candidate)) {
       return candidate;
@@ -79,6 +79,6 @@ function resolvePaseoCliShim(binDir: string): string | null {
   return null;
 }
 
-function paseoCliShimNames(): string[] {
+function ambleCliShimNames(): string[] {
   return process.platform === "win32" ? ["paseo.cmd", "paseo.exe", "paseo"] : ["paseo"];
 }

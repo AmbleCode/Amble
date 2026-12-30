@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { connect } from "node:net";
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { expect, test, vi } from "vitest";
 import { WebSocket } from "ws";
 import { StudioLocalPreviewAuthorities, mountStudioLocalPreview } from "./index.js";
@@ -8,21 +8,23 @@ import {
   STUDIO_LOCAL_AUTHORITY_PATH,
   STUDIO_LOCAL_CHANNEL_PATH,
   encodeStudioLocalTarget,
-  studioLocalMac,
-} from "./proof.js";
+} from "./target.js";
+import { startOwnerListener } from "../../../server/owner-ipc.js";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
 const identity = { serverId: "fixture-host", daemonPublicKeyB64: "fixture-host-key" };
 const target = { workspaceId: "project-a", scriptName: "web" };
 const offer = { ...identity, relayEndpoint: "fixture.invalid:443", relayUseTls: true };
 async function fixture() {
   const server = createServer();
+  // The same feature on a pipe that is not the owner listener.
+  const plain = createServer();
   const tcp = createServer();
   const authorities = new StudioLocalPreviewAuthorities();
   const socketPath =
     process.platform === "win32"
       ? `\\\\.\\pipe\\amble-studio-local-${randomUUID()}`
       : `/tmp/amble-studio-local-${randomUUID()}.sock`;
-  let proof = "fixture-proof";
   let available = true;
   const attachLocal = vi.fn(
     (
@@ -36,43 +38,36 @@ async function fixture() {
   const deps = {
     identity,
     authorities,
-    readLocalProof: () => proof,
     isConfiguredTarget,
     offer: () => offer,
     host: { attachLocal, revokeStudioLocalPrincipal },
   };
   const off = mountStudioLocalPreview(server, deps);
+  const offPlain = mountStudioLocalPreview(plain, deps);
   const offTcp = mountStudioLocalPreview(tcp, deps);
-  await new Promise<void>((resolve) => server.listen(socketPath, resolve));
+  const home = await createTempDir("studio-local-owner-", { cleanup: "manual" });
+  const owner = (await startOwnerListener(home, server))!;
+  await new Promise<void>((resolve) => plain.listen(socketPath, resolve));
   await new Promise<void>((resolve) => tcp.listen(0, "127.0.0.1", resolve));
   const peers: WebSocket[] = [];
   const readyData = new Map<WebSocket, string>();
-  const headers = (path = STUDIO_LOCAL_AUTHORITY_PATH, changes: Record<string, string> = {}) => {
-    const encoded = encodeStudioLocalTarget(target);
-    const issuedAt = String(Date.now());
-    const nonce = randomBytes(32).toString("hex");
-    return {
-      "x-amble-server-id": identity.serverId,
-      "x-amble-host-key": identity.daemonPublicKeyB64,
-      "x-amble-studio-target": encoded,
-      "x-amble-studio-time": issuedAt,
-      "x-amble-studio-nonce": nonce,
-      "x-amble-studio-proof": studioLocalMac(proof, {
-        path,
-        identity,
-        target: encoded,
-        issuedAt,
-        nonce,
-      }),
-      ...changes,
-    };
-  };
-  const open = (path = STUDIO_LOCAL_AUTHORITY_PATH, provided = headers(path), network = false) => {
+  const headers = (changes: Record<string, string> = {}) => ({
+    "x-amble-server-id": identity.serverId,
+    "x-amble-host-key": identity.daemonPublicKeyB64,
+    "x-amble-studio-target": encodeStudioLocalTarget(target),
+    ...changes,
+  });
+  const open = (
+    path = STUDIO_LOCAL_AUTHORITY_PATH,
+    provided = headers(),
+    via: "owner" | "plain" | "tcp" = "owner",
+  ) => {
     const port = (tcp.address() as import("node:net").AddressInfo).port;
+    const local = via === "owner" ? owner.endpoint : socketPath;
     const ws = new WebSocket(
-      network ? `ws://127.0.0.1:${port}${path}` : `ws+unix:/fixture:${path}`,
+      via === "tcp" ? `ws://127.0.0.1:${port}${path}` : `ws+unix:/fixture:${path}`,
       {
-        ...(network ? {} : { createConnection: () => connect(socketPath) }),
+        ...(via === "tcp" ? {} : { createConnection: () => connect(local) }),
         headers: provided,
         handshakeTimeout: 1000,
       },
@@ -100,18 +95,19 @@ async function fixture() {
       readyData.has(ws)
         ? Promise.resolve(readyData.get(ws)!)
         : new Promise<string>((resolve) => ws.once("message", (raw) => resolve(raw.toString()))),
-    rotate: () => {
-      proof = "replacement-proof";
-    },
+    dispose: () => off(),
     withdraw: () => {
       available = false;
     },
     close: async () => {
       off();
+      offPlain();
       offTcp();
       for (const peer of peers) peer.terminate();
       authorities.close();
-      await new Promise<void>((resolve) => server.close(() => resolve()));
+      await owner.close();
+      await removeTempDir(home);
+      await new Promise<void>((resolve) => plain.close(() => resolve()));
       await new Promise<void>((resolve) => tcp.close(() => resolve()));
     },
   };
@@ -134,61 +130,35 @@ test("registry credentials are ephemeral and exact target/current-authority boun
   registry.close();
   expect(() => registry.register(target, () => true)).toThrow("PREVIEW_ACCESS_DENIED");
 });
-test.each([
-  "Origin",
-  "x-amble-server-id",
-  "x-amble-host-key",
-  "x-amble-studio-proof",
-  "x-amble-studio-target",
-])("rejects %s substitution before configured-target dispatch", async (name) => {
-  const f = await fixture();
-  try {
-    await expect(
-      f.open(
-        STUDIO_LOCAL_AUTHORITY_PATH,
-        f.headers(STUDIO_LOCAL_AUTHORITY_PATH, { [name]: "wrong" }),
-      ),
-    ).rejects.toThrow("DENIED");
-    expect(f.isConfiguredTarget).not.toHaveBeenCalled();
-    expect(f.attachLocal).not.toHaveBeenCalled();
-  } finally {
-    await f.close();
-  }
-});
-test("TCP is denied even with otherwise correct owner proof and pin", async () => {
-  const f = await fixture();
-  try {
-    await expect(f.open(STUDIO_LOCAL_AUTHORITY_PATH, f.headers(), true)).rejects.toThrow("DENIED");
-    expect(f.isConfiguredTarget).not.toHaveBeenCalled();
-  } finally {
-    await f.close();
-  }
-});
-test("nonce replay and expired owner proof are denied", async () => {
-  const f = await fixture();
-  try {
-    const headers = f.headers();
-    const anchor = await f.open(STUDIO_LOCAL_AUTHORITY_PATH, headers);
-    await expect(f.open(STUDIO_LOCAL_AUTHORITY_PATH, headers)).rejects.toThrow("DENIED");
-    const expired = String(Date.now() - 31_000);
-    const nonce = randomBytes(32).toString("hex");
-    const stale = f.headers(STUDIO_LOCAL_AUTHORITY_PATH, {
-      "x-amble-studio-time": expired,
-      "x-amble-studio-nonce": nonce,
-      "x-amble-studio-proof": studioLocalMac("fixture-proof", {
-        path: STUDIO_LOCAL_AUTHORITY_PATH,
-        identity,
-        target: encodeStudioLocalTarget(target),
-        issuedAt: expired,
-        nonce,
-      }),
-    });
-    await expect(f.open(STUDIO_LOCAL_AUTHORITY_PATH, stale)).rejects.toThrow("DENIED");
-    anchor.close();
-  } finally {
-    await f.close();
-  }
-});
+test.each(["Origin", "x-amble-server-id", "x-amble-host-key", "x-amble-studio-target"])(
+  "rejects %s substitution before configured-target dispatch",
+  async (name) => {
+    const f = await fixture();
+    try {
+      await expect(
+        f.open(STUDIO_LOCAL_AUTHORITY_PATH, f.headers({ [name]: "wrong" })),
+      ).rejects.toThrow("DENIED");
+      expect(f.isConfiguredTarget).not.toHaveBeenCalled();
+      expect(f.attachLocal).not.toHaveBeenCalled();
+    } finally {
+      await f.close();
+    }
+  },
+);
+test.each(["plain", "tcp"] as const)(
+  "a %s connection that is not the owner listener is denied with a correct pin",
+  async (via) => {
+    const f = await fixture();
+    try {
+      for (const path of [STUDIO_LOCAL_AUTHORITY_PATH, STUDIO_LOCAL_CHANNEL_PATH])
+        await expect(f.open(path, f.headers(), via)).rejects.toThrow("DENIED");
+      expect(f.isConfiguredTarget).not.toHaveBeenCalled();
+      expect(f.attachLocal).not.toHaveBeenCalled();
+    } finally {
+      await f.close();
+    }
+  },
+);
 test("withdrawn target cannot obtain an authority; malformed target never dispatches", async () => {
   const f = await fixture();
   try {
@@ -199,19 +169,23 @@ test("withdrawn target cannot obtain an authority; malformed target never dispat
     await f.close();
   }
 });
-test("authority anchor disposal revokes the host principal and proof rotation retires it", async () => {
-  const f = await fixture();
-  try {
-    await f.open();
-    f.rotate();
-    await vi.waitFor(() => expect(f.revokeStudioLocalPrincipal).toHaveBeenCalledOnce(), {
-      timeout: 1800,
-    });
-    expect(f.revokeStudioLocalPrincipal.mock.calls[0][0]).toMatch(/^studio-local:/);
-  } finally {
-    await f.close();
-  }
-});
+test.each(["target withdrawal", "feature disposal"])(
+  "%s retires the authority anchor and revokes its host principal",
+  async (cause) => {
+    const f = await fixture();
+    try {
+      await f.open();
+      if (cause === "target withdrawal") f.withdraw();
+      else f.dispose();
+      await vi.waitFor(() => expect(f.revokeStudioLocalPrincipal).toHaveBeenCalledOnce(), {
+        timeout: 1800,
+      });
+      expect(f.revokeStudioLocalPrincipal.mock.calls[0][0]).toMatch(/^studio-local:/);
+    } finally {
+      await f.close();
+    }
+  },
+);
 test("an IPC data channel cannot issue generic HTTP/native/execute frames", async () => {
   const f = await fixture();
   try {

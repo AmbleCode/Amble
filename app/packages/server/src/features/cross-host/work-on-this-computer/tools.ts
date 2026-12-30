@@ -7,8 +7,8 @@ import {
   type CrossHostComputerResult,
 } from "@getpaseo/protocol/cross-host-computer";
 import type {
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { CrossHostComputerError, type CrossHostComputerBroker } from "./broker.js";
 
@@ -20,7 +20,7 @@ type Register = (
     inputSchema: z.ZodType | z.ZodRawShape;
   },
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
-  handler: (input: any, context: PaseoToolExecutionContext | undefined) => Promise<PaseoToolResult>,
+  handler: (input: any, context: AmbleToolExecutionContext | undefined) => Promise<AmbleToolResult>,
 ) => void;
 
 const computerField = z
@@ -32,17 +32,23 @@ const pathField = z.string().min(1).max(4096).describe("Absolute path or ~/ path
 
 export function registerWorkOnThisComputerTools(
   register: Register,
-  port: { broker: CrossHostComputerBroker; callerAgentId?: string },
+  port: {
+    broker: CrossHostComputerBroker;
+    callerAgentId?: string;
+    /** Asked on every call; false makes that computer ask whatever it has saved. */
+    ownerAgent?: () => boolean;
+  },
 ): void {
   const { broker, callerAgentId } = port;
   const run = async (
     operation: CrossHostComputerOperation,
     computer: string,
-    context: PaseoToolExecutionContext | undefined,
-  ): Promise<PaseoToolResult> => {
+    context: AmbleToolExecutionContext | undefined,
+  ): Promise<AmbleToolResult> => {
     try {
       const { result, label } = await broker.execute(computer, operation, {
         ...(callerAgentId ? { agentId: callerAgentId } : {}),
+        ownerAgent: port.ownerAgent?.() ?? true,
         ...(context?.signal ? { signal: context.signal } : {}),
       });
       const text = describeResult(label, operation, result);

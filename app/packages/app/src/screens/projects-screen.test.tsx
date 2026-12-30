@@ -324,35 +324,8 @@ describe("ProjectsScreen", () => {
     const rows = container?.querySelectorAll('[data-testid^="project-row-"]') ?? [];
     expect(rows.length).toBe(1);
     expect(container?.textContent).toContain("acme/app");
-    expect(container?.textContent).toContain("Workspaces");
     expect(container?.textContent).not.toContain("offline");
     expect(container?.textContent).not.toContain("github.com");
-  });
-
-  it("saves the auto-archive setting after the project list", () => {
-    setProjectsState({ projects: [project()] });
-    render();
-    const list = container?.querySelector('[data-testid="projects-list"]');
-    const section = container?.querySelector('[data-testid="settings-projects-workspaces"]');
-    expect(list).not.toBeNull();
-    expect(section).not.toBeNull();
-    expect(list?.compareDocumentPosition(section!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    const toggle = container?.querySelector<HTMLElement>(
-      '[data-testid="host-page-auto-archive-merged-workspaces-switch"]',
-    );
-    expect(toggle?.getAttribute("aria-checked")).toBe("false");
-    act(() => toggle?.click());
-    expect(patchConfig).toHaveBeenCalledWith({ autoArchiveAfterMerge: true });
-  });
-
-  it("shows the existing unavailable message inside Workspaces while offline", () => {
-    connection.current = false;
-    render();
-    const section = container?.querySelector('[data-testid="settings-projects-workspaces"]');
-    expect(section?.textContent).toContain("Connect to this host to manage workspaces");
-    expect(
-      section?.querySelector('[data-testid="host-page-auto-archive-merged-workspaces-switch"]'),
-    ).toBeNull();
   });
 
   it("navigates to the project detail route when the row is pressed", () => {

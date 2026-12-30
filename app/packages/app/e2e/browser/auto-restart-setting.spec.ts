@@ -42,17 +42,12 @@ async function waitForComputerOnline(page: Page): Promise<void> {
   await expect(online.first()).toBeVisible({ timeout: 30_000 });
 }
 
-async function openToolsPage(page: Page, serverId: string): Promise<void> {
+async function openUsagePage(page: Page, serverId: string): Promise<void> {
   await openSettings(page);
-  const toolsRow = page.getByTestId("settings-host-section-tools");
-  if (await toolsRow.isVisible({ timeout: 10_000 }).catch(() => false)) {
-    await toolsRow.click();
-    return;
-  }
-  await page.goto(buildSettingsHostSectionRoute(serverId, "tools"));
+  await page.goto(buildSettingsHostSectionRoute(serverId, "usage"));
 }
 
-test("Auto Restart is opt-in under Tools & prompts", async ({ page }) => {
+test("Auto Restart is opt-in under AI & agents, Usage", async ({ page }) => {
   test.setTimeout(240_000);
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
   try {
@@ -62,7 +57,7 @@ test("Auto Restart is opt-in under Tools & prompts", async ({ page }) => {
     await page.setViewportSize(DESKTOP);
     await gotoAppShell(page);
     await waitForComputerOnline(page);
-    await openToolsPage(page, getServerId());
+    await openUsagePage(page, getServerId());
 
     const card = page.locator('[data-testid="host-page-auto-restart-card"]:visible');
     const toggle = page.locator('[data-testid="host-page-auto-restart-switch"]:visible');
@@ -112,7 +107,7 @@ test("Auto Restart is opt-in under Tools & prompts", async ({ page }) => {
 
     // The control moved here from the computer's runtime settings.
     await page.setViewportSize(DESKTOP);
-    await page.getByTestId("settings-host-section-daemon").click();
+    await page.getByTestId("settings-host-section-performance").click();
     await expect(
       page.locator('[data-testid="host-page-idle-runtime-cleanup-card"]:visible'),
     ).toBeVisible({ timeout: 30_000 });

@@ -163,7 +163,7 @@ function assertPermissiveLicense(plugin: { id: string; license?: string }): void
 }
 
 /** A registry address saved by an older install that pointed at Paseo's hosted registry. */
-function isPaseoHostedRegistry(url: string, options: RegistryOptions): boolean {
+function isAmbleHostedRegistry(url: string, options: RegistryOptions): boolean {
   const normalize = (value: string) => value.trim().replace(/\/+$/, "");
   const configured = options.defaultUrl ? normalize(options.defaultUrl) : null;
   if (configured && configured === normalize(url)) return false; // the person's own choice
@@ -181,7 +181,7 @@ export async function resolveRegistryPlugin(
   install: boolean,
 ) {
   // Installed plugins keep running but never contact Paseo's registry, even via a saved address.
-  if (isPaseoHostedRegistry(identity.url, options))
+  if (isAmbleHostedRegistry(identity.url, options))
     throw new Error(
       `${identity.id} was installed from a registry Amble no longer contacts, so it is not checked for updates.`,
     );

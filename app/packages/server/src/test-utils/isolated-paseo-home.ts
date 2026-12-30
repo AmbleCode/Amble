@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll } from "vitest";
 
-export function isolatePaseoHome(): void {
+export function isolateAmbleHome(): void {
   let previousHome: string | undefined;
   let home: string | undefined;
 

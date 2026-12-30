@@ -14,6 +14,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../messages.js";
+import type { PhoneAppState } from "@getpaseo/protocol/phone-app";
 import {
   FASTLANE_ACTIONS_REGISTRY_VERSION,
   assertNoProjectLane,
@@ -70,6 +71,7 @@ import {
   type IosArtifactExportStoragePort,
 } from "../../features/native-builds/native-artifact-export/index.js";
 import { runNativeCommand } from "../../features/app-development/native-app-preview/index.js";
+import { runPhoneApp } from "../../features/store-publishing/phone-app/service.js";
 import { createExternalCommandProcessEnv } from "../paseo-env.js";
 import type { TerminalManager } from "../../terminal/terminal-manager.js";
 import { execCommand } from "../../utils/spawn.js";
@@ -81,6 +83,8 @@ export interface StoreSubmissionSessionHost {
 
 export interface StoreSubmissionSessionOptions {
   allowed?(): boolean;
+  /** Amble's own folder for phone notification keys and subscriptions. */
+  phoneAppHome?: string;
   host: StoreSubmissionSessionHost;
   logger: pino.Logger;
   environment?: StoreReleaseEnvironment;
@@ -251,6 +255,7 @@ export class StoreSubmissionSession {
   private readonly webConnections?: WebConnections;
   private readonly canUseCliAccounts: () => boolean;
   private readonly canExport: () => boolean;
+  private readonly phoneAppHome?: string;
   private readonly ownerScripts?: OwnerPublishScripts;
   private readonly projectCodeConsent?: ProjectCodeConsent;
 
@@ -258,6 +263,7 @@ export class StoreSubmissionSession {
     this.ownerScripts = options.ownerScripts;
     this.projectCodeConsent = options.projectCodeConsent;
     this.host = options.host;
+    this.phoneAppHome = options.phoneAppHome;
     this.logger = options.logger;
     this.canExport = () => options.allowed?.() !== false;
     const environment = options.environment ?? createEnvironment();
@@ -1160,6 +1166,42 @@ export class StoreSubmissionSession {
           requestId: msg.requestId,
         },
       });
+    }
+  }
+
+  async handlePhoneAppRequest(
+    msg: Extract<SessionInboundMessage, { type: "publish.web.phone.request" }>,
+  ): Promise<void> {
+    const emit = (ok: boolean, message: string, state?: PhoneAppState) =>
+      this.host.emit({
+        type: "publish.web.phone.response",
+        payload: { requestId: msg.requestId, ok, message, ...(state ? { state } : {}) },
+      });
+    try {
+      if (!this.phoneAppHome) throw new Error("Put on my phone is unavailable on this computer.");
+      const result = await runPhoneApp(
+        {
+          home: this.phoneAppHome,
+          assertAllowed: () => {
+            if (!this.canExport())
+              throw new Error("This connection cannot publish on this computer.");
+          },
+          install: async (cwd, packageName) =>
+            (
+              await this.environment.run(
+                "npm",
+                ["install", "--save-dev", "--ignore-scripts", packageName],
+                cwd,
+              )
+            ).ok,
+        },
+        expandTilde(msg.cwd),
+        msg.operation,
+      );
+      emit(true, result.message, result.state);
+    } catch (error) {
+      this.logger.warn({ action: msg.operation.action }, "Put on my phone request failed");
+      emit(false, error instanceof Error ? error.message : "Put on my phone failed.");
     }
   }
 

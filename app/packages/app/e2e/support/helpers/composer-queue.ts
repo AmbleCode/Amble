@@ -135,7 +135,7 @@ export async function openSecondClient(
 ): Promise<{ page: Page; close(): Promise<void> }> {
   const context = await browser.newContext({ storageState: await page.context().storageState() });
   const second = await context.newPage();
-  await second.addInitScript(() => localStorage.removeItem("@paseo:client-id-v1"));
+  await second.addInitScript(() => localStorage.removeItem("@amble:client-id-v1"));
   await hideDeveloperToasts(second);
   await openAgentRoute(second, agent);
   return { page: second, close: () => context.close() };
@@ -191,6 +191,7 @@ export async function touchDragQueuedRow(page: Page, text: string, onto: string)
 export interface QueuedHandoffSample {
   inQueue: boolean;
   inTimeline: boolean;
+  promptInView: boolean;
   pausedVisible: boolean;
   workingVisible: boolean;
   rowCount: number;
@@ -230,7 +231,13 @@ export async function startQueuedHandoffRecorder(
       const userMessages = Array.from(
         scroller?.querySelectorAll('[data-testid="user-message"]') ?? [],
       ).filter((el) => isVisible(el));
-      const inTimeline = userMessages.some((el) => el.textContent?.includes(text));
+      const prompt = userMessages.find((el) => el.textContent?.includes(text));
+      const inTimeline = prompt !== undefined;
+      const view = scroller?.getBoundingClientRect();
+      const bounds = prompt?.getBoundingClientRect();
+      const promptInView = Boolean(
+        view && bounds && bounds.bottom > view.top && bounds.top < view.bottom,
+      );
       const anchor = userMessages.toReversed().find((el) => !el.textContent?.includes(text));
       const anchorTop = anchor ? Math.round(anchor.getBoundingClientRect().top) : null;
       const distanceFromBottom = scroller
@@ -253,6 +260,7 @@ export async function startQueuedHandoffRecorder(
       samples.push({
         inQueue,
         inTimeline,
+        promptInView,
         pausedVisible,
         workingVisible,
         rowCount: rows.length,
@@ -334,5 +342,6 @@ export function expectAtomicQueuedHandoff(
       landedFrame?.distanceFromBottom ?? Number.POSITIVE_INFINITY,
       "scrolled-up Send now did not pin to bottom on the landing frame",
     ).toBeLessThanOrEqual(2);
+    expect(landedFrame?.promptInView, "sent prompt landed outside the viewport").toBe(true);
   }
 }

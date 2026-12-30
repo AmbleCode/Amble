@@ -16,6 +16,7 @@ import {
   SidebarPopoverSurface,
   useSidebarPopoverAnchor,
 } from "@/components/sidebar/sidebar-popover";
+import { MenuContextProvider, useEnclosingMenu, type MenuContextValue } from "@/components/ui/menu";
 import { MarkdownOccurrenceContext } from "@/components/markdown/occurrence-context";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
@@ -65,6 +66,8 @@ interface PluginSidebarItemEntryProps {
   /** Anchors a popover opened by an item that renders no kit component. */
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
+  /** Called when an item drawn as an icon turns out to need rows. */
+  onNeedsRows?: () => void;
   /** How its kit rows draw. A header item draws as rows and a footer item inline by default. */
   presentation?: SidebarItemPresentation;
 }
@@ -80,7 +83,13 @@ type PluginSidebarItemHostProps = Omit<PluginSidebarItemEntryProps, "group"> & {
  */
 export function PluginSidebarItem({ group, ...props }: PluginSidebarItemEntryProps) {
   if (group.kind === "legacy") {
-    return <LegacyPluginSidebarRow group={group} onBeforeNavigate={props.onBeforeNavigate} />;
+    return (
+      <LegacyPluginSidebarRow
+        group={group}
+        onBeforeNavigate={props.onBeforeNavigate}
+        presentation={props.presentation}
+      />
+    );
   }
   return <ThemedPluginSidebarItem {...props} group={group} uniProps={pluginThemeMapping} />;
 }
@@ -91,6 +100,7 @@ function PluginSidebarItemHost({
   fallbackAnchorRef,
   onBeforeNavigate,
   presentation = section === "footer" ? "inline" : "row",
+  onNeedsRows,
   theme,
 }: PluginSidebarItemHostProps & { theme: PluginTheme }) {
   const pathname = usePathname();
@@ -106,6 +116,7 @@ function PluginSidebarItemHost({
       fallbackAnchorRef={fallbackAnchorRef}
       onBeforeNavigate={onBeforeNavigate}
       presentation={presentation}
+      onNeedsRows={onNeedsRows}
       theme={theme}
     />
   );
@@ -117,6 +128,7 @@ function PluginSidebarItemTargetHost({
   fallbackAnchorRef,
   onBeforeNavigate,
   presentation,
+  onNeedsRows,
   theme,
 }: {
   target: PluginSidebarTarget;
@@ -124,6 +136,7 @@ function PluginSidebarItemTargetHost({
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
   presentation: SidebarItemPresentation;
+  onNeedsRows?: () => void;
   theme: PluginTheme;
 }) {
   const { plugin, item } = target;
@@ -133,6 +146,8 @@ function PluginSidebarItemTargetHost({
   // The content outlives `open` so the surface can play its exit and native sheet teardown.
   const [popover, setPopover] = useState<PopoverContent | null>(null);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  // Read outside the popover root below: a row shown in a menu belongs to that menu.
+  const enclosingMenu = useEnclosingMenu();
   const environment = useMemo<PluginEnvironment>(
     () => ({
       installation: plugin,
@@ -162,6 +177,7 @@ function PluginSidebarItemTargetHost({
             item={item}
             section={section}
             presentation={presentation}
+            enclosingMenu={presentation === "menu" ? enclosingMenu : null}
             theme={theme}
             currentScreen={currentPluginScreen(plugin, pathname, routeParams)}
             environment={environment}
@@ -169,6 +185,7 @@ function PluginSidebarItemTargetHost({
             showPopover={showPopover}
             fallbackAnchorRef={fallbackAnchorRef}
             onBeforeNavigate={onBeforeNavigate}
+            onNeedsRows={onNeedsRows}
           />
         </SidebarPopoverRoot>
       </PluginEnvironmentProvider>
@@ -225,6 +242,7 @@ function SidebarItemContent({
   item,
   section,
   presentation,
+  enclosingMenu,
   theme,
   currentScreen,
   environment,
@@ -232,11 +250,13 @@ function SidebarItemContent({
   showPopover,
   fallbackAnchorRef,
   onBeforeNavigate,
+  onNeedsRows,
 }: {
   plugin: PluginSidebarTarget["plugin"];
   item: PluginSidebarTarget["item"];
   section: PluginSidebarSection;
   presentation: SidebarItemPresentation;
+  enclosingMenu: MenuContextValue | null;
   theme: PluginTheme;
   currentScreen: PluginScreenLocation | null;
   environment: PluginEnvironment;
@@ -244,6 +264,7 @@ function SidebarItemContent({
   showPopover: (content: PopoverContent | null) => void;
   fallbackAnchorRef: RefObject<View | null>;
   onBeforeNavigate?: () => void;
+  onNeedsRows?: () => void;
 }) {
   const { anchorTo, offerAnchor, releaseAnchor, anchorToFallback } =
     useSidebarPopoverAnchor("PluginSidebarItem");
@@ -295,6 +316,17 @@ function SidebarItemContent({
       }
     };
   }, []);
+  const railRowsRef = useRef(0);
+  const claimRailRow = useCallback(
+    (needsRow: boolean) => {
+      railRowsRef.current += 1;
+      if (needsRow || railRowsRef.current > 1) onNeedsRows?.();
+      return () => {
+        railRowsRef.current -= 1;
+      };
+    },
+    [onNeedsRows],
+  );
   const frame = useMemo<SidebarItemFrame>(
     () => ({
       section,
@@ -306,6 +338,7 @@ function SidebarItemContent({
           ? `plugin-sidebar-${plugin.id}-${item.id}`
           : `plugin-sidebar-${section}-${plugin.id}-${item.id}`,
       claimFooterIcon,
+      claimRailRow,
       anchorTo,
       offerAnchor,
       releaseAnchor,
@@ -313,6 +346,7 @@ function SidebarItemContent({
     [
       anchorTo,
       claimFooterIcon,
+      claimRailRow,
       item.id,
       item.presentation,
       item.title,
@@ -339,7 +373,14 @@ function SidebarItemContent({
   return (
     <SidebarItemFrameContext.Provider value={frame}>
       <MarkdownOccurrenceContext.Provider value={occurrenceContext}>
-        <Item {...itemProps} />
+        {enclosingMenu ? (
+          // The popover root around this item is closed, and a closed menu ignores presses.
+          <MenuContextProvider value={enclosingMenu}>
+            <Item {...itemProps} />
+          </MenuContextProvider>
+        ) : (
+          <Item {...itemProps} />
+        )}
         {Popover ? (
           <SidebarItemPopoverHost
             plugin={plugin}

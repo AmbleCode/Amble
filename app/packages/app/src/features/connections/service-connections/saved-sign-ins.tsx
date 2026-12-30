@@ -1,14 +1,15 @@
 import { useCallback, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
-import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { settingsSheetNote } from "./sheet-note";
 
 function savedSignInsQueryKey(serverId: string) {
   return ["site-logins", serverId] as const;
@@ -98,26 +99,28 @@ export function SavedSignIns({ serverId }: { serverId: string }) {
   );
 
   const logins = query.data ?? [];
-  // Older hosts have no saved sign-ins; an empty list is not worth a section.
-  if (!supported || (logins.length === 0 && !failed)) return null;
+  if (!supported) return null;
 
   return (
-    <SettingsSection
-      title={t("siteLogin.saved.title", { defaultValue: "Saved sign-ins" })}
-      testID="saved-sign-ins"
-    >
-      <SettingsCard>
-        {logins.map((login) => (
-          <SavedSignInRow key={login.origin} login={login} onForget={forget} />
-        ))}
-      </SettingsCard>
+    <View testID="saved-sign-ins">
+      {logins.length === 0 ? (
+        <Text style={settingsSheetNote.note}>
+          {t(query.isError ? "connectionLists.couldNotCheck" : "connectionLists.nothingSaved")}
+        </Text>
+      ) : (
+        <SettingsCard>
+          {logins.map((login) => (
+            <SavedSignInRow key={login.origin} login={login} onForget={forget} />
+          ))}
+        </SettingsCard>
+      )}
       {failed ? (
-        <Text accessibilityRole="alert">
+        <Text accessibilityRole="alert" style={settingsSheetNote.note}>
           {t("siteLogin.forget.failed", {
             defaultValue: "Could not forget that sign-in. Try again.",
           })}
         </Text>
       ) : null}
-    </SettingsSection>
+    </View>
   );
 }

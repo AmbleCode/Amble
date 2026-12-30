@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -50,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -58,7 +61,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ja catalog, kept apart from the base resource
 export const jaLocalePorted = {
@@ -101,6 +103,7 @@ export const jaLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ja"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ja"],
   botsMoveData: botsMoveDataResources["ja"],
+  botsEraseComputer: botsEraseComputerResources["ja"],
   botsLiveVoice: botsLiveVoiceResources["ja"],
   botsTracking: botsTrackingResources["ja"],
   botCheckpoints: botsHermesResources["ja"].checkpoints,
@@ -109,11 +112,11 @@ export const jaLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ja"],
   setupWalkthrough: setupWalkthroughResources["ja"],
   botsActions: botsActionsResources["ja"],
-  dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   agUiSettings: agUiSettingsResources["ja"],
   eventTriggers: eventTriggersResources["ja"],
   botsPresets: botsPresetsResources["ja"],
+  connectionCheck: connectionCheckResources["ja"],
   connectors: connectorsResources["ja"],
   botsLearning: botsLearningResources["ja"],
   botsTeach: botsTeachResources["ja"],
@@ -123,6 +126,7 @@ export const jaLocalePorted = {
   browserPressGuard: browserPressGuardResources["ja"],
   browserPage: browserPageResources["ja"],
   botsKnowledge: botsKnowledgeResources["ja"],
+  botsCorrections: botsCorrectionsResources["ja"],
   botsSettings: botsSettingsResources["ja"],
   helpCenter: {
     browseTopics: "トピックを探す",
@@ -432,7 +436,7 @@ export const jaLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -1587,40 +1591,13 @@ export const jaLocalePorted = {
     },
   },
   sessions: {
-    title: "履歴",
-    empty: "セッションがまだありません",
-    noMatches: "一致するセッションはありません",
-    tooManyMatches: "一致が多すぎます — 検索条件を絞ってください",
-    hostLoadFailed: "{{host}}: 履歴を読み込めませんでした",
-    searchPlaceholder: "履歴を検索",
-    actions: {
-      loadMore: "さらに読み込む",
-      clearSearch: "検索をクリア",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "新しいセッション",
-    dateSections: {
-      recent: "最近",
-      today: "今日",
-      yesterday: "昨日",
-      thisWeek: "今週",
-      thisMonth: "今月",
-      older: "以前",
-    },
-    status: {
-      initializing: "起動中",
-      idle: "アイドル",
-      running: "実行中",
-      error: "エラー",
-      closed: "クローズ",
-    },
     badges: {
       archived: "アーカイブ済み",
-      pending: "{{count}}件保留中",
-      attention: "注意",
     },
     archiveSheet: {
       hostOffline: "ホストオフライン",
@@ -2728,7 +2705,6 @@ export const jaLocalePorted = {
       whatsNew: "新着情報",
     },
     sections: {
-      sessions: "履歴",
       search: "検索",
       schedules: "スケジュール",
       bots: "Bots",
@@ -4353,8 +4329,7 @@ export const jaLocalePorted = {
         title: "フォント",
         systemDefault: "システムデフォルト",
         interfaceFont: "インターフェースフォント",
-        interfaceFontHint:
-          "アプリ全体で使用されます。システムデフォルトにするには空のままにしてください",
+        interfaceFontHint: "アプリ全体で使用されます",
         interfaceFontAccessibility: "インターフェースフォントファミリー",
         interfaceSize: "インターフェースサイズ",
         interfaceSizeHint: "ナビゲーション、コントロール、ラベルに使用されます",
@@ -4363,8 +4338,7 @@ export const jaLocalePorted = {
         contentSizeHint: "チャットテキストとレンダリングされた Markdown に使用されます",
         contentSizeAccessibility: "コンテンツのフォントサイズ",
         codeFont: "コードフォント",
-        codeFontHint:
-          "コード、差分、ターミナル出力で使用されます。システムデフォルトにするには空のままにしてください",
+        codeFontHint: "コード、差分、ターミナル出力で使用されます",
         codeFontAccessibility: "コードフォントファミリー",
         codeSize: "コードサイズ",
         codeSizeHint: "コード、差分、ターミナル出力に使用されます",
@@ -5384,6 +5358,7 @@ export const jaLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "ソースアベイラブルライセンス",
       licenses: "サードパーティのライセンス",
       scope: "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
       loading: "同梱の通知を読み込み中…",

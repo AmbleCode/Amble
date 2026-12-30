@@ -217,9 +217,9 @@ export async function openAppWithBranchAndDiffColumns(
   await page.addInitScript(
     ({ host, preferences, settings }) => {
       localStorage.setItem("@paseo:e2e", "1");
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([host]));
-      localStorage.setItem("@paseo:settings", JSON.stringify(settings));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([host]));
+      localStorage.setItem("@amble:settings", JSON.stringify(settings));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
     },
     {
       host: buildSeededHost({

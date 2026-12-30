@@ -10,6 +10,7 @@ import {
   APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED,
   APP_SECTION_ROW_META,
   COMMAND_LINE_ROW_KEYS,
+  DESKTOP_APP_ROW_KEYS,
   HOST_SECTION_ROW_KEYS,
   DESKTOP_BROWSER_ROW_KEYS,
 } from "./settings-search-index";
@@ -54,6 +55,7 @@ function desktopOnlyKeysToExclude(isDesktopApp?: boolean): readonly string[] {
   if (isDesktopApp) return [];
   return [
     ...DESKTOP_BROWSER_ROW_KEYS,
+    ...DESKTOP_APP_ROW_KEYS,
     ...COMMAND_LINE_ROW_KEYS,
     ...(APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED.chat ?? []),
   ];
@@ -77,6 +79,28 @@ function layoutSearchTargets(input: BuildSettingsSearchIndexInput) {
       matchText: input.t("settings.layout.openInSidePane.sources.explorerFiles.label"),
       path: `${input.appScopeLabel} > ${label}`,
       aliases: [input.t("settings.sections.layout")],
+    },
+  ];
+}
+
+/**
+ * The context handoff switch on AI & agents > Usage. It matches its translated label, and
+ * "handoff" in every language.
+ */
+function contextHandoffSearchTargets(input: BuildSettingsSearchIndexInput) {
+  const serverId = input.hostServerId;
+  if (!serverId || !input.hostDestinations.some((item) => item.id === "ai")) return [];
+  const label = input.t("settings.aiAgents.tabs.usage");
+  const host = input.hosts.find((item) => item.serverId === serverId)?.label;
+  return [
+    {
+      kind: "host-section" as const,
+      id: "usage",
+      serverId,
+      label,
+      matchText: input.t("contextHandoffSetting.label"),
+      path: [input.hostScopeLabel, host, label].filter(Boolean).join(" > "),
+      aliases: ["handoff"],
     },
   ];
 }
@@ -130,7 +154,7 @@ export function buildSettingsSearchIndex(
   }
 
   return {
-    targets: layoutSearchTargets(input),
+    targets: [...layoutSearchTargets(input), ...contextHandoffSearchTargets(input)],
     appSections: input.appDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hostSections: hostDestinations.map((item) => ({ id: item.id, label: t(item.labelKey) })),
     hosts: input.hosts.map((host) => ({ serverId: host.serverId, label: host.label })),

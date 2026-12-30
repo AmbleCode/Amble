@@ -16,12 +16,11 @@ composer/draft owner. Base references are included as pinned text rather than
 attaching a current-worktree file under a historical citation. The host source is
 visible; configured policy is not evidence of execution.
 
-Review result > **Review policy and checks** reads only the selected computer's
+**Review policy and checks** reads only the selected computer's
 qualified default remote base (`origin/HEAD`) pinned to a commit. It does not claim
-the selected PR/native review target's policy. Missing qualification, missing policy,
+the selected PR's policy. Missing qualification, missing policy,
 denial and older-host states stay unavailable. Commit and merge approved presets
 into that base through existing Git owners; reading never fetches or changes Git.
-The existing native review target/provider action remains independent.
 
 The retained model fences client/workspace/visibility changes, generation identity,
 late success/rejection, exact preview digests and draft application. No automatic

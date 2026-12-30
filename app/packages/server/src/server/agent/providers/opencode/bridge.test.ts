@@ -10,7 +10,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
-import type { PaseoToolCatalog } from "../../tools/types.js";
+import type { AmbleToolCatalog } from "../../tools/types.js";
 import { PaseoToolInputError } from "../../tools/types.js";
 import { AgentManager } from "../../agent-manager.js";
 import { AgentStorage } from "../../agent-storage.js";
@@ -18,9 +18,9 @@ import { ProviderSnapshotManager } from "../../provider-snapshot-manager.js";
 import { createTestAgentClients } from "../../../test-utils/fake-agent-client.js";
 import { createTestAgentMessages } from "../../../test-utils/agent-messages.js";
 import { createManagerToolCatalog } from "../../../../features/manager-suite/manager/index.js";
-import { createPaseoAgentToolManifest, createPaseoToolCatalog } from "../../tools/paseo-tools.js";
+import { createAmbleAgentToolManifest, createAmbleToolCatalog } from "../../tools/paseo-tools.js";
 import { createTestProjectConfigStore } from "../../../../test-utils/project-config-store.js";
-import { serializePaseoToolInputParameters } from "../../tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../../tools/paseo-tool-serialization.js";
 import {
   OpenCodeBridge,
   decorateOpenCodeV2Env,
@@ -35,7 +35,7 @@ afterEach(async () => {
   await Promise.all(temporaryDirectories.splice(0).map((directory) => removeTempDir(directory)));
 });
 
-function createCatalog(): PaseoToolCatalog {
+function createCatalog(): AmbleToolCatalog {
   const tool = {
     name: "echo_context",
     title: "Echo context",
@@ -102,7 +102,7 @@ describe("OpenCodeBridge", () => {
               name: "echo_context",
               title: "Echo context",
               description: "Returns the supplied value.",
-              inputSchema: serializePaseoToolInputParameters(catalog.getTool("echo_context")!),
+              inputSchema: serializeAmbleToolInputParameters(catalog.getTool("echo_context")!),
             },
           ],
           mcpTools: [],
@@ -139,7 +139,7 @@ describe("OpenCodeBridge", () => {
     };
     const tools = new Map([...builtin.tools, [pluginTool.name, pluginTool] as const]);
     const calls: unknown[] = [];
-    const author: PaseoToolCatalog = {
+    const author: AmbleToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) => {
@@ -191,7 +191,7 @@ describe("OpenCodeBridge", () => {
           `amble_${pluginTool.name}`,
         ]);
         const submit = registered.get(`amble_${pluginTool.name}`)!;
-        expect(submit.input).toEqual(serializePaseoToolInputParameters(pluginTool));
+        expect(submit.input).toEqual(serializeAmbleToolInputParameters(pluginTool));
         const visibleTools = [
           ["author/one", ["amble_echo_context", `amble_${pluginTool.name}`, "native"]],
           ["child", ["amble_echo_context", `amble_${pluginTool.name}`, "native"]],
@@ -253,14 +253,14 @@ describe("OpenCodeBridge", () => {
     };
     const bridge = new OpenCodeBridge({ paseoHome, logger });
     await bridge.start();
-    bridge.setManifestCatalogFactory(() => createPaseoAgentToolManifest(dependencies));
+    bridge.setManifestCatalogFactory(() => createAmbleAgentToolManifest(dependencies));
     try {
       const parent = await agentManager.createAgent(
         { provider: "codex", cwd: paseoHome },
         undefined,
         { workspaceId: "manifest-workspace" },
       );
-      const catalog = createPaseoToolCatalog({ ...dependencies, callerAgentId: parent.id });
+      const catalog = createAmbleToolCatalog({ ...dependencies, callerAgentId: parent.id });
       bridge.bindSession({ sessionId: "bound", env: {}, tools: catalog });
       const plugin = readPluginOptions(
         bridge.decorateServerEnv({ AMBLE_OPENCODE_TOOL_LIST: "full" }),
@@ -283,14 +283,14 @@ describe("OpenCodeBridge", () => {
       const definitions = new Map(manifest.tools.map((tool) => [tool.name, tool]));
       const createDefinition = definitions.get("create_agent")!;
       const sendDefinition = definitions.get("send_agent_prompt")!;
-      const topLevelCatalog = createPaseoToolCatalog(dependencies);
+      const topLevelCatalog = createAmbleToolCatalog(dependencies);
       expect(
-        serializePaseoToolInputParameters(topLevelCatalog.getTool("create_agent")!),
+        serializeAmbleToolInputParameters(topLevelCatalog.getTool("create_agent")!),
       ).toMatchObject({
         properties: { subscribe: { default: false } },
       });
       expect(
-        serializePaseoToolInputParameters(topLevelCatalog.getTool("send_agent_prompt")!).properties,
+        serializeAmbleToolInputParameters(topLevelCatalog.getTool("send_agent_prompt")!).properties,
       ).not.toHaveProperty("notifyOnFinish");
       const ajv = new Ajv2020({ useDefaults: true, strict: false });
       const createInput = {
@@ -345,7 +345,7 @@ describe("OpenCodeBridge", () => {
           content: [{ type: "text", text: expect.stringContaining(child.id) }],
         });
         expect(child.workspaceId).toBe("manifest-workspace");
-        // The process-wide manifest describes both roles (see createCurrentPaseoToolCatalog), so it
+        // The process-wide manifest describes both roles (see createCurrentAmbleToolCatalog), so it
         // also lists the Amble-added manager_* tools that an agent-bound catalog does not carry.
         const managerCatalog = createManagerToolCatalog(undefined, undefined);
         expect([...definitions.keys()]).toEqual([
@@ -355,7 +355,7 @@ describe("OpenCodeBridge", () => {
         for (const definition of manifest.tools) {
           const accepted =
             catalog.getTool(definition.name) ?? managerCatalog.getTool(definition.name)!;
-          expect(definition.inputSchema).toEqual(serializePaseoToolInputParameters(accepted));
+          expect(definition.inputSchema).toEqual(serializeAmbleToolInputParameters(accepted));
           expect(definition.description).toBe(accepted.description);
           if (managerCatalog.getTool(definition.name)) {
             // Manager tools are advertised for discovery only; a non-manager session never executes them.
@@ -794,7 +794,7 @@ describe("OpenCodeBridge", () => {
     const paseoHome = await createTempDir("amble-v2-compact-", { cleanup: "manual" });
     temporaryDirectories.push(paseoHome);
     const base = createCatalog();
-    const catalog: PaseoToolCatalog = {
+    const catalog: AmbleToolCatalog = {
       ...base,
       tools: new Map(base.tools),
       getTool(name) {
@@ -809,7 +809,7 @@ describe("OpenCodeBridge", () => {
     const echo = base.tools.get("echo_context")!;
     for (let i = 0; i < 45; i++)
       catalog.tools.set(`fixture_${i}`, { ...echo, name: `fixture_${i}` });
-    const allowed: PaseoToolCatalog = { ...catalog, tools: new Map(catalog.tools) };
+    const allowed: AmbleToolCatalog = { ...catalog, tools: new Map(catalog.tools) };
     allowed.tools.delete("fixture_44");
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
     bridge.setManifestCatalogFactory(() => catalog);
@@ -918,7 +918,7 @@ describe("OpenCodeBridge", () => {
     temporaryDirectories.push(paseoHome);
     const logger = createTestLogger();
     const providerSnapshotManager = new ProviderSnapshotManager({ logger });
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: new AgentManager({ logger }),
       agentStorage: new AgentStorage(paseoHome, logger),
       providerSnapshotManager,
@@ -1003,7 +1003,7 @@ describe("OpenCodeBridge", () => {
       },
     };
     const tools = new Map([[screenshot.name, screenshot]]);
-    const catalog: PaseoToolCatalog = {
+    const catalog: AmbleToolCatalog = {
       tools,
       getTool: (name) => tools.get(name),
       executeTool: async (name, input, context) =>
@@ -1240,7 +1240,7 @@ describe("OpenCodeBridge", () => {
     await bridge.start();
     const catalog = createCatalog();
     bridge.bindSession({ sessionId: "ses_errors", env: {}, tools: catalog });
-    const expectedErrorCatalog: PaseoToolCatalog = {
+    const expectedErrorCatalog: AmbleToolCatalog = {
       tools: new Map([
         [
           "expected_error",

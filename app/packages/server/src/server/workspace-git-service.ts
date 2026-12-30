@@ -86,7 +86,7 @@ import {
   isConventionalDefaultBranch,
   type CheckoutBaseBranch,
 } from "../utils/worktree-base-ref.js";
-import { listPaseoWorktrees, type PaseoWorktreeInfo } from "../utils/worktree.js";
+import { listPaseoWorktrees, type AmbleWorktreeInfo } from "../utils/worktree.js";
 import { READ_ONLY_GIT_ENV } from "./checkout-git-utils.js";
 import { classifyGitMetadataPath, getPrunedGitMetadataPaths } from "./git-metadata-event-rules.js";
 import {
@@ -244,6 +244,8 @@ export interface WorkspaceGitRuntimeSnapshot {
     remoteUrl: string | null;
     isPaseoOwnedWorktree: boolean;
     isDirty: boolean | null;
+    /** Files with unresolved merge conflicts. Absent until the working tree has been read. */
+    conflictedCount?: number;
     baseRef: string | null;
     baseRefExact?: string | null;
     comparisonBaseRef?: string | null;
@@ -472,7 +474,7 @@ export interface WorkspaceGitStashEntry {
 
 export type WorkspaceGitBranchValidationResult = BranchCheckoutResolution;
 export type WorkspaceGitBranchSuggestion = BranchSuggestion;
-export type WorkspaceGitWorktreeInfo = PaseoWorktreeInfo;
+export type WorkspaceGitWorktreeInfo = AmbleWorktreeInfo;
 
 export type WorkspaceGitLocalSnapshotOptions =
   | {
@@ -5210,6 +5212,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     target.latestGit = {
       ...latestGit,
       isDirty: worktree.isDirty,
+      conflictedCount: worktree.conflictedCount,
       diffStat: worktree.diffStat,
     };
     const loadedAtMs = this.deps.now().getTime();
@@ -5329,6 +5332,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       isDirty: refreshWorktree
         ? checkoutStatus.isDirty
         : (target.latestGit?.isDirty ?? checkoutStatus.isDirty),
+      conflictedCount: refreshWorktree
+        ? checkoutStatus.conflictedCount
+        : target.latestGit?.conflictedCount,
       baseRef: checkoutStatus.baseRef,
       baseRefExact: checkoutStatus.baseRefExact,
       comparisonBaseRef: checkoutStatus.comparisonBaseRef,

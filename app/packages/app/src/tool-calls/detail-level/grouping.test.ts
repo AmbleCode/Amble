@@ -28,6 +28,13 @@ describe("a Bot's drawing cards stay out of tool-call groups", () => {
     expect(isGroupableToolCall(toolCall(name))).toBe(false);
   });
 
+  it.each(["request_browser_help", "mcp__amble__request_browser_help"])(
+    "keeps the take-over card of %s on screen",
+    (name) => {
+      expect(isGroupableToolCall(toolCall(name))).toBe(false);
+    },
+  );
+
   it("still groups ordinary tool calls, including ones whose names only contain show", () => {
     expect(isGroupableToolCall(toolCall("read_file", { type: "read", filePath: "/a.ts" }))).toBe(
       true,

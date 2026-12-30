@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { verifyPreviewService } from "../../../features/app-development/app-preview/index.js";
 import type { AppIdleRegistry } from "../../../features/preview-lifecycle/app-idle/index.js";
 import { randomUUID } from "node:crypto";
 import { type WorkspaceRuntimeStore } from "../../workspace-runtime-store/index.js";
@@ -28,7 +27,7 @@ import type {
 } from "../../worktree-bootstrap.js";
 import {
   buildWorkspaceScriptPayloads,
-  readPaseoConfigForProjection,
+  readAmbleConfigForProjection,
 } from "../../script-status-projection.js";
 import type { ProjectConfigStore } from "../../../utils/paseo-config-file.js";
 import { closeServiceTunnel, openServiceTunnel, type TunnelManager } from "../../tunnels/index.js";
@@ -50,7 +49,7 @@ export interface WorkspaceScriptsService {
     project?: PersistedProjectRecord | null,
   ): Promise<WorkspaceScriptsPayload>;
   emitStatusUpdate(workspaceId: string, workspaceDirectory: string): Promise<void>;
-  list(workspaceId: string, verifyPreview?: boolean): Promise<WorkspaceScriptPayload[]>;
+  list(workspaceId: string): Promise<WorkspaceScriptPayload[]>;
   isConfiguredService(target: { workspaceId: string; scriptName: string }): Promise<boolean>;
   listExecutions(
     workspaceId: string,
@@ -76,7 +75,6 @@ export interface WorkspaceScriptsService {
   openTunnel(input: OpenWorkspaceScriptTunnelInput): Promise<WorkspaceScriptPayload>;
   closeTunnel(input: { workspaceId: string; scriptName: string }): Promise<WorkspaceScriptPayload>;
   start(request: StartWorkspaceScriptRequest, options?: { requireService: boolean }): Promise<void>;
-  dispose(): void;
 }
 
 export interface OpenWorkspaceScriptTunnelInput {
@@ -136,7 +134,6 @@ export function createWorkspaceScriptsService(deps: {
     spawnWorkspaceScript,
     assertAutomationAllowed,
   } = deps;
-  const verificationLifetime = new AbortController();
 
   function resolveCurrentBranch(workspace: PersistedWorkspaceRecord): string | null {
     const snapshot = workspaceRuntimeStore.get(workspace.cwd);
@@ -176,7 +173,7 @@ export function createWorkspaceScriptsService(deps: {
     }
     const scripts = buildWorkspaceScriptPayloads({
       workspaceId: workspace.workspaceId,
-      paseoConfig: await readPaseoConfigForProjection({
+      paseoConfig: await readAmbleConfigForProjection({
         workspaceDirectory: workspace.cwd,
         logger,
         projectConfigStore,
@@ -273,40 +270,11 @@ export function createWorkspaceScriptsService(deps: {
     return settled;
   }
 
-  async function list(
-    workspaceId: string,
-    verifyPreview = false,
-  ): Promise<WorkspaceScriptPayload[]> {
-    const available = requireAvailable();
+  async function list(workspaceId: string): Promise<WorkspaceScriptPayload[]> {
+    requireAvailable();
     const workspace = await getWorkspace(workspaceId);
     const project = await findProject(workspace);
-    const scripts = await buildSnapshot(workspace, project);
-    if (!verifyPreview) return scripts;
-    return Promise.all(
-      scripts.map(async (script) => {
-        if (script.type !== "service") return script;
-        const verification = await verifyPreviewService(() => {
-          const runtime = available.runtimeStore.get({
-            workspaceId,
-            scriptName: script.scriptName,
-          });
-          if (
-            runtime?.lifecycle !== "running" ||
-            runtime.type !== "service" ||
-            !available.terminalManager.getTerminal(runtime.terminalId)
-          )
-            return null;
-          const route = serviceProxy
-            ?.getWorkspaceHealthTargets(workspaceId)
-            .find((entry) => entry.scriptName === script.scriptName);
-          return route
-            ? { hostname: route.hostname, port: route.port, terminalId: runtime.terminalId }
-            : null;
-        }, verificationLifetime.signal);
-        script.verification = verification;
-        return script;
-      }),
-    );
+    return buildSnapshot(workspace, project);
   }
 
   async function launchProcess(input: {
@@ -596,6 +564,5 @@ export function createWorkspaceScriptsService(deps: {
     openTunnel,
     closeTunnel,
     start,
-    dispose: () => verificationLifetime.abort(),
   };
 }

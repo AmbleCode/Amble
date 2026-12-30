@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
@@ -18,13 +17,14 @@ import { SettingsCard, SettingsRow, SettingsSelect } from "@/components/settings
 import { FormTextInput } from "@/components/ui/form-field";
 import { ThemePicker } from "@/appearance/theme-picker";
 import { AppBackgroundSection } from "@/features/navigation/app-background/section";
-import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
+import { GenerativeUiCardsSection } from "@/features/agent-session/generative-ui-cards/section";
 
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
   buildFontFamilyOptions,
   fontPreviewFamily,
   matchFontFamilyOptionId,
+  normalizeCustomFontFamily,
   resolveFontFamilyLabel,
   type FontFamilyKind,
   type FontFamilyOption,
@@ -46,18 +46,9 @@ import {
   type ComposerPillsPosition,
   type ContentWidthPreset,
 } from "@/hooks/use-settings";
-import { DEFAULT_MONO_FONT_STACK, DEFAULT_UI_FONT_STACK } from "@/styles/theme";
 import { isNative } from "@/constants/platform";
 import { settingsStyles } from "@/styles/settings";
 import { AppearancePreview } from "./appearance-preview";
-
-// Platform default stacks can be the bare native tokens ("normal"/"monospace");
-// those read as a bug, so show a human label in the placeholder instead.
-const BARE_DEFAULT_STACKS: ReadonlySet<string> = new Set(["normal", "monospace"]);
-
-function resolveDefaultStackPlaceholder(t: TFunction, stack: string): string {
-  return BARE_DEFAULT_STACKS.has(stack) ? t("settings.appearance.fonts.systemDefault") : stack;
-}
 
 // Local size string (digits only) -> preview override number. Empty/invalid
 // yields undefined so the preview falls back to the committed theme value.
@@ -75,39 +66,31 @@ interface FontFamilyRowProps {
   title: string;
   hint: string;
   accessibilityLabel: string;
-  placeholder: string;
   value: string;
-  draft: string;
-  onChangeDraft: (value: string) => void;
-  onCommit: (value: string) => string;
-  /** Offers the common families for this kind as a picker above the free-text field. */
-  kind?: FontFamilyKind;
-  systemLabel?: string;
+  onCommit: (value: string) => void;
+  kind: FontFamilyKind;
+  systemLabel: string;
   /** Anchor for the row; its picker trigger is `<testID>-trigger`. */
   testID: string;
+}
+
+function getFontOptionKey(option: FontFamilyOption) {
+  return option.id;
 }
 
 function FontFamilyRow({
   title,
   hint,
   accessibilityLabel,
-  placeholder,
   value,
-  draft,
-  onChangeDraft,
   onCommit,
   kind,
-  systemLabel = "",
+  systemLabel,
   testID,
 }: FontFamilyRowProps) {
-  const inputRef = useRef<EditingTextInputHandle>(null);
-  const handleCommit = useCallback(() => {
-    const committed = onCommit(draft);
-    inputRef.current?.replaceText(committed);
-  }, [draft, onCommit]);
-
+  const { t } = useTranslation();
   const familyOptions = useMemo<FontFamilyOption[]>(
-    () => (kind ? buildFontFamilyOptions(kind, systemLabel) : []),
+    () => buildFontFamilyOptions(kind, systemLabel),
     [kind, systemLabel],
   );
   const pickerOptions = useMemo<SelectFieldOption<FontFamilyOption>[]>(
@@ -121,16 +104,17 @@ function FontFamilyRow({
   );
   const selectedOptionId = matchFontFamilyOptionId(familyOptions, value);
   const selectedDisplay = useMemo(
-    () => (kind ? { label: resolveFontFamilyLabel(familyOptions, value) || systemLabel } : null),
-    [familyOptions, kind, systemLabel, value],
+    () => ({ label: resolveFontFamilyLabel(familyOptions, value) || systemLabel }),
+    [familyOptions, systemLabel, value],
   );
-  const handlePick = useCallback(
-    (option: FontFamilyOption) => {
-      onChangeDraft(option.value);
-      const committed = onCommit(option.value);
-      inputRef.current?.replaceText(committed);
+  const handlePick = useCallback((option: FontFamilyOption) => onCommit(option.value), [onCommit]);
+  const handleCustom = useCallback(
+    (text: string) => {
+      // Checked before normalizing, which would quietly repair an unfinished quote.
+      if (sanitizeFontFamily(text) === null) return;
+      onCommit(normalizeCustomFontFamily(text, kind));
     },
-    [onChangeDraft, onCommit],
+    [kind, onCommit],
   );
   const renderPreview = useCallback(
     ({
@@ -157,47 +141,28 @@ function FontFamilyRow({
     [],
   );
 
-  // Resync from the committed value when it changes elsewhere.
-  useEffect(() => {
-    onChangeDraft(value);
-    inputRef.current?.replaceText(value);
-    // Only resync on external value changes, not on local keystrokes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
   return (
     <SettingsRow label={title} hint={hint} controlLayout="fill" testID={testID}>
       <View style={styles.fontFamilyControls}>
-        {kind ? (
-          <SelectField
-            label={title}
-            value={pickerOptions.find((option) => option.id === selectedOptionId)?.value ?? null}
-            selectedDisplay={selectedDisplay}
-            options={pickerOptions}
-            onChange={handlePick}
-            placeholder={placeholder}
-            emptyText={placeholder}
-            getValueKey={(option) => option.id}
-            renderOption={renderPreview}
-            searchable
-            size="sm"
-            field={false}
-            testID={`font-family-picker-${kind}`}
-            triggerTestID={`${testID}-trigger`}
-          />
-        ) : null}
-        <FormTextInput
-          ref={inputRef}
-          initialValue={draft}
-          onChangeText={onChangeDraft}
-          onBlur={handleCommit}
-          onSubmitEditing={handleCommit}
-          placeholder={placeholder}
-          autoCapitalize="none"
-          autoCorrect={false}
-          spellCheck={false}
-          inputStyle={styles.fontFamilyInput}
-          accessibilityLabel={accessibilityLabel}
+        <SelectField
+          label={accessibilityLabel}
+          title={title}
+          value={pickerOptions.find((option) => option.id === selectedOptionId)?.value ?? null}
+          selectedDisplay={selectedDisplay}
+          options={pickerOptions}
+          onChange={handlePick}
+          onCustomValue={handleCustom}
+          customValuePrefix={t("settings.appearance.fonts.useCustomFont")}
+          placeholder={systemLabel}
+          emptyText={systemLabel}
+          searchPlaceholder={t("settings.appearance.fonts.searchPlaceholder")}
+          getValueKey={getFontOptionKey}
+          renderOption={renderPreview}
+          searchable
+          size="md"
+          field={false}
+          testID={`font-family-picker-${kind}`}
+          triggerTestID={`${testID}-trigger`}
         />
       </View>
     </SettingsRow>
@@ -422,11 +387,7 @@ export function AppearanceSection() {
   const { t } = useTranslation();
   const { settings, updateSettings } = useAppSettings();
   const showInterfaceFontFamilyRow = !isNative;
-  const uiFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_UI_FONT_STACK);
-  const monoFontPlaceholder = resolveDefaultStackPlaceholder(t, DEFAULT_MONO_FONT_STACK);
 
-  const [uiFontDraft, setUiFontDraft] = useState(settings.uiFontFamily);
-  const [monoFontDraft, setMonoFontDraft] = useState(settings.monoFontFamily);
   const [uiBaseSizeDraft, setUiBaseSizeDraft] = useState(String(settings.uiBaseFontSize));
   const [contentSizeDraft, setContentSizeDraft] = useState(String(settings.contentFontSize));
   const [codeSizeDraft, setCodeSizeDraft] = useState(String(settings.codeFontSize));
@@ -471,15 +432,9 @@ export function AppearanceSection() {
   const commitUiFontFamily = useCallback(
     (value: string) => {
       const sanitized = sanitizeFontFamily(value);
-      if (sanitized === null) {
-        setUiFontDraft(settings.uiFontFamily);
-        return settings.uiFontFamily;
-      }
-      setUiFontDraft(sanitized);
-      if (sanitized !== settings.uiFontFamily) {
+      if (sanitized !== null && sanitized !== settings.uiFontFamily) {
         void updateSettings({ uiFontFamily: sanitized });
       }
-      return sanitized;
     },
     [settings.uiFontFamily, updateSettings],
   );
@@ -487,15 +442,9 @@ export function AppearanceSection() {
   const commitMonoFontFamily = useCallback(
     (value: string) => {
       const sanitized = sanitizeFontFamily(value);
-      if (sanitized === null) {
-        setMonoFontDraft(settings.monoFontFamily);
-        return settings.monoFontFamily;
-      }
-      setMonoFontDraft(sanitized);
-      if (sanitized !== settings.monoFontFamily) {
+      if (sanitized !== null && sanitized !== settings.monoFontFamily) {
         void updateSettings({ monoFontFamily: sanitized });
       }
-      return sanitized;
     },
     [settings.monoFontFamily, updateSettings],
   );
@@ -557,10 +506,10 @@ export function AppearanceSection() {
   const previewOverrides = useMemo(
     () => ({
       contentFontSize: sizeDraftToOverride(contentSizeDraft),
-      monoFontFamily: monoFontDraft,
+      monoFontFamily: settings.monoFontFamily,
       codeFontSize: sizeDraftToOverride(codeSizeDraft),
     }),
-    [codeSizeDraft, contentSizeDraft, monoFontDraft],
+    [codeSizeDraft, contentSizeDraft, settings.monoFontFamily],
   );
 
   return (
@@ -571,6 +520,7 @@ export function AppearanceSection() {
         </View>
       </SettingsSection>
       <AppBackgroundSection />
+      <GenerativeUiCardsSection />
       <SettingsSection
         title={t("settings.appearance.composerIndicator.title")}
         testID="settings-appearance-indicator"
@@ -589,7 +539,6 @@ export function AppearanceSection() {
             value={settings.composerPillsPosition}
             onChange={handlePillsPositionChange}
           />
-          <AgentTelemetrySetting />
         </SettingsCard>
       </SettingsSection>
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
@@ -603,10 +552,7 @@ export function AppearanceSection() {
               title={t("settings.appearance.fonts.interfaceFont")}
               hint={t("settings.appearance.fonts.interfaceFontHint")}
               accessibilityLabel={t("settings.appearance.fonts.interfaceFontAccessibility")}
-              placeholder={uiFontPlaceholder}
               value={settings.uiFontFamily}
-              draft={uiFontDraft}
-              onChangeDraft={setUiFontDraft}
               onCommit={commitUiFontFamily}
               kind="interface"
               systemLabel={t("settings.appearance.fonts.systemDefault")}
@@ -635,10 +581,7 @@ export function AppearanceSection() {
             title={t("settings.appearance.fonts.codeFont")}
             hint={t("settings.appearance.fonts.codeFontHint")}
             accessibilityLabel={t("settings.appearance.fonts.codeFontAccessibility")}
-            placeholder={monoFontPlaceholder}
             value={settings.monoFontFamily}
-            draft={monoFontDraft}
-            onChangeDraft={setMonoFontDraft}
             onCommit={commitMonoFontFamily}
             kind="code"
             systemLabel={t("settings.appearance.fonts.systemDefault")}
@@ -687,9 +630,6 @@ const styles = StyleSheet.create((theme) => ({
   fontOptionLabel: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
-  },
-  fontFamilyInput: {
-    textAlign: "left",
   },
   sizeField: {
     flexDirection: "row",

@@ -11,6 +11,10 @@ import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsDetailRow } from "@/components/settings";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useWaitingRuleCount } from "../knowledge/corrections";
+import { useBotCorrectionsPort } from "../knowledge/corrections-host";
+import { useCorrectionsText } from "../knowledge/corrections-strings";
 import {
   resolveBotsSettingsServerId,
   resolveDotComputerServerId,
@@ -39,6 +43,7 @@ function PlaceRow({
   label,
   hint,
   dotId,
+  badge,
   showRoutines,
   showUpkeep,
 }: {
@@ -46,6 +51,7 @@ function PlaceRow({
   label: string;
   hint?: string;
   dotId: string;
+  badge?: ReactNode;
   showRoutines(botId: string): void;
   showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
@@ -63,6 +69,7 @@ function PlaceRow({
       label={label}
       hint={hint}
       leading={leading}
+      labelAccessory={badge}
       onPress={press}
       testID={`bots-next-bot-place-${place}`}
     />
@@ -77,15 +84,19 @@ function usePlaceRows(
   showUpkeep: (place: UpkeepThing, botId: string) => void,
 ) {
   const { t } = useBotsStrings();
+  const c = useCorrectionsText();
+  // Only when something waits.
+  const waiting = useWaitingRuleCount(dot.id, useBotCorrectionsPort(dot, data.chats));
   return useMemo(() => {
     const has = botPlaces({ dot, chats: data.chats });
-    const row = (place: Place, label: string, hint?: string) => (
+    const row = (place: Place, label: string, hint?: string, badge?: ReactNode) => (
       <PlaceRow
         key={place}
         place={place}
         label={label}
         hint={hint}
         dotId={dot.id}
+        badge={badge}
         showRoutines={showRoutines}
         showUpkeep={showUpkeep}
       />
@@ -102,9 +113,16 @@ function usePlaceRows(
     if (has.activity) routines.push(row("activity", t("Activity")));
     const knowledge = [];
     if (has.memory) knowledge.push(row("memory", t("Memory"), t("What this Bot remembers")));
-    if (has.skills) knowledge.push(row("skills", t("Skills"), t("What this Bot knows how to do")));
-    return { routines, knowledge };
-  }, [data.chats, dot, showRoutines, showUpkeep, t]);
+    // Rules from corrections do not need learning on, so a waiting one brings the row.
+    if (has.skills || waiting) {
+      const badge = waiting ? (
+        <StatusBadge label={String(waiting)} variant="warning" testID="bots-next-skills-waiting" />
+      ) : undefined;
+      knowledge.push(row("skills", t("Skills"), t("What this Bot knows how to do"), badge));
+    }
+    const note = waiting ? `${c("rulesTitle")}: ${waiting}` : undefined;
+    return { routines, knowledge, waiting: note };
+  }, [data.chats, dot, showRoutines, showUpkeep, t, waiting, c]);
 }
 
 export interface BotPanelProps {
@@ -123,6 +141,8 @@ export interface BotPanelProps {
   showRoutines(botId: string): void;
   /** Opens the Memory or Skills place for a Bot. */
   showUpkeep(place: UpkeepThing, botId: string): void;
+  /** Opens the Bot's one Skills sheet; without it the Skills row opens the shared place. */
+  openSkills?(botId: string): void;
   notify(message: string): void;
   /** On a phone the chats list in the form is drawn for a narrow screen. */
   compact: boolean;
@@ -144,6 +164,7 @@ export function BotPanel({
   chatGone,
   showRoutines,
   showUpkeep,
+  openSkills,
   notify,
   compact,
   top,
@@ -163,7 +184,14 @@ export function BotPanel({
     showRoutines,
     openCompanion,
   });
-  const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
+  const showPlace = useCallback(
+    (place: UpkeepThing, botId: string) => {
+      if (place === "skills" && openSkills) openSkills(botId);
+      else showUpkeep(place, botId);
+    },
+    [openSkills, showUpkeep],
+  );
+  const places = usePlaceRows(data, dot, showRoutines, showPlace);
   // Import sits last: it is upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =

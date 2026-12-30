@@ -10,6 +10,7 @@ import {
   ContextHandoffSettings,
   ChatPerformanceSettings,
   ContextHandoffNotice,
+  WorkspaceCleanupSettings,
 } from "./index";
 
 interface ChatConfig {
@@ -266,6 +267,7 @@ test.each([390, 1100])("host performance switches persist independently at %ipx"
     <>
       <ContextHandoffSettings serverId="host" />
       <ChatPerformanceSettings serverId="host" />
+      <WorkspaceCleanupSettings serverId="host" />
       <ContextHandoffNotice serverId="host" agentId="same" />
     </>,
   );

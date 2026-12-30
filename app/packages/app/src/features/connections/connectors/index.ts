@@ -4,6 +4,9 @@ export {
   matchAppCommand,
   type AppCommand,
 } from "./app-commands";
+export { mentionAppActionKey } from "./app-mentions";
+export { AppMentionSheet } from "./app-mention-sheet";
+export { useAppMentions, type AppMentionSheetState } from "./use-app-mentions";
 export { AppMarkTile } from "./icons";
 export { connectorAgentAppsQueryKey } from "./query-keys";
 export { useAppSlashCommands, type AppSlashCommands } from "./use-app-commands";

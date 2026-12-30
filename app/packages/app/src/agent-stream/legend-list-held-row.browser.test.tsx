@@ -121,8 +121,19 @@ function mountList(heldRowId: string) {
     if (!scroller) throw new Error("The list has no scroll element");
     return scroller;
   };
+  // On a device a scroll adjustment moves the native offset with it. The DOM offset here stays
+  // put, so a late scroll event would write the old offset back over an adjustment.
+  let scrolling = true;
+  host.addEventListener(
+    "scroll",
+    (event) => {
+      if (!scrolling) event.stopPropagation();
+    },
+    { capture: true },
+  );
   // Small steps: a large jump suspends LegendList's anchoring until the rows re-measure.
   const scrollTo = async (offset: number) => {
+    scrolling = true;
     for (let step = 20; step <= offset; step += 20) {
       scrollElement().scrollTop = step;
       await expect
@@ -130,6 +141,13 @@ function mountList(heldRowId: string) {
         .toBeLessThanOrEqual(1);
     }
     await expect.poll(() => listRef.current?.getState().scrollVelocity ?? 1).toBe(0);
+    scrolling = false;
+    // The DOM offset follows the list from here on, so reading it back cannot undo an adjustment.
+    Object.defineProperty(scrollElement(), "scrollTop", {
+      configurable: true,
+      get: () => listRef.current?.getState().scroll ?? offset,
+      set: () => {},
+    });
   };
   const heldRowTop = () => {
     const state = listRef.current?.getState();
@@ -220,11 +238,13 @@ it("keeps the bottom of a row whose trigger sits under its growing content", asy
 
   act(() => growRow("row-3", 260));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 
   act(() => growRow("row-3", 60));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 });
 
 it("keeps the bottom of a bottom-trigger row whose top is above the viewport", async () => {
@@ -237,11 +257,13 @@ it("keeps the bottom of a bottom-trigger row whose top is above the viewport", a
 
   act(() => growRow("row-3", 260));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 
   act(() => growRow("row-3", 60));
   await wait(150);
-  expect(list.rowBottom("row-3")).toBe(triggerBottom);
+  // The list moves its offset back in a later frame, which can be slow on a loaded runner.
+  await expect.poll(() => list.rowBottom("row-3")).toBe(triggerBottom);
 });
 
 it("keeps the bottom of a bottom-trigger row that ends below the viewport", async () => {

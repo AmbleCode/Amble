@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RenderedPreviewRequestSchema } from "@getpaseo/protocol/rendered-preview";
 import { PreviewTargetSchema, type PreviewTarget } from "@getpaseo/protocol/preview-target";
 import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
-import { STUDIO_LOCAL_PROOF_LABELS } from "@getpaseo/protocol/lyre-wire-names";
+import { isOwnerSocket } from "../../../server/owner-ipc.js";
 interface PreviewSocket {
   readonly readyState?: number;
   readonly bufferedAmount?: number;
@@ -17,13 +17,9 @@ import { StudioLocalPreviewAuthorities } from "./authority.js";
 import {
   STUDIO_LOCAL_AUTHORITY_PATH,
   STUDIO_LOCAL_CHANNEL_PATH,
-  STUDIO_LOCAL_PROOF_WINDOW_MS,
   decodeStudioLocalTarget,
-  equalMac,
-  studioLocalMac,
-  studioProofFingerprint,
   type StudioLocalIdentity,
-} from "./proof.js";
+} from "./target.js";
 
 const Control = z
   .object({
@@ -42,7 +38,6 @@ const Control = z
 export interface StudioLocalPreviewMountDependencies {
   identity: StudioLocalIdentity;
   authorities: StudioLocalPreviewAuthorities;
-  readLocalProof(): string | null;
   isConfiguredTarget(target: PreviewTarget): Promise<boolean>;
   /** Existing host-advertised public offer; never a caller-selected URL. */
   offer(): unknown;
@@ -50,7 +45,6 @@ export interface StudioLocalPreviewMountDependencies {
     attachLocal(socket: PreviewSocket): void;
     revokeStudioLocalPrincipal(principalId: string): void;
   };
-  now?: () => number;
 }
 const header = (req: IncomingMessage, key: string, limit = 2048): string | null => {
   // COMPAT(lyreWireNames): a v0.1.11 Studio extension sends `x-lyre-*` headers; remove after 2027-05-16.
@@ -58,19 +52,17 @@ const header = (req: IncomingMessage, key: string, limit = 2048): string | null 
   return typeof value === "string" && value.length > 0 && value.length <= limit ? value : null;
 };
 
-/** Actual IPC/pinned/current owner proof admits this fixed rendered family only. */
+/** The owner IPC connection and the pinned identity admit this fixed rendered family only. */
 export function mountStudioLocalPreview(
   server: Server,
   deps: StudioLocalPreviewMountDependencies,
 ): () => void {
   const identity = Object.freeze({ ...deps.identity });
-  const now = deps.now ?? Date.now;
   const sockets = new WebSocketServer({
     noServer: true,
     maxPayload: 8192,
     perMessageDeflate: false,
   });
-  const nonces = new Map<string, number>();
   const anchors = new Map<
     WebSocket,
     {
@@ -124,52 +116,15 @@ export function mountStudioLocalPreview(
   function authenticated(req: IncomingMessage) {
     if (
       disposed ||
-      req.socket.remoteAddress !== undefined ||
+      !isOwnerSocket(req.socket) ||
       req.headers.origin !== undefined ||
       header(req, "x-amble-server-id") !== identity.serverId ||
       header(req, "x-amble-host-key") !== identity.daemonPublicKeyB64
     )
       throw new Error("PREVIEW_ACCESS_DENIED");
-    const proof = deps.readLocalProof();
     const target = header(req, "x-amble-studio-target");
-    const issuedAt = header(req, "x-amble-studio-time", 16);
-    const nonce = header(req, "x-amble-studio-nonce", 64);
-    const mac = header(req, "x-amble-studio-proof", 64);
-    if (
-      !proof ||
-      !target ||
-      !issuedAt ||
-      !nonce ||
-      !mac ||
-      !/^[0-9]{1,16}$/.test(issuedAt) ||
-      !/^[a-f0-9]{64}$/.test(nonce) ||
-      !Number.isSafeInteger(Number(issuedAt)) ||
-      Math.abs(now() - Number(issuedAt)) > STUDIO_LOCAL_PROOF_WINDOW_MS ||
-      // COMPAT(lyreWireNames): the signed label is the peer's spelling; accept either.
-      !STUDIO_LOCAL_PROOF_LABELS.some((label) =>
-        equalMac(
-          mac,
-          studioLocalMac(proof, { path: req.url!, identity, target, issuedAt, nonce, label }),
-        ),
-      )
-    )
-      throw new Error("PREVIEW_ACCESS_DENIED");
-    // Authenticate before target parsing or dispatch. A proof binds the serialized target.
-    for (const [key, expiry] of nonces) if (expiry < now()) nonces.delete(key);
-    if (nonces.has(nonce) || nonces.size >= 4096) throw new Error("PREVIEW_ACCESS_DENIED");
-    nonces.set(nonce, now() + STUDIO_LOCAL_PROOF_WINDOW_MS * 2);
-    const fingerprint = studioProofFingerprint(proof);
-    return {
-      target: decodeStudioLocalTarget(target),
-      current: () => {
-        try {
-          const current = deps.readLocalProof();
-          return !disposed && !!current && equalMac(studioProofFingerprint(current), fingerprint);
-        } catch {
-          return false;
-        }
-      },
-    };
+    if (!target) throw new Error("PREVIEW_ACCESS_DENIED");
+    return { target: decodeStudioLocalTarget(target), current: () => !disposed };
   }
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
@@ -320,7 +275,6 @@ export function mountStudioLocalPreview(
     upgrades.clear();
     for (const socket of sockets.clients) socket.terminate();
     sockets.close();
-    nonces.clear();
     children.clear();
   };
 }

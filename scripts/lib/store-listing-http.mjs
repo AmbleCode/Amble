@@ -48,7 +48,7 @@ function storeErrorText(body) {
   }
 }
 
-export async function requestJson(fetcher, label, url, { method = 'GET', headers, body } = {}) {
+export async function requestJson(fetcher, label, url, { method = 'GET', headers, body, timeoutMs = 30_000 } = {}) {
   const where = `${label} ${method} ${new URL(url).pathname}`;
   let response;
   let text;
@@ -58,7 +58,7 @@ export async function requestJson(fetcher, label, url, { method = 'GET', headers
       headers,
       body,
       redirect: 'error',
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     text = await response.text();
   } catch {

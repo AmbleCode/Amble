@@ -2,7 +2,7 @@
   "name": "@getpaseo/app",
   "version": "0.22.3",
   "private": true,
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "main": "index.ts",
   "scripts": {
     "start": "npm run start:expo",

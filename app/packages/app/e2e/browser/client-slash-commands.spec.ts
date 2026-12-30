@@ -11,18 +11,9 @@ import {
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import {
   expectWorkspaceTabHidden,
-  expectSessionRowArchived,
   expectWorkspaceTabVisible,
   openArchivedAgent,
-  openSessions,
 } from "../support/helpers/archive-tab";
-
-async function expectAgentArchivedInSessions(page: Page, title: string): Promise<void> {
-  await openSessions(page);
-  await expectSessionRowArchived(page, title);
-}
-
-test.use({ e2eSidebarRows: ["history"] });
 
 interface SlashCommandScenario {
   agentId: string;
@@ -172,7 +163,6 @@ test.describe("Client slash commands", () => {
         await runClientSlashCommand(page, command);
         await expectWorkspaceTabHidden(page, agentId);
         if (command === "/clear") await expect(composerLocator(page)).toHaveValue("");
-        await expectAgentArchivedInSessions(page, title);
         expect(dialogs).toEqual([]);
       });
     });

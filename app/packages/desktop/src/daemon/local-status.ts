@@ -3,7 +3,7 @@ import { networkInterfaces } from "node:os";
 import {
   readDaemonInstance,
   isSameDaemonInstance,
-  readLocalCredentialForTarget,
+  readLegacyLocalCredentialForTarget,
   type DaemonInstance,
 } from "@getpaseo/server/daemon-files";
 
@@ -60,14 +60,15 @@ async function requestStatus(
   home: string,
   instance: DaemonInstance,
 ): Promise<Record<string, unknown>> {
-  const options = statusRequestOptions(instance.listen!);
+  // The owner socket takes no credential. A host without one is reached at its own address.
+  const options = statusRequestOptions(instance.ownerEndpoint ?? instance.listen!);
   try {
     return await requestStatusInfo(options);
   } catch (error) {
-    // Hosts without a configured password reject unsolicited Authorization.
-    // Answer only a real password challenge using the existing target-bound token.
+    // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
+    // Answer only a real password challenge, and only for a host that predates the owner socket.
     if (!(error instanceof StatusHttpError) || error.statusCode !== 401) throw error;
-    const credential = readLocalCredentialForTarget(home, instance.listen!);
+    const credential = readLegacyLocalCredentialForTarget(home, instance.listen!);
     if (!credential) throw error;
     return requestStatusInfo(options, credential);
   }

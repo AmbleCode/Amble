@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
+import { Agent as IpcAgent } from "undici";
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import { createServer } from "node:http";
@@ -773,10 +774,13 @@ async function verifyLocalUploadContainment({ client, targetUrl, workspaceDir, r
 }
 
 async function createCallerAgent(daemonPort, paseoHome, workspaceId = workspaceIds[0]) {
-  const localCredential = fs.readFileSync(path.join(paseoHome, "local-credential"), "utf8").trim();
+  const pidFile = ["lyre.pid", "amble.pid", "paseo.pid"]
+    .map((name) => path.join(paseoHome, name))
+    .find((candidate) => fs.existsSync(candidate));
+  const pidLock = JSON.parse(fs.readFileSync(pidFile, "utf8"));
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${daemonPort}/_internal/mcp/agents`),
-    { requestInit: { headers: { Authorization: `Bearer ${localCredential}` } } },
+    { requestInit: { dispatcher: new IpcAgent({ socketPath: pidLock.ownerEndpoint }) } },
   );
   const client = await connectMcpClient(transport);
   try {

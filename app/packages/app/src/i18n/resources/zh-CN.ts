@@ -4,7 +4,6 @@ import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const zhCN: TranslationResources = {
@@ -466,26 +465,8 @@ export const zhCN: TranslationResources = {
     fallbackTitle: "新会话",
     badges: {
       archived: "已归档",
-
-      pending: "{{count}} 个待处理",
-      attention: "需要注意",
     },
 
-    dateSections: {
-      recent: "最近",
-      today: "今天",
-      yesterday: "昨天",
-      thisWeek: "本周",
-      thisMonth: "本月",
-      older: "更早",
-    },
-    status: {
-      initializing: "正在启动",
-      idle: "空闲",
-      running: "运行中",
-      error: "错误",
-      closed: "已关闭",
-    },
     archiveSheet: {
       hostOffline: "主机离线",
       runningAgent: "此智能体仍在运行。归档会停止该智能体。",
@@ -1168,6 +1149,7 @@ export const zhCN: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "当前无法查看 {{noun}}，因为 {{brand}} 未连接",
+          commitConflicts: "提交前请先解决合并冲突",
           pullNoRemote: "此处无法拉取，因为此分支尚未连接到远程仓库",
           pullDirty: "有本地变更时无法拉取，请先提交或贮藏（stash）",
           pullUpToDate: "无法拉取，因为此分支已是最新",
@@ -1416,7 +1398,10 @@ export const zhCN: TranslationResources = {
         generic: "在此主机上设置 {{brand}} 以使用其功能。",
       },
     },
-    status: { serviceRunning: "服务 {{name}} 运行中", serviceUnhealthy: "服务 {{name}} 异常" },
+    status: {
+      serviceRunning: "服务 {{name}} 运行中",
+      serviceUnhealthy: "服务 {{name}} 异常",
+    },
   },
   workspaceLabels: {
     title: "标签",
@@ -1610,8 +1595,6 @@ export const zhCN: TranslationResources = {
     sections: {
       search: "搜索",
       schedules: "计划",
-
-      sessions: "历史",
     },
     worktreeSetup: {
       title: "设置 worktree 脚本",
@@ -2210,7 +2193,10 @@ export const zhCN: TranslationResources = {
   devices: {
     title: "设备",
     waysToConnect: "连接方式",
-    addDevice: { title: "添加设备", hint: "选择完全访问或仅共享应用，然后发送邀请。" },
+    addDevice: {
+      title: "添加设备",
+      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+    },
     docs: "文档",
     docsAccessibility: "打开连接文档",
     relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
@@ -2637,7 +2623,10 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档子智能体",
     archiveFinishedAction: "归档已完成的子智能体",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
-    crossHost: { loading: "正在加载其他电脑上的智能体…", settingsFor: "打开 {{computer}} 的设置" },
+    crossHost: {
+      loading: "正在加载其他电脑上的智能体…",
+      settingsFor: "打开 {{computer}} 的设置",
+    },
   },
   panels: {
     renderError: {
@@ -3087,6 +3076,7 @@ export const zhCN: TranslationResources = {
       providers: {
         local: "本地",
         openai: "OpenAI",
+        openaiCompatible: "兼容 OpenAI",
       },
       voice: "音色",
       save: "保存",
@@ -3121,6 +3111,10 @@ export const zhCN: TranslationResources = {
         missingKey: "缺少 API 密钥",
         baseUrl: "基础 URL",
         baseUrlHint: "用于兼容 OpenAI 的服务器。留空则使用 OpenAI。",
+        speechServerHint: "兼容 OpenAI 的语音服务器地址。",
+        speechServerRequired: "请输入语音服务器地址。",
+        speechServerOfficial: "OpenAI 不再提供语音输出。请输入其他服务器。",
+        voiceRemoved: "已移除 OpenAI 语音输出。这台电脑及其机器人现在使用本地语音。",
       },
       models: {
         loading: "正在加载语音模型...",
@@ -3396,7 +3390,7 @@ export const zhCN: TranslationResources = {
         title: "字体",
         systemDefault: "系统默认",
         interfaceFont: "界面字体",
-        interfaceFontHint: "用于整个应用。留空则使用系统默认",
+        interfaceFontHint: "用于整个应用",
         interfaceFontAccessibility: "界面字体族",
         interfaceSize: "界面字号",
         interfaceSizeHint: "用于导航、控件和标签",
@@ -3405,7 +3399,7 @@ export const zhCN: TranslationResources = {
         contentSizeHint: "用于聊天文本和渲染后的 Markdown",
         contentSizeAccessibility: "内容字体大小",
         codeFont: "代码字体",
-        codeFontHint: "用于代码、差异和终端输出。留空则使用系统默认",
+        codeFontHint: "用于代码、差异和终端输出",
         codeFontAccessibility: "代码字体族",
         codeSize: "代码字号",
         codeSizeHint: "用于代码、差异和终端输出",
@@ -4136,22 +4130,9 @@ export const zhCN: TranslationResources = {
   },
   mcpServer: mcpServer["zh-CN"],
 
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   heldQueue: heldQueueResources["zh-CN"],
 
-  sessions: {
-    title: "历史",
-    empty: "还没有会话",
-    noMatches: "没有匹配的会话",
-    tooManyMatches: "匹配过多 — 请缩小搜索范围",
-    hostLoadFailed: "{{host}}：无法加载历史",
-    searchPlaceholder: "搜索历史",
-    actions: {
-      loadMore: "加载更多",
-      clearSearch: "清除搜索",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

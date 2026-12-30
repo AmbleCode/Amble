@@ -11,7 +11,7 @@
     "voice-assistant"
   ],
   "homepage": "https://github.com/AmbleCode/Amble",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "author": {
     "name": "Mohamed Boudra",
     "email": "hello@moboudra.com"
@@ -219,7 +219,7 @@
       ".": "4.1.4",
       "@xmldom/xmldom": "0.9.12"
     },
-    "tar": "8.0.2",
+    "tar": "8.1.12",
     "terser": "5.51.4",
     "tiny-async-pool": {
       "semver@^5": "5.7.2"

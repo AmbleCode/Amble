@@ -464,7 +464,13 @@ function renderProviderSheetFooter({
         <ProviderUpdatedLabel fetchedAt={fetchedAt} isCompact={isCompact} />
       ) : null}
       <View style={actionsStyle}>
-        <Button variant="secondary" leftIcon={Plus} onPress={onOpenAddSheet} style={buttonStyle}>
+        <Button
+          variant="secondary"
+          leftIcon={Plus}
+          onPress={onOpenAddSheet}
+          style={buttonStyle}
+          textStyle={sheetStyles.plusLabel}
+        >
           {t("settings.providers.models.addModel")}
         </Button>
         <Button
@@ -935,6 +941,8 @@ const sheetStyles = StyleSheet.create((theme) => ({
   compactFooterActions: {
     gap: theme.spacing[2],
   },
+  // Centres the visible plus and label; the plus sits well inside its icon box.
+  plusLabel: { marginStart: -2, marginEnd: 2 },
   compactFooterButton: {
     alignSelf: "stretch",
   },

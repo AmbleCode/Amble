@@ -9,6 +9,7 @@ import {
   capturePersistentShellNodes,
   openPortraitExplorerAndVerifySingleFrame,
   openPortraitWorkspace,
+  PORTRAIT_MAIN_WIDTH,
   resizeViewportAndExpectSingleFrameGeometry,
 } from "../support/helpers/responsive-shell";
 import { seedWorkspace } from "../support/helpers/seed-client";
@@ -51,11 +52,12 @@ test.describe("Single-frame responsive shell layout", () => {
         viewport: { width: 800, height: 1280 },
         expected: {
           leadingPosition: "absolute",
-          mainWidth: 480,
+          mainWidth: PORTRAIT_MAIN_WIDTH,
           explorerWidth: 320,
           desktopTabRailVisible: false,
         },
       });
+      await persistentNodes.expectUnchanged(page);
 
       await resizeViewportAndExpectSingleFrameGeometry(page, {
         viewport: { width: 480, height: 800 },
@@ -80,7 +82,8 @@ test.describe("Single-frame responsive shell layout", () => {
         },
       });
 
-      await persistentNodes.expectUnchanged(page);
+      // The phone sidebar is its own layout, so the project list is mounted again after it.
+      await persistentNodes.expectComposerUnchanged(page);
       await expectComposerDraft(page, draftText);
     } finally {
       await workspace.cleanup();

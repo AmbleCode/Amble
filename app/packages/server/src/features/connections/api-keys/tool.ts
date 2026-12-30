@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import { API_METHODS } from "./request.js";
 import type { ApiKeys } from "./service.js";
@@ -10,15 +10,15 @@ import type { ApiKeys } from "./service.js";
 export interface RegisterApiKeyToolsOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<ApiKeys, "available" | "call">;
   resolveCallerAgent: () => { id: string } | null;
 }
 
-function result(message: string, structuredContent: Record<string, unknown>): PaseoToolResult {
+function result(message: string, structuredContent: Record<string, unknown>): AmbleToolResult {
   return { content: [{ type: "text", text: message }], structuredContent };
 }
 

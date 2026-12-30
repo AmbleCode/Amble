@@ -3,7 +3,7 @@ import type {
   SendDirectPromptParams,
   sendPromptToAgent,
 } from "../../../server/agent/agent-prompt.js";
-import type { PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolResult } from "../../../server/agent/tools/types.js";
 import { ensureValidJson } from "../../../server/json-utils.js";
 
 /** Existing send RPC composition, with its existing caller identity and output guard owner. */
@@ -12,8 +12,8 @@ export async function prepareAssistRpc(options: {
   callerAgentId?: string;
   activeTurnBehavior?: ActiveTurnBehavior;
   send: typeof sendPromptToAgent;
-  retain(result: PaseoToolResult, assertCurrent: () => void): void;
-}): Promise<{ response?: PaseoToolResult; activeTurnBehavior?: ActiveTurnBehavior }> {
+  retain(result: AmbleToolResult, assertCurrent: () => void): void;
+}): Promise<{ response?: AmbleToolResult; activeTurnBehavior?: ActiveTurnBehavior }> {
   const { params, callerAgentId } = options;
   if (typeof params.prompt === "string" && /^\s*\/(?:btw|busy)(?:\s|$)/u.test(params.prompt)) {
     const result = await options.send({

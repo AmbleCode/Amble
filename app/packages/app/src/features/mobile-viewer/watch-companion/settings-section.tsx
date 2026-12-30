@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Platform } from "react-native";
 import {
   SettingsAddRow,
   SettingsCard,
@@ -177,16 +178,22 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
 
   return (
     <>
-      <SettingsSection title={t("watchCompanion.title")} testID="watch-settings">
+      <SettingsSection
+        title={t(Platform.OS === "android" ? "watchCompanion.wearTitle" : "watchCompanion.title")}
+        testID="watch-settings"
+      >
         <SettingsCard>
           {/* Nothing is claimed until the phone has answered. */}
           {status ? <SettingsRow label={connection} /> : null}
-          <SettingsSwitch
-            label={t("watchCompanion.capabilities.liveCalls")}
-            value={liveCalls}
-            onValueChange={setLiveCalls}
-            testID="watch-live-calls"
-          />
+          {/* The Wear OS app has no calls. */}
+          {Platform.OS === "ios" ? (
+            <SettingsSwitch
+              label={t("watchCompanion.capabilities.liveCalls")}
+              value={liveCalls}
+              onValueChange={setLiveCalls}
+              testID="watch-live-calls"
+            />
+          ) : null}
         </SettingsCard>
       </SettingsSection>
       <QuickAsksSection />

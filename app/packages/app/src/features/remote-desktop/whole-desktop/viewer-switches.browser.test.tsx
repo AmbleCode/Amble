@@ -26,7 +26,8 @@ vi.mock("@/hooks/use-settings", async (importOriginal) => ({
     updateSettings: fixture.update,
   }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));

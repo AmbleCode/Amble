@@ -104,7 +104,6 @@ export function wrapSessionProvider(provider: AgentProvider, inner: AgentSession
     getIdleRuntimeReleaseSafety: inner.getIdleRuntimeReleaseSafety?.bind(inner),
     getAccountFailoverTurnSafety: inner.getAccountFailoverTurnSafety?.bind(inner),
     listCommands: inner.listCommands?.bind(inner),
-    inspectNativeReview: inner.inspectNativeReview?.bind(inner),
     setModel: inner.setModel?.bind(inner),
     setThinkingOption: inner.setThinkingOption?.bind(inner),
     applyOptions: inner.applyOptions?.bind(inner),

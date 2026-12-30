@@ -7,7 +7,7 @@ import {
   type LiveInputEvent,
 } from "./contracts.js";
 
-export const LIVE_STREAM_MIN_INTERVAL_MS = 100;
+export const LIVE_STREAM_MIN_INTERVAL_MS = 50;
 export const LIVE_STREAM_ACK_TIMEOUT_MS = 2000;
 export const LIVE_STREAM_BACKOFF_MS = [500, 1000, 2000, 4000, 8000] as const;
 const PAUSED_POLL_MS = 150;
@@ -235,6 +235,8 @@ export function createElectronTabChannel(
         }
       })();
 
+      // One event at a time: a key up must never overtake its key down.
+      let typing: Promise<unknown> = Promise.resolve();
       return {
         paused: () => pausedReason,
         ack(id) {
@@ -243,9 +245,14 @@ export function createElectronTabChannel(
         },
         input(event: LiveInputEvent) {
           if (closed) return;
-          void sendInput(botId, event, last).catch((error) => {
-            if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
-              close("revoked");
+          const scale = last;
+          typing = typing.then(async () => {
+            if (closed) return;
+            await sendInput(botId, event, scale).catch((error) => {
+              if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
+                close("revoked");
+            });
+            return null;
           });
         },
         close: () => close("closed", false),

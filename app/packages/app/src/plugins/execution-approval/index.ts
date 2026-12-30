@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { PluginExecutionDecision } from "./storage";
 import {

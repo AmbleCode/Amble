@@ -39,11 +39,11 @@ test("two independent devices sync sidebar choices, replay offline edits and hon
         [
           "@paseo:e2e",
           "@paseo:e2e-seed-nonce",
-          "@paseo:daemon-registry",
-          "@paseo:create-agent-preferences",
+          "@amble:daemon-registry",
+          "@amble:create-agent-preferences",
           "lyre.onboarding.v1",
           // Match the fixture setup without copying any sidebar sync state.
-          "@paseo:plugin-execution-approvals",
+          "@amble:plugin-execution-approvals",
         ].includes(item.name),
       ),
     }));

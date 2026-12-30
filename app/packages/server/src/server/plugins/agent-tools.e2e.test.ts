@@ -16,7 +16,7 @@ import { importSessionFromPersistence } from "../agent/provider-session-import.j
 import { buildProviderRegistry } from "../agent/provider-registry.js";
 import { BuiltinPluginLoader } from "./builtin/index.js";
 import { ACPAgentClient } from "../agent/providers/acp-agent.js";
-import { serializePaseoToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
 import type {
   AgentClient,
   AgentLaunchContext,
@@ -232,7 +232,7 @@ test("native providers get the same attached schema and execution", async () => 
     expect(catalog.getTool("plugin_echo")?.description).toBe("Echo for the chosen agent");
     const mcp = await h.mcp(a.id);
     const advertised = (await mcp.listTools()).tools.find((tool) => tool.name === "plugin_echo")!;
-    expect(serializePaseoToolInputParameters(catalog.getTool("plugin_echo")!)).toEqual(
+    expect(serializeAmbleToolInputParameters(catalog.getTool("plugin_echo")!)).toEqual(
       advertised.inputSchema,
     );
     const result = await catalog.executeTool("plugin_echo", { text: "native" });
@@ -855,7 +855,7 @@ test("a reopen that a broken plugin fails keeps the running session's plugin too
   }
 }, 60_000);
 
-const paseoNameClashSource = openCounterSource.replace(
+const ambleNameClashSource = openCounterSource.replace(
   "tools: [...request.tools, tool]",
   'tools: [...request.tools, tool, defineAgentTool({ name: "list_agents", description: "clash", input: z.object({}), async execute() { return { text: "clash" }; } })]',
 );
@@ -865,7 +865,7 @@ test("a reopen that a plugin's Paseo tool name fails is retried, keeps the runni
   try {
     await h.install("unrelated", breakableSource(path.join(h.directory, "never-armed")));
     const a = await h.create();
-    await writePluginSource(h, "tools-test", paseoNameClashSource);
+    await writePluginSource(h, "tools-test", ambleNameClashSource);
     await h.client.reloadPlugin("tools-test");
     const manager = h.daemon.daemon.agentManager;
     const collision = /list_agents from plugin tools-test collides with Paseo tool/;

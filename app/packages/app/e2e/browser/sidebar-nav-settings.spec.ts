@@ -27,7 +27,6 @@ import {
   expectFooterSettingsKeys,
   expectSidebarItemHidden,
   expectSidebarNavSettingsOrder,
-  expectSidebarNavSettingsRow,
   expectPhoneSidebarRows,
   expectStoredSidebarNav,
   leaveSettings,
@@ -64,8 +63,8 @@ const PHONE = { width: 390, height: 844 };
 const WIDE_SETTINGS_ROWS = FRESH_INSTALL_ROWS.filter((key) => key !== "new-workspace");
 
 /**
- * Header rows are drawn by the phone sidebar; a wide window keeps those destinations in the Quick
- * Access Bar and account menu. Settings are changed wide, and the rows are read on a phone.
+ * The fixed and More-sheet rows are the phone sidebar's. Settings are changed wide, and the rows are
+ * read on a phone.
  */
 async function expectPhoneRows(
   page: Page,
@@ -80,7 +79,7 @@ async function expectPhoneRows(
   await page.setViewportSize(wide);
   // The phone drawer stays up until the app re-lays out, so wait for the wide window before the
   // next step looks for a destination.
-  await expect(page.getByTestId("quick-access-bar")).toBeVisible();
+  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(1);
 }
 
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
@@ -149,11 +148,6 @@ test.describe("Sidebar items in Appearance settings", () => {
         ...WIDE_SETTINGS_ROWS,
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
-      await expectSidebarNavSettingsRow(page, {
-        key: "history",
-        label: "History",
-        visible: false,
-      });
     });
 
     await test.step("a phone's Settings lists New too", async () => {
@@ -241,7 +235,7 @@ test.describe("Sidebar items in Appearance settings", () => {
     // Wide: New chat heads the project sidebar whatever the rows say, under the one strip that
     // drags the window. No empty divider is left behind.
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
+    await expect(page.getByTestId("sidebar-settings")).toBeVisible();
     const strip = page.locator('[data-testid="sidebar-nav-drag-strip"]:visible');
     await expect(strip).toHaveCount(1);
     const stripBox = (await strip.boundingBox())!;
@@ -268,6 +262,8 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
     test.setTimeout(120_000);
     // The Usage item shows only with summary data.
     await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
+    // The icon row is the Quick Access Bar's, which gives way to the sidebar's own row from 1100pt.
+    await page.setViewportSize({ width: 1000, height: 900 });
     // Keys for the fixed footer icon buttons are ignored.
     await seedSidebarFooterPreferences(page, [
       { key: "usage", visible: true },

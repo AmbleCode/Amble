@@ -152,6 +152,9 @@ async function runWebPublishRequest(
     case "publish.web.setup.request":
       await session.handleWebSetupRequest(msg);
       return;
+    case "publish.web.phone.request":
+      await session.handlePhoneAppRequest(msg);
+      return;
     default:
       return;
   }

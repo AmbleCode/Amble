@@ -48,8 +48,6 @@ import {
   waitForWorkspaceInSidebar,
 } from "../support/helpers/workspace-ui";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 async function clearIndexedDbDatabases(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const dbs = (await indexedDB.databases?.()) ?? [];

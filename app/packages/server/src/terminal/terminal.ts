@@ -23,8 +23,8 @@ import {
 import { createExternalProcessEnv } from "../server/paseo-env.js";
 import {
   resolveExternalProcessPath,
-  resolvePaseoCliBinDir,
-  resolvePaseoCliExecutablePath,
+  resolveAmbleCliBinDir,
+  resolveAmbleCliExecutablePath,
 } from "./paseo-cli-path.js";
 import { writePrivateFileAtomicSync } from "../server/private-files.js";
 import {
@@ -360,7 +360,7 @@ export async function resolveTerminalSpawnCommand(
   return { command: resolved, args };
 }
 
-export { resolvePaseoCliBinDir, resolvePaseoCliExecutablePath };
+export { resolveAmbleCliBinDir, resolveAmbleCliExecutablePath };
 
 export function resolveZshShellIntegrationDir(): string {
   return fileURLToPath(new URL("./shell-integration/zsh", import.meta.url));
@@ -410,13 +410,13 @@ export function buildTerminalEnvironment(
     input.env,
     terminalOverrides,
   );
-  const envWithAgentHooks = prependPaseoCliToPath(
+  const envWithAgentHooks = prependAmbleCliToPath(
     baseEnv,
-    input.paseoCliBinDir === undefined ? resolvePaseoCliBinDir() : input.paseoCliBinDir,
+    input.paseoCliBinDir === undefined ? resolveAmbleCliBinDir() : input.paseoCliBinDir,
   );
-  const envWithHookCli = injectPaseoHookCli(
+  const envWithHookCli = injectAmbleHookCli(
     envWithAgentHooks,
-    input.paseoHookCliPath === undefined ? resolvePaseoCliExecutablePath() : input.paseoHookCliPath,
+    input.paseoHookCliPath === undefined ? resolveAmbleCliExecutablePath() : input.paseoHookCliPath,
   );
 
   if (basename(input.shell) !== "zsh") {
@@ -431,7 +431,7 @@ export function buildTerminalEnvironment(
   };
 }
 
-function injectPaseoHookCli(
+function injectAmbleHookCli(
   env: Record<string, string>,
   cliPath: string | null,
 ): Record<string, string> {
@@ -462,7 +462,7 @@ function resolveTerminalEnvironmentSource(
   return source;
 }
 
-function prependPaseoCliToPath(
+function prependAmbleCliToPath(
   env: Record<string, string>,
   cliBinDir: string | null,
 ): Record<string, string> {

@@ -7,7 +7,7 @@ import { readEvaluatedModules, recordModuleEvaluation } from "./module-evaluatio
 
 const DISABLE_DEFAULT_SEED_ONCE_KEY = "@paseo:e2e-disable-default-seed-once";
 const SEED_NONCE_KEY = "@paseo:e2e-seed-nonce";
-const REGISTRY_KEY = "@paseo:daemon-registry";
+const REGISTRY_KEY = "@amble:daemon-registry";
 const E2E_KEY = "@paseo:e2e";
 const STORAGE_SEED_HTML = "<!doctype html><html><body>storage seed</body></html>";
 
@@ -141,7 +141,7 @@ class StartupScenario {
 
         localStorage.setItem(keys.e2e, "1");
         localStorage.setItem(keys.registry, JSON.stringify(storedRegistry));
-        localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(storedPreferences));
+        localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(storedPreferences));
         localStorage.setItem(keys.disableDefaultSeedOnce, nonce);
       },
       {
@@ -196,16 +196,26 @@ class StartupAssertions {
       timeout: 15_000,
     });
     await expect(this.page.getByTestId("sidebar-settings")).toBeVisible();
-    // The phone sidebar keeps Add project and the computers in its More sheet.
+    // The phone sidebar keeps Add project in its More sheet, and the computers there or on its
+    // bottom bar.
     await this.page.getByTestId("sidebar-more").filter({ visible: true }).click();
     await expect(
       this.page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-more-add-project"),
     ).toBeVisible();
-    // The host card behind the sheet carries the same id; the computers row is the sheet's own.
-    await this.page
-      .getByTestId("sidebar-mobile-more-content")
-      .getByTestId("sidebar-hosts-trigger")
-      .click();
+    // The host card behind the sheet carries the same id; look only in the sheet and the bar.
+    const sheet = this.page.getByTestId("sidebar-mobile-more-content");
+    const inSheet = sheet.getByTestId("sidebar-hosts-trigger");
+    if (await inSheet.count()) {
+      await inSheet.click();
+    } else {
+      await this.page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await this.page
+        .getByTestId("sidebar-icon-row")
+        .filter({ visible: true })
+        .getByTestId("sidebar-hosts-trigger")
+        .click();
+    }
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);

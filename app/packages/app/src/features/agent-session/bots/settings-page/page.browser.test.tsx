@@ -8,6 +8,7 @@ import type { Root } from "react-dom/client";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { BotAccessRequest, BotAccessSnapshot } from "@getpaseo/protocol/bot-connections";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
@@ -63,6 +64,14 @@ const fixture = vi.hoisted(() => ({
   requests: [] as unknown[],
   access: null as unknown,
   push: vi.fn(),
+  // Set where the computer offers Proactive Bots; the page reaches it through this client.
+  client: null as unknown,
+  // The computer whose local owner this desktop app is, where it is one.
+  localServer: null as string | null,
+}));
+vi.mock("@/hooks/use-is-local-daemon", async (original) => ({
+  ...(await original<object>()),
+  useIsLocalDaemon: (serverId: string) => serverId === fixture.localServer,
 }));
 vi.mock("expo-router", () => ({
   router: { push: fixture.push },
@@ -76,7 +85,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Studio PC", connections: [] }],
   useHostRuntimeIsConnected: () => true,
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => fixture.client,
   useHostRuntimeSnapshot: () => null,
   useHostRegistryLoaded: () => true,
   useHostMutations: () => ({}),
@@ -106,7 +115,11 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
       host: {
         serverInfo: {
           permissions: ["daemon.manage"],
-          features: { botAccess: fixture.supported, botIsolation: true },
+          features: {
+            botAccess: fixture.supported,
+            botIsolation: true,
+            botProactivity: fixture.client !== null,
+          },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
         agentStreamTail: new Map(),
@@ -163,6 +176,8 @@ beforeEach(async () => {
   fixture.supported = true;
   fixture.link = {};
   fixture.requests = [];
+  fixture.client = null;
+  fixture.localServer = null;
   fixture.push.mockReset();
   fixture.access = {
     revision: "a".repeat(64),
@@ -207,6 +222,8 @@ afterEach(() => {
 const insets = { top: 0, left: 0, right: 0, bottom: 0 };
 const fill = { flex: 1 };
 /** The page inside what the app wraps around a sheet. */
+// The device's own settings on this page are read through React Query.
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 async function show() {
   const frame = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
   await act(async () =>
@@ -216,7 +233,9 @@ async function show() {
           <GestureHandlerRootView style={fill}>
             <BottomSheetModalProvider>
               <ReducedMotionConfig mode={ReduceMotion.Always} />
-              <BotsSettingsPage serverId="host" />
+              <QueryClientProvider client={queryClient}>
+                <BotsSettingsPage serverId="host" />
+              </QueryClientProvider>
             </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>
@@ -285,6 +304,46 @@ test.each([
     await expect.element(page.getByTestId(`bot-mode-${mode}`)).toBeVisible();
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 700)));
   await page.screenshot({ path: `${OUT}/mode-menu-${width}.png` });
+});
+
+test("Proactive Bots settings are on the page where the computer offers them", async () => {
+  const botProactivity = vi.fn(async () => ({
+    enabled: true,
+    wantsToHear: [],
+    doNotWantToHear: [],
+    style: "",
+    lookTimes: [],
+    lookEvery: null,
+    allowedWithoutAsking: [],
+  }));
+  fixture.client = { botProactivity };
+  await show();
+  await expect.element(page.getByTestId("bots-hermes-proactivity")).toBeVisible();
+  await expect.poll(() => botProactivity.mock.calls.length).toBeGreaterThan(0);
+});
+
+test("the local owner finds the switch for Bots controlling Amble, off until turned on", async () => {
+  const computerUse = vi.fn(async () => ({
+    enabled: true,
+    appAllowlist: [],
+    ambleControl: { enabled: true, mode: "ask", bots: false },
+  }));
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  fixture.localServer = "host";
+  await show();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).toBeVisible();
+  await expect.element(page.getByTestId("bots-amble-control-toggle")).not.toBeChecked();
+  // Reading the setting writes nothing.
+  expect(computerUse.mock.calls).toEqual([[undefined]]);
+});
+
+test("a device that is not the local owner is not offered that switch", async () => {
+  const computerUse = vi.fn();
+  vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });
+  await show();
+  await expect.element(page.getByTestId("bots-settings-list")).toBeVisible();
+  expect(document.querySelector('[data-testid="bots-amble-control-toggle"]')).toBeNull();
+  expect(computerUse).not.toHaveBeenCalled();
 });
 
 test("Backup & restore is reached from Settings, under Advanced", async () => {

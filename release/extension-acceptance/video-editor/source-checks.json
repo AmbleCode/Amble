@@ -1,37 +1,20 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.2.1",
-  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
-  "observedAt": "2026-12-22T03:36:12.172Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "steps": [
-    {
-      "name": "package tests (vitest)",
-      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/video-editor --maxWorkers=1",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 31,
-      "output": "\n RUN  v4.1.12 <repo>/app/extensions/video-editor\n\n\n Test Files  59 passed (59)\n      Tests  888 passed (888)\n   Start at  21:36:14\n   Duration  30.80s (transform 2.17s, setup 0ms, import 9.02s, tests 11.13s, environment 5ms)\n\n"
-    },
-    {
-      "name": "TypeScript check (tsc --noEmit)",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/video-editor/tsconfig.json",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 8,
-      "output": ""
-    }
-  ],
+  "version": "0.2.3",
+  "archiveSha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
+  "observedAt": "2026-12-29T10:22:55.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "steps": [],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-video-editor",
-    "commit": "5c1f372be96b1ecfdbad25a52360d0ab51f713c2",
+    "commit": "3dd9988f33a43c0e212ce231df7a5ac9a0875404",
     "matchesPin": true,
-    "zipMembers": 949,
-    "identicalToCommit": 263,
+    "zipMembers": 952,
+    "identicalToCommit": 265,
     "differFromCommit": [
       "amble-plugin.json"
     ],
-    "builtMembersNotInCommit": 685
+    "builtMembersNotInCommit": 686
   }
 }

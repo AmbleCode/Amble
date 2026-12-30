@@ -58,8 +58,8 @@ export async function connectDaemonWebAppOnlyThroughRelay(
   });
   await page.addInitScript(
     ({ storedHost, preferences }) => {
-      localStorage.setItem("@paseo:daemon-registry", JSON.stringify([storedHost]));
-      localStorage.setItem("@paseo:create-agent-preferences", JSON.stringify(preferences));
+      localStorage.setItem("@amble:daemon-registry", JSON.stringify([storedHost]));
+      localStorage.setItem("@amble:create-agent-preferences", JSON.stringify(preferences));
     },
     { storedHost: host, preferences: buildCreateAgentPreferences() },
   );
@@ -71,7 +71,7 @@ export async function connectDaemonWebAppOnlyThroughRelay(
   });
   await page.goto(daemon.origin);
   await relaySocketOpened;
-  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("sidebar-settings")).toBeVisible({ timeout: 30_000 });
 }
 
 async function latestAssistantText(page: Page): Promise<string> {

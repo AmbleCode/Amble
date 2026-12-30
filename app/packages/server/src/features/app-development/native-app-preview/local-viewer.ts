@@ -84,7 +84,8 @@ export function mountLocalNativePreview(
         return;
       }
       const request = NativePreviewOpenAnySchema.parse(JSON.parse(raw));
-      if (request.remote || request.credential !== "local-owner")
+      // The same computer keeps screenshots, so a video open is refused here as an old host would.
+      if (request.version === 5 || request.remote || request.credential !== "local-owner")
         throw new Error("PREVIEW_ACCESS_DENIED");
       const opened = await adapter.open({
         principalId,

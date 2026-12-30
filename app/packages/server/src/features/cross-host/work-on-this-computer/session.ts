@@ -51,7 +51,8 @@ export class WorkOnThisComputerSession {
           subscriptionId: owner.responseId,
           computerId: message.computerId,
           label: message.label,
-          sendExecute: ({ operationId, request, class: klass, agentId }) =>
+          asksForOthers: message.asksForOthers === true,
+          sendExecute: ({ operationId, request, class: klass, agentId, ownerAgent }) =>
             owner.emit({
               type: "cross.host.computer.execute",
               payload: {
@@ -60,6 +61,7 @@ export class WorkOnThisComputerSession {
                 computerId: message.computerId,
                 request,
                 class: klass,
+                ownerAgent,
                 ...(agentId ? { agentId } : {}),
               },
             }),

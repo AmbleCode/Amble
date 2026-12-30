@@ -87,7 +87,8 @@ test.describe("Workspaces with no project", () => {
       await expect(sidebarRow(page.getByTestId("sidebar-pinned-section"), spike)).toBeVisible();
       await expect(sidebarRow(page, notes)).toHaveCount(0);
       await expect(noProjectGroup(page)).toHaveCount(0);
-      await expect(page.getByTestId("sidebar-workspaces-section-header")).toBeVisible();
+      // The Projects heading stands in for the list's own header and carries the Display menu.
+      await expect(page.getByTestId("sidebar-display-preferences-menu")).toBeVisible();
       await expect(page.getByTestId("sidebar-project-empty-state")).toBeVisible();
 
       await clearSidebarLabelFilter(page);

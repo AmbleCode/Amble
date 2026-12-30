@@ -211,7 +211,7 @@ function reconnectPicker() {
 test.each(
   platforms.flatMap((platform) => [320, 390, 960, 1100].map((width) => ({ platform, width }))),
 )(
-  "$platform native controls fit $width px, retain the viewer and preserve keyboard drafts",
+  "$platform native controls fit $width px, retain the viewer and offer no separate keyboard",
   async ({ platform, width }) => {
     await page.viewport(width, 900);
     fixture.compact = width < 500;
@@ -299,31 +299,25 @@ test.each(
       if (!fixture.compact) {
         for (const [name, label] of [
           [`Native preview target (${targetLabel})`, "Choose native preview target"],
-          ["Show keyboard", "Show keyboard"],
           ["Change orientation", "Rotate device between portrait and landscape"],
           ["Restart native app", "Rebuild and restart app"],
           ["Attach app screenshot", "Attach app screenshot"],
           ["Stop native app", "Stop native app"],
-          ["Project settings", "Project settings"],
-          ["Ask agent to fix app", "Ask agent to fix app"],
+          ["Native preview options", "Native preview options"],
           ["Expand preview", "Expand preview"],
         ])
           await hint(name!, label!);
-        await page.getByRole("button", { name: "Run project tests" }).hover();
-        await expect.element(page.getByText("Run project tests", { exact: true })).toBeVisible();
-        await page.getByTestId("simulator-viewport").hover();
+        // Project tools stay off the rail at every width.
+        for (const name of ["Run project tests", "Project settings", "Ask agent to fix app"])
+          await expect.element(page.getByRole("button", { name })).not.toBeInTheDocument();
       }
-      await page.getByRole("button", { name: "Show keyboard" }).click();
-      const input = page.getByRole("textbox", { name: "Simulator text input" });
-      await expect.element(input).toHaveFocus();
-      await input.fill("retained keyboard draft");
-      await expect.element(page.getByRole("button", { name: "Send text" })).toBeEnabled();
-      await page.getByRole("button", { name: "Hide keyboard" }).click();
+      // The desktop types straight into the preview, so there is no field to open.
       await expect
-        .element(
-          container.querySelector<HTMLInputElement>('input[aria-label="Simulator text input"]')!,
-        )
-        .not.toBeVisible();
+        .element(page.getByRole("button", { name: "Show keyboard" }))
+        .not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("textbox", { name: "Simulator text input" }))
+        .not.toBeInTheDocument();
       const frame = page.getByTestId("simulator-frame").element();
       await page.getByRole("button", { name: "Expand preview" }).click();
       await expect.element(page.getByTestId("expanded-preview")).toBeVisible();
@@ -354,14 +348,8 @@ test.each(
       expect(page.getByTestId("simulator-frame").element()).toBe(frame);
       expect(connect).toHaveBeenCalledOnce();
       if (fixture.compact) await page.getByRole("button", { name: "Restore preview" }).click();
-      await page.getByRole("button", { name: "Show keyboard" }).click();
-      await expect.element(input).toHaveValue("retained keyboard draft");
-      await expect.element(page.getByRole("button", { name: "Send text" })).toBeEnabled();
-      await page.getByRole("button", { name: "Send text" }).click();
-      await expect.poll(() => channel.input.mock.calls.length).toBe(1);
-      expect(channel.input).toHaveBeenCalledWith({ kind: "text", text: "retained keyboard draft" });
       await page.getByRole("button", { name: "Change orientation" }).click();
-      await expect.poll(() => channel.input.mock.calls.length).toBe(2);
+      await expect.poll(() => channel.input.mock.calls.length).toBe(1);
       expect(channel.input).toHaveBeenCalledWith({ kind: "orientation", value: "landscape" });
       await page.getByRole("button", { name: "Attach app screenshot" }).click();
       await expect.poll(() => snapshotCalls.length).toBe(1);
@@ -377,14 +365,11 @@ test.each(
       expect(fixture.attach).toHaveBeenCalledOnce();
       await page.getByRole("button", { name: "Restart native app" }).click();
       expect(fixture.restart).toHaveBeenCalledOnce();
-      if (fixture.compact)
-        await page.getByRole("button", { name: "Native preview options" }).click();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Run project tests" }).click();
       expect(fixture.tests).toHaveBeenCalledOnce();
-      if (fixture.compact) {
-        await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
-        await page.getByRole("button", { name: "Native preview options" }).click();
-      }
+      await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Project settings" }).click();
       expect(fixture.settings).toHaveBeenCalledWith("host", "project");
       expect(fixture.help).not.toHaveBeenCalled();

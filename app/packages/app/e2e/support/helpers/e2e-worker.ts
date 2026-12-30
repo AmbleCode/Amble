@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { inspect } from "node:util";
 import { randomUUID } from "node:crypto";
-import { forkPaseoHomeMetadata, resolvePaseoHomePath } from "./paseo-home-fork";
+import { forkAmbleHomeMetadata, resolvePaseoHomePath } from "./paseo-home-fork";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
 import { removeOwnedTempDirectory } from "./owned-temp";
 import { daemonWorkerMode, stripDaemonWorkerMode } from "./compiled-daemon-mode";
@@ -161,7 +161,7 @@ process.exit(result.status ?? 1);
 async function applyMetadataFork(targetHome: string, providerIds: string[]): Promise<void> {
   const sourceHome = resolveOptionalHome(process.env.E2E_FORK_PASEO_HOME_FROM);
   if (!sourceHome) return;
-  const result = await forkPaseoHomeMetadata({ sourceHome, targetHome });
+  const result = await forkAmbleHomeMetadata({ sourceHome, targetHome });
   process.env.E2E_FORK_SOURCE_PASEO_HOME = result.sourceHome;
   process.env.E2E_FORK_TARGET_PASEO_HOME = result.targetHome;
   process.env.E2E_FORK_COPIED_FILES = String(result.copiedFiles);
@@ -221,7 +221,7 @@ export async function startE2EWorker(
       );
     }
     if (options.injectPaseoTools) {
-      await enablePaseoTools(paseoHome);
+      await enableAmbleTools(paseoHome);
     }
     const daemon = await startIsolatedHostDaemon(serverId, {
       workerMode,
@@ -515,7 +515,7 @@ async function startGenuineEnrollmentWorker(
   }
 }
 
-async function enablePaseoTools(paseoHome: string): Promise<void> {
+async function enableAmbleTools(paseoHome: string): Promise<void> {
   const configPath = path.join(paseoHome, "config.json");
   const existing = existsSync(configPath)
     ? JSON.parse(await readFile(configPath, "utf8"))

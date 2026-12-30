@@ -29,6 +29,8 @@ export type AppAccessEvent =
       resume?: true;
       /** One action on Amble: an Allow covers only that action and adds nothing to the list. */
       once?: true;
+      /** With `once`, the tool and arguments the Allow is for. */
+      action?: string;
     }
   | {
       type: "resolved";
@@ -95,6 +97,7 @@ export class ComputerUseAppAccessRequests {
     resume?: boolean;
     /** Approve one action on Amble. Needs the Amble switch on; never writes the allowlist. */
     once?: boolean;
+    action?: string;
   }): Promise<AppAccessResult> {
     // Checked before whitespace collapses, which would turn a newline into a plain space.
     const app = input.app.trim().replace(/\s+/g, " ");
@@ -144,6 +147,7 @@ export class ComputerUseAppAccessRequests {
       ...(reason ? { reason } : {}),
       ...(input.resume ? { resume: true as const } : {}),
       ...(once ? { once: true as const } : {}),
+      ...(input.action ? { action: input.action } : {}),
     });
     return settled;
   }
@@ -167,8 +171,7 @@ export class ComputerUseAppAccessRequests {
     if (entry.once) {
       // Still on and still asking: turning the switch off while the card is open allows nothing.
       const control = ambleControlOf(this.ports.readSettings());
-      const stillOn =
-        this.ports.readSettings().enabled && control.enabled && control.mode === "ask";
+      const stillOn = this.ports.readSettings().enabled && control.enabled;
       this.emitResolved(entry.agentId, input.requestId, entry.app, stillOn ? "allowed" : "denied");
       entry.resolve(
         stillOn

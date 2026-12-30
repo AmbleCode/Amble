@@ -96,8 +96,7 @@ test.describe("explorer surface after upgrading from the docked sidebar", () => 
       await gotoWorkspace(page, workspace.workspaceId);
       await waitForWorkspaceTabsVisible(page);
 
-      // `sidebar-sessions` is now the collapsed History nav row, not the agent list; the seeded
-      // workspace row is the surface that must stay visible beside the Explorer.
+      // The seeded workspace row is the surface that must stay visible beside the Explorer.
       const agentList = page
         .getByTestId(`sidebar-workspace-row-${getServerId()}:${workspace.workspaceId}`)
         .filter({ visible: true });

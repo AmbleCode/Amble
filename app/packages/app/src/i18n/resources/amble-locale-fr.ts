@@ -36,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -50,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -58,7 +61,6 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
 export const frLocalePorted = {
@@ -101,6 +103,7 @@ export const frLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["fr"],
   botsHandoffRecovery: botsHandoffRecoveryResources["fr"],
   botsMoveData: botsMoveDataResources["fr"],
+  botsEraseComputer: botsEraseComputerResources["fr"],
   botsLiveVoice: botsLiveVoiceResources["fr"],
   botsTracking: botsTrackingResources["fr"],
   botCheckpoints: botsHermesResources["fr"].checkpoints,
@@ -109,11 +112,11 @@ export const frLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["fr"],
   setupWalkthrough: setupWalkthroughResources["fr"],
   botsActions: botsActionsResources["fr"],
-  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
   eventTriggers: eventTriggersResources["fr"],
   botsPresets: botsPresetsResources["fr"],
+  connectionCheck: connectionCheckResources["fr"],
   connectors: connectorsResources["fr"],
   botsLearning: botsLearningResources["fr"],
   botsTeach: botsTeachResources["fr"],
@@ -123,6 +126,7 @@ export const frLocalePorted = {
   browserPressGuard: browserPressGuardResources["fr"],
   browserPage: browserPageResources["fr"],
   botsKnowledge: botsKnowledgeResources["fr"],
+  botsCorrections: botsCorrectionsResources["fr"],
   botsSettings: botsSettingsResources["fr"],
   helpCenter: {
     browseTopics: "Parcourir les thèmes",
@@ -432,7 +436,7 @@ export const frLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -1518,22 +1522,10 @@ export const frLocalePorted = {
     },
   },
   sessions: {
-    empty: "Aucune session pour l’instant",
-    tooManyMatches: "Trop de résultats — affinez la recherche",
-    hostLoadFailed: "{{host}} : impossible de charger l’historique",
-    searchPlaceholder: "Rechercher dans l’historique",
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
-    dateSections: {
-      recent: "Récents",
-      today: "Aujourd’hui",
-    },
-    status: {
-      initializing: "Démarrage…",
-      closed: "Fermé",
-    },
     badges: {
       archived: "Archivé",
     },
@@ -3686,15 +3678,13 @@ export const frLocalePorted = {
       fonts: {
         systemDefault: "Police par défaut du système",
         interfaceFont: "Police de l’interface",
-        interfaceFontHint:
-          "Utilisée dans toute l’application. Laissez vide pour utiliser la police par défaut du système",
+        interfaceFontHint: "Utilisée dans toute l’application",
         interfaceFontAccessibility: "Famille de police de l’interface",
         interfaceSize: "Taille de l’interface",
         interfaceSizeHint: "Utilisée pour la navigation, les contrôles et les libellés",
         interfaceSizeAccessibility: "Taille de police de l’interface",
         contentSizeHint: "Utilisée pour le texte de la discussion et le Markdown rendu",
-        codeFontHint:
-          "Utilisée pour le code, les diffs et la sortie du terminal. Laissez vide pour utiliser la police par défaut du système",
+        codeFontHint: "Utilisée pour le code, les diffs et la sortie du terminal",
         codeSizeHint: "Utilisée pour le code, les diffs et la sortie du terminal",
       },
       layout: {
@@ -4550,6 +4540,7 @@ export const frLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Licence à code source disponible",
       licenses: "Licences tierces",
       scope:
         "Mentions relatives aux composants identifiés. Il ne s’agit pas d’un inventaire complet des dépendances incluses.",

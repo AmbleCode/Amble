@@ -290,6 +290,11 @@ export async function expectWorkspaceAbsentFromSidebar(
 // row. Every caller has to walk the same path, so it lives here: when the menu's shape moves
 // again, this is the only place that has to follow.
 export async function openSidebarDisplayPage(page: Page, branchTestID: string): Promise<void> {
+  // A menu opened over the loading placeholders is discarded when the list replaces them.
+  const listRows = '[data-testid^="sidebar-project-row-"], [data-testid^="sidebar-workspace-row-"]';
+  await expect(page.locator(listRows).first()).toBeVisible({
+    timeout: 30_000,
+  });
   await page.getByTestId("sidebar-display-preferences-menu").click();
   await page.getByTestId(branchTestID).click();
 }
@@ -394,15 +399,16 @@ export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> 
 }
 
 /**
- * Makes a sidebar action reachable. A wide window shows it in place; the phone sidebar keeps it in
- * its More sheet, which this opens.
+ * Makes a sidebar action reachable. A wide window shows it in place; the phone sidebar has it on
+ * its bottom bar or in its More sheet, which this opens.
  */
 export async function revealSidebarAction(page: Page, testID: string): Promise<Locator> {
   const action = page.getByTestId(testID).filter({ visible: true }).first();
   const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
   const phone = await page.getByTestId("sidebar-home").isVisible();
+  const onDock = page.getByTestId("sidebar-icon-row").filter({ visible: true }).getByTestId(testID);
   const revealed = phone
-    ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID)
+    ? page.getByTestId("sidebar-mobile-more-content").getByTestId(testID).or(onDock)
     : action;
   // The sidebar re-renders while projects load: the action can appear in place, or the More
   // trigger can be replaced, between a check and a click. Decide from current state each pass.

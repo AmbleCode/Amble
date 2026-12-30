@@ -2,11 +2,12 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
 import { prepareCopilotInstructions } from "../../providers/provider-instruction-delivery/index.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS, LYRE_FILE_PATH_REQUEST_RULE } from "./index.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS, AMBLE_FILE_PATH_REQUEST_RULE } from "./index.js";
+import { AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../knowledge-and-memory/project-instructions/design-document.js";
 
-test("the built-in Amble routing map can use the native instruction channel without importing files", async () => {
+test("the short Amble instructions can use the native instruction channel without importing files", async () => {
   const prepared = await prepareCopilotInstructions({ commandIsNative: true, args: [] })({
-    daemonAppendSystemPrompt: LYRE_CAPABILITY_INSTRUCTIONS,
+    daemonAppendSystemPrompt: AMBLE_CAPABILITY_INSTRUCTIONS,
     env: {},
   });
   const directory = prepared.env.COPILOT_CUSTOM_INSTRUCTIONS_DIRS;
@@ -14,7 +15,7 @@ test("the built-in Amble routing map can use the native instruction channel with
     expect(prepared.report.status).toBe("configured");
     expect(directory).toBeTruthy();
     expect(await readFile(path.join(directory!, "AGENTS.md"), "utf8")).toBe(
-      LYRE_CAPABILITY_INSTRUCTIONS,
+      AMBLE_CAPABILITY_INSTRUCTIONS,
     );
     expect(prepared.report.nativeConsumption).toBe("unverified");
     expect(prepared.report.sameTurnCompaction).toBe("unverified");
@@ -24,29 +25,18 @@ test("the built-in Amble routing map can use the native instruction channel with
   await expect(access(directory!)).rejects.toMatchObject({ code: "ENOENT" });
 });
 
-test("a request to download or send a file defaults to its path, not a transfer", () => {
-  expect(LYRE_CAPABILITY_INSTRUCTIONS).toContain(LYRE_FILE_PATH_REQUEST_RULE);
-  const rule = LYRE_FILE_PATH_REQUEST_RULE;
-  for (const required of [
-    "download, send, share, link, bring or get a file",
-    "absolute path",
-    "project-relative path",
-    "clickable file reference",
-    "name the computer",
-    "SHA-256",
-    "Files/Download UI",
-    "Do not start servers or listeners, open ports",
-    "Tailscale/Taildrop",
-    "upload to cloud, GitHub or public hosts, publish or email",
-    "unless they explicitly ask for that method",
-    "needs explicit approval",
-  ]) {
-    expect(rule).toContain(required);
-  }
-  // Copilot's file channel refuses prepared text containing a raw at sign.
-  expect(LYRE_CAPABILITY_INSTRUCTIONS).not.toContain("@");
-  // Existing guidance stays intact next to the rule.
-  expect(LYRE_CAPABILITY_INSTRUCTIONS).toContain(
-    "direct agent download is unavailable until original-agent file authority survives token issuance and egress.",
+test("default instructions stay short and retain the file-path rule", () => {
+  expect(AMBLE_CAPABILITY_INSTRUCTIONS).toContain(AMBLE_FILE_PATH_REQUEST_RULE);
+  expect(AMBLE_FILE_PATH_REQUEST_RULE).toContain("absolute file path");
+  expect(AMBLE_FILE_PATH_REQUEST_RULE).toContain(
+    "do not start servers, transfer or upload unless explicitly asked",
   );
+  const instructions = [AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS, AMBLE_CAPABILITY_INSTRUCTIONS].join(
+    "\n\n",
+  );
+  expect(instructions.length).toBeLessThan(350);
+  expect(instructions).toContain("Amble");
+  expect(instructions).not.toContain("formerly");
+  // Copilot's native file channel rejects an at sign.
+  expect(instructions).not.toContain("@");
 });

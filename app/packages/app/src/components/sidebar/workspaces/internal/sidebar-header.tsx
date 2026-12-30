@@ -37,7 +37,7 @@ import {
   SidebarInlineChevron,
   sidebarGroupStyles,
 } from "@/components/sidebar/sidebar-group-header";
-import { sectionActionSlot } from "@/components/sidebar/sidebar-metrics";
+import { sectionActionSlot, SIDEBAR_LEADING_GAP } from "@/components/sidebar/sidebar-metrics";
 import { getSidebarRowBackdrop } from "@/components/sidebar/sidebar-row-backdrop";
 import { SidebarSectionHeader } from "@/components/sidebar/sidebar-section-header";
 import { useLongPressDragInteraction } from "@/components/sidebar/use-long-press-drag-interaction";
@@ -132,13 +132,17 @@ const openInNewWindowLeadingIcon = (
   <ThemedExternalLink size={14} uniProps={foregroundMutedColorMapping} />
 );
 
-function DisplayMenuAction() {
+/** `inRow` drops the lone action's rail spacing, which would draw the next action over it. */
+export function DisplayMenuAction({ inRow = false }: { inRow?: boolean }) {
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The trigger is a wrapper that never sees the press, so without this the hover timer would
+  // open the tooltip over the menu just opened and dismiss it.
   return (
-    <Tooltip delayDuration={300}>
+    <Tooltip delayDuration={300} enabledOnDesktop={!menuOpen}>
       <TooltipTrigger asChild>
-        <View style={styles.displayMenuRailSlot}>
-          <SidebarDisplayPreferencesMenu />
+        <View style={inRow ? undefined : styles.displayMenuRailSlot}>
+          <SidebarDisplayPreferencesMenu open={menuOpen} onOpenChange={setMenuOpen} />
         </View>
       </TooltipTrigger>
       <TooltipContent side="bottom" align="center" offset={8}>
@@ -894,7 +898,7 @@ const styles = StyleSheet.create((theme) => ({
   groupHeaderLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: theme.spacing[2],
+    gap: SIDEBAR_LEADING_GAP,
     flex: 1,
     minWidth: 0,
   },

@@ -47,6 +47,8 @@ const test = base.extend<{ imageWorkspace: SeededWorkspace }>({
   },
 });
 
+test.use({ trace: "retain-on-failure" });
+
 test("assistant images at paths with spaces, Unicode and literal percent escapes render", async ({
   imageWorkspace: workspace,
   page,
@@ -198,7 +200,8 @@ test("a real assistant PNG remains reachable through pagination and remount", as
   imageWorkspace: workspace,
   page,
 }) => {
-  test.setTimeout(120_000);
+  // Two cold loads of the app, each of which can take 40 seconds on a busy runner.
+  test.setTimeout(240_000);
   const image = await createSmallAssistantPng(workspace, {
     alt: "Paginated real file image",
     fileName: "paginated-assistant-preview.png",

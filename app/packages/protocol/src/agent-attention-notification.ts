@@ -5,6 +5,8 @@ const NOTIFICATION_PREVIEW_LIMIT = 220;
 export const AGENT_PERMISSION_NOTIFICATION_CATEGORY = "lyre.agent-permission";
 export const AGENT_PERMISSION_APPROVE_ACTION_ID = "approve";
 export const AGENT_PERMISSION_DENY_ACTION_ID = "deny";
+export const AGENT_REPLY_NOTIFICATION_CATEGORY = "lyre.agent-reply";
+export const AGENT_REPLY_ACTION_ID = "reply";
 export type NotificationMode = "mine" | "all" | "off";
 export function shouldDeliverNotification(mode: NotificationMode, isOwnPrompt: boolean): boolean {
   return mode === "all" || (mode === "mine" && isOwnPrompt);
@@ -261,6 +263,8 @@ export function buildAgentAttentionNotificationPayload(
       data.allowActionId = selected.allowActionId;
       data.denyActionId = selected.denyActionId;
     }
+  } else if (input.reason === "finished" || input.reason === "error") {
+    categoryId = AGENT_REPLY_NOTIFICATION_CATEGORY;
   }
   return {
     title,

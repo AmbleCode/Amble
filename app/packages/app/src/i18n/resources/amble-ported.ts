@@ -35,12 +35,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -49,6 +51,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -95,6 +98,7 @@ export const enPorted = {
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsHandoffRecovery: botsHandoffRecoveryResources["en"],
   botsMoveData: botsMoveDataResources["en"],
+  botsEraseComputer: botsEraseComputerResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
   botsTracking: botsTrackingResources["en"],
   botCheckpoints: botsHermesResources["en"].checkpoints,
@@ -103,6 +107,7 @@ export const enPorted = {
   agUiSettings: agUiSettingsResources["en"],
   eventTriggers: eventTriggersResources["en"],
   botsPresets: botsPresetsResources["en"],
+  connectionCheck: connectionCheckResources["en"],
   connectors: connectorsResources["en"],
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
@@ -112,6 +117,7 @@ export const enPorted = {
   browserPressGuard: browserPressGuardResources["en"],
   browserPage: browserPageResources["en"],
   botsKnowledge: botsKnowledgeResources["en"],
+  botsCorrections: botsCorrectionsResources["en"],
   botsSettings: botsSettingsResources["en"],
   idleChatUnload: {
     title: "Unload idle chats",

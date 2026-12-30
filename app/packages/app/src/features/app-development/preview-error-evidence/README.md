@@ -1,9 +1,8 @@
 # Scoped preview error evidence
 
-`index.ts` exports `getScopedPreviewErrorEvidence(scope)` for review-packet
-composition, plus the local guest collector. Scope is `{ serverId, workspaceId,
+`index.ts` exports `getScopedPreviewErrorEvidence(scope)` for callers, plus the local guest collector. Scope is `{ serverId, workspaceId,
 browserId, cwd }`; `cwd` participates in equality but is never returned in evidence.
-The parent owns review-packet composition. This feature adds no RPC/provider probe.
+No screen reads it since Review result was removed in 0.2.9. This feature adds no RPC/provider probe.
 
 The Electron pane attaches only to its existing project webview `console-message`
 event. Installed Electron defines level 3 as error. An online same-computer host,

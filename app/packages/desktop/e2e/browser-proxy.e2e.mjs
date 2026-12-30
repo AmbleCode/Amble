@@ -994,7 +994,7 @@ async function openNewBrowserTabAndNavigate(page, url) {
  */
 async function verifyRegisteredHostNotBorrowed({ page }) {
   const saved = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]"),
+    JSON.parse(localStorage.getItem("@amble:daemon-registry") ?? "[]"),
   );
   assert(
     !saved.some((host) => host.serverId === "e2e-routed-host"),
@@ -1445,7 +1445,7 @@ async function main() {
     // Register both remote hosts (connected via our local relay bridge)
     await page.evaluate(
       ({ relayPort, remotePubKey, oldPubKey }) => {
-        const key = "@paseo:daemon-registry";
+        const key = "@amble:daemon-registry";
         const registry = JSON.parse(localStorage.getItem(key) ?? "[]");
         const now = new Date().toISOString();
         const remoteConn = {

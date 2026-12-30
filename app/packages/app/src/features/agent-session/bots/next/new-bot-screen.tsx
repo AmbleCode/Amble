@@ -27,6 +27,7 @@ import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
 import { withGuidedStart } from "./guided-start";
+import { templateBallChoice } from "./template-ball";
 import { TemplateLibrary } from "./template-library";
 
 export default function NewBotScreen() {
@@ -59,6 +60,7 @@ export default function NewBotScreen() {
       setTitle(filled.title);
       setInstructions(filled.instructions);
       setTemplateId(template.id);
+      setMascot(templateBallChoice(template));
       setBrowsing(false);
     },
     [instructions, name, title],
@@ -70,6 +72,8 @@ export default function NewBotScreen() {
       setName(cleared.name);
       setTitle(cleared.title);
       setInstructions(cleared.instructions);
+      // The template's ball goes with it; a ball the person picked stays.
+      setMascot((current) => (current === templateBallChoice(selected) ? undefined : current));
     }
     setTemplateId(null);
     setBrowsing(false);
@@ -97,6 +101,13 @@ export default function NewBotScreen() {
           model: "agent",
         };
         repository.change((current) => selectBotsModel(current, bot.id, binding));
+      }
+      // The questions start with the first message; it is left unsent for the person to send.
+      if (guided) {
+        repository.change((current) => ({
+          ...current,
+          tasks: { ...current.tasks, [bot.id]: t("Get to know me. Ask me your questions.") },
+        }));
       }
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });

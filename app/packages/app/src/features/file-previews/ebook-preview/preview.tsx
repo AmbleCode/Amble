@@ -12,7 +12,8 @@ import type { ReaderSource } from "@/features/file-previews/archive-preview";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useTranslation } from "react-i18next";
-import { BookChrome } from "./book-chrome";
+import { BookChrome, BookLocation } from "./book-chrome";
+import { BookBar } from "./layout/book-bar";
 import {
   ReaderOutlineRail,
   useReaderPaneWidth,
@@ -353,6 +354,9 @@ function BookContents({
     },
     [layoutEnabled],
   );
+  const location = (
+    <BookLocation model={model} fileName={fileName} index={index} onSelect={selectChapter} />
+  );
   const layoutProps = {
     enabled: layoutEnabled,
     sourceId: `${retained.id}-chapter-${index}`,
@@ -368,15 +372,11 @@ function BookContents({
     >
       {enabled ? (
         <BookChrome
-          model={model}
-          fileName={fileName}
-          index={index}
           presentation={effectivePresentation}
           layoutNotes={layoutNotes}
           find={find}
           wholeBook={wholeBook}
           toggleScope={toggleScope}
-          onSelect={selectChapter}
         >
           {tools}
         </BookChrome>
@@ -401,18 +401,22 @@ function BookContents({
             onRetry={layout.retry}
             onUseReading={showReading}
             {...layoutProps}
+            leading={layoutEnabled ? location : null}
           />
           {layoutEnabled ? footer : null}
         </View>
         {enabled && effectivePresentation === "reading" ? (
-          <ChapterContent
-            key={model.chapters[index].id}
-            chapter={model.chapters[index]}
-            scroll={navigation.scroll}
-            matches={find.open ? find.matches : []}
-            current={find.current}
-            footer={footer}
-          />
+          <View style={styles.layoutColumn}>
+            <BookBar>{location}</BookBar>
+            <ChapterContent
+              key={model.chapters[index].id}
+              chapter={model.chapters[index]}
+              scroll={navigation.scroll}
+              matches={find.open ? find.matches : []}
+              current={find.current}
+              footer={footer}
+            />
+          </View>
         ) : null}
       </View>
     </View>
@@ -613,13 +617,6 @@ const styles = StyleSheet.create((theme) => ({
     opacity: 0,
   },
   root: { flex: 1, minHeight: 0, backgroundColor: theme.colors.surface0 },
-  header: {
-    padding: theme.spacing[4],
-    gap: theme.spacing[1],
-    borderBottomWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.xl },
   text: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   navigation: {
@@ -629,7 +626,6 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[3],
     gap: theme.spacing[2],
   },
-  chapterPicker: { flex: 1, minWidth: 0 },
   body: { flex: 1, minHeight: 0, flexDirection: "row" },
   layoutColumn: { flex: 1, minWidth: 0, minHeight: 0 },
   scroll: { flex: 1, minWidth: 0 },

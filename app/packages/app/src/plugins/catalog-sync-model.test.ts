@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readFileSync } from "node:fs";
 import { getPluginClientApi } from "./client-state/api";
 import appPackage from "../../package.json";
 import { afterEach, expect, it } from "vitest";
@@ -11,7 +12,7 @@ import type {
 import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
 import { settingsRpc } from "@getpaseo/plugin";
 import { providerSnapshotIcons, replaceProviderSnapshotIcons } from "@/data/provider-icons";
-import { syncPluginCatalog } from "./catalog-sync-model";
+import { syncPluginCatalog, SHIPPED_ADDON_IDS } from "./catalog-sync-model";
 import { createPeopleClient } from "@/features/account-billing/teams-people";
 import { createPluginHosts } from "./hosts";
 import { openPluginNotification } from "./notification-open";
@@ -684,7 +685,7 @@ it("still installs the plugin catalog when provider icon hydration fails", async
 function memoryApprovalStorage(initial?: Record<string, Record<string, "approved" | "declined">>) {
   const values = new Map<string, string>();
   if (initial) {
-    values.set("@paseo:plugin-execution-approvals", JSON.stringify(initial));
+    values.set("@amble:plugin-execution-approvals", JSON.stringify(initial));
   }
   return {
     async getItem(key: string) {
@@ -798,6 +799,37 @@ it("asks about a plugin another computer marks as Amble's own", async () => {
 
   await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("amble-addon");
   expect(h.executed).toEqual([]);
+});
+
+it("runs a shipped add-on from another computer without asking, and still asks about the rest", async () => {
+  const h = approvalHarness();
+  h.client.catalog = [
+    { ...probeEntry("genui"), ambleOwned: true },
+    { ...probeEntry("community"), ambleOwned: true },
+  ];
+  h.sync({ ambleOwnedTrusted: false });
+
+  await expect.poll(() => h.executed).toEqual(["host/genui"]);
+  await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("community");
+  expect(h.approvals.getQueueState().totalInBatch).toBe(1);
+});
+
+it("asks about a plugin that only takes a shipped add-on's id", async () => {
+  const h = approvalHarness();
+  h.client.catalog = [probeEntry("genui")];
+  h.sync({ ambleOwnedTrusted: false });
+
+  await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("genui");
+  expect(h.executed).toEqual([]);
+});
+
+it("lists the same shipped add-ons as the server", () => {
+  const source = readFileSync(
+    new URL("../../../server/src/server/plugins/builtin/addons.ts", import.meta.url),
+    "utf8",
+  );
+  const declared = /BUNDLED_ADDON_IDS: readonly string\[\] = (\[[^\]]*\]);/.exec(source)?.[1];
+  expect(JSON.parse(declared ?? "null")).toEqual([...SHIPPED_ADDON_IDS]);
 });
 
 it("loads nothing until it knows whether this computer's mark counts", async () => {

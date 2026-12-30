@@ -2,7 +2,7 @@
 import type { PaseoApi } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { PluginHostSummary } from "@lyre/plugin/client";
-import { createHostServerChannel, createServerPaseoApi } from "../server-channel";
+import { createHostServerChannel, createServerAmbleApi } from "../server-channel";
 
 export interface PluginHostsSource {
   getHosts(): readonly { serverId: string; label: string }[];
@@ -83,7 +83,7 @@ export function createPluginHosts(source: PluginHostsSource, signal: AbortSignal
       if (existing) return existing.api;
       const lifetime = new AbortController();
       const channel = createHostServerChannel(source, serverId);
-      const api = createServerPaseoApi({
+      const api = createServerAmbleApi({
         channel,
         signal: lifetime.signal,
         requireOnline: true,

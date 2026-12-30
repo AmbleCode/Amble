@@ -33,6 +33,8 @@ export interface SettingsRowHeaderProps {
   /** A line under the label saying what the row leads to. */
   hint?: string;
   hintStatus?: SettingsRowHintStatus;
+  /** Lines under the hint, such as something waiting on the row's subject. */
+  footer?: ReactNode;
   /** A short status shown before the chevron. */
   summary?: string;
   /** An icon drawn directly before the summary text, such as a provider glyph beside a model name. */
@@ -74,6 +76,7 @@ export function SettingsRowHeader({
   labelAccessory,
   hint,
   hintStatus,
+  footer,
   summary,
   summaryLeading,
   trailing,
@@ -165,6 +168,7 @@ export function SettingsRowHeader({
           <RowHintLine hint={hint} status={hintStatus} hintStyle={layout.hint} />
         ) : null}
         {hint && !hintStatus ? <Text style={layout.hint}>{hint}</Text> : null}
+        {footer}
       </View>
     </PressRow>
   );

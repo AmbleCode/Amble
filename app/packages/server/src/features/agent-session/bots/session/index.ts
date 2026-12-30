@@ -34,11 +34,13 @@ import type {
 } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
+import type { BotComputerErase } from "../computer-erase/index.js";
 import type { BotsLearningService } from "../learning/index.js";
 import type { BotsComputerService } from "../computer-actions/index.js";
 import type { BotsComputerPolicyRpc } from "../computer-policy/index.js";
 import {
   isBotComputerAutoReviewRequest,
+  isBotComputerEraseRequest,
   isBotComputerPolicyRequest,
 } from "@getpaseo/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
@@ -220,6 +222,20 @@ export interface BotsSessionServices {
       request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
     ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult>;
   };
+  /** COMPAT(botCorrections): rules suggested from the owner's corrections. */
+  botCorrections?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-corrections").BotCorrectionsRequest,
+    ): Promise<import("@getpaseo/protocol/bot-corrections").BotCorrectionsResult>;
+  };
+  /** COMPAT(botSkillCompare): trying a skill change before approving it. */
+  skillCompare?: {
+    execute(
+      access: { ownerAllowed(): boolean },
+      request: import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareRequest,
+    ): Promise<import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareResult>;
+  };
   /** Present only when the proactivity setting is mounted; drives the botProactivity flag. */
   proactivity?: {
     execute(
@@ -258,6 +274,8 @@ export interface BotsSessionServices {
   botCloudRun?: { readonly available: true };
   learning?: BotsLearningService;
   computer?: BotsComputerService;
+  /** COMPAT(botComputerErase): the owner erases one Bot's computer, on `bot.computer.request`. */
+  computerErase?: Pick<BotComputerErase, "execute">;
   /** ADR-0173: the Owner's computer rules, carried by `bot.computer.request` (`policy_*` actions). */
   computerPolicy?: BotsComputerPolicyRpc;
   autoReview?: BotsAutoReviewRpc;
@@ -399,12 +417,16 @@ export function createBotsSessionHandler(ports: {
       | "botCallRules"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
+      | "botRemoteTakeover"
       | "botTeachRecorder"
       | "botTeachDrafts"
       | "botSpaceGrantHold",
   ): boolean;
   specialistAccess?(): BotsSpecialistsAccess | null;
   callerId(): string;
+  /** True when this connection comes from another device, not from this computer. */
+  remoteDevice?(): boolean;
+  manageBotTakeoverAccess?(): boolean;
   authorizeAgent(agentId: string): Promise<boolean>;
   signal(): AbortSignal;
   emit(message: SessionOutboundMessage): void;
@@ -464,6 +486,9 @@ export function createBotsSessionHandler(ports: {
             supportsGeneration: () => ports.supports?.("botLiveBrowserGeneration") === true,
             supportsRecorder: () => ports.supports?.("botTeachRecorder") === true,
             supportsDrafts: () => ports.supports?.("botTeachDrafts") === true,
+            fromOtherDevice: () => ports.remoteDevice?.() === true,
+            supportsTakeoverSwitch: () => ports.supports?.("botRemoteTakeover") === true,
+            manageTakeoverAccess: () => ports.manageBotTakeoverAccess?.() === true,
           },
           message.request,
           liveBrowserSession,
@@ -794,6 +819,36 @@ export function createBotsSessionHandler(ports: {
               payload: { requestId: message.requestId, result, error },
             }),
         );
+      if (message.type === "bot.corrections.request")
+        return guarded(
+          "botCorrections",
+          "BOT_CORRECTIONS",
+          () =>
+            ports.services!.botCorrections!.execute(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.corrections.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      if (message.type === "bot.skill-compare.request")
+        return guarded(
+          "skillCompare",
+          "BOT_SKILL_COMPARE",
+          () =>
+            ports.services!.skillCompare!.execute(
+              { ownerAllowed: () => access().current() },
+              message.request,
+            ),
+          (result, error) =>
+            ports.emit({
+              type: "bot.skill-compare.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
       if (message.type === "bot.proactivity.request")
         return guarded(
           "proactivity",
@@ -1091,6 +1146,19 @@ export function createBotsSessionHandler(ports: {
           "autoReview",
           "BOT_COMPUTER",
           () => ports.services!.autoReview!.execute(access(), request, signal),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (message.type === "bot.computer.request" && isBotComputerEraseRequest(message.request)) {
+        const request = message.request;
+        return guarded(
+          "computerErase",
+          "BOT_COMPUTER",
+          () => ports.services!.computerErase!.execute(access(), request),
           (result, error) =>
             ports.emit({
               type: "bot.computer.response",

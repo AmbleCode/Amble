@@ -34,7 +34,7 @@ import {
 } from './lib/foundation-cli-distribution.mjs';
 import { foundationVersion, installedCliDirectory } from './smoke-foundation-cli.mjs';
 import { stripTypeScriptTypes } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import {
   publicCliShrinkwrap,
@@ -440,7 +440,8 @@ test('document readers use the same exact public package contract before server 
   assert.equal(reader.version, '0.1.0');
   assert.equal(reader.private, undefined);
   assert.equal(reader.scripts, undefined);
-  assert.equal(reader.license, 'Apache-2.0');
+  assert.equal(reader.license, 'SEE LICENSE IN LICENSE');
+  assert.equal(plugin.license, 'Apache-2.0');
   assert.deepEqual(reader.exports, manifests['document-readers'].exports);
   assert.deepEqual(reader.dependencies, manifests['document-readers'].dependencies);
   assert.ok(reader.files.includes('dist') && reader.files.includes('legal'));
@@ -1228,4 +1229,10 @@ test('the bundled CLI reports the release version and its plugin commands keep t
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
+});
+
+// The packaging script itself runs only at release, so nothing else here loads it.
+test('the CLI packaging script parses', () => {
+  const script = fileURLToPath(new URL('./package-foundation-cli.mjs', import.meta.url));
+  execFileSync(process.execPath, ['--check', script]);
 });

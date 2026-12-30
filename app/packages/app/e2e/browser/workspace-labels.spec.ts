@@ -4,7 +4,7 @@ import { gotoAppShell } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
-import { openWorkspaceSidebarKebab } from "../support/helpers/sidebar";
+import { openSidebarDisplayPage, openWorkspaceSidebarKebab } from "../support/helpers/sidebar";
 import { daemonWsRoutePattern } from "../support/helpers/daemon-port";
 import { parseWsJsonFrame } from "../support/helpers/ws-frames";
 
@@ -156,8 +156,7 @@ test.describe("Workspace labels", () => {
       });
       await gotoAppShell(page);
 
-      await page.getByTestId("sidebar-display-preferences-menu").click();
-      await page.getByTestId("sidebar-display-label-filter").click();
+      await openSidebarDisplayPage(page, "sidebar-display-label-filter");
       // Clear only exists once something is filtered, so the row has to be selected first.
       await expect(page.getByTestId("sidebar-label-filter-clear")).toBeHidden();
       await page.getByTestId("sidebar-label-filter-option-Unused").click();

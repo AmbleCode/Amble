@@ -7,7 +7,7 @@ function isTruthyEnv(value: string | undefined): boolean {
   return normalized === "1" || normalized === "true" || normalized === "yes" || normalized === "on";
 }
 
-export function isPaseoDictationDebugEnabled(): boolean {
+export function isAmbleDictationDebugEnabled(): boolean {
   return isTruthyEnv(readAmbleEnv(process.env, "DICTATION_DEBUG"));
 }
 
@@ -17,7 +17,7 @@ export function resolveRecordingsDebugDir(explicitEnvVarName: string): string | 
     return resolve(explicit.trim());
   }
 
-  if (!isPaseoDictationDebugEnabled()) {
+  if (!isAmbleDictationDebugEnabled()) {
     return null;
   }
 

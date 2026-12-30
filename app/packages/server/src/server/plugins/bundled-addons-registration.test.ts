@@ -22,17 +22,24 @@ async function setup(initial: Record<string, unknown> = {}) {
     path.join(addons, "sample", "paseo-plugin.json"),
     JSON.stringify({ id: "sample" }),
   );
-  const store = new DaemonConfigStore(home, {
-    mcp: { injectIntoAgents: true },
-    browserTools: { enabled: false },
-    providers: {},
-    metadataGeneration: { providers: [] },
-    autoArchiveAfterMerge: false,
-    enableTerminalAgentHooks: false,
-    appendSystemPrompt: "",
-    pluginsEnabled: true,
-    plugins: initial as never,
-  });
+  const store: DaemonConfigStore = new DaemonConfigStore(
+    home,
+    {
+      mcp: { injectIntoAgents: true },
+      browserTools: { enabled: false },
+      providers: {},
+      metadataGeneration: { providers: [] },
+      autoArchiveAfterMerge: false,
+      enableTerminalAgentHooks: false,
+      appendSystemPrompt: "",
+      pluginsEnabled: true,
+      plugins: initial as never,
+    },
+    undefined,
+    {
+      reloadSource: { resolve: () => ({ mutable: store.get(), overrideControlledPaths: [] }) },
+    },
+  );
   const service = new PluginService(pino({ level: "silent" }), store, "0.0.0", {
     foundationVersion: "0.0.0",
     settingsDirectory: path.join(home, "plugin-settings"),
@@ -67,6 +74,12 @@ describe("bundled add-on registration", () => {
     });
   });
 
+  it("does not ask for a restart over the entry it saved while starting", async () => {
+    const { store, register } = await setup();
+    await register();
+    expect((await store.reload()).restartRequiredPaths).toEqual([]);
+  });
+
   it("repoints a moved add-on and keeps the person's disabled choice", async () => {
     const { store, register, directory } = await setup({
       sample: { source: "directory", path: "C:/old/location", enabled: false },
@@ -77,6 +90,14 @@ describe("bundled add-on registration", () => {
       enabled: false,
       path: directory,
     });
+  });
+
+  it("keeps a removed bundled add-on turned off instead of bringing it back", async () => {
+    const { store, register, service } = await setup();
+    await register();
+    await service.removePlugin("sample");
+    await register();
+    expect(store.get().plugins?.sample?.enabled).toBe(false);
   });
 
   it("drops a dangling entry for an add-on that no longer ships and the retired OmniRoute entry, and nothing else", async () => {

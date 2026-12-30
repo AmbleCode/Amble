@@ -255,6 +255,24 @@
                 },
                 "browser": {
                   "type": "boolean"
+                },
+                "bots": {
+                  "type": "boolean"
+                },
+                "publishing": {
+                  "type": "boolean"
+                },
+                "remoteDesktop": {
+                  "type": "boolean"
+                },
+                "crossHost": {
+                  "type": "boolean"
+                },
+                "genui": {
+                  "type": "boolean"
+                },
+                "amble": {
+                  "type": "boolean"
                 }
               },
               "additionalProperties": false
@@ -468,6 +486,22 @@
               "items": {
                 "type": "string"
               }
+            },
+            "ambleControl": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": ["ask", "allowed_apps"]
+                },
+                "bots": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
@@ -917,7 +951,7 @@
         },
         "agentReplyDelivery": {
           "type": "string",
-          "enum": ["steer", "interrupt", "queue"]
+          "enum": ["steer", "interrupt", "queue", "always-steer"]
         },
         "chatArtifactRetentionDays": {
           "type": "integer",

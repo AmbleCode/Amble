@@ -3,7 +3,7 @@ import {
   ambleControlOf,
   isAppAllowlisted,
   normalizeAmbleControl,
-  widensAmbleControl,
+  widensComputerUse,
   MAX_ALLOWED_APPS,
   normalizeAppName,
   normalizeComputerUseSettings,
@@ -67,8 +67,6 @@ describe("computer-use settings", () => {
 });
 
 describe("Amble control setting", () => {
-  const isAmble = (name: string) => normalizeAppName(name) === "amble";
-
   it("stays off for an older stored config that has no such field", () => {
     const settings = normalizeComputerUseSettings({ enabled: true, appAllowlist: ["Amble"] });
     expect(settings.ambleControl).toEqual({ enabled: false, mode: "ask", bots: false });
@@ -79,7 +77,7 @@ describe("Amble control setting", () => {
     });
   });
 
-  it("turns on only for an explicit true and falls back to the stricter mode", () => {
+  it("turns on only for an explicit true and only ever reads the asking mode", () => {
     expect(normalizeAmbleControl({ enabled: "yes", mode: "allowed_apps" }).enabled).toBe(false);
     expect(normalizeAmbleControl({ enabled: true, mode: "anything" })).toEqual({
       enabled: true,
@@ -88,7 +86,7 @@ describe("Amble control setting", () => {
     });
     expect(normalizeAmbleControl({ enabled: true, mode: "allowed_apps" })).toEqual({
       enabled: true,
-      mode: "allowed_apps",
+      mode: "ask",
       bots: false,
     });
     expect(normalizeAmbleControl("on")).toEqual({ enabled: false, mode: "ask", bots: false });
@@ -106,33 +104,32 @@ describe("Amble control setting", () => {
         enabled: true,
         ambleControl: { enabled: true, mode: "ask", bots },
       });
-    expect(widensAmbleControl(state(false), state(true), (n) => n === "Amble")).toBe(true);
-    expect(widensAmbleControl(state(true), state(false), (n) => n === "Amble")).toBe(false);
+    expect(widensComputerUse(state(false), state(true))).toBe(true);
+    expect(widensComputerUse(state(true), state(false))).toBe(false);
   });
 
-  it("drops unknown keys and keeps the mode while the switch is off", () => {
+  it("drops unknown keys and reads the asking mode while off", () => {
     expect(normalizeAmbleControl({ enabled: false, mode: "allowed_apps", extra: 1 })).toEqual({
       enabled: false,
-      mode: "allowed_apps",
+      mode: "ask",
       bots: false,
     });
   });
 
-  it("calls only more reach over Amble widening", () => {
-    const base = normalizeComputerUseSettings({ enabled: true, appAllowlist: [] });
-    const on = (mode: "ask" | "allowed_apps", list: string[] = []) =>
+  it("calls any added reach widening and any removed reach not", () => {
+    const state = (input: { enabled?: boolean; amble?: boolean; apps?: string[] }) =>
       normalizeComputerUseSettings({
-        enabled: true,
-        appAllowlist: list,
-        ambleControl: { enabled: true, mode },
+        enabled: input.enabled ?? true,
+        appAllowlist: input.apps ?? [],
+        ambleControl: { enabled: input.amble ?? false, mode: "ask" },
       });
-    expect(widensAmbleControl(base, on("ask"), isAmble)).toBe(true);
-    expect(widensAmbleControl(on("ask"), on("allowed_apps"), isAmble)).toBe(true);
-    expect(widensAmbleControl(on("allowed_apps"), on("allowed_apps", ["Amble"]), isAmble)).toBe(
-      true,
+    expect(widensComputerUse(state({ enabled: false }), state({}))).toBe(true);
+    expect(widensComputerUse(state({}), state({ amble: true }))).toBe(true);
+    expect(widensComputerUse(state({}), state({ apps: ["Terminal"] }))).toBe(true);
+    expect(widensComputerUse(state({ apps: ["Notepad"] }), state({ apps: ["notepad.exe"] }))).toBe(
+      false,
     );
-    expect(widensAmbleControl(on("allowed_apps", ["Amble"]), on("ask"), isAmble)).toBe(false);
-    expect(widensAmbleControl(on("allowed_apps", ["Amble"]), base, isAmble)).toBe(false);
-    expect(widensAmbleControl(on("ask"), on("ask", ["Notepad"]), isAmble)).toBe(false);
+    expect(widensComputerUse(state({ amble: true, apps: ["Terminal"] }), state({}))).toBe(false);
+    expect(widensComputerUse(state({}), state({ enabled: false }))).toBe(false);
   });
 });

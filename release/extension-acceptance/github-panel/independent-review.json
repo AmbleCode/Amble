@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
+  "version": "0.1.1",
+  "archiveSha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "The package is only an activation marker; the panel it enables showed changes, diff, history, stage and commit, and disable/enable removed and restored it.",
+  "reviewerStatement": "The package is still only an activation marker with no code of its own beyond that; on the installed host the GitHub tab appeared and listed the local changes.",
   "findings": [
-    "Commit with no Git identity shows only a generic 'operation failed' message (host defect).",
-    "One of two host app test files (workspace-tabs/launcher/index.test.tsx) failed to load, exit 1, so launcher gating has no passing unit evidence; the viewing run covers it by hand.",
-    "Sign-in features (pull requests, checks, push, fetch) untested. README still names preview.1."
+    "Only change from preview.2 in shipped code is the SDK import name. The panel's behaviour belongs to the host and is not reviewed here.",
+    "On this viewing run no diff, history, stage or commit was exercised; the screenshot shows the change list only. Signed-in features are untested.",
+    "Carried: README still names preview.1; a commit with no Git identity was reported in 0.2.8 as showing a generic host error (not rechecked)."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.client.ts, README, manifest.",
-    "tsc 0; no package tests.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed changes-diff screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 11 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read index.client.ts and amble-plugin.json; diffed against 0.1.0-preview.2.",
+    "Viewed github.png: two changed files, branch, History and Files entries, matching the record."
   ]
 }

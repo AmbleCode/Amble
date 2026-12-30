@@ -1,8 +1,11 @@
+import { writeFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { AgentSession } from "../../agent-sdk-types.js";
-import type { PaseoToolCatalog, PaseoToolDefinition, PaseoToolResult } from "../../tools/types.js";
-import { retainPaseoToolOutputGuard } from "../../tools/paseo-tool-serialization.js";
+import { answerFromToolPolicy } from "../../tool-policy.js";
+import type { AmbleToolCatalog, PaseoToolDefinition, AmbleToolResult } from "../../tools/types.js";
+import { retainAmbleToolOutputGuard } from "../../tools/paseo-tool-serialization.js";
 import {
   RemoteAgentClient,
   type RemoteAgentCompletionRequest,
@@ -13,7 +16,14 @@ import {
   RemoteContextError,
   RemoteContextStore,
 } from "../../../../features/models/remote-models/index.js";
-import { createTempDir, removeTempDir } from "../../../../test-utils/temp-dir.js";
+import {
+  createTempDir,
+  createTempDirSync,
+  removeTempDir,
+  removeTempDirSync,
+} from "../../../../test-utils/temp-dir.js";
+import { applyToolApprovalRules } from "../../../../features/safety/tool-approval-rules/seam.js";
+import { TOOL_RULES_FILE } from "../../../../features/safety/tool-approval-rules/store.js";
 
 const sessions: AgentSession[] = [];
 function waitForAbort(signal: AbortSignal): Promise<void> {
@@ -36,13 +46,13 @@ function setup() {
     }),
   );
   const executeTool = vi.fn(
-    async (name: string, input: unknown, context = {}): Promise<PaseoToolResult> => {
+    async (name: string, input: unknown, context = {}): Promise<AmbleToolResult> => {
       const definition = tools.get(name);
       if (!definition) throw new Error("REMOTE_TOOL_UNSUPPORTED");
       return definition.handler(z.object({ value: z.string() }).strict().parse(input), context);
     },
   );
-  const catalog: PaseoToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
+  const catalog: AmbleToolCatalog = { tools, getTool: (name) => tools.get(name), executeTool };
   const authority = {
     authorize: vi.fn(async () => {}),
     authorizeNativeOwner: vi.fn(async () => {}),
@@ -96,8 +106,8 @@ describe("managed remote Amble tools", () => {
       const held = new Promise<void>((resolve) => {
         release = resolve;
       });
-      const result: PaseoToolResult = { content: [{ type: "text", text: "private snapshot" }] };
-      retainPaseoToolOutputGuard(result, () => {
+      const result: AmbleToolResult = { content: [{ type: "text", text: "private snapshot" }] };
+      retainAmbleToolOutputGuard(result, () => {
         if (!allowed) throw new Error("SOURCE_REVOKED");
       });
       s.executeTool.mockResolvedValueOnce(result);
@@ -188,27 +198,95 @@ describe("managed remote Amble tools", () => {
     expect(s.source.executeTool).not.toHaveBeenCalled();
   });
 
-  it("requires approval in Build and runs only after Allow", async () => {
+  it.each(["amble_call", "lyre_call"])(
+    "%s asks for the underlying tool in Build",
+    async (wrapper) => {
+      const s = setup();
+      s.source.complete.mockResolvedValueOnce(
+        call(wrapper, { name: "create_agents", arguments: { value: "team" } }) as never,
+      );
+      const session = await open(s, "build");
+      let approve!: () => void;
+      const requested = new Promise<void>((resolve) => {
+        approve = resolve;
+      });
+      session.subscribe((event) => {
+        if (event.type === "permission_requested") approve();
+      });
+      const turn = session.run("Create a team");
+      await requested;
+      expect(s.executeTool).not.toHaveBeenCalled();
+      const permission = session.getPendingPermissions()[0]!;
+      expect(permission).toMatchObject({
+        name: "create_agents",
+        mcp: { server: "amble", tool: "create_agents" },
+        input: { value: "team" },
+      });
+      expect(
+        answerFromToolPolicy(
+          {
+            preapproved: [{ kind: "mcp", server: "amble", tool: "create_agents" }],
+            unmatched: "deny",
+          },
+          permission,
+        ),
+      ).toEqual({ behavior: "allow" });
+      expect(
+        answerFromToolPolicy(
+          {
+            preapproved: [{ kind: "mcp", server: "amble", tool: wrapper }],
+            unmatched: "deny",
+          },
+          permission,
+        )?.behavior,
+      ).toBe("deny");
+      const home = createTempDirSync("amble-managed-tool-rules-");
+      try {
+        const ruleFor = (tool: string, verb = "deny") => {
+          writeFileSync(
+            path.join(home, TOOL_RULES_FILE),
+            JSON.stringify({ version: 1, tools: { [tool]: verb } }),
+          );
+          return applyToolApprovalRules(structuredClone(permission), { home, mayAutoAllow: true });
+        };
+        expect(ruleFor("mcp__amble__create_agents")).toMatchObject({ verdict: "deny" });
+        expect(ruleFor("create_agents")).toMatchObject({ verdict: "deny" });
+        // Wrapper rules a person already saved keep blocking or asking, but never allow.
+        expect(ruleFor(wrapper)).toMatchObject({ verdict: "deny" });
+        expect(ruleFor(`${wrapper}(name=create_agents)`)).toMatchObject({ verdict: "deny" });
+        expect(ruleFor(wrapper, "ask")).toEqual({ kind: "ask" });
+        expect(ruleFor(wrapper, "allow")).toEqual({ kind: "none" });
+        expect(ruleFor("create_agents", "allow")).toMatchObject({ verdict: "allow" });
+      } finally {
+        removeTempDirSync(home);
+      }
+      await session.respondToPermission(permission.id, { behavior: "allow" });
+      await turn;
+      expect(s.executeTool).toHaveBeenCalledOnce();
+    },
+  );
+
+  it.each([
+    { label: "malformed arguments", input: { name: "create_agents", arguments: null } },
+    { label: "unknown tool", input: { name: "missing_tool", arguments: {} } },
+  ])("returns a tool error without prompting for $label", async ({ input }) => {
     const s = setup();
-    s.source.complete.mockResolvedValueOnce(
-      call("amble_call", { name: "create_agents", arguments: { value: "team" } }) as never,
-    );
+    s.source.complete.mockResolvedValueOnce(call("amble_call", input) as never);
     const session = await open(s, "build");
-    let approve!: () => void;
-    const requested = new Promise<void>((resolve) => {
-      approve = resolve;
-    });
-    session.subscribe((event) => {
-      if (event.type === "permission_requested") approve();
-    });
-    const turn = session.run("Create a team");
-    await requested;
+    const events = vi.fn();
+    session.subscribe(events);
+    await expect(session.run("Run the tool")).resolves.toMatchObject({ finalText: "done" });
+    expect(session.getPendingPermissions()).toEqual([]);
+    expect(events.mock.calls.some(([event]) => event.type === "permission_requested")).toBe(false);
     expect(s.executeTool).not.toHaveBeenCalled();
-    const permission = session.getPendingPermissions()[0]!;
-    expect(permission.input).toEqual({ name: "create_agents", arguments: { value: "team" } });
-    await session.respondToPermission(permission.id, { behavior: "allow" });
-    await turn;
-    expect(s.executeTool).toHaveBeenCalledOnce();
+    const second = s.source.complete.mock.calls[1]![0];
+    expect(second.messages).toContainEqual(
+      expect.objectContaining({
+        role: "tool",
+        toolCallId: expect.any(String),
+        content: expect.stringMatching(/REMOTE_TOOL_UNSUPPORTED|Invalid input/),
+      }),
+    );
   });
 
   it("keeps Deny and Plan read-only even for an invented unadvertised call", async () => {

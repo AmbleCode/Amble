@@ -1,20 +1,9 @@
 # Experimental GPUI client
 
-Run Paseo's existing React Native app in a native GPUI window on Linux or macOS. This is
+Run the existing React Native app in a native GPUI window on Linux or macOS. This is
 a community starting point: the real workspace UI runs, but terminal/diff
 renderers and several native services still need porting. The normal desktop
 build remains Electron. The native app connects to a separately running daemon.
-
-## Nightly experimental downloads
-
-Experimental GPUI tester builds (`Paseo-GPUI-NATIVE-EXPERIMENTAL-*`) are published inside each
-[Paseo Nightly prerelease](https://github.com/getpaseo/paseo/releases); see the
-[Nightly release notes](../../../docs/release.md#nightly) for build details and asset names.
-
-Both macOS (15+, Apple silicon) and Linux (x64, graphical desktop with Vulkan) builds require a
-separately running Paseo daemon. Use Direct connection or paste a pairing link (QR scanning is
-unavailable), and download updates manually. Electron remains the default desktop download and
-auto-update channel.
 
 ## Run it
 
@@ -114,7 +103,7 @@ iOS, Android, web, and macOS all run from the same app code. This target does to
 ## Approach and renderer choice
 
 ```text
-Existing Paseo RootApp + Expo Router + state/client/plugin code
+Existing RootApp + Expo Router + state/client/plugin code
                          |
                   React in Hermes
                          |
@@ -124,23 +113,23 @@ Existing Paseo RootApp + Expo Router + state/client/plugin code
                          |
                   Linux GPU window
 
-Existing Paseo client <-- WebSocket --> separately running Node daemon
+Existing client <-- WebSocket --> separately running Node daemon
 ```
 
 The separate npm project is deliberate: the selected runtime uses RN 0.87.1,
-while Paseo's mobile app uses RN 0.86.3. Metro redirects native dependencies to
+while the mobile app uses RN 0.86.3. Metro redirects native dependencies to
 that installation and resolves the rest from the app. This avoids changing the
 mobile dependency baseline just to try another renderer. It also creates a
 version-maintenance cost that needs testing before this becomes a supported target.
 
 The choice was to preserve the existing app's RN component and library contracts:
 
-| Candidate                                                                                                                           | Integration model                                                                                                | Consequence for this experiment                                                                                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Streetwriters react-native-gpui](https://github.com/streetwriters/react-native-gpui/tree/de11aa265e6fb36c80e8a30315bce6d34a9be7d6) | React Native Fabric, Hermes, and GPUI, with ports of screens, gestures, Reanimated/worklets, safe areas, and SVG | Chosen because it lets the existing RN app reach a real Linux window with targeted adapters. These ports are still experimental.                                                                                                 |
-| [natew/react-native-gpui](https://github.com/natew/react-native-gpui/tree/b2254543357f02fdd983d0d8a584d1d1bd93f5da)                 | Custom React reconciler with an RN-like component surface; its README targets macOS arm64/Metal                  | Useful implementation reference. Running this Linux app would also require platform work and compatibility with the RN libraries it imports.                                                                                     |
-| [GPUIX](https://github.com/remorses/gpuix)                                                                                          | Custom React/Solid renderer, its own JSX primitives, and Node-API native bindings; supports Bun/Node execution   | Also native GPUI, with interesting packaging and specialized surfaces. Adopting it would require replacing or adapting Paseo's RN component/library contracts. It remains an alternative worth testing, not a rejected renderer. |
-| Existing Electron target                                                                                                            | RN Web inside Chromium, with the desktop host bridge                                                             | Preserves the working desktop feature set, but does not answer the experiment's question of running the app through a native renderer.                                                                                           |
+| Candidate                                                                                                                           | Integration model                                                                                                | Consequence for this experiment                                                                                                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Streetwriters react-native-gpui](https://github.com/streetwriters/react-native-gpui/tree/de11aa265e6fb36c80e8a30315bce6d34a9be7d6) | React Native Fabric, Hermes, and GPUI, with ports of screens, gestures, Reanimated/worklets, safe areas, and SVG | Chosen because it lets the existing RN app reach a real Linux window with targeted adapters. These ports are still experimental.                                                                                                   |
+| [natew/react-native-gpui](https://github.com/natew/react-native-gpui/tree/b2254543357f02fdd983d0d8a584d1d1bd93f5da)                 | Custom React reconciler with an RN-like component surface; its README targets macOS arm64/Metal                  | Useful implementation reference. Running this Linux app would also require platform work and compatibility with the RN libraries it imports.                                                                                       |
+| [GPUIX](https://github.com/remorses/gpuix)                                                                                          | Custom React/Solid renderer, its own JSX primitives, and Node-API native bindings; supports Bun/Node execution   | Also native GPUI, with interesting packaging and specialized surfaces. Adopting it would require replacing or adapting the app's RN component/library contracts. It remains an alternative worth testing, not a rejected renderer. |
+| Existing Electron target                                                                                                            | RN Web inside Chromium, with the desktop host bridge                                                             | Preserves the working desktop feature set, but does not answer the experiment's question of running the app through a native renderer.                                                                                             |
 
 This is an integration choice, not a performance comparison. There are no
 controlled CPU, memory, startup, or frame-time results against these alternatives.
@@ -158,7 +147,7 @@ controlled CPU, memory, startup, or frame-time results against these alternative
 
 ### Testing changes against a local fork checkout
 
-To build Paseo against a local checkout of `getpaseo/react-native-gpui` instead of the pinned release:
+To build the client against a local checkout of `getpaseo/react-native-gpui` instead of the pinned release:
 
 ```sh
 npm run gpui:install -- --local /path/to/react-native-gpui
@@ -274,7 +263,7 @@ disposable workspace and session with `PASEO_GPUI_TEST_ALLOW_SEND=1`. Put
 diagnostic logs/captures in `.artifacts/gpui/`; do not commit them or publish
 private workspace contents as QA.
 
-### Driving Paseo GPUI with `agent-gpui`
+### Driving the GPUI client with `agent-gpui`
 
 `@react-native-gpui/driver` provides both the TypeScript client used by
 `driver-client.ts` and the `agent-gpui` CLI. Launch a driver-enabled build
@@ -346,7 +335,7 @@ npx vitest run packages/app/gpui/websocket.native.test.ts --bail=1
 
 This opens an isolated native window and uses a loopback peer for 128 rejected
 handshakes, 128 server closes, and 128 client closes under a 256-descriptor limit.
-It needs an active display and the GPUI npm dependencies, but no Paseo daemon.
+It needs an active display and the GPUI npm dependencies, but no Amble daemon.
 Without the executable path it is skipped. Its bundle and logs stay in `.artifacts/gpui/`.
 
 ### Runtime globals and the relay regression

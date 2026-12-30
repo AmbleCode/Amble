@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ConnectedCliAgentsSection } from "./section";
@@ -85,6 +86,7 @@ vi.mock("@/runtime/host-runtime", async () => {
   };
 });
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureAvailabilityMap: () => new Map(),
   useHostFeatureMap: (serverIds: readonly string[]) =>
     new Map(serverIds.map((serverId) => [serverId, state.feature])),
   useHostFeature: (_serverId: string, feature: string) => {
@@ -648,8 +650,9 @@ test("Add CLI sheet saves a named prefix and keeps edited values after a failure
   }
   const view = render(<Harness />);
   fireEvent.click(view.getByText("Add CLI"));
-  const form = within(view.getByTestId("cli-tool-form"));
-  fireEvent.change(form.getByLabelText("Name"), { target: { value: "My Codex" } });
+  // A compact sheet mounts its body after the press that opens it.
+  const form = within(await view.findByTestId("cli-tool-form-fields"));
+  fireEvent.change(await form.findByLabelText("Name"), { target: { value: "My Codex" } });
   fireEvent.change(form.getByLabelText("Command prefix or executable path"), {
     target: { value: "codex" },
   });

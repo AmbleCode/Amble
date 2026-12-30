@@ -150,6 +150,29 @@ test("connection discovery reviews real entries, opens read-only drafts, and exp
   expect(handlers.onOpenTools).toHaveBeenCalledTimes(1);
 });
 
+test("Connections puts each setup link in an accessible corner button", async () => {
+  const handlers = callbacks();
+  const container = mount(
+    <TaskConnectionsPicker
+      computerName="Studio"
+      state={{ kind: "ready", servers: [configured] }}
+      embedded
+      {...handlers}
+    />,
+  );
+  expect(container.textContent).not.toContain("Setup guide");
+  await page.getByRole("button", { name: "Setup guide: GitHub" }).click();
+  expect(handlers.onOpenDocumentation).toHaveBeenCalledWith(
+    "https://github.com/github/github-mcp-server",
+  );
+  await page.getByRole("button", { name: "Setup guide: Linear" }).click();
+  expect(handlers.onOpenDocumentation).toHaveBeenCalledWith("https://linear.app/docs/mcp");
+  await page.getByRole("button", { name: "Check eligibility: Figma" }).click();
+  expect(handlers.onOpenDocumentation).toHaveBeenCalledWith(
+    "https://developers.figma.com/docs/figma-mcp-server/",
+  );
+});
+
 for (const kind of ["loading", "offline", "olderHost", "denied", "error"] as const) {
   test(`unavailable ${kind} never masquerades as an empty catalog or enables setup`, async () => {
     const handlers = callbacks();

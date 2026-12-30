@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { chromium } from "playwright";
@@ -99,7 +100,7 @@ function measuredInputKind(sequence) {
 async function installAppBootstrap(page) {
   await page.addInitScript(() => {
     localStorage.setItem(
-      "@paseo:keyboard-shortcut-overrides",
+      "@amble:keyboard-shortcut-overrides",
       JSON.stringify({ "workspace-navigate-index-alt-digit-web": "Cmd+Digit" }),
     );
 

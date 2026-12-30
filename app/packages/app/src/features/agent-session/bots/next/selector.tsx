@@ -8,6 +8,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { setMessageOrder } from "../actions";
 import type { BoardListing } from "../board-list";
+import { useGroupPicker } from "../bots-overview/use-group-picker";
 import { dotsRepository as repository } from "../device-store";
 import { Notice } from "../kit/components";
 import { router } from "../kit/compat/expo-router";
@@ -16,8 +17,11 @@ import { botsColor } from "../kit/tokens";
 import type { DotsData } from "../model";
 import { DotsNavigation, type BotsNavigationTools } from "../navigation";
 import { queries } from "../seams/queries";
+import { standaloneBots } from "../project-board/model";
 import { useNeedsYouCount } from "./answer-in-chat";
 import { HiddenBots, useHiddenBots } from "./hidden-bots";
+import { BotsRosterConnectionNotice } from "./roster-notice";
+import { useStartGroupChat } from "./use-start-group";
 
 /** The width the v0.2.4 selector has beside the work. */
 export const SELECTOR_WIDTH = 260;
@@ -90,6 +94,11 @@ export function BotsSelector({
       void repository.change((current) => setMessageOrder(current, order)),
     [],
   );
+  const groupable = useMemo(
+    () => standaloneBots(data).filter((dot) => !hidden.has(dot.id)),
+    [data, hidden],
+  );
+  const group = useGroupPicker(groupable, useStartGroupChat(data, openRoom, notify));
   return (
     <View style={styles.column} testID="bots-next-column">
       {atLimit ? (
@@ -102,10 +111,7 @@ export function BotsSelector({
       ) : null}
       {hostId ? null : (
         <View style={styles.notice}>
-          <Notice
-            tone="warning"
-            message={t("Connect a computer that keeps Bots to see them here.")}
-          />
+          <BotsRosterConnectionNotice data={data} />
         </View>
       )}
       <View style={styles.fill}>
@@ -119,12 +125,14 @@ export function BotsSelector({
           newDot={newBot}
           newProject={newProject}
           browseTemplates={browseTemplates}
+          newGroup={group.start}
           reorderMessages={reorder}
         />
       </View>
       <View style={styles.hidden}>
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
       </View>
+      {group.sheet}
     </View>
   );
 }

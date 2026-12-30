@@ -23,6 +23,12 @@ beforeEach(async () => {
   document.body.appendChild(container);
   root = createRegistriesRoot(container);
 });
+// The registries mount their sheet and portal hosts beside the tree, so a test that reads the DOM
+// structure reads it from its own element rather than from the container.
+function renderSubject(node: React.ReactNode): HTMLElement {
+  act(() => root.render(<div data-testid="subject">{node}</div>));
+  return container.querySelector<HTMLElement>('[data-testid="subject"]')!;
+}
 afterEach(async () => {
   act(() => root.unmount());
   container.remove();
@@ -65,19 +71,17 @@ it("translates mounted usage rows when the language changes", async () => {
 });
 
 it("colors healthy quota bars green and keeps the warning and danger colors", () => {
-  act(() =>
-    root.render(
-      <>
-        <UsageMeter percent={20} tone="default" />
-        <UsageMeter percent={20} tone="ok" />
-        <UsageMeter percent={20} tone="warning" />
-        <UsageMeter percent={20} tone="danger" />
-        <UsageMeter percent={20} tone="danger" quiet />
-      </>,
-    ),
+  const subject = renderSubject(
+    <>
+      <UsageMeter percent={20} tone="default" />
+      <UsageMeter percent={20} tone="ok" />
+      <UsageMeter percent={20} tone="warning" />
+      <UsageMeter percent={20} tone="danger" />
+      <UsageMeter percent={20} tone="danger" quiet />
+    </>,
   );
   const colors = Array.from(
-    container.children,
+    subject.children,
     (track) => getComputedStyle(track.firstElementChild!).backgroundColor,
   );
   expect(colors).toEqual([
@@ -90,25 +94,23 @@ it("colors healthy quota bars green and keeps the warning and danger colors", ()
 });
 
 it("keeps an exhausted quota red when a failed refresh removes its forecast", () => {
-  act(() =>
-    root.render(
-      <UsageWindowBar
-        window={exhaustedWindow}
-        forecastAt={null}
-        retained
-        displayAs="used"
-        pinnable={false}
-        pinned={false}
-        onTogglePin={ignorePin}
-        pinLabel=""
-        pinTestID=""
-      />,
-    ),
+  const subject = renderSubject(
+    <UsageWindowBar
+      window={exhaustedWindow}
+      forecastAt={null}
+      retained
+      displayAs="used"
+      pinnable={false}
+      pinned={false}
+      onTogglePin={ignorePin}
+      pinLabel=""
+      pinTestID=""
+    />,
   );
   expect(container.textContent).toBe("Session100% used");
   // A row that cannot be pinned holds the label row, the meter and the datapoints; only a pinnable
   // row leads with a press highlight layer.
-  const fill = container.firstElementChild!.children[1].firstElementChild!;
+  const fill = subject.firstElementChild!.children[1].firstElementChild!;
   expect(getComputedStyle(fill).backgroundColor).toBe("rgb(185, 28, 28)");
 });
 
@@ -135,22 +137,20 @@ it.each([
   ["green", onTrackWindow, "rgb(21, 128, 61)"],
   ["amber", tightWindow, "rgb(217, 119, 6)"],
 ] as const)("shows only the reset details for an on-track %s bar", (_, usageWindow, color) => {
-  act(() =>
-    root.render(
-      <UsageWindowBar
-        window={usageWindow}
-        forecastAt={narrowForecastAt}
-        displayAs="used"
-        pinnable={false}
-        pinned={false}
-        onTogglePin={ignorePin}
-        pinLabel=""
-        pinTestID=""
-      />,
-    ),
+  const subject = renderSubject(
+    <UsageWindowBar
+      window={usageWindow}
+      forecastAt={narrowForecastAt}
+      displayAs="used"
+      pinnable={false}
+      pinned={false}
+      onTogglePin={ignorePin}
+      pinLabel=""
+      pinTestID=""
+    />,
   );
 
-  const row = container.firstElementChild!;
+  const row = subject.firstElementChild!;
   const [label, track, datapoints] = row.children;
   expect(label.textContent).toBe(`Session${usageWindow.usedPct}% used`);
   expect(datapoints.textContent).toMatch(/^resets in [^·]+\s· [^·]+$/);
