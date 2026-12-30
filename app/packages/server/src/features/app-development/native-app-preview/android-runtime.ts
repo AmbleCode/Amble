@@ -337,6 +337,8 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
       viewport,
       leaseSignal: controller.signal,
       stop,
+      // scrcpy turns the picture with the emulator and scales it to what the route asked for.
+      scaledVideo: true,
       startEncodedVideo: async ({
         session,
         signal,
