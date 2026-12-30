@@ -1288,7 +1288,7 @@ function BrowserPanePresentation({
   appControls,
   appControlsRef,
   errorTextStyle,
-  findBar,
+  find,
   setWebviewClipNode,
   webviewWrapStyle,
   browserId,
@@ -1311,7 +1311,7 @@ function BrowserPanePresentation({
   appControls?: ReactNode;
   appControlsRef: RefObject<HTMLDivElement | null>;
   errorTextStyle: ComponentProps<typeof Text>["style"];
-  findBar: ReactNode;
+  find: ReturnType<typeof useFindInPage>;
   setWebviewClipNode: (node: unknown) => void;
   webviewWrapStyle: StyleProp<ViewStyle>;
   browserId: string;
@@ -1348,7 +1348,7 @@ function BrowserPanePresentation({
           </Text>
         </View>
       ) : null}
-      {findBar}
+      <BrowserFindBar find={find} hidden={Boolean(appControls)} />
       <View
         ref={setWebviewClipNode}
         style={webviewWrapStyle}
@@ -2062,7 +2062,10 @@ export function BrowserPane({
     guestReadyRevision,
     presented: isPresented,
     url: browser?.url ?? "",
-    profileId: browser?.profileId,
+    profileId:
+      browser?.profileId && browser.profileId !== "default"
+        ? browser.profileId
+        : browser?.profileSlug,
     profilePartition: browser?.profilePartition,
   });
 
@@ -3017,7 +3020,7 @@ export function BrowserPane({
         expanded={expanded}
         fitToPane={fitToPane}
         errorTextStyle={errorTextStyle}
-        findBar={appModeRef.current ? null : <BrowserFindBar find={find} />}
+        find={find}
         setWebviewClipNode={setWebviewClipNode}
         webviewWrapStyle={webviewWrapStyle}
         browserId={browserId}

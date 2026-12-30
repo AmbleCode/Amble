@@ -5,9 +5,15 @@ import { PaneFind } from "@/pane-find";
 import type { useFindInPage } from "./use-find-in-page";
 
 /** Sits above the page, not over it: the page itself is drawn over its placeholder. */
-export function BrowserFindBar({ find }: { find: ReturnType<typeof useFindInPage> }) {
+export function BrowserFindBar({
+  find,
+  hidden,
+}: {
+  find: ReturnType<typeof useFindInPage>;
+  hidden: boolean;
+}) {
   const { t } = useTranslation();
-  if (!find.open) return null;
+  if (hidden || !find.open) return null;
   const { active, count, answered } = find.result;
   let status = "";
   if (find.query && answered) {

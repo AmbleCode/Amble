@@ -15,7 +15,11 @@ export function nextPageZoom(percent: number, action: PageZoomAction): number {
   if (action === "zoom-in") {
     return PAGE_ZOOM_STEPS.find((step) => step > percent) ?? PAGE_ZOOM_STEPS.at(-1)!;
   }
-  return [...PAGE_ZOOM_STEPS].reverse().find((step) => step < percent) ?? PAGE_ZOOM_STEPS[0]!;
+  let previous = PAGE_ZOOM_STEPS[0]!;
+  for (const step of PAGE_ZOOM_STEPS) {
+    if (step < percent) previous = step;
+  }
+  return previous;
 }
 
 /** What a zoom is remembered for: the host, as in browsers, or the file. */
