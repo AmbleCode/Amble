@@ -1,5 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
-import { isTimelineTurnTrigger } from "./timeline-turn.js";
+import {
+  createProviderImageMessageId,
+  isProviderImageMessageId,
+  isTimelineTurnTrigger,
+} from "./timeline-turn.js";
 
 describe("timeline turn triggers", () => {
   it.each([
@@ -16,5 +21,16 @@ describe("timeline turn triggers", () => {
   it("an ordinary tool call stays inside its turn", () => {
     expect(isTimelineTurnTrigger({ type: "tool_call", name: "Bash" })).toBe(false);
     expect(isTimelineTurnTrigger({ type: "user_message" })).toBe(true);
+  });
+});
+
+describe("provider image message IDs", () => {
+  it("constructs and recognizes synthetic tool-output image IDs", () => {
+    const id = createProviderImageMessageId("call-42", 0);
+    expect(id).toBe("tool-image:call-42:0");
+    expect(isProviderImageMessageId(id)).toBe(true);
+    expect(createProviderImageMessageId("  ")).toBeUndefined();
+    expect(isProviderImageMessageId("step-64")).toBe(false);
+    expect(isProviderImageMessageId(undefined)).toBe(false);
   });
 });

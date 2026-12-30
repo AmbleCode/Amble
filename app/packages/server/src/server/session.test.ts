@@ -6108,6 +6108,80 @@ test("acknowledges a timeline subscription only to its socket source", async () 
   ]);
 });
 
+test("a chat sent a row before the subscribe answer is told it is behind", async () => {
+  const messages: SessionOutboundMessage[] = [];
+  const agentEventListeners: Array<(event: AgentManagerEvent) => void> = [];
+  const compared: string[] = [];
+  const session = createSessionForTest({
+    messages,
+    agentManager: {
+      getAgent: () => null,
+      // The second chat is being compared when the first, already compared, sends a row.
+      getLoadedTimelineHead: async (agentId: string) => {
+        compared.push(agentId);
+        if (compared.length === 2) {
+          for (const listener of agentEventListeners) {
+            listener({
+              type: "agent_stream",
+              agentId: compared[0],
+              seq: 2,
+              epoch: "epoch",
+              event: {
+                type: "timeline",
+                provider: "mock",
+                item: { type: "assistant_message", messageId: "late", text: "Late" },
+              },
+            });
+          }
+        }
+        return { epoch: "epoch", seq: 1, retirementCount: 0 };
+      },
+      subscribe: vi.fn((listener: (event: AgentManagerEvent) => void) => {
+        agentEventListeners.push(listener);
+        return () => {};
+      }),
+    },
+  });
+  const source = {};
+  session.updateClientCapabilities(
+    {
+      [CLIENT_CAPS.ownedSubscriptions]: true,
+      [CLIENT_CAPS.selectiveAgentTimeline]: true,
+      [CLIENT_CAPS.timelineRewindOperations]: true,
+    },
+    source,
+  );
+
+  await session.handleMessage(
+    {
+      type: "agent.timeline.set_subscription.request",
+      requestId: "subscribe",
+      agentIds: ["agent-a", "agent-b"],
+      cursors: { "agent-a": { epoch: "epoch", seq: 1 }, "agent-b": { epoch: "epoch", seq: 1 } },
+    },
+    source,
+  );
+
+  expect(
+    messages.filter(
+      (message) =>
+        message.type === "agent_stream" ||
+        message.type === "agent.timeline.set_subscription.response",
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      type: "agent_stream",
+      payload: expect.objectContaining({ agentId: "agent-a", seq: 2 }),
+    }),
+    expect.objectContaining({
+      type: "agent.timeline.set_subscription.response",
+      payload: expect.objectContaining({
+        timelines: { "agent-a": "behind", "agent-b": "current" },
+      }),
+    }),
+  ]);
+});
+
 test("unions viewed timelines across socket sources and removes detached sources", async () => {
   const messages: SessionOutboundMessage[] = [];
   const agentEventListeners: Array<(event: AgentManagerEvent) => void> = [];

@@ -110,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-tab-image-stability.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-resume.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-update-cost.spec.ts`
 - `packages/app/e2e/browser/appearance-font-family.spec.ts`
@@ -398,6 +399,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/terminal-perf.ts`
 - `packages/app/e2e/support/helpers/timeline-delivery.ts`
 - `packages/app/e2e/support/helpers/timeline-pagination.ts`
+- `packages/app/e2e/support/helpers/timeline-resume.ts`
 - `packages/app/e2e/support/helpers/timeline-scroll-smoothness.ts`
 - `packages/app/e2e/support/helpers/tool-call-gate.ts`
 - `packages/app/e2e/support/helpers/usage-login.ts`
@@ -504,6 +506,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/history-row-revision.ts`
 - `packages/app/src/agent-stream/history-start-pagination.test.ts`
 - `packages/app/src/agent-stream/history-start-pagination.ts`
+- `packages/app/src/agent-stream/history-window.ts`
 - `packages/app/src/agent-stream/layout.test.ts`
 - `packages/app/src/agent-stream/layout.ts`
 - `packages/app/src/agent-stream/legend-list-held-row.browser.test.tsx`
@@ -528,6 +531,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/turn-membership.test.ts`
 - `packages/app/src/agent-stream/turn-membership.ts`
+- `packages/app/src/agent-stream/use-agent-stream-tail.ts`
 - `packages/app/src/agent-stream/view.tsx`
 - `packages/app/src/agent-stream/web-virtualization.test.ts`
 - `packages/app/src/agent-stream/web-virtualization.ts`
@@ -1291,6 +1295,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-is-local-daemon.ts`
 - `packages/app/src/hooks/use-keyboard-shortcut-overrides.ts`
 - `packages/app/src/hooks/use-keyboard-toggle.ts`
+- `packages/app/src/hooks/use-load-older-agent-history.test.ts`
+- `packages/app/src/hooks/use-load-older-agent-history.ts`
 - `packages/app/src/hooks/use-open-add-project.ts`
 - `packages/app/src/hooks/use-preferred-editor.test.ts`
 - `packages/app/src/hooks/use-preferred-editor.ts`
@@ -2085,6 +2091,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/daemon/set-password.ts`
 - `packages/cli/src/commands/daemon/start.ts`
 - `packages/cli/src/commands/daemon/status.ts`
+- `packages/cli/src/commands/daemon/stop.test.ts`
 - `packages/cli/src/commands/daemon/stop.ts`
 - `packages/cli/src/commands/heartbeat/index.ts`
 - `packages/cli/src/commands/hooks.test.ts`
@@ -2172,6 +2179,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/client.ts`
 - `packages/cli/src/utils/command-options.ts`
 - `packages/cli/src/utils/daemon-target.test.ts`
+- `packages/cli/src/utils/duration.ts`
 - `packages/cli/src/utils/paths.ts`
 - `packages/cli/src/utils/provider-model.ts`
 - `packages/cli/tests/03-daemon.test.ts`
@@ -2240,6 +2248,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/node/transport.ts`
 - `packages/client/src/sync/registry.ts`
 - `packages/client/src/sync/sync.test.ts`
+- `packages/client/src/terminals/index.test.ts`
+- `packages/client/src/terminals/index.ts`
 - `packages/desktop/.gitignore`
 - `packages/desktop/README.md`
 - `packages/desktop/assets/128x128.png`
@@ -2486,6 +2496,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/ssh-transport.test.ts`
 - `packages/protocol/src/ssh-transport.ts`
 - `packages/protocol/src/sync/resources.ts`
+- `packages/protocol/src/timeline-turn.test.ts`
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
@@ -2623,6 +2634,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
 - `packages/server/src/git-metadata/git-metadata.parity.test.ts`
+- `packages/server/src/process-launcher/process-launcher.crash.test.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
 - `packages/server/src/server/agent-history-search.test.ts`
@@ -3732,7 +3744,10 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/build-daemon-web-ui.mjs`
 - `scripts/builtin-plugins-dist.test.mjs`
 - `scripts/changelog-utils.test.mjs`
+- `scripts/daemon-launch-contract.test.mjs`
 - `scripts/dev-daemon.sh`
+- `scripts/dev-home.sh`
+- `scripts/dev.ps1`
 - `scripts/emit-release-env.mjs`
 - `scripts/measure-relay-latency.ts`
 - `scripts/oxlint/paseo-plugin.mjs`

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import { findMountedWindowStart } from "@/agent-stream/history-window";
 import { z } from "zod";
 import {
   AgentBackgroundWorkSummarySchema,
@@ -9,6 +8,7 @@ import {
   AgentTimelineItemPayloadSchema,
   ForgeWebSchema,
   WorkspaceGitHubRuntimePayloadSchema,
+  WorkspaceScriptPayloadSchema,
 } from "@getpaseo/protocol/messages";
 import { AgentProviderSchema } from "@getpaseo/protocol/provider-manifest";
 import type { PluginTimelineData } from "@lyre/plugin";
@@ -77,6 +77,7 @@ export interface CachedTimeline {
   agentId: string;
   items: StreamItem[];
   range: AgentTimelineCursorState | null;
+  /** History exists before the first item, on the host or dropped to fit the cache. */
   hasOlder: boolean;
   /** Set when these messages were captured while a turn was open and not yet caught up. */
   unsettledTurn?: UnsettledTurn;
@@ -86,7 +87,10 @@ export interface CachedTimeline {
 // than rewriting the full timeline for every stream update. Explicit flushes
 // and terminal agent updates bypass this bounded crash-recovery window.
 const PERSIST_DELAY_MS = 1_500;
-const MAX_TIMELINE_ITEMS = 50;
+const MAX_TIMELINE_ITEMS = 200;
+// UTF-8 bytes of one chat's stored payload. A chat that outgrows the host budget would evict every
+// other row of its host.
+const MAX_TIMELINE_BYTES = 2 * 1024 * 1024;
 const MAX_CACHE_BYTES = 32 * 1024 * 1024;
 const IsoDateSchema = z.iso.datetime();
 const TimelinePositionSchema = z.strictObject({
@@ -320,20 +324,6 @@ const StoredAgentSchema = z.strictObject({
   lastActivityAt: IsoDateSchema,
 });
 
-const WorkspaceScriptSchema = z.strictObject({
-  scriptName: z.string(),
-  type: z.enum(["script", "service"]),
-  hostname: z.string(),
-  port: z.number().int().positive().nullable(),
-  localProxyUrl: z.string().nullable().optional(),
-  publicProxyUrl: z.string().nullable().optional(),
-  proxyUrl: z.string().nullable(),
-  lifecycle: z.enum(["running", "stopped"]),
-  health: z.enum(["healthy", "unhealthy"]).nullable(),
-  exitCode: z.number().nullable(),
-  terminalId: z.string().nullable(),
-});
-
 const WorkspaceGitRuntimeSchema = z
   .strictObject({
     currentBranch: z.string().nullable().optional(),
@@ -386,7 +376,7 @@ const StoredWorkspaceSchema = z.strictObject({
   activityAt: z.null(),
   archivingAt: z.string().nullable(),
   diffStat: z.strictObject({ additions: z.number(), deletions: z.number() }).nullable(),
-  scripts: z.array(WorkspaceScriptSchema),
+  scripts: z.array(WorkspaceScriptPayloadSchema),
   gitRuntime: WorkspaceGitRuntimeSchema,
   githubRuntime: WorkspaceGitHubRuntimePayloadSchema,
   forge: z.string().optional(),
@@ -432,6 +422,12 @@ type StoredProject = z.infer<typeof StoredProjectSchema>;
 interface ReplicaCacheOptions {
   maxBytes?: number;
   clearLegacyCache?: () => Promise<void>;
+}
+
+/** A timeline within the per-chat budget, as the value to restore and as the payload to store. */
+interface EncodedTimeline {
+  stored: StoredTimeline;
+  payload: string;
 }
 
 type StructuredReplicaUpsert =
@@ -946,47 +942,37 @@ function isTimelineItemStoredLosslessly(item: StreamItem): boolean {
   }
 }
 
-function serializeTimeline(timeline: CachedTimeline): StoredTimeline | null {
-  const canonicalItems = timeline.items.filter(
-    (item) => item.kind !== "user_message" || !isUnreconciledLocalUserMessage(item),
-  );
-  const start = findMountedWindowStart({
-    items: canonicalItems,
-    minMountedCount: MAX_TIMELINE_ITEMS,
-  });
-  const items = canonicalItems
-    .slice(start)
-    .map(serializeTimelineItem)
-    .filter((item) => item !== null);
+/** The range a restored copy of every item may claim, or null when the copy is for display only. */
+function storableRange(timeline: CachedTimeline, items: StreamItem[]): StoredTimeline["range"] {
   const range = timeline.range;
-  const canPersistCoverage =
-    range !== null &&
-    range.retainedRanges === undefined &&
-    canonicalItems.length <= MAX_TIMELINE_ITEMS &&
-    items.length === canonicalItems.length &&
-    canonicalItems.every(
-      (item) =>
-        isTimelineItemStoredLosslessly(item) &&
-        item.timelineCursor?.epoch === range.epoch &&
-        item.timelineCursor.seq >= range.startSeq &&
-        item.timelineCursor.seq <= range.endSeq,
-    ) &&
-    canonicalItems.some((item) => item.timelineCursor?.seq === range.endSeq);
+  if (range === null || range.retainedRanges !== undefined) return null;
+  const covered = items.every(
+    (item) =>
+      isTimelineItemStoredLosslessly(item) &&
+      item.timelineCursor?.epoch === range.epoch &&
+      item.timelineCursor.seq >= range.startSeq &&
+      item.timelineCursor.seq <= range.endSeq,
+  );
+  if (!covered || !items.some((item) => item.timelineCursor?.seq === range.endSeq)) return null;
   return {
+    epoch: range.epoch,
+    startSeq: range.startSeq,
+    endSeq: range.endSeq,
+    ...(range.activeSegmentStartSeq !== undefined
+      ? { activeSegmentStartSeq: range.activeSegmentStartSeq }
+      : {}),
+  };
+}
+
+/** Everything a stored timeline holds except its items, which are appended as the last key. */
+function encodeTimelineEnvelope(
+  timeline: CachedTimeline,
+  coverage: Pick<StoredTimeline, "range" | "hasOlder">,
+) {
+  const fields = {
     agentId: timeline.agentId,
-    attachmentCoverageVersion: 1,
-    items,
-    range: canPersistCoverage
-      ? {
-          epoch: range.epoch,
-          startSeq: range.startSeq,
-          endSeq: range.endSeq,
-          ...(range.activeSegmentStartSeq !== undefined
-            ? { activeSegmentStartSeq: range.activeSegmentStartSeq }
-            : {}),
-        }
-      : null,
-    hasOlder: canPersistCoverage ? timeline.hasOlder : false,
+    attachmentCoverageVersion: 1 as const,
+    ...coverage,
     ...(timeline.unsettledTurn
       ? {
           unsettledTurn: {
@@ -996,6 +982,61 @@ function serializeTimeline(timeline: CachedTimeline): StoredTimeline | null {
         }
       : {}),
   };
+  const opening = `${JSON.stringify(fields).slice(0, -1)},"items":[`;
+  return { fields, opening, bytes: replicaPayloadBytes(`${opening}]}`) };
+}
+
+/** Encodes items from the newest back, until the row or byte budget is spent. */
+function encodeNewestItems(items: StreamItem[], maxBytes: number) {
+  const encoded: Array<{ item: StoredTimelineItem; json: string }> = [];
+  let bytes = 0;
+  let start = items.length;
+  while (start > 0 && encoded.length < MAX_TIMELINE_ITEMS) {
+    const item = serializeTimelineItem(items[start - 1]);
+    if (item) {
+      const json = JSON.stringify(item);
+      const separatorBytes = encoded.length > 0 ? 1 : 0;
+      const itemBytes = replicaPayloadBytes(json) + separatorBytes;
+      if (bytes + itemBytes > maxBytes) break;
+      encoded.push({ item, json });
+      bytes += itemBytes;
+    }
+    start -= 1;
+  }
+  return { encoded: encoded.toReversed(), bytes, reachesOldest: start === 0 };
+}
+
+function encodeTimeline(
+  envelope: ReturnType<typeof encodeTimelineEnvelope>,
+  encoded: ReturnType<typeof encodeNewestItems>["encoded"],
+): EncodedTimeline {
+  return {
+    stored: { ...envelope.fields, items: encoded.map(({ item }) => item) },
+    payload: `${envelope.opening}${encoded.map(({ json }) => json).join(",")}]}`,
+  };
+}
+
+/** Null when not even the newest item fits the per-chat budget. */
+function serializeTimeline(timeline: CachedTimeline): EncodedTimeline | null {
+  const items = timeline.items.filter(
+    (item) => item.kind !== "user_message" || !isUnreconciledLocalUserMessage(item),
+  );
+  // A copy without its oldest items claims no range, and there is history before it.
+  const trimmed = encodeTimelineEnvelope(timeline, { range: null, hasOlder: true });
+  const newest = encodeNewestItems(items, MAX_TIMELINE_BYTES - trimmed.bytes);
+  if (newest.reachesOldest) {
+    const storedEveryItem = newest.encoded.length === items.length;
+    const whole = encodeTimelineEnvelope(timeline, {
+      range: storedEveryItem ? storableRange(timeline, items) : null,
+      hasOlder: timeline.hasOlder,
+    });
+    if (whole.bytes + newest.bytes <= MAX_TIMELINE_BYTES) {
+      return encodeTimeline(whole, newest.encoded);
+    }
+  }
+  // Every item may fit beside the smaller envelope only: drop one so that envelope holds.
+  const kept = newest.reachesOldest ? newest.encoded.slice(1) : newest.encoded;
+  return kept.length > 0 ? encodeTimeline(trimmed, kept) : null;
 }
 
 function rowKey(key: Pick<ReplicaRowKey, "kind" | "id">): string {
@@ -1345,7 +1386,7 @@ export class ReplicaCache {
 
   private parsePendingTimeline(timeline: CachedTimeline): CachedTimeline | null | undefined {
     try {
-      return deserializeTimeline(serializeTimeline(timeline));
+      return deserializeTimeline(serializeTimeline(timeline)?.stored ?? null);
     } catch {
       return undefined;
     }
@@ -1760,6 +1801,12 @@ export class ReplicaCache {
   }
 
   private materializeUpsert(upsert: StructuredReplicaUpsert): ReplicaRow | null {
+    const payload = this.serializeUpsert(upsert);
+    if (payload === null) return null;
+    return { serverId: upsert.serverId, kind: upsert.kind, id: upsert.id, payload };
+  }
+
+  private serializeUpsert(upsert: StructuredReplicaUpsert): string | null {
     let value: unknown;
     switch (upsert.kind) {
       case "agent":
@@ -1772,19 +1819,12 @@ export class ReplicaCache {
         value = serializeProject(upsert.value);
         break;
       case "timeline":
-        value = serializeTimeline(upsert.value);
-        if (!value) return null;
-        break;
+        return serializeTimeline(upsert.value)?.payload ?? null;
       case "checkpoint":
         value = serializeDirectoryCheckpoint(upsert.value);
         break;
     }
-    return {
-      serverId: upsert.serverId,
-      kind: upsert.kind,
-      id: upsert.id,
-      payload: JSON.stringify(value),
-    };
+    return JSON.stringify(value);
   }
 
   private restorePendingChanges(batch: PendingReplicaBatch): void {

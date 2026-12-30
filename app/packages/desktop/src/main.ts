@@ -10,7 +10,6 @@ import log from "electron-log/main";
 import { loadFeatures, loadManagerPeerEnrollment, type Features } from "./lazy-features.js";
 import { applyRemotePlayoutDelay } from "./features/remote-desktop/stream-relay/playout-delay.js";
 import type { ManagerPeerEnrollmentHandle } from "./features/manager-suite/manager-peer-enrollment/index.js";
-log.transports.console.level = "info";
 
 import { inheritLoginShellEnv } from "./login-shell-env.js";
 import {
@@ -215,6 +214,16 @@ import { APP_PRIVILEGED_SCHEME, APP_SCHEME, createAppProtocolHandler } from "./a
 
 // Amble: AMBLE_*/LYRE_* daemon settings map onto the PASEO_* names the rest of this file reads.
 applyProductEnvAliases();
+// A launch that asks the window for something is never CLI passthrough.
+const passthroughCliArgs =
+  parseOpenProjectPathFromArgv({ argv: process.argv, isDefaultApp: process.defaultApp }) ||
+  parseInternalLinkFromArgv(process.argv) ||
+  parseInvitationDeepLinkFromArgv(process.argv) ||
+  hasAccountReturnDeepLink(process.argv)
+    ? null
+    : parsePassthroughCliArgsFromArgv(process.argv);
+// Electron console logs can write to stdout, which belongs to the CLI in passthrough mode.
+log.transports.console.level = passthroughCliArgs === null ? "info" : false;
 const hostDistribution = desktopHostDistribution();
 const isMacStoreHost = hostDistribution.edition === "mac-app-store-host";
 const productIdentity = resolveDesktopProductIdentity({
@@ -1630,13 +1639,12 @@ function setupSingleInstanceLock(): boolean {
 }
 
 async function runCliPassthroughIfRequested(): Promise<boolean> {
-  const cliArgs = parsePassthroughCliArgsFromArgv(process.argv);
-  if (!cliArgs) {
+  if (!passthroughCliArgs) {
     return false;
   }
 
   try {
-    const exitCode = await runPassthroughCli(cliArgs);
+    const exitCode = await runPassthroughCli(passthroughCliArgs);
     app.exit(exitCode);
   } catch (error) {
     const message = error instanceof Error ? (error.stack ?? error.message) : String(error);

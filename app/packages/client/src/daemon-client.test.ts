@@ -11730,3 +11730,38 @@ test("listProviderSubagents passes includeArchived and archiveProviderSubagents 
     error: null,
   });
 });
+
+test.each(["waiting for server_info", "after losing the connection"])(
+  "feature gates report the transport, not the host, %s",
+  async (state) => {
+    const mock = createMockTransport();
+    const client = new DaemonClient({
+      url: "ws://test",
+      clientId: "clsk_feature_gates",
+      transportFactory: () => mock.transport,
+      reconnect: { enabled: false },
+    });
+    clients.push(client);
+    const connected = client.connect();
+    if (state === "waiting for server_info") {
+      void connected.catch(() => {});
+      mock.triggerOpen({ skipServerInfo: true });
+    } else {
+      mock.triggerOpen({ features: {} });
+      await connected;
+      mock.triggerClose({ code: 1006, reason: "network lost" });
+    }
+
+    for (const call of [
+      () => client.unarchiveAgent("a"),
+      () => client.getHubStatus(),
+      () => client.reloadDaemonConfig(),
+    ]) {
+      await expect(async () => call()).rejects.toMatchObject({
+        name: "DaemonConnectionError",
+        message: "Transport not connected",
+        code: "DAEMON_CONNECTION_LOST",
+      });
+    }
+  },
+);

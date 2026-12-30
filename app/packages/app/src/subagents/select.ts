@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
+import { isAgentBusy } from "@getpaseo/protocol/agent-state-bucket";
 import { useEffect, useMemo } from "react";
 import { usePendingArchiveAgentKeys } from "@/hooks/use-archive-agent";
 import equal from "fast-deep-equal";
@@ -23,6 +24,7 @@ export interface AmbleSubagentRow {
   /** Absent from older daemons. Lets a row find the workspace the agent runs in. */
   workspaceId?: Agent["workspaceId"];
   backgroundWork?: Agent["backgroundWork"];
+  hasBusyDescendant: boolean;
   waitingOn?: Agent["waitingOn"];
   turn: Agent["turn"];
   requiresAttention: Agent["requiresAttention"];
@@ -66,7 +68,46 @@ interface SelectSubagentsParams {
 const EMPTY_SUBAGENT_ROWS: SubagentRow[] = [];
 const EMPTY_PROVIDER_SUBAGENT_ROWS: ProviderSubagentRow[] = [];
 
-export function toSubagentRow(agent: Agent): SubagentRow {
+type AgentSessions = Pick<SessionStoreSnapshot, "sessions">;
+
+/** Every host's agents, keyed by the parent their labels name. */
+function indexChildren({ sessions }: AgentSessions): Map<string, Agent[]> {
+  const children = new Map<string, Agent[]>();
+  for (const [serverId, session] of Object.entries(sessions)) {
+    for (const agent of session.agents.values()) {
+      const parent = getParentAddressFromLabels(agent.labels, serverId);
+      if (!parent || agent.archivedAt) continue;
+      const key = `${parent.serverId}\0${parent.agentId}`;
+      const siblings = children.get(key);
+      if (siblings) siblings.push(agent);
+      else children.set(key, [agent]);
+    }
+  }
+  return children;
+}
+
+/** Walks the tree below `parent`, visiting each agent once. */
+function isAnyDescendantBusy(children: Map<string, Agent[]>, parent: AgentAddress): boolean {
+  const pending = [`${parent.serverId}\0${parent.agentId}`];
+  const seen = new Set(pending);
+  for (let key = pending.pop(); key; key = pending.pop()) {
+    for (const agent of children.get(key) ?? []) {
+      if (isAgentBusy(agent)) return true;
+      const childKey = `${agent.serverId}\0${agent.id}`;
+      if (seen.has(childKey)) continue;
+      seen.add(childKey);
+      pending.push(childKey);
+    }
+  }
+  return false;
+}
+
+// Recursive archive also reaches descendants the agent never subscribed to.
+export function hasBusyDescendant(state: AgentSessions, agent: Agent): boolean {
+  return isAnyDescendantBusy(indexChildren(state), { serverId: agent.serverId, agentId: agent.id });
+}
+
+export function toSubagentRow(agent: Agent, busyDescendant = false): SubagentRow {
   return {
     kind: "paseo",
     address: { serverId: agent.serverId, agentId: agent.id },
@@ -79,6 +120,7 @@ export function toSubagentRow(agent: Agent): SubagentRow {
     workspaceId: agent.workspaceId,
     backgroundWork: agent.backgroundWork,
     waitingOn: agent.waitingOn,
+    hasBusyDescendant: busyDescendant,
     turn: agent.turn,
     requiresAttention: agent.requiresAttention,
     createdAt: agent.createdAt,
@@ -91,6 +133,7 @@ export function selectSubagentsForParent(
   pendingArchiveIds: ReadonlySet<string>,
 ): SubagentRow[] {
   const rows: SubagentRow[] = [];
+  let children: Map<string, Agent[]> | undefined;
   for (const [serverId, session] of Object.entries(state.sessions)) {
     for (const agent of session.agents.values()) {
       const parent = getParentAddressFromLabels(agent.labels, serverId);
@@ -102,7 +145,9 @@ export function selectSubagentsForParent(
         parent.agentId !== params.parentAgentId
       )
         continue;
-      rows.push(toSubagentRow(agent));
+      children ??= indexChildren(state);
+      const address = { serverId: agent.serverId, agentId: agent.id };
+      rows.push(toSubagentRow(agent, isAnyDescendantBusy(children, address)));
     }
   }
 

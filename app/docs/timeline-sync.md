@@ -166,7 +166,11 @@ per chat. The daemon attaches before it compares, so an entry committed in betwe
 counts as behind. `current` means the agent is loaded, the epoch matches, and the cursor is at the
 head; it completes catch-up with no fetch. The response carries the agent row for each `current`
 chat, because the timeline fetch is also what refreshes that row and the replica cache stores only
-part of it. `behind`, or no entry, runs the bounded catch-up. The subscribe handler never loads an
+part of it. `behind`, or no entry, runs the bounded catch-up.
+
+The daemon attaches before it compares, and the client drops messages for a subscription until the
+response names it. A chat the daemon sent anything about before the response therefore answers
+`behind`, even if its cursor matched when it was compared. The subscribe handler never loads an
 agent, so an agent the daemon has not loaded answers `behind` and resumes in that fetch. Hosts without `features.timelineFreshnessCheck` get no cursors and always fetch.
 
 Cached history remains readable during recovery. The chat shows Reconnecting to host while the host
@@ -271,8 +275,8 @@ owner wraps cached preparation, network catch-up, accepted timeline application,
 behind one interface. React supplies transport and projection operations without selecting a cache
 path or issuing a separate persistence notification.
 
-The viewed-timeline owner also owns how long a transcript stays in memory. A shown chat, a chat a
-mounted panel renders (a background tab or a retained workspace), and a chat with an unacknowledged
+The viewed-timeline owner also owns how long a transcript stays in memory. A shown chat, a chat with a
+mounted panel (a background tab or a retained workspace), and a chat with an unacknowledged
 send keep theirs. Of the other active chats, the most recently shown keep theirs, up to
 `hiddenTimelineRetentionLimit` in [`resource-budget-tables.ts`](../packages/app/src/constants/resource-budget-tables.ts),
 so switching back to one needs no fetch. A new owner over the same session, as after a connection
@@ -287,9 +291,9 @@ transcript when the chat stops being shown.
 
 A chat released for either reason leaves the opened chats. When it is shown again, it reads the
 replica cache and catches up again. A history page, live event, or cache read that arrives after the
-release is dropped. A mounted `useAgentStreamTail` reader keeps its chat's transcript, so render a
-session transcript through that hook. A surface that reads the store another way while hidden can be
-emptied by the limit.
+release is dropped. A chat panel registers itself with `useMountedAgentTimeline`, whether or not its
+history has arrived. `useAgentStreamTail` only reads, so a surface that renders a session transcript
+outside the chat panel needs both hooks, or the limit can empty it while hidden.
 
 The active-list reconciliation does not release transcripts itself. An archived agent's fresh
 history response can arrive before the active-list response that omits it, while the chat is
@@ -312,11 +316,19 @@ history. Code outside the owner does not distinguish cached and network timeline
 The first resume request is bounded. If it reports more newer history, fetch one latest complete-turn tail
 instead of replaying every missed page. Live gap recovery still pages forward until current.
 
-If the canonical window exceeds the cache item target, contains a discontiguous retained range, has a
-live head, or includes presentation data the cache cannot encode losslessly, persistence drops the
-range and keeps a display-only tail of complete available turns. The item target is soft;
-the byte budget still evicts entire cache rows. Never slice items while retaining the pre-slice range; that
-falsely certifies discarded source rows. A display-only row paints without granting synchronization
+A stored chat holds at most its newest 200 items and 2 MiB of UTF-8 payload, envelope included, so
+one long chat cannot use up the cache's 32 MiB budget. Both limits are hard: the first stored item
+can be in the middle of a turn. A chat whose newest item does not fit is not stored. Over the total
+budget, the cache evicts a whole host at a time.
+
+The stored `hasOlder` says that history exists before the first stored item, so it is true whenever
+persistence dropped one. It does not depend on the range. A painted chat keeps it across live rows,
+and fetches older history only once synchronized.
+
+If older items are left out, or the window contains a discontiguous retained range, has a live head,
+or includes presentation data the cache cannot encode losslessly, persistence drops the range and
+keeps a display-only tail. Never slice items while retaining the pre-slice range; that falsely
+certifies discarded source rows. A display-only row paints without granting synchronization
 authority, so the owner uses the ordinary bounded `tail` bootstrap.
 
 Live rows received between cache paint and catch-up stay in the separate live head and reconcile with

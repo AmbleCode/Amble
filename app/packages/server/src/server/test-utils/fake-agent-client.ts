@@ -130,6 +130,7 @@ interface FakeAgentSessionOptions {
 }
 
 export interface TestAgentClientOptions {
+  onSession?: (session: { emit: (event: AgentStreamEvent) => void }) => void;
   beforeCreateSession?: (config: AgentSessionConfig) => Promise<void>;
   beforeResumeSession?: (handle: AgentPersistenceHandle) => Promise<void>;
   closeSession?: () => Promise<void>;
@@ -540,6 +541,10 @@ class FakeAgentSession implements AgentSession {
     };
   }
 
+  emit(event: AgentStreamEvent): void {
+    this.notifySubscribers(event);
+  }
+
   private notifySubscribers(event: AgentStreamEvent): void {
     const turnId = this.activeForegroundTurnId;
     const tagged = turnId ? { ...event, turnId } : event;
@@ -733,16 +738,19 @@ class FakeAgentSession implements AgentSession {
     };
   }
 
+  private async emitCanceledTurn(reason: string): Promise<void> {
+    const canceled: AgentStreamEvent = {
+      type: "turn_canceled",
+      provider: this.providerName,
+      reason,
+    };
+    await this.appendHistoryEvent(canceled);
+    this.notifySubscribers(canceled);
+  }
+
   private async emitDeniedToolTurn(interrupted: boolean): Promise<void> {
     if (interrupted) {
-      const canceled: AgentStreamEvent = {
-        type: "turn_canceled",
-        provider: this.providerName,
-        reason: "permission denied",
-      };
-      await this.appendHistoryEvent(canceled);
-      this.notifySubscribers(canceled);
-      return;
+      return this.emitCanceledTurn("permission denied");
     }
 
     const deniedCompleted: AgentStreamEvent = {
@@ -884,6 +892,12 @@ class FakeAgentSession implements AgentSession {
 
       if (textPrompt === "Start background work") {
         await this.emitBackgroundWorkTurn();
+        return;
+      }
+
+      if (textPrompt.toLowerCase().includes("wait until interrupted")) {
+        await this.interruptSignal.promise;
+        await this.emitCanceledTurn("interrupted");
         return;
       }
 
@@ -1360,7 +1374,7 @@ class FakeAgentClient implements AgentClient {
     _launchContext?: AgentLaunchContext,
   ): Promise<AgentSession> {
     await this.options.beforeCreateSession?.(config);
-    return new FakeAgentSession({
+    const session = new FakeAgentSession({
       providerName: this.provider,
       config: { ...config },
       supportsMcpServers: this.options.supportsMcpServers,
@@ -1373,6 +1387,8 @@ class FakeAgentClient implements AgentClient {
       beforeSetMode: this.options.beforeSetMode,
       historyEvents: this.options.historyEvents,
     });
+    this.options.onSession?.(session);
+    return session;
   }
 
   async resumeSession(
