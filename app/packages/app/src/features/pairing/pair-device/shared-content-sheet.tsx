@@ -44,6 +44,7 @@ type SheetState =
 interface SharedContentSheetProps {
   visible: boolean;
   onClose(): void;
+  onRetry(): void;
   context: string;
   state: SheetState;
   label: string;
@@ -452,8 +453,10 @@ function SharedContentInventory({
   compact,
   selected,
   onSelect,
+  onRetry,
   busy,
 }: {
+  onRetry(): void;
   state: SheetState;
   compact: boolean;
   selected?: string;
@@ -492,6 +495,11 @@ function SharedContentInventory({
       ) : null}
       {state.status === "ready" && state.itemsFailed ? (
         <Hint>{t("sharedContent.itemsError")}</Hint>
+      ) : null}
+      {state.status === "error" ? (
+        <Button variant="outline" size="sm" onPress={onRetry} testID="workspace-share-app-retry">
+          {t("common.actions.retry")}
+        </Button>
       ) : null}
     </View>
   );
@@ -589,6 +597,7 @@ export function SharedContentSheet(props: SharedContentSheetProps) {
             compact={compact}
             selected={selected}
             onSelect={select}
+            onRetry={props.onRetry}
             busy={props.busy}
           />
         ) : null}

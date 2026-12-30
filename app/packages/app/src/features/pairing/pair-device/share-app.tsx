@@ -119,6 +119,17 @@ interface ScopedValue<T> {
 }
 
 const IDLE_LOAD: LoadState = { status: "idle" };
+/** The longest the sheet shows "Loading" before it offers to try again. */
+const LOAD_DEADLINE_MS = 30_000;
+/** Add-on items are optional, so they give up first and leave the apps listed. */
+const ITEMS_DEADLINE_MS = 20_000;
+
+function withDeadline<T>(request: Promise<T>, ms: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("SHARE_LOAD_TIMEOUT")), ms);
+    void request.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
 const noop = () => {};
 
 interface StreamSourceOption {
@@ -438,6 +449,9 @@ export function useShareAppSheet({
   const revokeGeneration = useRef<number | null>(null);
   const unknownCodesRef = useRef(new Map<string, string>());
 
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const retryLoad = useCallback(() => setLoadAttempt((attempt) => attempt + 1), []);
+
   const epochRef = useRef(0);
   const requestIdRef = useRef(0);
   const scopeKeyRef = useRef(scopeKey);
@@ -650,7 +664,7 @@ export function useShareAppSheet({
       setStatusMessage({ scopeKey: requestScope, value: "" });
     const getItems =
       supportsItems && client
-        ? client.getPreviewSharedContent(workspaceId).then(
+        ? withDeadline(client.getPreviewSharedContent(workspaceId), ITEMS_DEADLINE_MS).then(
             (items) => ({ items, failed: false }),
             () => ({ items: [], failed: true }),
           )
@@ -731,7 +745,20 @@ export function useShareAppSheet({
     supportsItems,
     useInventory,
     canManage,
+    loadAttempt,
   ]);
+
+  // A host that is slow or never answers must not leave the sheet loading. The timer outlives a
+  // restarted load, and a late answer still replaces the error.
+  const loading = open && (rawLoadValue.status === "idle" || rawLoadValue.status === "loading");
+  useEffect(() => {
+    if (!loading) return undefined;
+    const timer = setTimeout(
+      () => setLoad({ scopeKey, value: { status: "error" } }),
+      LOAD_DEADLINE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [loading, loadAttempt, scopeKey]);
 
   /**
    * Take ownership of a dispatched request: lock the generation, mark the result unknown, and
@@ -1006,6 +1033,7 @@ export function useShareAppSheet({
         key={scopeKey}
         visible={open}
         onClose={closeSheet}
+        onRetry={retryLoad}
         context={[hostName, workspaceName].filter(Boolean).join(" · ")}
         state={loadValue}
         label={labelValue}
@@ -1032,6 +1060,7 @@ export function useShareAppSheet({
       <ShareAppSheet
         visible={open}
         onClose={closeSheet}
+        onRetry={retryLoad}
         state={loadValue}
         label={labelValue}
         onLabel={handleLabelChange}
@@ -1075,11 +1104,13 @@ function ShareResolution({
   state,
   target,
   onOpenSettings,
+  onRetry,
   onPickApp,
 }: {
   state: LoadState;
   target: ShareAppTarget | null;
   onOpenSettings(): void;
+  onRetry(): void;
   onPickApp?: (scriptName: string) => void;
 }) {
   const { t } = useTranslation();
@@ -1089,7 +1120,12 @@ function ShareResolution({
         <Text style={styles.hint}>{t("phoneAudit.share.loadingApps")}</Text>
       ) : null}
       {state.status === "error" ? (
-        <Text style={styles.hint}>{t("phoneAudit.share.appsUnreachable")}</Text>
+        <>
+          <Text style={styles.hint}>{t("phoneAudit.share.appsUnreachable")}</Text>
+          <Button variant="outline" size="sm" onPress={onRetry} testID="workspace-share-app-retry">
+            {t("common.actions.retry")}
+          </Button>
+        </>
       ) : null}
       {state.status === "ready" && !target ? (
         <>
@@ -1123,6 +1159,7 @@ function ShareResolution({
 export function ShareAppSheet({
   visible,
   onClose,
+  onRetry,
   state,
   label,
   onLabel,
@@ -1140,6 +1177,7 @@ export function ShareAppSheet({
 }: {
   visible: boolean;
   onClose: () => void;
+  onRetry: () => void;
   state: LoadState;
   label: string;
   onLabel: (value: string) => void;
@@ -1175,6 +1213,7 @@ export function ShareAppSheet({
     >
       <View style={[styles.body, compact && styles.bodyCompact]}>
         <ShareResolution
+          onRetry={onRetry}
           state={state}
           target={target}
           onOpenSettings={onOpenSettings}

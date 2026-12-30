@@ -1043,3 +1043,35 @@ it("explains an unavailable remote app and prevents invitation dispatch", async 
   expect((view.getByTestId("workspace-share-app-create") as HTMLButtonElement).disabled).toBe(true);
   expect(fixture.remote.approvePreviewAccess).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["the Share dialog", true],
+  ["an app's share form", false],
+])("stops loading %s when the host never answers, and retries", async (_name, sharedContent) => {
+  vi.useFakeTimers();
+  try {
+    fixture.preview.hostState.mockReturnValueOnce(new Promise(() => undefined));
+    const view = render(
+      <ShareAppButton
+        serverId="local"
+        workspaceId="ws-1"
+        label="Share app"
+        sharedContent={sharedContent}
+      />,
+    );
+    openShareSheet(view);
+    expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
+
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    await act(async () => {
+      fireEvent.click(view.getByTestId("workspace-share-app-retry"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(fixture.preview.hostState).toHaveBeenCalledTimes(2);
+    expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
+    expect(view.getByTestId("sheet").textContent).toContain("Storefront");
+  } finally {
+    vi.useRealTimers();
+  }
+});
