@@ -328,7 +328,11 @@ import {
   serializeSnapshotWithMetadata,
   toScheduleSummary,
 } from "../mcp-shared.js";
-import { sendPromptToAgent, waitForAgentRunStartWithTimeout } from "../agent-prompt.js";
+import {
+  resolveLocalSenderTitle,
+  sendPromptToAgent,
+  waitForAgentRunStartWithTimeout,
+} from "../agent-prompt.js";
 import { respondToAgentPermission } from "../permission-response.js";
 import { routeMcpCreation } from "../../../features/routing/amble-routing/index.js";
 import { createAgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
@@ -3989,6 +3993,9 @@ function createToolCatalog(
       }
 
       if (useQueue) {
+        const senderTitle = callerAgentId
+          ? await resolveLocalSenderTitle(callerAgentId, agentManager, agentStorage)
+          : undefined;
         // The queue delivers without a sender check, so the sender is admitted here.
         const receipt = await Promise.resolve(
           callerAgentId ? agentManager.authorizeAgentMessage?.(callerAgentId, agentId) : undefined,
@@ -4001,7 +4008,7 @@ function createToolCatalog(
               ? {
                   kind: "agent-message",
                   agentId: callerAgentId,
-                  title: resolveCallerAgent()?.config.title ?? undefined,
+                  title: senderTitle,
                 }
               : undefined,
             sessionMode,
