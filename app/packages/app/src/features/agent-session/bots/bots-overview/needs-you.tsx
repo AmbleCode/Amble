@@ -9,6 +9,7 @@ import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
 import { useSessionStore } from "@/stores/session-store";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import type { HubItem } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { ApprovalIcon, ReasonLine, actionLabel, reasonText } from "./roster-parts";
@@ -61,7 +62,14 @@ function MarkDone({ entry }: { entry: RankedEntry }) {
   const { t } = useBotsStrings();
   const mark = useCallback(() => void getDeviceTasksDone().add(entry.doneKey), [entry.doneKey]);
   return (
-    <Button size="sm" variant="ghost" onPress={mark} testID={`bot-task-done-${entry.key}`}>
+    <Button
+      size="sm"
+      variant="ghost"
+      style={hubStyles.needsAction}
+      textStyle={hubStyles.needsActionText}
+      onPress={mark}
+      testID={`bot-task-done-${entry.key}`}
+    >
       {t("Mark done")}
     </Button>
   );
@@ -119,11 +127,30 @@ function NeedsRow({ entry, chats }: { entry: RankedEntry; chats: readonly DotCha
   const { item, name } = entry;
   const reason = reasonText(t, item);
   const chatTitle = item.chat ? botChatLabel(item.chat.title, item.dot.name.trim(), t) : null;
+  // On a phone the buttons are a row of their own. Leaving it to flex wrapping held on the web,
+  // but on the iPhone they stayed beside the text and crushed it to a letter wide.
+  const compact = useIsCompactFormFactor();
+  const actions = (
+    <View style={compact ? hubStyles.needsActionsBelow : hubStyles.needsActions}>
+      <Button
+        size="sm"
+        variant="outline"
+        style={hubStyles.needsAction}
+        textStyle={hubStyles.needsActionText}
+        onPress={entry.open}
+        accessibilityLabel={reason ? `${entry.openLabel}. ${reason}` : entry.openLabel}
+        testID={`${entry.testID}-open`}
+      >
+        {actionLabel(t, item)}
+      </Button>
+      {canMarkDone(item.reason) ? <MarkDone entry={entry} /> : null}
+    </View>
+  );
   return (
     <View style={hubStyles.needsEntry} testID={entry.testID}>
-      <View style={hubStyles.needsHead}>
+      <View style={compact ? hubStyles.needsHeadCompact : hubStyles.needsHead}>
         <DotMascot identity={item.dot.id} size={32} />
-        <View style={hubStyles.needsText}>
+        <View style={compact ? hubStyles.needsTextCompact : hubStyles.needsText}>
           <Text style={styles.botRowName} numberOfLines={1} ellipsizeMode="tail">
             {name}
           </Text>
@@ -134,19 +161,9 @@ function NeedsRow({ entry, chats }: { entry: RankedEntry; chats: readonly DotCha
             </Text>
           ) : null}
         </View>
-        <View style={hubStyles.needsActions}>
-          <Button
-            size="sm"
-            variant="outline"
-            onPress={entry.open}
-            accessibilityLabel={reason ? `${entry.openLabel}. ${reason}` : entry.openLabel}
-            testID={`${entry.testID}-open`}
-          >
-            {actionLabel(t, item)}
-          </Button>
-          {canMarkDone(item.reason) ? <MarkDone entry={entry} /> : null}
-        </View>
+        {compact ? null : actions}
       </View>
+      {compact ? actions : null}
       {/* Same in-place answers as before: closed until opened, so browsing answers nothing. */}
       <WaitingAnswers item={item} chats={chats} />
     </View>

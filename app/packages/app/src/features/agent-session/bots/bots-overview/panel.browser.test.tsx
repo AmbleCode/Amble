@@ -4,6 +4,9 @@ import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsOverview } from "./panel";
+import { NeedsYou } from "./needs-you";
+import { setBotsLocale, translateNow, TRANSLATED_LOCALES } from "../kit/strings";
+import type { HubItem } from "./hub-model";
 import { BotMentionProvider } from "../mentions";
 import { emptyDotsData, readDotsData } from "../model";
 import type { BotRowFacts } from "./row-facts-model";
@@ -383,3 +386,98 @@ test("the message box follows the Bots when Bots can be mentioned, and is absent
     container.remove();
   }
 });
+
+/** A failed run, a plain approval wait, and a Bot's own long question. */
+const waiting: HubItem[] = [
+  { name: "Community Manager", reason: "failed" as const, note: null },
+  { name: "Writer", reason: "approval" as const, note: null },
+  {
+    name: "Quarterly marketing research and competitor analysis coordinator",
+    reason: "approval" as const,
+    note: "Which of these two launch dates should I use for the announcement post?",
+  },
+].map(({ name, reason, note }, index) => ({
+  dot: { ...data.dots[0]!, id: `n${index}`, name },
+  bucket: "needs" as const,
+  reason,
+  draft: null,
+  chat: null,
+  status: note ? ({ note } as HubItem["status"]) : undefined,
+}));
+
+function expectInside(card: Element, where: string) {
+  const right = card.getBoundingClientRect().right + 1;
+  for (const node of card.querySelectorAll<HTMLElement>("*")) {
+    const box = node.getBoundingClientRect();
+    if (box.width) expect(box.right, where).toBeLessThanOrEqual(right);
+  }
+}
+
+/** Stands in for large system text, which the browser does not apply on its own. */
+function largeText() {
+  const style = document.createElement("style");
+  style.textContent =
+    '[data-testid^="bot-needs-n"] * { font-size: 30px !important; line-height: 36px !important; }';
+  document.head.append(style);
+  return style;
+}
+
+// 320 is the iPhone SE (first generation), 375 the current SE, 390 an ordinary phone.
+test.each([320, 375, 390])(
+  "Needs you keeps its buttons under the text at %ipx in every language",
+  async (width) => {
+    appearance.mode = "dark";
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    await page.viewport(width, 900);
+    const container = document.createElement("div");
+    container.style.cssText = "display:flex;flex-direction:column;padding:0 16px";
+    document.body.append(container);
+    const root = createRegistriesRoot(container);
+    try {
+      for (const locale of ["en" as const, ...TRANSLATED_LOCALES]) {
+        setBotsLocale(locale);
+        await act(async () =>
+          root.render(
+            <NeedsYou
+              key={locale}
+              needs={waiting}
+              teams={[]}
+              chats={[]}
+              hasBots
+              known
+              selectDot={noop}
+            />,
+          ),
+        );
+        for (const [index, item] of waiting.entries()) {
+          const card = page.getByTestId(`bot-needs-n${index}`).element();
+          const open = page.getByTestId(`bot-needs-n${index}-open`).element();
+          const name = [...card.querySelectorAll<HTMLElement>("div")].find(
+            (node) => node.textContent === item.dot.name && !node.children.length,
+          )!;
+          const where = `${locale} ${item.dot.name}`;
+          const bounds = card.getBoundingClientRect();
+          const text = name.parentElement!.getBoundingClientRect();
+          // The text has the card's width, less the padding and the picture.
+          expect(text.width, where).toBeGreaterThan(bounds.width - 90);
+          expect(open.getBoundingClientRect().top, where).toBeGreaterThanOrEqual(text.bottom);
+          expectInside(card, where);
+        }
+        expect(card0Text(), locale).toContain(translateNow("See what happened"));
+        const large = largeText();
+        for (const index of waiting.keys()) {
+          expectInside(page.getByTestId(`bot-needs-n${index}`).element(), `large ${locale}`);
+        }
+        large.remove();
+      }
+    } finally {
+      setBotsLocale("en");
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  },
+);
+
+function card0Text() {
+  return page.getByTestId("bot-needs-n0").element().textContent;
+}
