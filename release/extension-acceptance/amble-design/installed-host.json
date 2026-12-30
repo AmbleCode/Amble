@@ -4,9 +4,9 @@
   "version": "0.2.3",
   "archive": "amble-design-0.2.3.zip",
   "archiveSha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
-  "observedAt": "2026-12-29T22:48:54.000Z",
+  "observedAt": "2026-12-30T01:07:45.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs amble-design",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:47:29.571Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:47:49.114Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:06:03.781Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:06:31.424Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

@@ -4,9 +4,9 @@
   "version": "0.2.3",
   "archive": "video-editor-0.2.3.zip",
   "archiveSha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
-  "observedAt": "2026-12-29T22:47:16.000Z",
+  "observedAt": "2026-12-30T01:05:46.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs video-editor",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:45:24.926Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:45:55.204Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:03:39.615Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:04:06.656Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

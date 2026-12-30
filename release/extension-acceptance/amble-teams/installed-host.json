@@ -4,9 +4,9 @@
   "version": "0.1.0-preview.7",
   "archive": "amble-teams-0.1.0-preview.7.zip",
   "archiveSha256": "f4b4033a9d477fbe32bbb9bc9ed2b84712e3424874f56687d5f251f03f7b6bf6",
-  "observedAt": "2026-12-29T22:44:43.000Z",
+  "observedAt": "2026-12-30T01:03:02.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs amble-teams",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:44:03.295Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:44:15.059Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:02:31.534Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:02:36.174Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

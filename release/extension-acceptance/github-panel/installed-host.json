@@ -4,9 +4,9 @@
   "version": "0.1.1",
   "archive": "github-panel-0.1.1.zip",
   "archiveSha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
-  "observedAt": "2026-12-29T22:47:28.000Z",
+  "observedAt": "2026-12-30T01:06:02.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs github-panel",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:47:17.037Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:47:17.661Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:05:47.692Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:05:48.722Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

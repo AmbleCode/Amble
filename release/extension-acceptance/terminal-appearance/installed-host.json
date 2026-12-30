@@ -4,9 +4,9 @@
   "version": "0.1.0-preview.4",
   "archive": "terminal-appearance-0.1.0-preview.4.zip",
   "archiveSha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
-  "observedAt": "2026-12-29T22:44:59.000Z",
+  "observedAt": "2026-12-30T01:03:18.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs terminal-appearance",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:44:44.864Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:44:45.794Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:03:03.543Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:03:04.700Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

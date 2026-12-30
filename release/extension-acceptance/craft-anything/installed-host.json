@@ -4,9 +4,9 @@
   "version": "0.2.11",
   "archive": "craft-anything-0.2.11.zip",
   "archiveSha256": "e0ce9d32760a8677c5b509bd389fab0ac9a14d119168a4f369fe08dde3bbca6d",
-  "observedAt": "2026-12-29T22:50:01.000Z",
+  "observedAt": "2026-12-30T01:09:07.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs craft-anything",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:49:37.960Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:49:41.649Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:08:36.126Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:08:40.865Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {

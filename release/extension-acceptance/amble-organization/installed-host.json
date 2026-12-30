@@ -4,9 +4,9 @@
   "version": "0.1.0-preview.3",
   "archive": "amble-organization-0.1.0-preview.3.zip",
   "archiveSha256": "512118acffb7edad6ab779154215e86e0e2223bd52af89df7c44577c8015dd60",
-  "observedAt": "2026-12-29T22:49:36.000Z",
+  "observedAt": "2026-12-30T01:08:35.000Z",
   "cliVersion": "0.22.3",
-  "hostCommit": "686d2d2396ce6a80708ab8c3000d24caa03f4245",
+  "hostCommit": "1c4d06d326b95a2975ef75832e90f785227dce4a",
   "daemon": "isolated test home, loopback, relay off",
   "steps": [
     {
@@ -27,7 +27,7 @@
       "name": "plugin logs",
       "args": "plugin logs amble-organization",
       "exit": 0,
-      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-29T22:49:18.544Z  stdout    [amble] Loading plugin                                                          \n2026-12-29T22:49:20.913Z  stdout    [amble] Plugin ready                                                            \n",
+      "stdout": "TIME                      STREAM    MESSAGE                                                                         \n2026-12-30T01:08:13.661Z  stdout    [amble] Loading plugin                                                          \n2026-12-30T01:08:16.162Z  stdout    [amble] Plugin ready                                                            \n",
       "stderr": ""
     },
     {
