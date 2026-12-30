@@ -234,6 +234,7 @@ export function DotsNavigation({
   destination,
   showOverview,
   tools,
+  footerNotice,
   mainMenu,
   data,
   selectDot,
@@ -256,6 +257,8 @@ export function DotsNavigation({
   newGroup?(): void;
   showOverview?(): void;
   tools: BotsNavigationTools;
+  /** A notice kept above the footer. */
+  footerNotice?: ReactNode;
   mainMenu?: ReactNode;
   data: DotsData;
   selectDot?(id: string): void;
@@ -290,6 +293,7 @@ export function DotsNavigation({
           {sharedSpecialists?.(active)}
         </BotsPrimaryNavigation>
       </View>
+      {footerNotice}
       <BotsNavigationFooter tools={tools} />
     </View>
   );
