@@ -155,17 +155,12 @@ export function BotCorrectionsSection({
         )}
         {change.error && (
           <Text style={styles.error} accessibilityRole="alert">
-            {c("rulesFailed", { code: errorCode(change.error) })}
+            {c("rulesFailed")}
           </Text>
         )}
       </View>
     </View>
   );
-}
-
-function errorCode(error: unknown): string {
-  const found = error instanceof Error ? /BOT_[A-Z_]+/u.exec(error.message)?.[0] : undefined;
-  return found ?? "BOT_CORRECTIONS_UNAVAILABLE";
 }
 
 interface RuleProps {

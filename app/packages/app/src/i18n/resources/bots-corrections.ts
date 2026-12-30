@@ -18,7 +18,7 @@ export const botsCorrectionsResources = {
     rulesEmpty: "Nothing waiting. A rule is suggested after you correct the same thing twice.",
     rulesProblemModel: "This Bot's model can't do these checks. Choose another model for the Bot.",
     rulesProblemFailed: "The last check did not finish. It tries again with your next message.",
-    rulesFailed: "That did not go through. ({{code}})",
+    rulesFailed: "That did not go through.",
     compareOpen: "Try before approving",
     compareIntro:
       "Run the current and new versions on a few past requests and compare. Test runs have no tools, so nothing is sent, bought, deleted or changed.",
@@ -61,7 +61,7 @@ export const botsCorrectionsResources = {
     rulesEmpty: "لا شيء بالانتظار. تُقترح قاعدة بعد أن تصحّح الأمر نفسه مرتين.",
     rulesProblemModel: "لا يستطيع نموذج هذا الـ Bot إجراء هذه الفحوص. اختر نموذجًا آخر له.",
     rulesProblemFailed: "لم يكتمل الفحص الأخير. ستُعاد المحاولة مع رسالتك التالية.",
-    rulesFailed: "لم تنجح العملية. ({{code}})",
+    rulesFailed: "لم تنجح العملية.",
     compareOpen: "جرّب قبل الموافقة",
     compareIntro:
       "شغّل النسختين الحالية والجديدة على بعض طلباتك السابقة وقارن بينهما. لا تملك التجارب أي أدوات، فلا يُرسل أو يُشترى أو يُحذف أو يتغير شيء.",
@@ -105,7 +105,7 @@ export const botsCorrectionsResources = {
     rulesProblemModel:
       "El modelo de este Bot no puede hacer estas revisiones. Elige otro modelo para el Bot.",
     rulesProblemFailed: "La última revisión no terminó. Se reintentará con tu próximo mensaje.",
-    rulesFailed: "No se pudo completar. ({{code}})",
+    rulesFailed: "No se pudo completar.",
     compareOpen: "Probar antes de aprobar",
     compareIntro:
       "Ejecuta la versión actual y la nueva con algunas peticiones anteriores y compara. Las pruebas no tienen herramientas: no se envía, compra, borra ni cambia nada.",
@@ -151,7 +151,7 @@ export const botsCorrectionsResources = {
       "Le modèle de ce Bot ne peut pas faire ces vérifications. Choisissez un autre modèle.",
     rulesProblemFailed:
       "La dernière vérification n'a pas abouti. Nouvel essai à votre prochain message.",
-    rulesFailed: "L'action n'a pas abouti. ({{code}})",
+    rulesFailed: "L'action n'a pas abouti.",
     compareOpen: "Essayer avant d'approuver",
     compareIntro:
       "Lancez la version actuelle et la nouvelle sur quelques demandes passées et comparez. Les essais n'ont aucun outil : rien n'est envoyé, acheté, supprimé ni modifié.",
@@ -194,7 +194,7 @@ export const botsCorrectionsResources = {
     rulesEmpty: "確認待ちはありません。同じことを 2 回訂正するとルールが提案されます。",
     rulesProblemModel: "この Bot のモデルではこの確認ができません。別のモデルを選んでください。",
     rulesProblemFailed: "前回の確認は完了しませんでした。次のメッセージで再試行します。",
-    rulesFailed: "処理できませんでした。({{code}})",
+    rulesFailed: "処理できませんでした。",
     compareOpen: "承認前に試す",
     compareIntro:
       "過去の依頼をいくつか使い、現行版と新版を実行して比較します。テストにはツールがないため、送信・購入・削除・変更は行われません。",
@@ -236,7 +236,7 @@ export const botsCorrectionsResources = {
     rulesEmpty: "대기 중인 항목이 없습니다. 같은 내용을 두 번 정정하면 규칙이 제안됩니다.",
     rulesProblemModel: "이 Bot의 모델로는 확인할 수 없습니다. 다른 모델을 선택하세요.",
     rulesProblemFailed: "마지막 확인이 끝나지 않았습니다. 다음 메시지에서 다시 시도합니다.",
-    rulesFailed: "처리하지 못했습니다. ({{code}})",
+    rulesFailed: "처리하지 못했습니다.",
     compareOpen: "승인 전에 시험",
     compareIntro:
       "지난 요청 몇 개로 현재 버전과 새 버전을 실행해 비교합니다. 시험 실행에는 도구가 없어 아무것도 전송, 구매, 삭제, 변경되지 않습니다.",
@@ -281,7 +281,7 @@ export const botsCorrectionsResources = {
     rulesProblemModel:
       "O modelo deste Bot não consegue fazer essas verificações. Escolha outro modelo.",
     rulesProblemFailed: "A última verificação não terminou. Ela será repetida na próxima mensagem.",
-    rulesFailed: "Não foi possível concluir. ({{code}})",
+    rulesFailed: "Não foi possível concluir.",
     compareOpen: "Testar antes de aprovar",
     compareIntro:
       "Execute a versão atual e a nova em alguns pedidos anteriores e compare. Os testes não têm ferramentas: nada é enviado, comprado, apagado ou alterado.",
@@ -327,7 +327,7 @@ export const botsCorrectionsResources = {
       "Модель этого Bot не может выполнять такие проверки. Выберите другую модель.",
     rulesProblemFailed:
       "Последняя проверка не завершилась. Она повторится со следующим сообщением.",
-    rulesFailed: "Не удалось выполнить. ({{code}})",
+    rulesFailed: "Не удалось выполнить.",
     compareOpen: "Проверить перед одобрением",
     compareIntro:
       "Запустите текущую и новую версии на нескольких прошлых запросах и сравните. У пробных запусков нет инструментов: ничего не отправляется, не покупается, не удаляется и не меняется.",
@@ -372,7 +372,7 @@ export const botsCorrectionsResources = {
     rulesProblemModel: "Модель цього Bot не може виконувати такі перевірки. Виберіть іншу модель.",
     rulesProblemFailed:
       "Остання перевірка не завершилася. Вона повториться з наступним повідомленням.",
-    rulesFailed: "Не вдалося виконати. ({{code}})",
+    rulesFailed: "Не вдалося виконати.",
     compareOpen: "Перевірити перед схваленням",
     compareIntro:
       "Запустіть поточну та нову версії на кількох минулих запитах і порівняйте. Пробні запуски не мають інструментів: нічого не надсилається, не купується, не видаляється й не змінюється.",
@@ -415,7 +415,7 @@ export const botsCorrectionsResources = {
     rulesEmpty: "暂无待处理项。同一问题纠正两次后会建议一条规则。",
     rulesProblemModel: "此 Bot 的模型无法进行这些检查。请为它选择其他模型。",
     rulesProblemFailed: "上次检查未完成，将在你发送下一条消息时重试。",
-    rulesFailed: "操作未成功。({{code}})",
+    rulesFailed: "操作未成功。",
     compareOpen: "批准前试用",
     compareIntro:
       "用几条过去的请求运行当前版本和新版本并比较。试运行没有任何工具，不会发送、购买、删除或更改任何内容。",
