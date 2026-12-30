@@ -236,8 +236,8 @@ admitted viewport (rotation) ends the video source rather than being cropped.
 
 The desktop app shows an Apple Simulator on another computer as live video. It asks with native
 preview version 5; a host that predates it refuses that open and the viewer opens again as before.
-The host answers `video: true` only for a target that declares `liveVideo` (an iPhone, iPad or
-Apple Watch with serve-sim present). Any other target is served exactly as a screenshot viewer.
+The host answers `video: true` only for a target that declares `liveVideo` (an iPhone or iPad
+with serve-sim present; Apple Watch and CarPlay keep screenshots). Any other target is served exactly as a screenshot viewer.
 
 The pictures travel on the preview channel the viewer already holds (`stream-delivery.ts`), over
 whichever route that channel took: LAN first, then the overlay network, then the relay. Every

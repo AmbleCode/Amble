@@ -619,7 +619,8 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         }),
       ...(options.serveSim
         ? {
-            liveVideo: !options.carPlay,
+            // Live video is for screens it has been seen on; Watch and CarPlay keep screenshots.
+            liveVideo: !options.carPlay && !watch,
             startEncodedVideo: async ({
               session,
               signal: videoSignal,
