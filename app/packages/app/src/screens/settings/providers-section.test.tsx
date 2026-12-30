@@ -83,7 +83,10 @@ vi.mock("@/stores/session-store", () => ({
 }));
 
 // Only the row summary is used here; the rest of the module is the provider settings screens.
-vi.mock("@/provider-settings", () => vi.importActual("@/provider-settings/internal/row-summary"));
+vi.mock("@/provider-settings", async () => ({
+  ...(await vi.importActual<object>("@/provider-settings/internal/row-summary")),
+  ProviderCopiesSection: () => null,
+}));
 
 vi.mock("@/features/models/remote-models", () => ({
   RemoteModelsSection: () => <div data-testid="remote-models" />,
