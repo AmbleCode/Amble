@@ -639,21 +639,29 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
         Bytes jpeg;
         uint16_t width = 0, height = 0;
         const uint32_t instance = g_lockInstance.load();
+        // Read again for the whole picture and each part of it: nothing more is sent after a
+        // session change, a removed grant or a switch turned off.
+        const auto stillAllowed = [&]() {
+          Level level = Level::Standard;
+          uint8_t caps = 0;
+          return session.currentGrant(level, caps) && (caps & kCapLockScreen) &&
+                 instance == g_lockInstance.load() && sessionLockState(clientSession) == SessionLock::Locked;
+        };
         if ((result.caps & kCapLockScreen) && sessionLockState(clientSession) == SessionLock::Locked) {
           const ULONGLONG now = GetTickCount64();
           if (now - lastCapture < kCaptureIntervalMs) Sleep(static_cast<DWORD>(kCaptureIntervalMs - (now - lastCapture)));
           lastCapture = GetTickCount64();
           if (!worker.send(message) || !worker.receiveScreen(jpeg, width, height)) break;
-          // Read again after the capture: a picture taken across a session change, a removed
-          // grant or a switch turned off is not sent.
-          Level level = Level::Standard;
-          uint8_t caps = 0;
-          if (!session.currentGrant(level, caps) || !(caps & kCapLockScreen) ||
-              instance != g_lockInstance.load() || sessionLockState(clientSession) != SessionLock::Locked)
-            jpeg.clear();
+          if (!stillAllowed()) jpeg.clear();
         }
+        // With no picture, instance 0 tells the device the computer is not locked.
+        const uint32_t named =
+            jpeg.empty() && sessionLockState(clientSession) == SessionLock::Unlocked ? 0 : instance;
+        const ULONGLONG pictureEnd = GetTickCount64() + kWriteMs;
         bool sent = true;
-        for (const Bytes& chunk : screenChunks(++picture, width, height, jpeg, instance)) {
+        for (const Bytes& chunk : screenChunks(++picture, width, height, jpeg, named)) {
+          if (!jpeg.empty() && !stillAllowed()) break;
+          if (GetTickCount64() >= pictureEnd) { sent = false; break; }
           Bytes frame;
           sent = session.sealToDevice(chunk, frame) && writeAll(io, frame);
           if (!sent) break;
@@ -661,7 +669,10 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
         if (!sent) break;
         continue;
       }
-      if (message.empty() || !worker.send(message)) break;
+      // The worker answers each event, so nothing queues behind a check made for an earlier
+      // screen and a write never waits on a full pipe.
+      uint8_t done = 0;
+      if (message.empty() || !worker.send(message) || !worker.receive(&done, 1, GetTickCount64() + 2000)) break;
     }
     if (result.close) break;
   }
@@ -1061,6 +1072,8 @@ int runWorker(const wchar_t* mappingName) {
     if (!decodeWorkerBody(body.data(), body.size(), level, caps, event)) break;
     if (event.kind != EventKind::Screen) {
       injector.handle(levelFromByte(level), caps, event);
+      const uint8_t done = 1;
+      if (!writeFully(reply, &done, 1)) break;
       continue;
     }
     Bytes jpeg;

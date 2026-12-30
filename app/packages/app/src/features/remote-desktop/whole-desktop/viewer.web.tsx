@@ -1028,6 +1028,7 @@ function DesktopViewerForHost({
   const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
   const [lockPicture, setLockPicture] = useState<ElevatedScreenPicture | null>(null);
   const lockModeRef = useRef(false);
+  const serviceLockRef = useRef<(unlocked: boolean) => void>(() => {});
   // True only after the host answered the gamepad probe; the Settings item shows then.
   const gamepadRef = useRef<GamepadController | null>(null);
   const [gamepadSupported, setGamepadSupported] = useState(false);
@@ -1516,6 +1517,7 @@ function DesktopViewerForHost({
           onScreen: (picture) => {
             if (!disposed && currentEffectOwner.current === effectOwner) setLockPicture(picture);
           },
+          onServiceLock: (unlocked) => serviceLockRef.current(unlocked),
           redeliver: (events) => {
             sendingFallback = true;
             try {
@@ -2058,19 +2060,20 @@ function DesktopViewerForHost({
   }, [serverId, title, agentReturnScope?.workspaceId, nativeSessionId, client]);
   // A Windows lock screen is shown and typed into through the elevated service, so the
   // viewer has to know about the lock while the session is still open.
-  const screenLocked = useLockScreen({
+  const lockScreen = useLockScreen({
     client,
     enabled: control && hostPlatform === "windows" && panelActive && clientActive && connected,
   });
   // While it is, the lock screen covers the stream and takes all input, and the clipboard
   // is left alone: it must not carry a password either way.
-  const lockMode = control && hostPlatform === "windows" && screenLocked;
+  const lockMode = control && hostPlatform === "windows" && lockScreen.covered;
   useEffect(() => {
+    serviceLockRef.current = lockScreen.serviceReported;
     lockModeRef.current = lockMode;
     elevatedRef.current?.setLocked(lockMode);
-  }, [lockMode, live]);
-  const sendLockScreen = useCallback((event: StreamInputEvent) => {
-    elevatedRef.current?.take(event);
+  }, [lockMode, live, lockScreen.serviceReported]);
+  const sendLockScreen = useCallback((event: StreamInputEvent, madeOn: number | undefined) => {
+    elevatedRef.current?.take(event, madeOn);
   }, []);
   const nativeClipboard = useDesktopClipboard(
     client && nativeSessionId && protocol === "native"
@@ -2901,6 +2904,8 @@ function DesktopViewerForHost({
             picture={lockPicture}
             label={i18n.t("remoteDesktopSession.viewer.lockScreen")}
             send={sendLockScreen}
+            returnLabel={i18n.t("remoteDesktopSession.viewer.lockScreenReturn")}
+            onReturn={lockScreen.canReturn ? lockScreen.returnToScreen : undefined}
           />
         )}
         {showFullscreenHint && (

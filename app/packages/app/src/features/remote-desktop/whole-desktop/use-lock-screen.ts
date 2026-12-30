@@ -1,22 +1,21 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { INITIAL_LOCK_SCREEN, nextLockScreenState } from "./lock-screen-state";
 
 const POLL_MS = 2_000;
 
 /**
- * Whether a Windows computer reports its screen as locked while a session is
- * open. Only Windows needs it: there ordinary input cannot reach the lock screen,
- * so the viewer switches to the elevated service. On other systems ordinary
- * input keeps working when locked and nothing is switched.
+ * Whether to cover an open session with the lock screen of a Windows computer. Only
+ * Windows needs it: there ordinary input cannot reach the lock screen, so the viewer
+ * switches to the elevated service. On other systems ordinary input keeps working
+ * when locked and nothing is switched. `lock-screen-state.ts` decides.
  */
 export function useLockScreen(input: {
   client: Pick<DaemonClient, "getDesktopStatus"> | null | undefined;
   enabled: boolean;
-}): boolean {
+}) {
   const { client, enabled } = input;
-  // Kept with the client it came from, and kept while polling is paused: the screen is not
-  // taken to be unlocked until the same computer says so.
-  const [seen, setSeen] = useState<{ client: unknown; locked: boolean } | null>(null);
+  const [state, dispatch] = useReducer(nextLockScreenState, INITIAL_LOCK_SCREEN);
   useEffect(() => {
     if (!client || !enabled) return;
     let disposed = false;
@@ -27,7 +26,8 @@ export function useLockScreen(input: {
       // No answer changes nothing: a locked screen is not forgotten because one reply was lost.
       if (status) {
         const screen = status.availability.hostScreen;
-        setSeen({ client, locked: screen === "locked" || screen === "locked-allowed" });
+        const locked = screen === "locked" || screen === "locked-allowed";
+        dispatch({ type: "status", client, locked });
       }
       timer = setTimeout(() => void ask(), POLL_MS);
     };
@@ -37,5 +37,14 @@ export function useLockScreen(input: {
       clearTimeout(timer);
     };
   }, [client, enabled]);
-  return seen !== null && seen.client === client && seen.locked;
+  const covered = state.client === client && state.covered;
+  return {
+    covered,
+    canReturn: covered && !state.reported,
+    serviceReported: useCallback(
+      (unlocked: boolean) => dispatch({ type: "service", unlocked }),
+      [],
+    ),
+    returnToScreen: useCallback(() => dispatch({ type: "return" }), []),
+  };
 }

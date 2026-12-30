@@ -244,7 +244,11 @@ Each picture names a lock instance, which changes at every Windows session chang
 on the picture carries it back and is dropped when it no longer matches, so typing queued for one
 lock screen never reaches another desktop; only releases of keys already pressed pass. Ordinary
 elevated input never reaches the lock screen. The viewer takes new input only while a picture is
-on show, and drops a picture that stops being refreshed.
+on show, names the lock instance of the picture it was made on, and drops a picture that stops
+being refreshed. The service waits for the worker to finish each event before reading the next,
+and checks the session, grant and switch again before each part of a picture. The viewer covers
+the stream as soon as a lock is reported, and uncovers it only when the service says the computer
+is unlocked, or the person asks for the screen after it is reported unlocked.
 
 The picture is discarded if the session changes, the grant or the switch goes, or the computer
 unlocks while it is being taken. The daemon and Amble
@@ -270,7 +274,13 @@ For the security reviewer:
   service over a second anonymous pipe. Its two pipe ends are duplicated into it and named in a
   SYSTEM-only mapping, because handles cannot be inherited across sessions.
 - The pictures can show lock screen notifications, and the characters of a password if someone
-  uses the sign-in screen's reveal button. The service cannot tell which providers mask.
+  uses the sign-in screen's reveal button. The service cannot tell which providers mask. The
+  review holds this as blocking a "the password is only ever typed" guarantee: turn off the reveal
+  button by Windows policy, or accept it, before enabling.
+- The relay opens the pipe with Node, which does not limit impersonation, so a program that owns
+  the pipe name while the service is not running and holds the impersonate privilege could act as
+  the desktop user. It applies to all elevated input, not only the lock screen. Closing it needs a
+  native pipe opener; the review holds it as blocking.
 - Removing an Amble pairing does not remove the device's grant here. An administrator removes
   that with `--remove` or `--drop-lock-screen`, or turns the computer's switch off.
 - The daemon's check that the service program exists is not a check that the service runs or is

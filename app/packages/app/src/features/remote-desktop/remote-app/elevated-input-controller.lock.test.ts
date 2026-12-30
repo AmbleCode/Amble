@@ -51,6 +51,7 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
   let sentToDevice = 0;
   let answering = true;
   const pictures: Array<ElevatedScreenPicture | null> = [];
+  const serviceLock: boolean[] = [];
   let values: Parameters<typeof signElevatedTranscript>[2] | undefined;
   const reply = (frame: ElevatedPipeFrame) => {
     const message = elevatedFrameMessage(encodeElevatedPipeFrame(frame));
@@ -154,12 +155,14 @@ async function rig(options: { capabilities?: DesktopPermissionCapability[]; pinn
     screenIntervalMs: 10,
     screenTimeoutMs: 150,
     onScreen: (picture) => pictures.push(picture),
+    onServiceLock: (unlocked) => serviceLock.push(unlocked),
     fallback: (events) => fallback.push(...events),
   });
   return {
     controller,
     opened,
     pictures,
+    serviceLock,
     fallback,
     opens: () => opens,
     silence: () => {
@@ -186,7 +189,13 @@ describe("the lock screen through the controller", () => {
         ]),
       { timeout: 5000 },
     );
+    expect(f.serviceLock).toEqual([false]);
+    // Made on no picture, or on another lock screen's: taken and dropped.
     expect(f.controller.send(typed)).toBe(true);
+    expect(f.controller.send(typed, 5)).toBe(true);
+    await wait(40);
+    expect(f.opened.filter((event) => event.includes('"text"'))).toEqual([]);
+    expect(f.controller.send(typed, 6)).toBe(true);
     // Input names the lock screen it was typed on.
     await vi.waitFor(() => expect(f.opened).toContain('{"kind":"text","text":"1234","lock":6}'));
     // It asks for the next picture, and the idle close does not end a lock screen session.
@@ -205,7 +214,7 @@ describe("the lock screen through the controller", () => {
     f.silence();
     await vi.waitFor(() => expect(f.pictures.at(-1)).toBeNull(), { timeout: 5000 });
     const before = f.opened.filter((event) => event.includes('"text"')).length;
-    expect(f.controller.send(typed)).toBe(true);
+    expect(f.controller.send(typed, 6)).toBe(true);
     await wait(40);
     expect(f.opened.filter((event) => event.includes('"text"'))).toHaveLength(before);
     expect(f.fallback).toEqual([]);

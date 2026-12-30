@@ -42,6 +42,11 @@ describe("elevated screen pictures", () => {
   it("reports that there is no picture", () => {
     expect(createElevatedScreenAssembler().push(chunk(1, 0, 0, [], [0, 0]))).toEqual({
       status: "none",
+      unlocked: false,
+    });
+    expect(createElevatedScreenAssembler().push(chunk(1, 0, 0, [], [0, 0], 0))).toEqual({
+      status: "none",
+      unlocked: true,
     });
   });
 

@@ -8,17 +8,24 @@ import React, { useCallback, useEffect, useMemo, useRef, type CSSProperties } fr
  * black while there is none), with its own pointer and keyboard. Every event goes
  * to `send`, which seals it or drops it; nothing here reaches the ordinary input
  * path, because it may be part of a password. Nothing can be pasted: a password
- * on the clipboard would also travel by clipboard sync.
+ * on the clipboard would also travel by clipboard sync. Each event names the
+ * picture it was made on. `onReturn` is offered once the computer is reported
+ * unlocked but the service has not said so.
  */
 export function LockScreenOverlay({
   picture,
   label,
   send,
+  returnLabel,
+  onReturn,
 }: {
   picture: ElevatedScreenPicture | null;
   label: string;
-  send(event: StreamInputEvent): void;
+  send(event: StreamInputEvent, madeOn: number | undefined): void;
+  returnLabel: string;
+  onReturn?: () => void;
 }) {
+  const madeOn = picture?.lock;
   const image = useRef<HTMLImageElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const url = useMemo(
@@ -60,15 +67,18 @@ export function LockScreenOverlay({
       const at = point(event);
       if (!at) return;
       const names = ["left", "middle", "right"] as const;
-      send({
-        kind: "pointer",
-        ...at,
-        down,
-        button: names[event.button] ?? "left",
-        space: "normalized",
-      });
+      send(
+        {
+          kind: "pointer",
+          ...at,
+          down,
+          button: names[event.button] ?? "left",
+          space: "normalized",
+        },
+        madeOn,
+      );
     },
-    [point, send],
+    [point, send, madeOn],
   );
   const onPointerDown = useCallback((event: React.PointerEvent) => button(event, true), [button]);
   const onPointerUp = useCallback((event: React.PointerEvent) => button(event, false), [button]);
@@ -84,22 +94,23 @@ export function LockScreenOverlay({
         !event.metaKey &&
         (event.getModifierState("AltGraph") || (!event.ctrlKey && !event.altKey));
       if (typed) {
-        if (down) send({ kind: "text", text: event.key });
+        if (down) send({ kind: "text", text: event.key }, madeOn);
         return;
       }
-      send({ kind: "key", key: event.key, code: event.code, down });
+      send({ kind: "key", key: event.key, code: event.code, down }, madeOn);
     },
-    [send],
+    [send, madeOn],
   );
   const onWheel = useCallback(
     (event: React.WheelEvent) => {
       event.stopPropagation();
       const notches = (delta: number) => (delta === 0 ? 0 : Math.sign(delta));
-      send({ kind: "scroll", dx: notches(event.deltaX), dy: -notches(event.deltaY) });
+      send({ kind: "scroll", dx: notches(event.deltaX), dy: -notches(event.deltaY) }, madeOn);
     },
-    [send],
+    [send, madeOn],
   );
   const swallow = useCallback((event: React.SyntheticEvent) => event.preventDefault(), []);
+  const keepFromSurface = useCallback((event: React.SyntheticEvent) => event.stopPropagation(), []);
 
   return (
     <div
@@ -118,6 +129,19 @@ export function LockScreenOverlay({
       onWheel={onWheel}
     >
       {url ? <img ref={image} src={url} alt={label} draggable={false} style={IMAGE} /> : null}
+      {onReturn ? (
+        <button
+          type="button"
+          style={RETURN}
+          onClick={onReturn}
+          onPointerDown={keepFromSurface}
+          onPointerUp={keepFromSurface}
+          onKeyDown={keepFromSurface}
+          onKeyUp={keepFromSurface}
+        >
+          {returnLabel}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -129,6 +153,14 @@ const SURFACE: CSSProperties = {
   outline: "none",
   touchAction: "none",
   zIndex: 2,
+};
+const RETURN: CSSProperties = {
+  position: "absolute",
+  bottom: 16,
+  left: "50%",
+  transform: "translateX(-50%)",
+  padding: "8px 16px",
+  cursor: "pointer",
 };
 const IMAGE: CSSProperties = {
   width: "100%",

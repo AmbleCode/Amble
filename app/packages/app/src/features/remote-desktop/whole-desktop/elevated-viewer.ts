@@ -15,7 +15,7 @@ export interface DesktopViewerElevated {
   /** Whether a Windows computer reports its screen as locked. */
   setLocked(value: boolean): void;
   /** True when elevated input took the event; the caller then sends nothing else. */
-  take(event: StreamInputEvent): boolean;
+  take(event: StreamInputEvent, madeOn?: number): boolean;
   /** Learns the granted capabilities for a pinned computer; never enrolls. */
   probe(): Promise<void>;
   /** Ctrl+Alt+Del; false unless the host reported the capability for this device. */
@@ -47,6 +47,8 @@ export function createDesktopViewerElevated(options: {
   redeliver: (events: StreamInputEvent[]) => void;
   /** The lock screen picture to draw, or null when there is none. */
   onScreen?: (picture: ElevatedScreenPicture | null) => void;
+  /** The service's own word on the lock: true when it says the computer is not locked. */
+  onServiceLock?: (unlocked: boolean) => void;
 }): DesktopViewerElevated | null {
   const { peer } = options;
   if (!options.bridge || !options.directInput || !peer.sendElevated || !peer.setElevatedHandler)
@@ -68,11 +70,12 @@ export function createDesktopViewerElevated(options: {
     pointerCoversScreen: options.pointerCoversScreen,
     fallback: options.redeliver,
     onScreen: options.onScreen,
+    onServiceLock: options.onServiceLock,
   });
   return {
     setProtected: (value) => controller.setProtected(value),
     setLocked: (value) => controller.setLocked(value),
-    take: (event) => controller.send(event),
+    take: (event, madeOn) => controller.send(event, madeOn),
     probe: () => controller.probe(),
     secureAttention: () => controller.secureAttention(),
     status: () => controller.status(),

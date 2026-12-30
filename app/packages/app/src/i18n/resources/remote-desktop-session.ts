@@ -58,6 +58,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Zoom out",
       returnToAgent: "Return to Agent",
       lockScreen: "Lock screen of the computer",
+      lockScreenReturn: "Show the screen",
       fullscreenHint: "Press Esc or swipe inward from either edge to exit full screen",
       shortcutUnsupported: "This browser does not support system shortcut capture.",
       shortcutDenied:
@@ -223,6 +224,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "تصغير",
       returnToAgent: "العودة إلى الوكيل",
       lockScreen: "شاشة قفل الكمبيوتر",
+      lockScreenReturn: "عرض الشاشة",
       fullscreenHint: "اضغط Esc أو اسحب للداخل من أي حافة للخروج من ملء الشاشة",
       shortcutUnsupported: "هذا المتصفح لا يدعم التقاط اختصارات النظام.",
       shortcutDenied:
@@ -390,6 +392,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Alejar",
       returnToAgent: "Volver al agente",
       lockScreen: "Pantalla de bloqueo del equipo",
+      lockScreenReturn: "Mostrar la pantalla",
       fullscreenHint:
         "Pulsa Esc o desliza hacia dentro desde cualquier borde para salir de pantalla completa",
       shortcutUnsupported: "Este navegador no admite la captura de atajos del sistema.",
@@ -575,6 +578,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Zoom arrière",
       returnToAgent: "Retour à l’agent",
       lockScreen: "Écran de verrouillage de l’ordinateur",
+      lockScreenReturn: "Afficher l’écran",
       fullscreenHint:
         "Appuyez sur Esc ou balayez vers l’intérieur depuis un bord pour quitter le plein écran",
       shortcutUnsupported: "Ce navigateur ne permet pas de capturer les raccourcis système.",
@@ -754,6 +758,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "縮小",
       returnToAgent: "エージェントに戻る",
       lockScreen: "コンピューターのロック画面",
+      lockScreenReturn: "画面を表示",
       fullscreenHint:
         "全画面表示を終了するには、Esc を押すか、どちらかの端から内側にスワイプします",
       shortcutUnsupported: "このブラウザは、システムショートカットの取り込みに対応していません。",
@@ -927,6 +932,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "축소",
       returnToAgent: "에이전트로 돌아가기",
       lockScreen: "컴퓨터 잠금 화면",
+      lockScreenReturn: "화면 표시",
       fullscreenHint:
         "전체 화면을 끝내려면 Esc를 누르거나 양쪽 가장자리에서 안쪽으로 스와이프하세요",
       shortcutUnsupported: "이 브라우저는 시스템 단축키 캡처를 지원하지 않습니다.",
@@ -1100,6 +1106,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Diminuir zoom",
       returnToAgent: "Voltar ao agente",
       lockScreen: "Tela de bloqueio do computador",
+      lockScreenReturn: "Mostrar a tela",
       fullscreenHint:
         "Pressione Esc ou deslize para dentro a partir de qualquer borda para sair da tela cheia",
       shortcutUnsupported: "Este navegador não permite capturar atalhos do sistema.",
@@ -1282,6 +1289,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Уменьшить",
       returnToAgent: "Вернуться к агенту",
       lockScreen: "Экран блокировки компьютера",
+      lockScreenReturn: "Показать экран",
       fullscreenHint:
         "Нажмите Esc или проведите от края внутрь, чтобы выйти из полноэкранного режима",
       shortcutUnsupported: "Этот браузер не поддерживает перехват системных сочетаний клавиш.",
@@ -1465,6 +1473,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "Зменшити",
       returnToAgent: "Повернутися до агента",
       lockScreen: "Екран блокування комп’ютера",
+      lockScreenReturn: "Показати екран",
       fullscreenHint:
         "Натисніть Esc або проведіть від краю досередини, щоб вийти з повноекранного режиму",
       shortcutUnsupported: "Цей браузер не підтримує перехоплення системних комбінацій клавіш.",
@@ -1639,6 +1648,7 @@ export const remoteDesktopSessionResources = {
       zoomOut: "缩小",
       returnToAgent: "返回智能体",
       lockScreen: "电脑锁屏界面",
+      lockScreenReturn: "显示屏幕",
       fullscreenHint: "按 Esc 或从任一边缘向内滑动即可退出全屏",
       shortcutUnsupported: "此浏览器不支持捕获系统快捷键。",
       shortcutDenied: "系统快捷键捕获被拒绝。请检查浏览器权限，然后关闭并重新开启捕获选项再试。",

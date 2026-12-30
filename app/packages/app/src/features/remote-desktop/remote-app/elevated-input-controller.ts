@@ -126,6 +126,8 @@ export interface ElevatedInputControllerOptions {
   now?: () => number;
   /** The lock screen picture to show, or null when there is none to show. */
   onScreen?: (picture: ElevatedScreenPicture | null) => void;
+  /** The service's own word on the lock: true when it says the computer is not locked. */
+  onServiceLock?: (unlocked: boolean) => void;
   /** Pause between a picture arriving and asking for the next one. */
   screenIntervalMs?: number;
   /** Ask again when a requested picture has not arrived in this long. */
@@ -142,9 +144,10 @@ export interface ElevatedInputController {
   /**
    * Offers one input event. True means it was taken (sent sealed, or held for
    * the handshake in progress) and the caller must NOT also send it as ordinary
-   * input; false means the caller sends it as it always did.
+   * input; false means the caller sends it as it always did. While locked, `madeOn`
+   * is the lock instance of the picture the person was looking at.
    */
-  send(event: StreamInputEvent): boolean;
+  send(event: StreamInputEvent, madeOn?: number): boolean;
   /**
    * Call only after the person confirmed the code matches the one the computer
    * showed. Saves the service key as the pin; the next protected window then
@@ -495,10 +498,12 @@ export function createElevatedInputController(
     if (!mayShowScreen()) return;
     if (step.status === "picture") {
       shownLock = step.picture.lock;
+      options.onServiceLock?.(false);
       options.onScreen?.(step.picture);
       nextScreen(screenIntervalMs);
     } else if (step.status === "none") {
       clearScreen();
+      if (step.unlocked) options.onServiceLock?.(true);
       nextScreen(1000);
     } else if (step.status === "invalid") {
       teardown(true);
@@ -649,15 +654,20 @@ export function createElevatedInputController(
    * One event for the lock screen: sealed or dropped. Pointer events are fractions of the
    * picture, which is the whole virtual screen.
    */
-  const sendLocked = (event: StreamInputEvent) => {
+  const sendLocked = (event: StreamInputEvent, madeOn: number | undefined) => {
     if (!mayShowScreen() || !session) return;
     if (event.kind === "pointer" && event.space !== "normalized") return;
     const item = hold(event);
     const release = item !== null && !item.down;
-    // A release follows its press even when the picture has gone; anything else needs one.
-    const lock = release && pressedElevated.has(item.id) ? pressedLock : shownLock;
+    // A release follows its press even when the picture has gone. Anything else must have
+    // been made on a picture of the lock screen that is still the one on show.
+    const follows = release && pressedElevated.has(item.id);
+    const current = madeOn === shownLock ? shownLock : null;
+    const lock = follows ? pressedLock : current;
     if (lock === null) return;
-    const plaintext = elevatedLockInputPlaintext(event, lock);
+    // Lock 0: the press was ordinary elevated input, made before the lock.
+    const plaintext =
+      lock === 0 ? elevatedInputPlaintext(event) : elevatedLockInputPlaintext(event, lock);
     if (plaintext === null) return;
     if (queued >= maxQueued) {
       teardown(true);
@@ -693,6 +703,8 @@ export function createElevatedInputController(
     setLocked(value) {
       if (lockedNow === value) return;
       lockedNow = value;
+      // What was pressed before the lock was pressed outside it.
+      if (value) pressedLock = 0;
       // Events waiting for a handshake were meant for the other screen.
       held = [];
       if (value) {
@@ -742,9 +754,9 @@ export function createElevatedInputController(
       void start();
       return true;
     },
-    send(event) {
+    send(event, madeOn) {
       if (lockedNow) {
-        sendLocked(event);
+        sendLocked(event, madeOn);
         return true;
       }
       const item = hold(event);

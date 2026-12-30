@@ -5,7 +5,9 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 export function LockScreenOverlay(_props: {
   picture: ElevatedScreenPicture | null;
   label: string;
-  send(event: StreamInputEvent): void;
+  send(event: StreamInputEvent, madeOn: number | undefined): void;
+  returnLabel: string;
+  onReturn?: () => void;
 }): null {
   return null;
 }

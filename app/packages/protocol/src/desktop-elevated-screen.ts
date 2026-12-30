@@ -11,7 +11,8 @@
  * The lock instance names the lock screen the picture was made of. Input made
  * on the picture carries it back, and the service drops it once that screen is
  * gone.
- * A count of 0 means there is no picture to show. Everything is bounded, and a
+ * A count of 0 means there is no picture to show; a lock instance of 0 then says
+ * the computer is not locked. Everything is bounded, and a
  * chunk out of order discards the picture rather than guessing.
  */
 const HEADER = 18;
@@ -34,7 +35,7 @@ export interface ElevatedScreenPicture {
 export type ElevatedScreenStep =
   | { status: "partial" }
   | { status: "picture"; picture: ElevatedScreenPicture }
-  | { status: "none" }
+  | { status: "none"; unlocked: boolean }
   | { status: "invalid" };
 
 export function createElevatedScreenAssembler(): {
@@ -78,7 +79,7 @@ export function createElevatedScreenAssembler(): {
       const lock = view.getUint32(14);
       if (count === 0) {
         reset();
-        return { status: "none" };
+        return { status: "none", unlocked: lock === 0 };
       }
       if (index === 0) {
         reset();
