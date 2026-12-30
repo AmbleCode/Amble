@@ -961,9 +961,6 @@ export const zhCNRelease028Gaps = {
         rowHint: "扫描二维码或复制链接，将手机连接到此主机",
       },
       skills: {
-        library: {
-          needsHermes: "需要安装 Hermes 智能体。",
-        },
         catalog: {
           detailMeta: "{{source}} · {{providers}}",
         },

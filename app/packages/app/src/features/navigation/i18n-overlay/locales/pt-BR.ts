@@ -196,7 +196,6 @@ export const ptBRDelta = {
           add: "Adicionar",
           view: "Ver",
           hide: "Ocultar",
-          needsHermes: "Requer o Hermes Agent instalado.",
           confirmTitle: "Adicionar {{name}}?",
           confirmMessage:
             "Seus agentes em {{computer}} poderão usar esta habilidade. Até ela ser usada, só o nome e a descrição são carregados.",

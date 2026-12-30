@@ -187,7 +187,6 @@ export const zhCNDelta = {
           add: "添加",
           view: "查看",
           hide: "收起",
-          needsHermes: "需要安装 Hermes 智能体。",
           confirmTitle: "添加 {{name}}？",
           confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
           confirmScripts: "其中包含代理可以运行的脚本。",
