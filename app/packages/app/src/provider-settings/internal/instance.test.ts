@@ -1,6 +1,11 @@
-import { listProviderCopies, PROVIDER_ID_PATTERN } from "@getpaseo/protocol/provider-config";
+import { PROVIDER_ID_PATTERN } from "@getpaseo/protocol/provider-config";
 import { describe, expect, it } from "vitest";
-import { createInstanceId, newInstanceConfig, readBaseProviderId } from "./instance";
+import {
+  createInstanceId,
+  listProviderCopies,
+  newInstanceConfig,
+  readBaseProviderId,
+} from "./instance";
 
 const taken = (...ids: string[]) => new Set(ids);
 

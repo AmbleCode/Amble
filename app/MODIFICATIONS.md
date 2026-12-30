@@ -1023,6 +1023,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/create-agent-preferences/service.ts`
 - `packages/app/src/create-agent-preferences/storage.ts`
 - `packages/app/src/data/acp-provider-catalog.ts`
+- `packages/app/src/data/daemon-config.ts`
 - `packages/app/src/data/provider-icons.ts`
 - `packages/app/src/data/provider-snapshot-cache.test.ts`
 - `packages/app/src/data/provider-snapshot-cache.ts`

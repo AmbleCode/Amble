@@ -128,6 +128,7 @@ import { HostPlatformSchema, type HostPlatform } from "./host-directory.js";
 import {
   JsonWireValueSchema,
   ProviderInstanceSettingsSnapshotSchema,
+  ProviderOverrideSchema,
   ProviderPaseoToolsPolicySchema,
 } from "./provider-config.js";
 import { TOOL_CALL_ICON_NAMES } from "./agent-types.js";
@@ -760,6 +761,16 @@ const MutableDaemonProviderModelSchema = z
 
 const MutableDaemonProviderConfigSchema = z
   .object({
+    // What a provider copy's screen reads. Already validated as config before the host sends it.
+    ...ProviderOverrideSchema.pick({
+      extends: true,
+      label: true,
+      description: true,
+      command: true,
+      env: true,
+      instanceDir: true,
+      instanceSettings: true,
+    }).partial().shape,
     paseoTools: ProviderPaseoToolsPolicySchema.optional(),
     enabled: z.boolean().optional(),
     additionalModels: z.array(MutableDaemonProviderModelSchema).optional(),
