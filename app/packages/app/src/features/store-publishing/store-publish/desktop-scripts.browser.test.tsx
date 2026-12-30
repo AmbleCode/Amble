@@ -122,7 +122,7 @@ const scripts = [
   },
   {
     id: "publish",
-    label: "Publish reviewed release to AmbleCode/amble-releases",
+    label: "Publish reviewed release to AmbleCode/Amble",
     command: "node scripts/amble-local-desktop.mjs publish-release",
   },
 ];

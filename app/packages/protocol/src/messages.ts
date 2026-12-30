@@ -3377,7 +3377,7 @@ export const PluginSourceInstallRequestSchema = z.object({
 // COMPAT(pluginAddonDownload): added in v0.2.0; remove the gate after 2027-11-02 once the
 // supported daemon floor advertises it. The host downloads one official, checksummed add-on
 // ZIP, extracts it into permanent storage, installs it and turns it on. The URLs must be the
-// release's own `amble-releases` download URLs; the host re-validates every field.
+// release's own `amble-plugins` download URLs; the host re-validates every field.
 export const PluginAddonInstallRequestSchema = z.object({
   type: z.literal("plugin.addon.install.request"),
   requestId: z.string(),

@@ -179,22 +179,22 @@ describe("shared https relay link", () => {
 describe("desktop download destination", () => {
   it("uses the permanent public Windows installer name independently of a private app version", () => {
     expect(RELAY_DESKTOP_DOWNLOAD_URL).toBe(
-      "https://github.com/AmbleCode/amble-releases/releases/latest/download/Amble-Setup.exe",
+      "https://github.com/AmbleCode/Amble/releases/latest/download/Amble-Setup.exe",
     );
   });
 
   it("still resolves an explicit qualified stable version to its immutable versioned installer", () => {
-    expect(relayDesktopDownloadUrl("0.1.8")).toBe(
-      "https://github.com/AmbleCode/amble-releases/releases/download/v0.1.8/Amble-Foundation-Setup-0.1.8-x64.exe",
+    expect(relayDesktopDownloadUrl("0.2.8")).toBe(
+      "https://github.com/AmbleCode/Amble/releases/download/v0.2.8/Amble-Setup-0.2.8-x64.exe",
     );
-    expect(relayDesktopDownloadUrl("0.1.8")).not.toContain("/latest/");
+    expect(relayDesktopDownloadUrl("0.2.8")).not.toContain("/latest/");
   });
 
   it("records that the permanent alias addresses the Latest release, not a pinned one", () => {
-    const retained017Assets = new Set(["Amble-Setup.exe", "Amble-Foundation-Setup-0.1.7-x64.exe"]);
-    const nextLatestAssets = new Set(["Amble-Foundation-Setup-0.1.8-x64.exe"]);
+    const retained017Assets = new Set(["Amble-Setup.exe", "Amble-Setup-0.1.7-x64.exe"]);
+    const nextLatestAssets = new Set(["Amble-Setup-0.2.8-x64.exe"]);
     const legacy = new URL(
-      "https://github.com/AmbleCode/amble-releases/releases/latest/download/Amble-Setup.exe",
+      "https://github.com/AmbleCode/Amble/releases/latest/download/Amble-Setup.exe",
     );
     const permanent = new URL(RELAY_DESKTOP_DOWNLOAD_URL);
     expect(permanent.href).toBe(legacy.href);
@@ -204,20 +204,20 @@ describe("desktop download destination", () => {
     expect(nextLatestAssets.has(legacy.pathname.split("/").at(-1)!)).toBe(false);
     expect(permanent.pathname).toContain("/releases/latest/download/");
     expect(
-      nextLatestAssets.has(new URL(relayDesktopDownloadUrl("0.1.8")).pathname.split("/").at(-1)!),
+      nextLatestAssets.has(new URL(relayDesktopDownloadUrl("0.2.8")).pathname.split("/").at(-1)!),
     ).toBe(true);
-    expect(RELAY_RELEASES_URL).toBe("https://github.com/AmbleCode/amble-releases/releases");
+    expect(RELAY_RELEASES_URL).toBe("https://github.com/AmbleCode/Amble/releases");
   });
 
   it("denies private versions, paths, arbitrary URLs and malformed versions", () => {
     for (const version of [
       "",
-      "0.1.8-test",
-      "v0.1.8",
+      "0.2.8-test",
+      "v0.2.8",
       "01.1.8",
-      "../../0.1.8",
-      "0.1.8\n",
-      "0.1.8?next=elsewhere",
+      "../../0.2.8",
+      "0.2.8\n",
+      "0.2.8?next=elsewhere",
       "https://elsewhere.example/setup.exe",
     ]) {
       expect(() => relayDesktopDownloadUrl(version)).toThrow("DESKTOP_DOWNLOAD_VERSION_INVALID");
@@ -238,7 +238,7 @@ describe("desktop download destination", () => {
   });
 
   it("retains the separate explicit release-index action", () => {
-    expect(RELAY_RELEASES_URL).toBe("https://github.com/AmbleCode/amble-releases/releases");
+    expect(RELAY_RELEASES_URL).toBe("https://github.com/AmbleCode/Amble/releases");
     expect(RELAY_RELEASES_URL).not.toBe(RELAY_DESKTOP_DOWNLOAD_URL);
     expect(RELAY_RELEASES_URL).not.toMatch(/\/download\//);
   });

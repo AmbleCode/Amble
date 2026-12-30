@@ -47,6 +47,10 @@ on:
         description: Build and publish macOS; disable only for an owner-approved release without the Mac lanes
         type: boolean
         default: true
+      apk_run_id:
+        description: Successful direct APK workflow run ID on main from this exact release commit
+        type: string
+        default: ''
       extensions_from:
         description: Re-attach the unchanged add-on downloads of this earlier version (for example 0.2.4) instead of newly accepted ones
         type: string
@@ -437,21 +441,59 @@ jobs:
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: python3 -B scripts/built-extension-delivery/release.py verify-staged --version "$VERSION" --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload"
-      # ADR-0407: 0.2.4 and later check AmbleCode/Amble first; 0.2.3 and older read only
-      # amble-releases, so the identical files go to both until the dated retirement.
-      # The AmbleCode/Amble copy is created and verified as a draft BEFORE amble-releases goes
-      # public: any failure here stops the job while nothing is public. After amble-releases is
-      # public, the only remaining step flips this verified draft and cannot fail the job.
-      - name: Draft and verify the same files on AmbleCode/Amble
-        id: amble_draft
+      - name: Publish and verify the extension bundle first
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
+          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          EXPECTED: ${{ steps.extension-stage.outputs.expected }}
+          MAKE_LATEST: ${{ inputs.make_latest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' extensions < <(find "$RUNNER_TEMP/extension-upload" -maxdepth 1 -type f -print0 | sort -z)
+          test "${#extensions[@]}" -eq "$EXPECTED"
+          marks=(--prerelease --latest=false)
+          verify=(--prerelease)
+          if [[ "$MAKE_LATEST" == true ]]; then marks=(--latest=false); verify=(); fi
+          if ! gh release view "$PUBLIC_TAG" --repo AmbleCode/amble-plugins >/dev/null 2>&1; then
+            gh release create "$PUBLIC_TAG" "${extensions[@]}" --repo AmbleCode/amble-plugins \
+              --target main "${marks[@]}" --title "Amble $VERSION add-ons"
+          fi
+          python3 -B scripts/built-extension-delivery/release.py verify-public --version "$VERSION" \
+            --output "$RUNNER_TEMP/extension-upload" "${verify[@]}"
+      - name: Verify the Android producer is from the same public commit
+        id: apk_producer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_RUN_ID: ${{ inputs.apk_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$APK_RUN_ID" =~ ^[0-9]+$ ]]
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$APK_RUN_ID")"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .head_sha == $sha and .head_branch == "main" and
+            .conclusion == "success" and
+            .path == ".github/workflows/foundation-android-apk-release.yml"
+          ' <<< "$run" >/dev/null
+          echo "attempt=$(jq -r .run_attempt <<< "$run")" >> "$GITHUB_OUTPUT"
+      - name: Download the signed Android release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: apk-release-${{ github.sha }}-${{ steps.apk_producer.outputs.attempt }}
+          run-id: ${{ inputs.apk_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/apk-upload
+      - name: Draft, verify and publish the Amble release
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
           VERSION: ${{ needs.verify.outputs.version }}
           EXPECTED_ASSETS: ${{ steps.stage.outputs.expected }}
           BUILD_MACOS: ${{ inputs.build_macos }}
-          # The release commit is the public commit this run built (owner decision 2026-12-02).
+          MAKE_LATEST: ${{ inputs.make_latest }}
           TARGET: ${{ github.sha }}
+          PLUGINS_TOKEN: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -461,29 +503,6 @@ jobs:
           on_main="$(gh api "repos/AmbleCode/Amble/compare/main...$TARGET" --jq .status || true)"
           [[ "$on_main" == behind || "$on_main" == identical ]] ||
             { echo "REFUSED: release commit $TARGET is not on AmbleCode/Amble main"; exit 1; }
-          mapfile -d '' assets < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -type f -print0 | sort -z)
-          test "${#assets[@]}" -eq "$EXPECTED_ASSETS"
-          platforms='Windows, macOS, and Linux'
-          if [[ "$BUILD_MACOS" != true ]]; then platforms='Windows and Linux'; fi
-          gh release create "$PUBLIC_TAG" "${assets[@]}"             --repo AmbleCode/Amble --draft --target "$TARGET"             --title "Amble $VERSION — $platforms"             --notes-file "release/notes/$VERSION.md"
-          node scripts/verify-release-feeds.mjs "$PUBLIC_TAG" --repo AmbleCode/Amble --hashes
-          echo "state=drafted" >> "$GITHUB_OUTPUT"
-      - name: Publish one release only after every selected platform succeeds
-        env:
-          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
-          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
-          VERSION: ${{ needs.verify.outputs.version }}
-          EXPECTED_ASSETS: ${{ steps.stage.outputs.expected }}
-          EXTENSIONS_EXPECTED: ${{ steps.extension-stage.outputs.expected }}
-          BUILD_MACOS: ${{ inputs.build_macos }}
-          MAKE_LATEST: ${{ inputs.make_latest }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -d '' assets < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -type f -print0 | sort -z)
-          test "${#assets[@]}" -eq "$EXPECTED_ASSETS"
-          mapfile -d '' extensions < <(find "$RUNNER_TEMP/extension-upload" -maxdepth 1 -type f -print0 | sort -z)
-          test "${#extensions[@]}" -eq "$EXTENSIONS_EXPECTED"
           # Public files must match the source-owned allowlist, even if the staged
           # count is changed. Producer SHA256 receipts remain private.
           platforms='windows,linux'
@@ -498,51 +517,31 @@ jobs:
           cmp "$RUNNER_TEMP/upload/Amble-Setup.exe" \
             "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
           test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 2
-          platforms='Windows, macOS, and Linux'
-          release_notes="release/notes/$VERSION.md"
-          if [[ "$BUILD_MACOS" != true ]]; then
-            platforms='Windows and Linux'
+          mapfile -d '' assets < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -type f -print0 | sort -z)
+          test "${#assets[@]}" -eq "$EXPECTED_ASSETS"
+          (
+            cd "$RUNNER_TEMP/apk-upload"
+            test "$(find . -maxdepth 1 -type f | wc -l)" -eq 4
+            test -s Amble-Foundation-android-arm64.apk
+            test -s Amble-Foundation-wear-os.apk
+            sha256sum --strict --check SHA256SUMS-android.txt SHA256SUMS-wear-os.txt
+          )
+          gh release create "$PUBLIC_TAG" "${assets[@]}" "$RUNNER_TEMP"/apk-upload/* \
+            --repo AmbleCode/Amble --draft --target "$TARGET" --title "Amble $VERSION" \
+            --notes-file "release/notes/$VERSION.md"
+          node scripts/verify-release-feeds.mjs "$PUBLIC_TAG" --hashes
+          gh release view "$PUBLIC_TAG" --repo AmbleCode/Amble --json assets > "$RUNNER_TEMP/release-assets.json"
+          for apk_asset in "$RUNNER_TEMP"/apk-upload/*; do
+            digest="$(sha256sum "$apk_asset" | cut -d ' ' -f 1)"
+            jq -e --arg name "$(basename "$apk_asset")" --arg digest "sha256:$digest" \
+              'any(.assets[]; .name == $name and .digest == $digest)' "$RUNNER_TEMP/release-assets.json" >/dev/null
+          done
+          marks=(--prerelease --latest=false)
+          if [[ "$MAKE_LATEST" == true ]]; then
+            GH_TOKEN="$PLUGINS_TOKEN" gh release edit "$PUBLIC_TAG" --repo AmbleCode/amble-plugins --latest
+            marks=(--prerelease=false --latest)
           fi
-          # Owner rule: a release is never the latest until the owner promotes it. Without
-          # make_latest it is published as a pre-release that is not latest, so latest/download
-          # links and stable updaters keep serving the previous release.
-          release_marks=(--prerelease --latest=false)
-          if [[ "$MAKE_LATEST" == true ]]; then release_marks=(--latest); fi
-          gh release create "$PUBLIC_TAG" "${assets[@]}" "${extensions[@]}" \
-            --repo AmbleCode/amble-releases --target main "${release_marks[@]}" \
-            --title "Amble $VERSION — $platforms" \
-            --notes-file "$release_notes"
-      - name: Verify public extension files and checksums anonymously
-        env:
-          VERSION: ${{ needs.verify.outputs.version }}
-          MAKE_LATEST: ${{ inputs.make_latest }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Expect exactly the state the publish step asked for.
-          state=(--prerelease)
-          if [[ "$MAKE_LATEST" == true ]]; then state=(); fi
-          python3 -B scripts/built-extension-delivery/release.py verify-public --version "$VERSION" --output "$RUNNER_TEMP/extension-upload" "${state[@]}"
-      - name: Verify auto-update feeds match the published installers
-        env:
-          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
-          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
-        run: node scripts/verify-release-feeds.mjs "$PUBLIC_TAG" --hashes
-      - name: Make the verified AmbleCode/Amble draft public
-        if: steps.amble_draft.outputs.state == 'drafted'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
-          MAKE_LATEST: ${{ inputs.make_latest }}
-        shell: bash
-        run: |
-          release_marks=(--prerelease --latest=false)
-          if [[ "$MAKE_LATEST" == true ]]; then release_marks=(--prerelease=false --latest); fi
-          gh release edit "$PUBLIC_TAG" --repo AmbleCode/Amble --draft=false "${release_marks[@]}" || {
-            echo "::warning title=AmbleCode/Amble still a draft::amble-releases is public; publish the verified AmbleCode/Amble draft $PUBLIC_TAG by hand. 0.2.4+ falls back to amble-releases meanwhile."
-            exit 1
-          }
+          gh release edit "$PUBLIC_TAG" --repo AmbleCode/Amble --draft=false "${marks[@]}"
 
   distribution:
     # A failed/skipped desktop publication or shared gate cannot publish packages.

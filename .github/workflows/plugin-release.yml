@@ -1,26 +1,9 @@
 name: Plugin release
 
-# Publishes one of Amble's own plugins so installed apps can update it without a new app release.
-#
-#   1. node scripts/plugin-release.mjs bump <id> <version>, review and merge (the pull request shows
-#      every file the release adds or drops).
-#   2. Tag the merged commit on main `plugins/<id>-v<version>` and run this workflow from that tag.
-#
-# It packages the plugin from its reviewed file list, publishes `<id>-v<version>` on
-# AmbleCode/amble-releases (never marked Latest, so desktop updates are untouched), checks the public
-# download anonymously, then adds the release to the public add-on feed that apps read
-# (AmbleCode/extensions) and opens a pull request on the plugin list (AmbleCode/amble-plugins).
-#
-# Every Amble add-on is released from its own repository, which is its only source. Step 1 is:
-# run that repository's Release workflow, then here
-# `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>`, review and merge.
-# Nothing is rebuilt: this workflow verifies the pinned archive from that repository and its contents.
-# Publishing an add-on archive happens only in its own repository; this lane no longer copies an
-# external add-on archive to amble-releases or the legacy extension feed.
-#
-# `rehearse` runs the package job only, from any branch, and publishes nothing.
-# Runs only in the public repository, on free standard hosted runners; secrets live in the
-# `plugin-release` environment, which requires approval and accepts only plugins/* tags.
+# Package or verify the exact reviewed add-on archive, publish it on
+# AmbleCode/amble-plugins, and propose the catalog update after anonymous verification.
+# The plugin-release environment retains its approval requirement.
+
 on:
   workflow_dispatch:
     inputs:
@@ -197,9 +180,7 @@ jobs:
   publish:
     name: Publish and update the catalogues
     needs: package
-    # Add-ons released from their own repository publish there. Their reviewed registry pin updates
-    # through AmbleCode/amble-plugins; this job keeps the old in-repo lane for non-addon plugins.
-    if: ${{ !inputs.rehearse && needs.package.outputs.source_repository == '' }}
+    if: ${{ !inputs.rehearse }}
     runs-on: ubuntu-24.04
     environment: plugin-release
     timeout-minutes: 20
@@ -231,29 +212,29 @@ jobs:
           test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
           sha256sum --check "SHA256SUMS-$ID.txt"
           test "$(cut -d' ' -f1 "SHA256SUMS-$ID.txt")" = "$SHA256"
-      - name: Publish the release on AmbleCode/amble-releases
+      - name: Publish the release on AmbleCode/amble-plugins
         env:
-          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+          GH_TOKEN: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
         run: |
           set -euo pipefail
           # Releases are immutable: a published version is never replaced.
-          if gh release view "$TAG" --repo AmbleCode/amble-releases > /dev/null 2>&1; then
-            echo "REFUSED: $TAG already exists on AmbleCode/amble-releases; bump the version"; exit 1
+          if gh release view "$TAG" --repo AmbleCode/amble-plugins > /dev/null 2>&1; then
+            echo "REFUSED: $TAG already exists on AmbleCode/amble-plugins; bump the version"; exit 1
           fi
           source="https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA"
           [[ -z "$SOURCE_REPOSITORY" ]] || source="https://github.com/$SOURCE_REPOSITORY/tree/$SOURCE_COMMIT"
           notes="Amble $NAME $VERSION. Verify $ID-$VERSION.zip against SHA256SUMS-$ID.txt (SHA-256 $SHA256), then install or update it from Settings > Plugins. Source: $source"
           gh release create "$TAG" "$RUNNER_TEMP/upload/$ID-$VERSION.zip" "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt" \
-            --repo AmbleCode/amble-releases --target main --latest=false \
+            --repo AmbleCode/amble-plugins --target main --latest=false \
             --title "$NAME $VERSION" --notes "$notes"
       - name: Verify the public download the way the host does, anonymously
         run: |
           set -euo pipefail
-          base="https://github.com/AmbleCode/amble-releases/releases/download/$TAG"
+          base="https://github.com/AmbleCode/amble-plugins/releases/download/$TAG"
           curl --fail --silent --show-error --location "$base/$ID-$VERSION.zip" --output "$RUNNER_TEMP/public.zip"
           echo "$SHA256  $RUNNER_TEMP/public.zip" | sha256sum --check
           curl --fail --silent --show-error --location "$base/SHA256SUMS-$ID.txt" | cmp - "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt"
-          release="$(curl --fail --silent --show-error "https://api.github.com/repos/AmbleCode/amble-releases/releases/tags/$TAG")"
+          release="$(curl --fail --silent --show-error "https://api.github.com/repos/AmbleCode/amble-plugins/releases/tags/$TAG")"
           node -e '
             const release = JSON.parse(process.argv[1]);
             const name = `${process.env.ID}-${process.env.VERSION}.zip`;
@@ -261,22 +242,6 @@ jobs:
             if (release.draft !== false || !asset || asset.digest !== `sha256:${process.env.SHA256}`)
               throw new Error("The published release does not match what the host verifies");
           ' "$release"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: AmbleCode/extensions
-          token: ${{ secrets.EXTENSIONS_FEED_TOKEN }}
-          path: feed
-      - name: Add the release to the public add-on feed
-        working-directory: feed
-        run: |
-          set -euo pipefail
-          revision="$(node ../scripts/plugin-release.mjs feed --file addons.json --id "$ID" --version "$VERSION" \
-            --zip "$RUNNER_TEMP/upload/$ID-$VERSION.zip" | sed -n 's/^revision=//p')"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add addons.json
-          git commit --message "Publish $NAME $VERSION (revision $revision)" --message "Release: https://github.com/AmbleCode/amble-releases/releases/tag/$TAG"
-          git push origin HEAD:main
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AmbleCode/amble-plugins
@@ -290,6 +255,11 @@ jobs:
           set -euo pipefail
           branch="release/$TAG"
           git switch --create "$branch"
+          if [[ ! -f public-addons.json ]]; then
+            printf '%s\n' '{"schemaVersion":1,"revision":1,"addons":[]}' > public-addons.json
+          fi
+          node ../scripts/plugin-release.mjs feed --file public-addons.json --id "$ID" --version "$VERSION" \
+            --zip "$RUNNER_TEMP/upload/$ID-$VERSION.zip"
           node ../scripts/plugin-release.mjs catalogue --file addons.json --id "$ID"
           node scripts/build.mjs
           node scripts/build.mjs --check
@@ -300,12 +270,12 @@ jobs:
           git push origin "$branch"
           gh pr create --repo AmbleCode/amble-plugins --base main --head "$branch" \
             --title "$NAME $VERSION" \
-            --body "Published as https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256) and added to the public add-on feed. Generated by the plugin release lane."
+            --body "Published as https://github.com/AmbleCode/amble-plugins/releases/tag/$TAG (SHA-256 $SHA256) and added to the public add-on feed. Generated by the plugin release lane."
       - name: Find the add-on's standalone repository
         id: standalone
         run: node scripts/plugin-release.mjs standalone --id "$ID" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.standalone.outputs.repository != ''
+        if: steps.standalone.outputs.repository != '' && needs.package.outputs.source_repository == ''
         with:
           repository: ${{ steps.standalone.outputs.repository }}
           token: ${{ secrets.STANDALONE_ADDONS_TOKEN }}
@@ -316,7 +286,7 @@ jobs:
       # commit has none (someone committed there directly), the update becomes a pull request
       # instead of overwriting it.
       - name: Publish the add-on to its standalone repository
-        if: steps.standalone.outputs.repository != ''
+        if: steps.standalone.outputs.repository != '' && needs.package.outputs.source_repository == ''
         working-directory: standalone
         env:
           GH_TOKEN: ${{ secrets.STANDALONE_ADDONS_TOKEN }}
@@ -339,11 +309,11 @@ jobs:
             git push origin HEAD:main "v$VERSION"
             gh release create "v$VERSION" "$RUNNER_TEMP/upload/$ID-$VERSION.zip" "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt" \
               --repo "$REPOSITORY" --verify-tag --title "$NAME $VERSION" \
-              --notes "The same package as https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256). Source: https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA/$(node -p "require('./../scripts/built-extension-delivery/inventory.json').products.find((p) => p.id === process.env.ID).directory")"
+              --notes "The same package as https://github.com/AmbleCode/amble-plugins/releases/tag/$TAG (SHA-256 $SHA256). Source: https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA/$(node -p "require('./../scripts/built-extension-delivery/inventory.json').products.find((p) => p.id === process.env.ID).directory")"
           else
             branch="release/v$VERSION"
             git switch --create "$branch"
             git push origin "$branch"
             gh pr create --repo "$REPOSITORY" --base main --head "$branch" --title "$NAME $VERSION" \
-              --body "$REPOSITORY has commits that did not come from AmbleCode/Amble, so this release was not pushed to main. Review and merge, then tag v$VERSION on the merge commit. Published package: https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256)."
+              --body "$REPOSITORY has commits that did not come from AmbleCode/Amble, so this release was not pushed to main. Review and merge, then tag v$VERSION on the merge commit. Published package: https://github.com/AmbleCode/amble-plugins/releases/tag/$TAG (SHA-256 $SHA256)."
           fi

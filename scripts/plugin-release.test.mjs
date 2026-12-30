@@ -130,15 +130,15 @@ test('check refuses drifted pins, held entries, blockers and non-permissive lice
 
 test('the feed gains a newer entry with an official artifact and a higher revision', () => {
   const reviewed = { id: 'demo', category: 'plugin', name: 'Demo', license: 'MIT', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
-  const official = 'https://github.com/AmbleCode/amble-releases/releases/download/other-v1.0.0/';
+  const official = 'https://github.com/AmbleCode/amble-plugins/releases/download/other-v1.0.0/';
   const other = { id: 'other', category: 'plugin', version: '1.0.0', requirements: ['a'], setup: ['b'], artifact: { url: `${official}other-1.0.0.zip`, checksums: `${official}SHA256SUMS-other.txt`, sha256: 'b'.repeat(64), size: 5 } };
   const sha256 = 'a'.repeat(64);
   const first = nextFeed({ schemaVersion: 1, revision: 5, addons: [other] }, reviewed, { version: '0.1.0', sha256, size: 10 });
   assert.equal(first.revision, 6);
   assert.deepEqual(first.addons.map((entry) => entry.id), ['other', 'demo']);
   assert.deepEqual(first.addons[1].artifact, {
-    url: 'https://github.com/AmbleCode/amble-releases/releases/download/demo-v0.1.0/demo-0.1.0.zip',
-    checksums: 'https://github.com/AmbleCode/amble-releases/releases/download/demo-v0.1.0/SHA256SUMS-demo.txt',
+    url: 'https://github.com/AmbleCode/amble-plugins/releases/download/demo-v0.1.0/demo-0.1.0.zip',
+    checksums: 'https://github.com/AmbleCode/amble-plugins/releases/download/demo-v0.1.0/SHA256SUMS-demo.txt',
     sha256,
     size: 10,
   });
@@ -179,8 +179,8 @@ test('refuses to publish a feed the app would reject as a whole', () => {
     artifact: { url: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/old-0.1.0.zip', checksums: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/SHA256SUMS-old.txt', sha256: 'c'.repeat(64), size: 5 },
   };
   assert.deepEqual(feedProblems({ schemaVersion: 1, revision: 1, addons: [stale] }), [
-    'entry old: artifact url is not on AmbleCode/amble-releases',
-    'entry old: artifact checksums is not on AmbleCode/amble-releases',
+    'entry old: artifact url is not on AmbleCode/amble-plugins',
+    'entry old: artifact checksums is not on AmbleCode/amble-plugins',
   ]);
   assert.throws(
     () => nextFeed({ schemaVersion: 1, revision: 5, addons: [stale] }, reviewed, { version: '0.1.0', sha256: 'a'.repeat(64), size: 10 }),

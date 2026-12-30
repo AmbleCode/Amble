@@ -10,7 +10,7 @@ import {
   ToolRuntimeError,
 } from "../../agent-tools/tool-runtime/index.js";
 
-const RELEASE_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+const RELEASE_BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 // Amble's own plugins release from their own repository. A request may name one of these
 // repositories; the id-to-repository pairing is fixed here, never inferred from the URL or a
 // registry's free text.
@@ -43,7 +43,7 @@ export interface AddonDownloadRequest {
   url: string;
   checksumsUrl: string;
   sha256: string;
-  /** The reviewed add-on repository when the archive releases from there rather than amble-releases. */
+  /** The reviewed add-on repository when the archive releases from there rather than amble-plugins. */
   repository?: string;
 }
 

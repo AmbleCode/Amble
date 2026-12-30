@@ -1,8 +1,6 @@
 name: Amble Android APK release
 
-# The direct-download APK, signed with the AMBLE_APK key and attached to the published desktop
-# release. The mobile release calls this with its own unsigned build. Run it by hand on main to
-# build and attach one again. The Play upload key is never read here.
+# Builds and signs direct-download APKs for the desktop release workflow.
 on:
   workflow_call:
     inputs:
@@ -12,19 +10,12 @@ on:
       artifact_name:
         type: string
         default: ''
-      attach:
-        type: boolean
-        default: true
   workflow_dispatch:
     inputs:
       public_tag:
-        description: Published release tag on AmbleCode/amble-releases (vX.Y.Z)
+        description: AmbleCode/Amble release tag (vX.Y.Z)
         type: string
         required: true
-      attach:
-        description: Attach the signed APK to that release (false builds and verifies only)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -49,7 +40,7 @@ jobs:
     secrets: inherit
 
   sign:
-    name: Sign and attach the APK
+    name: Sign and stage the APK
     needs: build
     if: >-
       always() && !cancelled() && github.ref == 'refs/heads/main' && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false &&
@@ -59,7 +50,6 @@ jobs:
     timeout-minutes: 20
     env:
       PUBLIC_TAG: ${{ inputs.public_tag }}
-      PUBLIC_REPOSITORY: AmbleCode/amble-releases
     steps:
       - name: Select isolated signing paths
         run: |
@@ -112,14 +102,3 @@ jobs:
           path: ${{ runner.temp }}/apk-upload/*
           if-no-files-found: error
           retention-days: 7
-      - name: Attach to the published release
-        if: inputs.attach
-        env:
-          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
-        run: |
-          set -euo pipefail
-          state="$(gh release view "$PUBLIC_TAG" --repo "$PUBLIC_REPOSITORY" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')" ||
-            { echo "::error::$PUBLIC_TAG is not published yet. Publish the desktop release, then rerun this job."; exit 1; }
-          test "$state" = 'false false' ||
-            { echo "::error::The APK attaches to a stable, published release only."; exit 1; }
-          gh release upload "$PUBLIC_TAG" "$RUNNER_TEMP"/apk-upload/* --clobber --repo "$PUBLIC_REPOSITORY"

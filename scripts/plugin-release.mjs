@@ -18,7 +18,7 @@
 //   node scripts/plugin-release.mjs newer <id> <version>
 //       Fails unless <version> is newer than every version of <id> already offered to apps.
 //   node scripts/plugin-release.mjs feed --file <addons.json> --id <id> --version <v> --zip <zip>
-//       Writes the next revision of the public add-on feed (AmbleCode/extensions) with this release.
+//       Writes the next revision of the public add-on feed (AmbleCode/amble-plugins) with this release.
 //   node scripts/plugin-release.mjs catalogue --file <addons.json> --id <id>
 //       Copies the reviewed catalogue entry into the plugin list (AmbleCode/amble-plugins).
 //   node scripts/plugin-release.mjs standalone --id <id> [--dir <checkout>]
@@ -27,7 +27,7 @@
 //       released from that repository: it is the only source.
 //
 // Tags: the source tag in AmbleCode/Amble is `plugins/<id>-v<version>`; the published release on
-// AmbleCode/amble-releases is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
+// AmbleCode/amble-plugins is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
 // the names the host verifies before installing (curated-plugins/releases.ts).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -41,7 +41,7 @@ export const INVENTORY = 'scripts/built-extension-delivery/inventory.json';
 export const APP_CATALOG = 'app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json';
 export const SERVER_CATALOG =
   'app/packages/server/src/features/plugin-inventory/curated-plugins/built-addons.json';
-export const RELEASES = 'AmbleCode/amble-releases';
+export const RELEASES = 'AmbleCode/amble-plugins';
 const DOWNLOAD = `https://github.com/${RELEASES}/releases/download/`;
 const ID = /^[a-z][a-z0-9-]{0,79}$/u;
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/u;
