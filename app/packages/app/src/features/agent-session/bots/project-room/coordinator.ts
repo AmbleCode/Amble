@@ -2,6 +2,7 @@ import type { Dot, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 import { botToolRef } from "../bot-tool-names";
 import { isFormerDefaultInstructions } from "./former-instructions";
+import { composeCoordinatorInstructions } from "./coordinator-settings";
 
 /**
  * Standing instructions for a project's Coordinator. It is an ordinary bot: the host's page, bot
@@ -33,7 +34,9 @@ export function selectProjectCoordinator(data: DotsData, projectId: string): Dot
   if (existing) {
     const dots = isFormerDefaultInstructions(existing.instructions)
       ? data.dots.map((dot) =>
-          dot === existing ? { ...dot, instructions: COORDINATOR_INSTRUCTIONS } : dot,
+          dot === existing
+            ? { ...dot, instructions: composeCoordinatorInstructions(project.coordinatorSettings) }
+            : dot,
         )
       : data.dots;
     return { ...data, dots, tab: "dots", selectedDotId: id, selectedPageId: null };
@@ -46,7 +49,7 @@ export function selectProjectCoordinator(data: DotsData, projectId: string): Dot
   const coordinator: Dot = {
     id,
     name: `${project.name.trim().slice(0, 140) || "Project"} Coordinator`,
-    instructions: COORDINATOR_INSTRUCTIONS,
+    instructions: composeCoordinatorInstructions(project.coordinatorSettings),
     spaceId,
     ...(spaceId ? { authorizedSpaceIds: [spaceId] } : {}),
   };

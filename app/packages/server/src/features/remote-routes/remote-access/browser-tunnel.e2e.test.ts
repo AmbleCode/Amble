@@ -9,7 +9,7 @@ import {
   type NetworkTunnelFrame,
 } from "@getpaseo/protocol/network-tunnel";
 import { loadOrCreateDaemonKeyPair } from "../../../server/daemon-keypair.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../../../server/test-utils/index.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../../../server/test-utils/index.js";
 import { OWNER_PERMISSIONS } from "../../../server/authorization/index.js";
 import {
   PairingSnapshot,
@@ -45,7 +45,7 @@ async function openTunnelChannel(input: {
 
 async function startPairedHost() {
   const relay = await startRelay(cleanups);
-  const daemon: TestPaseoDaemon = await createTestPaseoDaemon({
+  const daemon: TestAmbleDaemon = await createTestPaseoDaemon({
     relayEnabled: true,
     relayEndpoint: `127.0.0.1:${relay.port}`,
     relayUseTls: false,

@@ -1,3 +1,4 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -7,6 +8,8 @@ import { emptyDotsData, type Dot } from "../model";
 import type { BotSlackToolsRequest, BotSlackToolsResult } from "@getpaseo/protocol/bot-slack-tools";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", allowed: true }));
+// The package entry that browsers resolve lacks the modal sheet; the module build has it.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("../access", () => ({ useDotsAccess: () => (fixture.allowed ? "allowed" : "viewer") }));
 vi.mock("../host-capabilities", () => ({
   requestBotsSlackTools: () => {
@@ -126,17 +129,19 @@ async function mount(width = 320) {
   const render = async (active = true, nextData = data) => {
     await act(async () =>
       root.render(
-        <RetainedPanelActivity active={active}>
-          <BotsSlackToolsReview
-            serverId="host"
-            connectionId="connection"
-            channelId="CHAN"
-            data={nextData}
-            dot={dot}
-            ports={ports}
-            onSaved={saved}
-          />
-        </RetainedPanelActivity>,
+        <BottomSheetModalProvider>
+          <RetainedPanelActivity active={active}>
+            <BotsSlackToolsReview
+              serverId="host"
+              connectionId="connection"
+              channelId="CHAN"
+              data={nextData}
+              dot={dot}
+              ports={ports}
+              onSaved={saved}
+            />
+          </RetainedPanelActivity>
+        </BottomSheetModalProvider>,
       ),
     );
   };

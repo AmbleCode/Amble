@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, afterAll } from "vitest";
 import {
   createWorktree as createWorktreePrimitive,
   deriveWorktreeProjectHash,
-  deletePaseoWorktree as deletePaseoWorktreePrimitive,
+  deleteAmbleWorktree as deleteAmbleWorktreePrimitive,
   readWorktreeHead,
   isPaseoOwnedWorktreeCwd,
   listPaseoWorktrees,
@@ -13,7 +13,7 @@ import {
   slugify,
   WorktreeSetupError,
   type CreateWorktreeOptions,
-  type DeletePaseoWorktreeOptions,
+  type DeleteAmbleWorktreeOptions,
   type WorktreeConfig,
 } from "./worktree";
 import { createTestProjectConfigStore } from "../test-utils/project-config-store.js";
@@ -50,12 +50,12 @@ function runWorktreeTeardownCommands(
   });
 }
 
-function deletePaseoWorktree(
-  options: Omit<DeletePaseoWorktreeOptions, "projectConfigStore"> & {
-    projectConfigStore?: DeletePaseoWorktreeOptions["projectConfigStore"];
+function deleteAmbleWorktree(
+  options: Omit<DeleteAmbleWorktreeOptions, "projectConfigStore"> & {
+    projectConfigStore?: DeleteAmbleWorktreeOptions["projectConfigStore"];
   },
 ) {
-  return deletePaseoWorktreePrimitive({
+  return deleteAmbleWorktreePrimitive({
     ...options,
     projectConfigStore: options.projectConfigStore ?? createTestProjectConfigStore(),
   });
@@ -372,25 +372,25 @@ process.exitCode = 1;`,
       worktreeSlug: "outer",
       paseoHome,
     });
-    const nestedPaseoHome = join(outer.worktreePath, ".dev-home");
+    const nestedAmbleHome = join(outer.worktreePath, ".dev-home");
     const inner = await createLegacyWorktreeForTest({
       branchName: "inner-branch",
       cwd: repoDir,
       baseBranch: "main",
       worktreeSlug: "inner",
-      paseoHome: nestedPaseoHome,
+      paseoHome: nestedAmbleHome,
     });
     removeTempDirSync(inner.worktreePath);
     execFileSync("git", ["worktree", "prune"], { cwd: repoDir });
 
     await expect(
-      isPaseoOwnedWorktreeCwd(inner.worktreePath, { paseoHome: nestedPaseoHome }),
+      isPaseoOwnedWorktreeCwd(inner.worktreePath, { paseoHome: nestedAmbleHome }),
     ).resolves.toMatchObject({ allowed: true, worktreePath: inner.worktreePath });
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: inner.worktreePath,
-      paseoHome: nestedPaseoHome,
+      paseoHome: nestedAmbleHome,
     });
     expect(existsSync(join(outer.worktreePath, "file.txt"))).toBe(true);
   });
@@ -496,7 +496,7 @@ process.exitCode = 1;`,
     });
     expect(readFileSync(join(created.worktreePath, "file.txt"), "utf8")).toBe("hello\n");
 
-    await deletePaseoWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, paseoHome });
+    await deleteAmbleWorktree({ cwd: bareRepo, worktreePath: created.worktreePath, paseoHome });
     expect(existsSync(created.worktreePath)).toBe(false);
     expect(
       execFileSync("git", ["--git-dir", bareRepo, "worktree", "list", "--porcelain"], {
@@ -554,7 +554,7 @@ process.exitCode = 1;`,
       });
 
       const remove = () =>
-        deletePaseoWorktree({
+        deleteAmbleWorktree({
           cwd: repoDir,
           worktreePath,
           paseoHome,
@@ -584,7 +584,7 @@ process.exitCode = 1;`,
     removeTempDirSync(join(repoDir, ".git", "worktrees", "orphan-delete"));
     expect(existsSync(created.worktreePath)).toBe(true);
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
       paseoHome,
@@ -611,7 +611,7 @@ process.exitCode = 1;`,
     writeFileSync(join(repoDir, ".git", "refs", "paseo", "kept-commits"), "blocked\n");
 
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
     ).rejects.toThrow();
     expect(existsSync(created.worktreePath)).toBe(true);
   });
@@ -624,7 +624,7 @@ process.exitCode = 1;`,
       worktreeSlug: "identity-delete",
       paseoHome,
     });
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: realpathSync.native(repoDir),
       worktreePath: created.worktreePath,
       paseoHome,
@@ -641,7 +641,7 @@ process.exitCode = 1;`,
       paseoHome,
     });
 
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: repoDir,
       worktreePath: created.worktreePath,
       paseoHome,
@@ -650,7 +650,7 @@ process.exitCode = 1;`,
 
     // Second call — nothing left on disk and no admin entry — must not throw.
     await expect(
-      deletePaseoWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
+      deleteAmbleWorktree({ cwd: repoDir, worktreePath: created.worktreePath, paseoHome }),
     ).resolves.toBeUndefined();
   });
 
@@ -669,7 +669,7 @@ process.exitCode = 1;`,
 
     // Simulate the handler path when git has forgotten about the worktree:
     // caller forwards the path-derived worktreesRoot from the ownership check.
-    await deletePaseoWorktree({
+    await deleteAmbleWorktree({
       cwd: null,
       worktreePath: created.worktreePath,
       worktreesRoot: ownership.worktreeRoot,

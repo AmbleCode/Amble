@@ -29,7 +29,7 @@ export interface WatchLiveCallPorts {
   /** Rechecked before ringing, before answering and at every call action. */
   canCall(target: WatchCallTarget): WatchCapability;
   findTarget(targetKey: string, identity: string): WatchCallTarget | null;
-  /** Tell the watch it is ringing. A no-op for a foreground-only build. */
+  /** Ring the watch for an incoming call. A no-op for a foreground-only build. */
   ring?(call: WatchCall): void;
   /** The watch declined a call that was ringing. */
   declined?(call: WatchCall): void;
@@ -109,9 +109,10 @@ export function createWatchLiveCallController(ports: WatchLiveCallPorts): WatchL
 
   return {
     async start(targetKey, identity) {
+      // The watch placed this call, so nothing rings: a ring would come back to it as a call from
+      // the other side.
       const started = begin(targetKey, identity, "ringing");
       if (!started) return null;
-      ports.ring?.(started);
       try {
         // The authority and consent the ring used must still hold at answer time.
         const target = ports.findTarget(targetKey, identity);

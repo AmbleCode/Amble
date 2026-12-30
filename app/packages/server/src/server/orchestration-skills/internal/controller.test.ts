@@ -304,6 +304,30 @@ describe("skills controller", () => {
     });
   });
 
+  it("does not leave a failed first save looking installed", async () => {
+    let selection: SkillSelection = { mode: "custom", skills: [] };
+    let saved = false;
+    const { controller, targets } = await makeHarness({
+      get: async () => selection,
+      isSet: async () => saved,
+      set: async (next: unknown) => {
+        saved = true;
+        selection = next as SkillSelection;
+        return selection;
+      },
+    });
+    await mkdir(path.join(targets.sourceDir, "amble", "references", "deep"), { recursive: true });
+    await writeFile(path.join(targets.sourceDir, "amble", "references", "deep", "a.md"), "a");
+    // A file where a skills directory belongs makes the save fail part way.
+    await mkdir(path.dirname(targets.agentsDir), { recursive: true });
+    await writeFile(targets.agentsDir, "not a directory");
+
+    await expect(controller.save({ mode: "custom", skills: ["amble"] })).rejects.toThrow();
+
+    await expect(access(path.join(targets.claudeDir, "amble"))).rejects.toThrow();
+    expect((await controller.status()).selection).toEqual({ mode: "custom", skills: [] });
+  });
+
   it("installs every bundled skill while the selection is all", async () => {
     expect(await harness.controller.install()).toEqual({
       state: "up-to-date",
@@ -1494,4 +1518,32 @@ describe("skills controller", () => {
       "keep this",
     ]);
   });
+});
+
+it("adopts only existing bundled skills when no selection was saved", async () => {
+  let selection: SkillSelection | undefined;
+  const store: SkillSelectionStore = {
+    get: async () => selection ?? { mode: "custom", skills: [] },
+    isSet: async () => selection !== undefined,
+    set: async (next) => {
+      selection = next as SkillSelection;
+      return selection;
+    },
+  };
+  const local = await makeHarness(store);
+  try {
+    const installed = path.join(local.targets.agentsDir, "amble");
+    const personal = path.join(local.targets.agentsDir, "personal");
+    await mkdir(installed, { recursive: true });
+    await mkdir(personal, { recursive: true });
+    await writeFile(path.join(installed, "SKILL.md"), "existing Amble skill");
+    await writeFile(path.join(personal, "SKILL.md"), "personal skill");
+    const status = await local.controller.status();
+    expect(status.selection).toEqual({ mode: "custom", skills: ["amble"] });
+    expect(await readFile(path.join(installed, "SKILL.md"), "utf8")).toBe("existing Amble skill");
+    expect(await readFile(path.join(personal, "SKILL.md"), "utf8")).toBe("personal skill");
+    expect(await installedSkills(local.targets.agentsDir)).toEqual(["amble", "personal"]);
+  } finally {
+    await removeTempDir(local.root);
+  }
 });

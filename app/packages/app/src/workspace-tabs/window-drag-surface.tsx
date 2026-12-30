@@ -88,6 +88,16 @@ function PaneDragSurface({
   );
 }
 
+/** The top of the pane's message box, when it sits in the lower half of the pane. A file
+ * dropped there is attached to the message, so the split edges must stop above it. */
+function composerTop(element: HTMLElement, pane: DOMRect): number | undefined {
+  for (const composer of element.querySelectorAll('[data-testid="message-input-root"]')) {
+    const rect = composer.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0 && rect.top > pane.top + pane.height / 2) return rect.top;
+  }
+  return undefined;
+}
+
 /** Guests live outside the pane DOM and swallow host drag/pointer events. Keep them mounted
  * and place scoped drop targets in the existing overlay plane for the drag's lifetime. */
 export function WindowTabDragSurface({
@@ -118,7 +128,9 @@ export function WindowTabDragSurface({
           const top = Math.max(0, rect.top, row?.bottom ?? rect.top);
           const left = Math.max(0, rect.left);
           const right = Math.min(window.innerWidth, rect.right);
-          const bottom = Math.min(window.innerHeight, rect.bottom);
+          // Only file drags use bare edges; tabs have no business in the message box.
+          const composer = edgesOnly ? composerTop(element, rect) : undefined;
+          const bottom = Math.min(window.innerHeight, composer ?? rect.bottom);
           return right > left && bottom > top
             ? [{ element, bounds: new DOMRect(left, top, right - left, bottom - top) }]
             : [];
@@ -135,7 +147,7 @@ export function WindowTabDragSurface({
       window.removeEventListener("resize", measure);
       document.removeEventListener("scroll", measure, true);
     };
-  }, [active, route]);
+  }, [active, edgesOnly, route]);
 
   if (!active) return null;
   return createPortal(

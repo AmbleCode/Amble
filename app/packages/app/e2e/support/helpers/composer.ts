@@ -495,13 +495,13 @@ export async function queueComposerWithButton(page: Page): Promise<void> {
 }
 export async function configureComposerQueueSend(page: Page): Promise<void> {
   await page.addInitScript(() =>
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ sendBehavior: "queue" })),
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ sendBehavior: "queue" })),
   );
 }
 
 export async function configureComposerInterruptSend(page: Page): Promise<void> {
   await page.addInitScript(() =>
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ sendBehavior: "interrupt" })),
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ sendBehavior: "interrupt" })),
   );
 }
 
@@ -525,12 +525,16 @@ export async function expectWorkspaceHeaderVisible(page: Page): Promise<void> {
 }
 
 export async function activateRetainedComposerTab(page: Page, title: string): Promise<void> {
+  // A switcher that is still closing shows the same names but ignores the press.
+  const backdrop = page.getByRole("button", { name: "Bottom sheet backdrop" });
+  await expect(backdrop).toHaveCount(0);
   await page
     .getByTestId("workspace-tab-switcher-trigger")
     .evaluate((element) => (element as HTMLElement).click());
   const option = page.getByText(title, { exact: true }).filter({ visible: true }).last();
   await expect(option).toBeVisible();
   await option.evaluate((element) => (element as HTMLElement).click());
+  await expect(backdrop).toHaveCount(0);
 }
 
 export async function recordVisibleComposerGeometry(page: Page): Promise<void> {

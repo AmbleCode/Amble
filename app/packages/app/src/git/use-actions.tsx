@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useMemo, type ReactElement } from "react";
 import Info from "lucide-react-native/icons/info";
 import { withUnistyles } from "react-native-unistyles";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import type { Theme } from "@/styles/theme";
@@ -318,6 +318,7 @@ export function useGitActions({
   const baseRef = gitStatus?.baseRef ?? undefined;
 
   const hasUncommittedChanges = Boolean(gitStatus?.isDirty);
+  const hasConflicts = gitStatus?.hasConflicts === true;
 
   const {
     status: prStatus,
@@ -345,7 +346,7 @@ export function useGitActions({
     if (!gitStatus?.repoRoot) {
       return null;
     }
-    return `@paseo:changes-ship-default:${gitStatus.repoRoot}`;
+    return `@amble:changes-ship-default:${gitStatus.repoRoot}`;
   }, [gitStatus?.repoRoot]);
 
   useEffect(() => {
@@ -693,6 +694,7 @@ export function useGitActions({
       isOnBaseBranch,
       canMergeLocally,
       hasUncommittedChanges,
+      hasConflicts,
       baseRefAvailable: Boolean(baseRef),
       baseRefLabel,
       aheadCount,
@@ -816,6 +818,7 @@ export function useGitActions({
     forge,
     githubAutoMergeActionsEnabled,
     hasUncommittedChanges,
+    hasConflicts,
     aheadOfOrigin,
     behindOfOrigin,
     shipDefault,
@@ -1041,6 +1044,8 @@ function translateGitActionUnavailableMessage(
 ): string | undefined {
   if (!message) return undefined;
   const keyByMessage: Record<string, string> = {
+    "Resolve merge conflicts before committing":
+      "workspace.git.actions.unavailable.commitConflicts",
     "Pull isn't available here because this branch is not connected to a remote yet":
       "workspace.git.actions.unavailable.pullNoRemote",
     "Pull isn't available while you have local changes so commit or stash them first":

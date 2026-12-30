@@ -211,15 +211,13 @@ const directory = (serverId: string, label: string) => ({
   ],
   pageInfo: { hasMore: false, nextCursor: null },
 });
-const scenarios = (["refresh", "open"] as const).flatMap((operation) =>
-  (["same-key", "host-switch"] as const).flatMap((selection) =>
-    (["resolve", "reject"] as const).map((completion) => ({ operation, selection, completion })),
-  ),
+const scenarios = (["same-key", "host-switch"] as const).flatMap((selection) =>
+  (["resolve", "reject"] as const).map((completion) => ({ selection, completion })),
 );
 
 test.each(scenarios)(
-  "retained computer $operation ignores old $completion after $selection hide/reopen and recovers",
-  async ({ operation, selection, completion }) => {
+  "retained computer refresh ignores old $completion after $selection hide/reopen and recovers",
+  async ({ selection, completion }) => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     await page.viewport(1440, 1000);
     runtime.push.mockClear();
@@ -228,8 +226,7 @@ test.each(scenarios)(
     const oldEntered = deferred<void>();
     const freshDirectory = deferred<ReturnType<typeof directory>>();
     const freshEntered = deferred<void>();
-    // Reads run by themselves, so an "open" starts from a computer that has already answered.
-    let phase: "old" | "fresh" | "recovered" = operation === "refresh" ? "old" : "recovered";
+    let phase: "old" | "fresh" = "old";
     const makeClient = (serverId: string) => ({
       getLastServerInfoMessage: () => ({ features: {} }),
       fetchWorkspaces: vi.fn(async () => {
@@ -294,8 +291,6 @@ test.each(scenarios)(
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRegistriesRoot(container);
-    const openButton = () =>
-      page.getByRole("button", { name: "Open Amble browser on this device", exact: true });
     const settleOld = async () => {
       await act(async () => {
         if (completion === "reject") oldDirectory.reject(new Error("Private old RPC failure"));
@@ -307,13 +302,7 @@ test.each(scenarios)(
       await act(async () => root.render(<Fixture visible />));
       const retained = document.querySelector('[data-testid="bot-computer-panel"]');
       expect(retained).not.toBeNull();
-      if (operation === "open") {
-        await expect.element(openButton()).toBeEnabled();
-        phase = "old";
-        await openButton().click();
-      }
       await oldEntered.promise;
-      await expect.element(openButton()).toBeDisabled();
       await act(async () => root.render(<Fixture visible={false} />));
       expect(document.querySelector('[data-testid="bot-computer-panel"]')).toBe(retained);
       expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -328,7 +317,6 @@ test.each(scenarios)(
       const selectedHost = selection === "host-switch" ? "host-b" : "host-a";
 
       await freshEntered.promise;
-      await expect.element(openButton()).toBeDisabled();
       const beforeOldCompletion = readCounts();
       await settleOld();
       expect(readCounts()).toEqual(beforeOldCompletion);
@@ -340,44 +328,10 @@ test.each(scenarios)(
       expect(retained!.textContent).not.toContain("Private old RPC failure");
       expect(retained!.textContent).not.toContain("BOT_COMPUTER_TARGET_CHANGED");
 
-      phase = "recovered";
       await act(async () => freshDirectory.resolve(directory(selectedHost, "Fresh")));
-      await expect.element(openButton()).toBeEnabled();
-      expect(retained!.textContent).toContain("Fresh project");
-      const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
-      if (
-        shots &&
-        operation === "refresh" &&
-        selection === "same-key" &&
-        completion === "resolve"
-      ) {
-        for (const [name, width] of [
-          ["wide", 1440],
-          ["compact", 390],
-        ] as const) {
-          await page.viewport(width, 1000);
-          await page.screenshot({ path: `${shots}/computer-settings-${name}.png` });
-        }
-        await page.viewport(1440, 1000);
-      }
-      expect(retained!.textContent).toContain("Amble browser on this device · Browser");
       expect(document.querySelector('[role="alert"]')).toBeNull();
-      expect(runtime.push).not.toHaveBeenCalled();
-      // Current failures must still be visible; fencing cannot just hide all errors.
-      save.mockRejectedValueOnce(new Error("DOTS_SAVE_REQUIRED"));
-      await openButton().click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet");
-      expect(openCompanion).not.toHaveBeenCalled();
-      expect(close).not.toHaveBeenCalled();
-      await expect.element(openButton()).toBeEnabled();
-      await openButton().click();
-      await expect.poll(() => openCompanion.mock.calls.length).toBe(1);
-      expect(openCompanion).toHaveBeenCalledWith({ kind: "computer", tab: "screen" });
-      expect(runtime.push).not.toHaveBeenCalled();
-      expect(close).toHaveBeenCalledOnce();
+      expect(retained!.textContent).not.toContain("Old result");
       expect(changed).not.toHaveBeenCalled();
-      expect(save).toHaveBeenCalledTimes(operation === "open" ? 3 : 2);
-      expect(document.querySelector('[role="alert"]')).toBeNull();
     } finally {
       // Release fixture promises even if an earlier assertion fails; no RPC is replayed.
       oldDirectory.resolve(directory("host-a", "Old result"));

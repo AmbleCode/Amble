@@ -4,7 +4,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { openSettings } from "./app";
 import { clickSettingsBackToWorkspace, openSettingsSection } from "./settings";
 
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 
 /** Persisted nav key -> the testID the app shell renders that item with. */
 const SHELL_ROW_TEST_IDS = {
@@ -16,7 +16,6 @@ const SHELL_ROW_TEST_IDS = {
   activity: "sidebar-activity",
   artifacts: "sidebar-artifacts",
   "shared-apps": "sidebar-shared-apps",
-  history: "sidebar-sessions",
 } as const;
 
 export type SidebarNavKey = keyof typeof SHELL_ROW_TEST_IDS;
@@ -31,12 +30,7 @@ export const FRESH_INSTALL_ROWS: SidebarNavKey[] = [
 ];
 
 /** The rows a fresh install keeps hidden, in the order Settings lists them after the shown ones. */
-export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = [
-  "activity",
-  "artifacts",
-  "shared-apps",
-  "history",
-];
+export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = ["activity", "artifacts", "shared-apps"];
 
 export interface SidebarNavPreference {
   key: string;
@@ -59,8 +53,8 @@ function settingsRow(page: Page, key: string): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
-function itemLabel(key: "history" | "schedules"): string {
-  return { history: "History", schedules: "Schedules" }[key];
+function itemLabel(key: "schedules"): string {
+  return { schedules: "Schedules" }[key];
 }
 
 async function rowTop(locator: Locator): Promise<number | null> {
@@ -97,10 +91,25 @@ export async function seedSidebarFooterPreferences(
   );
 }
 
+/**
+ * Turns the footer's computer stats row off. It fills in from the host's readings after load and
+ * lifts the footer's top edge by its own height, which a layout-stability check on another
+ * footer item should not count.
+ */
+export async function hideSidebarComputerStats(page: Page): Promise<void> {
+  await page.addInitScript((key) => {
+    const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+    localStorage.setItem(key, JSON.stringify({ ...settings, sidebarComputerStats: false }));
+  }, APP_SETTINGS_KEY);
+}
+
 export async function openSidebarNavSettings(page: Page): Promise<void> {
   await openSettings(page);
   await openSettingsSection(page, "sidebar");
-  await expect(page.getByTestId("sidebar-nav-section-footer")).toBeVisible({ timeout: 30_000 });
+  // A phone has no footer, so its Settings lists the header card only.
+  const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+  const card = compact ? "sidebar-nav-section-header" : "sidebar-nav-section-footer";
+  await expect(page.getByTestId(card)).toBeVisible({ timeout: 30_000 });
 }
 
 export async function leaveSettings(page: Page): Promise<void> {
@@ -113,7 +122,7 @@ export async function moveSidebarNavItemUp(page: Page, key: string): Promise<voi
 
 export async function setSidebarNavItemVisible(
   page: Page,
-  key: "history" | "schedules",
+  key: "schedules",
   visible: boolean,
   label = itemLabel(key),
 ): Promise<void> {
@@ -156,31 +165,35 @@ export async function expectSidebarNavSettingsOrder(
 }
 
 /**
- * The phone sidebar draws Search and New in its bottom bar and Bots as its first row; the other rows
- * are in the More sheet, in the saved order. Exactly `keys` are offered, and no others.
+ * The phone sidebar draws Search in its top row and New in its bottom bar; the other rows are icons
+ * on the bottom bar, then rows of the More sheet, in the saved order. Exactly `keys` are offered.
  */
 export async function expectPhoneSidebarRows(page: Page, keys: SidebarNavKey[]): Promise<void> {
-  const fixed: SidebarNavKey[] = ["search", "new-workspace", "dots"];
+  const fixed: SidebarNavKey[] = ["search", "new-workspace"];
   for (const key of fixed) {
     await expect(page.locator(`[data-testid="${SHELL_ROW_TEST_IDS[key]}"]:visible`)).toHaveCount(
       keys.includes(key) ? 1 : 0,
     );
   }
+  const dock = page.locator('[data-testid="sidebar-icon-row"]:visible');
+  await expect(dock).toHaveCount(1);
   await page.locator('[data-testid="sidebar-more"]:visible').click();
   // A sheet's test id is on its scrolled content.
   const sheet = page.getByTestId("sidebar-mobile-more-content");
   await expect(sheet).toBeVisible();
-  const inSheet = (Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[]).filter(
+  const movable = (Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[]).filter(
     (key) => !fixed.includes(key),
   );
+  const selector = movable.map((key) => `[data-testid="${SHELL_ROW_TEST_IDS[key]}"]`).join(",");
+  const testIds = (root: Locator) =>
+    root
+      .locator(selector)
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-testid")));
   await expect
-    .poll(
-      () =>
-        sheet
-          .locator(inSheet.map((key) => `[data-testid="${SHELL_ROW_TEST_IDS[key]}"]`).join(","))
-          .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-testid"))),
-      { message: "Expected More sheet rows in order", timeout: 15_000 },
-    )
+    .poll(async () => [...(await testIds(dock)), ...(await testIds(sheet))], {
+      message: "Expected the bottom bar then the More sheet in order",
+      timeout: 15_000,
+    })
     .toEqual(keys.filter((key) => !fixed.includes(key)).map((key) => SHELL_ROW_TEST_IDS[key]));
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
@@ -328,10 +341,12 @@ const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 // A wide window keeps only the footer rows in the sidebar footer; Archived shares the Projects
 // header with display preferences and Add project. The computer switcher, Usage and the account
 // menu are in the Quick Access Bar. A phone has no footer.
-/** The bar mirrors the fresh-install header rows under Home. */
+/**
+ * The bar mirrors the fresh-install header rows under Home. Search is in the docked sidebar's top
+ * row, so the bar leaves it out while the sidebar is open.
+ */
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
-  "sidebar-search",
   "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",

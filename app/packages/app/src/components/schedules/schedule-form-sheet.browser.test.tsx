@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
@@ -155,7 +155,7 @@ for (const width of [1280, 320]) {
     fixture.form.setPrompt("Keep my task draft");
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const onClose = vi.fn();
     try {
       await act(async () =>
@@ -261,7 +261,7 @@ for (const [supported, allowed, shown] of [
     fixture.form = openRunOnForm(supported);
     const container = document.createElement("div");
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
@@ -293,7 +293,7 @@ test("a schedule set to Run on Amble Cloud is created for Cloud, and a local one
   fixture.createSchedule = async (input) => void created.push(input);
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     for (const runOn of ["cloud", "local"] as const) {
       fixture.form = openRunOnForm(true);

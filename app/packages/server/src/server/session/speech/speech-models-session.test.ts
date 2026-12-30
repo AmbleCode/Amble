@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import type { SessionOutboundMessage } from "../../messages.js";
@@ -67,6 +68,30 @@ describe("SpeechModelsSession", () => {
         },
       },
     ]);
+  });
+
+  test("replaces installed files only when the request says so", () => {
+    const replaced: (boolean | undefined)[] = [];
+    const session = new SpeechModelsSession({
+      emit: () => {},
+      runtime: {
+        listLocalModels: async () => [],
+        downloadLocalModel: (_modelId, options) => {
+          replaced.push(options?.replaceRetained);
+        },
+        deleteLocalModel: async () => {},
+      },
+    });
+    const request = {
+      type: "speech.local_models.download.request" as const,
+      requestId: "r4",
+      modelId: firstModel.id,
+    };
+
+    void session.dispatch(request);
+    void session.dispatch({ ...request, replaceRetained: true });
+
+    expect(replaced).toEqual([false, true]);
   });
 
   test("rejects a model id outside the catalog without starting a download", () => {

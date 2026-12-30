@@ -181,7 +181,10 @@ test("service gates tools immediately on per-extension disable and rechecks outg
 });
 
 function switchService(
-  config: { pluginsEnabled?: boolean; plugins?: Record<string, { enabled?: boolean }> },
+  config: {
+    pluginsEnabled?: boolean;
+    plugins?: Record<string, { enabled?: boolean; path?: string }>;
+  },
   blocked: boolean,
 ) {
   const invoke = vi.fn(async () => "ok");
@@ -189,14 +192,15 @@ function switchService(
   const service = Object.assign(Object.create(PluginService.prototype) as PluginService, {
     globalStartsBlocked: blocked,
     builtinPluginIds: new Set(["builtin-one"]),
+    dependencies: { home: path.resolve("switch-home") },
     configStore: { get: () => config },
     runtime: { invoke, getAgentTools: () => runtimeTools },
   });
   return { service, invoke };
 }
 
-test("add-ons are always on: a saved or missing pluginsEnabled never gates installed add-ons", async () => {
-  for (const pluginsEnabled of [undefined, false, true]) {
+test("a missing or on plugin switch never gates installed plugins", async () => {
+  for (const pluginsEnabled of [undefined, true]) {
     const { service, invoke } = switchService(
       { pluginsEnabled, plugins: { editor: { enabled: true } } },
       false,
@@ -205,6 +209,19 @@ test("add-ons are always on: a saved or missing pluginsEnabled never gates insta
     expect(await service.invokePluginRpc("editor", "edit", {})).toBe("ok");
     expect(invoke).toHaveBeenCalledTimes(1);
   }
+});
+
+test("the plugin switch hides a third-party plugin's tools and keeps an Amble add-on's", () => {
+  const toolsFor = (sourcePath: string) =>
+    switchService(
+      { pluginsEnabled: false, plugins: { editor: { path: sourcePath } } },
+      false,
+    ).service.getAgentTools();
+
+  expect(toolsFor(path.resolve("checkout", "editor"))).toEqual([]);
+  expect(
+    toolsFor(path.resolve("switch-home", "addons", "editor-0.2.0-0a1b2c3d")).map(({ id }) => id),
+  ).toEqual(["editor"]);
 });
 
 test("a per-add-on disable still hides its tools; installed state is untouched", () => {

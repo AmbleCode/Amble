@@ -1,6 +1,6 @@
 import React from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
@@ -31,7 +31,7 @@ const scripts = [
 const container = document.createElement("div");
 container.style.cssText = "padding:100px 20px; background:#fafafa";
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 
 interface FixtureProps {
   serverId?: string;
@@ -266,6 +266,8 @@ for (const [target, name] of [
 }
 
 test("the command arrow shows its tooltip on hover and on keyboard focus", async () => {
+  // Tooltips are for pointers: at the phone width the tests above leave behind, there are none.
+  await page.viewport(1100, 700);
   render(recordRuns());
   const arrow = page.getByRole("button", { name: "Choose app command" });
   await arrow.hover();

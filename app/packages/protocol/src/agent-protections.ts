@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Host-side switches over what agents may do through their own tools. Every switch defaults to on
- * (protected). Only the Owner reads or changes them.
+ * Host-side switches over what agents may do through their own tools. A switch that is on applies a
+ * stricter rule. Only the Owner reads or changes them.
  */
 export const AGENT_PROTECTION_KEYS = [
   "limitHelperFreedom",
@@ -16,21 +16,27 @@ export type AgentProtectionKey = (typeof AGENT_PROTECTION_KEYS)[number];
 export type AgentProtections = Record<AgentProtectionKey, boolean>;
 
 export const DEFAULT_AGENT_PROTECTIONS: Readonly<AgentProtections> = Object.freeze({
-  limitHelperFreedom: true,
-  manageOwnAgentsOnly: true,
+  limitHelperFreedom: false,
+  manageOwnAgentsOnly: false,
   approveOwnAgentsOnly: true,
-  protectOwnerSchedules: true,
+  protectOwnerSchedules: false,
   protectInternalLabels: true,
 });
 
-/** Only a stored `false` turns a switch off; anything missing or unreadable stays protected. */
+/**
+ * A switch the Owner never saved takes its default. A saved `false` is off; any other saved value,
+ * including an unreadable one, is on.
+ */
 export function resolveAgentProtections(stored: unknown): AgentProtections {
   const record =
     stored !== null && typeof stored === "object" && !Array.isArray(stored)
       ? (stored as Record<string, unknown>)
       : {};
   return Object.fromEntries(
-    AGENT_PROTECTION_KEYS.map((key) => [key, record[key] !== false]),
+    AGENT_PROTECTION_KEYS.map((key) => [
+      key,
+      record[key] === undefined ? DEFAULT_AGENT_PROTECTIONS[key] : record[key] !== false,
+    ]),
   ) as AgentProtections;
 }
 

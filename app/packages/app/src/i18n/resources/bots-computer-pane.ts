@@ -37,6 +37,7 @@ const botsComputerPaneBase = {
       offline: "{{name}} is offline. The Bot’s screen returns when it reconnects.",
       unsupported:
         "This computer does not offer a live screen. Update Amble on it to watch and take control.",
+      takeoverOff: "Take-over from other devices is turned off on this computer.",
       unsupportedLocal:
         "This computer has not reported its browser yet. Close and reopen Amble to bring the live screen back. You can still use the Bot’s browser tab here.",
       denied: "Only an owner of this computer can watch or control the Bot’s screen.",
@@ -60,6 +61,12 @@ const botsComputerPaneBase = {
       check: "I checked the page",
       retry: "Try again",
       settings: "Open Bot computer settings",
+      allow: "Allow browser access",
+    },
+    allowError: {
+      tabClosed:
+        "The Bot’s browser tab is closed. Ask the Bot to open the page again, then allow access.",
+      failed: "Browser access was not changed. {{code}}",
     },
     activity: {
       title: "Activity",
@@ -141,6 +148,7 @@ const botsComputerPaneBase = {
       offline: "{{name}} no tiene conexión. La pantalla del Bot vuelve cuando se reconecte.",
       unsupported:
         "Este ordenador no ofrece pantalla en vivo. Actualiza Amble en él para ver y tomar el control.",
+      takeoverOff: "La toma de control desde otros dispositivos está desactivada en este equipo.",
       unsupportedLocal:
         "Este ordenador aún no ha informado de su navegador. Cierra y vuelve a abrir Amble para recuperar la pantalla en vivo. Aún puedes usar aquí la pestaña del navegador del Bot.",
       denied: "Solo un propietario de este ordenador puede ver o controlar la pantalla del Bot.",
@@ -166,6 +174,12 @@ const botsComputerPaneBase = {
       check: "He revisado la página",
       retry: "Reintentar",
       settings: "Abrir los ajustes del ordenador del Bot",
+      allow: "Permitir acceso al navegador",
+    },
+    allowError: {
+      tabClosed:
+        "La pestaña del navegador del Bot está cerrada. Pide al Bot que vuelva a abrir la página y luego permite el acceso.",
+      failed: "No se cambió el acceso al navegador. {{code}}",
     },
     activity: {
       title: "Actividad",
@@ -249,6 +263,8 @@ const botsComputerPaneBase = {
       offline: "{{name}} est hors ligne. L’écran du Bot revient à sa reconnexion.",
       unsupported:
         "Cet ordinateur ne propose pas d’écran en direct. Mettez Amble à jour dessus pour regarder et prendre le contrôle.",
+      takeoverOff:
+        "La prise de contrôle depuis d’autres appareils est désactivée sur cet ordinateur.",
       unsupportedLocal:
         "Cet ordinateur n’a pas encore signalé son navigateur. Fermez puis rouvrez Amble pour retrouver l’écran en direct. Vous pouvez toujours utiliser ici l’onglet du navigateur du Bot.",
       denied: "Seul un propriétaire de cet ordinateur peut regarder ou contrôler l’écran du Bot.",
@@ -274,6 +290,12 @@ const botsComputerPaneBase = {
       check: "J’ai vérifié la page",
       retry: "Réessayer",
       settings: "Ouvrir les réglages de l’ordinateur du Bot",
+      allow: "Autoriser l’accès au navigateur",
+    },
+    allowError: {
+      tabClosed:
+        "L’onglet du navigateur du Bot est fermé. Demandez au Bot de rouvrir la page, puis autorisez l’accès.",
+      failed: "L’accès au navigateur n’a pas changé. {{code}}",
     },
     activity: {
       title: "Activité",
@@ -358,6 +380,7 @@ const botsComputerPaneBase = {
       noChat: "ابدأ محادثة مع هذا Bot وستظهر شاشته هنا.",
       offline: "{{name}} غير متصل. تعود شاشة Bot عند إعادة الاتصال.",
       unsupported: "لا يوفّر هذا الكمبيوتر شاشة مباشرة. حدّث Amble عليه لتتمكن من المشاهدة والتحكم.",
+      takeoverOff: "التحكم من أجهزة أخرى متوقف على هذا الكمبيوتر.",
       unsupportedLocal:
         "لم يبلّغ هذا الكمبيوتر عن متصفحه بعد. أغلق Amble ثم افتحه من جديد لاستعادة الشاشة المباشرة. لا يزال بإمكانك استخدام علامة تبويب متصفح Bot هنا.",
       denied: "وحده مالك هذا الكمبيوتر يستطيع مشاهدة شاشة Bot أو التحكم بها.",
@@ -380,6 +403,11 @@ const botsComputerPaneBase = {
       check: "تحققت من الصفحة",
       retry: "حاول مرة أخرى",
       settings: "فتح إعدادات كمبيوتر Bot",
+      allow: "السماح بالوصول إلى المتصفح",
+    },
+    allowError: {
+      tabClosed: "علامة تبويب متصفح Bot مغلقة. اطلب من Bot فتح الصفحة مجددًا ثم اسمح بالوصول.",
+      failed: "لم يتغير الوصول إلى المتصفح. {{code}}",
     },
     activity: {
       title: "النشاط",
@@ -459,6 +487,7 @@ const botsComputerPaneBase = {
       offline: "{{name}} はオフラインです。再接続すると Bot の画面が戻ります。",
       unsupported:
         "このコンピューターにはライブ画面がありません。見たり操作したりするには、Amble を更新してください。",
+      takeoverOff: "このコンピューターでは、他のデバイスからの操作引き継ぎがオフになっています。",
       unsupportedLocal:
         "このコンピューターはまだブラウザーを報告していません。Amble を閉じて開き直すとライブ画面が戻ります。Bot のブラウザータブはここで引き続き使えます。",
       denied: "Bot の画面を見たり操作したりできるのは、このコンピューターのオーナーだけです。",
@@ -482,6 +511,12 @@ const botsComputerPaneBase = {
       check: "ページを確認しました",
       retry: "もう一度試す",
       settings: "Bot のコンピューター設定を開く",
+      allow: "ブラウザーへのアクセスを許可",
+    },
+    allowError: {
+      tabClosed:
+        "Bot のブラウザータブは閉じています。Bot にページを開き直してもらってから許可してください。",
+      failed: "ブラウザーのアクセス権は変更されていません。{{code}}",
     },
     activity: {
       title: "アクティビティ",
@@ -563,6 +598,7 @@ const botsComputerPaneBase = {
       offline: "{{name}}이(가) 오프라인입니다. 다시 연결되면 Bot의 화면이 돌아옵니다.",
       unsupported:
         "이 컴퓨터는 실시간 화면을 제공하지 않습니다. 보고 제어하려면 컴퓨터에서 Amble을 업데이트하세요.",
+      takeoverOff: "이 컴퓨터에서는 다른 기기의 제어 넘겨받기가 꺼져 있습니다.",
       unsupportedLocal:
         "이 컴퓨터가 아직 브라우저를 보고하지 않았습니다. Amble을 닫았다가 다시 열면 실시간 화면이 돌아옵니다. 여기서 Bot의 브라우저 탭은 계속 사용할 수 있습니다.",
       denied: "Bot의 화면을 보거나 제어할 수 있는 사람은 이 컴퓨터의 소유자뿐입니다.",
@@ -586,6 +622,11 @@ const botsComputerPaneBase = {
       check: "페이지를 확인했습니다",
       retry: "다시 시도",
       settings: "Bot의 컴퓨터 설정 열기",
+      allow: "브라우저 접근 허용",
+    },
+    allowError: {
+      tabClosed: "Bot의 브라우저 탭이 닫혔습니다. Bot에게 페이지를 다시 열게 한 뒤 허용하세요.",
+      failed: "브라우저 액세스가 변경되지 않았습니다. {{code}}",
     },
     activity: {
       title: "활동",
@@ -666,6 +707,8 @@ const botsComputerPaneBase = {
       offline: "{{name}} está offline. A tela do Bot volta quando ele reconectar.",
       unsupported:
         "Este computador não oferece tela ao vivo. Atualize o Amble nele para ver e assumir o controle.",
+      takeoverOff:
+        "Assumir o controle a partir de outros dispositivos está desativado neste computador.",
       unsupportedLocal:
         "Este computador ainda não informou o navegador. Feche e abra o Amble de novo para trazer de volta a tela ao vivo. Você ainda pode usar aqui a aba do navegador do Bot.",
       denied: "Somente um proprietário deste computador pode ver ou controlar a tela do Bot.",
@@ -690,6 +733,12 @@ const botsComputerPaneBase = {
       check: "Conferi a página",
       retry: "Tentar novamente",
       settings: "Abrir as configurações do computador do Bot",
+      allow: "Permitir acesso ao navegador",
+    },
+    allowError: {
+      tabClosed:
+        "A aba do navegador do Bot está fechada. Peça ao Bot para reabrir a página e depois permita o acesso.",
+      failed: "O acesso ao navegador não mudou. {{code}}",
     },
     activity: {
       title: "Atividade",
@@ -772,6 +821,7 @@ const botsComputerPaneBase = {
       offline: "{{name}} не в сети. Экран Bot вернётся после повторного подключения.",
       unsupported:
         "Этот компьютер не предоставляет прямой экран. Обновите на нём Amble, чтобы смотреть и брать управление.",
+      takeoverOff: "Управление с других устройств отключено на этом компьютере.",
       unsupportedLocal:
         "Этот компьютер ещё не сообщил о своём браузере. Закройте и снова откройте Amble, чтобы вернуть живой экран. Вкладку браузера Bot здесь по-прежнему можно использовать.",
       denied: "Смотреть экран Bot и управлять им может только владелец этого компьютера.",
@@ -796,6 +846,12 @@ const botsComputerPaneBase = {
       check: "Я проверил страницу",
       retry: "Повторить",
       settings: "Открыть настройки компьютера Bot",
+      allow: "Разрешить доступ к браузеру",
+    },
+    allowError: {
+      tabClosed:
+        "Вкладка браузера Бота закрыта. Попросите Бота снова открыть страницу, затем разрешите доступ.",
+      failed: "Доступ к браузеру не изменён. {{code}}",
     },
     activity: {
       title: "Действия",
@@ -878,6 +934,7 @@ const botsComputerPaneBase = {
       noChat: "与此 Bot 开始聊天后，它的屏幕会显示在这里。",
       offline: "{{name}} 已离线。重新连接后会恢复 Bot 的屏幕。",
       unsupported: "这台电脑不提供实时屏幕。请在该电脑上更新 Amble，以便查看和接管控制。",
+      takeoverOff: "此电脑已关闭从其他设备接管。",
       unsupportedLocal:
         "这台电脑尚未报告其浏览器。关闭并重新打开 Amble 即可恢复实时屏幕。你仍可在这里使用 Bot 的浏览器标签页。",
       denied: "只有这台电脑的所有者可以查看或控制 Bot 的屏幕。",
@@ -898,6 +955,11 @@ const botsComputerPaneBase = {
       check: "我已检查页面",
       retry: "重试",
       settings: "打开 Bot 的电脑设置",
+      allow: "允许访问浏览器",
+    },
+    allowError: {
+      tabClosed: "Bot 的浏览器标签页已关闭。请让 Bot 重新打开页面，然后允许访问。",
+      failed: "浏览器访问权限未更改。{{code}}",
     },
     activity: {
       title: "活动",
@@ -975,6 +1037,7 @@ const botsComputerPaneBase = {
       offline: "{{name}} не в мережі. Екран Bot повернеться після повторного підключення.",
       unsupported:
         "Цей комп’ютер не надає екран наживо. Оновіть на ньому Amble, щоб дивитися й брати керування.",
+      takeoverOff: "Керування з інших пристроїв вимкнено на цьому комп’ютері.",
       unsupportedLocal:
         "Цей комп’ютер ще не повідомив про свій браузер. Закрийте й знову відкрийте Amble, щоб повернути живий екран. Вкладку браузера Bot тут і далі можна використовувати.",
       denied: "Дивитися на екран Bot і керувати ним може лише власник цього комп’ютера.",
@@ -999,6 +1062,12 @@ const botsComputerPaneBase = {
       check: "Я перевірив сторінку",
       retry: "Повторити",
       settings: "Відкрити налаштування комп’ютера Bot",
+      allow: "Дозволити доступ до браузера",
+    },
+    allowError: {
+      tabClosed:
+        "Вкладку браузера Бота закрито. Попросіть Бота знову відкрити сторінку, а потім дозвольте доступ.",
+      failed: "Доступ до браузера не змінено. {{code}}",
     },
     activity: {
       title: "Дії",

@@ -204,7 +204,7 @@ test.describe("Settings host page", () => {
       await page.reload();
       await openSettings(page);
       await selectSettingsHost(page, serverId);
-      await openHostSection(page, serverId, "daemon");
+      await openHostSection(page, serverId, "performance");
     };
     try {
       await test.step("idle agent release starts on and turns off", async () => {
@@ -225,7 +225,7 @@ test.describe("Settings host page", () => {
 
       await test.step("other hosts keep their own setting", async () => {
         await selectSettingsHost(page, primaryServerId);
-        await openHostSection(page, primaryServerId, "daemon");
+        await openHostSection(page, primaryServerId, "performance");
         await expectIdleAgentRelease(page, true);
         await expectLiveSavedSetting(false);
       });
@@ -244,7 +244,7 @@ test.describe("Settings host page", () => {
       ]);
       await page.reload();
       await openSettings(page);
-      await openHostSection(page, daemon.serverId, "daemon");
+      await openHostSection(page, daemon.serverId, "performance");
       await expectIdleAgentRelease(page, true);
       // A real filesystem failure, with the daemon and RPC path intact.
       await rename(configPath, `${configPath}.saved`);
@@ -295,7 +295,7 @@ test.describe("provider page from its URL", () => {
 test("restart recovery defaults on and persists opt-out and custom prompt", async ({ page }) => {
   const daemon = await startIsolatedHostDaemon("srv_e2e_restart_recovery");
   try {
-    const openDaemonSettings = async () => {
+    const openPerformanceSettings = async () => {
       await seedSavedSettingsHosts(page, [
         {
           serverId: daemon.serverId,
@@ -306,19 +306,19 @@ test("restart recovery defaults on and persists opt-out and custom prompt", asyn
       await page.reload();
       await openSettings(page);
       await selectSettingsHost(page, daemon.serverId);
-      await openHostSection(page, daemon.serverId, "daemon");
+      await openHostSection(page, daemon.serverId, "performance");
     };
 
-    await openDaemonSettings();
+    await openPerformanceSettings();
 
     await expectRestartRecoveryEnabled(page, true);
     await expectRestartRecoveryPrompt(page, "Resume working.");
     await editRestartRecoveryPrompt(page, "Continue the interrupted work.");
     await setRestartRecoveryEnabled(page, false);
-    await openDaemonSettings();
+    await openPerformanceSettings();
     await expectRestartRecoveryEnabled(page, false);
     await setRestartRecoveryEnabled(page, true);
-    await openDaemonSettings();
+    await openPerformanceSettings();
     await expectRestartRecoveryEnabled(page, true);
     await expectRestartRecoveryPrompt(page, "Continue the interrupted work.");
   } finally {
@@ -341,7 +341,7 @@ test("sidebar Add host preserves its caller and stays closed after theme changes
 
 async function openSidebarAddHost(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Computers", exact: true }).click();
-  await page.getByRole("button", { name: "Add host", exact: true }).click();
+  await page.getByRole("option", { name: "Add host", exact: true }).click();
   await expect(page.getByRole("button", { name: "Direct connection", exact: true })).toBeVisible();
 }
 
@@ -435,6 +435,7 @@ test.describe("Settings host page on a wide touch screen", () => {
     await gotoAppShell(page);
     await openSettings(page);
     await openSettingsHost(page, getServerId());
+    await openHostSection(page, getServerId(), "performance");
 
     const infoTip = page
       .getByTestId("host-page-idle-runtime-cleanup-card")
@@ -459,7 +460,7 @@ test.describe("Settings host page on a wide touch screen", () => {
 
     await infoTip.tap();
     await expect(page.getByRole("tooltip")).toBeVisible();
-    await page.getByTestId("host-page-identity").tap();
+    await page.getByTestId("page-title").filter({ visible: true }).tap();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
   });
 });

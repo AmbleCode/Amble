@@ -1,5 +1,5 @@
 import { act, useCallback, useLayoutEffect, useMemo, type ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { useStore } from "zustand";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -37,14 +37,14 @@ const workspaceKey = "server-1:workspace-1";
 const draftId = "draft-new-chat";
 const prompt = 'Keep CASE: "Hello, Amble!" — Is this the same tab?';
 let container: HTMLDivElement;
-let root: ReturnType<typeof createRoot>;
+let root: ReturnType<typeof createRegistriesRoot>;
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   useCreateFlowStore.getState().clearAll();
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 
 afterEach(async () => {
@@ -68,7 +68,8 @@ test.each([1280, 390])(
     const beforeTabId = actions.openTab({
       workspaceKey,
       target: { kind: "file", path: "/repo/before.ts" },
-      intent: "reveal",
+      // A file revealed on a compact layout opens in a sheet; this one has to be a pane tab.
+      intent: "background",
     });
     const draftTabId = actions.openTab({
       workspaceKey,

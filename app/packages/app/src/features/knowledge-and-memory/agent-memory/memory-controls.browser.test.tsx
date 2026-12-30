@@ -185,7 +185,7 @@ test("approves a Bot's waiting memory change", async () => {
 
 test("shows the computer name above the switches when multiple computers are present", async () => {
   await show("Studio Mac");
-  expect(container.textContent).toContain("Memory · On Studio Mac");
+  expect(container.textContent).toContain("Memory for regular chats · On Studio Mac");
 });
 
 test("shows nothing to someone who is not the owner", async () => {

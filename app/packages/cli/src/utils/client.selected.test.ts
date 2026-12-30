@@ -43,7 +43,7 @@ test("local selections reuse their own home identity instead of the default clie
     ["selected-a", "127.0.0.1:4567"],
     ["selected-b", "127.0.0.1:4567"],
   ]);
-  expect(mocks.configs.map((config) => (config.localCredential as () => string)())).toEqual([
+  expect(mocks.configs.map((config) => config.legacyLocalCredential)).toEqual([
     "test-local-credential:selected-a",
     "test-local-credential:selected-b",
   ]);

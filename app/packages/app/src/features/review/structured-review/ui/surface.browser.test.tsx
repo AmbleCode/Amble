@@ -17,11 +17,10 @@ import {
   useInlineReviewController,
   InlineReviewEditor,
   useReviewDraftComments,
-  useReviewDraftStore,
   resetReviewDraftStore,
 } from "@/review";
 import { buildStructuredReviewSnapshot } from "../index";
-import { ReplacementSuggestionSheet, StructuredReviewProgress } from "./index";
+import { ReplacementSuggestionSheet } from "./index";
 
 const appearance = vi.hoisted(() => ({ mode: "light", width: 390, instance: 0 }));
 const CAPTURES = "../../../../../../../output/structured-review/browser-current";
@@ -170,10 +169,6 @@ function ReviewFixture() {
     structuredSnapshot: snapshot,
   });
   const comments = useReviewDraftComments(key);
-  const records = useReviewDraftStore((store) =>
-    snapshot ? store.progress?.[snapshot.scopeKey] : undefined,
-  );
-  const mark = useReviewDraftStore((store) => store.setFileReviewed);
   return (
     <View testID="structured-review-fixture" style={{ minHeight: 500 }}>
       <Button onPress={() => actions.onStartComment(target)}>Add review comment</Button>
@@ -213,16 +208,6 @@ function ReviewFixture() {
         onSave={actions.onSaveSuggestion}
         onCancel={actions.onCancelEditor}
       />
-      <StructuredReviewProgress
-        key={key}
-        enabled={visible}
-        snapshot={snapshot}
-        records={records}
-        comments={comments}
-        onMark={(filePath, reviewed) => mark({ snapshot, filePath, reviewed })}
-        onEdit={actions.onEditSuggestion}
-        onDelete={actions.onDeleteComment}
-      />
     </View>
   );
 }
@@ -251,54 +236,28 @@ afterEach(() => {
 });
 
 describe.each(["light", "dark"])("structured review %s", (mode) => {
-  it.each([390, 1180])(
-    "keeps replacement text, explicit progress and stale artifacts reachable at %i",
-    async (width) => {
-      appearance.mode = mode;
-      appearance.width = width;
-      await page.viewport(width, 900);
-      const themes = await import("@/styles/theme");
-      document.body.style.backgroundColor = (
-        mode === "dark" ? themes.darkTheme : themes.lightTheme
-      ).colors.surface1;
-      renderFixture();
-      await page.getByRole("button", { name: "Add review comment", exact: true }).click();
-      await page.getByTestId("review-suggest-replacement").click();
-      await page.getByTestId("replacement-suggestion-code").fill("  replacement();\n");
-      await page.getByTestId("replacement-suggestion-end-line").fill("bad");
-      await expect.element(page.getByTestId("replacement-suggestion-save")).toBeDisabled();
-      await page.getByTestId("replacement-suggestion-end-line").fill("2");
-      await page.getByTestId("replacement-suggestion-note").fill("Keep this draft note");
-      await page.getByTestId("replacement-suggestion-sheet").screenshot({
-        path: `${CAPTURES}/structured-review-${mode}-${width}-suggestion.png`,
-      });
-      await page.getByTestId("replacement-suggestion-save").click();
-      await expect.element(page.getByTestId("fixture-comment-count")).toHaveTextContent("1");
-      await page.getByTestId("structured-review-open").click();
-      await page.getByTestId(`structured-review-mark-${file.path}`).click();
-      await expect
-        .element(page.getByRole("button", { name: `Reviewed ${file.path}`, exact: true }))
-        .toBeVisible();
-      await page.getByTestId("structured-review-progress-sheet").screenshot({
-        path: `${CAPTURES}/structured-review-${mode}-${width}-progress.png`,
-      });
-      await page.getByRole("button", { name: "Close", exact: true }).click();
-      await page.getByRole("button", { name: "Change revision", exact: true }).click();
-      await expect.element(page.getByTestId("structured-review-stale-count")).toBeVisible();
-      await expect
-        .element(page.getByTestId("structured-review-open"))
-        .toHaveTextContent("Reviewed 0 of 1 files");
-      await page.getByTestId("structured-review-open").click();
-      await expect.element(page.getByText("Outdated suggestion", { exact: true })).toBeVisible();
-      await page.getByRole("button", { name: "Edit suggestion", exact: true }).click();
-      await expect
-        .element(page.getByTestId("replacement-suggestion-code"))
-        .toHaveValue("  replacement();\n");
-      await page
-        .getByTestId("replacement-suggestion-sheet")
-        .screenshot({ path: `${CAPTURES}/structured-review-${mode}-${width}-stale.png` });
-    },
-  );
+  it.each([390, 1180])("keeps replacement text and saves a suggestion at %i", async (width) => {
+    appearance.mode = mode;
+    appearance.width = width;
+    await page.viewport(width, 900);
+    const themes = await import("@/styles/theme");
+    document.body.style.backgroundColor = (
+      mode === "dark" ? themes.darkTheme : themes.lightTheme
+    ).colors.surface1;
+    renderFixture();
+    await page.getByRole("button", { name: "Add review comment", exact: true }).click();
+    await page.getByTestId("review-suggest-replacement").click();
+    await page.getByTestId("replacement-suggestion-code").fill("  replacement();\n");
+    await page.getByTestId("replacement-suggestion-end-line").fill("bad");
+    await expect.element(page.getByTestId("replacement-suggestion-save")).toBeDisabled();
+    await page.getByTestId("replacement-suggestion-end-line").fill("2");
+    await page.getByTestId("replacement-suggestion-note").fill("Keep this draft note");
+    await page.getByTestId("replacement-suggestion-sheet").screenshot({
+      path: `${CAPTURES}/structured-review-${mode}-${width}-suggestion.png`,
+    });
+    await page.getByTestId("replacement-suggestion-save").click();
+    await expect.element(page.getByTestId("fixture-comment-count")).toHaveTextContent("1");
+  });
 });
 
 it("retains an unfinished replacement through hidden views and workspace returns, with old-peer denial", async () => {

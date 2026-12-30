@@ -111,10 +111,10 @@ export const botsLiveVoiceResources = {
   },
   "zh-CN": {
     progress: {
-      running: "Running {{tool}}",
-      writing: "Writing the reply",
-      thinking: "Thinking through the next step",
-      lastActivity: "Last activity: {{activity}}",
+      running: "正在运行 {{tool}}",
+      writing: "正在撰写回复",
+      thinking: "正在思考下一步",
+      lastActivity: "最近活动：{{activity}}",
     },
     deviceOnly: "此机器人的语音仅安装在本设备上，因此通话使用电脑的语音。",
     hostDefault: "这台电脑无法实时使用此机器人的语音，因此通话使用其默认语音。",

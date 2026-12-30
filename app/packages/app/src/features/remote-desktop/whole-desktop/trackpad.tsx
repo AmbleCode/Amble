@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { createPointerAccelerator } from "./one-surface/accelerate";
 import {
   createTrackpadGesture,
   type TrackpadContact,
@@ -23,6 +24,8 @@ interface DesktopTrackpadProps {
   onClick(): void;
   onRightClick(): void;
   onDrag(): void;
+  /** Faster travel for quick slides. Absent or false keeps the pointer exactly as the finger moves. */
+  accelerate?: boolean;
 }
 
 const webInteractionStyle: (ViewStyle & { touchAction?: "none"; userSelect?: "none" }) | undefined =
@@ -38,15 +41,17 @@ export function DesktopTrackpad(props: DesktopTrackpadProps) {
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
     size.current = event.nativeEvent.layout;
   }, []);
+  const accelerator = useMemo(() => createPointerAccelerator(), []);
   const gesture = useMemo(
     () =>
       createTrackpadGesture({
+        shape: () => (latest.current.accelerate ? accelerator : null),
         allowed: () => latest.current.enabled,
         contact: (phase, contact) =>
           latest.current.onContact(phase, contact, size.current.width, size.current.height),
         scroll: (dx, dy) => latest.current.onScroll(dx, dy),
       }),
-    [],
+    [accelerator],
   );
   const pan = useMemo(
     () =>

@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { sanitizeImageForSend } from "./image-sanitizer";
-import { isWeb } from "@/constants/platform";
 import {
   MAX_IMAGE_BYTES,
   MAX_IMAGE_SOURCE_BYTES,
@@ -145,13 +144,13 @@ export async function encodeAttachmentsForSend(
       const store = await getAttachmentStore();
       const encoded: Array<{ data: string; mimeType: string }> = [];
       let totalEncodedLength = 0;
-      const imageBudget = isWeb
-        ? Math.min(MAX_IMAGE_BYTES, Math.floor(MAX_PREPARED_IMAGES_BYTES / attachments.length))
-        : MAX_IMAGE_BYTES;
-      const sourceByteLimit = isWeb ? MAX_IMAGE_SOURCE_BYTES : MAX_IMAGE_BYTES;
+      const imageBudget = Math.min(
+        MAX_IMAGE_BYTES,
+        Math.floor(MAX_PREPARED_IMAGES_BYTES / attachments.length),
+      );
       // Sequential preparation limits concurrent decoder and PNG allocation pressure.
       for (const attachment of attachments) {
-        if ((attachment.byteSize ?? 0) > sourceByteLimit) throw imagePreparationError();
+        if ((attachment.byteSize ?? 0) > MAX_IMAGE_SOURCE_BYTES) throw imagePreparationError();
         const data = await store.encodeBase64({ attachment });
         const prepared = await sanitizeImageForSend(
           { data, mimeType: attachment.mimeType },

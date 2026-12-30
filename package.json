@@ -2,7 +2,7 @@
   "name": "amble",
   "private": true,
   "description": "Amble application: desktop, mobile, server, protocol and extensions",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "engines": {
     "node": ">=22.13.0"
   },

@@ -7,7 +7,7 @@ import { readLocalDaemonStatus } from "./local-status.js";
 
 const mocks = vi.hoisted(() => ({
   readDaemonInstance: vi.fn(),
-  readLocalCredentialForTarget: vi.fn(),
+  readLegacyLocalCredentialForTarget: vi.fn(),
 }));
 vi.mock("@getpaseo/server/daemon-files", () => ({
   ...mocks,
@@ -32,7 +32,7 @@ function lock(listen: string | null) {
 }
 beforeEach(() => {
   mocks.readDaemonInstance.mockReset();
-  mocks.readLocalCredentialForTarget.mockReset().mockReturnValue("local-fixture-credential");
+  mocks.readLegacyLocalCredentialForTarget.mockReset().mockReturnValue("local-fixture-credential");
 });
 afterEach(async () => {
   server?.closeAllConnections();
@@ -64,7 +64,7 @@ it("returns stopped or starting from the live lock without connecting or reading
     localDaemon: "not_ready",
     listen: null,
   });
-  expect(mocks.readLocalCredentialForTarget).not.toHaveBeenCalled();
+  expect(mocks.readLegacyLocalCredentialForTarget).not.toHaveBeenCalled();
 });
 
 it.each([false, true])("reads live version over captured local transport (TCP=%s)", async (tcp) => {
@@ -89,7 +89,7 @@ it.each([false, true])("reads live version over captured local transport (TCP=%s
     listen,
   });
   expect(requests).toEqual([{ path: "/api/status", auth: undefined }]);
-  expect(mocks.readLocalCredentialForTarget).not.toHaveBeenCalled();
+  expect(mocks.readLegacyLocalCredentialForTarget).not.toHaveBeenCalled();
 });
 
 it("answers a 401 challenge with the existing credential for the captured target", async () => {
@@ -103,7 +103,22 @@ it("answers a 401 challenge with the existing credential for the captured target
   }, true);
   expect(await readLocalDaemonStatus(home)).toMatchObject({ localDaemon: "running" });
   expect(headers).toEqual([undefined, "Bearer local-fixture-credential"]);
-  expect(mocks.readLocalCredentialForTarget).toHaveBeenCalledWith(home, listen);
+  expect(mocks.readLegacyLocalCredentialForTarget).toHaveBeenCalledWith(home, listen);
+});
+
+it("asks over the owner endpoint, without a credential, when the daemon publishes one", async () => {
+  const headers: Array<string | undefined> = [];
+  const owner = await serve((req, res) => {
+    headers.push(req.headers.authorization);
+    res.end(JSON.stringify({ serverId: "host-a", version: "0.1.7" }));
+  });
+  mocks.readDaemonInstance.mockResolvedValue({
+    ...lock("192.0.2.1:6767"),
+    ownerEndpoint: owner,
+  });
+  expect(await readLocalDaemonStatus(home)).toMatchObject({ localDaemon: "running" });
+  expect(headers).toEqual([undefined]);
+  expect(mocks.readLegacyLocalCredentialForTarget).not.toHaveBeenCalled();
 });
 
 it.each(["pid", "listen", "serverId", "startedAt"])(
@@ -130,7 +145,7 @@ it("denies an endpoint whose live identity differs from the lock", async () => {
 it("never sends local credentials to a nonlocal endpoint", async () => {
   mocks.readDaemonInstance.mockResolvedValue(lock("192.0.2.1:6767"));
   await expect(readLocalDaemonStatus(home)).rejects.toThrow("DAEMON_UNREACHABLE");
-  expect(mocks.readLocalCredentialForTarget).not.toHaveBeenCalled();
+  expect(mocks.readLegacyLocalCredentialForTarget).not.toHaveBeenCalled();
 });
 
 it.each([401, 403])("preserves HTTP %s denial", async (code) => {

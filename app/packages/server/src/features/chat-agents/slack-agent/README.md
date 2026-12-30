@@ -25,6 +25,21 @@ or reaction event subscription). A relay would have to send an authenticated `so
 job with the actor; this host deliberately ignores those until a separately reviewed design
 authorizes them.
 
+## Relay features
+
+The host sends `x-amble-host-features` (`SLACK_HOST_FEATURES`) with every request. A relay that
+reads it lists what it has in the poll answer's `features`; an older relay ignores the header and
+nothing changes.
+
+- `bot-name`: a result may carry `botName`, so the named Bot posts under its own name.
+- `dm-flat`: the relay answers in the direct message itself, so the whole DM is one
+  conversation, renewed when the channel's Bot association changes.
+- `teammates`: a job may list other people in the channel and whether they are away.
+- `edits`: a job may carry the sender's edits of earlier messages. They are context for the next
+  turn and never start, stop or steer one.
+
+Teammates and edits are never saved with a receipt and are left out of its replay fingerprint.
+
 ## When to speak
 
 Per-channel `whenToSpeak` in `channel-rooms` is off by default. The hosted Slack relay contract

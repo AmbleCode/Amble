@@ -331,6 +331,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
           agentId: "agent-1",
           reason: "finished",
         },
+        categoryId: "lyre.agent-reply",
       },
     ]);
     expect(getLastAssistantMessage).toHaveBeenCalledWith("agent-1", "turn-1");
@@ -427,6 +428,7 @@ describe("VoiceAssistantWebSocketServer notification payloads", () => {
             agentId: "agent-no-heartbeat",
             reason: "error",
           },
+          categoryId: "lyre.agent-reply",
         },
         kind: { kind: "agent", reason: "error" },
       },

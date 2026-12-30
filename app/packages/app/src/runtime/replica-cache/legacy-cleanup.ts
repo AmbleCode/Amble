@@ -1,4 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import AsyncStorage from "@/storage/legacy-key-storage";
 
 const LEGACY_STORAGE_KEY = "@paseo:replica-cache";
 

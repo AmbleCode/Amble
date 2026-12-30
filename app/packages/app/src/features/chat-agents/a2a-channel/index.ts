@@ -1,1 +1,1 @@
-export { A2ASection } from "./settings-section";
+export { useA2APeers } from "./settings-section";

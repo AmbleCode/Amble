@@ -15,7 +15,7 @@ for (const theme of ["dark", "light"] as const) {
         if (sessionStorage.getItem("inline-send-settings-seeded")) return;
         sessionStorage.setItem("inline-send-settings-seeded", "1");
         localStorage.setItem(
-          "@paseo:app-settings",
+          "@amble:app-settings",
           JSON.stringify({
             theme: selectedTheme,
             sendBehavior: "steer",

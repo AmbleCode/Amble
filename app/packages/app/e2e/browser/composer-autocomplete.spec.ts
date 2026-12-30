@@ -39,8 +39,6 @@ import {
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { openSidebarSettings } from "../support/helpers/quick-access";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 const TEST_COMMANDS = [
   {
     name: "tdd",

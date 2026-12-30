@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { page } from "vitest/browser";
 import React, { act, useCallback, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
@@ -25,10 +27,12 @@ function Harness({
   initialEnabled = true,
   initialGroups = DEFAULT_AGENT_TOOL_GROUPS,
   supportsGroupControls = true,
+  supportsAmbleGroupControls = true,
 }: {
   initialEnabled?: boolean;
   initialGroups?: AgentToolGroupsState;
   supportsGroupControls?: boolean;
+  supportsAmbleGroupControls?: boolean;
 }) {
   const [enabled, setEnabled] = useState(initialEnabled);
   const [groups, setGroups] = useState<AgentToolGroupsState>(initialGroups);
@@ -44,6 +48,7 @@ function Harness({
           enabled={enabled}
           groups={groups}
           supportsGroupControls={supportsGroupControls}
+          supportsAmbleGroupControls={supportsAmbleGroupControls}
           onEnabledChange={setEnabled}
           onGroupChange={handleGroupChange}
         />
@@ -75,10 +80,11 @@ function expandButton(): HTMLElement {
 }
 
 describe("AgentToolsRow collapsible behavior", () => {
-  it("starts collapsed, expands to show all four groups, and preserves selections when toggled off and on", () => {
+  it("starts collapsed, expands to show all groups, and preserves selections when toggled off and on", () => {
     mount({
       initialEnabled: true,
       initialGroups: {
+        ...DEFAULT_AGENT_TOOL_GROUPS,
         orchestration: true,
         schedules: false,
         changeRequests: true,
@@ -98,10 +104,17 @@ describe("AgentToolsRow collapsible behavior", () => {
     expect(byTestId("host-page-tool-group-orchestration")).not.toBeNull();
     expect(byTestId("host-page-tool-group-schedules")).not.toBeNull();
     expect(byTestId("host-page-tool-group-changeRequests")).not.toBeNull();
+    for (const group of ["bots", "publishing", "remoteDesktop", "crossHost", "genui", "amble"]) {
+      expect(byTestId(`host-page-tool-group-${group}-switch`)).not.toBeNull();
+    }
+    expect(document.body.textContent).toContain("Amble tools");
     expect(byTestId("host-page-browser-tools-card")).not.toBeNull();
-    expect(document.body.textContent).toContain("Tools added by plugins also follow Enable tools");
+    expect(document.body.textContent).toContain("Plugin tools follow the main Amble tools switch.");
     expect(document.body.textContent).not.toContain("MCP");
 
+    const botsSwitch = byTestId("host-page-tool-group-bots-switch")!;
+    act(() => botsSwitch.click());
+    expect(botsSwitch.getAttribute("aria-checked")).toBe("false");
     const browserSwitch = byTestId("host-page-browser-tools-switch")!;
     const schedulesSwitch = byTestId("host-page-tool-group-schedules-switch")!;
     expect(browserSwitch.getAttribute("aria-checked")).toBe("true");
@@ -114,6 +127,7 @@ describe("AgentToolsRow collapsible behavior", () => {
     });
 
     expect(masterSwitch?.getAttribute("aria-checked")).toBe("false");
+    expect(botsSwitch.getAttribute("aria-disabled")).toBe("true");
     expect(browserSwitch.getAttribute("aria-disabled")).toBe("true");
     expect(browserSwitch.getAttribute("aria-checked")).toBe("true");
     expect(schedulesSwitch.getAttribute("aria-disabled")).toBe("true");
@@ -125,12 +139,13 @@ describe("AgentToolsRow collapsible behavior", () => {
     });
 
     expect(masterSwitch?.getAttribute("aria-checked")).toBe("true");
+    expect(botsSwitch.getAttribute("aria-checked")).toBe("false");
     expect(browserSwitch.getAttribute("aria-disabled")).not.toBe("true");
     expect(browserSwitch.getAttribute("aria-checked")).toBe("true");
   });
 
   it("shows only Browser and an update hint on older daemons without daemonToolsConfig", () => {
-    mount({ supportsGroupControls: false });
+    mount({ supportsGroupControls: false, supportsAmbleGroupControls: false });
 
     act(() => {
       expandButton().click();
@@ -140,8 +155,36 @@ describe("AgentToolsRow collapsible behavior", () => {
     expect(byTestId("host-page-tool-group-orchestration")).toBeNull();
     expect(byTestId("host-page-tool-group-schedules")).toBeNull();
     expect(byTestId("host-page-tool-group-changeRequests")).toBeNull();
-    expect(document.body.textContent).toContain(
-      "Update this host to configure individual tool groups",
-    );
+    expect(document.body.textContent).toContain("Update this host to configure all tool groups");
   });
+});
+
+it("keeps the original four controls on a group-aware older host", () => {
+  mount({ supportsGroupControls: true, supportsAmbleGroupControls: false });
+  act(() => expandButton().click());
+  expect(byTestId("host-page-tool-group-orchestration")).not.toBeNull();
+  expect(byTestId("host-page-browser-tools-card")).not.toBeNull();
+  expect(byTestId("host-page-tool-group-bots")).toBeNull();
+});
+
+it.each([
+  [1040, 900, "desktop"],
+  [390, 1100, "phone"],
+] as const)("fits the expanded element at %i by %i (%s)", async (width, height, name) => {
+  await page.viewport(width, height);
+  mount();
+  container!.style.maxWidth = "720px";
+  container!.style.padding = "20px";
+  container!.style.boxSizing = "border-box";
+  act(() => expandButton().click());
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  expect(byTestId("host-page-tool-group-remoteDesktop-switch")?.getAttribute("aria-checked")).toBe(
+    "true",
+  );
+  if (import.meta.env.VITE_AMBLE_TOOLS_SCREENSHOTS === "1") {
+    await page.screenshot({
+      path: `../../../../../.vitest-screenshots/amble-tools-${name}.png`,
+      fullPage: true,
+    });
+  }
 });

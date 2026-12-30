@@ -142,7 +142,13 @@ export async function openAgentSkillsSettings(
     await goBackInSettings(page);
   }
   await selectSettingsHost(page, sandbox.daemon.serverId);
-  await openHostSection(page, sandbox.daemon.serverId, "tools");
+  await openHostSection(page, sandbox.daemon.serverId, "ai");
+  if (options.compact) {
+    await page.getByTestId("ai-agents-page-chooser").click();
+    await page.getByTestId("ai-agents-chooser-skills").click();
+  } else {
+    await page.getByTestId("ai-agents-tab-skills").click();
+  }
   await expect(page.getByTestId("host-agent-skills-card")).toBeVisible();
 }
 
@@ -157,11 +163,13 @@ export async function expectSkillSelectionOpen(page: Page): Promise<void> {
 
 export async function chooseCustomSkills(page: Page, selected: string[]): Promise<void> {
   const all = page.getByRole("switch", { name: "All skills", exact: true });
-  await expect(all).toBeChecked();
-  await all.click();
+  // Nothing is selected on a new host, so the list may already be open with every switch off.
+  if (await all.isChecked()) await all.click();
+  await expect(all).not.toBeChecked();
   const keep = new Set(selected);
   for (const name of await listSkillChoices(page)) {
-    if (!keep.has(name)) await skillSwitch(page, name).click();
+    if ((await skillSwitch(page, name).isChecked()) !== keep.has(name))
+      await skillSwitch(page, name).click();
   }
   await expectSkillChoices(page, selected);
 }

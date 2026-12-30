@@ -59,6 +59,7 @@ function installed(
     timelineRenderers: [],
     notificationOpenHandlers: [],
     chatFooterItems: [],
+    changesMenuItems: [],
   };
 }
 

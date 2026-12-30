@@ -250,7 +250,17 @@ function withAutoAccept(
 /** A resolver for the live agents a guard check may need. */
 export interface GuardAgentLookup {
   getRoutingModeCeiling?(agentId: string): number | undefined;
+  /** The Owner's switch for helpers. Absent means limited. */
+  limitsHelperFreedom?(): boolean;
   getAgent(id: string): Parameters<typeof modeStateOfAgent>[0] | null;
+}
+
+/**
+ * Whether the Owner leaves what this agent gives another agent to its own provider's safety
+ * settings. What an agent gives itself is always checked.
+ */
+function othersUnlimited(lookup: GuardAgentLookup, callerAgentId: string, targetAgentId?: string) {
+  return targetAgentId !== callerAgentId && lookup.limitsHelperFreedom?.() === false;
 }
 
 /** The guard's check for an actor changing an existing agent's mode. Unknown actors fail closed. */
@@ -264,6 +274,7 @@ export function assertActorMayChangeMode(
   if (actor?.kind !== "agent") throw new AgentModeEscalationError(modeId);
   const caller = lookup.getAgent(actor.callerAgentId);
   if (!caller) throw new AgentModeEscalationError(modeId);
+  if (othersUnlimited(lookup, actor.callerAgentId, targetAgentId)) return;
   const target = lookup.getAgent(targetAgentId);
   assertAgentModeChangeAllowed({
     requestedModeId: modeId,
@@ -287,6 +298,7 @@ export function assertActorMayChangeFeature(
   if (actor?.kind !== "agent") throw new AgentModeEscalationError(`${featureId}`);
   const caller = lookup.getAgent(actor.callerAgentId);
   if (!caller) throw new AgentModeEscalationError(featureId);
+  if (othersUnlimited(lookup, actor.callerAgentId, targetAgentId)) return;
   const target = lookup.getAgent(targetAgentId);
   assertAgentFeatureChangeAllowed({
     featureId,
@@ -312,6 +324,7 @@ export function assertActorMayCreateWith(input: {
   if (modeId === undefined && !hasFeatures) return;
   if (actor?.kind !== "agent") throw new AgentModeEscalationError(modeId ?? "features");
   const caller = requireCaller(input.lookup, actor.callerAgentId, modeId ?? "features");
+  if (othersUnlimited(input.lookup, actor.callerAgentId)) return;
   const callerState = modeStateOfAgent(caller);
   if (modeId !== undefined) {
     assertAgentModeChangeAllowed({

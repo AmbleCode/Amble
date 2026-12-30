@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isHelperDesktopAppName,
   isOwnedDesktopAppName,
   normalizeDesktopAppName,
   parseRunningDesktopApps,
@@ -162,5 +163,55 @@ describe("Amble's own identities", () => {
   it("ignores a malformed desktop pid", () => {
     const identity = resolveOwnedDesktopIdentity({ AMBLE_DESKTOP_PID: "not-a-pid" }, 99);
     expect(identity.pids).toEqual(new Set([99]));
+  });
+});
+
+describe("Amble control resolution", () => {
+  const running = [app("Amble", 16636), app("open-computer-use", 777), app("Notepad", 100)];
+
+  it("still refuses Amble unless the owner allowed it", () => {
+    expect(resolveDesktopAppTarget({ requested: "Amble", running, owned })).toEqual({
+      ok: false,
+      reason: "owned_by_amble",
+    });
+    expect(
+      resolveDesktopAppTarget({ requested: "Amble", running, owned, allowAmble: false }),
+    ).toEqual({ ok: false, reason: "owned_by_amble" });
+  });
+
+  it("resolves Amble to its pid once the owner allowed it", () => {
+    expect(
+      resolveDesktopAppTarget({ requested: "Amble", running, owned, allowAmble: true }),
+    ).toEqual({
+      ok: true,
+      name: "Amble",
+      pid: 16636,
+      windowTitle: "Amble window",
+    });
+  });
+
+  it("never resolves the helper, even when Amble control is on", () => {
+    expect(
+      resolveDesktopAppTarget({
+        requested: "open-computer-use",
+        running,
+        owned,
+        allowAmble: true,
+      }),
+    ).toEqual({ ok: false, reason: "owned_by_amble" });
+    expect(isHelperDesktopAppName("Open-Computer-Use.exe")).toBe(true);
+    expect(isHelperDesktopAppName("Amble")).toBe(false);
+  });
+
+  it("refuses the helper even when it shares a process name with an allowed target", () => {
+    const shared = [app("open-computer-use", 1), app("open-computer-use", 2)];
+    expect(
+      resolveDesktopAppTarget({
+        requested: "open-computer-use",
+        running: shared,
+        owned,
+        allowAmble: true,
+      }),
+    ).toEqual({ ok: false, reason: "owned_by_amble" });
   });
 });

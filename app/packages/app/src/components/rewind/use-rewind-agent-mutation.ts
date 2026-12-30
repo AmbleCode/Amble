@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachmentMetadata } from "@/attachments/types";
 import { acquireUserMessageImage } from "@/attachments/daemon-uploaded-image";
+import { persistAttachmentFromDataUrl } from "@/attachments/service";
 import type { UserMessageItem } from "@/types/stream";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { useCallback, useMemo, useRef } from "react";
@@ -12,6 +13,7 @@ import type { RewindMode } from "./use-rewind-capabilities";
 import { useRewindComposerRestore } from "./composer-restore";
 import { useSessionStore } from "@/stores/session-store";
 import { shouldRestoreComposerForRewindMode } from "./rewind-mode";
+import { plainRewindError } from "./plain-rewind-error";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 
@@ -21,6 +23,7 @@ interface UseRewindAgentMutationInput {
   messageId?: string;
   client?: DaemonClient | null;
   images: UserMessageItem["images"];
+  inlineImages?: UserMessageItem["inlineImages"];
   attachments: UserMessageItem["attachments"];
 }
 
@@ -28,6 +31,7 @@ interface RewindAgentInput {
   mode: RewindMode;
   rewoundText: string;
   reviewToken?: string;
+  providerRestore?: boolean;
 }
 
 function rewindKey(serverId?: string, agentId?: string) {
@@ -65,6 +69,7 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
       mode,
       rewoundText,
       reviewToken,
+      providerRestore,
     }: RewindAgentInput & { targetKey: string }) => {
       if (!input.client || !input.agentId || !input.messageId) {
         throw new Error(t("common.errors.daemonClientUnavailable"));
@@ -76,9 +81,22 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
         const reads = (input.images ?? []).map((image) =>
           acquireUserMessageImage({ image, client, serverId: input.serverId }),
         );
+        // After a reload the message carries only the host's copy of its pictures.
+        if (reads.length === 0) {
+          for (const image of input.inlineImages ?? []) {
+            reads.push(
+              persistAttachmentFromDataUrl({
+                dataUrl: `data:${image.mimeType};base64,${image.data}`,
+                mimeType: image.mimeType,
+              }),
+            );
+          }
+        }
         images = await Promise.allSettled(reads);
       }
-      await client.rewindAgent(input.agentId, input.messageId, mode, reviewToken);
+      if (providerRestore)
+        await client.rewindAgent(input.agentId, input.messageId, mode, undefined, true);
+      else await client.rewindAgent(input.agentId, input.messageId, mode, reviewToken);
       // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25. A daemon with
       // the feature delivers the rewind on the live timeline; an older one replaced the timeline
       // and this client has to read it again.
@@ -112,7 +130,9 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
       if (images.length < draft.images.length) toast.show(t("rewind.errors.missingImages"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("rewind.errors.failed"));
+      toast.error(
+        error instanceof Error ? plainRewindError(error.message) : t("rewind.errors.failed"),
+      );
     },
   });
 

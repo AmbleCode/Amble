@@ -14,7 +14,7 @@ const PICTURE = Buffer.from(
 test("the Background card still takes taps with a picture set", async ({ page }) => {
   // A dark picture under the dark theme reads at once, so picking it applies it.
   await page.addInitScript(() => {
-    localStorage.setItem("@paseo:app-settings", JSON.stringify({ theme: "dark" }));
+    localStorage.setItem("@amble:app-settings", JSON.stringify({ theme: "dark" }));
   });
   await page.goto("/settings");
   await openSettingsSection(page, "appearance");

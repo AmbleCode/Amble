@@ -12,7 +12,7 @@ test.use({ viewport: MOBILE_VIEWPORT, deviceScaleFactor: 2 });
 
 async function openTabSwitcher(page: Page) {
   await page.getByRole("button", { name: /Switch tabs/ }).click();
-  const footer = page.getByRole("button", { name: "New terminal", exact: true });
+  const footer = page.getByTestId("workspace-tab-switcher-new-tab");
   await expect(footer).toBeVisible();
   // Visibility alone passes while the sheet is still travelling up from below the viewport.
   await expect
@@ -23,7 +23,7 @@ async function openTabSwitcher(page: Page) {
     .toBeLessThanOrEqual(MOBILE_VIEWPORT.height);
 }
 
-async function createTabFromSwitcher(page: Page, kind: "New agent" | "New terminal") {
+async function createTabFromSwitcher(page: Page, kind: "New agent" | "New tab") {
   await openTabSwitcher(page);
   await page.getByRole("button", { name: kind, exact: true }).click();
   await expect(page.getByRole("button", { name: "Bottom sheet backdrop" })).toHaveCount(0);
@@ -88,10 +88,16 @@ test("compact tab switcher renames an agent session, creates tabs, and returns t
       await expect(page.getByText("Rename agent", { exact: true })).toBeHidden();
     });
 
-    await test.step("switcher footer creates terminal and draft tabs and returns to the renamed chat", async () => {
-      // The tab switcher sheet stays open after rename; create the terminal tab directly from it.
-      await page.getByRole("button", { name: "New terminal", exact: true }).click();
+    await test.step("switcher footer opens New tab, terminal and draft tabs and returns to the renamed chat", async () => {
+      // The tab switcher sheet stays open after rename; open the New tab screen directly from it.
+      await page.getByRole("button", { name: "New tab", exact: true }).click();
       await expect(page.getByRole("button", { name: "Bottom sheet backdrop" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /Switch tabs/ })).toHaveText("2");
+      const launchers = page.getByTestId("workspace-new-tab-panel").filter({ visible: true });
+      for (const id of ["agent", "terminal", "native-preview", "remote-desktop"]) {
+        await expect(launchers.getByTestId(`workspace-new-tab-${id}`)).toBeVisible();
+      }
+      await launchers.getByTestId("workspace-new-tab-terminal").click();
       await expect(page.getByRole("button", { name: /Switch tabs/ })).toHaveText("2");
       await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toHaveCount(1);
 

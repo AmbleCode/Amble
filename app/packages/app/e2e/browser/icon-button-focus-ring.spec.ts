@@ -83,7 +83,7 @@ test.describe("Icon button focus ring", () => {
 
       await openSettings(page);
       await openSettingsSection(page, "chat");
-      const outlineSwitch = page.getByRole("switch", { name: "Chat outline" });
+      const outlineSwitch = page.getByRole("switch", { name: "Chat Navigation" });
       await expect(outlineSwitch).toBeVisible();
       await tabUntilFocused(page, outlineSwitch);
       expect(await matchesFocusVisible(outlineSwitch)).toBe(true);

@@ -1,6 +1,6 @@
 // A chat that runs only pre-approved actions (ADR-0452) at the manager's permission seam. Amble-written.
 import { randomUUID } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
@@ -152,4 +152,61 @@ test("an unknown chat is reported as unknown", async () => {
     refused: "unknown_chat",
   });
   expect(h.manager.preapprovedReport("nope")).toBeNull();
+});
+
+// Rules are keyed by tool name, as the owner saves them in Settings.
+async function ruled(rules: Record<string, "allow" | "deny" | "ask">) {
+  const h = await harness("default");
+  await writeFile(
+    join(process.env.AMBLE_HOME!, "tool-approval-rules.json"),
+    JSON.stringify({ version: 1, tools: rules }),
+  );
+  await h.manager.setPreapprovedOnly(h.agent.id, true);
+  const answer = async (request: Record<string, unknown>) => {
+    h.emit(request);
+    await vi.waitFor(() => expect(h.respond).toHaveBeenCalled());
+    expect(h.manager.getAgent(h.agent.id)?.pendingPermissions.size).toBe(0);
+    return h.respond.mock.calls[0] as unknown as [string, { behavior: string }];
+  };
+  return { ...h, answer };
+}
+// A dispatched call is shown under the tool it runs, with the dispatcher kept beside it.
+const dispatched = (name: string) => ({
+  id: "d1",
+  name,
+  input: {},
+  metadata: { toolWrapper: { name: "amble_call", input: { name, arguments: {} } } },
+});
+
+test("a tool the owner allows runs in a pre-approved-only chat", async () => {
+  const h = await ruled({ create_agent: "allow" });
+  const [, response] = await h.answer(dispatched("create_agent"));
+  expect(response.behavior).toBe("allow");
+  expect(h.manager.preapprovedReport(h.agent.id)).toMatchObject({ total: 0 });
+});
+
+test("a tool the owner denies is denied by that rule in a pre-approved-only chat", async () => {
+  const h = await ruled({ create_agent: "deny" });
+  const [, response] = await h.answer({ id: "n1", name: "create_agent", input: {} });
+  expect(response).toMatchObject({
+    behavior: "deny",
+    message: expect.stringContaining("approval deny rule"),
+  });
+});
+
+test.each([
+  ["no rule", {}, { id: "r1", name: "create_agent", input: {} }],
+  ["an ask rule", { create_agent: "ask" }, { id: "r1", name: "create_agent", input: {} }],
+  ["a rule for another tool", { list_agents: "allow" }, { id: "r1", name: "create_agent" }],
+  ["only the dispatcher allowed", { amble_call: "allow" }, dispatched("create_agent")],
+  [
+    "an allow rule over a flagged command",
+    { Bash: "allow" },
+    { id: "r1", name: "Bash", input: { command: "rm -rf /" } },
+  ],
+] as const)("stays refused with %s", async (_name, rules, request) => {
+  const h = await ruled(rules as Record<string, "allow" | "ask">);
+  const [, response] = await h.answer(request as Record<string, unknown>);
+  expect(response.behavior).toBe("deny");
+  expect(h.manager.preapprovedReport(h.agent.id)).toMatchObject({ total: 1 });
 });

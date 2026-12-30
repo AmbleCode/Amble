@@ -17,7 +17,7 @@ import {
 } from "../process-launcher/index.js";
 import {
   createExternalCommandProcessEnv,
-  createPaseoInternalEnv,
+  createAmbleInternalEnv,
   stripAppImageRuntimeEnv,
   stripLinuxDesktopRuntimeEnv,
   type ProcessEnvRecord,
@@ -161,7 +161,7 @@ export function spawnProcess(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
+      ? createAmbleInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,
@@ -190,7 +190,7 @@ export async function execCommand(
   const resolvedBaseEnv = env ?? baseEnv ?? process.env;
   const childEnv =
     options?.envMode === "internal"
-      ? createPaseoInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
+      ? createAmbleInternalEnv({ ...resolvedBaseEnv, ...envOverlay })
       : createExternalCommandProcessEnv(
           command,
           resolvedBaseEnv,

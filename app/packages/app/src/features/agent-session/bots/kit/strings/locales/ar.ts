@@ -13,7 +13,7 @@ export const ar: Readonly<Record<Source, string>> = {
   "Search chats": "ابحث في المحادثات",
   "No matches": "لا توجد نتائج",
   "No chats yet": "لا توجد محادثات بعد",
-  "No chat has those words in it.": "لا توجد محادثة تحتوي على هذه الكلمات.",
+  "No chat has that name.": "لا توجد محادثة بهذا الاسم.",
   "Start one with the + button.": "ابدأ محادثة بزر +.",
   "Older chats": "محادثات أقدم",
   Notifications: "الإشعارات",
@@ -224,14 +224,13 @@ export const ar: Readonly<Record<Source, string>> = {
   "No skills yet.": "لا توجد مهارات بعد.",
   "No skills yet": "لا توجد مهارات بعد",
   "Your skills": "مهاراتك",
-  "Organization skills": "مهارات المؤسسة",
-  "New skill": "مهارة جديدة",
-  "Write one with New skill, and your Bots can use it.":
-    "اكتب واحدة عبر «مهارة جديدة» وستتمكن Bots الخاصة بك من استخدامها.",
+  "Your Bots' skills": "مهارات بوتاتك",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "تقترح البوتات مهارات أثناء عملها. ولك أن توافق على كل منها أو ترفضها.",
   "Edit skill": "تعديل المهارة",
   "This skill no longer exists.": "هذه المهارة لم تعد موجودة.",
-  "This is your organization's skill. Only an admin can change it.":
-    "هذه مهارة مؤسستك. يمكن للمشرف فقط تغييرها.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "لا تتغير المهارة إلا عندما يقترح البوت ذلك وتوافق عليه.",
   "Actions it needs": "الإجراءات التي تحتاجها",
   "Delete skill": "حذف المهارة",
   "Delete this skill?": "هل تريد حذف هذه المهارة؟",
@@ -269,9 +268,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "تظهر التطبيقات هنا بمجرد أن يضيفها المشرف.",
   "Add apps in Amble on your computer, then connect them here.":
     "أضف التطبيقات في Amble على جهاز الكمبيوتر ثم اربطها هنا.",
-  Vault: "الخزنة",
-  "Website logins you saved when signing a Bot in.":
-    "بيانات تسجيل الدخول إلى المواقع التي حفظتها عند تسجيل دخول Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "تمت إضافة {0}. اضبط تسجيل الدخول إليه في Amble على جهاز الكمبيوتر ثم اربطه هنا.",
   "Disconnect {0}": "قطع الاتصال بـ {0}",
@@ -357,13 +353,14 @@ export const ar: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "هذا الجزء ليس في التخطيط الجديد بعد.",
   "Bot limit reached. Delete a bot before adding another.":
     "تم الوصول إلى الحد الأقصى لـ Bots. احذف Bot قبل إضافة آخر.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} غير متصل. هذه آخر قائمة معروفة من Bots. أعد الاتصال لتحديث القائمة.",
   "Connect a computer that keeps Bots to see them here.": "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا.",
   "{{count}} need you": "{{count}} بحاجة إليك",
   "New project": "مشروع جديد",
   "Create project": "إنشاء المشروع",
   "This creates a new project with its own new Space.":
     "يُنشئ هذا مشروعًا جديدًا له مساحة جديدة خاصة به.",
-  "Skills & learning": "المهارات والتعلّم",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "تعذّر تغيير مشاريع هذا الـ Bot. لم يتغيّر شيء. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED": "تعذر إنشاء المشروع. DOTS_PROJECT_UNSAVED",
@@ -551,8 +548,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "اسأل عن أي شيء. اكتب @ لاختيار Bot",
   "Message for your Bots": "رسالة إلى Bots لديك",
   Continue: "متابعة",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "يفتح محادثة {{name}}. لم يُرسَل شيء بعد.",
-  "Nothing is sent yet.": "لم يُرسَل شيء بعد.",
   "{{count}} waiting on you": "{{count}} بانتظارك",
   Review: "مراجعة",
   "Open bot: {{name}}": "فتح Bot: {{name}}",
@@ -647,6 +642,10 @@ export const ar: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "ما المتوقف حالياً؟",
   "Compare the main options and cite sources.": "قارن الخيارات الرئيسية واذكر المصادر.",
   "What is the evidence for this claim?": "ما الدليل على هذا الادعاء؟",
+  "Get to know me first": "تعرّف عليّ أولاً",
+  "Get to know me. Ask me your questions.": "تعرّف عليّ. اطرح عليّ أسئلتك.",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "سيطرح البوت بعض الأسئلة أولاً: بماذا يجب أن يساعد، وكيف يجب أن يتحدث، واسمك ومنطقتك الزمنية.",
   "Change template": "تغيير القالب",
   "Start from scratch": "ابدأ من الصفر",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -677,4 +676,15 @@ export const ar: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "فقط عندما تحتوي الرسالة الأولى على إحداها. فارغ: دائمًا.",
   "Save keywords": "حفظ الكلمات المفتاحية",
+  "Project settings": "إعدادات المشروع",
+  Unread: "غير مقروء",
+  "Finished, not seen yet": "انتهى ولم يُعرض بعد",
+  "Start a group with {{name}}": "بدء مجموعة مع {{name}}",
+  "Drag one Bot onto another to start a group.": "اسحب Bot فوق آخر لبدء مجموعة.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "اضغط مطولاً على Bot ثم اسحبه فوق آخر لبدء مجموعة.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "تعذّر بدء هذه المجموعة. لم يتغير شيء. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "هل تريد بدء مجموعة تضم {{first}} و{{second}}؟",
+  "Start group": "بدء المجموعة",
 };

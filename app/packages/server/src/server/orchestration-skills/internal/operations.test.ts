@@ -763,17 +763,31 @@ describe("installSkills / updateSkills", () => {
     ).toBe("loop-v1");
   });
 
-  it("auto-updates drifted installed skills", async () => {
+  it("refreshes one installed selected skill among eight without adding the other seven", async () => {
     await writeCurrentBundle(sandbox.targets.sourceDir);
     await writeOnDiskSkill(sandbox.targets.agentsDir, "paseo", {
       "SKILL.md": "stale",
       "hooks/guard.sh": "user guard",
     });
 
+    for (const name of [
+      "amble-help",
+      "amble-advisor",
+      "amble-plugin",
+      "amble-committee",
+      "amble-handoff",
+      "hatch",
+    ]) {
+      await writeBundleSkill(sandbox.targets.sourceDir, name, { "SKILL.md": "new bundled skill" });
+    }
     const status = await autoUpdateInstalledSkills(sandbox.targets, ALL_SKILLS);
 
-    expect(status.state).toBe("up-to-date");
-    expect((await getSkillsStatus(sandbox.targets, ALL_SKILLS)).state).toBe("up-to-date");
+    expect(status.installed).toEqual(["paseo"]);
+    expect(status.available).toHaveLength(8);
+    for (const skill of status.available.filter((entry) => entry !== "paseo")) {
+      expect(await installedIn(sandbox.targets, skill)).toEqual([false, false, false, false]);
+    }
+    expect((await getSkillsStatus(sandbox.targets, ALL_SKILLS)).state).toBe("drift");
     expect(
       await fs.readFile(path.join(sandbox.targets.agentsDir, "paseo", "SKILL.md"), "utf-8"),
     ).toBe("paseo-v1");

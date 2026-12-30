@@ -13,7 +13,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Search chats": "搜索聊天",
   "No matches": "没有匹配项",
   "No chats yet": "还没有聊天",
-  "No chat has those words in it.": "没有聊天包含这些词。",
+  "No chat has that name.": "没有这个名称的聊天。",
   "Start one with the + button.": "用 + 按钮开始一个。",
   "Older chats": "更早的聊天",
   Notifications: "通知",
@@ -221,13 +221,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "No skills yet.": "还没有技能。",
   "No skills yet": "还没有技能",
   "Your skills": "你的技能",
-  "Organization skills": "组织技能",
-  "New skill": "新建技能",
-  "Write one with New skill, and your Bots can use it.": "用“新建技能”写一个，你的 Bot 就能使用。",
+  "Your Bots' skills": "你的 Bot 的技能",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot 会在工作时提出技能。每一项都由你决定批准或拒绝。",
   "Edit skill": "编辑技能",
   "This skill no longer exists.": "此技能已不存在。",
-  "This is your organization's skill. Only an admin can change it.":
-    "这是你所在组织的技能，只有管理员可以更改。",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "只有当 Bot 提出更改并经你批准后，技能才会改变。",
   "Actions it needs": "它需要的操作",
   "Delete skill": "删除技能",
   "Delete this skill?": "删除此技能？",
@@ -265,8 +265,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "管理员添加应用后会显示在这里。",
   "Add apps in Amble on your computer, then connect them here.":
     "在电脑上的 Amble 中添加应用，然后在这里连接。",
-  Vault: "保管库",
-  "Website logins you saved when signing a Bot in.": "你让 Bot 登录时保存的网站登录信息。",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} 已添加。请在电脑上的 Amble 中设置它的登录，然后在这里连接。",
   "Disconnect {0}": "断开 {0}",
@@ -351,12 +349,13 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "这部分尚未加入新布局。",
   "Bot limit reached. Delete a bot before adding another.":
     "已达到 Bot 数量上限。请先删除一个 Bot 再添加。",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} 已离线。这里显示的是上次记录的 Bot。重新连接以更新列表。",
   "Connect a computer that keeps Bots to see them here.": "连接保存 Bot 的电脑后即可在这里查看。",
   "{{count}} need you": "{{count}} 项需要你处理",
   "New project": "新建项目",
   "Create project": "创建项目",
   "This creates a new project with its own new Space.": "这会创建一个带有专属新 Space 的新项目。",
-  "Skills & learning": "技能与学习",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "无法更改此 Bot 的项目。未做任何更改。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED": "无法创建项目。DOTS_PROJECT_UNSAVED",
@@ -536,8 +535,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "随便问。输入 @ 选择 Bot",
   "Message for your Bots": "给 Bot 的消息",
   Continue: "继续",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "打开 {{name}} 的聊天。尚未发送任何内容。",
-  "Nothing is sent yet.": "尚未发送任何内容。",
   "{{count}} waiting on you": "{{count}} 项等待你处理",
   Review: "查看",
   "Open bot: {{name}}": "打开 Bot：{{name}}",
@@ -630,6 +627,10 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "目前有哪些受阻事项？",
   "Compare the main options and cite sources.": "比较主要方案并注明来源。",
   "What is the evidence for this claim?": "这个说法有什么依据？",
+  "Get to know me first": "先了解我",
+  "Get to know me. Ask me your questions.": "先了解一下我。问我你的问题吧。",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "Bot 会先问几个问题：它该帮你做什么、该怎么说话，以及你的姓名和时区。",
   "Change template": "更换模板",
   "Start from scratch": "从头开始",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -660,4 +661,15 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "仅当第一条消息包含其中之一时。留空：始终。",
   "Save keywords": "保存关键词",
+  "Project settings": "项目设置",
+  Unread: "未读",
+  "Finished, not seen yet": "已完成，尚未查看",
+  "Start a group with {{name}}": "与 {{name}} 创建群组",
+  "Drag one Bot onto another to start a group.": "将一个 Bot 拖到另一个上即可创建群组。",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "按住一个 Bot，然后拖到另一个上即可创建群组。",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "无法创建此群组。未做任何更改。DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "要创建包含 {{first}} 和 {{second}} 的群组吗？",
+  "Start group": "创建群组",
 };

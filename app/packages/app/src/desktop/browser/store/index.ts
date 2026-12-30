@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useSyncExternalStore } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { BrowserAutomationBrowserIdSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import type { BrowserDevicePreset } from "@getpaseo/protocol/browser-automation/device-presets";
 import { create } from "zustand";
@@ -154,6 +154,11 @@ export const useBrowserStore = create<BrowserStoreState>()(
         browsersById: {
           ...normalizeBrowserIndexState(persistedState).browsersById,
           ...currentState.browsersById,
+        },
+        // The saved preview sizes come back with their tabs; one chosen before they load wins.
+        previewSizesByKey: {
+          ...normalizeBrowserIndexState(persistedState).previewSizesByKey,
+          ...currentState.previewSizesByKey,
         },
       }),
     },

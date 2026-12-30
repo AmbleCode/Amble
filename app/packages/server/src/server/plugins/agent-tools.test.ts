@@ -9,7 +9,7 @@ import {
   type PluginNotifications,
 } from "@getpaseo/plugin/server";
 import { PluginAgentTools, serializeAgentTool } from "./agent-tools.js";
-import { serializePaseoToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
+import { serializeAmbleToolInputParameters } from "../agent/tools/paseo-tool-serialization.js";
 
 test("agent tool schemas survive the process boundary and catalog round trip", () => {
   const input = z
@@ -29,7 +29,7 @@ test("agent tool schemas survive the process boundary and catalog round trip", (
   const metadata = JSON.parse(JSON.stringify(serializeAgentTool(tool)));
   const restored = z.fromJSONSchema(metadata.inputSchema);
   expect(
-    serializePaseoToolInputParameters({
+    serializeAmbleToolInputParameters({
       ...metadata,
       inputSchema: restored,
       handler: async () => ({ content: [] }),

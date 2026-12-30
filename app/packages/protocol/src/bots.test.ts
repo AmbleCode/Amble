@@ -143,3 +143,15 @@ test("wire rejects private extras, excessive definitions and dangling assignment
     }).success,
   ).toBe(false);
 });
+
+test("a project carries optional Coordinator settings from a fixed set of choices", () => {
+  const project = { id: "p", name: "Project", spaceId: null, dotIds: [] };
+  const parse = (projects: unknown[]) => BotDocumentSchema.safeParse({ ...document, projects });
+  expect(parse([project]).success).toBe(true);
+  expect(
+    parse([{ ...project, coordinatorSettings: { checkIn: "milestones", detail: "brief" } }])
+      .success,
+  ).toBe(true);
+  expect(parse([{ ...project, coordinatorSettings: { detail: "loud" } }]).success).toBe(false);
+  expect(parse([{ ...project, coordinatorSettings: { extra: true } }]).success).toBe(false);
+});

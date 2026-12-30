@@ -5,7 +5,11 @@ import path from "node:path";
 import type pino from "pino";
 import { z } from "zod";
 import { daemonKeyFingerprint, isDaemonKeyFingerprint } from "../daemon-keypair.js";
-import { ensurePrivateFile, writePrivateFileAtomicSync } from "../private-files.js";
+import {
+  ensurePrivateFile,
+  keepExistingFilePrivate,
+  writePrivateFileAtomicSync,
+} from "../private-files.js";
 import type { WebSocketLike } from "../websocket-server.js";
 import {
   PermissionCeilingError,
@@ -680,7 +684,9 @@ export class HubRelationshipController implements HubRelationshipManagement {
   }
 
   private persist(record: HubRelationshipRecord): void {
-    writePrivateFileAtomicSync(this.filePath, `${JSON.stringify(record, null, 2)}\n`);
+    writePrivateFileAtomicSync(this.filePath, `${JSON.stringify(record, null, 2)}\n`, {
+      keepPrivate: true,
+    });
   }
 
   private remove(): void {
@@ -708,6 +714,7 @@ export class HubRelationshipController implements HubRelationshipManagement {
       );
       renameSync(this.filePath, quarantinePath);
       ensurePrivateFile(quarantinePath);
+      keepExistingFilePrivate(quarantinePath);
       this.options.logger.error(
         { err: error, quarantinePath },
         "Quarantined invalid Hub relationship authority",
@@ -725,6 +732,7 @@ export class HubRelationshipController implements HubRelationshipManagement {
       }
     }
     ensurePrivateFile(this.filePath);
+    keepExistingFilePrivate(this.filePath);
     return record;
   }
 }

@@ -22,14 +22,13 @@ export interface ConnectOptions {
   target: DaemonTarget;
   timeout?: number;
   instance?: DaemonInstance;
-  preferLocalCredential?: boolean;
   /**
    * `false` asks the daemon to refuse a dirty worktree with a confirmable fingerprint
    * instead of answering with archive warnings.
    */
   archiveWarnings?: boolean;
 }
-export function resolveClientPaseoHome(
+export function resolveClientAmbleHome(
   target: DaemonTarget,
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {
@@ -102,23 +101,6 @@ export function resolveDaemonPassword(host: string): string | undefined {
   return fromEnv && fromEnv.length > 0 ? fromEnv : undefined;
 }
 
-export function resolveDaemonCredential(
-  host: string,
-  home: string,
-  options?: { preferLocalCredential?: boolean },
-): { kind: "password"; password: string } | { kind: "localCredential"; token: string } | null {
-  if (options?.preferLocalCredential) {
-    const token = readLegacyLocalCredentialForTarget(home, host);
-    if (token) return { kind: "localCredential", token };
-    const password = resolveDaemonPassword(host);
-    return password ? { kind: "password", password } : null;
-  }
-  const password = resolveDaemonPassword(host);
-  if (password) return { kind: "password", password };
-  const token = readLegacyLocalCredentialForTarget(home, host);
-  return token ? { kind: "localCredential", token } : null;
-}
-
 function mapNodePlatform(platform: NodeJS.Platform): HelloClientPlatform {
   if (platform === "darwin") return "macos";
   if (platform === "linux") return "linux";
@@ -149,7 +131,7 @@ function resolveCliClientInfo(): HelloClientInfo {
 
 async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonClient> {
   const timeout = options.timeout ?? defaultConnectTimeout(options.target);
-  const home = resolveClientPaseoHome(options.target);
+  const home = resolveClientAmbleHome(options.target);
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   // Already running pre-IPC supervisors publish only listen (no ownerEndpoint).
   // Never retry a failed owner socket over TCP.
@@ -159,11 +141,11 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
       : { listen: options.target.host, ownerEndpoint: undefined };
   const host = target.ownerEndpoint ?? target.listen;
   // The owner pipe takes no credential and never gets PASEO_PASSWORD.
-  const credential = target.ownerEndpoint
-    ? null
-    : resolveDaemonCredential(host, home, {
-        preferLocalCredential: options.preferLocalCredential,
-      });
+  const password = target.ownerEndpoint ? undefined : resolveDaemonPassword(host);
+  const legacyLocalCredential =
+    target.ownerEndpoint || password
+      ? undefined
+      : (readLegacyLocalCredentialForTarget(home, host) ?? undefined);
   const client = await createLeanRpcHostClient(host, {
     clientId: await getOrCreateCliClientId(home),
     clientType: "cli",
@@ -173,10 +155,8 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
       [CLIENT_CAPS.projectlessWorkspaces]: true,
       [CLIENT_CAPS.workspaceArchiveWarnings]: options.archiveWarnings !== false,
     },
-    ...(credential?.kind === "password" ? { password: credential.password } : {}),
-    ...(credential?.kind === "localCredential"
-      ? { localCredential: () => readLegacyLocalCredentialForTarget(home, host) ?? undefined }
-      : {}),
+    ...(password ? { password } : {}),
+    ...(legacyLocalCredential ? { legacyLocalCredential } : {}),
     connectTimeoutMs: timeout,
     reconnect: { enabled: false },
   });

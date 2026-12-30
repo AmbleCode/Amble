@@ -85,7 +85,10 @@ vi.mock("@/desktop/components/pair-device-modal", () => ({
     return null;
   },
 }));
-vi.mock("@/features/navigation/product-navigation", () => ({ MobileHostCard: () => null }));
+vi.mock("@/features/navigation/product-navigation", () => ({
+  MobileHostCard: () => null,
+  MobileHostPickerSheet: () => null,
+}));
 vi.mock("@/components/community-links", () => ({ CommunityLinks: () => null }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),

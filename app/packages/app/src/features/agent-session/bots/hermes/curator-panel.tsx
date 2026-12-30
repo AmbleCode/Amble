@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsRow } from "@/components/settings";
 import { settingsStyles } from "@/styles/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
-import type { BotsHermesClient } from "./checkpoints-panel";
+import type { BotsHermesClient } from "./client";
 
 /**
  * Owner-only. Shows what the curator would do and what it submitted. Archival is a reviewed

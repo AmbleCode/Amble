@@ -4,7 +4,9 @@ Public entry: `features/workspaces/worktree-bootstrap/index.ts` exposes
 `prepareWorktreeBootstrap(options)`, `parseWorktreeIncludeEntries(content)` and
 `readWorktreeBootstrapConfig(projectConfig)`. The caller supplies the primary checkout
 and the newly created worktree **after** the existing creation authorization has
-admitted the project. This feature makes no authorization or routing decision.
+admitted the project. This feature makes no authorization or routing decision. The caller does
+not run it for a worktree of an untrusted source: that checkout gets no local files or
+shared directories.
 
 The caller also supplies `assertCurrent()`, the originating project/session
 current-authority fence. Bootstrap calls it after every awaited read and immediately

@@ -1,5 +1,5 @@
 import { randomUUID } from "expo-crypto";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import { useMemo, useSyncExternalStore } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";

@@ -21,6 +21,7 @@ import type { ReviewerPairing } from "../../pairing/reviewer-pairing/index.js";
 import { PairingSnapshot, IdentityProofSession } from "../../pairing/client-identity/index.js";
 import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
 import type { OwnerAccountAuthorizer } from "./owner-account.js";
+import { readOlderAppPermissions } from "./screen-control-compat.js";
 import {
   OwnerPreviewRequestSchema,
   OwnerPreviewResponseSchema,
@@ -55,7 +56,7 @@ export {
   isRemoteDirectPeer,
   requireDirectOwner,
 } from "./direct.js";
-export { advertiseAmble, asksForAmble, discoveryPacket, LYRE_SERVICE } from "./lan-discovery.js";
+export { advertiseAmble, asksForAmble, discoveryPacket, AMBLE_SERVICE } from "./lan-discovery.js";
 
 export interface AdmissionSocket {
   /** Host-only promotion after owner/developer authentication and session attachment. */
@@ -261,6 +262,23 @@ export class RemoteOwnerAdmission {
   private readonly viewerSockets = new Map<AdmissionSocket, string>();
   private unsubscribePreviewRevocation?: () => void;
   private unsubscribeDesktopAccessRemoval?: () => void;
+  private isOlderApp: (principalId: string) => boolean = () => false;
+
+  /** How the host tells that a managing device's app predates `desktop.control`. */
+  setOlderAppCheck(check: (principalId: string) => boolean): void {
+    this.isOlderApp = check;
+  }
+
+  /** A managing app's permission list, read the way that app meant it. */
+  private asTheAppMeant<T extends string[] | undefined>(
+    managerId: string,
+    requested: T,
+    targetId?: string,
+  ): T | string[] {
+    if (!requested || !this.isOlderApp(managerId)) return requested;
+    const target = this.access.list().find((item) => item.id === targetId);
+    return readOlderAppPermissions(requested, target?.permissions ?? []);
+  }
   constructor(
     store: PairingSnapshot,
     private readonly hostId: string,
@@ -540,7 +558,11 @@ export class RemoteOwnerAdmission {
             !input.permissions.includes("permissions.manage"))
         )
           throw new Error("OWNER_ACCOUNT_DENIED");
-        this.access.setPermissions(input.principalId, input.permissions, input.connectedAccounts);
+        this.access.setPermissions(
+          input.principalId,
+          this.asTheAppMeant(manager.principalId, input.permissions, input.principalId),
+          input.connectedAccounts,
+        );
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "set-permissions", ok: true }),
         );
@@ -556,7 +578,8 @@ export class RemoteOwnerAdmission {
         );
       } else if (input.action === "approve") {
         requirePermissionManagement();
-        await approveManaged(input);
+        const permissions = this.asTheAppMeant(manager.principalId, input.permissions);
+        await approveManaged({ ...input, permissions });
       } else {
         if (input.kind === "owner" && input.principalId === manager.principalId)
           throw new Error("OWNER_ACCOUNT_DENIED");

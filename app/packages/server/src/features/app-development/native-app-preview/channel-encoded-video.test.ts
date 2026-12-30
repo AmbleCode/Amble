@@ -19,7 +19,7 @@ function unit(overrides: Partial<AndroidVideoAccessUnit> = {}): AndroidVideoAcce
     ...overrides,
   };
 }
-async function fixture(supported = true) {
+async function fixture(supported = true, liveVideo?: boolean) {
   let startInput!: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0];
   let finish!: () => void;
   const done = new Promise<void>((resolve) => {
@@ -46,6 +46,7 @@ async function fixture(supported = true) {
       capture: async ({ session, request }) =>
         session.authorizeFrame({ ...request, codec: "png", bytes: new Uint8Array([1]) }),
       ...(supported ? { startEncodedVideo: start } : {}),
+      ...(liveVideo ? { liveVideo } : {}),
     }),
   });
   const lease = await adapter.open({
@@ -153,4 +154,9 @@ test("media cancellation stops only its source and preserves PNG lease", async (
     (await f.adapter.captureFrame({ lease: f.lease, width: 640, height: 360, sequence: 0 })).codec,
   ).toBe("png");
   f.lease.close();
+});
+
+test("video is offered to preview viewers only by a target that declares it", async () => {
+  expect((await fixture(true)).lease.video).toBe(false);
+  expect((await fixture(true, true)).lease.video).toBe(true);
 });

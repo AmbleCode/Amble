@@ -164,11 +164,11 @@ function recordConfigEntry(input: {
  * subprocess. They are identical across every call and worktree, so they do not represent
  * caller-specific or environment-specific `command line:` overrides.
  */
-const PASEO_INJECTED_COMMAND_LINE_CONFIG: ReadonlyMap<string, string> = new Map(
+const AMBLE_INJECTED_COMMAND_LINE_CONFIG: ReadonlyMap<string, string> = new Map(
   INJECTED_GIT_CONFIG_ENTRIES.map(([key, value]) => [normalizeGitConfigKey(key), value]),
 );
 
-function isPaseoInjectedCommandLineEntry(input: {
+function isAmbleInjectedCommandLineEntry(input: {
   readonly origin: string;
   readonly canonicalKey: string;
   readonly value: string | null;
@@ -176,7 +176,7 @@ function isPaseoInjectedCommandLineEntry(input: {
   if (input.origin !== "command line:") {
     return false;
   }
-  const expected = PASEO_INJECTED_COMMAND_LINE_CONFIG.get(input.canonicalKey);
+  const expected = AMBLE_INJECTED_COMMAND_LINE_CONFIG.get(input.canonicalKey);
   return expected !== undefined && input.value === expected;
 }
 
@@ -210,7 +210,7 @@ function classifyOriginField(input: {
   }
   return {
     originFile: null,
-    isNonFileOrigin: !isPaseoInjectedCommandLineEntry({ origin, canonicalKey, value }),
+    isNonFileOrigin: !isAmbleInjectedCommandLineEntry({ origin, canonicalKey, value }),
   };
 }
 

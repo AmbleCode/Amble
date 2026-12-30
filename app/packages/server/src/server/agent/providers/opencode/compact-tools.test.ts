@@ -4,7 +4,7 @@ import { OpenCodeBridge } from "./bridge.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import {
   PaseoToolInputError,
-  type PaseoToolCatalog,
+  type AmbleToolCatalog,
   type PaseoToolDefinition,
 } from "../../tools/types.js";
 import { buildProviderRegistry } from "../../provider-registry.js";
@@ -30,7 +30,7 @@ async function setup() {
   const full = new Map(definitions.map((d) => [d.name, d]));
   const allowed = new Map(full);
   allowed.delete("fixture_44");
-  const catalog = (tools: Map<string, FixtureTool>): PaseoToolCatalog => ({
+  const catalog = (tools: Map<string, FixtureTool>): AmbleToolCatalog => ({
     tools,
     getTool: (name) => tools.get(name),
     executeTool: async (name, input) => {

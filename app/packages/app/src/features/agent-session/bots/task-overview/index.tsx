@@ -22,6 +22,12 @@ export function BotsProjectTaskOverview({
   openPanel(kind: "responsibilities", dotId: string, draftId: string): void;
 }) {
   const { t } = useTranslation();
+  // Tasks come from saved conversations; with none, a card per Bot would only say so again.
+  const anyConversation = data.chats.some(
+    (entry) =>
+      project.dotIds.includes(entry.dotId) && entry.serverId && entry.workspaceId && entry.agentId,
+  );
+  if (project.dotIds.length && !anyConversation) return null;
   return (
     <SettingsSection title={t("Tasks")}>
       {project.dotIds.length ? (

@@ -18,7 +18,9 @@ interface Rect {
 
 function overlaps(a: Rect | null, b: Rect | null): boolean {
   if (!a || !b) return false;
-  return !(a.y + a.height <= b.y || b.y + b.height <= a.y);
+  const apartVertically = a.y + a.height <= b.y || b.y + b.height <= a.y;
+  const apartHorizontally = a.x + a.width <= b.x || b.x + b.width <= a.x;
+  return !(apartVertically || apartHorizontally);
 }
 
 test("records settled phone font row bounds", async ({ page }) => {
@@ -33,14 +35,18 @@ test("records settled phone font row bounds", async ({ page }) => {
     {
       row: "settings-appearance-font-interface-font",
       title: "Interface font",
-      hint: "Used across the app. Leave empty for the system default",
+      hint: "Used across the app",
       field: "trigger",
+      // The font picker stacks under its label on a phone.
+      placement: "below",
     },
     {
       row: "settings-appearance-font-interface-size",
       title: "Interface size",
       hint: "Used for navigation, controls, and labels",
       field: "input",
+      // A short number field stays at the end of its label's row.
+      placement: "beside",
     },
   ] as const;
 
@@ -65,9 +71,14 @@ test("records settled phone font row bounds", async ({ page }) => {
     expect(fieldBox, `${item.row} field box`).not.toBeNull();
     expect(overlaps(titleBox, fieldBox), `${item.row} title/field overlap`).toBe(false);
     expect(overlaps(hintBox, fieldBox), `${item.row} hint/field overlap`).toBe(false);
-    // The label/hint bottoms precede the field top.
-    expect(titleBox!.y + titleBox!.height).toBeLessThanOrEqual(fieldBox!.y);
-    expect(hintBox!.y + hintBox!.height).toBeLessThanOrEqual(fieldBox!.y);
+    for (const textBox of [titleBox!, hintBox!]) {
+      if (item.placement === "below") {
+        expect(textBox.y + textBox.height).toBeLessThanOrEqual(fieldBox!.y);
+      } else {
+        expect(textBox.x + textBox.width).toBeLessThanOrEqual(fieldBox!.x);
+      }
+    }
+    expect(fieldBox!.x + fieldBox!.width).toBeLessThanOrEqual(390);
     results.push({
       row: item.row,
       title: titleBox,

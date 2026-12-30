@@ -30,6 +30,7 @@ import { LoadingSpinner } from "./loading-spinner";
 import { useRevealActiveFlatListRow } from "./scroll-reveal";
 import { StatusBadge } from "./status-badge";
 import { DotMascot } from "@/features/agent-session/bots/mascot";
+import { AppMarkTile } from "@/features/connections/connectors/icons";
 
 export type AutocompleteOptionIcon =
   | "command"
@@ -39,7 +40,8 @@ export type AutocompleteOptionIcon =
   | "new-draft"
   | "file"
   | "directory"
-  | "bot";
+  | "bot"
+  | "app";
 
 export interface AutocompleteOption {
   id: string;
@@ -55,6 +57,8 @@ export interface AutocompleteOption {
   botId?: string;
   /** The Bot's saved mascot choice, when it has one; without it the row draws the default character. */
   botChoice?: string;
+  /** A catalogue app's id: the row shows its mark, and its tag is the row's action. */
+  appId?: string;
 }
 
 /** What the list shows in place of options. */
@@ -80,6 +84,7 @@ const ROW_ICONS = {
   file: withUnistyles(File, mutedIconColorMapping),
   directory: withUnistyles(Folder, mutedIconColorMapping),
   bot: withUnistyles(Bot, mutedIconColorMapping),
+  app: withUnistyles(Puzzle, mutedIconColorMapping),
 } satisfies Record<AutocompleteOptionIcon, unknown>;
 const ErrorIcon = withUnistyles(CircleAlert, mutedIconColorMapping);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner, mutedIconColorMapping);
@@ -132,14 +137,18 @@ const AutocompleteRow = memo(function AutocompleteRow({
       onPress={handlePress}
       style={pressableStyle}
       // Name and description only; the hint and tag repeat what the name implies.
-      accessibilityLabel={description ? `${label}, ${description}` : label}
+      accessibilityLabel={[label, description, option.appId && option.tag]
+        .filter(Boolean)
+        .join(", ")}
     >
       <View style={styles.itemIcon}>
         {option.botId ? (
           <DotMascot identity={option.botId} choice={option.botChoice} size={BOT_ICON_SIZE} still />
-        ) : (
-          <Icon size={ROW_ICON_SIZE} />
-        )}
+        ) : null}
+        {option.appId ? (
+          <AppMarkTile id={option.appId} name={option.label.slice(1)} size="menu" />
+        ) : null}
+        {option.botId || option.appId ? null : <Icon size={ROW_ICON_SIZE} />}
       </View>
       <HighlightedText
         text={label}

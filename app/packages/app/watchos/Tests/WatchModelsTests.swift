@@ -421,3 +421,21 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertEqual(watchCallLogText(idle), "Call started when Amble opened")
   }
 }
+
+final class WatchVoiceMessageTests: XCTestCase {
+  private func chunk(_ byte: UInt8) -> Data { Data(repeating: byte, count: 6_400) }
+
+  func testJoinsWaitingChunksInOrderUpToTheLimit() {
+    var queue = (1...7).map { chunk(UInt8($0)) }
+    let first = watchTakeVoiceMessage(&queue, limit: 32_000)
+    XCTAssertEqual(first, (1...5).reduce(into: Data()) { $0.append(chunk(UInt8($1))) })
+    XCTAssertEqual(watchTakeVoiceMessage(&queue, limit: 32_000), chunk(6) + chunk(7))
+    XCTAssertTrue(queue.isEmpty)
+  }
+
+  func testSendsOneChunkAtATimeToAnOlderPhone() {
+    var queue = [chunk(1), chunk(2)]
+    XCTAssertEqual(watchTakeVoiceMessage(&queue, limit: 6_400), chunk(1))
+    XCTAssertEqual(queue, [chunk(2)])
+  }
+}

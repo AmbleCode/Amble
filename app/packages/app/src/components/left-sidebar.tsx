@@ -4,20 +4,15 @@ import { BlurTargetView } from "expo-blur";
 import GitBranch from "lucide-react-native/icons/git-branch";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BackHandler, Platform, Pressable, ScrollView, Text, View } from "react-native";
-import { Gesture, ScrollView as GHScrollView } from "react-native-gesture-handler";
+import { BackHandler, Platform, Pressable, Text, View } from "react-native";
+import { Gesture } from "react-native-gesture-handler";
 import { useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { TitlebarDragSurface } from "@/components/desktop/titlebar-drag-surface";
 import { resolveDesktopSidebarWidth } from "@/components/desktop-sidebar-layout";
 import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
-import {
-  NewChatRow,
-  PluginHeaderRows,
-  ProjectsLink,
-  useHasPluginHeaderRows,
-} from "@/components/quick-access/project-sidebar-header";
+import { NewChatRow, ProjectsLink } from "@/components/quick-access/project-sidebar-header";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
@@ -26,6 +21,12 @@ import {
 import { SidebarResizeHandle } from "@/components/sidebar-resize-handle";
 import { SidebarAddProjectButton } from "@/components/sidebar/add-project-button";
 import { SidebarArchivedButton } from "@/components/sidebar/archived-button";
+import type { SidebarIconHostActions } from "@/components/sidebar/icon-row/use-icon-entries";
+import { SidebarIconRow } from "@/components/sidebar/icon-row/wide";
+import {
+  SidebarSearchButton,
+  useSidebarSearchShown,
+} from "@/components/sidebar/sidebar-search-button";
 import { useLibraryView } from "@/components/sidebar/library-view";
 import {
   MobileSidebarDock,
@@ -36,17 +37,16 @@ import {
   SidebarListBottomInsetsProvider,
   type SidebarListBottomInsets,
 } from "@/components/sidebar/sidebar-list-scroll";
-import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
 import { SidebarToastRegion, SidebarToastStage } from "@/components/sidebar/sidebar-toast-region";
 import {
+  DisplayMenuAction,
   SidebarWorkspaceList,
   useSidebarEntriesMap,
   useSidebarListMeta,
   type SidebarEntriesStore,
 } from "@/components/sidebar/workspaces";
 import { HEADER_INNER_HEIGHT, useIsCompactFormFactor } from "@/constants/layout";
-import { isNative as platformIsNative } from "@/constants/platform";
 import { SharedSidebarSection } from "@/features/conversations/workspace-share/shared-sidebar-section";
 import { ComputerStatsSidebarRow } from "@/features/diagnostics/computer-stats/sidebar-row";
 import { useDesktopSidebarCloseButton } from "@/features/navigation/sidebar-collapse";
@@ -68,7 +68,6 @@ import {
   shownSidebarItems,
   useSidebarArrangement,
   type BuiltinSidebarItemId,
-  type PluginSidebarNavItem,
   type SidebarNavItem,
 } from "@/sidebar-nav";
 import { SidebarSelectionHost, useIsSidebarSelectionMode } from "@/sidebar-selection";
@@ -190,10 +189,14 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
     return () => subscription.remove();
   }, [closeSidebar, isCompactSidebarOpen]);
   const hasDivision = isDocked && !leading.resizable;
-  // The Quick Access Bar stands left of this sidebar and takes its width from the window.
+  // The Quick Access Bar stands left of this sidebar and takes its width from the window, unless
+  // this sidebar lists the bar's destinations itself.
   const viewportWidth = Math.max(
     0,
-    viewport.width - viewport.safeArea.left - viewport.safeArea.right - QUICK_ACCESS_BAR_WIDTH,
+    viewport.width -
+      viewport.safeArea.left -
+      viewport.safeArea.right -
+      (leading.mergesQuickAccess ? 0 : QUICK_ACCESS_BAR_WIDTH),
   );
 
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture(
@@ -348,6 +351,9 @@ export const LeftSidebar = memo(function LeftSidebar({ active }: { active: boole
                   closeSidebarLabel={labels.closeSidebar}
                   handleOpenProject={handleOpenProject}
                   handleImportSession={openImportSession}
+                  handleAddHost={handleAddHost}
+                  handleManageHosts={handleManageHosts}
+                  handleOpenHostSettings={handleOpenHostSettings}
                 />
               )}
 
@@ -460,8 +466,14 @@ function MobileSidebarContent({
 }) {
   const viewport = useViewportSnapshot();
   const blurTarget = useRef<View>(null);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const openMore = useCallback(() => setMoreOpen(true), []);
+  const hosts = useMemo<SidebarIconHostActions>(
+    () => ({
+      onAddHost: handleAddHost,
+      onManageHosts: handleManageHosts,
+      onOpenHostSettings: handleOpenHostSettings,
+    }),
+    [handleAddHost, handleManageHosts, handleOpenHostSettings],
+  );
   const gutter = viewport.width <= 360 ? 16 : 20;
   const canvasWidth = Math.max(
     0,
@@ -479,13 +491,6 @@ function MobileSidebarContent({
         closeSidebar={closeSidebar}
         target={blurTarget}
         handleOpenProject={handleOpenProject}
-        handleImportSession={handleImportSession}
-        handleAddHost={handleAddHost}
-        handleManageHosts={handleManageHosts}
-        handleOpenHostSettings={handleOpenHostSettings}
-        hostsLabel={labels.hosts}
-        moreOpen={moreOpen}
-        onMoreOpenChange={setMoreOpen}
       />
       <BlurTargetView ref={blurTarget} style={SIDEBAR_CONTENT_STYLE}>
         <SidebarListBottomInsetsProvider insets={MOBILE_DOCK_INSETS}>
@@ -505,7 +510,9 @@ function MobileSidebarContent({
         handleSettings={handleSettings}
         settingsLabel={labels.settings}
         target={blurTarget}
-        onOpenMore={openMore}
+        handleOpenProject={handleOpenProject}
+        handleImportSession={handleImportSession}
+        hosts={hosts}
       />
     </View>
   );
@@ -521,7 +528,15 @@ function DesktopSidebarContent({
   closeSidebarLabel,
   handleOpenProject,
   handleImportSession,
-}: SidebarContentProps & { closeSidebarLabel: string }) {
+  handleAddHost,
+  handleManageHosts,
+  handleOpenHostSettings,
+}: SidebarContentProps & {
+  closeSidebarLabel: string;
+  handleAddHost: () => void;
+  handleManageHosts: () => void;
+  handleOpenHostSettings: (serverId: string) => void;
+}) {
   const ownsTopLeft = useOwnsWindowChromeCorner("top-left");
   const desktopCloseButton = useDesktopSidebarCloseButton(closeSidebarLabel);
   // Beside left window controls the app shell draws the sidebar toggle, so the sidebar draws none.
@@ -531,7 +546,19 @@ function DesktopSidebarContent({
   // row there. The strip above New Chat is then its window drag surface.
   const showsChromeRow = ownsTopLeft || Boolean(DEV_BUILD_LABEL);
   const showsDragStrip = !showsChromeRow && !inTopBand;
-  const hasPluginRows = useHasPluginHeaderRows();
+  const mergesQuickAccess = useLeadingRegionLayout().mergesQuickAccess;
+  const searchShown = useSidebarSearchShown();
+  const search = searchShown ? <SidebarSearchButton /> : null;
+  // With the toggle drawn top-left by the app shell, Search sits at the far end of that line.
+  const searchInChromeRow = hasTopLeftWindowControls && showsChromeRow;
+  const hosts = useMemo<SidebarIconHostActions>(
+    () => ({
+      onAddHost: handleAddHost,
+      onManageHosts: handleManageHosts,
+      onOpenHostSettings: handleOpenHostSettings,
+    }),
+    [handleAddHost, handleManageHosts, handleOpenHostSettings],
+  );
   return (
     <>
       <View style={styles.sidebarDragArea}>
@@ -550,6 +577,7 @@ function DesktopSidebarContent({
                 </Text>
               </View>
             ) : null}
+            {searchInChromeRow ? search : null}
           </TitlebarDragSurface>
         ) : null}
         {showsDragStrip ? (
@@ -557,14 +585,10 @@ function DesktopSidebarContent({
         ) : null}
       </View>
       <NewChatRow
+        searchControl={searchInChromeRow ? null : search}
         collapseControl={hasTopLeftWindowControls ? null : desktopCloseButton}
         onBeforeNavigate={closeSidebar}
       />
-      {hasPluginRows ? (
-        <SidebarNavScroll>
-          <PluginHeaderRows onBeforeNavigate={closeSidebar} />
-        </SidebarNavScroll>
-      ) : null}
 
       <View style={styles.workspaceRoom}>
         <SidebarWorkspaceBody
@@ -580,7 +604,11 @@ function DesktopSidebarContent({
       <SidebarCliUpdateNotice />
       <SidebarCalloutSlot />
 
-      <DesktopSidebarFooter onBeforeNavigate={closeSidebar} />
+      <DesktopSidebarFooter
+        onBeforeNavigate={closeSidebar}
+        mergesQuickAccess={mergesQuickAccess}
+        hosts={hosts}
+      />
     </>
   );
 }
@@ -591,54 +619,37 @@ const FOOTER_BUILTIN_ROWS: Record<BuiltinSidebarItemId<"footer">, typeof UsageSi
 };
 
 /**
- * The wide sidebar's footer: the Usage summary and plugin rows and icons when there are any.
- * Archived is in the Projects header; Computers, Usage, Settings and Help live in the Quick Access
- * Bar and account menu.
+ * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then the bottom
+ * row of icons. Archived is in the Projects header.
  */
-export function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
+export function DesktopSidebarFooter({
+  onBeforeNavigate,
+  mergesQuickAccess = false,
+  hosts,
+}: {
+  onBeforeNavigate: () => void;
+  /** The Quick Access Bar is not drawn, so the row holds its destinations too. */
+  mergesQuickAccess?: boolean;
+  hosts: SidebarIconHostActions;
+}) {
   const { arrangement } = useSidebarArrangement("wide");
-  const footerItems = shownSidebarItems(arrangement.footer);
-  const icons = footerItems.filter(
-    (item): item is PluginSidebarNavItem<"footer"> =>
-      item.kind === "plugin" && item.group.presentation === "icon",
+  // Plugin icons are on the bottom row; everything else keeps its own line above it.
+  const rows = shownSidebarItems(arrangement.footer).filter(
+    (item) => !(item.kind === "plugin" && item.group.presentation === "icon"),
   );
-  const rows = footerItems.filter((item) => !icons.some((icon) => icon.key === item.key));
   return (
     <UsageSidebarRoot>
       <View testID="sidebar-footer" style={styles.footer}>
         <ComputerStatsSidebarRow />
         <ReplyCostsSidebarRow />
         <SidebarFooterRows visibleItems={rows} onBeforeNavigate={onBeforeNavigate} />
-        {icons.length > 0 ? (
-          <SidebarFooterIcons items={icons} onBeforeNavigate={onBeforeNavigate} />
-        ) : null}
+        <SidebarIconRow
+          besideBar={!mergesQuickAccess}
+          onBeforeNavigate={onBeforeNavigate}
+          hosts={hosts}
+        />
       </View>
     </UsageSidebarRoot>
-  );
-}
-
-/** Plugin items that ask for an icon, on one line that wraps. */
-function SidebarFooterIcons({
-  items,
-  onBeforeNavigate,
-}: {
-  items: readonly PluginSidebarNavItem<"footer">[];
-  onBeforeNavigate: () => void;
-}) {
-  const lineRef = useRef<View | null>(null);
-  return (
-    <View ref={lineRef} collapsable={false} style={styles.footerIcons}>
-      {items.map((item) => (
-        <PluginSidebarItem
-          key={item.key}
-          group={item.group}
-          section="footer"
-          presentation="icon"
-          fallbackAnchorRef={lineRef}
-          onBeforeNavigate={onBeforeNavigate}
-        />
-      ))}
-    </View>
   );
 }
 
@@ -679,40 +690,11 @@ function SidebarFooterRows({
   );
 }
 
-// The capped, scrolling plugin block above the wide list, with the divider below it. The divider
-// is a sibling because Unistyles does not patch the gesture-handler ScrollView.
-function SidebarNavScroll({ children }: { children: ReactNode }) {
-  return (
-    <>
-      {platformIsNative ? (
-        <GHScrollView
-          style={styles.navScroll}
-          showsVerticalScrollIndicator={false}
-          alwaysBounceVertical={false}
-          testID="sidebar-nav-scroll"
-        >
-          {children}
-        </GHScrollView>
-      ) : (
-        <ScrollView
-          style={styles.navScroll}
-          showsVerticalScrollIndicator={false}
-          alwaysBounceVertical={false}
-          testID="sidebar-nav-scroll"
-        >
-          {children}
-        </ScrollView>
-      )}
-      <SidebarSeparator testID="sidebar-nav-separator" />
-    </>
-  );
-}
-
 function SectionHeaderActions({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   // The Projects header replaces the list's Workspaces header, so it carries the Display menu.
   return (
     <View style={styles.workspacesSectionActions}>
-      <SidebarDisplayPreferencesMenu />
+      <DisplayMenuAction inRow />
       <SidebarArchivedButton onBeforeNavigate={onBeforeNavigate} />
       <SidebarAddProjectButton />
     </View>
@@ -762,17 +744,7 @@ const projectsSectionHeaderElement = <ProjectsSectionHeader />;
 const mobileWorkspacesSectionHeaderElement = <MobileWorkspacesSectionHeader />;
 
 const styles = StyleSheet.create((theme) => ({
-  // The nav block caps at half the sidebar; a long item list scrolls inside the
-  // cap instead of crowding the workspace list off a short screen.
-  // Navigation gives up height first, down to one row; only then does the workspace list.
-  navScroll: {
-    flexGrow: 0,
-    flexShrink: 1000,
-    minHeight: 32,
-    maxHeight: "50%",
-  },
-  // A short window shrinks the navigation block, not the workspace list: keep room for the
-  // list's heading, one project and one workspace.
+  // A short window keeps room for the list's heading, one project and one workspace.
   workspaceRoom: {
     flexGrow: 1,
     flexShrink: 1,
@@ -860,11 +832,5 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1.5],
     gap: 2,
-  },
-  footerIcons: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: theme.spacing[2],
-    paddingBottom: theme.spacing[1.5],
   },
 }));

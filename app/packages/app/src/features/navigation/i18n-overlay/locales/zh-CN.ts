@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base zh-CN catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -9,7 +10,8 @@ import { zhCNOrchestrationPorted } from "@/i18n/resources/amble-orchestration-po
 import { zhCNRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { zhCNLocalePorted } from "@/i18n/resources/amble-locale-zh-CN";
 import { zhCNRelease028Gaps } from "@/i18n/resources/zh-CN-release-028-gaps";
-import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
+import { zhCN as ambleZhCN } from "@/i18n/resources/zh-CN";
+import { zhCNTranslated } from "@/i18n/resources/zh-CN-translated";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -26,10 +28,13 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -55,6 +60,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -67,9 +73,12 @@ export const zhCNDelta = {
   voicePreview: voicePreviewResources["zh-CN"],
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
+  contextHandoffSetting: contextHandoffSettingResources["zh-CN"],
+  generativeUiCards: generativeUiCardsResources["zh-CN"],
   failedReply: failedReplyResources["zh-CN"],
   builtInTools: builtInToolsResources["zh-CN"],
   botCostHistory: botCostHistoryResources["zh-CN"],
+  settingsTabs: settingsTabsResources["zh-CN"],
   browserPush: browserPushResources["zh-CN"],
   agentLimit: agentLimitResources["zh-CN"],
   connectorOutcome: connectorOutcomeResources["zh-CN"],
@@ -95,6 +104,7 @@ export const zhCNDelta = {
   remoteAudioQuality: remoteAudioQualityResources["zh-CN"],
   desktopCodec: desktopCodecResources["zh-CN"],
   remoteDesktopSession: remoteDesktopSessionResources["zh-CN"],
+  remoteDesktopViewer: remoteDesktopViewerResources["zh-CN"],
   appBackground: appBackgroundResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
@@ -167,7 +177,8 @@ export const zhCNDelta = {
     },
     host: {
       skills: {
-        uninstallMessage: "会从 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
+        uninstallMessage:
+          "会从此主机上的 ~/.agents、~/.claude、~/.codex 移除所有 Amble 编排 skills。",
         library: {
           title: "技能库",
           intro: "为代理准备好的现成技能。添加之前均不启用。",
@@ -176,7 +187,7 @@ export const zhCNDelta = {
           add: "添加",
           view: "查看",
           hide: "收起",
-          needsHermes: "需要安装 Hermes Agent。",
+          needsHermes: "需要安装 Hermes 智能体。",
           confirmTitle: "添加 {{name}}？",
           confirmMessage: "{{computer}} 上的代理将可以使用此技能。使用之前只会加载其名称和描述。",
           confirmScripts: "其中包含代理可以运行的脚本。",
@@ -260,29 +271,35 @@ export const zhCNDelta = {
   },
 } satisfies AmbleOverride;
 
-const zhCNBase = mergeResources(paseoZhCN, zhCNDelta);
+const zhCNBase = mergeResources(ambleZhCN, zhCNDelta);
 
 export const zhCN: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        zhCNNavPorted,
         mergeResources(
-          zhCNWiringPorted,
+          mergeResources(mergeResources(zhCNBase, zhCNLocalePorted), zhCNPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          zhCNNavPorted,
           mergeResources(
-            mergeResources(zhCNRestored, {
-              settings: { host: { orchestration: zhCNOrchestrationPorted } },
-            }),
-            zhCNRepositoryPorted,
+            zhCNWiringPorted,
+            mergeResources(
+              mergeResources(zhCNRestored, {
+                settings: { host: { orchestration: zhCNOrchestrationPorted } },
+              }),
+              zhCNRepositoryPorted,
+            ),
           ),
         ),
       ),
+      mergeResources(
+        mergeResources(archivedViewResources["zh-CN"], zhCNTranslated),
+        zhCNRelease028Gaps,
+      ),
     ),
-    mergeResources(archivedViewResources["zh-CN"], zhCNRelease028Gaps),
+    ambleToolsResources["zh-CN"],
   ),
 );
 

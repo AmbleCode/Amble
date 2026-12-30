@@ -16,6 +16,8 @@ ordinary host MCP server, listed under MCP.
 | `setup-steps.tsx`        | The guided steps: vendor requirements, OAuth client, client ID, sign-in, or key (copy, links).   |
 | `sheet-sections.tsx`     | Permissions, the details toggle, the footer with the main action and the menu, the hint line.    |
 | `app-commands.ts`        | Pure app-command names, collision fallback, prompt and refusal codes (ADR-0333).                 |
+| `app-mentions.ts`        | Pure matching and row action for apps offered after `@` in a chat composer.                      |
+| `use-app-mentions.ts`    | The `@` menu's apps and the sheet that connects one (`app-mention-sheet.tsx`). Text only.        |
 | `tool-list.ts`           | Readable tool names, tool search and the tool-list states.                                       |
 | `use-connector-tools.ts` | One connected app's tools: capability, Owner check, the listing request (ADR-0334).              |
 | `tools-section.tsx`      | The sheet's searchable tool list and its states.                                                 |
@@ -68,7 +70,7 @@ The footer carries one main action and a menu. Nothing else competes with it.
 - The vendor console link is the catalogue's `consoleUrl` when the host publishes one (https
   only), else the app's own link for an older host, else the vendor guide.
 - What agents can do (read, change, send, delete…) is listed once. The sign-in scopes, the server
-  host, the vendor guide and the account link are behind **Show details**.
+  host and the account link are behind **Show details**.
 - "Available" never claims the sign-in works; only a completed connection does.
 
 The directory card for an app that is not connected says **Connect**. A first-run **Popular** row
@@ -78,9 +80,23 @@ catalogue's `featuredRank`; the app's own list (Gmail, Calendar, Drive, Slack, G
 Linear) fills any slots left, so an app that is only an account connection can still appear. An
 older host publishes no ranks and gets the app's list as is.
 
+## Card buttons
+
+Every connection card, in the list and at the top of its sheet, keeps two icon buttons in its
+top corner (`card-actions.tsx`). Each shows only when there is something behind it, and they sit
+beside the card's pressable, so a press never also opens or connects the app.
+
+- **?** opens the setup guide: the account connection's page on the account side, the vendor's
+  guide on the app side.
+- **i** opens the tool list (`tools-dialog.tsx`). It has what the host lists for the account
+  connection (`connections.list.response.agentTools`, built from the registered definitions; an
+  older host sends none) and, for an app with its own server, that server's tools plus the way
+  to set them up. The account's read operations have no description of their own, so only their
+  names and the group's note are shown.
+
 ## Tool list
 
-A connected app's sheet lists the tools its server reports (ADR-0334): readable name, exact
+A connected app's tool list includes what its server reports (ADR-0334): readable name, exact
 name and one-line description, with search. It reads `connectors.tools.list` once per computer,
 app and connection, and keeps the answer for five minutes. It never calls a tool or changes an
 approval.

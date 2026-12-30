@@ -163,7 +163,7 @@ async function configureOverviewToolCalls(
   await page.addInitScript(
     ({ display, expandReasoning }) => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ chatDisplay: display, autoExpandReasoning: expandReasoning }),
       );
     },
@@ -523,22 +523,21 @@ async function toggleAndMeasureTool(badge: Locator) {
   // Send the press straight to the header. The floating "scroll to bottom" button can cover it,
   // and Playwright would then scroll the chat to reach it, moving the header this measures.
   await badge.getByRole("button").first().dispatchEvent("click");
+  // Read the frames in the same call that counts them: a later remount would return none.
+  let recorded: { top: number; height: number; containerHeight: number }[] = [];
   await expect
-    .poll(() =>
-      badge.evaluate(
-        (node) =>
-          (node as HTMLElement & { disclosureFrames?: unknown[] }).disclosureFrames?.length ?? -1,
-      ),
+    .poll(
+      async () => {
+        recorded = await badge.evaluate(
+          (node) =>
+            (node as HTMLElement & { disclosureFrames?: typeof recorded }).disclosureFrames ?? [],
+        );
+        return recorded.length;
+      },
+      { timeout: 10_000 },
     )
     .toBe(20);
-  return badge.evaluate(
-    (node) =>
-      (
-        node as HTMLElement & {
-          disclosureFrames: { top: number; height: number; containerHeight: number }[];
-        }
-      ).disclosureFrames,
-  );
+  return recorded;
 }
 
 for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
@@ -574,13 +573,16 @@ for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
       // A reloaded transcript can remount its group once more, which closes the disclosure just
       // opened. Open it again until the tool headers stay on screen.
       const opener = display === "collapseTurns" ? page.getByTestId("turn-summary").first() : group;
+      // The same remount can replace the header between starting the measurement and pressing it,
+      // so reopening and measuring are retried together.
+      let expandedFrames: Awaited<ReturnType<typeof toggleAndMeasureTool>> = [];
       await expect(async () => {
         if ((await scope.getByTestId("tool-call-badge").count()) === 0) {
           await openToolDetails(opener);
         }
         await expect(badge).toBeVisible({ timeout: 3_000 });
-      }).toPass({ timeout: 30_000 });
-      const expandedFrames = await toggleAndMeasureTool(badge);
+        expandedFrames = await toggleAndMeasureTool(badge);
+      }).toPass({ timeout: 45_000 });
       for (const frame of expandedFrames)
         expect(frame.height).toBeLessThanOrEqual(frame.containerHeight);
       expect(

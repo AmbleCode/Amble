@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { mcpServer } from "./mcp-server";
@@ -28,10 +29,13 @@ import { watchCompanionResources } from "./watch-companion";
 import { voicePreviewResources } from "./voice-preview";
 import { botsHeadingsResources } from "./bots-headings";
 import { replySpeedResources } from "./reply-speed";
+import { contextHandoffSettingResources } from "./context-handoff-setting";
+import { generativeUiCardsResources } from "./generative-ui-cards";
 import { failedReplyResources } from "./failed-reply";
 import { builtInToolsResources } from "./built-in-tools";
 import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
+import { settingsTabsResources } from "./settings-tabs";
 import { agentLimitResources } from "./agent-limit";
 import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
@@ -57,6 +61,7 @@ import { desktopKeyBarResources } from "./desktop-key-bar";
 import { remoteAudioQualityResources } from "./remote-audio-quality";
 import { desktopCodecResources } from "./desktop-codec";
 import { remoteDesktopSessionResources } from "./remote-desktop-session";
+import { remoteDesktopViewerResources } from "./remote-desktop-viewer";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsHandoffRulesResources } from "./bots-handoff-rules";
@@ -84,12 +89,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -98,12 +105,12 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
 import { heartbeatTimingResources } from "./heartbeat-timing";
@@ -122,16 +129,17 @@ import { ambleRoutingResources } from "./amble-routing";
 // Copyright (c) 2025-present Mohamed Boudra. Ukrainian contribution by Chechulin Serhii.
 // Modified by Amble on 2026-10-16: current resources, Amble wording and Ukrainian plural forms.
 // Modified by Amble on 2026-10-24: Ukrainian interface copy and core help guides; preserve technical literals.
+import { ambleToolsResources } from "./amble-tools";
 import { mergeResources } from "@/features/navigation/i18n-overlay";
 import { ukCurrent } from "./uk-current";
 import {
   ukCatalogGaps,
   ukIntakeGaps,
-  ukPaseo0175Gaps,
-  ukPaseo0181Gaps,
-  ukPaseo0182Gaps,
+  ukAmble0175Gaps,
+  ukAmble0181Gaps,
+  ukAmble0182Gaps,
 } from "./uk-catalog-gaps";
-import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
+import { ukAmble019Gaps } from "./uk-paseo-019-gaps";
 import { ukRelease028Gaps } from "./uk-release-028-gaps";
 import { helpCenterUkrainian } from "./help-center-uk";
 import { archivedViewResources } from "./archived-view";
@@ -146,6 +154,7 @@ const ukBase = {
   remoteAudioQuality: remoteAudioQualityResources.uk,
   desktopCodec: desktopCodecResources.uk,
   remoteDesktopSession: remoteDesktopSessionResources.uk,
+  remoteDesktopViewer: remoteDesktopViewerResources.uk,
   appBackground: appBackgroundResources.uk,
   purchaseHostNote: purchaseHostNoteResources["uk"],
   retiredHostedModel: retiredHostedModelResources["uk"],
@@ -187,9 +196,12 @@ const ukBase = {
   ambleCloud: ambleCloudResources["uk"],
   botsHeadings: botsHeadingsResources.uk,
   replySpeed: replySpeedResources.uk,
+  contextHandoffSetting: contextHandoffSettingResources.uk,
+  generativeUiCards: generativeUiCardsResources.uk,
   failedReply: failedReplyResources.uk,
   builtInTools: builtInToolsResources.uk,
   botCostHistory: botCostHistoryResources.uk,
+  settingsTabs: settingsTabsResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
   connectorOutcome: connectorOutcomeResources.uk,
@@ -211,6 +223,7 @@ const ukBase = {
   phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
+  computerUseAmble: computerUseAmbleResources["uk"],
   talkControl: talkControlResources["uk"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["uk"],
   desktopClipboardSync: desktopClipboardSyncResources["uk"],
@@ -247,6 +260,7 @@ const ukBase = {
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsHandoffRecovery: botsHandoffRecoveryResources["uk"],
   botsMoveData: botsMoveDataResources["uk"],
+  botsEraseComputer: botsEraseComputerResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
@@ -255,7 +269,6 @@ const ukBase = {
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
-  dependencyAlerts: dependencyAlertsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
   mcpServer: mcpServer.uk,
   tunnels: {
@@ -269,6 +282,7 @@ const ukBase = {
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],
+  connectionCheck: connectionCheckResources["uk"],
   connectors: connectorsResources["uk"],
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
@@ -278,6 +292,7 @@ const ukBase = {
   browserPressGuard: browserPressGuardResources["uk"],
   browserPage: browserPageResources["uk"],
   botsKnowledge: botsKnowledgeResources["uk"],
+  botsCorrections: botsCorrectionsResources["uk"],
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],
   heartbeatTiming: heartbeatTimingResources.uk,
@@ -1281,16 +1296,6 @@ const ukBase = {
     },
   },
   sessions: {
-    title: "Історія",
-    empty: "Сесій ще немає",
-    noMatches: "Немає відповідних сесій",
-    tooManyMatches: "Забагато збігів — уточніть пошук",
-    hostLoadFailed: "{{host}}: не вдалося завантажити історію",
-    searchPlaceholder: "Шукати імена або збережені повідомлення",
-    actions: {
-      loadMore: "Завантажити ще",
-      clearSearch: "Очистити пошук",
-    },
     contentSearchPartial:
       "{{host}}: Пошук у збережених знімках повідомлень. Частина історії може бути відсутня.",
     contentSearchUnavailable: "{{host}}: Пошук лише за іменами, назвами та гілками.",
@@ -1315,25 +1320,8 @@ const ukBase = {
   },
   agentList: {
     fallbackTitle: "Нова сесія",
-    dateSections: {
-      recent: "Нещодавні",
-      today: "Сьогодні",
-      yesterday: "Учора",
-      thisWeek: "Цього тижня",
-      thisMonth: "Цього місяця",
-      older: "Давніші",
-    },
-    status: {
-      initializing: "Запуск",
-      idle: "Очікує",
-      running: "Працює",
-      error: "Помилка",
-      closed: "Закрито",
-    },
     badges: {
       archived: "В архіві",
-      pending: "В очікуванні: {{count}}",
-      attention: "Увага",
     },
     archiveSheet: {
       hostOffline: "Хост не в мережі",
@@ -2112,6 +2100,7 @@ const ukBase = {
         },
         unavailable: {
           viewPrNoForge: "Перегляд {{noun}} зараз недоступний, бо {{brand}} не під'єднано",
+          commitConflicts: "Розв'яжіть конфлікти злиття перед комітом",
           pullNoRemote:
             "Pull тут недоступний, бо ця гілка ще не пов'язана з віддаленим репозиторієм",
           pullDirty:
@@ -2537,7 +2526,6 @@ const ukBase = {
       appName: "Amble",
     },
     sections: {
-      sessions: "Історія",
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
@@ -4870,6 +4858,7 @@ const ukBase = {
       providers: {
         local: "Локальний",
         openai: "OpenAI",
+        openaiCompatible: "Сумісно з OpenAI",
       },
       voice: "Голос",
       save: "Зберегти",
@@ -4878,7 +4867,7 @@ const ukBase = {
       model: "Модель",
       language: "Мова",
       languagePlaceholder: "Автовизначення",
-      setBy: "Задано змінною середовища на цьому комп’ютері",
+      setBy: "Задано через {{name}}",
       unknownProvider: "Оновіть застосунок, щоб налаштувати {{provider}}",
       sites: {
         dictationStt: "Перетворення мовлення на текст",
@@ -4905,6 +4894,11 @@ const ukBase = {
         baseUrl: "Базова URL-адреса",
         baseUrlHint:
           "Для серверів, сумісних з OpenAI. Залиште порожнім, щоб використовувати OpenAI.",
+        speechServerHint: "Адреса вашого мовного сервера, сумісного з OpenAI.",
+        speechServerRequired: "Введіть адресу мовного сервера.",
+        speechServerOfficial: "OpenAI більше не озвучує текст. Вкажіть інший сервер.",
+        voiceRemoved:
+          "Озвучення OpenAI видалено. Цей комп’ютер і його боти тепер використовують локальний голос.",
       },
       models: {
         loading: "Завантаження голосових моделей...",
@@ -4924,6 +4918,10 @@ const ukBase = {
         deleteMessage: "Це звільнить {{size}}. Ви зможете завантажити це знову пізніше.",
         languages: "Мови: {{label}}",
         moreLanguages: "{{languages}} та ще {{count}}",
+        replace: "Завантажити перевірену копію",
+        replaceTitle: "Замінити {{label}}?",
+        replaceMessage:
+          "Amble завантажить нову копію ({{size}}) і перевірить її. Установлені зараз файли не видаляються, а зберігаються в окремій папці.",
       },
       modeSection: "Голосовий режим",
       dictationSection: "Диктування",
@@ -5596,7 +5594,7 @@ const ukBase = {
         title: "Шрифти",
         systemDefault: "Системний",
         interfaceFont: "Шрифт інтерфейсу",
-        interfaceFontHint: "Шрифт застосунку. Залиште порожнім для системного шрифту.",
+        interfaceFontHint: "Шрифт застосунку",
         interfaceFontAccessibility: "Сімейство шрифту інтерфейсу",
         interfaceSize: "Розмір інтерфейсу",
         interfaceSizeHint: "Навігація, елементи керування та підписи",
@@ -5605,7 +5603,7 @@ const ukBase = {
         contentSizeHint: "Текст чату та відображений Markdown",
         contentSizeAccessibility: "Розмір шрифту вмісту",
         codeFont: "Шрифт коду",
-        codeFontHint: "Код, зміни та термінали. Залиште порожнім для системного шрифту.",
+        codeFontHint: "Код, зміни та термінали",
         codeFontAccessibility: "Сімейство шрифту коду",
         codeSize: "Розмір коду",
         codeSizeHint: "Код, зміни та термінали",
@@ -6436,7 +6434,7 @@ const ukBase = {
         enableHint: "Оркестратор делегує роботу вибраним моделям субагентів",
         autoSelectModelsTitle: "Обирати модель для кожної підзадачі",
         autoSelectModelsHint:
-          "Через додаткове планування може трохи зрости використання оркестратора.",
+          "Оркестратор сам вибирає субагента для кожного завдання. Через додаткове планування його використання може трохи зрости.",
         orchestratorTitle: "Модель оркестратора",
         orchestratorHint: "Планує роботу й вирішує, що делегувати.",
         subAgentsTitle: "Моделі субагентів",
@@ -6490,8 +6488,7 @@ const ukBase = {
           splitOrchestrate: "Планує координатор",
           splitBroadcast: "Однакове завдання всюди",
           broadcastHint: "Кожен комп’ютер нижче отримує те саме завдання",
-          planningUnavailable:
-            "Увімкніть оркестрацію й виберіть модель оркестратора, щоб розподіляти роботу автоматично",
+          planningUnavailable: "Увімкніть оркестрацію, щоб розподіляти роботу автоматично",
           planningWorkspace: "Робочий простір координатора на {{host}}",
           planning: "Планування…",
           plan: "План",
@@ -6508,9 +6505,8 @@ const ukBase = {
           planUnavailable: "Помилка планування: {{message}}",
           orchestratorHostLabel: "Комп’ютер координатора",
           orchestratorHostHint: "Який підключений комп’ютер планує роботу",
-          mainModelLabel: "Модель координатора",
-          chooseMainModel: "Виберіть модель на цьому комп’ютері",
-          mainModelUnavailable: "Ця модель недоступна на вибраному комп’ютері",
+          chooseMainModel: "Спочатку виберіть модель для цього чату",
+          mainModelUnavailable: "На комп’ютері, що планує, немає моделі цього чату",
           workerCount_one:
             "Помічників: {{count}} · комп’ютерів: {{computers}} · обмеження: {{limit}}",
           workerCount_other:
@@ -7357,52 +7353,6 @@ const ukBase = {
     use_few: "Додати матеріалів до запиту: {{count}}",
     use_many: "Додати матеріалів до запиту: {{count}}",
   },
-  reviewPacket: {
-    reviewResult: "Переглянути результат",
-    changes: "Зміни",
-    close: "Закрити",
-    checksUnavailable: "Не вдалося зафіксувати перевірки перегляду.",
-    filesUnavailable: "Не вдалося зафіксувати змінені файли.",
-    omittedChecks: "Пропущено перевірок через обмеження пакета: {{count}}.",
-    omittedFiles: "Пропущено файлів через обмеження пакета: {{count}}.",
-    imageLimit: "Виберіть до 8 знімків PNG або JPEG (по 8 МБ, разом до 24 МБ).",
-    listLimit: "Показано до 40 знімків екрана з цієї розмови та позначок перегляду.",
-    imageName: "{{name}} ({{number}})",
-    viewImage: "Переглянути {{name}}",
-    previewUnavailable: "Перегляд знімка недоступний. Виберіть недавній знімок PNG або JPEG.",
-    title: "Підготувати перевірку",
-    scope: "{{project}} на {{computer}}",
-    explanation:
-      "Зафіксуйте перевірки перегляду та зведення змінених файлів, а потім виберіть знімки екрана для архіву перевірки.",
-    prepare: "Зафіксувати поточні результати",
-    captureHint:
-      "Збирає зведення змінених файлів, HTTP-перевірки попереднього перегляду та доступні записи консолі для перегляду або експорту. Запускайте тести проєкту окремо.",
-    refresh: "Зафіксувати знову",
-    checking: "Фіксація результатів…",
-    checkLimit:
-      "Перевірки перегляду перевіряють відповіді HTTP. Тести проєкту й помилки браузера не перевіряються.",
-    noChecks: "Зареєстрованих перевірок перегляду не отримано.",
-    noFiles: "Змінених файлів не отримано.",
-    unavailable: "Під’єднайте цей робочий простір, щоб зафіксувати результати перевірки.",
-    captured: "Зафіксовано: {{time}}",
-    screenshots: "Знімки екрана й позначки",
-    noScreenshots:
-      "Прикріпіть знімок до розмови або додайте позначки до перегляду, щоб він з’явився тут.",
-    select: "Додати {{name}}",
-    selected: "Додано",
-    include: "Додати",
-    notes: "Нотатки для перевірки",
-    notesPlaceholder: "Що перевірити або на що звернути увагу?",
-    export: "Експортувати ZIP для перевірки",
-    exporting: "Підготовка архіву…",
-    exported: "Архів для перевірки підготовлено.",
-    failed: "Не вдалося підготувати архів. Повторіть спробу з меншою кількістю знімків.",
-    share: "Поділитися застосунком",
-    shareHint: "Надання доступу використовує наявні дозволи застосунку та запрошення.",
-    files: "Змінені файли (без коміту)",
-    checks: "Перевірки перегляду",
-    partial: "Частина результатів недоступна. Їхній стан залишиться видимим в архіві.",
-  },
   clientErrors: {
     sendToAgent: "Надіслати агенту",
     sending: "Надсилання…",
@@ -8030,6 +7980,7 @@ const ukBase = {
       back: "До переглядів та інструментів",
       previewErrorsTitle: "Помилки перегляду",
       previewErrorsSubtitle: "Попередження й помилки запущеного застосунку",
+      newTabHint: "Агент, термінал, перегляд та інше",
     },
   },
   clientPreview: {
@@ -8088,8 +8039,8 @@ const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      mergeResources(mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps), ukRelease028Gaps),
+      mergeResources(mergeResources(ukIntakeGaps, ukAmble0175Gaps), ukAmble0181Gaps),
+      mergeResources(mergeResources(ukAmble0182Gaps, ukAmble019Gaps), ukRelease028Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,
@@ -8128,4 +8079,7 @@ const ukMerged = mergeResources(
 );
 
 // Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
-export const uk = mergeResources(ukMerged, archivedViewResources.uk);
+export const uk = mergeResources(
+  mergeResources(ukMerged, archivedViewResources.uk),
+  ambleToolsResources.uk,
+);

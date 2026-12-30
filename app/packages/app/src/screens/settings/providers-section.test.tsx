@@ -19,6 +19,24 @@ import {
   ProvidersSection,
 } from "./providers-section";
 
+// Hosted provider settings are exercised through their own browser fixture.
+vi.mock("@/features/providers/hosted/settings", () => ({
+  useHostedProviderSettings: () => ({
+    ...hostedState,
+    connectorEnabled: true,
+    pending: false,
+    openAdd: vi.fn(),
+    openProvider: vi.fn(),
+    setEnabled: vi.fn(),
+    error: null,
+    sheet: null,
+  }),
+}));
+
+const hostedState = vi.hoisted(() => ({
+  supported: false,
+  providers: [] as import("@/features/providers/hosted/state").HostedProvider[],
+}));
 const routerMock = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("expo-router", () => ({ useRouter: () => routerMock }));
 
@@ -57,7 +75,11 @@ import { ToastApiProvider } from "@/contexts/toast-api-context";
 
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>
-    select({ sessions: { "server-1": { serverInfo: { permissions: ["daemon.manage"] } } } }),
+    select({
+      sessions: {
+        "server-1": { serverInfo: { permissions: ["daemon.manage"] } },
+      },
+    }),
 }));
 
 // Only the row summary is used here; the rest of the module is the provider settings screens.
@@ -138,7 +160,12 @@ vi.mock("react-native", () => ({
     OS: "web",
     select: (values: Record<string, unknown>) => values.web ?? values.default,
   },
-  useWindowDimensions: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
+  useWindowDimensions: () => ({
+    width: 800,
+    height: 600,
+    scale: 1,
+    fontScale: 1,
+  }),
   Dimensions: {
     get: () => ({ width: 800, height: 600, scale: 1, fontScale: 1 }),
     addEventListener: () => ({ remove: () => undefined }),
@@ -446,7 +473,9 @@ vi.mock("@/components/provider-catalog-list", () => ({
     onSearchChange,
     onInstall,
     installingProviderId,
+    onAddHosted,
   }: {
+    onAddHosted?: (vendor: string) => void;
     search: string;
     onSearchChange: (value: string) => void;
     onInstall: (entry: AcpProviderCatalogItem) => Promise<void>;
@@ -463,6 +492,7 @@ vi.mock("@/components/provider-catalog-list", () => ({
     );
     return (
       <>
+        {onAddHosted ? <span data-testid="hosted-catalog-cards" /> : null}
         <input data-testid="provider-catalog-search" value={search} onChange={handleSearchChange} />
         <button
           type="button"
@@ -620,6 +650,8 @@ describe("ProvidersSection", () => {
     modeState.guided = false;
     catalogState.fail = false;
     hostRuntimeState.connected = true;
+    hostedState.supported = false;
+    hostedState.providers = [];
     toastApi.error.mockReset();
     toastApi.error.mockImplementation(unexpectedToast);
   });
@@ -1011,7 +1043,10 @@ describe("ProvidersSection", () => {
         extends: "codex",
         params: { ambleDirectKey: true, ambleDirectKeyProvider: "codex" },
       },
-      "direct-key-legacy": { extends: "codex", params: { ambleDirectKey: true } },
+      "direct-key-legacy": {
+        extends: "codex",
+        params: { ambleDirectKey: true },
+      },
       "direct-key-null-source": {
         extends: "codex",
         params: { ambleDirectKey: true, ambleDirectKeyProvider: null },
@@ -1355,8 +1390,36 @@ describe("ProvidersSection", () => {
     await act(async () => {
       row?.querySelector<HTMLElement>('[role="switch"]')?.click();
     });
-    expect(patchConfigMock).toHaveBeenCalledWith({ providers: { claude: { enabled: true } } });
+    expect(patchConfigMock).toHaveBeenCalledWith({
+      providers: { claude: { enabled: true } },
+    });
     expect(document.querySelector('[data-testid="setup-provider"]')?.textContent).toBe("claude");
+  });
+
+  it("lists hosted agents as ordinary provider rows and catalog cards", () => {
+    snapshotState.entries = [];
+    hostedState.supported = true;
+    hostedState.providers = [
+      {
+        id: "desk",
+        name: "Research desk",
+        vendor: "muse",
+        enabled: true,
+        paused: false,
+        wakeMethod: "check-in",
+        lastSeenAt: null,
+        nextCheckInAt: null,
+        lastError: null,
+        wake: null,
+      },
+    ];
+    render();
+
+    expect(findRowView("Research desk provider details").textContent).toContain("Meta Muse");
+    act(() =>
+      container!.querySelector<HTMLElement>('[data-testid="browse-agent-catalog"]')!.click(),
+    );
+    expect(container!.querySelector('[data-testid="hosted-catalog-cards"]')).not.toBeNull();
   });
 
   it("keeps the browse catalog out of the default agent list and opens it on demand", () => {

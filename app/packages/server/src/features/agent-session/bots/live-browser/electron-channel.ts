@@ -7,7 +7,7 @@ import {
   type LiveInputEvent,
 } from "./contracts.js";
 
-export const LIVE_STREAM_MIN_INTERVAL_MS = 100;
+export const LIVE_STREAM_MIN_INTERVAL_MS = 50;
 export const LIVE_STREAM_ACK_TIMEOUT_MS = 2000;
 export const LIVE_STREAM_BACKOFF_MS = [500, 1000, 2000, 4000, 8000] as const;
 const PAUSED_POLL_MS = 150;
@@ -71,9 +71,23 @@ export function createElectronTabChannel(
     return { ...grant, browserId: target?.browserId ?? grant.browserId };
   }
 
+  /**
+   * With more than one desktop app connected, the broker learns which one holds a tab from a tab
+   * list, and forgets it when this computer restarts. A tab it cannot place is listed once, then
+   * the same command is sent again.
+   */
+  async function onTab(input: Parameters<Broker["execute"]>[0]) {
+    const result = await deps.broker.execute(input);
+    if (result.ok || result.error.code !== "browser_tab_not_found") return result;
+    await deps.broker.execute({ ...input, command: { command: "list_tabs", args: {} } });
+    // Listing takes a moment; access may have been revoked meanwhile.
+    await activeGrant(input.agentId!);
+    return deps.broker.execute(input);
+  }
+
   async function liveFrame(botId: string, signal?: AbortSignal): Promise<TabFrame> {
     const grant = await activeGrant(botId, signal);
-    const result = await deps.broker.execute({
+    const result = await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: { command: "live_frame", args: { browserId: grant.browserId } },
@@ -107,7 +121,7 @@ export function createElectronTabChannel(
 
   async function legacyScreenshot(botId: string, signal?: AbortSignal): Promise<LiveFrame> {
     const grant = await activeGrant(botId, signal);
-    const result = await deps.broker.execute({
+    const result = await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: {
@@ -221,6 +235,8 @@ export function createElectronTabChannel(
         }
       })();
 
+      // One event at a time: a key up must never overtake its key down.
+      let typing: Promise<unknown> = Promise.resolve();
       return {
         paused: () => pausedReason,
         ack(id) {
@@ -229,9 +245,14 @@ export function createElectronTabChannel(
         },
         input(event: LiveInputEvent) {
           if (closed) return;
-          void sendInput(botId, event, last).catch((error) => {
-            if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
-              close("revoked");
+          const scale = last;
+          typing = typing.then(async () => {
+            if (closed) return;
+            await sendInput(botId, event, scale).catch((error) => {
+              if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_REVOKED")
+                close("revoked");
+            });
+            return null;
           });
         },
         close: () => close("closed", false),
@@ -273,7 +294,7 @@ export function createElectronTabChannel(
     else if (event.type === "key")
       mapped = { type: "key" as const, action: event.action, key: event.key };
     else mapped = { type: "text" as const, text: event.text };
-    await deps.broker.execute({
+    await onTab({
       agentId: botId,
       workspaceId: grant.workspaceId,
       command: { command: "live_input", args: { browserId: grant.browserId, event: mapped } },

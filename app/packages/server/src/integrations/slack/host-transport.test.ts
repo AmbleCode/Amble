@@ -52,6 +52,7 @@ describe("Slack bounded host broker transport", () => {
         headers: {
           authorization: `Bearer ${connection.connectionToken}`,
           "content-type": "application/json",
+          "x-amble-host-features": "bot-name,dm-flat,teammates,edits",
         },
         body: JSON.stringify({ connectionId: connection.connectionId }),
       }),
@@ -61,6 +62,33 @@ describe("Slack bounded host broker transport", () => {
     ).rejects.toThrow("SLACK_ENDPOINT_DENIED");
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(() => createSlackHostTransport({ endpoint: "http://localhost:3000" })).toThrow();
+  });
+  it("sends a Bot name and reports features only for a relay that offers them", async () => {
+    const { fetch, transport, signal } = setup(Response.json({ jobs: [] }));
+    const result = {
+      connectionId: connection.connectionId,
+      jobId: "job-1",
+      status: "completed" as const,
+      text: "done",
+      botName: "Writer",
+    };
+    const sent = () => JSON.parse(fetch.mock.calls.at(-1)![1]!.body as string);
+    await transport.poll(connection, signal);
+    expect(transport.supports!(connection, "bot-name")).toBe(false);
+    fetch.mockResolvedValueOnce(Response.json({ delivery: "sent" }));
+    await transport.result(connection, result, signal);
+    expect(sent()).not.toHaveProperty("botName");
+    const context = {
+      ...job,
+      teammates: [{ id: "U2", name: "Ana", away: true }],
+      edits: [{ messageTs: "1.2", text: "new wording" }],
+    };
+    fetch.mockResolvedValueOnce(Response.json({ jobs: [context], features: ["bot-name"] }));
+    expect(await transport.poll(connection, signal)).toEqual([context]);
+    expect(transport.supports!(connection, "bot-name")).toBe(true);
+    fetch.mockResolvedValueOnce(Response.json({ delivery: "sent" }));
+    await transport.result(connection, result, signal);
+    expect(sent().botName).toBe("Writer");
   });
   it("asks the broker for stop requests only during a drain", async () => {
     const { fetch, transport, signal } = setup(Response.json({ jobs: [] }));

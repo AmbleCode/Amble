@@ -1,17 +1,11 @@
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import { BotCheckpointsPanel, type CheckpointBotChoice } from "./checkpoints-panel";
 import { BotCuratorPanel } from "./curator-panel";
 import { BotImportPanel } from "./import-panel";
 import { BotProactivityPanel } from "./proactivity-panel";
 import { HermesPanel } from "./panel-shell";
 
-type HermesFeature =
-  | "botCheckpoints"
-  | "botDailyCopies"
-  | "botCurator"
-  | "botImport"
-  | "botProactivity";
+type HermesFeature = "botCurator" | "botImport" | "botProactivity";
 
 /** Whether the host advertises `feature`. */
 function useHermesFeature(serverId: string, feature: HermesFeature): boolean {
@@ -25,33 +19,6 @@ function useHermesOwner(serverId: string): boolean {
   return useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
-  );
-}
-
-/**
- * Checkpoints. Owner-only, and only on a host that advertises them, so an older host shows
- * nothing instead of a dead control.
- */
-export function BotsCheckpointsSection({
-  serverId,
-  bots,
-}: {
-  serverId: string;
-  bots: CheckpointBotChoice[];
-}) {
-  const isOwner = useHermesOwner(serverId);
-  const checkpoints = useHermesFeature(serverId, "botCheckpoints");
-  const dailyCopies = useHermesFeature(serverId, "botDailyCopies");
-  const client = useHostRuntimeClient(serverId);
-  if (!isOwner || !client || !checkpoints) return null;
-  return (
-    <HermesPanel
-      titleKey="botCheckpoints.title"
-      hintKey="botCheckpoints.hint"
-      testID="bots-hermes-checkpoints"
-    >
-      <BotCheckpointsPanel client={client} bots={bots} dailyCopies={dailyCopies} />
-    </HermesPanel>
   );
 }
 
@@ -102,16 +69,9 @@ export function BotsProactivitySection({ serverId }: { serverId: string }) {
  * Owner-only ADR-0319 settings. Each panel renders only when the host advertises its own
  * capability, so an older host shows nothing instead of a dead control.
  */
-export function BotsHermesSection({
-  serverId,
-  bots,
-}: {
-  serverId: string;
-  bots: CheckpointBotChoice[];
-}) {
+export function BotsHermesSection({ serverId }: { serverId: string }) {
   return (
     <>
-      <BotsCheckpointsSection serverId={serverId} bots={bots} />
       <BotsCuratorSection serverId={serverId} />
       <BotsImportSection serverId={serverId} />
       <BotsProactivitySection serverId={serverId} />

@@ -1,5 +1,5 @@
 import React, { act, useRef, useState, type ComponentProps } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsProjectTaskOverview } from "./index";
@@ -109,7 +109,7 @@ test.each([
     container.style.backgroundColor =
       mode === "dark" ? capturedDarkTheme.colors.background : capturedLightTheme.colors.background;
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const render = async (active = true, retained = true, empty = false) => {
       await act(async () =>
         root.render(
@@ -187,7 +187,7 @@ test.each([360, 1200])("empty and busy bot task cards stay actionable at %ipx", 
   container.style.cssText = "padding:16px;box-sizing:border-box";
   container.style.backgroundColor = capturedLightTheme.colors.background;
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     for (const count of [0, 7]) {
       taskFixture.count = count;

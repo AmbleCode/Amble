@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { WindowControlsStrip } from "@/components/desktop/window-controls-strip";
 import { WindowChromeProvider, WindowChromeRegion } from "@/utils/desktop-window";
+import { useTopBand } from "@/window-layout";
 import { emptyDotsData, type DotsData } from "../model";
 import { SettingsSidebarShell } from "../settings-sidebar-shell";
 import { BotsProjectRoom } from "./room";
@@ -15,10 +16,10 @@ import { ProjectSettingsToggle } from "./settings-sidebar";
 const CONTROLS = 138;
 
 // A top band with a trailing obstruction is how this app says window controls cover that corner.
-vi.mock("@/window-layout", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/window-layout")>()),
-  useTopBand: () => ({ trailingObstruction: { width: 138, height: 32 } }),
-}));
+// A spy, not a factory: a factory that loads the real module waits on itself through its import
+// cycle with utils/desktop-window, and the file never starts.
+vi.mock("@/window-layout", { spy: true });
+vi.mocked(useTopBand).mockReturnValue({ trailingObstruction: { width: 138, height: 32 } } as never);
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({ t: (key: string) => key }),

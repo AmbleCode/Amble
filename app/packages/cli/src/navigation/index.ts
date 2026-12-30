@@ -83,7 +83,7 @@ export function configureNavigationHelp(program: Command): void {
   );
   program.addHelpText(
     "after",
-    "\nQuick start:\n  amble                 Open the terminal home view\n  amble chat            Start a conversation\n  amble resume          Search saved conversations\n  amble run --provider <provider> \"task\"  Run a task for scripts\n\nInside chat, type / to search actions. Use '<command> --help' for all options.",
+    "\nQuick start:\n  amble                 Open the terminal home view (first run: set up this computer)\n  amble chat            Start a conversation\n  amble resume          Search saved conversations\n  amble run --provider <provider> \"task\"  Run a task for scripts\n\nInside chat, type / to search actions. Use '<command> --help' for all options.",
   );
 }
 

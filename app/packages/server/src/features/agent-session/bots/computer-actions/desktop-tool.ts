@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BotDesktopInputSchema, type BotDesktopInput } from "@getpaseo/protocol/bot-desktop";
-import type { PaseoToolDefinition, PaseoToolResult } from "../../../../server/agent/tools/types.js";
+import type { PaseoToolDefinition, AmbleToolResult } from "../../../../server/agent/tools/types.js";
 import type { BotDesktopSessionPort } from "../bot-isolation/index.js";
 
 export interface BotsDesktopToolPort {
@@ -49,7 +49,7 @@ function toInput(args: Arguments): BotDesktopInput | null {
   return parsed.success ? parsed.data : null;
 }
 
-const text = (message: string, isError = false): PaseoToolResult => ({
+const text = (message: string, isError = false): AmbleToolResult => ({
   content: [{ type: "text", text: message }],
   ...(isError ? { isError: true } : {}),
 });
@@ -77,7 +77,7 @@ async function run(
   botId: string,
   args: Arguments,
   signal?: AbortSignal,
-): Promise<PaseoToolResult> {
+): Promise<AmbleToolResult> {
   if (args.action === "start") return start(port, botId, signal);
   if (args.action === "stop") {
     await port.session.stop(botId);

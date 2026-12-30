@@ -27,7 +27,8 @@ rights.
 
 ## Licence
 
-Apache-2.0. [LICENSE](LICENSE) carries the licence and copyright notice for the software this
-workspace is derived from; the repository [LICENSE](../LICENSE) and [NOTICE](../NOTICE) apply to the
-whole repository. Third-party components keep their own licences. Changed files are listed in
-[MODIFICATIONS.md](MODIFICATIONS.md).
+Amble's own code is source available under
+[PolyForm Shield 1.0.0](../LICENSE). [LICENSE](LICENSE) in this folder carries the Apache-2.0 licence
+and copyright notice for the software this workspace is derived from, which keeps those terms. The
+repository [NOTICE](../NOTICE) says which parts are under which licence. Third-party components keep
+their own licences. Changed files are listed in [MODIFICATIONS.md](MODIFICATIONS.md).

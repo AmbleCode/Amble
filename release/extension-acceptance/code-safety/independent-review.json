@@ -6,19 +6,18 @@
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "The warning path works end to end in the installed daemon and the screenshot shows it arriving in chat. The code is small, local, read-only and never blocks or changes writes.",
+  "reviewerStatement": "Same bytes as the archive accepted for 0.2.8; source matches, 42 tests and tsc pass and it installs on 0.2.9. The warning itself was not observed on this host.",
   "findings": [
-    "Viewing run used a temporarily patched mock provider; no real provider was tried, so mid-reply steering versus queued delivery is unverified on real providers.",
-    "Minor (by reading): if a mid-turn send is still in flight when the turn ends and then fails, the batch is put back in pending and is only sent at the end of a later turn (server/watcher.ts).",
-    "Source checks name commit 1370267bfa; the worktree HEAD is now e78e60ddc. No difference in this add-on's directory or app/packages/plugin showed in the diff stat."
+    "The warning path was not run on the 0.2.9 host; it rests on the 0.2.8 mock-provider run of the same bytes plus unit tests. No real provider has been tried.",
+    "By reading: if a mid-turn send is still in flight when the turn ends and then fails, the batch goes back to pending and is sent only after a later turn (server/watcher.ts).",
+    "The viewing record's 'asked to allow it and it was allowed' has no screenshot."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.server.ts, watcher.ts, scan.ts, warning.ts, README, manifest.",
-    "42 tests and tsc exit 0 as recorded.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed warning-in-chat screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 14 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read index.server.ts, index.client.tsx, server/watcher.ts, scan.ts and warning.ts: no file, process or network access; it reads timeline items and sends a message to the same agent. projectId is not used."
   ]
 }

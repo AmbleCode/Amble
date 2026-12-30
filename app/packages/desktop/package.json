@@ -1,10 +1,10 @@
 {
   "name": "@getpaseo/desktop",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "private": true,
   "description": "Amble desktop app",
   "homepage": "https://www.amblecode.com",
-  "license": "Apache-2.0",
+  "license": "LicenseRef-PolyForm-Shield-1.0.0",
   "author": {
     "name": "Amble Contributors",
     "email": "support@lyrestudio.net"
@@ -49,7 +49,7 @@
     "electron-updater": "6.8.11",
     "node-screenshots": "0.2.8",
     "selection-hook": "2.1.2",
-    "tar": "8.0.2",
+    "tar": "8.1.12",
     "ws": "8.23.4",
     "yauzl": "3.4.0",
     "zod": "4.6.7"

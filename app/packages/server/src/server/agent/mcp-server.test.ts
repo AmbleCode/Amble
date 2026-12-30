@@ -48,6 +48,10 @@ import {
 import type { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { createProviderSnapshotManagerStub } from "../test-utils/session-stubs.js";
 import {
+  DEFAULT_AGENT_PROTECTIONS,
+  type AgentProtections,
+} from "@getpaseo/protocol/agent-protections";
+import {
   AgentPermissionRequestPayloadSchema,
   AgentSnapshotPayloadSchema,
 } from "@getpaseo/protocol/messages";
@@ -67,12 +71,12 @@ import type {
 import type { ScheduleService } from "../schedule/service.js";
 import type { WorkspaceGitService } from "../workspace-git-service.js";
 import {
-  createPaseoWorktree as createPaseoWorktreeService,
+  createPaseoWorktree as createAmbleWorktreeService,
   type CreatePaseoWorktreeInput,
 } from "../paseo-worktree-service.js";
 import {
   createPaseoWorktreeWorkflow,
-  type CreatePaseoWorktreeWorkflowFn,
+  type CreateAmbleWorktreeWorkflowFn,
 } from "../worktree-session.js";
 import { createWorkspaceProvisioningService } from "../session/workspace-provisioning/workspace-provisioning-service.js";
 import { createTestRegistries } from "../test-fixtures/reconciliation-registries.js";
@@ -778,14 +782,14 @@ function createArchiveWorkspaceRecordMutator(
   };
 }
 
-function createPaseoWorktreeForMcpTest(options: {
+function createAmbleWorktreeForMcpTest(options: {
   paseoHome: string;
   broadcasts: string[];
   createdWorkspaceIds?: string[];
   workspaceRecords?: Map<string, PersistedWorkspaceRecord>;
   generateWorkspaceName?: () => Promise<GeneratedWorkspaceName | null>;
   startedAgentSetupIds?: string[];
-}): CreatePaseoWorktreeWorkflowFn {
+}): CreateAmbleWorktreeWorkflowFn {
   const projects = new Map<string, PersistedProjectRecord>();
   const workspaces = options.workspaceRecords ?? new Map<string, PersistedWorkspaceRecord>();
   const github = createGitHubServiceStub();
@@ -888,7 +892,7 @@ function createPaseoWorktreeForMcpTest(options: {
       {
         paseoHome: options.paseoHome,
         createPaseoWorktree: (workflowInput) =>
-          createPaseoWorktreeService(workflowInput, {
+          createAmbleWorktreeService(workflowInput, {
             github,
             workspaceGitService,
             workspaceProvisioning,
@@ -1786,6 +1790,54 @@ describe("create_agent MCP tool", () => {
     expect(ok.success).toBe(true);
   });
 
+  it.each([
+    ["no provider", {}],
+    ["a provider without a model", { provider: "codex" }],
+  ])("lets a subagent inherit the caller's model given %s", async (_name, providerInput) => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      labels: {},
+      config: { title: "Parent", model: "gpt-5.4" },
+    } as unknown as ManagedAgent);
+    spies.agentManager.createAgent.mockResolvedValue({
+      id: "child-agent",
+      provider: "codex",
+      cwd: existingCwd,
+      workspaceId: "workspace-parent",
+      lifecycle: "idle",
+      currentModeId: "full-access",
+      availableModes: [],
+      config: { title: "Helper" },
+    } as unknown as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+    const tool = registeredTool(server, "create_agent");
+
+    await invokeToolWithParsedInput(tool, {
+      title: "Helper",
+      initialPrompt: "Do work",
+      ...providerInput,
+    });
+
+    expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "codex", model: "gpt-5.4" }),
+      undefined,
+      expect.anything(),
+    );
+  });
+
   it("requires initialPrompt", async () => {
     const { agentManager, agentStorage } = createTestDeps();
     const server = await createAgentMcpServer({
@@ -2607,7 +2659,7 @@ describe("create_agent MCP tool", () => {
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
         paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({
+        createPaseoWorktree: createAmbleWorktreeForMcpTest({
           paseoHome,
           broadcasts,
         }),
@@ -2648,7 +2700,7 @@ describe("create_agent MCP tool", () => {
       updatedAt: "2026-07-18T00:00:00.000Z",
     });
     const receivedInputs: CreatePaseoWorktreeInput[] = [];
-    const createPaseoWorktree: CreatePaseoWorktreeWorkflowFn = async (input) => {
+    const createPaseoWorktree: CreateAmbleWorktreeWorkflowFn = async (input) => {
       receivedInputs.push(input);
       return {
         worktree: { branchName: "project-worktree", worktreePath: TARGET_CWD },
@@ -2821,7 +2873,7 @@ describe("create_agent MCP tool", () => {
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
         paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        createPaseoWorktree: createAmbleWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -2942,7 +2994,7 @@ describe("create_agent MCP tool", () => {
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
         paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        createPaseoWorktree: createAmbleWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -3046,7 +3098,7 @@ describe("create_agent MCP tool", () => {
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
         paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        createPaseoWorktree: createAmbleWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -3135,7 +3187,7 @@ describe("create_agent MCP tool", () => {
         agentStorage,
         providerSnapshotManager: createOpenCodeManager().manager,
         paseoHome,
-        createPaseoWorktree: createPaseoWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
+        createPaseoWorktree: createAmbleWorktreeForMcpTest({ paseoHome, broadcasts: [] }),
         workspaceGitService: workspaceGitService as unknown as Pick<
           WorkspaceGitService,
           "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees" | "scheduleRefreshForCwd"
@@ -3930,6 +3982,49 @@ describe("create_agent MCP tool", () => {
       logger,
     });
   }
+
+  it.each([
+    { recipient: "parent-agent", setting: "steer", expected: "steer" },
+    { recipient: "parent-agent", setting: "queue", expected: "queue" },
+    { recipient: "parent-agent", setting: "interrupt", expected: "queue" },
+    { recipient: "other-agent", setting: "steer", expected: "queue" },
+  ] as const)(
+    "a subagent's queued message to $recipient with Subagent replies $setting is delivered as $expected",
+    async ({ recipient, setting, expected }) => {
+      const { agentManager, agentStorage, spies } = createTestDeps();
+      spies.agentManager.canSteer.mockReturnValue(true);
+      spies.agentManager.hasInFlightRun.mockReturnValue(true);
+      spies.agentManager.getAgent.mockImplementation(
+        (agentId: string) =>
+          ({
+            id: agentId,
+            config: {},
+            cwd: existingCwd,
+            lifecycle: "running",
+            labels: agentId === "child-agent" ? { "paseo.parent-agent-id": "parent-agent" } : {},
+          }) as unknown as ManagedAgent,
+      );
+      const server = await createAgentMcpServer({
+        agentManager,
+        agentStorage,
+        providerSnapshotManager: createOpenCodeManager().manager,
+        callerAgentId: "child-agent",
+        daemonConfigStore: {
+          get: () => ({ agentReplyDelivery: setting }),
+        } as unknown as DaemonConfigStore,
+        logger,
+      });
+
+      const response = await invokeToolWithParsedInput(
+        registeredTool(server, "send_agent_prompt"),
+        { agentId: recipient, prompt: "Milestone done", activeTurnBehavior: "queue" },
+        // A queued message stays queued while the recipient works.
+        false,
+      );
+
+      expect(response.structuredContent).toMatchObject({ activeTurnBehavior: expected });
+    },
+  );
 
   it.each(subscribedCallerCases)(
     "create_agent tells a subscribed caller who can steer: $callerCanSteer how to wait",
@@ -6990,6 +7085,7 @@ describe("account switch MCP tools", () => {
 
   async function setup(options?: {
     callerAgentId?: string;
+    agentProtections?: () => AgentProtections;
     routingUsageForProvider?: (providerId: string) => {
       usedPct: number | null;
       backAt: string | null;
@@ -7086,7 +7182,10 @@ describe("account switch MCP tools", () => {
   });
 
   it("refuses to move an agent the caller did not start", async () => {
-    const { server, managerSpies } = await setup({ callerAgentId: "caller-1" });
+    const { server, managerSpies } = await setup({
+      callerAgentId: "caller-1",
+      agentProtections: () => ({ ...DEFAULT_AGENT_PROTECTIONS, manageOwnAgentsOnly: true }),
+    });
     managerSpies.getAgent.mockImplementation((id: string) => ({ ...agent(), id }));
 
     await expect(

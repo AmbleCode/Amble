@@ -1,6 +1,6 @@
 import React, { act, useCallback, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsConversationPanel, type BotsConversationSelection } from "./conversation-panel";
@@ -15,7 +15,7 @@ import {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 // Renders under the query provider the app root supplies around a specialist conversation.
 function createFixtureRoot(container: HTMLElement) {
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   return {
     render: (node: ReactNode) =>
       root.render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>),

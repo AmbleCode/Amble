@@ -16,7 +16,7 @@ The views share the explicitly selected host, including saved paired hosts. Swit
 
 Choose **Connect to a host** in Studio or **Amble: Connect Studio to a Host**. The native picker offers saved connections, an existing local/password host, explicit owner pairing and removal of an editor-saved connection. Credentials and the installation identity stay in SecretStorage. No browser or other application's credentials are imported automatically.
 
-- **Local host:** select the already-running host's Amble home on the extension machine. Admission uses its exact socket/pipe and target-bound owner proof, with no TCP owner fallback.
+- **Local host:** select the already-running host's Amble home on the extension machine. The extension connects to the private owner socket or pipe that host publishes, which needs no password, with no TCP fallback. The host and the extension must both be version 0.2.9 or later.
 - **Password host:** enter its existing `ws://` or `wss://` `/ws` address and owner password. Use TLS for a network connection. Password access cannot borrow local IPC or paired preview authority.
 - **Paired host:** paste the host-created owner invitation. Existing device signatures, encrypted pinned routes and granted permissions remain authoritative. Saved route selection uses Amble's standard routing.
 

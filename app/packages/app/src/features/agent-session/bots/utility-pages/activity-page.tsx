@@ -173,10 +173,13 @@ function BotActivityRow({
             {lastText}
           </Text>
         </View>
-        <View style={styles.status}>
-          <View style={[styles.dot, running ? styles.dotActive : styles.dotMuted]} />
-          <Text style={styles.statusLabel}>{running ? t("Running") : t("Idle")}</Text>
-        </View>
+        {/* Only work in progress is flagged; a column of "Idle" says nothing. */}
+        {running ? (
+          <View style={styles.status}>
+            <View style={[styles.dot, styles.dotActive]} />
+            <Text style={styles.statusLabel}>{t("Running")}</Text>
+          </View>
+        ) : null}
       </PressHighlight>
       {schedules.map((schedule) => (
         <ScheduleLine key={`${schedule.serverId}:${schedule.id}`} schedule={schedule} />

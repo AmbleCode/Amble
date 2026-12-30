@@ -6,6 +6,7 @@ import {
   keepsOriginalBytes,
   MAX_IMAGE_BYTES,
   MAX_IMAGE_SOURCE_BYTES,
+  MAX_IMAGE_SOURCE_PIXELS,
   type PreparedImage,
 } from "./image-preparation";
 
@@ -23,7 +24,7 @@ export async function sanitizeImageForSend(
   try {
     if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_IMAGE_BYTES)
       throw imagePreparationError();
-    const bytes = imageBytes(input, MAX_IMAGE_SOURCE_BYTES);
+    const bytes = imageBytes(input, MAX_IMAGE_SOURCE_BYTES, MAX_IMAGE_SOURCE_PIXELS);
     if (keepsOriginalBytes(input.mimeType, bytes)) {
       if (input.data.length > Math.ceil(maxBytes / 3) * 4) throw imagePreparationError();
       return { data: input.data, mimeType: input.mimeType.toLowerCase() };
@@ -31,7 +32,7 @@ export async function sanitizeImageForSend(
     bitmap = await createImageBitmap(new Blob([bytes as BlobPart]), {
       imageOrientation: "from-image",
     });
-    checkImageDimensions(bitmap.width, bitmap.height);
+    checkImageDimensions(bitmap.width, bitmap.height, MAX_IMAGE_SOURCE_PIXELS);
     canvas = document.createElement("canvas");
     const scale = Math.min(1, MAX_LONG_SIDE / Math.max(bitmap.width, bitmap.height));
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));

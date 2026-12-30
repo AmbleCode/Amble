@@ -9,7 +9,7 @@ import { findExecutable } from "../../../executable-resolution/executable-resolu
 import type { SystemUpdatePath } from "./automatic-updates.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 
-export type PaseoInstallations = Pick<
+export type AmbleInstallations = Pick<
   ProviderInstallations,
   "inspect" | "checkForUpdates" | "update" | "getUpdate" | "observeUpdates"
 >;
@@ -120,7 +120,7 @@ function versionOf(value: string | null | undefined): ParsedVersion | null {
  * Starts the provider's own core update, the one the manual Update button starts, and resolves
  * when that operation settles. Subscribing first means the final result always arrives here.
  */
-function runProviderUpdate(installations: PaseoInstallations, provider: string): Promise<Outcome> {
+function runProviderUpdate(installations: AmbleInstallations, provider: string): Promise<Outcome> {
   return new Promise((resolve, reject) => {
     let operationId: string | undefined;
     let detach: (() => void) | undefined;
@@ -156,8 +156,8 @@ function runProviderUpdate(installations: PaseoInstallations, provider: string):
 }
 
 /** Adapts the provider installation contract to the automatic updater. */
-export function createPaseoSystemUpdates(
-  installations: PaseoInstallations,
+export function createAmbleSystemUpdates(
+  installations: AmbleInstallations,
   deps: NpmCheckDeps = DEFAULT_NPM_DEPS,
 ): SystemUpdatePath {
   /** The installed version an npm-checked update started from, verified afterwards. */

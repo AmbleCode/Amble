@@ -198,7 +198,7 @@ interface PreviewProps {
 }
 
 function setByHint(t: TFunction, source: SpeechProviderFieldSource): string | undefined {
-  return source.envVar ? t("settings.voice.setBy") : undefined;
+  return source.envVar ? t("settings.voice.setBy", { name: source.envVar }) : undefined;
 }
 
 function ProviderRow({ state, model }: FormProps) {
@@ -208,10 +208,13 @@ function ProviderRow({ state, model }: FormProps) {
     () =>
       SPEECH_PROVIDERS.map((provider) => ({
         value: provider,
-        label: t(`settings.voice.providers.${provider}`),
+        label:
+          provider === "openai" && state.kind === "tts"
+            ? t("settings.voice.providers.openaiCompatible")
+            : t(`settings.voice.providers.${provider}`),
         disabled: source.readOnly,
       })),
-    [source.readOnly, t],
+    [source.readOnly, state.kind, t],
   );
   return (
     <SettingsRow label={t("settings.voice.provider")} hint={setByHint(t, source)}>
@@ -263,10 +266,14 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
     () => (
       <SettingsInfoTip
         title={t("settings.voice.openai.baseUrl")}
-        info={t("settings.voice.openai.baseUrlHint")}
+        info={
+          state.kind === "tts"
+            ? t("settings.voice.openai.speechServerHint")
+            : t("settings.voice.openai.baseUrlHint")
+        }
       />
     ),
-    [t],
+    [state.kind, t],
   );
 
   // The computer speaks with its saved OpenAI setup; only the voice can be tried unsaved.
@@ -298,10 +305,10 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       <SettingsInput
         label={t("settings.voice.openai.baseUrl")}
         labelAccessory={baseUrlInfo}
-        hint={setByHint(t, state.fields.baseUrl)}
+        hint={setByHint(t, state.fields.baseUrl) ?? serverUrlNote(t, state)}
         initialValue={state.baseUrl}
         onChangeText={model.setBaseUrl}
-        placeholder="https://api.openai.com/v1"
+        placeholder={state.kind === "tts" ? "https://your-server/v1" : "https://api.openai.com/v1"}
       />
       <SettingsSelect
         label={t("settings.voice.model")}
@@ -328,6 +335,12 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       ) : null}
     </SettingsCard>
   );
+}
+
+function serverUrlNote(t: TFunction, state: SpeechProviderFormState): string | undefined {
+  if (state.serverUrlError === "required") return t("settings.voice.openai.speechServerRequired");
+  if (state.serverUrlError === "official") return t("settings.voice.openai.speechServerOfficial");
+  return undefined;
 }
 
 // The read-aloud voice and speed; the voices on offer follow the model that is selected.
@@ -463,7 +476,7 @@ function LocalModelRow({
   /** Why the selection is fixed, shown on the selected row. */
   hint: string | undefined;
   onSelect: (modelId: string) => void;
-  onDownload: (modelId: string) => Promise<void>;
+  onDownload: (modelId: string, options?: { replaceRetained?: boolean }) => Promise<void>;
   onDelete: (modelId: string) => Promise<void>;
 }) {
   const { t, i18n } = useTranslation();
@@ -475,6 +488,22 @@ function LocalModelRow({
     setActionError(null);
     onDownload(model.id).catch((error: unknown) => setActionError(errorMessage(error)));
   }, [model.id, onDownload]);
+  // Installed files that failed verification are only replaced after the user agrees.
+  const replace = useCallback(() => {
+    void confirmDialog({
+      title: t("settings.voice.models.replaceTitle", { label: model.label }),
+      message: t("settings.voice.models.replaceMessage", {
+        size: formatModelSize(model.downloadSizeBytes),
+      }),
+      confirmLabel: t("settings.voice.models.download"),
+    })
+      .then((confirmed) => {
+        if (!confirmed) return undefined;
+        setActionError(null);
+        return onDownload(model.id, { replaceRetained: true });
+      })
+      .catch((error: unknown) => setActionError(errorMessage(error)));
+  }, [model.downloadSizeBytes, model.id, model.label, onDownload, t]);
   const remove = useCallback(() => {
     void confirmDialog({
       title: t("settings.voice.models.deleteTitle", { label: model.label }),
@@ -549,8 +578,10 @@ function LocalModelRow({
 
   // Phone rows have no room beside the label for a labelled button, so actions show their icon.
   const compact = useIsCompactFormFactor();
-  const downloadLabel =
-    state.kind === "failed" ? t("settings.voice.retry") : t("settings.voice.models.download");
+  const replaceable = state.kind === "failed" && state.replaceable;
+  let downloadLabel = t("settings.voice.models.download");
+  if (state.kind === "failed") downloadLabel = t("settings.voice.retry");
+  if (replaceable) downloadLabel = t("settings.voice.models.replace");
   let control = null;
   if (state.kind === "downloading" || state.kind === "extracting") {
     control = (
@@ -576,7 +607,7 @@ function LocalModelRow({
       <Button
         variant="outline"
         leftIcon={Download}
-        onPress={download}
+        onPress={replaceable ? replace : download}
         accessibilityLabel={t("settings.voice.models.downloadAction", { label: model.label })}
         testID={`voice-model-download-${model.id}`}
       >

@@ -155,6 +155,7 @@ export const enNavPorted = {
       back: "Back to previews and tools",
       previewErrorsTitle: "Preview errors",
       previewErrorsSubtitle: "Warnings and errors from the running app",
+      newTabHint: "Agent, terminal, preview and more",
     },
   },
   backgroundProcesses: {
@@ -310,6 +311,7 @@ export const arNavPorted = {
       back: "العودة إلى المعاينات والأدوات",
       previewErrorsTitle: "أخطاء المعاينة",
       previewErrorsSubtitle: "التحذيرات والأخطاء من التطبيق قيد التشغيل",
+      newTabHint: "وكيل وطرفية ومعاينة والمزيد",
     },
   },
   backgroundProcesses: {
@@ -467,6 +469,7 @@ export const esNavPorted = {
       back: "Volver a vistas previas y herramientas",
       previewErrorsTitle: "Errores de la vista previa",
       previewErrorsSubtitle: "Avisos y errores de la aplicación en ejecución",
+      newTabHint: "Agente, terminal, vista previa y más",
     },
   },
   backgroundProcesses: {
@@ -625,6 +628,7 @@ export const frNavPorted = {
       back: "Retour aux aperçus et aux outils",
       previewErrorsTitle: "Erreurs d’aperçu",
       previewErrorsSubtitle: "Avertissements et erreurs de l’application en cours",
+      newTabHint: "Agent, terminal, aperçu et plus",
     },
   },
   backgroundProcesses: {
@@ -782,6 +786,7 @@ export const jaNavPorted = {
       back: "プレビューとツールに戻る",
       previewErrorsTitle: "プレビューのエラー",
       previewErrorsSubtitle: "実行中のアプリの警告とエラー",
+      newTabHint: "エージェント、ターミナル、プレビューなど",
     },
   },
   backgroundProcesses: {
@@ -937,6 +942,7 @@ export const koNavPorted = {
       back: "미리보기 및 도구로 돌아가기",
       previewErrorsTitle: "미리보기 오류",
       previewErrorsSubtitle: "실행 중인 앱의 경고 및 오류",
+      newTabHint: "에이전트, 터미널, 미리보기 등",
     },
   },
   backgroundProcesses: {
@@ -1094,6 +1100,7 @@ export const ptBRNavPorted = {
       back: "Voltar para pré-visualizações e ferramentas",
       previewErrorsTitle: "Erros da pré-visualização",
       previewErrorsSubtitle: "Avisos e erros do aplicativo em execução",
+      newTabHint: "Agente, terminal, pré-visualização e mais",
     },
   },
   backgroundProcesses: {
@@ -1250,6 +1257,7 @@ export const ruNavPorted = {
       back: "Назад к предпросмотру и инструментам",
       previewErrorsTitle: "Ошибки предпросмотра",
       previewErrorsSubtitle: "Предупреждения и ошибки запущенного приложения",
+      newTabHint: "Агент, терминал, предпросмотр и другое",
     },
   },
   backgroundProcesses: {
@@ -1404,19 +1412,20 @@ export const zhCNNavPorted = {
       back: "返回预览和工具",
       previewErrorsTitle: "预览错误",
       previewErrorsSubtitle: "正在运行的应用的警告和错误",
+      newTabHint: "代理、终端、预览等",
     },
   },
   backgroundProcesses: {
-    title: "Background",
-    scope: "Native shell commands in this conversation.",
-    unavailable: "Background process status is unavailable. Check the connection, then refresh.",
-    unsupported: "This provider does not support background process controls.",
-    stopUnsupported: "Stopping individual processes is unavailable for this provider.",
-    refresh: "Refresh",
-    stateRunning: "Running",
-    stateUnavailable: "Status unavailable",
-    shell: "Shell command {{number}}",
-    stop: "Stop",
-    stopping: "Stopping…",
+    title: "后台",
+    scope: "此对话中的原生 Shell 命令。",
+    unavailable: "无法获取后台进程状态。请检查连接，然后刷新。",
+    unsupported: "此提供商不支持后台进程控制。",
+    stopUnsupported: "此提供商无法单独停止某个进程。",
+    refresh: "刷新",
+    stateRunning: "运行中",
+    stateUnavailable: "状态不可用",
+    shell: "Shell 命令 {{number}}",
+    stop: "停止",
+    stopping: "正在停止…",
   },
 };

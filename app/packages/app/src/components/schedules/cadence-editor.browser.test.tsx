@@ -5,6 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import { CadenceEditor } from "./cadence-editor";
+import { formatDateTime } from "@/utils/schedule-format";
 
 vi.stubGlobal("React", React);
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -43,7 +44,7 @@ test("a saved one-shot time is readable without recurring controls or mutation",
   await render({ type: "at", at: "2026-10-24T09:30:00-05:00" }, onChange, onTimeErrorChange);
   await expect
     .element(page.getByTestId("schedule-one-shot-time"))
-    .toHaveTextContent("Once at 2026-10-24T09:30:00-05:00");
+    .toHaveTextContent(`Once at ${formatDateTime("2026-10-24T09:30:00-05:00")}`);
   for (const id of [
     "schedule-cadence-preset-trigger",
     "schedule-cadence-time",

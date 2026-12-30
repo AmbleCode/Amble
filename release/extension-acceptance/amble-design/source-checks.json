@@ -1,31 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "amble-design",
-  "version": "0.2.1",
-  "archiveSha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
-  "observedAt": "2026-12-22T03:37:00.936Z",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "steps": [
-    {
-      "name": "package tests (vitest)",
-      "command": "node <repo>/app/node_modules/vitest/vitest.mjs run --root extensions/amble-design --maxWorkers=1",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 40,
-      "output": "\n RUN  v4.1.12 <repo>/app/extensions/amble-design\n\n\n Test Files  76 passed (76)\n      Tests  659 passed | 1 skipped (660)\n   Start at  21:37:03\n   Duration  39.75s (transform 1.98s, setup 0ms, import 7.75s, tests 18.82s, environment 7ms)\n\n"
-    },
-    {
-      "name": "TypeScript check (tsc --noEmit)",
-      "command": "node <repo>/app/node_modules/typescript/bin/tsc --noEmit -p <repo>/app/extensions/amble-design/tsconfig.json",
-      "cwd": "<repo>/app",
-      "exit": 0,
-      "seconds": 5,
-      "output": ""
-    }
-  ],
+  "version": "0.2.3",
+  "archiveSha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
+  "observedAt": "2026-12-29T10:22:57.000Z",
+  "hostCommit": "21481d608f82bd014c698f50ff1ee45b98d8be4c",
+  "steps": [],
   "source": {
     "repository": "https://github.com/AmbleCode/amble-design",
-    "commit": "4637fe891220090f5f2d951665c9acde0702eddc",
+    "commit": "f58a70930d3112ad4b0b3f5e5a3e65e0aacdecfc",
     "matchesPin": true,
     "zipMembers": 688,
     "identicalToCommit": 256,

@@ -32,6 +32,7 @@ export function ActiveDeviceFirstSettings() {
   return (
     <SettingsSection
       title={t("settings.notifications.activeDeviceFirst.title")}
+      heading={false}
       testID="notification-active-device-first"
     >
       <SettingsCard>

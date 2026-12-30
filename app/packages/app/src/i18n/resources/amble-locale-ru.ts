@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -35,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -49,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -57,12 +61,12 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
 export const ruLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ru"],
   computerUseBots: computerUseBotsResources["ru"],
+  computerUseAmble: computerUseAmbleResources["ru"],
   talkControl: talkControlResources["ru"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ru"],
   desktopClipboardSync: desktopClipboardSyncResources["ru"],
@@ -99,6 +103,7 @@ export const ruLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ru"],
   botsMoveData: botsMoveDataResources["ru"],
+  botsEraseComputer: botsEraseComputerResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
@@ -107,11 +112,11 @@ export const ruLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ru"],
   setupWalkthrough: setupWalkthroughResources["ru"],
   botsActions: botsActionsResources["ru"],
-  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
   eventTriggers: eventTriggersResources["ru"],
   botsPresets: botsPresetsResources["ru"],
+  connectionCheck: connectionCheckResources["ru"],
   connectors: connectorsResources["ru"],
   botsLearning: botsLearningResources["ru"],
   botsTeach: botsTeachResources["ru"],
@@ -121,6 +126,7 @@ export const ruLocalePorted = {
   browserPressGuard: browserPressGuardResources["ru"],
   browserPage: browserPageResources["ru"],
   botsKnowledge: botsKnowledgeResources["ru"],
+  botsCorrections: botsCorrectionsResources["ru"],
   botsSettings: botsSettingsResources["ru"],
   helpCenter: {
     browseTopics: "Обзор тем",
@@ -613,14 +619,14 @@ export const ruLocalePorted = {
       },
       "shared-content": {
         title: "Поделиться содержимым",
-        text: "Общий контент открывает выбранным устройствам живое приложение, опубликованную сборку или готовое видео из редактора. Видео можно только смотреть; приложение и сборка доступны только как приложение.",
+        text: "«Поделиться» открывает другим людям этот чат, живое приложение, опубликованную сборку или готовое видео из Video Editor. Ссылка на чат даёт только просмотр или позволяет отправлять сообщения; видео можно только смотреть; приложение и сборка доступны только как приложение.",
         steps: [
-          "Откройте меню «Поделиться приложением» в рабочем пространстве (или меню ? на компактном экране) и выберите «Общий контент». Проверьте, что можно открыть.",
+          "Нажмите «Поделиться» в заголовке рабочего пространства (или откройте меню ⋯ на компактном экране и выберите «Поделиться»). Проверьте, у кого есть доступ и чем можно поделиться.",
           "Выберите приложение, сборку или видео и создайте приглашение или QR-код для человека либо устройства. Ссылка одноразовая и действует пять минут.",
           "Следите за списком связанных устройств и отзывайте доступ устройству, чтобы убрать его. Удалите или завершите общий доступ, когда он больше не нужен.",
         ],
         recovery:
-          "Если общий контент недоступен, компьютер может быть не в сети, не поддерживать функцию или не иметь плана для общих ссылок. Обновите Amble на компьютере или проверьте соединение и разрешения.",
+          "Если функция «Поделиться» недоступна, компьютер может быть не в сети, не поддерживать функцию или не иметь плана для общих ссылок. Обновите Amble на компьютере или проверьте соединение и разрешения.",
       },
       "shared-chats": {
         title: "Поделиться чатом или присоединиться к нему",
@@ -1594,40 +1600,13 @@ export const ruLocalePorted = {
     },
   },
   sessions: {
-    title: "История",
-    empty: "Сессий пока нет",
-    noMatches: "Подходящих сессий не найдено",
-    tooManyMatches: "Слишком много совпадений — уточните запрос",
-    hostLoadFailed: "{{host}}: не удалось загрузить историю",
-    searchPlaceholder: "Поиск по истории",
-    actions: {
-      loadMore: "Загрузить ещё",
-      clearSearch: "Очистить поиск",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "Новая сессия",
-    dateSections: {
-      recent: "Недавние",
-      today: "Сегодня",
-      yesterday: "Вчера",
-      thisWeek: "На этой неделе",
-      thisMonth: "В этом месяце",
-      older: "Более ранние",
-    },
-    status: {
-      initializing: "Запускается",
-      idle: "Ожидает",
-      running: "Работает",
-      error: "Ошибка",
-      closed: "Закрыт",
-    },
     badges: {
       archived: "В архиве",
-      pending: "На рассмотрении: {{count}}",
-      attention: "Внимание",
     },
     archiveSheet: {
       hostOffline: "Хост не в сети",
@@ -2736,7 +2715,6 @@ export const ruLocalePorted = {
       whatsNew: "Что нового",
     },
     sections: {
-      sessions: "История",
       search: "Поиск",
       schedules: "Расписания",
       bots: "Bots",
@@ -4066,7 +4044,6 @@ export const ruLocalePorted = {
       model: "Модель",
       language: "Язык",
       languagePlaceholder: "Автоопределение",
-      setBy: "Задано переменной среды на этом компьютере",
       unknownProvider: "Обновите приложение, чтобы настроить {{provider}}",
       sites: {
         dictationStt: "Распознавание речи",
@@ -4412,8 +4389,7 @@ export const ruLocalePorted = {
         title: "Шрифты",
         systemDefault: "Системный шрифт",
         interfaceFont: "Шрифт интерфейса",
-        interfaceFontHint:
-          "Используется во всём приложении. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        interfaceFontHint: "Используется во всём приложении",
         interfaceFontAccessibility: "Семейство интерфейсных шрифтов",
         interfaceSize: "Размер интерфейса",
         interfaceSizeHint: "Используется для навигации, элементов управления и подписей",
@@ -4422,8 +4398,7 @@ export const ruLocalePorted = {
         contentSizeHint: "Используется для текста чата и отображаемого Markdown",
         contentSizeAccessibility: "Размер шрифта содержимого",
         codeFont: "Шрифт кода",
-        codeFontHint:
-          "Используется для кода, диффов и вывода терминала. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        codeFontHint: "Используется для кода, диффов и вывода терминала",
         codeFontAccessibility: "Семейство шрифтов кода",
         codeSize: "Размер кода",
         codeSizeHint: "Используется для кода, диффов и вывода терминала",
@@ -5471,6 +5446,7 @@ export const ruLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "Лицензия с доступным исходным кодом",
       licenses: "Лицензии третьих сторон",
       scope:
         "Уведомления для выявленных компонентов. Это не полный перечень входящих в пакет зависимостей.",

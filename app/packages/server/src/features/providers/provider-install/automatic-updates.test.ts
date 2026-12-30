@@ -10,7 +10,7 @@ import {
   hasLiveSessionsForProvider,
   type SystemUpdatePath,
 } from "./automatic-updates.js";
-import { createPaseoSystemUpdates, type PaseoInstallations } from "./paseo-system-updates.js";
+import { createAmbleSystemUpdates, type AmbleInstallations } from "./paseo-system-updates.js";
 import type { ProviderInstallationHost } from "./types.js";
 import type { ProviderInstallRecipe } from "./recipes.js";
 import type { AutomaticUpdateStateStore } from "./automatic-update-state.js";
@@ -380,7 +380,7 @@ test("resumes remaining interval or overdue check from state store after restart
   expect(f.prepare).toHaveBeenCalledTimes(2);
 });
 
-function fakePaseo(availableFor: string[]) {
+function fakeAmble(availableFor: string[]) {
   return {
     available: vi.fn(
       async (provider: string): Promise<"available" | "none" | { blocked: string }> =>
@@ -392,7 +392,7 @@ function fakePaseo(availableFor: string[]) {
 }
 
 test("a user-installed CLI updates through the core path the manual Update button uses", async () => {
-  const paseo = fakePaseo(["codex"]);
+  const paseo = fakeAmble(["codex"]);
   const f = setup(true, { systemUpdates: paseo });
   await vi.advanceTimersByTimeAsync(1);
   expect(paseo.update.mock.calls).toEqual([["codex"]]);
@@ -410,7 +410,7 @@ test("a user-installed CLI updates through the core path the manual Update butto
 });
 
 test("a user-installed CLI newer than the pin is never downgraded or replaced", async () => {
-  const paseo = fakePaseo([]);
+  const paseo = fakeAmble([]);
   const f = setup(true, { systemUpdates: paseo });
   f.versions.codex = { installedVersion: "999.0.0", source: "system" };
   f.versions.opencode = { installedVersion: "2.4.1", source: "system" };
@@ -423,7 +423,7 @@ test("a user-installed CLI newer than the pin is never downgraded or replaced", 
 });
 
 test("a user-installed OpenCode v1 never jumps to v2, even when its updater reports one", async () => {
-  const paseo = fakePaseo(["codex", "opencode", "pi"]);
+  const paseo = fakeAmble(["codex", "opencode", "pi"]);
   const f = setup(true, { systemUpdates: paseo });
   f.versions.opencode = { installedVersion: "1.18.29", source: "system" };
   await vi.advanceTimersByTimeAsync(1);
@@ -435,7 +435,7 @@ test("a user-installed OpenCode v1 never jumps to v2, even when its updater repo
 
 test("turning off during a core update lets it settle and starts no further update", async () => {
   let finish!: () => void;
-  const paseo = fakePaseo(["codex", "pi"]);
+  const paseo = fakeAmble(["codex", "pi"]);
   paseo.update.mockImplementationOnce(
     () => new Promise((resolve) => (finish = () => resolve({ status: "succeeded" }))),
   );
@@ -450,7 +450,7 @@ test("turning off during a core update lets it settle and starts no further upda
 });
 
 test("a failed core update is reported with the provider and retried only at the next check", async () => {
-  const paseo = fakePaseo(["codex"]);
+  const paseo = fakeAmble(["codex"]);
   paseo.update.mockResolvedValue({ status: "failed", message: "npm exited 1" } as never);
   const f = setup(true, { systemUpdates: paseo });
   await vi.advanceTimersByTimeAsync(1);
@@ -468,7 +468,7 @@ test("a failed core update is reported with the provider and retried only at the
 });
 
 test("the core adapter updates only when the provider can update and reports one available", async () => {
-  type Listener = Parameters<PaseoInstallations["observeUpdates"]>[1];
+  type Listener = Parameters<AmbleInstallations["observeUpdates"]>[1];
   let listener: Listener | undefined;
   const installations = {
     inspect: vi.fn(async (provider: string) => (provider === "codex" ? { canUpdate: true } : {})),
@@ -484,8 +484,8 @@ test("the core adapter updates only when the provider can update and reports one
       provider: "codex",
       operation: { status: "running" as const, id: "op-1", startedAt: "t" },
     })),
-  } as unknown as PaseoInstallations;
-  const adapter = createPaseoSystemUpdates(installations);
+  } as unknown as AmbleInstallations;
+  const adapter = createAmbleSystemUpdates(installations);
   expect(await adapter.available("codex")).toBe("available");
   expect(await adapter.available("copilot")).toBe("none");
   expect(installations.checkForUpdates).toHaveBeenCalledWith("codex", { refresh: true });
@@ -502,7 +502,7 @@ test("the core adapter updates only when the provider can update and reports one
 });
 
 test("a blocked user-installed CLI is listed as skipped, not failed, and is not updated", async () => {
-  const paseo = fakePaseo([]);
+  const paseo = fakeAmble([]);
   paseo.available.mockImplementation(async (provider: string) =>
     provider === "codex" ? { blocked: "Codex 9.0.0 is a new major version" } : "none",
   );
@@ -523,7 +523,7 @@ function fakeNpmInstallations(options: {
   canUpdate?: boolean;
   updateStatus?: "succeeded" | "failed";
 }) {
-  type Listener = Parameters<PaseoInstallations["observeUpdates"]>[1];
+  type Listener = Parameters<AmbleInstallations["observeUpdates"]>[1];
   const listeners = new Set<Listener>();
   let current = 0;
   const installations = {
@@ -566,7 +566,7 @@ function fakeNpmInstallations(options: {
       };
     }),
   };
-  return installations as typeof installations & PaseoInstallations;
+  return installations as typeof installations & AmbleInstallations;
 }
 
 function fakeNpm(latest: string | Error, packageVersion: string | null) {
@@ -585,7 +585,7 @@ test("user-installed OpenCode v2 from npm updates within its major and is verifi
     versions: ["2.4.1", "2.5.0"],
   });
   const npm = fakeNpm("2.5.0", "2.4.1");
-  const adapter = createPaseoSystemUpdates(installations, npm);
+  const adapter = createAmbleSystemUpdates(installations, npm);
   expect(await adapter.available("opencode")).toBe("available");
   expect(npm.lookupLatest).toHaveBeenCalledWith("@opencode/cli", expect.any(AbortSignal));
   expect(npm.npmPackageVersion).toHaveBeenCalledWith("opencode", "@opencode/cli");
@@ -596,7 +596,7 @@ test("user-installed OpenCode v2 from npm updates within its major and is verifi
 test("Copilot checks @github/copilot and an already current install starts nothing", async () => {
   const installations = fakeNpmInstallations({ provider: "copilot", versions: ["1.2.3"] });
   const npm = fakeNpm("1.2.3", "1.2.3");
-  const adapter = createPaseoSystemUpdates(installations, npm);
+  const adapter = createAmbleSystemUpdates(installations, npm);
   expect(await adapter.available("copilot")).toBe("none");
   expect(npm.lookupLatest).toHaveBeenCalledWith("@github/copilot", expect.any(AbortSignal));
   expect(installations.update).not.toHaveBeenCalled();
@@ -604,21 +604,21 @@ test("Copilot checks @github/copilot and an already current install starts nothi
 
 test("a newer major on npm is not installed and the status says so", async () => {
   const installations = fakeNpmInstallations({ provider: "opencode", versions: ["2.4.1"] });
-  const adapter = createPaseoSystemUpdates(installations, fakeNpm("3.0.0", "2.4.1"));
+  const adapter = createAmbleSystemUpdates(installations, fakeNpm("3.0.0", "2.4.1"));
   expect(await adapter.available("opencode")).toEqual({
     blocked: expect.stringContaining("OpenCode 3.0.0 is a new major version"),
   });
 });
 
 test("an unreadable latest or installed version starts nothing and says so", async () => {
-  const offline = createPaseoSystemUpdates(
+  const offline = createAmbleSystemUpdates(
     fakeNpmInstallations({ provider: "copilot", versions: ["1.2.3"] }),
     fakeNpm(new Error("offline"), "1.2.3"),
   );
   expect(await offline.available("copilot")).toEqual({
     blocked: expect.stringContaining("latest @github/copilot version cannot be read"),
   });
-  const unreadable = createPaseoSystemUpdates(
+  const unreadable = createAmbleSystemUpdates(
     fakeNpmInstallations({ provider: "copilot", versions: ["unknown"] }),
     fakeNpm("1.2.4", "1.2.3"),
   );
@@ -633,14 +633,14 @@ test("a self-updated Copilot from npm is still recognised and updated", async ()
     provider: "copilot",
     versions: ["1.0.113", "1.0.124"],
   });
-  const adapter = createPaseoSystemUpdates(installations, fakeNpm("1.0.124", "1.0.83"));
+  const adapter = createAmbleSystemUpdates(installations, fakeNpm("1.0.124", "1.0.83"));
   expect(await adapter.available("copilot")).toBe("available");
   await expect(adapter.update("copilot")).resolves.toEqual({ status: "succeeded" });
 });
 
 test("a Copilot installed without npm is left unchanged with an accurate reason", async () => {
   const npm = fakeNpm("1.0.124", null);
-  const adapter = createPaseoSystemUpdates(
+  const adapter = createAmbleSystemUpdates(
     fakeNpmInstallations({ provider: "copilot", versions: ["1.0.113"] }),
     npm,
   );
@@ -706,7 +706,7 @@ test("a loaded chat does not hold a Claude copy that the host cannot start", asy
 });
 
 test("a CLI with a live session is not updated and is reported as skipped", async () => {
-  const paseo = fakePaseo(["codex", "claude"]);
+  const paseo = fakeAmble(["codex", "claude"]);
   const f = setup(true, {
     systemUpdates: paseo,
     hasRunningSessionsForProvider: (provider) => provider === "codex" || provider === "claude",
@@ -738,7 +738,7 @@ test("loaded sessions, including custom providers on the same CLI, hold its upda
 
 test("a CLI not installed from the npm package is not updated through npm", async () => {
   const npm = fakeNpm("2.5.0", null);
-  const adapter = createPaseoSystemUpdates(
+  const adapter = createAmbleSystemUpdates(
     fakeNpmInstallations({ provider: "opencode", versions: ["2.4.1"] }),
     npm,
   );
@@ -751,7 +751,7 @@ test("a CLI not installed from the npm package is not updated through npm", asyn
 test("OpenCode v1 is left to its legacy recipe by the npm check", async () => {
   const npm = fakeNpm("2.5.0", "1.18.29");
   const installations = fakeNpmInstallations({ provider: "opencode", versions: ["1.18.29"] });
-  const adapter = createPaseoSystemUpdates(installations, npm);
+  const adapter = createAmbleSystemUpdates(installations, npm);
   expect(await adapter.available("opencode")).toBe("none");
   expect(npm.lookupLatest).not.toHaveBeenCalled();
   expect(installations.update).not.toHaveBeenCalled();
@@ -762,13 +762,13 @@ test("an update that leaves the version unchanged or crosses a major is a failur
     provider: "opencode",
     versions: ["2.4.1"],
   });
-  const same = createPaseoSystemUpdates(unchanged, fakeNpm("2.5.0", "2.4.1"));
+  const same = createAmbleSystemUpdates(unchanged, fakeNpm("2.5.0", "2.4.1"));
   expect(await same.available("opencode")).toBe("available");
   await expect(same.update("opencode")).resolves.toEqual({
     status: "failed",
     message: expect.stringContaining("still 2.4.1"),
   });
-  const crossed = createPaseoSystemUpdates(
+  const crossed = createAmbleSystemUpdates(
     fakeNpmInstallations({ provider: "opencode", versions: ["2.4.1", "3.0.0"] }),
     fakeNpm("2.5.0", "2.4.1"),
   );

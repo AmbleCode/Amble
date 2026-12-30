@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
-  createPaseoToolCatalog,
-  type PaseoToolHostDependencies,
+  createAmbleToolCatalog,
+  type AmbleToolHostDependencies,
 } from "../../../server/agent/tools/paseo-tools.js";
 import type { AgentWorkflowAccess } from "../agent-workflow-discovery/authority.js";
 import { createArtifactsService } from "./service.js";
@@ -32,7 +32,7 @@ function catalog(withService = true, allowed = true) {
     scopeId: "s",
     authorize: async () => allowed,
   };
-  return createPaseoToolCatalog({
+  return createAmbleToolCatalog({
     callerAgentId: "agent",
     agentManager: {
       getAgent: () => ({ id: "agent", workspaceId: "w", labels: {} }),
@@ -49,7 +49,7 @@ function catalog(withService = true, allowed = true) {
           },
         }
       : {}),
-  } as unknown as PaseoToolHostDependencies);
+  } as unknown as AmbleToolHostDependencies);
 }
 
 test("publishes a file inside cwd and returns id, title, kind and version", async () => {

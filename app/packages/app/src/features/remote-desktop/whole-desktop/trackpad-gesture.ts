@@ -1,3 +1,5 @@
+import type { PointerAccelerator } from "./one-surface/accelerate";
+
 export type TrackpadPhase = "begin" | "move" | "end" | "cancel";
 export interface TrackpadContact {
   pointerId: number;
@@ -16,16 +18,22 @@ export function createTrackpadGesture(options: {
   allowed(): boolean;
   contact(phase: TrackpadPhase, point: TrackpadContact): void;
   scroll(dx: number, dy: number): void;
+  /** Present only while pointer acceleration is on; absent leaves every contact as the finger moved. */
+  shape?(): PointerAccelerator | null;
 }) {
   let current: (TrackpadGestureState & { contactId: number }) | null = null;
   let contactSequence = 0;
   let scrolling = false;
   let remainder = { x: 0, y: 0 };
-  const point = (state: TrackpadGestureState): TrackpadContact => ({
-    pointerId: current?.contactId ?? 0,
-    clientX: state.dx,
-    clientY: state.dy,
-  });
+  const point = (state: TrackpadGestureState): TrackpadContact => {
+    const shaper = options.shape?.() ?? null;
+    const shaped = shaper ? shaper.shape({ x: state.dx, y: state.dy }) : null;
+    return {
+      pointerId: current?.contactId ?? 0,
+      clientX: shaped ? shaped.x : state.dx,
+      clientY: shaped ? shaped.y : state.dy,
+    };
+  };
   const cancel = () => {
     if (current && !scrolling) options.contact("cancel", point(current));
     current = null;
@@ -42,6 +50,7 @@ export function createTrackpadGesture(options: {
       // Give the input owner an integer identity for this pad gesture only.
       contactSequence = contactSequence === Number.MAX_SAFE_INTEGER ? 1 : contactSequence + 1;
       current = { ...state, contactId: contactSequence };
+      options.shape?.()?.reset();
       options.contact("begin", point(state));
       if (state.numberActiveTouches > 1) {
         options.contact("cancel", point(state));

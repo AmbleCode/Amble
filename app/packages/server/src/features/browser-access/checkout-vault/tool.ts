@@ -1,18 +1,18 @@
 import { z } from "zod";
 import { BrowserAutomationBrowserIdSchema } from "@getpaseo/protocol/browser-automation/rpc-schemas";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { CheckoutVault, CheckoutVaultResult } from "./service.js";
 
 export interface RegisterCheckoutVaultToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<CheckoutVault, "request">;
   resolveCallerAgent: () => { id: string; cwd: string; workspaceId?: string } | null;
@@ -56,7 +56,7 @@ const MESSAGES: Record<CheckoutVaultResult["status"], string> = {
   failed: "",
 };
 
-function text(result: CheckoutVaultResult): PaseoToolResult {
+function text(result: CheckoutVaultResult): AmbleToolResult {
   const message = result.status === "failed" ? reasonMessage(result) : MESSAGES[result.status];
   return {
     content: [{ type: "text", text: message }],

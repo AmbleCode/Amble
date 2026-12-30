@@ -6,6 +6,20 @@ import type { StreamingTranscriptionSession } from "../../../speech-provider.js"
 import { pcm16lePeakAbs, pcm16leToFloat32 } from "../../../audio.js";
 import { SherpaOfflineRecognizerEngine } from "./sherpa-offline-recognizer.js";
 
+const DEFAULT_MIN_DECODE_INTERVAL_MS = 350;
+// Never spend more than about a third of the worker's time on partial decodes:
+// wait this many decode-lengths between partials so a slow CPU backs off
+// instead of falling further behind (a decode blocks the whole worker).
+const DECODE_BACKOFF_FACTOR = 2;
+
+/**
+ * Dictation session over the offline Parakeet recognizer.
+ *
+ * The open segment is re-decoded while the speaker talks, which gives
+ * non-final partials. `commit()` hands the segment off to a serial queue, so
+ * its final decode always runs after any in-flight partial and a late partial
+ * can never land on the next segment's id.
+ */
 export class SherpaParakeetRealtimeTranscriptionSession
   extends EventEmitter
   implements StreamingTranscriptionSession
@@ -19,16 +33,16 @@ export class SherpaParakeetRealtimeTranscriptionSession
   private lastPartialText = "";
 
   private pcm16: Buffer = Buffer.alloc(0);
-  private lastDecodeAt = 0;
-  private decoding = false;
-  private pendingDecode = false;
+  private nextPartialAt = 0;
+  private partialInFlight = false;
+  private queue: Promise<void> = Promise.resolve();
   private readonly minDecodeIntervalMs: number;
 
   constructor(params: { engine: SherpaOfflineRecognizerEngine; minDecodeIntervalMs?: number }) {
     super();
     this.engine = params.engine;
     this.requiredSampleRate = this.engine.sampleRate;
-    this.minDecodeIntervalMs = params.minDecodeIntervalMs ?? 350;
+    this.minDecodeIntervalMs = params.minDecodeIntervalMs ?? DEFAULT_MIN_DECODE_INTERVAL_MS;
   }
 
   async connect(): Promise<void> {
@@ -45,12 +59,8 @@ export class SherpaParakeetRealtimeTranscriptionSession
       return;
     }
 
-    try {
-      this.pcm16 = this.pcm16.length === 0 ? chunk : Buffer.concat([this.pcm16, chunk]);
-      void this.maybeDecode(false);
-    } catch (err) {
-      this.emit("error", err instanceof Error ? err : new Error(String(err)));
-    }
+    this.pcm16 = this.pcm16.length === 0 ? chunk : Buffer.concat([this.pcm16, chunk]);
+    this.maybeDecodePartial();
   }
 
   commit(): void {
@@ -61,21 +71,26 @@ export class SherpaParakeetRealtimeTranscriptionSession
 
     const segmentId = this.currentSegmentId;
     const previousSegmentId = this.previousSegmentId;
-    const committedPcm16 = this.pcm16;
+    const snapshot = this.pcm16;
+
     this.previousSegmentId = segmentId;
     this.currentSegmentId = uuidv4();
     this.lastPartialText = "";
     this.pcm16 = Buffer.alloc(0);
-    this.emit("committed", { segmentId, previousSegmentId });
 
-    void (async () => {
-      try {
-        const finalText = await this.decodePcm16(committedPcm16);
-        this.emit("transcript", { segmentId, transcript: finalText, isFinal: true });
-      } catch (err) {
-        this.emit("error", err instanceof Error ? err : new Error(String(err)));
+    this.emit("committed", { segmentId, previousSegmentId });
+    this.enqueue(() => {
+      const startedAt = Date.now();
+      const transcript = this.decode(snapshot);
+      // A final decode blocks the worker like a partial one: the next partial
+      // waits a full interval (or a backed-off one) after it.
+      this.nextPartialAt =
+        Date.now() +
+        Math.max(this.minDecodeIntervalMs, (Date.now() - startedAt) * DECODE_BACKOFF_FACTOR);
+      if (this.connected) {
+        this.emit("transcript", { segmentId, transcript, isFinal: true });
       }
-    })();
+    });
   }
 
   clear(): void {
@@ -93,46 +108,51 @@ export class SherpaParakeetRealtimeTranscriptionSession
     this.pcm16 = Buffer.alloc(0);
   }
 
-  private async maybeDecode(force: boolean): Promise<void> {
-    if (!this.connected || !this.currentSegmentId) {
-      return;
-    }
-
-    const now = Date.now();
-    if (!force && now - this.lastDecodeAt < this.minDecodeIntervalMs) {
-      return;
-    }
-
-    if (this.decoding) {
-      this.pendingDecode = true;
-      return;
-    }
-
-    this.decoding = true;
-    try {
-      const segmentId = this.currentSegmentId;
-      const text = await this.decodePcm16(this.pcm16);
-      if (!this.connected || this.currentSegmentId !== segmentId) {
-        return;
+  private enqueue(job: () => void): void {
+    this.queue = this.queue.then(() => {
+      try {
+        job();
+      } catch (err) {
+        this.emit("error", err instanceof Error ? err : new Error(String(err)));
       }
-      if (text !== this.lastPartialText) {
-        this.lastPartialText = text;
-        this.emit("transcript", {
-          segmentId,
-          transcript: text,
-          isFinal: false,
-        });
-      }
-    } finally {
-      this.decoding = false;
-      if (this.pendingDecode) {
-        this.pendingDecode = false;
-        await this.maybeDecode(true);
-      }
-    }
+      return undefined;
+    });
   }
 
-  private async decodePcm16(pcm16: Buffer): Promise<string> {
+  private maybeDecodePartial(): void {
+    if (this.partialInFlight || this.pcm16.length === 0 || Date.now() < this.nextPartialAt) {
+      return;
+    }
+
+    const segmentId = this.currentSegmentId;
+    const snapshot = this.pcm16;
+    this.partialInFlight = true;
+    this.enqueue(() => {
+      try {
+        const startedAt = Date.now();
+        const text = this.decode(snapshot);
+        const decodeMs = Date.now() - startedAt;
+        this.nextPartialAt =
+          Date.now() + Math.max(this.minDecodeIntervalMs, decodeMs * DECODE_BACKOFF_FACTOR);
+        // Committed or cleared while decoding: the segment no longer exists.
+        if (!this.connected || segmentId !== this.currentSegmentId) {
+          return;
+        }
+        if (text !== this.lastPartialText) {
+          this.lastPartialText = text;
+          this.emit("transcript", {
+            segmentId,
+            transcript: text,
+            isFinal: false,
+          });
+        }
+      } finally {
+        this.partialInFlight = false;
+      }
+    });
+  }
+
+  private decode(pcm16: Buffer): string {
     if (pcm16.length === 0) {
       return "";
     }
@@ -150,7 +170,6 @@ export class SherpaParakeetRealtimeTranscriptionSession
       this.engine.acceptWaveform(stream, this.engine.sampleRate, floatSamples);
       this.engine.recognizer.decode(stream);
       const result = this.engine.recognizer.getResult(stream);
-      this.lastDecodeAt = Date.now();
       return String(
         (typeof result === "object" && result && "text" in result ? result.text : undefined) ??
           result ??

@@ -13,7 +13,7 @@ import {
   type StudioTransportIdentity,
 } from "../studio-connection";
 import { createRuntimeTransport } from "../runtime-client";
-import { localCredential } from "../local-connection";
+import { currentLocalTarget } from "../local-connection";
 import type { HostConnectionInput } from "../contracts";
 import type { StudioHostSelection } from "../studio-selection";
 import { sanitizeHostCode } from "../studio-connections";
@@ -233,7 +233,6 @@ export function createStudioShell(
         selection.kind === "paired"
           ? selection.createTransport()
           : createRuntimeTransport(selection.input),
-      readLocalProof: () => (input ? localCredential(input) : undefined),
       readPassword: async () => {
         if (selection.kind === "daemon" && selection.readPassword) return selection.readPassword();
         if (input) return context.secrets.get(`lyre.password:${new URL(input.url).href}`);
@@ -273,7 +272,10 @@ export function createStudioShell(
                   panel === ownerPanel &&
                   generation === identity.generation &&
                   bridge?.isConnected() === true,
-                readProof: () => (input ? localCredential(input) : undefined),
+                readTarget: async () => ({
+                  kind: "local",
+                  ...(await currentLocalTarget(selected)),
+                }),
                 createHostedTransport: createHostedPreviewTransport,
                 persistentFrames: true,
               })

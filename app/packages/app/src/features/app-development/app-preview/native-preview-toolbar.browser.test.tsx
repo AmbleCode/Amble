@@ -1,11 +1,12 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { SelectField } from "@/components/ui/select-field";
 import { SimulatorView } from "@/features/mobile-viewer/client-preview/simulator-view";
 import { NativePreviewToolbar } from "./native-preview-toolbar";
+import { NativePreviewFooter } from "./native-preview-footer";
 import { StudioPresentation } from "./presentation";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
@@ -210,7 +211,7 @@ function reconnectPicker() {
 test.each(
   platforms.flatMap((platform) => [320, 390, 960, 1100].map((width) => ({ platform, width }))),
 )(
-  "$platform native controls fit $width px, retain the viewer and preserve keyboard drafts",
+  "$platform native controls fit $width px, retain the viewer and offer no separate keyboard",
   async ({ platform, width }) => {
     await page.viewport(width, 900);
     fixture.compact = width < 500;
@@ -220,7 +221,7 @@ test.each(
     container.id = "root";
     container.style.cssText = "display:flex;width:100%;height:800px";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const channel = channelFixture(platform);
     const targetId = `${platform}-app`;
     const targetLabel =
@@ -298,31 +299,25 @@ test.each(
       if (!fixture.compact) {
         for (const [name, label] of [
           [`Native preview target (${targetLabel})`, "Choose native preview target"],
-          ["Show keyboard", "Show keyboard"],
           ["Change orientation", "Rotate device between portrait and landscape"],
           ["Restart native app", "Rebuild and restart app"],
           ["Attach app screenshot", "Attach app screenshot"],
           ["Stop native app", "Stop native app"],
-          ["Project settings", "Project settings"],
-          ["Ask agent to fix app", "Ask agent to fix app"],
+          ["Native preview options", "Native preview options"],
           ["Expand preview", "Expand preview"],
         ])
           await hint(name!, label!);
-        await page.getByRole("button", { name: "Run project tests" }).hover();
-        await expect.element(page.getByText("Run project tests", { exact: true })).toBeVisible();
-        await page.getByTestId("simulator-viewport").hover();
+        // Project tools stay off the rail at every width.
+        for (const name of ["Run project tests", "Project settings", "Ask agent to fix app"])
+          await expect.element(page.getByRole("button", { name })).not.toBeInTheDocument();
       }
-      await page.getByRole("button", { name: "Show keyboard" }).click();
-      const input = page.getByRole("textbox", { name: "Simulator text input" });
-      await expect.element(input).toHaveFocus();
-      await input.fill("retained keyboard draft");
-      await expect.element(page.getByRole("button", { name: "Send text" })).toBeEnabled();
-      await page.getByRole("button", { name: "Hide keyboard" }).click();
+      // The desktop types straight into the preview, so there is no field to open.
       await expect
-        .element(
-          container.querySelector<HTMLInputElement>('input[aria-label="Simulator text input"]')!,
-        )
-        .not.toBeVisible();
+        .element(page.getByRole("button", { name: "Show keyboard" }))
+        .not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("textbox", { name: "Simulator text input" }))
+        .not.toBeInTheDocument();
       const frame = page.getByTestId("simulator-frame").element();
       await page.getByRole("button", { name: "Expand preview" }).click();
       await expect.element(page.getByTestId("expanded-preview")).toBeVisible();
@@ -353,14 +348,8 @@ test.each(
       expect(page.getByTestId("simulator-frame").element()).toBe(frame);
       expect(connect).toHaveBeenCalledOnce();
       if (fixture.compact) await page.getByRole("button", { name: "Restore preview" }).click();
-      await page.getByRole("button", { name: "Show keyboard" }).click();
-      await expect.element(input).toHaveValue("retained keyboard draft");
-      await expect.element(page.getByRole("button", { name: "Send text" })).toBeEnabled();
-      await page.getByRole("button", { name: "Send text" }).click();
-      await expect.poll(() => channel.input.mock.calls.length).toBe(1);
-      expect(channel.input).toHaveBeenCalledWith({ kind: "text", text: "retained keyboard draft" });
       await page.getByRole("button", { name: "Change orientation" }).click();
-      await expect.poll(() => channel.input.mock.calls.length).toBe(2);
+      await expect.poll(() => channel.input.mock.calls.length).toBe(1);
       expect(channel.input).toHaveBeenCalledWith({ kind: "orientation", value: "landscape" });
       await page.getByRole("button", { name: "Attach app screenshot" }).click();
       await expect.poll(() => snapshotCalls.length).toBe(1);
@@ -376,14 +365,11 @@ test.each(
       expect(fixture.attach).toHaveBeenCalledOnce();
       await page.getByRole("button", { name: "Restart native app" }).click();
       expect(fixture.restart).toHaveBeenCalledOnce();
-      if (fixture.compact)
-        await page.getByRole("button", { name: "Native preview options" }).click();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Run project tests" }).click();
       expect(fixture.tests).toHaveBeenCalledOnce();
-      if (fixture.compact) {
-        await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
-        await page.getByRole("button", { name: "Native preview options" }).click();
-      }
+      await expect.element(page.getByTestId("expanded-preview-controls")).not.toBeInTheDocument();
+      await page.getByRole("button", { name: "Native preview options" }).click();
       await page.getByRole("button", { name: "Project settings" }).click();
       expect(fixture.settings).toHaveBeenCalledWith("host", "project");
       expect(fixture.help).not.toHaveBeenCalled();
@@ -412,32 +398,24 @@ test.each(
   },
 );
 
-test("reconnect explains its scope and does not rebuild the app", async () => {
+test("reconnect lives in the footer, explains its scope and does not rebuild the app", async () => {
   await page.viewport(1100, 800);
   fixture.compact = false;
   const retry = vi.fn();
-  const controls = disconnectedControls(retry);
-  const picker = reconnectPicker();
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   fixture.restart.mockClear();
   try {
     await act(async () =>
       root.render(
-        <NativePreviewToolbar
-          serverId="host"
-          workspaceId="workspace"
-          projectId="project"
-          targetId="android-app"
-          controls={controls}
-          picker={picker}
-          onStop={fixture.stop}
-          onRestart={fixture.restart}
-          busy={false}
-        />,
+        <NativePreviewFooter state="disconnected" status="PREVIEW_ACCESS_DENIED" retry={retry} />,
       ),
     );
+    await expect
+      .element(page.getByTestId("simulator-status"))
+      .toHaveTextContent("Preview disconnected");
+    await expect.element(page.getByText("PREVIEW_ACCESS_DENIED")).toBeInTheDocument();
     await page.getByRole("button", { name: "Retry simulator preview" }).hover();
     await expect
       .element(page.getByTestId("preview-action-hint"))
@@ -445,6 +423,69 @@ test("reconnect explains its scope and does not rebuild the app", async () => {
     await page.getByRole("button", { name: "Retry simulator preview" }).click();
     expect(retry).toHaveBeenCalledOnce();
     expect(fixture.restart).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("the footer shows a connected preview without a retry action", async () => {
+  await page.viewport(1100, 800);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(<NativePreviewFooter state="connected" status="connected" retry={vi.fn()} />),
+    );
+    await expect.element(page.getByTestId("simulator-status")).toHaveTextContent("Connected");
+    await expect
+      .element(page.getByRole("button", { name: "Retry simulator preview" }))
+      .not.toBeInTheDocument();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("build issues, timeline and console are icons in the top bar that open one panel", async () => {
+  await page.viewport(1100, 800);
+  fixture.compact = false;
+  const toggle = vi.fn();
+  const controls = { ...disconnectedControls(vi.fn()), status: "connected", connected: true };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRegistriesRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <NativePreviewToolbar
+          serverId="host"
+          workspaceId="workspace"
+          projectId="project"
+          targetId="ios-app"
+          controls={controls}
+          picker={reconnectPicker()}
+          onStop={fixture.stop}
+          onRestart={fixture.restart}
+          busy={false}
+          observations={{
+            issues: { available: true, count: 2 },
+            timeline: { available: true },
+            console: { available: false },
+            open: "timeline",
+            toggle,
+          }}
+        />,
+      ),
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Build issues (2)" }))
+      .toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Build timeline" })).toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "App console" })).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Build issues (2)" }).click();
+    expect(toggle).toHaveBeenCalledWith("issues");
   } finally {
     await act(async () => root.unmount());
     container.remove();

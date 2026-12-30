@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo } from "react";
+import { useCallback, useContext, useMemo, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
@@ -14,13 +14,15 @@ import {
   DropdownMenuTrigger,
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
-import type { BotsProject } from "../model";
+import type { BotsProject, Dot } from "../model";
+import { BotRosterMore } from "../roster-menu";
+import { BotRosterActionsContext } from "../roster-menu/roster-context";
 import { useChordsStyles } from "../styles";
-import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
-import type { HubItem, HubReason } from "./hub-model";
+import type { HubItem } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { formatNextRun, type BotRowFacts } from "./row-facts-model";
 import { FactsRevealed } from "./row-highlight";
+import type { TileMenuProps } from "./tile";
 
 const rowMenuIcon = <MoreHorizontal size={controlIconSize.sm} />;
 
@@ -82,9 +84,9 @@ function ProjectMenuItems({
   );
 }
 
-/** One quiet line of facts the host or provider reported; empty parts are left out. */
-function factsLine(t: BotsT, facts: BotRowFacts | undefined): string | null {
-  if (!facts) return null;
+/** The facts the host or provider reported; empty parts are left out. */
+function factParts(t: BotsT, facts: BotRowFacts | undefined): string[] {
+  if (!facts) return [];
   const parts: string[] = [];
   if (facts.project) parts.push(facts.project);
   if (facts.cost?.amount) parts.push(t("Cost {{amount}} USD", { amount: facts.cost.amount }));
@@ -96,7 +98,7 @@ function factsLine(t: BotsT, facts: BotRowFacts | undefined): string | null {
   } else if (facts.schedule.kind === "multiple") {
     parts.push(t("Several schedules"));
   }
-  return parts.length ? parts.join(" · ") : null;
+  return parts;
 }
 
 export function reasonText(t: BotsT, item: HubItem): string | null {
@@ -107,17 +109,19 @@ export function reasonText(t: BotsT, item: HubItem): string | null {
   return null;
 }
 
+/** Every fact worth a line of its own, the warnings first. */
+export function factLines(t: BotsT, facts: BotRowFacts | undefined): string[] {
+  const warnings = [
+    stopText(t, facts?.budgetStop ?? null),
+    facts?.cost?.overWarning ? t("Over your cost warning") : null,
+  ].filter((line): line is string => Boolean(line));
+  return [...warnings, ...factParts(t, facts)];
+}
+
 export function actionLabel(t: BotsT, item: HubItem): string {
   if (item.reason === "approval") return t("Review");
   if (item.reason === "failed") return t("See what happened");
   return t("Open");
-}
-
-/** The state the status icon draws for a reason, where no Bots list status says more. */
-export function hubStatusBucket(reason: HubReason): SidebarStateBucket | null {
-  if (reason === "approval") return "needs_input";
-  if (reason === "failed") return "failed";
-  return reason === "working" ? "running" : null;
 }
 
 /** What the status icon cannot say on its own, written out: an approval or a failed run. */
@@ -154,7 +158,7 @@ export function FactsText({ dotId, facts }: { dotId: string; facts?: BotRowFacts
   const { t } = useBotsStrings();
   const revealed = useContext(FactsRevealed);
   const stop = stopText(t, facts?.budgetStop ?? null);
-  const text = [stop, factsLine(t, facts)].filter(Boolean).join(" · ") || null;
+  const text = [stop, ...factParts(t, facts)].filter(Boolean).join(" · ") || null;
   if (!text) return null;
   const over = Boolean(facts?.cost?.overWarning) || Boolean(stop);
   // A warning or a paused schedule never waits for a highlight. The rest keeps its line while
@@ -202,6 +206,7 @@ function ScheduleMenuItem({
  * The same menu serves the hero, the grid cards and the compact list, so a Bot has one set of actions.
  */
 export function BotMenu({
+  dot,
   dotId,
   name,
   editDot,
@@ -209,7 +214,16 @@ export function BotMenu({
   projects,
   assignProject,
   toggleSchedule,
+  header,
+  moreItems,
+  menu,
 }: {
+  header?: ReactNode;
+  moreItems?: ReactNode;
+  /** The tile's own trigger, and its say over when the menu is open. */
+  menu?: TileMenuProps;
+  /** With the list's actions at hand, the Bot gets the same menu as its row. */
+  dot?: Dot;
   dotId: string;
   name: string;
   editDot(id: string): void;
@@ -233,16 +247,37 @@ export function BotMenu({
       },
     ];
   }, [assignProject, dotId, projects, t]);
+  const roster = useContext(BotRosterActionsContext);
+  if (roster && dot) {
+    return (
+      <BotRosterMore
+        dot={dot}
+        actions={roster}
+        triggerStyle={menu?.triggerStyle ?? styles.botRowMenu}
+        triggerProps={menu?.triggerProps}
+        testID={menu ? `bot-tile-more-${dotId}` : undefined}
+        open={menu?.open}
+        onOpenChange={menu?.onOpenChange}
+        icon={rowMenuIcon}
+        editSettings={edit}
+        header={header}
+        moreItems={moreItems}
+      />
+    );
+  }
   return (
-    <DropdownMenu>
+    <DropdownMenu open={menu?.open} onOpenChange={menu?.onOpenChange} compactMode="sheet">
       <DropdownMenuTrigger
+        {...menu?.triggerProps}
         accessibilityRole="button"
         accessibilityLabel={t("More actions for {{name}}", { name })}
-        style={styles.botRowMenu}
+        style={menu?.triggerStyle ?? styles.botRowMenu}
+        testID={`bot-tile-more-${dotId}`}
       >
         {rowMenuIcon}
       </DropdownMenuTrigger>
       <DropdownMenuContent side="bottom" align="end" width={240} pages={projectPages}>
+        {header}
         <ScheduleMenuItem dotId={dotId} name={name} facts={facts} onToggle={toggleSchedule} />
         {projectPages.length > 0 && (
           <DropdownMenuSubTrigger id={PROJECTS_PAGE_ID}>
@@ -250,6 +285,7 @@ export function BotMenu({
           </DropdownMenuSubTrigger>
         )}
         <DropdownMenuItem onSelect={edit}>{t("Edit {{name}} settings", { name })}</DropdownMenuItem>
+        {moreItems}
       </DropdownMenuContent>
     </DropdownMenu>
   );

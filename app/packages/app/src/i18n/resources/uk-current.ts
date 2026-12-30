@@ -179,8 +179,8 @@ export const ukCurrent = {
         disable: "Вимкнено {{name}}",
         remove: "Вилучено {{name}}",
         kept: "Залишено {{name}}",
-        globalEnabled: "Плагіни увімкнено",
-        globalDisabled: "Плагіни вимкнено",
+        globalEnabled: "Сторонні плагіни увімкнено",
+        globalDisabled: "Сторонні плагіни вимкнено",
       },
       removeConfirmTitle: "Вилучити {{name}}?",
       removeConfirmMessage:
@@ -437,7 +437,6 @@ export const ukCurrent = {
     },
     header: {
       actions: {
-        dependencyAlerts: "Сповіщення про залежності",
         previews: "Попередній перегляд",
       },
     },
@@ -573,6 +572,7 @@ export const ukCurrent = {
   },
   phoneAudit: {
     legal: {
+      amble: "Ліцензія з доступним вихідним кодом",
       licenses: "Ліцензії сторонніх компонентів",
       scope:
         "Повідомлення про визначені компоненти. Це не повний перелік усіх пакетних залежностей.",

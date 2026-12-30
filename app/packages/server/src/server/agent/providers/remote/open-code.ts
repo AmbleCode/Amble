@@ -33,7 +33,7 @@ export interface RemoteOpenCodeOptions {
 const NATIVE_TOOLS_GUIDANCE =
   "Tools run on this execution computer. Use the exact tool names and argument names in the provided schemas; never invent a tool or a tool result. Read files before editing. OpenCode read/edit use filePath; edit uses oldString and newString; bash uses command and workdir. Keep work in the selected project and verify edits with the available tools. These instructions grant no permission; follow the native mode and approval decisions.";
 
-const LYRE_TOOLS_GUIDANCE =
+const AMBLE_TOOLS_GUIDANCE =
   "Amble host tools are available through amble_tools and amble_call. Discover permitted tools with amble_tools, then request a tool's exact schema by name before calling it with amble_call. Use create_agents or create_agent for Amble-managed workers, and list_profiles/list_models/get_orchestration for model selection. These tools run on the execution computer under this agent's existing authority.";
 
 /** Native execution stays on this host; only bounded model data crosses the paired route. */
@@ -218,15 +218,15 @@ export class RemoteOpenCodeAgentClient implements AgentClient {
         systemPrompt: config.systemPrompt?.startsWith(NATIVE_TOOLS_GUIDANCE)
           ? [
               config.systemPrompt,
-              admittedLaunch.paseoTools && !config.systemPrompt.includes(LYRE_TOOLS_GUIDANCE)
-                ? LYRE_TOOLS_GUIDANCE
+              admittedLaunch.paseoTools && !config.systemPrompt.includes(AMBLE_TOOLS_GUIDANCE)
+                ? AMBLE_TOOLS_GUIDANCE
                 : undefined,
             ]
               .filter(Boolean)
               .join("\n\n")
           : [
               NATIVE_TOOLS_GUIDANCE,
-              ...(admittedLaunch.paseoTools ? [LYRE_TOOLS_GUIDANCE] : []),
+              ...(admittedLaunch.paseoTools ? [AMBLE_TOOLS_GUIDANCE] : []),
               `Execution project directory: ${config.cwd.replaceAll("\\", "/")}. Use absolute filePath values beneath this directory. For bash, pass this exact directory as workdir.`,
               config.systemPrompt,
             ]

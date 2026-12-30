@@ -1,5 +1,6 @@
 import { act, createElement, type ElementType, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -155,7 +156,7 @@ async function render(props: { serverId?: string; autoOpen?: AutoOpenTarget } = 
     container = document.createElement("div");
     container.style.cssText = "height:100vh;display:flex;flex-direction:column";
     document.body.append(container);
-    root = createRoot(container);
+    root = createRegistriesRoot(container);
   }
   await act(async () =>
     root!.render(

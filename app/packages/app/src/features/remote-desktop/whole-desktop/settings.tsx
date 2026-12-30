@@ -10,6 +10,8 @@ import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
 import { AgentVoiceSettingRow } from "@/features/remote-desktop/agent-voice";
 import { ElevatedInputSettings } from "./elevated-input-settings";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
+import { DesktopViewerSwitches } from "./viewer-switches";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -19,8 +21,7 @@ const nativeDesktopMessages = {
   ready: "Ready. View and control this computer's screen.",
   permission:
     "Screen Recording permission is needed. Allow Amble in this Mac's System Settings > Privacy & Security.",
-  disconnected:
-    "Screen sharing is disconnected on this computer. Reconnect Amble here, then try again.",
+  disconnected: remoteDesktopViewerResources.en.messages.screenSharingOff,
   noScreens: "No screen is available to share. Connect a display to this computer, then try again.",
   unsupported: "Screen sharing is unavailable on this computer's operating system.",
   denied:
@@ -92,6 +93,15 @@ function DesktopSettingsForHost({
       disposed = true;
     };
   }, [client, connected, supported]);
+  const info = (
+    <SettingsInfoTip
+      title="Remote Desktop"
+      testID="remote-desktop-task-info"
+      info={
+        "Amble captures this computer's screen directly on Windows and macOS. No extra server, Docker, or host account password is needed. Choose who can view and, separately, who can control this screen. Control also requires viewing permission. Full Access includes verified connections to the same account. Viewers can only use explicitly shared apps and never get screen control."
+      }
+    />
+  );
   return (
     <View style={settingsStyles.section} testID="remote-desktop-task-section">
       {showSummary ? (
@@ -107,33 +117,42 @@ function DesktopSettingsForHost({
               `settings.host.remoteDesktop.liveStatus.${supported ? nativeStatus : "unsupported"}`,
             )}
           </Text>
+          {info}
         </View>
       ) : null}
       <View style={settingsStyles.card} testID="remote-desktop-task-card">
-        <View style={settingsStyles.row}>
-          <View style={taskStyles.heading}>
-            <Text style={settingsStyles.rowTitle}>Remote Desktop</Text>
-            <SettingsInfoTip
-              title="Remote Desktop"
-              testID="remote-desktop-task-info"
-              info={
-                "Amble captures this computer's screen directly on Windows and macOS. No extra server, Docker, or host account password is needed. Choose who can view and, separately, who can control this screen. Control also requires viewing permission. Full Access includes verified connections to the same account. Viewers can only use explicitly shared apps and never get screen control."
-              }
-            />
+        {/* A page that shows the summary is already titled Remote Desktop. */}
+        {showSummary ? null : (
+          <View style={settingsStyles.row}>
+            <View style={taskStyles.heading}>
+              <Text style={settingsStyles.rowTitle}>Remote Desktop</Text>
+              {info}
+            </View>
           </View>
-        </View>
-        <View style={[settingsStyles.row, settingsStyles.rowBorder, taskStyles.readiness]}>
+        )}
+        <View
+          style={[
+            settingsStyles.row,
+            !showSummary && settingsStyles.rowBorder,
+            taskStyles.readiness,
+          ]}
+        >
           <Text
             style={[settingsStyles.rowHint, taskStyles.readinessText]}
             accessibilityLiveRegion="polite"
           >
             {outdated
               ? "This computer uses an older version. Update it to use Remote Desktop."
-              : nativeDesktopMessages[nativeStatus]}
+              : nativeStatus === "disconnected"
+                ? t("remoteDesktopViewer.messages.screenSharingOff", {
+                    defaultValue: nativeDesktopMessages.disconnected,
+                  })
+                : nativeDesktopMessages[nativeStatus]}
           </Text>
         </View>
         <AgentVoiceSettingRow />
         <ElevatedInputSettings serverId={serverId} />
+        <DesktopViewerSwitches serverId={serverId} />
         {children}
       </View>
     </View>
@@ -142,6 +161,9 @@ function DesktopSettingsForHost({
 
 const taskStyles = StyleSheet.create((theme) => ({
   summary: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
     marginBottom: theme.spacing[4],
     marginLeft: theme.spacing[1],
   },

@@ -1,25 +1,24 @@
 {
   "schemaVersion": 1,
   "product": "terminal-appearance",
-  "version": "0.1.0-preview.3",
-  "archiveSha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "Paste, review, apply and save work, and the applied appearance was reported in a real terminal. The unreadable review text in dark theme is a real visible defect that should be fixed soon, but the preview and Apply remain usable.",
+  "reviewerStatement": "Paste, review, apply and save work, and the saved colours and size appeared in a real terminal. preview.4 is only an SDK import rename, so the visible defects reported for preview.3 are still there.",
   "findings": [
-    "Confirmed in screenshot: the hint and the whole 'Changes to apply' list are black on dark. In the review step the user can effectively see only the preview.",
-    "Sample preview shows '~/lyre' (client/preview.tsx), old product name in visible text.",
-    "Both host app test files for this add-on failed to load (exit 1, zero tests, 'Unexpected token typeof'), so host-side app logic has no passing test evidence; only the two server files passed. The note that CI has the same failure was not verified by me, and the repo rule says it is still a failure.",
-    "Unmapped tsc exit 2 is the @lyre/plugin resolution issue (the 'possibly undefined' line is a knock-on); mapped tsc exits 0. No package tests exist."
+    "Carried, not fixed: the plugin's settings text is unstyled. In terminal-review.png the hint and 'Changes to apply' list render in default black rather than the muted theme style; in preview.3 this made them black on dark in the dark theme. Dark theme was not tried this time. Should be fixed.",
+    "Carried: the sample preview shows '~/lyre' (client/preview.tsx:52), the old product name, visible in the screenshot.",
+    "Choosing a Ghostty file from disk was not tried."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read client/settings.tsx, preview.tsx, host runtime-modules registration.",
-    "Read host-checks outputs.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed ghostty-review screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 21 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Diffed every client file against preview.3: import renames only. tsc and 62 tests pass as recorded.",
+    "Viewed terminal-review.png and terminal-open.png; both match the record."
   ]
 }

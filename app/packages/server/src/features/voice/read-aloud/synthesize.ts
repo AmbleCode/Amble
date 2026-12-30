@@ -34,7 +34,7 @@ export interface ReadAloudDeps {
   logger: Logger;
   /** Local Kokoro, independent of voice mode; null without local speech. */
   resolveLocalTts: () => ReadAloudLocalTts | null;
-  /** The engine Voice settings use for speech; read-aloud reuses it only when it is OpenAI. */
+  /** The engine Voice settings use for speech; read-aloud reuses it for OpenAI-compatible voices. */
   resolveConfiguredTts: () => unknown;
 }
 
@@ -55,9 +55,8 @@ export function createReadAloudSynthesizer(deps: ReadAloudDeps) {
     msg: SpeechSynthesizeRequest,
     text: string,
   ): Promise<SpeechStreamResult | string> {
-    if (msg.engine === "openai") {
-      const configured = deps.resolveConfiguredTts();
-      if (!(configured instanceof OpenAITTS)) return "OpenAI voice is not set up on this computer.";
+    const configured = msg.engine === "openai" ? deps.resolveConfiguredTts() : null;
+    if (configured instanceof OpenAITTS) {
       if (msg.voice !== undefined && !OPENAI_VOICE_NAME.test(msg.voice)) {
         return "That voice name is not valid.";
       }
@@ -68,7 +67,9 @@ export function createReadAloudSynthesizer(deps: ReadAloudDeps) {
           : new OpenAITTS({ ...configured.getConfig(), voice: msg.voice }, deps.logger);
       return provider.synthesizeSpeech(text);
     }
-    if (msg.engine !== undefined && msg.engine !== "local") {
+    // A saved "openai" voice with no OpenAI-compatible server is spoken by the local voice:
+    // OpenAI's own speech output was removed and saved choices must keep working.
+    if (msg.engine !== undefined && msg.engine !== "local" && msg.engine !== "openai") {
       return "That voice engine is not supported.";
     }
     const local = deps.resolveLocalTts();

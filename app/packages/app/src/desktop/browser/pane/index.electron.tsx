@@ -5,7 +5,6 @@ import {
   ExpandedPreviewControls,
   PreviewCustomDimensions,
   PreviewDimensionsPicker,
-  PreviewVerificationSheet,
   useStudioExpansion,
   usePreviewDimensions,
   type PreviewDimensions,
@@ -1069,7 +1068,6 @@ export function BrowserPaneChrome({
 }: BrowserPaneChromeProps) {
   const { theme } = useUnistyles();
   const { t } = useTranslation();
-  const verifyClient = useHostRuntimeClient(serverId);
   const privatePartition = browser?.profilePartition;
   const recordedChecks = useRecordedChecks({
     serverId,
@@ -1078,9 +1076,6 @@ export function BrowserPaneChrome({
     active,
     privatePreview: Boolean(privatePartition),
   });
-  const [checkPreviewOpen, setCheckPreviewOpen] = useState(false);
-  const openCheckPreview = useCallback(() => setCheckPreviewOpen(true), []);
-  const closeCheckPreview = useCallback(() => setCheckPreviewOpen(false), []);
   const dimensions = useDeviceSizeDimensions({
     browserId,
     viewport,
@@ -1198,13 +1193,6 @@ export function BrowserPaneChrome({
                   {t("workspace.browser.controls.visualControls")}
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  testID="studio-verify"
-                  disabled={!verifyClient}
-                  onSelect={openCheckPreview}
-                >
-                  Check preview
-                </DropdownMenuItem>
-                <DropdownMenuItem
                   testID="studio-record-app-flow"
                   disabled={!recordedChecks.available}
                   description={recordedChecks.disabledReason ?? undefined}
@@ -1218,12 +1206,6 @@ export function BrowserPaneChrome({
           {toolbarActions}
         </View>
       </PreviewToolbarRow>
-      <PreviewVerificationSheet
-        client={verifyClient}
-        workspaceId={workspaceId}
-        visible={checkPreviewOpen}
-        onClose={closeCheckPreview}
-      />
       {recordedChecks.sheet}
     </>
   );

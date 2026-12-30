@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { openSpeechProviderForm, type SpeechProviderFormSnapshot } from "./speech-provider-form";
@@ -152,6 +153,7 @@ describe("speech provider form", () => {
     form.setProvider("openai");
     form.setApiKey("sk-test");
     form.setVoice("nova");
+    form.setBaseUrl("https://speech.example/v1");
     const failure = new Error("disk full");
 
     const result = await form.save(async () => {
@@ -168,7 +170,34 @@ describe("speech provider form", () => {
       canSave: true,
     });
     expect(await savedPatch(form)).toEqual({
-      voiceMode: { tts: { provider: "openai", apiKey: "sk-test", voice: "nova" } },
+      voiceMode: {
+        tts: {
+          provider: "openai",
+          apiKey: "sk-test",
+          baseUrl: "https://speech.example/v1",
+          voice: "nova",
+        },
+      },
     });
+  });
+
+  it("needs a speech server other than OpenAI's for the voice engine", async () => {
+    const form = open({ siteId: "voiceMode.tts" });
+    form.setProvider("openai");
+    expect(form.getState()).toMatchObject({ serverUrlError: "required", canSave: false });
+    form.setBaseUrl("https://api.openai.com/v1");
+    expect(form.getState()).toMatchObject({ serverUrlError: "official", canSave: false });
+    form.setBaseUrl("https://speech.example/v1");
+    expect(await savedPatch(form)).toEqual({
+      voiceMode: { tts: { provider: "openai", baseUrl: "https://speech.example/v1" } },
+    });
+  });
+
+  it("can save the local voice as it stands to clear the removed OpenAI choice", async () => {
+    const form = open({
+      siteId: "voiceMode.tts",
+      site: { provider: "local", retiredOpenAiVoice: true },
+    });
+    expect(await savedPatch(form)).toEqual({ voiceMode: { tts: { provider: "local" } } });
   });
 });

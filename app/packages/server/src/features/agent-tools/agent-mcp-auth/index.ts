@@ -1,9 +1,5 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import {
-  extractHttpBearerToken,
-  isAgentMcpRequestAuthorized,
-  isLocalSocketRequest,
-} from "../../../server/auth.js";
+import { extractHttpBearerToken, isAgentMcpRequestAuthorized } from "../../../server/auth.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
@@ -28,8 +24,6 @@ export interface AgentMcpAuthDeps {
   verifyPassword(token: string): Promise<{ ok: boolean; throttled: boolean }>;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
-  /** This computer's local credential, accepted as owner proof on an unscoped URL. */
-  localCredential?(): string | null;
   agentExists(agentId: string): boolean;
   /** The agent a per-agent token was issued to. */
   resolveAgentToken?(token: string): string | null;
@@ -82,13 +76,16 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
     const release = password ? deps.budget.acquireAuthentication(req, res) : () => {};
     if (!release) return false;
     let authorized: boolean;
+    let throttled = false;
     try {
       authorized = await isAgentMcpRequestAuthorized({
         password,
-        verifyPassword: (token) => deps.verifyPassword(token),
+        verifyPassword: async (token) => {
+          const verification = await deps.verifyPassword(token);
+          throttled = verification.throttled;
+          return verification;
+        },
         capabilityToken: deps.capabilityRoot,
-        localCredential: deps.localCredential?.(),
-        allowLocalCredential: isLocalSocketRequest(req),
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
         ...(Object.hasOwn(req.query, "callerAgentId")
@@ -106,7 +103,9 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
       release();
     }
     if (req.aborted || res.destroyed || res.writableEnded) return false;
-    if (!authorized) res.status(401).json({ error: "Unauthorized" });
+    if (!authorized && throttled)
+      res.status(429).json({ error: "Too many authentication attempts" });
+    else if (!authorized) res.status(401).json({ error: "Unauthorized" });
     return authorized;
   };
   return (req: Request, res: Response, next: NextFunction) => {

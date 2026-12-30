@@ -28,7 +28,7 @@ import {
 } from "@/components/sidebar/display-preferences/row-items";
 import { DEFAULT_CONTENT_MAX_WIDTH, THEME_OPTIONS } from "@/styles/theme";
 
-const LEGACY_SETTINGS_KEY = "@paseo:settings";
+const LEGACY_SETTINGS_KEY = "@amble:settings";
 
 const MOCHA_SNAPSHOT = {
   id: "catppuccin/theme/mocha",
@@ -96,7 +96,7 @@ describe("loadAppSettingsFromStorage", () => {
   it("preserves a persisted steer send behavior", async () => {
     const deps = makeDeps({
       storage: createInMemoryKeyValueStorage({
-        "@paseo:app-settings": JSON.stringify({ sendBehavior: "steer" }),
+        "@amble:app-settings": JSON.stringify({ sendBehavior: "steer" }),
       }),
     });
     expect((await loadAppSettingsFromStorage(deps)).sendBehavior).toBe("steer");
@@ -1465,5 +1465,49 @@ describe("notification preferences storage", () => {
         muted: ["alpha", "zeta"],
       },
     });
+  });
+});
+
+describe("Remote Desktop viewer switches", () => {
+  it("start with the app row following the apps and the keyboard and acceleration off", async () => {
+    expect(DEFAULT_CLIENT_SETTINGS.remoteDesktopAppRow).toBeNull();
+    expect(DEFAULT_CLIENT_SETTINGS.remoteDesktopOneSurfaceKeyboard).toBe(false);
+    expect(DEFAULT_CLIENT_SETTINGS.remoteDesktopPointerAcceleration).toBe(false);
+    const settings = await loadAppSettingsFromStorage(makeDeps());
+    expect(settings.remoteDesktopAppRow).toBeNull();
+    expect(settings.remoteDesktopOneSurfaceKeyboard).toBe(false);
+    expect(settings.remoteDesktopPointerAcceleration).toBe(false);
+  });
+
+  it("keep each choice on this device", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+    await saveAppSettings({
+      queryClient,
+      deps,
+      updates: {
+        remoteDesktopAppRow: false,
+        remoteDesktopOneSurfaceKeyboard: true,
+        remoteDesktopPointerAcceleration: true,
+      },
+    });
+    const loaded = await loadAppSettingsFromStorage(deps);
+    expect(loaded.remoteDesktopAppRow).toBe(false);
+    expect(loaded.remoteDesktopOneSurfaceKeyboard).toBe(true);
+    expect(loaded.remoteDesktopPointerAcceleration).toBe(true);
+  });
+
+  it("fall back to the defaults when a saved value is unreadable", async () => {
+    const storage = createInMemoryKeyValueStorage({
+      [APP_SETTINGS_KEY]: JSON.stringify({
+        remoteDesktopAppRow: "yes",
+        remoteDesktopOneSurfaceKeyboard: "yes",
+        remoteDesktopPointerAcceleration: 3,
+      }),
+    });
+    const loaded = await loadAppSettingsFromStorage(makeDeps({ storage }));
+    expect(loaded.remoteDesktopAppRow).toBeNull();
+    expect(loaded.remoteDesktopOneSurfaceKeyboard).toBe(false);
+    expect(loaded.remoteDesktopPointerAcceleration).toBe(false);
   });
 });

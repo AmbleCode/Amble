@@ -491,7 +491,7 @@ function AppLibraryTileRow({
   tileFocus: (connection: Connection) => TileFocus;
 }) {
   return (
-    <View style={styles.row}>
+    <View style={styles.row} testID="app-library-row">
       {row.map((connection) => renderTile(connection, { width: tileWidth }, tileFocus(connection)))}
     </View>
   );

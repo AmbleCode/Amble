@@ -7,9 +7,9 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { V2Timeline } from "./timeline.js";
-import { isolatePaseoHome } from "../../../../../test-utils/isolated-paseo-home.js";
+import { isolateAmbleHome } from "../../../../../test-utils/isolated-paseo-home.js";
 
-isolatePaseoHome();
+isolateAmbleHome();
 
 function assistant(content: SessionMessageAssistant["content"]): SessionMessageAssistant {
   return {

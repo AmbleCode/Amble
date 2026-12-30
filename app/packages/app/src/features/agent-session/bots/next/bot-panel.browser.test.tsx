@@ -27,6 +27,8 @@ const owners = vi.hoisted(() => ({
   /** The chat archive and delete the panel's ports hand to their own owners. */
   archiveChat: vi.fn(),
   deleteChat: vi.fn(),
+  /** Rule suggestions waiting on the Bot's computer. */
+  waitingRules: [] as unknown[],
   /** What the computer says about its agents (their archive state), as the chats list reads it. */
   agents: [] as unknown[],
 }));
@@ -132,18 +134,9 @@ vi.mock("../computer/settings-host", () => ({
       `${props.dot.id}:${props.chat?.draftId ?? "none"}`,
     ),
 }));
-// Checkpoints and import have their own suites; here, that the Bot panel mounts them for this Bot
+// Import has its own suite; here, that the Bot panel mounts them for this Bot
 // and its computer, and nothing else of the upkeep panels.
 vi.mock("../hermes", () => ({
-  BotsCheckpointsSection: (props: {
-    serverId: string;
-    bots: { agentId: string; name: string }[];
-  }) =>
-    React.createElement(
-      "div",
-      { "data-testid": "fake-checkpoints" },
-      `${props.serverId}:${props.bots.map((bot) => `${bot.agentId}=${bot.name}`).join(",")}`,
-    ),
   BotsImportSection: (props: { serverId: string }) =>
     React.createElement("div", { "data-testid": "fake-import" }, props.serverId),
 }));
@@ -173,6 +166,19 @@ vi.mock("./bot-removal", () => ({
   }),
 }));
 
+vi.mock("../knowledge/corrections-host", () => {
+  const port = {
+    serverIds: ["host"],
+    request: async () => ({
+      enabled: true,
+      problem: null,
+      suggestions: owners.waitingRules,
+      rules: [],
+    }),
+  };
+  return { useBotCorrectionsPort: () => port };
+});
+
 let cleanup: (() => Promise<void>) | null = null;
 afterEach(async () => {
   await cleanup?.();
@@ -183,6 +189,7 @@ afterEach(async () => {
   owners.archiveChat.mockReset();
   owners.deleteChat.mockReset();
   owners.agents = [];
+  owners.waitingRules = [];
   owners.approvals = [];
   owners.approvalRequests = [];
   vi.mocked(supportsBotsOwnerApprovals).mockReset();
@@ -304,7 +311,7 @@ const remembering: Dot = {
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: opens all five settings pages and returns to the overview`, async () => {
+      it(`${mode} ${width}px: opens all three settings pages and returns to the overview`, async () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).not.toBeInTheDocument();
         await openPage("Profile");
@@ -314,17 +321,16 @@ describe("the Bot panel in the new layout", () => {
         await expect.element(page.getByTestId("bot-settings-permissions")).toBeVisible();
         await expect.element(page.getByTestId("fake-computer-rules")).toBeVisible();
         expect(places()).toEqual(["memory", "skills"]);
+        expect(testId("bots-next-skills-waiting")).toBeNull();
+        await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         await backToSettings();
         await openPage("Sharing and work");
         await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
         await backToSettings();
-        await openPage("Settings");
-        await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         // The model and profile are chosen in the composer.
         expect(testId("bot-settings-models")).toBeNull();
         await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();
-        await backToSettings();
         await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
       });
     }
@@ -347,6 +353,32 @@ describe("the Bot panel in the new layout", () => {
         .poll(() => owners.approvalRequests)
         .toContainEqual({ action: "decide", approvalId: "ap1", decision: "approve" });
       await expect.element(page.getByTestId("space-grant-pending")).not.toBeInTheDocument();
+    });
+  }
+
+  it("shows the count for a Bot with learning off, which can still have a waiting rule", async () => {
+    owners.waitingRules = [{ id: "s1" }];
+    await mount({ data: device({ chats: [sentChat()] }) }, 1440);
+    await openPage("Abilities");
+    await expect.element(page.getByTestId("bots-next-skills-waiting")).toBeVisible();
+  });
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: the Skills row carries a count only while something waits`, async () => {
+      owners.waitingRules = [{ id: "s1" }];
+      await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width);
+      // Said on the overview too, so it is seen without opening the page.
+      await expect.element(page.getByText("Suggested rules: 1")).toBeVisible();
+      await page.screenshot({
+        path: `../../../../../.vitest-screenshots/shots/${width === 390 ? "phone" : "desktop"}-badge-overview.png`,
+        element: page.getByTestId("bots-next-bot-panel"),
+      });
+      await openPage("Abilities");
+      await expect.element(page.getByTestId("bots-next-skills-waiting")).toHaveTextContent("1");
+      await page.screenshot({
+        path: `../../../../../.vitest-screenshots/shots/${width === 390 ? "phone" : "desktop"}-badge-skills-row.png`,
+        element: page.getByTestId("bots-next-bot-panel"),
+      });
     });
   }
 
@@ -379,7 +411,7 @@ describe("the Bot panel in the new layout", () => {
     }
   });
 
-  it("ends with checkpoints for this Bot's chat and the import preview, on its computer", async () => {
+  it("ends with the import preview, on the Bot's computer", async () => {
     await mount({
       data: device({
         chats: [
@@ -389,20 +421,15 @@ describe("the Bot panel in the new layout", () => {
         ],
       }),
     });
-    await openPage("Sharing and work");
+    await openPage("Profile");
     const form = testId("bot-settings-pane")!;
-    // Only this Bot's newest chat is offered to checkpoint, never another Bot's.
-    await expect
-      .element(page.getByTestId("fake-checkpoints"))
-      .toHaveTextContent("host:agent-2=Writer");
     await expect.element(page.getByTestId("fake-import")).toHaveTextContent("host");
-    expect(form.contains(testId("fake-checkpoints"))).toBe(true);
+    expect(form.contains(testId("fake-import"))).toBe(true);
     // After the form's own sections, not above them.
     const order = [...form.querySelectorAll("[data-testid]")].map((node) =>
       node.getAttribute("data-testid"),
     );
-    expect(order.indexOf("fake-checkpoints")).toBeGreaterThan(order.indexOf("bot-settings-chats"));
-    expect(order.indexOf("fake-import")).toBeGreaterThan(order.indexOf("fake-checkpoints"));
+    expect(order.indexOf("fake-import")).toBeGreaterThan(order.indexOf("bot-settings-chats"));
   });
 
   it("opened at Computer, shows the Bot's computer settings for the chat shown beside it", async () => {

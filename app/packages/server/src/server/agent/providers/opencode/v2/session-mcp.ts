@@ -2,7 +2,7 @@
 import type { McpServerConfig, McpToolIdentity } from "../../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../../mcp-client-connection.js";
 import type { LaunchWrap } from "../../../../../utils/launch-wrap.js";
-import type { PaseoToolResult } from "../../../tools/types.js";
+import type { AmbleToolResult } from "../../../tools/types.js";
 import type { OpenCodeBridgeMcpTool } from "../bridge.js";
 
 /** OpenCode's effective name for an MCP tool, which is also its permission action. */
@@ -118,7 +118,7 @@ export class SessionMcp {
     return ["<mcp_instructions>", ...servers, "</mcp_instructions>"].join("\n");
   }
 
-  async execute(name: string, input: unknown, signal?: AbortSignal): Promise<PaseoToolResult> {
+  async execute(name: string, input: unknown, signal?: AbortSignal): Promise<AmbleToolResult> {
     const tool = this.byName.get(name);
     if (!tool) throw new Error(`MCP tool not found: ${name}`);
     const args = input && typeof input === "object" ? (input as Record<string, unknown>) : {};

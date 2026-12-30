@@ -1,5 +1,6 @@
 import { createElement, type ElementType } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, commands, userEvent } from "vitest/browser";
 import { strToU8, zipSync } from "fflate";
@@ -33,6 +34,11 @@ const fixture = vi.hoisted(() => ({
 }));
 const client = vi.hoisted(() => ({
   readFile: fixture.read,
+  // The source view reads through the revision-aware call; the same bytes answer it.
+  readFileConditional: async (cwd: string, path: string) => ({
+    status: "modified" as const,
+    ...(await fixture.read(cwd, path)),
+  }),
   requestDownloadToken: fixture.token,
   requestUploadDownloadToken: fixture.uploadToken,
   getConnectionRoute: () => ({ type: "relay", endpoint: "relay.example:443" }),

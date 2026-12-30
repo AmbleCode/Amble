@@ -35,6 +35,12 @@ export type LocalSpeechWorkerRequest =
       format: string;
     }
   | {
+      type: "stt.warmup";
+      requestId: string;
+      config: LocalSpeechWorkerConfig;
+      model: "voice" | "dictation";
+    }
+  | {
       type: "session.create";
       requestId: string;
       config: LocalSpeechWorkerConfig;

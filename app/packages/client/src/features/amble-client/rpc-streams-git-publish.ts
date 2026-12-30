@@ -2601,6 +2601,17 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
+  async runPhoneApp(input: {
+    cwd: string;
+    operation: import("@getpaseo/protocol/phone-app").PhoneAppOperation;
+  }) {
+    return this.sendNamespacedCorrelatedSessionRequest<"publish.web.phone.response">({
+      message: { type: "publish.web.phone.request", ...input },
+      // Adding the Vite plugin downloads packages.
+      timeout: 10 * 60 * 1000,
+    });
+  }
+
   async saveStoreAppIdentity(input: {
     cwd: string;
     platform: "ios" | "android";
@@ -2884,20 +2895,6 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
         }
       };
       void run();
-    });
-  }
-
-  /** Uses the existing authorized list RPC; old hosts omit verification results. */
-  async verifyWorkspaceScripts(
-    workspaceId: string,
-    requestId?: string,
-  ): Promise<
-    Extract<SessionOutboundMessage, { type: "workspace.script.list.response" }>["payload"]
-  > {
-    return this.sendCorrelatedSessionRequest({
-      requestId,
-      message: { type: "workspace.script.list.request", workspaceId, verifyPreview: true },
-      responseType: "workspace.script.list.response",
     });
   }
 

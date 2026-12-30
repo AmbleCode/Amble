@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { mkdir, mkdtemp } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createPaseoApi } from "@getpaseo/client";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
@@ -79,7 +79,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     const sender = await client.createAgent({ provider: "claude", cwd: root });
     await client.sendMessage(recipient.id, "Long work");
     await client.waitForAgentUpsert(recipient.id, (agent) => agent.status === "running");
-    return { client, runtime, recipient, sender, close };
+    return { client, daemon, runtime, recipient, sender, close };
   } catch (error) {
     await close();
     throw error;
@@ -111,6 +111,27 @@ test("an agent's message without a behavior steers a steering turn and can be ov
     runtime.finishExecution();
     await expect.poll(() => runtime.prompts.length, { timeout: 10_000 }).toBe(3);
     expect(runtime.prompts[2]).toContain("Report when done");
+  } finally {
+    await close();
+  }
+});
+
+test("a subagent's queued reply to its parent follows Subagent replies (steer)", async () => {
+  const { client, runtime, recipient, close } = await createWorkingRecipient();
+  try {
+    const child = await client.createAgent({
+      provider: "claude",
+      cwd: recipient.cwd,
+      labels: { "paseo.parent-agent-id": recipient.id },
+    });
+    // What `amble agent send --behavior queue` from inside the subagent sends.
+    const receipt = await client.sendAgentMessage(recipient.id, "Milestone done", {
+      sourceAgentId: child.id,
+      activeTurnBehavior: "queue",
+    });
+    expect(receipt).toMatchObject({ deliveryStatus: "queued", activeTurnBehavior: "steer" });
+    await expect.poll(() => runtime.prompts.length).toBe(2);
+    expect(runtime.prompts[1]).toContain("Milestone done");
   } finally {
     await close();
   }
@@ -506,5 +527,75 @@ test("agent steer falls back to queue on a non-steering provider without interru
     await daemon.close();
     await bridge.close();
     await removeTempDir(root);
+  }
+});
+
+/** The answer the daemon gets when the running turn cannot take a steer at that moment. */
+function refuseSteers(daemon: Awaited<ReturnType<typeof createTestPaseoDaemon>>) {
+  const manager = daemon.daemon.agentManager;
+  const steer = manager.steerOrReplaceActiveTurn.bind(manager);
+  const state = { refusing: true, refused: 0 };
+  manager.steerOrReplaceActiveTurn = async (...args) => {
+    if (!state.refusing) return steer(...args);
+    state.refused += 1;
+    return { status: "busy" };
+  };
+  return state;
+}
+
+for (const setting of ["always-steer", "steer"] as const) {
+  test(`a subagent's reply the running turn could not take, with Subagent replies ${setting}`, async () => {
+    const { client, daemon, runtime, recipient, close } = await createWorkingRecipient();
+    try {
+      // Unset is always-steer.
+      if (setting === "steer") await client.patchDaemonConfig({ agentReplyDelivery: setting });
+      const child = await client.createAgent({
+        provider: "claude",
+        cwd: recipient.cwd,
+        labels: { "paseo.parent-agent-id": recipient.id },
+      });
+      const steers = refuseSteers(daemon);
+      await client.sendAgentMessage(recipient.id, "Milestone done", { sourceAgentId: child.id });
+      await expect.poll(() => steers.refused, { timeout: 10_000 }).toBeGreaterThan(0);
+      steers.refusing = false;
+
+      if (setting === "always-steer") {
+        // It joins the turn that is still running.
+        await expect.poll(() => runtime.prompts.length, { timeout: 10_000 }).toBe(2);
+        expect(runtime.active).toBe(true);
+      } else {
+        // Plain steer waits for the turn to end.
+        await new Promise((resolve) => setTimeout(resolve, 3_000));
+        expect(runtime.prompts).toHaveLength(1);
+        runtime.finishExecution();
+        await expect.poll(() => runtime.prompts.length, { timeout: 10_000 }).toBe(2);
+      }
+      expect(runtime.prompts[1]).toContain("Milestone done");
+    } finally {
+      await close();
+    }
+  });
+}
+
+test("a client that does not know always-steer is shown steer", async () => {
+  const { client, daemon, close } = await createWorkingRecipient();
+  const older = new DaemonClient({
+    url: `ws://127.0.0.1:${daemon.port}/ws`,
+    capabilities: { [CLIENT_CAPS.agentReplyAlwaysSteer]: false },
+  });
+  try {
+    await older.connect();
+    expect((await client.getDaemonConfig()).config.agentReplyDelivery).toBe("always-steer");
+    expect((await older.getDaemonConfig()).config.agentReplyDelivery).toBe("steer");
+    const patched = await older.patchDaemonConfig({ agentReplyDelivery: "queue" });
+    expect(patched.config.agentReplyDelivery).toBe("queue");
+    const restored = await client.patchDaemonConfig({ agentReplyDelivery: "always-steer" });
+    expect(restored.config.agentReplyDelivery).toBe("always-steer");
+    // Saved as absent, so a host older than the value can still read the file.
+    const saved = await readFile(path.join(daemon.paseoHome, "config.json"), "utf8");
+    expect(saved).not.toContain("agentReplyDelivery");
+  } finally {
+    await older.close();
+    await close();
   }
 });

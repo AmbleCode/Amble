@@ -43,9 +43,9 @@ describe("daemon agent skill selection", () => {
       skills: ["amble-advisor", "amble-plugin"],
     });
   });
-  it("defaults missing selection to all without persisting it", async () => {
+  it("defaults missing selection to no bundled skills without persisting it", async () => {
     const { root, store } = await createStore();
-    expect(await store.get()).toEqual({ mode: "all" });
+    expect(await store.get()).toEqual({ mode: "custom", skills: [] });
     expect(await store.isSet()).toBe(false);
     expect(loadPersistedConfig(root).agents?.skills).toBeUndefined();
   });

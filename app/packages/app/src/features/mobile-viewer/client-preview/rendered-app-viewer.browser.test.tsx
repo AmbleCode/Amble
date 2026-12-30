@@ -1,5 +1,6 @@
 import React, { act, createElement, StrictMode, type ElementType } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { strFromU8, unzipSync } from "fflate";
@@ -157,7 +158,7 @@ function fixture() {
     background: appearance.dark ? "#18181b" : "#fff",
   });
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   mounted.push({ root, container });
   const render = (id = "saved", title = "Shared notes") =>
     act(() =>

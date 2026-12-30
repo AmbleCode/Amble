@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  DEFAULT_AGENT_PROTECTIONS,
+  AGENT_PROTECTION_KEYS,
   resolveAgentProtections,
   type AgentProtections,
   type AgentProtectionsGetRequest,
@@ -12,6 +12,11 @@ import { writeJsonFileAtomic } from "../../../server/atomic-file.js";
 
 export const AGENT_PROTECTIONS_FILE = "agent-protections.json";
 
+/** Used while the saved choice cannot be known: before the first read, or for a damaged file. */
+const EVERY_PROTECTION_ON: Readonly<AgentProtections> = Object.freeze(
+  resolveAgentProtections(Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, true]))),
+);
+
 async function readDocument(home: string): Promise<Record<string, unknown>> {
   try {
     const parsed: unknown = JSON.parse(
@@ -19,9 +24,10 @@ async function readDocument(home: string): Promise<Record<string, unknown>> {
     );
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
-      : {};
-  } catch {
-    return {};
+      : { ...EVERY_PROTECTION_ON };
+  } catch (error) {
+    // No file means nothing was ever saved.
+    return (error as NodeJS.ErrnoException).code === "ENOENT" ? {} : { ...EVERY_PROTECTION_ON };
   }
 }
 
@@ -33,14 +39,14 @@ function remember(home: string, document: Record<string, unknown>): AgentProtect
   return protections;
 }
 
-/** Reads the saved switches. A missing, unreadable or damaged file means every one is on. */
+/** Reads the saved switches. No file means the defaults; a damaged one means every switch is on. */
 export async function loadAgentProtections(home: string): Promise<AgentProtections> {
   return remember(home, await readDocument(home));
 }
 
-/** The switches in force for tool checks: everything on until the file has been read. */
+/** The switches in force for tool checks: every one on until the file has been read. */
 export function currentAgentProtections(home: string): AgentProtections {
-  return inForce.get(home) ?? DEFAULT_AGENT_PROTECTIONS;
+  return inForce.get(home) ?? EVERY_PROTECTION_ON;
 }
 
 const saves = new Map<string, Promise<unknown>>();

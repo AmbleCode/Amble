@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ko: TranslationResources = {
@@ -465,26 +464,8 @@ export const ko: TranslationResources = {
     fallbackTitle: "새 세션",
     badges: {
       archived: "보관됨",
-
-      pending: "대기 {{count}}개",
-      attention: "주의",
     },
 
-    dateSections: {
-      recent: "최근",
-      today: "오늘",
-      yesterday: "어제",
-      thisWeek: "이번 주",
-      thisMonth: "이번 달",
-      older: "이전",
-    },
-    status: {
-      initializing: "시작 중",
-      idle: "대기 중",
-      running: "실행 중",
-      error: "오류",
-      closed: "종료됨",
-    },
     archiveSheet: {
       hostOffline: "호스트 오프라인",
       runningAgent: "이 에이전트는 아직 실행 중입니다. 보관하면 에이전트가 중지됩니다.",
@@ -1171,6 +1152,7 @@ export const ko: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "{{brand}}가 연결되지 않아 지금은 {{noun}} 보기를 사용할 수 없습니다.",
+          commitConflicts: "커밋하기 전에 병합 충돌을 해결하세요",
           pullNoRemote: "이 브랜치가 아직 원격에 연결되어 있지 않아 여기서 풀을 사용할 수 없습니다",
           pullDirty: "로컬 변경 사항이 있어 풀을 사용할 수 없습니다. 먼저 커밋하거나 스태시하세요",
           pullUpToDate: "이 브랜치가 이미 최신 상태이므로 풀을 사용할 수 없습니다",
@@ -1445,7 +1427,10 @@ export const ko: TranslationResources = {
     creating: "만드는 중…",
     name: "레이블 이름",
     updateHostUse: "레이블을 사용하려면 호스트를 업데이트하세요.",
-    errors: { update: "레이블을 업데이트할 수 없습니다", load: "레이블을 불러올 수 없습니다" },
+    errors: {
+      update: "레이블을 업데이트할 수 없습니다",
+      load: "레이블을 불러올 수 없습니다",
+    },
     colors: {
       violet: "보라",
       sky: "하늘",
@@ -1628,8 +1613,6 @@ export const ko: TranslationResources = {
     sections: {
       search: "검색",
       schedules: "예약",
-
-      sessions: "기록",
     },
     worktreeSetup: {
       title: "워크트리 스크립트 설정",
@@ -2247,7 +2230,10 @@ export const ko: TranslationResources = {
     },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
-    relay: { title: "릴레이", hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요" },
+    relay: {
+      title: "릴레이",
+      hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요",
+    },
     tailscale: {
       hint: "tailnet으로 직접 연결, 주소 입력",
       unavailable: "이 호스트에서 Tailscale이 실행 중이 아닙니다",
@@ -3149,6 +3135,7 @@ export const ko: TranslationResources = {
       providers: {
         local: "로컬",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 호환",
       },
       voice: "목소리",
       save: "저장",
@@ -3183,6 +3170,12 @@ export const ko: TranslationResources = {
         missingKey: "API 키 없음",
         baseUrl: "기본 URL",
         baseUrlHint: "OpenAI 호환 서버용입니다. OpenAI를 사용하려면 비워 두세요.",
+        speechServerHint: "OpenAI 호환 음성 서버의 주소입니다.",
+        speechServerRequired: "음성 서버 주소를 입력하세요.",
+        speechServerOfficial:
+          "OpenAI는 더 이상 음성 출력을 제공하지 않습니다. 다른 서버를 입력하세요.",
+        voiceRemoved:
+          "OpenAI 음성 출력이 제거되었습니다. 이 컴퓨터와 봇은 이제 로컬 음성을 사용합니다.",
       },
       models: {
         loading: "음성 모델을 불러오는 중...",
@@ -3202,6 +3195,10 @@ export const ko: TranslationResources = {
         deleteMessage: "{{size}}가 확보됩니다. 나중에 다시 다운로드할 수 있습니다.",
         languages: "{{label}} 지원 언어",
         moreLanguages: "{{languages}} 외 {{count}}개",
+        replace: "검증된 사본 다운로드",
+        replaceTitle: "{{label}}을(를) 교체할까요?",
+        replaceMessage:
+          "Amble이 새 사본({{size}})을 다운로드하고 확인합니다. 현재 설치된 파일은 삭제하지 않고 별도 폴더에 보관합니다.",
       },
     },
     general: {
@@ -3463,7 +3460,7 @@ export const ko: TranslationResources = {
         title: "글꼴",
         systemDefault: "시스템 기본값",
         interfaceFont: "인터페이스 글꼴",
-        interfaceFontHint: "앱 전체에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        interfaceFontHint: "앱 전체에 사용됩니다",
         interfaceFontAccessibility: "인터페이스 글꼴 패밀리",
         interfaceSize: "인터페이스 크기",
         interfaceSizeHint: "탐색, 컨트롤 및 레이블에 사용됩니다",
@@ -3472,8 +3469,7 @@ export const ko: TranslationResources = {
         contentSizeHint: "채팅 텍스트와 렌더링된 Markdown에 사용됩니다",
         contentSizeAccessibility: "콘텐츠 글꼴 크기",
         codeFont: "코드 글꼴",
-        codeFontHint:
-          "코드, diff, 터미널 출력에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        codeFontHint: "코드, diff, 터미널 출력에 사용됩니다",
         codeFontAccessibility: "코드 글꼴 패밀리",
         codeSize: "코드 크기",
         codeSizeHint: "코드, diff 및 터미널 출력에 사용됩니다",
@@ -4210,22 +4206,9 @@ export const ko: TranslationResources = {
   },
   mcpServer: mcpServer.ko,
 
-  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   heldQueue: heldQueueResources.ko,
 
-  sessions: {
-    title: "기록",
-    empty: "아직 세션이 없습니다",
-    noMatches: "일치하는 세션이 없습니다",
-    tooManyMatches: "일치 항목이 너무 많습니다 — 검색 범위를 좁히세요",
-    hostLoadFailed: "{{host}}: 기록을 불러오지 못했습니다",
-    searchPlaceholder: "기록 검색",
-    actions: {
-      loadMore: "더 불러오기",
-      clearSearch: "검색 지우기",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

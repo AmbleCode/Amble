@@ -91,16 +91,16 @@ Each request builds an MCP server holding only the top-level tools its permissio
 
 ## Where it shows up in Amble
 
-The MCP Server is the "MCP" section of computer settings (deep link slug `mcp`; the Paseo slug `mcp-server` is an alias). The section shows Paseo's server, address, access and setup-guide blocks first. Amble's saved MCP tools (the `McpToolsSection`, "Add" and "Paste a config") follow below them. They used to sit in Tools & prompts.
+The MCP Server is the "MCP" section of computer settings (deep link slug `mcp`; the older slug `mcp-server` is an alias). The section shows the MCP server, address, access and setup-guide blocks first. Amble's saved MCP tools (the `McpToolsSection`, "Add" and "Paste a config") follow below them. They used to sit in Tools & prompts.
 
 - **Moved.** Saved MCP tools, their add and paste-a-config rows, and their search entries now live in the MCP section. Old links to `tools` or `amble-tools` with an `mcp-tools*` anchor open the MCP section.
 - **Stayed.** Cross-computer access, Amble tools, sandbox tools and Auto Restart are not MCP. They remain in Tools & prompts.
 - **Slug.** `mcp` is the canonical slug because Amble deep links already used it.
 
-## What Amble changed from Paseo
+## What Amble changed from upstream
 
-- The agent bridge route is `/_internal/mcp/agents` (Paseo moved it in the same change). Persisted configs that still name `/mcp/agents` are recognised and stripped when injected entries are cleaned.
+- The agent bridge route is `/_internal/mcp/agents` (upstream moved it in the same change). Persisted configs that still name `/mcp/agents` are recognised and stripped when injected entries are cleaned.
 - `createAgentMcpServer` builds its server through `createPaseoMcpServer`, so bot-browser and memory filtering stay Amble's.
 - Tunnel slug is `amble-mcp`, the OAuth server name is `amble`, and the token env name is `AMBLE_MCP_TOKEN`.
-- Not ported: the unrelated access-v2 work from the same upstream commit, the progress notifier for long tool calls (Amble's `executeTool` has no progress hook), the Paseo browser e2e spec and its helpers, and the website config schema. The `uk` locale shows English for the new strings until it is translated.
-- A compact daemon test lives in `packages/server/src/server/daemon-e2e/mcp-server.e2e.test.ts` instead of Paseo's full e2e.
+- Not ported: the unrelated access-v2 work from the same upstream commit, the progress notifier for long tool calls (Amble's `executeTool` has no progress hook), the upstream browser e2e spec and its helpers, and the website config schema. The `uk` locale shows English for the new strings until it is translated.
+- A compact daemon test lives in `packages/server/src/server/daemon-e2e/mcp-server.e2e.test.ts` instead of the upstream full e2e.

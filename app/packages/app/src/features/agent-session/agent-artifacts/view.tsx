@@ -295,11 +295,16 @@ export function AgentArtifactsList({
             onChangeText={setQuery}
             placeholder="Search artifacts"
             clearAccessibilityLabel="Clear search"
+            size="md"
             style={styles.search}
             testID="agent-artifacts-search"
           />
           <DropdownMenu>
-            <DropdownTrigger accessibilityLabel="Sort artifacts" testID="agent-artifacts-sort">
+            <DropdownTrigger
+              size="md"
+              accessibilityLabel="Sort artifacts"
+              testID="agent-artifacts-sort"
+            >
               {ARTIFACT_SORT_LABELS[sort]}
             </DropdownTrigger>
             <DropdownMenuContent side="bottom" align="end" width={180}>

@@ -26,6 +26,7 @@ interface Internal extends LiveBrowserControlState {
   epoch: number;
   /** Connection that took control, so a closed connection can end its hold. */
   sessionId: string | null;
+  remote: boolean;
 }
 
 function fresh(botId: string): Internal {
@@ -38,6 +39,7 @@ function fresh(botId: string): Internal {
     recoveryRequired: false,
     epoch: 0,
     sessionId: null,
+    remote: false,
   };
 }
 
@@ -73,7 +75,7 @@ export class LiveBrowserControl {
   get(botId: string): LiveBrowserControlState {
     const state = this.states.get(botId) ?? fresh(botId);
     this.expire(state);
-    const { epoch: _epoch, sessionId: _sessionId, ...pub } = state;
+    const { epoch: _epoch, sessionId: _sessionId, remote: _remote, ...pub } = state;
     return { ...pub, request: state.request ? { ...state.request } : null };
   }
 
@@ -89,6 +91,17 @@ export class LiveBrowserControl {
   heldPrincipal(botId: string): string | null {
     const state = this.states.get(botId);
     return state?.holder === "human" ? state.heldBy : null;
+  }
+
+  holdsSession(botId: string, sessionId: string): boolean {
+    const state = this.states.get(botId);
+    return state?.holder === "human" && state.sessionId === sessionId;
+  }
+
+  remoteHolds(): Array<{ botId: string; epoch: number }> {
+    return [...this.states.values()]
+      .filter((state) => state.holder === "human" && state.remote)
+      .map(({ botId, epoch }) => ({ botId, epoch }));
   }
 
   requestHelp(botId: string, initiator: BotsRunInitiator, reason: string): Promise<void> {
@@ -151,20 +164,35 @@ export class LiveBrowserControl {
     });
   }
 
-  take(botId: string, principalId: string, sessionId?: string): Promise<LiveBrowserControlState> {
+  take(
+    botId: string,
+    principalId: string,
+    sessionId?: string,
+    remote = false,
+    assertCanTake?: () => Promise<void>,
+  ): Promise<LiveBrowserControlState> {
     return this.serial(botId, async () => {
       const state = this.mutable(botId);
       if (state.holder === "human") {
-        if (state.heldBy === principalId) return this.get(botId);
-        throw new LiveBrowserError("BOT_LIVE_HELD_BY_OTHER");
+        if (state.heldBy !== principalId) throw new LiveBrowserError("BOT_LIVE_HELD_BY_OTHER");
+        await assertCanTake?.();
+        if (sessionId !== undefined && (state.sessionId !== sessionId || state.remote !== remote)) {
+          state.sessionId = sessionId;
+          state.remote = remote;
+          state.epoch += 1;
+          this.notify();
+        }
+        return this.get(botId);
       }
       // Audit first: if the row cannot be written, control does not change.
       await this.record("control_taken", botId, { kind: "person", sourceId: principalId });
       if ((await this.options.grantActive?.(botId)) === false)
         throw new LiveBrowserError("BOT_LIVE_REVOKED");
+      await assertCanTake?.();
       state.holder = "human";
       state.heldBy = principalId;
       state.sessionId = sessionId ?? null;
+      state.remote = remote;
       state.epoch += 1;
       // A person looking at the page is the check a restart or revoke required.
       state.recoveryRequired = false;
@@ -224,10 +252,11 @@ export class LiveBrowserControl {
   }
 
   /** Revoke, pause, role downgrade, closed connection or host stop: the hold ends. */
-  interrupt(botId: string): Promise<void> {
+  interrupt(botId: string, expectedEpoch?: number): Promise<void> {
     return this.serial(botId, async () => {
       const state = this.states.get(botId);
       if (!state || state.holder !== "human") return;
+      if (expectedEpoch !== undefined && expectedEpoch !== state.epoch) return;
       state.holder = "bot";
       state.heldBy = null;
       state.sessionId = null;
@@ -244,7 +273,7 @@ export class LiveBrowserControl {
   async interruptSession(sessionId: string): Promise<void> {
     for (const state of Array.from(this.states.values()))
       if (state.holder === "human" && state.sessionId === sessionId)
-        await this.interrupt(state.botId);
+        await this.interrupt(state.botId, state.epoch);
   }
 
   /**

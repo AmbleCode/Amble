@@ -4,7 +4,7 @@ import { createPluginDaemonTransportFactory } from "../plugins/daemon-transport.
 import type { PluginProcessRequest } from "../plugins/plugin-process-protocol.js";
 import { PluginSessionSocket } from "../plugins/session-socket.js";
 import { createPluginClientId } from "../plugins/plugin-session-identity.js";
-import type { TestPaseoDaemon } from "./paseo-daemon.js";
+import type { TestAmbleDaemon } from "./paseo-daemon.js";
 
 let sequence = 0;
 
@@ -13,7 +13,7 @@ let sequence = 0;
  * through this daemon; connections from devices are refused.
  */
 export async function connectComputerCode(
-  instance: TestPaseoDaemon,
+  instance: TestAmbleDaemon,
   config: Partial<DaemonClientConfig> = {},
 ): Promise<DaemonClient> {
   const pluginId = `computer-code-${++sequence}`;

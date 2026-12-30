@@ -299,8 +299,15 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${EndIf}
   ${EndIf}
 
+  ; A silent update is started by Amble itself, just before it quits.
+  StrCpy $R3 "0"
+  ${If} ${Silent}
+  ${AndIf} ${isUpdated}
+    StrCpy $R3 "60000"
+  ${EndIf}
+
   lyreCheckAgain:
-    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $LyreInstallerProcessId -InstallerPath "$EXEPATH" -Action inspect'
+    nsExec::ExecToStack '"$PowerShellPath" -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\lyre-upgrade-preflight.ps1" -InstallDir "$INSTDIR" -PreviousInstallDir "$R4" -PerUserInstallDir "$R5" -InstallerProcessId $LyreInstallerProcessId -InstallerPath "$EXEPATH" -ExitWaitMs $R3 -BlockedReportPath "$LOCALAPPDATA\Amble\update-blocked.log" -Action inspect'
     Pop $R0
     Pop $R1
     ${If} $R0 == 0
@@ -308,6 +315,17 @@ Var /GLOBAL LyreDesktopLinkExisted
     ${EndIf}
     ${If} ${Silent}
       DetailPrint "Amble is still using the installation directory: $R1"
+      ; The update asked to reopen Amble. Reopen the installed version rather than
+      ; leave the computer without it, and unreachable from other devices.
+      ${If} ${isForceRun}
+        ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+          ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" "--updated"
+        ${ElseIf} ${FileExists} "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}"
+          ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${LYRE_PREVIOUS_EXECUTABLE}" "open" "--updated"
+        ${ElseIf} ${FileExists} "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}"
+          ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${LYRE_LEGACY_EXECUTABLE}" "open" "--updated"
+        ${EndIf}
+      ${EndIf}
       SetErrorLevel 2
       Quit
     ${EndIf}

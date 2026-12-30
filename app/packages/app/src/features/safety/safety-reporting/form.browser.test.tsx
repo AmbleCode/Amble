@@ -166,7 +166,9 @@ test.each([320, 1024])("selected report review, error and receipt fit %ipx", asy
       const box = element.getBoundingClientRect();
       expect(box.left).toBeGreaterThanOrEqual(bounds.left);
       expect(box.right).toBeLessThanOrEqual(bounds.right + 1);
-      expect(box.height).toBeGreaterThanOrEqual(32);
+      // A field is pressed by its frame, which focuses the input inside it.
+      const target = element.tagName === "INPUT" ? element.parentElement! : element;
+      expect(target.getBoundingClientRect().height).toBeGreaterThanOrEqual(32);
     }
   }
   try {

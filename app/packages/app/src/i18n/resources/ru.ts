@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ru: TranslationResources = {
@@ -472,26 +471,8 @@ export const ru: TranslationResources = {
     fallbackTitle: "Новая сессия",
     badges: {
       archived: "В архиве",
-
-      pending: "На рассмотрении: {{count}}",
-      attention: "Внимание",
     },
 
-    dateSections: {
-      recent: "Недавние",
-      today: "Сегодня",
-      yesterday: "Вчера",
-      thisWeek: "На этой неделе",
-      thisMonth: "В этом месяце",
-      older: "Более ранние",
-    },
-    status: {
-      initializing: "Запускается",
-      idle: "Ожидает",
-      running: "Работает",
-      error: "Ошибка",
-      closed: "Закрыт",
-    },
     archiveSheet: {
       hostOffline: "Хост не в сети",
       runningAgent: "Этот агент всё ещё работает. Перемещение в архив остановит его.",
@@ -1186,6 +1167,7 @@ export const ru: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "Просмотр {{noun}} сейчас недоступен: {{brand}} не подключён.",
+          commitConflicts: "Разрешите конфликты слияния перед commit",
           pullNoRemote:
             "Получение изменений недоступно: эта ветка ещё не связана с удалённым репозиторием.",
           pullDirty:
@@ -1463,7 +1445,10 @@ export const ru: TranslationResources = {
     creating: "Создание…",
     name: "Название метки",
     updateHostUse: "Обновите этот хост, чтобы использовать метки.",
-    errors: { update: "Не удалось обновить метку", load: "Не удалось загрузить метки" },
+    errors: {
+      update: "Не удалось обновить метку",
+      load: "Не удалось загрузить метки",
+    },
     colors: {
       violet: "Фиолетовый",
       sky: "Голубой",
@@ -1651,8 +1636,6 @@ export const ru: TranslationResources = {
     sections: {
       search: "Поиск",
       schedules: "Расписания",
-
-      sessions: "История",
     },
     worktreeSetup: {
       title: "Настроить скрипты worktree",
@@ -3175,6 +3158,7 @@ export const ru: TranslationResources = {
       providers: {
         local: "Локально",
         openai: "OpenAI",
+        openaiCompatible: "Совместимо с OpenAI",
       },
       voice: "Голос",
       save: "Сохранить",
@@ -3210,6 +3194,11 @@ export const ru: TranslationResources = {
         baseUrl: "Базовый URL",
         baseUrlHint:
           "Для серверов, совместимых с OpenAI. Оставьте пустым, чтобы использовать OpenAI.",
+        speechServerHint: "Адрес вашего речевого сервера, совместимого с OpenAI.",
+        speechServerRequired: "Введите адрес речевого сервера.",
+        speechServerOfficial: "OpenAI больше не озвучивает текст. Укажите другой сервер.",
+        voiceRemoved:
+          "Озвучивание OpenAI удалено. Этот компьютер и его боты теперь используют локальный голос.",
       },
       models: {
         loading: "Загрузка голосовых моделей...",
@@ -3229,6 +3218,10 @@ export const ru: TranslationResources = {
         deleteMessage: "Освободится {{size}}. Позже её можно скачать снова.",
         languages: "Языки {{label}}",
         moreLanguages: "{{languages}} и ещё {{count}}",
+        replace: "Скачать проверенную копию",
+        replaceTitle: "Заменить {{label}}?",
+        replaceMessage:
+          "Amble скачает новую копию ({{size}}) и проверит её. Установленные сейчас файлы не удаляются, а сохраняются в отдельной папке.",
       },
     },
     general: {
@@ -3496,8 +3489,7 @@ export const ru: TranslationResources = {
         title: "Шрифты",
         systemDefault: "Системный шрифт",
         interfaceFont: "Шрифт интерфейса",
-        interfaceFontHint:
-          "Используется во всём приложении. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        interfaceFontHint: "Используется во всём приложении",
         interfaceFontAccessibility: "Семейство интерфейсных шрифтов",
         interfaceSize: "Размер интерфейса",
         interfaceSizeHint: "Используется для навигации, элементов управления и подписей",
@@ -3506,8 +3498,7 @@ export const ru: TranslationResources = {
         contentSizeHint: "Используется для текста чата и отображаемого Markdown",
         contentSizeAccessibility: "Размер шрифта содержимого",
         codeFont: "Шрифт кода",
-        codeFontHint:
-          "Используется для кода, диффов и вывода терминала. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        codeFontHint: "Используется для кода, диффов и вывода терминала",
         codeFontAccessibility: "Семейство шрифтов кода",
         codeSize: "Размер кода",
         codeSizeHint: "Используется для кода, диффов и вывода терминала",
@@ -4263,22 +4254,9 @@ export const ru: TranslationResources = {
   },
   mcpServer: mcpServer.ru,
 
-  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   heldQueue: heldQueueResources.ru,
 
-  sessions: {
-    title: "История",
-    empty: "Сессий пока нет",
-    noMatches: "Подходящих сессий не найдено",
-    tooManyMatches: "Слишком много совпадений — уточните запрос",
-    hostLoadFailed: "{{host}}: не удалось загрузить историю",
-    searchPlaceholder: "Поиск по истории",
-    actions: {
-      loadMore: "Загрузить ещё",
-      clearSearch: "Очистить поиск",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

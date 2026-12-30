@@ -132,7 +132,9 @@ function toWireModel(entry: LocalSpeechModelStatus): LocalSpeechModel {
     ...(state.status === "downloading"
       ? { receivedBytes: state.receivedBytes, totalBytes: state.totalBytes }
       : {}),
-    ...(state.status === "failed" ? { error: state.error } : {}),
+    ...(state.status === "failed"
+      ? { error: state.error, ...(state.replaceable ? { replaceable: true } : {}) }
+      : {}),
   };
 }
 
@@ -228,7 +230,8 @@ export function createSpeechSettingsService(params: {
         try {
           const models = requireModels();
           // Resolves once the transfer starts; progress is read from the list.
-          void Promise.resolve(models.download(modelId)).catch((downloadError) => {
+          const options = { replaceRetained: msg.replaceRetained === true };
+          void Promise.resolve(models.download(modelId, options)).catch((downloadError) => {
             logger.warn({ err: downloadError, modelId }, "Local speech model download failed");
           });
           return download(msg.requestId, null);

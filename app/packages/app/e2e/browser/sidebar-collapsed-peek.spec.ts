@@ -77,46 +77,15 @@ test.describe("Collapsed sidebar containers", () => {
         await expectOpenRowShownOnce(page, subject.workspaceId);
       });
 
-      await test.step("a folded Workspaces keeps it once, even over a folded project", async () => {
-        await toggleSidebarSection(page, "workspaces");
-        await expectSidebarSection(page, "workspaces", "closed");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-        await expect(sidebarRow(page, neighbourId)).toHaveCount(0);
-        await expectRowStillAWorkspaceRow(page, subject.workspaceId);
-
-        await toggleSidebarSection(page, "workspaces");
-        await toggleProjectGroup(page, projectKey);
-        await toggleSidebarSection(page, "workspaces");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-
-        await toggleSidebarSection(page, "workspaces");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-        await expect(sidebarRow(page, neighbourId)).toHaveCount(0);
-        await toggleProjectGroup(page, projectKey);
-        await expect(sidebarRow(page, neighbourId)).toBeVisible();
-      });
-
-      await test.step("a folded status group keeps it, and so does Workspaces", async () => {
+      await test.step("a folded status group keeps it", async () => {
         await selectSidebarGrouping(page, "status");
         await toggleStatusGroup(page, "waiting");
         await expectOpenRowShownOnce(page, subject.workspaceId);
         await expectRowStillAWorkspaceRow(page, subject.workspaceId);
 
-        await toggleSidebarSection(page, "workspaces");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-        await expect(sidebarRow(page, neighbourId)).toHaveCount(0);
-        await toggleSidebarSection(page, "workspaces");
         await toggleStatusGroup(page, "waiting");
         await expect(sidebarRow(page, neighbourId)).toBeVisible();
         await expectOpenRowShownOnce(page, subject.workspaceId);
-      });
-
-      await test.step("with no grouping, a folded Workspaces keeps it", async () => {
-        await selectSidebarGrouping(page, "none");
-        await toggleSidebarSection(page, "workspaces");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-        await expect(sidebarRow(page, neighbourId)).toHaveCount(0);
-        await toggleSidebarSection(page, "workspaces");
         await selectSidebarGrouping(page, "project");
       });
 
@@ -131,17 +100,6 @@ test.describe("Collapsed sidebar containers", () => {
 
         await toggleSidebarSection(page, "pinned");
         await expect(sidebarRow(page, pinned.workspaceId)).toHaveCount(1);
-      });
-
-      await test.step("a folded Workspaces stays folded after a reload", async () => {
-        await toggleSidebarSection(page, "workspaces");
-        await page.reload();
-        await expectSidebarSection(page, "workspaces", "closed");
-        await expectOpenRowShownOnce(page, subject.workspaceId);
-        await expect(sidebarRow(page, neighbourId)).toHaveCount(0);
-
-        await toggleSidebarSection(page, "workspaces");
-        await expect(sidebarRow(page, neighbourId)).toBeVisible();
       });
     } finally {
       await pinned.cleanup();

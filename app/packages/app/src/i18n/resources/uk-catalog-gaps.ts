@@ -86,15 +86,20 @@ export const ukCatalogGaps = {
           updating: "Оновлення…",
           updateAll: "Оновити все",
           turnOn: "Увімкнути",
-          turnOnAll: "Увімкнути плагіни",
-          turnOff: "Вимкнути плагіни",
+          turnOnAll: "Увімкнути сторонні плагіни",
+          turnOff: "Вимкнути сторонні плагіни",
           installFromSource: "Встановити з джерела",
           submit: "Надіслати плагін",
           repository: "Репозиторій",
           showMore: "Показати більше",
           browse: "Огляд плагінів",
         },
-        off: { title: "Плагіни вимкнено на {{host}}" },
+        accounts: {
+          title: "Дозволити під’єднані облікові записи",
+          description:
+            "Дозволяє цьому плагіну читати облікові записи, збережені в «Налаштування > Інтеграції» на цьому комп’ютері, зокрема їхні токени доступу. Дозволяйте лише плагінам, яким довіряєте. Після зміни плагін перезапускається.",
+        },
+        off: { title: "Сторонні плагіни вимкнено на {{host}}" },
         empty: { noMatches: "Немає відповідних плагінів" },
         directory: {
           errorTitle: "Не вдалося завантажити каталог плагінів",
@@ -108,7 +113,7 @@ export const ukCatalogGaps = {
           version: "Версія",
           warningTitle: "Працює з вашим доступом на {{host}}",
           warningDescription: "Плагіни не ізольовані. Встановлюйте лише код, якому довіряєте.",
-          turnsOn: "Плагіни не ізольовані. Встановлення також вмикає плагіни.",
+          turnsOn: "Плагіни не ізольовані. Встановлення також вмикає сторонні плагіни.",
         },
         update: {
           updated: "{{name}} оновлено",
@@ -396,7 +401,7 @@ export const ukIntakeGaps = {
 
 // Ukrainian for English keys added later. Machine-drafted on
 // 2026-11-26 using the terms already in this catalog; not yet reviewed by a Ukrainian speaker.
-export const ukPaseo0175Gaps = {
+export const ukAmble0175Gaps = {
   shell: {
     commandCenter: {
       profileGroupLabel: "Профіль",
@@ -607,7 +612,7 @@ export const ukPaseo0175Gaps = {
 
 /** Strings added in 2026-11. */
 /** Strings added on 2026-11-29. */
-export const ukPaseo0182Gaps = {
+export const ukAmble0182Gaps = {
   agentControls: {
     sheet: {
       title: "Налаштування агента",
@@ -660,7 +665,7 @@ export const ukPaseo0182Gaps = {
   },
 };
 
-export const ukPaseo0181Gaps = {
+export const ukAmble0181Gaps = {
   workspace: {
     browser: {
       routing: {

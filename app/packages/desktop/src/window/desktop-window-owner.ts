@@ -31,7 +31,6 @@ export interface DesktopWindowOwner<TNavigationTarget> {
     pendingProjectPath?: string | null;
   }): Promise<void>;
   openAdditional(input?: { pendingProjectPath?: string | null }): Promise<void>;
-  openFromLaunch(input?: { pendingProjectPath?: string | null }): Promise<void>;
   openOrFocusNavigation(
     target: TNavigationTarget,
     options?: { preferredWindow?: OwnedDesktopWindow<TNavigationTarget> | null },
@@ -92,13 +91,6 @@ export function createDesktopWindowOwner<TNavigationTarget>(
         pendingProjectPath: input.pendingProjectPath ?? null,
         restoreWindowState: false,
       }),
-    async openFromLaunch(input = {}) {
-      if (input.pendingProjectPath) {
-        await owner.openAdditional(input);
-        return;
-      }
-      await owner.focusPrimary();
-    },
     async openOrFocusNavigation(target, options) {
       const preferred = options?.preferredWindow;
       const owned =
@@ -127,7 +119,7 @@ export function createDesktopWindowOwner<TNavigationTarget>(
     async focusPrimary() {
       const window = pickWindow();
       if (!window) {
-        // Several relaunches can arrive while the first replacement window loads.
+        // Several returns can arrive while the first replacement window loads.
         if (!primaryWindowCreation) {
           primaryWindowCreation = owner.openPrimary().finally(() => {
             primaryWindowCreation = null;

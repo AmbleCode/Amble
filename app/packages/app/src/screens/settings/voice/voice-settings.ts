@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
 import type {
   LocalSpeechModel,
   SpeechSettings,
@@ -30,7 +31,15 @@ export function speechSiteFieldPath(siteId: SpeechSiteId, field: string): string
 
 /** One site's settings as the daemon reports them, narrowed to what the app can edit. */
 export type SpeechSite =
-  | { provider: "local"; model?: string; language?: string; speakerId?: number; speed?: number }
+  | {
+      provider: "local";
+      model?: string;
+      language?: string;
+      speakerId?: number;
+      speed?: number;
+      /** The host's saved settings still pick OpenAI's removed speech output. */
+      retiredOpenAiVoice?: boolean;
+    }
   | {
       provider: "openai";
       hasApiKey: boolean;
@@ -67,6 +76,7 @@ function toSpeechSite(settings: SpeechSiteSettings): SpeechSite {
       language: text(settings.language),
       speakerId: whole(settings.speakerId),
       speed: positive(settings.speed),
+      ...(settings.retiredOpenAiVoice === true ? { retiredOpenAiVoice: true } : {}),
     };
   if (settings.provider === "openai") {
     return {
@@ -158,6 +168,16 @@ function withSelected(options: SpeechModelOption[], selected: string): SpeechMod
   return [...options, { value: selected, label: selected }];
 }
 
+/** Why an address cannot serve speech output; OpenAI's own service no longer does. */
+export function checkSpeechServerUrl(
+  baseUrl: string,
+  setByEnv: boolean,
+): "required" | "official" | null {
+  const trimmed = baseUrl.trim();
+  if (!trimmed) return setByEnv ? null : "required";
+  return isOfficialOpenAiBaseUrl(trimmed) ? "official" : null;
+}
+
 // What a page row says about a site before it is opened.
 export type SpeechSiteSummary =
   | { kind: "local"; model: string | null }
@@ -193,7 +213,7 @@ export type LocalModelState =
   | { kind: "not_installed" }
   | { kind: "downloading"; percent: number | null }
   | { kind: "extracting" }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; error: string; replaceable: boolean };
 
 export function getLocalModelState(model: LocalSpeechModel): LocalModelState {
   switch (model.status) {
@@ -210,7 +230,7 @@ export function getLocalModelState(model: LocalSpeechModel): LocalModelState {
     case "extracting":
       return { kind: "extracting" };
     case "failed":
-      return { kind: "failed", error: model.error ?? "" };
+      return { kind: "failed", error: model.error ?? "", replaceable: model.replaceable === true };
     default:
       return { kind: "not_installed" };
   }

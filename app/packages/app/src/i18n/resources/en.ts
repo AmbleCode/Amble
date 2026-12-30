@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
@@ -463,26 +462,8 @@ export const en = {
     fallbackTitle: "New session",
     badges: {
       archived: "Archived",
-
-      pending: "{{count}} pending",
-      attention: "Attention",
     },
 
-    dateSections: {
-      recent: "Recent",
-      today: "Today",
-      yesterday: "Yesterday",
-      thisWeek: "This week",
-      thisMonth: "This month",
-      older: "Older",
-    },
-    status: {
-      initializing: "Starting",
-      idle: "Idle",
-      running: "Running",
-      error: "Error",
-      closed: "Closed",
-    },
     archiveSheet: {
       hostOffline: "Host offline",
       runningAgent: "This agent is still running. Archiving it will stop the agent.",
@@ -1169,6 +1150,7 @@ export const en = {
         unavailable: {
           viewPrNoForge:
             "View {{noun}} isn't available right now because {{brand}} isn't connected",
+          commitConflicts: "Resolve merge conflicts before committing",
           pullNoRemote:
             "Pull isn't available here because this branch is not connected to a remote yet",
           pullDirty:
@@ -1632,8 +1614,6 @@ export const en = {
     sections: {
       search: "Search",
       schedules: "Schedules",
-
-      sessions: "History",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",
@@ -2250,7 +2230,10 @@ export const en = {
     },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
-    relay: { title: "Relay", hint: "No setup, end-to-end encrypted, scan a QR code" },
+    relay: {
+      title: "Relay",
+      hint: "No setup, end-to-end encrypted, scan a QR code",
+    },
     tailscale: {
       hint: "Direct over your tailnet, enter an address",
       unavailable: "Tailscale is not running on this host",
@@ -3162,7 +3145,12 @@ export const en = {
         errorTitle: "Unable to load plugin logs",
         empty: "No plugin output yet",
       },
-      status: { running: "running", disabled: "disabled", failed: "failed", required: "required" },
+      status: {
+        running: "running",
+        disabled: "disabled",
+        failed: "failed",
+        required: "required",
+      },
       required: {
         label: "Required",
         description: "Stop daemon if this plugin fails",
@@ -3189,8 +3177,8 @@ export const en = {
         required: "Marked {{name}} as required",
         unrequired: "{{name}} is no longer required",
         kept: "Kept {{name}}",
-        globalEnabled: "Plugins enabled",
-        globalDisabled: "Plugins disabled",
+        globalEnabled: "Third-party plugins enabled",
+        globalDisabled: "Third-party plugins disabled",
       },
       removeConfirmTitle: "Uninstall {{name}}?",
       removeConfirmMessage: "Its download and settings on this host are deleted.",
@@ -3232,6 +3220,7 @@ export const en = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI-compatible",
       },
       voice: "Voice",
       save: "Save",
@@ -3266,6 +3255,11 @@ export const en = {
         missingKey: "API key missing",
         baseUrl: "Base URL",
         baseUrlHint: "For OpenAI-compatible servers. Leave empty to use OpenAI.",
+        speechServerHint: "Address of your OpenAI-compatible speech server.",
+        speechServerRequired: "Enter your speech server's address.",
+        speechServerOfficial: "OpenAI no longer offers speech output. Enter another server.",
+        voiceRemoved:
+          "OpenAI speech output was removed. This computer and its Bots now use the local voice.",
       },
       models: {
         loading: "Loading voice models...",
@@ -3285,6 +3279,10 @@ export const en = {
         deleteMessage: "This frees {{size}}. You can download it again later.",
         languages: "{{label}} languages",
         moreLanguages: "{{languages}} and {{count}} more",
+        replace: "Download a verified copy",
+        replaceTitle: "Replace {{label}}?",
+        replaceMessage:
+          "Amble downloads a new copy ({{size}}) and checks it. The files installed now are kept in a separate folder, not deleted.",
       },
     },
     general: {
@@ -3543,7 +3541,7 @@ export const en = {
         title: "Fonts",
         systemDefault: "System default",
         interfaceFont: "Interface font",
-        interfaceFontHint: "Used across the app. Leave empty for the system default",
+        interfaceFontHint: "Used across the app",
         interfaceFontAccessibility: "Interface font family",
         interfaceSize: "Interface size",
         interfaceSizeHint: "Used for navigation, controls, and labels",
@@ -3552,8 +3550,7 @@ export const en = {
         contentSizeHint: "Used for chat text and rendered Markdown",
         contentSizeAccessibility: "Content font size",
         codeFont: "Code font",
-        codeFontHint:
-          "Used in code, diffs, and the terminal output. Leave empty for the system default",
+        codeFontHint: "Used in code, diffs, and the terminal output",
         codeFontAccessibility: "Code font family",
         codeSize: "Code size",
         codeSizeHint: "Used for code, diffs, and terminal output",
@@ -4299,22 +4296,9 @@ export const en = {
   },
   mcpServer: mcpServer.en,
 
-  dependencyAlerts: dependencyAlertsResources.en,
   publicLinks: publicLinkResources.en,
   heldQueue: heldQueueResources.en,
 
-  sessions: {
-    title: "History",
-    empty: "No sessions yet",
-    noMatches: "No sessions match",
-    tooManyMatches: "Too many matches — narrow your search",
-    hostLoadFailed: "{{host}}: Could not load history",
-    searchPlaceholder: "Search history",
-    actions: {
-      loadMore: "Load more",
-      clearSearch: "Clear search",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

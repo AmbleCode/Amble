@@ -182,7 +182,7 @@ Real-provider tests get their inference from OpenRouter, except Pi and OMP on a 
 
 Two groups cannot use OpenRouter and stay local-only:
 
-- Voice speech tests in `daemon-client.e2e.test.ts` run on local speech models or a developer's own `OPENAI_API_KEY`. OpenRouter's speech-to-text endpoint takes a JSON body with base64 audio, not the multipart upload the OpenAI SDK sends, so Paseo's OpenAI STT client cannot point at it unchanged.
+- Voice speech tests in `daemon-client.e2e.test.ts` run on local speech models or a developer's own `OPENAI_API_KEY`. OpenRouter's speech-to-text endpoint takes a JSON body with base64 audio, not the multipart upload the OpenAI SDK sends, so the OpenAI STT client cannot point at it unchanged.
 - Pi and OMP tests need only their CLI binary. When `~/.codex/auth.json` has tokens they run on that Codex login instead of OpenRouter, and the OpenRouter key is read from the Pi auth store before `OPENROUTER_API_KEY`.
 - Real tests that do not import `real-provider-test-config.ts` (for example Copilot, Muse, and some Claude/Codex history tests) use the CLI login on the developer's machine.
 

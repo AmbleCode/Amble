@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useMemo } from "react";
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { useIndicatorMotion } from "@/components/indicator-motion";
 import { type IndicatorLoop, useIndicatorLoop } from "@/components/indicator-motion/loop.web";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { type LabelShimmerProps, type ShimmerCycle, getShimmerCycle, getTextSweep } from "./sweep";
 
 export { useLabelMeasurements } from "./measurements";
@@ -36,6 +38,9 @@ const bandBaseStyle = {
 // The white text seen through the window, laid out exactly over the label.
 const textStyle: ViewStyle = { ...FILL, flexDirection: "row", alignItems: "center" };
 const spacerStyle: ViewStyle = { flex: 1 };
+// A narrow screen stacks the row's two labels, so the highlighted copy stacks the same way.
+const stackedTextStyle: ViewStyle = { ...FILL, flexDirection: "column", alignItems: "flex-start" };
+const stackedSecondaryStyle: TextStyle = { marginLeft: 0 };
 
 // `steps(n)` holds each of the pass's positions for a step; the compositor draws a frame when the
 // step changes and none in between. The loop starts on the indicators' step grid, so its steps turn
@@ -66,6 +71,7 @@ export const LabelShimmer = memo(function LabelShimmer({
 }: LabelShimmerProps) {
   const { labelSpan, secondarySpan } = measurements;
   const moving = useIndicatorMotion() === "moving";
+  const isCompact = useIsCompactFormFactor();
   const { durationMs, steps } = getShimmerCycle(label, secondaryLabel);
   const sweep = getTextSweep({ labelSpan, secondarySpan: secondaryLabel ? secondarySpan : null });
 
@@ -93,8 +99,8 @@ export const LabelShimmer = memo(function LabelShimmer({
   );
   const labelTextStyle = useMemo(() => [labelStyle, WHITE_TEXT], [labelStyle]);
   const secondaryTextStyle = useMemo(
-    () => [secondaryLabelStyle, WHITE_TEXT],
-    [secondaryLabelStyle],
+    () => [secondaryLabelStyle, isCompact && stackedSecondaryStyle, WHITE_TEXT],
+    [isCompact, secondaryLabelStyle],
   );
 
   if (!moving) {
@@ -104,7 +110,7 @@ export const LabelShimmer = memo(function LabelShimmer({
   return (
     <View style={overlayStyle} pointerEvents="none" testID="label-shimmer">
       <View ref={bandRef} style={bandStyle}>
-        <View ref={textRef} style={textStyle}>
+        <View ref={textRef} style={isCompact ? stackedTextStyle : textStyle}>
           <Text style={labelTextStyle} numberOfLines={1}>
             {label}
           </Text>

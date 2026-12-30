@@ -13,7 +13,6 @@ import {
   readDaemonInstance,
   isSameDaemonInstance,
   type DaemonInstance,
-  readLocalCredentialForTarget,
 } from "@getpaseo/server/daemon-files";
 import {
   createDesktopAttachmentManager,
@@ -153,19 +152,12 @@ function parseDesktopDaemonStopReason(
 // Utilities
 // ---------------------------------------------------------------------------
 
-function getPaseoHome(): string {
+function getAmbleHome(): string {
   return resolvePaseoHome(process.env);
 }
 
-/** The local credential, only when `listen` is the daemon this desktop app manages. */
-export async function readDesktopManagedLocalCredential(listen: string): Promise<string | null> {
-  const instance = await readDaemonInstance(getPaseoHome());
-  if (!instance?.desktopManaged) return null;
-  return readLocalCredentialForTarget(getPaseoHome(), listen);
-}
-
 function logFilePath(): string {
-  return path.join(getPaseoHome(), DAEMON_LOG_FILENAME);
+  return path.join(getAmbleHome(), DAEMON_LOG_FILENAME);
 }
 
 export function isDesktopManagedDaemonRunningSync(): boolean {
@@ -370,7 +362,7 @@ const pendingStatusProbes = new Map<string, Promise<DesktopDaemonStatus>>();
 const daemonStatusMemos = new Map<string, DaemonStatusMemo>();
 
 export function resolveDesktopDaemonStatus(): Promise<DesktopDaemonStatus> {
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   const pending = pendingStatusProbes.get(home);
   if (pending) return pending;
 
@@ -518,7 +510,7 @@ function assertDaemonStatusAvailable(status: DesktopDaemonStatus): void {
 
 function startDaemon(recovering = false): Promise<DesktopDaemonStatus> {
   if (recovering) return startUnsharedDaemon(true);
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   const pending = pendingDaemonStarts.get(home);
   if (pending) return pending;
   const launch = startUnsharedDaemon(false).finally(() => pendingDaemonStarts.delete(home));
@@ -535,7 +527,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
   invalidateDesktopStatusMemos();
   // Starting or recovering is a mutation: probe again even if an idle poll has
   // already observed no owner. A foreign supervisor may have appeared since it.
-  const current = await probeDesktopDaemonStatus(getPaseoHome());
+  const current = await probeDesktopDaemonStatus(getAmbleHome());
   logDesktopDaemonLifecycle("initial status check before start", {
     status: current.status,
     pid: current.pid,
@@ -564,7 +556,7 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
 
   const { startDaemonInstance, DaemonInstanceError, resolveDaemonInstancePath } =
     await loadDaemonControl();
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   const fastlaneToolchainDir = resolvePackagedFastlaneToolchainDir();
   const baguetteDir = resolvePackagedBaguetteDir();
   const serveSimDir = resolvePackagedServeSimDir();
@@ -696,7 +688,7 @@ export async function stopDesktopDaemon(
     await stopDesktopDaemonConditionally(reason, recovering);
     return resolveDesktopDaemonStatus();
   }
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   let instance = await readDaemonInstance(home);
   assertConfirmedDaemonStop(reason, instance, confirmedInstance);
   if (!instance && ownedLaunch && !recovering) instance = await readDaemonAfterRecovery(home);
@@ -777,7 +769,7 @@ async function stopDesktopDaemonConditionally(
   recovering = false,
   onShutdownRequested?: () => void,
 ): Promise<ManagerBackgroundDisposition | { kind: "not_owned" }> {
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   const mandatoryStoreQuit =
     reason === "quit" && desktopHostDistribution().edition === "mac-app-store-host";
   const instance = await readDaemonForConditionalStop(home, recovering, mandatoryStoreQuit);
@@ -908,7 +900,7 @@ export function keepsTerminalsOnStop(
 }
 
 async function restartDaemon(): Promise<DesktopDaemonStatus> {
-  await runExternalCliJsonCommand(["daemon", "restart", "--home", getPaseoHome(), "--json"]);
+  await runExternalCliJsonCommand(["daemon", "restart", "--home", getAmbleHome(), "--json"]);
   invalidateDesktopStatusMemos();
   return resolveDesktopDaemonStatus();
 }
@@ -922,7 +914,7 @@ function getDaemonLogs(): DesktopDaemonLogs {
 }
 
 async function getCliDaemonStatus(): Promise<string> {
-  return await runExternalCliTextCommand(["daemon", "status", "--home", getPaseoHome()]);
+  return await runExternalCliTextCommand(["daemon", "status", "--home", getAmbleHome()]);
 }
 
 /**
@@ -930,7 +922,7 @@ async function getCliDaemonStatus(): Promise<string> {
  * through the normal start path. Repair never starts or stops a process itself.
  */
 async function repairStartupFilesForHome(): Promise<StartupFileRepairResult> {
-  const home = getPaseoHome();
+  const home = getAmbleHome();
   const result = await repairStartupFiles(home, {
     // A start already in flight may be publishing its own lock right now.
     isStartInFlight: (target) => pendingDaemonStarts.has(target),
@@ -1025,10 +1017,6 @@ export function createDaemonCommandHandlers(options?: {
       runningUnderARM64Translation: isRunningUnderARM64Translation(),
     }),
     desktop_daemon_status: () => resolveDesktopDaemonStatus(),
-    desktop_local_credential: async (args) =>
-      typeof args?.listen === "string"
-        ? await readDesktopManagedLocalCredential(args.listen)
-        : null,
     start_desktop_daemon: () => startDaemon(),
     stop_desktop_daemon: (args) =>
       stopDesktopDaemon(

@@ -82,10 +82,9 @@ export async function preparePageChat(
   page: Page | null,
 ): Promise<DotChat | "limit"> {
   if (repository.getSnapshot().data.chats.length >= PAGE_CHAT_LIMIT) return "limit";
-  const selected = repository.getSnapshot().data;
   let created: DotChat | null = null;
   await prepareDotChat(
-    { dot, task, page, source: selected.taskSources?.[dot.id] },
+    { dot, task, page },
     {
       createId: generateDraftId,
       saveBot: () => repository.flush(),

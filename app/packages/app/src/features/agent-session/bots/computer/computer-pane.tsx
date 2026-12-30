@@ -79,6 +79,8 @@ export interface BotsComputerPaneProps {
   onClose?(): void;
   /** Opens the Bot settings sidebar at its Computer section, where browser access is granted. */
   onOpenSettings?(): void;
+  /** Grants the Bot browser access for this chat straight from the pane (owner-checked on the host). */
+  onAllowBrowser?(drivenBrowserId?: string): Promise<unknown>;
   /** True while this person holds control, so the host panel can widen the column to browser size. */
   onControlChange?(heldByYou: boolean): void;
 }
@@ -261,7 +263,7 @@ function useGrantlessWatch(props: BotsComputerPaneProps, noGrant: boolean) {
   let watched: "frame" | "paused" | null = null;
   if (view?.paused === "secret") watched = "paused";
   else if (view?.frame) watched = "frame";
-  return { watched, frame: view?.frame ?? null };
+  return { watched, frame: view?.frame ?? null, browserId: view?.browserId };
 }
 
 /** The live controller: one state machine shared with the transcript card. */
@@ -287,6 +289,29 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
     noGrant: grantless !== null,
     watched: grantless?.watched ?? null,
   });
+  const [allowing, setAllowing] = useState(false);
+  const [allowFailure, setAllowFailure] = useState<string | null>(null);
+  const { onAllowBrowser } = props;
+  const drivenBrowserId = grantless?.browserId;
+  const refreshLive = live.refresh;
+  const onAllow = useMemo(
+    () =>
+      onAllowBrowser
+        ? () => {
+            setAllowing(true);
+            setAllowFailure(null);
+            onAllowBrowser(drivenBrowserId)
+              .catch((error: unknown) =>
+                setAllowFailure(error instanceof Error ? error.message : ""),
+              )
+              .finally(() => {
+                setAllowing(false);
+                refreshLive();
+              });
+          }
+        : undefined,
+    [onAllowBrowser, drivenBrowserId, refreshLive],
+  );
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
   const heldByYou = live.result?.heldByYou === true;
@@ -295,6 +320,11 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
   let viewError: string | null = null;
   if (otherBrowser) viewError = t("The Bot is using a browser this view cannot show.");
   else if (live.result) viewError = live.error;
+  if (grantless && allowFailure !== null)
+    viewError =
+      allowFailure === "BOT_COMPUTER_SOURCE_UNAVAILABLE"
+        ? t(K.allowError.tabClosed)
+        : t(K.allowError.failed, { code: allowFailure });
   const recorder = props.ports.recorder;
   const recorderControls = useMemo(
     () => (
@@ -320,8 +350,11 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
       onAction={otherBrowser ? noop : handler}
       onRetry={live.refresh}
       onOpenSettings={props.onOpenSettings}
+      onAllow={onAllow}
+      allowing={allowing}
       hostName={props.hostName}
       reconnecting={live.reconnecting}
+      takeoverOff={live.result?.takeoverOff === true}
       error={viewError}
       footerExtra={recorderControls}
     >
@@ -410,6 +443,31 @@ const StatusIcon = withUnistyles(
   (theme) => ({ color: theme.colors.foregroundMuted, size: theme.iconSize.md }),
 );
 
+/** Nothing sits on the page while the person is using it. */
+function StageChip({
+  dotId,
+  name,
+  kind,
+}: {
+  dotId: string;
+  name: string;
+  kind: ComputerScreenKind;
+}) {
+  if (kind === "you_have_control") return null;
+  return (
+    <View style={styles.chipOverlay} pointerEvents="none">
+      <BotChip dotId={dotId} name={name} />
+    </View>
+  );
+}
+
+/** Says take-over is off here, unless the status detail already does. */
+function TakeoverOffLine({ off, model }: { off?: boolean; model: ComputerScreenModel }) {
+  const { t } = useTranslation();
+  if (!off || (model.detail === K.detail.takeoverOff && !model.reason)) return null;
+  return <Text style={styles.detail}>{t(K.detail.takeoverOff)}</Text>;
+}
+
 function ScreenView({
   dotId,
   botName,
@@ -417,8 +475,11 @@ function ScreenView({
   onAction,
   onRetry,
   onOpenSettings,
+  onAllow,
+  allowing = false,
   hostName,
   reconnecting,
+  takeoverOff,
   error,
   footerExtra,
   children,
@@ -429,8 +490,12 @@ function ScreenView({
   onAction(): void;
   onRetry(): void;
   onOpenSettings?(): void;
+  /** Offered only when the Bot has no browser access: grants it here instead of in settings. */
+  onAllow?(): void;
+  allowing?: boolean;
   hostName: string;
   reconnecting: boolean;
+  takeoverOff?: boolean;
   error: string | null;
   /** Teach-by-recording controls (ADR-0182); renders nothing unless this person holds control. */
   footerExtra?: ReactNode;
@@ -450,9 +515,7 @@ function ScreenView({
         {hasSurface ? (
           <View style={styles.stage}>
             {children}
-            <View style={styles.chipOverlay} pointerEvents="none">
-              <BotChip dotId={dotId} name={botName} />
-            </View>
+            <StageChip dotId={dotId} name={botName} kind={model.kind} />
           </View>
         ) : (
           <View style={styles.chipRow}>
@@ -469,13 +532,26 @@ function ScreenView({
                 {status}
               </Text>
               {!!detail && <Text style={styles.detail}>{detail}</Text>}
+              <TakeoverOffLine off={takeoverOff} model={model} />
             </View>
           </View>
           <View style={styles.actions}>
+            {onAllow && model.kind === "no_grant" && (
+              <Button
+                size="sm"
+                variant="default"
+                loading={allowing}
+                disabled={allowing}
+                onPress={onAllow}
+                testID="bot-computer-pane-allow"
+              >
+                {t(K.action.allow)}
+              </Button>
+            )}
             {onOpenSettings && !model.hideSettings && (
               <Button
                 size="sm"
-                variant={model.offerSettings ? "default" : "outline"}
+                variant={model.offerSettings && !onAllow ? "default" : "outline"}
                 onPress={onOpenSettings}
                 testID="bot-computer-pane-settings"
               >

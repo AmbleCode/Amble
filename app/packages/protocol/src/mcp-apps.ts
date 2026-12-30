@@ -58,7 +58,8 @@ export const McpAppsCancelResponseSchema = z.object({
 });
 export const McpAppsInvalidatedSchema = z.object({
   type: z.literal("mcp.apps.invalidated"),
-  payload: z.object({ reason: z.literal("scope-changed") }),
+  // The host tags a subscribed event with its subscription; dropping it here hides the event from observers.
+  payload: z.object({ reason: z.literal("scope-changed"), subscriptionId: z.string().optional() }),
 });
 export type McpAppDeclaration = z.infer<typeof McpAppDeclarationSchema>;
 export type McpAppDocument = z.infer<typeof McpAppDocumentSchema>;

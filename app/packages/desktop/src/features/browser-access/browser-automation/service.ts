@@ -27,6 +27,9 @@ import {
   dispatchTrustedHover,
   dispatchTrustedKey,
   dispatchTrustedKeyPhase,
+  dispatchTrustedMousePhase,
+  createLiveInputState,
+  type LiveInputState,
   dispatchTrustedScroll,
   type ClickInputOptions,
   type IsolatedKeyboardInputEvent,
@@ -1947,9 +1950,9 @@ function resolveTabTarget(input: {
   return { browserId, contents };
 }
 
-const LIVE_FRAME_MAX_WIDTH = 1280;
-const LIVE_FRAME_MAX_HEIGHT = 800;
-const LIVE_FRAME_JPEG_QUALITY = 70;
+const LIVE_FRAME_MAX_WIDTH = 1920;
+const LIVE_FRAME_MAX_HEIGHT = 1200;
+const LIVE_FRAME_JPEG_QUALITY = 82;
 
 // Reports the viewport and whether a secret-bearing field has focus. Cross-origin frames cannot
 // be inspected; a focused payment/password-looking frame is treated as secret.
@@ -2067,6 +2070,9 @@ async function executeLiveFrame(
 
 type LiveInputEvent = Extract<BrowserAutomationCommand, { command: "live_input" }>["args"]["event"];
 
+/** Keys and buttons a person holds, per tab. */
+const liveInputStates = new WeakMap<object, LiveInputState>();
+
 async function executeLiveInput(
   requestId: string,
   scope: BrowserWorkspaceScope,
@@ -2077,10 +2083,12 @@ async function executeLiveInput(
   const target = resolveTabTarget({ requestId, scope, browserId, registry });
   if ("ok" in target) return target;
   const contents = target.contents;
+  const state = liveInputStates.get(contents) ?? createLiveInputState();
+  liveInputStates.set(contents, state);
   if (event.type === "text") {
     await contents.insertText(event.text);
   } else if (event.type === "key") {
-    dispatchTrustedKeyPhase((e) => contents.sendInputEvent(e), event.key, event.action);
+    dispatchTrustedKeyPhase((e) => contents.sendInputEvent(e), state, event.key, event.action);
   } else if (event.type === "wheel") {
     await dispatchTrustedScroll(
       cdpSender(contents),
@@ -2089,16 +2097,7 @@ async function executeLiveInput(
       event.deltaY,
     );
   } else {
-    const button = event.button ?? "left";
-    const type = { move: "mouseMoved", down: "mousePressed", up: "mouseReleased" }[event.action];
-    await cdpSender(contents)("Input.dispatchMouseEvent", {
-      type,
-      x: event.x,
-      y: event.y,
-      button: event.action === "move" ? "none" : button,
-      buttons: event.action === "down" ? ({ left: 1, right: 2, middle: 4 }[button] ?? 1) : 0,
-      clickCount: event.action === "move" ? 0 : 1,
-    });
+    await dispatchTrustedMousePhase(cdpSender(contents), state, event);
   }
   return { requestId, ok: true, result: { command: "live_input", browserId: target.browserId } };
 }

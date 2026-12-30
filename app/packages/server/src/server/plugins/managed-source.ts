@@ -56,6 +56,8 @@ export interface ManagedPluginCandidate {
   record: ManagedPluginRecord;
   versionRoot: string;
   target?: PluginUpdateTarget;
+  /** The Git commit or npm version this acquisition resolved to, for a reviewed install. */
+  pin?: string;
 }
 interface InstallInput {
   source: string;
@@ -177,6 +179,7 @@ export class ManagedPluginSources {
     try {
       let record: ManagedPluginRecord;
       let sourceRoot: string;
+      let pin: string;
       if (isNpmSource(input.source)) {
         if (input.ref)
           throw new Error(
@@ -188,6 +191,7 @@ export class ManagedPluginSources {
           target?.kind === "npm" ? target : undefined,
         );
         sourceRoot = path.join(versionRoot, "node_modules", artifact.packageName);
+        pin = artifact.version;
         record = { kind: "npm" };
       } else {
         const remote = normalizeGitSource(input.source);
@@ -197,15 +201,42 @@ export class ManagedPluginSources {
         if (target?.kind === "git" && commit !== target.commit)
           throw new Error("Git target changed since review");
         await checkout({ checkoutRoot: sourceRoot, commit, remote });
+        pin = commit;
         record = { kind: "git", remote };
       }
       const directory = path.resolve(sourceRoot, pluginPath);
       assertPluginPath(sourceRoot, directory);
       await assertRealContainment(sourceRoot, directory);
       const { id: defaultId, build } = await readPluginManifest(directory);
-      return { build, defaultId, directory, record, versionRoot, ...(target ? { target } : {}) };
+      return {
+        build,
+        defaultId,
+        directory,
+        record,
+        versionRoot,
+        pin,
+        ...(target ? { target } : {}),
+      };
     } catch (error) {
       await rm(versionRoot, { recursive: true, force: true });
+      throw error;
+    }
+  }
+
+  /** Acquires the source into staging, reads its manifest and discards it; nothing is built or run. */
+  async previewInstall(input: InstallInput): Promise<{
+    manifest: PluginManifest;
+    kind: "git" | "npm";
+    pin: string;
+    candidate: ManagedPluginCandidate;
+  }> {
+    const candidate = await this.prepareInstall(input);
+    try {
+      const manifest = await readPluginManifest(candidate.directory);
+      const kind = candidate.record.kind === "npm" ? "npm" : "git";
+      return { manifest, kind, pin: candidate.pin ?? "", candidate };
+    } catch (error) {
+      await this.discard(candidate);
       throw error;
     }
   }

@@ -23,6 +23,7 @@ import PanelLeft from "lucide-react-native/icons/panel-left";
 import PanelRight from "lucide-react-native/icons/panel-right";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { useOpenBesideActions } from "@/screens/workspace/workspace-pair-deck";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { getForgePresentation, normalizeForge } from "@/git/forge";
@@ -587,16 +588,19 @@ export function SidebarWorkspaceContextMenu({
     t,
   });
   const { finePointer } = usePointerCapabilities();
+  const isCompact = useIsCompactFormFactor();
+  // A wide browser that cannot hover (a tablet) has no other way to Open beside.
+  const hasContextMenu = finePointer || (isWeb && !isCompact);
   const workspaceTarget = useMemo<WorkspaceLabelTarget | null>(
     () =>
-      finePointer
+      hasContextMenu
         ? {
             serverId: workspace.serverId,
             workspaceId: workspace.workspaceId,
             labels: workspace.labels ?? [],
           }
         : null,
-    [finePointer, workspace],
+    [hasContextMenu, workspace],
   );
   const labelPages = useWorkspaceLabelMenuPages(workspaceTarget);
   const notificationPages = useWorkspaceNotificationMenuPages(workspaceTarget);
@@ -634,7 +638,7 @@ export function SidebarWorkspaceContextMenu({
     <ContextMenu
       open={contextMenuOpen}
       onOpenChange={onContextMenuOpenChange}
-      enabledOnMobile={false}
+      enabledOnMobile={isWeb && !isCompact}
     >
       <ContextMenuTrigger
         {...triggerProps}
@@ -644,7 +648,7 @@ export function SidebarWorkspaceContextMenu({
       >
         {children}
       </ContextMenuTrigger>
-      {finePointer ? (
+      {hasContextMenu ? (
         <ContextMenuContent
           align="start"
           width={260}

@@ -6,8 +6,8 @@ Persistent memory for ordinary chats, modelled on Hermes Agent's built-in memory
 
 - Two files under `<paseoHome>/memory`: `MEMORY.md` (2,200 characters) and `USER.md`
   (1,375), entries separated by `§`. One memory per computer, shared by every provider and account.
-- Both are on by default. A new session gets a frozen copy in its instructions; writes made during
-  a session show up in the next one.
+- Off by default for ordinary chats, on for Bots. A new session with memory on gets a frozen copy in
+  its instructions; writes made during a session show up in the next one.
 - The `memory` tool adds, patches and removes. Writes are saved at once unless the owner turns on
   approval, in which case they wait in `pending.json`.
 - Entries that look like instructions to a later agent are refused (`scan.ts`). This is a pattern

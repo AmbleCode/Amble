@@ -17,10 +17,13 @@ import { pathToFileURL } from 'node:url';
 // contract the macOS DMGs use in docs/releases/permanent-download-links.md.
 export const PUBLIC_APK_NAME = 'Amble-Foundation-android-arm64.apk';
 export const PUBLIC_CHECKSUM_NAME = 'SHA256SUMS-android.txt';
+export const PUBLIC_WEAR_APK_NAME = 'Amble-Foundation-wear-os.apk';
+export const PUBLIC_WEAR_CHECKSUM_NAME = 'SHA256SUMS-wear-os.txt';
 export const APPLICATION_ID = 'net.lyrestudio.lyre';
 
 export const publicApkName = () => PUBLIC_APK_NAME;
 export const producerApkName = (version) => `Amble-Foundation-${version}-android-arm64.apk`;
+export const producerWearApkName = (version) => `Amble-Foundation-${version}-wear-os.apk`;
 
 export function parseReleaseTag(tag) {
   const match = /^v(\d+\.\d+\.\d+)$/.exec(tag ?? '');
@@ -92,26 +95,43 @@ export function stageApkRelease({ signedDirectory, outputDirectory, version, tag
   );
 
   const sums = parseChecksums(readFileSync(join(signedDirectory, 'SHA256SUMS.txt'), 'utf8'));
-  assert.ok(sums.has(producer), 'Signed checksum manifest does not name the produced APK.');
-  const apkPath = join(signedDirectory, producer);
-  assert.ok(existsSync(apkPath), 'Signed APK is missing.');
-  assert.ok(statSync(apkPath).isFile(), 'Signed APK must be an ordinary file.');
-  const bytes = readFileSync(apkPath);
-  assert.equal(sha256(bytes), sums.get(producer), 'Signed APK digest differs from its manifest.');
+  const signedBytes = (producer) => {
+    assert.ok(sums.has(producer), 'Signed checksum manifest does not name the produced APK.');
+    const apkPath = join(signedDirectory, producer);
+    assert.ok(existsSync(apkPath), 'Signed APK is missing.');
+    assert.ok(statSync(apkPath).isFile(), 'Signed APK must be an ordinary file.');
+    assert.equal(
+      sha256(readFileSync(apkPath)),
+      sums.get(producer),
+      'Signed APK digest differs from its manifest.',
+    );
+    return apkPath;
+  };
+  // Both are checked before anything is staged.
+  const apps = [
+    [signedBytes(producerApkName(version)), PUBLIC_APK_NAME, PUBLIC_CHECKSUM_NAME],
+    [signedBytes(producerWearApkName(version)), PUBLIC_WEAR_APK_NAME, PUBLIC_WEAR_CHECKSUM_NAME],
+  ];
 
   mkdirSync(outputDirectory);
-  copyFileSync(apkPath, join(outputDirectory, PUBLIC_APK_NAME));
-  const published = readFileSync(join(outputDirectory, PUBLIC_APK_NAME));
-  assert.equal(sha256(published), sums.get(producer), 'Public copy differs from the signed APK.');
-  writeFileSync(
-    join(outputDirectory, PUBLIC_CHECKSUM_NAME),
-    `${sha256(published)}  ${PUBLIC_APK_NAME}\n`,
-  );
+  const [published, wear] = apps.map(([source, name, checksums]) => {
+    copyFileSync(source, join(outputDirectory, name));
+    const bytes = readFileSync(join(outputDirectory, name));
+    assert.equal(sha256(bytes), sha256(readFileSync(source)), 'Public copy differs from the signed APK.');
+    writeFileSync(join(outputDirectory, checksums), `${sha256(bytes)}  ${name}\n`);
+    return bytes;
+  });
 
   return {
     tag,
     version,
-    assets: [PUBLIC_APK_NAME, PUBLIC_CHECKSUM_NAME],
+    assets: [
+      PUBLIC_APK_NAME,
+      PUBLIC_CHECKSUM_NAME,
+      PUBLIC_WEAR_APK_NAME,
+      PUBLIC_WEAR_CHECKSUM_NAME,
+    ],
+    wearSha256: sha256(wear),
     apk: PUBLIC_APK_NAME,
     bytes: published.length,
     sha256: sha256(published),

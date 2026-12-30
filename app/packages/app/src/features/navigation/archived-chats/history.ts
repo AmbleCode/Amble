@@ -4,6 +4,7 @@ import type {
   FetchAgentsEntry,
 } from "@getpaseo/client/internal/daemon-client";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
+import { nameOnlyMatches } from "@/utils/name-only-matches";
 
 export type ArchivedChatsClient = Pick<DaemonClient, "fetchAgentHistory">;
 
@@ -79,7 +80,7 @@ export async function fetchArchivedChatsPage(
     ...(input.supportsSearch && search ? { search } : {}),
   });
   const localSearch = input.supportsSearch ? "" : search.toLowerCase();
-  const entries = payload.entries.filter((entry) => {
+  const entries = nameOnlyMatches(payload.entries, search).filter((entry) => {
     if ((!input.includeActive && !entry.agent.archivedAt) || !matchesScope(entry, input))
       return false;
     return !localSearch || matchesLocalSearch(entry, localSearch);

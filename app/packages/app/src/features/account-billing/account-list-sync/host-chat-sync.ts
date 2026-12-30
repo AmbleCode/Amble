@@ -13,6 +13,7 @@ export interface HostChatAgent {
   workspaceId?: string;
   archivedAt?: unknown;
   labels?: Record<string, string>;
+  createdAt?: Date;
 }
 export interface HostChatSession {
   client: {
@@ -112,7 +113,11 @@ export function startHostChatSync(deps: HostChatSyncDependencies): () => void {
     try {
       for (const [serverId, session] of Object.entries(deps.sessions())) {
         if (!session.hasHydratedAgents || !session.client?.isConnected) continue;
-        for (const agent of session.agents.values()) applyAgent(serverId, session, agent);
+        // Oldest first, so tabs open in the order their chats were created.
+        const agents = [...session.agents.values()].sort(
+          (a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0),
+        );
+        for (const agent of agents) applyAgent(serverId, session, agent);
       }
     } finally {
       applying = false;

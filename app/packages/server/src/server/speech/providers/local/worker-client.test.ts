@@ -255,6 +255,17 @@ describe("LocalSpeechWorkerClient", () => {
     expect(Buffer.concat(chunks)).toEqual(Buffer.from([1, 2, 3, 4]));
   });
 
+  it("asks the worker to warm up the dictation model", async () => {
+    const { client, workers } = createClient();
+
+    const pending = client.warmupDictationStt();
+    const request = workers[0].sent[0];
+    expect(request).toMatchObject({ type: "stt.warmup", model: "dictation" });
+
+    workers[0].respond(request, undefined);
+    await expect(pending).resolves.toBeUndefined();
+  });
+
   it("forwards STT session audio and transcript events through IPC", async () => {
     const { client, workers } = createClient();
     const provider = new WorkerBackedSpeechToTextProvider(client, "voiceStt");

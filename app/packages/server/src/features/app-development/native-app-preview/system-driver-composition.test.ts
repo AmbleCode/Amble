@@ -40,6 +40,7 @@ test("retains passive Expo targets and explicit project setup alongside native l
   const cli = path.join(root, "node_modules", "expo", "bin");
   await mkdir(cli, { recursive: true });
   await writeFile(path.join(cli, "cli"), "");
+  await writeFile(path.join(cli, "..", "package.json"), "{}");
   const driver = createSystemNativePreviewDriver({ managedRoot: root, environment: {} });
   const input = { root, signal: new AbortController().signal, authorize: () => true };
   const inventory = await driver.inspect(input);

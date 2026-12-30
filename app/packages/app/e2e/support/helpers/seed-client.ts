@@ -32,7 +32,13 @@ interface SeedProjectDescriptor {
  */
 export interface SeedDaemonClient extends Pick<
   DaemonClient,
-  "fetchAgentTimeline" | "listAgentQueue" | "listWorkspaceScripts" | "bots" | "exchangeSidebarSync"
+  | "fetchAgentTimeline"
+  | "listAgentQueue"
+  | "listWorkspaceScripts"
+  | "bots"
+  | "exchangeSidebarSync"
+  | "listWorkspaceLabels"
+  | "deleteWorkspaceLabel"
 > {
   patchDaemonConfig(
     config: import("@getpaseo/protocol/messages").MutableDaemonConfigPatch,

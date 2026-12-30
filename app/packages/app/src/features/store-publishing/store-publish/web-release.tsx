@@ -40,6 +40,8 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { publishFailureMessage } from "./publish-errors";
 import { useWebConnection } from "./use-web-connection";
+import { PutOnPhoneCard } from "./put-on-phone";
+import { putOnPhoneText } from "@/i18n/resources/put-on-phone";
 import type { WebConnectionClient, WebConnectionState } from "./web-connection-model";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 
@@ -698,7 +700,9 @@ function WebReviewCard({
   onToggleAck,
   onDeploy,
   onReview,
+  forPhone,
 }: {
+  forPhone: boolean;
   current: WebState;
   ack: boolean;
   busy: boolean;
@@ -747,6 +751,7 @@ function WebReviewCard({
         </View>
         <Text style={styles.ackText}>
           {t("storePublishTools.web.review.ack", { provider: current.label })}
+          {forPhone ? ` ${putOnPhoneText.anyone}` : ""}
         </Text>
       </Pressable>
       <Button
@@ -888,6 +893,23 @@ export function WebReleasePanel({
   return <ScopedWebReleasePanel key={`${props.serverId}:${props.cwd}`} {...props} />;
 }
 
+function forProvider<T, F>(values: Record<string, T>, id: string | null, fallback: F): T | F {
+  return (id ? values[id] : undefined) ?? fallback;
+}
+
+/** Keeps the chosen host while it is listed, else prefers one that can deploy. */
+function chooseProvider<
+  I extends string,
+  T extends { id: I; canDeploy?: boolean; configured?: boolean },
+>(providers: readonly T[], current: I | null): I | null {
+  if (current && providers.some((provider) => provider.id === current)) return current;
+  const fallback =
+    providers.find((provider) => provider.canDeploy) ??
+    providers.find((provider) => provider.configured) ??
+    providers[0];
+  return fallback?.id ?? null;
+}
+
 function ScopedWebReleasePanel({
   serverId,
   cwd,
@@ -908,6 +930,11 @@ function ScopedWebReleasePanel({
   const [selected, setSelected] = useState<WebProvider | null>(null);
   const [tokenDrafts, setTokenDrafts] = useState<Partial<Record<WebProvider, string>>>({});
   const [ack, setAck] = useState(false);
+  const [forPhone, setForPhone] = useState(false);
+  const startForPhone = useCallback(() => {
+    setForPhone(true);
+    setAck(false);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [message, setMessage] = useState("");
@@ -955,20 +982,12 @@ function ScopedWebReleasePanel({
 
   useEffect(() => {
     if (!providers) return;
-    setSelected((current) =>
-      current && providers.some((provider) => provider.id === current)
-        ? current
-        : ((
-            providers.find((provider) => provider.canDeploy) ??
-            providers.find((provider) => provider.configured) ??
-            providers[0]
-          )?.id ?? null),
-    );
+    setSelected((current) => chooseProvider(providers, current));
   }, [providers]);
 
   const current = providers?.find((provider) => provider.id === selected) ?? null;
-  const tokenDraft = selected ? (tokenDrafts[selected] ?? "") : "";
-  const outcome = selected ? (outcomes[selected] ?? null) : null;
+  const tokenDraft = forProvider(tokenDrafts, selected, "");
+  const outcome = forProvider(outcomes, selected, null);
   const uncertain = outcome?.status === "unknown";
   const refresh = inspection.refresh;
   const selectProvider = useCallback((provider: WebProvider) => {
@@ -1181,6 +1200,13 @@ function ScopedWebReleasePanel({
           onSelect={selectProvider}
         />
         <ExtraProvidersNotice serverId={serverId} />
+        <PutOnPhoneCard
+          serverId={serverId}
+          cwd={cwd}
+          provider={current.id}
+          publishedUrl={successOutcome?.url ?? null}
+          onStart={startForPhone}
+        />
         <View style={styles.detailColumn}>
           <View style={styles.card} testID="store-publish-web-current">
             <Text style={styles.cardHint}>{current.detail}</Text>
@@ -1217,6 +1243,7 @@ function ScopedWebReleasePanel({
                 />
               ) : (
                 <WebReviewCard
+                  forPhone={forPhone}
                   current={current}
                   ack={ack}
                   busy={webBusy}

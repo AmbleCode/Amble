@@ -11,6 +11,7 @@ export const COMPUTER_USE_ERROR_CODES = [
   "COMPUTER_USE_CALL_FAILED",
   "COMPUTER_USE_TIMEOUT",
   "COMPUTER_USE_STOPPED",
+  "COMPUTER_USE_APPROVAL_PENDING",
 ] as const;
 
 export type ComputerUseErrorCode = (typeof COMPUTER_USE_ERROR_CODES)[number];

@@ -25,13 +25,13 @@ for (const experienceMode of ["developer"] as const) {
     test(`sidebar purposes and disabled shortcut in ${experienceMode}, ${theme}`, async ({
       page,
     }, testInfo) => {
-      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.setViewportSize({ width: 1000, height: 900 });
       // The Projects heading is drawn once there is a project to head.
       const seeded = await seedWorkspace({ repoPrefix: "sidebar-purposes-" });
       await gotoAppShell(page);
       await page.evaluate(
         (preferences) => {
-          const key = "@paseo:app-settings";
+          const key = "@amble:app-settings";
           const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
           localStorage.setItem(key, JSON.stringify({ ...settings, ...preferences }));
         },
@@ -64,17 +64,17 @@ for (const experienceMode of ["developer"] as const) {
       await expect(page.getByTestId("sidebar-account")).toBeVisible();
       await page.keyboard.press("Escape");
 
-      for (const width of [1440, 390, 320]) {
+      for (const width of [1000, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
         // A wide window navigates from the Quick Access rail, a phone from its sidebar rows.
         const navigation =
-          width === 1440
+          width === 1000
             ? page.getByTestId("quick-access-bar")
             : page.locator('[role="navigation"][aria-label="Main navigation"]:visible').first();
         if (width === 390) await openCompactSidebar(page);
         await expect(navigation).toBeVisible();
         await expect(navigation.getByTestId("sidebar-customize")).toHaveCount(0);
-        if (width < 1440) {
+        if (width < 1000) {
           await expect
             .poll(async () => (await page.getByTestId("agent-list-panel").boundingBox())?.x)
             .toBe(0);
@@ -83,17 +83,17 @@ for (const experienceMode of ["developer"] as const) {
             .toBe(width);
         }
         if (width === 390) {
-          // Bots is the phone's first row, Search and New are in its bottom bar and the other
-          // destinations are under More. A compact layout reveals nothing on hover, so their
+          // Search is in the phone's top row and New in its bottom bar; the other destinations are
+          // on the bottom bar or under More. A compact layout reveals nothing on hover, so their
           // tooltips are checked on the rail above.
-          await expect(navigation.getByTestId("sidebar-dots")).toBeVisible();
           for (const testID of ["sidebar-search", "sidebar-global-new-workspace"]) {
             await expect(page.getByTestId(testID).filter({ visible: true })).toBeVisible();
           }
           await page.getByTestId("sidebar-more").filter({ visible: true }).click();
           const more = page.getByTestId("sidebar-mobile-more-content");
-          for (const testID of ["sidebar-library", "sidebar-schedules"]) {
-            await expect(more.getByTestId(testID)).toBeVisible();
+          const dock = page.locator('[data-testid="sidebar-icon-row"]:visible');
+          for (const testID of ["sidebar-library", "sidebar-schedules", "sidebar-dots"]) {
+            await expect(dock.getByTestId(testID).or(more.getByTestId(testID))).toBeVisible();
           }
           await page.keyboard.press("Escape");
           await expect(more).toBeHidden();

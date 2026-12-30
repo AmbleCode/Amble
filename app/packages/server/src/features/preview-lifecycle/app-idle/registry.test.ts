@@ -1,6 +1,9 @@
 import { expect, test, vi } from "vitest";
 import { APP_IDLE_TIMEOUT_MS, APP_RELAY_IDLE_TIMEOUT_MS, AppIdleRegistry } from "./index.js";
 
+/** A computer whose owner chose two hours for Local previews. */
+const TWO_HOURS_LOCAL = () => ({ localMinutes: 120, relayMinutes: 30 }) as const;
+
 test("live Never and finite policy changes retain last input without renewing it on reads", () => {
   let now = 1000;
   let settings = {
@@ -45,6 +48,7 @@ test("one clock aggregates viewers, ignores reads, and stops only its runtime", 
   const stop = vi.fn(async () => {});
   const target = { workspaceId: "workspace", scriptName: "app" };
   const registry = new AppIdleRegistry({
+    idleSettings: TWO_HOURS_LOCAL,
     stop,
     inactivityRoute: () => "local",
     changed: vi.fn(),
@@ -96,6 +100,7 @@ test("Local actor retirement shortens a shared clock to Relay using the last int
   let local: "local" | "unknown" = "local";
   const changed = vi.fn();
   const registry = new AppIdleRegistry({
+    idleSettings: TWO_HOURS_LOCAL,
     stop,
     changed,
     now: () => now,

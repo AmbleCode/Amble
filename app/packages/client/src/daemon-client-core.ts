@@ -204,6 +204,7 @@ import type {
   PluginSourceUpdateItem,
   PluginUpdateSelection,
   PluginUpdateProposal,
+  PluginInstallPreview,
   PluginUpdatePreview,
   PluginUpdateResult,
   AgentSkillSelection,
@@ -538,45 +539,29 @@ function helloRejectionFromLegacyClose(event: unknown): DaemonHelloRejection | n
   return null;
 }
 
-function chooseConnectionAuth(
-  config: DaemonClientConfig,
-  localCredential?: string,
-): { helloAuth: HelloAuth; headers: Record<string, string>; protocols?: string[] } {
+function chooseConnectionAuth(config: DaemonClientConfig): {
+  helloAuth: HelloAuth;
+  headers: Record<string, string>;
+  protocols?: string[];
+} {
   const password = normalizePassword(config.password);
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   const legacyLocalCredential = normalizePassword(config.legacyLocalCredential);
   let helloAuth: HelloAuth;
-  if (localCredential) helloAuth = { kind: "localCredential", token: localCredential };
-  else if (password) helloAuth = { kind: "password", password };
+  if (password) helloAuth = { kind: "password", password };
   else if (legacyLocalCredential)
     helloAuth = { kind: "localCredential", token: legacyLocalCredential };
   const headers: Record<string, string> = {};
-  const compatibleBearer = localCredential ? null : compatibleBearerPassword(password);
+  const compatibleBearer = compatibleBearerPassword(password);
   // COMPAT(headerAuth): added in v0.9.1, remove after 2027-03-24.
   if (compatibleBearer) headers.Authorization = `Bearer ${compatibleBearer}`;
-  else if (!localCredential && config.authHeader) headers.Authorization = config.authHeader;
+  else if (config.authHeader) headers.Authorization = config.authHeader;
   return {
     helloAuth,
     headers,
     ...(compatibleBearer ? { protocols: [`paseo.bearer.${compatibleBearer}`] } : {}),
   };
 }
-
-function resolveConnectionAuth(
-  config: DaemonClientConfig,
-  rejectedToken: string | undefined,
-): ReturnType<typeof chooseConnectionAuth> | Promise<ReturnType<typeof chooseConnectionAuth>> {
-  const choose = (token: string | undefined) =>
-    chooseConnectionAuth(config, token === rejectedToken ? undefined : token);
-  const resolution = config.localCredential?.();
-  if (resolution instanceof Promise) {
-    return resolution.then(choose);
-  }
-  return choose(resolution);
-}
-
-/** The credentials and transport options one connect attempt will use. */
-type ResolvedConnectionAuth = Awaited<ReturnType<typeof resolveConnectionAuth>>;
 
 function extractCorrelatedResponseIdentity(input: unknown): CorrelatedResponseIdentity | null {
   if (!input || typeof input !== "object") {
@@ -712,8 +697,6 @@ export interface DaemonClientConfig {
   // COMPAT(ownerIpc): added in v0.21.4, remove after 2027-06-15.
   // Client-only upgrade auth for already-running pre-IPC password-protected daemons.
   legacyLocalCredential?: string;
-  /** Amble: reads the local daemon's credential before each attempt; the password is the fallback. */
-  localCredential?: () => string | undefined | Promise<string | undefined>;
   authHeader?: string;
   suppressSendErrors?: boolean;
   transportFactory?: DaemonTransportFactory;
@@ -777,6 +760,8 @@ export interface AgentMessageReceipt {
   /** Ephemeral `/btw` reply; never part of the agent timeline. */
   sideAnswer?: string;
   messageId?: string;
+  /** Asked to queue from a setting, but the host's saved `/busy` default sent it now. */
+  sentNow?: true;
 }
 
 export interface SendMessageOptions {
@@ -804,9 +789,31 @@ export interface SendMessageOptions {
   taskMode?: PromptTaskMode;
   /** Omitted on the wire until the connected host advertises queuedMessageDetails. */
   queuedMessage?: SendAgentMessageRequest["queuedMessage"];
+  /**
+   * `activeTurnBehavior` comes from a standing setting, so the host's saved `/busy` default wins.
+   * Omitted on the wire until the connected host advertises savedBusyDefault.
+   */
+  behaviorFromSettings?: boolean;
 }
 function queuedMessageDetails(options: SendMessageOptions | undefined, supported: boolean) {
   return supported && options?.queuedMessage ? { queuedMessage: options.queuedMessage } : {};
+}
+/** Tells a host that applies the saved `/busy` default that the behaviour is only a setting. */
+function savedDefaultMark(
+  options: SendMessageOptions,
+  supported: boolean,
+): { behaviorFromSettings?: true } {
+  return supported && options.behaviorFromSettings ? { behaviorFromSettings: true } : {};
+}
+/** The saved default sent at once what this client asked to queue. */
+function sentInsteadOfQueued(
+  mark: { behaviorFromSettings?: true },
+  behavior: AgentActiveTurnBehavior | undefined,
+  deliveryStatus: "queued" | undefined,
+): { sentNow?: true } {
+  return mark.behaviorFromSettings && behavior === "queue" && !deliveryStatus
+    ? { sentNow: true }
+    : {};
 }
 function agentMessageOptions(options?: SendMessageOptions, supportsReasoningSummary = false) {
   return {
@@ -1986,7 +1993,6 @@ export class DaemonClientCore extends AmbleClientHost {
   protected transport: DaemonTransport | null = null;
   private frameTransport: FrameTransport | null = null;
   private helloAuth: HelloAuth;
-  private rejectedLocalToken?: string;
   private transportCleanup: Array<() => void> = [];
   private rawMessageListeners: Set<(message: SessionOutboundMessage) => void> = new Set();
   private messageHandlers: Map<
@@ -2174,7 +2180,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private async openConnectionAttempt(
-    trigger: "CONNECT_REQUEST" | "STALE_CONNECT_ON_FOREGROUND" | "PASSWORD_FALLBACK",
+    trigger: "CONNECT_REQUEST" | "STALE_CONNECT_ON_FOREGROUND",
   ): Promise<void> {
     // This attempt supersedes any retry the last disconnect scheduled. Left
     // armed, that retry would tear down the connection this attempt opens.
@@ -2183,7 +2189,7 @@ export class DaemonClientCore extends AmbleClientHost {
       this.reconnectTimeout = null;
     }
 
-    // Retire the old transport before credential lookup can yield: a socket from the previous
+    // Retire the old transport before module loading can yield: a socket from the previous
     // attempt must not deliver frames into this one.
     this.disposeTransport(
       1001,
@@ -2193,21 +2199,15 @@ export class DaemonClientCore extends AmbleClientHost {
     this.helloRejectionValue = null;
     const attempt: ConnectionAttempt = { startedAt: Date.now(), deadlineAt: null, timeout: null };
     this.connectionAttempt = attempt;
-    // The app sees "connecting" while credentials and lazy chunks load.
+    // The app sees "connecting" while lazy chunks load.
     this.updateConnectionState(
       { status: "connecting", attempt: this.reconnectAttempt },
       { event: trigger },
     );
 
     try {
-      const resolution =
-        trigger === "PASSWORD_FALLBACK"
-          ? chooseConnectionAuth(this.config)
-          : resolveConnectionAuth(this.config, this.rejectedLocalToken);
-      const selected = resolution instanceof Promise ? await resolution : resolution;
-      if (!this.isCurrentConnectAttempt(attempt)) return;
+      const selected = chooseConnectionAuth(this.config);
       this.helloAuth = selected.helloAuth;
-      // Armed after auth so a slow lookup does not consume the handshake's time.
       this.armHandshakeTimeout(attempt);
       const loading = this.loadConnectModules();
       if (loading) {
@@ -2288,7 +2288,9 @@ export class DaemonClientCore extends AmbleClientHost {
     return pending.length > 0 ? Promise.all(pending) : undefined;
   }
 
-  private createAttemptTransport(selected: ResolvedConnectionAuth): DaemonTransport {
+  private createAttemptTransport(
+    selected: ReturnType<typeof chooseConnectionAuth>,
+  ): DaemonTransport {
     const baseTransportFactory =
       this.config.transportFactory ??
       createWebSocketTransportFactory(this.config.webSocketFactory ?? defaultWebSocketFactory);
@@ -2354,7 +2356,6 @@ export class DaemonClientCore extends AmbleClientHost {
     if (securityFailure) this.setReconnectEnabled(false);
     // A transport error may already have scheduled this socket's retry before its close.
     if (this.reconnectTimeout && !securityFailure && !this.helloRejectionValue) return;
-    if (!securityFailure && this.tryPasswordFallback()) return;
     const reason = this.helloRejectionValue
       ? describeHelloRejection(this.helloRejectionValue)
       : (securityFailure ?? describeTransportClose(event));
@@ -2367,30 +2368,6 @@ export class DaemonClientCore extends AmbleClientHost {
       event: "TRANSPORT_CLOSE",
       reasonCode: "transport_closed",
     });
-  }
-
-  /**
-   * Retries a handshake whose looked-up local credential was rejected, with the password.
-   * A password rejection or an established session closing still stops the connection.
-   */
-  private tryPasswordFallback(): boolean {
-    const auth = this.helloAuth;
-    if (
-      !this.shouldReconnect ||
-      this.connectionState.status !== "connecting" ||
-      !this.authFailureReason ||
-      auth?.kind !== "localCredential" ||
-      // The configured legacy credential has no other source to fall back to.
-      auth.token === normalizePassword(this.config.legacyLocalCredential) ||
-      !(normalizePassword(this.config.password) || this.config.authHeader)
-    ) {
-      return false;
-    }
-    this.rejectedLocalToken = auth.token;
-    this.helloRejectionValue = null;
-    this.lastErrorValue = null;
-    void this.openConnectionAttempt("PASSWORD_FALLBACK");
-    return true;
   }
 
   private handleAttemptError(event?: unknown): void {
@@ -5631,6 +5608,10 @@ export class DaemonClientCore extends AmbleClientHost {
     this.assertHostCanSend(agentId, messageId, text, options);
     const activeTurnBehavior = this.activeTurnBehaviorForHost(options);
     const requestId = this.createRequestId();
+    const settingMark = savedDefaultMark(
+      options,
+      this.lastServerInfoMessage?.features?.savedBusyDefault === true,
+    );
     let message: SessionInboundMessage;
     try {
       message = this.codec.parseInbound({
@@ -5650,6 +5631,7 @@ export class DaemonClientCore extends AmbleClientHost {
           this.lastServerInfoMessage?.features?.queuedMessageDetails === true,
         ),
         activeTurnBehavior,
+        ...settingMark,
       });
     } catch (error) {
       throw new AgentMessageRejectedError(
@@ -5681,6 +5663,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     return {
       ...(payload.deliveryStatus ? { deliveryStatus: payload.deliveryStatus } : {}),
+      ...sentInsteadOfQueued(settingMark, activeTurnBehavior, payload.deliveryStatus),
       ...(payload.sideAnswer !== undefined ? { sideAnswer: payload.sideAnswer } : {}),
       ...(payload.activeTurnBehavior ? { activeTurnBehavior: payload.activeTurnBehavior } : {}),
       ...(payload.guidance ? { guidance: payload.guidance } : {}),
@@ -5785,10 +5768,13 @@ export class DaemonClientCore extends AmbleClientHost {
     messageId: string,
     mode: "conversation" | "files" | "both",
     reviewToken?: string,
+    // The person chose the provider's own file rewind over a reviewed restore.
+    providerRestore?: boolean,
   ): Promise<AgentRewindResponseMessage["payload"]> {
+    const features = this.getLastServerInfoMessage()?.features;
     if (
       mode !== "conversation" &&
-      this.getLastServerInfoMessage()?.features?.safeRewindPreview !== true
+      (providerRestore ? features?.providerFileRewind : features?.safeRewindPreview) !== true
     ) {
       throw new Error(
         "REWIND_PREVIEW_UNSUPPORTED: Nothing was restored. Update Amble on the connected computer to restore files, or restore the conversation only.",
@@ -5798,6 +5784,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const message = this.codec.parseInbound({
       type: "agent.rewind.request",
       reviewToken,
+      ...(providerRestore ? { providerRestore } : {}),
       requestId,
       agentId,
       messageId,
@@ -8059,10 +8046,18 @@ export class DaemonClientCore extends AmbleClientHost {
     return payload.models;
   }
 
-  async downloadLocalSpeechModel(modelId: string, requestId?: string): Promise<void> {
+  async downloadLocalSpeechModel(
+    modelId: string,
+    requestId?: string,
+    options: { replaceRetained?: boolean } = {},
+  ): Promise<void> {
     const payload = await this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "speech.local_models.download.request", modelId },
+      message: {
+        type: "speech.local_models.download.request",
+        modelId,
+        ...(options.replaceRetained ? { replaceRetained: true } : {}),
+      },
       responseType: "speech.local_models.download.response",
     });
     if (payload.error) throw new Error(payload.error);
@@ -8619,6 +8614,22 @@ export class DaemonClientCore extends AmbleClientHost {
       throw new Error("Update the host to review plugin updates.");
   }
 
+  async previewPluginInstall(input: {
+    source: string;
+    ref?: string;
+  }): Promise<PluginInstallPreview> {
+    if (this.getLastServerInfoMessage()?.features?.pluginInstallPreview !== true)
+      throw new Error("Update the host to preview plugin installs.");
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.source.install.preview.request", requestId, ...input },
+      responseType: "plugin.source.install.preview.response",
+      timeout: 300_000,
+    });
+    return payload.preview;
+  }
+
   async previewPluginUpdates(
     input: { pluginId?: string; target?: PluginUpdateSelection } = {},
   ): Promise<PluginUpdatePreview[]> {
@@ -8701,6 +8712,19 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId,
       message: { type: "plugin.set_required.request", requestId, pluginId, required },
       responseType: "plugin.set_required.response",
+    });
+    return payload.plugin;
+  }
+
+  /** Lets one plugin read connected accounts, or stops it. The host restarts the plugin. */
+  async setPluginConnectedAccounts(pluginId: string, allowed: boolean): Promise<PluginListItem> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.connected_accounts.set.request", requestId, pluginId, allowed },
+      responseType: "plugin.connected_accounts.set.response",
+      // The answer waits for the plugin to start again, like a reload.
+      timeout: 0,
     });
     return payload.plugin;
   }

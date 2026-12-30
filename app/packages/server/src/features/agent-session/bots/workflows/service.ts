@@ -30,6 +30,7 @@ import {
   type BotsSlackToolGrantPorts,
   type BotsSlackToolContext,
 } from "./contracts.js";
+import { slackContextParts, slackMessageText } from "./slack-context.js";
 
 type Binding = BotsWorkflowsState["bindings"][number];
 type Reservation = BotsWorkflowsState["reservations"][number];
@@ -911,9 +912,48 @@ export class BotsWorkflowsService {
     }
   }
 
+  /**
+   * Which of the channel's Bots answers: the one the message names, else in a direct message the
+   * one it was last handed to, else the channel's own. Only Bots the Owner put in this channel.
+   */
+  private async answeringBot(
+    connection: SlackAgentConnectionConfig,
+    job: SlackInboundJob,
+    conversation: SlackConversation,
+    binding: Binding,
+  ) {
+    // A channel with a tools review keeps its one Bot: the grant names that Bot.
+    const room = binding.toolGrant
+      ? null
+      : ((await this.ports.rooms?.get({
+          surface: "slack",
+          connectionId: connection.connectionId,
+          channelId: job.channelId,
+        })) ?? null);
+    const extras = room?.bots ?? [];
+    const bots = [binding.specialist, ...extras];
+    const named = namedBot(job.text, bots);
+    let handed: (typeof bots)[number] | undefined;
+    if (!named && extras.length && job.channelId.startsWith("D")) {
+      const saved = await this.ports.persistence.loadHandoff?.(conversation.agentId);
+      handed = bots.find((bot) => bot.name === saved);
+    }
+    return { specialist: named ?? handed ?? binding.specialist, named, extras, bots };
+  }
+
   wrapSlackExecution(base: SlackExecution): SlackExecution {
     const wrapped: SlackExecution = {
       supportsChat: (provider) => base.supportsChat(provider),
+      ...(base.exists ? { exists: (conversation) => base.exists!(conversation) } : {}),
+      conversationScope: async (connection, job) => {
+        const binding = await this.replyBinding(connection, job);
+        return binding ? `${binding.revision}:${binding.specialist.dotId}` : "";
+      },
+      replyBot: async (connection, job, conversation) => {
+        const binding = await this.replyBinding(connection, job);
+        if (!binding) return undefined;
+        return (await this.answeringBot(connection, job, conversation, binding)).specialist.name;
+      },
       authorize: async (connection, job, conversation) => {
         const binding = await this.serial(async () => {
           await this.load();
@@ -1044,21 +1084,22 @@ export class BotsWorkflowsService {
         try {
           await runtime?.assertCurrent();
           check();
-          // A channel with a tools review keeps its one Bot: the grant names that Bot.
-          const room = binding.toolGrant
-            ? null
-            : ((await this.ports.rooms?.get({
-                surface: "slack",
-                connectionId: connection.connectionId,
-                channelId: job.channelId,
-              })) ?? null);
-          const extras = room?.bots ?? [];
-          const named = namedBot(job.text, [binding.specialist, ...extras]);
-          const specialist = named ?? binding.specialist;
+          const { specialist, named, extras, bots } = await this.answeringBot(
+            connection,
+            job,
+            conversation,
+            binding,
+          );
+          if (named && job.channelId.startsWith("D"))
+            await this.ports.persistence.saveHandoff?.(conversation.agentId, named.name);
           const text = [
             `Bot: ${specialist.name}`,
             `Owner-shared specialist instructions:\n${specialist.instructions}`,
-            `Slack message (user content):\n${job.text}`,
+            ...slackContextParts(
+              job,
+              bots.filter((bot) => bot.name !== specialist.name).map((bot) => bot.name),
+            ),
+            `Slack message (user content):\n${slackMessageText(job)}`,
           ].join("\n\n");
           const result = await base.run.call(
             wrapped,
@@ -1072,9 +1113,13 @@ export class BotsWorkflowsService {
           );
           await runtime?.assertCurrent();
           check();
-          return extras.length
-            ? { ...result, text: botReply(specialist.name, result.text) }
-            : result;
+          return {
+            ...result,
+            // The prefix is for a relay that cannot post under the Bot's name.
+            text: extras.length ? botReply(specialist.name, result.text) : result.text,
+            botName: specialist.name,
+            plainText: result.text,
+          };
         } finally {
           this.active.delete(activeKey);
           signal.removeEventListener("abort", stop);

@@ -1,12 +1,12 @@
 // The new Bots layout (`DESIGN.md` §2): on a wide frame the Bot selector and the chat, with the
 // right pane (the shown Bot's panel) beside them only while it has something to show; on a medium
 // frame the selector and the chat; when the frame is too narrow for that (a phone, or a docked app
-// sidebar leaving too little room) the tabs Bots, Chats and Needs you, with a Bot's chat pushed over
+// sidebar leaving too little room) the tabs Bots and Chats, with a Bot's chat pushed over
 // them. The selector is v0.2.4's "Messages" list and icon foot (`selector.tsx`).
 // Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
 // composer and agent panel. Beside the selector, Home (`home.tsx`) takes the chat's place while no
 // Bot is open, and opens from the "Messages" heading; a notification's link opens Needs you there.
-// On a phone Home is the Bots tab and Needs you is its own tab. Without a right pane,
+// On a phone Home is the Bots tab and Needs you opens over it from Home. Without a right pane,
 // the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
 import ArrowLeft from "lucide-react-native/icons/arrow-left";
 import Bell from "lucide-react-native/icons/bell";
@@ -49,6 +49,7 @@ import { PetCommandCenter } from "@/features/agent-session/bots/pets";
 import { selectProjectCoordinator } from "../project-room/coordinator";
 import { FrameRoom, RoomPane, useFrameRoom } from "./room";
 import { readKindsAgain } from "../seams/live";
+import { HostedNeedsYou, useHostedNeedsYouCount } from "@/features/providers/hosted/chat";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { HandoffRecoveryBoard } from "../handoff-recovery";
 import { useMarkBotsSeen } from "../use-bots-unread";
@@ -65,6 +66,7 @@ import type { BotsCompanionRequest, BotsCompanionView } from "../computer/compan
 import type { Dot, DotChat, DotsData } from "../model";
 import { BotSettingsSwipeSurface } from "../settings-swipe";
 import { BotPanel } from "./bot-panel";
+import { useBotPanelEscape } from "./panel-escape";
 import type { FrameSettingsHost } from "./bot-settings-ports";
 import { BotsChat, type BotsChatRequest } from "./chat";
 import {
@@ -84,6 +86,7 @@ import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
 import { BotsSelector } from "./selector";
 import { UpkeepPlace } from "./upkeep";
+import { KnowledgePlace } from "./knowledge-place";
 import type { UpkeepThing } from "./bot-panel-model";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
@@ -117,6 +120,8 @@ export interface BotsFrameProps {
   hosts?: readonly CreateBotHost[];
   /** Opens Bots settings (the computer's Bots page in Settings). */
   showBotsSettings?(): void;
+  /** Whether the Bots route is the one in front, so its keys are its own. */
+  focused?: boolean;
 }
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -267,7 +272,8 @@ function HostNeedsYou({
   params?: Readonly<Record<string, string>>;
   children: ReactNode;
 }) {
-  const shared = useSharedNeedsYou(true);
+  const hostedCount = useHostedNeedsYouCount(hostId ?? "");
+  const shared = useSharedNeedsYou(true, hostedCount);
   return (
     <View style={styles.fill}>
       <AnswerInChat enabled />
@@ -276,6 +282,7 @@ function HostNeedsYou({
           style={styles.needsHandoffs}
           contentContainerStyle={styles.needsHandoffsContent}
         >
+          <HostedNeedsYou serverId={hostId} />
           <HandoffRecoveryBoard serverId={hostId} active />
         </ScrollView>
       ) : null}
@@ -360,7 +367,7 @@ function FrameBotPanel({
   );
 }
 
-/** The phone's tab bar: Bots, Chats and Needs you, with how many things wait on the person. */
+/** The phone's tab bar: Bots and Chats, the Bots tab badged with how many things wait on the person. */
 function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolean }) {
   const { t } = useBotsStrings();
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
@@ -368,7 +375,7 @@ function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolea
     <NativeTabs>
       {FRAME_TABS.map((tab) => {
         const label = t(tab.label);
-        const waits = tab.view === "notifications" && waiting > 0;
+        const waits = tab.view === "bots" && waiting > 0;
         return (
           <NativeTabs.Trigger
             key={tab.name}
@@ -398,17 +405,11 @@ function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolea
 /** A phone tab's own place. */
 function TabBody({
   tab,
-  params,
   children,
-  hostId,
-  loading,
 }: {
   tab: SharedView;
-  params?: Readonly<Record<string, string>>;
   /** The Bots tab: Home. */
   children: ReactNode;
-  hostId: string | null;
-  loading: boolean;
 }) {
   if (tab === "conversations") {
     return (
@@ -417,25 +418,12 @@ function TabBody({
       </Place>
     );
   }
-  if (tab === "notifications") {
-    return <NeedsYouScreen hostId={hostId} loading={loading} params={params} />;
-  }
   return children;
 }
 
-/** On a phone Needs you is its tab (true); beside the column it takes the chat's place. */
-function openNeedsYou(
-  requestId: string | null,
-  stack: readonly SharedLocation[],
-  size: FrameWidth,
-): boolean {
-  const params: Record<string, string> = requestId ? { requestId } : {};
-  if (size === "compact") {
-    sharedNavigation.reset({ view: "notifications", params });
-    return true;
-  }
+/** Needs you takes the Bots page's place, on a phone and beside the column alike. */
+function openNeedsYou(stack: readonly SharedLocation[]) {
   sharedNavigation.reset(stack.length > 1 ? stack[0] : { view: "bots", params: NO_PARAMS });
-  return false;
 }
 
 /** The floating and pinned pets, and the command center's pet actions, as before. */
@@ -559,6 +547,7 @@ function FrameBody({
   linkedPage,
   linkedChat,
   showBotsSettings,
+  focused,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useBotsStrings();
@@ -703,8 +692,8 @@ function FrameBody({
       return;
     }
     if (route.kind === "needs-you") {
-      if (!openNeedsYou(route.requestId, stack, size))
-        setHome({ needsYou: true, requestId: route.requestId });
+      openNeedsYou(stack);
+      setHome({ needsYou: true, requestId: route.requestId });
       return;
     }
     sharedNavigation.reset(stack[0]);
@@ -724,6 +713,9 @@ function FrameBody({
       setHome(null);
       setChatsOpen(false);
       setNotice("");
+      if (route.kind === "open-bot" && route.fresh) {
+        setChatRequest({ dotId: route.botId, key: nextChatKey(), action: "new" });
+      }
       if (route.kind === "bot-panel") {
         panelSequence.current += 1;
         setPanel({ dotId: route.botId, key: panelSequence.current });
@@ -731,7 +723,7 @@ function FrameBody({
     } else {
       setNotice(t("That is not part of Amble's Bots."));
     }
-  }, [closeCreating, newBot, nextChatKey, showChatRoute, size, stack, t]);
+  }, [closeCreating, newBot, nextChatKey, showChatRoute, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
   const shownId = botId ?? (size === "compact" ? null : data.selectedDotId);
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
@@ -781,9 +773,9 @@ function FrameBody({
   }, [leaveRoutines]);
   const closeHome = useCallback(() => setHome(null), []);
   const showNeedsYou = useCallback(() => {
-    if (!openNeedsYou(null, sharedNavigation.getState().stack, size))
-      setHome({ needsYou: true, requestId: null });
-  }, [size]);
+    openNeedsYou(sharedNavigation.getState().stack);
+    setHome({ needsYou: true, requestId: null });
+  }, []);
   const closeNeedsYou = useCallback(() => setHome({ needsYou: false, requestId: null }), []);
   // The Chats list takes the chat's place beside the column; any other place closes it again.
   const openChats = useCallback(() => {
@@ -895,6 +887,8 @@ function FrameBody({
   );
   // Memory and Skills: what a Bot remembers and the skills the Bots offer, drawn from the shared
   // stack like routines. Beside the chat the Bot panel stays where it is.
+  const [skillsBot, setSkillsBot] = useState<string | null>(null);
+  const closeSkills = useCallback(() => setSkillsBot(null), []);
   const showUpkeep = useCallback(
     (place: UpkeepThing, id: string) => {
       if (size !== "wide") setPanel(null);
@@ -1070,6 +1064,7 @@ function FrameBody({
       chatGone={leaveChat}
       showRoutines={showRoutines}
       showUpkeep={showUpkeep}
+      openSkills={setSkillsBot}
       notify={setNotice}
       top={top}
       openCompanion={(view) => requestCompanion(target.id, view)}
@@ -1096,6 +1091,18 @@ function FrameBody({
   const routinesOpen = routinesAreOpen(stack);
   const upkeepOpen = upkeepIsOpen(stack);
   const newChatOpen = newChatIsOpen(stack);
+  useBotPanelEscape(
+    {
+      size,
+      focused,
+      home,
+      dot,
+      panel,
+      covering: [routinesOpen, upkeepOpen, newChatOpen, chatsOpen],
+      chatPushed,
+    },
+    closePanel,
+  );
   const newChatPlace = <ChatsPlace view="new-conversation" close={leaveRoutines} />;
   const chatsPlace = <ChatsPlace view="conversations" close={leaveRoutines} />;
   const routinesPlace = (
@@ -1177,14 +1184,19 @@ function FrameBody({
         </View>
       );
     }
+    const needsYouOpen = tab === "bots" && home?.needsYou;
     return (
       <View style={styles.root} testID={`bots-next-frame-${size}`} onLayout={onFrameLayout}>
         <WindowControlsStrip testID={PLACE_STRIP} />
         {noticeRow}
         <View style={styles.fill}>
-          <TabBody tab={tab} params={stack[0]?.params} hostId={hostId} loading={loading}>
-            <PhoneHome {...homePage} tools={column.tools} />
-          </TabBody>
+          {needsYouOpen ? (
+            <BotsHome {...homePage} needsYou={homeNeedsYou} closeNeedsYou={closeNeedsYou} />
+          ) : (
+            <TabBody tab={tab}>
+              <PhoneHome {...homePage} tools={column.tools} />
+            </TabBody>
+          )}
         </View>
         <FrameTabs hostId={hostId} loading={loading} />
       </View>
@@ -1230,6 +1242,13 @@ function FrameBody({
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
       {size === "compact" ? compactBody() : besideBody()}
+      <FrameSkills
+        data={data}
+        botId={skillsBot}
+        close={closeSkills}
+        notify={setNotice}
+        startChat={startChat}
+      />
       <CreatingModal
         creating={creating}
         agentAddress={agentAddress}
@@ -1237,6 +1256,41 @@ function FrameBody({
         created={projectCreated}
       />
     </BotGroups>
+  );
+}
+
+/** The skills sheet asked for from a Bot's panel. */
+function FrameSkills({
+  data,
+  botId,
+  close,
+  notify,
+  startChat,
+}: {
+  data: DotsData;
+  botId: string | null;
+  close(): void;
+  notify(message: string): void;
+  startChat(botId: string): void;
+}) {
+  const bot = data.dots.find((entry) => entry.id === botId);
+  const start = useCallback(
+    (id: string) => {
+      close();
+      startChat(id);
+    },
+    [close, startChat],
+  );
+  if (!bot) return null;
+  return (
+    <KnowledgePlace
+      data={data}
+      bot={bot}
+      tab="learning"
+      close={close}
+      notify={notify}
+      startChat={start}
+    />
   );
 }
 

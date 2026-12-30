@@ -31,7 +31,7 @@ type Labels = Record<string, string>;
 export interface AgentProtectionGateInput {
   callerAgentId?: string;
   serverId?: string;
-  /** Read on every check so the Owner's change applies at once. Absent means all protected. */
+  /** Read on every check so the Owner's change applies at once. Absent means the defaults. */
   protections?: () => AgentProtections;
   agentManager: Pick<AgentManager, "getAgent" | "effectiveOptionsFor">;
   agentStorage: Pick<AgentStorage, "get" | "listAll">;
@@ -103,12 +103,16 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
       );
   }
 
-  /** Helpers never get more freedom than the agent asking. */
+  /**
+   * With the switch on, helpers never get more freedom than the agent asking. An agent never
+   * raises its own freedom, whatever the switch says.
+   */
   async function assertHelperFreedom(
     target: CeilingTarget,
     ownerSelectedMode?: string,
   ): Promise<void> {
     if (on("limitHelperFreedom")) await policy.assertWithinCeiling(target, ownerSelectedMode);
+    else if ("agentId" in target) await policy.assertSelfWithinCeiling(target);
   }
 
   async function assertMayManage(agentId: string, action: string): Promise<void> {
@@ -262,9 +266,8 @@ export function createAgentProtectionGate(input: AgentProtectionGateInput) {
     caller: { provider: string; currentModeId?: string | null },
   ): Promise<T> {
     if (request.operation === "create") {
-      if (!on("limitHelperFreedom")) return request;
       const provider = request.provider ?? caller.provider;
-      await policy.assertWithinCeiling({
+      await assertHelperFreedom({
         provider,
         modeId: request.settings?.modeId,
         inheritFromSameProvider: true,

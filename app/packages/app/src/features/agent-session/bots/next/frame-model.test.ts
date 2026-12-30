@@ -27,11 +27,10 @@ describe("the new Bots layout", () => {
     expect(frameWidth(1020, false)).toBe("wide");
   });
 
-  it("has the tabs Bots, Chats and Needs you, and no Account tab", () => {
+  it("has the tabs Bots and Chats, and no Needs you or Account tab", () => {
     expect(FRAME_TABS.map((tab) => [tab.label, tab.view])).toEqual([
       ["Bots", "bots"],
       ["Chats", "conversations"],
-      ["Needs you", "notifications"],
     ]);
   });
 
@@ -50,6 +49,12 @@ describe("the new Bots layout", () => {
     expect(frameRoute([at("bots"), at("bot", { botId: "writer" })])).toEqual({
       kind: "open-bot",
       botId: "writer",
+    });
+    // New chat with one Bot asks for an empty chat, not the Bot's newest.
+    expect(frameRoute([at("bots"), at("bot", { botId: "writer", fresh: "1" })])).toEqual({
+      kind: "open-bot",
+      botId: "writer",
+      fresh: true,
     });
     expect(frameRoute([at("bots"), at("new-bot")])).toEqual({ kind: "new-bot" });
     // A Bot's setup is its Bot panel; with no Bot named it is not a place.
@@ -90,10 +95,11 @@ describe("the new Bots layout", () => {
         "skill-form",
         "connections",
         "plugins",
-        "vault",
         "bot-activity",
       ]),
     );
+    // There is no Vault screen here: saved sign-ins live in Settings, so an old link says so.
+    expect(frameRoute([at("bots"), at("vault")])).toEqual({ kind: "not-here", view: "vault" });
     // A Bot's Activity is in the same place; a row of it opens one of that Bot's chats.
     expect(frameRoute([at("bots"), at("bot-activity", { botId: "writer" })])).toEqual({
       kind: "upkeep",
@@ -141,10 +147,10 @@ describe("the new Bots layout", () => {
       kind: "needs-you",
       requestId: null,
     });
-    // The tab itself stays a tab, and Custom rules are not offered.
+    // The old Needs you tab's link opens it too, and Custom rules are not offered.
     expect(frameRoute([at("bots"), at("notifications")])).toEqual({
-      kind: "tab",
-      view: "notifications",
+      kind: "needs-you",
+      requestId: null,
     });
     expect(frameRoute([at("bots"), at("rules")])).toEqual({ kind: "not-here", view: "rules" });
   });

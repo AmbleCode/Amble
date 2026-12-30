@@ -13,7 +13,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Search chats": "채팅 검색",
   "No matches": "일치하는 항목 없음",
   "No chats yet": "아직 채팅이 없습니다",
-  "No chat has those words in it.": "해당 단어가 들어 있는 채팅이 없습니다.",
+  "No chat has that name.": "해당 이름의 채팅이 없습니다.",
   "Start one with the + button.": "+ 버튼으로 시작하세요.",
   "Older chats": "이전 채팅",
   Notifications: "알림",
@@ -230,14 +230,13 @@ export const ko: Readonly<Record<Source, string>> = {
   "No skills yet.": "아직 스킬이 없습니다.",
   "No skills yet": "아직 스킬이 없습니다",
   "Your skills": "내 스킬",
-  "Organization skills": "조직 스킬",
-  "New skill": "새 스킬",
-  "Write one with New skill, and your Bots can use it.":
-    "'새 스킬'로 작성하면 Bot이 사용할 수 있습니다.",
+  "Your Bots' skills": "내 Bot의 스킬",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot은 작업하면서 스킬을 제안합니다. 각 스킬을 승인할지 거절할지는 직접 정합니다.",
   "Edit skill": "스킬 편집",
   "This skill no longer exists.": "이 스킬은 더 이상 없습니다.",
-  "This is your organization's skill. Only an admin can change it.":
-    "조직의 스킬입니다. 관리자만 변경할 수 있습니다.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "스킬은 Bot이 제안하고 사용자가 승인할 때만 바뀝니다.",
   "Actions it needs": "필요한 작업",
   "Delete skill": "스킬 삭제",
   "Delete this skill?": "이 스킬을 삭제할까요?",
@@ -275,9 +274,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "관리자가 앱을 추가하면 여기에 표시됩니다.",
   "Add apps in Amble on your computer, then connect them here.":
     "컴퓨터의 Amble에서 앱을 추가한 다음 여기서 연결하세요.",
-  Vault: "보관함",
-  "Website logins you saved when signing a Bot in.":
-    "Bot을 로그인시킬 때 저장한 웹사이트 로그인 정보.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0}이(가) 추가되었습니다. 컴퓨터의 Amble에서 로그인을 설정한 다음 여기서 연결하세요.",
   "Disconnect {0}": "{0} 연결 해제",
@@ -362,6 +358,8 @@ export const ko: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "이 부분은 아직 새 레이아웃에 없습니다.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot 한도에 도달했습니다. 다른 Bot을 추가하기 전에 하나를 삭제하세요.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}}이(가) 오프라인입니다. 마지막으로 확인된 Bot 목록입니다. 다시 연결하면 목록이 업데이트됩니다.",
   "Connect a computer that keeps Bots to see them here.":
     "Bot을 보관하는 컴퓨터에 연결하면 여기에 표시됩니다.",
   "{{count}} need you": "{{count}}건이 응답을 기다림",
@@ -369,7 +367,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Create project": "프로젝트 만들기",
   "This creates a new project with its own new Space.":
     "자체 새 Space가 있는 새 프로젝트를 만듭니다.",
-  "Skills & learning": "스킬 및 학습",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "이 Bot의 프로젝트를 변경하지 못했습니다. 변경된 것은 없습니다. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -560,9 +557,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "무엇이든 물어보세요. @를 입력해 Bot 선택",
   "Message for your Bots": "Bot에게 보낼 메시지",
   Continue: "계속",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "{{name}}의 채팅을 엽니다. 아직 전송되지 않습니다.",
-  "Nothing is sent yet.": "아직 전송되지 않습니다.",
   "{{count}} waiting on you": "{{count}}건이 확인을 기다림",
   Review: "검토",
   "Open bot: {{name}}": "Bot 열기: {{name}}",
@@ -657,6 +651,10 @@ export const ko: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "지금 막혀 있는 것은 뭔가요?",
   "Compare the main options and cite sources.": "주요 선택지를 비교하고 출처를 밝혀 줘.",
   "What is the evidence for this claim?": "이 주장의 근거는 무엇인가요?",
+  "Get to know me first": "먼저 나를 알아가기",
+  "Get to know me. Ask me your questions.": "저를 알아 가 주세요. 질문해 주세요.",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "Bot이 먼저 몇 가지를 물어봅니다. 무엇을 도와야 하는지, 어떻게 말해야 하는지, 그리고 이름과 시간대입니다.",
   "Change template": "템플릿 변경",
   "Start from scratch": "처음부터 만들기",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -687,4 +685,15 @@ export const ko: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "첫 메시지에 키워드가 있을 때만. 비워 두면 항상.",
   "Save keywords": "키워드 저장",
+  "Project settings": "프로젝트 설정",
+  Unread: "읽지 않음",
+  "Finished, not seen yet": "완료됨, 아직 확인 안 함",
+  "Start a group with {{name}}": "{{name}}와(과) 그룹 시작",
+  "Drag one Bot onto another to start a group.": "Bot을 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot을 길게 누른 뒤 다른 Bot 위로 끌어 그룹을 시작하세요.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "이 그룹을 시작할 수 없습니다. 변경된 내용은 없습니다. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "{{first}}, {{second}}(으)로 그룹을 시작할까요?",
+  "Start group": "그룹 시작",
 };

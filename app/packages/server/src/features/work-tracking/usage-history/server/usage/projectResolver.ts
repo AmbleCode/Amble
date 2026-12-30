@@ -51,7 +51,7 @@ function folderProject(path: string): ProjectInfo {
 }
 
 /** Paseo names a repository's worktrees folder after this hash of its root path. */
-export function paseoWorktreeId(root: string): string {
+export function ambleWorktreeId(root: string): string {
   const value = createHash("sha256").update(root).digest().readBigUInt64BE(0);
   return value.toString(36).padStart(13, "0").slice(0, 8);
 }
@@ -96,7 +96,7 @@ class WorktreeIndex {
   #addById(project: ProjectInfo): boolean {
     let changed = false;
     for (const root of new Set([project.root, otherDriveCase(project.root)])) {
-      const id = paseoWorktreeId(root);
+      const id = ambleWorktreeId(root);
       if (sameProject(this.#byWorktreeId.get(id), project)) continue;
       this.#byWorktreeId.set(id, project);
       changed = true;

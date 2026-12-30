@@ -13,7 +13,7 @@ import { defineRpc } from "@getpaseo/plugin";
 import { callPluginRpc } from "@getpaseo/plugin/client/host";
 import { z } from "zod";
 import { resolveDaemonVersion } from "../daemon-version.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "../test-utils/paseo-daemon.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 
 const PLUGIN_ID = "subscriptions";
@@ -227,7 +227,7 @@ afterEach(async () => {
 });
 
 interface Harness {
-  daemon: TestPaseoDaemon;
+  daemon: TestAmbleDaemon;
   client: DaemonClient;
   sockets: WebSocket[];
   close(): Promise<void>;

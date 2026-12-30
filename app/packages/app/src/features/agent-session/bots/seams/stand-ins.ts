@@ -122,12 +122,16 @@ export function shownConversation(): string | null {
  */
 export async function openConversationWith(
   bot: string | string[],
-  _fromSheet = false,
+  fromSheet = false,
 ): Promise<void> {
   const ids = typeof bot === "string" ? [bot] : bot;
   const [only] = ids;
   if (only && ids.length === 1) {
-    router.push({ pathname: "/bot", params: { botId: only } });
+    // New chat asks for an empty chat with that Bot; opening a Bot's page keeps its newest chat.
+    router.push({
+      pathname: "/bot",
+      params: fromSheet ? { botId: only, fresh: "1" } : { botId: only },
+    });
     return;
   }
   const startGroup = only ? currentSeamHost()?.startGroup : undefined;

@@ -10,7 +10,8 @@ import Pencil from "lucide-react-native/icons/pencil";
 import Ungroup from "lucide-react-native/icons/ungroup";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { Theme } from "@/styles/theme";
-import { bySizing } from "@/components/ui/control-geometry";
+import { SIDEBAR_LEADING_GAP } from "@/components/sidebar/sidebar-metrics";
+import { densityIconBox } from "@/styles/density";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb as platformIsWeb, isNative as platformIsNative } from "@/constants/platform";
 import { AdaptiveRenameModal } from "@/components/rename-modal";
@@ -21,12 +22,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { DraggableListDragHandleProps } from "@/components/draggable-list.types";
+import { ProjectGroupStatusMark } from "@/components/sidebar/project-leading-visual";
+import { getSidebarRowBackdrop } from "@/components/sidebar/sidebar-row-backdrop";
 import { useLongPressDragInteraction } from "@/components/sidebar/use-long-press-drag-interaction";
 import {
   resolveProjectGroupName,
   useProjectGroups,
   type ProjectGroup,
 } from "@/stores/project-groups-store";
+import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 
 const foregroundMutedColorMapping = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
@@ -60,10 +65,16 @@ function kebabStyle({ hovered = false }: PressableStateCallbackType & { hovered?
 /**
  * A named, collapsible section of projects. The row toggles collapse; rename and
  * ungroup live in its menu so the header keeps the grid rhythm of a project row.
+ *
+ * Folded, it carries the status of the workspaces inside and is shaded while it holds the open
+ * one. The idea follows the folded group heading of the "Project groups" plugin (MIT,
+ * https://github.com/topar12/paseo-project-groups); no code is copied from it.
  */
 export function ProjectGroupHeaderRow({
   group,
   collapsed,
+  status,
+  holdsSelection,
   onToggleCollapsed,
   drag,
   isDragging,
@@ -71,6 +82,10 @@ export function ProjectGroupHeaderRow({
 }: {
   group: ProjectGroup;
   collapsed: boolean;
+  /** The most urgent state of the workspaces folding hides; null while open. */
+  status: SidebarStateBucket | null;
+  /** Folding hides the open workspace, so this row stands in for it as the selected one. */
+  holdsSelection: boolean;
   onToggleCollapsed(): void;
   drag(): void;
   isDragging: boolean;
@@ -117,13 +132,20 @@ export function ProjectGroupHeaderRow({
     ({ pressed }: PressableStateCallbackType) => [
       styles.row,
       isHovered && styles.rowHovered,
+      holdsSelection && styles.rowSelected,
       pressed && styles.rowPressed,
       isDragging && styles.rowDragging,
     ],
-    [isDragging, isHovered],
+    [holdsSelection, isDragging, isHovered],
   );
   const actionsVisible = isHovered || platformIsNative || isCompact;
-  const accessibilityState = useMemo(() => ({ expanded: !collapsed }), [collapsed]);
+  const accessibilityState = useMemo(
+    () => ({ expanded: !collapsed, selected: holdsSelection }),
+    [collapsed, holdsSelection],
+  );
+  // "done" draws no mark, so it adds nothing to the name either.
+  const accessibilityLabel =
+    status && status !== "done" ? `${name}, ${getStatusBucketLabel(status, t)}` : name;
 
   const row = (
     <View
@@ -135,8 +157,9 @@ export function ProjectGroupHeaderRow({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={name}
+        accessibilityLabel={accessibilityLabel}
         accessibilityState={accessibilityState}
+        aria-selected={holdsSelection}
         onPress={handlePress}
         onPressIn={interaction.handlePressIn}
         onTouchMove={interaction.handleTouchMove}
@@ -155,6 +178,10 @@ export function ProjectGroupHeaderRow({
           <Text style={styles.title} numberOfLines={1}>
             {name}
           </Text>
+          <ProjectGroupStatusMark
+            statusBucket={status}
+            backdrop={getSidebarRowBackdrop({ selected: holdsSelection, isHovered })}
+          />
         </View>
         <View
           style={!actionsVisible ? styles.kebabHidden : undefined}
@@ -228,6 +255,9 @@ const styles = StyleSheet.create((theme) => ({
   rowHovered: {
     backgroundColor: theme.colors.surfaceSidebarHover,
   },
+  rowSelected: {
+    backgroundColor: theme.colors.surfaceSidebarSelected,
+  },
   rowPressed: {
     backgroundColor: theme.colors.surface2,
   },
@@ -242,13 +272,13 @@ const styles = StyleSheet.create((theme) => ({
   rowLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: bySizing({ touch: 14, pointer: theme.spacing[2] }),
+    gap: SIDEBAR_LEADING_GAP,
     flex: 1,
     minWidth: 0,
   },
   leadingSlot: {
-    width: theme.iconSize.md,
-    height: theme.iconSize.md,
+    width: densityIconBox("md"),
+    height: densityIconBox("md"),
     flexShrink: 0,
     alignItems: "center",
     justifyContent: "center",

@@ -9,6 +9,7 @@
 // controls: the chat is registered with the host's Bots runtime before a routine is made, resumed
 // or run; a run waits for the last one to end; and a change whose outcome is unknown blocks the
 // next one until the routine's runs have been read again.
+import { formatDateTime } from "@/utils/schedule-format";
 import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { BotResponsibility } from "@getpaseo/protocol/bot-responsibilities";
 import type { BotTracking } from "@getpaseo/protocol/bot-tracking";
@@ -65,7 +66,7 @@ import { keepAsWritten } from "../../kit/strings/own-words";
 /** The cadence in words, as a routine's row says when it runs. */
 export function cadenceSentence(cadence: ScheduleSummary["cadence"]): string {
   if (cadence.type === "cron") return cadence.expression;
-  if (cadence.type === "at") return `Once at ${cadence.at}`;
+  if (cadence.type === "at") return `Once at ${formatDateTime(cadence.at)}`;
   if (cadence.type === "atReset") return "When usage resets";
   const minutes = Math.round(cadence.everyMs / 60_000);
   return minutes % 60 === 0 ? `Every ${minutes / 60} hour(s)` : `Every ${minutes} minute(s)`;

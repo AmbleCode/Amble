@@ -13,11 +13,12 @@ import {
 import { hostDisplayName } from "@/types/host-connection";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
+import { HostedChatPicker } from "@/features/providers/hosted/chat";
 import { NewWorkspaceScreen } from "@/screens/new-workspace-screen";
 import { useHostChooser } from "@/hosts/host-chooser";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { PairDeviceModal } from "@/devices";
-import { MobileHostCard } from "@/features/navigation/product-navigation";
+import { MobileHostCard, MobileHostPickerSheet } from "@/features/navigation/product-navigation";
 import { CommunityLinks } from "@/components/community-links";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useMobileHostSelection } from "@/stores/mobile-host-selection-store";
@@ -240,6 +241,24 @@ export function LibraryScreen() {
     [router],
   );
 
+  /** The picker sheet's settings row opens that computer's own host settings. */
+  const handleOpenHostSettings = useCallback(
+    (serverId: string) => {
+      closeMobileSidebar();
+      router.push(buildSettingsHostRoute(serverId));
+    },
+    [closeMobileSidebar, router],
+  );
+
+  /** Device access belongs to the computer this install runs, so only that install offers it. */
+  const handleOpenDeviceAccess = useCallback(
+    (serverId: string) => {
+      closeMobileSidebar();
+      router.push(buildSettingsHostSectionRoute(serverId, "devices"));
+    },
+    [closeMobileSidebar, router],
+  );
+
   const hostCard = useMemo(
     () => (isCompact && data.hasHosts ? <MobileHostCard onAddHost={handleAddHost} /> : null),
     [data.hasHosts, handleAddHost, isCompact],
@@ -276,6 +295,10 @@ export function LibraryScreen() {
     [chatServerId],
   );
   const handleChatOpened = useCallback(() => setSubmittedChatServerId(null), []);
+  const hostedPicker = useMemo(
+    () => (chatServerId ? <HostedChatPicker serverId={chatServerId} /> : undefined),
+    [chatServerId],
+  );
   const chatComposer = useMemo(() => {
     if (!supportsChat || !chatServerId) return undefined;
     if ((data.allProjects.length > 0 || data.isLoading) && submittedChatServerId !== chatServerId)
@@ -285,6 +308,7 @@ export function LibraryScreen() {
         key={chatServerId}
         serverId={chatServerId}
         presentation="library-chat"
+        composerHeader={hostedPicker}
         // Without its own route the composer counts every send as made after leaving it.
         activePathname={buildOpenProjectRoute()}
         onComposerFullscreenChange={setChatComposerFullscreen}
@@ -299,6 +323,7 @@ export function LibraryScreen() {
     data.allProjects.length,
     data.isLoading,
     submittedChatServerId,
+    hostedPicker,
     handleChatSubmission,
     handleChatOpened,
   ]);
@@ -337,6 +362,14 @@ export function LibraryScreen() {
         hostCard={hostCard}
         community={community}
       />
+      {isCompact && data.hasHosts ? (
+        // The card above only opens this sheet; without it the phone's computer selector is inert.
+        <MobileHostPickerSheet
+          onAddHost={handleAddHost}
+          onOpenHostSettings={handleOpenHostSettings}
+          onOpenDeviceAccess={localServerId ? handleOpenDeviceAccess : undefined}
+        />
+      ) : null}
       <PairDeviceModal
         serverId={localServerId ?? ""}
         visible={isPairDeviceOpen}

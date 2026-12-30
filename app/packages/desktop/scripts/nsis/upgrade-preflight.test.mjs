@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import nodeTest from "node:test";
@@ -73,6 +73,20 @@ function installerFixture(install, installer) {
   };
 }
 
+// How long inspect may wait, and mock lines that leave only the installer listed
+// after the given number of process reads.
+function exitWait({ ms = 0, polls = null } = {}, controller) {
+  const mock =
+    polls === null
+      ? ""
+      : `$script:polls++\n  if ($script:polls -gt ${polls}) { return @(${controller}) }\n  `;
+  return { ms, mock };
+}
+
+function readIfExists(file) {
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
 function runFixture({
   processes,
   action = "inspect",
@@ -83,6 +97,7 @@ function runFixture({
   cliHang = false,
   missingCli = false,
   installer = null,
+  wait,
   layout,
 }) {
   const { installName, shortPrevious } = {
@@ -150,7 +165,9 @@ function runFixture({
     .filter(({ gui = false }) => gui)
     .map(({ pid = 91 }) => pid)
     .join(",");
-  const mock = `function Get-CimInstance {\n  if (${
+  const reportPath = path.join(root, "report", "update-blocked.log");
+  const waiting = exitWait(wait, controller);
+  const mock = `$script:polls = 0\nfunction Get-CimInstance {\n  ${waiting.mock}if (${
     disappearAfterStop ? "Test-Path -LiteralPath " + psLiteral(marker) : "$false"
   }) { return @(${controller}) }\n  if (Test-Path -LiteralPath ${psLiteral(
     closeMarker,
@@ -168,7 +185,9 @@ function runFixture({
       previousDirectory(install, shortPrevious),
     )} -Action ${action} -WindowCloseTimeoutMs 700 -CliStopTimeoutMs ${
       cliHang ? 1000 : 20000
-    }${callerArgs}\nexit $LASTEXITCODE\n`,
+    } -ExitWaitMs ${waiting.ms} -BlockedReportPath ${psLiteral(
+      reportPath,
+    )}${callerArgs}\nexit $LASTEXITCODE\n`,
   );
   try {
     const result = spawnSync(ps, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", harness], {
@@ -188,6 +207,7 @@ function runFixture({
       stopped: existsSync(marker),
       childStarted: existsSync(childStarted),
       closed: existsSync(closeMarker),
+      report: readIfExists(reportPath),
     };
   } finally {
     assert.equal(path.resolve(path.dirname(root)), path.resolve(os.tmpdir()));
@@ -275,6 +295,27 @@ test("closes the desktop and matching host while its own installer remains alive
   assert.equal(result.code, 0, result.output);
   assert.equal(result.closed, true);
   assert.equal(result.stopped, true);
+});
+
+test("waits for the quitting app to exit before judging the installation busy", () => {
+  const result = runFixture({
+    processes: [{ pid: 101, gui: true, command: "desktop" }],
+    wait: { ms: 10_000, polls: 2 },
+  });
+  assert.equal(result.code, 0, result.output);
+  assert.equal(result.closed, false, "waiting must not close anything");
+  assert.equal(result.report, null);
+});
+
+test("records what kept a silent update from installing, without command lines", () => {
+  const result = runFixture({
+    processes: [{ pid: 101, name: "Amble.exe", command: "--token secret-value" }],
+    wait: { ms: 600 },
+  });
+  assert.equal(result.code, 2, result.output);
+  assert.equal(result.stopped, false);
+  assert.match(result.report, /Amble\.exe \(101\)/);
+  assert.doesNotMatch(result.report, /secret-value/);
 });
 
 test("does not match a sibling directory with the same prefix", () => {

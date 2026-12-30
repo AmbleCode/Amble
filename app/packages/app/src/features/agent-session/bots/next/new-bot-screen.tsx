@@ -26,6 +26,8 @@ import {
 import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
+import { withGuidedStart } from "./guided-start";
+import { templateBallChoice } from "./template-ball";
 import { TemplateLibrary } from "./template-library";
 
 export default function NewBotScreen() {
@@ -37,6 +39,7 @@ export default function NewBotScreen() {
   const [templateId, setTemplateId] = useState<string | null>(null);
   // The Bots panel's Browse templates opens the form on its templates.
   const { templates } = useLocalSearchParams<{ templates?: string }>();
+  const [guided, setGuided] = useState(false);
   const [browsing, setBrowsing] = useState(templates === "1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +60,7 @@ export default function NewBotScreen() {
       setTitle(filled.title);
       setInstructions(filled.instructions);
       setTemplateId(template.id);
+      setMascot(templateBallChoice(template));
       setBrowsing(false);
     },
     [instructions, name, title],
@@ -68,6 +72,8 @@ export default function NewBotScreen() {
       setName(cleared.name);
       setTitle(cleared.title);
       setInstructions(cleared.instructions);
+      // The template's ball goes with it; a ball the person picked stays.
+      setMascot((current) => (current === templateBallChoice(selected) ? undefined : current));
     }
     setTemplateId(null);
     setBrowsing(false);
@@ -82,7 +88,9 @@ export default function NewBotScreen() {
         title: title.trim(),
         roleDescription: title.trim(),
         visibility: "private",
-        ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
+        ...(withGuidedStart(instructions, guided)
+          ? { instructions: withGuidedStart(instructions, guided) }
+          : {}),
         ...(mascot ? { mascot } : {}),
         ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
@@ -93,6 +101,13 @@ export default function NewBotScreen() {
           model: "agent",
         };
         repository.change((current) => selectBotsModel(current, bot.id, binding));
+      }
+      // The questions start with the first message; it is left unsent for the person to send.
+      if (guided) {
+        repository.change((current) => ({
+          ...current,
+          tasks: { ...current.tasks, [bot.id]: t("Get to know me. Ask me your questions.") },
+        }));
       }
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
@@ -180,6 +195,24 @@ export default function NewBotScreen() {
             onChangeText={setInstructions}
           />
         </TextField>
+        <View style={styles.templateBar}>
+          <View style={styles.templateText}>
+            <Text variant="caption" tone="muted">
+              {t(
+                "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.",
+              )}
+            </Text>
+          </View>
+          <Button
+            size="sm"
+            variant={guided ? "primary" : "outline"}
+            selected={guided}
+            onPress={() => setGuided((on) => !on)}
+            testID="bot-guided-start"
+          >
+            {t("Get to know me first")}
+          </Button>
+        </View>
         {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>
           {t("Create")}

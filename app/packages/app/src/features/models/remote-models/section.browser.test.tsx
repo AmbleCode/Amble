@@ -205,6 +205,7 @@ vi.mock("@/runtime/host-features", () => ({
     if (feature === "remoteModelTerminalTools") return fixture.state.terminalToolsSupport;
     return true;
   },
+  useHostFeatureAvailabilityMap: () => new Map(),
   useHostFeatureMap: (serverIds: readonly string[]) =>
     new Map(serverIds.map((serverId) => [serverId, !fixture.state.unsupported.has(serverId)])),
 }));

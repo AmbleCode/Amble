@@ -18,4 +18,4 @@ path segments for the familiar four-color rendition.
 
 These marks are trademarks of their respective owners. Their inclusion grants
 no trademark rights and implies no affiliation or endorsement. The extension's
-original source is under its accompanying Apache-2.0 `LICENSE`.
+original source is source available under the accompanying PolyForm Shield 1.0.0 `LICENSE`.

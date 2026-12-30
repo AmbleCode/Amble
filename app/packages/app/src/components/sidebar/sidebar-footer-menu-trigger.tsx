@@ -6,6 +6,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { density } from "@/styles/density";
 import { SidebarFooterIconHighlight } from "./sidebar-footer-icon-highlight";
 
@@ -26,12 +27,13 @@ export function SidebarFooterMenuTrigger({
   testID: string;
   buttonRef?: RefObject<View | null>;
 }): ReactElement {
+  const { touchScreen } = usePointerCapabilities();
   return (
     <Tooltip delayDuration={300} enabledOnDesktop={!menuOpen}>
       <TooltipTrigger asChild>
         <View ref={buttonRef} collapsable={false}>
           <DropdownMenuTrigger
-            style={styles.trigger}
+            style={touchScreen ? styles.triggerTouch : styles.trigger}
             testID={testID}
             accessibilityRole="button"
             accessibilityLabel={label}
@@ -65,6 +67,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingVertical: theme.spacing[1],
     paddingHorizontal: theme.spacing[1],
   },
+  triggerTouch: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   tooltipText: {
     fontSize: theme.fontSize.base,
     color: theme.colors.popoverForeground,

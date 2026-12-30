@@ -48,6 +48,7 @@ Register these on `client` in `index.client.tsx`. Each returns a remover. `addHe
 | `addAction`, `addKeybinding`                    | A named action the user can run with a key, rebind in Settings > Shortcuts, and find in the Command Center                   | Reference > Actions and keyboard shortcuts        | `shortcuts`                         |
 | `addSlashCommand`                               | A `/name args` command that runs plugin code and sends nothing to the agent                                                  | Reference > Slash commands                        | `translations`                      |
 | `addHeaderButton`                               | An action, menu, or popover in the workspace header                                                                          | Reference > Header buttons                        | `buttons`                           |
+| `addChangesMenuItem`                            | A conditional action in the Changes pane options menu, receiving the active diff comparison                                  | Reference > Changes menu items                    |                                     |
 | `addComposerPillItem`                           | Declarative pills above the composer of visible agent tabs, drawn with `ComposerPill`                                        | Reference > Composer pills                        |                                     |
 | `addComposerPill`                               | An imperative button above the composer of one agent, beside Tasks and Subagents                                             | Reference > Composer pills                        | `local-plugin`                      |
 | `addComposerItem`                               | Composer controls that change the prompt, model, mode, provider options, or agent metadata through `useComposer()`           | Reference > Composer items                        | `composer-controls`                 |
@@ -80,6 +81,8 @@ Register these on `server` in `index.server.ts`.
 `server.notifications.send({ title, body, key, open, data })` notifies the user. The result's `status` is `sent`, `suppressed` (`reason: "focused"`, the user is already looking at the agent in `open`), `deduplicated`, or `rate_limited`. Handle `suppressed` where you return or switch on the result, including any Zod output schema that carries it. See Reference > Notifications and the `notifications` example.
 
 Server handlers and hooks receive `{ paseo }`. Call `paseo.agents.ref(id).timeline.append(item)` to put a plugin-owned row in an agent timeline. `@getpaseo/plugin/server` also exports `defineAgentTool`, `execCommand`, `spawnProcess`, and `terminateProcess`. Tools defined with `defineAgentTool` receive `{ agent, paseo, notifications, signal }` in `execute` (`AgentToolContext`).
+
+A server plugin sees connected accounts (`server.integrations`) only after the computer's owner turns on **Allow connected accounts** on the plugin's page. It is off by default, and until then every account reads as `missing`.
 
 Do not write `server.on` or `server.before`. They are deprecated aliases. When you edit a plugin that uses them, move each one to `addHook`. The Renamed hooks table in Hooks gives the new name for each old name.
 
@@ -119,7 +122,7 @@ The manifest supplies the default installation ID and the supported foundation r
 Keep `requirements.paseo` correct each time you create or edit a plugin:
 
 - `init` writes `>=` followed by the version of the installed CLI. Keep that value. Do not replace it with a version from memory, an example, or this skill.
-- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `paseo --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
+- Raise the minimum when you use an API from a newer release. The reference names the release for each newer API. Run `amble --version` to check the installed version before you edit the range, and use the release that the reference names, not a guess.
 - Add an upper bound when a later release breaks the plugin.
 - A missing `requirements.paseo` means `<0.8.0`. Finish the migration to the 0.8 runtime entries before you add `>=0.8.0`.
 
@@ -550,6 +553,27 @@ export default function contribute(client: PluginClientContext) {
     stopFooter();
     stopScreen();
   };
+}
+```
+
+### Add a Changes menu item
+
+`addChangesMenuItem` appends an item behind a separator in the Changes pane options menu on the plugin's host. `when` and `onPress` receive `{ workspaceId, cwd, comparison }`.
+
+```ts
+// index.client.tsx
+import type { PluginClientContext } from "@getpaseo/plugin/client";
+
+export default function contribute(client: PluginClientContext) {
+  return client.addChangesMenuItem({
+    id: "open-diff-review",
+    title: "Open diff review",
+    icon: "GitCompare",
+    when: ({ comparison }) => comparison.head.kind === "worktree",
+    onPress({ workspaceId, cwd, comparison }) {
+      void [workspaceId, cwd, comparison.mode];
+    },
+  });
 }
 ```
 

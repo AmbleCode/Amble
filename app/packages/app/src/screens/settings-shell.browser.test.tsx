@@ -7,6 +7,7 @@ import { ToastProvider } from "@/contexts/toast-context";
 import { AppearanceProvider } from "@/appearance/provider";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { HostProfile } from "@/types/host-connection";
+import { useHostFeature } from "@/runtime/host-features";
 import SettingsScreen from "./settings-screen";
 
 const bodyGate = vi.hoisted(() => {
@@ -107,12 +108,13 @@ vi.mock("expo-router/react-navigation", () => ({
   usePreventRemove: () => undefined,
   useFocusEffect: () => undefined,
   useIsFocused: () => true,
+  useNavigation: () => ({ setOptions: () => {}, addListener: () => () => {} }),
 }));
 
-vi.mock("@/runtime/host-features", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
-  useHostFeature: () => false,
-}));
+// Spies, not a factory: a factory that loads the real module waits on itself through its import
+// loop, and the file never starts.
+vi.mock("@/runtime/host-features", { spy: true });
+vi.mocked(useHostFeature).mockImplementation(() => false);
 
 vi.mock("@/hosts/add-host", () => ({
   useAddHost: () => () => undefined,

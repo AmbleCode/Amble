@@ -21,7 +21,7 @@ export const prRepairEnglish = {
   markProposed: "Mark fix proposed",
   linkRun: "Check and link test run",
   reopen: "Reopen feedback",
-  runHelp: "Run Tests and check tested content in Review result, then link the later run here.",
+  runHelp: "Run Tests, then link the later run here.",
   recordedOutcome:
     "Recorded test outcome only. Review comments and remote CI need separate review; later edits may invalidate this evidence.",
   openRun: "Open test terminal",
@@ -67,7 +67,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "تسجيل إصلاح مقترح",
     linkRun: "ربط تشغيل اختبار",
     reopen: "إعادة فتح الملاحظة",
-    runHelp: "شغّل الاختبارات وتحقق من المحتوى المختبر في نتيجة المراجعة ثم اربط التشغيل اللاحق هنا.",
+    runHelp: "شغّل الاختبارات ثم اربط التشغيل اللاحق هنا.",
     recordedOutcome:
       "نتيجة الاختبار المسجلة فقط. تتطلب الملاحظات وفحوص CI مراجعة منفصلة؛ قد تُبطل التعديلات اللاحقة هذا الدليل.",
     openRun: "فتح طرفية الاختبار",
@@ -112,8 +112,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "Marcar corrección propuesta",
     linkRun: "Vincular ejecución de pruebas",
     reopen: "Reabrir comentario",
-    runHelp:
-      "Ejecuta Pruebas y comprueba el contenido en Resultado de revisión; después vincula la ejecución posterior aquí.",
+    runHelp: "Ejecuta Pruebas y después vincula aquí la ejecución posterior.",
     recordedOutcome:
       "Solo el resultado registrado. Los comentarios y CI remoto requieren revisión aparte; cambios posteriores pueden invalidar esta evidencia.",
     openRun: "Abrir terminal de pruebas",
@@ -161,8 +160,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "Marquer la correction proposée",
     linkRun: "Lier les tests",
     reopen: "Rouvrir le retour",
-    runHelp:
-      "Lancez Tests et vérifiez le contenu testé dans Résultat de revue, puis liez l’exécution suivante ici.",
+    runHelp: "Lancez Tests, puis liez ici l’exécution suivante.",
     recordedOutcome:
       "Résultat de test enregistré uniquement. Les commentaires et le CI distant nécessitent une revue distincte ; des modifications ultérieures peuvent invalider cette preuve.",
     openRun: "Ouvrir le terminal de tests",
@@ -209,8 +207,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "修正案ありにする",
     linkRun: "テスト実行を関連付け",
     reopen: "指摘を再開",
-    runHelp:
-      "テストを実行し、レビュー結果でテスト対象の内容を確認してから、後の実行をここに関連付けてください。",
+    runHelp: "テストを実行してから、後の実行をここに関連付けてください。",
     recordedOutcome:
       "記録されたテスト結果のみです。コメントとリモートCIは別途確認が必要です。後の変更で証拠が無効になる場合があります。",
     openRun: "テスト端末を開く",
@@ -256,8 +253,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "수정 제안으로 표시",
     linkRun: "테스트 실행 연결",
     reopen: "피드백 다시 열기",
-    runHelp:
-      "테스트를 실행하고 검토 결과에서 테스트한 내용을 확인한 다음 이후 실행을 여기에 연결하세요.",
+    runHelp: "테스트를 실행한 다음 이후 실행을 여기에 연결하세요.",
     recordedOutcome:
       "기록된 테스트 결과만 표시합니다. 댓글과 원격 CI는 별도 검토가 필요하며 이후 수정으로 이 증거가 무효화될 수 있습니다.",
     openRun: "테스트 터미널 열기",
@@ -303,8 +299,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "Marcar correção proposta",
     linkRun: "Vincular execução de testes",
     reopen: "Reabrir feedback",
-    runHelp:
-      "Execute Testes e confira o conteúdo testado no Resultado da revisão; depois vincule a execução posterior aqui.",
+    runHelp: "Execute Testes e depois vincule aqui a execução posterior.",
     recordedOutcome:
       "Apenas o resultado registrado. Comentários e CI remoto exigem revisão separada; alterações posteriores podem invalidar esta evidência.",
     openRun: "Abrir terminal de testes",
@@ -351,8 +346,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "Отметить предложение исправления",
     linkRun: "Привязать запуск тестов",
     reopen: "Открыть замечание снова",
-    runHelp:
-      "Запустите тесты и проверьте протестированное содержимое в результатах обзора, затем привяжите последующий запуск здесь.",
+    runHelp: "Запустите тесты, затем привяжите здесь последующий запуск.",
     recordedOutcome:
       "Только записанный результат тестов. Замечания и удалённый CI требуют отдельной проверки; последующие изменения могут сделать эти данные неактуальными.",
     openRun: "Открыть терминал тестов",
@@ -399,8 +393,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "Позначити пропозицію виправлення",
     linkRun: "Прив’язати запуск тестів",
     reopen: "Відкрити зауваження знову",
-    runHelp:
-      "Запустіть тести й перевірте протестований вміст у результатах огляду, потім прив’яжіть пізніший запуск тут.",
+    runHelp: "Запустіть тести, потім прив’яжіть тут пізніший запуск.",
     recordedOutcome:
       "Лише записаний результат тестів. Зауваження та віддалений CI потребують окремої перевірки; пізніші зміни можуть зробити ці дані неактуальними.",
     openRun: "Відкрити термінал тестів",
@@ -445,7 +438,7 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "标记已提出修复",
     linkRun: "关联测试运行",
     reopen: "重新打开反馈",
-    runHelp: "运行测试并在审查结果中检查已测试内容，然后在此关联后续运行。",
+    runHelp: "运行测试，然后在此关联后续运行。",
     recordedOutcome:
       "仅表示已记录的测试结果。评论和远程 CI 需要单独审查；后续修改可能使此证据失效。",
     openRun: "打开测试终端",

@@ -19,10 +19,6 @@ export function BuiltInToolsSection() {
     (value: boolean) => void updateSettings({ gitHistory: value }),
     [updateSettings],
   );
-  const setBotCostHistory = useCallback(
-    (value: boolean) => void updateSettings({ botCostHistory: value }),
-    [updateSettings],
-  );
   return (
     <SettingsSection title={t("builtInTools.section")} testID="settings-sidebar-built-in-tools">
       <SettingsCard>
@@ -43,13 +39,6 @@ export function BuiltInToolsSection() {
           value={settings.gitHistory}
           onValueChange={setGitHistory}
           testID="settings-git-history"
-        />
-        <SettingsSwitch
-          label={t("botCostHistory.settingTitle")}
-          hint={t("botCostHistory.settingHint")}
-          value={settings.botCostHistory}
-          onValueChange={setBotCostHistory}
-          testID="settings-bot-cost-history"
         />
       </SettingsCard>
     </SettingsSection>

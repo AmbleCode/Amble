@@ -1,0 +1,59 @@
+// The Amble Wear OS app. plugins/with-wear-companion.js copies this folder to android/wear and
+// fills in the values below; it is not built from here.
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
+
+android {
+  namespace "org.amble.wear"
+  compileSdk 36
+
+  defaultConfig {
+    // The Data Layer links two apps only when the package name and signing key are the same.
+    applicationId "__APPLICATION_ID__"
+    minSdk 30
+    targetSdk 35
+    versionCode __VERSION_CODE__
+    versionName "__VERSION_NAME__"
+  }
+
+  signingConfigs {
+    debug {
+      // The key the phone app's debug build uses.
+      storeFile rootProject.file("app/debug.keystore")
+    }
+  }
+
+  // Release output is unsigned here and must be signed with the phone app's key.
+  buildTypes {
+    release {
+      minifyEnabled true
+      shrinkResources true
+      proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+    }
+  }
+
+  buildFeatures {
+    compose true
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  kotlinOptions {
+    jvmTarget = "17"
+  }
+}
+
+dependencies {
+  implementation "androidx.activity:activity-compose:1.9.3"
+  implementation "androidx.wear.compose:compose-material:1.4.1"
+  implementation "androidx.wear.compose:compose-foundation:1.4.1"
+  implementation "androidx.wear:wear-input:1.1.0"
+  implementation "com.google.android.gms:play-services-wearable:19.0.0"
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1"
+
+  testImplementation "junit:junit:4.13.2"
+  testImplementation "org.json:json:20240303"
+}

@@ -22,7 +22,7 @@ import {
   type WatchStatus,
 } from "./contract";
 import { WATCH_COMMAND_MAX_CHARS } from "./command";
-import { createWatchSendQueue } from "./queue";
+import { createWatchSendQueue, WATCH_QUEUE_TTL_MS } from "./queue";
 import type { WatchBotSource } from "./bots-source";
 import type { WatchAskSource } from "./requests-source";
 import type { WatchLiveCallController } from "./live-call";
@@ -54,6 +54,10 @@ export interface WatchTarget {
 }
 export interface WatchPorts {
   readTargets(): WatchTarget[];
+  /** Reads the newest replies the watch is waiting for, before it is shown them. */
+  catchUp?(): Promise<void>;
+  /** The watch opened, sent to or called this chat. */
+  follow?(target: WatchTarget): void;
   canSend(target: WatchTarget): boolean;
   /**
    * Whether a note the person already asked to send may go now, which can be while Amble is not
@@ -80,6 +84,8 @@ export interface WatchPorts {
   routines?: ReturnType<typeof createWatchRoutines>;
   /** A ready pet picture as base64 PNG. */
   picture?(rev: string): string | null;
+  /** The most audio bytes one voice message may carry, where this phone takes more than one chunk. */
+  voiceBytes?: number;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
@@ -161,6 +167,8 @@ export function createWatchController(ports: WatchPorts) {
   const attempts = new Map<string, { fingerprint: string; reply: Promise<WatchReply> }>();
   const busy = new Set<string>();
   const queue = createWatchSendQueue(ports.now, ports.uuid);
+  /** Queued notes being sent now. The watch still sees them waiting until the outcome is known. */
+  const queueSending = new Map<string, { id: string; expiresAt: number }>();
   const queueResults = new Map<
     string,
     { result: "sent" | "unknown" | "expired" | "cancelled"; at: number }
@@ -308,6 +316,7 @@ export function createWatchController(ports: WatchPorts) {
       if (ports.busy?.(live) === true) continue;
       if (!canSendQueued(live)) continue;
       queue.remove(entry.id);
+      queueSending.set(entry.targetKey, { id: entry.id, expiresAt: entry.expiresAt });
       busy.add(entry.targetKey);
       queuedInFlight += 1;
       void (async () => {
@@ -326,6 +335,7 @@ export function createWatchController(ports: WatchPorts) {
           return void 0;
         }
         try {
+          ports.follow?.(current);
           await ports.send(current, entry.text, entry.messageId);
           queueResults.set(entry.targetKey, {
             result: disposed ? "unknown" : "sent",
@@ -343,6 +353,7 @@ export function createWatchController(ports: WatchPorts) {
           return void 0;
         })
         .finally(() => {
+          queueSending.delete(entry.targetKey);
           queuedInFlight -= 1;
           reportPending();
         });
@@ -350,11 +361,16 @@ export function createWatchController(ports: WatchPorts) {
     reportPending();
   }
 
-  /** Tells the watch when Amble on this iPhone is not in front, and that it still takes actions. */
-  const phoneState = () =>
-    ports.phoneActive?.() === false
+  /**
+   * What this iPhone takes in one voice message, and whether Amble on it is out of front while it
+   * still takes actions.
+   */
+  const phoneState = () => ({
+    ...(ports.voiceBytes ? { voiceBytes: ports.voiceBytes } : {}),
+    ...(ports.phoneActive?.() === false
       ? { phoneActive: false as const, awayActions: true as const }
-      : {};
+      : {}),
+  });
 
   function targetId(target: WatchTarget): string {
     const previous = ids.get(key(target));
@@ -424,11 +440,12 @@ export function createWatchController(ports: WatchPorts) {
 
   /** The waiting note for a chat and what became of the last one. */
   function queueState(targetKey: string, now: number) {
-    const waiting = queue.forTarget(targetKey);
+    const waiting = queue.forTarget(targetKey) ?? queueSending.get(targetKey);
     const outcome = queueResults.get(targetKey);
     return {
       ...(waiting ? { pendingSend: { id: waiting.id, expiresAt: waiting.expiresAt } } : {}),
-      ...(outcome && now - outcome.at <= 60_000 ? { queueResult: outcome.result } : {}),
+      // Kept as long as a note can wait: a watch that was closed still learns what became of it.
+      ...(outcome && now - outcome.at <= WATCH_QUEUE_TTL_MS ? { queueResult: outcome.result } : {}),
     };
   }
 
@@ -494,9 +511,14 @@ export function createWatchController(ports: WatchPorts) {
   }
 
   /** The latest reply of one listed Bot, read from the chat as it is now. */
-  function botDetail(botId: string): WatchReply {
+  async function botDetail(botId: string): Promise<WatchReply> {
     const targetKey = shownBots.get(botId);
-    const live = targetKey && ports.readTargets().find((row) => key(row) === targetKey);
+    const find = () => targetKey && ports.readTargets().find((row) => key(row) === targetKey);
+    const opened = find();
+    if (opened) ports.follow?.(opened);
+    // A chat that cannot be read still shows what the phone holds.
+    await ports.catchUp?.().catch(() => {});
+    const live = disposed ? undefined : find();
     if (!live) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
     const reply = bounded(live.latestReply, WATCH_MAX_REPLY);
     return {
@@ -804,11 +826,44 @@ export function createWatchController(ports: WatchPorts) {
     return act(request);
   }
 
+  async function callStart(
+    request: Extract<WatchRequest, { action: "callStart" }>,
+  ): Promise<WatchReply> {
+    const original = shown.get(request.targetId);
+    const live =
+      original && ports.readTargets().find((target) => key(target) === key(original.target));
+    if (
+      !original ||
+      original.expiresAt <= ports.now() ||
+      !live ||
+      live.identity !== original.target.identity
+    )
+      return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    if (!ports.canSend(live)) return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
+    if (ports.capabilities?.().liveCalls.available === false)
+      return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    if (!ports.liveCall) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    // The watch asks only when it has no call. One still held here was lost by the watch, which
+    // closed or lost the iPhone before it could end it, and would refuse every call after it.
+    const stale = ports.liveCall.current();
+    if (stale) await ports.liveCall.end(stale.id);
+    const call = await ports.liveCall.start(key(live), live.identity);
+    if (!call) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    ports.follow?.(live);
+    return {
+      ok: true,
+      call: { id: call.id, state: call.phase === "active" ? "active" : "ringing" },
+    };
+  }
+
   /** Carries out a request that passed the gate. */
   async function act(request: WatchRequest): Promise<WatchReply> {
     if (request.action === "refresh") {
       // A computer that cannot be read must not hold up the status the watch asked for.
-      await ports.refreshRequests?.().catch(() => {});
+      await Promise.all([
+        ports.refreshRequests?.().catch(() => {}),
+        ports.catchUp?.().catch(() => {}),
+      ]);
       return disposed
         ? { ok: false, code: "WATCH_PHONE_UNAVAILABLE" }
         : { ok: true, snapshot: snapshot() };
@@ -831,29 +886,7 @@ export function createWatchController(ports: WatchPorts) {
       reportPending();
       return { ok: true, messageId: request.queueId };
     }
-    if (request.action === "callStart") {
-      const original = shown.get(request.targetId);
-      const live =
-        original && ports.readTargets().find((target) => key(target) === key(original.target));
-      if (
-        !original ||
-        original.expiresAt <= ports.now() ||
-        !live ||
-        live.identity !== original.target.identity
-      )
-        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
-      if (!ports.canSend(live)) return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
-      if (ports.capabilities?.().liveCalls.available === false)
-        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
-      if (!ports.liveCall) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
-      if (ports.liveCall.current()) return { ok: false, code: "WATCH_BUSY" };
-      const call = await ports.liveCall.start(key(live), live.identity);
-      if (!call) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
-      return {
-        ok: true,
-        call: { id: call.id, state: call.phase === "active" ? "active" : "ringing" },
-      };
-    }
+    if (request.action === "callStart") return callStart(request);
     if (request.action === "callAnswer") {
       const call = await ports.liveCall?.answer(request.callId);
       if (!call) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
@@ -912,6 +945,8 @@ export function createWatchController(ports: WatchPorts) {
           ok: false,
           code: queue.forTarget(targetKey) ? "WATCH_BUSY" : "WATCH_LIMIT_REACHED",
         };
+      // An earlier note's outcome must never answer for this one.
+      queueResults.delete(targetKey);
       const queued: WatchReply = {
         ok: true,
         messageId: request.messageId,
@@ -931,6 +966,7 @@ export function createWatchController(ports: WatchPorts) {
         if (disposed || !live || live.identity !== current.identity)
           return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
         if (!ports.canSend(live)) return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
+        ports.follow?.(live);
         await ports.send(live, request.text, request.messageId);
         return disposed
           ? { ok: false, code: "WATCH_DELIVERY_UNKNOWN" }

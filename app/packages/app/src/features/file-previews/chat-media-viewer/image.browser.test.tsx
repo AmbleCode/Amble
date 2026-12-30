@@ -1,5 +1,5 @@
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { createElement, type ElementType, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -7,24 +7,37 @@ import type { FileReadResult } from "@getpaseo/client/internal/daemon-client";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 import { WindowLayoutProvider } from "@/window-layout";
+import {
+  useHasWindowChromeObstruction,
+  WindowChromeRootRegion,
+  WindowChromeSafeArea,
+} from "@/utils/desktop-window";
 import { ChatMediaViewerHost } from "./viewer";
 import { useChatMediaViewerStore } from "./store";
 
 const fixture = vi.hoisted(() => ({
   readFile: vi.fn<() => Promise<FileReadResult>>(),
   mode: "dark",
+  // Images are read through the revision check, which a first read answers with the whole file.
+  client: {
+    async readFileConditional(cwd: string, path: string) {
+      const file = await (fixture.readFile as (...args: string[]) => Promise<object>)(cwd, path);
+      return { status: "modified", ...file };
+    },
+  },
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
   useHostRuntimeClient: () => null,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHostRuntimeIsConnected: () => true,
+  isHostRuntimeConnected: () => true,
   useHostRuntimeConnectionStatus: () => "online",
 }));
 vi.mock("@/stores/session-store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
-    select({ sessions: { "windows-host": { client: { readFile: fixture.readFile } } } }),
+    select({ sessions: { "windows-host": { client: fixture.client } } }),
 }));
 vi.mock("@/features/file-previews/local-video-preview", () => ({
   isAudioFilePath: () => false,
@@ -39,12 +52,12 @@ vi.mock("@/features/preview-lifecycle/preview-idle", () => ({
   HostPreviewIdleSettingsObserver: () => null,
   useClientPreviewInactivityRoute: () => null,
 }));
-vi.mock("@/utils/desktop-window", async () => ({
-  ...(await vi.importActual("@/utils/desktop-window")),
-  WindowChromeRootRegion: ({ children }: { children: ReactNode }) => children,
-  WindowChromeSafeArea: ({ children }: { children: ReactNode }) => children,
-  useHasWindowChromeObstruction: () => false,
-}));
+// Spies, not a factory: a factory that loads the real module waits on itself through its import
+// cycle with window-layout, and the file never starts.
+vi.mock("@/utils/desktop-window", { spy: true });
+vi.mocked(WindowChromeRootRegion).mockImplementation(({ children }) => children as never);
+vi.mocked(WindowChromeSafeArea).mockImplementation(({ children }) => children as never);
+vi.mocked(useHasWindowChromeObstruction).mockReturnValue(false);
 vi.mock("react-native-safe-area-context", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSafeAreaInsets: () => ({ top: 59, bottom: 34, left: 0, right: 0 }),
@@ -111,7 +124,7 @@ async function openImage(name: string) {
   await i18n.changeLanguage("en");
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   cleanup.push(() => {
     flushSync(() => root.unmount());
     container.remove();

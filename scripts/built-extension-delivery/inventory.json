@@ -4,7 +4,7 @@
     {
       "id": "amble-teams",
       "directory": "app/extensions/amble-teams",
-      "version": "0.1.0-preview.6",
+      "version": "0.1.0-preview.7",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -51,16 +51,16 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-teams-v0.1.0-preview.6",
-        "sha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",
-        "bytes": 227426,
-        "commit": "a24d972229964b7cfab534fe156e36c535a8bdee"
+        "tag": "amble-teams-v0.1.0-preview.7",
+        "sha256": "f4b4033a9d477fbe32bbb9bc9ed2b84712e3424874f56687d5f251f03f7b6bf6",
+        "bytes": 193492,
+        "commit": "f142f27d4c8d34c393e10bb266eef1e420abd2fe"
       }
     },
     {
       "id": "terminal-appearance",
       "directory": "app/extensions/terminal-appearance",
-      "version": "0.1.0-preview.3",
+      "version": "0.1.0-preview.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -88,16 +88,16 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "terminal-appearance-v0.1.0-preview.3",
-        "sha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
-        "bytes": 62612,
-        "commit": "560cbc21389fc7330e7e288f243740097ca2324f"
+        "tag": "terminal-appearance-v0.1.0-preview.4",
+        "sha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
+        "bytes": 47515,
+        "commit": "819410360d975d417b1c2a482181733918621023"
       }
     },
     {
       "id": "research-marimo",
       "directory": "app/plugin-examples/research-marimo",
-      "version": "0.1.4",
+      "version": "0.1.6",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -134,16 +134,16 @@
       },
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "research-marimo-v0.1.4",
-        "sha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
-        "bytes": 652891,
-        "commit": "3229a17ff0bdbeb36c1c7c743ab514fb5ec75f0e"
+        "tag": "research-marimo-v0.1.6",
+        "sha256": "fb02ba430f5aae4fa8c5043e2a112e5417c78c6e02089707a00d26d52bcacec4",
+        "bytes": 664575,
+        "commit": "0b8570d3e013bc8e3d1e47880cd2cfa55e0603d8"
       }
     },
     {
       "id": "video-editor",
       "directory": "app/extensions/video-editor",
-      "version": "0.2.1",
+      "version": "0.2.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -173,16 +173,16 @@
         }
       ],
       "publishedFrom": {
-        "tag": "video-editor-v0.2.1",
-        "sha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
-        "bytes": 101530210,
-        "commit": "5c1f372be96b1ecfdbad25a52360d0ab51f713c2"
+        "tag": "video-editor-v0.2.3",
+        "sha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
+        "bytes": 101547010,
+        "commit": "3dd9988f33a43c0e212ce231df7a5ac9a0875404"
       }
     },
     {
       "id": "github-panel",
       "directory": "app/extensions/github-panel",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.1",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -202,10 +202,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "github-panel-v0.1.0-preview.2",
-        "sha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
-        "bytes": 17563,
-        "commit": "f1c9c44eb200b9d46109aba89999eae6a7464b22"
+        "tag": "github-panel-v0.1.1",
+        "sha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
+        "bytes": 12277,
+        "commit": "eaa3ea3cce958a3dac01fc34088c8bfc25e2d133"
       }
     },
     {
@@ -241,7 +241,7 @@
     {
       "id": "amble-design",
       "directory": "app/extensions/amble-design",
-      "version": "0.2.1",
+      "version": "0.2.3",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -254,16 +254,16 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-design-v0.2.1",
-        "sha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
-        "bytes": 18881004,
-        "commit": "4637fe891220090f5f2d951665c9acde0702eddc"
+        "tag": "amble-design-v0.2.3",
+        "sha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
+        "bytes": 23315364,
+        "commit": "f58a70930d3112ad4b0b3f5e5a3e65e0aacdecfc"
       }
     },
     {
       "id": "amble-notebooks",
       "directory": "app/extensions/amble-notebooks",
-      "version": "0.1.0-preview.2",
+      "version": "0.1.0-preview.4",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -303,10 +303,10 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "amble-notebooks-v0.1.0-preview.2",
-        "sha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
-        "bytes": 198241,
-        "commit": "9fc5f0946d2b8abc8e779074317497aa07d4dcb1"
+        "tag": "amble-notebooks-v0.1.0-preview.4",
+        "sha256": "0449ae1cad7f0446da790ce25a716361e2ea83033b2f0c2fa86453ec44cbddf8",
+        "bytes": 149874,
+        "commit": "d00e186b36644827b89d330db14939df4400eeb3"
       }
     },
     {
@@ -378,7 +378,7 @@
     {
       "id": "craft-anything",
       "directory": "app/extensions/craft-anything",
-      "version": "0.1.2",
+      "version": "0.2.11",
       "delivery": "candidate",
       "requiredNotices": [
         "LICENSE",
@@ -412,12 +412,15 @@
       "blockers": [],
       "expectedLicense": "Apache-2.0",
       "publishedFrom": {
-        "tag": "craft-anything-v0.1.2",
-        "sha256": "24e07d0f4837b03d5f3a864ed60576b9b1d1bbebdd96966cc77ac9af8e248145",
-        "bytes": 31160,
-        "commit": "9f4c77fdab2fc29bb067b4943ebd2274e4a95215"
+        "tag": "craft-anything-v0.2.11",
+        "sha256": "e0ce9d32760a8677c5b509bd389fab0ac9a14d119168a4f369fe08dde3bbca6d",
+        "bytes": 126171,
+        "commit": "23daa82cbdc0b3e25e7e72b6500748cce0d8b99b"
       }
     }
+  ],
+  "shippedWithApp": [
+    "app/extensions/genui"
   ],
   "authorRecipes": [
     "app/plugin-examples/agent-chat",

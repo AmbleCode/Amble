@@ -30,9 +30,15 @@ export const CLIENT_CAPS = {
   // COMPAT(botPetsChanged, ADR-0189): the host sends `bot.pets.changed` only to clients that
   // understand it. Retain while older peers are supported.
   botPetsChanged: "bot_pets_changed_v1",
+  // COMPAT(agentReplyAlwaysSteer): older clients reject the "always-steer" value of
+  // `agentReplyDelivery`, so hosts report "steer" to them. Added in v0.2.9; retain while older
+  // peers are supported.
+  agentReplyAlwaysSteer: "agent_reply_always_steer_v1",
   // COMPAT(botLiveBrowserGeneration): older clients reject `generation` on live-browser state, so hosts
   // project it away for them (ADR-0167). Retain while older peers are supported.
   botLiveBrowserGeneration: "bot_live_browser_generation_v1",
+  // COMPAT(botRemoteTakeover): older clients reject the take-over switch keys on live-browser state.
+  botRemoteTakeover: "bot_remote_takeover_v1",
   // COMPAT(botTeachRecorder, ADR-0182): older clients reject `recording`/`recorded` on live-browser results,
   // so hosts omit them. Retain while older peers are supported.
   botTeachRecorder: "bot_teach_recorder_v1",

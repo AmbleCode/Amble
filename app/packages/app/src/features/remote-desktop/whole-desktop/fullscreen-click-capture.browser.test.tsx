@@ -38,6 +38,20 @@ const mocks = vi.hoisted(() => ({
   },
 }));
 
+// The viewer's device switches are covered by their own tests; this one only needs their defaults.
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
+  useAppSettings: () => ({
+    settings: {
+      remoteDesktopAppRow: null,
+      remoteDesktopOneSurfaceKeyboard: false,
+      remoteDesktopPointerAcceleration: false,
+    },
+    isLoading: false,
+    error: null,
+    updateSettings: async () => undefined,
+  }),
+}));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
@@ -385,7 +399,7 @@ test("single fullscreen switch gates both keyboard lock and mouse-click capture,
   expect(dispatchMouse("mousedown", { button: 1 })).toBe(false);
 
   // Enter fullscreen with switch ON: BOTH keyboard lock and mouse-click capture engage.
-  const viewerRoot = container!.firstElementChild!;
+  const viewerRoot = container!.querySelector('[data-testid="whole-desktop-viewer"]')!;
   fullscreenEl = viewerRoot;
   video.focus();
   act(() => {

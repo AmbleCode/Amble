@@ -11,6 +11,11 @@
 //       the retained 18000047 reservation.
 //   node scripts/mobile-release.mjs android-check-code      (Play service account)
 //       The committed Play counter must be above every version code Play already has.
+//   node scripts/mobile-release.mjs android-wear-internal --bundle <aab>   (Play service account)
+//       Uploads the Wear OS bundle to the Wear OS internal testing track (wear:qa).
+//   node scripts/mobile-release.mjs android-wear-promote                   (Play service account)
+//       Releases that build to the Wear OS production track. Both Wear OS steps fail until the owner
+//       adds Wear OS in Play Console; the workflow lets the phone release go on.
 //   node scripts/mobile-release.mjs ios-submit --build <n>  (App Store Connect key)
 //       Waits for the build, attaches it to the App Store version, sets What's New and submits it
 //       for App Review.
@@ -33,6 +38,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appStoreCredentials } from './lib/store-listing-app-store.mjs';
 import { googlePlayCredentials } from './lib/store-listing-google-play.mjs';
 import { requestJson, signJwt } from './lib/store-listing-http.mjs';
+import ambleProduct from '../app/packages/app/amble-product.cjs';
+
+const { WEAR_VERSION_OFFSET, wearVersionCode } = ambleProduct;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const APP_VERSION_FILE = 'app/packages/app/amble-version.json';
@@ -43,6 +51,9 @@ export const IOS_RESERVED_THROUGH = 18_000_047;
 const ASC = 'https://api.appstoreconnect.apple.com';
 const PLAY_TOKEN = 'https://oauth2.googleapis.com/token';
 const PLAY = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}`;
+const PLAY_UPLOAD = `https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/${PACKAGE_NAME}`;
+export const WEAR_INTERNAL_TRACK = 'wear:qa';
+export const WEAR_PRODUCTION_TRACK = 'wear:production';
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 /** Whether this run releases: a manual run always does; a push only when the app version changed. */
@@ -63,12 +74,16 @@ export function plan({ event, current, previous, notesExist }) {
   };
 }
 
+// App Review refuses App Store text that names another mobile platform (guideline 2.3.10).
+export const OTHER_MOBILE_PLATFORMS = /\b(?:Android|Wear OS|Google Play|F-Droid)\b/iu;
+
 /** Plain store text from release/notes/<version>.md, cut at a line within the store's limit. */
-export function storeNotes(markdown, limit) {
+export function storeNotes(markdown, limit, { omit } = {}) {
   const lines = markdown
     .replace(/\r\n/gu, '\n')
     .split('\n')
     .slice(1) // "# Version X.Y.Z"
+    .filter((line) => !omit?.test(line))
     .map((line) =>
       line
         .replace(/^#{1,6}\s+/u, '')
@@ -90,12 +105,13 @@ export function nextIosBuildNumber(versions) {
   return Math.max(IOS_RESERVED_THROUGH, ...numbers) + 1;
 }
 
+/** The highest phone code. Wear OS codes live in their own range and must not count against it. */
 export function highestPlayCode({ bundles = [], apks = [], tracks = [] }) {
   const codes = [
     ...bundles.map((bundle) => Number(bundle.versionCode)),
     ...apks.map((apk) => Number(apk.versionCode)),
     ...tracks.flatMap((track) => (track.releases ?? []).flatMap((release) => (release.versionCodes ?? []).map(Number))),
-  ].filter(Number.isSafeInteger);
+  ].filter((code) => Number.isSafeInteger(code) && code < WEAR_VERSION_OFFSET);
   return codes.length ? Math.max(...codes) : 0;
 }
 
@@ -306,7 +322,14 @@ export function playClient({ env, fetcher = fetch, now = Date.now }) {
       if (!commit) await api('DELETE', edit).catch(() => {});
     }
   };
-  return { api, withEdit };
+  const uploadBundle = async (edit, bytes) =>
+    requestJson(fetcher, 'Google Play', `${PLAY_UPLOAD}${edit}/bundles?uploadType=media`, {
+      method: 'POST',
+      headers: { Authorization: await authorize(), 'Content-Type': 'application/octet-stream' },
+      body: bytes,
+      timeoutMs: 600_000,
+    });
+  return { api, withEdit, uploadBundle };
 }
 
 export async function playHighestCode(client) {
@@ -389,6 +412,40 @@ export async function promoteExistingAndroid(client, { versionCode, version, not
   });
 }
 
+/** Puts the Wear OS bundle on its internal testing track, in an edit of its own. */
+export async function uploadWearBundle(client, { bytes, versionCode, version }) {
+  const code = wearVersionCode(versionCode);
+  await client.withEdit(async (edit) => {
+    const { bundles = [] } = await client.api('GET', `${edit}/bundles`);
+    if (!bundles.some((bundle) => Number(bundle.versionCode) === code)) {
+      const uploaded = await client.uploadBundle(edit, bytes);
+      assert.equal(Number(uploaded.versionCode), code, 'The Wear OS bundle has another version code.');
+    }
+    await client.api('PUT', `${edit}/tracks/${encodeURIComponent(WEAR_INTERNAL_TRACK)}`, {
+      track: WEAR_INTERNAL_TRACK,
+      releases: [{ name: version, versionCodes: [String(code)], status: 'completed' }],
+    });
+    return true;
+  });
+  return code;
+}
+
+export async function promoteWear(client, { versionCode, version, notes }) {
+  const code = wearVersionCode(versionCode);
+  const track = WEAR_PRODUCTION_TRACK;
+  await client.withEdit(async (edit) => {
+    const internal = await client.api('GET', `${edit}/tracks/${encodeURIComponent(WEAR_INTERNAL_TRACK)}`);
+    internalReleaseFor(internal, { versionCode: code, version });
+    await client.api(
+      'PUT',
+      `${edit}/tracks/${encodeURIComponent(track)}`,
+      productionTrack({ versionCode: code, version, notes, track }),
+    );
+    return true;
+  });
+  return code;
+}
+
 function readAppVersion(text) {
   const value = JSON.parse(text);
   return { version: value.version, androidVersionCode: value.androidVersionCode };
@@ -433,7 +490,7 @@ export async function main(args = process.argv.slice(2), env = process.env, root
       break;
     }
     case 'ios-submit': {
-      const whatsNew = storeNotes(readFileSync(notesFile, 'utf8'), 4000);
+      const whatsNew = storeNotes(readFileSync(notesFile, 'utf8'), 4000, { omit: OTHER_MOBILE_PLATFORMS });
       output(await submitIos(appStoreClient({ env }), { version: current.version, build: Number(option(args, 'build')), whatsNew }));
       break;
     }
@@ -463,9 +520,29 @@ export async function main(args = process.argv.slice(2), env = process.env, root
       console.log(JSON.stringify(after, null, 2));
       break;
     }
+    case 'android-wear-internal': {
+      const bytes = readFileSync(option(args, 'bundle'));
+      const uploaded = await uploadWearBundle(playClient({ env }), {
+        bytes,
+        versionCode: current.androidVersionCode,
+        version: current.version,
+      });
+      output({ wear_internal: uploaded });
+      break;
+    }
+    case 'android-wear-promote': {
+      const notes = storeNotes(readFileSync(notesFile, 'utf8'), 500);
+      const promoted = await promoteWear(playClient({ env }), {
+        versionCode: current.androidVersionCode,
+        version: current.version,
+        notes,
+      });
+      output({ wear_promoted: promoted });
+      break;
+    }
     default:
       throw new Error(
-        'Use plan, ios-build-number, android-check-code, ios-submit, android-promote, android-promotion-check or android-promote-existing.',
+        'Use plan, ios-build-number, android-check-code, ios-submit, android-promote, android-promotion-check, android-promote-existing, android-wear-internal or android-wear-promote.',
       );
   }
 }

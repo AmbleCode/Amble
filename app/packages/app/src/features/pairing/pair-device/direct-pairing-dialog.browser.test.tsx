@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DirectPairingDialog } from "./direct-pairing-dialog";
@@ -77,7 +77,7 @@ test.each([
   document.body.style.margin = "0";
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const closed = vi.fn();
   try {
     await act(async () =>

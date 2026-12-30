@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { ComposerHeightResult } from "./height.types";
@@ -112,7 +113,8 @@ export function useComposerHeight({
     mirror.readOnly = true;
     mirror.rows = 1;
     Object.assign(mirror.style, {
-      position: "absolute",
+      // Fixed, so a width left over from a wider window never scrolls the page.
+      position: "fixed",
       top: "0",
       left: "0",
       visibility: "hidden",

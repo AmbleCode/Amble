@@ -176,7 +176,10 @@ async function mount(f: ReturnType<typeof fixture>, width: number, chooseServer:
     await page
       .getByRole("button", { name: "Registered server (Choose a server)", exact: true })
       .click();
-    await page.getByRole("button", { name: "mail", exact: true }).click();
+    await page
+      .getByRole("option", { name: "mail", exact: true })
+      .or(page.getByRole("button", { name: "mail", exact: true }))
+      .click();
   }
   return {
     container,

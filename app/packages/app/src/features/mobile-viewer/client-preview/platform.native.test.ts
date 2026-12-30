@@ -1237,7 +1237,7 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     );
   });
 
-  it("closes a direct Local phone preview after two hours without interaction", async () => {
+  it("keeps a direct Local phone preview open by default", async () => {
     const bridge = await setup();
     vi.useFakeTimers();
     const pinned = {
@@ -1248,6 +1248,27 @@ describe.each(["android", "ios"])("%s private preview bridge", (platform) => {
     };
     mocks.selectedOffer = pinned;
     mocks.request.mockResolvedValue({ token: "lease", expiresAt: Date.now() + 3 * 60 * 60_000 });
+    await bridge.open({ connectionId: "connection", browserId: "" });
+    await vi.advanceTimersByTimeAsync(2 * 60 * 60_000 + 1);
+    expect(mocks.native.closeViewer).not.toHaveBeenCalled();
+    await bridge.close({ viewerId: "viewer" });
+  });
+
+  it("closes a direct Local phone preview after a saved two hour limit", async () => {
+    const bridge = await setup();
+    vi.useFakeTimers();
+    const pinned = {
+      version: 2 as const,
+      serverId: "host",
+      daemonPublicKeyB64: "key",
+      direct: { kind: "lan-e2ee-v1" as const, address: "192.168.1.2", port: 6791 },
+    };
+    mocks.selectedOffer = pinned;
+    mocks.request.mockResolvedValue({
+      token: "lease",
+      expiresAt: Date.now() + 3 * 60 * 60_000,
+      idleSettings: { localMinutes: 120, relayMinutes: 30 },
+    });
     await bridge.open({ connectionId: "connection", browserId: "" });
     await vi.advanceTimersByTimeAsync(2 * 60 * 60_000 - 1);
     expect(mocks.native.closeViewer).not.toHaveBeenCalled();

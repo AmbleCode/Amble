@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -9,6 +9,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/contexts/toast-context";
 import { AppearanceProvider } from "@/appearance/provider";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import { useHostFeature } from "@/runtime/host-features";
+import { renderWithRegistries } from "@/core-actions/testing";
 import SettingsScreen from "./settings-screen";
 
 /**
@@ -23,13 +25,6 @@ const visual = vi.hoisted(() => ({
   hostWakePolicy: false,
   navigations: [] as string[],
 }));
-/** A module stand-in whose unlisted exports are inert, so the screen's deep imports resolve. */
-const stub = vi.hoisted(
-  () => async (original: () => Promise<unknown>, overrides: Record<string, unknown>) => ({
-    ...((await original()) as Record<string, unknown>),
-    ...overrides,
-  }),
-);
 
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme: dark, lightTheme: light } = await import("@/styles/theme");
@@ -122,6 +117,7 @@ vi.mock("expo-router/react-navigation", () => ({
   usePreventRemove: () => undefined,
   useFocusEffect: () => undefined,
   useIsFocused: () => true,
+  useNavigation: () => ({ setOptions: () => {}, addListener: () => () => {} }),
 }));
 
 const HOSTS = vi.hoisted(() => {
@@ -140,11 +136,12 @@ const HOSTS = vi.hoisted(() => {
 });
 
 // The computer in this fixture can run temporary containers, which adds that row.
-vi.mock("@/runtime/host-features", (importOriginal) =>
-  stub(importOriginal, {
-    useHostFeature: (_serverId: string, feature: string) =>
-      feature === "temporaryContainers" || (feature === "hostWakePolicy" && visual.hostWakePolicy),
-  }),
+// Spies, not a factory: a factory that loads the real module waits on itself through its import
+// loop, and the file never starts.
+vi.mock("@/runtime/host-features", { spy: true });
+vi.mocked(useHostFeature).mockImplementation(
+  (_serverId, feature) =>
+    feature === "temporaryContainers" || (feature === "hostWakePolicy" && visual.hostWakePolicy),
 );
 // The sound group belongs to the desktop app, so the tests that check it run as one.
 vi.mock("@/desktop/permissions/use-desktop-permissions", () => ({
@@ -188,7 +185,7 @@ async function renderSettings(
   ).setHostsAndSync(HOSTS);
   await page.viewport(width, 900);
   await act(async () => {
-    render(
+    renderWithRegistries(
       <div style={{ width, height: 900, display: "flex", background: dark ? "#181B1A" : "#fff" }}>
         <QueryClientProvider client={queryClient}>
           <ToastProvider>
@@ -345,6 +342,22 @@ describe("settings order and grouping", () => {
       );
       expect(page.getByTestId("host-page-wake-card").elements()).toHaveLength(1);
       expect(page.getByTestId("host-wake-action").elements()).toHaveLength(1);
+      // The Wake button stacks under, or sits beside, the explanation; it never covers it.
+      const action = page.getByTestId("host-wake-action").element().getBoundingClientRect();
+      const hint = page.getByText("same local network", { exact: false }).element();
+      const text = hint.getBoundingClientRect();
+      expect(action.top >= text.bottom || action.left >= text.right).toBe(true);
+      // A host with access levels keeps Wake setup on Permissions; an older one on this card.
+      if (hostWakePolicy) {
+        expect(page.getByTestId("host-wake-setup-toggle").elements()).toHaveLength(0);
+        cleanup();
+        await renderSettings(
+          { kind: "host", serverId, section: "permissions" },
+          width,
+          true,
+          "host-options-settings",
+        );
+      }
       expect(page.getByTestId("host-wake-setup-toggle").elements()).toHaveLength(1);
     },
   );

@@ -9,6 +9,7 @@ import {
   SlackAgentSettingsForm,
 } from "./settings-section";
 import { openSlackSetupForm, type SlackSetupDependencies } from "./setup-model";
+import { SettingsSubpages, useSettingsSubpageState } from "@/components/settings/subpage";
 import { openExternalUrl } from "@/utils/open-external-url";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
@@ -172,7 +173,21 @@ async function render(model: ReturnType<typeof openSlackSetupForm>, online = tru
   document.body.style.background = (
     fixture.mode === "dark" ? darkTheme : lightTheme
   ).colors.background;
-  await act(async () => root.render(<SlackAgentSettingsForm model={model} online={online} />));
+  await mount(<SlackAgentSettingsForm model={model} online={online} />);
+}
+function Pages({ children }: { children: React.ReactNode }) {
+  const navigation = useSettingsSubpageState();
+  return (
+    <SettingsSubpages navigation={navigation} parentLabel="Connections">
+      {children}
+    </SettingsSubpages>
+  );
+}
+async function mount(section: React.ReactNode) {
+  await act(async () => root.render(<Pages>{section}</Pages>));
+}
+async function openWorkspace() {
+  await userEvent.click(page.getByRole("button", { name: "T123456789 · U123456789, Saved" }));
 }
 describe("Slack settings", () => {
   it("keeps setup hidden when the authorized host does not advertise Slack", async () => {
@@ -197,6 +212,7 @@ describe("Slack settings", () => {
     await expect
       .element(page.getByRole("button", { name: "Review connection" }))
       .not.toBeInTheDocument();
+    await openWorkspace();
     await userEvent.click(page.getByRole("button", { name: "Disconnect" }));
     expect(deps.remove).toHaveBeenCalledWith("connection-1");
     await expect.element(page.getByRole("button", { name: "Disconnect" })).not.toBeInTheDocument();
@@ -221,7 +237,7 @@ describe("Slack settings", () => {
       fixture.endpoint = "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack";
       const { darkTheme, lightTheme } = await import("@/styles/theme");
       document.body.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
-      await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
+      await mount(<SlackAgentSection serverId="host-1" />);
       await expect
         .element(page.getByRole("textbox", { name: "Slack setup code" }))
         .not.toBeInTheDocument();
@@ -252,27 +268,33 @@ describe("Slack settings", () => {
       });
     },
   );
-  it("keeps the Slack mark and diagnostic visible when the renderer has no service setting", async () => {
+  it("keeps a missing Slack service diagnostic in the details", async () => {
     fixture.supported = true;
     fixture.client = {};
     fixture.endpoint = null;
     await page.viewport(390, 700);
-    await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SERVICE_UNAVAILABLE");
+    await mount(<SlackAgentSection serverId="host-1" />);
+    const row = page.getByRole("button", { name: "Slack, Beta" });
+    await expect.element(row).toBeVisible();
     await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(container.querySelector("svg")?.getBoundingClientRect().width).toBe(24);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
     await page.screenshot({
       path: "../../../../../../../output/integration-confidence-20261022/ui/slack-unavailable-compact.png",
       fullPage: true,
     });
+    await row.click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SERVICE_UNAVAILABLE");
   });
   it("remains usable during StrictMode effect replay and suppresses a save after unmount", async () => {
     const { deps } = createModel();
     await act(async () =>
       root.render(
         <React.StrictMode>
-          <ConnectedSlackSettings deps={deps} online />
+          <Pages>
+            <ConnectedSlackSettings deps={deps} online />
+          </Pages>
         </React.StrictMode>,
       ),
     );
@@ -359,7 +381,7 @@ describe("Slack settings", () => {
       await expect
         .element(page.getByRole("button", { name: "Enable on this computer" }))
         .toBeVisible();
-      await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Beta", { exact: true }).last()).toBeVisible();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
       await page.screenshot({
         path: `../../../../../../../output/integration-confidence-20261022/ui/slack-${mode}-compact-review.png`,
@@ -378,7 +400,9 @@ describe("Slack settings", () => {
       .element(page.getByRole("button", { name: "Enable on this computer" }))
       .toBeDisabled();
     await expect
-      .element(page.getByText("This computer is disconnected. Reconnect to change Slack access."))
+      .element(
+        page.getByText("This computer is disconnected. Reconnect to change Slack access.").last(),
+      )
       .toBeVisible();
     expect(deps.consume).not.toHaveBeenCalled();
   });
@@ -412,9 +436,8 @@ describe("Slack settings", () => {
       model: ReturnType<typeof openSlackSetupForm>,
       promptApp: Parameters<typeof SlackAgentSettingsForm>[0]["promptApp"],
     ) {
-      await act(async () =>
-        root.render(<SlackAgentSettingsForm model={model} online promptApp={promptApp} />),
-      );
+      await mount(<SlackAgentSettingsForm model={model} online promptApp={promptApp} />);
+      await openWorkspace();
     }
     it.each([
       { mode: "dark", width: 1100 },

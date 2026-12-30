@@ -2,9 +2,12 @@
 import { z } from "zod";
 
 import type { PersistedConfig } from "../persisted-config.js";
-import type { PaseoOpenAIConfig, PaseoSpeechConfig } from "../bootstrap.js";
+import type { AmbleOpenAIConfig, AmbleSpeechConfig } from "../bootstrap.js";
 import { resolveLocalSpeechConfig } from "./providers/local/config.js";
-import { resolveOpenAiSpeechConfig } from "./providers/openai/config.js";
+import {
+  hasOpenAiCompatibleTtsServer,
+  resolveOpenAiSpeechConfig,
+} from "./providers/openai/config.js";
 import {
   SpeechProviderIdSchema,
   type RequestedSpeechProvider,
@@ -137,6 +140,18 @@ function buildRequestedFeatureProvider(
   };
 }
 
+/** The saved or environment choice is OpenAI's removed speech output. */
+export function picksRetiredOpenAiVoice(params: {
+  env: NodeJS.ProcessEnv;
+  persisted: PersistedConfig;
+}): boolean {
+  const site = params.persisted.features?.voiceMode?.tts;
+  const provider = params.env.PASEO_VOICE_TTS_PROVIDER ?? site?.provider;
+  return (
+    provider?.trim().toLowerCase() === "openai" && !hasOpenAiCompatibleTtsServer(site, params.env)
+  );
+}
+
 export function resolveRequestedSpeechProviders(params: {
   env: NodeJS.ProcessEnv;
   persisted: PersistedConfig;
@@ -147,7 +162,9 @@ export function resolveRequestedSpeechProviders(params: {
     dictationStt: featureProviders.dictationStt.configuredValue ?? "local",
     voiceTurnDetection: featureProviders.voiceTurnDetection.configuredValue ?? "local",
     voiceStt: featureProviders.voiceStt.configuredValue ?? "local",
-    voiceTts: featureProviders.voiceTts.configuredValue ?? "local",
+    voiceTts: picksRetiredOpenAiVoice(params)
+      ? "local"
+      : (featureProviders.voiceTts.configuredValue ?? "local"),
   });
 
   return {
@@ -166,8 +183,8 @@ export function resolveSpeechConfig(params: {
   env: NodeJS.ProcessEnv;
   persisted: PersistedConfig;
 }): {
-  openai: PaseoOpenAIConfig | undefined;
-  speech: PaseoSpeechConfig;
+  openai: AmbleOpenAIConfig | undefined;
+  speech: AmbleSpeechConfig;
 } {
   const providers = resolveRequestedSpeechProviders({
     env: params.env,

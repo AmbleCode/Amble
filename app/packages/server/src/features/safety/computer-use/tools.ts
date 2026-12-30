@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { ComputerUseService } from "./service.js";
 import { isComputerUseError } from "./errors.js";
@@ -16,8 +16,8 @@ import { redactMcpError } from "../mcp-network-admission/index.js";
 
 export interface ComputerUseToolBinding {
   name: ComputerUseToolName | typeof COMPUTER_REQUEST_APP_ACCESS_TOOL;
-  config: PaseoToolConfig;
-  handler: (input: unknown, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>;
+  config: AmbleToolConfig;
+  handler: (input: unknown, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>;
 }
 
 const APP_FIELD = z
@@ -152,6 +152,8 @@ const UNAVAILABLE_MESSAGES = {
     "There is no open Amble window to ask the person in. Tell them to add the app in Settings > Computer use.",
   protected_app:
     "Amble's own windows, processes and approval prompts can never be controlled, so this was refused. Do not ask for Amble again and do not try another way to reach it.",
+  ask_each_time:
+    "Amble asks the person before every action, so there is nothing to request. Make the call you need and wait for their answer.",
   not_an_application:
     "That is a window title, not an application. Call desktop_list_apps and use an application name it reports.",
 } as const;
@@ -238,7 +240,7 @@ export function createComputerUseToolBindings(params: {
       description: `Desktop application control on this computer. ${DESCRIPTIONS[name]}`,
       inputSchema: SCHEMAS[name],
     },
-    handler: async (input: unknown, context: PaseoToolExecutionContext) => {
+    handler: async (input: unknown, context: AmbleToolExecutionContext) => {
       if (!callerAgentId) {
         return refused("COMPUTER_USE_INPUT_INVALID", "Computer use needs an agent identity.");
       }
@@ -262,7 +264,7 @@ export function createComputerUseToolBindings(params: {
   return [...helperBindings, requestAccessBinding(service, callerAgentId)];
 }
 
-function refused(code: string, message: string): PaseoToolResult {
+function refused(code: string, message: string): AmbleToolResult {
   return {
     content: [{ type: "text", text: message }],
     isError: true,

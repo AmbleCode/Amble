@@ -7,3 +7,4 @@ export {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "./write-authorization.js";
+export { providerRewindPaths, rewindPreviewRefusal } from "./provider-restore.js";

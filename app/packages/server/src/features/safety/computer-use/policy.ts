@@ -1,5 +1,5 @@
 import { ComputerUseError } from "./errors.js";
-import { isAppAllowlisted, type ComputerUseSettings } from "./settings.js";
+import { ambleControlOf, isAppAllowlisted, type ComputerUseSettings } from "./settings.js";
 
 /**
  * The nine tools Open Computer Use exposes, in Amble's desktop_* namespace.
@@ -73,6 +73,8 @@ export function decideComputerUseCall(
   settings: ComputerUseSettings,
   name: string,
   input: unknown,
+  /** True for Amble's own names (never the helper). Absent means no app is Amble. */
+  isAmbleName?: (app: string) => boolean,
 ): ComputerUseDecision {
   if (!isComputerUseToolName(name)) {
     throw new ComputerUseError("COMPUTER_USE_INPUT_INVALID", `Unknown computer-use tool: ${name}`);
@@ -93,6 +95,10 @@ export function decideComputerUseCall(
       `${name} requires an "app" naming one of the allowlisted applications.`,
     );
   }
+  // Amble in "ask" mode is approved per action by the service, so the list does not decide it.
+  const amble = ambleControlOf(settings);
+  if (isAmbleName?.(app) && amble.enabled && amble.mode === "ask")
+    return { ocuTool: spec.ocu, app };
   if (!isAppAllowlisted(settings, app)) {
     throw new ComputerUseError(
       "COMPUTER_USE_APP_NOT_ALLOWED",

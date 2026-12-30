@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions, StyleSheet as RNStyleSheet } from "react-native";
+import Animated, { SlideInRight, SlideOutRight } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -17,7 +18,13 @@ import { useBotsFileModal } from "./file-modal";
 import { TreeRail } from "@/components/tree-rail";
 import { createLiveBrowserPorts, BotsComputerPane, getBotCloudDesktopPort } from "./computer";
 import { computerPaneRailWidth } from "./computer/live-browser-model";
-import { requestBotDesktop, requestBotsLiveBrowser } from "./host-capabilities";
+import { allowBotBrowserAccess } from "./computer/allow-browser-access";
+import { useBrowserOnThisDevice } from "./computer/device-browser";
+import {
+  requestBotDesktop,
+  requestBotsComputer,
+  requestBotsLiveBrowser,
+} from "./host-capabilities";
 import { ComposerPurposeProvider } from "@/composer/purpose";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import {
@@ -500,6 +507,24 @@ function BotsWorkspaceConversation({
       createPaneFocusContextValue({ isWorkspaceFocused: interactive, isPaneFocused: interactive }),
     [interactive],
   );
+  const browserHere = useBrowserOnThisDevice(deviceBrowser);
+  // "Allow browser access" in the Computer pane: the same grant the settings panel makes, for the tab
+  // the Bot is using, else its saved tab, else the computer's own browser. Owner-checked on the host.
+  const allowBrowserAccess = useMemo(() => {
+    if (!agentId) return undefined;
+    const request = {
+      serverId: selection.serverId,
+      workspaceId,
+      agentId,
+      dotId: selection.dotId,
+    };
+    return (drivenBrowserId?: string) =>
+      allowBotBrowserAccess({
+        target: request,
+        browserIds: runsInCloud ? [] : [drivenBrowserId, deviceBrowser?.browserId],
+        request: (next) => requestBotsComputer(selection.serverId, next),
+      });
+  }, [agentId, selection.serverId, selection.dotId, workspaceId, deviceBrowser, runsInCloud]);
   const companionView = showComputer ? (
     <BotsComputerPane
       dotId={selection.dotId}
@@ -512,7 +537,7 @@ function BotsWorkspaceConversation({
       ports={livePorts}
       // A Bot running in Amble Cloud has its browser on that computer: never mount this device's
       // webview for it. The pane then uses the host's live stream, the cloud view.
-      deviceBrowser={runsInCloud ? undefined : deviceBrowser}
+      deviceBrowser={runsInCloud ? undefined : browserHere}
       // The live view shows the screen the Bot is using, on this computer or in Amble Cloud.
       hasBrowser={hasBrowser || livePorts !== null}
       cloudDesktop={cloudDesktop}
@@ -524,6 +549,7 @@ function BotsWorkspaceConversation({
       onTabChange={onCompanionTabChange}
       onClose={onCloseCompanion}
       onOpenSettings={onOpenComputerSettings}
+      onAllowBrowser={allowBrowserAccess}
       onControlChange={setTakeover}
     />
   ) : showFiles ? (
@@ -567,13 +593,22 @@ function BotsWorkspaceConversation({
       ) : (
         <View style={styles.conversationBodyStacked}>
           {chatView}
-          {showCompanion && (
-            <View
-              style={styles.conversationBrowser}
-              testID={showComputer ? "bot-conversation-browser" : "bot-conversation-files"}
-            >
+          {showComputer && (
+            <View style={styles.conversationBrowser} testID="bot-conversation-browser">
               {companionView}
             </View>
+          )}
+          {showFiles && (
+            // Files slide in from the side over the chat, as workspace files do on a phone.
+            <Animated.View
+              entering={SlideInRight.duration(220)}
+              exiting={SlideOutRight.duration(180)}
+              style={RNStyleSheet.absoluteFill}
+            >
+              <View style={styles.conversationFiles} testID="bot-conversation-files">
+                {companionView}
+              </View>
+            </Animated.View>
           )}
         </View>
       )}

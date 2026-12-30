@@ -203,7 +203,7 @@ test("displayed revision and updatedAt come from the acknowledged state", async 
   expect(container.textContent).not.toContain(formatRuntimeUpdatedAt(loaded.updatedAt));
 });
 
-test("a change in flight disables pause and resume", async () => {
+test("a change in flight disables the pause and resume button", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1024, 800);
   const loaded: BotRuntimeResult = {
@@ -238,13 +238,12 @@ test("a change in flight disables pause and resume", async () => {
   });
   await act(async () => root.render(<BotsRuntimeControls model={model} />));
   await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
-  const pause = page.getByRole("button", { name: "Pause Bots", exact: true });
-  const resume = page.getByRole("button", { name: "Resume Bots", exact: true });
-  await expect.element(pause).not.toBeDisabled();
-  await resume.click();
-  await expect.element(resume).toBeDisabled();
-  await expect.element(pause).toBeDisabled();
+  const toggle = page.getByTestId("bot-runtime-toggle");
+  await expect.element(toggle).toHaveTextContent("Resume Bots");
+  await toggle.click();
+  await expect.element(toggle).toBeDisabled();
   await act(async () => release({ ...loaded, paused: false, revision: 3 }));
-  await expect.element(resume).not.toBeDisabled();
+  await expect.element(toggle).not.toBeDisabled();
+  await expect.element(toggle).toHaveTextContent("Pause Bots");
   expect(request.mock.calls.filter(([, query]) => query.action === "set_paused")).toHaveLength(1);
 });

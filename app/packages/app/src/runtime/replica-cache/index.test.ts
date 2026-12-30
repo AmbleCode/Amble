@@ -18,6 +18,7 @@ import { replicaPayloadBytes } from "./payload-bytes";
 import type {
   ReplicaHostIndex,
   ReplicaRow,
+  ReplicaRowApplyOptions,
   ReplicaRowChanges,
   ReplicaRowSize,
   ReplicaRowStore,
@@ -356,6 +357,37 @@ describe("ReplicaCache", () => {
     const restored = await createCache(storage).readTimeline(SERVER_ID, "agent-1");
     expect(restored?.items.map((item) => item.id)).toEqual(items.map((item) => item.id));
     expect(restored?.range).toBeNull();
+  });
+
+  it("keeps unchanged rows when a baseline replaces the directory", async () => {
+    // Like the web store, clear the host's directory before writing its baseline.
+    class ClearingStorage extends MemoryStorage {
+      override async apply(
+        changes: ReplicaRowChanges,
+        options?: ReplicaRowApplyOptions,
+      ): Promise<void> {
+        for (const [key, row] of this.rows) {
+          if (row.kind !== "timeline" && options?.directoryBaselines?.has(row.serverId)) {
+            this.rows.delete(key);
+          }
+        }
+        await super.apply(changes);
+      }
+    }
+    const storage = new ClearingStorage();
+    const writer = createCache(storage);
+    const baseline = directory();
+    commitDirectory(writer, SERVER_ID, baseline);
+    await writer.flush();
+
+    writer.replaceDirectoryBaseline(SERVER_ID, baseline);
+    await writer.flush();
+
+    const restored = await createCache(storage).readDirectory(SERVER_ID);
+    expect(restored.agents).toEqual(baseline.agents);
+    expect(restored.workspaces).toEqual(baseline.workspaces);
+    expect(restored.projects).toEqual(baseline.projects);
+    expect(restored.checkpoint).toEqual(baseline.checkpoint);
   });
 
   it("preserves workspace parentage and its checkpoint across cache reopen", async () => {

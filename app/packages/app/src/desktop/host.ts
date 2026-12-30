@@ -212,6 +212,7 @@ export interface DesktopWorkOnThisComputerBridge {
     computerId: string;
     operationId: string;
     request: unknown;
+    ownerAgent?: boolean;
     agentId?: string;
     agentLabel?: string;
   }) => Promise<{
@@ -1137,9 +1138,14 @@ export interface DesktopHostBridge {
     ): Promise<
       import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardSettings
     >;
-    computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
+    computerUse?(input?: {
+      enabled: boolean;
+      appAllowlist?: string[];
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps"; bots?: boolean };
+    }): Promise<{
       enabled: boolean;
       appAllowlist: string[];
+      ambleControl?: { enabled: boolean; mode: "ask" | "allowed_apps"; bots?: boolean };
       helperInstalled: boolean;
       supported: boolean;
       minimumMacosVersion?: string;

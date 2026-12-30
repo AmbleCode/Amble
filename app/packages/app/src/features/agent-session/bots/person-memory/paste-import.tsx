@@ -96,14 +96,14 @@ export function PersonFactsImport({
     );
   return (
     <View style={[settingsStyles.card, styles.panel]} testID="person-facts-import-panel">
-      <SettingsRow
-        hint={t("botsPersonMemory.importHint", {
+      <Text style={styles.hint}>
+        {t("botsPersonMemory.importHint", {
           defaultValue:
             "Copy the prompt into ChatGPT, Claude, Gemini or Grok, then paste its whole answer here.",
         })}
-      />
+      </Text>
       <View style={styles.row}>
-        <Button size="sm" variant="outline" onPress={copy}>
+        <Button size="sm" onPress={copy} testID="person-facts-import-copy">
           {t("botsPersonMemory.copyPrompt", { defaultValue: "Copy prompt" })}
         </Button>
         <Button size="sm" variant="ghost" onPress={toggle} disabled={adding}>
@@ -164,9 +164,10 @@ export function PersonFactsImport({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  panel: { padding: theme.spacing[4], gap: theme.spacing[3] },
+  panel: { padding: theme.spacing[3], gap: theme.spacing[2] },
   row: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
-  input: { minHeight: 120, textAlignVertical: "top" },
+  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  input: { minHeight: 96, textAlignVertical: "top" },
   entry: { flexDirection: "row", alignItems: "flex-start", gap: theme.spacing[3] },
   entryText: {
     flex: 1,

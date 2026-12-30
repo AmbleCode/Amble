@@ -1,5 +1,6 @@
 import { createElement, type ElementType, type ReactNode } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderWithRegistries as render } from "@/core-actions/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, commands } from "vitest/browser";
 import { PagesDocument, ImageModel } from "cupertino-files";

@@ -173,11 +173,18 @@ export const BotSpaceSchema = z.strictObject({
   description: z.string().max(2000),
   hostBinding: hostBinding.nullable().optional(),
 });
+/** Reference preferences for how a project's Coordinator works; never a grant or permission. */
+export const BotProjectCoordinatorSettingsSchema = z.strictObject({
+  checkIn: z.enum(["blocked", "milestones", "every-piece"]).optional(),
+  staffing: z.enum(["reuse", "propose"]).optional(),
+  detail: z.enum(["brief", "standard", "detailed"]).optional(),
+});
 export const BotProjectSchema = z.strictObject({
   id,
   name: z.string().max(160),
   spaceId: id.nullable(),
   dotIds: z.array(id).max(64),
+  coordinatorSettings: BotProjectCoordinatorSettingsSchema.optional(),
 });
 /** Conversation links, never conversation contents or device-local composer text. */
 export const BotChatSchema = z.strictObject({

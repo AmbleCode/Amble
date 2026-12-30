@@ -4,13 +4,13 @@ import type { SupportedLocale } from "../locales";
 // Each warning says what agents can then do; it is shown before a protection is turned off.
 const en = {
   title: "Security",
-  info: "What agents on this computer may do to other agents and their settings. All are on unless you turn them off.",
+  info: "What agents on this computer may do to other agents and their settings. A rule that is on limits agents further.",
   items: {
     limitHelperFreedom: {
       title: "Helpers get no more freedom than their creator",
       hint: "An agent can’t start or change a helper, here or on another computer, so that it asks for fewer approvals than the agent does.",
       warning:
-        "Agents will be able to start helpers on connected computers, or on other providers, that act with fewer approvals than they do. Amble’s other approval checks stay on.",
+        "Agents will be able to start or change helpers that act with fewer approvals than they do, here or on another computer. An agent still can’t give itself more freedom.",
     },
     manageOwnAgentsOnly: {
       title: "Agents change only their own helpers",
@@ -53,13 +53,13 @@ type Copy = typeof en;
 
 const ar: Copy = {
   title: "الأمان",
-  info: "ما يُسمح للوكلاء على هذا الكمبيوتر بفعله تجاه الوكلاء الآخرين وإعداداتهم. جميعها مفعّلة ما لم توقفها.",
+  info: "ما يُسمح للوكلاء على هذا الكمبيوتر بفعله تجاه الوكلاء الآخرين وإعداداتهم. كل قاعدة مفعّلة تقيّد الوكلاء أكثر.",
   items: {
     limitHelperFreedom: {
       title: "المساعدون لا يحصلون على حرية أكبر من منشئهم",
       hint: "لا يمكن للوكيل أن يبدأ مساعدًا أو يغيّره، هنا أو على كمبيوتر آخر، بحيث يطلب موافقات أقل من الوكيل نفسه.",
       warning:
-        "سيتمكّن الوكلاء من بدء مساعدين على أجهزة متصلة أو على مزوّدين آخرين يعملون بموافقات أقل منهم. تبقى فحوص الموافقة الأخرى في Amble مفعّلة.",
+        "سيتمكّن الوكلاء من بدء مساعدين أو تغييرهم ليعملوا بموافقات أقل منهم، هنا أو على كمبيوتر آخر. ولا يزال الوكيل غير قادر على منح نفسه حرية أكبر.",
     },
     manageOwnAgentsOnly: {
       title: "الوكلاء يغيّرون مساعديهم فقط",
@@ -99,13 +99,13 @@ const ar: Copy = {
 
 const es: Copy = {
   title: "Seguridad",
-  info: "Lo que los agentes de este equipo pueden hacer con otros agentes y sus ajustes. Todo está activado mientras no lo desactives.",
+  info: "Lo que los agentes de este equipo pueden hacer con otros agentes y sus ajustes. Cada regla activada limita más a los agentes.",
   items: {
     limitHelperFreedom: {
       title: "Los ayudantes no tienen más libertad que quien los crea",
       hint: "Un agente no puede iniciar ni cambiar un ayudante, aquí o en otro equipo, para que pida menos aprobaciones que él.",
       warning:
-        "Los agentes podrán iniciar ayudantes en equipos conectados u otros proveedores que actúen con menos aprobaciones que ellos. Las demás comprobaciones de aprobación de Amble siguen activas.",
+        "Los agentes podrán iniciar o cambiar ayudantes que actúen con menos aprobaciones que ellos, aquí o en otro equipo. Un agente sigue sin poder darse más libertad a sí mismo.",
     },
     manageOwnAgentsOnly: {
       title: "Los agentes cambian solo a sus propios ayudantes",
@@ -147,13 +147,13 @@ const es: Copy = {
 
 const fr: Copy = {
   title: "Sécurité",
-  info: "Ce que les agents de cet ordinateur peuvent faire aux autres agents et à leurs réglages. Tout est activé tant que vous ne le désactivez pas.",
+  info: "Ce que les agents de cet ordinateur peuvent faire aux autres agents et à leurs réglages. Chaque règle activée limite davantage les agents.",
   items: {
     limitHelperFreedom: {
       title: "Les assistants n’ont pas plus de liberté que leur créateur",
       hint: "Un agent ne peut pas lancer ni modifier un assistant, ici ou sur un autre ordinateur, pour qu’il demande moins d’approbations que lui.",
       warning:
-        "Les agents pourront lancer, sur des ordinateurs connectés ou chez d’autres fournisseurs, des assistants qui agissent avec moins d’approbations qu’eux. Les autres contrôles d’approbation d’Amble restent actifs.",
+        "Les agents pourront lancer ou modifier des assistants qui agissent avec moins d’approbations qu’eux, ici ou sur un autre ordinateur. Un agent ne peut toujours pas s’accorder plus de liberté.",
     },
     manageOwnAgentsOnly: {
       title: "Les agents ne modifient que leurs assistants",
@@ -194,13 +194,13 @@ const fr: Copy = {
 
 const ja: Copy = {
   title: "セキュリティ",
-  info: "このコンピュータのエージェントが、他のエージェントやその設定に対してできることです。オフにしない限りすべて有効です。",
+  info: "このコンピュータのエージェントが、他のエージェントやその設定に対してできることです。有効にしたルールは、エージェントをさらに制限します。",
   items: {
     limitHelperFreedom: {
       title: "ヘルパーに作成元以上の自由を与えない",
       hint: "エージェントは、このコンピュータでも他のコンピュータでも、自分より少ない承認で動くヘルパーを開始・変更できません。",
       warning:
-        "エージェントは、接続中のコンピュータや別のプロバイダーで、自分より少ない承認で動くヘルパーを開始できるようになります。Amble の他の承認チェックは有効なままです。",
+        "エージェントは、このコンピュータでも他のコンピュータでも、自分より少ない承認で動くヘルパーを開始・変更できるようになります。エージェントが自分自身の自由を広げることは引き続きできません。",
     },
     manageOwnAgentsOnly: {
       title: "エージェントは自分のヘルパーだけを変更する",
@@ -241,13 +241,13 @@ const ja: Copy = {
 
 const ko: Copy = {
   title: "보안",
-  info: "이 컴퓨터의 에이전트가 다른 에이전트와 그 설정에 대해 할 수 있는 일입니다. 끄지 않으면 모두 켜져 있습니다.",
+  info: "이 컴퓨터의 에이전트가 다른 에이전트와 그 설정에 대해 할 수 있는 일입니다. 켜 둔 규칙은 에이전트를 더 제한합니다.",
   items: {
     limitHelperFreedom: {
       title: "도우미는 만든 에이전트보다 더 많은 자유를 갖지 않음",
       hint: "에이전트는 이 컴퓨터나 다른 컴퓨터에서 자신보다 적은 승인을 요청하는 도우미를 시작하거나 변경할 수 없습니다.",
       warning:
-        "에이전트가 연결된 컴퓨터나 다른 제공업체에서 자신보다 적은 승인으로 동작하는 도우미를 시작할 수 있게 됩니다. Amble의 다른 승인 검사는 계속 켜져 있습니다.",
+        "에이전트가 이 컴퓨터나 다른 컴퓨터에서 자신보다 적은 승인으로 동작하는 도우미를 시작하거나 변경할 수 있게 됩니다. 에이전트가 자신의 자유를 늘리는 것은 여전히 할 수 없습니다.",
     },
     manageOwnAgentsOnly: {
       title: "에이전트는 자신의 도우미만 변경",
@@ -288,13 +288,13 @@ const ko: Copy = {
 
 const ptBR: Copy = {
   title: "Segurança",
-  info: "O que os agentes deste computador podem fazer com outros agentes e seus ajustes. Tudo fica ativado até você desativar.",
+  info: "O que os agentes deste computador podem fazer com outros agentes e seus ajustes. Cada regra ativada limita mais os agentes.",
   items: {
     limitHelperFreedom: {
       title: "Ajudantes não têm mais liberdade que quem os criou",
       hint: "Um agente não pode iniciar nem alterar um ajudante, aqui ou em outro computador, para pedir menos aprovações que ele.",
       warning:
-        "Os agentes poderão iniciar, em computadores conectados ou em outros provedores, ajudantes que agem com menos aprovações que eles. As outras verificações de aprovação do Amble continuam ativas.",
+        "Os agentes poderão iniciar ou alterar ajudantes que agem com menos aprovações que eles, aqui ou em outro computador. Um agente continua sem poder dar mais liberdade a si mesmo.",
     },
     manageOwnAgentsOnly: {
       title: "Agentes alteram só os próprios ajudantes",
@@ -335,13 +335,13 @@ const ptBR: Copy = {
 
 const ru: Copy = {
   title: "Безопасность",
-  info: "Что агентам на этом компьютере разрешено делать с другими агентами и их настройками. Всё включено, пока вы не выключите.",
+  info: "Что агентам на этом компьютере разрешено делать с другими агентами и их настройками. Каждое включённое правило ограничивает агентов сильнее.",
   items: {
     limitHelperFreedom: {
       title: "Помощники не получают больше свободы, чем их создатель",
       hint: "Агент не может запустить или изменить помощника, здесь или на другом компьютере, так, чтобы тот запрашивал меньше подтверждений, чем сам агент.",
       warning:
-        "Агенты смогут запускать на подключённых компьютерах или у других провайдеров помощников, действующих с меньшим числом подтверждений. Остальные проверки подтверждений Amble останутся включены.",
+        "Агенты смогут запускать или изменять помощников, действующих с меньшим числом подтверждений, здесь или на другом компьютере. Дать больше свободы самому себе агент по-прежнему не может.",
     },
     manageOwnAgentsOnly: {
       title: "Агенты меняют только своих помощников",
@@ -382,13 +382,13 @@ const ru: Copy = {
 
 const uk: Copy = {
   title: "Безпека",
-  info: "Що агентам на цьому комп’ютері дозволено робити з іншими агентами та їхніми налаштуваннями. Усе ввімкнено, доки ви не вимкнете.",
+  info: "Що агентам на цьому комп’ютері дозволено робити з іншими агентами та їхніми налаштуваннями. Кожне ввімкнене правило обмежує агентів сильніше.",
   items: {
     limitHelperFreedom: {
       title: "Помічники не мають більше свободи, ніж їхній творець",
       hint: "Агент не може запустити чи змінити помічника, тут або на іншому комп’ютері, так, щоб той просив менше підтверджень, ніж сам агент.",
       warning:
-        "Агенти зможуть запускати на під’єднаних комп’ютерах або в інших провайдерів помічників, які діють з меншою кількістю підтверджень. Інші перевірки підтверджень Amble залишаться ввімкненими.",
+        "Агенти зможуть запускати або змінювати помічників, які діють з меншою кількістю підтверджень, тут або на іншому комп’ютері. Дати більше свободи самому собі агент і надалі не може.",
     },
     manageOwnAgentsOnly: {
       title: "Агенти змінюють лише своїх помічників",
@@ -429,13 +429,13 @@ const uk: Copy = {
 
 const zhCN: Copy = {
   title: "安全",
-  info: "此电脑上的智能体可以对其他智能体及其设置做什么。除非你关闭，否则全部开启。",
+  info: "此电脑上的智能体可以对其他智能体及其设置做什么。开启的规则会对智能体施加更多限制。",
   items: {
     limitHelperFreedom: {
       title: "助手的自由度不超过创建者",
       hint: "智能体无法在本机或其他电脑上启动或修改一个所需批准比自己更少的助手。",
       warning:
-        "智能体将能够在已连接的电脑或其他提供方上启动所需批准比自己更少的助手。Amble 的其他批准检查仍然有效。",
+        "智能体将能够在本机或其他电脑上启动或修改所需批准比自己更少的助手。智能体仍然无法为自己扩大自由度。",
     },
     manageOwnAgentsOnly: {
       title: "智能体只能修改自己的助手",

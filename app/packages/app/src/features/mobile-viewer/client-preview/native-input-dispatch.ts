@@ -85,6 +85,8 @@ export interface NativeKeyEventLike {
   shiftKey: boolean;
   isComposing: boolean;
   repeat?: boolean;
+  /** AltGr, which many layouts use for symbols; Windows also reports it as Control and Alt. */
+  altGraph?: boolean;
 }
 
 export type NativeKeyIntent =
@@ -238,6 +240,8 @@ const CONTROL_KEY_TEXT: Readonly<Record<string, string>> = {
   ArrowRight: "\uF703",
 };
 
+const TAB: NativeKeyIntent = { outcome: "text", text: "\t" };
+
 /**
  * Decide what a hardware key means for the running app.
  *
@@ -250,10 +254,13 @@ export function nativeKeyIntent(event: NativeKeyEventLike): NativeKeyIntent {
   if (typeof event.key !== "string" || event.key.length === 0) return { outcome: "ignored" };
   // An IME owns composition; the committed text arrives as its own event.
   if (event.isComposing) return { outcome: "ignored" };
+  if (event.altGraph && event.key.length === 1) return { outcome: "text", text: event.key };
   if (event.ctrlKey || event.metaKey) return { outcome: "ignored" };
   if (event.altKey) return { outcome: "ignored" };
   if (IGNORED_KEYS.has(event.key)) return { outcome: "ignored" };
   if (event.key.length === 1) return { outcome: "text", text: event.key };
+  // Tab belongs to the app; Shift+Tab is left to move focus out of the preview.
+  if (event.key === "Tab") return event.shiftKey ? { outcome: "ignored" } : TAB;
   const control = Object.hasOwn(CONTROL_KEY_TEXT, event.key) ? CONTROL_KEY_TEXT[event.key] : null;
   if (control) return { outcome: "text", text: control };
   return { outcome: "unsupported", key: event.key };

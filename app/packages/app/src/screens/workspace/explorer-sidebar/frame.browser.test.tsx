@@ -1,9 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions, View } from "react-native";
 import { beforeEach, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
+import { QUICK_ACCESS_BAR_WIDTH } from "@/components/quick-access/layout";
 import { MobilePanelsProvider } from "@/mobile-panels/provider";
 import { ShellLayoutProvider } from "@/shell-layout/provider";
 import type { ShellIntent } from "@/shell-layout/types";
@@ -45,7 +46,7 @@ it("sizes dock allocation synchronously on Frame 1 from ShellLayout without onLa
   const host = document.createElement("div");
   host.style.width = "100%";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
   let workspaceRenders = 0;
 
   function Workspace() {
@@ -83,7 +84,9 @@ it("sizes dock allocation synchronously on Frame 1 from ShellLayout without onLa
     const initialRenderCount = workspaceRenders;
     const dock = host.querySelector('[role="complementary"]');
 
-    await page.viewport(620, 600);
+    // With the project sidebar collapsed the Quick Access Bar stays, so it leaves the workspace row
+    // 620px: the 360px workspace body and 260px of Explorer.
+    await page.viewport(620 + QUICK_ACCESS_BAR_WIDTH, 600);
     await expect.poll(dockWidth).toBe(260);
     // Workspace itself did not subscribe to trailing layout; ExplorerFrame updated in place
     expect(workspaceRenders).toBe(initialRenderCount);
@@ -100,7 +103,7 @@ it("eliminates #9465 narrow-then-wide jump when opening Explorer on an 800px por
   const host = document.createElement("div");
   host.style.width = "100%";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
 
   function renderWithOpen(open: boolean) {
     return (
@@ -150,7 +153,7 @@ it("applies minWidth non-destructively across tab switches and clamps live resiz
   const host = document.createElement("div");
   host.style.cssText = "position: fixed; top: 0; left: 0; width: 1200px; height: 200px;";
   document.body.appendChild(host);
-  const root = createRoot(host);
+  const root = createRegistriesRoot(host);
 
   function ExplorerWithStoreIntent({ minWidth }: { minWidth?: number }) {
     const storedWidth = useWorkspaceLayoutStore(
@@ -232,11 +235,12 @@ it("applies minWidth non-destructively across tab switches and clamps live resiz
       useWorkspaceLayoutStore.getState().explorerSidebarWidthByWorkspace["srv:ws"],
     ).toBeUndefined();
 
-    // 2. Large minWidth caps at containerWidth - 360 (1200 - 360 = 840) synchronously
+    // 2. Large minWidth caps at containerWidth - 360 synchronously; the Quick Access Bar is not
+    // part of the workspace row (1200 - 45 - 360 = 795)
     await act(async () => {
       root.render(renderFrame(1000));
     });
-    expect(dockWidth()).toBe(840);
+    expect(dockWidth()).toBe(1200 - QUICK_ACCESS_BAR_WIDTH - 360);
     expect(
       useWorkspaceLayoutStore.getState().explorerSidebarWidthByWorkspace["srv:ws"],
     ).toBeUndefined();

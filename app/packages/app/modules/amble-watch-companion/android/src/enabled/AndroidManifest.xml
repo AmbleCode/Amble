@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- Google Play services delivers only from a watch app with this package name and signature. -->
+    <service
+      android:name="org.amble.watch.AmbleWearListenerService"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="com.google.android.gms.wearable.REQUEST_RECEIVED" />
+        <data android:scheme="wear" android:host="*" android:path="/amble/request" />
+      </intent-filter>
+    </service>
+  </application>
+</manifest>

@@ -16,14 +16,14 @@ import {
   normalizePathForIdentity,
 } from "../../../utils/path.js";
 import {
-  deletePaseoWorktree,
+  deleteAmbleWorktree,
   isPaseoOwnedWorktreeCwd,
   runWorktreeTeardownCommands,
   WorktreeTeardownError,
 } from "../../../utils/worktree.js";
 import {
-  readPaseoWorktreeMetadata,
-  setPaseoWorktreeUntrustedSource,
+  readAmbleWorktreeMetadata,
+  setAmbleWorktreeUntrustedSource,
 } from "../../../utils/worktree-metadata.js";
 import { commandRunHook } from "../../command-run-hook.js";
 import type { ActiveWorkspaceRef, ArchiveDependencies } from "../../workspace-archive-service.js";
@@ -85,7 +85,7 @@ export interface BackingDescriptor {
   expectsPaseoOwnership: boolean;
   // True only when this backing came from a workspace registry record
   // matched to this path (the record is itself an ownership proof, passed
-  // through to deletePaseoWorktree). Disk-derived backings stay false:
+  // through to deleteAmbleWorktree). Disk-derived backings stay false:
   // they must prove ownership on disk.
   registryProven: boolean;
   mainRepoRoot: string | null;
@@ -311,7 +311,7 @@ class PaseoWorktreeBacking implements WorkspaceBacking {
       // signal into deletion so an Undo cannot release the backing gate while a plugin worktree
       // manager is still removing files on disk.
       await assertArchiveEffect(this.dependencies);
-      await deletePaseoWorktree({
+      await deleteAmbleWorktree({
         cwd: this.descriptor.mainRepoRoot,
         worktreePath: this.path,
         teardownCwds: [],
@@ -585,7 +585,7 @@ async function resolveCheckoutTeardownPlan(
   untrustedBacking: boolean;
 }> {
   const metadataUntrustedSource =
-    (await readPaseoWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
+    (await readAmbleWorktreeMetadata(descriptor.path).catch(() => null))?.untrustedSource ?? null;
   const checkoutUntrusted = Boolean(descriptor.untrustedSource || metadataUntrustedSource);
   const teardownGate = checkoutUntrusted
     ? { allowed: [] as ReadonlyArray<{ workspaceId: string; cwd: string }>, blockedSource: null }
@@ -597,7 +597,7 @@ async function resolveCheckoutTeardownPlan(
   if (untrustedSourceToPersist) {
     // Runs inside workspaceArchiveOperations.withBacking alongside Run setup approval,
     // so retained pre-upgrade checkouts keep their block without racing approval clears.
-    await setPaseoWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
+    await setAmbleWorktreeUntrustedSource(descriptor.path, untrustedSourceToPersist).catch(
       () => false,
     );
   }

@@ -20,9 +20,7 @@ import {
   openMobileAgentSidebar,
 } from "../support/helpers/sidebar";
 
-test.use({ e2eSidebarRows: ["history"] });
-
-const APP_SETTINGS_KEY = "@paseo:app-settings";
+const APP_SETTINGS_KEY = "@amble:app-settings";
 
 function visibleMainPane(page: Page) {
   return page.getByTestId("workspace-pane-main").filter({ visible: true });

@@ -165,8 +165,19 @@ test.each([
     try {
       await expect.element(page.getByText("No local models found", { exact: true })).toBeVisible();
       const footer = page.getByTestId("local-models-footer").element();
-      const footerTop = footer.getBoundingClientRect().top;
-      expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(height);
+      // The phone sheet slides in, so its footer is measured once it has stopped moving.
+      let footerTop = Number.NaN;
+      await expect
+        .poll(
+          () => {
+            const previous = footerTop;
+            const box = footer.getBoundingClientRect();
+            footerTop = box.top;
+            return box.bottom <= height && box.top === previous;
+          },
+          { interval: 250, timeout: 5000 },
+        )
+        .toBe(true);
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       expect(fixture.client.discoverModelServers).not.toHaveBeenCalled();
       expect(

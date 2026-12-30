@@ -58,7 +58,6 @@ function fixture(delivery: Promise<void> = Promise.resolve()) {
     }),
     reconcileAppIdleActors: mark("app-idle"),
     connectedBuildLifetime: new AbortController(),
-    workspaceScripts: { dispose: mark("scripts") },
     workspaceFilesSession: { dispose: mark("files") },
     voiceSessions: { dispose: mark("voice") },
     mediaSessionId: null,
@@ -97,7 +96,7 @@ test("Session retires other owners while Git disposal is pending and still await
   });
   await vi.waitFor(() => expect(f.events).toContain("observer"));
   expect(f.events[0]).toBe("git-start");
-  for (const owner of ["desktop", "scripts", "files", "voice", "delivery", "terminal", "observer"])
+  for (const owner of ["desktop", "files", "voice", "delivery", "terminal", "observer"])
     expect(f.events.filter((event) => event === owner)).toHaveLength(1);
   expect(settled).toBe(false);
   f.git.resolve();
@@ -122,7 +121,7 @@ test("Session reports rejected Git cleanup only after unrelated owners finish re
   );
   f.git.reject(failure);
   await vi.waitFor(() => expect(f.events).toContain("delivery"));
-  expect(f.events).toEqual(expect.arrayContaining(["desktop", "scripts", "files", "voice"]));
+  expect(f.events).toEqual(expect.arrayContaining(["desktop", "files", "voice"]));
   expect(settled).toBe(false);
   delivery.resolve();
   expect(await cleanup).toBe(failure);

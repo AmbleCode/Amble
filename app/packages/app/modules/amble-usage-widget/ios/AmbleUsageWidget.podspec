@@ -3,8 +3,8 @@ Pod::Spec.new do |s|
   s.version        = '0.1.0'
   s.summary        = 'Amble Plan limits Home Screen widget bridge'
   s.description    = 'Asks WidgetKit to reload the Plan limits timeline after the app writes a snapshot.'
-  s.license        = 'Apache-2.0'
-  s.author         = 'Amble Contributors'
+  s.license        = 'LicenseRef-PolyForm-Shield-1.0.0'
+  s.author         = 'Lyre LLC'
   s.homepage       = 'https://www.amblecode.com'
   s.platforms      = { :ios => '15.1', :tvos => '16.4' }
   s.source         = { git: '' }

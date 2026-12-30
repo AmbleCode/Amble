@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { botSettingsSentenceResources } from "@/i18n/resources/bot-settings-sentences";
-import { en as paseoEn } from "@/i18n/resources/en";
-import { es as paseoEs } from "@/i18n/resources/es";
+import { en as ambleEn } from "@/i18n/resources/en";
+import { es as ambleEs } from "@/i18n/resources/es";
 import { en } from "./locales/en";
 import { es, esDelta } from "./locales/es";
 import { mergeResources } from "./merge";
@@ -151,17 +151,44 @@ import { mergeResources } from "./merge";
 // uk re-pinned again 2026-12-23: the 196 Ukrainian strings the catalog was missing were added.
 // zh-CN re-pinned 2026-12-23: the 1,701 Chinese strings the catalog was missing or wrote with generic terms were translated, and a few skill, sub-agent and stash messages were reworded.
 // zh-CN re-pinned 2026-12-24: the 1,701 missing or generic-term Chinese strings were translated (#790).
+// Re-pinned 2026-12-25 for all ten locales after comparing the served strings key by key with
+// main: 0.2.9 adds the phone remote desktop viewer, shared chat popover, computer control of Amble
+// and short tool approval strings, renames the Bot ball strings to orb strings, rewords the shared
+// content help article and titles, and drops the two shared chat guest page strings. No other
+// Amble naming or older translation changed.
+// Re-pinned again the same day after the 0.2.9 translations: the only served changes are the
+// translated strings for keys that showed in English, the orchestrator wording that now means the
+// agent in use, and the matching shared content help article.
+// Re-pinned after the Orchestrate picker was removed: its label key is gone and the two
+// cross-host messages that named it changed, in all ten locales. Nothing else differs.
+// Re-pinned 2026-12-26 for all ten locales: the agent protection rules are off by default and say so,
+// the plugin switch names third-party plugins, plugins gain a connected-accounts permission, and the
+// English-only "set by an environment variable" override gives way to the base string that names it.
+// Re-pinned 2026-12-26 for all ten locales: the two connector labels for the vendor guide and the tool
+// list give way to the agent tools dialog strings, and local speech gains its verified-copy
+// replacement text, and the Bot computer gains its browser access and "not open here" strings.
+// Re-pinned 2026-12-26 for all ten locales after comparing the served bundles key by key with
+// 9963f880f (which reproduced every previous hash). Review result and Dependency alerts were
+// removed, the agent notes title and the Bot learning hint were reworded, and en and uk reworded
+// the pull request repair help. The new chatApps and connectionLists groups are excluded below.
+// Re-pinned for #884 after comparing all served catalogs with its release parent.
+// In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
+// and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
+// Re-pinned on 2026-12-27: the History page was removed and Bots settings reworded some lines.
+// Re-pinned for 0.2.9: the Help answer about Subagent replies now names Always steer.// Re-pinned for the late 0.2.9 changes after comparing all served catalogs key by key with
+// 3040fae6b: nothing was removed, and in every locale only the two font hints and the three
+// Proactive Bots placeholders changed. New strings are excluded below.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "b41f8735875581ffd9b2208f1623995a009e9599a753ab6d9f6e6e1b6fcb0357",
-  en: "0e3ecb8337846333c165e7923f5fe0caaf124c1687cb0107c5fa76885f301616",
-  es: "45f10b084329777218453b8133f444bcced4c62c2750c16790a9f425f8bfb770",
-  fr: "0d94dcbedf0b6f9c9aac88e5e07dfd60fb010eedd76c13b73e48cfc87a2d6839",
-  ja: "42d9977dc184a01e9e3b46aa8210b91ed7d542d1bd94c8d29629bb6d77e3f9b8",
-  ko: "bf133ffb256fda56d59ef93a6fb767506c9bbf7c724704e12d52ea5b5ab29c8b",
-  "pt-BR": "69ff863399f2969d6d9d9b30bf2f62f258497e573ae581ade0c8b713ce98d656",
-  ru: "0324452075aa6e096f6141c27b2c378a63ccdbb24f3f51b7e67bf9f65a957917",
-  "zh-CN": "5b6934a918c9635da8b542507a3e7c9f05db426f028aa665442d1d8c969a3f89",
-  uk: "660983e5a78242081f42f54c9b2655a199dad4567231976852a6171955a27662",
+  ar: "a9194eed5cb4e12a5da74e9bcf65295f866fcbaa3ed0d85c4c04df22515703fe",
+  en: "8408dcad176fb22a646342ffe428e45d75e0e39ef754540a70f9372e2abad4c8",
+  es: "593b7ba3d923a9523a3e25dcf90e5b8c11d6640439d4738826a99ffcfa2f3205",
+  fr: "39b44a0c2d54480044fed9afd36d055214507250ff74b744e84c9732dd37aa29",
+  ja: "1a0504a8ff12543659963a7944f3ce99dd43829d87430d438133f96e5833a5ca",
+  ko: "66b872d16940ddfa009c6fcf76055b4545f4560666036dcc4d5cfdcbb585282f",
+  "pt-BR": "658bfc6c20e308aa5c6b99de15db485a5b19f3d6e7cc050e584d1c8f67030ab1",
+  ru: "0fffbd4cba366d1d3250a0299908b5d64ce9782d8481ac3a60e30ca66c6de058",
+  "zh-CN": "484d1831bfdbf7d531a4584c945985d3dadd2601e6acc30f477a6332dc3074ad",
+  uk: "24cfc8b0b816376bd7639de90db0e0d2c4faf3effc8d91067ee6f2211e096aed",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -186,11 +213,30 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 
 // Amble namespaces added after the snapshot was taken. They are removed before hashing too.
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
+  // New Settings tab headings are covered by settings-tabs-resources.test.ts.
+  "settingsTabs",
+  // Given a translation when settings search started finding the spending limit.
+  "builtInTools.replyCosts.limitTitle",
   // Settings pages added after the snapshot: MCP Server, its tunnels, and Simulators.
   "mcpServer",
   "simulators",
   "tunnels",
+  // Added with the redesigned chat apps page and the saved-item lists on Connections.
+  "chatApps",
+  "connectionLists",
   "remoteDesktopAgentVoice",
+  // The button that reorders the sidebar's bottom icon row.
+  "quickAccess.reorderIcons",
+  // Added with the late 0.2.9 changes: Bot correction rules and skill comparison, the context
+  // handoff switch, the speech server fields and the commit-during-conflict reason.
+  "botsCorrections",
+  "contextHandoffSetting",
+  "settings.voice.openai.speechServerHint",
+  "settings.voice.openai.speechServerOfficial",
+  "settings.voice.openai.speechServerRequired",
+  "settings.voice.openai.voiceRemoved",
+  "settings.voice.providers.openaiCompatible",
+  "workspace.git.actions.unavailable.commitConflicts",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.
@@ -211,6 +257,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "desktopCodec",
   // Remote desktop: wake, resume offers, viewer status, warnings and consent.
   "remoteDesktopSession",
+  "remoteDesktopViewer",
   "shareIn",
   "documentTools",
   "botsHeadings",
@@ -413,6 +460,18 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsCheckIns.recentTitle",
   "botsCheckIns.turnOn",
   "botsCheckIns.unanswered",
+  "botsEraseComputer.action",
+  "botsEraseComputer.busy",
+  "botsEraseComputer.cancel",
+  "botsEraseComputer.confirm",
+  "botsEraseComputer.confirmMessage",
+  "botsEraseComputer.confirmTitle",
+  "botsEraseComputer.done",
+  "botsEraseComputer.empty",
+  "botsEraseComputer.erasing",
+  "botsEraseComputer.failed",
+  "botsEraseComputer.hint",
+  "botsEraseComputer.partly",
   "botsMorningBrief.covers",
   "botsMorningBrief.errFailed",
   "botsMorningBrief.errTime",
@@ -533,6 +592,49 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "browserPush.title",
   // Remote desktop gamepad passthrough (#694).
   "gamepad.toggle",
+  // Added with the VPN row in Ways to connect.
+  "phoneAudit.connect.ownVpn",
+  "phoneAudit.connect.ownVpnHint",
+  // Added with the Generative UI card switches in Appearance settings, present in all ten locales.
+  "generativeUiCards",
+  // Added with the taken-over Bot browser and its take-over switch, present in all ten locales.
+  "botsComputerPane.settings.takeoverTitle",
+  "botsComputerPane.settings.takeoverHint",
+  "botsComputerPane.settings.takeoverFailed",
+  "botsComputerPane.detail.takeoverOff",
+  // Added with the PolyForm Shield licence row in About, present in all ten locales.
+  "phoneAudit.legal.amble",
+  // Added with Check connection, the Amble tool group switches, New tab on phones and Wear OS.
+  "connectionCheck.action",
+  "connectionCheck.checking",
+  "connectionCheck.hint",
+  "connectionCheck.problem.incorrectPassword",
+  "connectionCheck.problem.noAnswer",
+  "connectionCheck.problem.otherComputer",
+  "connectionCheck.problem.pairingRequired",
+  "connectionCheck.problem.passwordRequired",
+  "connectionCheck.problem.refused",
+  "connectionCheck.problem.unreachable",
+  "connectionCheck.stage.live",
+  "connectionCheck.stage.reach",
+  "connectionCheck.stage.signIn",
+  "connectionCheck.status.passed",
+  "connectionCheck.status.skipped",
+  "connectionCheck.title",
+  "productNavigation.workspaceTools.newTabHint",
+  "settings.host.tools.groups.amble.hint",
+  "settings.host.tools.groups.amble.title",
+  "settings.host.tools.groups.bots.hint",
+  "settings.host.tools.groups.bots.title",
+  "settings.host.tools.groups.crossHost.hint",
+  "settings.host.tools.groups.crossHost.title",
+  "settings.host.tools.groups.genui.hint",
+  "settings.host.tools.groups.genui.title",
+  "settings.host.tools.groups.publishing.hint",
+  "settings.host.tools.groups.publishing.title",
+  "settings.host.tools.groups.remoteDesktop.hint",
+  "settings.host.tools.groups.remoteDesktop.title",
+  "watchCompanion.wearTitle",
 ];
 
 interface Node {
@@ -578,10 +680,10 @@ describe("Amble i18n overlay", () => {
     async (locale) => {
       await i18n.loadLanguages(locale);
       const bundle = i18n.getResourceBundle(locale, "translation") as Node;
-      const isPaseoLocale = locale !== "uk";
+      const isAmbleLocale = locale !== "uk";
       const comparable = without(bundle, [
         ...AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY,
-        ...(isPaseoLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
+        ...(isAmbleLocale ? UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY : []),
       ]);
       // Sentence keys carry their own full stops, so they are dropped by name, not by path.
       for (const sentence of Object.keys(botSettingsSentenceResources.en)) {
@@ -592,7 +694,7 @@ describe("Amble i18n overlay", () => {
         .update(JSON.stringify(sortKeys(comparable)))
         .digest("hex");
       expect(hash).toBe(PRE_OVERLAY_HASH[locale]);
-      if (isPaseoLocale) {
+      if (isAmbleLocale) {
         for (const path of UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY) {
           expect(typeof lookup(bundle, path)).toBe("string");
         }
@@ -618,16 +720,16 @@ describe("Amble i18n overlay", () => {
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(
-      lookup(paseoEs as Node, "common.actions.back"),
+      lookup(ambleEs as Node, "common.actions.back"),
     );
     expect(lookup(es as Node, "composer.attachments.addFile")).toBe(
       lookup(esDelta as Node, "composer.attachments.addFile"),
     );
-    expect(lookup(paseoEs as Node, "composer.attachments.addFile")).not.toBe(
+    expect(lookup(ambleEs as Node, "composer.attachments.addFile")).not.toBe(
       lookup(es as Node, "composer.attachments.addFile"),
     );
     expect(lookup(en as Node, "pluginCombobox.empty")).toBe(
-      lookup(paseoEn as Node, "pluginCombobox.empty"),
+      lookup(ambleEn as Node, "pluginCombobox.empty"),
     );
   });
 

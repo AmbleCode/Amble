@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 // Modified by Amble: isolate stored credentials without creating directories on reads.
 import { resolvePaseoHomePath } from "@getpaseo/server/paseo-home";
+import { keepExistingFilePrivate, keepNewFilePrivate } from "@getpaseo/server/daemon-files";
 import path from "node:path";
 import { z } from "zod";
 import { HubCommandError } from "./error.js";
@@ -108,6 +109,7 @@ export class PrivateHubCredentialStore implements HubCredentialStore {
       throw credentialStorageError();
     }
     chmodPrivate(this.filePath, PRIVATE_FILE_MODE);
+    keepExistingFilePrivate(this.filePath);
     try {
       return credentialFileSchema.parse(JSON.parse(contents));
     } catch {
@@ -125,6 +127,8 @@ export class PrivateHubCredentialStore implements HubCredentialStore {
       `.${path.basename(this.filePath)}.${process.pid}.${randomUUID()}.tmp`,
     );
     try {
+      writeFileSync(temporaryPath, "", { flag: "wx", mode: PRIVATE_FILE_MODE });
+      keepNewFilePrivate(temporaryPath);
       writeFileSync(temporaryPath, `${JSON.stringify(parsed, null, 2)}\n`, {
         encoding: "utf8",
         mode: PRIVATE_FILE_MODE,

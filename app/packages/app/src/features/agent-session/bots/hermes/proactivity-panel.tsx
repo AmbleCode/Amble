@@ -9,13 +9,17 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SettingsRow } from "@/components/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
 import { runFrequencyLabel } from "../bot-dock/run-frequency";
-import type { BotsHermesClient } from "./checkpoints-panel";
+import type { BotsHermesClient } from "./client";
 import { LOOK_CHOICES, lookChoiceOf, lookSettingsOf, type LookChoice } from "./look-choice";
 
 const toLines = (items: readonly string[]) => items.join("\n");
-const fromLines = (text: string) =>
+// Comma, semicolon and their full-width and Arabic forms.
+const SEPARATORS = /[,;，；、،؛]/;
+/** One entry per line, comma or semicolon. A saved entry left as it was is not split. */
+const fromLines = (text: string, saved: readonly string[]) =>
   text
     .split("\n")
+    .flatMap((line) => (saved.includes(line.trim()) ? [line] : line.split(SEPARATORS)))
     .map((line) => line.trim())
     .filter(Boolean)
     .slice(0, 20);
@@ -192,9 +196,9 @@ export function BotProactivityPanel({ client }: { client: BotsHermesClient }) {
           disabled={busy || !settings}
           onPress={() =>
             void save({
-              wantsToHear: fromLines(wants),
-              doNotWantToHear: fromLines(avoid),
-              allowedWithoutAsking: fromLines(allowed),
+              wantsToHear: fromLines(wants, settings?.wantsToHear ?? []),
+              doNotWantToHear: fromLines(avoid, settings?.doNotWantToHear ?? []),
+              allowedWithoutAsking: fromLines(allowed, settings?.allowedWithoutAsking ?? []),
               style: style.trim(),
             })
           }

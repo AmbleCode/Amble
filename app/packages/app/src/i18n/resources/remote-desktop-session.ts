@@ -1581,10 +1581,10 @@ export const remoteDesktopSessionResources = {
       linkHint: "通过链接打开。点按之前不会开始任何操作。",
     },
     autoOpen: {
-      desktopUnavailable: "此电脑上无法使用已保存的桌面。请选择其他 App 目标。",
+      desktopUnavailable: "此电脑上无法使用已保存的桌面。请选择其他应用目标。",
       screenGone: "已保存的桌面屏幕已不可用。请选择其他屏幕。",
       gatewayUnavailable: "已保存的桌面网关不可用。请选择其他桌面来源。",
-      appUnavailable: "已保存的 Quick Access 应用不可用，或已不再共享。请选择其他 App 目标。",
+      appUnavailable: "已保存的 Quick Access 应用不可用，或已不再共享。请选择其他应用目标。",
       appCheckFailed: "无法检查已保存的 Quick Access 应用。请重新连接后再试。",
     },
     session: {
@@ -1617,7 +1617,7 @@ export const remoteDesktopSessionResources = {
       shortcutDenied: "系统快捷键捕获被拒绝。请检查浏览器权限，然后关闭并重新开启捕获选项再试。",
       reportCopied: "连接报告已复制。",
       reportDenied: "剪贴板权限被拒绝，连接报告未复制。",
-      audioBlocked: "此设备已阻止音频播放。请选择“Play host audio”重试。",
+      audioBlocked: "此设备已阻止音频播放。请选择“播放主机音频”重试。",
     },
     errors: {
       busy: "另一个连接正在使用此桌面。请在对方断开后重试。",

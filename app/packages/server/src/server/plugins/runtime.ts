@@ -200,7 +200,7 @@ interface PluginFrameInput {
   session: PluginSessionBinding;
   pluginId: string;
   child: PluginChild;
-  sessionHost: PluginPaseoSessionHost;
+  sessionHost: PluginAmbleSessionHost;
   frame: string | Uint8Array;
   isBinary: boolean;
 }
@@ -241,9 +241,11 @@ interface PluginRuntimeDependencies {
   onTunnelProvidersChanged?: (pluginId: string) => void;
   onUnexpectedExit?: (pluginId: string, reason: string) => void;
   spawnChild?: () => PluginChild;
-  sessionHost?: PluginPaseoSessionHost;
+  sessionHost?: PluginAmbleSessionHost;
   /** Features the host has handed to plugins; each plugin learns which ones it owns. */
   migratedFeatures?: readonly MigratedFeature[];
+  /** Whether the computer's owner lets this plugin read connected accounts. */
+  connectedAccountsAllowed?: (pluginId: string) => boolean;
 }
 
 interface PluginLogTail {
@@ -319,7 +321,7 @@ class PluginOutputCapture {
   }
 }
 
-export interface PluginPaseoSessionHost {
+export interface PluginAmbleSessionHost {
   attachPluginSocket(
     pluginId: string,
     socket: PluginSessionSocket,
@@ -434,7 +436,7 @@ export class PluginRuntime {
   private readonly logTails = new Map<string, PluginLogTail>();
   private readonly logger: pino.Logger;
   private readonly spawnChild: () => PluginChild;
-  private sessionHost: PluginPaseoSessionHost | null;
+  private sessionHost: PluginAmbleSessionHost | null;
   private readonly listeners = new Set<(pluginId: string, error?: string) => void>();
   private readonly unexpectedExitListeners = new Set<(pluginId: string, reason: string) => void>();
   private readonly notifications: PluginNotificationDispatcher;
@@ -461,12 +463,12 @@ export class PluginRuntime {
     );
   }
 
-  private requireSessionHost(): PluginPaseoSessionHost {
+  private requireSessionHost(): PluginAmbleSessionHost {
     if (!this.sessionHost) throw new Error("Plugin Amble session host is not attached");
     return this.sessionHost;
   }
 
-  bindPaseoSessionHost(sessionHost: PluginPaseoSessionHost): void {
+  bindPaseoSessionHost(sessionHost: PluginAmbleSessionHost): void {
     if (this.plugins.size > 0)
       throw new Error("Cannot replace the plugin session host while running");
     this.sessionHost = sessionHost;
@@ -602,7 +604,7 @@ export class PluginRuntime {
         productVersion: this.daemonVersion,
         cacheDirectory: this.compileCacheDirectory(),
         capabilities: this.extensionCapabilities(),
-        // The packaged app carries its add-ons transpiled (desktop scripts/build-bundled-addons.cjs).
+        // The packaged app carries its add-ons transpiled (server scripts/build-bundled-addons.cjs).
         // Only directories under the bundled root may use compiled entries.
         allowCompiledEntries: isInsideBundledAddonsRoot(directory),
       },
@@ -1579,6 +1581,7 @@ export class PluginRuntime {
             ownedFeatures: featuresOwnedBy(this.dependencies.migratedFeatures ?? [], pluginId).map(
               (feature) => feature.id,
             ),
+            connectedAccounts: this.dependencies.connectedAccountsAllowed?.(pluginId) === true,
             bundle,
             settingsDirectory: this.dependencies.settingsDirectory
               ? path.join(this.dependencies.settingsDirectory, pluginId)

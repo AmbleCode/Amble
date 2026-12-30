@@ -12,7 +12,6 @@ import { withProjectOwnership } from "./project-ownership";
 import { switchWorkspaceViaSidebar } from "./workspace-ui";
 import { createWsTextFrameDecoder } from "./ws-frames";
 import { openMobileAgentSidebar } from "./sidebar";
-import { openSidebarHistory } from "./quick-access";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 type WorkspaceSetupDaemonClient = Pick<
@@ -299,11 +298,6 @@ export async function navigateToWorkspaceViaSidebar(
     serverId: getServerId(),
     workspaceId,
   });
-}
-
-export async function leaveWorkspaceViaHistory(page: Page): Promise<void> {
-  await openSidebarHistory(page);
-  await expect(page).toHaveURL(/\/sessions$/, { timeout: 30_000 });
 }
 
 export async function leaveWorkspaceViaSchedules(page: Page): Promise<void> {

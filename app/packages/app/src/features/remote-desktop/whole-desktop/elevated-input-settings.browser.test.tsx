@@ -16,7 +16,10 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => (fixture.bridge ? { elevatedInput: fixture.bridge } : null),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => fixture.local }));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => fixture.local,
+  useLocalDaemonServerId: () => null,
+}));
 
 let root: Root;
 let host: HTMLDivElement;

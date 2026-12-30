@@ -10,17 +10,17 @@ const identity = {
   serverId: "fixture",
   daemonPublicKeyB64: Buffer.alloc(32, 1).toString("base64"),
 };
-it("construction reads no proof; non-local or wrong host selection cannot enter owner authority", async () => {
-  const readProof = vi.fn();
+it("construction reads no endpoint; non-local or wrong host selection cannot enter owner authority", async () => {
+  const readTarget = vi.fn();
   const createHostedTransport = vi.fn();
   const factory = createStudioLocalOwnerSessionFactory({
     selected: { kind: "local", home: "fixture", listen: "pipe://fixture", socketPath: "fixture" },
     identity,
     isCurrent: () => true,
-    readProof,
+    readTarget,
     createHostedTransport,
   });
-  expect(readProof).not.toHaveBeenCalled();
+  expect(readTarget).not.toHaveBeenCalled();
   await expect(
     factory({
       serverId: "other",
@@ -28,11 +28,11 @@ it("construction reads no proof; non-local or wrong host selection cannot enter 
       signal: new AbortController().signal,
     }),
   ).rejects.toThrow("PREVIEW_ACCESS_DENIED");
-  expect(readProof).not.toHaveBeenCalled();
+  expect(readTarget).not.toHaveBeenCalled();
   expect(createHostedTransport).not.toHaveBeenCalled();
 });
-it("password mode and invalid home cannot trigger a local proof read", async () => {
-  const readProof = vi.fn();
+it("password mode and invalid home cannot trigger a local endpoint read", async () => {
+  const readTarget = vi.fn();
   const createHostedTransport = vi.fn();
   const local = {
     kind: "local" as const,
@@ -48,7 +48,7 @@ it("password mode and invalid home cannot trigger a local proof read", async () 
       selected: selected as typeof local,
       identity,
       isCurrent: () => true,
-      readProof,
+      readTarget,
       createHostedTransport,
     });
     await expect(
@@ -59,7 +59,7 @@ it("password mode and invalid home cannot trigger a local proof read", async () 
       }),
     ).rejects.toThrow("PREVIEW_ACCESS_DENIED");
   }
-  expect(readProof).not.toHaveBeenCalled();
+  expect(readTarget).not.toHaveBeenCalled();
   expect(createHostedTransport).not.toHaveBeenCalled();
 });
 it("old hosts/missing route are unavailable and never fall back to TCP or password", async () => {
@@ -77,7 +77,7 @@ it("old hosts/missing route are unavailable and never fall back to TCP or passwo
     selected: { kind: "local", home: "fixture", listen: `pipe://${socketPath}`, socketPath },
     identity,
     isCurrent: () => true,
-    readProof: async () => "fixture-proof",
+    readTarget: (selected) => selected,
     createHostedTransport,
   });
   try {
@@ -103,7 +103,6 @@ it("unadvertised arbitrary IPC paths and substituted listen targets are denied b
     },
     identity,
     target: { workspaceId: "a", scriptName: "b" },
-    proof: "fixture-proof",
   };
   await expect(
     openStudioLocalChannel({ ...common, path: STUDIO_LOCAL_AUTHORITY_PATH }),
@@ -138,7 +137,7 @@ it("early ready messages are retained and session close owns the authority ancho
     selected: { kind: "local", home: "fixture", listen: `pipe://${socketPath}`, socketPath },
     identity,
     isCurrent: () => true,
-    readProof: async () => "fixture-proof",
+    readTarget: (selected) => selected,
     createHostedTransport,
   });
   try {

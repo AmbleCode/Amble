@@ -7,7 +7,7 @@ import Tag from "lucide-react-native/icons/tag";
 import {
   LYRE_RELEASES_URL,
   LYRE_COMMUNITY_URL,
-  LYRE_DONATION_URL,
+  AMBLE_DONATION_URL,
 } from "@/features/navigation/branding";
 import { Button } from "@/components/ui/button";
 import { DiscordIcon } from "@/components/icons/discord-icon";
@@ -29,7 +29,7 @@ export function CommunityLinks() {
   }, []);
 
   const handleDonate = useCallback(() => {
-    void openExternalUrl(LYRE_DONATION_URL);
+    void openExternalUrl(AMBLE_DONATION_URL);
   }, []);
 
   const showDonate = getIsElectron() && !isMacAppStoreDesktop();

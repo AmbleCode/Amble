@@ -40,17 +40,17 @@ The daemon stores directory sources under the root `plugins` object:
 }
 ```
 
-Installed plugins are disabled unless `pluginsEnabled` is `true`. Built-in plugins remain active.
-Changing that root field is runtime-safe: run `amble reload` after editing `config.json`. Enabling
-starts every configured, enabled plugin, while disabling tears them down without restarting the
-daemon unless an enabled plugin is marked `required: true`. Plugin source entries remain
-lifecycle-owned and do not reload from manual config edits.
+Plugins are on unless `pluginsEnabled` is `false`. Off stops third-party plugins; built-in
+plugins, Amble's own add-ons (a copy shipped with the app, or one installed by Amble's add-on
+download) and plugins marked `required: true` remain active. Changing that root field is
+runtime-safe: run `amble reload` after editing `config.json`. Turning it on starts every
+configured, enabled third-party plugin; turning it off stops them without restarting the daemon.
+Plugin source entries remain lifecycle-owned and do not reload from manual config edits.
 
 Setting `required: true` on an enabled plugin makes it a hard dependency of the daemon. During
 startup, `scheduleService.recover()` runs before plugins so downtime recovery keeps its cutoff,
 `pluginRuntime.start()` starts plugins before `scheduleService.start()`, `restartRecovery`, and
-client connections, and startup fails closed if `pluginsEnabled` is not `true` or any enabled
-required plugin fails to start. If a running required plugin exits unexpectedly, the daemon sends
+client connections, and startup fails closed if any enabled required plugin fails to start. If a running required plugin exits unexpectedly, the daemon sends
 `paseo:fatal` to the supervisor and shuts down with a non-zero exit code without restarting,
 closing active agents and terminals. Reloading a required plugin validates and compiles from disk
 before stopping the running subprocess, and fails closed if restarting still fails. Disabling or
@@ -100,7 +100,7 @@ backend code can access the daemon machine, while client contributions run insid
 Source changes are explicit. Run `amble plugin reload <id>` to stop and fully tear down the old
 plugin before compiling and starting from disk. A failed reload stays failed; Amble does not restore
 the old code. Use `enable`, `disable`, and `remove` to manage one plugin. Removing a directory source
-never deletes it. The global `pluginsEnabled` switch remains available.
+never deletes it. The global `pluginsEnabled` switch for third-party plugins remains available.
 
 ## Client translations
 
@@ -118,7 +118,16 @@ checks cover that registry. Unlisted directories do not load.
 Server plugins can reuse a connected account saved under **Settings > Integrations** with
 `server.integrations.read(provider)`. The token is the same one the built-in link readers use, and
 `list()` reports each provider's `connected`, `missing` or `invalid` state. This keeps a new Linear or
-Jira plugin from asking for a second API key. `server.integrations` is undefined on older hosts; the
+Jira plugin from asking for a second API key.
+
+The computer's owner decides this per plugin with **Allow connected accounts** on the plugin's
+page. It is off by default, and while it is off `read` and `list` report every account as `missing`.
+The choice is saved in `plugin-connected-accounts.json` in the Amble home, handed to the plugin
+process when it starts (a change restarts the plugin), and cleared when the plugin is removed.
+A plugin's own session cannot change it. It governs this API; a server plugin remains code that runs
+as the signed-in user, so install only plugins you trust.
+
+`server.integrations` is undefined on older hosts; the
 public reference owns the provider list and result shape.
 
 The `worktree-include` built-in copies gitignored files selected by

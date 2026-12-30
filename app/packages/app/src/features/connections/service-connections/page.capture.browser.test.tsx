@@ -1,5 +1,6 @@
 import React, { type CSSProperties, type ElementType } from "react";
-import { cleanup, fireEvent, render as baseRender } from "@testing-library/react";
+import { cleanup, fireEvent } from "@testing-library/react";
+import { renderWithRegistries as baseRender } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -179,6 +180,7 @@ vi.mock("@/components/ui/form-field", async () => {
 vi.mock("./use-service-connections", () => ({
   useServiceConnections: () => ({
     connections: fixture.connections,
+    agentTools: {},
     isLoading: fixture.loading,
     isError: fixture.isError,
     isConnected: fixture.isConnected,

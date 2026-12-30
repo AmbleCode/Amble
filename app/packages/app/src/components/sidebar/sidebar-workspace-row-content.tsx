@@ -15,6 +15,8 @@ import { ProjectStatusIndicator } from "@/components/sidebar/project-leading-vis
 import {
   TRAILING_TEXT_END_MARGIN,
   TRAILING_TEXT_OVERHANG,
+  SIDEBAR_LEADING_GAP,
+  SIDEBAR_ROW_TITLE_LINE,
 } from "@/components/sidebar/sidebar-metrics";
 import type { SidebarSurfaceBackdrop } from "@/styles/surface-backdrop";
 import {
@@ -34,7 +36,6 @@ import { useAppSettings } from "@/hooks/use-settings";
 import { useSidebarRowItems } from "@/components/sidebar/display-preferences/model";
 import { WorkspaceHeartbeatCount } from "@/components/sidebar/workspace-heartbeat-count";
 import { WorkspaceWaitingCount } from "@/components/sidebar/workspace-waiting-count";
-import { SIDEBAR_ROW_TITLE_LINE } from "@/components/sidebar/sidebar-metrics";
 import { densityIconBox } from "@/styles/density";
 import type { Theme } from "@/styles/theme";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
@@ -791,7 +792,7 @@ const styles = StyleSheet.create((theme) => ({
   workspaceRowMain: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: bySizing({ touch: 14, pointer: theme.spacing[2] }),
+    gap: SIDEBAR_LEADING_GAP,
     width: "100%",
   },
   leadingVisualWrapper: {

@@ -5,9 +5,9 @@ import type { PluginSidebarSection } from "../types";
 
 /**
  * How the host draws an item's kit rows: full-width rows (`row`), rows inside a padded container
- * (`inline`), or rows of a menu sheet (`menu`).
+ * (`inline`), rows of a menu sheet (`menu`), or icons of the bottom row (`rail`).
  */
-export type SidebarItemPresentation = "row" | "inline" | "menu" | "icon";
+export type SidebarItemPresentation = "row" | "inline" | "menu" | "icon" | "rail";
 
 /** Registration kind preserved independently of menu presentation. */
 export type SidebarItemKind = "row" | "icon";
@@ -19,6 +19,11 @@ export interface SidebarItemFrame {
   presentation: SidebarItemPresentation;
   title: string;
   testID: string;
+  /**
+   * A row, or a separator, of an item drawn as an icon says it is there, and whether it can only
+   * be drawn as a row. Returns its release.
+   */
+  claimRailRow?: (needsRow: boolean) => () => void;
   /** Enforces at most one mounted `SidebarFooterIcon` per `addSidebarFooterIcon` registration. */
   claimFooterIcon: (instanceId: string) => () => void;
   /** A row calls this before its `onPress`, so a popover that press opens anchors to it. */
