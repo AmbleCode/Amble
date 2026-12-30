@@ -520,7 +520,7 @@ d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/a
 f33a548aef0cb206bad5c4be659574a3db8af9ee4af1e3a33270530a8baf53d8  app/packages/app/src/agent-stream/timeline-tail-navigation.test.ts
 43edab7789cc110036f0925c6f14677efa9c6a1f18bdc114665db0f9209e1d93  app/packages/app/src/agent-stream/timeline-tail-navigation.ts
 d30fe90a53ebbbbfda8ad238507b05a3f2001c8a750dfafc3e8088fa6bff5bd7  app/packages/app/src/agent-stream/top-overlay.ts
-5efb2197220f988c87e9aeee5398991f9899d43a23b0c67b4313d22f00ef54b6  app/packages/app/src/agent-stream/use-agent-stream-tail.ts
+6c18247962604d5e9004504191085bd58554d2a4317165bd55b04d6b316cff4a  app/packages/app/src/agent-stream/use-agent-stream-tail.ts
 2b62b44f5820719a76f6c17e2356df708554402ea4b70facd727ccca43b68b3a  app/packages/app/src/agent-stream/use-history-start-pagination.ts
 46a936e9130eaf4a89d01d758086d0d9bf9287abe92a9e5442a41837e7139577  app/packages/app/src/agent-stream/use-scroll-to-message.web.ts
 84369af01260784ac542f18195a02ff0e8a1c4f47362103b89265c5ca574a499  app/packages/app/src/agent-stream/use-stream-history-window.test.tsx
@@ -973,8 +973,9 @@ c549cdbec8487fe49a20d7e0b20024c296c6501edf33c800efc266ee052a0d1c  app/packages/a
 52505b5b6f53979ff4ae7d2511dc3a5c2e429ed8f5a5407e0f19dec4e4ac99da  app/packages/app/src/composer/submission/writer.ts
 6fa01086fccc655a65b87c90e5f0b7353768ae124c642f73af83013245cdc44d  app/packages/app/src/composer/workspace-diff-stat.ts
 8f090743460b9c80fcb70a0749a2360be8f678151a13c389fa5aad8d82f8f056  app/packages/app/src/constants/platform.ts
-d594e8c59f9c3a7e3e50e8abc3a8da4811f3bdb5d6c0af215a6d73eac9fec080  app/packages/app/src/constants/resource-budget-tables.ts
-f2ca5463f12ce4b57eaca97f9af8acc0f01e4c9e624d70fdd528e0e481471a22  app/packages/app/src/constants/resource-budget.ts
+776ac5035f34acca14bf68700f930e344cb5e231dc0d037b8910753428468e65  app/packages/app/src/constants/resource-budget-tables.ts
+64818b4f007317bf6f58908d11d95b7ef07975be859ee3aeffc1edc13ffda03b  app/packages/app/src/constants/resource-budget.gpui.ts
+3bf776bec66625aa9dc3eac7721e7e2e4e3ab26ffa645c4cdd53e2ac6a646ef2  app/packages/app/src/constants/resource-budget.ts
 59c5bd4a8a91ead92e6add27a29c5d2b44b6b7638737fcf725bcc0368fc8d5df  app/packages/app/src/constants/theme.ts
 536c130f3b9bea52c5575f9ed9db70115e5b673c30448b445e01b4353bb41fdf  app/packages/app/src/contexts/horizontal-scroll-context.tsx
 d003bfa0ac60017fdfb1ef3d7663877f4f2808933cf935cc109236c01195785e  app/packages/app/src/contexts/session-status-tracking.test.ts
@@ -1557,6 +1558,7 @@ c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/a
 a2bc8ed286e762581803329ce9d9f18745dc21d83630fb6341af169f82d3fc2b  app/packages/app/src/screens/settings/voice/use-local-speech-models.ts
 9fad40b9dbe4692a34445bbf2336ef66607b40f010236b5cb584ebc4b2b61dc1  app/packages/app/src/screens/settings/voice/voice-settings.test.ts
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
+0465051f8dd89ef96b29b1f6dc3d537d2469ee5b9dc61021c2a2c86488dadd10  app/packages/app/src/screens/workspace/pane-host/mounted-panels.tsx
 4e215b7e2f56bc78671c6b70b61ea3af1febea14153a711d47a6ee4af233e720  app/packages/app/src/screens/workspace/scripts/index.ts
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
