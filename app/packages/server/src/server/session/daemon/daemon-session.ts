@@ -2,6 +2,8 @@
 import type { ClientPreviewDiagnosticRecord } from "../../../features/mobile-viewer/client-preview/index.js";
 import type { ConnectionOffer } from "@getpaseo/protocol/connection-offer";
 import type { createDaemonListeners } from "../../listeners.js";
+import type { RelayCaller, RelayControl } from "../../relay-control.js";
+import { RelaySettingsError } from "../../relay-settings.js";
 import type { DaemonConfigStore } from "../../daemon-config-store.js";
 import type pino from "pino";
 import type { ProviderAvailability } from "../../agent/agent-manager.js";
@@ -49,6 +51,8 @@ export interface DaemonRuntimeConfig {
     | Promise<ReturnType<ReturnType<typeof createDaemonListeners>["status"]>>;
   isTailscaleEndpoint?: (localEndpoint?: string) => boolean;
   setTailscaleEnabled?: DaemonConfigStore["setTailscaleEnabled"];
+  /** Live relay status and settings; absent on embedded daemons that cannot change them. */
+  relayControl?: RelayControl;
   getRelayConfig(): {
     enabled: boolean;
     endpoint: string;
@@ -296,6 +300,7 @@ export class DaemonSession {
   async handleGetStatusRequest(
     msg: Extract<SessionInboundMessage, { type: "daemon.get_status.request" }>,
     localEndpoint?: string,
+    caller: RelayCaller = { usesRelay: false },
   ): Promise<void> {
     // Read outside the degraded-status fallback below: a status that cannot say whether
     // terminal cleanup finished must fail the request, not report that nothing is left.
@@ -334,7 +339,10 @@ export class DaemonSession {
           nodePath: process.execPath,
           startedAt: pidInfo?.startedAt ?? null,
           listen: this.daemonRuntimeConfig?.listen ?? null,
-          relay: this.daemonRuntimeConfig?.getRelayConfig() ?? null,
+          relay:
+            this.daemonRuntimeConfig?.relayControl?.status(caller) ??
+            this.daemonRuntimeConfig?.getRelayConfig() ??
+            null,
           providers,
           terminalCleanupUnconfirmed,
           ...listenStatus,
@@ -360,6 +368,31 @@ export class DaemonSession {
           ...listenStatus,
           ...passwordFields,
           ...(terminalsUnavailable ? { terminalsUnavailable } : {}),
+        },
+      });
+    }
+  }
+
+  async handleSetRelayRequest(
+    msg: Extract<SessionInboundMessage, { type: "daemon.relay.set.request" }>,
+    caller: RelayCaller,
+  ): Promise<void> {
+    const { type, requestId, ...change } = msg;
+    try {
+      const relay = this.daemonRuntimeConfig?.relayControl;
+      if (!relay) throw new Error("Relay controls are unavailable");
+      const result = await relay.set(change, caller);
+      this.host.emit({ type: "daemon.relay.set.response", payload: { requestId, ...result } });
+    } catch (error) {
+      const code = error instanceof RelaySettingsError ? error.code : "handler_error";
+      if (code === "handler_error") this.logger.error({ err: error }, "Failed to change relay");
+      this.host.emit({
+        type: "rpc_error",
+        payload: {
+          requestId,
+          requestType: type,
+          error: error instanceof Error ? error.message : String(error),
+          code,
         },
       });
     }

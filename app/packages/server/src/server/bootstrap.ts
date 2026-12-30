@@ -584,7 +584,9 @@ import { createConfiguredTerminalManager } from "../terminal/terminal-manager-fa
 import { withTerminalCreateHook } from "../terminal/terminal-create-hook.js";
 import { applyTerminalAgentHookSetting } from "../terminal/agent-hooks/terminal-agent-hook-setting.js";
 import { daemonKeyFingerprint, loadOrCreateDaemonKeyPair } from "./daemon-keypair.js";
+import { createRelayControl } from "./relay-control.js";
 import { createRelayRuntime, type RelayRuntime } from "./relay-runtime.js";
+import { resolveRelayLocks } from "./relay-settings.js";
 import { admitSecuredRelaySocket } from "./websocket/secure-relay-ingress.js";
 import type { PushNotifications, PushNotificationSender } from "./push/index.js";
 import { VoipRingService, type VoipPushSender } from "./push/voip-ring.js";
@@ -1042,10 +1044,21 @@ function resolveExpressTrustProxySetting(config: PaseoDaemonConfig): true | stri
 }
 
 function createInitialRelayConfig(config: ResolvedDaemonSettings): MutableDaemonConfig["relay"] {
+  const endpoint = config.relayEndpoint ?? "relay.amblecode.com:443";
+  const useTls = config.relayUseTls ?? endpoint === "relay.amblecode.com:443";
   return {
     enabled: config.relayEnabled ?? true,
+    endpoint,
+    publicEndpoint: config.relayPublicEndpoint ?? endpoint,
+    useTls,
+    publicUseTls: config.relayPublicUseTls ?? useTls,
     requireProtectedSecurity: config.relayRequireProtectedSecurity ?? true,
   };
+}
+
+/** The relay settings a launch override holds, which clients cannot change. */
+function resolveDaemonRelayLocks(config: PaseoDaemonConfig) {
+  return resolveRelayLocks(resolveReloadEnv(config), config.configReload?.cli);
 }
 
 function createInitialMetadataGenerationConfig(
@@ -1451,8 +1464,10 @@ async function assembleAmbleDaemon({
   // Voice input admission reads the local model of the speech service in use.
   localSpeech = speechService;
   logger.info({ elapsed: elapsed() }, "Speech service created");
+  const relayLocks = resolveDaemonRelayLocks(config);
   const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
     relayEnabledMutable: runtimeSettings.relayEnabledMutable,
+    relayLocks,
     startupPersisted: config.configReload?.startupPersisted,
     speech: createSpeechSettingsOwner({
       paseoHome: config.paseoHome,
@@ -1634,6 +1649,12 @@ async function assembleAmbleDaemon({
     },
     setRelayEnabled: (enabled) => relayRuntime?.setEnabled(enabled),
     saveEnabled: (enabled) => daemonConfigStore.saveWebAccess(enabled),
+  });
+  const relayControl = createRelayControl({
+    store: daemonConfigStore,
+    runtime: () => relayRuntime,
+    locks: relayLocks,
+    webAccessEnabled: () => webAccess.state().enabled,
   });
   // Host-owned desktop-control permission for agents. Off unless the local owner
   // turned it on and allowlisted apps.
@@ -1892,13 +1913,19 @@ async function assembleAmbleDaemon({
     report: (code) => logger.warn({ code }, "Account owner binding was not saved"),
   });
   const buildRemoteOffer = () => {
+    // The running relay, which an owner can move while the host runs.
+    const running = relayRuntime?.getConfig();
     const relayEndpoint =
-      config.relayPublicEndpoint ?? config.relayEndpoint ?? "relay.amblecode.com:443";
+      running?.publicEndpoint ??
+      config.relayPublicEndpoint ??
+      config.relayEndpoint ??
+      "relay.amblecode.com:443";
     return {
       serverId,
       daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
       relayEndpoint,
       relayUseTls:
+        running?.publicUseTls ??
         config.relayPublicUseTls ??
         config.relayUseTls ??
         relayEndpoint === "relay.amblecode.com:443",
@@ -5449,6 +5476,7 @@ async function assembleAmbleDaemon({
                     permissions: issued.permissions,
                   };
                 },
+                relayControl,
                 getRelayConfig: () => ({
                   ...(relayRuntime?.getConfig() ?? {
                     enabled: daemonConfigStore.get().relay?.enabled ?? relayEnabled,
@@ -5884,6 +5912,22 @@ async function assembleAmbleDaemon({
                   },
                 ),
               serverId,
+              clients: {
+                count: () => wsServer?.countRelayClients() ?? 0,
+                disconnect: () => wsServer?.disconnectRelayClients(),
+              },
+            });
+            // Registered before "relay.enabled", so a change of both never dials the old relay.
+            daemonConfigStore.onFieldChange("relay", () => {
+              const relay = daemonConfigStore.get().relay;
+              const current = relayRuntime?.getConfig();
+              if (!current) return;
+              relayRuntime?.reconfigure({
+                endpoint: relay?.endpoint ?? current.endpoint,
+                publicEndpoint: relay?.publicEndpoint ?? current.publicEndpoint,
+                useTls: relay?.useTls ?? current.useTls,
+                publicUseTls: relay?.publicUseTls ?? current.publicUseTls,
+              });
             });
             daemonConfigStore.onFieldChange("relay.enabled", () => {
               webAccess.apply();

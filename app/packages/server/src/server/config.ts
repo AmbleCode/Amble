@@ -40,6 +40,13 @@ export {
   editPersistedConfig,
   type PersistedConfig,
 } from "./persisted-config.js";
+export {
+  applyRelaySettingsChange,
+  assertRelayChangeUnlocked,
+  RelaySettingsError,
+  type RelayLocks,
+  type RelaySettingsChange,
+} from "./relay-settings.js";
 export { getMainListenAddress } from "./listeners.js";
 
 const DEFAULT_RELAY_ENDPOINT = "relay.amblecode.com:443";
@@ -719,6 +726,10 @@ export type ResolvedDaemonSettings = Pick<
   | "plugins"
   | "relayEnabled"
   | "relayRequireProtectedSecurity"
+  | "relayEndpoint"
+  | "relayPublicEndpoint"
+  | "relayUseTls"
+  | "relayPublicUseTls"
   | "appBaseUrl"
   | "idleRuntimeCleanup"
   | "resumeOnStartup"
@@ -812,6 +823,10 @@ export function resolveReloadableConfig(
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,
     relayRequireProtectedSecurity: relay.requireProtectedSecurity,
+    relayEndpoint: relay.endpoint,
+    relayPublicEndpoint: relay.publicEndpoint,
+    relayUseTls: relay.useTls,
+    relayPublicUseTls: relay.publicUseTls,
     idleRuntimeCleanup: persisted.agents?.idleRuntimeCleanup ?? true,
     ...resolveRestartRecoveryConfig(persisted.agents),
     providerCatalogRefreshTimeoutMs: persisted.agents?.catalogRefreshTimeoutMs,

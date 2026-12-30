@@ -1,6 +1,6 @@
 // The on/off switch of Paseo's Relay row (Apache-2.0, github.com/getpaseo/paseo,
 // packages/app/src/devices/relay-row.tsx at 355ff46). Written for Amble's host, which already
-// applies `relay.enabled` live: no live status, server form or per-client disconnect list.
+// applies `relay.enabled` live. Hosts with live relay controls get `RelayRow` instead.
 import { useCallback } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -10,13 +10,19 @@ import { useRelayNeedsPaidPlan } from "@/features/account-billing/onboarding-pla
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { RelayRow } from "./relay-row";
 
 /** Turns a computer's Relay connection on or off. A row in a `SettingsCard`. */
 export function RelaySwitchRow({ serverId }: { serverId: string }) {
+  // COMPAT(relayControls): added in v0.2.10, remove gate after 2027-06-30.
+  const live = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.relayControls === true,
+  );
   // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
   const supported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.relayConfig === true,
   );
+  if (live) return <RelayRow serverId={serverId} />;
   return supported ? <RelaySwitch serverId={serverId} /> : null;
 }
 
