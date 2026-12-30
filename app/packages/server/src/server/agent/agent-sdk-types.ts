@@ -613,6 +613,12 @@ export type AgentTimelineItem =
 // The daemon uses this outcome for schedules. It stays out of serialized agent events.
 export const turnStoppedEarly = Symbol("turnStoppedEarly");
 
+/** Only streamHistory supplies this evidence. It never belongs to a stored timeline row. */
+export interface HistoryReply {
+  messageId: string;
+  status: "completed" | "unsuccessful" | "non_final";
+}
+
 export type AgentStreamEvent =
   | { type: "thread_started"; sessionId: string; provider: AgentProvider }
   | { type: "turn_started"; provider: AgentProvider; turnId?: string }
@@ -671,6 +677,7 @@ export type AgentStreamEvent =
   | {
       type: "timeline";
       item: AgentTimelineItem;
+      historyReply?: HistoryReply;
       provider: AgentProvider;
       turnId?: string;
       timestamp?: string;
@@ -719,6 +726,11 @@ export type AgentStreamEvent =
       balances?: import("@getpaseo/plugin/server/usage").UsageBalance[];
       planLabel?: string;
     };
+
+export type TurnTerminalEvent = Extract<
+  AgentStreamEvent,
+  { type: "turn_completed" | "turn_canceled" | "turn_failed" }
+>;
 
 export function getAgentStreamEventTurnId(event: AgentStreamEvent): string | undefined {
   return "turnId" in event ? event.turnId : undefined;

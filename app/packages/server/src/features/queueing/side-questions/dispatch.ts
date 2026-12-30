@@ -4,7 +4,11 @@ import { parseSideQuestion } from "./commands.js";
 import { isSuggestedRepliesRequest } from "../suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../draft-guesses/index.js";
 import { isPromptSuggestionsRequest } from "../prompt-suggestions/index.js";
-import type { AgentMessageReceipt } from "../../../server/agent/agent-messages/delivery.js";
+import type {
+  AgentMessageReceipt,
+  DispatchedAgentMessageReceipt,
+  QueuedAgentMessageReceipt,
+} from "../../../server/agent/agent-messages/delivery.js";
 import { promptSourceAgentId } from "../../agent-session/agent-mode-guard/index.js";
 
 import type {
@@ -48,7 +52,10 @@ export async function dispatchAgentAssist(
 ): Promise<
   | {
       handled: true;
-      result: AssistDispatchResult | { disposition: "queued"; receipt: AgentMessageReceipt };
+      result:
+        | AssistDispatchResult
+        | { disposition: "queued"; receipt: QueuedAgentMessageReceipt }
+        | { disposition: "dispatched"; receipt: DispatchedAgentMessageReceipt };
     }
   | { handled: false; activeTurnBehavior: "steer" | "interrupt" | undefined }
 > {
@@ -163,7 +170,13 @@ export async function dispatchAgentAssist(
     void receipt.dispatched.catch((error) =>
       params.logger.error({ err: error, agentId: params.agentId }, "Queued prompt failed"),
     );
-    return { handled: true, result: { disposition: "queued", receipt } };
+    return {
+      handled: true,
+      result:
+        receipt.status === "queued"
+          ? { disposition: "queued", receipt }
+          : { disposition: "dispatched", receipt },
+    };
   }
   return {
     handled: false,

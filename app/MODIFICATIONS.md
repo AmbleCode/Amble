@@ -2066,6 +2066,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/reload.ts`
 - `packages/cli/src/commands/agent/run.test.ts`
 - `packages/cli/src/commands/agent/run.ts`
+- `packages/cli/src/commands/agent/send.test.ts`
 - `packages/cli/src/commands/agent/send.ts`
 - `packages/cli/src/commands/agent/stop.ts`
 - `packages/cli/src/commands/agent/update.ts`
@@ -2725,6 +2726,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/acp-agent.mode-namespace.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
+- `packages/server/src/server/agent/providers/acp-startup-exit.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.advisor-tool-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.background-subagent.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.context-usage.local.e2e.test.ts`
@@ -2744,6 +2746,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.redesign.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.request-journal.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.rewind-anchors.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.spawn.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.subagent-handback.real.e2e.test.ts`
@@ -2792,6 +2795,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/codex/options.ts`
 - `packages/server/src/server/agent/providers/codex/rewind.ts`
 - `packages/server/src/server/agent/providers/codex/test-utils/fake-app-server.ts`
+- `packages/server/src/server/agent/providers/codex/thread-history.ts`
 - `packages/server/src/server/agent/providers/codex/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/codex/tool-call-mapper.ts`
 - `packages/server/src/server/agent/providers/copilot-acp-agent.ts`
@@ -2870,6 +2874,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/runtime-client.test.ts`
 - `packages/server/src/server/agent/providers/opencode/runtime-client.ts`
 - `packages/server/src/server/agent/providers/opencode/server-manager.ts`
+- `packages/server/src/server/agent/providers/opencode/test-utils/test-opencode-harness.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-harness.ts`
 - `packages/server/src/server/agent/providers/opencode/test-utils/v2-scripted-server.ts`
 - `packages/server/src/server/agent/providers/opencode/tool-call-mapper.test.ts`

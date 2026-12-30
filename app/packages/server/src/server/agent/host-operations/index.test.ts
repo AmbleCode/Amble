@@ -389,6 +389,23 @@ test("a remote create without a caller agent leaves its mode to the host", async
   expect(await forwardedMode(null)).toBeUndefined();
 });
 
+test.each([
+  { systemPrompt: "  Child instructions  ", expected: "Child instructions" },
+  { systemPrompt: "   ", expected: undefined },
+])("a remote create forwards its system prompt: $systemPrompt", async (scenario) => {
+  const { client, socket } = await olderHost();
+  const creating = resolverFor(client, visibleCodexCaller).use("srv_older", (host) =>
+    host.createAgent(
+      { ...createArgs, settings: { systemPrompt: scenario.systemPrompt } },
+      {} as never,
+    ),
+  );
+  creating.catch(() => {});
+
+  const request = (await socket.createRequest()) as { config: { systemPrompt?: string } };
+  expect(request.config.systemPrompt).toBe(scenario.expected);
+});
+
 async function forwardedWorktreeSource(args: Record<string, unknown>) {
   const { client, socket } = await olderHost();
   const creating = resolverFor(client, null).use("srv_older", (host) =>
@@ -1515,6 +1532,82 @@ test.each([
     expect(guidance).not.toContain(forbidden);
   },
 );
+
+test("remote sendPrompt relays disposition and the post-attempt guidance", async () => {
+  const hosts = createToolHosts(
+    {
+      list: async () => ({
+        self: { serverId: "origin", label: "Origin" },
+        hosts: [{ serverId: "srv_modern", label: "Modern", status: "connected" }],
+      }),
+      openRoute: remoteRoute(
+        {
+          agentMessageProvenance: true,
+          agentMessageBatching: true,
+          agentActiveTurnBehaviors: true,
+        },
+        (msg, reply) => {
+          if (msg.type === "fetch_agent_request") {
+            reply({
+              type: "fetch_agent_response",
+              payload: {
+                requestId: msg.requestId,
+                agent: makeCompatAgentRecord({ id: "remote-agent" }),
+                error: null,
+              },
+            });
+            return;
+          }
+          if (msg.type === "send_agent_message_request") {
+            reply({
+              type: "send_agent_message_response",
+              payload: {
+                requestId: msg.requestId,
+                agentId: "remote-agent",
+                accepted: true,
+                disposition: "steered",
+                messageId: "msg-remote-1",
+                activeTurnBehavior: "steer",
+                guidance:
+                  "Steered the running turn. The agent reads your message at its next step and keeps working.",
+                error: null,
+              },
+            });
+          }
+        },
+      ),
+    },
+    [],
+  );
+
+  const routedResolver = createHostResolver({
+    serverId: "origin",
+    callerAgentId: "caller-agent",
+    caller: () => visibleCodexCaller,
+    callerPolicy: { assertMutableLabels() {} },
+    local: {} as HostOperations,
+    hosts: () => hosts,
+  });
+
+  const response = await routedResolver.use("srv_modern", (host) =>
+    host.sendPrompt(
+      { agentId: "remote-agent", prompt: "Adjust approach" },
+      { remoteCaller: { canSteer: true, isSubscribed: () => true } },
+    ),
+  );
+
+  expect(response.structuredContent).toMatchObject({
+    success: true,
+    disposition: "steered",
+    messageId: "msg-remote-1",
+    activeTurnBehavior: "steer",
+    subscribed: true,
+  });
+  expect(response.structuredContent).not.toHaveProperty("deliveryStatus");
+  const guidance = (response.structuredContent as { guidance: string }).guidance;
+  expect(guidance).toContain("Steered the running turn.");
+  expect(guidance).not.toContain("Dispatch acknowledged.");
+});
 
 function remoteRoute(
   features: Record<string, boolean>,
