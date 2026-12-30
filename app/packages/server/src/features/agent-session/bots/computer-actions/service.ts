@@ -7,6 +7,9 @@ import {
   BotComputerTargetSchema,
   type BotComputerAction,
   type BotComputerActionResult,
+  type BotComputerBrowserLog,
+  type BotComputerBrowserLogRequest,
+  BotComputerBrowserLogRequestSchema,
   type BotComputerGrant,
   type BotComputerHostBrowserStatus,
   type BotComputerJournalEntry,
@@ -40,6 +43,7 @@ import {
   type BotsComputerPorts,
   type BotsComputerScope,
 } from "./contracts.js";
+import { redactBrowserLog } from "./redact-log.js";
 
 function fail(code: string, detail?: Readonly<Record<string, unknown>>): never {
   throw new BotsComputerError(code, detail);
@@ -51,6 +55,12 @@ function policyKind(action: BotComputerAction): ComputerActionKind | null {
     return "interact";
   return null;
 }
+/** The journal's action list is closed for older clients, so a log read is recorded as a read. */
+const journalAction = (action: BotComputerAction) =>
+  action.action === "logs" ? "read" : action.action;
+/** A browser log is redacted before anything reads it. */
+const forReader = (result: BrowserAutomationResult): BrowserAutomationResult =>
+  result.command === "logs" ? redactBrowserLog(result) : result;
 /** Owner-facing verb for a held action; the typed text is never part of it. */
 const PLANNED_VERB: Record<string, string> = {
   navigate: "Open a page",
@@ -458,6 +468,8 @@ export class BotsComputerService {
     });
   }
   private command(action: BotComputerAction, browserId: string): BrowserAutomationCommand {
+    if (action.action === "logs")
+      return { command: "logs", args: { browserId, maxEntries: action.maxEntries ?? 50 } };
     if (action.action === "read" || action.action === "snapshot")
       return { command: "snapshot", args: { browserId } };
     if (action.action === "type")
@@ -1027,6 +1039,29 @@ export class BotsComputerService {
       return fail(BOT_APPROVAL_DIAGNOSTIC_CODES.AUDIT_UNAVAILABLE);
     }
   }
+  /** The owner's view of the granted tab's console and network log. Reads only. */
+  async browserLog(
+    access: BotsComputerAccess,
+    raw: BotComputerBrowserLogRequest,
+    signal?: AbortSignal,
+  ): Promise<BotComputerBrowserLog> {
+    const parsed = BotComputerBrowserLogRequestSchema.safeParse(raw);
+    if (!parsed.success) fail("BOT_COMPUTER_INVALID");
+    if (access.actor !== "owner") fail("BOT_COMPUTER_DENIED");
+    const { action: _action, ...target } = parsed.data;
+    const grant = await this.grant(access, target, undefined, signal);
+    await this.tab(access, target, grant.browserId, signal);
+    const result = await this.native(
+      access,
+      target,
+      { command: "logs", args: { browserId: grant.browserId, maxEntries: 100 } },
+      signal,
+    );
+    if (result.command !== "logs") fail("BOT_COMPUTER_BROWSER_UNAVAILABLE");
+    await this.grant(access, target, grant, signal);
+    const { console, network } = redactBrowserLog(result);
+    return { type: "bot_computer_browser_log", target, console, network };
+  }
   async action(
     access: BotsComputerAccess,
     target: BotsComputerTarget,
@@ -1046,7 +1081,7 @@ export class BotsComputerService {
     const entry: BotComputerJournalEntry = {
       ...target,
       id: this.newId(),
-      action: action.action,
+      action: journalAction(action),
       actor: access.actor,
       status: "working",
       createdAt: this.now(),
@@ -1070,12 +1105,13 @@ export class BotsComputerService {
       await lease.assertCurrent();
       await this.grant(access, target, grant, operationSignal);
       auditRunId = await this.auditStart(access, target, action);
-      const result = await this.native(
+      const native = await this.native(
         access,
         target,
         this.command(action, grant.browserId),
         operationSignal,
       );
+      const result = forReader(native);
       await this.grant(access, target, grant, operationSignal);
       await lease.assertCurrent();
       if (policy)

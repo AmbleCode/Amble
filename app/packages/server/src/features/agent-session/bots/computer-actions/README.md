@@ -19,7 +19,10 @@ The Owner's computer rules editor (`computer-policy/rpc.ts`) uses its own wider
 lookup, `rulesScope`: a Pages binding, else the conversation's runtime enrollment
 or saved Bots chat. Grants and these actions still require the binding.
 
-Only navigate/read/snapshot/screenshot/click/type/key/scroll are available here.
+Only navigate/read/snapshot/screenshot/logs/click/type/key/scroll are available here.
+`logs` returns the tab's console messages and network requests with cookies, keys and auth values
+masked by `redact-log.ts`; headers and bodies are not captured. It is journaled as `read`. The owner
+reads the same log with the `browser_log` request (feature `botComputerBrowserLog`).
 Input requires an opaque one-use receipt from a snapshot taken within 30 seconds,
 bound to the current grant, Bot binding, exact tab and durable pause/resume
 revision. A fresh native snapshot must still match before input; native reference

@@ -44,6 +44,7 @@ it("registers bounded computer tools through exact host-resolved access and send
   expect([...tools.keys()].sort()).toEqual([
     "bot_browser_click",
     "bot_browser_key",
+    "bot_browser_logs",
     "bot_browser_navigate",
     "bot_browser_read",
     "bot_browser_screenshot",
