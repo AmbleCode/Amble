@@ -11,7 +11,10 @@ import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/ind
 import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
 import { ChatShellSession } from "../features/agent-session/chat-shell/index.js";
 import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
-import type { PreLoadSaves } from "../features/queueing/pre-load-save/index.js";
+import {
+  prepareKeepingMessage,
+  type PreLoadSaves,
+} from "../features/queueing/pre-load-save/index.js";
 import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
 import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
@@ -17415,44 +17418,6 @@ export class Session {
     }
   }
 
-  /** Loads a chat for a person's message, which is on disk until the load ends. */
-  private async prepareKeepingMessage(input: {
-    agentId: string;
-    messageId: string;
-    text: string;
-    attachments: AgentAttachment[];
-    fingerprint: string | undefined;
-    taskMode: PromptTaskMode | undefined;
-    msg: Extract<SessionInboundMessage, { type: "send_agent_message_request" }>;
-  }): Promise<void> {
-    const { msg, taskMode, ...message } = input;
-    const prepare = () => this.prepareAgentMessage(message.agentId, message.text);
-    // A Manager turn is admitted against this connection, so it cannot wait in the queue.
-    if (
-      !this.preLoadSaves ||
-      taskMode === "manager" ||
-      this.agentManager.getAgent(message.agentId)
-    ) {
-      await prepare();
-      return;
-    }
-    const deviceName = msg.queuedMessage?.deviceName;
-    const paired =
-      this.isRemote && !isLocalOwnerPrincipalId(this.principalId) ? this.principalId : undefined;
-    await this.preLoadSaves.during(
-      {
-        ...message,
-        details: {
-          ...(deviceName ? { deviceName } : {}),
-          ...(msg.reasoningSummary ? { reasoningSummary: msg.reasoningSummary } : {}),
-          ...(taskMode ? { taskMode } : {}),
-          ...(paired ? { principalId: paired } : {}),
-        },
-      },
-      prepare,
-    );
-  }
-
   /** An agent sender that names no behavior gets the host's "Subagent replies" setting. */
   private agentSenderBehavior(
     requested: AgentActiveTurnBehavior | undefined,
@@ -17917,14 +17882,20 @@ export class Session {
         const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
-          await this.prepareKeepingMessage({
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
             agentId,
             messageId: queuedId,
-            text: msg.text,
+            msg,
             attachments,
             fingerprint,
             taskMode: followup.taskMode,
-            msg,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
           });
           await this.keepQueuedSender(agentId, queuedId, msg);
         } else if (!msg.sourceAgentServerId) {
@@ -17978,14 +17949,20 @@ export class Session {
           !isPromptSuggestionsRequest(msg.text) &&
           parseDraftGuessesRequest(msg.text) === undefined
         ) {
-          await this.prepareKeepingMessage({
+          await prepareKeepingMessage({
+            saves: this.preLoadSaves,
+            isLoaded: () => Boolean(this.agentManager.getAgent(agentId)),
             agentId,
             messageId: msg.messageId ?? uuidv4(),
-            text: msg.text,
+            msg,
             attachments,
             fingerprint,
             taskMode: followup.taskMode,
-            msg,
+            principalId:
+              this.isRemote && !isLocalOwnerPrincipalId(this.principalId)
+                ? this.principalId
+                : undefined,
+            prepare: () => this.prepareAgentMessage(agentId, msg.text),
           });
         }
         let result: Awaited<ReturnType<typeof sendPromptToAgent>>;

@@ -96,3 +96,43 @@ export function createPreLoadSaves(filePath: string, onError: (error: unknown) =
 }
 
 export type PreLoadSaves = ReturnType<typeof createPreLoadSaves>;
+
+/** Loads a chat for a person's message, keeping the message on disk if the chat is not loaded. */
+export async function prepareKeepingMessage(input: {
+  saves: PreLoadSaves | undefined;
+  isLoaded: () => boolean;
+  agentId: string;
+  messageId: string;
+  msg: {
+    text: string;
+    reasoningSummary?: QueuedMessageDetails["reasoningSummary"];
+    queuedMessage?: { deviceName?: string | undefined } | undefined;
+  };
+  attachments: AgentAttachment[];
+  fingerprint: string | undefined;
+  taskMode: QueuedMessageDetails["taskMode"];
+  /** A paired device that is not the owner, whose authority a queued turn checks again. */
+  principalId: string | undefined;
+  prepare: () => Promise<void>;
+}): Promise<void> {
+  const { saves, agentId, messageId, msg, attachments, fingerprint, taskMode, principalId } = input;
+  // A Manager turn is admitted against its sender's connection, so it cannot wait in the queue.
+  if (!saves || taskMode === "manager" || input.isLoaded()) return input.prepare();
+  const deviceName = msg.queuedMessage?.deviceName;
+  await saves.during(
+    {
+      agentId,
+      messageId,
+      text: msg.text,
+      attachments,
+      ...(fingerprint ? { fingerprint } : {}),
+      details: {
+        ...(deviceName ? { deviceName } : {}),
+        ...(msg.reasoningSummary ? { reasoningSummary: msg.reasoningSummary } : {}),
+        ...(taskMode ? { taskMode } : {}),
+        ...(principalId ? { principalId } : {}),
+      },
+    },
+    input.prepare,
+  );
+}
