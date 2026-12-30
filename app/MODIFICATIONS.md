@@ -3567,6 +3567,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal.posix.test.ts`
 - `packages/server/src/terminal/terminal.test.ts`
 - `packages/server/src/terminal/terminal.ts`
+- `packages/server/src/terminal/test-utils/terminal-worker-sources.ts`
 - `packages/server/src/terminal/worker-terminal-manager.test.ts`
 - `packages/server/src/terminal/worker-terminal-manager.ts`
 - `packages/server/src/test-utils/isolated-paseo-home.ts`
