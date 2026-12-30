@@ -1107,6 +1107,21 @@ export const ar: TranslationResources = {
           pending: "دفع...",
           success: "دفعت",
         },
+        pullRebase: {
+          label: "سحب (إعادة تأسيس)",
+          pending: "جارٍ السحب...",
+          success: "تم السحب",
+        },
+        forcePush: {
+          label: "دفع إجباري",
+          pending: "جارٍ الدفع...",
+          success: "تم الدفع",
+        },
+        commitAndPush: {
+          label: "إيداع ودفع",
+          pending: "جارٍ الإيداع والدفع...",
+          success: "تم الإيداع والدفع",
+        },
         pullAndPush: {
           label: "سحب ودفع",
           pending: "سحب و دفع...",
@@ -1168,6 +1183,7 @@ export const ar: TranslationResources = {
           pushBehind: "الدفع غير متاح حتى الآن نظرًا لوجود تغييرات أحدث يجب إدخالها أولاً",
           pushNothing: "خدمة الدفع غير متاحة لأنه لا يوجد شيء جديد لإرساله",
           pushUpstreamGone: "الدفع غير متاح لأن الفرع الذي يتتبعه هذا الفرع لم يعد موجودًا",
+          forcePushUnpublished: "انشر الفرع قبل الدفع الإجباري.",
           pullAndPushNoRemote:
             "السحب والدفع غير متاح هنا لأن هذا الفرع غير متصل بجهاز التحكم عن بعد بعد",
           pullAndPushDirty:
@@ -1201,6 +1217,8 @@ export const ar: TranslationResources = {
           failedCommit: "فشل في الالتزام",
           failedPull: "فشل في السحب",
           failedPush: "فشل في الدفع",
+          failedForcePush: "فشل الدفع الإجباري",
+          failedCommitAndPush: "فشل الإيداع والدفع",
           failedPullAndPush: "فشل في السحب والدفع",
           failedCreatePr: "فشل في إنشاء PR",
           failedMergePr: "فشل دمج PR",

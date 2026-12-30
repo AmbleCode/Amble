@@ -1031,7 +1031,6 @@ effa96e1c17497706f81bddfc646014d0476e772a47508932472aa48537b977d  app/packages/a
 dfa419667e75c63ecc9676d0c6506336f31431804f99359024d5516e6a5a2940  app/packages/app/src/file-panels/source/readonly/presentation.ts
 2a1244ca07fe9b3cbaded43fd2fd0f0a9a72ae33f8a4ce21214bac070b260dc6  app/packages/app/src/file-panels/source/readonly/view.tsx
 4c9f6bc04cef349e7ca5253824aeee71509dc7d2770e91832e81342977b93605  app/packages/app/src/git/actions-store.test.ts
-43b4ba8d4b2781d585a82782595f1b172fac30502448fa4eb232612b8fc39ab8  app/packages/app/src/git/actions-store.ts
 bfbb8a75877173380ebcb82e92425f83a50cf09aeb29fd1a709e602ff4d36b14  app/packages/app/src/git/actions-workspace.test.ts
 961409bc3a214b2f73e11420fd4dcab4d7e552662d78258d152f5e8fa684b343  app/packages/app/src/git/actions-workspace.ts
 400b966298cc498d9311adedc5aa8fb4c092df59c577f5452704b50aff95f9a8  app/packages/app/src/git/branch-switcher-operations.test.ts

@@ -1114,6 +1114,21 @@ export const ru: TranslationResources = {
           pending: "Отправка изменений...",
           success: "Изменения отправлены",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Выполняется pull...",
+          success: "Pull выполнен",
+        },
+        forcePush: {
+          label: "Принудительный push",
+          pending: "Выполняется push...",
+          success: "Push выполнен",
+        },
+        commitAndPush: {
+          label: "Commit и push",
+          pending: "Выполняются commit и push...",
+          success: "Commit и push выполнены",
+        },
         pullAndPush: {
           label: "Получить и отправить изменения",
           pending: "Получение и отправка изменений...",
@@ -1179,6 +1194,7 @@ export const ru: TranslationResources = {
           pushNothing: "Отправка изменений недоступна: нет новых изменений для отправки.",
           pushUpstreamGone:
             "Отправка изменений недоступна: ветка, которую отслеживает эта ветка, больше не существует.",
+          forcePushUnpublished: "Опубликуйте ветку перед принудительным push.",
           pullAndPushNoRemote:
             "Получение и отправка изменений недоступны: эта ветка ещё не связана с удалённым репозиторием.",
           pullAndPushDirty:
@@ -1218,6 +1234,8 @@ export const ru: TranslationResources = {
           failedCommit: "Не удалось создать коммит",
           failedPull: "Не удалось получить изменения",
           failedPush: "Не удалось отправить изменения",
+          failedForcePush: "Не удалось выполнить принудительный push",
+          failedCommitAndPush: "Не удалось выполнить commit и push",
           failedPullAndPush: "Не удалось получить и отправить изменения",
           failedCreatePr: "Не удалось создать PR.",
           failedMergePr: "Не удалось выполнить слияние PR",
