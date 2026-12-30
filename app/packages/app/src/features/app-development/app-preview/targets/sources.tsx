@@ -54,6 +54,7 @@ export function PreviewSourcesPanel(
             value={props.source}
             onValueChange={props.onSourceChange}
             testID="preview-source"
+            fill
           />
           <Text style={styles.note}>Built apps are recommended for faster viewing.</Text>
         </>
@@ -74,6 +75,7 @@ export function PreviewSourcesPanel(
               active={props.active && showBuilds}
               providedModel={props.localModel}
               onOpened={props.onSelected}
+              embedded
             />
           </Suspense>
         </View>

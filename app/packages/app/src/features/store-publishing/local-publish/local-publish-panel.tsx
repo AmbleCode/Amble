@@ -36,6 +36,7 @@ export function LocalPublishPanel({
   projectName,
   active,
   providedModel,
+  embedded = false,
   onOpened,
 }: {
   serverId: string;
@@ -45,6 +46,8 @@ export function LocalPublishPanel({
   projectName: string;
   active: boolean;
   providedModel?: LocalPublishModel;
+  /** The surface around the panel already pads it. */
+  embedded?: boolean;
   onOpened?(): void;
 }) {
   const { t } = useTranslation();
@@ -142,7 +145,10 @@ export function LocalPublishPanel({
     ? describeMessage(state.messageRef, t)
     : state.message || (openError ? t("storePublishTools.local.panel.openFailed") : "");
   return (
-    <ScrollView contentContainerStyle={styles.root} testID="local-publish-panel">
+    <ScrollView
+      contentContainerStyle={embedded ? styles.embeddedRoot : styles.root}
+      testID="local-publish-panel"
+    >
       <PanelHeading
         state={state}
         hostLabel={hostLabel}
@@ -604,6 +610,7 @@ function Settings({
 }
 const styles = StyleSheet.create((theme) => ({
   root: { padding: theme.spacing[4], gap: theme.spacing[3] },
+  embeddedRoot: { gap: theme.spacing[3] },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   section: { gap: theme.spacing[2] },
   title: { color: theme.colors.foreground, fontSize: theme.fontSize.lg, fontWeight: "600" },
