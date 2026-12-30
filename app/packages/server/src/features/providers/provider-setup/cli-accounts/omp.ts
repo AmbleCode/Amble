@@ -84,6 +84,7 @@ export function createOmpCliAccountSetup(input: {
   let unsubscribe: (() => void) | undefined;
   const service = nativeAccountService(input.service);
   let loginProviderId = service;
+  let selectedMethod: "browser" | "code" | undefined;
   const unknown = (diagnosticCode = "OMP_ACCOUNT_AUTH_UNSUPPORTED"): NativeAccountSetupStatus => ({
     auth: "unknown",
     diagnosticCode,
@@ -122,7 +123,9 @@ export function createOmpCliAccountSetup(input: {
         };
         if (request.method === "open_url") {
           const info = validatedLoginInfo(loginProviderId, request);
-          if (info && input.openUrl) {
+          if (info?.verification.userCode && selectedMethod === "code") {
+            verification = info.verification;
+          } else if (info && input.openUrl) {
             verification = info.verification;
             void Promise.resolve()
               .then(() => input.openUrl!(info.url))
@@ -165,6 +168,7 @@ export function createOmpCliAccountSetup(input: {
         auth: row.authenticated ? "authenticated" : "required",
         accountServices,
         accountService: service,
+        ...(input.openUrl && loginProviderId !== service ? { canLoginWithCode: true } : {}),
       };
       if (row.authenticated) verification = {};
       return row.authenticated ? lastStatus : { ...lastStatus, ...verification };
@@ -175,16 +179,19 @@ export function createOmpCliAccountSetup(input: {
   return {
     check,
     cancel,
-    login() {
+    login(method) {
       loginWork ??= (async () => {
         const state = await check();
+        if (method === "code" && !state.canLoginWithCode) return unknown();
         if (state.auth !== "required" || !service || !input.openUrl)
           return state.auth === "authenticated" ? state : unknown();
         try {
           const session = await runtime();
           if (!session.login) return unknown();
+          selectedMethod = method;
+          loginProviderId = method === "browser" ? service : (loginProviderId ?? service);
           loginRunning = true;
-          await session.login(loginProviderId ?? service);
+          await session.login(loginProviderId);
           loginRunning = false;
           if (loginFailed || cancelled) return unknown("OMP_ACCOUNT_LOGIN_FAILED");
           return await check();

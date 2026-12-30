@@ -2659,9 +2659,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return payload;
   }
 
-  async setupProvider(provider: AgentProvider, action: "check" | "login" | "cancel") {
+  async setupProvider(
+    provider: AgentProvider,
+    action: "check" | "login" | "login-browser" | "login-code" | "submit-code" | "cancel",
+    authorizationCode?: string,
+  ) {
     return this.sendCorrelatedSessionRequest({
-      message: { type: "provider_setup_request", provider, action },
+      message: { type: "provider_setup_request", provider, action, authorizationCode },
       responseType: "provider_setup_response",
       // Outlast the host's 120 s provider deadline so its coded error reaches the user.
       timeout: 125000,

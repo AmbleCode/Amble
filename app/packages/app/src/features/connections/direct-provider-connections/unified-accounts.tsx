@@ -18,7 +18,8 @@ import {
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
-import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
+import { isLocalHostConnection } from "@/desktop/browser/proxy/internal/classify";
 import { checksKeyCredentials } from "./key-sources";
 import { MultiAccountCaution, ProviderGroupFooter } from "./multi-account-notice";
 import { AccountForm, NativeAccounts } from "./native-accounts";
@@ -81,6 +82,8 @@ export function useUnifiedAccounts({
   addKey(): void;
 }) {
   const client = useHostRuntimeClient(serverId);
+  const activeConnection = useHostRuntimeSnapshot(serverId)?.activeConnection;
+  const isLocal = Boolean(activeConnection && isLocalHostConnection(activeConnection));
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -262,6 +265,8 @@ export function useUnifiedAccounts({
         provider={sheet.account.id}
         installationProvider={sheet.account.provider as NativeAccountProvider}
         onClose={close}
+        chooseSignInMethod
+        remoteSignIn={!isLocal}
         onAuthenticated={verify}
       />
     );

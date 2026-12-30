@@ -59,6 +59,8 @@ function setupFailureCause(error: unknown): string {
 }
 
 interface ProviderSetupSheetProps {
+  chooseSignInMethod?: boolean;
+  remoteSignIn?: boolean;
   serverId: string;
   provider: string;
   /** Known tool identity when a newly saved connection is not in the snapshot yet. */
@@ -102,6 +104,8 @@ function ProviderSetupSession({
   onClose,
   onReady,
   onAuthenticated,
+  chooseSignInMethod,
+  remoteSignIn,
 }: ProviderSetupSheetProps) {
   const client = useHostRuntimeClient(serverId);
   const { refresh, entries } = useProvidersSnapshot(serverId);
@@ -157,7 +161,10 @@ function ProviderSetupSession({
     [onAuthenticated, refresh, provider],
   );
   const check = useCallback(
-    async (action: "check" | "login" = "check") => {
+    async (
+      action: "check" | "login" | "login-browser" | "login-code" | "submit-code" = "check",
+      authorizationCode?: string,
+    ) => {
       if (!client || pending.current) return;
       const currentEpoch = epoch.current;
       const isCurrent = () => active.current && currentEpoch === epoch.current;
@@ -166,9 +173,13 @@ function ProviderSetupSession({
       setModels("idle");
       setError("");
       try {
-        let result = await client.setupProvider(provider, action);
+        let result =
+          action === "submit-code"
+            ? await client.setupProvider(provider, action, authorizationCode)
+            : await client.setupProvider(provider, action);
         if (!isCurrent()) return;
         if (
+          !chooseSignInMethod &&
           result.auth === "required" &&
           result.canLogin &&
           result.login === "idle" &&
@@ -203,7 +214,7 @@ function ProviderSetupSession({
         }
       }
     },
-    [client, provider, refreshReadyModels],
+    [chooseSignInMethod, client, provider, refreshReadyModels],
   );
   const checkRef = useRef(check);
   checkRef.current = check;
@@ -238,7 +249,7 @@ function ProviderSetupSession({
   );
   const { error: installationError, dismissError: dismissInstallationError } = installation;
   const recheck = useCallback(
-    async (action?: "check" | "login") => {
+    async (action?: "check" | "login" | "login-browser" | "login-code" | "submit-code") => {
       const result = await check(action);
       if (result && installationError) dismissInstallationError(installationError);
     },
@@ -287,7 +298,13 @@ function ProviderSetupSession({
       if (Date.now() >= loginDeadline.current!) {
         setState((current) =>
           current
-            ? { ...current, login: "failed", verificationUrl: undefined, userCode: undefined }
+            ? {
+                ...current,
+                login: "failed",
+                verificationUrl: undefined,
+                userCode: undefined,
+                acceptsAuthorizationCode: undefined,
+              }
             : current,
         );
         setError("Sign-in did not finish in time. Try again. (PROVIDER_SETUP_FAILED)");
@@ -411,6 +428,8 @@ function ProviderSetupSession({
         startup={startup}
         client={!!client}
         check={recheck}
+        remoteSignIn={remoteSignIn}
+        chooseSignInMethod={chooseSignInMethod}
         restartHost={restartHost}
         setRestart={setRestart}
         onClose={finish}
