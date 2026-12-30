@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   TerminalFindHandle,
   TerminalFindResult,
@@ -16,10 +17,19 @@ import type { TerminalCharacterWidths } from "../terminal/character-widths";
 import type { PendingTerminalModifiers, TerminalDataInput } from "../utils/terminal-keys";
 import type { TerminalRendererReadyChange } from "../utils/terminal-renderer-readiness";
 
+export type TerminalReplayCommitResult = "committed" | "discarded";
+
 export interface TerminalEmulatorHandle {
   find?: TerminalFindHandle;
   writeOutput: (data: TerminalOutputData) => void;
-  replay: (event: import("@getpaseo/client").TerminalReplayEvent) => void;
+  /**
+   * Applies a replay event. On `"end"`, returns a promise settling with `"committed"` once
+   * the replacement view is painted/applied, `"discarded"` if cancelled or unmounted, or
+   * `undefined` when the renderer ref is not mounted.
+   */
+  replay: (
+    event: import("@getpaseo/client").TerminalReplayEvent,
+  ) => Promise<TerminalReplayCommitResult> | void;
   paste: (text: string) => void;
   copySelection: (clipboard: TerminalClipboardWriter) => Promise<string>;
   clear: () => void;
@@ -32,7 +42,7 @@ export interface TerminalEmulatorProps {
   dom?: unknown;
   ref: Ref<TerminalEmulatorHandle>;
   streamKey: string;
-  supportsTerminalInputModeReplay: boolean;
+  supportsTerminalInputModeReplay: boolean | null;
   characterWidths: TerminalCharacterWidths;
   testId?: string;
   xtermTheme?: ITheme;

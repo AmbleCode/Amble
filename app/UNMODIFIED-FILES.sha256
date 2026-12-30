@@ -759,10 +759,8 @@ c81ccd15bae1e3b3c153da468fe90189e7e1c293d21ccb9af9874bbdecce000b  app/packages/a
 e31187c71e29a33b00988571e3dfda0777eb7e98368d9997997732f443d38651  app/packages/app/src/components/synced-loader/state.ts
 526a7376c8a5954af3c84ceeef5dd0062e14fea70f00cd037068480992727d24  app/packages/app/src/components/synced-loader/step-ticker.test.ts
 d7a3ac9fda728ecab4bb675d694f256156ed741b30cc5857bbd8fc381cf19fb1  app/packages/app/src/components/synced-loader/step-ticker.ts
-ff60d800a14b17ac7c87b6ccc48df916bbf25b16de0971f968768ad9101b92eb  app/packages/app/src/components/terminal-emulator-contract.ts
 7447e5c33a158597611d4c3d97530c69348f7609e839644b4a68b17aa786c527  app/packages/app/src/components/terminal-emulator-native-grid.native.tsx
 a64b4aa7bf12283b354b32ce4d1dffcad114fb406cf2aa4dd155001b434bf5ba  app/packages/app/src/components/terminal-emulator.native.tsx
-e40fd72430fa780157c5721c0a787e680075ca468fd665dbaedf80cf5207df6f  app/packages/app/src/components/terminal-emulator.tsx
 f6847319312d8b467cd9ae468f8df70f50eadb4ddee667661935ebeed8e04d04  app/packages/app/src/components/terminal-pane-focus-claim.test.ts
 9948e81f530379c14a0383beebd20640dddec657871e402a5cb6f649a659545e  app/packages/app/src/components/terminal-pane-focus-claim.ts
 e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/app/src/components/terminal-resize-debouncer.test.ts
@@ -1569,8 +1567,6 @@ eb6a18611bbd8e4756dfe7ce3b0bacf8477f71f641ca99da3c4e806923efad4c  app/packages/a
 3f1eb7553f05fe66667df89109300a74f602de3a0f67756d469384caaa752f7a  app/packages/app/src/terminal/local-links/terminal-local-link-parsing.test.ts
 c7c97be50a3e993d80ad505e13b479f3df8644128c37c17af133a908c5602356  app/packages/app/src/terminal/local-links/terminal-local-link-parsing.ts
 9b20c484dc574eeb77e0715c75298699f6972a3f5fc29bff1ee0dab7a8d366b7  app/packages/app/src/terminal/native-renderer/colors.ts
-55c5033c19d3fd52f64c0ed66cf77144c5af626aaf63ebb94ad5d68ae9f8b51e  app/packages/app/src/terminal/native-renderer/headless-terminal-output-drain.test.ts
-85f915f50e08bcbae4037c48e7c9d397d5b1799e46e43c2987a81a1654956379  app/packages/app/src/terminal/native-renderer/headless-terminal-output-drain.ts
 ba8caa677f18b294043e9b7d4a737b5d4be87665e8c2db55ab26c7804fe6faae  app/packages/app/src/terminal/native-renderer/headless-terminal-state.test.ts
 482553171442c4ce67d3956ec0e058bd6ca70acdb4d071ae47e957084524bacc  app/packages/app/src/terminal/native-renderer/headless-terminal-state.ts
 2534439e958fbd0883246df82980483339572b7e4c7e976c548e0bcca225c830  app/packages/app/src/terminal/native-renderer/native-terminal-benchmark-payload.ts
@@ -1590,8 +1586,6 @@ f512744f58a28ff5d1f253789c4f439aa0defe73dabb6738cb54319519237b9b  app/packages/a
 a6479728e05b8b1e260700b922db2a06dc2a78e2ae8bca1ef0c782e722225e17  app/packages/app/src/terminal/native-renderer/terminal-mount-policy.test.ts
 11a874fb6fb5bcd57461819ce3c746cc03b6ae5789e2204f78f53939882354dc  app/packages/app/src/terminal/native-renderer/terminal-mount-policy.ts
 09f60fa02bcb618d4d23047fea8af4ba6552b0908c646906ae1ee6eba44d6d5f  app/packages/app/src/terminal/native-renderer/terminal-performance.ts
-288af9922a4db06b1592d76981b67f1497b60111cfe4fedd7e6cf9a6a66c04f7  app/packages/app/src/terminal/native-renderer/terminal-renderer-capability.test.ts
-9362799ea9db439ce5b708a14d254aa9aea7a1e014d755999ab18d2f42d74b34  app/packages/app/src/terminal/native-renderer/terminal-renderer-capability.ts
 594b0f3dabc2922df11566d9881ef4c6b09e938c1dc87a5098e7e65cabac8fd6  app/packages/app/src/terminal/native-renderer/terminal-resize-policy.test.ts
 08702ffa7880165c72ea0d60e864d8f75a1121008ed24f7e220b8af9c80c4596  app/packages/app/src/terminal/native-renderer/terminal-resize-policy.ts
 5a11aa4199afdbcb0e3a9dc8b515ed5edc281295fea8842e6d1bf6d0914811ec  app/packages/app/src/terminal/native-renderer/terminal-screen-model.test.ts
@@ -1603,7 +1597,6 @@ cb421b6302c93e6ed6cabb055cad925b54cc11f357a37893f71ff970963766d6  app/packages/a
 9300c59d48d61abbb9cc30e996ca60dbd23a06bc78348484607288e91baaf71c  app/packages/app/src/terminal/native-renderer/terminal-selection.ts
 fe8d4255dae2b5881e0cf05a4b8fb8048798bab3e36f3288c9c2a03c4fe895bc  app/packages/app/src/terminal/native-renderer/terminal-size-measurement.test.ts
 f4d6e9ce3440f171dd53f627c786707579b68277c5e1b1c6d21d2612c777d575  app/packages/app/src/terminal/native-renderer/terminal-size-measurement.ts
-b482bcb2b87e2bb6479f4a01a2f1c5534c903d83e5b78eb1a5d7de8b1e6e06f3  app/packages/app/src/terminal/runtime/terminal-emulator-runtime.test.ts
 dfd6dfa7c3ee9694fa2277edbfdfe709b36671c97303c8c99503ae5f9a928e78  app/packages/app/src/terminal/runtime/terminal-find.browser.test.ts
 100f8dfe922d55ed7cb6951955a721318b535e587cece00733b5bd0fdbbbf237  app/packages/app/src/terminal/runtime/terminal-glyph-rendering.browser.test.ts
 22cec3a67b5b65b27a93f81df14e5447688b98d344939e3f1eb73c80c18f1083  app/packages/app/src/terminal/runtime/terminal-key-dispatch.test.ts
@@ -1613,14 +1606,11 @@ d025f51fe0bf89c81126d50819a80ac160cfe997ec84d12be438e5540ed45c43  app/packages/a
 eedc2154dcd52fbfc93027d06a309c2ca009c28f793a10c2cc89c027a1a7e6b5  app/packages/app/src/terminal/runtime/terminal-restore-options.test.ts
 a80c3529f7494a078ef85773186eb02c327ba7500d572c1d646621b6c7077ef6  app/packages/app/src/terminal/runtime/terminal-restore-options.ts
 e68e8b76f303650ca6543ea9d9b9ab13eb00037fdce348833392b374b01c66be  app/packages/app/src/terminal/runtime/terminal-snapshot.test.ts
-52bce5ba09a748958c79897cab01deca97c93c59cc037bdbdfe6f050b42eaa82  app/packages/app/src/terminal/runtime/terminal-stream-controller.test.ts
-ec5619ec777b55e940ebedefcafae31c5e29b5b94a9eb1325efe134c5ff6137c  app/packages/app/src/terminal/runtime/terminal-stream-controller.ts
 2e5b2e83317460f9f9a6548ad59dc52ede967a22b4496297e513b2a571133f22  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.test.ts
 22a9f1d521a1cd8d51bd28c634ff87fd672e8e9aefc53157883fc98c89536238  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
 b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts
 32bea9919fb182d175e84e221c834a52c6d5bb8547251d22539088d207463328  app/packages/app/src/timeline/fetch-agent-timeline-once.ts
-4a8582a748b985d5079948003ac5ba06c82d60e21cf02846689fecf3902f7df4  app/packages/app/src/timeline/sync-status.tsx
 fe01d36179da4b0f2eeb534b186573b0dc5944504c74004fa1c1428126ee8000  app/packages/app/src/timeline/timeline-fetch-policy.ts
 a0531abe22976dc1879a4894a4e78239b9ef2020dacd9db383fa8e939fabec29  app/packages/app/src/timeline/timeline-replacement.test.ts
 660b0e7f17df9a9ea3e9aab60248cde1c972ca6c1731a85ccd5c8f62f75046d3  app/packages/app/src/timeline/timeline-replacement.ts
@@ -1745,8 +1735,6 @@ cee16f8ee2de45ceefd059bdfaa8d874fc60f9557830dde93a34b24e250f9312  app/packages/a
 92c8ee0dc9759a6b6a73e7d8918baaa2c578650ef77124e0913d402c18e4ea42  app/packages/app/src/utils/terminal-keys.ts
 2ee857b88e2764c4d4d2ff777d4f7c26cbae5072da8a3f4cc538087b87348b02  app/packages/app/src/utils/terminal-list.test.ts
 6486aebf3c6d98ce460166fbda375cd89ca5eeebd60c00c5074b77df6231b3bb  app/packages/app/src/utils/terminal-list.ts
-6a523cb7795cda6670d77a6300b9adeb13beaa111fe73e541c5f9a4c83255487  app/packages/app/src/utils/terminal-renderer-readiness.test.ts
-c4a001f93f3a06931128ca57f8404f8b32ce868f6ebb28fb6b8b8423374031f9  app/packages/app/src/utils/terminal-renderer-readiness.ts
 1518421124983392767fce69e7d1cf35cc95379596a10c2edcdcdb3755ece29b  app/packages/app/src/utils/thinking-tone.native-pcm.ts
 e13326294221ed7ac754bc4ec260c40d71aa362c8014bc4ac34feb03dc997d42  app/packages/app/src/utils/thinking-tone.test.ts
 f9d8be361ac31a8d85982d717e869f74ee39a87c40f2fd47037880ba59c294c7  app/packages/app/src/utils/time.test.ts

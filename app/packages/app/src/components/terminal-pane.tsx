@@ -5,7 +5,7 @@ import type { TerminalFindResult } from "@/terminal/runtime/terminal-emulator-ru
 import type { TerminalCharacterWidths } from "@/terminal/character-widths";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { resolveTerminalAppearance } from "@/features/workspaces/terminal-appearance";
 import * as Clipboard from "expo-clipboard";
 import { Text, View, type LayoutChangeEvent } from "react-native";
@@ -17,7 +17,12 @@ import {
   type TerminalInputModeState,
 } from "@getpaseo/protocol/terminal-input-mode";
 import { useTranslation } from "react-i18next";
-import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import {
+  useHostRuntimeClient,
+  useHostRuntimeHelloRejection,
+  useHostRuntimeIsConnected,
+} from "@/runtime/host-runtime";
+import { useHostFeatureAvailability } from "@/runtime/host-features";
 import { hasSoftwareKeyboard } from "@/keyboard";
 import { useKeyboardShiftStyle } from "@/keyboard/shift";
 import { useAppActivelyVisible } from "@/hooks/use-app-visible";
@@ -72,15 +77,18 @@ import {
   terminalDefaultColorsKey,
 } from "@/utils/terminal-default-colors";
 import {
-  TerminalStreamController,
-  type TerminalStreamControllerStatus,
-} from "@/terminal/runtime/terminal-stream-controller";
+  INITIAL_TERMINAL_CONNECTION,
+  resolveTerminalConnectionView,
+  updateTerminalConnection,
+} from "@/terminal/runtime/terminal-connection";
+import { TerminalStreamController } from "@/terminal/runtime/terminal-stream-controller";
 import { resolveTerminalRestoreOptions } from "@/terminal/runtime/terminal-restore-options";
 import { selectPresentedMobilePanel, usePanelStore } from "@/stores/panel-store";
 import { useBlockMobilePanelOpenGestures } from "@/mobile-panels/provider";
 import { useSessionStore } from "@/stores/session-store";
 import { toXtermTheme } from "@/utils/to-xterm-theme";
 import TerminalEmulator, { type TerminalEmulatorHandle } from "./terminal-emulator";
+import { PanelProgressToast } from "./panel-progress-toast";
 import { TerminalFloatingCopyAction, TerminalPasteAction } from "./terminal-copy-paste-actions";
 import {
   KeyboardToggleKey,
@@ -136,7 +144,7 @@ const EMPTY_MODIFIERS = EMPTY_TERMINAL_KEY_MODIFIERS;
 
 type ModifierState = TerminalKeyModifierState;
 
-type PendingTerminalInput =
+type TerminalInputEntry =
   | {
       type: "data";
       data: string;
@@ -171,10 +179,16 @@ function terminalScopeKey(input: { serverId: string; cwd: string }): string {
 interface TerminalModifierButtonProps {
   modifier: keyof ModifierState;
   active: boolean;
+  disabled: boolean;
   onToggle: (modifier: keyof ModifierState) => void;
 }
 
-function TerminalModifierButton({ modifier, active, onToggle }: TerminalModifierButtonProps) {
+function TerminalModifierButton({
+  modifier,
+  active,
+  disabled,
+  onToggle,
+}: TerminalModifierButtonProps) {
   const handlePress = useCallback(() => onToggle(modifier), [onToggle, modifier]);
   return (
     <VirtualKeyButton
@@ -182,6 +196,7 @@ function TerminalModifierButton({ modifier, active, onToggle }: TerminalModifier
       accessibilityLabel={MODIFIER_LABELS[modifier]}
       testID={`terminal-key-${modifier}`}
       selected={active}
+      disabled={disabled}
       onPress={handlePress}
     />
   );
@@ -191,16 +206,18 @@ interface TerminalKeyButtonProps {
   id: string;
   label: string;
   keyValue: string;
+  disabled: boolean;
   onSend: (key: string) => void;
 }
 
-function TerminalKeyButton({ id, label, keyValue, onSend }: TerminalKeyButtonProps) {
+function TerminalKeyButton({ id, label, keyValue, disabled, onSend }: TerminalKeyButtonProps) {
   const handlePress = useCallback(() => onSend(keyValue), [onSend, keyValue]);
   return (
     <VirtualKeyButton
       label={label}
       accessibilityLabel={label}
       testID={`terminal-key-${id}`}
+      disabled={disabled}
       onPress={handlePress}
     />
   );
@@ -280,13 +297,14 @@ export function TerminalPane({
 
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
+  const isConnectionRefused = useHostRuntimeHelloRejection(serverId) !== null;
   const isTerminalPresented = retainedPanelActive && isWorkspaceFocused;
   const supportsTerminalRestoreModes = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.["terminal-restore-modes"] === true,
   );
-  const supportsTerminalInputModeReplay = useSessionStore(
-    (state) =>
-      state.sessions[serverId]?.serverInfo?.features?.["terminal-input-mode-replay"] === true,
+  const supportsTerminalInputModeReplay = useHostFeatureAvailability(
+    serverId,
+    "terminal-input-mode-replay",
   );
   const supportsTerminalSizeOwnership = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.["terminal-size-ownership"] === true,
@@ -309,8 +327,16 @@ export function TerminalPane({
   const measuredTerminalSizeRef = useRef<{ rows: number; cols: number } | null>(null);
   const lastSentTerminalSizeRef = useRef<{ rows: number; cols: number } | null>(null);
   const streamControllerRef = useRef<TerminalStreamController | null>(null);
-  const [isAttaching, setIsAttaching] = useState(false);
-  const [streamError, setStreamError] = useState<string | null>(null);
+  const [connection, updateConnection] = useReducer(
+    updateTerminalConnection,
+    INITIAL_TERMINAL_CONNECTION,
+  );
+  const {
+    isReconnecting,
+    isAttaching,
+    acceptsInput,
+    error: streamError,
+  } = resolveTerminalConnectionView({ connection, isConnected, isConnectionRefused });
   const [rendererReadyStreamKey, setRendererReadyStreamKey] = useState<string | null>(null);
   const [modifiers, setModifiers] = useState<ModifierState>(EMPTY_MODIFIERS);
   const [hasSelection, setHasSelection] = useState(false);
@@ -368,7 +394,6 @@ export function TerminalPane({
   const terminalPresentedRef = useRef(isTerminalPresented);
   terminalPresentedRef.current = isTerminalPresented;
   const inputModeRef = useRef<TerminalInputModeState>(DEFAULT_TERMINAL_INPUT_MODE_STATE);
-  const pendingTerminalInputRef = useRef<PendingTerminalInput[]>([]);
   const keyboardRefitTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const lastAutoFocusKeyRef = useRef<string | null>(null);
   const paneFocusResizeClaimRef = useRef(EMPTY_FOCUS_CLAIM_STATE);
@@ -610,11 +635,6 @@ export function TerminalPane({
     lastSentTerminalSizeRef.current = null;
   }, [scopeKey]);
 
-  const handleStreamControllerStatus = useCallback((status: TerminalStreamControllerStatus) => {
-    setIsAttaching(status.isAttaching);
-    setStreamError(status.error);
-  }, []);
-
   const getPreferredStreamSize = useStableEvent(() => {
     if (
       !canRequestFocusClaim({
@@ -659,10 +679,9 @@ export function TerminalPane({
   useEffect(() => {
     streamControllerRef.current?.dispose();
     streamControllerRef.current = null;
-    setIsAttaching(false);
-    setStreamError(null);
 
     if (!client || !isConnected) {
+      updateConnection({ type: "disconnected" });
       return;
     }
 
@@ -670,12 +689,11 @@ export function TerminalPane({
       client,
       getPreferredSize: getPreferredStreamSize,
       onOutput: handleStreamOutput,
-      onReplay: ({ terminalId: id, replay }) => {
-        if (terminalIdRef.current === id) emulatorRef.current?.replay(replay);
-      },
+      onReplay: ({ terminalId: id, replay }) =>
+        terminalIdRef.current === id ? emulatorRef.current?.replay(replay) : undefined,
       onExit: handleStreamExit,
       getRestoreOptions: getStreamRestoreOptions,
-      onStatusChange: handleStreamControllerStatus,
+      onStatusChange: (stream) => updateConnection({ type: "stream", stream }),
     });
 
     streamControllerRef.current = controller;
@@ -690,14 +708,12 @@ export function TerminalPane({
     client,
     getPreferredStreamSize,
     getStreamRestoreOptions,
-    handleStreamControllerStatus,
     handleStreamOutput,
     handleStreamExit,
     isConnected,
   ]);
 
   useEffect(() => {
-    pendingTerminalInputRef.current = [];
     const nextTerminalId = resolveTerminalStreamTarget({
       terminalId,
       terminalStreamKey,
@@ -716,135 +732,47 @@ export function TerminalPane({
     terminalStreamKey,
   ]);
 
-  const enqueuePendingTerminalInput = useCallback((entry: PendingTerminalInput) => {
-    if (readOnlyRef.current) return;
-    const queue = pendingTerminalInputRef.current;
-    queue.push(entry);
-    if (queue.length > 512) {
-      queue.splice(0, queue.length - 512);
-    }
-  }, []);
-
-  const dispatchTerminalInputEntry = useCallback(
-    (entry: PendingTerminalInput): boolean => {
-      if (readOnlyRef.current) return true; // watch only: dropped, never queued
-      if (!client) {
-        return false;
-      }
-
-      const currentTerminalId = terminalIdRef.current;
-      if (!currentTerminalId) {
-        return false;
-      }
-
-      if (entry.type === "data") {
-        client.sendTerminalInput(currentTerminalId, {
-          type: "input",
-          data: entry.data,
-        });
-        return true;
-      }
-
-      dispatchTerminalKeyInput({
-        keyInput: entry.input,
-        inputMode: inputModeRef.current,
-        sendData: (data) =>
-          client.sendTerminalInput(currentTerminalId, {
-            type: "input",
-            data,
-          }),
-      });
-      return true;
-    },
-    [client],
-  );
-
-  const flushPendingTerminalInput = useCallback(() => {
-    const queue = pendingTerminalInputRef.current;
-    if (queue.length === 0) {
+  const sendInput = useStableEvent((entry: TerminalInputEntry) => {
+    if (readOnlyRef.current) return; // watch only: dropped
+    if (!client || !acceptsInput) return;
+    const sendData = (data: string) =>
+      client.sendTerminalInput(terminalIdRef.current, { type: "input", data });
+    if (entry.type === "data") {
+      sendData(entry.data);
       return;
     }
-
-    let sentCount = 0;
-    while (sentCount < queue.length) {
-      const entry = queue[sentCount];
-      if (!entry) {
-        break;
-      }
-      if (!dispatchTerminalInputEntry(entry)) {
-        break;
-      }
-      sentCount += 1;
-    }
-
-    if (sentCount > 0) {
-      queue.splice(0, sentCount);
-    }
-  }, [dispatchTerminalInputEntry]);
-
-  useEffect(() => {
-    if (!isAttaching && !streamError) {
-      flushPendingTerminalInput();
-    }
-  }, [flushPendingTerminalInput, isAttaching, streamError]);
+    dispatchTerminalKeyInput({
+      keyInput: entry.input,
+      inputMode: inputModeRef.current,
+      sendData,
+    });
+  });
 
   const clearPendingModifiers = useCallback(() => {
     setModifiers({ ...EMPTY_MODIFIERS });
   }, []);
 
   const sendTerminalKey = useCallback(
-    (input: {
-      key: string;
-      ctrl: boolean;
-      shift: boolean;
-      alt: boolean;
-      meta?: boolean;
-    }): boolean => {
+    (input: { key: string; ctrl: boolean; shift: boolean; alt: boolean; meta?: boolean }) => {
       if (input.ctrl && input.key.toLowerCase() === "c") {
         filePastes.cancel();
       }
-      if (!client || !terminalIdRef.current) {
-        enqueuePendingTerminalInput({
-          type: "key",
-          input: {
-            ...createTerminalKeyInput({
-              key: input.key,
-              modifiers: {
-                ctrl: input.ctrl,
-                shift: input.shift,
-                alt: input.alt,
-              },
-              meta: input.meta,
-            }),
-          },
-        });
-        return true;
-      }
-
-      const pendingEntry: PendingTerminalInput = {
+      sendInput({
         type: "key",
         input: createTerminalKeyInput({
           key: input.key,
-          modifiers: {
-            ctrl: input.ctrl,
-            shift: input.shift,
-            alt: input.alt,
-          },
+          modifiers: { ctrl: input.ctrl, shift: input.shift, alt: input.alt },
           meta: input.meta,
         }),
-      };
-      if (!dispatchTerminalInputEntry(pendingEntry)) {
-        enqueuePendingTerminalInput(pendingEntry);
-      }
-      return true;
+      });
     },
-    [client, dispatchTerminalInputEntry, enqueuePendingTerminalInput, filePastes],
+    [filePastes, sendInput],
   );
 
   const handleTerminalData = useCallback(
     async (input: TerminalDataInput) => {
       const { data } = input;
-      if (data.length === 0) {
+      if (data.length === 0 || !acceptsInput) {
         return;
       }
       // Ctrl+C abandons file pastes that have not landed yet.
@@ -858,18 +786,15 @@ export function TerminalPane({
           pendingModifiers: modifiers,
         });
         if (pendingResolution.mode === "key") {
-          if (
-            sendTerminalKey({
-              key: pendingResolution.key,
-              ctrl: modifiers.ctrl,
-              shift: modifiers.shift,
-              alt: modifiers.alt,
-              meta: false,
-            })
-          ) {
-            clearPendingModifiers();
-            return;
-          }
+          sendTerminalKey({
+            key: pendingResolution.key,
+            ctrl: modifiers.ctrl,
+            shift: modifiers.shift,
+            alt: modifiers.alt,
+            meta: false,
+          });
+          clearPendingModifiers();
+          return;
         }
 
         if (pendingResolution.clearPendingModifiers) {
@@ -877,49 +802,25 @@ export function TerminalPane({
         }
       }
 
-      if (!client || !terminalIdRef.current) {
-        enqueuePendingTerminalInput({
-          type: "data",
-          data,
-        });
-        return;
-      }
-      const pendingEntry: PendingTerminalInput = {
-        type: "data",
-        data,
-      };
-      if (!dispatchTerminalInputEntry(pendingEntry)) {
-        enqueuePendingTerminalInput(pendingEntry);
-      }
+      sendInput({ type: "data", data });
     },
-    [
-      clearPendingModifiers,
-      client,
-      dispatchTerminalInputEntry,
-      filePastes,
-      modifiers,
-      sendTerminalKey,
-      enqueuePendingTerminalInput,
-    ],
+    [acceptsInput, clearPendingModifiers, filePastes, modifiers, sendInput, sendTerminalKey],
   );
 
   const pasteTerminalText = useStableEvent((text: string) => {
-    const entry: PendingTerminalInput = {
+    sendInput({
       type: "data",
       data: encodeTerminalPaste({
         text,
         bracketedPaste: inputModeRef.current.bracketedPaste ?? false,
       }),
-    };
-    if (!dispatchTerminalInputEntry(entry)) {
-      enqueuePendingTerminalInput(entry);
-    }
+    });
   });
 
   const handleFilePaste = useStableEvent((file: Promise<TerminalFile | null>) => {
     filePastes.add(file, {
       upload: async (upload) => {
-        if (!client || !isConnected) {
+        if (!client || !acceptsInput) {
           throw new Error(t("workspace.terminal.hostDisconnected"));
         }
         const response = await client.uploadFile(upload);
@@ -933,6 +834,9 @@ export function TerminalPane({
   });
 
   const handleDroppedFiles = useStableEvent((items: DroppedItem[]) => {
+    if (!acceptsInput) {
+      return;
+    }
     const bridge = getDesktopHost();
     const paths: string[] = [];
     for (const item of items) {
@@ -1025,6 +929,9 @@ export function TerminalPane({
   }, [clearPendingModifiers]);
 
   const handleTerminalPaste = useCallback(() => {
+    if (!acceptsInput) {
+      return;
+    }
     requestTerminalReflow();
     const image = pasteTerminalClipboard({
       clipboard: { readText: () => Clipboard.getStringAsync() },
@@ -1034,7 +941,7 @@ export function TerminalPane({
       .then((pastedText) => (pastedText ? null : readNativeClipboardImage()));
     handleFilePaste(image);
     void image.catch(() => null).then(() => refreshClipboardAvailability());
-  }, [handleFilePaste, requestTerminalReflow, refreshClipboardAvailability]);
+  }, [acceptsInput, handleFilePaste, requestTerminalReflow, refreshClipboardAvailability]);
 
   const handleTerminalCopy = useCallback(() => {
     void emulatorRef.current
@@ -1158,6 +1065,7 @@ export function TerminalPane({
             id={control.button.id}
             label={control.button.label}
             keyValue={control.button.key}
+            disabled={!acceptsInput}
             onSend={sendVirtualKey}
           />
         );
@@ -1167,6 +1075,7 @@ export function TerminalPane({
             key={controlId}
             modifier={control.modifier}
             active={modifiers[control.modifier]}
+            disabled={!acceptsInput}
             onToggle={toggleModifier}
           />
         );
@@ -1174,7 +1083,7 @@ export function TerminalPane({
         return showPasteAction ? (
           <TerminalPasteAction
             key={controlId}
-            hasClipboardContent={hasClipboardText || hasClipboardImage}
+            disabled={!acceptsInput || !(hasClipboardText || hasClipboardImage)}
             onPaste={handleTerminalPaste}
           />
         ) : null;
@@ -1193,6 +1102,7 @@ export function TerminalPane({
   };
   const showLoadingOverlay = shouldShowTerminalLoadingOverlay({
     isWorkspaceFocused: isTerminalPresented,
+    isReconnecting,
     hasStreamError: Boolean(streamError),
     isAttaching,
     rendererReadyStreamKey,
@@ -1209,14 +1119,6 @@ export function TerminalPane({
     },
     [onOpenBrowserUrl, serverId],
   );
-
-  if (!client || !isConnected) {
-    return (
-      <View style={styles.centerState}>
-        <Text style={styles.stateText}>{t("workspace.terminal.hostDisconnected")}</Text>
-      </View>
-    );
-  }
 
   return (
     <Animated.View style={containerStyle}>
@@ -1280,10 +1182,12 @@ export function TerminalPane({
             <TerminalFloatingCopyAction hasSelection={hasSelection} onCopy={handleTerminalCopy} />
           </View>
         ) : null}
+
+        <PanelProgressToast panel="terminal" progress={isReconnecting ? "reconnecting" : null} />
       </FileDropZone>
 
       {streamError ? (
-        <View style={styles.errorRow}>
+        <View style={styles.errorRow} testID="terminal-stream-error">
           <Text style={styles.statusError} numberOfLines={2}>
             {streamError}
           </Text>
