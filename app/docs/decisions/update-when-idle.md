@@ -1,6 +1,6 @@
 # Updates that wait for idle agents
 
-Status: Accepted for the owner request of 2026-12-30. Target release 0.2.11.
+Status: Accepted for the owner request of 2026-12-30. Target release 0.2.10.
 
 ## Question
 
