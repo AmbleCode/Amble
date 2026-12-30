@@ -71,6 +71,7 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -242,6 +243,7 @@ const ukBase = {
   attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
+  botsPause: botsPauseResources["uk"],
   botsProactivity: botsProactivityResources["uk"],
   botsMorningBrief: botsMorningBriefResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],

@@ -1,3 +1,4 @@
+import { BotPausedBanner } from "./bot-pause/banner";
 import {
   useCallback,
   useEffect,
@@ -304,6 +305,12 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
                 tabId={tabId}
                 targetKey={selection.target ? JSON.stringify(selection.target) : draftKey}
               >
+                {selection.target?.kind === "agent" ? (
+                  <BotPausedBanner
+                    serverId={selection.serverId}
+                    agentId={selection.target.agentId}
+                  />
+                ) : null}
                 <BotsConversationBody {...props} tabId={tabId} />
               </ComposerEditingScope>
             </WorkspaceComposerEditingSessionsProvider>

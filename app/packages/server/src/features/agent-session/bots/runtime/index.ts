@@ -1,4 +1,5 @@
 export { BotsRuntimeService } from "./service.js";
+export { FileBotPauseStore } from "./bot-pause.js";
 export { createBotsScheduleAdmission, createBotsSwitchedOffRead } from "./schedule-admission.js";
 export { BOTS_USAGE_HOLD_KIND, BotsUsageHold, usageHoldDescription } from "./usage-hold.js";
 export type { BotsUsageHoldPorts } from "./usage-hold.js";

@@ -30,6 +30,23 @@ export const BotRuntimeResultSchema = z.strictObject({
   cleanup: z.array(BotRuntimeCleanupSchema).max(2048),
 });
 export type BotRuntimeResult = z.infer<typeof BotRuntimeResultSchema>;
+/**
+ * COMPAT(botPause): added in 0.2.10. The Owner pauses one Bot: its schedules, triggers and proactive
+ * runs hold. Sent only to a host advertising `features.botPause`.
+ */
+export const BotPausesSchema = z.object({
+  type: z.literal("bot_pauses"),
+  paused: z.array(Id).max(2048),
+});
+export type BotPauses = z.infer<typeof BotPausesSchema>;
+export const BotPauseRequestSchema = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("pause_list") }),
+  z.strictObject({ action: z.literal("set_bot_paused"), dotId: Id, paused: z.boolean() }),
+]);
+export type BotPauseRequest = z.infer<typeof BotPauseRequestSchema>;
+export const isBotPauseRequest = (request: { action: string }): request is BotPauseRequest =>
+  request?.action === "pause_list" || request?.action === "set_bot_paused";
+
 export const BotRuntimeRequestSchema = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("status") }),
   z.strictObject({ action: z.literal("enroll_agent"), agentId: Id, dotId: Id }),
@@ -44,13 +61,13 @@ export type BotRuntimeRequest = z.infer<typeof BotRuntimeRequestSchema>;
 export const BotRuntimeCallRequestSchema = z.strictObject({
   type: z.literal("bot.runtime.request"),
   requestId: Id,
-  request: BotRuntimeRequestSchema,
+  request: z.union([BotRuntimeRequestSchema, BotPauseRequestSchema]),
 });
 export const BotRuntimeCallResponseSchema = z.strictObject({
   type: z.literal("bot.runtime.response"),
   payload: z.strictObject({
     requestId: Id,
-    result: BotRuntimeResultSchema.nullable(),
+    result: z.union([BotRuntimeResultSchema, BotPausesSchema]).nullable(),
     error: z.string().max(160).nullable(),
   }),
 });

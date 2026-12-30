@@ -1,3 +1,4 @@
+import { isBotPauseRequest } from "@getpaseo/protocol/bot-runtime";
 import type {
   BotsSpecialistsService,
   BotsSpecialistsAccess,
@@ -1106,7 +1107,12 @@ export function createBotsSessionHandler(ports: {
         return guarded(
           "runtime",
           "BOT_RUNTIME",
-          () => ports.services!.runtime!.execute(access(), message.request, signal),
+          () => {
+            const runtime = ports.services!.runtime!;
+            return isBotPauseRequest(message.request)
+              ? runtime.executePause(access(), message.request, signal)
+              : runtime.execute(access(), message.request, signal);
+          },
           (result, error) =>
             ports.emit({
               type: "bot.runtime.response",

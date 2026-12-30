@@ -37,6 +37,10 @@ import {
 import {
   BotRuntimeRequestSchema,
   BotRuntimeResultSchema,
+  BotPauseRequestSchema,
+  BotPausesSchema,
+  type BotPauseRequest,
+  type BotPauses,
   type BotRuntimeRequest,
   type BotRuntimeResult,
 } from "@getpaseo/protocol/bot-runtime";
@@ -1580,6 +1584,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       });
     if (response.error) throw new Error(response.error);
     return BotResponsibilitiesResultSchema.parse(response.result);
+  }
+
+  /** COMPAT(botPause): added in 0.2.10. Lists paused Bots, or pauses or resumes one. */
+  async botPauses(request: BotPauseRequest): Promise<BotPauses> {
+    if (this.getLastServerInfoMessage()?.features?.botPause !== true)
+      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
+      message: { type: "bot.runtime.request", request: BotPauseRequestSchema.parse(request) },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotPausesSchema.parse(response.result);
   }
 
   async botRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {

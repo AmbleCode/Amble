@@ -18,6 +18,7 @@ import { elevatedInputResources } from "./elevated-input";
 import { gamepadInputResources } from "./gamepad-input";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsPauseResources } from "./bots-pause";
 import { botsProactivityResources } from "./bots-proactivity";
 import { botsMorningBriefResources } from "./bots-morning-brief";
 import { botsReviewDelegateResources } from "./bots-review-delegate";
@@ -85,6 +86,7 @@ export const koLocalePorted = {
   attachmentReader: attachmentReaderResources["ko"],
   botsPersonMemory: botsPersonMemoryResources["ko"],
   botsCheckIns: botsCheckInsResources["ko"],
+  botsPause: botsPauseResources["ko"],
   botsProactivity: botsProactivityResources["ko"],
   botsMorningBrief: botsMorningBriefResources["ko"],
   botsReviewDelegate: botsReviewDelegateResources["ko"],
