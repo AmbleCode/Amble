@@ -3650,6 +3650,7 @@ af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/s
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts
 783b86339af81532d81517d3b923ae6cce7e29c8c2cd738ad9b1188735092bda  app/packages/server/src/server/session/voice/voice-turn-controller.test.ts
 cd806558677cfb78191f5b7499e23397e1013e36aa92748a8c73648c8a732410  app/packages/server/src/server/session/voice/voice-turn-controller.ts
+08c655caf203dc3a2c3fb8429d14d87ec23e3fc5e39c16dd80232456289f95da  app/packages/server/src/server/session/workspace-git-observer/workspace-observation-coordinator.test.ts
 d4a0efcb5fd74d5689f7bd2072fd8e614fa91ec4da937d0c3e29da5ae6f39cbe  app/packages/server/src/server/speech/audio.ts
 bcdf14c91d3013d4630d58c5e44637183126b8ba0fee5c170cbe32383d79fc5d  app/packages/server/src/server/speech/provider-resolver.ts
 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  app/packages/server/src/server/speech/providers/local/sherpa/assets/silero_vad.onnx
