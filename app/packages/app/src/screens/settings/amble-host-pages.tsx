@@ -1,5 +1,11 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useRouter } from "expo-router";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
+import { CONTAINERS_PLUGIN_ID, useHostSidebarScreens } from "@/plugins/host-sidebar";
+import { PluginSettingsContent } from "@/plugins/settings";
+import { useHostFeature } from "@/runtime/host-features";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
@@ -161,7 +167,44 @@ export function HostTemporaryContainersPage({ serverId }: { serverId: string }) 
       </View>
     );
   }
-  return <TemporaryContainersPage serverId={serverId} />;
+  return <HostContainers serverId={serverId} />;
+}
+
+/**
+ * A computer on an older version, and any computer this app cannot ask, keeps the built-in page.
+ * A newer computer gets Containers from its plugin, so without it the page offers the install.
+ */
+function HostContainers({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const fromPlugin = useHostFeature(serverId, "containersPlugin");
+  const screen = useHostSidebarScreens(serverId).find(
+    (item) => item.pluginId === CONTAINERS_PLUGIN_ID,
+  );
+  const openPlugins = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "plugins")),
+    [router, serverId],
+  );
+  if (!fromPlugin) return <TemporaryContainersPage serverId={serverId} />;
+  if (screen) {
+    return (
+      <PluginSettingsContent
+        serverId={serverId}
+        pluginId={screen.pluginId}
+        screenId={screen.screenId}
+      />
+    );
+  }
+  return (
+    <SettingsCard>
+      <SettingsDetailRow
+        label={t("settings.host.containersPlugin")}
+        hint={t("settings.host.containersPluginHint")}
+        onPress={openPlugins}
+        testID="containers-install-plugin"
+      />
+    </SettingsCard>
+  );
 }
 
 export function HostExperimentsPage({

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AppearanceText as Text } from "@/appearance/text";
+import { PluginSettingsContent } from "@/plugins/settings";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
 import { useSessionStore } from "@/stores/session-store";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
@@ -1025,6 +1026,16 @@ function renderSettingsBodyContent(context: SettingsBodyContentContext): ReactNo
         onBack={context.handleBackFromDetail}
         onAddHost={context.handleAddHost}
         onHostRemoved={context.handleHostRemoved}
+      />
+    );
+  }
+  if (view.kind === "plugin" && view.screenId) {
+    // No plugin page here: this screen has its own sidebar row.
+    return (
+      <PluginSettingsContent
+        serverId={view.serverId}
+        pluginId={view.pluginId}
+        screenId={view.screenId}
       />
     );
   }

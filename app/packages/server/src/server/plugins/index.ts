@@ -1869,6 +1869,7 @@ export class PluginService {
           "plugin-dictation-audio-v1",
           "terminal-appearance-v1",
           "chords-v1",
+          "host-sidebar-settings-v1",
         ]
       : [];
   }

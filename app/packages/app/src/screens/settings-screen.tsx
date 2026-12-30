@@ -77,6 +77,15 @@ import {
 } from "@/screens/settings/settings-reveal-match";
 import { usePluginDisplayName } from "@/plugins/plugin-list";
 import type { PluginPageSubject } from "@/plugins/gallery";
+import { GENERATIVE_UI_PLUGIN_ID } from "@/plugins/built-in-features";
+import {
+  CONTAINERS_PLUGIN_ID,
+  useHostSidebarScreens,
+  type HostSidebarScreen,
+} from "@/plugins/host-sidebar";
+import { PluginIconView } from "@/plugins/icons";
+import { buildPluginSettingsRoute } from "@/plugins/settings/routes";
+import { SurfaceErrorBoundary } from "@/plugins/surface-error-boundary";
 import {
   SETTINGS_DESKTOP_DETAIL_MIN_WIDTH,
   SETTINGS_DESKTOP_SIDEBAR_WIDTH,
@@ -212,21 +221,21 @@ function SidebarSectionButton({
   );
 }
 
-interface SidebarHostSectionButtonProps {
-  itemId: HostSectionSlug;
+interface SidebarHostSectionButtonProps<Id extends string> {
+  itemId: Id;
   label: string;
   icon: ComponentType<{ size: number; color: string }>;
   isSelected: boolean;
-  onSelect: (section: HostSectionSlug) => void;
+  onSelect: (section: Id) => void;
 }
 
-function SidebarHostSectionButton({
+function SidebarHostSectionButton<Id extends string>({
   itemId,
   label,
   icon: IconComponent,
   isSelected,
   onSelect,
-}: SidebarHostSectionButtonProps) {
+}: SidebarHostSectionButtonProps<Id>) {
   const { theme, rt } = useUnistyles();
   const isCompact = useIsCompactFormFactor();
   const handlePress = useCallback(() => {
@@ -509,10 +518,92 @@ function SidebarScopeHeader({
   );
 }
 
+/** The computer row to highlight for the current view. */
+function selectedHostSectionFor(view: SettingsView): HostSectionSlug | null {
+  let selectedHostSection: HostSectionSlug | null = null;
+  if (view.kind === "host") {
+    // A slug that opens another destination's page (providers, usage, extensions, ...)
+    // highlights that destination; a retained Experiments link on an official build presents
+    // Overview. The sidebar must highlight what the page shows.
+    selectedHostSection = hostDestinationSlug(view.section);
+    if (view.section === "experiments" && !isExperimentsAvailable()) selectedHostSection = "daemon";
+  }
+  if (view.kind === "project") selectedHostSection = "projects";
+  if (view.kind === "provider") selectedHostSection = "providers";
+  if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "plugins";
+  // Built-in features are not plugins to a person, so their options light no plugin row.
+  if (isBuiltInFeatureView(view)) selectedHostSection = null;
+  return selectedHostSection;
+}
+
+/** A plugin's row in the computer's sidebar, drawn like the built-in rows around it. */
+function SidebarPluginScreenButton({
+  screen,
+  isSelected,
+  onSelect,
+}: {
+  screen: HostSidebarScreen;
+  isSelected: boolean;
+  onSelect: (screen: HostSidebarScreen) => void;
+}) {
+  const Icon = useCallback(
+    ({ size, color }: { size: number; color: string }) => (
+      <SurfaceErrorBoundary
+        installation={screen.plugin}
+        Surface={screen.icon}
+        renderError={renderNothing}
+      >
+        <PluginIconView icon={screen.icon} size={size} color={color} />
+      </SurfaceErrorBoundary>
+    ),
+    [screen.icon, screen.plugin],
+  );
+  const handleSelect = useCallback(() => onSelect(screen), [onSelect, screen]);
+  return (
+    <SidebarHostSectionButton
+      itemId={`${screen.pluginId}-${screen.screenId}`}
+      label={screen.title}
+      icon={Icon}
+      isSelected={isSelected}
+      onSelect={handleSelect}
+    />
+  );
+}
+
+/** The options of a feature that ships with Amble, which is installed as a plugin underneath. */
+function isBuiltInFeatureView(view: SettingsView): boolean {
+  return (
+    view.kind === "plugin" &&
+    view.pluginId === GENERATIVE_UI_PLUGIN_ID &&
+    view.screenId !== undefined
+  );
+}
+
+/** The computer's plugin rows, and the one the current view is showing. */
+function usePluginSidebarRows(view: SettingsView, serverId: string | null) {
+  const screens = useHostSidebarScreens(serverId);
+  const selected =
+    view.kind === "plugin"
+      ? screens.find(
+          (screen) => screen.pluginId === view.pluginId && screen.screenId === view.screenId,
+        )
+      : undefined;
+  return {
+    screens,
+    selected,
+    hasContainers: screens.some((screen) => screen.pluginId === CONTAINERS_PLUGIN_ID),
+  };
+}
+
+function renderNothing() {
+  return null;
+}
+
 interface SettingsSidebarProps {
   view: SettingsView;
   onSelectSection: (section: SettingsSectionSlug) => void;
   onSelectHostSection: (section: HostSectionSlug) => void;
+  onSelectPluginScreen: (screen: HostSidebarScreen) => void;
   onSelectHost: (serverId: string) => void;
   onAddHost: () => void;
   onBackToWorkspace: () => void;
@@ -520,7 +611,7 @@ interface SettingsSidebarProps {
   layout: "desktop" | "mobile";
 }
 
-function useAvailableHostSections(serverId: string | null) {
+function useAvailableHostSections(serverId: string | null, pluginContainers: boolean) {
   const remoteApp = useHostFeature(serverId, "streamRemoteApp");
   const wholeDesktop = useHostFeature(serverId, "streamWholeDesktop");
   const containers = useHostFeature(serverId, "temporaryContainers");
@@ -528,7 +619,8 @@ function useAvailableHostSections(serverId: string | null) {
   return HOST_SECTION_ITEMS.filter(
     (item) =>
       (item.id !== "remote-desktop" || remoteApp || wholeDesktop) &&
-      (item.id !== "containers" || containers) &&
+      // The Containers plugin brings its own row; without it this row offers to install it.
+      (item.id !== "containers" || (containers && !pluginContainers)) &&
       (item.id !== "experiments" || experiments),
   );
 }
@@ -537,6 +629,7 @@ function SettingsSidebar({
   view,
   onSelectSection,
   onSelectHostSection,
+  onSelectPluginScreen,
   onSelectHost,
   onAddHost,
   onBackToWorkspace,
@@ -558,7 +651,8 @@ function SettingsSidebar({
   const items = SIDEBAR_SECTION_ITEMS.filter((item) =>
     isSectionAvailable(item, isDesktopApp, hardwareKeyboardPresent, watchCompanionAvailable),
   );
-  const hostSectionItems = useAvailableHostSections(activeHostServerId);
+  const pluginRows = usePluginSidebarRows(view, activeHostServerId);
+  const hostSectionItems = useAvailableHostSections(activeHostServerId, pluginRows.hasContainers);
   // This device's preferences, account services and Support are separate groups; the
   // computer's pages are grouped by task. Rows a platform or computer lacks are dropped.
   const railItems = useMemo(() => orderRailItems(items), [items]);
@@ -611,17 +705,7 @@ function SettingsSidebar({
   } else if (view.kind === "clientHost") {
     selectedSectionId = "hosts";
   }
-  let selectedHostSection: HostSectionSlug | null = null;
-  if (view.kind === "host") {
-    // A slug that opens another destination's page (providers, usage, extensions, ...)
-    // highlights that destination; a retained Experiments link on an official build presents
-    // Overview. The sidebar must highlight what the page shows.
-    selectedHostSection = hostDestinationSlug(view.section);
-    if (view.section === "experiments" && !isExperimentsAvailable()) selectedHostSection = "daemon";
-  }
-  if (view.kind === "project") selectedHostSection = "projects";
-  if (view.kind === "provider") selectedHostSection = "providers";
-  if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "plugins";
+  const selectedHostSection = pluginRows.selected ? null : selectedHostSectionFor(view);
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<EditingTextInputHandle>(null);
@@ -776,6 +860,16 @@ function SettingsSidebar({
                         onSelect={onSelectHostSection}
                       />
                     ))}
+                    {group.id === "work"
+                      ? pluginRows.screens.map((screen) => (
+                          <SidebarPluginScreenButton
+                            key={`${screen.pluginId}/${screen.screenId}`}
+                            screen={screen}
+                            isSelected={pluginRows.selected === screen}
+                            onSelect={onSelectPluginScreen}
+                          />
+                        ))
+                      : null}
                   </View>
                 </View>
               ))}
@@ -1370,6 +1464,16 @@ export default function SettingsScreen({
     [activeHostServerId, guardNavigation, handleAddHost, navigateRoute, timingSection, view],
   );
 
+  const handleSelectPluginScreen = useCallback(
+    (screen: HostSidebarScreen) => {
+      if (!activeHostServerId) return;
+      clearSettingsReveal();
+      const target = buildPluginSettingsRoute(activeHostServerId, screen.pluginId, screen.screenId);
+      guardNavigation(() => navigateRoute(target));
+    },
+    [activeHostServerId, guardNavigation, navigateRoute],
+  );
+
   const handleSelectClientHost = useCallback(
     (serverId: string) => {
       const target = buildClientHostSettingsRoute(serverId);
@@ -1408,7 +1512,13 @@ export default function SettingsScreen({
     (view.section === "integrations" || view.section === "service-connections");
   const _pluginDisplayName = usePluginDisplayName(view.kind === "plugin" ? view : null);
   // A plugin's page draws its own header; the compact back header names the plugin.
+  // A screen with its own sidebar row reads as a settings page, not as part of the plugin's page.
+  const sidebarRowTitle = usePluginSidebarRows(view, activeHostServerId).selected?.title;
+  const sidebarScreenTitle = isBuiltInFeatureView(view)
+    ? t("generativeUiCards.title")
+    : sidebarRowTitle;
   const pluginPage = useMemo((): { serverId: string; subject: PluginPageSubject } | null => {
+    if (sidebarScreenTitle !== undefined) return null;
     if (view.kind === "plugin")
       return {
         serverId: view.serverId,
@@ -1417,10 +1527,11 @@ export default function SettingsScreen({
     if (view.kind === "pluginListing")
       return { serverId: view.serverId, subject: { kind: "listing", listingId: view.listingId } };
     return null;
-  }, [view]);
+  }, [sidebarScreenTitle, view]);
   const detailTitle = ((): string | undefined => {
     // The plugin page heads itself with the plugin's name and icon.
     if (pluginPage) return undefined;
+    if (sidebarScreenTitle !== undefined) return sidebarScreenTitle;
     if (view.kind === "host") {
       // A slug that opens another destination's page is titled for that destination.
       // A shortcut page keeps its own name, though no sidebar row carries it.
@@ -1500,6 +1611,7 @@ export default function SettingsScreen({
             view={view}
             onSelectSection={handleSelectSection}
             onSelectHostSection={handleSelectHostSection}
+            onSelectPluginScreen={handleSelectPluginScreen}
             onSelectHost={handleSelectHost}
             onAddHost={handleAddHost}
             onBackToWorkspace={handleBackToWorkspace}
@@ -1523,6 +1635,7 @@ export default function SettingsScreen({
               view={view}
               onSelectSection={handleSelectSection}
               onSelectHostSection={handleSelectHostSection}
+              onSelectPluginScreen={handleSelectPluginScreen}
               onSelectHost={handleSelectHost}
               onAddHost={handleAddHost}
               onBackToWorkspace={handleBackToWorkspace}

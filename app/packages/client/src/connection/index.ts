@@ -217,6 +217,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
     | typeof CLIENT_CAPS.pluginDictationAudio
     | typeof CLIENT_CAPS.pluginTerminalAppearance
     | typeof CLIENT_CAPS.pluginChords
+    | typeof CLIENT_CAPS.pluginHostSidebar
     | typeof CLIENT_CAPS.frameCodecs
     | typeof CLIENT_CAPS.projectlessWorkspaces
     | typeof CLIENT_CAPS.workspaceArchiveWarnings
