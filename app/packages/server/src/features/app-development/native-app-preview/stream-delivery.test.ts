@@ -102,6 +102,9 @@ test("an unread window makes the encoder wait until the viewer acknowledges", as
   f.delivery.request(request("ack", 1, { bytes: size + 20 }));
   await waiting;
   expect(delivered).toBe(true);
+  // The acknowledgement matched what was sent, so the stream is still up.
+  expect(f.stop).not.toHaveBeenCalled();
+  expect(f.states()).toEqual(["started"]);
   f.delivery.close();
 });
 

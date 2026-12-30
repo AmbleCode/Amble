@@ -5,6 +5,7 @@
  */
 import {
   encodeNativePreviewStreamRecords,
+  NATIVE_PREVIEW_STREAM_UNIT_HEADER_BYTES,
   NativePreviewStreamRequestSchema,
   type NativePreviewStreamRequest,
   type NativePreviewStreamState,
@@ -248,7 +249,8 @@ export function createNativeStreamDelivery(
       // The source may reuse its buffer for the next picture.
       data: unit.bytes.slice(),
     });
-    stream.batchBytes += unit.bytes.byteLength;
+    // Counted as the viewer acknowledges it: the picture and its record header.
+    stream.batchBytes += unit.bytes.byteLength + NATIVE_PREVIEW_STREAM_UNIT_HEADER_BYTES;
     const delay = now() - interactedAt < INTERACTION_MS ? profile.batchMs : profile.idleBatchMs;
     if (delay === 0) void flush(stream);
     else stream.timer ??= setTimeout(() => void flush(stream), delay);
