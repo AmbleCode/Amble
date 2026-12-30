@@ -760,6 +760,8 @@ a04838306f1c14979652568ae11e6f6d17b4cf458748c3b7ba9c3347a6425916  app/packages/a
 9287340ff53d721927b68c1f160ffd75b5685488602f709fb236ffb645aa9c25  app/packages/app/src/components/resize-handle-drag.test.ts
 e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/app/src/components/resize-handle-sizes.test.ts
 1791fae5be996374d6b2cbbafc2bef25844aef8b125e2d09b542b836d1336428  app/packages/app/src/components/resize-handle-sizes.ts
+9fa4a4a996a7bdd36135106dcd2fe83a8995a3d58cf4ab57153cde9de2e3cae9  app/packages/app/src/components/resize-handle.browser.test.tsx
+99c16b0a59a80782f99425700b34e9259e1626f7e8e135229b0703325a7363f1  app/packages/app/src/components/resize-handle/split-handle.tsx
 89cd2c659432096da5333b642936eba6fbb73dc181758438f88f0dd426ba98ec  app/packages/app/src/components/retained-panel.tsx
 7190b118a736f657c4e46c1c51a2ddd7705cfef00940361ce8c93bec40e15aad  app/packages/app/src/components/rewind/rewind-mode.ts
 3fcd14d82431e42ed7c8179defda70733537bfc627c8d09999f90c381e1b3673  app/packages/app/src/components/rewind/use-rewind-capabilities.test.ts
