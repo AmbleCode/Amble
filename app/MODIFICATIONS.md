@@ -2491,6 +2491,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/ssh-transport.test.ts`
 - `packages/protocol/src/ssh-transport.ts`
 - `packages/protocol/src/sync/resources.ts`
+- `packages/protocol/src/timeline-turn.test.ts`
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
