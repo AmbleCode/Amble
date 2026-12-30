@@ -110,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-tab-image-stability.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-update-cost.spec.ts`
 - `packages/app/e2e/browser/appearance-font-family.spec.ts`
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
@@ -267,6 +268,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/usage-off.spec.ts`
 - `packages/app/e2e/browser/usage-settings.spec.ts`
 - `packages/app/e2e/browser/usage-sidebar-item.spec.ts`
+- `packages/app/e2e/browser/user-message-preview.spec.ts`
 - `packages/app/e2e/browser/viewed-agent-timelines.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
 - `packages/app/e2e/browser/workspace-archive-cache.spec.ts`

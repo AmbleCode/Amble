@@ -36,7 +36,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
-2b55510114154bbe0f194e2fdf57c68f0364676908dd1add8260c8bd62847086  app/packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts
 84067ae935fbea72626630c9116b8610703dc9eba949984b357a3f3c5899b25a  app/packages/app/e2e/browser/agent-timeline-sync-retry.spec.ts
 7bd8f7c47c5c577619fcb2eb93951c39093ce3ab5e5271476031e5a3ad3ec68c  app/packages/app/e2e/browser/agent-turn-end.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
@@ -115,7 +114,6 @@ ec0819b75079259a9436c5e6aeb837f24cd113eba08f40b0a7baa7543c456752  app/packages/a
 fadc3300ac5d66635dcd4c3370f7eeae23a2430bd69f751a49a39feee358484d  app/packages/app/e2e/browser/terminal-profile-icons.spec.ts
 fcf8d425d3d142c4c986a0abdb3baa5f3a4a58ff7d9cc8675ddc373f3d717f5e  app/packages/app/e2e/browser/terminal-stuck-size.spec.ts
 eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/app/e2e/browser/terminal-tab-title-loading.spec.ts
-01a4d492c9a4bee75fef1b7f3d87aadc0b62c40c924cea4c7544516204cfbaee  app/packages/app/e2e/browser/user-message-preview.spec.ts
 3f1597e623ad2e5ffdf01e7dd83176c24b060f8d7fe8107172d0d698585816d8  app/packages/app/e2e/browser/workspace-agent-tab-tooltip.spec.ts
 351c6f42f182fa3b2495c7aef84d0b3d0685c4bdb673a4b9d15e59230eabb778  app/packages/app/e2e/browser/workspace-agent-title-handoff.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
