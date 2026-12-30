@@ -86,6 +86,7 @@ df2a87645ae666b2960deb8fbef08904033647239a217223192a16cafa407df0  app/packages/a
 d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/app/e2e/browser/permission-steer.real.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 c1d9d006badad8130d9108cb6754f304fb29c85e75a2a061e989db3c6449655e  app/packages/app/e2e/browser/plugin-clipboard.spec.ts
+c86746a425af952fdf9ed8305c1a9fa59a31e2febd6a928c3d5ed615e6302cf0  app/packages/app/e2e/browser/plugin-composer-and-chat.spec.ts
 da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts
