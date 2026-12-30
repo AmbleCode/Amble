@@ -8,6 +8,7 @@ import { join } from "path";
 import { tmpdir } from "os";
 import { v4 } from "uuid";
 import { inferAudioExtension } from "../../../agent/audio-utils.js";
+import { normalizePcm16lePeakGain } from "../../audio.js";
 import type {
   LogprobToken,
   SpeechToTextProvider,
@@ -99,6 +100,19 @@ function isLogprobTokenArray(value: unknown): value is LogprobToken[] {
   return Array.isArray(value) && value.every((entry) => isLogprobToken(entry));
 }
 
+function isAudioTooShortError(message: string): boolean {
+  return /audio file is too short|minimum audio length/i.test(message);
+}
+
+const OPENAI_STT_SAMPLE_RATE = 16000;
+// 10 min at 16 kHz mono PCM16 is ~19.2 MB (+44 B WAV header), safely under OpenAI's 25 MB limit.
+const OPENAI_STT_AUTO_COMMIT_SECONDS = 600;
+// The session's own cap sits just past the dictation manager's, so the two never both commit.
+const OPENAI_STT_MAX_SEGMENT_BYTES =
+  (OPENAI_STT_AUTO_COMMIT_SECONDS + 5) * OPENAI_STT_SAMPLE_RATE * 2;
+// The managed service meters audio at this rate.
+const MANAGED_STT_SAMPLE_RATE = 24000;
+
 export class OpenAISTT implements SpeechToTextProvider {
   private readonly openaiClient: OpenAI | null;
   private readonly config: STTConfig;
@@ -123,12 +137,14 @@ export class OpenAISTT implements SpeechToTextProvider {
   }): StreamingTranscriptionSession {
     const emitter = new EventEmitter();
     const logger = params.logger.child({ provider: "openai", component: "stt-session" });
-    const requiredSampleRate = 24000;
+    const requiredSampleRate = this.config.managed
+      ? MANAGED_STT_SAMPLE_RATE
+      : OPENAI_STT_SAMPLE_RATE;
 
     let connected = false;
     let segmentId = v4();
     let previousSegmentId: string | null = null;
-    let pcm16: Buffer = Buffer.alloc(0);
+    let pcmChunks: Buffer[] = [];
     const transcribeAudio = this.transcribeAudioInternal.bind(this);
     const managed = this.config.managed;
     let lifetime = new AbortController();
@@ -164,6 +180,7 @@ export class OpenAISTT implements SpeechToTextProvider {
 
     const session: StreamingTranscriptionSession = {
       requiredSampleRate,
+      ...(managed ? {} : { preferredAutoCommitSeconds: OPENAI_STT_AUTO_COMMIT_SECONDS }),
       async connect() {
         connected = true;
       },
@@ -177,11 +194,14 @@ export class OpenAISTT implements SpeechToTextProvider {
               0,
               Math.floor(Math.min(120_000, managed.maximumAudioMs()) * 24) * 2 - pendingBytes,
             )
-          : 120_000 * 48;
-        const room = Math.max(0, maximum - pcm16.length);
+          : OPENAI_STT_MAX_SEGMENT_BYTES;
+        const room = Math.max(0, maximum - bufferedBytes);
         const accepted = chunk.subarray(0, Math.min(chunk.length, room) & ~1);
-        pcm16 = Buffer.concat([pcm16, accepted]);
-        if (pcm16.length && pcm16.length >= maximum) session.commit();
+        if (accepted.length > 0) {
+          pcmChunks.push(accepted);
+          bufferedBytes += accepted.length;
+        }
+        if (bufferedBytes && bufferedBytes >= maximum) session.commit();
       },
       commit() {
         if (!connected) {
@@ -191,8 +211,9 @@ export class OpenAISTT implements SpeechToTextProvider {
 
         const committedId = segmentId;
         const prev = previousSegmentId;
-        const committedPcm = pcm16;
-        pcm16 = Buffer.alloc(0);
+        const committedPcm = Buffer.concat(pcmChunks);
+        pcmChunks = [];
+        bufferedBytes = 0;
         previousSegmentId = committedId;
         segmentId = v4();
         const owner = lifetime;
@@ -213,7 +234,9 @@ export class OpenAISTT implements SpeechToTextProvider {
               return undefined;
             }
 
-            const wav = convertPCMToWavBuffer(committedPcm);
+            const wav = convertPCMToWavBuffer(
+              managed ? committedPcm : normalizePcm16lePeakGain(committedPcm),
+            );
             const managedResult = managed
               ? await managed.transcribe(
                   wav,
@@ -243,17 +266,32 @@ export class OpenAISTT implements SpeechToTextProvider {
             });
             managedResult?.publishUsage();
           } catch (err) {
-            if (connected && !owner.signal.aborted)
-              emitter.emit(
-                "error",
-                managed
-                  ? new Error(
-                      err instanceof Error && err.message === "VOICE_VERIFICATION_REQUIRED"
-                        ? "VOICE_VERIFICATION_REQUIRED"
-                        : "VOICE_UNAVAILABLE",
-                    )
-                  : err,
+            if (!connected || owner.signal.aborted) return undefined;
+            const message = err instanceof Error ? err.message : String(err);
+            if (!managed && isAudioTooShortError(message)) {
+              logger.debug(
+                { segmentId: committedId, bytes: committedPcm.length, error: message },
+                "Ignoring too-short OpenAI audio segment",
               );
+              emitter.emit("transcript", {
+                segmentId: committedId,
+                transcript: "",
+                isFinal: true,
+                language: params.language,
+                isLowConfidence: true,
+              });
+              return undefined;
+            }
+            emitter.emit(
+              "error",
+              managed
+                ? new Error(
+                    message === "VOICE_VERIFICATION_REQUIRED"
+                      ? "VOICE_VERIFICATION_REQUIRED"
+                      : "VOICE_UNAVAILABLE",
+                  )
+                : err,
+            );
           } finally {
             pendingBytes = Math.max(0, pendingBytes - committedPcm.length);
           }
@@ -264,13 +302,15 @@ export class OpenAISTT implements SpeechToTextProvider {
       clear() {
         // clear() trims an uncommitted silence tail. Submitted segments
         // still belong to this session; close owns cancellation of those requests.
-        pcm16 = Buffer.alloc(0);
+        pcmChunks = [];
+        bufferedBytes = 0;
         segmentId = v4();
       },
       close() {
         lifetime.abort();
         connected = false;
-        pcm16 = Buffer.alloc(0);
+        pcmChunks = [];
+        bufferedBytes = 0;
       },
       on(event: string, handler: (...args: never[]) => void) {
         emitter.on(event, handler as (...args: unknown[]) => void);
