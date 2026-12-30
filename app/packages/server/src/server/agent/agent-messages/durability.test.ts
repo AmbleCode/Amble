@@ -1,11 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
-import { AgentTurnStartRejectedError } from "../agent-prompt.js";
+import { AgentTurnStartRejectedError, waitForQueuedRunStart } from "../agent-prompt.js";
 import type { AgentPromptInput, AgentTimelineItem } from "../agent-sdk-types.js";
 import {
   agentMessageQueueSchema,
@@ -50,6 +50,8 @@ interface DaemonOptions {
   running?: boolean;
   /** The provider takes the prompt and the daemon dies before hearing back. */
   neverAnswers?: boolean;
+  /** What the first dispatch waits on for its turn to start. */
+  firstStart?: Promise<void>;
   refuseStart?: () => boolean;
   failClearRecipient?: () => boolean;
   history?: Record<string, AgentTimelineItem[]>;
@@ -165,6 +167,12 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
       });
       if (options.neverAnswers) await new Promise<never>(() => {});
       running = true;
+      if (options.firstStart && sent.length === 1)
+        await waitForQueuedRunStart(
+          { getAgent: () => null },
+          request.recipientId,
+          options.firstStart,
+        );
       return "turn_started";
     },
     onError: (error) => {
@@ -231,6 +239,42 @@ function queue(
     ...extra,
   });
 }
+
+async function timeOutFirstStart() {
+  const start = Promise.withResolvers<void>();
+  const daemon = openDaemon(await createHome(), { firstStart: start.promise });
+  vi.useFakeTimers();
+  const queued = queue(daemon.delivery, "once", { activeTurnBehavior: "steer" });
+  try {
+    await vi.advanceTimersByTimeAsync(120_000);
+  } finally {
+    vi.useRealTimers();
+  }
+  await daemon.settle();
+  expect(daemon.ids()).toEqual([["once"]]);
+  expect(daemon.errors).toMatchObject([{ name: "AbortError" }]);
+  expect(await daemon.saved("parent")).toMatchObject([{ id: "once", state: "dispatching" }]);
+  return { start, daemon, queued };
+}
+
+test("a late refusal returns the batch to the held queue", async () => {
+  const { start, daemon } = await timeOutFirstStart();
+  start.reject(new Error("refused"));
+  await daemon.settle();
+  expect(await daemon.saved("parent")).toEqual([{ id: "once", state: "queued", held: true }]);
+  await daemon.delivery.close();
+});
+
+test("a start acknowledged after the queue deadline is not sent again", async () => {
+  const { start, daemon, queued } = await timeOutFirstStart();
+  start.resolve();
+  await daemon.settle();
+  await daemon.endTurn();
+  expect(daemon.ids()).toEqual([["once"]]);
+  expect(await daemon.saved("parent")).toEqual([]);
+  await expect((await queued).dispatched).resolves.toBe("turn_started");
+  await daemon.delivery.close();
+});
 
 test("admission refuses an empty message and a full queue, and saves neither", async () => {
   const daemon = openDaemon(await createHome(), { running: true });
