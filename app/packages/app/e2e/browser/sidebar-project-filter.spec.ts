@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect } from "@playwright/test";
 import { test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -30,7 +31,8 @@ test.describe("Sidebar project filter", () => {
       await expect(betaRow).toBeVisible({ timeout: 30_000 });
 
       await page.getByTestId("sidebar-display-preferences-menu").click();
-      await expect(page.getByRole("menuitem")).toHaveText([
+      // "Labels" appears once any test on this worker's daemon has made a label.
+      await expect(page.getByRole("menuitem").filter({ hasNotText: /^Labels$/ })).toHaveText([
         /^Grouping/,
         /^Sort/,
         /^Title/,

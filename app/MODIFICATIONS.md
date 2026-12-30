@@ -110,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-tab-image-stability.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-update-cost.spec.ts`
 - `packages/app/e2e/browser/appearance-font-family.spec.ts`
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
@@ -157,6 +158,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/diff-performance.spec.ts`
 - `packages/app/e2e/browser/diff-syntax-highlight.spec.ts`
 - `packages/app/e2e/browser/direct-terminal-shortcut-pane-placement.spec.ts`
+- `packages/app/e2e/browser/directory-bootstrap.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-resize-performance.spec.ts`
@@ -243,6 +245,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts`
 - `packages/app/e2e/browser/sidebar-model-b.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
+- `packages/app/e2e/browser/sidebar-project-filter.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-grouping.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/sidebar-reorder.spec.ts`
@@ -267,6 +270,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/usage-off.spec.ts`
 - `packages/app/e2e/browser/usage-settings.spec.ts`
 - `packages/app/e2e/browser/usage-sidebar-item.spec.ts`
+- `packages/app/e2e/browser/user-message-preview.spec.ts`
 - `packages/app/e2e/browser/viewed-agent-timelines.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
 - `packages/app/e2e/browser/workspace-archive-cache.spec.ts`
@@ -309,6 +313,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
 - `packages/app/e2e/support/helpers/assistant-fork.ts`
+- `packages/app/e2e/support/helpers/assistant-images.ts`
 - `packages/app/e2e/support/helpers/builtin-plugin-settings.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
@@ -318,6 +323,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/command-center-performance.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
+- `packages/app/e2e/support/helpers/composer-control-density.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
 - `packages/app/e2e/support/helpers/composer.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
