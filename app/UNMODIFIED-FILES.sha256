@@ -2078,7 +2078,7 @@ ab0d8184ab89a20b0a68dc6b20f85a4476a277fb366ef7882cc30d8ae5c3993a  app/packages/d
 74438b83c78eb7f7c82be680905b21ec881543e9240d0c9c2ba28c3a63ff0b54  app/packages/desktop/e2e/browser-fill.electron.mjs
 f33462113d1b864752f35fab200071a32ff6b3383082a9acec935c86788d2ebe  app/packages/desktop/e2e/browser-focus.electron.mjs
 4f3f8ccccd615672c81c241f3a0c3dec6145cf9e37e2e0fe361b54404f47b8f6  app/packages/desktop/e2e/browser-permissions.electron.mjs
-0950e6b9b06c4a2c6a5cc1530e321ac0f84dc3ea66efada3ec42eb07e1773c39  app/packages/desktop/e2e/browser-profiles.electron.mjs
+deccd2efc6ac8efcad58fbc746510889b396c8eb42888a170290ba44d0683ca2  app/packages/desktop/e2e/browser-profiles.electron.mjs
 ba0fd44b4c543cca9f7610151efc940c6b044ce20f52ad03036b5893bff1da56  app/packages/desktop/e2e/explorer-toggle.spec.ts
 fe577b9e95cb5d19ea66b20d6fc461aa50f85c326af1f688011484af1997105b  app/packages/desktop/e2e/local-daemon-host.spec.ts
 d19045f738b3542db9196267e3afe425150faa049fcbec8ec57dc7ef3fdc13cd  app/packages/desktop/e2e/open-in-editor.spec.ts

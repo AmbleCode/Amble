@@ -878,12 +878,11 @@ interface BrowserPaneChromeProps {
   handleBack: () => void;
   handleForward: () => void;
   handleRefresh: () => void;
-  setDraftUrl: (value: string) => void;
   handleUrlBarFocus: () => void;
-  handleNavigateDraftUrl: () => void;
+  handleSubmitUrlBar: () => void;
   urlInputRef: RefObject<EditingTextInputHandle | null>;
   urlInputStyle: ComponentProps<typeof TextInput>["style"];
-  draftUrl: string;
+  urlBarText: string;
   handleOpenDevTools: () => void;
   handleToggleElementSelector: () => void;
   handleToggleScreenshot: () => void;
@@ -1056,12 +1055,11 @@ export function BrowserPaneChrome({
   handleBack,
   handleForward,
   handleRefresh,
-  setDraftUrl,
   handleUrlBarFocus,
-  handleNavigateDraftUrl,
+  handleSubmitUrlBar,
   urlInputRef,
   urlInputStyle,
-  draftUrl,
+  urlBarText,
   handleOpenDevTools,
   handleToggleElementSelector,
   handleToggleScreenshot,
@@ -1140,14 +1138,14 @@ export function BrowserPaneChrome({
                 accessibilityLabel={t("workspace.browser.controls.browserUrl")}
                 autoCapitalize="none"
                 autoCorrect={false}
-                onChangeText={setDraftUrl}
                 onFocus={handleUrlBarFocus}
-                onSubmitEditing={handleNavigateDraftUrl}
+                onSubmitEditing={handleSubmitUrlBar}
                 placeholder={t("workspace.browser.controls.enterUrl")}
                 placeholderTextColor={theme.colors.foregroundMuted}
                 ref={urlInputRef}
                 style={urlInputStyle}
-                initialValue={draftUrl}
+                initialValue={urlBarText}
+                resetKey={urlBarText}
                 readOnly={Boolean(privatePartition)}
               />
             </View>
@@ -1474,7 +1472,6 @@ export function BrowserPane({
   const [guestRevision, setGuestRevision] = useState(0);
   const [guestReadyRevision, setGuestReadyRevision] = useState(0);
   const [profilesOpen, setProfilesOpen] = useState(false);
-  const preserveAddressDraftRef = useRef(false);
   const webviewHostRef = useRef<HTMLDivElement | null>(null);
   const webviewClipRef = useRef<HTMLElement | null>(null);
   const urlInputRef = useRef<EditingTextInputHandle | null>(null);
@@ -1556,9 +1553,8 @@ export function BrowserPane({
   // Screenshot is captured at selection time (overlay already torn down, no
   // scroll drift) and reused when the annotation card is submitted.
   const pendingScreenshotRef = useRef<AttachmentMetadata | undefined>(undefined);
-  const [draftUrl, setDraftUrl] = useState(
-    browser?.url === "about:blank" ? "" : (browser?.url ?? ""),
-  );
+  // The URL bar owns what is typed in it. The tab's URL replaces that text only when it changes.
+  const urlBarText = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
   const workspaceAttachmentScopeKey = useMemo(
     () => buildBrowserAttachmentScopeKey({ cwd, serverId, workspaceId }),
     [cwd, serverId, workspaceId],
@@ -1600,12 +1596,6 @@ export function BrowserPane({
   );
   const browserErrorLabelsRef = useRef(browserErrorLabels);
   browserErrorLabelsRef.current = browserErrorLabels;
-
-  useEffect(() => {
-    const nextUrl = browser?.url === "about:blank" ? "" : (browser?.url ?? "");
-    urlInputRef.current?.replaceText(nextUrl);
-    setDraftUrl((current) => (current === nextUrl ? current : nextUrl));
-  }, [browser?.url]);
 
   const updateBrowserRef = useRef(updateBrowser);
   updateBrowserRef.current = updateBrowser;
@@ -1736,7 +1726,6 @@ export function BrowserPane({
       const handleStopLoading = () => {
         updateBrowser(browserId, { isLoading: false });
         syncNavigationState();
-        preserveAddressDraftRef.current = false;
       };
       const handleNavigate = (event: Event) => {
         if (
@@ -1756,11 +1745,6 @@ export function BrowserPane({
           ...(normalized !== previousUrl ? { faviconUrl: null } : {}),
           lastError: null,
         });
-        if (!preserveAddressDraftRef.current)
-          setDraftUrl((current) => {
-            if (normalized === "about:blank") return "";
-            return current === normalized ? current : normalized;
-          });
         // A retained element belongs to the document being left; keep visual
         // controls from targeting a stale selector on the next page.
         setVisualControlsElement(null);
@@ -1781,8 +1765,6 @@ export function BrowserPane({
           ...(normalized !== browserRef.current?.url ? { faviconUrl: null } : {}),
           lastError: null,
         });
-        if (!preserveAddressDraftRef.current)
-          setDraftUrl((current) => (current === normalized ? current : normalized));
         setVisualControlsElement(null);
       };
       const handleTitleUpdated = (event: Event) => {
@@ -2013,7 +1995,6 @@ export function BrowserPane({
       if (!webview?.isConnected || !webview.dataset.registeredPartition) {
         // Queue navigation submitted before did-attach finishes registering the guest.
         queuedNavigationUrlRef.current = normalizedUrl;
-        setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
         updateBrowserRef.current(browserIdRef.current, {
           url: normalizedUrl,
           isLoading: true,
@@ -2029,7 +2010,6 @@ export function BrowserPane({
         ...(normalizedUrl !== previousUrl ? { faviconUrl: null } : {}),
         lastError: null,
       });
-      setDraftUrl((current) => (current === normalizedUrl ? current : normalizedUrl));
       if (webview?.loadURL) {
         void webview.loadURL(normalizedUrl).catch((error: unknown) => {
           const message = getLoadUrlRejectionMessage(error, browserErrorLabels.failedToLoad);
@@ -2192,9 +2172,9 @@ export function BrowserPane({
     };
   }, [focusUrlBar, isInteractive]);
 
-  const handleNavigateDraftUrl = useCallback(() => {
-    navigate(draftUrl);
-  }, [draftUrl, navigate]);
+  const handleSubmitUrlBar = useCallback(() => {
+    navigate(urlInputRef.current?.getText() ?? "");
+  }, [navigate]);
 
   const addElementAttachment = useCallback(
     (
@@ -2830,7 +2810,6 @@ export function BrowserPane({
           profile,
           isCurrent,
           onPublish: (candidate) => {
-            preserveAddressDraftRef.current = (candidate as ElectronWebview).isLoading?.() ?? true;
             setSelectorMode(null);
             setVisualControlsElement(null);
             webviewRef.current = candidate as ElectronWebview;
@@ -2906,12 +2885,11 @@ export function BrowserPane({
       handleBack={handleBack}
       handleForward={handleForward}
       handleRefresh={handleRefresh}
-      setDraftUrl={setDraftUrl}
       handleUrlBarFocus={handleUrlBarFocus}
-      handleNavigateDraftUrl={handleNavigateDraftUrl}
+      handleSubmitUrlBar={handleSubmitUrlBar}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
-      draftUrl={draftUrl}
+      urlBarText={urlBarText}
       handleOpenDevTools={handleOpenDevTools}
       handleToggleElementSelector={handleToggleElementSelector}
       handleToggleScreenshot={handleToggleScreenshot}
