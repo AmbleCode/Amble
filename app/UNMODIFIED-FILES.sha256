@@ -1561,6 +1561,7 @@ c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/a
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
+c15182af54a79114524d9214cf636476fa52fcad674c1c4bc94cd01d20e35aa8  app/packages/app/src/screens/workspace/tabs/workspace-tabs.tsx
 94a2958dccb44eed68e85e9a1f7e1eff9229b0d0f93b1e67611f46b078d5bb5f  app/packages/app/src/screens/workspace/terminals/state.test.ts
 015d223c2a8358af33a31cb3448f3f4e0505c2f63a500319f89e20cf26dab881  app/packages/app/src/screens/workspace/terminals/state.ts
 6d2d1a5443075062486e9639e52bd83d6c31f3e93f6281cf71789cde7262ef0a  app/packages/app/src/screens/workspace/terminals/use-workspace-terminals.test.tsx

@@ -1959,6 +1959,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace/open-in-editor/planner.test.ts`
 - `packages/app/src/workspace/open-in-editor/planner.ts`
 - `packages/app/src/workspace/open-in-file-manager/menu-item.tsx`
+- `packages/app/src/workspace/screen-model/switch-cover-relinquish.browser.test.tsx`
 - `packages/app/src/workspace/use-workspace-archive.ts`
 - `packages/app/src/workspace/workspace-archive.test.ts`
 - `packages/app/src/workspace/workspace-archive.ts`
