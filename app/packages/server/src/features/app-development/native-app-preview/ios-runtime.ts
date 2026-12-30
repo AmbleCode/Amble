@@ -596,7 +596,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
           session.assertAuthorized("input");
           // iPhone and iPad pointers move live when the touch helper is ready; everything else,
           // and any case it cannot take, goes through XCTest as before.
-          if (!options.carPlay && !watch) {
+          if (usesLiveTouch({ ...options, watch })) {
             liveTouch ??= createLiveTouchRouter({
               simulatorId,
               cacheRoot: path.join(options.scratchRoot, "live-touch"),
@@ -664,4 +664,16 @@ export function offersLiveVideo(screen: {
   watch: boolean;
 }): boolean {
   return !screen.carPlay && !screen.watch && screen.width / screen.height < 0.6;
+}
+
+/**
+ * The live-touch helper addresses one touch target, the one single-screen iPhones and iPads use.
+ * A watch, a car screen and iPhone Duo (whose screens have their own targets) never take it.
+ */
+export function usesLiveTouch(preview: {
+  deviceType: string;
+  carPlay?: unknown;
+  watch: boolean;
+}): boolean {
+  return !preview.carPlay && !preview.watch && !preview.deviceType.endsWith(".iPhone-Duo");
 }
