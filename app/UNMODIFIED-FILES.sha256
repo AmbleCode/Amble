@@ -641,7 +641,8 @@ d3972c0938ac9461ddcc76768b21dfeddea128e30d146e2a63b387e62d69a841  app/packages/a
 bf141113645a0485a171013e83ba03dc4ceb982180de66d18675bd5b7d497cbd  app/packages/app/src/chat-rail/index.tsx
 21082d0d06a7eda055ced37fff494f3c58822a2297db0c8e300bda53066e14a2  app/packages/app/src/chat-rail/index.web.tsx
 265096cee25c4392a1294a05806cf26a14c514074dfa1da9a804eaf5ece5990d  app/packages/app/src/command-center/icon.tsx
-d597afb7eff59f0ca44f54d52bbc11e5402b50162ba47fc84cdb5775a766f98f  app/packages/app/src/command-center/registry.test.ts
+df5425edeb6ef8a9f216567ed5e2e1ac906ec93093b8453ebab37aeffe44713a  app/packages/app/src/command-center/provider.browser.test.tsx
+a5019d1bf64cea8e48c697b644e328a4cb1f78d06d7b4f856efe534efff30340  app/packages/app/src/command-center/registry.test.ts
 28b3c518b7b755a3420ca5a685c8227f16c92b762d1e406a2e9efefab9b3fad1  app/packages/app/src/command-center/workspace-file-search-model.ts
 87c3e17ab6ea23cfdbfb19953d21acefa0477271ea649354f3021b7c77b882e4  app/packages/app/src/command-center/workspace-file-search.test.ts
 f5906b0d9c666e0c2e2ea126be5113af63b28a3b0b7adff592807b691806a71a  app/packages/app/src/components/appearance-style-boundary.test.ts
@@ -1491,8 +1492,8 @@ e18f2d35fa5f86711917373863c89dfe7771ea5f7a32cfb3d387ec7c99578d0e  app/packages/a
 c569afdfe8212b33ac95339645c74d6614a948d53f008f290433f15dcda68213  app/packages/app/src/push-notifications/internal/expo-token.ts
 d634ed012a4b8f8abc53bd22da131b17c3d891dff076997f6f8e36707be3886a  app/packages/app/src/push-notifications/internal/types.ts
 1a0fdf357b1d148b6788a2868383fdecc74e6179e2d3e22bf3737fdd44e4ccef  app/packages/app/src/review/editor/index.test.ts
-a7da98fe01d0678fc6d511112ec9cd3a7381942bc144dcca53b418fcbafa634b  app/packages/app/src/review/feedback/index.test.ts
-422e5fce697b23f79037e62704b2f3074c54f6d4ff209966c024aabb388a0a76  app/packages/app/src/review/feedback/index.ts
+f2696d9007f0eaa824a936056b0cc3d04bf7944602f04e838a58f137323d86aa  app/packages/app/src/review/feedback/index.test.ts
+d0906c16af1e6dfcf0fa9b92c8a31a8ebb17ff3103bef56282ee2a0378302a9d  app/packages/app/src/review/feedback/index.ts
 353e93cc310305834adad014f7a854f106e5911930625ad53ac26b6b2c26b0ac  app/packages/app/src/review/store.test.ts
 8d24293fd88c849186f47ed10f285886394ae2d954a2dd1db3e655527419017c  app/packages/app/src/review/surface.test.tsx
 0cffb7c6cc68da0ef32394a8914b76155916f96121591c54b5854220c2d79b00  app/packages/app/src/runtime/activity/index.ts
@@ -1575,8 +1576,9 @@ c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/a
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
-7ed1e6b66543487bfcd45d41a57503e0caf3d8e291d87b16286924d396c9c887  app/packages/app/src/screens/workspace/tabs/tab-strip.tsx
-c15182af54a79114524d9214cf636476fa52fcad674c1c4bc94cd01d20e35aa8  app/packages/app/src/screens/workspace/tabs/workspace-tabs.tsx
+52d210124032dff55439f23a0dc2f7e973d0469ee81952dbb5ab00e42e5ebcd7  app/packages/app/src/screens/workspace/tabs/tab-map-pruning.browser.test.tsx
+63ac273af01a056e2bfbfecdad5252a5971c6e9925358e51684e521e888b61ef  app/packages/app/src/screens/workspace/tabs/tab-map-pruning.ts
+22362002afbc6143f4cc0b9d24dbfd35808489ae724ac286742011715351461f  app/packages/app/src/screens/workspace/tabs/workspace-tabs.tsx
 94a2958dccb44eed68e85e9a1f7e1eff9229b0d0f93b1e67611f46b078d5bb5f  app/packages/app/src/screens/workspace/terminals/state.test.ts
 015d223c2a8358af33a31cb3448f3f4e0505c2f63a500319f89e20cf26dab881  app/packages/app/src/screens/workspace/terminals/state.ts
 6d2d1a5443075062486e9639e52bd83d6c31f3e93f6281cf71789cde7262ef0a  app/packages/app/src/screens/workspace/terminals/use-workspace-terminals.test.tsx

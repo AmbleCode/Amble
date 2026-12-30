@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import React, {
   createContext,
@@ -39,6 +40,7 @@ import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useWorkspaceTabLayout } from "@/screens/workspace/use-workspace-tab-layout";
+import { usePruneStaleTabKeys } from "./tab-map-pruning";
 import {
   useWorkspaceTabsScroll,
   type WorkspaceTabsScrollHandle,

@@ -64,6 +64,7 @@ import { WEB_SCROLLBAR_SIZE_PX } from "@/styles/web-scrollbar";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useWorkspaceTabLayout } from "@/screens/workspace/use-workspace-tab-layout";
+import { usePruneStaleTabKeys } from "@/screens/workspace/tabs/tab-map-pruning";
 import { useWorkspaceTabsScroll } from "@/screens/workspace/workspace-tabs-scroll";
 import { useCenterChromeLayout } from "@/shell-layout/provider";
 import {
@@ -1085,19 +1086,7 @@ export function WorkspaceDesktopTabsRow(props: WorkspaceDesktopTabsRowProps) {
     () => new Set(props.tabs.map((item) => item.tab.key)),
     [props.tabs],
   );
-  useEffect(() => {
-    setPresentations((current) => {
-      const removedKeys = [...current.keys()].filter((key) => !currentTabKeys.has(key));
-      if (removedKeys.length === 0) {
-        return current;
-      }
-      const next = new Map(current);
-      for (const key of removedKeys) {
-        next.delete(key);
-      }
-      return next;
-    });
-  }, [currentTabKeys]);
+  usePruneStaleTabKeys(presentations, setPresentations, currentTabKeys);
   const resolvedTabs = useMemo(
     () =>
       props.tabs.flatMap((item) => {
@@ -1189,19 +1178,7 @@ function useTabLabelMeasurements(expectedTabKeys: ReadonlySet<string>) {
     }
   }, [measurementCache, labelMeasurements]);
 
-  useEffect(() => {
-    setLabelMeasurements((current) => {
-      const removedKeys = [...current.keys()].filter((key) => !expectedTabKeys.has(key));
-      if (removedKeys.length === 0) {
-        return current;
-      }
-      const next = new Map(current);
-      for (const key of removedKeys) {
-        next.delete(key);
-      }
-      return next;
-    });
-  }, [expectedTabKeys]);
+  usePruneStaleTabKeys(labelMeasurements, setLabelMeasurements, expectedTabKeys);
 
   const handleTabLabelLayout = useCallback(
     (key: string, label: string, event: LayoutChangeEvent) => {

@@ -1656,6 +1656,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/sheet-pane/page.tsx`
 - `packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx`
 - `packages/app/src/screens/workspace/sheet-tabs.tsx`
+- `packages/app/src/screens/workspace/tabs/tab-strip.tsx`
 - `packages/app/src/screens/workspace/terminals/use-workspace-terminals.ts`
 - `packages/app/src/screens/workspace/use-file-tab-menu.tsx`
 - `packages/app/src/screens/workspace/use-mounted-tab-set.test.ts`
