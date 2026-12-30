@@ -228,7 +228,6 @@ cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/a
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
 ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts
-7aa1d4248ba254f30cf2de46df4550b42fe7b2df23d8308c3e29a6baee6078c2  app/packages/app/e2e/support/helpers/assistant-images.ts
 711c1423f3e2ba4f378f1236ef0d65b15fd622ed83f909201492c18766cfa4f3  app/packages/app/e2e/support/helpers/background-agents.ts
 10f1d49deda785c695082f6707c61ca30281f66b90d1db51ad2edc2b69f21ce6  app/packages/app/e2e/support/helpers/branch-switcher.ts
 08e0678f4d169616d1575d476462a8fb79290997e461dbcb7c5ff31430c38c07  app/packages/app/e2e/support/helpers/claude-workflow.ts

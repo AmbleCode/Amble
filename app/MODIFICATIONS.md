@@ -313,6 +313,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
 - `packages/app/e2e/support/helpers/assistant-fork.ts`
+- `packages/app/e2e/support/helpers/assistant-images.ts`
 - `packages/app/e2e/support/helpers/builtin-plugin-settings.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
