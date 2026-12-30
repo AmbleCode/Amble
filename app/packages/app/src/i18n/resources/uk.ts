@@ -2529,7 +2529,7 @@ const ukBase = {
       search: "Пошук",
       schedules: "Розклади",
       activity: "Активність",
-      sharedApps: "Спільний вміст",
+      sharedApps: "Спільне",
       yourProjects: "Ваші проєкти",
       backToProjects: "Повернутися до своїх проєктів",
     },

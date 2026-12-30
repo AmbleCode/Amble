@@ -229,10 +229,9 @@ function archivedEntry(label: string, open: () => void): SidebarIconEntry {
 }
 
 /** Projects heads the wide list, Search sits in the top row and New has its own button. */
-function isRowDestination(id: string, phone: boolean, sharedAppsAvailable: boolean): boolean {
+function isRowDestination(id: string, phone: boolean): boolean {
   if (id === "search" || id === "new-workspace") return false;
-  if (id === "library") return phone;
-  return id !== "shared-apps" || !phone || sharedAppsAvailable;
+  return id !== "library" || phone;
 }
 
 function computersEntry(
@@ -304,7 +303,7 @@ export function useSidebarIconEntries({
       entries.push(pluginEntry(item.key, item.group, "rail", context, needsRows));
       continue;
     }
-    if (besideBar || !isRowDestination(item.id, phone, sharedApps.available)) continue;
+    if (besideBar || !isRowDestination(item.id, phone)) continue;
     const action = actions[item.id];
     let count = 0;
     if (item.id === "activity") count = activity.total;

@@ -47,19 +47,6 @@ vi.mock("./join-modal", () => ({
 vi.mock("@/runtime/host-runtime", () => {
   throw new Error("Shared chats settings must not read a computer");
 });
-vi.mock("@/components/settings/headings/settings-section", () => ({
-  SettingsSection: ({
-    title,
-    heading = true,
-    testID,
-    children,
-  }: React.PropsWithChildren<{ title: string; heading?: boolean; testID?: string }>) => (
-    <section data-testid={testID} aria-label={title}>
-      {heading ? <h2>{title}</h2> : null}
-      {children}
-    </section>
-  ),
-}));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
@@ -72,7 +59,9 @@ vi.mock("@/components/ui/button", () => ({
   ),
 }));
 vi.mock("@/styles/settings", () => ({ settingsStyles: { card: {} } }));
-vi.mock("./styles", () => ({ sharedChatStyles: { card: {}, label: {}, body: {}, actions: {} } }));
+vi.mock("./styles", () => ({
+  sharedChatStyles: { content: {}, card: {}, label: {}, body: {}, error: {}, actions: {} },
+}));
 
 const relay = {
   serverId: "host-1",
@@ -98,17 +87,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function renderSection() {
-  const { SharedChatsSettingsSection } = await import("./saved-chats-section");
-  return render(<SharedChatsSettingsSection />);
+  const { SharedChatsSection } = await import("./saved-chats-section");
+  return render(<SharedChatsSection />);
 }
 
 it("says there are none yet, instead of a bare heading", async () => {
   const view = await renderSection();
-  await waitFor(() => expect(view.getByTestId("settings-shared-chats-empty")).toBeTruthy());
+  await waitFor(() => expect(view.getByTestId("shared-chats-empty")).toBeTruthy());
   expect(view.getByText(en.empty)).toBeTruthy();
   expect(en.empty).toBe("No shared chats yet. Join one with a link.");
-  // The page chrome names the destination, so the section draws no second heading.
-  expect(view.queryByRole("heading")).toBeNull();
+  // The section is named within the Shared page.
+  expect(view.getByRole("heading").textContent).toBe(en.sectionTitle);
   // The old welcome-screen label is not a heading here either.
   expect(view.queryByText(en.saved)).toBeNull();
 });
@@ -124,7 +113,7 @@ it("lists saved chats with their ended and expired states and no empty state", a
   expect(view.getByText("Storefront")).toBeTruthy();
   expect(view.getByText(en.endedTitle)).toBeTruthy();
   expect(view.getByText(en.expiredTitle)).toBeTruthy();
-  expect(view.queryByTestId("settings-shared-chats-empty")).toBeNull();
+  expect(view.queryByTestId("shared-chats-empty")).toBeNull();
 });
 
 it("opens the chosen chat", async () => {
@@ -141,20 +130,33 @@ it("removes a chat from this device and shows the empty state when none are left
   const view = await renderSection();
   await waitFor(() => expect(view.getByTestId("saved-shared-chat-remove-live")).toBeTruthy());
   fireEvent.click(view.getByTestId("saved-shared-chat-remove-live"));
-  await waitFor(() => expect(view.getByTestId("settings-shared-chats-empty")).toBeTruthy());
+  await waitFor(() => expect(view.getByTestId("shared-chats-empty")).toBeTruthy());
   expect(fixture.remove).toHaveBeenCalledExactlyOnceWith("live");
   expect(view.queryByText("Chat live")).toBeNull();
 });
 
 it("opens the join dialog and opens the chat just joined", async () => {
   const view = await renderSection();
-  await waitFor(() => expect(view.getByTestId("settings-shared-chats-join")).toBeTruthy());
+  await waitFor(() => expect(view.getByTestId("shared-chats-join")).toBeTruthy());
   expect(view.queryByTestId("join-modal")).toBeNull();
-  fireEvent.click(view.getByTestId("settings-shared-chats-join"));
+  fireEvent.click(view.getByTestId("shared-chats-join"));
   expect(view.getByTestId("join-modal")).toBeTruthy();
   const joined = chat("new");
   fixture.list.mockResolvedValue([joined]);
   React.act(() => fixture.join.onJoined?.(joined));
   expect(fixture.openChat).toHaveBeenCalledExactlyOnceWith(joined);
   await waitFor(() => expect(view.queryByTestId("join-modal")).toBeNull());
+});
+
+it("says when the chats cannot be read, and reads them again on retry", async () => {
+  fixture.list.mockRejectedValueOnce(new Error("locked")).mockResolvedValue([chat("live")]);
+  const view = await renderSection();
+  expect(view.getByTestId("shared-chats-loading")).toBeTruthy();
+  await waitFor(() => expect(view.getByTestId("shared-chats-error")).toBeTruthy());
+  expect(view.queryByTestId("shared-chats-empty")).toBeNull();
+  // Joining stays possible while the saved list cannot be read.
+  expect(view.getByTestId("shared-chats-join")).toBeTruthy();
+  fireEvent.click(view.getByTestId("shared-chats-retry"));
+  await waitFor(() => expect(view.getByText("Chat live")).toBeTruthy());
+  expect(view.queryByTestId("shared-chats-error")).toBeNull();
 });

@@ -23,7 +23,6 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
-import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings/index";
 import { CarPlaySettingsSection } from "@/features/carplay";
 import { KeyboardShortcutsSection } from "@/screens/settings/keyboard-shortcuts-section";
@@ -902,7 +901,6 @@ const SECTION_CONTENT: Partial<Record<SettingsSectionSlug, ComponentType>> = {
   watch: WatchSettingsSection,
   appearance: AppearanceSection,
   sidebar: SidebarNavSection,
-  "shared-chats": SharedChatsSettingsSection,
   shortcuts: KeyboardShortcutsSection,
 };
 

@@ -97,7 +97,9 @@ export default function SettingsSectionRoute() {
   const view = useMemo(() => ({ kind: "section" as const, section }), [section]);
   const bootstrapState = useHostRuntimeBootstrapState();
 
-  if (rawSection === "shared-apps") return <Redirect href="/viewer" />;
+  // Shared Content and Shared chats are one page.
+  if (rawSection === "shared-apps" || rawSection === "shared-chats")
+    return <Redirect href="/viewer" />;
 
   // COMPAT(settingsTerminalRedirect): Terminal settings became a section of Chat; an old link
   // opens Chat. Added 2026-11-12, remove after 2027-05-12.

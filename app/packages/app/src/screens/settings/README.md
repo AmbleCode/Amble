@@ -39,17 +39,15 @@ This section replaces the placement statements below where they differ.
 - Dead duplicate host-section branches in `settings-body.tsx` were removed. AI & agents, Tools &
   prompts and their aliases render through `host-section-content.tsx` once.
 
-## Shared chats (2026-12-06)
+## Shared chats moved to the Shared page (2026-12-30)
 
-**This device > Shared chats** (`/settings/shared-chats`, slug `shared-chats`, rail position right
-after Chat) lists the chats this device joined by link, with the existing Open and Remove actions,
-the ended and expired notes, and a **Join a shared chat** button. With none saved it says "No shared
-chats yet. Join one with a link." The section is `SharedChatsSettingsSection` in
-`features/conversations/workspace-share/saved-chats-section.tsx`; it shares `SavedChatRow` and the
-device-local store (`saved-chats.ts`) with the guest screen and reads no computer, so it works with
-none paired and never appears under a computer. The welcome screen no longer carries a "Your shared
-chats" button; its Settings link reaches the section. Search finds it by name, empty state and join
-entry (`APP_SECTION_ROW_KEYS["shared-chats"]`).
+The **This device > Shared chats** tab and the **Shared Content** sidebar entry are one **Shared**
+page at `/viewer`, with a Chats section and an Apps section that load separately. The `shared-chats`
+slug stays routable and redirects there, as `shared-apps` does; neither is on the rail or in Settings
+search. The sidebar's Shared row is always present, so joining a chat stays reachable with nothing
+saved. A device with no computer but saved chats opens on the page. The chats section is
+`SharedChatsSection` in `features/conversations/workspace-share/saved-chats-section.tsx`; it reads no
+computer.
 
 ## Add-provider recovery (2026-10-27)
 

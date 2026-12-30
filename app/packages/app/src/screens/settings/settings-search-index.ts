@@ -63,7 +63,6 @@ export const APP_SECTION_ROW_KEYS: Partial<Record<SettingsSectionSlug, readonly 
     "watchCompanion.runtime.title",
     "watchCompanion.log.title",
   ],
-  "shared-chats": ["sharedChat.sectionTitle", "sharedChat.empty", "sharedChat.joinOption"],
   chat: [
     "settings.files.title",
     "settings.general.defaultSend.label",

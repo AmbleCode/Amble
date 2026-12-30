@@ -22,7 +22,6 @@ export const APP_RAIL_ORDER: readonly SettingsSectionSlug[] = [
   "appearance",
   "sidebar",
   "chat",
-  "shared-chats",
   "notifications",
   "shortcuts",
 ];
@@ -40,9 +39,14 @@ export const APP_RAIL_SUPPORT_IDS: readonly SettingsSectionSlug[] = ["about"];
 /**
  * App destinations that are routable but intentionally absent from the rail.
  * `marketplace` was removed; its link redirects to the selected computer's Plugins.
+ * `shared-chats` merged into the Shared page (`/viewer`); its link redirects there.
  * `integrations` is no longer a device row; its link redirects to the computer's Connections.
  */
-export const APP_RAIL_HIDDEN_IDS: readonly SettingsSectionSlug[] = ["marketplace", "integrations"];
+export const APP_RAIL_HIDDEN_IDS: readonly SettingsSectionSlug[] = [
+  "marketplace",
+  "integrations",
+  "shared-chats",
+];
 
 /**
  * Split available items into device preferences, account services and Support.
