@@ -2002,14 +2002,6 @@ a470360277f9522467b65fb42e5d47b5d137aff33e899a092eb09a356e1377b1  app/packages/c
 bddfbfcd92265e30d6d75e3f254c43c652f0b4a076e2c85fb2c20abebd939c44  app/packages/cli/src/version.ts
 10979c0a1407419cd8d38ec59044efd32ac3616f514b61475697652dc733e1d0  app/packages/cli/tests/01-foundation.test.ts
 c90c4d63355fd7c1ea4dd006b6c65c333c411841fcb3757b682bbdb23e37b4fc  app/packages/cli/tests/02-output.test.ts
-c8888208f392b2603486c79ee762895a59e8a34bcc7d0006e7445e8b6ceb6ddb  app/packages/cli/tests/05-agent-run.test.ts
-732f4098bf74d0d996303f93e212f76cfa85b678ee248df2e65b45a51cf5d9c4  app/packages/cli/tests/06-agent-send.test.ts
-16d9057fa22f2bb2ea0281033498b50c7a0365dd7f191de8ff89a419ca278154  app/packages/cli/tests/08-agent-logs.test.ts
-b3e4f6ab643db1383d25e2d38e182a07d4ef602f4dcecc2732ac18793e06e66c  app/packages/cli/tests/09-agent-inspect.test.ts
-5211dc2be7d9a469db8dd9c58cbf6474106f9bb98407e09c9d645c83a070fb82  app/packages/cli/tests/10-agent-mode.test.ts
-8c2121f46daa42f427795b973ad431fb7f74a814dec8510f5ee0c5ac7e4fe17d  app/packages/cli/tests/12-permit-ls.test.ts
-b0db29681103ab35ed2fcb90e70ef7d6700fcc06541c88db631a304f248e2de7  app/packages/cli/tests/13-permit-allow-deny.test.ts
-7fc154fcb434dfb9871836d5974692251dda4e1b8df0248c02208c4a32ec5cb4  app/packages/cli/tests/16-agent-update.test.ts
 a582fd94283db0408bf7ffb061bc910ea393f260072648640e602f78c8571d3c  app/packages/cli/tests/19-errors-utils.test.ts
 d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/cli/tests/21-run-output-schema-helper.test.ts
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
