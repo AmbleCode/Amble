@@ -225,6 +225,25 @@ describe("pictures", () => {
   });
 });
 
+describe("a picture for the chat draft", () => {
+  it("reads no highlighted text and gives only the confirmed picture", async () => {
+    const { controller, ask, selection } = setup({ selected: "do not read" });
+    await controller.open(async () => undefined, "attach");
+    expect(selection).not.toHaveBeenCalled();
+    expect(controller.takePicture()).toBeNull();
+    controller.selectRegion(whole);
+    expect(controller.takePicture()).not.toBeNull();
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("gives no picture from an ordinary ask", async () => {
+    const { controller } = setup();
+    await open(controller);
+    controller.selectRegion(whole);
+    expect(controller.takePicture()).toBeNull();
+  });
+});
+
 describe("the chat window", () => {
   it("sends a follow-up with the same capture, the same model and the earlier turns", async () => {
     const { controller, ask } = setup({ selected: "captured text" });

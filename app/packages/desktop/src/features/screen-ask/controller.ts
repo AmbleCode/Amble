@@ -58,7 +58,11 @@ export interface ControllerPorts {
   changed(state: AskState): void;
 }
 
+/** "attach" hands the picture to the chat draft instead of asking a model. */
+export type AskMode = "ask" | "attach";
+
 export interface AskState {
+  attach: boolean;
   busy: "reading" | "capturing" | "sending" | null;
   /** A short code the window turns into a sentence. */
   notice: string | null;
@@ -134,6 +138,7 @@ interface Session {
 
 function emptyState(): AskState {
   return {
+    attach: false,
     busy: null,
     notice: null,
     missing: [],
@@ -168,7 +173,8 @@ export class ScreenAskController {
   }
 
   /** The shortcut: read any highlighted text, freeze the screen, then show the overlay. */
-  async open(show: (display: Display) => Promise<void>): Promise<void> {
+  async open(show: (display: Display) => Promise<void>, mode: AskMode = "ask"): Promise<void> {
+    const attach = mode === "attach";
     if (this.opening || this.session?.state.busy) return;
     this.opening = true;
     this.close();
@@ -182,14 +188,15 @@ export class ScreenAskController {
       showing: null,
       sent: null,
       chatting: false,
-      state: { ...emptyState(), cursor: display.cursor },
+      state: { ...emptyState(), attach, cursor: display.cursor },
     };
     this.session = session;
     try {
       // Read before any Amble window takes focus away from the text.
       const missing = this.ports.missingPermissions();
       let notice: string | null = missing.length ? "permissions" : null;
-      if (!missing.includes("accessibility")) {
+      // A picture for the draft never reads the highlighted text.
+      if (!attach && !missing.includes("accessibility")) {
         const read = await this.readHighlighted();
         session.selected = read.selected;
         notice ??= read.notice;
@@ -207,7 +214,7 @@ export class ScreenAskController {
         busy: frame ? "capturing" : null,
       });
       await show(display);
-      const targets = this.loadTargets(session);
+      const targets = attach ? undefined : this.loadTargets(session);
       if (frame) await this.freeze(session, frame);
       await targets;
     } finally {
@@ -321,6 +328,13 @@ export class ScreenAskController {
     } catch {
       this.update(session, { notice: "host-unavailable" });
     }
+  }
+
+  /** The previewed picture, for the person's chat draft. */
+  takePicture(): ReturnType<Images["encode"]> | null {
+    const session = this.editing();
+    if (!session?.state.attach || session.showing !== "picture" || !session.picture) return null;
+    return this.ports.images.encode(session.picture.bitmap);
   }
 
   useText(): void {

@@ -11,6 +11,8 @@ Windows and macOS. Not in the Mac App Store build. The select-then-act layout fo
 - **Only an explicit action captures.** The one trigger is the global shortcut, which takes
   the picture of the screen under the pointer; a window's own picture needs a further click.
   No agent tool, schedule, paired device or remote message can request a capture.
+  The composer's Screenshot entry opens the same overlay; the picture goes into that chat's
+  draft, unsent, only when the person presses Add to chat.
 - **No keyboard or mouse hooks.** `selection.ts` uses selection-hook's native object and
   never calls `start()`, which is what installs hooks. The clipboard fallback is off, so
   Amble never sends a copy shortcut or reads the clipboard.

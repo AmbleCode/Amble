@@ -15,7 +15,7 @@ import { desktopHostDistribution } from "../host-presence/mac-app-store/index.js
 import { ActionSchema, type Action } from "./actions.js";
 import { loadScreenCapture, type ScreenCapture } from "./capture.js";
 import { createChatWindow } from "./chat-window.js";
-import { setScreenAskControl } from "./commands.js";
+import { setScreenAskControl, type ScreenPicture } from "./commands.js";
 import { ScreenAskController, type AskState, type Display, type Permission } from "./controller.js";
 import { localAskHost } from "./daemon.js";
 import { createMacGuard, createWindowsGuard, type Guard } from "./guard.js";
@@ -122,8 +122,35 @@ export function registerScreenAsk(): () => void {
       if (askWindow !== window) return;
       askWindow = null;
       controller.close();
+      settle(null);
     });
     await show();
+  }
+
+  // Set while the chat draft waits for a picture.
+  let awaiting: ((picture: ScreenPicture | null) => void) | null = null;
+  const settle = (picture: ScreenPicture | null) => {
+    const resolve = awaiting;
+    awaiting = null;
+    resolve?.(picture);
+  };
+
+  /** The composer's Screenshot button. Nothing leaves the overlay without the person's click. */
+  async function snapshot(): Promise<ScreenPicture | null> {
+    // An open ask keeps its session, and one picture is taken at a time.
+    if (awaiting || alive() || controller.state().busy) return null;
+    const asker = BrowserWindow.getFocusedWindow();
+    const picture = new Promise<ScreenPicture | null>((resolve) => {
+      awaiting = resolve;
+    });
+    void controller.open(showOverlay, "attach").catch(() => {
+      log.warn("[screen-ask] could not open");
+      alive()?.destroy();
+      settle(null);
+    });
+    const taken = await picture;
+    if (asker && !asker.isDestroyed()) asker.focus();
+    return taken;
   }
 
   const trigger = () => {
@@ -141,6 +168,7 @@ export function registerScreenAsk(): () => void {
     }
     // Gone before the screen is read, so it is not in the picture.
     askWindow = null;
+    settle(null);
     open?.destroy();
     void controller.open(showOverlay).catch(() => log.warn("[screen-ask] could not open"));
   };
@@ -202,6 +230,13 @@ export function registerScreenAsk(): () => void {
         return controller.blackOut(action.rect);
       case "remove":
         return controller.remove();
+      case "attach": {
+        const picture = controller.takePicture();
+        if (!picture) return;
+        settle(picture);
+        alive()?.close();
+        return;
+      }
       case "send": {
         const sent = controller.send(action);
         if (controller.state().busy === "sending") await openChat();
@@ -236,7 +271,8 @@ export function registerScreenAsk(): () => void {
 
   setScreenAskControl({
     apply,
-    status: () => ({ supported: true, registered: registered !== null }),
+    status: () => ({ supported: true, registered: registered !== null, snapshot: true }),
+    snapshot,
   });
   void settings()
     .then(apply)
@@ -248,6 +284,7 @@ export function registerScreenAsk(): () => void {
     registered = null;
     controller.close();
     alive()?.destroy();
+    settle(null);
     ipcMain.removeHandler("lyre:screen-ask:ready");
     ipcMain.removeHandler("lyre:screen-ask:act");
   };

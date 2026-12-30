@@ -186,13 +186,18 @@
     renderCapture();
     renderMode();
     renderTargets();
+    // For the chat draft there is no question or model, only the picture.
+    byId("form").hidden = state.attach;
+    byId("use-text").hidden = state.attach;
+    byId("attach-row").hidden = !state.attach;
+    byId("attach").disabled = busy || state.capture?.kind !== "picture";
     byId("remove").disabled = busy;
     byId("send").disabled = busy || !state.capture || !state.targets.length;
     byId("send").textContent = state.busy === "sending" ? "Sending..." : "Send";
     byId("answer").hidden = !state.answer;
     byId("answer-text").textContent = state.answer || "";
     placeCard();
-    if (!hadCard && state.capture) byId("question").focus();
+    if (!hadCard && state.capture) byId(state.attach ? "attach" : "question").focus();
   }
 
   function point(event) {
@@ -281,6 +286,7 @@
   byId("window").addEventListener("click", () => choose("window"));
   byId("close").addEventListener("click", () => act({ type: "close" }));
   byId("remove").addEventListener("click", () => act({ type: "remove" }));
+  byId("attach").addEventListener("click", () => act({ type: "attach" }));
   byId("copy").addEventListener("click", () => act({ type: "copy" }));
   byId("provider").addEventListener("change", () => renderModels(null));
   byId("form").addEventListener("submit", (event) => {
