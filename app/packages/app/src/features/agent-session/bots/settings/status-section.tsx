@@ -13,8 +13,8 @@ import { countLabel } from "./summaries";
 
 /**
  * OpenBot's "For you" card, on the Bot's own page: whether it is active, how much it tells this
- * person, and what it is doing. Each row is drawn only when the computer advertised it and supplied
- * its port, so no row is ever filled with a guess.
+ * person, and what it is doing. Each row is drawn only when its port is supplied (Active also needs
+ * the computer to advertise it), so no row is ever filled with a guess.
  */
 export function BotStatusSection({
   capabilities,
@@ -25,8 +25,8 @@ export function BotStatusSection({
 }) {
   const { t } = useTranslation();
   const pause = capabilities.pause ? port?.pause : undefined;
-  const notifications = capabilities.notifications ? port?.notifications : undefined;
-  const activity = capabilities.activity ? port?.activity : undefined;
+  const notifications = port?.notifications;
+  const activity = port?.activity;
   const setActive = useCallback((active: boolean) => pause?.setPaused(!active), [pause]);
   const setLevel = useCallback(
     (level: "all" | "needsInput" | "none") => notifications?.setLevel(level),
@@ -39,6 +39,10 @@ export function BotStatusSection({
     { value: "needsInput", label: t("Only when it needs me") },
     { value: "none", label: t("Nothing (badges only)") },
   ] as const;
+  const levels = notifications?.levels;
+  const offered = levels
+    ? notifyOptions.filter((option) => levels.includes(option.value))
+    : notifyOptions;
 
   return (
     <SettingsSection title={t("Status")} testID="bot-settings-status">
@@ -66,10 +70,10 @@ export function BotStatusSection({
           <SettingsSelect
             label={t("Notifications")}
             value={notifications.level}
-            options={notifyOptions}
+            options={offered}
             onValueChange={setLevel}
             disabled={notifications.pending}
-            hint={t("Sidebar badges always show.")}
+            hint={notifications.hint ?? t("Sidebar badges always show.")}
             error={notifications.failure ?? undefined}
             testID="bot-settings-notifications"
           />

@@ -162,6 +162,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Runs goals, routines, hand-offs and follow-ups.",
     Notifications: "Notifications",
     "Sidebar badges always show.": "Sidebar badges always show.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "For this Bot's chats on this device. Sidebar badges always show.",
     Activity: "Activity",
     "waiting on you": "waiting on you",
     Pinned: "Pinned",
@@ -441,6 +443,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "يشغّل الأهداف والروتينات وعمليات التسليم والمتابعات.",
     Notifications: "الإشعارات",
     "Sidebar badges always show.": "تظهر شارات الشريط الجانبي دائمًا.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "لمحادثات هذا البوت على هذا الجهاز. تظهر شارات الشريط الجانبي دائمًا.",
     Activity: "النشاط",
     "waiting on you": "بانتظارك",
     Pinned: "مثبّت",
@@ -724,6 +728,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Ejecuta objetivos, rutinas, traspasos y seguimientos.",
     Notifications: "Notificaciones",
     "Sidebar badges always show.": "Las insignias de la barra lateral se muestran siempre.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "Para los chats de este Bot en este dispositivo. Las insignias de la barra lateral se muestran siempre.",
     Activity: "Actividad",
     "waiting on you": "esperándote",
     Pinned: "Fijado",
@@ -1009,6 +1015,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Exécute les objectifs, routines, transferts et relances.",
     Notifications: "Notifications",
     "Sidebar badges always show.": "Les badges de la barre latérale s'affichent toujours.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "Pour les discussions de ce Bot sur cet appareil. Les badges de la barre latérale s'affichent toujours.",
     Activity: "Activité",
     "waiting on you": "en attente de vous",
     Pinned: "Épinglé",
@@ -1297,6 +1305,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "目標、ルーティン、引き継ぎ、フォローアップを実行します。",
     Notifications: "通知",
     "Sidebar badges always show.": "サイドバーのバッジは常に表示されます。",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "このデバイス上の、この Bot のチャットに適用されます。サイドバーのバッジは常に表示されます。",
     Activity: "アクティビティ",
     "waiting on you": "あなたの対応待ち",
     Pinned: "固定済み",
@@ -1577,6 +1587,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Runs goals, routines, hand-offs and follow-ups.": "목표, 루틴, 인계, 후속 작업을 실행합니다.",
     Notifications: "알림",
     "Sidebar badges always show.": "사이드바 배지는 항상 표시됩니다.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "이 기기에서 이 Bot의 채팅에 적용됩니다. 사이드바 배지는 항상 표시됩니다.",
     Activity: "활동",
     "waiting on you": "나를 기다리는 중",
     Pinned: "고정됨",
@@ -1857,6 +1869,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Executa metas, rotinas, repasses e acompanhamentos.",
     Notifications: "Notificações",
     "Sidebar badges always show.": "Os selos da barra lateral sempre aparecem.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "Para as conversas deste Bot neste dispositivo. Os selos da barra lateral sempre aparecem.",
     Activity: "Atividade",
     "waiting on you": "aguardando você",
     Pinned: "Fixado",
@@ -2138,6 +2152,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Выполняет цели, рутины, передачи задач и повторные проверки.",
     Notifications: "Уведомления",
     "Sidebar badges always show.": "Значки на боковой панели показываются всегда.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "Для чатов этого бота на этом устройстве. Значки на боковой панели показываются всегда.",
     Activity: "Активность",
     "waiting on you": "ждёт вас",
     Pinned: "Закреплён",
@@ -2421,6 +2437,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
       "Виконує цілі, рутини, передачі завдань і подальші перевірки.",
     Notifications: "Сповіщення",
     "Sidebar badges always show.": "Значки на бічній панелі показуються завжди.",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "Для чатів цього бота на цьому пристрої. Значки на бічній панелі показуються завжди.",
     Activity: "Активність",
     "waiting on you": "чекає на вас",
     Pinned: "Закріплено",
@@ -2698,6 +2716,8 @@ export const botSettingsSentenceResources: Record<SupportedLocale, Record<string
     "Runs goals, routines, hand-offs and follow-ups.": "运行目标、例行任务、交接和跟进。",
     Notifications: "通知",
     "Sidebar badges always show.": "侧边栏角标始终显示。",
+    "For this Bot's chats on this device. Sidebar badges always show.":
+      "适用于此设备上该 Bot 的聊天。侧边栏角标始终显示。",
     Activity: "活动",
     "waiting on you": "等待你处理",
     Pinned: "已置顶",
