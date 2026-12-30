@@ -156,7 +156,6 @@ function plugin(onAgentSelect: AgentCommandItem["onSelect"]): InstalledPlugin {
     timelineRenderers: [],
     notificationOpenHandlers: [],
     chatFooterItems: [],
-    changesMenuItems: [],
   };
 }
 

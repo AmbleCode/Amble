@@ -103,8 +103,6 @@ import { openWorkspacePullRequest } from "@/workspace-tabs/open-supporting-view"
 import type { WorkspaceRef } from "@/workspace/ref";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { PullRequestOpenLocation } from "@/hooks/use-settings";
-import { ChangesMenuPluginItems, resolveChangesComparison } from "@/plugins/changes-menu";
-import type { PluginChangesMenuContext } from "@getpaseo/plugin/client";
 
 export type { GitActionId, GitAction, GitActions } from "@/git/policy";
 
@@ -487,16 +485,10 @@ interface ChangesRepositoryToolbarModel {
   workspaceId?: string | null;
 }
 
-interface ChangesPluginMenuTarget {
-  serverId: string;
-  context: PluginChangesMenuContext;
-}
-
 interface ChangesComparisonToolbarModel {
   committedDescription?: string;
   diffMode: "uncommitted" | "base" | "all";
   mode: ChangesToolbarMode;
-  pluginMenuContext: ChangesPluginMenuTarget | null;
   selectedDiffStat: { additions: number; deletions: number } | null;
   onSelectBase: () => void;
   onSelectAll: () => void;
@@ -526,7 +518,6 @@ interface BuildChangesHeaderModelInput {
   onSelectBase: () => void;
   onSelectAll: () => void;
   onSelectUncommitted: () => void;
-  pluginMenuContext: ChangesPluginMenuTarget | null;
   pullRequest: PrHint | null;
   selectedDiffStat: { additions: number; deletions: number } | null;
   serverId: string;
@@ -556,7 +547,6 @@ function buildChangesHeaderModel(input: BuildChangesHeaderModelInput): {
       committedDescription: input.committedDescription,
       diffMode: input.diffMode,
       mode: input.mode,
-      pluginMenuContext: input.pluginMenuContext,
       selectedDiffStat: input.selectedDiffStat,
       onSelectBase: input.onSelectBase,
       onSelectAll: input.onSelectAll,
@@ -803,30 +793,18 @@ function ChangesComparisonToolbar({
         ) : null}
       </ChangesToolbarLeading>
       <ChangesToolbarTrailing>
-        <ChangesToolbarActions
-          mode={model.mode}
-          compact={compact}
-          pluginMenuContext={model.pluginMenuContext}
-        />
+        <ChangesToolbarActions mode={model.mode} compact={compact} />
       </ChangesToolbarTrailing>
     </ChangesToolbarRow>
   );
 }
 
-function ChangesToolbarActions({
-  mode,
-  compact,
-  pluginMenuContext = null,
-}: {
-  mode: ChangesToolbarMode;
-  compact: boolean;
-  pluginMenuContext?: ChangesPluginMenuTarget | null;
-}) {
+function ChangesToolbarActions({ mode, compact }: { mode: ChangesToolbarMode; compact: boolean }) {
   if (mode.kind === "tree") {
     return (
       <>
         {mode.refresh ? <ChangesRefreshButton refresh={mode.refresh} compact={compact} /> : null}
-        <ChangesOptionsMenu mode={mode} compact={compact} pluginMenuContext={pluginMenuContext} />
+        <ChangesOptionsMenu mode={mode} compact={compact} />
       </>
     );
   }
@@ -848,7 +826,7 @@ function ChangesToolbarActions({
         />
       ) : null}
       {mode.refresh ? <ChangesRefreshButton refresh={mode.refresh} compact={compact} /> : null}
-      <ChangesOptionsMenu mode={mode} compact={compact} pluginMenuContext={pluginMenuContext} />
+      <ChangesOptionsMenu mode={mode} compact={compact} />
     </>
   );
 }
@@ -966,17 +944,8 @@ function ChangesRefreshButton({
 
 type ChangesOptionsMenuMode = Extract<ChangesToolbarMode, { kind: "tree" | "combined" }>;
 
-function ChangesOptionsMenu({
-  mode,
-  compact,
-  pluginMenuContext,
-}: {
-  mode: ChangesOptionsMenuMode;
-  compact: boolean;
-  pluginMenuContext: ChangesPluginMenuTarget | null;
-}) {
+function ChangesOptionsMenu({ mode, compact }: { mode: ChangesOptionsMenuMode; compact: boolean }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const optionsLabel = t("workspace.git.diff.options");
   const content =
     mode.kind === "tree" ? (
@@ -1008,13 +977,6 @@ function ChangesOptionsMenu({
       </ToolbarButton>
       <DropdownMenuContent align="end" width={240} testID="changes-options-menu-content">
         {content}
-        {pluginMenuContext ? (
-          <ChangesMenuPluginItems
-            serverId={pluginMenuContext.serverId}
-            context={pluginMenuContext.context}
-            onError={toast.error}
-          />
-        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -2061,20 +2023,6 @@ export function ChangesSurface({
       wrapLines,
     ],
   );
-  const normalizedWorkspaceId = workspaceId?.trim();
-  const pluginMenuContext = useMemo<ChangesPluginMenuTarget | null>(() => {
-    if (!normalizedWorkspaceId) return null;
-    const comparison = resolveChangesComparison(diffMode, baseRef);
-    if (!comparison) return null;
-    return {
-      serverId,
-      context: {
-        workspaceId: normalizedWorkspaceId,
-        cwd,
-        comparison,
-      },
-    };
-  }, [baseRef, cwd, diffMode, normalizedWorkspaceId, serverId]);
   const changesHeaderModel = useMemo(
     () =>
       buildChangesHeaderModel({
@@ -2106,7 +2054,6 @@ export function ChangesSurface({
         onSelectBase: handleSelectBase,
         onSelectAll: handleSelectAll,
         onSelectUncommitted: handleSelectUncommitted,
-        pluginMenuContext,
         pullRequest: selectPrHintFromStatus(pullRequestStatus, forge),
         selectedDiffStat,
         serverId,
@@ -2128,7 +2075,6 @@ export function ChangesSurface({
       handleSelectUncommitted,
       isMobile,
       forge,
-      pluginMenuContext,
       pullRequestStatus,
       selectedDiffStat,
       serverId,
