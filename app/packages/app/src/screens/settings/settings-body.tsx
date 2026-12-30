@@ -96,6 +96,7 @@ import {
   type PluginPageSubject,
 } from "@/plugins/gallery";
 import { PairDeviceHeaderAction } from "@/devices";
+import { TalkControlHostSetting } from "@/features/safety/computer-use/talk-control-settings";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
 import { ThisComputerAppSection } from "@/screens/settings/this-computer-app-section";
 import { RealBrowserProfileCard } from "@/screens/settings/real-browser-profile-card";
@@ -133,7 +134,12 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
     case "projects":
       return <ProjectsScreen serverId={view.serverId} canManageHost />;
     case "voice":
-      return <HostVoicePage serverId={view.serverId} />;
+      return (
+        <>
+          <HostVoicePage serverId={view.serverId} />
+          <TalkControlHostSetting serverId={view.serverId} />
+        </>
+      );
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
     case "plugins":

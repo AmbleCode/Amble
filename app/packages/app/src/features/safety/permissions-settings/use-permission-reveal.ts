@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 import { Platform, type View } from "react-native";
 import { clearSettingsReveal, useSettingsRevealIntent } from "@/screens/settings/settings-reveal";
-import { isPermissionAnchor, PERMISSIONS_SECTION } from "./destination";
+import { isPermissionAnchor, ACCESS_SECTION } from "./destination";
 
 /**
  * Brings the requested permission row into view once it has rendered. The row appears only
@@ -16,7 +16,7 @@ export function usePermissionReveal(
   const wanted =
     visible &&
     intent?.kind === "host-section" &&
-    intent.section === PERMISSIONS_SECTION &&
+    intent.section === ACCESS_SECTION &&
     intent.serverId === serverId &&
     isPermissionAnchor(intent.anchor);
   useEffect(() => {

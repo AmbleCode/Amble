@@ -19,8 +19,10 @@ import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { SignInsSection } from "@/features/connections/service-connections/saved-sections";
 import { BotsAmbleControlSetting } from "@/features/safety/computer-use/bots-amble-control";
+import { BotsComputerUseSetting } from "@/features/safety/computer-use/bots-computer-use";
 import { BotApprovalsSheet } from "../approvals-settings/sheet";
 import { BotLookChooser } from "../bot-look-chooser";
+import { BotTakeoverSetting } from "../computer";
 import { dotsRepository } from "../device-store";
 import { BotsPolicyControls, type BotsPolicyActions } from "../capability-controls";
 import { HostBotLookProvider } from "../pets/look-store";
@@ -147,6 +149,8 @@ function ComputerBotsSettings({
               <BotIsolationSetting serverId={serverId} />
             </SettingsCard>
           </SettingsSection>
+          <BotTakeoverSetting serverId={serverId} />
+          <BotsComputerUseSetting serverId={serverId} />
         </>
       ) : null}
       <SettingsSection title={t("botsSettings.eachBot")} testID="bots-settings-list">

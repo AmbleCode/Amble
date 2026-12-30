@@ -137,7 +137,7 @@ test("a saved-tools reveal that names Tools & prompts lands on the MCP tab", () 
 });
 
 test("legacy permission reveals follow their rows without changing the selected computer", () => {
-  for (const section of ["tools", "amble-tools"]) {
+  for (const section of ["tools", "amble-tools", "permissions"]) {
     expect(
       requestSettingsReveal({
         kind: "host-section",
@@ -146,7 +146,7 @@ test("legacy permission reveals follow their rows without changing the selected 
         anchor: "host-remote-access-models",
       }),
     ).toMatchObject({
-      section: "permissions",
+      section: "devices",
       serverId: "remote-computer",
       anchor: "host-remote-access-models",
     });
