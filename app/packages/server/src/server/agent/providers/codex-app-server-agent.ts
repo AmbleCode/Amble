@@ -4174,6 +4174,9 @@ export class CodexAppServerAgentSession implements AgentSession {
   // Codex writes a new thread's rollout at its first turn. Until then the thread exists only
   // in this app-server, so no other app-server can resume it and it is not reported.
   private savedThreadId: string | null = null;
+  // The thread the current connection started, resumed, or forked. Codex sends a thread's
+  // events only to those connections, even when another one already loaded the thread.
+  private attachedThreadId: string | null = null;
   private acceptedTurnId: string | null = null;
   private currentTurnId: string | null = null;
   private turnPromptOutcome: "unobserved" | "accepted" | { rejection: string } = "unobserved";
@@ -4757,6 +4760,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       }
     }
     this.client = client;
+    this.attachedThreadId = null;
     this.idleRuntimeRequests = trackCodexRuntimeRequests(client);
     // Resume can emit autonomous commands before connection setup finishes. Their
     // ownership must live for the whole connection, including startup notifications.
@@ -5730,12 +5734,9 @@ export class CodexAppServerAgentSession implements AgentSession {
     applyCodexRemoteInferenceRequest(params, this.config.remoteInference === true);
     applyCodexManagerRequest(params, this.config);
     try {
-      const loaded = toObjectRecord(
-        await this.client.request("thread/loaded/list", {}, this.accountRecoveryTimeout()),
-      );
+      const attached = await this.isThreadAttached(this.client, this.currentThreadId);
       this.assertAccountRecoveryActive(recovery);
-      const ids = Array.isArray(loaded?.data) ? loaded.data : [];
-      if (ids.includes(this.currentThreadId)) {
+      if (attached) {
         this.deferredMcpThreadResume = false;
         return;
       }
@@ -5768,6 +5769,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.assertAccountRecoveryActive(recovery);
       this.rememberResolvedSandboxPolicy(response);
       this.rememberRestoredCollaborationMode(response);
+      this.attachedThreadId = this.currentThreadId;
       this.observeRuntimeThreadResponse(response, this.currentThreadId!);
       this.deferredMcpThreadResume = false;
       this.applyImportedThreadSettings(response);
@@ -5988,6 +5990,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         this.assertAccountRecoveryActive(recovery);
         this.rememberResolvedSandboxPolicy(response);
         this.rememberRestoredCollaborationMode(response);
+        this.attachedThreadId = this.currentThreadId;
         this.observeRuntimeThreadResponse(response, this.currentThreadId!);
         this.deferredMcpThreadResume = false;
         this.applyImportedThreadSettings(response);
@@ -6306,6 +6309,17 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.currentThreadId = this.closed ? null : previousThread;
       throw error;
     }
+  }
+
+  private async isThreadAttached(
+    client: CodexAppServerClient,
+    threadId: string,
+  ): Promise<boolean> {
+    const loaded = toObjectRecord(
+      await client.request("thread/loaded/list", {}, this.accountRecoveryTimeout()),
+    );
+    const ids = Array.isArray(loaded?.data) ? loaded.data : [];
+    return ids.includes(threadId) && this.attachedThreadId === threadId;
   }
 
   private rememberRestoredCollaborationMode(response: unknown): void {
@@ -7776,6 +7790,7 @@ export class CodexAppServerAgentSession implements AgentSession {
             this.supportsInstructionSnapshots,
           );
           this.currentThreadId = threadId;
+          this.attachedThreadId = threadId;
           this.runningShellTurnIds.clear();
           // Codex writes a forked thread's rollout when it forks it, even before any turn.
           this.savedThreadId = threadId;
@@ -8908,6 +8923,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.cachedRuntimeInfo = null;
     }
     this.currentThreadId = threadId;
+    this.attachedThreadId = threadId;
     this.instructionSnapshot.recordNewThread(threadId);
     this.observeRuntimeThreadResponse(rawResponse, threadId);
   }
