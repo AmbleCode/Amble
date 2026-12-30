@@ -69,7 +69,7 @@ export function createPreLoadSaves(filePath: string, onError: (error: unknown) =
       store: Pick<AgentMessageQueueStore, "enqueue">,
       details: Pick<QueuedMessageDetailsStore, "record">,
     ): Promise<void> {
-      for (const message of [...(await read()).values()]) {
+      for (const message of (await read()).values()) {
         const { agentId, messageId, text, attachments, fingerprint } = message;
         try {
           await details.record(agentId, messageId, message.details);

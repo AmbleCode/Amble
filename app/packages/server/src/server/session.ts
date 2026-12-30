@@ -17428,7 +17428,11 @@ export class Session {
     const { msg, taskMode, ...message } = input;
     const prepare = () => this.prepareAgentMessage(message.agentId, message.text);
     // A Manager turn is admitted against this connection, so it cannot wait in the queue.
-    if (!this.preLoadSaves || taskMode === "manager" || this.agentManager.getAgent(message.agentId)) {
+    if (
+      !this.preLoadSaves ||
+      taskMode === "manager" ||
+      this.agentManager.getAgent(message.agentId)
+    ) {
       await prepare();
       return;
     }

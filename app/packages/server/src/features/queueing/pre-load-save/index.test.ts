@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 import { createPreLoadSaves, type PreLoadMessage } from "./index.js";
 
 const message: PreLoadMessage = {
@@ -16,10 +16,10 @@ const message: PreLoadMessage = {
 let directory: string;
 let filePath: string;
 beforeEach(async () => {
-  directory = await mkdtemp(join(tmpdir(), "pre-load-save-"));
+  directory = await createTempDir("pre-load-save-");
   filePath = join(directory, "pre-load-sends.json");
 });
-afterEach(() => rm(directory, { recursive: true, force: true }));
+afterEach(() => removeTempDir(directory));
 
 const saved = async () => JSON.parse(await readFile(filePath, "utf8")) as PreLoadMessage[];
 const failOnError = (error: unknown) => {
