@@ -211,6 +211,16 @@ final class WatchProblemLog {
     inFlight[id] = nil
   }
 
+  /// The call history the watch shows. It is its own small log that is never handed to the
+  /// iPhone: the problem log drops each event once the iPhone has it.
+  static func callHistory(fileURL: URL? = nil) -> WatchProblemLog {
+    let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+      ?? URL(fileURLWithPath: NSTemporaryDirectory())
+    return WatchProblemLog(fileURL: fileURL ?? base.appendingPathComponent("amble-watch-call-log.jsonl"),
+                           maxEvents: maxCallEvents)
+  }
+  static let maxCallEvents = 100
+
   func clear() {
     entries = []
     inFlight = [:]

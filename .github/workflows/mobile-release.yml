@@ -520,6 +520,12 @@ jobs:
     environment: android-play-release
     timeout-minutes: 30
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: signed-android-${{ github.sha }}-${{ github.run_attempt }}
@@ -529,10 +535,25 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: net.lyrestudio.lyre
-          releaseFiles: ${{ runner.temp }}/amble-android-signed/*.aab
+          releaseFiles: ${{ runner.temp }}/amble-android-signed/Amble-Foundation-${{ needs.plan.outputs.version }}-android-arm64.aab
           releaseName: ${{ needs.plan.outputs.version }}
           track: internal
           status: completed
+      # After the phone upload, and never able to fail it: Play refuses the Wear OS track until the
+      # owner adds Wear OS in Play Console (app/docs/wear-os.md).
+      - name: Upload the Wear OS app to Wear OS internal testing
+        id: wear
+        continue-on-error: true
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: node scripts/mobile-release.mjs android-wear-internal --bundle "$RUNNER_TEMP/amble-android-signed/Amble-Foundation-$VERSION-wear-os.aab"
+      - name: Wear OS reached Play internal testing
+        if: steps.wear.outcome == 'success'
+        run: echo "The Wear OS app is on the Wear OS internal testing track."
+      - name: Warn that Wear OS did not reach Play
+        if: steps.wear.outcome == 'failure'
+        run: echo "::warning title=Wear OS not on Google Play::The phone release is unaffected. See the Wear OS upload step and app/docs/wear-os.md."
 
   store-submission:
     name: Submit to App Review and Play production (one approval)
@@ -572,6 +593,18 @@ jobs:
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/mobile-release.mjs android-promote
+      - name: Release the Wear OS build to the Play Wear OS production track
+        id: wear
+        continue-on-error: true
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/mobile-release.mjs android-wear-promote
+      - name: Wear OS reached Play production
+        if: steps.wear.outcome == 'success'
+        run: echo "The Wear OS app was submitted to the Wear OS production track."
+      - name: Warn that Wear OS did not reach Play production
+        if: steps.wear.outcome == 'failure'
+        run: echo "::warning title=Wear OS not on Google Play::The phone release is unaffected. See the Wear OS release step and app/docs/wear-os.md."
 
   # Promote-only dispatch (android_promote_only): no plan, so none of the jobs above run. The first job
   # reads Play without changing it; the second waits for the store-submission approval and releases the
@@ -612,3 +645,15 @@ jobs:
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
         run: node scripts/mobile-release.mjs android-promote-existing
+      - name: Release the Wear OS build to the Play Wear OS production track
+        id: wear
+        continue-on-error: true
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/mobile-release.mjs android-wear-promote
+      - name: Wear OS reached Play production
+        if: steps.wear.outcome == 'success'
+        run: echo "The Wear OS app was submitted to the Wear OS production track."
+      - name: Warn that Wear OS did not reach Play production
+        if: steps.wear.outcome == 'failure'
+        run: echo "::warning title=Wear OS not on Google Play::The phone release is unaffected. See the Wear OS release step and app/docs/wear-os.md."

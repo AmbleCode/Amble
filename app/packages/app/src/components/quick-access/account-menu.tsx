@@ -28,6 +28,7 @@ import { isWeb } from "@/constants/platform";
 import { useActivityCounts } from "@/features/navigation/activity/hooks";
 import { useImportSession } from "@/hooks/use-import-session";
 import { useShortcutKeys } from "@/keyboard";
+import { density } from "@/styles/density";
 import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
 import { useSidebarNavItems } from "@/sidebar-nav";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
@@ -36,18 +37,13 @@ import { buildSettingsSectionRoute } from "@/utils/host-routes";
 import { useAccountIdentity } from "./use-account-identity";
 
 const ThemedUserRound = withUnistyles(UserRound);
-const pictureIconMapping = (theme: Theme) => ({ color: theme.colors.foreground });
+const pictureIconMapping = (theme: Theme) => ({
+  color: theme.colors.foreground,
+});
 const HELP_PAGE_ID = "help";
 
 /** Destinations this menu lists while the Quick Access Bar shows no icon for them. */
-const MENU_DESTINATIONS = [
-  "library",
-  "search",
-  "activity",
-  "waiting",
-  "history",
-  "shared-apps",
-] as const;
+const MENU_DESTINATIONS = ["library", "search", "activity", "waiting", "shared-apps"] as const;
 type MenuDestination = (typeof MENU_DESTINATIONS)[number];
 
 function isMenuDestination(id: string): id is MenuDestination {
@@ -102,7 +98,17 @@ function ProfilePicture({ initial }: { initial: string }) {
  * The profile picture and the account menu behind it. Amble receives no profile photo and no team
  * list, so the picture is the account's initial and no team switching is offered.
  */
-export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
+export function QuickAccessAccountMenu({
+  onBeforeNavigate,
+  showName = false,
+  asIcon = false,
+}: {
+  onBeforeNavigate: () => void;
+  /** Draws the account's name beside the picture, for the wide sidebar's footer. */
+  showName?: boolean;
+  /** Sizes it as one of the sidebar's bottom-row icons. */
+  asIcon?: boolean;
+}) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const identity = useAccountIdentity();
@@ -144,7 +150,11 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   );
   const pages = useMemo(
     (): MenuPageDefinition[] => [
-      { id: HELP_PAGE_ID, title: t("sidebar.help.trigger"), content: HELP_PAGE },
+      {
+        id: HELP_PAGE_ID,
+        title: t("sidebar.help.trigger"),
+        content: HELP_PAGE,
+      },
     ],
     [t],
   );
@@ -157,11 +167,13 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
   const triggerStyle = useCallback(
     ({ hovered }: { hovered: boolean }) => [
       styles.trigger,
+      showName && styles.triggerNamed,
       touchScreen && styles.triggerTouch,
+      asIcon && styles.triggerIcon,
       (hovered || selected) && styles.triggerHighlighted,
       focused && styles.triggerFocused,
     ],
-    [focused, selected, touchScreen],
+    [asIcon, focused, selected, showName, touchScreen],
   );
 
   return (
@@ -169,7 +181,7 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <Tooltip delayDuration={300} enabledOnDesktop={!open}>
           <TooltipTrigger asChild>
-            <View>
+            <View style={showName ? styles.triggerSlot : undefined}>
               <DropdownMenuTrigger
                 style={triggerStyle}
                 testID="sidebar-account-menu"
@@ -180,6 +192,13 @@ export function QuickAccessAccountMenu({ onBeforeNavigate }: { onBeforeNavigate:
                 onBlur={handleBlur}
               >
                 <ProfilePicture initial={initial} />
+                {showName ? (
+                  <Text numberOfLines={1} style={styles.name} testID="sidebar-account-name">
+                    {identity.signedIn
+                      ? (identity.email ?? t("quickAccess.signedIn"))
+                      : t("quickAccess.signIn")}
+                  </Text>
+                ) : null}
               </DropdownMenuTrigger>
             </View>
           </TooltipTrigger>
@@ -243,7 +262,23 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "center",
     borderRadius: theme.borderRadius.lg,
   },
+  triggerSlot: { flex: 1, minWidth: 0 },
+  triggerNamed: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "flex-start",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+  },
+  name: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   triggerTouch: { width: 44, height: 44 },
+  triggerIcon: { width: density.iconButton, height: density.iconButton },
   triggerHighlighted: { backgroundColor: theme.colors.surfaceSidebarHover },
   triggerFocused: {
     outlineColor: theme.colors.accentBright,
@@ -265,5 +300,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.semibold,
   },
   count: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
+  tooltipText: {
+    color: theme.colors.popoverForeground,
+    fontSize: theme.fontSize.base,
+  },
 }));

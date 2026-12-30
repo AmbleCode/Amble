@@ -1,5 +1,24 @@
 # Settings navigation
 
+## Permissions and Workspaces tabs (0.2.9)
+
+This section replaces the placement statements below where they differ.
+
+- **Permissions** (`permissions-page.tsx`): the permission switches and wake, code safety warnings,
+  tool approval rules, agent protections, what agents may control (computer use, remote desktop,
+  work on this computer) and access from other computers.
+- **Workspaces** (`workspaces-page.tsx`): archive after merge, worktree folder and retention,
+  cleanup of subagents, scratch files and artifacts, and Metadata generation. Projects lists
+  projects only.
+- **Daemon** keeps status, wake, the built-in daemon, updates and restart. Resume on startup, the
+  agent limit and idle cleanup are on **Performance**.
+- **AI & agents** owns skills (Skills tab), AG-UI providers (Providers tab) and the usage limits
+  (Usage tab). **Tools & prompts** keeps instructions, the Amble tools switch and sandboxed tools.
+- Switches of the desktop app are under **General**; the real browser profile and token speed are
+  under **Chat & panes**; Bot cost history is on the **Bots** page.
+- Old links keep working: `metadata` opens Workspaces, and `normalizeLegacyReveal` sends moved
+  permission rows to Permissions.
+
 ## Grouping and duplicate cleanup (2026-12-18)
 
 - **One destination catalog.** `settings-catalog.ts` owns the app and computer row labels, icons
@@ -135,51 +154,40 @@ Appearance detail controls. The existing outline rail previews prompts, jumps
 to their messages and tracks the reading position on wide desktop/web panes.
 The `chatOutlineEnabled` preference, localization keys and native/width gates
 are unchanged; existing browser helpers use the new accessible name.
-**Tools & prompts** is one computer row. It reads top to bottom as agent
-configuration, Amble Tools, then usage limits: `HostToolsPage` (Instructions, the
-Enable Amble tools switch, Browser tools and Orchestration skills), **Amble Tools**
-(`HostToolsAndPromptsPage` in `amble-host-pages.tsx`, reached from
-`renderAmbleHostSection`, so that page stays a call site), and **Usage limits** with
-Auto Restart last. Auto Restart continues a chat after a usage limit rather than
-changing what the agent can use, so it no longer splits the tool sections. AI &
-agents no longer has a Tools & Prompts tab.
+**Tools & prompts** is one computer row. `HostToolsAndPromptsPage` in
+`amble-host-pages.tsx` composes `HostToolsPage` (Instructions and Enable Amble tools)
+and sandboxed tools. Skills live only in AI & agents. Permissions owns computer
+control and cross-computer access; Workspaces owns metadata and cleanup; AI &
+agents > Usage owns Auto Restart and automatic context handoff.
 
 **MCP** (2026-12-21) is its own computer row, slug `mcp`, placed after Tools & prompts in
-the work group. It inherits Paseo's MCP Server settings (`mcp-server/settings-page.tsx`:
+the work group. It inherits the upstream MCP Server settings (`mcp-server/settings-page.tsx`:
 server switch, addresses, access, setup guides) and appends Amble's saved MCP tools
 (`McpToolsSection`, with **Test a saved tool connection**) below them. `HostMcpPage` in
 `amble-host-pages.tsx` composes the two and `renderAmbleHostSection` routes `mcp` to it.
-Paseo's slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
+The upstream slug `mcp-server` is a legacy alias for `mcp`. Old saved-tool links
 (`tools` or `amble-tools` with an `mcp-tools*` anchor) are rewritten to `mcp` by
 `normalizeLegacyReveal`. Search entries for saved tools moved with the page. See
 `docs/mcp-server.md`.
 
-`amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
-real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata
-generation. It leaves out the controls the rows above it already own: the appended system
-prompt, Enable Amble tools, Browser tools and skills. It has no links to other pages: Skills
-is a tab of AI & agents and Terminals has its own row.
+The `tools` and `amble-tools` host slugs open Tools & prompts; `mcp` opens the
+separate MCP Server page. The former `HostAmbleToolsSection` composition was removed.
+Each moved component keeps its state and authorization owner. AG-UI providers live
+in AI & agents > Agent software, Bot take-over from other devices lives in Permissions, and the real-browser profile lives in This device >
+Chat on desktop. The computer's Connections page owns the tool registry and service catalog.
 
-The `tools`, `mcp` and `amble-tools` host slugs open the same page. Settings search finds
-Amble Tools by name and sends its rows to `tools`. The section reads panel visibility through
-`usePanelVisible`. The former **Computer tool registry** block and service catalog moved to the
-computer's Connections page. See the
-earlier retention record.
-
-The existing continuity owner keeps its optional-host capability and offline/save
-gates. Automatic context handoff remains in Amble tools; chat archiving,
-visible-chat loading and idle unload have their own
-**Performance** computer destination, and Overview no longer composes them.
-The October 22 retention record
-tracks this placement and the Shortcuts heading capitalization.
+The continuity owner keeps its optional-host capability and offline/save gates.
+Automatic context handoff lives in AI & agents > Usage. Workspace cleanup holds
+finished-subagent archiving and scratch-file cleanup; Performance holds visible-chat
+loading, idle unload, agent limits and restart recovery.
 Metadata uses the same Automatic/Manual state, model picker, fallback,
 documentation and host configuration writer. Its visited owner stays mounted when
 offline so a Manual draft survives reconnect; retained-panel activity pauses the
 provider snapshot while the route is inactive. The metadata picker unmounts when
 hidden or disconnected, preserving Manual mode outside the picker and blocking
 mode/model changes until active and connected. Its shared rows stack controls on
-compact screens. Metadata generation mounts once, in Amble Tools on Tools &
-prompts; the legacy `/metadata` link opens that page.
+compact screens. Metadata generation mounts once on Workspaces; the legacy
+`/metadata` link opens that page.
 
 The Agent software catalog measures each provider row's actual available width.
 Narrow rows wrap the full provider name, version, description and install guidance,
@@ -200,7 +208,7 @@ running agents. Search matches the indicator's title and row and reveals its
 actual tracking control. See the
 indicator record.
 
-Computer Overview includes **Open Amble on startup** through the public
+This device > General includes **Open Amble on startup** through the public
 `features/navigation/open-on-startup` entry. It appears only for this device's Electron host
 and changes the installed app's native login item. The OS owns persistence;
 development explains availability and unsupported Linux omits the control.
@@ -337,13 +345,9 @@ retry owner, shows a direct-provider route during setup failure, and puts host d
 behind Advanced details. Usage does not query the gateway while its host runtime reports
 setup failure. Project Settings uses the shared row's compact stacking option for wide
 choices such as Backend mode.
-The legacy Computer Workspaces slug selects Projects. Projects
-renders the
-Workspaces auto-archive setting after its project list, including the host's
-offline message, and both blocks use the standard section gap so the Workspaces
-heading never sits against the project card. The sidebar lists Projects once; a
-Workspaces deep link or
-Settings search result reveals and focuses that section after it mounts.
+The Computer Workspaces slug opens its own tab with archive-after-merge, worktree
+location and retention, cleanup and metadata generation. Projects contains only the
+project list and project-specific configuration. Search follows the separate destinations.
 Platform filters match the sidebar. Each visible host destination opens its own page.
 Overview includes the former Network content under a section heading; the old Network
 slug opens that same page. Other pages omit headings that repeat the page chrome.
@@ -431,8 +435,8 @@ retention and verification record.
 | Existing control or state                                                                                                  | Current location                                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Owner-only task switch, Owner/Developer threshold, inherited peer-approval rule, older-host/offline states and save errors | Across computers: Cross-computer tasks card, through the policy component's `orchestration` variant.  |
-| Enable switch, orchestrator picker and Clear, sub-agent add/remove, unavailable models, provider retry and save errors     | On this computer: Model orchestration card, with the same daemon-config writers and provider catalog. |
-| Connected computers, approvals and run-task action                                                                         | Across computers: `CrossHostOrchestrationSubsection`, with the existing model-save lock.              |
+| Enable switch, sub-agent add/remove, unavailable models, provider retry and save errors                                    | On this computer: Model orchestration card, with the same daemon-config writers and provider catalog. |
+| Models allowed on each connected computer                                                                                  | Across computers: `CrossHostOrchestrationSubsection`, with the existing model-save lock.              |
 | Borrowed models, sharing, lending limits, activity and history                                                             | Remote agent here: existing `RemoteModelsSection`.                                                    |
 
 The model choices remain editable while orchestration is off, so saved defaults

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { deflateSync } from "node:zlib";
@@ -7,7 +8,11 @@ import { openWorkspaceWithAgents } from "./archive-tab";
 import { submitMessage } from "./composer";
 import type { SeedDaemonClient, SeededWorkspace } from "./seed-client";
 import { openAgentRoute } from "./mock-agent";
-import { rememberTimelineViewport, userScrollsTimelineToHistoryStart } from "./timeline-pagination";
+import {
+  rememberTimelineViewport,
+  userScrollsTimelineToHistoryStart,
+  waitForTimelineGeometryToSettle,
+} from "./timeline-pagination";
 
 const IMAGE_PREVIEW_ERROR = "Unable to load image preview.";
 const SMALL_PNG = Buffer.from(
@@ -204,6 +209,20 @@ export async function remountAndRecoverAssistantImageFromHistory(
   image: AssistantImageFixture,
 ): Promise<void> {
   await page.reload();
+  // Wheeling before the reloaded chat has its rows reads an empty list as "at the start".
+  const timeline = page.locator('[data-testid="agent-chat-scroll"]:visible').first();
+  await expect
+    .poll(
+      () =>
+        timeline.evaluate(
+          (element) =>
+            element.scrollHeight > element.clientHeight &&
+            element.scrollHeight - element.scrollTop - element.clientHeight <= 2,
+        ),
+      { timeout: 60_000 },
+    )
+    .toBe(true);
+  await waitForTimelineGeometryToSettle(page);
   await userPagesUntilAssistantImageRenders(page, image);
 }
 

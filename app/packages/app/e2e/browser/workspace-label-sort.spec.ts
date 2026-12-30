@@ -43,7 +43,16 @@ for (const width of [1280, 390]) {
           await page.waitForTimeout(500);
           await page.screenshot({ path: testInfo.outputPath("arrangement-options.png") });
         }
-        await page.getByTestId(`sidebar-grouping-${mode}`).click();
+        // A sidebar update can rebuild the menu and close the submenu before the press lands.
+        await expect(async () => {
+          const choice = page.getByTestId(`sidebar-grouping-${mode}`);
+          if (!(await choice.isVisible())) {
+            if ((await page.getByTestId("sidebar-display-grouping").count()) === 0)
+              await openMenu();
+            await page.getByTestId("sidebar-display-grouping").click({ timeout: 3_000 });
+          }
+          await choice.click({ timeout: 3_000 });
+        }).toPass({ timeout: 45_000 });
         await expect(page.getByTestId("sidebar-display-preferences-content")).toHaveCount(0);
       };
       await selectMode("label");

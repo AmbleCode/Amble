@@ -55,14 +55,14 @@ export async function stageLegacyFavoritesForHostMigration(
   await gotoAppShell(page);
   await page.evaluate(
     ({ favorites: storedFavorites, serverId: hostId }) => {
-      const preferencesKey = "@paseo:create-agent-preferences";
+      const preferencesKey = "@amble:create-agent-preferences";
       const raw = localStorage.getItem(preferencesKey);
       const preferences = raw ? JSON.parse(raw) : {};
       localStorage.setItem(
         preferencesKey,
         JSON.stringify({ ...preferences, favoriteModels: storedFavorites }),
       );
-      localStorage.removeItem(`@paseo:legacy-favorites-to-agent-profiles:v1:${hostId}`);
+      localStorage.removeItem(`@amble:legacy-favorites-to-agent-profiles:v1:${hostId}`);
 
       // Preserve this upgrade-shaped storage across the fixture's next-page
       // default seed; a reload is the startup boundary under test.
@@ -134,6 +134,21 @@ export async function seedModelProvider(input: {
     },
   };
 }
+
+/**
+ * A daemon home with the built-in providers off. A new home has them on, which would file a seeded
+ * Claude-based provider under "Claude" beside the built-in connection and the computer's own CLI.
+ */
+export const BUILTIN_PROVIDERS_OFF_CONFIG = {
+  version: 1,
+  agents: {
+    providers: Object.fromEntries(
+      ["claude", "codex", "copilot", "opencode", "pi", "omp", "antigravity", "hoplite", "muse"].map(
+        (id) => [id, { enabled: false }],
+      ),
+    ),
+  },
+};
 
 // ─── Settings: navigation ──────────────────────────────────────────────────
 

@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { expect, type Dialog, type Page } from "@playwright/test";
+import { expect, type Dialog, type Locator, type Page } from "@playwright/test";
 import type { IsolatedHostDaemon } from "./isolated-host-daemon";
 import { openSettings, gotoAppShell } from "./app";
 import {
@@ -465,10 +465,14 @@ type PairingHost =
 
 export async function openDevicesPage(page: Page, daemon: PairingHost): Promise<void> {
   await openAppOnPairingHost(page, daemon);
-  await openSettings(page);
-  await openSettingsHost(page, daemon.serverId);
-  await openSettingsHostSection(page, daemon.serverId, "devices");
-  await expect(page.getByTestId("devices-connected-clients-card")).toBeVisible();
+  await expect(connectedClientList(page)).toBeVisible();
+}
+
+/** Connected clients share the pairing section's list; without one they have their own card. */
+export function connectedClientList(page: Page): Locator {
+  return page
+    .getByTestId("pair-device-paired-list")
+    .or(page.getByTestId("devices-connected-clients-card"));
 }
 
 export async function expectConnectedClientRow(
@@ -476,14 +480,14 @@ export async function expectConnectedClientRow(
   title: string | RegExp,
   scopeLabel: string,
 ): Promise<void> {
-  const card = page.getByTestId("devices-connected-clients-card");
+  const card = connectedClientList(page);
   const row = card.getByRole("button", { name: title, exact: typeof title === "string" });
   await expect(row).toBeVisible();
   await expect(card.getByText(scopeLabel, { exact: true }).first()).toBeVisible();
 }
 
 export async function expandConnectedClientRow(page: Page, title: string | RegExp): Promise<void> {
-  const card = page.getByTestId("devices-connected-clients-card");
+  const card = connectedClientList(page);
   const toggle = card.getByRole("button", { name: title, exact: typeof title === "string" });
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -520,7 +524,6 @@ export async function preparePairingHost(
   additionalHosts: PairingHostInput[] = [],
 ): Promise<void> {
   await openAppOnPairingHost(page, daemon, additionalHosts);
-  await openSettings(page);
   await openSettingsHost(page, daemon.serverId);
   await expect(page.getByTestId("devices-pair-button")).toHaveCount(0);
   await openSettingsHostSection(page, daemon.serverId, "devices");
@@ -548,7 +551,13 @@ async function openAppOnPairingHost(
   await selectSettingsHost(page, daemon.serverId);
   await openSettingsHostSection(page, daemon.serverId, "devices");
   if (options.expectPairingSection !== false) {
-    await expect(page.getByTestId("pair-device-access-section")).toBeVisible();
+    // The built-in computer shows its own pairing section; any other computer this device
+    // fully manages shows the remote one.
+    await expect(
+      page
+        .getByTestId("pair-device-access-section")
+        .or(page.getByTestId("remote-paired-device-access")),
+    ).toBeVisible();
   }
 }
 

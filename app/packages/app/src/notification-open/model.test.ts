@@ -33,6 +33,9 @@ async function flush() {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 }
 
+const succeeds = async () => true;
+const fails = async () => false;
+
 describe("notification open", () => {
   it.each([
     [undefined, null],
@@ -197,7 +200,7 @@ describe("notification open", () => {
     }
 
     it("answers the request without opening the agent", async () => {
-      const { source, agents, answers, router } = setupPermission(async () => true);
+      const { source, agents, answers, router } = setupPermission(succeeds);
       const stop = router.start();
       source.tap(approve);
       await flush();
@@ -215,11 +218,87 @@ describe("notification open", () => {
     });
 
     it("opens the agent when the answer cannot be sent", async () => {
-      const { source, agents, router } = setupPermission(async () => false);
+      const { source, agents, router } = setupPermission(fails);
       const stop = router.start();
       source.tap(approve);
       await flush();
       expect(agents).toEqual([{ serverId: "host", agentId: "a" }]);
+      stop();
+    });
+  });
+
+  function setupReply(replyImpl: (action: unknown) => Promise<boolean>) {
+    const source = new FakeSource(null);
+    const agents: unknown[] = [];
+    const replies: unknown[] = [];
+    let ready = () => {};
+    const router = createNotificationOpenRouter({
+      source,
+      openAgent: (target) => {
+        agents.push(target);
+      },
+      openTerminal: () => {},
+      openRoute: () => {},
+      whenReadyToNavigate: () =>
+        new Promise<void>((resolve) => {
+          ready = resolve;
+        }),
+      replyToAgent: async (action) => {
+        replies.push(action);
+        return replyImpl(action);
+      },
+    });
+    return { source, agents, replies, router, ready: () => ready() };
+  }
+
+  describe("inline reply action", () => {
+    it("sends a reply without opening the app or waiting for navigation", async () => {
+      const { source, agents, replies, router } = setupReply(succeeds);
+      const stop = router.start();
+      source.tap({
+        id: "reply-1",
+        actionIdentifier: "reply",
+        userText: "  Ship it  ",
+        data: { serverId: "host", agentId: "a", reason: "finished" },
+      });
+      await flush();
+      expect(replies).toEqual([{ serverId: "host", agentId: "a", text: "Ship it" }]);
+      expect(agents).toEqual([]);
+      expect(source.acknowledged).toEqual(["reply-1"]);
+      stop();
+    });
+
+    it("acknowledges failed replies without opening the app or replaying", async () => {
+      const { source, agents, replies, router } = setupReply(fails);
+      const stop = router.start();
+      const tap: NotificationTap = {
+        id: "reply-fail",
+        actionIdentifier: "reply",
+        userText: "Try again",
+        data: { serverId: "host", agentId: "a", reason: "finished" },
+      };
+      source.tap(tap);
+      source.tap(tap);
+      await flush();
+      expect(replies).toHaveLength(1);
+      expect(agents).toEqual([]);
+      expect(source.acknowledged).toEqual(["reply-fail"]);
+      stop();
+    });
+
+    it("ignores blank replies without sending or opening the app", async () => {
+      const { source, agents, replies, router } = setupReply(succeeds);
+      const stop = router.start();
+      source.tap({
+        id: "reply-empty",
+        actionIdentifier: "reply",
+        userText: "   ",
+        data: { serverId: "host", agentId: "a", reason: "finished" },
+      });
+      await flush();
+      expect(replies).toEqual([]);
+      expect(agents).toEqual([]);
+      expect(source.acknowledged).toEqual(["reply-empty"]);
       stop();
     });
   });

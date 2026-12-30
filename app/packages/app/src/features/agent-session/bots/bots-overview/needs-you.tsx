@@ -134,16 +134,18 @@ function NeedsRow({ entry, chats }: { entry: RankedEntry; chats: readonly DotCha
             </Text>
           ) : null}
         </View>
-        <Button
-          size="sm"
-          variant="outline"
-          onPress={entry.open}
-          accessibilityLabel={reason ? `${entry.openLabel}. ${reason}` : entry.openLabel}
-          testID={`${entry.testID}-open`}
-        >
-          {actionLabel(t, item)}
-        </Button>
-        {canMarkDone(item.reason) ? <MarkDone entry={entry} /> : null}
+        <View style={hubStyles.needsActions}>
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={entry.open}
+            accessibilityLabel={reason ? `${entry.openLabel}. ${reason}` : entry.openLabel}
+            testID={`${entry.testID}-open`}
+          >
+            {actionLabel(t, item)}
+          </Button>
+          {canMarkDone(item.reason) ? <MarkDone entry={entry} /> : null}
+        </View>
       </View>
       {/* Same in-place answers as before: closed until opened, so browsing answers nothing. */}
       <WaitingAnswers item={item} chats={chats} />

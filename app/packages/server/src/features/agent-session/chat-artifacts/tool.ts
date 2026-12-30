@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { PaseoToolConfig, PaseoToolResult } from "../../../server/agent/tools/types.js";
+import type { AmbleToolConfig, AmbleToolResult } from "../../../server/agent/tools/types.js";
 import type { ChatArtifactsService } from "./service.js";
 
 export const LIST_CHAT_ARTIFACTS_TOOL = "list_chat_artifacts";
@@ -11,8 +11,8 @@ const INPUT = z.object({
 
 export interface ChatArtifactsToolBinding {
   name: typeof LIST_CHAT_ARTIFACTS_TOOL;
-  config: PaseoToolConfig;
-  handler: (input: unknown) => Promise<PaseoToolResult>;
+  config: AmbleToolConfig;
+  handler: (input: unknown) => Promise<AmbleToolResult>;
 }
 
 /** The agent reading its own conversation's list: names and paths, never contents. */

@@ -1,6 +1,6 @@
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -70,7 +70,7 @@ vi.mock("react-native-svg", async (importOriginal) => ({
 
 const container = document.createElement("div");
 document.body.append(container);
-const root = createRoot(container);
+const root = createRegistriesRoot(container);
 const queryClient = new QueryClient();
 const source = {
   href: "C:/Projects/Demo/output/holiday-video-with-a-long-name.mp4",
@@ -86,7 +86,7 @@ function createToast(show: ToastApi["show"]): ToastApi {
   return { show, copied: vi.fn(), error: vi.fn() };
 }
 
-afterEach(() => {
+afterEach(async () => {
   flushSync(() => root.render(null));
   downloads.download.mockReset();
   desktop.local = false;
@@ -94,6 +94,12 @@ afterEach(() => {
   desktop.open.mockReset();
   useDownloadStore.setState({ downloads: new Map(), activeDownloadId: null });
   vi.restoreAllMocks();
+  // A closed menu stays in the page while it animates out; the next case must not see it.
+  await expect
+    .poll(() => document.querySelectorAll('[data-testid^="assistant-file-link-"]').length, {
+      timeout: 5_000,
+    })
+    .toBe(0);
 });
 afterAll(() => {
   root.unmount();
@@ -156,6 +162,8 @@ for (const width of [390, 1200]) {
       path: absolutePath,
       fileName: "Amble-Foundation-Setup-0.1.7-x64.exe",
     });
+    // The menu just used is still closing; open the next one once it has gone.
+    await expect.poll(() => defaultApplication.elements().length).toBe(0);
     openMenu();
     await defaultApplication.click();
     expect(desktop.open).toHaveBeenCalledExactlyOnceWith({
@@ -171,6 +179,8 @@ for (const width of [390, 1200]) {
           external.href,
       ),
     );
+    // The menu just used is still closing; open the next one once it has gone.
+    await expect.poll(() => defaultApplication.elements().length).toBe(0);
     openMenu();
     await defaultApplication.click();
     await expect

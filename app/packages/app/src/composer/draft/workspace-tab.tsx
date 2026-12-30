@@ -18,6 +18,7 @@ import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import invariant from "tiny-invariant";
 import { Composer } from "@/composer";
 import { type ComposerEditingSession, useComposerFullscreen } from "@/composer/editing-session";
+import { HostedChatPicker } from "@/features/providers/hosted/chat";
 import { ComposerImportPill } from "@/composer/draft/import-pill";
 import { COMPOSER_PILL_CLEARANCE } from "@/composer/pill-styles";
 import { composerWorkspaceAttachment } from "@/composer/attachments/workspace";
@@ -667,6 +668,7 @@ export function WorkspaceDraftComposer({
           </View>
         </View>
       ) : null}
+      {!isComposerFullscreen && !isSubmitting ? <HostedChatPicker serverId={serverId} /> : null}
       <Composer
         agentId={tabId}
         serverId={serverId}

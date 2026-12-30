@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AGENT_PERMISSION_NOTIFICATION_CATEGORY,
+  AGENT_REPLY_NOTIFICATION_CATEGORY,
   buildAgentAttentionNotificationPayload,
   findLatestAssistantMessageFromTimeline,
   findLatestPermissionRequest,
@@ -36,6 +37,7 @@ describe("buildAgentAttentionNotificationPayload", () => {
     expect(payload).toEqual({
       title: "Agent finished",
       body: "Done. Updated README.md and link.",
+      categoryId: AGENT_REPLY_NOTIFICATION_CATEGORY,
       data: {
         serverId: "srv-1",
         workspaceId: "workspace-1",
@@ -211,6 +213,7 @@ describe("buildAgentAttentionNotificationPayload", () => {
     expect(payload).toEqual({
       title: "Agent needs attention",
       body: "Encountered an error.",
+      categoryId: AGENT_REPLY_NOTIFICATION_CATEGORY,
       data: {
         serverId: "srv-3",
         workspaceId: "workspace-3",

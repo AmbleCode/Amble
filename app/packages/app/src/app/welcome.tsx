@@ -1,14 +1,36 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WelcomeScreen } from "@/components/welcome-screen";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Platform, Text, View } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useHosts, useHostRegistryLoaded } from "@/runtime/host-runtime";
 import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
 
 const containerStyle = { flex: 1 };
+
+/** The route's own states have no screen behind them, so they paint and inset themselves. */
+function StatusScreen({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const insetStyle = useMemo(
+    () => ({
+      paddingTop: insets.top,
+      paddingBottom: insets.bottom,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+    }),
+    [insets.top, insets.bottom, insets.left, insets.right],
+  );
+  const rootStyle = useMemo(() => [styles.root, insetStyle], [insetStyle]);
+  return (
+    <View style={rootStyle}>
+      <View style={styles.content}>{children}</View>
+    </View>
+  );
+}
 
 export default function WelcomeRoute() {
   const hosts = useHosts();
@@ -44,21 +66,31 @@ export default function WelcomeRoute() {
     };
   }, [loaded, hosts.length, manage, attempt]);
   if (Platform.OS !== "web" && manage !== "1" && (!loaded || (!hosts.length && checking))) {
-    return <Text accessibilityLiveRegion="polite">Loading your apps...</Text>;
+    return (
+      <StatusScreen>
+        <Text accessibilityLiveRegion="polite" style={styles.message}>
+          Loading your apps...
+        </Text>
+      </StatusScreen>
+    );
   }
   // A saved computer is the person's destination; the setup screen is for a client that has none.
   if (hosts.length > 0 && manage !== "1") return <Redirect href={buildOpenProjectRoute()} />;
   if (hasApps && !hosts.length && manage !== "1") return <Redirect href="/viewer" />;
   if (failed && !hosts.length && manage !== "1") {
     return (
-      <View>
-        <Text accessibilityRole="alert">
+      <StatusScreen>
+        <Text accessibilityRole="alert" style={styles.message}>
           PREVIEW_CLIENT_FAILED · Saved app connections could not be loaded. Unlock your device and
           retry.
         </Text>
-        <Button onPress={retry}>Retry</Button>
-        <Button onPress={manageConnections}>Manage connections</Button>
-      </View>
+        <Button variant="default" onPress={retry}>
+          Retry
+        </Button>
+        <Button variant="ghost" onPress={manageConnections}>
+          Manage connections
+        </Button>
+      </StatusScreen>
     );
   }
   if (manage === "1" && !hosts.length && Platform.OS !== "web") {
@@ -75,3 +107,25 @@ export default function WelcomeRoute() {
   // The core welcome screen owns host setup and launch routing.
   return <WelcomeScreen />;
 }
+
+const styles = StyleSheet.create((theme) => ({
+  root: {
+    flex: 1,
+    backgroundColor: theme.colors.surface0,
+  },
+  content: {
+    flex: 1,
+    alignSelf: "center",
+    justifyContent: "center",
+    width: "100%",
+    maxWidth: 360,
+    padding: theme.spacing[6],
+    gap: theme.spacing[3],
+  },
+  message: {
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.base,
+    textAlign: "center",
+  },
+}));

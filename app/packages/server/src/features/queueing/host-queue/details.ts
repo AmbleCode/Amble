@@ -14,6 +14,8 @@ const DetailsSchema = QueuedMessageDetailsSchema.pick({
   // Kept for the host only; never sent to clients.
   principalId: z.string().optional(),
   reasoningSummary: z.enum(["auto", "none"]).optional(),
+  sourceAgentId: z.string().optional(),
+  taskMode: z.enum(["agent", "plan", "debug", "multitask", "ask", "manager"]).optional(),
 });
 
 const FileSchema = z.array(

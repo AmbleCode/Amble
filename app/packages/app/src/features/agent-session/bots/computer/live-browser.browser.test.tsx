@@ -1,7 +1,7 @@
 import React, { act } from "react";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type {
   BotLiveBrowserResult,
   BotLiveControlState,
@@ -183,7 +183,7 @@ test("idle view polls screenshots; taking control switches to the stream and sto
     await expect.element(page.getByText("You are in control", { exact: true })).toBeVisible();
     await expect.poll(() => ports.nextFrame.mock.calls.length).toBeGreaterThan(1);
     expect(ports.ackFrame).toHaveBeenCalled();
-    await expect.element(page.getByRole("textbox", { name: "Type into the page" })).toBeVisible();
+    await expect.element(page.getByRole("textbox", { name: "Browser page" })).toBeVisible();
     const polledBefore = ports.screenshot.mock.calls.length;
     await new Promise((resolve) => setTimeout(resolve, 2300));
     expect(ports.screenshot.mock.calls.length).toBe(polledBefore);
@@ -192,33 +192,64 @@ test("idle view polls screenshots; taking control switches to the stream and sto
     await expect.element(page.getByText("Watching", { exact: true })).toBeVisible();
     expect(ports.release).toHaveBeenCalledOnce();
     await expect
-      .element(page.getByRole("textbox", { name: "Type into the page" }))
+      .element(page.getByRole("textbox", { name: "Browser page" }))
       .not.toBeInTheDocument();
   } finally {
     await unmount();
   }
 });
 
-test("page keys send Backspace and Enter with the same input path as text", async () => {
+type Sent = Parameters<LiveBrowserPorts["sendInput"]>[0];
+
+test("with control, the picture takes the mouse, the wheel, typing, shortcuts and paste", async () => {
   const { ports } = fakePorts(true);
+  const sent: Sent[] = [];
+  ports.sendInput.mockImplementation((async (event: Sent) => {
+    sent.push(event);
+  }) as never);
   const unmount = await mount(<BotsLiveBrowserView ports={ports} stateRefreshMs={50} />);
   try {
     await page.getByRole("button", { name: "Take control", exact: true }).click();
-    await expect.element(page.getByText("You are in control", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Backspace", exact: true }).click();
-    await page.getByRole("button", { name: "Enter", exact: true }).click();
-    expect(ports.sendInput).toHaveBeenCalledWith({
-      type: "key",
-      action: "down",
-      key: "Backspace",
-      code: "Backspace",
-    });
-    expect(ports.sendInput).toHaveBeenCalledWith({
-      type: "key",
-      action: "up",
-      key: "Enter",
-      code: "Enter",
-    });
+    const picture = page.getByRole("img", { name: "Browser screenshot" });
+    await expect.element(picture).toBeVisible();
+    await picture.click();
+    await expect
+      .poll(() =>
+        sent.flatMap((e) => (e.type === "mouse" && e.action !== "move" ? [e.action] : [])),
+      )
+      .toEqual(["down", "up"]);
+    // The click put the keyboard on the page: no box to find first.
+    await userEvent.keyboard("a{Enter}{Tab}{Escape}{ArrowLeft}{Backspace}{Control>}a{/Control}");
+    await expect
+      .poll(() => sent.flatMap((e) => (e.type === "key" && e.action === "down" ? [e.key] : [])))
+      .toEqual(["a", "Enter", "Tab", "Escape", "ArrowLeft", "Backspace", "Control", "a"]);
+    expect(sent.filter((e) => e.type === "key" && e.action === "up")).toHaveLength(8);
+    const field = page.getByRole("textbox", { name: "Browser page" }).element();
+    expect(document.activeElement).toBe(field);
+
+    // Pasted and composed text arrives in the field and is sent whole.
+    const area = field as HTMLTextAreaElement;
+    area.value = "こんにちは";
+    area.dispatchEvent(new InputEvent("input", { isComposing: true }));
+    expect(sent.some((e) => e.type === "text")).toBe(false);
+    area.dispatchEvent(new CompositionEvent("compositionend"));
+    await expect.poll(() => sent).toContainEqual({ type: "text", text: "こんにちは" });
+    expect(area.value).toBe("");
+
+    const surface = page.getByTestId("bot-live-surface").element();
+    const box = picture.element().getBoundingClientRect();
+    surface.dispatchEvent(
+      new WheelEvent("wheel", {
+        clientX: box.left + box.width / 2,
+        clientY: box.top + box.height / 2,
+        deltaY: 120,
+        cancelable: true,
+      }),
+    );
+    await expect.poll(() => sent.some((e) => e.type === "wheel" && e.deltaY === 120)).toBe(true);
+    await expect
+      .element(page.getByRole("button", { name: "Tab", exact: true }))
+      .not.toBeInTheDocument();
   } finally {
     await unmount();
   }
@@ -238,7 +269,7 @@ test("revoked control ends the stream and asks for a page check", async () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(fake.ports.nextFrame.mock.calls.length).toBeLessThanOrEqual(pulls + 1);
     await expect
-      .element(page.getByRole("textbox", { name: "Type into the page" }))
+      .element(page.getByRole("textbox", { name: "Browser page" }))
       .not.toBeInTheDocument();
     await page.getByRole("button", { name: "I checked the page", exact: true }).click();
     expect(fake.ports.acknowledgeRecovery).toHaveBeenCalledOnce();
@@ -261,7 +292,7 @@ test("a passive channel takes a hold without a stream or input box", async () =>
       .toBeVisible();
     expect(ports.nextFrame).not.toHaveBeenCalled();
     await expect
-      .element(page.getByRole("textbox", { name: "Type into the page" }))
+      .element(page.getByRole("textbox", { name: "Browser page" }))
       .not.toBeInTheDocument();
   } finally {
     await unmount();
@@ -394,8 +425,8 @@ test("without a live view the card keeps the reason and says the view is unavail
   }
 });
 
+// A device browser has no live view to embed, so the card offers the Bot's browser pane instead.
 test("a waiting help card opens the Bot's browser, not its settings page", async () => {
-  const { ports } = fakePorts(false);
   openedBrowser = 0;
   openedComputer = 0;
   const unmount = await mount(
@@ -403,7 +434,6 @@ test("a waiting help card opens the Bot's browser, not its settings page", async
       toolName="mcp__lyre__request_browser_help"
       status="running"
       detail={SIGN_IN_DETAIL}
-      live={ports}
       onOpenBrowser={handleOpenBrowser}
       onOpenComputer={handleOpenComputer}
     />,
@@ -555,3 +585,26 @@ test("a finished browser help card stays static and never polls the host", async
     await unmount();
   }
 });
+
+test("a device the computer refuses is told so and offered no Take control", async () => {
+  const { ports } = fakePorts(true);
+  // One object for every read: this file's `t` is new on each render, so fresh objects never settle.
+  const refused: BotLiveBrowserResult = {
+    state: botState(),
+    heldByYou: false,
+    interactive: true,
+    frame: null,
+    takeoverOff: true,
+  };
+  ports.state.mockImplementation(async () => refused);
+  const unmount = await mount(<BotsLiveBrowserView ports={ports} />);
+  await expect
+    .element(page.getByText("Take-over from other devices is turned off on this computer."))
+    .toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Take control" })).not.toBeInTheDocument();
+  if (import.meta.env.VITE_AMBLE_PANE_SHOTS)
+    await page.screenshot({
+      path: `${import.meta.env.VITE_AMBLE_PANE_SHOTS}/takeover-off-live-view.png`,
+    });
+  await unmount();
+}, 90_000);

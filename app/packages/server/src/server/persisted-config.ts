@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { isDeepStrictEqual } from "node:util";
 import { McpServerRegistrySchema } from "@getpaseo/protocol/mcp-registry";
 import { desktopDaemonListen } from "./desktop-daemon-listen.js";
-import { cloudPreinstalledProviders } from "../features/providers/provider-setup/initial-defaults.js";
 import { readFile } from "node:fs/promises";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
@@ -28,6 +28,7 @@ import {
   ensurePrivateFile,
   ensurePrivateFileAsync,
   writePrivateFileAtomic,
+  keepExistingFilePrivate,
   writePrivateFileAtomicSync,
 } from "./private-files.js";
 import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
@@ -295,6 +296,15 @@ const FeatureComputerUseSchema = z
   .object({
     enabled: z.boolean().optional(),
     appAllowlist: z.array(z.string()).optional(),
+    // Owner switch for letting an agent target Amble itself. Absent means off.
+    ambleControl: z
+      .object({
+        enabled: z.boolean().optional(),
+        mode: z.enum(["ask", "allowed_apps"]).optional(),
+        bots: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -516,6 +526,12 @@ export const PersistedConfigSchema = z
                 schedules: z.boolean().optional(),
                 changeRequests: z.boolean().optional(),
                 browser: z.boolean().optional(),
+                bots: z.boolean().optional(),
+                publishing: z.boolean().optional(),
+                remoteDesktop: z.boolean().optional(),
+                crossHost: z.boolean().optional(),
+                genui: z.boolean().optional(),
+                amble: z.boolean().optional(),
               })
               .strict()
               .optional(),
@@ -617,8 +633,9 @@ export const PersistedConfigSchema = z
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
         cleanUpAgentScratchFiles: z.boolean().optional(),
-        // Absent means steer. How child and agent replies reach a working agent.
-        agentReplyDelivery: z.enum(["steer", "interrupt", "queue"]).optional(),
+        // Absent means always-steer. How child and agent replies reach a working agent. The host
+        // leaves "always-steer" out when saving, so an older host can still read the file.
+        agentReplyDelivery: z.enum(["steer", "interrupt", "queue", "always-steer"]).optional(),
         chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
         loadOnlyVisibleChats: z.boolean().optional(),
         // COMPAT(botsBotsOnOwnComputer): absent means on; unreadable also counts as on.
@@ -771,17 +788,6 @@ const DEFAULT_PERSISTED_CONFIG = PersistedConfigSchema.parse({
   app: {
     baseUrl: "https://app.amblecode.com",
   },
-  // A fresh home starts with unmanaged CLIs off; the first availability checks enable only the
-  // installed, signed-in ones (features/providers/provider-setup/initial-defaults).
-  agents: {
-    initialProviderChecksPending: true,
-    providers: Object.fromEntries(
-      AGENT_PROVIDER_DEFINITIONS.filter((provider) => !provider.managed).map((provider) => [
-        provider.id,
-        { enabled: false },
-      ]),
-    ),
-  },
 }) as PersistedConfig;
 
 interface LoggerLike {
@@ -804,6 +810,32 @@ function isConfigRecord(value: unknown): value is Record<string, unknown> {
 
 function configRecord(value: unknown): Record<string, unknown> | undefined {
   return isConfigRecord(value) ? value : undefined;
+}
+
+// COMPAT(seededProviderDefaults): added in v0.2.5, remove after 2027-06-07.
+// Earlier versions created a home with every unmanaged provider saved as `{ enabled: false }` and
+// marked it `initialProviderChecksPending`. While such a home has none of them turned on, drop the
+// seeded entries so providers are on. A home where one was turned on keeps its saved settings.
+function releaseSeededProviderDefaults(parsed: unknown): unknown {
+  const agents = isConfigRecord(parsed) ? configRecord(parsed.agents) : undefined;
+  if (!isConfigRecord(parsed) || agents?.initialProviderChecksPending !== true) return parsed;
+  const { initialProviderChecksPending: _pending, providers, ...rest } = agents;
+  const saved = configRecord(providers);
+  if (!saved) return { ...parsed, agents: { ...rest, ...(providers ? { providers } : {}) } };
+  const unmanaged = new Set<string>(
+    AGENT_PROVIDER_DEFINITIONS.filter((provider) => !provider.managed).map(({ id }) => id),
+  );
+  const chosen = Object.entries(saved).some(
+    ([id, entry]) => unmanaged.has(id) && configRecord(entry)?.enabled !== false,
+  );
+  const kept = chosen
+    ? saved
+    : Object.fromEntries(
+        Object.entries(saved).filter(
+          ([id, entry]) => !(unmanaged.has(id) && isDeepStrictEqual(entry, { enabled: false })),
+        ),
+      );
+  return { ...parsed, agents: { ...rest, providers: kept } };
 }
 
 // COMPAT(speechProviderConfig): added in v0.12.0, remove after 2027-04-26.
@@ -888,18 +920,6 @@ function warnDiscardedSpeechKeys(
   }
 }
 
-/** A new home's configuration. An Amble Cloud computer starts with the agents its image ships with
- * switched on, signed in or not: signing in is the person's first step there. */
-function newHomeConfig(env: NodeJS.ProcessEnv = process.env): PersistedConfig {
-  const config = structuredClone(DEFAULT_PERSISTED_CONFIG);
-  // Parsed with the schema, so each entry is a full provider override (including `enabled`).
-  const providers = config.agents?.providers as z.infer<typeof ProviderOverridesSchema> | undefined;
-  for (const id of cloudPreinstalledProviders(env)) {
-    if (providers?.[id]) providers[id] = { ...providers[id], enabled: true };
-  }
-  return config;
-}
-
 export function loadPersistedConfig(
   paseoHome: string,
   logger?: LoggerLike,
@@ -910,11 +930,16 @@ export function loadPersistedConfig(
 
   if (!existsSync(configPath)) {
     try {
-      const fresh = newHomeConfig();
       const defaults = initialization?.desktopManaged
-        ? { ...fresh, daemon: { ...fresh.daemon, listen: desktopDaemonListen(paseoHome) } }
-        : fresh;
-      writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n");
+        ? {
+            ...DEFAULT_PERSISTED_CONFIG,
+            daemon: { ...DEFAULT_PERSISTED_CONFIG.daemon, listen: desktopDaemonListen(paseoHome) },
+          }
+        : DEFAULT_PERSISTED_CONFIG;
+      // Saved provider keys live in this file.
+      writePrivateFileAtomicSync(configPath, JSON.stringify(defaults, null, 2) + "\n", {
+        keepPrivate: true,
+      });
       log?.info(`Initialized config file at ${configPath}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -925,6 +950,7 @@ export function loadPersistedConfig(
   let raw: string;
   try {
     ensurePrivateFile(configPath);
+    keepExistingFilePrivate(configPath);
     raw = readFileSync(configPath, "utf-8");
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -949,6 +975,7 @@ export async function loadPersistedConfigAsync(
   await ensurePrivateFileAsync(configPath);
   try {
     raw = await readFile(configPath, "utf-8");
+    keepExistingFilePrivate(configPath);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
       throw new Error(
@@ -957,8 +984,8 @@ export async function loadPersistedConfigAsync(
       );
     }
     try {
-      raw = JSON.stringify(newHomeConfig(), null, 2) + "\n";
-      await writePrivateFileAtomic(configPath, raw);
+      raw = JSON.stringify(DEFAULT_PERSISTED_CONFIG, null, 2) + "\n";
+      await writePrivateFileAtomic(configPath, raw, { keepPrivate: true });
       log?.info(`Initialized config file at ${configPath}`);
     } catch (initializationError) {
       throw new Error(
@@ -1004,7 +1031,9 @@ export function parsePersistedConfigFile(
     });
   }
 
-  const result = PersistedConfigSchema.safeParse(normalizeSpeechProviderConfig(parsed, logger));
+  const result = PersistedConfigSchema.safeParse(
+    releaseSeededProviderDefaults(normalizeSpeechProviderConfig(parsed, logger)),
+  );
   if (!result.success) {
     const issues = result.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
@@ -1093,7 +1122,7 @@ export function savePersistedConfig(
   const data = serializePersistedConfig(config);
 
   try {
-    writePrivateFileAtomicSync(configPath, data);
+    writePrivateFileAtomicSync(configPath, data, { keepPrivate: true });
     log?.info(`Saved to ${configPath}`);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -1126,7 +1155,7 @@ export async function savePersistedConfigAsync(
   const configPath = getConfigPath(paseoHome);
   const data = serializePersistedConfig(config);
   try {
-    await writePrivateFileAtomic(configPath, data);
+    await writePrivateFileAtomic(configPath, data, { keepPrivate: true });
     getLogger(logger)?.info(`Saved to ${configPath}`);
   } catch (error) {
     throw new Error(

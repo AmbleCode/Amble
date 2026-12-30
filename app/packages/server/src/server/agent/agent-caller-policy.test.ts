@@ -1,6 +1,10 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PARENT_AGENT_ID_LABEL, PARENT_SERVER_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import {
+  AGENT_PROTECTION_KEYS,
+  resolveAgentProtections,
+} from "@getpaseo/protocol/agent-protections";
 import type { AgentMode, ProviderOptions } from "@getpaseo/protocol/agent-types";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import { createTestLogger } from "../../test-utils/test-logger.js";
@@ -22,9 +26,14 @@ import { AgentStorage } from "./agent-storage.js";
 import { createHostResolver } from "./host-operations/index.js";
 import { ProviderSnapshotManager } from "./provider-snapshot-manager.js";
 import { OpenCodeAgentClient } from "./providers/opencode-agent.js";
-import { createPaseoToolCatalog } from "./tools/paseo-tools.js";
+import { createAmbleToolCatalog } from "./tools/paseo-tools.js";
 import { PaseoToolInputError } from "./tools/types.js";
 import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
+
+/** These tests cover the stricter rules an Owner can turn on. */
+const EVERY_PROTECTION_ON = resolveAgentProtections(
+  Object.fromEntries(AGENT_PROTECTION_KEYS.map((key) => [key, true])),
+);
 
 const CAPS: AgentCapabilityFlags = {
   supportsStreaming: false,
@@ -296,7 +305,8 @@ async function createHarness(
     callerAgentId?: string,
     extra?: { scheduleService?: ScheduleService; serverId?: string },
   ) =>
-    createPaseoToolCatalog({
+    createAmbleToolCatalog({
+      agentProtections: () => EVERY_PROTECTION_ON,
       agentManager,
       agentStorage,
       providerSnapshotManager: providerStub.manager,
@@ -341,7 +351,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     const turn = vi.spyOn(h.agentManager, "getLocalOwnerTurn");
     const protectedAgent = vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent");
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -381,7 +391,7 @@ describe("agent MCP caller authorization policy", () => {
     });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,
@@ -409,7 +419,7 @@ describe("agent MCP caller authorization policy", () => {
     const parent = await h.spawn("claude", { modeId: "default" });
     vi.spyOn(h.agentManager, "getLocalOwnerTurn").mockReturnValue({});
     vi.spyOn(h.agentManager, "isHostMetadataProtectedAgent").mockResolvedValue(false);
-    const catalog = createPaseoToolCatalog({
+    const catalog = createAmbleToolCatalog({
       agentManager: h.agentManager,
       agentStorage: h.agentStorage,
       providerSnapshotManager: h.realSnapshots,

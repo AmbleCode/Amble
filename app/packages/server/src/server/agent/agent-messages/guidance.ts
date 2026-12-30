@@ -5,6 +5,12 @@
  */
 export type AgentMessageBehavior = "queue" | "steer" | "interrupt";
 
+/**
+ * The host's "Subagent replies" setting. "always-steer", the default, steers like "steer" and
+ * also keeps the steer pending when a running turn cannot take it yet.
+ */
+export type AgentReplySetting = AgentMessageBehavior | "always-steer";
+
 interface Admission {
   activeTurnBehavior: AgentMessageBehavior;
   /** The recipient has a turn running or starting. */
@@ -47,16 +53,38 @@ export function describeAgentMessage(admission: Admission): string {
     : "This agent's provider cannot steer, so your message is queued until the running turn ends.";
 }
 
+/** The delivery a setting asks for. */
+export function replySettingBehavior(setting: AgentReplySetting | undefined): AgentMessageBehavior {
+  return setting === undefined || setting === "always-steer" ? "steer" : setting;
+}
+
 /**
  * What an agent message that names no behavior does: the host's "Subagent replies" setting. An
  * interrupt waits while the recipient has a permission request open, so it is never discarded.
  */
 export function defaultAgentReplyBehavior(
-  setting: AgentMessageBehavior | undefined,
+  setting: AgentReplySetting | undefined,
   hasPendingPermission: boolean,
 ): AgentMessageBehavior {
-  const behavior = setting ?? "steer";
+  const behavior = replySettingBehavior(setting);
   return behavior === "interrupt" && hasPendingPermission ? "queue" : behavior;
+}
+
+/**
+ * The behavior a sender's choice leaves in force. A subagent that asks to queue a reply to its
+ * parent would override the owner's Steer or Always steer for "Subagent replies", so that choice
+ * is dropped and the setting decides. Every other choice stands.
+ */
+export function honoredAgentReplyBehavior(input: {
+  requested: AgentMessageBehavior | undefined;
+  setting: AgentReplySetting | undefined;
+  /** The recipient is the sender's parent. */
+  replyToParent: boolean;
+}): AgentMessageBehavior | undefined {
+  const { requested, setting, replyToParent } = input;
+  const overridden =
+    requested === "queue" && replyToParent && replySettingBehavior(setting) === "steer";
+  return overridden ? undefined : requested;
 }
 
 /**

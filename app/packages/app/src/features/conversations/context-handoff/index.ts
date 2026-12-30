@@ -1,4 +1,9 @@
-export { ContextHandoffSettings, ChatPerformanceSettings, BotIsolationSetting } from "./settings";
+export {
+  ContextHandoffSettings,
+  ChatPerformanceSettings,
+  WorkspaceCleanupSettings,
+  BotIsolationSetting,
+} from "./settings";
 export { ContextHandoffNotice } from "./notice";
 export {
   HANDOFF_ACCEPT,

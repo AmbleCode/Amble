@@ -22,10 +22,10 @@ import {
   withHostMcpServers,
 } from "../../features/mcp/mcp-servers/index.js";
 import {
-  LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+  AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
   readProjectDesign,
 } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import { LYRE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
+import { AMBLE_CAPABILITY_INSTRUCTIONS } from "../../features/agent-session/agent-capabilities/index.js";
 import { admitHarnessExperiment } from "../../features/providers/harness-experiments/index.js";
 import type {
   RunEvidenceAdmissionPort,
@@ -86,16 +86,6 @@ import {
   TASK_BUDGET_LABEL,
 } from "../../features/agent-session/task-budgets/index.js";
 import { TaskBudgetLimitsSchema, type TaskBudgetLimits } from "@getpaseo/protocol/task-budgets";
-import {
-  NativeReviewClaims,
-  retainNativeReview,
-  NativeReviewStartUnknown,
-  type NativeReviewBinding,
-} from "../../features/review/native-review/index.js";
-import {
-  NativeReviewTargetSchema,
-  type NativeReviewTarget,
-} from "@getpaseo/protocol/native-review";
 import type { RunEvidenceAdmissionLease } from "../../features/verification/run-evidence-admission/index.js";
 import type { PromptNotificationSource } from "../../features/navigation/notifications/index.js";
 import type { OwnerConnectionActor } from "../../features/pairing/owner-connection-authority/index.js";
@@ -206,6 +196,7 @@ import {
   PARENT_AGENT_ID_LABEL,
   PARENT_SERVER_ID_LABEL,
 } from "@getpaseo/protocol/agent-labels";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   isOwnersBotChat,
@@ -289,6 +280,7 @@ import {
   type ProviderOptionsPatch,
 } from "./option-controls.js";
 import { answerFromToolPolicy, inheritToolPolicy, preapprovedMcpTools } from "./tool-policy.js";
+import { stripVoiceModeToolPolicy } from "../voice-config.js";
 import { startAgentRun } from "./agent-prompt.js";
 import {
   appendUniquePreviousSession,
@@ -356,8 +348,8 @@ import {
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
 import { AgentMcpTokenRegistry } from "./mcp-token-registry.js";
 import {
-  hasInternalPaseoMcpServer,
-  stripInternalPaseoMcpServer,
+  hasInternalAmbleMcpServer,
+  stripInternalAmbleMcpServer,
   withRuntimePaseoMcpServer,
 } from "./runtime-mcp-config.js";
 import { createOpeningAgentDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
@@ -367,8 +359,8 @@ import {
   isAmbleMcpServerName,
 } from "@getpaseo/protocol/tool-name-normalization";
 import { resolveCreateAgentTitles } from "./create-agent-title.js";
-import type { PaseoToolCatalogFactory } from "./tools/types.js";
-import { isPaseoToolPolicyEnabled } from "./paseo-tool-policy.js";
+import type { AmbleToolCatalogFactory } from "./tools/types.js";
+import { isAmbleToolPolicyEnabled } from "./paseo-tool-policy.js";
 import {
   ProviderSubagentStore,
   type ProviderSubagentDescriptor,
@@ -436,6 +428,14 @@ interface ActiveStopCancellation {
   notifyForceStarted: () => void;
   startForce: (() => Promise<void> | null) | null;
   resultPromise: Promise<AgentRunCancellationResult>;
+}
+
+/** The part of the Bot corrections service a turn uses. */
+interface BotCorrectionsTurnHost {
+  /** The Bot a chat belongs to, including one made in the app, which has no label. */
+  botIdOf(agent: { id: string; labels: Record<string, string> }): Promise<string | null>;
+  observeOwnerMessage(message: { agentId: string; dotId: string; text: string }): Promise<void>;
+  turnContext(dotId: string): Promise<string | null>;
 }
 
 function submittedPromptText(prompt: AgentPromptInput): string {
@@ -652,7 +652,7 @@ function withReviewedResumeMcp(
   // Only reviewed persistent choices belong here. Host-only launch defaults and
   // run credentials stay with their existing owners; opaque metadata is not an
   // origin declaration. Keep the caller's handle and non-MCP metadata untouched.
-  const servers = stripInternalPaseoMcpServer(storedConfig).mcpServers;
+  const servers = stripInternalAmbleMcpServer(storedConfig).mcpServers;
   const metadata = { ...handle.metadata };
   if (servers !== undefined) metadata.mcpServers = servers;
   else delete metadata.mcpServers;
@@ -716,7 +716,7 @@ function buildStoredAgentConfig(record: StoredAgentRecord): AgentSessionConfig {
   if (record.config.accountForkContext)
     config.accountForkContext = record.config.accountForkContext;
   if (record.config.mcpServers != null) config.mcpServers = record.config.mcpServers;
-  return stripInternalPaseoMcpServer(config);
+  return stripInternalAmbleMcpServer(config);
 }
 
 export { AGENT_LIFECYCLE_STATUSES, type AgentLifecycleStatus };
@@ -1002,6 +1002,13 @@ export interface AgentManagerOptions {
   idleRuntimeScheduleGuard?: (agentId: string) => Promise<() => boolean>;
   imageValidator?: ImagePromptValidator;
   imageInputStaging?: ImageInputStagingOwner;
+  /**
+   * The Owner's monthly spending cap, asked before every new foreground turn. Returns null without
+   * reading anything when no cap is set, so an uncapped start stays synchronous.
+   */
+  spendRefusal?: () => Promise<string | null> | null;
+  /** The Owner's agent protections, read on every check. Absent keeps helpers limited. */
+  agentProtections?: () => AgentProtections;
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
@@ -1048,7 +1055,7 @@ export interface AgentManagerOptions {
   mcpTokenRegistry?: AgentMcpTokenRegistry;
   pluginSessions?: PluginSessionsRuntime;
   paseoToolsEnabled?: boolean;
-  paseoToolCatalogFactory?: PaseoToolCatalogFactory;
+  paseoToolCatalogFactory?: AmbleToolCatalogFactory;
   hasActiveVoiceTools?: (agentId: string) => boolean;
   resolvePaseoToolPolicy?: (provider: AgentProvider) => ProviderPaseoToolsPolicy | undefined;
   /** Resolve project-resource trust by opaque workspace ID. Missing/error is untrusted. */
@@ -1748,7 +1755,7 @@ function buildSwitchTargetSessionConfig(
     persistedTitle: string | null;
   },
 ): AgentSessionConfig {
-  return stripInternalPaseoMcpServer({
+  return stripInternalAmbleMcpServer({
     provider: input.toProvider,
     cwd: source.cwd,
     ...(input.model ? { model: input.model } : {}),
@@ -1915,10 +1922,11 @@ export class AgentManager {
     }
   >();
   private runEvidenceAdmission: RunEvidenceAdmissionPort | null = null;
+  private spendRefusal: AgentManagerOptions["spendRefusal"];
   private botTurnAdmission: BotsTurnAdmission | null = null;
   private standingIntents: Pick<StandingIntentHost, "beginAppTurn"> | null = null;
+  private botCorrections: BotCorrectionsTurnHost | null = null;
   private agentMessageAuthority?: AgentMessageAuthority;
-  private readonly nativeReviewClaims = new NativeReviewClaims();
   private readonly subscribers = new Set<SubscriptionRecord>();
   private readonly stopListeners = new Set<(agentId: string) => void>();
   private queuedFollowUpHook: {
@@ -1982,6 +1990,7 @@ export class AgentManager {
   >();
   private readonly agentStreamCoalescer: AgentStreamCoalescer;
   private mcpBaseUrl: string | null;
+  private voiceMcpBaseUrl: string | null = null;
   private mcpSocketPath: string | null;
   private readonly mcpTokenRegistry: AgentMcpTokenRegistry;
   private readonly launchingAgents = new Set<string>();
@@ -2002,7 +2011,7 @@ export class AgentManager {
   >();
   private readonly lifecycleListeners = new Set<AgentLifecycleListener>();
   private botSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
-  private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
+  private paseoToolCatalogFactory: AmbleToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
   private readonly paseoToolPolicies = new Map<string, ProviderPaseoToolsPolicy | undefined>();
   private readonly resolvePaseoToolPolicy: (
@@ -2036,6 +2045,7 @@ export class AgentManager {
   >();
 
   private readonly agentOwnerCheck: AgentManagerOptions["agentOwnerCheck"];
+  private readonly agentProtections: AgentManagerOptions["agentProtections"];
   private readonly connectedAccountsCheck: AgentManagerOptions["connectedAccountsCheck"];
   private readonly connectionsPlanCheck: AgentManagerOptions["connectionsPlanCheck"];
 
@@ -2088,6 +2098,7 @@ export class AgentManager {
 
   constructor(options: AgentManagerOptions) {
     this.agentOwnerCheck = options.agentOwnerCheck;
+    this.agentProtections = options.agentProtections;
     this.connectedAccountsCheck = options.connectedAccountsCheck;
     this.connectionsPlanCheck = options.connectionsPlanCheck;
     this.imageValidator = options.imageValidator ?? new HostImageValidator();
@@ -2260,6 +2271,7 @@ export class AgentManager {
     this.runEvidenceAdmission = options.runEvidenceAdmission ?? null;
     this.ambleRouting = options.ambleRouting;
     if (options.usageResets) this.usageResets = options.usageResets;
+    this.spendRefusal = options.spendRefusal;
     this.credentialPoolBridge = options.credentialPoolBridge;
   }
 
@@ -2542,6 +2554,15 @@ export class AgentManager {
 
   setAgentDetachedCallback(callback: AgentDetachedCallback): void {
     this.onAgentDetached = callback;
+  }
+
+  /** The loopback endpoint a running voice session keeps while agent tool injection is off. */
+  setVoiceMcpBaseUrl(url: string | null): void {
+    this.voiceMcpBaseUrl = url;
+  }
+
+  private mcpBaseUrlFor(voiceActive: boolean): string | null {
+    return this.mcpBaseUrl ?? (voiceActive ? this.voiceMcpBaseUrl : null);
   }
 
   setMcpBaseUrl(url: string | null): void {
@@ -2865,7 +2886,7 @@ export class AgentManager {
     return this.paseoToolsEnabled;
   }
 
-  setPaseoToolCatalogFactory(factory: PaseoToolCatalogFactory | null): void {
+  setPaseoToolCatalogFactory(factory: AmbleToolCatalogFactory | null): void {
     this.paseoToolCatalogFactory = factory;
   }
 
@@ -3028,7 +3049,7 @@ export class AgentManager {
       return "This provider integration cannot restrict coordination to Manager tools. Update its Amble integration or choose another provider for the coordinator; it can still perform specialist work.";
     if (
       !this.paseoToolsEnabled ||
-      !isPaseoToolPolicyEnabled(this.resolvePaseoToolPolicy(provider)) ||
+      !isAmbleToolPolicyEnabled(this.resolvePaseoToolPolicy(provider)) ||
       MANAGER_TOOL_NAMES.some((name) =>
         this.resolvePaseoToolPolicy(provider)?.disabledTools?.includes(name),
       ) ||
@@ -3040,7 +3061,7 @@ export class AgentManager {
   }
 
   private syncAgentMcpTokenAfterLaunch(agentId: string, launchConfig: AgentSessionConfig): void {
-    if (!hasInternalPaseoMcpServer(launchConfig)) {
+    if (!hasInternalAmbleMcpServer(launchConfig)) {
       this.mcpTokenRegistry.revoke(agentId);
     }
   }
@@ -3122,6 +3143,21 @@ export class AgentManager {
 
   hasPendingPermissions(agentId: string): boolean {
     return (this.agents.get(agentId)?.pendingPermissions.size ?? 0) > 0;
+  }
+
+  /**
+   * True while any agent on this computer has a permission or host card waiting for the person.
+   * `ignore` skips a kind the caller already tracks exactly.
+   */
+  hasPendingOwnerPrompts(ignore?: (request: AgentPermissionRequest) => boolean): boolean {
+    const waiting = (request: AgentPermissionRequest) => !ignore?.(request);
+    for (const agent of this.agents.values()) {
+      for (const request of agent.pendingPermissions.values()) if (waiting(request)) return true;
+    }
+    for (const prompts of this.sitePrompts.values()) {
+      for (const request of prompts.values()) if (waiting(request)) return true;
+    }
+    return false;
   }
 
   /**
@@ -3312,6 +3348,34 @@ export class AgentManager {
   /** Host composition owns Bot membership, durable pause and prompt preparation. */
   setBotTurnAdmission(admission: BotsTurnAdmission): void {
     this.botTurnAdmission = admission;
+  }
+
+  /** Rules learned from corrections: only the owner's own messages to a Bot are read. */
+  setBotCorrections(host: BotCorrectionsTurnHost): void {
+    this.botCorrections = host;
+  }
+
+  private observeBotCorrection(dotId: string, agentId: string, prompt: AgentPromptInput): void {
+    void this.botCorrections?.observeOwnerMessage({
+      agentId,
+      dotId,
+      text: submittedPromptText(prompt),
+    });
+  }
+
+  private async withBotCorrections(
+    params: Parameters<AgentManager["startPendingForegroundTurn"]>[0],
+    prepared: AgentPromptInput,
+  ): Promise<AgentPromptInput> {
+    const dotId = await this.botCorrections?.botIdOf(params.agent);
+    if (!dotId || !this.botCorrections) return prepared;
+    if (params.options?.ownerMessage)
+      this.observeBotCorrection(dotId, params.agent.id, params.prompt);
+    const rules = await this.botCorrections.turnContext(dotId);
+    if (!rules) return prepared;
+    return typeof prepared === "string"
+      ? `${prepared}\n\n${rules}`
+      : [...prepared, { type: "text", text: rules }];
   }
 
   /** Host composition owns the store; only a person's own message to a Bot reaches it. */
@@ -4759,7 +4823,7 @@ export class AgentManager {
     try {
       const runtimeInfo = await imported.session.getRuntimeInfo();
       const importedConfig = await this.normalizeConfig(
-        stripInternalPaseoMcpServer({
+        stripInternalAmbleMcpServer({
           ...imported.config,
           model: runtimeInfo.model ?? imported.config.model,
         }),
@@ -5942,6 +6006,10 @@ export class AgentManager {
     return this.accountSwitch.leaveRouting(agentId);
   }
 
+  limitsHelperFreedom(): boolean {
+    return this.agentProtections?.().limitHelperFreedom ?? true;
+  }
+
   getRoutingModeCeiling(agentId: string): number | undefined {
     return this.accountSwitch.getRoutingModeCeiling(agentId);
   }
@@ -6119,7 +6187,7 @@ export class AgentManager {
     existing: ActiveManagedAgent,
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    paseoToolsDelivery: AmbleToolsDelivery,
     options?: { requireVoiceSpeak?: boolean },
   ): AgentSessionConfig {
     const providerLaunchConfig = this.resolveProviderLaunchConfig(
@@ -6128,7 +6196,7 @@ export class AgentManager {
       paseoToolsDelivery,
       existing.owner,
     );
-    const mcpServers = stripInternalPaseoMcpServer(providerLaunchConfig).mcpServers ?? {};
+    const mcpServers = stripInternalAmbleMcpServer(providerLaunchConfig).mcpServers ?? {};
     if (
       Object.keys(mcpServers).length > 0 &&
       existing.session.capabilities.supportsMcpServers !== true &&
@@ -7883,95 +7951,6 @@ export class AgentManager {
     return { result, tail };
   }
 
-  async inspectNativeReview(
-    agentId: string,
-    actor: object,
-    assertCanRun: () => void,
-  ): Promise<string | null> {
-    assertCanRun();
-    // Do not wake an unloaded or history-only runtime for capability inspection.
-    const agent = this.agents.get(agentId);
-    if (!agent || this.historySessions.has(agent.session) || this.collectingRuntimes.has(agentId))
-      return null;
-    const session = agent.session;
-    if (
-      !session.inspectNativeReview ||
-      this.hasInFlightRun(agentId) ||
-      session.getPendingPermissions().length
-    )
-      return null;
-    const configuration = JSON.stringify(agent.config);
-    const native = await session.inspectNativeReview();
-    assertCanRun();
-    if (
-      !native ||
-      this.agents.get(agentId) !== agent ||
-      agent.session !== session ||
-      JSON.stringify(agent.config) !== configuration ||
-      this.hasInFlightRun(agentId)
-    )
-      return null;
-    return this.nativeReviewClaims.issue(actor, { agentId, agent, session, configuration, native });
-  }
-
-  async startNativeReview(input: {
-    agentId: string;
-    actor: object;
-    token: string;
-    target: NativeReviewTarget;
-    source?: import("@getpaseo/protocol/provider-workbench").NativeReviewSource;
-    assertCanRun: () => void;
-    assertAdmissionCurrent: () => Promise<void>;
-  }): Promise<string> {
-    const target = NativeReviewTargetSchema.parse(input.target);
-    input.assertCanRun();
-    const claim = this.nativeReviewClaims.consume<{
-      agentId: string;
-      agent: LiveManagedAgent;
-      session: AgentSession;
-      configuration: string;
-      native: NativeReviewBinding;
-    }>(input.actor, input.token);
-    const assertCurrent = () => {
-      input.assertCanRun();
-      if (
-        claim.agentId !== input.agentId ||
-        this.agents.get(input.agentId) !== claim.agent ||
-        claim.agent.session !== claim.session ||
-        JSON.stringify(claim.agent.config) !== claim.configuration
-      )
-        throw new Error("NATIVE_REVIEW_REFRESH_REQUIRED");
-    };
-    assertCurrent();
-    if (this.hasInFlightRun(input.agentId) || claim.session.getPendingPermissions().length)
-      throw new Error("NATIVE_REVIEW_BUSY");
-    const stream = this.streamAgent(input.agentId, "", {
-      nativeReview: { ...claim.native, target, ...(input.source ? { source: input.source } : {}) },
-      assertCanRun: assertCurrent,
-      assertAdmissionCurrent: async () => {
-        await input.assertAdmissionCurrent();
-        assertCurrent();
-      },
-    });
-    const first = await stream.next();
-    if (first.done || first.value.type !== "turn_started" || !first.value.turnId)
-      throw new Error("NATIVE_REVIEW_START_UNKNOWN");
-    // Existing manager ingestion owns canonical events, persistence, Stop and disposal.
-    // Continue consuming the existing run stream, never create a second provider loop.
-    this.trackBackgroundTask(
-      (async () => {
-        try {
-          for await (const _event of stream) {
-            /* canonical ingestion already owns events */
-          }
-        } catch {
-          /* the owning run publishes its real failure; never replay review */
-        }
-      })(),
-    );
-    return first.value.turnId;
-  }
-
   async runAgent(
     agentId: string,
     prompt: AgentPromptInput,
@@ -8346,6 +8325,11 @@ export class AgentManager {
     try {
       // A rewind still open from an earlier failure must settle before the conversation moves on.
       await this.settleOpenRewind(agent, { judge: false });
+      // Every way of starting paid work reserves its turn here: chats, schedules, Bots, channels
+      // and agent messages. Steering an already running turn starts none.
+      const spendCheck = this.spendRefusal?.();
+      const spendRefused = spendCheck ? await spendCheck : null;
+      if (spendRefused) throw new Error(spendRefused);
       effectivePrompt = await this.maybeAttachEmptySegmentHandoff(agent, prompt);
       this.trackPendingSubmittedPrompt(options, effectivePrompt);
       const admitted = { ...params, prompt: effectivePrompt };
@@ -8408,8 +8392,6 @@ export class AgentManager {
       }
       if (await this.refuseSettledGoalStart(params, attempt.providerTurnAttempted)) throw error;
       await this.rejectManagedGoalStart(params);
-      if (error instanceof NativeReviewStartUnknown)
-        return this.failUnknownNativeStart(params, error);
       const unknownImage =
         error instanceof Error ? this.imageInputUnknownErrors.get(error) : undefined;
       if (unknownImage && error instanceof Error) {
@@ -8490,7 +8472,7 @@ export class AgentManager {
       Boolean(options?.resolveHarnessExperiment) ||
       Boolean(this.runEvidenceAdmission) ||
       Boolean(this.authorizeManagedGoal) ||
-      (Boolean(this.botTurnAdmission) && !options?.nativeReview);
+      Boolean(this.botTurnAdmission);
     // Both are recorded for every foreground turn, host-admitted or not: the Multitask team that
     // this turn's workers join, and the origin its delegated managed work is attributed to.
     if (options?.taskMode === "multitask" && !options.multitaskWorkerFollowup) {
@@ -8517,13 +8499,13 @@ export class AgentManager {
         this.assertAcceptingAgentRegistrations();
         this.assertPendingHarnessRunCurrent(params.agentId, agent, pendingRun, options);
       }
-      const goalPrompt = options?.nativeReview
-        ? prompt
-        : this.managedGoals.prepare(params.agentId, pendingRun.token, prompt, options);
-      // A native review is an operation on the inspected runtime, never a Bot prompt.
-      const turnPrompt = options?.nativeReview
-        ? prompt
-        : await this.prepareBotForegroundPrompt(params, goalPrompt);
+      const goalPrompt = this.managedGoals.prepare(
+        params.agentId,
+        pendingRun.token,
+        prompt,
+        options,
+      );
+      const turnPrompt = await this.prepareBotForegroundPrompt(params, goalPrompt);
       const goalMode = this.managedGoals.requestMode(params.agentId, pendingRun.token);
       let admittedOptions = providerOptions;
       if (goalMode) admittedOptions = { ...admittedOptions, taskMode: goalMode };
@@ -8700,7 +8682,7 @@ export class AgentManager {
     if (!isCurrent()) throw new Error("BOT_RUNTIME_CANCELLED");
     this.assertAcceptingAgentRegistrations();
     options?.assertCanRun?.();
-    return this.withStandingIntents(params, prepared);
+    return this.withBotCorrections(params, await this.withStandingIntents(params, prepared));
   }
 
   private async withStandingIntents(
@@ -8857,7 +8839,7 @@ export class AgentManager {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
-    if (this.ambleRouting && !options?.nativeReview && this.accountSwitch.isRouted(agentId)) {
+    if (this.ambleRouting && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
         yield* this.accountSwitch.streamAccountAgent(agentId, prompt, options, promptStart);
@@ -9355,6 +9337,12 @@ export class AgentManager {
         const running = this.runs.getPendingRun(agentId);
         if (running && options?.personRequest !== true) running.personRequest = false;
         if (running && options?.localOwnerRequest !== true) running.localOwnerRequest = false;
+        // A correction often arrives while the Bot is still working.
+        if (options?.ownerMessage)
+          void this.botCorrections?.botIdOf(agent).then((dotId) => {
+            if (dotId) this.observeBotCorrection(dotId, agent.id, prompt);
+            return undefined;
+          });
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;
@@ -10728,6 +10716,11 @@ export class AgentManager {
       reviewToken?: string;
       authorize: (file: string) => Promise<boolean>;
       write: (file: AgentRewindPreview["files"][number], cwd: string) => Promise<void>;
+      /**
+       * Set only when the person chose the provider's own file rewind. Refuses by throwing; given
+       * the files the provider would change, or null where it cannot say.
+       */
+      authorizeProviderRestore?: (files: string[] | null) => Promise<void>;
     },
   ): Promise<void> {
     if (mode !== "conversation" && !protectedRestore) throw new Error("REWIND_REVIEW_REQUIRED");
@@ -10769,9 +10762,17 @@ export class AgentManager {
       try {
         if (mode === "conversation") {
           outcome = await this.rewindConversation(agent, intent!, { providerMessageId, mode });
+        } else if (protectedRestore!.authorizeProviderRestore) {
+          outcome = await this.rewindWithProvider(
+            agent,
+            intent,
+            { providerMessageId, mode },
+            protectedRestore!.authorizeProviderRestore,
+          );
+          await this.persistRewoundSession(agent);
         } else {
           // File restoration is reviewed: the token authorized this exact scope, and the host's
-          // writer applies it. The provider's own file rewind is never called.
+          // writer applies it. The provider's own file rewind is not called here.
           const review = await this.rewindReviews.consume(
             protectedRestore!.reviewToken,
             {
@@ -10819,6 +10820,37 @@ export class AgentManager {
       );
       throw error;
     }
+  }
+
+  /** The provider restores the files itself. Nothing here reviews or keeps what it overwrites. */
+  private async rewindWithProvider(
+    agent: ActiveManagedAgent,
+    intent: TimelineRewindIntent | null,
+    target: { providerMessageId: string; mode: RewindMode },
+    authorize: (files: string[] | null) => Promise<void>,
+  ): Promise<"retired" | "unreported"> {
+    const { session } = agent;
+    const input = { messageId: target.providerMessageId };
+    // A provider whose `revertFiles` refuses offers its own rewind separately.
+    const ownFiles = session.revertFilesWithProvider?.bind(session);
+    try {
+      const files = ownFiles ? await session.listProviderRewindFiles?.(input) : undefined;
+      await authorize(files ?? null);
+      session.invalidateRewindCoverage?.();
+      await ownFiles?.(input);
+    } catch (error) {
+      // The conversation was not touched yet.
+      if (intent) await this.timeline.abandonRewind({ agentId: agent.id }, intent.id);
+      throw error;
+    }
+    if (intent) {
+      return this.rewindConversation(agent, intent, {
+        providerMessageId: target.providerMessageId,
+        mode: ownFiles ? "conversation" : target.mode,
+      });
+    }
+    if (!ownFiles) await invokeRewindCapability(session, { ...input, mode: target.mode });
+    return "retired";
   }
 
   private async applyReviewedRewindFiles(
@@ -11541,10 +11573,6 @@ export class AgentManager {
       await this.restoreManagerContextForRegistration(managed, options);
       if (retainedGoal) Object.assign(managed, retainedGoal);
       else await this.restoreManagedGoalForRegister(managed, options);
-      const previousReview = await this.readNativeReviewForRegistration(
-        resolvedAgentId,
-        options?.restoring,
-      );
 
       this.assertAcceptingAgentRegistrations();
       this.runtimeCleanupIdentities.set(session, Object.freeze({ openedAt: Date.now() }));
@@ -11558,7 +11586,6 @@ export class AgentManager {
       this.previousStatuses.set(resolvedAgentId, managed.lifecycle);
       await this.applyInitialRegisterTimeline(managed, session, timelineInit);
       await this.refreshRuntimeInfo(managed, { emit: false });
-      this.restoreNativeReviewForRegistration(managed, previousReview, config, session);
       this.assertAgentRegistrationActive(managed);
       await this.persistSnapshot(
         managed,
@@ -11677,35 +11704,6 @@ export class AgentManager {
       };
   }
 
-  private async readNativeReviewForRegistration(
-    agentId: string,
-    restoring: boolean | undefined,
-  ): Promise<StoredAgentRecord | null | undefined> {
-    if (!restoring) return null;
-    return this.registry?.get(agentId);
-  }
-
-  /** Historical findings survive a restore only across the exactly identified native session. */
-  private restoreNativeReviewForRegistration(
-    managed: ActiveManagedAgent,
-    previousReview: StoredAgentRecord | null | undefined,
-    config: AgentSessionConfig,
-    session: AgentSession,
-  ): void {
-    if (
-      previousReview &&
-      previousReview.cwd === config.cwd &&
-      previousReview.provider === config.provider &&
-      managed.runtimeInfo
-    )
-      managed.runtimeInfo = retainNativeReview(
-        previousReview.runtimeInfo,
-        managed.runtimeInfo,
-        previousReview.persistence,
-        session.describePersistence(),
-      );
-  }
-
   private async applyInitialRegisterTimeline(
     managed: ActiveManagedAgent,
     session: AgentSession,
@@ -11802,7 +11800,7 @@ export class AgentManager {
       throw error;
     }
     if (
-      Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
+      Object.keys(stripInternalAmbleMcpServer(launchConfig).mcpServers ?? {}).length === 0 ||
       session.capabilities.supportsMcpServers === true
     ) {
       // Saved-connection diagnostics read the launch this session actually received.
@@ -12478,12 +12476,7 @@ export class AgentManager {
     // A history reader has no new runtime settings to replace the saved snapshot.
     if (this.historySessions.has(agent.session) && agent.runtimeInfo) return;
     try {
-      const newInfo = retainNativeReview(
-        agent.runtimeInfo,
-        await agent.session.getRuntimeInfo(),
-        agent.persistence,
-        agent.session.describePersistence(),
-      );
+      const newInfo = await agent.session.getRuntimeInfo();
       const changed =
         newInfo.model !== agent.runtimeInfo?.model ||
         newInfo.thinkingOptionId !== agent.runtimeInfo?.thinkingOptionId ||
@@ -12947,12 +12940,7 @@ export class AgentManager {
         this.emitState(agent);
         return undefined;
       case "model_changed":
-        agent.runtimeInfo = retainNativeReview(
-          agent.runtimeInfo,
-          event.runtimeInfo,
-          agent.persistence,
-          agent.session.describePersistence(),
-        );
+        agent.runtimeInfo = event.runtimeInfo;
         agent.config.model = event.runtimeInfo.model ?? agent.config.model;
         if (!agent.persistence && event.runtimeInfo.sessionId) {
           agent.persistence = normalizePersistenceForConfig(
@@ -13269,13 +13257,15 @@ export class AgentManager {
       }
     }
 
-    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
+    // The owner's rules come first: they are approvals given in advance. Whatever they do not
+    // answer is still refused in a pre-approved-only chat.
+    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
     }
 
-    if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
+    if (!options?.fromHistory && (await this.refuseInPreapprovedOnlyChat(agent, event.request))) {
       flags.shouldDispatchEvent = false;
       flags.shouldNotifyWaiters = false;
       return;
@@ -14419,7 +14409,12 @@ export class AgentManager {
   }
 
   private applyProviderConfiguration(config: AgentSessionConfig): AgentSessionConfig {
-    this.validateToolPolicyServers(config);
+    // Voice mode appends its own speak approvals, and delivers that tool even while agent tool
+    // injection is off, so only what the request itself approves needs a server in it.
+    this.validateToolPolicyServers({
+      ...config,
+      toolPolicy: stripVoiceModeToolPolicy(config.toolPolicy),
+    });
     return config;
   }
 
@@ -14462,7 +14457,7 @@ export class AgentManager {
     remoteModel: boolean,
     policy: ProviderPaseoToolsPolicy | undefined,
   ): boolean {
-    return !remoteModel && this.paseoToolsEnabled && isPaseoToolPolicyEnabled(policy);
+    return !remoteModel && this.paseoToolsEnabled && isAmbleToolPolicyEnabled(policy);
   }
 
   private async resolveDefaultModelId(config: AgentSessionConfig): Promise<string | undefined> {
@@ -14520,7 +14515,7 @@ export class AgentManager {
     agentId: string,
     options: NormalizeConfigOptions = {},
   ): Promise<PreparedSessionConfig> {
-    const reviewedConfig = stripInternalPaseoMcpServer(config);
+    const reviewedConfig = stripInternalAmbleMcpServer(config);
     const normalizedConfig = await this.normalizeConfig(reviewedConfig, {
       env: options.env,
       purpose: options.purpose,
@@ -14528,7 +14523,7 @@ export class AgentManager {
     });
     // Provider configuration is a host-owned typed transform of reviewed input.
     declareExternalMcpServers(normalizedConfig.mcpServers);
-    const storedConfig = stripInternalPaseoMcpServer(normalizedConfig);
+    const storedConfig = stripInternalAmbleMcpServer(normalizedConfig);
     if (
       storedConfig.managerCoordinator &&
       (projectMcpServers(storedConfig.mcpServers).externalServers.amble ||
@@ -14565,7 +14560,7 @@ export class AgentManager {
     config: AgentSessionConfig,
     agentId: string,
   ): Promise<void> {
-    const current = stripInternalPaseoMcpServer(config);
+    const current = stripInternalAmbleMcpServer(config);
     const explicit = projectMcpServers(current.mcpServers);
     if (
       current.managerCoordinator &&
@@ -14598,7 +14593,7 @@ export class AgentManager {
   private isGeneralPaseoToolsEnabled(
     paseoToolPolicy: ProviderPaseoToolsPolicy | undefined,
   ): boolean {
-    return this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy);
+    return this.paseoToolsEnabled && isAmbleToolPolicyEnabled(paseoToolPolicy);
   }
 
   private resolveSessionToolSupport(options: {
@@ -14612,7 +14607,7 @@ export class AgentManager {
     isInteractive: boolean;
     generalEnabled: boolean;
     voiceActive: boolean;
-    delivery: PaseoToolsDelivery;
+    delivery: AmbleToolsDelivery;
     capabilities: PluginSessionOpenCapabilities;
   } {
     const {
@@ -14628,15 +14623,15 @@ export class AgentManager {
     const generalEnabled = this.isGeneralPaseoToolsEnabled(paseoToolPolicy);
     const supportsNativeTools = clientCapabilities.supportsNativePaseoTools === true;
     const deliversViaNative = supportsNativeTools && this.paseoToolCatalogFactory !== null;
-    const deliversViaHttpMcp =
-      supportsHttpMcpServers(clientCapabilities) && this.mcpBaseUrl !== null;
-    const wantsPaseoTools =
+    const mcpBaseUrl = this.mcpBaseUrlFor(voiceActive);
+    const deliversViaHttpMcp = supportsHttpMcpServers(clientCapabilities) && mcpBaseUrl !== null;
+    const wantsAmbleTools =
       !isInternal && hasCustomPaseoMcpServer !== true && (generalEnabled || voiceActive);
-    let delivery: PaseoToolsDelivery = "none";
-    if (wantsPaseoTools) {
+    let delivery: AmbleToolsDelivery = "none";
+    if (wantsAmbleTools) {
       if (deliversViaNative) {
         delivery = "native";
-      } else if (this.mcpBaseUrl !== null || this.mcpSocketPath !== null) {
+      } else if (mcpBaseUrl !== null || this.mcpSocketPath !== null) {
         delivery = "http";
       }
     }
@@ -14665,8 +14660,8 @@ export class AgentManager {
     if (config.remoteInference) return next;
     const daemonAppendSystemPrompt = [
       this.appendSystemPrompt.trim(),
-      LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS,
-      LYRE_CAPABILITY_INSTRUCTIONS,
+      AMBLE_PRODUCT_LANGUAGE_INSTRUCTIONS,
+      AMBLE_CAPABILITY_INSTRUCTIONS,
       config.accountForkContext,
     ]
       .filter(Boolean)
@@ -14699,7 +14694,7 @@ export class AgentManager {
       approveProjectResources?: boolean;
       internal?: boolean;
     },
-  ): Promise<{ launchContext: AgentLaunchContext; paseoToolsDelivery: PaseoToolsDelivery }> {
+  ): Promise<{ launchContext: AgentLaunchContext; paseoToolsDelivery: AmbleToolsDelivery }> {
     const { cwd } = storedConfig;
     let appendSystemPrompt: string[] | undefined;
     let mcpServers: AgentSessionConfig["mcpServers"];
@@ -14773,7 +14768,7 @@ export class AgentManager {
         ...agentIdentityEnv({ agentId, cwd, opening }),
       },
       guardWorkspaceWrite: this.createWorkspaceWriteGuard(agentId, cwd),
-      ...(this.paseoToolsEnabled && isPaseoToolPolicyEnabled(paseoToolPolicy)
+      ...(this.paseoToolsEnabled && isAmbleToolPolicyEnabled(paseoToolPolicy)
         ? { openToolDiscovery: () => this.openingAgentDiscovery.open(agentId) }
         : {}),
     };
@@ -14857,7 +14852,7 @@ export class AgentManager {
   private resolveProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    paseoToolsDelivery: AmbleToolsDelivery,
     owner: AgentOwner | undefined,
   ): AgentSessionConfig {
     const resolved = this.resolveUngatedProviderLaunchConfig(
@@ -14881,7 +14876,7 @@ export class AgentManager {
   private resolveUngatedProviderLaunchConfig(
     launchConfig: AgentSessionConfig,
     launchContext: AgentLaunchContext,
-    paseoToolsDelivery: PaseoToolsDelivery,
+    paseoToolsDelivery: AmbleToolsDelivery,
   ): AgentSessionConfig {
     this.botNativeMcp?.configureContext(launchConfig, launchContext);
     // A Bot-managed launch is the exact filtered gateway config: no host or plugin servers.
@@ -14903,7 +14898,7 @@ export class AgentManager {
       return isolated;
     }
     const savedServerNames = new Set(
-      Object.keys(stripInternalPaseoMcpServer(launchConfig).mcpServers ?? {}),
+      Object.keys(stripInternalAmbleMcpServer(launchConfig).mcpServers ?? {}),
     );
     for (const name of Object.keys(launchContext.mcpServers ?? {})) {
       const owner = launchContext.mcpServerOwners?.[name];
@@ -14926,7 +14921,7 @@ export class AgentManager {
           }
         : launchConfig;
     const withTools = launchContext.paseoTools
-      ? stripInternalPaseoMcpServer(merged)
+      ? stripInternalAmbleMcpServer(merged)
       : this.withDaemonMcpServer(merged, launchContext.agentId, paseoToolsDelivery);
     return this.isRemoteModelProvider(withTools.provider) ||
       withTools.remoteInference ||
@@ -14939,9 +14934,9 @@ export class AgentManager {
   private withDaemonMcpServer(
     config: AgentSessionConfig,
     agentId: string | undefined,
-    delivery: PaseoToolsDelivery,
+    delivery: AmbleToolsDelivery,
   ): AgentSessionConfig {
-    if (delivery === "none" || !agentId) return stripInternalPaseoMcpServer(config);
+    if (delivery === "none" || !agentId) return stripInternalAmbleMcpServer(config);
     const socketAllowed = this.shouldInjectRuntimeMcp(
       this.isRemoteModelProvider(config.provider),
       this.resolvePaseoToolPolicy(config.provider),
@@ -14949,7 +14944,7 @@ export class AgentManager {
     return withRuntimePaseoMcpServer({
       config,
       ipcAgentId: agentId,
-      mcpBaseUrl: this.mcpBaseUrl,
+      mcpBaseUrl: this.mcpBaseUrlFor(this.hasActiveVoiceTools(agentId)),
       mcpSocketPath: socketAllowed ? this.mcpSocketPath : null,
       mcpAuthToken: this.mcpTokenRegistry.issue(agentId),
     });
@@ -15144,7 +15139,7 @@ export function commandMayHaveChangedExternalState(command: string): boolean {
   );
 }
 
-type PaseoToolsDelivery = "native" | "http" | "none";
+type AmbleToolsDelivery = "native" | "http" | "none";
 
 function supportsHttpMcpServers(capabilities: AgentCapabilityFlags): boolean {
   return capabilities.supportsMcpServers === true && capabilities.supportsHttpMcpServers !== false;

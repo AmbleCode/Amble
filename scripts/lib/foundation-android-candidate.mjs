@@ -41,13 +41,14 @@ export function regular(file, max = 128 * 1024 ** 2) {
   return stat;
 }
 function output(path) {
-  return /^(?:\.gradle|build|app\/build|\.cxx|app\/\.cxx)(?:\/|$)/.test(path);
+  return /^(?:\.gradle|build|app\/build|wear\/build|\.cxx|app\/\.cxx)(?:\/|$)/.test(path);
 }
 
 // Only these local modules produced native outputs in the reviewed Android build.
 // Source siblings and other modules retain the complete frozen-source inventory.
 export const moduleOutputRoots = new Set([
   `${appPath}/modules/amble-client-preview/android/build`,
+  `${appPath}/modules/amble-watch-companion/android/build`,
   `${appPath}/modules/amble-wake/android/build`,
   `${appPath}/modules/paseo-compression/android/build`,
   `${appPath}/modules/paseo-diff-prototype/android/build`,

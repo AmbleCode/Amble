@@ -15,6 +15,7 @@ import MessageSquare from "lucide-react-native/icons/message-square";
 import MoreHorizontal from "lucide-react-native/icons/ellipsis";
 import Package from "lucide-react-native/icons/package";
 import PackagePlus from "lucide-react-native/icons/package-plus";
+import Power from "lucide-react-native/icons/power";
 import RotateCw from "lucide-react-native/icons/rotate-cw";
 import ShieldAlert from "lucide-react-native/icons/shield-alert";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
@@ -51,6 +52,7 @@ import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
 import { useFetchQuery } from "@/data/query";
+import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
@@ -84,6 +86,7 @@ const ThemedMessage = withUnistyles(MessageSquare);
 const ThemedCode = withUnistyles(Code2);
 const ThemedHeart = withUnistyles(Heart);
 const ThemedHistory = withUnistyles(History);
+const ThemedPower = withUnistyles(Power);
 const installIcon = <ThemedPackagePlus size={14} uniProps={mutedIconColorMapping} />;
 const linkIcon = <ThemedArrow size={14} uniProps={mutedIconColorMapping} />;
 const reloadIcon = <ThemedRotate size={14} uniProps={mutedIconColorMapping} />;
@@ -100,6 +103,7 @@ const messageIcon = <ThemedMessage size={14} uniProps={mutedIconColorMapping} />
 const codeIcon = <ThemedCode size={14} uniProps={mutedIconColorMapping} />;
 const heartIcon = <ThemedHeart size={14} uniProps={mutedIconColorMapping} />;
 const historyIcon = <ThemedHistory size={14} uniProps={mutedIconColorMapping} />;
+const powerIcon = <ThemedPower size={14} uniProps={mutedIconColorMapping} />;
 
 function actionLinkIcon(icon?: string) {
   switch (icon) {
@@ -152,14 +156,33 @@ function MenuTrigger({ label, testID }: { label: string; testID: string }) {
   );
 }
 
-/** The page's occasional actions: install from a source and submit a plugin. Add-ons are always on, so there is no host-wide switch. */
+/** The page's occasional actions: install from a source, turn plugins off, submit a plugin. */
 export function PluginGalleryMenu({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
+  const toast = useToast();
   // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16.
   const sourceInstallSupported = useHostFeature(serverId, "pluginSourceInstallation");
+  // COMPAT(pluginSwitchRestored): added in v0.2.5, remove gate after 2027-06-07. Hosts without it
+  // either ignore the setting or report it off, in which case turning it on still works.
+  const switchSupported = useHostFeature(serverId, "pluginGlobalSwitch");
+  const { config, patchConfig } = useDaemonConfig(serverId);
   const [installing, setInstalling] = useState(false);
+  const pluginsOn = config?.pluginsEnabled === true;
   const openInstall = useCallback(() => setInstalling(true), []);
   const closeInstall = useCallback(() => setInstalling(false), []);
+  const toggle = useCallback(async () => {
+    try {
+      await patchConfig({ pluginsEnabled: !pluginsOn });
+      toast.show(
+        pluginsOn
+          ? t("settings.plugins.feedback.globalDisabled")
+          : t("settings.plugins.feedback.globalEnabled"),
+        { variant: "success" },
+      );
+    } catch (error) {
+      toast.error(pluginErrorText(error));
+    }
+  }, [patchConfig, pluginsOn, t, toast]);
   const submit = useCallback(() => void openExternalUrl(SUBMIT_PLUGIN_URL), []);
   const label = t("settings.plugins.gallery.menu");
   return (
@@ -170,6 +193,17 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
           {sourceInstallSupported ? (
             <DropdownMenuItem leading={installIcon} onSelect={openInstall}>
               {t("settings.plugins.gallery.actions.installFromSource")}
+            </DropdownMenuItem>
+          ) : null}
+          {config && (switchSupported || !pluginsOn) ? (
+            <DropdownMenuItem
+              leading={powerIcon}
+              onSelect={toggle}
+              testID="plugin-gallery-global-switch"
+            >
+              {pluginsOn
+                ? t("settings.plugins.gallery.actions.turnOff")
+                : t("settings.plugins.gallery.actions.turnOnAll")}
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem leading={linkIcon} onSelect={submit}>

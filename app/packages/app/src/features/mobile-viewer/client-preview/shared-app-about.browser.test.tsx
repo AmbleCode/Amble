@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SharedWithYouSection } from "./shared-with-you";
@@ -124,7 +125,7 @@ async function mount(node: React.ReactNode, width = 1024) {
   container = document.createElement("div");
   Object.assign(container.style, { padding: "24px", width: "100%", boxSizing: "border-box" });
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () => root.render(node));
 }
 

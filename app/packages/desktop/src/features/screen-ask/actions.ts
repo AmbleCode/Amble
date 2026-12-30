@@ -5,7 +5,7 @@ const finite = z.number().finite();
 const id = z.string().min(1).max(200);
 const rect = z.strictObject({ x: finite, y: finite, width: finite, height: finite });
 
-/** Everything the overlay can request. Anything else is ignored. */
+/** Everything the overlay and the chat window can request. Anything else is ignored. */
 export const ActionSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("use-text") }),
   z.strictObject({ type: z.literal("region"), rect }),
@@ -19,7 +19,11 @@ export const ActionSchema = z.discriminatedUnion("type", [
     provider: id,
     model: id,
   }),
-  z.strictObject({ type: z.literal("copy") }),
+  z.strictObject({
+    type: z.literal("follow-up"),
+    question: z.string().max(SCREEN_ASK_MAX_QUESTION),
+  }),
+  z.strictObject({ type: z.literal("copy"), turn: z.number().int().nonnegative().optional() }),
   z.strictObject({
     type: z.literal("open-permission"),
     permission: z.enum(["screen", "accessibility"]),

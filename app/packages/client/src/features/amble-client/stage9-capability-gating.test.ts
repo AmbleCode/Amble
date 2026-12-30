@@ -144,3 +144,28 @@ describe("requests reach a host that advertises the flag", () => {
     ).rejects.toThrow("BOT_HANDOFF_RECOVERY_UNAVAILABLE");
   });
 });
+
+describe("the take-over switch needs no running live view", () => {
+  const actions = [
+    { action: "takeover_access", botId: "none" },
+    { action: "set_takeover_access", botId: "none", allowed: false },
+  ];
+  for (const request of actions) {
+    it(`sends ${request.action} to a host with the switch and no live view`, async () => {
+      const { self, send } = fakeClient(
+        { botRemoteTakeover: true, botLiveBrowser: false },
+        { error: "HOST_REFUSED", result: null },
+      );
+      await expect(proto.botLiveBrowser.call(self, request)).rejects.toThrow("HOST_REFUSED");
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it(`sends no ${request.action} to a host without the switch`, async () => {
+      const { self, send } = fakeClient({ botLiveBrowser: true });
+      await expect(proto.botLiveBrowser.call(self, request)).rejects.toThrow(
+        "BOT_LIVE_UNAVAILABLE",
+      );
+      expect(send).not.toHaveBeenCalled();
+    });
+  }
+});

@@ -60,6 +60,12 @@ it("links the first-party privacy policy from the legal controls", () => {
   expect(openExternal).toHaveBeenCalledWith("https://www.amblecode.com/privacy.html");
 });
 
+it("links the terms of Amble's own code from the legal controls", () => {
+  const view = render(<LegalSection />);
+  fireEvent.click(view.getByRole("button", { name: "Source available licence" }));
+  expect(openExternal).toHaveBeenCalledWith("https://polyformproject.org/licenses/shield/1.0.0");
+});
+
 it("opens offline notices and lets the user read a separate retained license", async () => {
   const view = render(<LegalSection />);
   expect(load).not.toHaveBeenCalled();

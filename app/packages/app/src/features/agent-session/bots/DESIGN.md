@@ -83,7 +83,7 @@ only when there is something to set.
 | 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                                                      |
 | 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity (read only, links to the Bot's Routines) |
 | 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research                                           |
-| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning                                             |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills                                                        |
 | 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections                                    |
 | 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings                                                 |
 | 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings                                                 |
@@ -179,8 +179,8 @@ until one exists, use the app primitive it wraps.
 | A text field, text area, label, description            | The kit's form controls (wrap the app's form primitives)                              |
 | A button                                               | `<Button>`; `PrimaryButton` is `variant="default"`, once per surface                  |
 | An icon action                                         | `IconButton` (wraps `<ToolbarButton>`)                                                |
-| A Bot's face                                           | `BotFace` (the chosen gradient ball or pet; a seeded ball by default)                 |
-| A Bot's tile on Home                                   | `BotTile` (face, name, status icon, roster menu)                                      |
+| A Bot's face                                           | `BotFace` (the chosen orb or pet; a seeded orb by default)                            |
+| A Bot's tile on Home                                   | `BotGridTile` (picture, ring, name, status dot, menu, drag)                           |
 | A choice list or picker                                | `<DropdownMenu>` under ten, `<Combobox>` to search, `<AdaptiveModalSheet>` for a task |
 | A destructive confirm                                  | `confirmDialog`                                                                       |
 | Loading                                                | `<LoadingSpinner>`, never `ActivityIndicator`                                         |
@@ -193,18 +193,35 @@ components directly, not the class table.
 
 ### Home
 
-"Bots", one line saying what needs you, and New bot; then the message box with a **Bot selector**
-(nothing is chosen for you; `@Name` also chooses), then what needs you ("You're all caught up" when
-nothing does), then **Your Bots** as equal pet cards under their projects and Other bots, then
-**Team chats**. Approvals and questions are one row that opens the Needs you screen. Continue opens
-the chosen Bot's chat with the text ready; nothing is sent from Home. On a phone the tools and
-hidden Bots follow the team chats.
+"Bots", one line saying what needs you, and New bot; then **every Bot as a picture tile** (picture
+and name, nothing else written) under its project and Other bots, then **Team chats** as tiles with
+**New group**, then the message box with a **Bot selector** (nothing is chosen for you; `@Name` also
+chooses). What needs you goes above the tiles while there is something, and below the team chats
+otherwise ("You're all caught up"). Approvals and questions are one row that opens the Needs you
+screen. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home. The grid
+is the phone's page, and a window too narrow for the side list (owner, 2026-12-26). Adapted from
+kaishi00/hermes-conduit's Bots Home (MIT).
+
+Beside the side list there is no grid (owner, 2026-12-27): as in kaishi00/hermes-conduit-desktop
+(MIT), the list is where the Bots are, and Home draws neither them nor the team chats a second time.
+The list draws the pinned Bots as pictures above the rows, then rows with a round 30px face, a bold
+name, one quiet line, the date and an unread dot, the chosen one tinted with the accent. Its + menu
+holds **New group**. Home keeps Needs you, the message box, reports and hidden Bots.
+
+A tile is the Bot's picture with no box around it (owner, 2026-12-26), its name, an unread dot, and
+one status dot only for a state that needs the person or is live: waiting on you or over a cost limit (`warning`), failed,
+working, finished and unseen, or offline (hollow, picture dimmed). Everything else (draft or latest
+chat, next run, cost, schedule, plugin badges, every action) is in the tile's menu: right-click, the
+corner button on hover or focus, touch-and-hold, or the screen reader's action. A ring shows only for keyboard focus (the theme's ring colour) and for a
+held or aimed-at tile (accent); the current Bot's name is in the accent colour. Holding one Bot over
+another asks, then starts a group of the two; **New group** and a Bot's menu do the same without
+dragging.
 
 ### A Bot's status
 
 One status from one function, the same everywhere (card, row, chat header): waiting on you outranks
 working, which outranks paused, which outranks idle. It is drawn as the agent chats' status icon
-(`StatusIcon`) on the Bot's face, with the most urgent state among the Bot's chats: needs input,
+(`StatusIcon`) on the Bot's face (a Home tile draws it as a single dot), with the most urgent state among the Bot's chats: needs input,
 failed, running, finished and unread, or nothing when idle. Ready and working are never written out;
 screen readers are told them. Words are written only for what the icon cannot say: "Ready to review ·
 2 approvals", "Needs your input · 1 question", "Offline", "Paused", "Last run failed". A working
@@ -263,6 +280,14 @@ set there (chats, computer, approvals) is in its section; what has a place of it
 activity, memory, skills, apps) is a row of the section it belongs to, one step away. Edits save as you make them; there is no Save button. Delete bot is the last
 row, confirmed, and names the running work it stops.
 
+**Skills** is one sheet, opened from a Bot's chat or its panel: the Bot's own skills (proposed,
+installed and switched on, published, approved and not yet in use), read through its linked
+conversations so nothing has to be picked first. What can be done to a skill is an icon button on
+that skill, with a label and tooltip; add is one button above the list. There is no separate step
+for approving or publishing. Access and learning settings sit closed below the list. A list that
+could not be read is never shown as empty. A refusal for lack of a Space says so and offers a choice
+of Space, confirmed first.
+
 ## 6. Words
 
 - Product wording is **Amble**; the feature is **Bots**, one is a **Bot**. Identifiers keep their
@@ -309,17 +334,17 @@ with Interface size.
 | `bots/upstream/base/layout.test.ts`                        | No file under `bots/upstream/base/` imports a module outside the kit and the seams made for it, or names a host-side call; a bad screen fixture proves it                                                                                                                                                                                                                                                                                                   |
 | `bots/upstream/base/names.test.ts`                         | Shared sources carry no source project's product name outside their licence file                                                                                                                                                                                                                                                                                                                                                                            |
 | `bots/upstream/base/**/*.test.ts`                          | Shared rules (approvals, routines, activity, Bot settings, words) keep the behaviour their own tests pin; they run under vitest through `kit/compat/bun-test.ts`                                                                                                                                                                                                                                                                                            |
-| `bots/next/frame.browser.test.tsx`                         | The new layout: Bot selector, chat and right pane wide; selector and chat from 600 to 1099 points; Bots, Chats and Needs you tabs on a phone; light and dark. Home takes the chat's place while no Bot is open (on a phone it is the Bots tab, and everything stays under the status bar and above the home indicator); its Continue opens the chosen Bot's chat with the message ready and sends nothing                                                   |
+| `bots/next/frame.browser.test.tsx`                         | The new layout: Bot selector, chat and right pane wide; selector and chat from 600 to 1099 points; Bots and Chats tabs on a phone, the Bots tab badged with what waits; light and dark. Home takes the chat's place while no Bot is open (on a phone it is the Bots tab, and everything stays under the status bar and above the home indicator); its Continue opens the chosen Bot's chat with the message ready and sends nothing                         |
 | `bots/next/needs-you.browser.test.tsx`                     | Needs you in the new layout draws only the answers the host offered; a press answers once; no press, code or scripted click answers nothing; a tool permission is never answered as a question; a stray press on another control can't answer later; a link's request id only rings that row; what is answered in its chat has no answer controls and still counts. Home says how many wait from the same read, opens Needs you, and answers nothing itself |
 | `bots/next/routines.browser.test.tsx`                      | The routines place lists schedules, check-ins, responsibilities and tracked pages in one list under their Bot; a run asks first and sends nothing on a no; an outcome in doubt blocks the next change until the runs are read; a responsibility or a tracked page is listed but never changed from the list; New routine and Edit routine open Amble's schedule form, where Run on is a field only when the computer offers it                              |
 | `bots/next/bots-list.browser.test.tsx` (New Bot)           | New Bot opens as a place, not a sheet: it makes one unnamed Bot with no Space, computer, profile or capability settings, and its name, title line and instructions then name that same Bot (no second one, nothing written to the host's Bots document); Close keeps the Bot; opening it again while open makes no second Bot; the naming port sends only those three fields                                                                                |
-| `bots/next/upkeep.browser.test.tsx`                        | Memory is one Bot's: its memories are read, added, switched off and deleted, a delete asks first and a no sends nothing; Skills are read and never written (no edit, no delete, New skill says a Bot proposes and the person decides); skill upkeep sits under Skills only                                                                                                                                                                                  |
+| `bots/next/upkeep.browser.test.tsx`                        | Memory is one Bot's: its memories are read, added, switched off and deleted, a delete asks first and a no sends nothing; Skills are read and never written (no edit, no delete, no New skill, a link to the skill form says a Bot proposes and the person decides); skill upkeep sits under Skills only                                                                                                                                                     |
 | `bots/next/spaces.browser.test.tsx`                        | Spaces in Bots: the Spaces place shows the selected Space's library and switches Space from the bar; a new page and a new Space are made through the device store; a page opens in Amble's page document, and a page chat opens in its Bot's place                                                                                                                                                                                                          |
 | `bots/next/projects.browser.test.tsx`                      | Projects in Bots: the Projects place shows the project board over the device store; a project's settings hold the Tasks overview with one card per assigned Bot; a project's Space opens in the Spaces place and its shared room opens its Coordinator; a new project is made through the store                                                                                                                                                             |
 | `bots/next/quick-actions.browser.test.tsx`                 | Quick actions in the new layout: an installed extension's actions sit under the start composer and only fill the draft, once; a draft over 16,000 characters is refused with a notice and the current draft stays; the frame's own request wins while it is open                                                                                                                                                                                            |
 | `bots/next/needs-you.browser.test.tsx` (check-ins)         | Needs you lists what the newest run of each check-in said needs the person; Start stages the text in the Bot's unsent message and sends nothing; Hide is remembered on this device only; a run that needs nothing lists nothing                                                                                                                                                                                                                             |
 | `bots/next/needs-you.browser.test.tsx` (four answers)      | Needs you: Allow once and Deny lead, the two standing answers open under More choices and say what they keep, Tab reaches them in order and Enter answers once, and a host refusal keeps the request                                                                                                                                                                                                                                                        |
-| `bots/next/bot-panel.browser.test.tsx` (look and pet)      | The Bot panel holds the real look and pet chooser: a preset gradient ball and custom colours save at once, Default returns to the seeded ball, and the pets gallery and sheet import sit in the same chooser and save a catalog pet for that Bot (bots-list)                                                                                                                                                                                                |
+| `bots/next/bot-panel.browser.test.tsx` (look and pet)      | The Bot panel holds the real look and pet chooser: a preset orb and two to four custom colours save at once, Default returns to the seeded orb, and the pets gallery and sheet import sit in the same chooser and save a catalog pet for that Bot (bots-list)                                                                                                                                                                                               |
 | `bots/settings-page/advanced.browser.test.tsx`             | Advanced in Settings > Bots: Backup & restore opening with nothing changed, Clear chat links asking first, and the computer Spaces import for the computer chosen                                                                                                                                                                                                                                                                                           |
 | `bots/next/responsibilities-place.browser.test.tsx`        | Responsibilities and tracked pages open from Routines in this layout on the Bot's newest chat on a computer, hand a conversation to the frame only while current, go to the computer's Connections page, and say what is needed when there is no such chat                                                                                                                                                                                                  |
 | `bots/next/needs-you.browser.test.tsx` (team chats)        | Home's Team chats: a project's card opens its team chat, sending and answering nothing; none without a project                                                                                                                                                                                                                                                                                                                                              |

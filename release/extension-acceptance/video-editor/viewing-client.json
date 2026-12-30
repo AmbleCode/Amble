@@ -1,25 +1,61 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.2.1",
-  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon; Amble desktop app run from release/0.2.8 source against the same test daemon",
-  "result": "fail (browser editor export); pass (desktop editor)",
+  "version": "0.2.3",
+  "archiveSha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off); then the unpackaged Electron desktop for the editor interface (see desktopBundle)",
+  "result": "pass",
   "steps": [
-    "Browser editor: imported two videos and a WAV, added them to the timeline, added a title, split, undo, redo, exported WebM",
-    "Removed the video that has no audio stream and exported again: the export then had audio",
-    "Desktop: the full editor loaded (no blank panel), opened the same project and exported MP4 with H.264 video and audible AAC audio. The app page came from the daemon, so the harness supplied only the answer to /addon-web-status; the editor itself was served by the desktop app"
+    "Opened the Video editor tab: player, timeline with three tracks and project package controls are shown",
+    "Imported clip.mp4 (640x360 H.264 test pattern with a 440 Hz AAC tone, 3 s) through 'Import video, audio or image'",
+    "Added it to the timeline; played (playhead reached 00:00:01:15) and paused position shown in shots/v3-playing.png; seeked with End (00:00:03:00) and Start (00:00:00:00)",
+    "Exported MP4 and WebM from the Export dialog; both jobs showed COMPLETED, 100%"
   ],
   "findings": [
-    "Browser editor: one video clip without an audio stream makes the whole export silent",
-    "Browser editor: the inspector keeps the old duration after a split",
-    "Desktop editor: the shortcut list shows the Mac key symbol on Windows"
+    "The first enable during a memory-starved run (under 1 GB free) got no reply within 60 s; the whole sequence passed when repeated with 7 GB free"
   ],
-  "screenshot": {
-    "file": "video-editor--desktop-editor-timeline--desktop-1440x900--dark.png",
-    "sha256": "ce0622aa96fa9a7472cb38da3f3e04c7d8905cb506a2565dbacfde462a1424f0",
-    "committed": false
-  }
+  "exports": [
+    {
+      "format": "webm",
+      "bytes": 891392,
+      "sha256": "da3da80db52f7c77a4674640c39e8b8aef4f70b0d35370983ce8a17907c5e76d",
+      "probe": "vp9 1920x1080 and opus, 3.000 s",
+      "fullDecode": "no errors",
+      "audio": "mean -21.1 dB, max -17.6 dB"
+    },
+    {
+      "format": "mp4",
+      "bytes": 442823,
+      "sha256": "a8394cb12a71d3fab77aaba9a040b43f1799c576e6f7444ac3f6ff3111bf78ed",
+      "probe": "h264 1920x1080 and aac, 3.008 s",
+      "fullDecode": "no errors",
+      "audio": "mean -21.1 dB, max -17.6 dB"
+    }
+  ],
+  "desktopBundle": {
+    "host": "The repository's Electron desktop main process (built at local commit 6bc4e91f5), unpackaged, with its own user data folder and home, showing the web app build from bd8b8ddcf. The test server answered /addon-web-status/video-editor, which the packaged desktop answers itself; editor-web/ was served by the real desktop add-on web server from the installed archive.",
+    "steps": [
+      "Opened the Video editor tab: the OpenReel editor framed from paseo://addon-video-editor showed the project, its two media files and the timeline clip",
+      "Played (00:00:01:14), Go to end (00:00:03:00), Go to start (00:00:00:00)",
+      "Export > Export Video with the default settings; the editor reported 'Export finished' and downloaded an MP4"
+    ],
+    "export": {
+      "bytes": 793111,
+      "sha256": "1c6d6fc5808bc5e1165194df5f7e187235056d2434bedc09c0dcc2dd4bfeaf6f",
+      "probe": "h264 1920x1080, aac 2 channels, 3.000 s",
+      "fullDecode": "no errors",
+      "audio": "mean -24.1 dB, max -20.7 dB; the source is mono at -21.1/-17.6 dB, so the stereo export is 3 dB down (equal-power centre placement)"
+    },
+    "notTried": [
+      "'Choose a file location', which opens a native dialog",
+      "The download save path was chosen by the test script"
+    ]
+  },
+  "notTried": [
+    "The exported file from the browser editor was probed where the host saved it; saving a copy from its export jobs list was not tried",
+    "In the desktop editor: importing, editing, undo, saving back to the computer, the export queue and MP3",
+    "The packaged installer build"
+  ]
 }

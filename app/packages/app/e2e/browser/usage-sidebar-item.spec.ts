@@ -57,7 +57,10 @@ import {
   usageReportsWithBalances,
 } from "../support/helpers/usage-sidebar-item";
 import { seedDockedSidebarWidth } from "../support/helpers/sidebar-footer-overflow";
-import { seedSidebarFooterPreferences } from "../support/helpers/sidebar-nav-settings";
+import {
+  hideSidebarComputerStats,
+  seedSidebarFooterPreferences,
+} from "../support/helpers/sidebar-nav-settings";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
@@ -185,18 +188,18 @@ test.describe("Usage item", () => {
     await fastForwardUsageClock(page, usage, 5 * 60_000);
     expect(usage.listRequests()).toEqual(requestsBeforeHiding);
 
-    // The phone sidebar has no summary, so opening it starts no polling.
     await openCompactSidebar(page);
+    await expectPinnedUsage(page, ["47% 5h"]);
     await expect(page.getByTestId("agent-list-backdrop")).toBeVisible();
-    await expect(usageItem(page)).toHaveCount(0);
+    usedPct = 53;
     await page.clock.fastForward(5 * 60_000);
-    expect(usage.listRequests()).toEqual(requestsBeforeHiding);
+    await expectPinnedUsage(page, ["53% 5h"]);
     await expect(usageModal(page)).toHaveCount(0);
 
     await page.setViewportSize(WIDE);
     // The phone sidebar has its own Settings button; wait until it has been replaced.
     await expect(page.getByTestId("agent-list-backdrop")).toBeHidden();
-    await expect(page.getByRole("navigation", { name: "Quick Access Bar" })).toBeVisible();
+    await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(1);
     await openSidebarNavSettings(page);
     await setFooterItemVisible(page, "usage", false);
     await leaveSettings(page);
@@ -285,7 +288,7 @@ test.describe("Usage item", () => {
 
   const layouts = {
     desktop: { viewport: WIDE, showSidebar: async (_page: Page) => {}, open: openUsageFromItem },
-    compact: { viewport: COMPACT, showSidebar: openCompactSidebar, open: openUsageFromIcon },
+    compact: { viewport: COMPACT, showSidebar: openCompactSidebar, open: openUsageFromItem },
   };
   for (const [size, { viewport, showSidebar, open }] of Object.entries(layouts)) {
     test(`long usage reports scroll between their first and last windows on ${size}`, async ({
@@ -298,6 +301,7 @@ test.describe("Usage item", () => {
         await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
         await gotoAppShell(page);
         await showSidebar(page);
+        await expect(usageItem(page)).toBeInViewport();
         await open(page);
         const content = usageModal(page);
         await openUsageAccounts(content);
@@ -336,7 +340,8 @@ test.describe("Usage item", () => {
       await expect(page.getByTestId("sidebar-nav-section-listTop")).toHaveCount(0);
       await gotoAppShell(page);
       await openCompactSidebar(page);
-      await expect(usageItem(page)).toHaveCount(0);
+      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
+      await qaScreenshot(page, "compact-footer-defaults");
       await page.setViewportSize(WIDE);
       await gotoAppShell(page);
       await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
@@ -392,8 +397,10 @@ test.describe("Usage item", () => {
       await closeUsage(page);
       await page.setViewportSize(COMPACT);
       await openCompactSidebar(page);
-      await expect(usageItem(page)).toHaveCount(0);
-      await openUsageFromIcon(page);
+      await expect(usageItem(page)).toBeInViewport();
+      await expectPinnedUsage(page, ["69% 5h", "88% wk"]);
+      await qaScreenshot(page, "compact-footer");
+      await openUsageFromItem(page);
       const sheet = usageModal(page);
       await openUsageAccounts(sheet);
       // A drawer is named by its account.
@@ -511,6 +518,7 @@ function reportsInTwoParts(reports: UsageReportEntry[]) {
 test("the Usage item holds its place from the first frame while reports load", async ({ page }) => {
   const reports = heldReports(claudeAndCodexReports());
   await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await recordUsageItemFramesFromLoad(page);
   await page.setViewportSize(WIDE);
@@ -545,6 +553,7 @@ test("a summary that wrapped onto two lines holds both while it loads again", as
       () => noData.response,
     ],
   });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await seedUsagePins(page, [
     { sourceId: "claude", windowId: "five_hour" },
@@ -600,6 +609,7 @@ test("without summary data the Usage item is a Usage row that opens Usage", asyn
     },
   ]);
   await installUsageReportsFixture(page, { lists: [() => reports.response] });
+  await hideSidebarComputerStats(page);
   await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
   await recordUsageItemFramesFromLoad(page);
   await page.setViewportSize(WIDE);
@@ -816,6 +826,7 @@ test("Usage lists numbered balances beside text details", async ({ page }) => {
 
   await expect(usageItem(page)).toHaveAccessibleName(/Claude .*Session 31% used/);
   await openUsageFromItem(page);
+  await openUsageAccounts(usageModal(page));
   const claude = screen.getByTestId("usage-report-claude:default");
   // "Extra usage: Enabled" is text.
   await expect(claude.getByText("Enabled", { exact: true })).toBeVisible();

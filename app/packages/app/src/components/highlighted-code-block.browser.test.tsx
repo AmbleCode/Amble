@@ -10,6 +10,13 @@ import { HighlightedCodeBlock } from "./highlighted-code-block";
 
 void testI18n;
 
+// The page's own resize events (the test frame settling) would commit the block again through
+// `useWindowDimensions`, which is not what this test counts; the layout is fixed instead.
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/layout")>()),
+  useIsCompactFormFactor: () => false,
+}));
+
 let root: Root;
 let host: HTMLDivElement;
 

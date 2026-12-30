@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const fr: TranslationResources = {
@@ -470,26 +469,8 @@ export const fr: TranslationResources = {
     fallbackTitle: "Nouvelle session",
     badges: {
       archived: "Archivé",
-
-      pending: "{{count}} en attente",
-      attention: "Attention",
     },
 
-    dateSections: {
-      recent: "Récents",
-      today: "Aujourd’hui",
-      yesterday: "Hier",
-      thisWeek: "Cette semaine",
-      thisMonth: "Ce mois-ci",
-      older: "Plus anciens",
-    },
-    status: {
-      initializing: "Démarrage…",
-      idle: "Inactif",
-      running: "En cours",
-      error: "Erreur",
-      closed: "Fermé",
-    },
     archiveSheet: {
       hostOffline: "Hôte hors ligne",
       runningAgent: "Cet agent est toujours en cours d’exécution. L’archiver l’arrêtera.",
@@ -1182,6 +1163,7 @@ export const fr: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Impossible de voir la {{noun}} pour l’instant : {{brand}} n’est pas connecté",
+          commitConflicts: "Résolvez les conflits de fusion avant de faire un commit",
           pullNoRemote:
             "Pull indisponible : cette branche n’est pas encore liée à un dépôt distant",
           pullDirty:
@@ -1653,8 +1635,6 @@ export const fr: TranslationResources = {
     sections: {
       search: "Recherche",
       schedules: "Planifications",
-
-      sessions: "Historique",
     },
     worktreeSetup: {
       title: "Configurer les scripts de worktree",
@@ -3196,6 +3176,7 @@ export const fr: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatible OpenAI",
       },
       voice: "Voix",
       save: "Enregistrer",
@@ -3230,6 +3211,12 @@ export const fr: TranslationResources = {
         missingKey: "Clé d'API manquante",
         baseUrl: "URL de base",
         baseUrlHint: "Pour les serveurs compatibles OpenAI. Laissez vide pour utiliser OpenAI.",
+        speechServerHint: "Adresse de votre serveur vocal compatible OpenAI.",
+        speechServerRequired: "Saisissez l’adresse de votre serveur vocal.",
+        speechServerOfficial:
+          "OpenAI ne propose plus la synthèse vocale. Saisissez un autre serveur.",
+        voiceRemoved:
+          "La synthèse vocale d’OpenAI a été retirée. Cet ordinateur et ses bots utilisent désormais la voix locale.",
       },
       models: {
         loading: "Chargement des modèles vocaux...",
@@ -3249,6 +3236,10 @@ export const fr: TranslationResources = {
         deleteMessage: "Cela libère {{size}}. Vous pourrez le retélécharger plus tard.",
         languages: "Langues de {{label}}",
         moreLanguages: "{{languages}} et {{count}} autres",
+        replace: "Télécharger une copie vérifiée",
+        replaceTitle: "Remplacer {{label}} ?",
+        replaceMessage:
+          "Amble télécharge une nouvelle copie ({{size}}) et la vérifie. Les fichiers installés actuellement sont conservés dans un dossier séparé, sans être supprimés.",
       },
     },
     general: {
@@ -3516,8 +3507,7 @@ export const fr: TranslationResources = {
         title: "Polices",
         systemDefault: "Police par défaut du système",
         interfaceFont: "Police de l’interface",
-        interfaceFontHint:
-          "Utilisée dans toute l’application. Laissez vide pour utiliser la police par défaut du système",
+        interfaceFontHint: "Utilisée dans toute l’application",
         interfaceFontAccessibility: "Famille de police de l’interface",
         interfaceSize: "Taille de l’interface",
         interfaceSizeHint: "Utilisée pour la navigation, les contrôles et les libellés",
@@ -3526,8 +3516,7 @@ export const fr: TranslationResources = {
         contentSizeHint: "Utilisée pour le texte de la discussion et le Markdown rendu",
         contentSizeAccessibility: "Taille de police du contenu",
         codeFont: "Police du code",
-        codeFontHint:
-          "Utilisée pour le code, les diffs et la sortie du terminal. Laissez vide pour utiliser la police par défaut du système",
+        codeFontHint: "Utilisée pour le code, les diffs et la sortie du terminal",
         codeFontAccessibility: "Famille de police du code",
         codeSize: "Taille du code",
         codeSizeHint: "Utilisée pour le code, les diffs et la sortie du terminal",
@@ -4277,22 +4266,9 @@ export const fr: TranslationResources = {
   },
   mcpServer: mcpServer.fr,
 
-  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   heldQueue: heldQueueResources.fr,
 
-  sessions: {
-    title: "Historique",
-    empty: "Aucune session pour l’instant",
-    noMatches: "Aucune session correspondante",
-    tooManyMatches: "Trop de résultats — affinez la recherche",
-    hostLoadFailed: "{{host}} : impossible de charger l’historique",
-    searchPlaceholder: "Rechercher dans l’historique",
-    actions: {
-      loadMore: "Charger plus",
-      clearSearch: "Effacer la recherche",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

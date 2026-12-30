@@ -6,10 +6,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import { stageIntoUnsentMessage } from "../connections/host-ports";
 import { dotsRepository } from "../device-store";
+import { requestBotsPages } from "../host-pages";
 import { BotsKnowledgeModal } from "../knowledge";
 import { useKnowledgeHost } from "../knowledge/host-ports";
+import { createBotsSpaceAccess } from "../knowledge/space-access";
 import { useBotsKnowledgeReviews } from "../knowledge-reviews";
 import type { Dot, DotChat, DotsData } from "../model";
+import { framePageActions } from "./bot-removal";
 
 export type KnowledgeTab = "research" | "memories" | "learning";
 
@@ -79,13 +82,24 @@ export function KnowledgePlace({
     knowledgeReviews,
     startNewConversation: startChat,
   });
+  const ports = useMemo(
+    () => ({
+      ...knowledge.ports,
+      spaceAccess: createBotsSpaceAccess({
+        getData: () => dotsRepository.getSnapshot().data,
+        request: requestBotsPages,
+        actions: framePageActions(notify),
+      }),
+    }),
+    [knowledge.ports, notify],
+  );
   return (
     <>
       <BotsKnowledgeModal
         data={data}
         dot={bot}
         chat={chat ?? newestLinkedChat(data, bot.id)}
-        ports={knowledge.ports}
+        ports={ports}
         onClose={close}
         initialTab={tab}
       />

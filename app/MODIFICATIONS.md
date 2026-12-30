@@ -69,6 +69,7 @@ Paths are relative to `app/`. Keep this list current with
 - `knip.json`
 - `nix/desktop-package.nix`
 - `nix/module.nix`
+- `nix/npm-deps.hash`
 - `nix/package.nix`
 - `package-lock.json`
 - `package.json`
@@ -99,6 +100,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-consecutive-turns.spec.ts`
 - `packages/app/e2e/browser/agent-message-rewind.spec.ts`
 - `packages/app/e2e/browser/agent-message-submission.spec.ts`
+- `packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`
 - `packages/app/e2e/browser/agent-relative-time.spec.ts`
@@ -108,7 +110,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-tab-image-stability.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-update-cost.spec.ts`
+- `packages/app/e2e/browser/appearance-font-family.spec.ts`
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
 - `packages/app/e2e/browser/archive-finished-subagents.spec.ts`
 - `packages/app/e2e/browser/archive-tab.spec.ts`
@@ -149,8 +153,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/content-width.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
+- `packages/app/e2e/browser/creation-old-daemon.spec.ts`
 - `packages/app/e2e/browser/custom-model-removal.spec.ts`
+- `packages/app/e2e/browser/diff-performance.spec.ts`
+- `packages/app/e2e/browser/diff-syntax-highlight.spec.ts`
 - `packages/app/e2e/browser/direct-terminal-shortcut-pane-placement.spec.ts`
+- `packages/app/e2e/browser/directory-bootstrap.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-resize-performance.spec.ts`
@@ -167,6 +175,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts`
 - `packages/app/e2e/browser/icon-button-focus-ring.spec.ts`
 - `packages/app/e2e/browser/import-session-flow.spec.ts`
+- `packages/app/e2e/browser/import-session.opencode.real.spec.ts`
 - `packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts`
 - `packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts`
 - `packages/app/e2e/browser/launcher-tab.spec.ts`
@@ -181,6 +190,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/new-workspace-launch-terminal.spec.ts`
 - `packages/app/e2e/browser/new-workspace-meta-row-layout.spec.ts`
 - `packages/app/e2e/browser/new-workspace-mode-cycle-safety.spec.ts`
+- `packages/app/e2e/browser/new-workspace-model-recovery.spec.ts`
 - `packages/app/e2e/browser/new-workspace.spec.ts`
 - `packages/app/e2e/browser/notification-settings.spec.ts`
 - `packages/app/e2e/browser/onboarding.spec.ts`
@@ -217,16 +227,15 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/provider-page-in-flight.spec.ts`
 - `packages/app/e2e/browser/provider-removal.spec.ts`
 - `packages/app/e2e/browser/provider-switching.spec.ts`
+- `packages/app/e2e/browser/provider-task-list.real.spec.ts`
 - `packages/app/e2e/browser/provider-update-failure.spec.ts`
 - `packages/app/e2e/browser/question-prompt-pagination.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
+- `packages/app/e2e/browser/saved-host-registry.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
-- `packages/app/e2e/browser/sessions-empty.spec.ts`
-- `packages/app/e2e/browser/sessions-search-hosts.spec.ts`
-- `packages/app/e2e/browser/sessions-search.spec.ts`
 - `packages/app/e2e/browser/settings-host-page.spec.ts`
 - `packages/app/e2e/browser/settings-i18n.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
@@ -236,9 +245,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts`
 - `packages/app/e2e/browser/sidebar-model-b.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
+- `packages/app/e2e/browser/sidebar-project-filter.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-grouping.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/sidebar-reorder.spec.ts`
+- `packages/app/e2e/browser/sidebar-sort-old-daemon.spec.ts`
 - `packages/app/e2e/browser/sidebar-touch-laptop.spec.ts`
 - `packages/app/e2e/browser/sidebar-views.spec.ts`
 - `packages/app/e2e/browser/sidebar-workspace-archive-shortcut.spec.ts`
@@ -248,15 +259,18 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/startup-loading.spec.ts`
 - `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
 - `packages/app/e2e/browser/terminal-find.spec.ts`
+- `packages/app/e2e/browser/terminal-font-family.spec.ts`
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
 - `packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
 - `packages/app/e2e/browser/tool-call-overview-sheet.spec.ts`
+- `packages/app/e2e/browser/tool-call-shimmer.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
 - `packages/app/e2e/browser/usage-modal.spec.ts`
 - `packages/app/e2e/browser/usage-off.spec.ts`
 - `packages/app/e2e/browser/usage-settings.spec.ts`
 - `packages/app/e2e/browser/usage-sidebar-item.spec.ts`
+- `packages/app/e2e/browser/user-message-preview.spec.ts`
 - `packages/app/e2e/browser/viewed-agent-timelines.spec.ts`
 - `packages/app/e2e/browser/voice-settings.spec.ts`
 - `packages/app/e2e/browser/workspace-archive-cache.spec.ts`
@@ -274,6 +288,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts`
 - `packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts`
 - `packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts`
+- `packages/app/e2e/browser/workspace-unrelated-agent-update.spec.ts`
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`
 - `packages/app/e2e/browser/worktree-archive.spec.ts`
 - `packages/app/e2e/browser/worktree-codex-restore.real.spec.ts`
@@ -298,6 +313,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
 - `packages/app/e2e/support/helpers/assistant-fork.ts`
+- `packages/app/e2e/support/helpers/assistant-images.ts`
 - `packages/app/e2e/support/helpers/builtin-plugin-settings.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
@@ -307,6 +323,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/command-center-performance.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
+- `packages/app/e2e/support/helpers/composer-control-density.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
 - `packages/app/e2e/support/helpers/composer.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
@@ -332,6 +349,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/local-desktop-host.ts`
 - `packages/app/e2e/support/helpers/local-elixir-relay.ts`
 - `packages/app/e2e/support/helpers/markdown-file-panel-plugin.ts`
+- `packages/app/e2e/support/helpers/model-memory.ts`
 - `packages/app/e2e/support/helpers/new-workspace-launch.ts`
 - `packages/app/e2e/support/helpers/new-workspace.ts`
 - `packages/app/e2e/support/helpers/notification-settings.ts`
@@ -361,6 +379,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/relay-deployment.ts`
 - `packages/app/e2e/support/helpers/replica-cache-perf.ts`
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
+- `packages/app/e2e/support/helpers/schedule-host.ts`
 - `packages/app/e2e/support/helpers/seed-client.ts`
 - `packages/app/e2e/support/helpers/settings.ts`
 - `packages/app/e2e/support/helpers/settled.ts`
@@ -371,6 +390,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/sidebar-views.ts`
 - `packages/app/e2e/support/helpers/sidebar.ts`
 - `packages/app/e2e/support/helpers/spawn-node.ts`
+- `packages/app/e2e/support/helpers/speech-env.ts`
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
 - `packages/app/e2e/support/helpers/subagents.ts`
 - `packages/app/e2e/support/helpers/terminal-dsl.ts`
@@ -433,6 +453,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/native-release-version.js`
 - `packages/app/native-release-version.test.ts`
 - `packages/app/package.json`
+- `packages/app/perf/helpers/side-pane-performance.ts`
 - `packages/app/playwright.config.ts`
 - `packages/app/plugins/with-fdroid-autolinking.js`
 - `packages/app/public/apple-touch-icon.png`
@@ -440,6 +461,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/public/manifest.json`
 - `packages/app/public/pwa-icon-192.png`
 - `packages/app/public/pwa-icon-512.png`
+- `packages/app/scripts/profile-composer-typing.mjs`
+- `packages/app/scripts/profile-workspace-switching.mjs`
 - `packages/app/src/add-project-flow/existing-tab.tsx`
 - `packages/app/src/add-project-flow/index.tsx`
 - `packages/app/src/add-project-flow/location-field.tsx`
@@ -454,6 +477,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-presentation/index.ts`
 - `packages/app/src/agent-profiles/index.ts`
 - `packages/app/src/agent-profiles/internal/agent-profile-glyph.tsx`
+- `packages/app/src/agent-profiles/migration/index.test.ts`
+- `packages/app/src/agent-profiles/migration/index.ts`
 - `packages/app/src/agent-profiles/settings/agent-profile-appearance-field.tsx`
 - `packages/app/src/agent-profiles/settings/agent-profile-drawer.tsx`
 - `packages/app/src/agent-profiles/settings/agent-profile-form-fields.tsx`
@@ -506,10 +531,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/app/h/[serverId]/_layout.tsx`
 - `packages/app/src/app/h/[serverId]/agent/[agentId].tsx`
 - `packages/app/src/app/h/[serverId]/open-project.tsx`
+- `packages/app/src/app/h/[serverId]/sessions.tsx`
 - `packages/app/src/app/h/[serverId]/workspace/[workspaceId]/index.tsx`
 - `packages/app/src/app/index.tsx`
 - `packages/app/src/app/new.tsx`
 - `packages/app/src/app/open-project.tsx`
+- `packages/app/src/app/sessions.tsx`
 - `packages/app/src/app/settings/[section].tsx`
 - `packages/app/src/app/settings/device-hosts/[serverId].tsx`
 - `packages/app/src/app/settings/hosts/[serverId]/[hostSection].tsx`
@@ -608,7 +635,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/adaptive-modal-sheet.tsx`
 - `packages/app/src/components/adaptive-text-input.tsx`
 - `packages/app/src/components/add-project-flow-host.tsx`
-- `packages/app/src/components/agent-list.tsx`
 - `packages/app/src/components/agent-status-dot.tsx`
 - `packages/app/src/components/app-diagnostic-host.tsx`
 - `packages/app/src/components/app-diagnostic-sheet.tsx`
@@ -666,6 +692,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/import-session-sheet.tsx`
 - `packages/app/src/components/keyboard-shortcuts-dialog.tsx`
 - `packages/app/src/components/label-shimmer/index.tsx`
+- `packages/app/src/components/label-shimmer/index.web.tsx`
+- `packages/app/src/components/label-shimmer/sweep.test.ts`
+- `packages/app/src/components/label-shimmer/sweep.ts`
 - `packages/app/src/components/left-sidebar.tsx`
 - `packages/app/src/components/markdown-text.android.tsx`
 - `packages/app/src/components/markdown-text.ios.tsx`
@@ -750,6 +779,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/schedules/schedules-table.tsx`
 - `packages/app/src/components/settings/add-row.tsx`
 - `packages/app/src/components/settings/detail-header.tsx`
+- `packages/app/src/components/settings/detail-row.tsx`
 - `packages/app/src/components/settings/headings/heading-trailing.tsx`
 - `packages/app/src/components/settings/headings/settings-group.tsx`
 - `packages/app/src/components/settings/headings/settings-info-tip.tsx`
@@ -947,6 +977,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/fullscreen-exit.browser.test.tsx`
 - `packages/app/src/composer/input/fullscreen-exit.ts`
 - `packages/app/src/composer/input/height.types.ts`
+- `packages/app/src/composer/input/height.web.ts`
 - `packages/app/src/composer/input/input.tsx`
 - `packages/app/src/composer/input/presentation.tsx`
 - `packages/app/src/composer/input/state.test.ts`
@@ -983,12 +1014,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/contexts/session-context.tsx`
 - `packages/app/src/contexts/session-notifications.test.ts`
 - `packages/app/src/contexts/session-notifications.ts`
+- `packages/app/src/contexts/sidebar-callout-context.tsx`
 - `packages/app/src/contexts/toast-api-context.tsx`
 - `packages/app/src/contexts/toast-context.tsx`
 - `packages/app/src/contexts/voice-context.tsx`
 - `packages/app/src/create-agent-preferences/preferences.test.ts`
 - `packages/app/src/create-agent-preferences/preferences.ts`
 - `packages/app/src/create-agent-preferences/service.ts`
+- `packages/app/src/create-agent-preferences/storage.ts`
 - `packages/app/src/data/acp-provider-catalog.ts`
 - `packages/app/src/data/provider-icons.ts`
 - `packages/app/src/data/provider-snapshot-cache.test.ts`
@@ -1013,6 +1046,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
 - `packages/app/src/desktop/browser/pane/profile-selector.electron.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
+- `packages/app/src/desktop/browser/profiles.test.ts`
 - `packages/app/src/desktop/browser/profiles.ts`
 - `packages/app/src/desktop/browser/proxy/internal/bridge.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`
@@ -1220,10 +1254,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-archive-agent.test.ts`
 - `packages/app/src/hooks/use-archive-agent.ts`
 - `packages/app/src/hooks/use-branch-switcher.ts`
+- `packages/app/src/hooks/use-changes-preferences/index.ts`
+- `packages/app/src/hooks/use-changes-preferences/storage.ts`
 - `packages/app/src/hooks/use-client-activity.test.tsx`
 - `packages/app/src/hooks/use-client-activity.ts`
 - `packages/app/src/hooks/use-daemon-config.ts`
 - `packages/app/src/hooks/use-debounced-value.ts`
+- `packages/app/src/hooks/use-dictation-audio-source.web.ts`
 - `packages/app/src/hooks/use-dictation.shared.ts`
 - `packages/app/src/hooks/use-dictation.ts`
 - `packages/app/src/hooks/use-draft-provider-options.ts`
@@ -1242,6 +1279,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-keyboard-shortcut-overrides.ts`
 - `packages/app/src/hooks/use-keyboard-toggle.ts`
 - `packages/app/src/hooks/use-open-add-project.ts`
+- `packages/app/src/hooks/use-preferred-editor.test.ts`
+- `packages/app/src/hooks/use-preferred-editor.ts`
 - `packages/app/src/hooks/use-projects.ts`
 - `packages/app/src/hooks/use-providers-snapshot.test.ts`
 - `packages/app/src/hooks/use-providers-snapshot.ts`
@@ -1249,6 +1288,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-schedules.ts`
 - `packages/app/src/hooks/use-settings/fakes.ts`
 - `packages/app/src/hooks/use-settings/index.ts`
+- `packages/app/src/hooks/use-settings/keys.ts`
 - `packages/app/src/hooks/use-settings/storage.test.ts`
 - `packages/app/src/hooks/use-settings/storage.ts`
 - `packages/app/src/hooks/use-sidebar-pins.test.ts`
@@ -1363,6 +1403,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/notification-open/source.native.ts`
 - `packages/app/src/notification-open/source.ts`
 - `packages/app/src/onboarding/index.ts`
+- `packages/app/src/onboarding/internal/completion-storage.ts`
 - `packages/app/src/onboarding/internal/model.test.ts`
 - `packages/app/src/onboarding/internal/model.ts`
 - `packages/app/src/onboarding/internal/onboarding-modal.tsx`
@@ -1474,7 +1515,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/registry.test.ts`
 - `packages/app/src/plugins/registry.ts`
 - `packages/app/src/plugins/routes.ts`
+- `packages/app/src/plugins/settings/device.ts`
 - `packages/app/src/plugins/settings/index.tsx`
+- `packages/app/src/plugins/settings/use-settings.ts`
 - `packages/app/src/plugins/sidebar-groups.test.ts`
 - `packages/app/src/plugins/sidebar-groups.ts`
 - `packages/app/src/plugins/sidebar-items/frame.ts`
@@ -1504,6 +1547,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/uncaught-errors.ts`
 - `packages/app/src/plugins/workspace-layout/index.test.ts`
 - `packages/app/src/plugins/workspace-layout/internal/commands.ts`
+- `packages/app/src/plugins/workspace-layout/internal/panels.ts`
 - `packages/app/src/plugins/workspace-layout/internal/workspace.ts`
 - `packages/app/src/plugins/workspace-panels/locations.test.ts`
 - `packages/app/src/plugins/workspace-panels/panel.browser.test.tsx`
@@ -1516,6 +1560,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
+- `packages/app/src/projects/icon-cache-storage.ts`
+- `packages/app/src/projects/icon-cache-storage.web.ts`
+- `packages/app/src/projects/icon-cache.ts`
 - `packages/app/src/projects/icons.test.ts`
 - `packages/app/src/projects/icons.ts`
 - `packages/app/src/projects/import-project-icon.test.ts`
@@ -1536,6 +1583,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-settings/internal/provider-refresh.tsx`
 - `packages/app/src/provider-usage/copy.ts`
 - `packages/app/src/push-notifications/index.web.ts`
+- `packages/app/src/push-notifications/internal/expo-token.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.ts`
 - `packages/app/src/review/comment-sheet.tsx`
@@ -1545,6 +1593,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/review/geometry.ts`
 - `packages/app/src/review/index.ts`
 - `packages/app/src/review/state.ts`
+- `packages/app/src/review/store.test.ts`
 - `packages/app/src/review/store.ts`
 - `packages/app/src/review/surface.tsx`
 - `packages/app/src/root-app.tsx`
@@ -1564,6 +1613,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/host-runtime.ts`
 - `packages/app/src/runtime/replica-cache/index.test.ts`
 - `packages/app/src/runtime/replica-cache/index.ts`
+- `packages/app/src/runtime/replica-cache/legacy-cleanup.ts`
 - `packages/app/src/runtime/websocket-factory.ts`
 - `packages/app/src/schedules/aggregated-schedules.ts`
 - `packages/app/src/schedules/schedule-cadence-options.test.ts`
@@ -1595,8 +1645,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/schedules-screen-state.test.ts`
 - `packages/app/src/screens/schedules-screen-state.ts`
 - `packages/app/src/screens/schedules-screen.tsx`
-- `packages/app/src/screens/sessions-screen.tsx`
 - `packages/app/src/screens/settings-screen.tsx`
+- `packages/app/src/screens/settings/agent-tools-config.test.ts`
+- `packages/app/src/screens/settings/agent-tools-config.ts`
+- `packages/app/src/screens/settings/agent-tools-row.browser.test.tsx`
 - `packages/app/src/screens/settings/agent-tools-row.tsx`
 - `packages/app/src/screens/settings/ai-agents-page.tsx`
 - `packages/app/src/screens/settings/appearance/appearance-preview.tsx`
@@ -1617,9 +1669,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/sidebar/sidebar-nav-section.tsx`
 - `packages/app/src/screens/settings/terminal-profile-edit-modal.test.tsx`
 - `packages/app/src/screens/settings/terminal/terminal-section.tsx`
+- `packages/app/src/screens/settings/voice/speech-provider-form.test.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-sheet.tsx`
+- `packages/app/src/screens/settings/voice/use-local-speech-models.ts`
 - `packages/app/src/screens/settings/voice/voice-page.tsx`
+- `packages/app/src/screens/settings/voice/voice-settings.test.ts`
 - `packages/app/src/screens/settings/voice/voice-settings.ts`
 - `packages/app/src/screens/startup-splash-screen.tsx`
 - `packages/app/src/screens/workspace/adaptive-workspace-chrome.tsx`
@@ -1828,6 +1883,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/agent-directory-sync.test.ts`
 - `packages/app/src/utils/agent-grouping.ts`
 - `packages/app/src/utils/agent-snapshots.ts`
+- `packages/app/src/utils/agent-working-directory-suggestions.ts`
 - `packages/app/src/utils/app-version.ts`
 - `packages/app/src/utils/assistant-image-metadata.test.ts`
 - `packages/app/src/utils/assistant-image-metadata.ts`
@@ -1836,6 +1892,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/assistant-markdown-parser.ts`
 - `packages/app/src/utils/assistant-message-height-estimate-legacy.test.ts`
 - `packages/app/src/utils/assistant-message-height-estimate.ts`
+- `packages/app/src/utils/client-id.test.ts`
+- `packages/app/src/utils/client-id.ts`
 - `packages/app/src/utils/color.test.ts`
 - `packages/app/src/utils/color.ts`
 - `packages/app/src/utils/connection-selection.test.ts`
@@ -1853,6 +1911,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/host-routes.ts`
 - `packages/app/src/utils/markdown-parser.test.ts`
 - `packages/app/src/utils/markdown-parser.ts`
+- `packages/app/src/utils/new-agent-routing.ts`
 - `packages/app/src/utils/notification-routing.test.ts`
 - `packages/app/src/utils/notification-routing.ts`
 - `packages/app/src/utils/open-external-url.test.ts`
@@ -1917,6 +1976,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-switcher/internal/session.test.ts`
 - `packages/app/src/workspace-switcher/internal/snapshot.ts`
 - `packages/app/src/workspace-switcher/internal/workspace-switcher-hud.tsx`
+- `packages/app/src/workspace-switcher/mru.ts`
 - `packages/app/src/workspace-tabs/agent-visibility.test.ts`
 - `packages/app/src/workspace-tabs/agent-visibility.ts`
 - `packages/app/src/workspace-tabs/close/index.ts`
@@ -1936,6 +1996,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-tabs/open-beside.ts`
 - `packages/app/src/workspace-tabs/open-supporting-view.test.ts`
 - `packages/app/src/workspace-tabs/open-supporting-view.ts`
+- `packages/app/src/workspace-tabs/sweep-orphaned-drafts.ts`
 - `packages/app/src/workspace/archive-undo/index.ts`
 - `packages/app/src/workspace/archive-undo/internal/undo-shortcut-host.tsx`
 - `packages/app/src/workspace/archive-undo/internal/undo-window.test.ts`
@@ -1966,6 +2027,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/tsconfig.json`
 - `packages/app/vitest-environment.test.ts`
 - `packages/app/vitest.setup.ts`
+- `packages/cli/LICENSE`
 - `packages/cli/package.json`
 - `packages/cli/scripts/build.mjs`
 - `packages/cli/src/cli-surface.test.ts`
@@ -2015,6 +2077,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/hub/connect.ts`
 - `packages/cli/src/commands/hub/credentials.test.ts`
 - `packages/cli/src/commands/hub/credentials.ts`
+- `packages/cli/src/commands/hub/deploy-triggers.ts`
 - `packages/cli/src/commands/hub/deploy.ts`
 - `packages/cli/src/commands/hub/export.test.ts`
 - `packages/cli/src/commands/hub/export.ts`
@@ -2285,6 +2348,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/expo-two-way-audio/examples/basic-usage/package.json`
 - `packages/expo-two-way-audio/examples/flow-api/package.json`
 - `packages/expo-two-way-audio/package.json`
+- `packages/highlight/LICENSE`
 - `packages/highlight/package.json`
 - `packages/highlight/src/__tests__/dependency-closure.test.ts`
 - `packages/highlight/src/__tests__/highlighter.test.ts`
@@ -2407,6 +2471,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/timeline-turn.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
+- `packages/protocol/src/tool-groups.ts`
 - `packages/protocol/src/tool-name-normalization.ts`
 - `packages/protocol/src/validation/message-defaults.ts`
 - `packages/protocol/src/validation/wire-schema-audit.ts`
@@ -2506,6 +2571,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/relay/tsconfig.json`
 - `packages/server/.env.example`
 - `packages/server/.gitignore`
+- `packages/server/LICENSE`
+- `packages/server/README.md`
 - `packages/server/package.json`
 - `packages/server/scripts/dictation-generate-baseline.ts`
 - `packages/server/scripts/measure-agent-tools-context.ts`
@@ -2600,6 +2667,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/mutable-provider-config-owner.test.ts`
 - `packages/server/src/server/agent/opencode-reasoning.e2e.test.ts`
 - `packages/server/src/server/agent/paseo-tool-policy.test.ts`
+- `packages/server/src/server/agent/paseo-tool-policy.ts`
 - `packages/server/src/server/agent/permission-response.test.ts`
 - `packages/server/src/server/agent/permission-response.ts`
 - `packages/server/src/server/agent/plugin-provider.test.ts`
@@ -2617,6 +2685,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-registry-wrap.test.ts`
 - `packages/server/src/server/agent/provider-registry.test.ts`
 - `packages/server/src/server/agent/provider-registry.ts`
+- `packages/server/src/server/agent/provider-runtime.test.ts`
 - `packages/server/src/server/agent/provider-runtime.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.background-refresh.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.test.ts`
@@ -2637,6 +2706,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.error-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.event-stream.real.e2e.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.history-load.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.image-rendering.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.import-large-record.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.import-titles.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.interrupt-restart-regression.test.ts`
@@ -2671,8 +2741,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/settings-argv.test.ts`
 - `packages/server/src/server/agent/providers/claude/subagent-handback.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/live-source.ts`
+- `packages/server/src/server/agent/providers/claude/subagents/replay-source.test.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/replay-source.ts`
 - `packages/server/src/server/agent/providers/claude/subagents/workflow-output.test.ts`
+- `packages/server/src/server/agent/providers/claude/subagents/workflow-replay-source.test.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-detail-parser.ts`
 - `packages/server/src/server/agent/providers/claude/tool-call-mapper.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
@@ -2804,6 +2876,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/shared-bridge-plugin.mjs`
 - `packages/server/src/server/agent/providers/opencode/v2/shared-bridge.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/shared-service.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/streaming.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/structured-output-plugin.mjs`
 - `packages/server/src/server/agent/providers/opencode/v2/structured-output.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/timeline.test.ts`
@@ -2946,6 +3019,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/claude-history-other-project-dir.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-live-usage.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-provider-config-dir-history.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/claude-rewind.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-session-cron-idle-cleanup.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-settings-mid-turn.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/claude-steer-during-compaction.real.e2e.test.ts`
@@ -2957,6 +3031,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/codex-custom-provider-archive.local.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/codex-goal-mid-turn.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/codex-model-reset.real.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/codex-rewind.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/codex-steer-starting.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/concurrent-agent-refresh.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
@@ -2989,6 +3064,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/opencode-omo-real-runtime.ts`
 - `packages/server/src/server/daemon-e2e/opencode-plan-and-questions.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/opencode-question-superseded.real.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/opencode-rewind.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/opencode-send-interrupt.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/opencode-slow-plugin-readiness.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/orchestration.e2e.test.ts`
@@ -3244,6 +3320,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/daemon/daemon-session.test.ts`
 - `packages/server/src/server/session/daemon/daemon-session.ts`
 - `packages/server/src/server/session/daemon/diagnostics.ts`
+- `packages/server/src/server/session/daemon/install-origin.ts`
 - `packages/server/src/server/session/daemon/npm-global-cli.test.ts`
 - `packages/server/src/server/session/daemon/npm-global-cli.ts`
 - `packages/server/src/server/session/files/workspace-files-session.test.ts`
@@ -3260,6 +3337,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/provider/provider-catalog-session.ts`
 - `packages/server/src/server/session/schedule/schedule-session.test.ts`
 - `packages/server/src/server/session/schedule/schedule-session.ts`
+- `packages/server/src/server/session/speech/speech-models-session.test.ts`
+- `packages/server/src/server/session/speech/speech-models-session.ts`
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`
 - `packages/server/src/server/session/voice/index.ts`
@@ -3296,6 +3375,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/providers/local/worker-paths.ts`
 - `packages/server/src/server/speech/providers/local/worker-process.ts`
 - `packages/server/src/server/speech/providers/local/worker-protocol.ts`
+- `packages/server/src/server/speech/providers/openai/config.test.ts`
+- `packages/server/src/server/speech/providers/openai/config.ts`
 - `packages/server/src/server/speech/providers/openai/stt.test.ts`
 - `packages/server/src/server/speech/providers/openai/stt.ts`
 - `packages/server/src/server/speech/providers/openai/tts.test.ts`
@@ -3304,10 +3385,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-config-resolver.ts`
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
+- `packages/server/src/server/speech/speech-settings.ts`
 - `packages/server/src/server/sync/sync.test.ts`
 - `packages/server/src/server/terminal-activity-route.test.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`
 - `packages/server/src/server/test-utils/daemon-client.ts`
+- `packages/server/src/server/test-utils/daemon-test-context.ts`
 - `packages/server/src/server/test-utils/fake-agent-client.ts`
 - `packages/server/src/server/test-utils/finish-subscription-daemon.ts`
 - `packages/server/src/server/test-utils/index.ts`
@@ -3318,6 +3401,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/test-utils/test-database-path.ts`
 - `packages/server/src/server/test-utils/versioned-daemon.ts`
 - `packages/server/src/server/test-utils/workspace-git-service-stub.ts`
+- `packages/server/src/server/tools-config.ts`
 - `packages/server/src/server/tunnels/manager.test.ts`
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`
@@ -3348,6 +3432,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-auto-name.test.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-automation-gate.test.ts`
+- `packages/server/src/server/workspace-automation-gate.ts`
 - `packages/server/src/server/workspace-bootstrap-dedupe.test.ts`
 - `packages/server/src/server/workspace-bootstrap-dedupe.ts`
 - `packages/server/src/server/workspace-create-errors.e2e.test.ts`
@@ -3416,9 +3501,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/services/gitlab-service.test.ts`
 - `packages/server/src/services/gitlab-service.ts`
 - `packages/server/src/terminal/agent-hooks/agent-hook-installer.ts`
+- `packages/server/src/terminal/agent-hooks/claude/claude-settings.ts`
 - `packages/server/src/terminal/agent-hooks/claude/claude.real.e2e.test.ts`
 - `packages/server/src/terminal/agent-hooks/claude/claude.test.ts`
 - `packages/server/src/terminal/agent-hooks/claude/claude.ts`
+- `packages/server/src/terminal/agent-hooks/codex/codex-settings.ts`
 - `packages/server/src/terminal/agent-hooks/codex/codex.test.ts`
 - `packages/server/src/terminal/agent-hooks/opencode/opencode-plugin.ts`
 - `packages/server/src/terminal/agent-hooks/opencode/opencode.test.ts`
@@ -3453,6 +3540,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/terminal.ts`
 - `packages/server/src/terminal/worker-terminal-manager.test.ts`
 - `packages/server/src/terminal/worker-terminal-manager.ts`
+- `packages/server/src/test-utils/isolated-paseo-home.ts`
 - `packages/server/src/test-utils/vitest-setup.ts`
 - `packages/server/src/utils/build-metadata-prompt.ts`
 - `packages/server/src/utils/checkout-git-batching.test.ts`
@@ -3507,6 +3595,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/worktree.ts`
 - `packages/server/tsconfig.server.json`
 - `packages/server/vitest.config.ts`
+- `packages/workflows/LICENSE`
 - `packages/workflows/package.json`
 - `paseo.json`
 - `patches/@legendapp+list+3.7.1.patch`
@@ -3625,7 +3714,9 @@ Paths are relative to `app/`. Keep this list current with
 - `scripts/sync-fdroid-changelogs.mjs`
 - `scripts/sync-fdroid-changelogs.test.mjs`
 - `scripts/sync-workspace-versions.mjs`
+- `scripts/trace-daemon-dist.test.mjs`
 - `scripts/trace-daemon.mjs`
+- `scripts/update-nix.sh`
 - `vitest.config.ts`
 
 ## Moved or extracted, and changed

@@ -47,8 +47,16 @@ export interface TalkResponse {
 
 export interface TalkComputerUse {
   status(): ComputerUseStatus;
-  callAsOwner(name: string, input: unknown): Promise<ComputerUseResult>;
+  callAsOwner(
+    name: string,
+    input: unknown,
+    options?: { ownerApproved?: boolean },
+  ): Promise<ComputerUseResult>;
   checkOwnerApp(app: string): void;
+  /** Amble in Always ask mode: every command needs the owner's confirmation first. */
+  ownerAppNeedsApproval?(app: string): boolean;
+  /** Registers a source of waiting owner approvals, so no agent can act on Amble while one waits. */
+  addApprovalSource?(source: () => boolean): void;
   stopControl(callerAgentId: string): Promise<boolean>;
 }
 
@@ -131,6 +139,8 @@ export class TalkService {
     this.now = deps.now ?? Date.now;
     this.launchApp = deps.launchApp ?? ((app) => launchApplication(app, this.platform));
     this.confirmationTtlMs = deps.confirmationTtlMs ?? DEFAULT_CONFIRMATION_TTL_MS;
+    // The confirmation card is drawn in the Amble window, so it counts as a waiting approval.
+    deps.service.addApprovalSource?.(() => this.pending.size > 0);
     this.callerId = deps.callerId ?? OWNER_TALK_CALLER;
   }
 
@@ -158,7 +168,11 @@ export class TalkService {
     }
     try {
       const actions = planIntent(routed.intent);
-      if (routed.intent.kind !== "open") {
+      const needsApproval = this.service.ownerAppNeedsApproval?.(app) === true;
+      if (needsApproval) {
+        // Reading Amble is itself an action it asks about, so only validate the target here.
+        this.service.checkOwnerApp(app);
+      } else if (routed.intent.kind !== "open") {
         // A read of the app: validates the allowlist, platform and app identity, posts no input.
         const capture = await this.service.callAsOwner("desktop_get_app_state", { app });
         const failed = resultMessage(capture);
@@ -167,7 +181,11 @@ export class TalkService {
         this.service.checkOwnerApp(String(actions[0]!.args.app));
       }
       const steps: TalkStepView[] = actions.map((action) => {
-        const verdict = gate(action, { platform: this.platform });
+        const gated = gate(action, { platform: this.platform });
+        const verdict =
+          needsApproval && gated.verdict === "allow"
+            ? { verdict: "confirm" as const, reason: "Amble asks before every action" }
+            : gated;
         return {
           description: describeAction(action),
           action,
@@ -221,7 +239,7 @@ export class TalkService {
           },
         };
       }
-      return await this.execute(base, steps, this.epoch);
+      return await this.execute(base, steps, this.epoch, false);
     } catch (error) {
       if (error instanceof InstantError) {
         return { ...base, ok: false, status: "denied", message: error.message };
@@ -261,7 +279,7 @@ export class TalkService {
         message: "Not done: it wasn't confirmed.",
       };
     }
-    return await this.execute(base, pending.steps, pending.epoch);
+    return await this.execute(base, pending.steps, pending.epoch, true);
   }
 
   async stop(): Promise<{ ok: true }> {
@@ -281,6 +299,7 @@ export class TalkService {
     base: { route: "instant"; mode: TalkMode; app: string; steps: TalkStepView[] },
     steps: TalkStepView[],
     epoch: number,
+    ownerApproved: boolean,
   ): Promise<TalkResponse> {
     const out = steps.map((step) => ({ ...step, ran: false }));
     const stillCurrent = () => this.epoch === epoch;
@@ -290,7 +309,7 @@ export class TalkService {
       }
       step.ran = true;
       try {
-        const failure = await this.runAction(step.action, base.app);
+        const failure = await this.runAction(step.action, base.app, ownerApproved);
         if (failure) {
           step.ran = step.action.action !== "scroll";
           return { ...base, steps: out, ok: false, status: "error", message: failure };
@@ -314,25 +333,38 @@ export class TalkService {
     };
   }
 
-  private async runAction(action: TalkAction, app: string): Promise<string | null> {
+  private async runAction(
+    action: TalkAction,
+    app: string,
+    ownerApproved: boolean,
+  ): Promise<string | null> {
+    const options = { ownerApproved };
     switch (action.action) {
       case "type": {
-        const result = await this.service.callAsOwner("desktop_type_text", {
-          app,
-          text: String(action.args.text ?? ""),
-        });
+        const result = await this.service.callAsOwner(
+          "desktop_type_text",
+          {
+            app,
+            text: String(action.args.text ?? ""),
+          },
+          options,
+        );
         return resultMessage(result);
       }
       case "key": {
-        const result = await this.service.callAsOwner("desktop_press_key", {
-          app,
-          key: String(action.args.keys ?? ""),
-        });
+        const result = await this.service.callAsOwner(
+          "desktop_press_key",
+          {
+            app,
+            key: String(action.args.keys ?? ""),
+          },
+          options,
+        );
         return resultMessage(result);
       }
       case "scroll": {
         for (const key of scrollKeys(action)) {
-          const result = await this.service.callAsOwner("desktop_press_key", { app, key });
+          const result = await this.service.callAsOwner("desktop_press_key", { app, key }, options);
           const failed = resultMessage(result);
           if (failed) return failed;
         }

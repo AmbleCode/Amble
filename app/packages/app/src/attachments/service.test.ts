@@ -166,21 +166,23 @@ describe("attachment service", () => {
     expect(read).not.toHaveBeenCalled();
   });
 
-  it("retains native intake bounds and its existing individual output budget", async () => {
+  it("lets a phone shrink a large original, within the same bounds as desktop", async () => {
     platform.isWeb = false;
     const store = createRecordingStore();
     const read = vi.spyOn(store, "encodeBase64");
     __setAttachmentStoreForTests(store);
     await expect(
-      encodeAttachmentsForSend([createAttachment({ byteSize: MAX_IMAGE_BYTES + 1 })]),
+      encodeAttachmentsForSend([createAttachment({ byteSize: MAX_IMAGE_SOURCE_BYTES + 1 })]),
     ).rejects.toThrow("IMAGE_ATTACHMENT_PREPARATION_FAILED");
     expect(read).not.toHaveBeenCalled();
     await expect(
-      encodeAttachmentsForSend(Array.from({ length: 4 }, () => createAttachment())),
+      encodeAttachmentsForSend(
+        Array.from({ length: 4 }, () => createAttachment({ byteSize: MAX_IMAGE_BYTES + 1 })),
+      ),
     ).resolves.toHaveLength(4);
     expect(sanitizer).toHaveBeenCalledWith(
       { data: "att_1:base64", mimeType: "image/png" },
-      MAX_IMAGE_BYTES,
+      MAX_PREPARED_IMAGES_BYTES / 4,
     );
   });
 

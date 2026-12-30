@@ -64,7 +64,9 @@ function useBotsSlackAssociation({
           .map((channel) => ({
             id: JSON.stringify([connection.connectionId, channel.channelId]),
             value: JSON.stringify([connection.connectionId, channel.channelId]),
-            label: `${connection.teamId} / ${channel.channelId}`,
+            label: channel.channelId.startsWith("D")
+              ? `${connection.teamId} / Direct message (${channel.channelId})`
+              : `${connection.teamId} / ${channel.channelId}`,
             connectionId: connection.connectionId,
             channelId: channel.channelId,
           })),
@@ -505,8 +507,9 @@ function SlackChannelBots({
     <View style={styles.section}>
       <Text style={styles.title}>Other Bots in this channel</Text>
       <Text style={styles.muted}>
-        {binding.specialist.name} answers when no Bot is named. A channel with reviewed tools keeps
-        only {binding.specialist.name}.
+        {binding.specialist.name} answers when no Bot is named. Write @Name to hand off to another
+        Bot; in a direct message that Bot keeps answering until you name another. A channel with
+        reviewed tools keeps only {binding.specialist.name}.
       </Text>
       <ChannelRoomEditor
         serverId={serverId}

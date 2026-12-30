@@ -22,7 +22,7 @@ describe("resolveOrchestrationSelection", () => {
     });
   });
 
-  it("round-trips the settings selection", () => {
+  it("serves the sub-agents and ignores a saved orchestrator model", () => {
     expect(
       resolveOrchestrationSelection(
         makeConfig({
@@ -33,7 +33,7 @@ describe("resolveOrchestrationSelection", () => {
       ),
     ).toEqual({
       enabled: true,
-      orchestrator: { provider: "codex", model: "gpt-5.4" },
+      orchestrator: null,
       subAgents: [{ provider: "claude", model: "opus" }],
     });
   });
@@ -53,6 +53,7 @@ describe("resolveOrchestrationSelection", () => {
     expect(resolveOrchestrationSelection(makeConfig({ ...orchestration, enabled: true }))).toEqual({
       ...orchestration,
       enabled: true,
+      orchestrator: null,
     });
     expect(orchestration.subAgents).toEqual([{ provider: "claude", model: "opus" }]);
   });

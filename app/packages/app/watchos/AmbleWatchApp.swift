@@ -40,10 +40,14 @@ struct AmbleWatchApp: App {
           client.start()
           client.refresh()
           // Polling is foreground only. There is no background socket or recording.
+          var waited = 0
           while !Task.isCancelled {
-            // Poll faster only while a reply is being waited for in talk mode.
-            let wait: UInt64 = client.isAwaitingReply ? 5_000_000_000 : 30_000_000_000
-            do { try await Task.sleep(nanoseconds: wait) } catch { return }
+            // Poll faster while a sent note waits for its reply. Checked every second, so a
+            // note sent just after a poll does not sit out the slow interval.
+            do { try await Task.sleep(nanoseconds: 1_000_000_000) } catch { return }
+            waited += 1
+            guard waited >= (client.isAwaitingReply ? 3 : 30) else { continue }
+            waited = 0
             client.refresh()
           }
         }
@@ -153,7 +157,7 @@ private struct AgentsView: View {
       .watchBackdrop()
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
-          NavigationLink { SettingsView(client: client) } label: { Image(systemName: "gearshape") }
+          NavigationLink { SettingsView(client: client) } label: { Image(systemName: "gearshape").foregroundStyle(.white) }
             .accessibilityLabel("Settings")
         }
       }

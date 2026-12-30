@@ -20,6 +20,7 @@ import type {
   HistoryAgent,
   HistorySearchCoverage,
 } from "@/features/conversations/conversation-search";
+import { nameOnlyMatches } from "@/utils/name-only-matches";
 
 const AGENT_HISTORY_PAGE_LIMIT = 200;
 const NO_COVERAGE: HistorySearchCoverage[] = [];
@@ -129,16 +130,9 @@ export async function fetchAgentHistoryPage(input: {
 
   const { agents } = buildAgentDirectoryState({
     serverId: input.serverId,
-    entries: payload.entries,
+    entries: nameOnlyMatches(payload.entries, input.search ?? ""),
   });
-  const matches = new Map(payload.entries.map((entry) => [entry.agent.id, entry.contentMatch]));
   const rows: HistoryAgent[] = Array.from(agents.values(), toHistoryRow(input.serverId));
-  if (input.search) {
-    for (const row of rows) {
-      const match = matches.get(row.id);
-      if (match) row.contentMatch = match;
-    }
-  }
   return {
     isSearchTruncated: payload.searchTruncated === true,
     ...(input.search

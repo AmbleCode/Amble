@@ -31,7 +31,9 @@ import { useCrossHostOrchestration } from "./store";
 import type { CrossHostTarget } from "./types";
 
 const ThemedX = withUnistyles(X);
-const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const mutedColorMapping = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
 const removeIcon = <ThemedX size={ICON_SIZE.sm} uniProps={mutedColorMapping} />;
 
 /**
@@ -89,7 +91,12 @@ export function CrossHostTargetsEditor({
   const targets = targetsOverride ?? storedTargets;
   const candidates = useMemo(
     () =>
-      resolveCrossHostCandidates({ hosts, primaryServerId, connectedServerIds, targets }).filter(
+      resolveCrossHostCandidates({
+        hosts,
+        primaryServerId,
+        connectedServerIds,
+        targets,
+      }).filter(
         (candidate) => !eligibleServerIds || eligibleServerIds.includes(candidate.serverId),
       ),
     [hosts, primaryServerId, connectedServerIds, targets, eligibleServerIds],
@@ -203,7 +210,9 @@ function CrossHostTargetRow({
   }
   // A computer that both plans and works says so instead of listing itself twice.
   const title = isCoordinator
-    ? `${candidate.displayName} (${t("settings.host.modelOrchestration.crossHost.coordinatorBadge")})`
+    ? `${candidate.displayName} (${t(
+        "settings.host.modelOrchestration.crossHost.coordinatorBadge",
+      )})`
     : candidate.displayName;
 
   const handleToggle = useCallback(
@@ -292,7 +301,7 @@ function CrossHostTargetRow({
   );
 }
 
-function CrossHostModelAdder({
+export function CrossHostModelAdder({
   candidate,
   modelsKey,
   providers,
@@ -331,9 +340,10 @@ function CrossHostModelAdder({
   return null;
 }
 
-function CrossHostModelRow({
+export function CrossHostModelRow({
   candidate,
   model,
+  display,
   isUnavailable,
   disabled,
   onRemove,
@@ -341,6 +351,8 @@ function CrossHostModelRow({
 }: {
   candidate: CrossHostCandidate;
   model: OrchestrationModelRef;
+  /** Catalog labels for the model; the raw ids show when the catalog has no entry. */
+  display?: { providerLabel: string; modelLabel: string };
   isUnavailable: boolean;
   disabled: boolean;
   onRemove: (serverId: string, ref: OrchestrationModelRef) => void;
@@ -359,7 +371,7 @@ function CrossHostModelRow({
     >
       <View style={settingsStyles.rowContent}>
         <Text style={settingsStyles.rowTitle} numberOfLines={1}>
-          {model.model}
+          {display?.modelLabel ?? model.model}
         </Text>
         <Text
           style={isUnavailable ? settingsStyles.rowError : settingsStyles.rowHint}
@@ -370,7 +382,7 @@ function CrossHostModelRow({
                 model: key,
                 host: candidate.displayName,
               })
-            : model.provider}
+            : (display?.providerLabel ?? model.provider)}
         </Text>
       </View>
       <Button

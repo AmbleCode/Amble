@@ -48,12 +48,14 @@ vi.mock("@/components/settings", () => ({
   ),
   SettingsRow: ({
     label,
+    labelAccessory,
     hint,
     error,
     children,
     testID,
   }: {
     label?: string;
+    labelAccessory?: React.ReactNode;
     hint?: React.ReactNode;
     error?: string | null;
     children?: React.ReactNode;
@@ -61,10 +63,16 @@ vi.mock("@/components/settings", () => ({
   }) => (
     <div data-testid={testID}>
       {label ? <span>{label}</span> : null}
+      {labelAccessory}
       {hint}
       {error}
       {children}
     </div>
+  ),
+}));
+vi.mock("@/components/settings/headings/settings-info-tip", () => ({
+  SettingsInfoTip: ({ info, testID }: { info: React.ReactNode; testID?: string }) => (
+    <button type="button" data-testid={testID} aria-label="About" data-info={String(info)} />
   ),
 }));
 vi.mock("@/components/ui/button", () => ({
@@ -212,6 +220,17 @@ describe("tool approval rules setting", () => {
     await render();
     expect(container!.textContent).toBe("");
     expect(fixture.run).not.toHaveBeenCalled();
+  });
+
+  it("keeps the visible text short and puts the full explanation in the info tip", async () => {
+    await render();
+    const text = container!.textContent ?? "";
+    expect(text).toContain("toolApprovalRules.short");
+    expect(text).not.toContain("toolApprovalRules.hint");
+    expect(text).not.toContain("toolApprovalRules.examples");
+    const info = byId("approval-rules-info");
+    expect(info?.getAttribute("data-info")).toContain("toolApprovalRules.hint");
+    expect(info?.getAttribute("data-info")).toContain("toolApprovalRules.examples");
   });
 
   it("lists the strictest rules first", async () => {

@@ -18,7 +18,6 @@ export async function prepareDotChat(
     dot: Dot;
     task: string;
     page?: Page | null;
-    source?: string;
     allowEmptyTask?: boolean;
     /** An unnamed specialist may still keep an unsent composer draft; Send stays disabled. */
     allowUnnamedDot?: boolean;
@@ -35,7 +34,7 @@ export async function prepareDotChat(
   },
 ) {
   if (!input.allowEmptyTask && !input.task.trim()) throw new Error("DOTS_CHAT_INVALID");
-  const instructions = buildDotContext(input.dot, input.page, input.source, {
+  const instructions = buildDotContext(input.dot, input.page, {
     allowUnnamed: input.allowUnnamedDot,
   });
   const text = input.task.trim();

@@ -908,6 +908,7 @@ export function StoreTargetControl({
   return (
     <SegmentedControl<PublishTarget>
       testID="store-publish-target"
+      style={styles.targetControl}
       size="sm"
       value={value}
       onValueChange={onChange}
@@ -2977,6 +2978,7 @@ function ScopedReleaseToolsPage({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  targetControl: { backgroundColor: "transparent" },
   scroller: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   body: {
     gap: theme.spacing[4],

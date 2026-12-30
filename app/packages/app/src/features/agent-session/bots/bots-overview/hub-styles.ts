@@ -31,11 +31,20 @@ export const hubStyles = StyleSheet.create((theme) => ({
   needsEntry: { gap: theme.spacing[1], paddingVertical: theme.spacing[3] },
   needsHead: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: theme.spacing[3],
     paddingHorizontal: theme.spacing[3],
   },
-  needsText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  // The text keeps a readable width; on a narrow screen the actions move to their own line.
+  needsText: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0, gap: theme.spacing[0.5] },
+  needsActions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+    marginLeft: "auto",
+  },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   sectionTitle: {
     color: theme.colors.foreground,
@@ -43,15 +52,6 @@ export const hubStyles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   sectionCount: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  card: { borderWidth: 1, borderLeftWidth: 3, backgroundColor: theme.colors.surface1 },
-  cardApproval: {
-    borderColor: theme.colors.statusWarning,
-    backgroundColor: theme.colors.statusWarningTint,
-  },
-  cardFailed: {
-    borderColor: theme.colors.statusDanger,
-    backgroundColor: theme.colors.statusDangerTint,
-  },
   factsAtRest: { opacity: 0 },
   facts: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   factsWarning: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },

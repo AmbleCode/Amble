@@ -62,8 +62,9 @@ for (const width of [1280, 390]) {
       await openProjectSettings(page, workspace.projectDisplayName);
       const catalog = page.getByTestId("script-catalog-list");
       const scripts = page.getByTestId("scripts-list");
-      // Saved scripts and automatic defaults already in the menu are unavailable.
-      for (const name of ["dev", "build", "test", "lint", "typecheck", "saved", "maintenance-00"]) {
+      // Saved scripts are no longer offered; every other discovery is.
+      await expect(page.getByTestId("script-catalog-add-dev")).toHaveCount(1);
+      for (const name of ["saved", "maintenance-00"]) {
         await expect(page.getByTestId(`script-catalog-add-${name}`)).toHaveCount(0);
       }
       await scrollListWithWheel(page, scripts, catalog);
@@ -87,7 +88,7 @@ for (const width of [1280, 390]) {
       await expect(page.getByTestId("script-catalog-add-maintenance-34")).toHaveCount(0);
       // Add script also exposes the catalog, while retaining manual entry fields.
       await page.getByRole("button", { name: "Add script", exact: true }).click();
-      for (const name of ["dev", "saved", "maintenance-00", "maintenance-34"]) {
+      for (const name of ["saved", "maintenance-00", "maintenance-34"]) {
         await expect(page.getByTestId(`script-edit-catalog-add-${name}`)).toHaveCount(0);
       }
       await page.getByTestId("script-edit-catalog-search").fill("maintenance-12");
@@ -110,7 +111,7 @@ for (const width of [1280, 390]) {
             "maintenance-12": { command: "npm run maintenance-12" },
           },
         });
-      // The defaults remain implicit, rather than becoming accidental saved overrides.
+      // Only what was chosen is saved.
       expect(Object.keys(JSON.parse(await readFile(configPath, "utf8")).scripts)).toHaveLength(
         Object.keys(savedScripts).length + 2,
       );

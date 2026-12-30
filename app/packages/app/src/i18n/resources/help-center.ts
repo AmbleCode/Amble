@@ -307,7 +307,7 @@ export const helpCenterEnglish = {
         "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
         "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
         "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-        "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+        "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
       ],
       recovery:
         "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -489,14 +489,14 @@ export const helpCenterEnglish = {
     },
     "shared-content": {
       title: "Share content with someone",
-      text: "Shared Content shares a live app, a published build or a finished Video Editor video with selected devices. Video is watch only; app and build access is App-only.",
+      text: "Share lends this chat, a live app, a published build or a finished Video Editor video to other people. A chat link is view only or can send messages; video is watch only; app and build access is App-only.",
       steps: [
-        "Open the workspace's Share app menu (or the ? menu on a compact screen) and choose Shared Content. Review what is available to share.",
+        "Press Share in the workspace header (or open the ⋯ menu on a compact screen and choose Share). Review who has access and what is available to share.",
         "Choose the app, build or video, then create an invitation or QR code for the person or device. Links are single use and expire in five minutes.",
         "Watch the paired devices list and revoke a device to remove its access. Remove or end sharing when you no longer want it.",
       ],
       recovery:
-        "If Shared Content is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
+        "If Share is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
     },
     "shared-chats": {
       title: "Share or join a chat",

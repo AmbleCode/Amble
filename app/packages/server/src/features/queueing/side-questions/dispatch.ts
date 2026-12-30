@@ -4,23 +4,17 @@ import { parseSideQuestion } from "./commands.js";
 import { isSuggestedRepliesRequest } from "../suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../draft-guesses/index.js";
 import { isPromptSuggestionsRequest } from "../prompt-suggestions/index.js";
-import {
-  prepareAgentMessage,
-  type AgentPromptSource,
-} from "../../../server/agent/agent-messages/index.js";
+import type { AgentMessageReceipt } from "../../../server/agent/agent-messages/delivery.js";
 import { promptSourceAgentId } from "../../agent-session/agent-mode-guard/index.js";
 
 import type {
   SendPromptToAgentParams,
-  StartAgentRunOptions,
   PromptDispatchDisposition,
 } from "../../../server/agent/agent-prompt.js";
-import type { AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
 
 export interface AssistDispatchResult {
   disposition: PromptDispatchDisposition;
   answer?: string;
-  queued?: boolean;
   assertOutputCurrent?: () => void;
   /** Resolves when the dispatched turn starts or fails; absent for side-question answers. */
   started?: Promise<void>;
@@ -48,11 +42,14 @@ export function shouldDispatchAgentAssist(params: SendPromptToAgentParams): bool
 export async function dispatchAgentAssist(
   params: SendPromptToAgentParams,
   ports: {
-    resolveSource(): Promise<AgentPromptSource | undefined>;
-    start(prompt: AgentPromptInput, options: StartAgentRunOptions): Promise<unknown>;
+    /** Saves the message in the recipient's queue, which survives a host restart. */
+    queue(assertAuthority: () => Promise<void>): Promise<AgentMessageReceipt>;
   },
 ): Promise<
-  | { handled: true; result: AssistDispatchResult }
+  | {
+      handled: true;
+      result: AssistDispatchResult | { disposition: "queued"; receipt: AgentMessageReceipt };
+    }
   | { handled: false; activeTurnBehavior: "steer" | "interrupt" | undefined }
 > {
   const assertAuthority = async () => {
@@ -162,38 +159,11 @@ export async function dispatchAgentAssist(
         "BUSY_BEHAVIOR_QUEUE_MODE_UNAVAILABLE: Choose an explicit send behavior to change the agent mode.",
       );
     await assertAuthority();
-    const queue = params.agentManager.enqueueSystemNotification(params.agentId, async () => {
-      await assertAuthority();
-      const agent = params.agentManager.getAgent(params.agentId);
-      if (!agent || agent.lifecycle === "closed" || ("archivedAt" in agent && agent.archivedAt))
-        return "discarded";
-      if (params.agentManager.hasInFlightRun(params.agentId) || agent.pendingPermissions.size)
-        return "deferred";
-      // The ordinary send owner rechecks permissions on actual dispatch. A queue
-      // never grants authority or replaces an intervening active turn.
-      const source = await ports.resolveSource();
-      const delivery = prepareAgentMessage(params.prompt, source, params.messageId);
-      await assertAuthority();
-      await ports.start(delivery.prompt, {
-        replaceRunning: false,
-        onDispatch: params.onDispatch,
-        runOptions: {
-          ...params.runOptions,
-          ...(params.taskMode ? { taskMode: params.taskMode } : {}),
-          ...(delivery.messageId ? { clientMessageId: delivery.messageId } : {}),
-          goalUserRequest:
-            params.runOptions?.goalUserRequest ??
-            (!params.source && !params.runOptions?.isRestartRecovery),
-          assertAdmissionCurrent: assertAuthority,
-        },
-      });
-      return "delivered";
-    });
-    void queue.catch((error) =>
+    const receipt = await ports.queue(assertAuthority);
+    void receipt.dispatched.catch((error) =>
       params.logger.error({ err: error, agentId: params.agentId }, "Queued prompt failed"),
     );
-    params.onDispatch?.("out_of_band");
-    return { handled: true, result: { disposition: "out_of_band", queued: true } };
+    return { handled: true, result: { disposition: "queued", receipt } };
   }
   return {
     handled: false,

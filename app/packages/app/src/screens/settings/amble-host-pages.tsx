@@ -17,10 +17,13 @@ import {
 import { ComparisonExperimentsSection } from "@/features/agent-session/compare-implementations";
 import { SandboxToolsSettingsSection } from "@/features/safety/sandbox-tools";
 import { HarnessExperimentsSection } from "@/features/providers/harness-experiments";
-import { AutoRestartSection } from "@/features/routing/auto-restart";
 import { TemporaryContainersPage } from "@/features/cloud/temporary-containers";
-import { HostAmbleToolsSection } from "@/screens/settings/amble-tools-page";
-import { HostDevicesPage, HostToolsPage } from "@/screens/settings/host-page";
+import {
+  HostAgentRuntimeSection,
+  HostDevicesPage,
+  HostToolsPage,
+} from "@/screens/settings/host-page";
+import { AgentSkillsSection } from "@/agent-skills";
 import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/settings-access";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHosts } from "@/runtime/host-runtime";
@@ -64,18 +67,8 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
 }
 
 /**
- * Tools & prompts, read top to bottom in the order the controls relate to each other:
- *
- * 1. Agent configuration — Instructions, Agent tools and Skills (`HostToolsPage`).
- * 2. Amble Tools — cross-computer access, browser profile, computer use, continuity,
- *    AG-UI providers and Metadata generation.
- * 3. Sandboxed tools.
- * 4. Usage limits — Auto Restart, which continues a chat after a usage limit rather than
- *    changing what the agent can use, so it stays last instead of splitting the tools.
- *
- * Each owner keeps its state and authority. The `amble-tools` slug opens this page so saved
- * links and permission reveals still land here. Saved MCP tools moved to the MCP tab
- * (`HostMcpPage`).
+ * Tools & prompts: instructions and the Amble tools switch, then sandboxed tools. The
+ * `amble-tools` slug opens this page so saved links still land here.
  */
 export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
@@ -83,11 +76,7 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
   return (
     <>
       <HostToolsPage serverId={serverId} />
-      <View style={settingsStyles.section}>
-        <HostAmbleToolsSection serverId={serverId} />
-        <SandboxToolsSettingsSection serverId={serverId} />
-        <AutoRestartSection serverId={serverId} />
-      </View>
+      <SandboxToolsSettingsSection serverId={serverId} />
     </>
   );
 }
@@ -114,9 +103,11 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
   if (!host) return <HostNotFound />;
   return (
     <View style={settingsStyles.section}>
+      {/* First, because it shows only while something waits and the library below is long. */}
+      <SkillProposalsSection serverId={serverId} />
       <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
-      <SkillProposalsSection serverId={serverId} />
+      <AgentSkillsSection serverId={serverId} />
     </View>
   );
 }
@@ -130,6 +121,7 @@ export function HostPerformancePage({ serverId }: { serverId: string }) {
   if (!host) return <HostNotFound />;
   return (
     <>
+      <HostAgentRuntimeSection serverId={serverId} />
       <ChatPerformanceSettings serverId={serverId} heading={false} />
       <HostPreviewIdleSettings serverId={serverId} />
     </>

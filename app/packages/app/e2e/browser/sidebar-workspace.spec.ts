@@ -34,8 +34,6 @@ import {
 } from "../support/helpers/shared-stylesheet";
 import { openSidebarSettings } from "../support/helpers/quick-access";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 const GITHUB_REMOTE_URL = "https://github.com/test-owner/test-repo.git";
 
 function getWorkspaceRowTestId(workspaceId: string): string {
@@ -108,14 +106,14 @@ async function sortWorkspacesBySidebarOrder<T extends { workspaceId: string }>(
   return positioned.sort((left, right) => left.y - right.y).map(({ workspace }) => workspace);
 }
 
-interface PaseoOwnedWorktree {
+interface AmbleOwnedWorktree {
   projectName: string;
   workspaceId: string;
   worktreeSlug: string;
 }
 
-async function withPaseoOwnedWorktree(
-  run: (workspace: PaseoOwnedWorktree) => Promise<void>,
+async function withAmbleOwnedWorktree(
+  run: (workspace: AmbleOwnedWorktree) => Promise<void>,
 ): Promise<void> {
   const project = await seedWorkspace({ repoPrefix: "sidebar-hover-owned-worktree-" });
   const worktreeSlug = "hover-card-owned-worktree";
@@ -657,7 +655,7 @@ test.describe("Sidebar workspace list", () => {
   });
 
   test("Paseo-owned worktree hover card shows the worktree directory name", async ({ page }) => {
-    await withPaseoOwnedWorktree(async ({ projectName, workspaceId, worktreeSlug }) => {
+    await withAmbleOwnedWorktree(async ({ projectName, workspaceId, worktreeSlug }) => {
       await gotoAppShell(page);
       await waitForSidebarProject(page, projectName);
       await openWorkspaceHoverCard(page, workspaceId);
@@ -809,7 +807,7 @@ test.describe("Half-screen desktop layout", () => {
 
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
     await expect(page.getByTestId("settings-detail-pane")).toBeVisible();
-    await expect(page.getByTestId("sidebar-account-menu")).not.toBeVisible();
+    await expect(page.getByTestId("sidebar-settings")).not.toBeVisible();
   });
 
   test("yields app navigation to Explorer and restores it when Explorer closes", async ({

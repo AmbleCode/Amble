@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ar: TranslationResources = {
@@ -472,26 +471,8 @@ export const ar: TranslationResources = {
     fallbackTitle: "جلسة جديدة",
     badges: {
       archived: "مؤرشف",
-
-      pending: "{{count}}معلق",
-      attention: "انتباه",
     },
 
-    dateSections: {
-      recent: "مؤخرًا",
-      today: "اليوم",
-      yesterday: "أمس",
-      thisWeek: "هذا الاسبوع",
-      thisMonth: "هذا الشهر",
-      older: "أقدم",
-    },
-    status: {
-      initializing: "البدء",
-      idle: "عاطل",
-      running: "جري",
-      error: "خطأ",
-      closed: "مغلق",
-    },
     archiveSheet: {
       hostOffline: "Host غير متصل",
       runningAgent: "هذا الوكيل لا يزال قيد التشغيل. ستؤدي أرشفته إلى إيقاف الوكيل.",
@@ -1179,6 +1160,7 @@ export const ar: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "عرض {{noun}} غير متاح الآن لأن {{brand}} غير متصل",
+          commitConflicts: "حل تعارضات الدمج قبل الإيداع",
           pullNoRemote: "السحب غير متاح هنا لأن هذا الفرع غير متصل بجهاز التحكم عن بعد بعد",
           pullDirty: "السحب غير متاح أثناء وجود تغييرات محلية، لذا قم بتنفيذها أو تخزينها أولاً",
           pullUpToDate: "السحب غير متاح لأن هذا الفرع محدث بالفعل",
@@ -1637,8 +1619,6 @@ export const ar: TranslationResources = {
     sections: {
       search: "بحث",
       schedules: "الجداول",
-
-      sessions: "السجل",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",
@@ -2253,7 +2233,10 @@ export const ar: TranslationResources = {
     },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
-    relay: { title: "التتابع", hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR" },
+    relay: {
+      title: "التتابع",
+      hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR",
+    },
     tailscale: {
       hint: "اتصال مباشر عبر شبكة tailnet الخاصة بك، أدخل عنوانًا",
       unavailable: "Tailscale لا يعمل على هذا المضيف",
@@ -3139,6 +3122,7 @@ export const ar: TranslationResources = {
       providers: {
         local: "محلي",
         openai: "OpenAI",
+        openaiCompatible: "متوافق مع OpenAI",
       },
       voice: "الصوت",
       save: "حفظ",
@@ -3173,6 +3157,10 @@ export const ar: TranslationResources = {
         missingKey: "مفتاح API مفقود",
         baseUrl: "عنوان URL الأساسي",
         baseUrlHint: "للخوادم المتوافقة مع OpenAI. اتركه فارغًا لاستخدام OpenAI.",
+        speechServerHint: "عنوان خادم الكلام المتوافق مع OpenAI.",
+        speechServerRequired: "أدخل عنوان خادم الكلام.",
+        speechServerOfficial: "لم تعد OpenAI توفر إخراج الكلام. أدخل خادمًا آخر.",
+        voiceRemoved: "أُزيل إخراج الكلام من OpenAI. يستخدم هذا الحاسوب وبوتاته الآن الصوت المحلي.",
       },
       models: {
         loading: "جارٍ تحميل نماذج الصوت...",
@@ -3192,6 +3180,10 @@ export const ar: TranslationResources = {
         deleteMessage: "سيؤدي هذا إلى تحرير {{size}}. يمكنك تنزيله مرة أخرى لاحقًا.",
         languages: "لغات {{label}}",
         moreLanguages: "{{languages}} و{{count}} أخرى",
+        replace: "تنزيل نسخة موثّقة",
+        replaceTitle: "استبدال {{label}}؟",
+        replaceMessage:
+          "ينزّل Amble نسخة جديدة ({{size}}) ويتحقق منها. تُحفظ الملفات المثبّتة حاليًا في مجلد منفصل ولا تُحذف.",
       },
     },
     general: {
@@ -3450,7 +3442,7 @@ export const ar: TranslationResources = {
         title: "الخطوط",
         systemDefault: "الافتراضي للنظام",
         interfaceFont: "خط الواجهة",
-        interfaceFontHint: "تستخدم عبر التطبيق. اتركه فارغًا للإعداد الافتراضي للنظام",
+        interfaceFontHint: "تستخدم عبر التطبيق",
         interfaceFontAccessibility: "عائلة خطوط الواجهة",
         interfaceSize: "حجم الواجهة",
         interfaceSizeHint: "يُستخدم للتنقل وعناصر التحكم والتسميات",
@@ -3459,8 +3451,7 @@ export const ar: TranslationResources = {
         contentSizeHint: "يُستخدم لنص الدردشة وملفات Markdown المعروضة",
         contentSizeAccessibility: "حجم خط المحتوى",
         codeFont: "خط الكود",
-        codeFontHint:
-          "تستخدم في الكود والاختلافات والمخرجات الطرفية. اتركه فارغًا للإعداد الافتراضي للنظام",
+        codeFontHint: "تستخدم في الكود والاختلافات والمخرجات الطرفية",
         codeFontAccessibility: "عائلة خطوط الكود",
         codeSize: "حجم الكود",
         codeSizeHint: "يُستخدم للكود والفروقات ومخرجات الطرفية",
@@ -4190,22 +4181,9 @@ export const ar: TranslationResources = {
   },
   mcpServer: mcpServer.ar,
 
-  dependencyAlerts: dependencyAlertsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   heldQueue: heldQueueResources.ar,
 
-  sessions: {
-    title: "السجل",
-    empty: "لا توجد جلسات بعد",
-    noMatches: "لا توجد جلسات مطابقة",
-    tooManyMatches: "نتائج كثيرة جدًا — ضيّق نطاق البحث",
-    hostLoadFailed: "{{host}}: تعذر تحميل السجل",
-    searchPlaceholder: "البحث في السجل",
-    actions: {
-      loadMore: "تحميل المزيد",
-      clearSearch: "مسح البحث",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {

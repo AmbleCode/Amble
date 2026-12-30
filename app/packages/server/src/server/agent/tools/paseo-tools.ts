@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentOwner } from "../agent-owner.js";
 import { pairedDeviceOwner } from "../agent-owner.js";
 import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
 import { guardConnectionsPlanTools } from "../../../features/connections/plan/index.js";
@@ -21,7 +22,7 @@ import {
   type SkillAuthoringToolPort,
 } from "../../../features/agent-learning/skill-authoring/index.js";
 import { assertAgentArchiveTarget } from "./archive-target.js";
-import { resolvePaseoNodeEnv } from "../../paseo-env.js";
+import { resolveAmbleNodeEnv } from "../../paseo-env.js";
 import {
   createComputerUseToolBindings,
   type ComputerUseService,
@@ -40,8 +41,8 @@ import {
   type IntegrationContextService,
 } from "../../../features/connections/integration-context/index.js";
 import {
-  assertPaseoToolOutputCurrent,
-  retainPaseoToolOutputGuard,
+  assertAmbleToolOutputCurrent,
+  retainAmbleToolOutputGuard,
 } from "./paseo-tool-serialization.js";
 import {
   registerServiceConnectionToolsInScope,
@@ -160,7 +161,12 @@ import { modeRestrictiveness } from "../../../features/routing/amble-routing/ind
 import type { ChangeRequestWatches } from "../change-request-watches/index.js";
 import { changeRequestStatusSchema } from "../../../services/change-request-source.js";
 import { registerPluginTools } from "./plugin-tools.js";
-import { defaultAgentReplyBehavior, type AgentMessageDelivery } from "../agent-messages/index.js";
+import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
+import {
+  defaultAgentReplyBehavior,
+  honoredAgentReplyBehavior,
+  type AgentMessageDelivery,
+} from "../agent-messages/index.js";
 import type { AgentSubscriptions } from "../agent-subscriptions/index.js";
 import type { AgentMessageReceipt } from "../agent-messages/delivery.js";
 import {
@@ -290,7 +296,7 @@ import {
 } from "../../../terminal/terminal-authority.js";
 import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
-import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
+import type { CreateAmbleWorktreeWorkflowFn } from "../../worktree-session.js";
 import { computeNextRunAt, validateScheduleCadence } from "../../schedule/cron.js";
 import {
   InvalidScheduleIdError,
@@ -354,11 +360,14 @@ import { resolveWorktreeSourceCwd } from "../../workspace-source.js";
 import type { WorkspaceScriptsService } from "../../session/workspace-scripts/workspace-scripts-service.js";
 import {
   type ArchiveCommandDependencies,
-  type CreatePaseoWorktreeCommandInput,
-  createPaseoWorktreeCommand,
+  type CreateAmbleWorktreeCommandInput,
+  createAmbleWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
-import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  isOwnersOwnAgent,
+  registerWorkOnThisComputerTools,
+} from "../../../features/cross-host/work-on-this-computer/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -376,16 +385,16 @@ import {
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import {
   PaseoToolInputError,
-  type PaseoToolCatalog,
-  type PaseoToolConfig,
+  type AmbleToolCatalog,
+  type AmbleToolConfig,
   type PaseoToolDefinition,
-  type PaseoToolExecutionContext,
-  type PaseoToolResult,
+  type AmbleToolExecutionContext,
+  type AmbleToolResult,
 } from "./types.js";
 import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
-import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+import { isAmbleToolEnabled } from "../paseo-tool-policy.js";
 
-export interface PaseoToolHostDependencies {
+export interface AmbleToolHostDependencies {
   routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
@@ -464,7 +473,7 @@ export interface PaseoToolHostDependencies {
   /** What the person wants from proactive Bot work; read by Bots when a run starts. */
   proactivitySettings?: Pick<ProactivitySettingsStore, "get" | "update"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
-  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
+  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice" | "noteSender"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
   keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
@@ -585,7 +594,7 @@ export interface PaseoToolHostDependencies {
   markWorkspaceArchiving?: ArchiveDependencies["markWorkspaceArchiving"];
   clearWorkspaceArchiving?: ArchiveDependencies["clearWorkspaceArchiving"];
   lifecycle?: ArchiveDependencies["lifecycle"];
-  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  createPaseoWorktree?: CreateAmbleWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
   ensureWorkspaceForCreate?: (
     cwd: string,
@@ -718,7 +727,7 @@ interface WorkspaceWorktreeOptions {
 }
 
 type WorkspaceWorktreeTarget = Pick<
-  CreatePaseoWorktreeCommandInput,
+  CreateAmbleWorktreeCommandInput,
   "action" | "branchName" | "refName" | "checkoutSource"
 >;
 
@@ -1114,13 +1123,13 @@ function resolveTerminalKeyToken({ key, literal, preamble }: TerminalKeyTokenInp
 }
 
 export function shouldThrowOnDuplicateRegistration(env: NodeJS.ProcessEnv): boolean {
-  const mode = resolvePaseoNodeEnv(env) ?? env.NODE_ENV;
+  const mode = resolveAmbleNodeEnv(env) ?? env.NODE_ENV;
   return mode === "test" || mode === "development";
 }
 
 /** COMPAT(botToolNames): former Bot/Chords tool names still resolve; see legacy-bot-tool-names.ts. */
-export function createPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
-  const catalog = withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+export function createAmbleToolCatalog(options: AmbleToolHostDependencies): AmbleToolCatalog {
+  const catalog = withLegacyBotToolNames(createCurrentAmbleToolCatalog(options));
   const { callerAgentId, agentManager } = options;
   return callerAgentId
     ? refuseDuringGuestTurn(catalog, () => agentManager.isGuestTurn?.(callerAgentId) === true)
@@ -1133,9 +1142,9 @@ export function createPaseoToolCatalog(options: PaseoToolHostDependencies): Pase
  * The tool objects are made fresh for each catalog, so wrapping them here touches no other chat.
  */
 function refuseDuringGuestTurn(
-  catalog: PaseoToolCatalog,
+  catalog: AmbleToolCatalog,
   guestTurn: () => boolean,
-): PaseoToolCatalog {
+): AmbleToolCatalog {
   for (const tool of catalog.tools.values()) {
     const run = tool.handler;
     tool.handler = async (...args: Parameters<typeof run>) => {
@@ -1149,7 +1158,7 @@ function refuseDuringGuestTurn(
   return catalog;
 }
 
-function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
+function createCurrentAmbleToolCatalog(options: AmbleToolHostDependencies): AmbleToolCatalog {
   if (options.callerAgentId && options.agentManager.isManagerCoordinator?.(options.callerAgentId))
     return createManagerToolCatalog(options.manager, options.callerAgentId);
   const catalog = createToolCatalog(
@@ -1173,17 +1182,17 @@ function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): Pase
   return catalog;
 }
 
-export function createPaseoAgentToolManifest(
-  options: PaseoToolHostDependencies,
-): Pick<PaseoToolCatalog, "tools"> {
+export function createAmbleAgentToolManifest(
+  options: AmbleToolHostDependencies,
+): Pick<AmbleToolCatalog, "tools"> {
   // Plugins register before a caller exists, but every execution uses an agent-bound catalog.
-  return { tools: createPaseoToolCatalog({ ...options, schemaScope: "agent" }).tools };
+  return { tools: createAmbleToolCatalog({ ...options, schemaScope: "agent" }).tools };
 }
 
 function createToolCatalog(
-  options: PaseoToolHostDependencies,
+  options: AmbleToolHostDependencies,
   scope: "agent" | "top-level",
-): PaseoToolCatalog {
+): AmbleToolCatalog {
   const {
     agentManager,
     agentStorage,
@@ -1329,7 +1338,7 @@ function createToolCatalog(
     name: string,
     destination: string | undefined,
     input: Record<string, unknown>,
-    response: PaseoToolResult,
+    response: AmbleToolResult,
   ): Promise<{ detached: boolean; subscribed: boolean; guidance: string } | undefined> {
     if (name !== "create_agent" || destination === options.serverId || response.isError) {
       return undefined;
@@ -1411,9 +1420,9 @@ function createToolCatalog(
   };
   const registerTool = (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool handlers are schema-validated at registration boundaries.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => {
     // Check attempts before provider filtering; a disabled tool must not mask a namespace collision.
     if (builtinNames.has(name)) {
@@ -1442,7 +1451,7 @@ function createToolCatalog(
     if (options.allowedPermissions && !options.allowedPermissions.has(metadata.permission)) {
       return;
     }
-    if (!isPaseoToolEnabled(options.paseoToolPolicy, name)) {
+    if (!isAmbleToolEnabled(options.paseoToolPolicy, name)) {
       return;
     }
     const operation = hostTools.get(name as Parameters<typeof hostTools.get>[0]);
@@ -1541,11 +1550,11 @@ function createToolCatalog(
           const result = await handler(input, {
             ...context,
             signal: lease?.signal ?? context.signal,
-            retainOutputGuard: retainPaseoToolOutputGuard,
+            retainOutputGuard: retainAmbleToolOutputGuard,
           });
           await lease?.assertCurrent();
           if (callerAgentId) await options.assertBotSlackToolDispatch?.(callerAgentId, name, input);
-          assertPaseoToolOutputCurrent(result);
+          assertAmbleToolOutputCurrent(result);
           return result;
         } finally {
           lease?.release();
@@ -1553,7 +1562,7 @@ function createToolCatalog(
       }) as PaseoToolDefinition["handler"],
     });
   };
-  const toCatalog = (): PaseoToolCatalog => ({
+  const toCatalog = (): AmbleToolCatalog => ({
     tools,
     getTool(name: string): PaseoToolDefinition | undefined {
       return tools.get(name);
@@ -1561,8 +1570,8 @@ function createToolCatalog(
     async executeTool(
       name: string,
       input: unknown,
-      context: PaseoToolExecutionContext = {},
-    ): Promise<PaseoToolResult> {
+      context: AmbleToolExecutionContext = {},
+    ): Promise<AmbleToolResult> {
       if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
         throw new ManagerError("MANAGER_ACCESS_DENIED");
       if (callerAgentId) await options.botRuntime?.assertAgentAllowed(callerAgentId);
@@ -1571,7 +1580,7 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Amble tool not found: ${name}`);
       }
       const result = await tool.handler(await parseToolInput(tool, input), context);
-      assertPaseoToolOutputCurrent(result);
+      assertAmbleToolOutputCurrent(result);
       return result;
     },
   });
@@ -2164,6 +2173,10 @@ function createToolCatalog(
   };
   const agentToAgentInputSchema = {
     ...canonicalCreateAgentFields,
+    // An omitted or provider-only request is resolved by selectDispatchModel.
+    provider: ProviderOrProviderModelInputSchema.optional().describe(
+      "provider/model, for example codex/gpt-5.4. Omit to use a saved helper or inherit your own model; a provider alone picks its least busy saved helper.",
+    ),
     detached: z
       .boolean()
       .optional()
@@ -2235,7 +2248,7 @@ function createToolCatalog(
   const agentToAgentSendAgentPromptInputSchema = {
     ...commonSendAgentPromptInputSchema,
     activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional().describe(
-      'Default: this computer\'s "Subagent replies" setting, "steer" unless the owner changed it. "steer": the message joins the running turn, or waits until the turn ends if the provider cannot steer. "queue": the message waits until the running turn ends. "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries earlier agent-queued messages ahead of it (never human-queued items), in order.',
+      'Default: this computer\'s "Subagent replies" setting, "always-steer" unless the owner changed it, which steers here. "steer": the message joins the running turn, or waits until the turn ends if the provider cannot steer. "queue": the message waits until the running turn ends; a subagent\'s "queue" to its parent steers instead while the setting is "steer" or "always-steer". "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries earlier agent-queued messages ahead of it (never human-queued items), in order.',
     ),
   };
   const topLevelSendAgentPromptInputSchema = {
@@ -2367,6 +2380,8 @@ function createToolCatalog(
     registerWorkOnThisComputerTools(registerTool, {
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
+      // A session with no calling chat is the owner's own tool connection.
+      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -2611,7 +2626,7 @@ function createToolCatalog(
           prNumber,
           forge,
         });
-        const result = await createPaseoWorktreeCommand(
+        const result = await createAmbleWorktreeCommand(
           {
             paseoHome: options.paseoHome,
             worktreesRoot: options.worktreesRoot,
@@ -2952,7 +2967,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and attaches it as your subagent asynchronously (omit background), and creates a durable subscription so you hear when it settles (idle with no active work or PR watches), errors, needs input, or closes while active. Pass detached=true to create an independent agent with no parent link or archive cascade (defaults subscribe to false). Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. If the owner set an orchestration permission level, the host selects a compatible mode within your ceiling. Otherwise, for a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and attaches it as your subagent asynchronously (omit background), and creates a durable subscription so you hear when it settles (idle with no active work or PR watches), errors, needs input, or closes while active. Pass detached=true to create an independent agent with no parent link or archive cascade (defaults subscribe to false). Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. If the owner set an orchestration permission level, the host selects a compatible mode within your ceiling. Otherwise, for a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. Creating on another host (serverId) requires explicit provider/model. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing/<mode> (for example amble-routing/priority) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -3185,7 +3200,7 @@ function createToolCatalog(
     const ownServerId = options.serverId;
     // Where the cross-computer tool is turned off, the listing stays on this computer.
     if (!bridge || !ownServerId) return {};
-    if (!isPaseoToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
+    if (!isAmbleToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
     return {
       botsElsewhere: async (agentId: string) => {
         const caller = resolveCallerAgent();
@@ -3340,7 +3355,7 @@ function createToolCatalog(
       (Boolean(callerAgentId) || scope === "agent") &&
       options.multitaskTaskQueue &&
       tools.has("create_agent") &&
-      isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt")
+      isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt")
     ) {
       registerTaskQueueTools({
         service: options.multitaskTaskQueue,
@@ -3359,7 +3374,7 @@ function createToolCatalog(
 
   function captureTeamAccess(
     parent: NonNullable<ReturnType<typeof resolveCallerAgent>>,
-    context: PaseoToolExecutionContext,
+    context: AmbleToolExecutionContext,
   ): () => void {
     const turnId = parent.activeForegroundTurnId;
     const session = parent.session;
@@ -3464,8 +3479,8 @@ function createToolCatalog(
             digest,
             initialDispatch:
               options.multitaskTaskQueue &&
-              isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
-              isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
+              isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
+              isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
               (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
                 parent.labels["lyre.dispatch.max-workers"] !== undefined)
                 ? "queued"
@@ -3497,8 +3512,8 @@ function createToolCatalog(
           if (
             deferInitialPrompt &&
             (!options.multitaskTaskQueue ||
-              !isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") ||
-              !isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt"))
+              !isAmbleToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") ||
+              !isAmbleToolEnabled(options.paseoToolPolicy, "send_agent_prompt"))
           )
             throw new Error(
               "AGENT_MULTITASK_DISPATCH_INVALID: Initial assignment queueing is unavailable under current tool policy.",
@@ -3883,13 +3898,20 @@ function createToolCatalog(
     }
   }
 
+  const ownerAgentFacts = {
+    getAgent: (id: string) => agentManager.getAgent(id),
+    isGuestTurn: (id: string) => agentManager.isGuestTurn?.(id) === true,
+    isOwnerHeld: (owner: AgentOwner | undefined) => agentManager.isOwnerHeld?.(owner) === true,
+    startedByLimitedDevice: (id: string) => options.secureKeys?.startedByLimitedDevice(id) === true,
+  };
+
   registerTool(
     "send_agent_prompt",
     {
       title: "Send agent prompt",
       description:
         scope === "agent"
-          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: steer unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
+          ? 'Send a message to another agent. The response returns at once without changing your subscriptions and reports `subscribed: true | false`. Its guidance says whether the message steers the running turn, waits for it to end, or interrupts it, and whether you will be notified automatically (call subscribe_agent if you are not subscribed and want lifecycle updates). Without activeTurnBehavior the computer\'s "Subagent replies" setting applies: it steers unless the owner changed it (a provider that cannot steer queues), or queue while the recipient waits on a permission request and the setting is interrupt. Pass queue to wait for turn end; from a subagent to its parent it applies only when the setting is Queue or Interrupt. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the agent-queued messages it carried. Amble supplies caller identity.'
           : "Send a prompt to an agent. With activeTurnBehavior queue, ordinary prompts wait for a running turn to end. Some provider commands can run alongside an active turn. The default is interrupt.",
       inputSchema: sendAgentPromptInputSchema,
       outputSchema: {
@@ -3909,6 +3931,9 @@ function createToolCatalog(
       context,
     ) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
+      if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
+        options.secureKeys?.noteSender(agentId, false);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.
@@ -3982,7 +4007,11 @@ function createToolCatalog(
             sessionMode,
             modeActor,
             activeTurnBehavior:
-              activeTurnBehavior ??
+              honoredAgentReplyBehavior({
+                requested: activeTurnBehavior,
+                setting: daemonConfigStore?.get().agentReplyDelivery,
+                replyToParent: getParentAgentIdFromLabels(resolveCallerAgent()?.labels) === agentId,
+              }) ??
               defaultAgentReplyBehavior(
                 daemonConfigStore?.get().agentReplyDelivery,
                 Boolean(agentManager.getAgent(agentId)?.pendingPermissions?.size),
@@ -5990,8 +6019,8 @@ function createToolCatalog(
     {
       title: "Get model orchestration",
       description:
-        "Get the human-configured multi-model orchestration: which model orchestrates and " +
-        "which models act as sub-agents. Copy a selected entry's `createAgentProvider` exactly " +
+        "Get the human-configured multi-model orchestration: which models act as sub-agents. " +
+        "You are the orchestrator; `orchestrator` is always null. Copy a selected entry's `createAgentProvider` exactly " +
         "into create_agent's `provider` argument. It preserves the full model ID, including slashes " +
         "(there are no separate `model` or `orchestrator` parameters). These preferences " +
         "apply to agents on this host and do not switch the current agent's model. Returns " +
@@ -6028,9 +6057,7 @@ function createToolCatalog(
           ...(modelSelectionEnabled(config?.orchestration)
             ? { modelSelection: { guidance: MULTITASK_MODEL_SELECTION_GUIDANCE } }
             : {}),
-          orchestrator: selection.orchestrator
-            ? withCreateAgentProvider(selection.orchestrator)
-            : null,
+          orchestrator: null,
           subAgents: selection.subAgents.map(withCreateAgentProvider),
         }),
       };
@@ -6536,7 +6563,7 @@ interface ArchiveWorktreeCommandContext {
 }
 
 function archiveWorktreeDependencies(
-  options: PaseoToolHostDependencies,
+  options: AmbleToolHostDependencies,
   context: ArchiveWorktreeCommandContext,
 ): ArchiveCommandDependencies {
   if (!options.github) {

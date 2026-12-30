@@ -5,6 +5,7 @@ import path from "node:path";
 import { expandUserPath } from "../../classify.js";
 import { createInterface } from "node:readline/promises";
 import { reviewPluginUpdates, type UpdateOutcome } from "./update.js";
+import { reviewPluginInstall } from "./install-review.js";
 import { Command } from "commander";
 import {
   PluginIdSchema,
@@ -175,13 +176,39 @@ export async function runPluginInstallCommand(
     resolvedSource = formatPluginSourceReference(absoluteDirectory, reference.pluginPath);
   }
   const sourceReference = formatPluginSourceReference(resolvedSource, options.path);
-  const data = await withPluginSourceClient(options.daemonTarget, (client) =>
-    client.installPluginSource({
-      source: sourceReference,
+  const structured =
+    options.json === true || ["json", "yaml"].includes(options.format?.trim().toLowerCase() ?? "");
+  const data = await withPluginSourceClient(options.daemonTarget, async (client) => {
+    // COMPAT(pluginInstallPreview): added in v0.2.9; hosts without it install without a preview.
+    const canPreview = client.getLastServerInfoMessage?.()?.features?.pluginInstallPreview === true;
+    const review = canPreview
+      ? await reviewPluginInstall(
+          client,
+          { source: sourceReference, ref: options.ref, yes: options.yes },
+          {
+            interactive: process.stdin.isTTY === true,
+            structured,
+            write: (text) => process.stderr.write(text),
+            confirm: async (message) => {
+              const prompt = createInterface({ input: process.stdin, output: process.stderr });
+              try {
+                return /^(y|yes)$/i.test((await prompt.question(message)).trim());
+              } catch {
+                return false;
+              } finally {
+                prompt.close();
+              }
+            },
+          },
+        )
+      : ({ outcome: "install", source: sourceReference, ref: options.ref } as const);
+    if (review.outcome === "declined") throw new Error("Install declined");
+    return client.installPluginSource({
+      source: review.source,
       ...(options.id ? { id: options.id } : {}),
-      ...(options.ref ? { ref: options.ref } : {}),
-    }),
-  );
+      ...(review.ref ? { ref: review.ref } : {}),
+    });
+  });
   return { type: "single", data, schema: pluginSchema };
 }
 
@@ -350,7 +377,8 @@ export function createPluginCommand(): Command {
       )
       .option("--id <id>", "Runtime plugin ID (defaults to amble-plugin.json id)")
       .option("--ref <ref>", "Git branch, tag, or commit")
-      .option("--path <path>", "Legacy form of the :plugin/path source suffix"),
+      .option("--path <path>", "Legacy form of the :plugin/path source suffix")
+      .option("--yes", "Install without showing a preview or asking"),
   ).action(withOutput(runPluginInstallCommand));
   addJsonAndDaemonHostOptions(
     plugin

@@ -1,17 +1,17 @@
 import { z } from "zod";
 import type {
-  PaseoToolConfig,
-  PaseoToolExecutionContext,
-  PaseoToolResult,
+  AmbleToolConfig,
+  AmbleToolExecutionContext,
+  AmbleToolResult,
 } from "../../../server/agent/tools/types.js";
 import type { NudgeOutcome, ProactiveNudges } from "./service.js";
 
 export interface RegisterProactiveNudgeToolOptions {
   registerTool: (
     name: string,
-    config: PaseoToolConfig,
+    config: AmbleToolConfig,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inputs are validated by the catalog.
-    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+    handler: (input: any, context: AmbleToolExecutionContext) => Promise<AmbleToolResult>,
   ) => void;
   service: Pick<ProactiveNudges, "consider">;
   resolveCallerAgent: () => { id: string } | null;
@@ -19,7 +19,7 @@ export interface RegisterProactiveNudgeToolOptions {
 
 const MESSAGES: Record<NudgeOutcome["status"], string> = {
   delivered: "The nudge was shown in this chat. Wait for the person's reply; do not send it again.",
-  held: "Quiet hours are on, so the nudge is held until the quiet-hours end. Do not send a duplicate now.",
+  held: "Quiet hours are on, so the nudge is held. The host shows it by itself when quiet hours end; do not send it again.",
   awaiting_person:
     "This matter is already waiting for the person's reply. Do not repeat the nudge.",
   unchanged: "Nothing changed since the last nudge for this matter. Do not repeat it.",
@@ -31,7 +31,7 @@ const MESSAGES: Record<NudgeOutcome["status"], string> = {
   failed: "The nudge could not be shown in this chat. Do not retry immediately.",
 };
 
-function text(outcome: NudgeOutcome): PaseoToolResult {
+function text(outcome: NudgeOutcome): AmbleToolResult {
   const detail =
     "reason" in outcome ? outcome.reason : outcome.status === "held" ? outcome.until : "";
   return {

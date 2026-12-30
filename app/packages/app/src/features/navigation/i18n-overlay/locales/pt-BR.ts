@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base pt-BR catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -8,7 +9,7 @@ import { ptBRRestored } from "@/i18n/resources/amble-restored-ported";
 import { ptBROrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { ptBRRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { ptBRLocalePorted } from "@/i18n/resources/amble-locale-pt-BR";
-import { ptBR as paseoPtBR } from "@/i18n/resources/pt-BR";
+import { ptBR as amblePtBR } from "@/i18n/resources/pt-BR";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +26,13 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -54,6 +58,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -66,9 +71,12 @@ export const ptBRDelta = {
   voicePreview: voicePreviewResources["pt-BR"],
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
+  contextHandoffSetting: contextHandoffSettingResources["pt-BR"],
+  generativeUiCards: generativeUiCardsResources["pt-BR"],
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
   botCostHistory: botCostHistoryResources["pt-BR"],
+  settingsTabs: settingsTabsResources["pt-BR"],
   browserPush: browserPushResources["pt-BR"],
   agentLimit: agentLimitResources["pt-BR"],
   connectorOutcome: connectorOutcomeResources["pt-BR"],
@@ -94,6 +102,7 @@ export const ptBRDelta = {
   remoteAudioQuality: remoteAudioQualityResources["pt-BR"],
   desktopCodec: desktopCodecResources["pt-BR"],
   remoteDesktopSession: remoteDesktopSessionResources["pt-BR"],
+  remoteDesktopViewer: remoteDesktopViewerResources["pt-BR"],
   appBackground: appBackgroundResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],
@@ -148,7 +157,6 @@ export const ptBRDelta = {
     },
     voice: {
       speed: "Velocidade",
-      setBy: "Definido por uma variável de ambiente neste computador",
       localVoice: {
         option: "{{name}} · {{language}}, {{gender}}",
         languages: {
@@ -274,29 +282,32 @@ export const ptBRDelta = {
   },
 } satisfies AmbleOverride;
 
-const ptBRBase = mergeResources(paseoPtBR, ptBRDelta);
+const ptBRBase = mergeResources(amblePtBR, ptBRDelta);
 
 export const ptBR: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        ptBRNavPorted,
         mergeResources(
-          ptBRWiringPorted,
+          mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          ptBRNavPorted,
           mergeResources(
-            mergeResources(ptBRRestored, {
-              settings: { host: { orchestration: ptBROrchestrationPorted } },
-            }),
-            ptBRRepositoryPorted,
+            ptBRWiringPorted,
+            mergeResources(
+              mergeResources(ptBRRestored, {
+                settings: { host: { orchestration: ptBROrchestrationPorted } },
+              }),
+              ptBRRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources["pt-BR"],
     ),
-    archivedViewResources["pt-BR"],
+    ambleToolsResources["pt-BR"],
   ),
 );
 

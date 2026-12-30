@@ -1,9 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { createArchiveFinishedSubagents, type ManagedSubagentSnapshot } from "./archive-finished";
-import type { PaseoSubagentRow, ProviderSubagentRow } from "./select";
+import type { AmbleSubagentRow, ProviderSubagentRow } from "./select";
 
-function paseo(id: string, status: PaseoSubagentRow["status"] = "idle"): PaseoSubagentRow {
+function paseo(id: string, status: AmbleSubagentRow["status"] = "idle"): AmbleSubagentRow {
   return {
     kind: "paseo",
     address: { serverId: "server-1", agentId: id },

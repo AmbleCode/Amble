@@ -1,6 +1,6 @@
 // New Bot's computer picker: the computer picked is the one the Bot is made on.
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -20,6 +20,7 @@ import { dotsRepository } from "../device-store";
 import { emptyDotsData } from "../model";
 import { bindSeamHost, type SeamClient } from "../seams/host";
 import { NewBotModal } from "./create-modals";
+import { GUIDED_START_INSTRUCTIONS } from "./guided-start";
 import { createNamedBot } from "./new-bot";
 
 // Spies, not a factory: a factory that imports the original never finishes, because the original's
@@ -120,9 +121,10 @@ async function open(width = 1440) {
   container.style.height = "900px";
   document.body.style.background = "#101214";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  bindSeamHost({ serverId: "desk", client: {} as SeamClient, nameNewBot: createNamedBot });
+  const seamClient = { getLastServerInfoMessage: () => null } as unknown as SeamClient;
+  bindSeamHost({ serverId: "desk", client: seamClient, nameNewBot: createNamedBot });
   await act(async () =>
     root.render(
       <QueryClientProvider client={client}>
@@ -171,6 +173,20 @@ afterEach(async () => {
 });
 
 describe("New Bot's computer", () => {
+  it("Get to know me first adds the questions and leaves a first message unsent", async () => {
+    await open(390);
+    await page.getByPlaceholder("Research").fill("Planner");
+    await page.getByTestId("bot-guided-start").click();
+    const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
+    if (shots) await page.screenshot({ path: `${shots}/new-bot-guided-phone.png` });
+    await create().click();
+    await expect.poll(() => made()?.instructions).toBe(GUIDED_START_INSTRUCTIONS);
+    await expect
+      .poll(() => dotsRepository.getSnapshot().data.tasks[made()!.id])
+      .toBe("Get to know me. Ask me your questions.");
+    expect(dotsRepository.getSnapshot().data.chats).toEqual([]);
+  });
+
   it("starts on the current computer and makes the Bot on the one picked", async () => {
     await open();
     await page.getByPlaceholder("Research").fill("Planner");
@@ -180,9 +196,15 @@ describe("New Bot's computer", () => {
       .element(page.getByText("Update Amble on this computer to use Bots."))
       .toBeVisible();
     await expect.element(page.getByText("Offline", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: /^Old server/ }).click({ force: true });
+    await page
+      .getByRole("option", { name: /^Old server/ })
+      .or(page.getByRole("button", { name: /^Old server/ }))
+      .click({ force: true });
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
-    await page.getByRole("button", { name: "Laptop" }).click();
+    await page
+      .getByRole("option", { name: "Laptop" })
+      .or(page.getByRole("button", { name: "Laptop" }))
+      .click();
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Laptop");
     await create().click();
     await expect.poll(() => made()?.computerBinding?.serverId).toBe("laptop");
@@ -199,7 +221,13 @@ describe("New Bot's computer", () => {
     await expect.element(page.getByTestId("bots-new-bot-computer")).toHaveTextContent("Desk PC");
     await expect.element(page.getByText("Chats, files and schedules stay here.")).toBeVisible();
     await page.getByTestId("bots-new-bot-computer").click();
-    await expect.element(page.getByRole("button", { name: "Desk PC", exact: true })).toBeVisible();
+    await expect
+      .element(
+        page
+          .getByRole("option", { name: "Desk PC", exact: true })
+          .or(page.getByRole("button", { name: "Desk PC", exact: true })),
+      )
+      .toBeVisible();
   });
 
   it("keeps Create off only until a name is typed, and makes the Bot on the default", async () => {

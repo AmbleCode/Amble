@@ -14,6 +14,7 @@ import { createBotsTerminalInputGate } from "./terminal-gate.js";
 import { LiveBrowserHelp } from "./help.js";
 import { BotsLiveBrowserHost } from "./host.js";
 import { LiveBrowserSessionService } from "./session.js";
+import { TakeoverAccess } from "./takeover-access.js";
 import { createElectronTabChannel } from "./electron-channel.js";
 import { TeachRecorder } from "../teach-recorder/recorder.js";
 import { FileTeachDraftStore } from "../teach-recorder/drafts.js";
@@ -103,7 +104,10 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     },
     log: (entry) => deps.log?.(entry, "Live browser frame not stored"),
   });
-  const session = new LiveBrowserSessionService({ control, channel, grantActive });
+  const takeover = new TakeoverAccess(
+    path.join(deps.paseoHome, "bot", "live-browser", "takeover-access.json"),
+  );
+  const session = new LiveBrowserSessionService({ control, channel, grantActive, takeover });
   const drafts = new FileTeachDraftStore(deps.paseoHome);
   // ADR-0182 and ADR-0162: Owner-held recording through the existing broker `evaluate` command, with
   // Owner-only drafts on this computer. No agent tool reaches either.

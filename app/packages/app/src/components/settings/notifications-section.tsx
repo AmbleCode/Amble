@@ -274,6 +274,7 @@ export function NotificationsSection({
 
       <SettingsSection
         title={t("settings.notifications.quietHours.section", { defaultValue: "Quiet hours" })}
+        heading={false}
         testID="notifications-quiet-hours-section"
       >
         <View style={!preferences.enabled ? styles.disabledCard : undefined}>

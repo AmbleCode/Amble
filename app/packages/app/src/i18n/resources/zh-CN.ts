@@ -4,7 +4,6 @@ import { pluginSettings } from "./plugin-settings";
 import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const zhCN: TranslationResources = {
@@ -466,29 +465,11 @@ export const zhCN: TranslationResources = {
     fallbackTitle: "新会话",
     badges: {
       archived: "已归档",
-
-      pending: "{{count}} 个待处理",
-      attention: "需要注意",
     },
 
-    dateSections: {
-      recent: "最近",
-      today: "今天",
-      yesterday: "昨天",
-      thisWeek: "本周",
-      thisMonth: "本月",
-      older: "更早",
-    },
-    status: {
-      initializing: "正在启动",
-      idle: "空闲",
-      running: "运行中",
-      error: "错误",
-      closed: "已关闭",
-    },
     archiveSheet: {
-      hostOffline: "Host 离线",
-      runningAgent: "此 Agent 仍在运行。归档会停止该 Agent。",
+      hostOffline: "主机离线",
+      runningAgent: "此智能体仍在运行。归档会停止该智能体。",
       archive: "归档",
     },
   },
@@ -556,11 +537,11 @@ export const zhCN: TranslationResources = {
         noTranscript: "未返回转写文本。点按重试。",
       },
 
-      liveStarted: "Dictating. Words appear in the message as they are recognised.",
-      liveDone: "Dictation added {{count}} words.",
-      liveDone_one: "Dictation added {{count}} word.",
-      liveDone_other: "Dictation added {{count}} words.",
-      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
+      liveStarted: "正在听写。识别出的文字会实时出现在消息中。",
+      liveDone: "听写已添加 {{count}} 个词。",
+      liveDone_one: "听写已添加 {{count}} 个词。",
+      liveDone_other: "听写已添加 {{count}} 个词。",
+      liveFailedKept: "听写失败。目前已识别的文字仍保留在消息中。",
     },
     question: {
       responseFailed: "未能发送你的回复，请重试。",
@@ -686,13 +667,13 @@ export const zhCN: TranslationResources = {
         unavailableTitle: "工作区不可用",
         checkFailedTitle: "无法检查工作区",
 
-        archivedTitle: "Workspace 已归档",
+        archivedTitle: "工作区已归档",
         restoreDescription:
           "恢复 {{workspaceName}} 以返回其中的代理。worktree 将使用分支 {{branch}}。",
         restoreWithoutBranchDescription: "恢复 {{workspaceName}} 以返回其中的代理。",
         unarchiveDescription: "{{workspaceName}} 已归档。取消归档以重新打开。",
         restoreAction: "恢复",
-        restoringTitle: "正在恢复 workspace",
+        restoringTitle: "正在恢复工作区",
         restoringAction: "正在恢复...",
       },
     },
@@ -1168,6 +1149,7 @@ export const zhCN: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "当前无法查看 {{noun}}，因为 {{brand}} 未连接",
+          commitConflicts: "提交前请先解决合并冲突",
           pullNoRemote: "此处无法拉取，因为此分支尚未连接到远程仓库",
           pullDirty: "有本地变更时无法拉取，请先提交或贮藏（stash）",
           pullUpToDate: "无法拉取，因为此分支已是最新",
@@ -1416,7 +1398,10 @@ export const zhCN: TranslationResources = {
         generic: "在此主机上设置 {{brand}} 以使用其功能。",
       },
     },
-    status: { serviceRunning: "服务 {{name}} 运行中", serviceUnhealthy: "服务 {{name}} 异常" },
+    status: {
+      serviceRunning: "服务 {{name}} 运行中",
+      serviceUnhealthy: "服务 {{name}} 异常",
+    },
   },
   workspaceLabels: {
     title: "标签",
@@ -1610,8 +1595,6 @@ export const zhCN: TranslationResources = {
     sections: {
       search: "搜索",
       schedules: "计划",
-
-      sessions: "历史",
     },
     worktreeSetup: {
       title: "设置 worktree 脚本",
@@ -1663,7 +1646,7 @@ export const zhCN: TranslationResources = {
         addProjectDescription: "打开文件夹或仓库",
         importSessionDescription: "继续过去的智能体会话",
 
-        description: "添加 project 以开始",
+        description: "添加项目以开始",
       },
     },
     workspace: {
@@ -1892,7 +1875,7 @@ export const zhCN: TranslationResources = {
         checking: "正在检查应用更新...",
         installing: "正在安装应用更新...",
         downloadingVersionProgress: "正在下载 {{version}}... {{percent}}%",
-        downloadingProgress: "正在下载 app 更新... {{percent}}%",
+        downloadingProgress: "正在下载应用更新... {{percent}}%",
         upToDate: "应用已是最新版本。",
         upToDateWithLastChecked: "已是最新版本。上次检查时间：{{time}}。",
         pending: "更新准备好后会通知你。",
@@ -1906,8 +1889,8 @@ export const zhCN: TranslationResources = {
         downloadAvailableWithVersion: "有可用更新：{{version}}",
         downloadAvailableWithVersionAndLastChecked:
           "有可用更新：{{version}}。上次检查时间：{{time}}。",
-        downloadAvailable: "有 app 更新可用。",
-        downloadAvailableWithLastChecked: "有 app 更新可用。上次检查时间：{{time}}。",
+        downloadAvailable: "有应用更新可用。",
+        downloadAvailableWithLastChecked: "有应用更新可用。上次检查时间：{{time}}。",
         availableWithVersion: "更新已就绪：{{version}}",
         availableWithVersionAndLastChecked: "更新已就绪：{{version}}。上次检查时间：{{time}}。",
         available: "有应用更新可安装。",
@@ -2210,7 +2193,10 @@ export const zhCN: TranslationResources = {
   devices: {
     title: "设备",
     waysToConnect: "连接方式",
-    addDevice: { title: "添加设备", hint: "选择完全访问或仅共享应用，然后发送邀请。" },
+    addDevice: {
+      title: "添加设备",
+      hint: "选择完全访问或仅共享应用，然后发送邀请。",
+    },
     docs: "文档",
     docsAccessibility: "打开连接文档",
     relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
@@ -2637,7 +2623,10 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档子智能体",
     archiveFinishedAction: "归档已完成的子智能体",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
-    crossHost: { loading: "正在加载其他电脑上的 Agent…", settingsFor: "打开 {{computer}} 的设置" },
+    crossHost: {
+      loading: "正在加载其他电脑上的智能体…",
+      settingsFor: "打开 {{computer}} 的设置",
+    },
   },
   panels: {
     renderError: {
@@ -3087,6 +3076,7 @@ export const zhCN: TranslationResources = {
       providers: {
         local: "本地",
         openai: "OpenAI",
+        openaiCompatible: "兼容 OpenAI",
       },
       voice: "音色",
       save: "保存",
@@ -3121,6 +3111,10 @@ export const zhCN: TranslationResources = {
         missingKey: "缺少 API 密钥",
         baseUrl: "基础 URL",
         baseUrlHint: "用于兼容 OpenAI 的服务器。留空则使用 OpenAI。",
+        speechServerHint: "兼容 OpenAI 的语音服务器地址。",
+        speechServerRequired: "请输入语音服务器地址。",
+        speechServerOfficial: "OpenAI 不再提供语音输出。请输入其他服务器。",
+        voiceRemoved: "已移除 OpenAI 语音输出。这台电脑及其机器人现在使用本地语音。",
       },
       models: {
         loading: "正在加载语音模型...",
@@ -3140,6 +3134,10 @@ export const zhCN: TranslationResources = {
         deleteMessage: "这将释放 {{size}}。之后可以重新下载。",
         languages: "{{label}} 支持的语言",
         moreLanguages: "{{languages}} 等另外 {{count}} 种",
+        replace: "下载经过验证的副本",
+        replaceTitle: "替换 {{label}}？",
+        replaceMessage:
+          "Amble 会下载一份新副本（{{size}}）并进行校验。当前已安装的文件会保存在单独的文件夹中，不会删除。",
       },
     },
     general: {
@@ -3304,7 +3302,7 @@ export const zhCN: TranslationResources = {
       releaseChannel: {
         label: "发布通道",
         description: "切换到 Beta 可更早获取更新并参与改进",
-        stable: "Stable",
+        stable: "稳定版",
         beta: "Beta",
       },
       autoUpdate: {
@@ -3392,7 +3390,7 @@ export const zhCN: TranslationResources = {
         title: "字体",
         systemDefault: "系统默认",
         interfaceFont: "界面字体",
-        interfaceFontHint: "用于整个应用。留空则使用系统默认",
+        interfaceFontHint: "用于整个应用",
         interfaceFontAccessibility: "界面字体族",
         interfaceSize: "界面字号",
         interfaceSizeHint: "用于导航、控件和标签",
@@ -3401,7 +3399,7 @@ export const zhCN: TranslationResources = {
         contentSizeHint: "用于聊天文本和渲染后的 Markdown",
         contentSizeAccessibility: "内容字体大小",
         codeFont: "代码字体",
-        codeFontHint: "用于代码、差异和终端输出。留空则使用系统默认",
+        codeFontHint: "用于代码、差异和终端输出",
         codeFontAccessibility: "代码字体族",
         codeSize: "代码字号",
         codeSizeHint: "用于代码、差异和终端输出",
@@ -4132,26 +4130,13 @@ export const zhCN: TranslationResources = {
   },
   mcpServer: mcpServer["zh-CN"],
 
-  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   heldQueue: heldQueueResources["zh-CN"],
 
-  sessions: {
-    title: "历史",
-    empty: "还没有会话",
-    noMatches: "没有匹配的会话",
-    tooManyMatches: "匹配过多 — 请缩小搜索范围",
-    hostLoadFailed: "{{host}}：无法加载历史",
-    searchPlaceholder: "搜索历史",
-    actions: {
-      loadMore: "加载更多",
-      clearSearch: "清除搜索",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {
-        title: "添加 project",
+        title: "添加项目",
         description: "打开此机器上的文件夹",
       },
       importSession: {

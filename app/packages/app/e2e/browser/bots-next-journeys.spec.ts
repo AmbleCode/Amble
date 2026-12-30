@@ -177,10 +177,10 @@ for (const [width, theme] of SIZES) {
     const pending = async () =>
       (await client.fetchAgent({ agentId }))?.agent.pendingPermissions ?? [];
 
-    // Needs you: the phone's tab, or from Home beside the column.
+    // Needs you: from Bots Home, on the phone's Bots tab or beside the column.
     if (width < 900) {
       await page.getByTestId("bots-next-chat-back").click();
-      await page.getByRole("tab", { name: /Needs you/ }).click();
+      await page.getByTestId("bot-hub-approvals-open").click();
     } else {
       await page.getByTestId("bot-board-overview").click();
       await page.getByTestId("bot-hub-approvals-open").click();

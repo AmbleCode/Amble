@@ -2,13 +2,12 @@
 import { connect } from "node:net";
 import { WebSocket } from "ws";
 import { hash } from "bcryptjs";
-import { readFile, rm, stat, writeFile } from "node:fs/promises";
+import { rm, stat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { createTestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { DaemonAuthenticationError, DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { readLocalCredential } from "./local-credential.js";
 import { formatHelloRejectedFrame } from "./websocket-server.js";
 
 const originalEnv = { ...process.env };
@@ -88,10 +87,9 @@ describe("daemon bearer auth", () => {
       });
       expect(correct.status).toBe(200);
 
-      const local = await fetch(`http://127.0.0.1:${daemonHandle.port}/api/status`, {
-        headers: { Authorization: `Bearer ${readLocalCredential(daemonHandle.paseoHome)}` },
+      await expect(stat(join(daemonHandle.paseoHome, "local-credential"))).rejects.toMatchObject({
+        code: "ENOENT",
       });
-      expect(local.status).toBe(200);
       expect(daemonHandle.ownerEndpoint).toBeTruthy();
       if (process.platform !== "win32") {
         expect((await stat(daemonHandle.ownerEndpoint!)).mode & 0o777).toBe(0o600);
@@ -230,41 +228,6 @@ describe("daemon bearer auth", () => {
     }
   });
 
-  test("uses the per-run credential in memory after the file changes", async () => {
-    const daemonHandle = await createTestPaseoDaemon({ auth: { password: CORRECT_PASSWORD_HASH } });
-    try {
-      const path = join(daemonHandle.paseoHome, "local-credential");
-      const token = (await readFile(path, "utf8")).trim();
-      if (process.platform !== "win32") {
-        expect((await stat(path)).mode & 0o777).toBe(0o600);
-      }
-      await writeFile(path, "stale-on-disk\n");
-      const { ws } = await connectWebSocket({ port: daemonHandle.port });
-      const serverInfo = new Promise<unknown>((resolve) => {
-        ws.once("message", (data) => resolve(JSON.parse(data.toString())));
-      });
-      ws.send(
-        JSON.stringify({
-          type: "hello",
-          clientId: "local-after-file-change",
-          clientType: "cli",
-          protocolVersion: 1,
-          auth: { kind: "localCredential", token },
-        }),
-      );
-      await expect(serverInfo).resolves.toMatchObject({
-        type: "session",
-        message: { payload: { status: "server_info" } },
-      });
-      ws.close();
-    } finally {
-      await daemonHandle.close();
-    }
-    await expect(
-      readFile(join(daemonHandle.paseoHome, "local-credential"), "utf8"),
-    ).rejects.toThrow();
-  });
-
   test("a desktop-style client connects to its password-protected local daemon without a saved password", async () => {
     const daemonHandle = await createTestPaseoDaemon({
       listen: "0.0.0.0",
@@ -274,7 +237,6 @@ describe("daemon bearer auth", () => {
       url: "ws://localhost/ws",
       clientId: "desktop-managed-test",
       clientType: "browser",
-      localCredential: async () => readLocalCredential(daemonHandle.paseoHome) ?? undefined,
       webSocketFactory: () =>
         new WebSocket("ws://localhost/ws", {
           createConnection: () => connect(daemonHandle.ownerEndpoint!),
@@ -698,7 +660,6 @@ describe("daemon bearer auth", () => {
           clientId: "owner-graceful-stop",
           clientType: "cli",
           protocolVersion: 1,
-          auth: { kind: "localCredential", token: readLocalCredential(daemonHandle.paseoHome) },
         }),
       );
       await admitted;

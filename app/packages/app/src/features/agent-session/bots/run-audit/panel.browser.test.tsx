@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
@@ -83,7 +84,7 @@ beforeEach(async () => {
   container = document.createElement("div");
   container.style.cssText = `max-width:720px;margin:auto;padding:24px;background:${darkTheme.colors.surface0};min-height:500px`;
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 afterEach(() => {
   act(() => root.unmount());

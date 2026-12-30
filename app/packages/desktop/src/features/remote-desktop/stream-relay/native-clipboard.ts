@@ -112,10 +112,44 @@ export function createNativeClipboardAdapter(
   };
 }
 
+/** One pass over the clipboard: the text if there is any, else the image when asked for one. */
+async function readContent(
+  clipboard: ElectronClipboardLike,
+  images: boolean,
+): Promise<{ text: string } | { png: Uint8Array } | null> {
+  const text = await clipboard.readText();
+  if (typeof text === "string" && text !== "") return { text };
+  if (!images) return null;
+  for (const entry of await clipboard.read()) {
+    if (!entry.types.includes("image/png")) continue;
+    const blob = await entry.getType("image/png");
+    if (blob.size > NATIVE_CLIPBOARD_IMAGE_MAX_BYTES) return null;
+    return { png: new Uint8Array(await blob.arrayBuffer()) };
+  }
+  return null;
+}
+
+function sameContent(
+  a: NonNullable<Awaited<ReturnType<typeof readContent>>>,
+  b: Awaited<ReturnType<typeof readContent>>,
+): boolean {
+  if (!b) return false;
+  if ("text" in a) return "text" in b && a.text === b.text;
+  return (
+    "png" in b &&
+    a.png.length === b.png.length &&
+    a.png.every((byte, index) => byte === b.png[index])
+  );
+}
+
 /**
  * The automatic-sync half of the Electron adapter. A concealed item is reported without reading it.
  * Images are read as `image/png` and checked structurally, so what leaves is always a plain PNG within
  * the byte, side and pixel ceilings.
+ *
+ * Electron has no clipboard snapshot: every call, including an entry's `getType`, answers for what is
+ * on the clipboard at that moment. So content is only sent when the clipboard is still not concealed
+ * after it was read, and a second read returns the same thing. Anything else is dropped.
  */
 export function createElectronSyncClipboard(
   clipboard: ElectronClipboardLike,
@@ -124,21 +158,18 @@ export function createElectronSyncClipboard(
   return {
     async readSync(images) {
       if (await isClipboardConcealed(clipboard)) return { kind: "concealed" };
-      const text = await clipboard.readText();
-      if (typeof text === "string" && text !== "") {
-        return isValidNativeClipboardText(text) ? { kind: "text", text } : { kind: "empty" };
-      }
-      if (!images) return { kind: "empty" };
-      for (const entry of await clipboard.read()) {
-        if (!entry.types.includes("image/png")) continue;
-        const blob = await entry.getType("image/png");
-        if (blob.size > NATIVE_CLIPBOARD_IMAGE_MAX_BYTES) return { kind: "empty" };
-        const png = new Uint8Array(await blob.arrayBuffer());
-        return inspectNativeClipboardPng(png)
-          ? { kind: "png", base64: encodeNativeClipboardBase64(png) }
+      const content = await readContent(clipboard, images);
+      if (!content) return { kind: "empty" };
+      if (await isClipboardConcealed(clipboard)) return { kind: "concealed" };
+      if (!sameContent(content, await readContent(clipboard, images))) return { kind: "empty" };
+      if ("text" in content) {
+        return isValidNativeClipboardText(content.text)
+          ? { kind: "text", text: content.text }
           : { kind: "empty" };
       }
-      return { kind: "empty" };
+      return inspectNativeClipboardPng(content.png)
+        ? { kind: "png", base64: encodeNativeClipboardBase64(content.png) }
+        : { kind: "empty" };
     },
     async writePng(png) {
       if (!inspectNativeClipboardPng(png)) throw new Error("STREAM_INPUT_DENIED");

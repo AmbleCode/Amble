@@ -50,6 +50,7 @@ module.exports = {
     // Already shipped first-party plugins remain immutable bundle resources.
     // Runtime installation/compilation of additional plugins is edition-gated.
     { from: "../server/dist/server/builtin-plugins", to: "builtin-plugins" },
+    { from: "../server/dist/server/addons", to: "addons" },
   ],
   electronFuses: {
     // The existing supervisor/daemon uses the signed Electron executable as Node.

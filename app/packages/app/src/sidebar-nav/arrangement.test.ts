@@ -354,6 +354,6 @@ describe("Amble's built-in destinations", () => {
   it("lists them in both layouts, leaving New out where it is always drawn", () => {
     expect(builtinKeys("compact")).toContain("new-workspace");
     expect(builtinKeys("wide")).not.toContain("new-workspace");
-    expect(builtinKeys("wide")).toEqual(expect.arrayContaining(["library", "history", "dots"]));
+    expect(builtinKeys("wide")).toEqual(expect.arrayContaining(["library", "activity", "dots"]));
   });
 });

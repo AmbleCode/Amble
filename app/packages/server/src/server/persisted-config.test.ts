@@ -992,7 +992,11 @@ describe("speech provider config normalization", () => {
         voice: "alloy",
       });
       expect(
-        resolveSpeechConfig({ paseoHome: home, env: {}, persisted: openai }).openai?.tts,
+        resolveSpeechConfig({
+          paseoHome: home,
+          env: { OPENAI_TTS_BASE_URL: "http://speech/v1" },
+          persisted: openai,
+        }).openai?.tts,
       ).toMatchObject({ apiKey: "key", voice: "alloy" });
     } finally {
       removeTempDirSync(home);
@@ -1027,7 +1031,8 @@ describe("speech provider config normalization", () => {
         persisted: config,
         env: { PASEO_VOICE_TTS_PROVIDER: "openai" },
       });
-      expect(resolved.speech.providers.voiceTts.provider).toBe("openai");
+      // OpenAI's own speech output was removed, so this choice speaks locally.
+      expect(resolved.speech.providers.voiceTts.provider).toBe("local");
       expect(resolved.openai).toBeUndefined();
       expect(JSON.stringify(warnings)).not.toContain("discarded-secret");
     } finally {
@@ -1202,38 +1207,4 @@ test("loadPersistedConfig normalizes legacy mistral-vibe ACP entry in memory wit
   } finally {
     removeTempDirSync(home);
   }
-});
-
-describe("a new Amble Cloud computer", () => {
-  const names = ["LYRE_CLOUD_COMPUTER_ID", "LYRE_CLOUD_PREINSTALLED_PROVIDERS"] as const;
-  function newHomeProviders(values: Partial<Record<(typeof names)[number], string>>) {
-    const saved = names.map((name) => process.env[name]);
-    const home = createTempHome();
-    try {
-      for (const name of names) delete process.env[name];
-      Object.assign(process.env, values);
-      return loadPersistedConfig(home).agents?.providers;
-    } finally {
-      names.forEach((name, index) => {
-        if (saved[index] === undefined) delete process.env[name];
-        else process.env[name] = saved[index];
-      });
-      removeTempDirSync(home);
-    }
-  }
-
-  test("starts with the agents its image ships with switched on", () => {
-    const providers = newHomeProviders({
-      LYRE_CLOUD_COMPUTER_ID: "computer",
-      LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude,codex",
-    });
-    expect(providers?.claude?.enabled).toBe(true);
-    expect(providers?.codex?.enabled).toBe(true);
-    expect(providers?.opencode?.enabled).toBe(false);
-  });
-
-  test("changes nothing on any other host", () => {
-    const providers = newHomeProviders({ LYRE_CLOUD_PREINSTALLED_PROVIDERS: "claude" });
-    expect(providers?.claude?.enabled).toBe(false);
-  });
 });

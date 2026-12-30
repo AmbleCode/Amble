@@ -38,3 +38,4 @@ export { computerScreenModel } from "./computer-pane-model";
 export { deriveComputerActivity } from "./computer-activity";
 export { useLiveBrowser } from "./live-browser";
 export { registerAgentMessageScroller, scrollAgentToMessage } from "./message-scroll";
+export { BotTakeoverSetting } from "./takeover-setting";

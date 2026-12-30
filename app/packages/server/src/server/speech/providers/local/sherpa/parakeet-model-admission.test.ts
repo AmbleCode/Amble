@@ -8,7 +8,6 @@ import {
   assertParakeetModelAdmission,
   parakeetFiles,
   verifyParakeetModelAdmission,
-  verifyParakeetV2ArchiveIdentity,
 } from "./parakeet-model-admission.js";
 
 vi.mock("node:fs/promises", async (original) => {
@@ -74,15 +73,6 @@ describe("Parakeet model admission before native execution", () => {
     await expect(verifyParakeetModelAdmission(files, "parakeet-tdt-0.6b-v2-int8")).rejects.toThrow(
       "canonical identity mismatch",
     );
-  });
-  test("corrupt retained archive is denied without deletion", async () => {
-    const { root } = fixture();
-    const archive = path.join(root, "cached.tar.bz2");
-    writeFileSync(archive, "corrupt");
-    await expect(verifyParakeetV2ArchiveIdentity(archive)).rejects.toThrow(
-      "LOCAL_STT_MODEL_INVALID",
-    );
-    expect(readFileSync(archive, "utf8")).toBe("corrupt");
   });
   test("public error has model ID/reason and no private absolute path", async () => {
     const { files, root } = fixture();
@@ -202,56 +192,50 @@ describe("Parakeet model admission before native execution", () => {
   });
 });
 
-test.each(["model", "archive"] as const)(
-  "abort racing lstat/open/read stays private (%s)",
-  async (kind) => {
-    for (const phase of ["lstat", "open", "read"] as const) {
-      const { files, root } = fixture();
-      const abort = new AbortController(),
-        privatePath = "C:\\private\\credentials\\retained-model.onnx";
-      const info = {
-        isFile: () => true,
-        isSymbolicLink: () => false,
-        size: kind === "model" ? 652282309 : 482440461,
-        dev: 1,
-        ino: 2,
-        mtimeMs: 1,
-        ctimeMs: 1,
-      };
-      const fail = async (): Promise<never> => {
-        abort.abort(new Error(privatePath));
-        throw new Error("EIO: read " + privatePath);
-      };
-      const close = vi.fn(async () => undefined);
-      vi.mocked(fsPromises.open).mockClear();
-      if (phase === "lstat") vi.mocked(fsPromises.lstat).mockImplementationOnce(fail);
-      else {
-        vi.mocked(fsPromises.lstat).mockResolvedValueOnce(
-          info as unknown as Awaited<ReturnType<typeof fsPromises.lstat>>,
-        );
-        if (phase === "open") vi.mocked(fsPromises.open).mockImplementationOnce(fail);
-        else
-          vi.mocked(fsPromises.open).mockResolvedValueOnce({
-            stat: async () => info,
-            read: fail,
-            close,
-          } as unknown as Awaited<ReturnType<typeof fsPromises.open>>);
-      }
-      const work =
-        kind === "model"
-          ? verifyParakeetModelAdmission(files, "parakeet-tdt-0.6b-v2-int8", abort.signal)
-          : verifyParakeetV2ArchiveIdentity(path.join(root, "archive"), abort.signal);
-      const error = await work.catch((caught: unknown) => caught);
-      expect(error).toMatchObject({
-        name: "AbortError",
-        message: "Local speech model admission cancelled.",
-      });
-      expect((error as Error).message).not.toContain(privatePath);
-      expect(close).toHaveBeenCalledTimes(phase === "read" ? 1 : 0);
-      expect(fsPromises.open).toHaveBeenCalledTimes(phase === "lstat" ? 0 : 1);
+test("abort racing lstat/open/read stays private", async () => {
+  for (const phase of ["lstat", "open", "read"] as const) {
+    const { files } = fixture();
+    const abort = new AbortController(),
+      privatePath = "C:\\private\\credentials\\retained-model.onnx";
+    const info = {
+      isFile: () => true,
+      isSymbolicLink: () => false,
+      size: 652282309,
+      dev: 1,
+      ino: 2,
+      mtimeMs: 1,
+      ctimeMs: 1,
+    };
+    const fail = async (): Promise<never> => {
+      abort.abort(new Error(privatePath));
+      throw new Error("EIO: read " + privatePath);
+    };
+    const close = vi.fn(async () => undefined);
+    vi.mocked(fsPromises.open).mockClear();
+    if (phase === "lstat") vi.mocked(fsPromises.lstat).mockImplementationOnce(fail);
+    else {
+      vi.mocked(fsPromises.lstat).mockResolvedValueOnce(
+        info as unknown as Awaited<ReturnType<typeof fsPromises.lstat>>,
+      );
+      if (phase === "open") vi.mocked(fsPromises.open).mockImplementationOnce(fail);
+      else
+        vi.mocked(fsPromises.open).mockResolvedValueOnce({
+          stat: async () => info,
+          read: fail,
+          close,
+        } as unknown as Awaited<ReturnType<typeof fsPromises.open>>);
     }
-  },
-);
+    const work = verifyParakeetModelAdmission(files, "parakeet-tdt-0.6b-v2-int8", abort.signal);
+    const error = await work.catch((caught: unknown) => caught);
+    expect(error).toMatchObject({
+      name: "AbortError",
+      message: "Local speech model admission cancelled.",
+    });
+    expect((error as Error).message).not.toContain(privatePath);
+    expect(close).toHaveBeenCalledTimes(phase === "read" ? 1 : 0);
+    expect(fsPromises.open).toHaveBeenCalledTimes(phase === "lstat" ? 0 : 1);
+  }
+});
 
 test("cancellation after structural fulfillment is still cancellation", async () => {
   const { files } = fixture(),

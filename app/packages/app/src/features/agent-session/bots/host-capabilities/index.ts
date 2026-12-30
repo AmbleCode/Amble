@@ -21,6 +21,7 @@ function supportsParity(
   flag:
     | "botLearning"
     | "botComputerActions"
+    | "botComputerErase"
     | "botRuntime"
     | "botResearch"
     | "botSlackTools"
@@ -80,6 +81,13 @@ export const requestBotsLearning = (serverId: string, request: BotLearningReques
   parityRequest(serverId, supportsBotsLearning, (client) => client.botLearning(request));
 export const requestBotsComputer = (serverId: string, request: BotComputerRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputer(request));
+// COMPAT(botComputerErase): added in 0.2.9. Never sent to a host that does not offer it.
+export const supportsBotsComputerErase = (serverId: string) =>
+  supportsParity(serverId, "botComputerErase");
+export const requestBotsComputerErase = (serverId: string, dotId: string) =>
+  parityRequest(serverId, supportsBotsComputerErase, (client) =>
+    client.botComputerErase({ serverId, dotId }),
+  );
 // COMPAT(botComputerPolicy, ADR-0173): an older host rejects the policy actions itself.
 export const requestBotsComputerPolicy = (serverId: string, request: BotComputerPolicyRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputerPolicy(request));

@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import Archive from "lucide-react-native/icons/archive";
 import Bell from "lucide-react-native/icons/bell";
@@ -113,7 +113,7 @@ async function mount(node: React.ReactNode, width = 1440, mode: "light" | "dark"
   container.style.height = "900px";
   container.style.display = "flex";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   await act(async () =>
     root.render(
       <>

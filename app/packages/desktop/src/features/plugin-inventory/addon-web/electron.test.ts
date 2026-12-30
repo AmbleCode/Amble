@@ -74,6 +74,7 @@ describe("isolated add-on web views", () => {
     let onBefore: ((d: { url: string }, cb: (r: { cancel: boolean }) => void) => void) | undefined;
     let request: ((c: unknown, p: string, cb: (ok: boolean) => void) => void) | undefined;
     const session = {
+      setProxy: vi.fn(async () => {}),
       webRequest: { onBeforeRequest: (fn: typeof onBefore) => (onBefore = fn) },
       protocol: { handle: vi.fn() },
       setPermissionRequestHandler: (fn: typeof request) => (request = fn),
@@ -107,6 +108,61 @@ describe("isolated add-on web views", () => {
     expect(asked("media")).toBe(false);
     expect(Object.keys(session).length).toBeGreaterThan(0);
     expect(asked("geolocation")).toBe(false);
+  });
+
+  function proxiedSession(setProxy: () => Promise<void>) {
+    let serve: ((request: { url: string }) => Promise<Response>) | undefined;
+    const session = {
+      setProxy: vi.fn(setProxy),
+      webRequest: { onBeforeRequest: vi.fn() },
+      protocol: { handle: (_scheme: string, fn: typeof serve) => (serve = fn) },
+      setPermissionRequestHandler: vi.fn(),
+      setPermissionCheckHandler: vi.fn(),
+      setDevicePermissionHandler: vi.fn(),
+      on: vi.fn(),
+    };
+    const view = setupAddonWebGuests({
+      scheme: "paseo",
+      respond: async () => new Response("page"),
+      profiles: () => null,
+      warn: vi.fn(),
+      guestPreloadPath: "/app/guest-preload.js",
+    });
+    view.prepareSessions(() => session as never);
+    view.allowAttach({
+      src: "paseo://addon-amble-daw/index.html",
+      partition: addonWebPartition("amble-daw"),
+    });
+    return { session, load: () => serve!({ url: "paseo://addon-amble-daw/index.html" }) };
+  }
+
+  it("sends all of a guest's traffic, loopback included, to a proxy that reaches nothing", async () => {
+    let applied: () => void = () => {};
+    const { session, load } = proxiedSession(
+      () => new Promise<void>((resolve) => (applied = resolve)),
+    );
+    expect(session.setProxy).toHaveBeenCalledWith({
+      mode: "fixed_servers",
+      proxyRules: "http://proxy.invalid:9",
+      proxyBypassRules: "<-loopback>",
+    });
+    // No page, so no page script, until the proxy is in place.
+    let served = false;
+    const page = load().then((response) => {
+      served = true;
+      return response;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(served).toBe(false);
+    applied();
+    expect(await (await page).text()).toBe("page");
+  });
+
+  it("serves no page when the proxy cannot be set", async () => {
+    const { load } = proxiedSession(async () => {
+      throw new Error("no proxy");
+    });
+    expect((await load()).status).toBe(404);
   });
 
   it("keeps the preload's channel in step", () => {

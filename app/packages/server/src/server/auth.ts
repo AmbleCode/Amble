@@ -4,7 +4,6 @@ import { timingSafeEqual } from "node:crypto";
 import { isIPv4 } from "node:net";
 import type { RequestHandler } from "express";
 import type { DaemonPasswordStore } from "./auth/daemon-password-store.js";
-import { matchesLocalCredential } from "./local-credential.js";
 import { isOwnerSocket } from "./owner-ipc.js";
 
 export type RequestPeerLocality = "loopback" | "local_ipc" | "external";
@@ -160,10 +159,6 @@ export function classifyRequestPeer(input: {
   return hasExternalForwardedClient(record) ? "external" : basePeer;
 }
 
-export function isLocalSocketRequest(request: unknown): boolean {
-  return classifyRequestPeer({ request }) !== "external";
-}
-
 export const DAEMON_PASSWORD_BCRYPT_COST = 12;
 export const DAEMON_PASSWORD_MAX_UTF8_BYTES = 72;
 
@@ -182,7 +177,6 @@ export interface DaemonAuthConfig {
   passwordStore?: DaemonPasswordStore;
   getPasswordHash?: () => string | undefined;
   verifyPassword?: (token: string) => Promise<DaemonPasswordVerification>;
-  localCredential?: () => string | null;
 }
 
 export interface BearerAuthRejectContext {
@@ -288,30 +282,19 @@ export function createRequireBearerMiddleware(
     void (async () => {
       try {
         const token = extractHttpBearerToken(req.header("authorization"));
-        const localCredential =
-          req.path === "/api/status" && isLocalSocketRequest(req)
-            ? auth?.localCredential?.()
-            : null;
-        const isLocal =
-          localCredential !== null &&
-          localCredential !== undefined &&
-          token !== null &&
-          matchesLocalCredential(localCredential, token);
-        if (!isLocal) {
-          const verification = await verifyDaemonPasswordToken(auth, token);
-          if (!verification.ok) {
-            onReject?.({
-              path: req.path,
-              method: req.method,
-              hasToken: token !== null,
-            });
-            if (verification.throttled) {
-              res.status(429).json({ error: "Too many authentication attempts" });
-            } else {
-              res.status(401).json({ error: "Unauthorized" });
-            }
-            return;
+        const verification = await verifyDaemonPasswordToken(auth, token);
+        if (!verification.ok) {
+          onReject?.({
+            path: req.path,
+            method: req.method,
+            hasToken: token !== null,
+          });
+          if (verification.throttled) {
+            res.status(429).json({ error: "Too many authentication attempts" });
+          } else {
+            res.status(401).json({ error: "Unauthorized" });
           }
+          return;
         }
 
         next();
@@ -341,16 +324,12 @@ export function shouldBypassBearerAuth(method: string, path: string): boolean {
  * agent-bound injected capability, with no password or owner fallback. An unscoped URL
  * reaches every tool, so it needs an owner credential even when no daemon password is
  * set: an agent must not get there by dropping its own caller id. Owner credentials are
- * the per-daemon-run capability root, this computer's local credential and the daemon
- * password.
+ * the per-daemon-run capability root and the daemon password.
  */
 export async function isAgentMcpRequestAuthorized(input: {
   password: string | undefined;
   verifyPassword?: (token: string) => Promise<{ ok: boolean; throttled: boolean }>;
   capabilityToken: string | null;
-  localCredential?: string | null;
-  /** Whether this request reached the computer over a local transport. */
-  allowLocalCredential?: boolean;
   authorizationHeader: string | undefined;
   /** Defined for any callerAgentId query, including a malformed or unknown ID. */
   scopedCapabilityToken?: string | null;
@@ -368,13 +347,6 @@ export async function isAgentMcpRequestAuthorized(input: {
     return matchesCapability(input.scopedCapabilityToken);
   if (token === null) return false;
   if (matchesCapability(input.capabilityToken)) return true;
-  if (
-    input.allowLocalCredential &&
-    input.localCredential &&
-    matchesLocalCredential(input.localCredential, token)
-  ) {
-    return true;
-  }
   if (!input.password) return false;
   if (input.verifyPassword && token !== null) return (await input.verifyPassword(token)).ok;
   return isBearerTokenValidAsync({ password: input.password, token });

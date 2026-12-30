@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCheckboxSpaceKey } from "@/components/ui/checkbox";
+import { Checkbox, useCheckboxSpaceKey } from "@/components/ui/checkbox";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import Check from "lucide-react-native/icons/check";
 import Form from "lucide-react-native/icons/form";
 import Link from "lucide-react-native/icons/link";
 import Link2 from "lucide-react-native/icons/link-2";
@@ -103,19 +102,6 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[3],
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: theme.borderRadius.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxChecked: {
-    backgroundColor: theme.colors.accent,
-    borderColor: theme.colors.accent,
   },
   footer: {
     flex: 1,
@@ -493,10 +479,6 @@ function DirectFormFields({
   const hostSelectionRef = useRef<TextSelection | null>(null);
   const portSelectionRef = useRef<TextSelection | null>(null);
   const suppressedPasteRef = useRef<{ field: "host" | "port"; text: string } | null>(null);
-  const checkboxStyle = useMemo(
-    () => [styles.checkbox, input.useTls ? styles.checkboxChecked : null],
-    [input.useTls],
-  );
   const useTlsAccessibilityState = useMemo(
     () => ({ checked: input.useTls, disabled: isSaving }),
     [isSaving, input.useTls],
@@ -747,12 +729,8 @@ function DirectFormFields({
         testID="direct-ssl-toggle"
         {...tlsCheckboxKeyProps}
       >
-        <View style={checkboxStyle}>
-          {input.useTls ? (
-            <View testID="direct-ssl-toggle-checked">
-              <ThemedCheck size={14} />
-            </View>
-          ) : null}
+        <View testID={input.useTls ? "direct-ssl-toggle-checked" : undefined}>
+          <Checkbox checked={input.useTls} />
         </View>
         <Text style={styles.label}>{t("pairing.direct.fields.useSsl")}</Text>
       </PressHighlight>
@@ -855,5 +833,3 @@ function DirectUriFields({
 }
 
 const ThemedLink2 = withUnistyles(Link2, (theme) => ({ color: theme.colors.accentForeground }));
-
-const ThemedCheck = withUnistyles(Check, (theme) => ({ color: theme.colors.accentForeground }));

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 
-import type { PaseoOpenAIConfig, PaseoSpeechConfig } from "../bootstrap.js";
+import type { AmbleOpenAIConfig, AmbleSpeechConfig } from "../bootstrap.js";
 import type { LocalSpeechModelId } from "./providers/local/config.js";
 import {
   LocalSpeechModelLibrary,
@@ -60,7 +60,7 @@ export interface SpeechReadinessSnapshot {
 }
 
 function resolveRequestedSpeechProviders(
-  speechConfig: PaseoSpeechConfig | null,
+  speechConfig: AmbleSpeechConfig | null,
 ): RequestedSpeechProviders {
   const defaults: RequestedSpeechProviders = {
     dictationStt: { provider: "local", explicit: false, enabled: true },
@@ -377,8 +377,8 @@ export class LocalSpeechModelInUseError extends Error {
 }
 
 export interface SpeechServiceConfig {
-  openaiConfig?: PaseoOpenAIConfig;
-  speechConfig?: PaseoSpeechConfig;
+  openaiConfig?: AmbleOpenAIConfig;
+  speechConfig?: AmbleSpeechConfig;
 }
 
 export interface SpeechService {
@@ -396,7 +396,10 @@ export interface SpeechService {
   // Applies new provider/model settings without restarting the daemon.
   reconfigure: (config: SpeechServiceConfig) => void;
   listLocalModels: () => Promise<LocalSpeechModelStatus[]>;
-  downloadLocalModel: (modelId: LocalSpeechModelId) => void;
+  downloadLocalModel: (
+    modelId: LocalSpeechModelId,
+    options?: { replaceRetained?: boolean },
+  ) => void;
   deleteLocalModel: (modelId: LocalSpeechModelId) => Promise<void>;
   start: () => void;
   stop: () => Promise<void>;
@@ -796,9 +799,12 @@ export function createSpeechService(
     return entries.map(({ spec, state }) => ({ spec, state, inUse: inUse.has(spec.id) }));
   };
 
-  const downloadLocalModel = (modelId: LocalSpeechModelId): void => {
+  const downloadLocalModel = (
+    modelId: LocalSpeechModelId,
+    options?: { replaceRetained?: boolean },
+  ): void => {
     void requireModelLibrary()
-      .download(modelId)
+      .download(modelId, options)
       .then(() => runMonitorTick())
       .catch((error) => {
         logger.warn({ err: error, modelId }, "Local speech model download failed");

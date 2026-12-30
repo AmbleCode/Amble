@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawnPowerShellStdinScript } from "./powershell-stdin-script.js";
 import {
   normalizeStreamText,
   type StreamInputEvent,
@@ -1072,7 +1072,7 @@ export interface WindowsInputSinkOptions {
   spawnHelper?: () => WindowsInputHelper;
 }
 
-function spawnWindowsHelper(): WindowsInputHelper {
+export function spawnWindowsHelper(): WindowsInputHelper {
   const named = Object.entries(NAMED_KEYS)
     .map(([key, code]) => `'${key}'=${code}`)
     .join(";");
@@ -1081,16 +1081,10 @@ function spawnWindowsHelper(): WindowsInputHelper {
   const codes = Object.entries(WINDOWS_PHYSICAL_KEYS)
     .map(([code, { vk, extended }]) => `'${code}'=@(${vk},${extended ? "1" : "0"})`)
     .join(";");
-  return spawn(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      `$script:named=@{${named}}\n$script:codes=@{${codes}}\n${WINDOWS_INPUT_HELPER_SCRIPT}`,
-    ],
+  return spawnPowerShellStdinScript(
+    `$script:named=@{${named}}\n$script:codes=@{${codes}}\n${WINDOWS_INPUT_HELPER_SCRIPT}`,
     { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] },
-  );
+  ) as WindowsInputHelper;
 }
 
 /** Windows 10 1809 (build 17763) is the first release with the synthetic pointer API. */

@@ -1,7 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import type { ComposerTrackPillSegment } from "@/composer/tracks";
-import { hostDisplayName } from "@/hosts/host-display-name";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
 import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
@@ -169,37 +168,4 @@ export function resolveRowLabel(title: string | null | undefined): string | null
     return null;
   }
   return normalized;
-}
-
-/**
- * The computer a row names, as in Amble 0.1.11: only a child on another computer shows one, as the
- * host's display name (its label, then its hostname), never a bare server id. A child on this
- * computer, and a provider child, name none.
- */
-export function computerLabelForRow(input: {
-  kind: SubagentRow["kind"];
-  serverId: string;
-  rowServerId: string;
-  host: { serverId: string; label?: string | null; hostname?: string | null } | undefined;
-}): string | null {
-  if (input.kind !== "paseo" || input.rowServerId === input.serverId) return null;
-  return hostDisplayName(input.host ?? { serverId: input.rowServerId });
-}
-
-export function subagentRowStateLabel(
-  t: TFunction,
-  bucket: SidebarStateBucket | null,
-): string | null {
-  switch (bucket) {
-    case "running":
-      return t("subagents.rowStateRunning");
-    case "needs_input":
-      return t("subagents.rowStateNeedsInput");
-    case "attention":
-      return t("subagents.rowStateReadyToReview");
-    case "failed":
-      return t("subagents.rowStateFailed");
-    default:
-      return null;
-  }
 }

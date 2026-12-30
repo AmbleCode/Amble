@@ -26,7 +26,7 @@ async function openPublish(page: Page) {
 test.describe("Publish acceptance", () => {
   test("Publish has no Self destination or Dokploy panel", async ({ page, withWorkspace }) => {
     await page.addInitScript(() => {
-      const key = "@paseo:app-settings";
+      const key = "@amble:app-settings";
       const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
       localStorage.setItem(key, JSON.stringify({ ...saved, experienceMode: "developer" }));
     });

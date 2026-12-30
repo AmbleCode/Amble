@@ -92,6 +92,15 @@ export function createExternalBotsSessionHandler(options: {
           case "list_tasks":
             result = await service.listTasks(request.botId);
             break;
+          case "list_hosted_chats":
+            result = await service.listHostedChats();
+            break;
+          case "read_hosted_chat":
+            result = await service.readHostedChat(request.botId, request.chatId);
+            break;
+          case "send_hosted_message":
+            result = await service.sendHostedMessage(request);
+            break;
           case "list_questions":
             result = await service.listQuestions(request.botId);
             break;

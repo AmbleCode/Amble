@@ -261,14 +261,14 @@ export const workOnThisComputerResources = {
     activeBy: "{{computer}} 上的 {{agent}}",
     stop: "停止",
     failed: "无法更改此设置。请重试。",
-    agentsTitle: "Agents from this computer",
+    agentsTitle: "来自这台电脑的智能体",
     agentsHint:
-      "Ask each agent the first time. Allow skips the per-request prompt; Block refuses this agent even when other agents are allowed.",
-    agentMode: { ask: "Ask", allow: "Allow", block: "Block" },
+      "首次使用时询问每个智能体。“允许”会跳过逐次请求的提示；“阻止”会拒绝该智能体，即使其他智能体已被允许。",
+    agentMode: { ask: "询问", allow: "允许", block: "阻止" },
     agentModeHint: {
-      inherit: "Asks using this computer's saved permissions.",
-      allow: "Allowed to work here without asking.",
-      deny: "Blocked from working here.",
+      inherit: "按这台电脑已保存的权限询问。",
+      allow: "允许在此工作，无需询问。",
+      deny: "禁止在此工作。",
     },
   },
 } as const;

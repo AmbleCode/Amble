@@ -113,10 +113,16 @@ async function openPhoneSidebar(page: Page, workspaceId: string) {
   await expectMobileAgentSidebarVisible(page);
 }
 
-/** Amble's phone sidebar lists the nav destinations, plugin items included, in the More sheet. */
+/** The More sheet holds what does not fit on the phone's bottom bar. */
 async function openMoreSheet(page: Page) {
   await page.getByTestId("sidebar-more").filter({ visible: true }).click();
   await expect(page.getByTestId("sidebar-mobile-more-content")).toBeVisible();
+}
+
+function testIds(root: Locator, selector: string) {
+  return root
+    .locator(selector)
+    .evaluateAll((found) => found.map((element) => element.getAttribute("data-testid")));
 }
 
 function pill(page: Page, pluginId: string, itemId: string): Locator {
@@ -146,7 +152,7 @@ test.describe("Settings › Sidebar lists the places of the layout on screen", (
     await page.setViewportSize(PHONE);
     await page.addInitScript(() => {
       localStorage.setItem(
-        "@paseo:app-settings",
+        "@amble:app-settings",
         JSON.stringify({ sidebarFooterItems: [{ key: "usage", visible: false }] }),
       );
     });
@@ -230,9 +236,15 @@ test.describe("Settings › Sidebar lists the places of the layout on screen", (
             [DEPLOYS, "deploys"],
             [INBOX, "inbox"],
           ];
-    const firstBox = (await pill(page, first[0]!, first[1]!).boundingBox())!;
-    const secondBox = (await pill(page, second[0]!, second[1]!).boundingBox())!;
-    expect(firstBox.x < secondBox.x || firstBox.y < secondBox.y).toBe(true);
+    // The bottom bar comes first, then the More sheet.
+    const wanted = [first, second].map(([id, item]) => `plugin-sidebar-${id}-${item}`);
+    const selector = wanted.map((testId) => `[data-testid="${testId}"]`).join(",");
+    await expect
+      .poll(async () => [
+        ...(await testIds(page.locator('[data-testid="sidebar-icon-row"]:visible'), selector)),
+        ...(await testIds(page.getByTestId("sidebar-mobile-more-content"), selector)),
+      ])
+      .toEqual(wanted);
     await qaScreenshot(page, "phone-two-plus-one-sidebar");
     await qaScreenshot(page, "phone-two-plus-one-more");
 

@@ -23,8 +23,8 @@ import { usePull } from "../src/use-pull";
 import { whoChangesSkills } from "../src/your-skills";
 
 /**
- * One skill, to read: its name, its command, what it is for and the instructions a Bot follows. Your own skill is
- * changed with Edit in the header and deleted with the last row; the organization's is an admin's to change.
+ * One skill, to read: its name, its command, what it is for and the instructions a Bot follows. A skill the person
+ * may change has Edit in the header and Delete in the last row; a Bot's skill changes only by its proposal.
  */
 export default function SkillScreen() {
   const { slug = "" } = useLocalSearchParams<{ slug: string }>();
@@ -104,7 +104,7 @@ export default function SkillScreen() {
           {changes ? null : (
             <Notice
               tone="info"
-              message="This is your organization's skill. Only an admin can change it."
+              message="A skill changes only when a Bot proposes it and you approve it."
             />
           )}
           <Section title="Instructions">

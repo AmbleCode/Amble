@@ -1,14 +1,22 @@
-import { connect as connectSocket } from "node:net";
 import { WebSocket } from "ws";
 import { createPaseoClient, type PaseoClientConfig, type DaemonTransport } from "@getpaseo/client";
 import type { HostConnectionInput } from "./contracts";
-import { localCredential } from "./local-connection";
+import { currentLocalTarget } from "./local-connection";
 import { assertLocalStudioTarget, createLocalStudioTransport } from "./studio-connection";
+import { dialCurrentEndpoint } from "./studio-connection/local-transport/dial";
 import { createAdmittedWebSocket } from "./runtime-admitted";
 
-/** Raw transport for the full foundation client; admission/owner proof stays in its bridge. */
-export function createRuntimeTransport(input: HostConnectionInput): DaemonTransport {
-  if (input.local) return createLocalStudioTransport({ kind: "local", ...input.local });
+/** Raw transport for the full foundation client; admission stays in its bridge. */
+export function createRuntimeTransport(
+  input: HostConnectionInput,
+  readTarget: typeof currentLocalTarget = currentLocalTarget,
+): DaemonTransport {
+  const { local } = input;
+  if (local)
+    return createLocalStudioTransport(
+      { kind: "local", ...local },
+      async () => (await readTarget(local)).socketPath,
+    );
   const socket = new WebSocket(input.url, {
     maxPayload: 32 * 1024 * 1024,
     followRedirects: false,
@@ -55,7 +63,7 @@ export function createRuntimeTransport(input: HostConnectionInput): DaemonTransp
 export function createRuntimeClient(
   config: PaseoClientConfig,
   input?: HostConnectionInput,
-  readProof: typeof localCredential = localCredential,
+  readTarget: typeof currentLocalTarget = currentLocalTarget,
 ) {
   if (input?.local) assertLocalStudioTarget(input.local);
   if (
@@ -68,15 +76,6 @@ export function createRuntimeClient(
     throw new Error("AMBLE_STUDIO_INVALID_TARGET");
   return createPaseoClient({
     ...config,
-    ...(input?.local
-      ? {
-          localCredential: () => {
-            const proof = readProof(input);
-            if (!proof) throw new Error("AMBLE_LOCAL_OWNER_UNAVAILABLE");
-            return proof;
-          },
-        }
-      : {}),
     webSocketFactory: (url, options) =>
       input?.admitted
         ? createAdmittedWebSocket(input.admitted.createTransport())
@@ -89,7 +88,10 @@ export function createRuntimeClient(
             handshakeTimeout: 15_000,
             ...(input?.local
               ? {
-                  createConnection: () => connectSocket(input.local!.socketPath),
+                  // Read per attempt: a restarted Windows host has a new pipe name.
+                  createConnection: dialCurrentEndpoint(
+                    async () => (await readTarget(input.local!)).socketPath,
+                  ),
                 }
               : {}),
           }) as unknown as ReturnType<NonNullable<PaseoClientConfig["webSocketFactory"]>>),

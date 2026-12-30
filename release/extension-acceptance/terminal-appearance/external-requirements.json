@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "product": "terminal-appearance",
-  "version": "0.1.0-preview.3",
-  "archiveSha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
+    "Choosing a Ghostty config file from disk",
     "Phone app (downloaded extensions do not run there)",
-    "Mac, Linux",
-    "Choosing a Ghostty config file from disk"
+    "Mac, Linux"
   ]
 }

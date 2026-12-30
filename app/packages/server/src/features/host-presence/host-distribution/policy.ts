@@ -77,6 +77,7 @@ export function restrictedRequestOperation(
       "plugin.source.update.apply.request",
       "plugin.source.update.request",
       "plugin.source.update.preview.request",
+      "plugin.source.install.preview.request",
     ].includes(type)
   )
     return "external-plugin";
@@ -98,6 +99,7 @@ export function restrictedRequestOperation(
       "publish.web.install.request",
       "publish.web.run.request",
       "publish.web.setup.request",
+      "publish.web.phone.request",
     ].includes(type)
   )
     return "store-publish";

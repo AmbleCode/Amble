@@ -1,23 +1,25 @@
 {
   "schemaVersion": 1,
   "product": "amble-teams",
-  "version": "0.1.0-preview.6",
-  "archiveSha256": "babc45f6a88e64a07dba2a68f6b24d5b69231696d9df0be290d030855aaf76fe",
+  "version": "0.1.0-preview.7",
+  "archiveSha256": "f4b4033a9d477fbe32bbb9bc9ed2b84712e3424874f56687d5f251f03f7b6bf6",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "The team/task flow was exercised with mock agents and reached Ready to review; the screenshot and server code agree. Source-check failures without mapping are purely the unresolved @lyre/plugin name; with it mapped, 16 tests and tsc pass.",
+  "reviewerStatement": "preview.7 differs from the accepted preview.6 only by the SDK import rename and removal of a duplicate marker, and a local task was created and reread on the installed host. It cannot be used for a workspace without a project.",
   "findings": [
-    "server/service.ts: legacyMarker is identical to marker, so the comment's promise to match assignments sent before the rename is not met (a rename sweep rewrote it). Low impact: restored active tasks are already marked unknown.",
-    "The pinned source imports @lyre/plugin while the SDK package in 0.2.8 is @amble/plugin, so the repo's own tests and tsc fail unmapped. Runtime works.",
-    "'People tasks' tab ships but needs the deployed account service and was not tested."
+    "Null projectId is a real, user-visible defect: for a No project workspace (the Teams screen's picker offers them) server/service.ts:45-46 returns a new board with projectId null, which the host SDK's output check rejects against shared/actions.ts:54 (projectId: non-empty string). The team never loads and the person sees a validation error; a write would be refused by server/store.ts too. Nothing is corrupted. By reading; not run. Not new in preview.7 (nullable since 0.2.8).",
+    "Same picker: the accessibility label of a No project workspace reads '<name>, null' (client/screen.tsx:103). The compose.tsx hint null type error is harmless (guarded).",
+    "'People tasks' needs the account service and was not tested; no real agent did team work."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.server.ts and server/service.ts.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed task-list screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 47 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read the tool-call script: add a task with a criterion and reread it.",
+    "Diffed all client, server and shared files against preview.6; read server/store.ts, the relevant parts of server/service.ts and shared/actions.ts, and the host's callPluginRpc output parsing.",
+    "Viewed teams.png: task listed as Planned with 0 of 1 checks, matching the record."
   ]
 }

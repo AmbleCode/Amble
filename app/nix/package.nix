@@ -7,6 +7,7 @@
   python3,
   makeWrapper,
   autoPatchelfHook,
+  git,
   # node-pty needs libuv headers on Linux
   libuv,
   # Exposed so downstream flakes that follow a different nixpkgs revision
@@ -25,6 +26,8 @@ buildNpmPackage rec {
   version = (builtins.fromJSON (builtins.readFile ../package.json)).version;
 
   src = lib.cleanSourceWith {
+    # The web UI build expects the sources in a folder called app.
+    name = "app";
     src = ./..;
     filter = path: type:
       let
@@ -52,7 +55,7 @@ buildNpmPackage rec {
       # Top-level prose only (README, CHANGELOG, AGENTS...). Deeper markdown is
       # not necessarily documentation: skills/*/SKILL.md is a runtime file the
       # daemon's trace script copies into the output.
-      && builtins.match "/[^/]+\\.md" relPath == null
+      && (builtins.match "/[^/]+\\.md" relPath == null || relPath == "/MODIFICATIONS.md")
       # Exclude test fixtures and debug files
       && !(lib.hasPrefix "/packages/app/e2e" relPath)
       && !(lib.hasPrefix "/packages/desktop/e2e" relPath)
@@ -74,6 +77,9 @@ buildNpmPackage rec {
   # Default hash lives in nix/npm-deps.hash (see arg default above).
   # CI auto-updates that file when package-lock.json changes (see .github/workflows/).
   inherit npmDepsHash;
+  # Version 2 also caches package indexes. npm asks for them offline to resolve the workspace
+  # overrides (katex, for one) and fails with ENOTCACHED without them.
+  npmDepsFetcherVersion = 2;
 
   # Prevent onnxruntime-node's install script from running during automatic
   # npm rebuild (it tries to download from api.nuget.org, which fails in the sandbox).
@@ -82,6 +88,7 @@ buildNpmPackage rec {
 
   nativeBuildInputs = [
     python3 # for node-gyp (node-pty compilation)
+    git # the web UI build lists its sources with git
     makeWrapper
   ] ++ lib.optionals stdenv.hostPlatform.isLinux [
     autoPatchelfHook
@@ -90,6 +97,15 @@ buildNpmPackage rec {
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     libuv
     stdenv.cc.cc.lib # libstdc++ for sherpa-onnx prebuilt binaries
+  ];
+
+  # The server type-check runs out of Node's default heap. Matches app/docker/base/Dockerfile.
+  env.NODE_OPTIONS = "--max-old-space-size=8192";
+
+  # Some dependencies ship musl builds beside the glibc ones. Nothing loads them here.
+  autoPatchelfIgnoreMissingDeps = [
+    "libc.musl-x86_64.so.1"
+    "libc.musl-aarch64.so.1"
   ];
 
   # Don't use the default npm build hook — we need a custom build sequence
@@ -113,6 +129,10 @@ buildNpmPackage rec {
     # Build all server packages in dependency order (defined in package.json)
     npm run build:server
     wait "$pty_pid"
+    # The web UI build hashes its inputs as `git ls-files app/...` sees them from the folder
+    # above. The sandbox has no checkout, so give it a throwaway index.
+    git -C .. init -q
+    git -C .. add app
     npm run build:daemon-web-ui
 
     runHook postBuild
@@ -130,6 +150,9 @@ buildNpmPackage rec {
     mkdir -p $out/lib/paseo
     node scripts/trace-daemon.mjs > daemon-files.txt
     grep -v '^$' daemon-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C "$out/lib/paseo"
+
+    # .bin links whose package the trace leaves out fail the fixup phase.
+    find "$out/lib/paseo" -path '*/node_modules/.bin/*' -xtype l -delete
 
     # Shell hooks invoke the retained CLI bin directly, without a system Node.
     patchShebangs --build "$out/lib/paseo"
@@ -160,7 +183,14 @@ buildNpmPackage rec {
   meta = {
     description = "Self-hosted daemon for Claude Code, Codex, and OpenCode";
     homepage = "https://github.com/getpaseo/paseo";
-    license = lib.licenses.asl20;
+    license = {
+      spdxId = "LicenseRef-PolyForm-Shield-1.0.0";
+      fullName = "PolyForm Shield License 1.0.0";
+      url = "https://polyformproject.org/licenses/shield/1.0.0";
+      # Source available, not open source.
+      free = false;
+      redistributable = true;
+    };
     mainProgram = "paseo";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

@@ -1640,6 +1640,9 @@ export class ReplicaCache {
     // remains eligible for retry even when its queued value is unchanged.
     return {
       upserts: upserts.filter((row) => {
+        // The web store clears a host's directory before writing its baseline, so an unchanged
+        // row left out here would be lost while the checkpoint said it was saved.
+        if (row.kind !== "timeline" && pending.baselines.has(row.serverId)) return true;
         const stored = this.storedRows.get(row.serverId)?.get(rowKey(row))?.payloadHash;
         return stored === undefined || stored !== rowPayloadHash(row);
       }),

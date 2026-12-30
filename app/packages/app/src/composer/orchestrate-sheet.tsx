@@ -11,6 +11,7 @@ export function useComposerOrchestrateSheet({
   serverId,
   agentId,
   workspaceId,
+  draftControls,
   enabled,
   disabled,
   attachmentCount,
@@ -20,6 +21,7 @@ export function useComposerOrchestrateSheet({
   serverId: string;
   agentId: string;
   workspaceId?: string | null;
+  draftControls?: { selectedProvider: string | null; selectedModel: string };
   enabled: boolean;
   disabled: boolean;
   /**
@@ -42,6 +44,12 @@ export function useComposerOrchestrateSheet({
   const [invocation, setInvocation] = useState<{ scopeKey: string; text: string } | null>(null);
   const invocationRef = useRef(invocation);
   invocationRef.current = invocation;
+  const draftProvider = draftControls?.selectedProvider;
+  const draftModelId = draftControls?.selectedModel;
+  const draftModel = useMemo(
+    () => (draftProvider && draftModelId ? { provider: draftProvider, model: draftModelId } : null),
+    [draftProvider, draftModelId],
+  );
   const allowOrchestrate = enabled && Boolean(serverId && workspaceId);
 
   useEffect(() => {
@@ -83,6 +91,7 @@ export function useComposerOrchestrateSheet({
           primaryServerId={serverId}
           agentId={agentId}
           workspaceId={workspaceId ?? null}
+          draftModel={draftModel}
           initialTask={invocation.text}
           attachmentCount={attachmentCount}
           onClose={closeOrchestration}
@@ -93,6 +102,7 @@ export function useComposerOrchestrateSheet({
       agentId,
       attachmentCount,
       closeOrchestration,
+      draftModel,
       enabled,
       handleStartLocalRun,
       invocation?.scopeKey,

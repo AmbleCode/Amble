@@ -28,6 +28,8 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 export interface SelectFieldDisplay {
   label: string;
   description?: string;
+  /** The value read aloud when the trigger shows a shortened label. */
+  spoken?: string;
 }
 
 export interface SelectFieldOption<TValue> {
@@ -65,12 +67,17 @@ export interface SelectFieldProps<TValue> {
   searchInTrigger?: boolean;
   compactMode?: "sheet" | "popover";
   searchPlaceholder?: string;
+  /** Lets the search field's own text be chosen when no option matches it. */
+  onCustomValue?: (text: string) => void;
+  customValuePrefix?: string;
   desktopPlacement?: ComboboxDesktopPlacement;
   title?: string;
   size?: ControlSize;
   getValueKey?: (value: TValue) => string;
   renderOption?: (input: SelectFieldRenderOptionInput<TValue>) => ReactElement;
   triggerLeading?: ReactNode;
+  /** Draws the selected display's description as a second line of the trigger. */
+  triggerTwoLines?: boolean;
   field?: boolean;
   testID?: string;
   triggerTestID?: string;
@@ -87,6 +94,7 @@ export interface SelectFieldTriggerProps {
   disabled?: boolean;
   loading?: boolean;
   leading?: ReactNode;
+  twoLines?: boolean;
   size?: ControlSize;
   testID?: string;
 }
@@ -138,6 +146,7 @@ export function SelectFieldTrigger({
   disabled = false,
   loading = false,
   leading,
+  twoLines = false,
   size = "md",
   testID,
 }: SelectFieldTriggerProps): ReactElement {
@@ -147,6 +156,7 @@ export function SelectFieldTrigger({
     () => [
       styles.trigger,
       sizeStyle,
+      twoLines && styles.triggerTwoLines,
       resolveControlInteractionStyles(
         {
           controlRest: styles.controlRest,
@@ -157,7 +167,7 @@ export function SelectFieldTrigger({
         { hovered, focused, active, disabled },
       ),
     ],
-    [active, disabled, focused, hovered, sizeStyle],
+    [active, disabled, focused, hovered, sizeStyle, twoLines],
   );
   const label = explicitLabel ?? display?.label ?? placeholder;
   const isPlaceholder = explicitIsPlaceholder ?? display == null;
@@ -169,9 +179,20 @@ export function SelectFieldTrigger({
   return (
     <View pointerEvents="none" style={triggerStyle} testID={testID}>
       {leading}
-      <Text style={textStyle} numberOfLines={1}>
-        {label}
-      </Text>
+      {twoLines && display?.description ? (
+        <View style={styles.lines}>
+          <Text style={textStyle} numberOfLines={1}>
+            {label}
+          </Text>
+          <Text style={styles.secondLine} numberOfLines={1}>
+            {display.description}
+          </Text>
+        </View>
+      ) : (
+        <Text style={textStyle} numberOfLines={1}>
+          {label}
+        </Text>
+      )}
       {loading ? (
         <View style={styles.spinnerSlot}>
           <ThemedLoadingSpinner size={ICON_SIZE.sm} uniProps={foregroundMutedMapping} />
@@ -198,12 +219,15 @@ export function SelectField<TValue>({
   searchInTrigger = false,
   compactMode,
   searchPlaceholder,
+  onCustomValue,
+  customValuePrefix,
   desktopPlacement,
   title,
   size = "md",
   getValueKey,
   renderOption,
   triggerLeading,
+  triggerTwoLines,
   field = true,
   testID,
   triggerTestID,
@@ -234,13 +258,19 @@ export function SelectField<TValue>({
   const handleSelect = useCallback(
     (id: string) => {
       const option = optionById.get(id);
-      if (!option || option.disabled) {
+      if (!option) {
+        if (!onCustomValue) return;
+        onCustomValue(id);
+        setOpen(false);
+        return;
+      }
+      if (option.disabled) {
         return;
       }
       onChange(option.value, { label: option.label, description: option.description });
       setOpen(false);
     },
-    [onChange, optionById],
+    [onChange, onCustomValue, optionById],
   );
 
   const handlePress = useCallback(() => {
@@ -312,7 +342,7 @@ export function SelectField<TValue>({
           onBlur={handleTriggerBlur}
           disabled={disabled}
           accessibilityRole="button"
-          accessibilityLabel={`${label} (${displayLabel})`}
+          accessibilityLabel={`${label} (${selectedDisplay?.spoken ?? displayLabel})`}
           style={styles.pressable}
           testID={triggerTestID}
         >
@@ -326,6 +356,7 @@ export function SelectField<TValue>({
               disabled={disabled}
               loading={loading}
               leading={triggerLeading}
+              twoLines={triggerTwoLines}
               size={size}
             />
           )}
@@ -342,6 +373,8 @@ export function SelectField<TValue>({
         desktopPlacement={desktopPlacement}
         desktopPreventInitialFlash
         searchPlaceholder={searchPlaceholder}
+        allowCustomValue={Boolean(onCustomValue)}
+        customValuePrefix={customValuePrefix}
         emptyText={loading && visibleOptions.length === 0 ? "Loading..." : emptyText}
         title={title ?? label}
         open={open}
@@ -395,6 +428,9 @@ const styles = StyleSheet.create((theme) => {
     controlDisabled: {
       ...geometry.controlDisabled,
     },
+    triggerTwoLines: { paddingVertical: theme.spacing[2] },
+    lines: { flex: 1, minWidth: 0 },
+    secondLine: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
     triggerText: {
       flex: 1,
       minWidth: 0,

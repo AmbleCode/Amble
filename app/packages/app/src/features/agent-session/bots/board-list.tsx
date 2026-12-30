@@ -19,6 +19,9 @@ import { FactsRevealed, useRowHighlight } from "./bots-overview/row-highlight";
 import { BotTileDetails, type BotTileDetail } from "./kit/components/bot-tile";
 import type { Dot, DotsData } from "./model";
 import { DotMascot } from "./mascot";
+import { PinnedBand } from "./pinned-band";
+import { UnreadDot } from "./unread-dot";
+import { useBotsUnread } from "./use-bots-unread";
 import { botChatLabel, projectCoordinatorId, projectSummary } from "./project-board/model";
 import { BotRosterRow, type BotRosterActions } from "./roster-menu";
 import {
@@ -30,7 +33,9 @@ import {
   type BoardListOptions,
 } from "./board-list-model";
 
-const AVATAR = 36;
+// The rows and the pinned pictures follow the desktop Bots list of kaishi00/hermes-conduit-desktop
+// (MIT), src/renderer/src/components/BotsHome.tsx and styles/app.css.
+const AVATAR = 30;
 
 export interface BoardListing extends BoardListOptions {
   /** The Bot whose chat is shown. */
@@ -53,7 +58,7 @@ function isCurrentSelection(
 /** Up to four member mascots in a round 2×2 tile, like a group chat's avatar. */
 export function GroupAvatar({ identities }: { identities: readonly string[] }) {
   const shown = identities.slice(0, 4);
-  const cell = shown.length > 1 ? 17 : 26;
+  const cell = shown.length > 1 ? 14 : 22;
   return (
     <View style={styles.groupAvatar} testID="bot-group-avatar">
       {shown.length ? (
@@ -183,6 +188,7 @@ function BoardRowContent({
   bucket,
   selected,
   hovered,
+  unread,
 }: {
   entry: BoardEntry;
   name: ReturnType<typeof rowContent>["name"];
@@ -192,9 +198,10 @@ function BoardRowContent({
   bucket: BotTileDetail["bucket"] | undefined;
   selected: boolean;
   hovered: boolean;
+  unread: boolean;
 }) {
   let backdrop: SurfaceBackdrop = hovered ? "surfaceSidebarHover" : "surface0";
-  if (selected) backdrop = "surface2";
+  if (selected) backdrop = "surface1";
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
   return (
@@ -203,9 +210,10 @@ function BoardRowContent({
         <StatusIcon statusBucket={bucket ?? null} size={AVATAR} backdrop={backdrop}>
           {avatar}
         </StatusIcon>
+        {unread ? <UnreadDot testID={`bot-unread-${entry.id}`} /> : null}
       </View>
       <View style={styles.body}>
-        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={1}>
           {name}
         </Text>
         <Text style={styles.secondary} numberOfLines={1}>
@@ -237,11 +245,16 @@ function BoardRow({
   onRowHeight,
   roster,
   team,
+  divided,
+  unread = false,
 }: {
+  unread?: boolean;
   entry: BoardEntry;
   data: DotsData;
   /** The team is listed as rows under each project. */
   team?: boolean;
+  /** The row follows the last Bot of a project. */
+  divided?: boolean;
   selected: boolean;
   open(entry: BoardEntry): void;
   drag?(): void;
@@ -250,6 +263,7 @@ function BoardRow({
   roster?: BotRosterActions;
 }) {
   const { t } = useTranslation();
+  const { t: botsText } = useBotsStrings();
   const highlight = useRowHighlight();
   const { hovered } = highlight;
   const press = useCallback(() => open(entry), [open, entry]);
@@ -283,7 +297,9 @@ function BoardRow({
   const rowButton = (
     <PressHighlight
       accessibilityRole="button"
-      accessibilityLabel={rowLabel(entry, name, spoken, t)}
+      accessibilityLabel={[rowLabel(entry, name, spoken, t), unread ? botsText("Unread") : null]
+        .filter(Boolean)
+        .join(". ")}
       accessibilityState={accessibilityState}
       onPress={press}
       onLongPress={member ? undefined : drag}
@@ -305,6 +321,7 @@ function BoardRow({
           bucket={bucket}
           selected={selected}
           hovered={hovered}
+          unread={unread}
         />
       </FactsRevealed.Provider>
     </PressHighlight>
@@ -312,7 +329,7 @@ function BoardRow({
   return (
     <View
       onLayout={layout}
-      style={[styles.cell, member && styles.memberCell]}
+      style={[styles.cell, divided && styles.dividedCell]}
       role={team ? "listitem" : undefined}
       testID={`bot-board-row-${rowTestSuffix(entry)}`}
     >
@@ -338,6 +355,7 @@ export function BotsBoardList({
   browseTemplates,
   reorderMessages,
   onSnapOffsets,
+  newGroup,
   roster,
   listing,
 }: {
@@ -355,6 +373,8 @@ export function BotsBoardList({
   browseTemplates?(): void;
   /** Saves a dragged order for this device; opening a row is unchanged. */
   reorderMessages?(order: readonly string[]): void;
+  /** Picks Bots for a group; absent where fewer than two can be grouped. */
+  newGroup?(): void;
   /** Right-click and "More" actions on each bot row; absent keeps rows as plain buttons. */
   roster?: BotRosterActions;
   /** The Bots selector's changes to the list. */
@@ -363,7 +383,33 @@ export function BotsBoardList({
   const { t } = useTranslation();
   const { t: botsText } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  const entries = useMemo(() => boardEntries(data, listing), [data, listing]);
+  const all = useMemo(() => boardEntries(data, listing), [data, listing]);
+  // The pinned Bots are drawn as pictures above the rows.
+  const pinned = useMemo(
+    () =>
+      all.flatMap((entry) =>
+        entry.kind === "bot" && !entry.under && listing?.pinned?.has(entry.id) ? [entry] : [],
+      ),
+    [all, listing],
+  );
+  const entries = useMemo(
+    () => all.filter((entry) => !pinned.some((bot) => bot === entry)),
+    [all, pinned],
+  );
+  const { unreadBotIds, unreadRoomIds } = useBotsUnread(data);
+  const detailOf = useContext(BotTileDetails);
+  const band = useMemo(
+    () =>
+      pinned.map((entry) => {
+        const name = entry.dot.name.trim() || t("Unnamed bot");
+        return {
+          dot: entry.dot,
+          secondary: botSecondary(entry, data, name, detailOf?.(entry.id), t),
+        };
+      }),
+    [pinned, data, detailOf, t],
+  );
+  const openBot = useCallback((id: string) => selectBot?.(id), [selectBot]);
   const overviewState = useMemo(() => ({ selected: destination === "bots" }), [destination]);
   const open = useCallback(
     (entry: BoardEntry) => {
@@ -426,6 +472,16 @@ export function BotsBoardList({
       }),
     [t],
   );
+  // Bots inside a project are not indented, so a rule marks where each project's Bots end.
+  const startsAfterProject = useMemo(() => {
+    const keys = new Set<string>();
+    entries.forEach((entry, index) => {
+      const previous = entries[index - 1];
+      const inside = entry.kind === "bot" && Boolean(entry.under);
+      if (!inside && previous?.kind === "bot" && previous.under) keys.add(boardEntryKey(entry));
+    });
+    return keys;
+  }, [entries]);
   const renderRow = useCallback(
     ({ item, drag, isActive }: DraggableRenderItemInfo<BoardEntry>) => (
       <BoardRow
@@ -443,9 +499,21 @@ export function BotsBoardList({
         onRowHeight={rowHeight}
         roster={roster}
         team={listing?.team}
+        divided={startsAfterProject.has(boardEntryKey(item))}
+        unread={(item.kind === "bot" ? unreadBotIds : unreadRoomIds).has(item.id)}
       />
     ),
-    [data, destination, listing, open, rowHeight, roster],
+    [
+      data,
+      destination,
+      listing,
+      open,
+      rowHeight,
+      roster,
+      startsAfterProject,
+      unreadBotIds,
+      unreadRoomIds,
+    ],
   );
   return (
     <View style={styles.list} testID="bot-board" onLayout={listLayout}>
@@ -477,6 +545,11 @@ export function BotsBoardList({
                   {t("New bot")}
                 </DropdownMenuItem>
               )}
+              {newGroup && (
+                <DropdownMenuItem onSelect={newGroup} testID="bot-board-new-group">
+                  {botsText("New group")}
+                </DropdownMenuItem>
+              )}
               {browseTemplates && (
                 <DropdownMenuItem onSelect={browseTemplates} testID="bot-board-templates">
                   {botsText("Browse templates")}
@@ -491,7 +564,13 @@ export function BotsBoardList({
           </DropdownMenu>
         )}
       </View>
-      {!entries.length && (
+      <PinnedBand
+        bots={band}
+        selectedDotId={listing?.selectedDotId ?? null}
+        unreadBotIds={unreadBotIds}
+        open={openBot}
+      />
+      {!all.length && (
         <Text style={styles.secondary}>{t("Add a bot or a project to get started.")}</Text>
       )}
       <View onLayout={dragListLayout} accessibilityRole={listing?.team ? "list" : undefined}>
@@ -530,7 +609,9 @@ const styles = StyleSheet.create((theme) => ({
   heading: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.medium,
+    fontWeight: theme.fontWeight.semibold,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
   add: {
     width: 36,
@@ -541,20 +622,28 @@ const styles = StyleSheet.create((theme) => ({
   },
   addIcon: { color: theme.colors.foregroundMuted },
   cell: { paddingBottom: theme.spacing[0.5] },
-  memberCell: { paddingLeft: theme.spacing[6] },
+  dividedCell: {
+    marginTop: theme.spacing[1],
+    paddingTop: theme.spacing[1.5],
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
     minHeight: 52,
-    paddingVertical: theme.spacing[1.5],
-    paddingHorizontal: theme.spacing[1],
-    borderRadius: theme.borderRadius.md,
+    paddingVertical: theme.spacing[2],
+    paddingHorizontal: theme.spacing[2],
+    borderRadius: theme.borderRadius.xl,
     borderWidth: 1,
     borderColor: "transparent",
   },
   rowHovered: { backgroundColor: theme.colors.interactionHighlight },
-  rowSelected: { backgroundColor: theme.colors.surface2, borderColor: theme.colors.border },
+  rowSelected: {
+    backgroundColor: `${theme.colors.accent}1a`,
+    borderColor: `${theme.colors.accent}38`,
+  },
   rowDragging: { opacity: 0.6 },
   avatarSlot: { width: AVATAR, height: AVATAR },
   groupAvatar: {
@@ -571,8 +660,16 @@ const styles = StyleSheet.create((theme) => ({
   },
   emptyGroup: { width: 16, height: 16, borderRadius: 8, backgroundColor: theme.colors.border },
   body: { flex: 1, minWidth: 0 },
-  name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  nameSelected: { fontWeight: theme.fontWeight.medium },
+  name: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+  },
   secondary: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  time: { flexShrink: 0, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  time: {
+    flexShrink: 0,
+    alignSelf: "flex-start",
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
 }));

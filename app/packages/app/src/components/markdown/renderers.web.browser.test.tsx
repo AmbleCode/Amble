@@ -300,13 +300,14 @@ describe("web Markdown link tooltips", () => {
     await expect.element(tooltip).toHaveTextContent("vscode://file/tmp/a.ts");
   });
 
-  it("keeps blocked schemes as inert spans without tooltips", async () => {
+  it("keeps blocked schemes as plain text without tooltips", async () => {
     renderMarkdownWithProviders("Ignore [bad](javascript:alert(1)).");
 
     expect(container.querySelector("a")).toBeNull();
     expect(container.textContent).toContain("bad");
 
-    await page.getByText("bad", { exact: true }).hover();
+    // An executable scheme renders as plain text in the sentence, not as a span of its own.
+    await page.getByText("Ignore bad.", { exact: true }).hover();
     await new Promise((resolve) => setTimeout(resolve, 500));
     await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
   });

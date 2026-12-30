@@ -14,6 +14,15 @@ export function trustedDirectoryCheckpoint(
   cached: Pick<CachedDirectory, "workspaces" | "projects" | "checkpoint">,
 ): DirectoryCheckpoint | undefined {
   if (!cached.checkpoint) return undefined;
+  // Workspace or project cursors with no saved row of either kind would have the host answer
+  // "no changes" to an empty sidebar. Asking again for an empty directory costs very little.
+  if (
+    cached.workspaces.size === 0 &&
+    cached.projects.size === 0 &&
+    (cached.checkpoint.workspaces || cached.checkpoint.projects)
+  ) {
+    return undefined;
+  }
   for (const workspace of cached.workspaces.values()) {
     if (workspace.projectId && !cached.projects.has(workspace.projectId)) return undefined;
   }

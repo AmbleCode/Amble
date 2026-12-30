@@ -1,5 +1,5 @@
 /** Ukrainian strings the English catalog gained with Paseo 0.19 and Amble's redesign. */
-export const ukPaseo019Gaps = {
+export const ukAmble019Gaps = {
   composer: {
     queue: {
       title: "Повідомлення в черзі",

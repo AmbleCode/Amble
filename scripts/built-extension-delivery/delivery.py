@@ -227,6 +227,9 @@ def check_classification(root, policy):
     expected.update(non_shipped)
     prepared_elsewhere = set(policy.get("preparedElsewhere", []))
     expected.update(prepared_elsewhere)
+    # Compiled into the app by the server build: never packaged or offered as a download.
+    shipped = set(policy.get("shippedWithApp", []))
+    expected.update(shipped)
     withdrawn = {item["directory"] for item in policy["withdrawn"]
                  if (root / item["directory"]).is_dir()}
     expected.update(withdrawn)
@@ -242,7 +245,7 @@ def check_classification(root, policy):
         raise DeliveryError("DELIVERY_INVENTORY_DRIFT: " + json.dumps({
             "unclassified": sorted(actual - expected), "missing": sorted(expected - actual)}))
     ids = [product["id"] for product in policy["products"]]
-    if len(set(ids)) != len(ids) or len(expected) != len(policy["products"]) - len(absent) + len(policy["authorRecipes"]) + len(non_shipped) + len(prepared_elsewhere) + len(withdrawn):
+    if len(set(ids)) != len(ids) or len(expected) != len(policy["products"]) - len(absent) + len(policy["authorRecipes"]) + len(non_shipped) + len(prepared_elsewhere) + len(shipped) + len(withdrawn):
         raise DeliveryError("DELIVERY_INVENTORY_DUPLICATE")
 
 

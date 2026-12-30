@@ -13,7 +13,11 @@ import {
   importSecretKey,
   type KeyPair,
 } from "@getpaseo/relay/e2ee";
-import { ensurePrivateFile, writePrivateFileAtomicSync } from "./private-files.js";
+import {
+  ensurePrivateFile,
+  writePrivateFileAtomicSync,
+  keepExistingFilePrivate,
+} from "./private-files.js";
 
 const KeyPairSchema = z.object({
   v: z.literal(2),
@@ -49,6 +53,7 @@ export async function loadOrCreateDaemonKeyPair(
   if (existsSync(filePath)) {
     try {
       ensurePrivateFile(filePath);
+      keepExistingFilePrivate(filePath);
       const raw = readFileSync(filePath, "utf8");
       const parsed = KeyPairSchema.parse(JSON.parse(raw));
 
@@ -73,7 +78,9 @@ export async function loadOrCreateDaemonKeyPair(
     secretKeyB64,
   };
 
-  writePrivateFileAtomicSync(filePath, JSON.stringify(payload, null, 2) + "\n");
+  writePrivateFileAtomicSync(filePath, JSON.stringify(payload, null, 2) + "\n", {
+    keepPrivate: true,
+  });
   log?.info({ filePath }, "Saved daemon keypair");
 
   return { keyPair, publicKeyB64 };

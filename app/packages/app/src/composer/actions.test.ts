@@ -188,6 +188,7 @@ interface FakeSendCall {
   options: {
     messageId: string;
     activeTurnBehavior?: "interrupt" | "steer" | "queue";
+    behaviorFromSettings?: boolean;
     images?: Array<{ data: string; mimeType: string }>;
     attachments: AgentAttachment[];
   };
@@ -817,6 +818,18 @@ describe("dispatchComposerAgentMessage", () => {
 });
 
 describe("enqueueComposerAgentMessage", () => {
+  it.each([true, false])("says when the Send setting queued it: %s", async (fromSettings) => {
+    const client = createFakeSendClient();
+    await enqueueComposerAgentMessage({
+      client,
+      agentId: "agent",
+      text: "next",
+      attachments: [],
+      behaviorFromSettings: fromSettings,
+    });
+    expect(client.calls[0]?.options.behaviorFromSettings).toBe(fromSettings || undefined);
+  });
+
   it("awaits archive settlement before sending a queued message", async () => {
     const events: string[] = [];
     const baseClient = createFakeSendClient();
@@ -1493,6 +1506,47 @@ describe("file upload preparation", () => {
     acknowledge({ requestId: "req-1", file, error: null });
     await expect(upload).resolves.toEqual([{ kind: "file", attachment: file }]);
   });
+
+  it.each(["host error", "dropped connection"])(
+    "keeps the files uploaded before a %s in the same batch",
+    async (failure) => {
+      const sent: string[] = [];
+      const kept: string[] = [];
+      const upload = uploadFileAttachments({
+        client: {
+          uploadFile: async (file) => {
+            sent.push(file.fileName);
+            if (file.fileName === "two.txt") {
+              if (failure === "dropped connection") throw new Error(failure);
+              return { requestId: "req-2", file: null, error: failure };
+            }
+            return {
+              requestId: "req-1",
+              file: {
+                type: "uploaded_file",
+                id: file.fileName,
+                fileName: file.fileName,
+                mimeType: "text/plain",
+                size: 1,
+                path: `/uploads/${file.fileName}`,
+              },
+              error: null,
+            };
+          },
+        },
+        files: ["one.txt", "two.txt", "three.txt"].map((fileName) => ({
+          fileName,
+          mimeType: "text/plain",
+          readBytes: async () => new Uint8Array([1]),
+        })),
+        onUploaded: (attachment) => kept.push(attachment.attachment.fileName),
+      });
+
+      await expect(upload).rejects.toThrow(failure);
+      expect(kept).toEqual(["one.txt"]);
+      expect(sent).toEqual(["one.txt", "two.txt"]);
+    },
+  );
 
   it.each(["unreadable", "oversized"])(
     "does not upload a batch containing a later %s file",

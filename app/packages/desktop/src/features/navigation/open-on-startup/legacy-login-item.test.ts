@@ -9,11 +9,11 @@ import {
 
 const NEW_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Lyre Foundation\\Amble.exe";
 // The Lyre builds' executable and the 0.1.9-and-earlier executable, in the same folder.
-const LYRE_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Lyre Foundation\\Lyre.exe";
+const AMBLE_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Lyre Foundation\\Lyre.exe";
 const OLD_EXE = "C:\\Users\\user\\AppData\\Local\\Programs\\Lyre Foundation\\Lyre Foundation.exe";
 const OLD_NAME = "electron.app.Lyre Studio";
 // Electron names the value after the product name: Lyre builds wrote "electron.app.Lyre".
-const LYRE_NAME = "electron.app.Lyre";
+const AMBLE_NAME = "electron.app.Lyre";
 const NEW_NAME = "electron.app.Amble";
 
 /** An in-memory Run key: values keyed by name, as Electron and the migration both see them. */
@@ -53,8 +53,8 @@ const base = { platform: "win32", isPackaged: true, executablePath: NEW_EXE };
 
 describe("legacy login item migration (ADR-0092, Amble rename)", () => {
   it("derives the older executables only beside an Amble.exe", () => {
-    expect(legacyWindowsExecutablePaths(NEW_EXE)).toEqual([LYRE_EXE, OLD_EXE]);
-    expect(legacyWindowsExecutablePaths(LYRE_EXE)).toEqual([]);
+    expect(legacyWindowsExecutablePaths(NEW_EXE)).toEqual([AMBLE_EXE, OLD_EXE]);
+    expect(legacyWindowsExecutablePaths(AMBLE_EXE)).toEqual([]);
     expect(legacyWindowsExecutablePaths(OLD_EXE)).toEqual([]);
     expect(legacyWindowsExecutablePaths("C:\\Program Files\\electron\\electron.exe")).toEqual([]);
   });
@@ -72,11 +72,11 @@ describe("legacy login item migration (ADR-0092, Amble rename)", () => {
   });
 
   it("moves a Lyre build's login item (Lyre.exe) to Amble.exe", () => {
-    const { values, loginItems, runKey } = registry({ [LYRE_NAME]: `"${LYRE_EXE}" --hidden` });
+    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${AMBLE_EXE}" --hidden` });
     const log = { info: vi.fn(), warn: vi.fn() };
     expect(migrateLegacyLoginItem({ ...base, loginItems, runKey, log })).toBe("migrated");
     expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
-    expect(values.has(LYRE_NAME)).toBe(false);
+    expect(values.has(AMBLE_NAME)).toBe(false);
     expect(loginItems.setLoginItemSettings).toHaveBeenCalledWith(
       expect.objectContaining({ args: ["--hidden"], openAtLogin: true }),
     );
@@ -85,29 +85,29 @@ describe("legacy login item migration (ADR-0092, Amble rename)", () => {
 
   it("moves a 0.1.9 or earlier login item (Lyre Foundation.exe under the Lyre name) to Amble.exe", () => {
     // 0.1.9 kept Lyre Foundation.exe but registered "electron.app.Lyre".
-    const { values, loginItems, runKey } = registry({ [LYRE_NAME]: `"${OLD_EXE}"` });
+    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${OLD_EXE}"` });
     expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("migrated");
     expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
-    expect(values.has(LYRE_NAME)).toBe(false);
+    expect(values.has(AMBLE_NAME)).toBe(false);
   });
 
   it("migrates every earlier value that names this installation and carries over a disabled state", () => {
     const { values, approved, loginItems, runKey } = registry(
-      { [OLD_NAME]: `"${OLD_EXE}"`, [LYRE_NAME]: `"${LYRE_EXE}"` },
-      { [LYRE_NAME]: false },
+      { [OLD_NAME]: `"${OLD_EXE}"`, [AMBLE_NAME]: `"${AMBLE_EXE}"` },
+      { [AMBLE_NAME]: false },
     );
     expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("migrated");
     expect(values.has(OLD_NAME)).toBe(false);
-    expect(values.has(LYRE_NAME)).toBe(false);
+    expect(values.has(AMBLE_NAME)).toBe(false);
     expect(values.get(NEW_NAME)).toBe(`"${NEW_EXE}"`);
     expect(approved.get(NEW_NAME)).toBe(false);
   });
 
   it("does not take over a Lyre login item that belongs to another installation", () => {
     const other = "D:\\Elsewhere\\Lyre.exe";
-    const { values, loginItems, runKey } = registry({ [LYRE_NAME]: `"${other}"` });
+    const { values, loginItems, runKey } = registry({ [AMBLE_NAME]: `"${other}"` });
     expect(migrateLegacyLoginItem({ ...base, loginItems, runKey })).toBe("not-needed");
-    expect(values.get(LYRE_NAME)).toBe(`"${other}"`);
+    expect(values.get(AMBLE_NAME)).toBe(`"${other}"`);
     expect(loginItems.setLoginItemSettings).not.toHaveBeenCalled();
   });
 

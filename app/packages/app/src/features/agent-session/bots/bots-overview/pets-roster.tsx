@@ -1,38 +1,34 @@
 import { ChordsBotBadges } from "../extensions/index";
 import { useCallback, useMemo, useRef, type ReactNode } from "react";
-import { Text, View, type PressableStateCallbackType, type View as ViewType } from "react-native";
+import { Text, View, type StyleProp, type View as ViewType, type ViewStyle } from "react-native";
+import { MenuHint, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useBotsStrings, type BotsT } from "../kit/strings";
-import { StatusIcon } from "@/components/status-icon";
-import { PressHighlight } from "@/components/ui/press-highlight";
 import type { DotsData } from "../model";
 import { DotMascot } from "../mascot";
-import { UnreadDot } from "../unread-dot";
 import { botChatLabel } from "../project-board/model";
 import { useBotHeadingFoldStore } from "../project-headings/folded-store";
 import { ProjectHeadingRow, type ProjectHeadingActions } from "../project-headings/heading-row";
 import { projectHeadings, type ProjectHeading } from "../project-headings/model";
-import { useChordsStyles } from "../styles";
+import { gridCell, gridStyles } from "./grid-styles";
 import type { HubItem, HubSummary } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import type { BotRowFacts } from "./row-facts-model";
 import { moveRosterFocus } from "./roster-model";
-import {
-  BotMenu,
-  FactsText,
-  ReasonLine,
-  hubStatusBucket,
-  reasonText,
-  type AssignProject,
-} from "./roster-parts";
+import { BotMenu, factLines, reasonText, type AssignProject } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
 import { chatDateLabel } from "./team-chats-model";
-import { FactsRevealed, useRowHighlight } from "./row-highlight";
+import { BotGridTile, type TileMenuProps } from "./tile";
+import { useTileMerge, type TileMerge } from "./tile-merge";
+import { tileSignal, type TileSignal } from "./tile-model";
 
 export interface RosterHandlers {
   selectDot(id: string): void;
   editDot(id: string): void;
   assignProject?: AssignProject;
   toggleSchedule?(dotId: string, paused: boolean): void;
+  /** Starts a group from this Bot's menu; the other members are picked next. */
+  startGroupWith?(botId: string): void;
 }
 
 interface RosterProps extends RosterHandlers {
@@ -44,6 +40,10 @@ interface RosterProps extends RosterHandlers {
   unreadBotIds?: ReadonlySet<string>;
   /** What a project heading can do; without it headings only fold. */
   headingActions?: ProjectHeadingActions;
+  /** Says "Your Bots" above the grid, where something else comes before it. */
+  titled?: boolean;
+  /** One Bot was held over another; absent, tiles cannot be dragged. */
+  mergeBots?(source: string, target: string): void;
 }
 const NO_UNREAD: ReadonlySet<string> = new Set();
 
@@ -59,9 +59,6 @@ const slotKey = (heading: string | null, dotId: string) =>
   heading === null ? dotId : `${heading}/${dotId}`;
 const slotsOf = (items: readonly HubItem[], heading: string | null = null): Slot[] =>
   items.map((item) => ({ key: slotKey(heading, item.dot.id), item }));
-
-const SELECTED = { selected: true };
-const UNSELECTED = { selected: false };
 
 interface RosterKeyEvent {
   key: string;
@@ -100,6 +97,14 @@ function botName(dot: HubItem["dot"], unnamed: string): string {
   return dot.name.trim() || unnamed;
 }
 
+/** The dot, in words. */
+function signalText(t: BotsT, item: HubItem, signal: TileSignal): string | null {
+  if (signal === "offline") return t("Offline");
+  if (signal === "limit") return t("Over your cost warning");
+  if (signal === "done") return t("Finished, not seen yet");
+  return reasonText(t, item);
+}
+
 function summaryLines(t: BotsT, item: HubItem, name: string) {
   const chatTitle = item.chat ? botChatLabel(item.chat.title, name, t) : null;
   const secondary = item.draft
@@ -110,7 +115,7 @@ function summaryLines(t: BotsT, item: HubItem, name: string) {
   return { secondary, time };
 }
 
-function PetCard({
+function RosterTile({
   item,
   slot,
   index,
@@ -121,6 +126,9 @@ function PetCard({
   handlers,
   refs,
   onKeyDown,
+  faceSize,
+  cellStyle,
+  merge,
 }: {
   item: HubItem;
   slot: string;
@@ -132,85 +140,89 @@ function PetCard({
   handlers: RosterHandlers;
   refs: FocusRefs;
   onKeyDown: KeyFactory;
+  faceSize: number;
+  cellStyle: StyleProp<ViewStyle>;
+  merge: TileMerge | null;
 }) {
-  const styles = useChordsStyles();
   const { t } = useBotsStrings();
   const { dot } = item;
-  const highlight = useRowHighlight();
-  const keyboard = highlight.focused;
   const name = botName(dot, t("Unnamed bot"));
-  const reason = reasonText(t, item);
-  const { secondary, time } = summaryLines(t, item, name);
+  const signal = tileSignal(item, facts);
+  const status = signalText(t, item, signal);
   const open = useCallback(() => handlers.selectDot(dot.id), [handlers, dot.id]);
-  const icon = item.status ? item.status.bucket : hubStatusBucket(item.reason);
+  const startGroupWith = handlers.startGroupWith;
+  const group = useCallback(() => startGroupWith?.(dot.id), [startGroupWith, dot.id]);
   const setRef = useRefSetter(refs, slot);
-  const keys = useMemo(() => ({ onKeyDown: onKeyDown(index) }), [onKeyDown, index]);
-  const label = t("Open bot: {{name}}. {{status}}", {
-    name,
-    status: reason ?? t("At rest"),
-  });
-  const style = useCallback(
-    ({ pressed }: PressableStateCallbackType) => [
-      rosterStyles.card,
-      selected && rosterStyles.cardSelected,
-      pressed && styles.selected,
-      keyboard && rosterStyles.cardFocused,
-    ],
-    [keyboard, selected, styles],
-  );
-  return (
-    <View style={rosterStyles.cardFrame} testID={`bot-${dot.id}`}>
-      <PressHighlight
-        ref={setRef}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={selected ? SELECTED : UNSELECTED}
-        onPress={open}
-        onFocus={highlight.onFocus}
-        onBlur={highlight.onBlur}
-        onHoverIn={highlight.onHoverIn}
-        onHoverOut={highlight.onHoverOut}
-        style={style}
-        {...keys}
-      >
-        <View testID={`bot-status-${dot.id}-${icon ?? "done"}`} style={rosterStyles.faceWrap}>
-          <StatusIcon statusBucket={icon} size={48} backdrop="surface1">
-            <DotMascot identity={dot.id} size={48} />
-          </StatusIcon>
-          {unread ? <UnreadDot testID={`bot-unread-${dot.id}`} /> : null}
-        </View>
-        <View style={rosterStyles.cardBody}>
-          <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
-            {name}
-          </Text>
-          {reason ? <ReasonLine item={item} text={reason} /> : null}
-          {selected ? (
-            <Text style={styles.botRowSecondary}>
-              {t("botsPets.roster.current", { defaultValue: "Current bot" })}
-            </Text>
-          ) : null}
-          <Text style={styles.botRowSecondary} numberOfLines={1} ellipsizeMode="tail">
-            {secondary}
-            {time ? ` · ${time}` : ""}
-          </Text>
-          <FactsRevealed.Provider value={highlight.revealed}>
-            <FactsText dotId={dot.id} facts={facts} />
-          </FactsRevealed.Provider>
-          <ChordsBotBadges dot={dot} chats={item.chat ? [item.chat] : []} location="overview" />
-        </View>
-      </PressHighlight>
-      <View style={rosterStyles.cardMenu}>
-        <BotMenu
-          dotId={dot.id}
-          name={name}
-          editDot={handlers.editDot}
-          facts={facts}
-          projects={data.projects}
-          assignProject={handlers.assignProject}
-          toggleSchedule={handlers.toggleSchedule}
-        />
+  const keys = useMemo(() => onKeyDown(index), [onKeyDown, index]);
+  const label = [
+    t("Open bot: {{name}}. {{status}}", { name, status: status ?? t("At rest") }),
+    unread ? t("Unread") : null,
+  ]
+    .filter(Boolean)
+    .join(". ");
+  const header = useMemo(() => {
+    const { secondary, time } = summaryLines(t, item, name);
+    // A limit's status line is also its first fact, said once.
+    const lines = [
+      ...new Set([status, time ? `${secondary} · ${time}` : secondary, ...factLines(t, facts)]),
+    ].filter((line): line is string => Boolean(line));
+    return (
+      <View testID={`bot-tile-facts-${dot.id}`}>
+        {lines.map((line) => (
+          <MenuHint key={line}>{line}</MenuHint>
+        ))}
+        <ChordsBotBadges dot={dot} chats={item.chat ? [item.chat] : []} location="overview" />
+        <MenuSeparator />
       </View>
-    </View>
+    );
+  }, [t, item, name, status, facts, dot]);
+  const moreItems = useMemo(
+    () =>
+      startGroupWith ? (
+        <MenuItem onSelect={group} testID={`bot-roster-group-${dot.id}`}>
+          {t("Start a group with {{name}}", { name })}
+        </MenuItem>
+      ) : null,
+    [startGroupWith, group, dot.id, name, t],
+  );
+  const menu = useCallback(
+    (props: TileMenuProps) => (
+      <BotMenu
+        dot={dot}
+        dotId={dot.id}
+        name={name}
+        editDot={handlers.editDot}
+        facts={facts}
+        projects={data.projects}
+        assignProject={handlers.assignProject}
+        toggleSchedule={handlers.toggleSchedule}
+        header={header}
+        moreItems={moreItems}
+        menu={props}
+      />
+    ),
+    [dot, name, handlers, facts, data.projects, header, moreItems],
+  );
+  const face = useMemo(() => <DotMascot identity={dot.id} size={faceSize} />, [dot.id, faceSize]);
+  return (
+    <BotGridTile
+      testID={`bot-${dot.id}`}
+      botId={dot.id}
+      slot={slot}
+      name={name}
+      label={label}
+      face={face}
+      faceSize={faceSize}
+      signal={signal}
+      unreadTestID={unread ? `bot-unread-${dot.id}` : null}
+      selected={selected}
+      cellStyle={cellStyle}
+      onOpen={open}
+      menu={menu}
+      merge={merge}
+      setRef={setRef}
+      onKeyDown={keys}
+    />
   );
 }
 
@@ -230,6 +242,9 @@ function GridSection({
   handlers,
   refs,
   onKeyDown,
+  faceSize,
+  cellStyle,
+  merge,
 }: {
   title: string;
   items: readonly HubItem[];
@@ -248,10 +263,14 @@ function GridSection({
   handlers: RosterHandlers;
   refs: FocusRefs;
   onKeyDown: KeyFactory;
+  faceSize: number;
+  cellStyle: StyleProp<ViewStyle>;
+  merge: TileMerge | null;
 }) {
   if (!items.length) return null;
+  const carries = items.some((item) => item.dot.id === merge?.dragId);
   return (
-    <View style={hubStyles.section} testID={testID}>
+    <View style={[hubStyles.section, carries && gridStyles.raised]} testID={testID}>
       {bare
         ? null
         : (heading ?? (
@@ -263,9 +282,9 @@ function GridSection({
             </View>
           ))}
       {folded ? null : (
-        <View style={rosterStyles.grid}>
+        <View style={gridStyles.grid}>
           {items.map((item, index) => (
-            <PetCard
+            <RosterTile
               key={item.dot.id}
               item={item}
               slot={slotKey(headingKey, item.dot.id)}
@@ -277,6 +296,9 @@ function GridSection({
               handlers={handlers}
               refs={refs}
               onKeyDown={onKeyDown}
+              faceSize={faceSize}
+              cellStyle={cellStyle}
+              merge={merge}
             />
           ))}
         </View>
@@ -339,8 +361,13 @@ export function PetsRoster({
   assignProject,
   toggleSchedule,
   headingActions,
+  titled = false,
+  startGroupWith,
+  mergeBots,
 }: RosterProps) {
   const { t } = useBotsStrings();
+  const compact = useIsCompactFormFactor();
+  const merge = useTileMerge(mergeBots ?? null);
   const workingEnd = hub.needs.length + hub.working.length;
   const headings = useMemo(
     () => projectHeadings(hub.ready, data.projects ?? []),
@@ -364,19 +391,33 @@ export function PetsRoster({
   const refs = useRef(new Map<string, ViewType | null>());
   const onKeyDown = useRosterKeys(slots, refs);
   const handlers = useMemo<RosterHandlers>(
-    () => ({ selectDot, editDot, assignProject, toggleSchedule }),
-    [selectDot, editDot, assignProject, toggleSchedule],
+    () => ({ selectDot, editDot, assignProject, toggleSchedule, startGroupWith }),
+    [selectDot, editDot, assignProject, toggleSchedule, startGroupWith],
   );
-  const shared = { selectedDotId, unreadBotIds, facts, data, handlers, refs, onKeyDown };
   const total = hub.needs.length + hub.working.length + hub.ready.length;
+  const cell = gridCell(compact, total);
+  const shared = {
+    selectedDotId,
+    unreadBotIds,
+    facts,
+    data,
+    handlers,
+    refs,
+    onKeyDown,
+    faceSize: cell.faceSize,
+    cellStyle: cell.style,
+    merge,
+  };
   return (
-    <View style={rosterStyles.tray} testID="bot-roster">
-      <View style={hubStyles.sectionHeader}>
-        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
-          {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
-        </Text>
-        <Text style={hubStyles.sectionCount}>{total}</Text>
-      </View>
+    <View style={[rosterStyles.tray, merge?.dragId && gridStyles.raised]} testID="bot-roster">
+      {titled ? (
+        <View style={hubStyles.sectionHeader}>
+          <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+            {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
+          </Text>
+          <Text style={hubStyles.sectionCount}>{total}</Text>
+        </View>
+      ) : null}
       <GridSection title="" bare items={lead} offset={0} testID="bot-hub-bots" {...shared} />
       {sections?.map(({ heading, folded, offset, row }) => (
         <GridSection

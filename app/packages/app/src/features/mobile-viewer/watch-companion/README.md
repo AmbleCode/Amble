@@ -7,7 +7,9 @@ amendments). Native compilation and device acceptance are pending.
 
 `index.ts` exposes `WatchCompanionHost`. The injected controller owns bounded local requests, live
 target bindings, send receipts and the optional queue. The source adapter reads existing
-host-filtered sessions; the composer retains submission/acknowledgement ownership. Capability
+host-filtered sessions; the composer retains submission/acknowledgement ownership. The phone
+loads a chat's messages only while it is on screen, so `reply-sync.ts` reads the newest reply of
+the chats the watch follows. Capability
 readiness is computed on the phone (`capabilities.ts`) and sent as booleans and reason codes. The
 problem log is written on the watch and stored on the phone (`log.ts`, native module), metadata
 only. The native module owns WatchConnectivity; SwiftUI lives in `../../../../watchos/`.

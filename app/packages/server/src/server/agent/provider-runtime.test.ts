@@ -1,9 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { createAgentProviderRuntime } from "./provider-runtime.js";
 import { OpenCodeBridge } from "./providers/opencode/bridge.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
+import type { AmbleToolCatalog } from "./tools/types.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -50,7 +51,7 @@ describe("agent provider runtime", () => {
   });
 });
 
-function emptyCatalog(): PaseoToolCatalog {
+function emptyCatalog(): AmbleToolCatalog {
   return {
     tools: new Map(),
     getTool: () => undefined,

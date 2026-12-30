@@ -1,18 +1,16 @@
 # Agent access to app actions
 
 `workspace/index.ts` composes the shared agent workflow navigation registry with
-existing mounted owners. Discovery and opening do not create an invitation, capture
-review evidence, export, restore files, change conversation history or request a save.
+existing mounted owners. Discovery and opening do not create an invitation, restore files, change conversation history or request a save.
 
 | Request           | Mounted preparation                                                                                                                                           | Retained owner                                                                                                                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Share this app    | Active workspace's Share app target opens an app-only review. An open Developer draft or in-flight create is unavailable; an open app-only draft is retained. | `pair-device/useShareAppSheet` resolves the exact saved app and owns explicit named creation, unknown-result recovery, invitation links and device management.                                |
-| Review the result | Exact current computer/workspace/agent opens the existing Review result sheet.                                                                                | `project-context/useWorkspaceContextTools` retains notes, screenshots, drafts, capture/export, scope fencing and truthful evidence.                                                           |
 | Undo this message | Exact visible conversation/message target opens the existing Undo choices.                                                                                    | `RewindMenu`, protected preview, provider lifecycle and `safe-rewind` retain mode selection, explicit Restore, one-use actor-bound review, current/target revisions and recovery checkpoints. |
 | Download a file   | **Unavailable to the agent.** Shared navigation can open the existing Files owner; its ordinary Download action keeps the receiving save/share dialog.        | Existing authorized file/download owners. No receiving-client file/save/token port is mounted in this feature.                                                                                |
 
 The shared broker must bind targets to their original caller, client and workspace;
-Review and Undo contributors also bind to the exact caller agent. Retained hidden
+Undo contributors also bind to the exact caller agent. Retained hidden
 panes, changed messages, disconnected/replaced authority and disposed callbacks
 cannot retarget these openers. The existing host still admits every subsequent read
 and human action. Older peers keep existing UI and do not negotiate this optional
@@ -41,7 +39,8 @@ handoff is not a durable save; only an acknowledged receiving-desktop save can r
 ## Files and validation
 
 - `preparation.ts`: app-only preparation and draft/busy refusal rules.
-- `workspace/use-actions.ts`: mounted exact Review opener and unavailable download target.
+- `workspace/use-actions.ts`: unavailable download target.
+- `workspace/conversation-context.tsx`: the focused conversation Undo targets bind to.
 - `workspace/undo-target.tsx`: exact visible message contributor, choices only.
 - `download.ts`, `receipts.ts`: future injected-port model and replay regression cases.
 - Relevant owner tests: `pair-device/share-app.test.tsx`,

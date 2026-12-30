@@ -2,7 +2,10 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { PoolBench } from "./failure-policy.js";
-import { writePrivateFileAtomicSync } from "../../../server/private-files.js";
+import {
+  keepExistingFilePrivate,
+  writePrivateFileAtomicSync,
+} from "../../../server/private-files.js";
 import {
   EMPTY_POOL_FILE,
   PoolFileSchema,
@@ -526,6 +529,7 @@ export class CredentialPool {
 
   private load(): void {
     if (!existsSync(this.file)) return;
+    keepExistingFilePrivate(this.file);
     let raw: unknown;
     try {
       raw = JSON.parse(readFileSync(this.file, "utf8"));
@@ -548,6 +552,7 @@ export class CredentialPool {
       writePrivateFileAtomicSync(
         `${this.file}.corrupt-${this.now()}`,
         readFileSync(this.file, "utf8"),
+        { keepPrivate: true },
       );
     } catch {
       this.persistDisabled = true;
@@ -556,6 +561,8 @@ export class CredentialPool {
 
   private persist(): void {
     if (this.persistDisabled) return;
-    writePrivateFileAtomicSync(this.file, `${JSON.stringify(this.sanitized(), null, 2)}\n`);
+    writePrivateFileAtomicSync(this.file, `${JSON.stringify(this.sanitized(), null, 2)}\n`, {
+      keepPrivate: true,
+    });
   }
 }

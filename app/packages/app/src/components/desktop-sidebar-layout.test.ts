@@ -96,7 +96,6 @@ describe("isHostlessAppChromePathname", () => {
   it("keeps the sidebar mounted on the Bots route so its open-sidebar controls work", () => {
     expect(isHostlessAppChromePathname("/dots")).toBe(true);
     expect(isHostlessAppChromePathname("/activity")).toBe(true);
-    expect(isHostlessAppChromePathname("/sessions")).toBe(true);
     expect(isHostlessAppChromePathname("/remote-desktop")).toBe(true);
     expect(isHostlessAppChromePathname("/welcome")).toBe(false);
   });

@@ -1,5 +1,6 @@
 import React, { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AttachmentMetadata } from "@/attachments/types";
 import { projectAgentArtifacts } from "./projection";
@@ -59,7 +60,7 @@ const mounted: Mounted[] = [];
 function mount(node: React.ReactNode): HTMLDivElement {
   const container = document.createElement("div");
   document.body.appendChild(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   act(() => root.render(node));
   mounted.push({ root, container });
   return container;

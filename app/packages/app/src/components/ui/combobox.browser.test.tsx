@@ -94,10 +94,10 @@ describe("large generic Combobox catalogs", () => {
       await act(async () => root.render(<Harness />));
       await page.getByTestId("open-catalog").click();
       await expect
-        .element(page.getByRole("button", { name: "Option 0000", exact: true }))
+        .element(page.getByRole("option", { name: "Option 0000", exact: true }))
         .toBeVisible();
       const countRows = () =>
-        document.querySelectorAll('[data-testid="combobox-virtualized-options"] [role="button"]')
+        document.querySelectorAll('[data-testid="combobox-virtualized-options"] [role="option"]')
           .length;
       await expect.poll(countRows).toBeLessThan(150);
       const search = page.getByPlaceholder("Search catalog");
@@ -109,11 +109,11 @@ describe("large generic Combobox catalogs", () => {
         );
       });
       await expect
-        .element(page.getByRole("button", { name: "Option 4999", exact: true }))
+        .element(page.getByRole("option", { name: "Option 4999", exact: true }))
         .toBeVisible();
       await expect.poll(countRows).toBeLessThan(150);
       await page.screenshot({ path: `.vitest-screenshots/freeze-combobox-${width}.png` });
-      await page.getByRole("button", { name: "Option 4999", exact: true }).click();
+      await page.getByRole("option", { name: "Option 4999", exact: true }).click();
       await expect.element(page.getByTestId("selection")).toHaveTextContent("option-4999");
       await page.getByTestId("open-catalog").click();
       await page.getByPlaceholder("Search catalog").fill("no matching model");
@@ -133,10 +133,10 @@ describe("large generic Combobox catalogs", () => {
       await act(async () => root.render(<Harness above />));
       await page.getByTestId("open-catalog").click();
       await expect
-        .element(page.getByRole("button", { name: "Option 0000", exact: true }))
+        .element(page.getByRole("option", { name: "Option 0000", exact: true }))
         .toBeVisible();
       await page.getByPlaceholder("Search catalog").fill("Option 4321");
-      await page.getByRole("button", { name: "Option 4321", exact: true }).click();
+      await page.getByRole("option", { name: "Option 4321", exact: true }).click();
       await expect.element(page.getByTestId("selection")).toHaveTextContent("option-4321");
     } finally {
       act(() => root.unmount());
@@ -153,10 +153,10 @@ describe("large generic Combobox catalogs", () => {
       await act(async () => root.render(<Harness initial="option-3000" />));
       await page.getByTestId("open-catalog").click();
       await expect
-        .element(page.getByRole("button", { name: "Option 3000", exact: true }))
+        .element(page.getByRole("option", { name: "Option 3000", exact: true }))
         .toBeVisible();
       const countRows = () =>
-        document.querySelectorAll('[data-testid="combobox-virtualized-options"] [role="button"]')
+        document.querySelectorAll('[data-testid="combobox-virtualized-options"] [role="option"]')
           .length;
       await expect.poll(countRows).toBeLessThan(300);
       const list = document.querySelector<HTMLElement>(
@@ -168,7 +168,7 @@ describe("large generic Combobox catalogs", () => {
       await expect
         .poll(() =>
           document
-            .querySelector('[data-testid="combobox-virtualized-options"] [role="button"]')
+            .querySelector('[data-testid="combobox-virtualized-options"] [role="option"]')
             ?.getAttribute("aria-label"),
         )
         .toMatch(/^Option [23][0-9]{3}$/);

@@ -625,7 +625,7 @@ export const botsSettingsResources = {
     saveFailed: "Не збережено ({{code}})",
   },
   "zh-CN": {
-    title: "Bots",
+    title: "机器人",
     scope: "适用于 {{host}} 上的 Bot 对话",
     activity: "此电脑上的所有 Bots",
     connections: "连接",

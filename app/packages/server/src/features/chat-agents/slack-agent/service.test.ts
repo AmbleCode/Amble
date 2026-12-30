@@ -785,6 +785,108 @@ describe("Slack host authorization and durable lifecycle", () => {
   });
 });
 
+describe("Slack relay features", () => {
+  let directory: string,
+    transport: SlackHostTransport,
+    execution: SlackExecution,
+    service: ReturnType<typeof createSlackAgentService>,
+    features: string[],
+    scope: string;
+  const dm = (id: string, ts: string, overrides: Partial<SlackInboundJob> = {}) =>
+    job({
+      id,
+      channelId: "DCHAT",
+      mode: "chat",
+      projectId: null,
+      threadTs: ts,
+      messageTs: ts,
+      ...overrides,
+    });
+  beforeEach(async () => {
+    directory = await createTempDir("amble-slack-fixture-", { cleanup: "manual" });
+    features = ["bot-name", "dm-flat"];
+    scope = "1:writer";
+    transport = {
+      configure: vi.fn(async () => {}),
+      revoke: vi.fn(async () => {}),
+      poll: vi.fn(async () => []),
+      result: vi.fn(async () => ({ delivery: "sent" as const })),
+      supports: (_connection, feature) => features.includes(feature),
+    };
+    execution = {
+      supportsChat: () => true,
+      authorize: vi.fn(async () => true),
+      create: vi.fn(async (_c, _j, key) => ({ agentId: key, workspaceId: "workspace-1" })),
+      run: vi.fn(async () => ({
+        status: "completed" as const,
+        text: "Writer: Finished",
+        botName: "Writer",
+        plainText: "Finished",
+      })),
+      cancel: vi.fn(async () => {}),
+      replyBot: async () => "Writer",
+      conversationScope: async () => scope,
+      exists: vi.fn(async () => true),
+    };
+    service = createSlackAgentService({ directory, endpoint, transport, execution });
+    await service.configure({ ...config, channels: [{ channelId: "DCHAT", projectId: null }] });
+  });
+  afterEach(async () => {
+    await service.dispose();
+    const target = path.resolve(directory);
+    expect(path.basename(target).startsWith("amble-slack-fixture-")).toBe(true);
+    await removeTempDir(target);
+  });
+  async function deliver(next: SlackInboundJob) {
+    vi.mocked(transport.poll).mockResolvedValueOnce([next]);
+    await service.pollOnce();
+    await service.drain();
+  }
+  const posted = () => vi.mocked(transport.result).mock.calls.map((call) => call[1]);
+
+  it("keeps a direct message as one conversation until its Bot changes or it is deleted", async () => {
+    await deliver(dm("a", "1.1"));
+    await deliver(dm("b", "2.2"));
+    expect(execution.create).toHaveBeenCalledTimes(1);
+    scope = "2:writer";
+    await deliver(dm("c", "3.3"));
+    expect(execution.create).toHaveBeenCalledTimes(2);
+    const gone = vi.mocked(execution.create).mock.calls[1]![2];
+    vi.mocked(execution.exists!).mockImplementation(async (saved) => saved.agentId !== gone);
+    await deliver(dm("d", "4.4"));
+    expect(execution.create).toHaveBeenCalledTimes(3);
+  });
+  it("keeps one conversation per message with an older relay", async () => {
+    features = [];
+    await deliver(dm("a", "1.1"));
+    await deliver(dm("b", "2.2"));
+    expect(execution.create).toHaveBeenCalledTimes(2);
+    expect(posted().at(-1)).toMatchObject({ text: "Writer: Finished" });
+    expect(posted().at(-1)).not.toHaveProperty("botName");
+  });
+  it("posts under the Bot's name from the first message and does not save the name", async () => {
+    await deliver(dm("a", "1.1"));
+    expect(posted().map((result) => [result.status, result.botName, result.text])).toEqual([
+      ["working", "Writer", "Working in Amble."],
+      ["completed", "Writer", "Finished"],
+    ]);
+    const state = await new SlackStateStore(directory).load();
+    expect(JSON.stringify(state.receipts)).not.toContain("botName");
+  });
+  it("saves no teammate or edit text and replays a job whose presence changed", async () => {
+    const first = dm("a", "1.1", {
+      teammates: [{ id: "U2", name: "Ana", away: false }],
+      edits: [{ messageTs: "0.5", text: "edited words" }],
+    });
+    await deliver(first);
+    const state = await new SlackStateStore(directory).load();
+    expect(JSON.stringify(state)).not.toMatch(/Ana|edited words/);
+    await deliver({ ...first, teammates: [{ id: "U2", name: "Ana", away: true }] });
+    expect(execution.run).toHaveBeenCalledTimes(1);
+    expect(posted().at(-1)).toMatchObject({ jobId: "a", status: "completed" });
+  });
+});
+
 describe("broker poll cadence", () => {
   it("uses a thirty-second jittered baseline instead of three seconds", () => {
     expect(slackPollDelayMs(0, 30_000, () => 0)).toBe(24_000);

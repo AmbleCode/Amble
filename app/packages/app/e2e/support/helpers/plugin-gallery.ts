@@ -119,6 +119,13 @@ export async function expectPluginsOn(page: Page): Promise<void> {
   await expect(pluginsOffAlert(page)).toHaveCount(0);
 }
 
+/** A computer with its third-party plugins switched off says so and offers to turn them back on. */
+export async function turnPluginsBackOn(page: Page): Promise<void> {
+  const alert = pluginsOffAlert(page);
+  await alert.getByRole("button", { name: "Turn on", exact: true }).click();
+  await expectPluginsOn(page);
+}
+
 // The page menu
 
 function galleryMenu(page: Page) {
@@ -138,16 +145,6 @@ export async function expectGalleryMenuWithoutSourceInstall(page: Page): Promise
   await expect(
     page.getByRole("menuitem", { name: "Install from source", exact: true }),
   ).toHaveCount(0);
-  await page.keyboard.press("Escape");
-}
-
-/** Add-ons are always on, so neither the page nor its menu offers a host-wide switch. */
-export async function expectNoPluginsSwitch(page: Page): Promise<void> {
-  await expectPluginsOn(page);
-  await openGalleryMenu(page);
-  for (const name of ["Turn off plugins", "Turn on plugins"]) {
-    await expect(page.getByRole("menuitem", { name, exact: true })).toHaveCount(0);
-  }
   await page.keyboard.press("Escape");
 }
 

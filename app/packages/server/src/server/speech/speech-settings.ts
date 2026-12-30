@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SpeechSettings, SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 
 import {
@@ -6,7 +7,11 @@ import {
   SpeechTtsConfigSchema,
   type PersistedConfig,
 } from "../persisted-config.js";
-import { resolveRequestedSpeechProviders, resolveSpeechConfig } from "./speech-config-resolver.js";
+import {
+  picksRetiredOpenAiVoice,
+  resolveRequestedSpeechProviders,
+  resolveSpeechConfig,
+} from "./speech-config-resolver.js";
 import type { SpeechService } from "./speech-runtime.js";
 import { LocalSttModelIdSchema, LocalTtsModelIdSchema } from "./providers/local/models.js";
 
@@ -14,6 +19,19 @@ interface SpeechRead {
   features: SpeechSettings;
   envOverrides: Record<string, string>;
 }
+
+// Reported names this daemon also reads under AMBLE_, which is then the name shown to people.
+// Every other name is read only as written, so it is reported unchanged.
+const READ_AS_AMBLE_ENV = new Set([
+  "PASEO_DICTATION_ENABLED",
+  "PASEO_DICTATION_LANGUAGE",
+  "PASEO_DICTATION_LOCAL_STT_MODEL",
+  "PASEO_VOICE_LANGUAGE",
+  "PASEO_VOICE_LOCAL_STT_MODEL",
+  "PASEO_VOICE_LOCAL_TTS_MODEL",
+  "PASEO_VOICE_LOCAL_TTS_SPEAKER_ID",
+  "PASEO_VOICE_LOCAL_TTS_SPEED",
+]);
 
 // Owns the per-site wire boundary: credential redaction, env provenance and patch
 // semantics. The store never assembles or merges provider objects itself.
@@ -45,7 +63,8 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
   const recordOverride = (path: string, names: string[], fallback?: unknown) => {
     if (fallback !== undefined) return;
     const name = names.find((candidate) => env[candidate]?.trim());
-    if (name) envOverrides[path] = name;
+    if (!name) return;
+    envOverrides[path] = READ_AS_AMBLE_ENV.has(name) ? name.replace(/^PASEO_/, "AMBLE_") : name;
   };
   recordOverride("features.dictation.enabled", ["PASEO_DICTATION_ENABLED"]);
   recordOverride("features.voiceMode.enabled", ["PASEO_VOICE_MODE_ENABLED"]);
@@ -132,14 +151,17 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           "PASEO_VOICE_STT_PROVIDER",
           "PASEO_VOICE_LOCAL_STT_MODEL",
         ),
-        tts: readSite(
-          voiceMode?.tts,
-          providers.voiceTts.provider,
-          "features.voiceMode.tts",
-          "tts",
-          "PASEO_VOICE_TTS_PROVIDER",
-          "PASEO_VOICE_LOCAL_TTS_MODEL",
-        ),
+        tts: {
+          ...readSite(
+            voiceMode?.tts,
+            providers.voiceTts.provider,
+            "features.voiceMode.tts",
+            "tts",
+            "PASEO_VOICE_TTS_PROVIDER",
+            "PASEO_VOICE_LOCAL_TTS_MODEL",
+          ),
+          ...(picksRetiredOpenAiVoice({ env, persisted }) ? { retiredOpenAiVoice: true } : {}),
+        },
       },
     },
     envOverrides,

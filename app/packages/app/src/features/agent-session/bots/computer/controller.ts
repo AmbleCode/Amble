@@ -33,6 +33,8 @@ export interface BotsComputerPorts {
   save(): Promise<void>;
   browsers(target: BotsComputerTarget): BotsComputerSourceChoice[];
   openSource(target: BotsComputerTarget, source: BotsComputerSource): void;
+  /** True when this computer can show the Bot's screen to a device that does not have its tab. */
+  liveView?(serverId: string): boolean;
   /** Opens the companion beside the Bot chat; never navigates to the Workspaces section. */
   openCompanion(
     target: BotsComputerTarget,
@@ -109,12 +111,13 @@ export function createBotsComputerActions(ports: BotsComputerPorts) {
       if (source.kind !== "device-browser") throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
       const client = await saved(target);
       await workspace(target, client);
-      const choices = ports.browsers(target);
-      if (
-        !choices.some(
+      const here = ports
+        .browsers(target)
+        .some(
           (choice) => choice.available && JSON.stringify(choice.source) === JSON.stringify(source),
-        )
-      )
+        );
+      // A tab of another device is reached through the live view, which the computer gates itself.
+      if (!here && !ports.liveView?.(target.binding.serverId))
         throw new Error("BOT_COMPUTER_SOURCE_UNAVAILABLE");
       check(target, client);
       ports.openSource(target, source);

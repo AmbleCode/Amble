@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 
@@ -58,7 +58,7 @@ vi.mock("react-i18next", async () => {
 
 import { HostToolsPage } from "./host-page";
 
-let root: ReturnType<typeof createRoot> | null = null;
+let root: ReturnType<typeof createRegistriesRoot> | null = null;
 let container: HTMLDivElement | null = null;
 
 beforeEach(() => {
@@ -79,7 +79,7 @@ async function render() {
   container = document.createElement("div");
   container.style.padding = "24px";
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
   await act(async () =>
     root!.render(
       <div>
@@ -92,7 +92,7 @@ async function render() {
 test("the Tools & prompts instruction editor saves and resets the host prompt", async () => {
   await render();
   expect(container?.querySelector('[data-testid="tools-row-stub"]')).not.toBeNull();
-  expect(container?.querySelector('[data-testid="agent-skills-stub"]')).not.toBeNull();
+  expect(container?.querySelector('[data-testid="agent-skills-stub"]')).toBeNull();
 
   await page.getByTestId("host-page-append-system-prompt-edit").click();
   const input = page.getByTestId("host-page-append-system-prompt-input");

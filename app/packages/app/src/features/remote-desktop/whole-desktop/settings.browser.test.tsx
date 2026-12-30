@@ -15,14 +15,27 @@ const fixture = vi.hoisted(() => ({
 
 // The voice microphone has its own tests; it needs the app's settings and query providers.
 // The elevated-input setting asks which daemon is local; these screens have no query client.
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/hooks/use-is-local-daemon", () => ({
+  useIsLocalDaemon: () => false,
+  useLocalDaemonServerId: () => null,
+}));
 vi.mock("@/features/remote-desktop/agent-voice", () => ({
   AgentVoiceOverlay: () => null,
   AgentVoiceSettingRow: () => null,
   useViewerAgentContext: () => null,
 }));
+// The viewer switches have their own tests; they need the app's settings and query providers.
+vi.mock("./viewer-switches", () => ({ DesktopViewerSwitches: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({
+    getSnapshot: () => null,
+    subscribe: () => () => {},
+    getClient: () => null,
+  }),
+  isHostRuntimeConnected: () => true,
   useHostRuntimeClient: () => fixture.client,
+  useHosts: () => [],
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
 vi.mock("@/runtime/host-features", async (importOriginal) => ({
@@ -89,7 +102,7 @@ test("readiness covers permission, missing source, offline, and older host state
     await expect.element(page.getByText(message, { exact: false })).toBeVisible();
   }
   for (const [nativeHostState, message] of [
-    ["disconnected", "Screen sharing is disconnected"],
+    ["disconnected", "Screen sharing is off on this computer"],
     ["no-screens", "No screen is available to share"],
   ]) {
     fixture.client.getDesktopStatus.mockResolvedValueOnce({

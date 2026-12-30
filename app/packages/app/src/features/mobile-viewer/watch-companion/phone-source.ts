@@ -21,6 +21,8 @@ export interface PhoneWatchSource {
   sessions: Record<string, PhoneSession | undefined>;
   connection(serverId: string): PhoneWatchConnection | null;
   isWorking(serverId: string, agent: Agent): boolean;
+  /** A reply read for the watch, when it is newer than the messages the phone holds. */
+  reply?(serverId: string, agent: Agent, held: string): string;
 }
 
 type PendingRequest = Agent["pendingPermissions"][number];
@@ -143,6 +145,14 @@ function agentStatus(agent: Agent, hasPending: boolean, working: boolean): Watch
   return "idle";
 }
 
+/** The newest reply in the messages the phone holds for a chat. */
+function heldReply(session: PhoneSession, agentId: string): string {
+  const latest = session.agentStreamTail
+    .get(agentId)
+    ?.findLast((item) => item.kind === "assistant_message");
+  return latest?.kind === "assistant_message" ? latest.text : "";
+}
+
 function workspaceProjectLabel(workspace: {
   projectCustomName?: string | null;
   projectDisplayName: string | null;
@@ -166,9 +176,7 @@ export function readPhoneWatchTargets(source: PhoneWatchSource): WatchTarget[] {
     for (const agent of session.agents.values()) {
       const workspace = agent.workspaceId ? session.workspaces.get(agent.workspaceId) : null;
       if (agent.archivedAt || !workspace || workspace.archivingAt) continue;
-      const latestReply = session.agentStreamTail
-        .get(agent.id)
-        ?.findLast((item) => item.kind === "assistant_message");
+      const held = heldReply(session, agent.id);
       const pending = pendingRequestsFor(session, agent);
       result.push({
         serverId: host.serverId,
@@ -178,7 +186,7 @@ export function readPhoneWatchTargets(source: PhoneWatchSource): WatchTarget[] {
         computer: host.label,
         project: workspaceProjectLabel(workspace),
         status: agentStatus(agent, pending.length > 0, source.isWorking(host.serverId, agent)),
-        latestReply: latestReply?.kind === "assistant_message" ? latestReply.text : "",
+        latestReply: source.reply?.(host.serverId, agent, held) ?? held,
         updatedAt: agent.lastActivityAt.getTime(),
         approval: watchApprovalFor({ pendingPermissions: pending }),
         ...pendingSummary(pending),

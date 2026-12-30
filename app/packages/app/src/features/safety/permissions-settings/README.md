@@ -1,9 +1,9 @@
 # Permissions Settings
 
-The cross-computer permissions (models, tasks and file sharing) live in **Tools & prompts**,
-inside Amble Tools. `destination.ts` is the one statement of that address: the `tools` route
-and the permission row's testID as the reveal anchor. The older `mcp` and `amble-tools` routes
-open the same page. `HostPermissionsLink` opens it with a button named for that page, and
+The cross-computer permissions (models, tasks and file sharing) live on the computer's
+**Permissions** tab. `destination.ts` is the one statement of that address: the `permissions`
+route and the permission row's testID as the reveal anchor. Saved `tools` and `amble-tools`
+requests for one of these rows are rewritten to it by `normalizeLegacyReveal`. `HostPermissionsLink` opens it with a button named for that page, and
 `usePermissionReveal` scrolls the row into view and focuses it once the computer's settings
 have loaded. Neither saves settings or owns authorization. `destination.test.ts` fails if the
 address stops resolving to a settings route.
@@ -11,8 +11,8 @@ address stops resolving to a settings route.
 **AI & agents > Orchestration > Remote agent here** also shows the model-sharing switch
 under "Share this computer's models", using the same policy owner and save path.
 
-Dangerous-command, locked-host, Web Access and wake switches are on the computer's
-Overview page (`screens/settings/host-permission-options.tsx`). This device's own OS
+Dangerous-command, locked-host, Web Access and wake switches are on the same tab
+(`screens/settings/host-permission-options.tsx`). This device's own OS
 checks are in **This device > Permissions**. Computer > Paired Devices composes
 the existing local and remote pair-device owners. App viewer invitations
 and revocation on remote computers use the authenticated, negotiated

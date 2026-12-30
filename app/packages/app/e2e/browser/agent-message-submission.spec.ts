@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
+import { expectHostConnected } from "../support/helpers/sidebar";
 import { expect, test as baseTest } from "../support/fixtures";
 import {
   awaitToolCall,
@@ -65,8 +66,6 @@ import {
   emitSettledAssistantImage,
   expectAssistantImageRendered,
 } from "../support/helpers/assistant-images";
-
-baseTest.use({ e2eSidebarRows: ["history"] });
 
 const IMAGE = {
   name: "message-submission.png",
@@ -348,7 +347,7 @@ async function selectSendBehaviorInSettings(
   await page.getByRole("menuitem", { name: behaviorLabel, exact: true }).click();
   await expect
     .poll(async () => {
-      const raw = await page.evaluate(() => localStorage.getItem("@paseo:app-settings"));
+      const raw = await page.evaluate(() => localStorage.getItem("@amble:app-settings"));
       return raw ? (JSON.parse(raw) as { sendBehavior?: unknown }).sendBehavior : null;
     })
     .toBe(stored);
@@ -981,6 +980,8 @@ test.describe("Agent message submission", () => {
       await expect(submittedPrompt).toHaveCount(1);
       await expect(submittedPrompt).toHaveAttribute("aria-busy", "false");
       await expectVisibleAgentSurfacesIdle(page);
+      // The saved chat shows before the computer answers; sending needs the connection.
+      await expectHostConnected(page);
       for (const [index, nextPrompt] of [
         "emit 1 coalesced agent stream updates for the second turn.",
         "emit 1 coalesced agent stream updates for the third turn.",
@@ -1052,8 +1053,14 @@ test.describe("Agent message submission", () => {
 
       // The complete turn arrives on reload; scrolling mounts its oldest rows
       // without requiring another page or an increase in total content height.
-      await userScrollsTimelineToHistoryStart(page);
-      await expect(submittedPrompt).toBeVisible();
+      // The reloaded list pins itself to the end while it measures its rows, which can swallow
+      // the first scroll up. Scroll again until the oldest rows are on screen.
+      await expectVisibleAgentSurfacesIdle(page);
+      await expect(page.getByTestId("assistant-message").last()).toBeVisible({ timeout: 30_000 });
+      await expect(async () => {
+        await userScrollsTimelineToHistoryStart(page);
+        await expect(submittedPrompt).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 60_000 });
       await expect(submittedPrompt).toHaveCount(1);
       await expect(submittedPrompt).toHaveAttribute("aria-busy", "false");
     } finally {

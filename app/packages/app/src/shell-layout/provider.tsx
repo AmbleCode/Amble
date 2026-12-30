@@ -164,6 +164,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
     width,
     height,
     resizable,
+    mergesQuickAccess,
     footerRowWidth,
     footerControlSize,
   } = solved;
@@ -176,6 +177,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
       height,
       insets,
       resizable,
+      mergesQuickAccess,
       footerRowWidth,
       footerControlSize,
     }),
@@ -187,6 +189,7 @@ function useMemoizedLeadingRegion(solved: LeadingRegionGeometry): LeadingRegionG
       height,
       insets,
       resizable,
+      mergesQuickAccess,
       footerRowWidth,
       footerControlSize,
     ],
@@ -776,6 +779,23 @@ export function useCenterChromeLayout(): CenterChromeGeometry {
     chrome !== null ? noopSubscribe : subscribeFallbackViewport,
     chrome !== null ? () => chrome : () => readFallbackShellLayout().center.chrome,
     chrome !== null ? () => chrome : () => readFallbackShellLayout().center.chrome,
+  );
+}
+
+/** Gives one subtree its own trailing region, for views that show two workspaces in one shell. */
+export function TrailingRegionOverride({
+  value,
+  children,
+}: {
+  value: TrailingRegionGeometry;
+  children: ReactNode;
+}) {
+  return (
+    <TrailingRegionContext.Provider value={value}>
+      <FrozenTrailingRegionContext.Provider value={value}>
+        {children}
+      </FrozenTrailingRegionContext.Provider>
+    </TrailingRegionContext.Provider>
   );
 }
 

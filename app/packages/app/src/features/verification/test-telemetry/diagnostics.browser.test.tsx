@@ -101,12 +101,21 @@ test("closing Diagnostics retires the child and open selector without stopping c
 
   await page.getByRole("button", { name: /^Workflow \(/ }).click();
   await page
-    .getByRole("button", { name: "DESK-01: Built-in whole desktop/app streams", exact: true })
+    .getByRole("option", { name: "DESK-01: Built-in whole desktop/app streams", exact: true })
+    .or(
+      page.getByRole("button", {
+        name: "DESK-01: Built-in whole desktop/app streams",
+        exact: true,
+      }),
+    )
     .click();
   await page.getByRole("button", { name: /^Case \(/ }).click();
-  await page.getByRole("button", { name: "revocation", exact: true }).click();
+  await page
+    .getByRole("option", { name: "revocation", exact: true })
+    .or(page.getByRole("button", { name: "revocation", exact: true }))
+    .click();
   await page.getByRole("button", { name: /^Your outcome \(/ }).click();
-  await page.getByRole("button", { name: "blocked", exact: true }).click();
+  await page.getByRole("option", { name: "blocked", exact: true }).click();
   await page.getByRole("button", { name: "Record manual observation", exact: true }).click();
   expect(await screen.findByText("Manual observation recorded.")).toBeTruthy();
   await page.getByRole("button", { name: "Export snapshot", exact: true }).click();
@@ -116,11 +125,11 @@ test("closing Diagnostics retires the child and open selector without stopping c
   // Leave a real SelectField/Combobox portal open when the existing parent owner hides.
   await page.getByRole("button", { name: /^Workflow \(/ }).click();
   const option = { name: /^NAV-01: Projects startup, selected work, Guided\/Developer$/ };
-  expect(await screen.findByRole("button", option)).toBeTruthy();
+  expect(await screen.findByRole("option", option)).toBeTruthy();
   act(() => useAppDiagnosticStore.getState().close());
   await waitFor(() => {
     expect(screen.queryByTestId("test-telemetry-panel")).toBeNull();
-    expect(screen.queryByRole("button", option)).toBeNull();
+    expect(screen.queryByRole("option", option)).toBeNull();
     expect(screen.queryByRole("button", { name: /^Record manual observation$/ })).toBeNull();
   });
 
@@ -128,7 +137,7 @@ test("closing Diagnostics retires the child and open selector without stopping c
   const entry = { name: /^Local test session · Recording$/ };
   expect(await screen.findByRole("button", entry)).toBeTruthy();
   expect(screen.queryByTestId("test-telemetry-panel")).toBeNull();
-  expect(screen.queryByRole("button", option)).toBeNull();
+  expect(screen.queryByRole("option", option)).toBeNull();
   await page.getByRole("button", entry).click();
   expect(await screen.findByText("Recording", { exact: true })).toBeTruthy();
   expect(
@@ -138,7 +147,7 @@ test("closing Diagnostics retires the child and open selector without stopping c
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Case \(revocation\)$/ })).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Your outcome \(blocked\)$/ })).toBeTruthy();
-  expect(screen.queryByRole("button", option)).toBeNull();
+  expect(screen.queryByRole("option", option)).toBeNull();
   await page.getByRole("button", { name: "Export snapshot", exact: true }).click();
   await waitFor(() => expect(fixture.exports).toHaveLength(2));
   const after = JSON.parse(fixture.exports[1]!);

@@ -348,7 +348,6 @@ export const workspaceChromeResources = {
         localCheckout: "مساحة عمل محلية",
         newWorkspace: "جديد",
         open: "فتح",
-        dependencyAlerts: "تنبيهات الاعتمادات",
         plugin: {
           "not-installed": "لوحة GitHub إضافة غير مثبتة على هذا الكمبيوتر.",
           disabled: "إضافة لوحة GitHub مثبتة ولكنها معطلة.",
@@ -833,7 +832,6 @@ export const workspaceChromeResources = {
         localCheckout: "Local workspace",
         newWorkspace: "New",
         open: "Open",
-        dependencyAlerts: "Dependency alerts",
         plugin: {
           "not-installed": "The GitHub panel is a plugin and is not installed on this computer.",
           disabled: "The GitHub panel plugin is installed but disabled.",
@@ -1329,7 +1327,6 @@ export const workspaceChromeResources = {
         localCheckout: "Espacio de trabajo local",
         newWorkspace: "Nuevo",
         open: "Abrir",
-        dependencyAlerts: "Alertas de dependencias",
         plugin: {
           "not-installed":
             "El panel de GitHub es un complemento y no está instalado en este equipo.",
@@ -1834,7 +1831,6 @@ export const workspaceChromeResources = {
         localCheckout: "Espace de travail local",
         newWorkspace: "Nouveau",
         open: "Ouvrir",
-        dependencyAlerts: "Alertes de dépendances",
         plugin: {
           "not-installed":
             "Le panneau GitHub est un plugin qui n’est pas installé sur cet ordinateur.",
@@ -2335,7 +2331,6 @@ export const workspaceChromeResources = {
         localCheckout: "ローカルワークスペース",
         newWorkspace: "新規",
         open: "開く",
-        dependencyAlerts: "依存関係のアラート",
         plugin: {
           "not-installed":
             "GitHub パネルはプラグインで、このコンピューターにはインストールされていません。",
@@ -2829,7 +2824,6 @@ export const workspaceChromeResources = {
         localCheckout: "로컬 워크스페이스",
         newWorkspace: "새로 만들기",
         open: "열기",
-        dependencyAlerts: "종속성 알림",
         plugin: {
           "not-installed": "GitHub 패널은 플러그인이며 이 컴퓨터에 설치되어 있지 않습니다.",
           disabled: "GitHub 패널 플러그인이 설치되어 있지만 비활성화되어 있습니다.",
@@ -3327,7 +3321,6 @@ export const workspaceChromeResources = {
         localCheckout: "Workspace local",
         newWorkspace: "Novo",
         open: "Abrir",
-        dependencyAlerts: "Alertas de dependências",
         plugin: {
           "not-installed": "O painel do GitHub é um plugin e não está instalado neste computador.",
           disabled: "O plugin do painel do GitHub está instalado, mas desativado.",
@@ -3831,7 +3824,6 @@ export const workspaceChromeResources = {
         localCheckout: "Локальная рабочая область",
         newWorkspace: "Новое",
         open: "Открыть",
-        dependencyAlerts: "Оповещения о зависимостях",
         plugin: {
           "not-installed": "Панель GitHub — это плагин, и он не установлен на этом компьютере.",
           disabled: "Плагин панели GitHub установлен, но отключён.",
@@ -4332,7 +4324,6 @@ export const workspaceChromeResources = {
         localCheckout: "Локальний робочий простір",
         newWorkspace: "Нове",
         open: "Відкрити",
-        dependencyAlerts: "Сповіщення про залежності",
         plugin: {
           "not-installed": "Панель GitHub — це плагін, який не встановлено на цьому комп’ютері.",
           disabled: "Плагін панелі GitHub встановлено, але вимкнено.",
@@ -4642,7 +4633,7 @@ export const workspaceChromeResources = {
       },
       tabs: {
         fallback: {
-          newAgent: "新建 Agent",
+          newAgent: "新建智能体",
           setup: "设置",
           workspaceSetup: "工作区设置",
           terminal: "终端",
@@ -4812,7 +4803,6 @@ export const workspaceChromeResources = {
         localCheckout: "本地工作区",
         newWorkspace: "新建",
         open: "打开",
-        dependencyAlerts: "依赖项警报",
         plugin: {
           "not-installed": "GitHub 面板是一个插件，尚未安装在这台电脑上。",
           disabled: "GitHub 面板插件已安装，但已被停用。",

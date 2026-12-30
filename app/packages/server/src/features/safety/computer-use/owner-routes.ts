@@ -1,11 +1,19 @@
-import { Router, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
 import { discoverInstalledApps } from "./app-discovery.js";
-import { MAX_ALLOWED_APPS, MAX_APP_NAME_LENGTH, normalizeComputerUseSettings } from "./settings.js";
+import {
+  AMBLE_CONTROL_MODES,
+  MAX_ALLOWED_APPS,
+  MAX_APP_NAME_LENGTH,
+  normalizeComputerUseSettings,
+  widensComputerUse,
+  type ComputerUseSettings,
+} from "./settings.js";
 import type { ComputerUseService } from "./service.js";
 import type { BotComputerAccess, BotComputerChoice } from "./bot-access.js";
 import type { TalkMode, TalkService } from "./talk.js";
+import { AMBLE_ANSWER_SETTLE_MS } from "./ui-lock.js";
 
 const SetComputerUseSchema = z
   .object({
@@ -13,6 +21,14 @@ const SetComputerUseSchema = z
     appAllowlist: z
       .array(z.string().max(MAX_APP_NAME_LENGTH))
       .max(MAX_ALLOWED_APPS * 2)
+      .optional(),
+    ambleControl: z
+      .object({
+        enabled: z.boolean(),
+        mode: z.enum(AMBLE_CONTROL_MODES),
+        bots: z.boolean().optional(),
+      })
+      .strict()
       .optional(),
   })
   .strict();
@@ -38,11 +54,16 @@ export const COMPUTER_USE_BOT_SAVE_FAILED = "COMPUTER_USE_BOT_SAVE_FAILED";
 export const COMPUTER_USE_BOT_LIST_FAILED = "COMPUTER_USE_BOT_LIST_FAILED";
 export const COMPUTER_USE_REQUEST_INVALID = "COMPUTER_USE_REQUEST_INVALID";
 export const COMPUTER_USE_APP_LIST_FAILED = "COMPUTER_USE_APP_LIST_FAILED";
+/**
+ * A write that would give an agent more reach over Amble, refused while an agent is acting on
+ * Amble. The agent could otherwise click through Settings and widen its own access.
+ */
+export const COMPUTER_USE_AMBLE_CONTROL_ACTIVE = "COMPUTER_USE_AMBLE_CONTROL_ACTIVE";
 
 export interface ComputerUseRouteDependencies {
   service: ComputerUseService;
   /** Persists the host-owned settings. Called only from this local route. */
-  saveSettings: (settings: { enabled: boolean; appAllowlist: string[] }) => void;
+  saveSettings: (settings: ComputerUseSettings) => void;
   /** Installed applications for the browse picker. Defaults to scanning this computer. */
   listInstalledApps?: () => Promise<string[]>;
   /** The per-Bot switch for this Windows computer (ADR-0398). */
@@ -108,12 +129,18 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(500).json({ code: COMPUTER_USE_BOT_LIST_FAILED });
     }
   });
+  const refuseWhileAmbleControlled = (res: Response): boolean => {
+    if (!dependencies.service.isAmbleUnderControl()) return false;
+    res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
+    return true;
+  };
   router.post("/bots", (req, res) => {
     const parsed = SetBotSchema.safeParse(req.body);
     if (!parsed.success || !dependencies.bots.supported) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
+    if (parsed.data.enabled && refuseWhileAmbleControlled(res)) return;
     void dependencies.bots
       .set(parsed.data.agentId, parsed.data.enabled)
       .then((botAgentIds) => {
@@ -146,6 +173,10 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
     const parsed = TalkConfirmSchema.safeParse(req.body);
     if (!parsed.success || !dependencies.talk) {
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
+      return;
+    }
+    if (parsed.data.approve && dependencies.service.isAmbleUnderControl(AMBLE_ANSWER_SETTLE_MS)) {
+      res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
       return;
     }
     const talk = dependencies.talk;
@@ -186,6 +217,7 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
+    if (parsed.data.enabled && refuseWhileAmbleControlled(res)) return;
     dependencies.remoteDesktop?.save(parsed.data.enabled);
     sendRemoteDesktop(res);
   });
@@ -195,9 +227,35 @@ export function createComputerUseRoutes(dependencies: ComputerUseRouteDependenci
       res.status(400).json({ code: COMPUTER_USE_REQUEST_INVALID });
       return;
     }
-    const settings = normalizeComputerUseSettings(parsed.data);
+    const current = dependencies.service.status();
+    // An older client does not send the Amble switch; keep what the owner chose.
+    const settings = normalizeComputerUseSettings({
+      ...parsed.data,
+      // An older client does not send `bots`; keep what the owner chose.
+      ambleControl: parsed.data.ambleControl
+        ? { bots: current.ambleControl.bots, ...parsed.data.ambleControl }
+        : current.ambleControl,
+    });
+    const before = normalizeComputerUseSettings(current);
+    if (widensComputerUse(before, settings) && refuseWhileAmbleControlled(res)) return;
     dependencies.saveSettings(settings);
     res.json(dependencies.service.status());
   });
   return router;
+}
+
+/**
+ * For the other host-local owner routes (pairing, web and browser access, locked host): while an
+ * agent is driving Amble, anything but a read is refused, so it cannot click its way to them.
+ */
+export function refuseOwnerWritesWhileAmbleControlled(
+  service: Pick<ComputerUseService, "isAmbleUnderControl">,
+) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (req.method !== "GET" && req.method !== "HEAD" && service.isAmbleUnderControl()) {
+      res.status(409).json({ code: COMPUTER_USE_AMBLE_CONTROL_ACTIVE });
+      return;
+    }
+    next();
+  };
 }

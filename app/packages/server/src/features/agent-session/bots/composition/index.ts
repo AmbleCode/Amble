@@ -7,6 +7,16 @@
  * passed as a getter and a setter. Nothing here starts or stops on its own: `disposeBotsParity` is
  * returned and bootstrap registers it in its shutdown sequence where it always was.
  */
+import { createSkillGuardScanner } from "../../../agent-learning/skill-authoring/index.js";
+import {
+  createSkillCompare,
+  createToollessCall,
+} from "../../../agent-learning/skill-compare/index.js";
+import {
+  createBotCorrections,
+  FileCorrectionsPersistence,
+  lastReplyBefore,
+} from "../corrections/index.js";
 import type { StandingIntentsOwnerService } from "../../../chat-agents/standing-intents/index.js";
 import { withReactionNotes, type MessageReactionsService } from "../../message-reactions/index.js";
 import { BOT_CALL_REQUEST_LABEL } from "../call-request/index.js";
@@ -159,6 +169,8 @@ import {
 } from "../handoff-recovery/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
 import { BotLookService, FileBotLookStore } from "../bot-look/index.js";
+import { createBotComputerEraseHost } from "../computer-erase/index.js";
+import type { TerminalManager } from "../../../../terminal/terminal-manager.js";
 import {
   BotCapabilityDefaultsService,
   createCapabilityFollow,
@@ -257,6 +269,7 @@ export interface BotsCompositionInput {
   providerSnapshotManager: ProviderSnapshotManager;
   agentHistoryCache: AgentHistoryCache;
   agentManager: AgentManager;
+  terminalManager: TerminalManager;
   emitWorkspaceUpdatesExternal: (workspaceIds: Iterable<string>) => Promise<void>;
   scheduleService: ScheduleService;
   agentSubscriptions: AgentSubscriptions;
@@ -410,12 +423,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       foreignExecution: agent.owner?.kind === "daemon",
     };
   };
-  // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. Off by default;
-  // snapshots at turn start because the host has no before-write interception point.
+  // ADR-0319: per-Bot working-file checkpoints in a private shadow git tree. The feature was
+  // removed from Bot settings, so it is off whatever an earlier version saved.
   const botsCheckpoints = new BotsCheckpointsService({
     shadowRoot: path.join(config.paseoHome, "bot", "bot-checkpoints"),
     otherFolders: botFolderPlaces(config.paseoHome),
-    readSettings: () => daemonConfigStore.getBotCheckpoints(),
+    readSettings: () => ({ enabled: false }),
     saveSettings: (next) => daemonConfigStore.saveBotCheckpoints(next),
     resolveBotWorkspace: async (botId) => {
       const agent = await readMessageAgent(botId);
@@ -873,9 +886,28 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     stopIfCurrent: (agentId, runToken) => agentManager.cancelBotRunIfCurrent(agentId, runToken),
     diagnostic: (code) => logger.warn({ code }, "Bots turn cleanup requires attention"),
   });
+  // Erasing a Bot's computer holds that Bot's new turns until it is done.
+  const botComputerErase = createBotComputerEraseHost({
+    serverId,
+    paseoHome: config.paseoHome,
+    agentManager,
+    agentStorage,
+    terminalManager: input.terminalManager,
+    document: async () => (await chordsBotAssignmentStore.read()).document,
+    enrolledDotId: (agentId) => botsRuntime.enrolledDotId(agentId),
+    stopDesktop: async (dotId) => {
+      await botDesktopSession?.stop(dotId);
+    },
+    audit: {
+      startRun: (binding) => chordsHardening.audit.startRun(binding),
+      failRun: (runId, reason) => chordsHardening.audit.failRun(runId, reason),
+    },
+  });
   agentManager.setBotTurnAdmission(
-    withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
-      logger.warn({ err: error }, message),
+    botComputerErase.guard(
+      withReactionNotes(botsTurnAdmission.admission, input.messageReactions, (error, message) =>
+        logger.warn({ err: error }, message),
+      ),
     ),
   );
   const botsLearningTools = {
@@ -2129,6 +2161,85 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { mount: undefined, services: {} };
     }
   })();
+  const toollessCall = createToollessCall({
+    providers: providerSnapshotManager,
+    store: daemonConfigStore,
+    assertNewWork,
+  });
+  // A Bot made in the app has no label; the host's own records say which chat is its.
+  const learningBotId = async (agent: { id: string; labels: Record<string, string> }) => {
+    const labelled = readBotAgentDescriptor(agent.labels)?.dotId;
+    const dotId = labelled ?? (await recordedBotDotId(agent.id).catch(() => null));
+    return dotId && !dotId.startsWith(COORDINATOR_DOT_PREFIX) ? dotId : null;
+  };
+  const readChatModel = async (agentId: string) => {
+    const agent = agentManager.getAgent(agentId);
+    const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+    return agent && model ? { provider: agent.provider, model } : null;
+  };
+  const assertBotRunning = async (agentId: string) => {
+    const agent = agentManager.getAgent(agentId);
+    if (agent && (await learningBotId(agent)))
+      await botsTurnAdmission.admission.assertRunning(agentId);
+  };
+  // Rules learned from corrections: off per Bot until the owner turns it on; proposal only.
+  const botCorrections = createBotCorrections({
+    persistence: new FileCorrectionsPersistence(
+      path.join(config.paseoHome, "bot", "corrections", "state.json"),
+    ),
+    lastReply: async (agentId, message) =>
+      lastReplyBefore(await agentManager.getTimelineRows(agentId), message),
+    chatModel: readChatModel,
+    assertRunning: assertBotRunning,
+    call: toollessCall,
+    scanner: createSkillGuardScanner(),
+    diagnostic: (code) => logger.warn({ code }, "Bot corrections"),
+  });
+  agentManager.setBotCorrections({ ...botCorrections, botIdOf: learningBotId });
+  // Trying a skill change before approving it: owner-only, tool-free, runs only when asked.
+  const skillCompare = createSkillCompare({
+    // A chat that is not loaded keeps its provider and model in storage.
+    chatModel: async (agentId) => {
+      const live = await readChatModel(agentId);
+      if (live) return live;
+      const saved = await agentStorage.get(agentId);
+      const model = saved?.config?.model ?? saved?.runtimeInfo?.model;
+      return saved && !saved.archivedAt && model ? { provider: saved.provider, model } : null;
+    },
+    readProposal: async (proposalId) => {
+      const review = await input.skillAuthoring?.()?.getReview(proposalId);
+      const after = review?.proposal.afterContent;
+      return review && typeof after === "string"
+        ? {
+            agentId: review.proposal.proposedBy.agentId,
+            before: review.proposal.beforeContent,
+            after,
+          }
+        : null;
+    },
+    assertRunning: assertBotRunning,
+    call: toollessCall,
+    pastRequests: async (agentId) => {
+      const agents = agentManager.listAgents();
+      const dots = await Promise.all(agents.map(learningBotId));
+      const bot = dots[agents.findIndex((agent) => agent.id === agentId)];
+      const ids = [
+        agentId,
+        ...agents
+          .filter((agent, index) => bot && agent.id !== agentId && dots[index] === bot)
+          .slice(0, 4)
+          .map((agent) => agent.id),
+      ];
+      const rows = await Promise.all(ids.map((id) => agentManager.getTimelineRows(id)));
+      return rows
+        .flat()
+        .flatMap((row) =>
+          row.item.type === "user_message"
+            ? [{ text: row.item.text, at: Date.parse(row.timestamp) || 0 }]
+            : [],
+        );
+    },
+  });
   const disposeChordsReflection = () => chordsReflection.mount?.dispose();
   // Background looks: at the times the person chose (proactivity settings), each Bot gets one
   // ordinary, audited turn per slot asking what changed. Same admission and authority checks as a
@@ -2379,6 +2490,8 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       : {}),
     // COMPAT(botRunReflection): present only while the reflection service is mounted.
     ...chordsReflection.services,
+    botCorrections,
+    skillCompare,
     proactivity: createBotsProactivityRpc(proactivitySettings),
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({
@@ -2399,6 +2512,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     ...(input.botCloudRunAvailable ? { botCloudRun: { available: true as const } } : {}),
     learning: botsLearning,
     computer: botsComputerHost.service,
+    computerErase: botComputerErase.service,
     // ADR-0173: the Owner's computer rules editor, on the existing computer request.
     computerPolicy: createBotsComputerPolicyRpc({
       serverId,

@@ -15,7 +15,6 @@ export const BUILTIN_SIDEBAR_ITEM_IDS = {
     "activity",
     "artifacts",
     "shared-apps",
-    "history",
     "schedules",
     "new-workspace",
     "dots",
@@ -78,7 +77,6 @@ const BUILTIN_LABEL_KEYS: Record<BuiltinSidebarItemId, string> = {
   activity: "sidebar.sections.activity",
   artifacts: "artifactsLibrary.title",
   dots: "sidebar.sections.bots",
-  history: "sidebar.sections.sessions",
   library: "sidebar.actions.library",
   schedules: "sidebar.sections.schedules",
   search: "sidebar.sections.search",
@@ -100,7 +98,6 @@ const BUILTIN_SHORTCUT_ACTIONS: Record<BuiltinSidebarItemId, string | null> = {
   activity: null,
   artifacts: null,
   dots: null,
-  history: null,
   library: null,
   schedules: null,
   search: "paseo/command-center.toggle",
@@ -166,7 +163,12 @@ export function resolveSidebarNavItems<Section extends SidebarSection>(input: {
     const group = groupsByKey.get(preference.key);
     if (group) {
       placed.add(preference.key);
-      items.push({ kind: "plugin", key: preference.key, group, visible: preference.visible });
+      items.push({
+        kind: "plugin",
+        key: preference.key,
+        group,
+        visible: preference.visible,
+      });
     } else if (isBuiltinSidebarItemId(input.section, preference.key)) {
       placed.add(preference.key);
       items.push({

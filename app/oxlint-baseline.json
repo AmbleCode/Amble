@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 685,
+  "total": 682,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -221,12 +221,6 @@
     },
     "packages/app/src/features/agent-session/bots/computer/rules-editor.tsx": {
       "eslint(complexity)": 2
-    },
-    "packages/app/src/features/agent-session/bots/conversation-export-control.tsx": {
-      "eslint(complexity)": 1
-    },
-    "packages/app/src/features/agent-session/bots/conversation-export.ts": {
-      "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/host-sync/controller.ts": {
       "eslint(complexity)": 1
@@ -903,9 +897,6 @@
     },
     "packages/server/src/server/atomic-file.ts": {
       "paseo(no-sync-io)": 1
-    },
-    "packages/server/src/server/bootstrap.ts": {
-      "eslint(complexity)": 3
     },
     "packages/server/src/server/config.ts": {
       "eslint(complexity)": 1

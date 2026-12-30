@@ -7,10 +7,14 @@ import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list"
 import { WEB_SURFACE_PLANE } from "@/lib/web-surface-plane";
 const copied = vi.hoisted(() => vi.fn());
 // Exercise real RN-web geometry and hit testing without native animation bookkeeping.
-vi.mock("react-native-reanimated", async () => {
+vi.mock("react-native-reanimated", async (importOriginal) => {
   const { View } = await import("react-native");
+  const actual = await importOriginal<typeof import("react-native-reanimated")>();
   return {
+    ...actual,
     default: {
+      // The sheet provider the app mounts at its root registers its props here.
+      ...actual.default,
       View: React.forwardRef(function StaticAnimatedView(
         {
           entering: _entering,

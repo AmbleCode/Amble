@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "product": "amble-design",
-  "version": "0.2.1",
-  "archiveSha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
+  "version": "0.2.3",
+  "archiveSha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "AI generation and \"Send to chat\" with a real model",
-    "PDF and PPTX export",
-    "Packaged desktop app",
-    "Mac, Linux"
+    "AI generation and Send to chat",
+    "Exports",
+    "Motion and token tools in the desktop app",
+    "Mac, Linux, phone app"
   ]
 }

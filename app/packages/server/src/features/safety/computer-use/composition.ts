@@ -15,6 +15,8 @@ export function createComputerUseComposition(input: {
   isBotManaged: () => (agentId: string) => Promise<boolean>;
   isBotSwitchedOn: (agentId: string) => Promise<boolean>;
   agentRecords: () => AgentLabelRecords;
+  /** True while an owner approval other than this feature's own waits anywhere on this computer. */
+  hasPendingOwnerApproval?: () => boolean;
   logger: Logger;
 }): ComputerUseService {
   return new ComputerUseService({
@@ -24,6 +26,9 @@ export function createComputerUseComposition(input: {
     isAgentAllowed: async (agentId) => !(await input.isBotManaged()(agentId)),
     isBotSwitchedOn: input.isBotSwitchedOn,
     parentOf: parentAgentReader(input.agentRecords),
+    ...(input.hasPendingOwnerApproval
+      ? { hasPendingOwnerApproval: input.hasPendingOwnerApproval }
+      : {}),
     logger: input.logger,
   });
 }

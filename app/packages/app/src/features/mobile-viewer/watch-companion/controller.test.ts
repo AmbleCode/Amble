@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWatchController, type WatchTarget } from "./controller";
-import { WATCH_MAX_BYTES, watchJsonBytes } from "./contract";
+import { WATCH_MAX_BYTES, WatchRequestSchema, watchJsonBytes } from "./contract";
+import { createWatchLiveCallController } from "./live-call";
 
 function fixture() {
   let id = 0;
@@ -617,5 +618,140 @@ describe("watch voice notes", () => {
     });
     f.controller.dispose();
     expect(f.voice.cancel).toHaveBeenCalledWith(voiceId);
+  });
+});
+
+describe("watch calls, replies and voice limits", () => {
+  function wired() {
+    let id = 0;
+    const target: WatchTarget = {
+      serverId: "host",
+      agentId: "agent",
+      identity: "connection:project",
+      title: "Build my app",
+      computer: "My Mac",
+      project: "Garden",
+      status: "idle",
+      latestReply: "",
+      updatedAt: 1,
+    };
+    const uuid = () => `00000000-0000-4000-8000-${String(++id).padStart(12, "0")}`;
+    const stop = vi.fn(async () => {});
+    const liveCall = createWatchLiveCallController({
+      now: () => 100,
+      uuid,
+      canCall: () => ({ available: true }),
+      findTarget: (targetKey, identity) => ({ targetKey, identity, title: target.title }),
+      start: async () => {},
+      stop,
+    });
+    const follow = vi.fn();
+    const catchUp = vi.fn(async () => {
+      target.latestReply = "Done.";
+    });
+    const controller = createWatchController({
+      readTargets: () => [{ ...target }],
+      send: async () => {},
+      canSend: () => true,
+      now: () => 100,
+      uuid,
+      liveCall,
+      follow,
+      catchUp,
+      voiceBytes: 32_000,
+    });
+    const snapshot = controller.snapshot();
+    const base = { version: 1 as const, sessionId: snapshot.sessionId };
+    return { controller, snapshot, base, stop, follow, catchUp, target };
+  }
+
+  it("replaces a call the watch lost instead of refusing every new one", async () => {
+    const f = wired();
+    const call = { ...f.base, action: "callStart", targetId: f.snapshot.agents[0]!.id };
+    const first = await f.controller.handle(call);
+    const second = await f.controller.handle(call);
+    expect(second).toMatchObject({ ok: true, call: { state: "active" } });
+    expect(second).not.toEqual(first);
+    expect(f.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads new replies before answering a refresh, and follows a chat it sends to", async () => {
+    const f = wired();
+    const reply = await f.controller.handle({ version: 1, action: "refresh" });
+    if (!reply.ok || !("snapshot" in reply)) throw new Error("no snapshot");
+    expect(reply.snapshot?.agents[0]?.latestReply).toBe("Done.");
+    await f.controller.handle({
+      ...f.base,
+      action: "send",
+      targetId: reply.snapshot!.agents[0]!.id,
+      messageId: "10000000-0000-4000-8000-000000000001",
+      text: "Make it green",
+    });
+    expect(f.follow).toHaveBeenCalledWith(expect.objectContaining({ agentId: "agent" }));
+  });
+
+  it("tells the watch how much audio one message may carry, and accepts that much", async () => {
+    const f = wired();
+    expect(f.snapshot.voiceBytes).toBe(32_000);
+    const chunk = {
+      ...f.base,
+      action: "voiceChunk",
+      voiceId: "20000000-0000-4000-8000-000000000001",
+      seq: 0,
+      audio: Buffer.alloc(32_000, 1).toString("base64"),
+    };
+    expect(WatchRequestSchema.safeParse(chunk).success).toBe(true);
+    const oversized = { ...chunk, audio: Buffer.alloc(32_100, 1).toString("base64") };
+    expect(WatchRequestSchema.safeParse(oversized).success).toBe(false);
+  });
+});
+
+describe("watch queued note while it is being sent", () => {
+  it("still shows it waiting until the outcome is known", async () => {
+    let id = 0;
+    let busy = true;
+    let delivered = () => {};
+    const target: WatchTarget = {
+      serverId: "host",
+      agentId: "agent",
+      identity: "connection:project",
+      title: "Build my app",
+      computer: "My Mac",
+      project: "Garden",
+      status: "idle",
+      latestReply: "",
+      updatedAt: 1,
+    };
+    const controller = createWatchController({
+      readTargets: () => [target],
+      send: () =>
+        new Promise<void>((resolve) => {
+          delivered = resolve;
+        }),
+      canSend: () => true,
+      busy: () => busy,
+      now: () => 100,
+      uuid: () => `00000000-0000-4000-8000-${String(++id).padStart(12, "0")}`,
+    });
+    const first = controller.snapshot();
+    await controller.handle({
+      version: 1,
+      action: "send",
+      sessionId: first.sessionId,
+      targetId: first.agents[0]!.id,
+      messageId: "10000000-0000-4000-8000-000000000001",
+      text: "Make it green",
+      queueIfBusy: true,
+    });
+    busy = false;
+    controller.flush();
+    const sending = controller.snapshot().agents[0]!;
+    expect(sending.pendingSend).toBeDefined();
+    expect(sending.queueResult).toBeUndefined();
+    await vi.waitFor(() => {
+      delivered();
+      expect(controller.snapshot().agents[0]!.queueResult).toBe("sent");
+    });
+    expect(controller.snapshot().agents[0]!.pendingSend).toBeUndefined();
   });
 });

@@ -41,6 +41,14 @@ import {
   type ActiveTag,
   type TagTarget,
 } from "@/features/agent-session/bots/mentions";
+import {
+  connectorStatus,
+  connectorText,
+  mentionAppActionKey,
+  useAppMentions,
+  type AppMentionSheetState,
+} from "@/features/connections/connectors";
+import type { ConnectorRow } from "@getpaseo/protocol/connectors";
 
 interface UseAgentAutocompleteInput {
   userInput: string;
@@ -55,7 +63,7 @@ interface UseAgentAutocompleteInput {
   /** `/later` is listed only when true; see `offersSendLater`. */
   offerSendLater?: boolean;
   pluginClientSlashCommands?: readonly PluginClientSlashCommand[];
-  /** Offer Bots and this chat's workers after `@`. */
+  /** Offer Bots, this chat's workers and connectable apps after `@`. */
   tagging?: boolean;
 }
 
@@ -78,6 +86,7 @@ type AgentAutocompleteOption =
     })
   | (AutocompleteOption & { type: "provider_command" })
   | (AutocompleteOption & { type: "tag"; name: string })
+  | (AutocompleteOption & { type: "app"; name: string; connectorId: string; connected: boolean })
   | (AutocompleteOption & {
       type: "workspace_entry";
       entryPath: string;
@@ -90,6 +99,8 @@ interface AgentAutocompleteResult {
   selectedIndex: number;
   /** Shown in place of options; set exactly when `options` is empty. */
   status: AutocompleteStatus | null;
+  /** The sheet to draw while the person is connecting an app picked from the menu. */
+  appSheet: AppMentionSheetState | null;
   onSelectOption: (option: AutocompleteOption, input?: AgentAutocompleteInputSnapshot) => void;
   onKeyPress: (event: AgentAutocompleteKeyPressEvent) => boolean;
 }
@@ -347,7 +358,29 @@ function buildTagOptions(
   }));
 }
 
-/** Names join the file list at the end nearest the composer, where the selection starts. */
+/** Apps with their connection state; the tag is the action for one that is not connected. */
+function buildAppOptions(rows: readonly ConnectorRow[], t: TFunction): AgentAutocompleteOption[] {
+  return orderAutocompleteOptions([...rows]).map(({ definition, account }) => {
+    const action = mentionAppActionKey(account);
+    return {
+      type: "app" as const,
+      id: `app:${definition.id}`,
+      label: `@${definition.name}`,
+      description: connectorText(t, connectorStatus(account).key),
+      tag: action ? connectorText(t, action) : undefined,
+      icon: "app" as const,
+      appId: definition.id,
+      connectorId: definition.id,
+      connected: action === null,
+      name: definition.name,
+    };
+  });
+}
+
+/**
+ * Names join the file list at the end nearest the composer, where the selection starts: Bots and
+ * workers nearest, then apps.
+ */
 function useTagMenu(input: {
   tagging: boolean | undefined;
   typingCommand: boolean;
@@ -370,16 +403,20 @@ function useTagMenu(input: {
     () => buildTagOptions(activeTag, tagTargets, t),
     [activeTag, tagTargets, t],
   );
-  const showTags = tagOptions.length > 0;
+  const apps = useAppMentions({ serverId, query: activeTag?.query ?? null });
+  const appOptions = useMemo(() => buildAppOptions(apps.matches, t), [apps.matches, t]);
+  const showNames = appOptions.length > 0 || tagOptions.length > 0;
   const options = useMemo(
-    () => (showTags ? [...menu.options, ...tagOptions] : menu.options),
-    [showTags, menu.options, tagOptions],
+    () => (showNames ? [...menu.options, ...appOptions, ...tagOptions] : menu.options),
+    [showNames, menu.options, appOptions, tagOptions],
   );
   return {
-    isVisible: input.isMenuVisible || showTags,
+    isVisible: input.isMenuVisible || showNames,
     options,
-    status: showTags ? null : menu.status,
+    status: showNames ? null : menu.status,
     query: activeTag?.query ?? input.menuQuery,
+    connectApp: apps.connect,
+    appSheet: apps.sheet,
   };
 }
 
@@ -792,7 +829,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     isMenuVisible: isVisible,
     menuQuery: fileFilterQuery,
   });
-  const { options, status } = tags;
+  const { options, status, connectApp, appSheet } = tags;
 
   const insertTag = useCallback(
     (name: string, snapshot?: AgentAutocompleteInputSnapshot) => {
@@ -815,7 +852,12 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
         activeSlashCommand,
         activeFileMention,
       });
-      if (selected.type === "tag") {
+      if (selected.type === "app" && !selected.connected) {
+        // The draft keeps its `@…`, so the menu shows the new state once the sheet closes.
+        connectApp(selected.connectorId);
+        return;
+      }
+      if (selected.type === "tag" || selected.type === "app") {
         insertTag(selected.name, snapshot);
         return;
       }
@@ -862,6 +904,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     },
     [
       insertTag,
+      connectApp,
       canExecuteClientSlashCommand,
       onAutocompleteApplied,
       onClientSlashCommand,
@@ -911,6 +954,7 @@ export function useAgentAutocomplete(input: UseAgentAutocompleteInput): AgentAut
     options,
     selectedIndex,
     status,
+    appSheet,
     onSelectOption,
     onKeyPress,
   };

@@ -28,6 +28,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
+vi.mock("expo-router", () => ({ router: { push: vi.fn() } }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.viewOnly }));
 vi.mock("@/contexts/toast-context", () => {
   const toastMock = {
@@ -175,11 +176,19 @@ async function open() {
   return view;
 }
 const press = (node: HTMLElement) => act(async () => void fireEvent.click(node));
+/** The access row folds the two levels away, as the chevron in the Share popover does. */
+const openLevels = (view: ReturnType<typeof render>) =>
+  press(view.getByTestId("shared-chat-access-row"));
+const openTerms = (view: ReturnType<typeof render>) =>
+  press(view.getByTestId("shared-chat-terms-toggle"));
 
 it("starts on View only for one week, with the view-only terms", async () => {
   const view = await open();
+  expect(view.getByTestId("shared-chat-level").textContent).toBe(en.modeTagView);
+  await openLevels(view);
   expect(view.getByTestId("shared-chat-mode-view").getAttribute("aria-checked")).toBe("true");
   expect(view.getByTestId("shared-chat-duration-week").getAttribute("aria-pressed")).toBe("true");
+  await openTerms(view);
   expect(view.getByTestId("shared-chat-term-seesHistory")).toBeTruthy();
   expect(view.queryByTestId("shared-chat-term-canRunCommands")).toBeNull();
   expect(view.queryByTestId("shared-chat-term-onlyYouApprove")).toBeNull();
@@ -200,7 +209,9 @@ it("asks the computer for a view-only link lasting a week", async () => {
 
 it("lists the command warning and the approval rule when Can send messages is chosen", async () => {
   const view = await open();
+  await openLevels(view);
   await press(view.getByTestId("shared-chat-mode-send"));
+  await openTerms(view);
   expect(view.getByTestId("shared-chat-mode-send").getAttribute("aria-checked")).toBe("true");
   expect(view.getByTestId("shared-chat-term-seesHistory").textContent).toContain("secrets");
   expect(view.getByTestId("shared-chat-term-canRunCommands")).toBeTruthy();
@@ -232,6 +243,7 @@ it("shows the no-approval badge only for a link that can send in a mode that doe
   fixture.chatMode = "Bypass Permissions";
   const view = await open();
   expect(view.queryByTestId("badge")).toBeNull();
+  await openLevels(view);
   await press(view.getByTestId("shared-chat-mode-send"));
   expect(view.getByTestId("badge").textContent).toContain("Bypass Permissions");
   await press(view.getByTestId("shared-chat-mode-view"));
@@ -240,6 +252,7 @@ it("shows the no-approval badge only for a link that can send in a mode that doe
 
 it("shows no badge for a chat that asks before acting", async () => {
   const view = await open();
+  await openLevels(view);
   await press(view.getByTestId("shared-chat-mode-send"));
   expect(view.queryByTestId("badge")).toBeNull();
 });
@@ -247,6 +260,8 @@ it("shows no badge for a chat that asks before acting", async () => {
 it("offers only Can send messages on a computer that cannot enforce view only, and never asks for view", async () => {
   fixture.viewOnly = false;
   const view = await open();
+  expect(view.getByTestId("shared-chat-level").textContent).toBe(en.modeTagSend);
+  await openLevels(view);
   expect(view.queryByTestId("shared-chat-mode-view")).toBeNull();
   expect(view.getByTestId("shared-chat-mode-send").getAttribute("aria-checked")).toBe("true");
   expect(view.getByTestId("shared-chat-view-only-unsupported")).toBeTruthy();
@@ -258,12 +273,13 @@ it("offers only Can send messages on a computer that cannot enforce view only, a
   );
 });
 
-it("folds the terms away and back", async () => {
+it("keeps the terms folded away until asked for", async () => {
   const view = await open();
-  await press(view.getByTestId("shared-chat-terms-toggle"));
   expect(view.queryByTestId("shared-chat-terms")).toBeNull();
-  await press(view.getByTestId("shared-chat-terms-toggle"));
+  await openTerms(view);
   expect(view.getByTestId("shared-chat-terms")).toBeTruthy();
+  await openTerms(view);
+  expect(view.queryByTestId("shared-chat-terms")).toBeNull();
 });
 
 it("replaces the choices with the link, who is here, Renew and Stop once a link is live", async () => {
@@ -283,9 +299,50 @@ it("replaces the choices with the link, who is here, Renew and Stop once a link 
   const view = render(<InviteSheet serverId="s1" agentId="a1" onClose={vi.fn()} />);
   expect(view.queryByTestId("shared-chat-mode-view")).toBeNull();
   expect(view.queryByTestId("shared-chat-create")).toBeNull();
-  expect(view.getByTestId("shared-chat-status").textContent).toContain("Ada");
-  expect(view.getByTestId("shared-chat-status").textContent).toContain(en.modeTagView);
+  expect(view.getByTestId("shared-chat-owner").textContent).toContain(en.owner);
+  expect(view.getByTestId("shared-chat-guest").textContent).toContain("Ada");
+  expect(view.getByTestId("shared-chat-guest").textContent).toContain(en.modeTagView);
   expect(view.getByTestId("shared-chat-renew")).toBeTruthy();
   await press(view.getByTestId("shared-chat-stop"));
   expect(fixture.revoke).toHaveBeenCalledWith("share-1");
+});
+
+it("lists the owner first and says when nobody has joined", async () => {
+  fixture.shares = [
+    {
+      id: "share-2",
+      agentId: "a1",
+      state: "live",
+      mode: "send",
+      participants: [],
+      expiresAt: 5_000_000,
+      createdAt: 0,
+      endedReason: null,
+      endedAt: null,
+    },
+  ];
+  const view = render(
+    <InviteSheet serverId="s1" agentId="a1" onClose={vi.fn()} hostName="Studio" />,
+  );
+  expect(view.getByTestId("shared-chat-owner").textContent).toContain("Studio");
+  expect(view.getByTestId("shared-chat-owner").textContent).toContain(en.youSuffix);
+  expect(view.getByTestId("shared-chat-level").textContent).toBe(en.modeTagSend);
+  expect(view.queryByTestId("shared-chat-guest")).toBeNull();
+  expect(view.getByTestId("shared-chat-nobody")).toBeTruthy();
+  // The link was shown once, when it was made; with it gone, Copy link waits for a new share.
+  expect(view.getByTestId("shared-chat-link-once")).toBeTruthy();
+  expect(view.getByTestId("shared-chat-copy").hasAttribute("disabled")).toBe(true);
+});
+
+it("offers Apps and exports only where the workspace has something to share, and Chats shared with you always", async () => {
+  const onOpenContent = vi.fn();
+  const without = render(<InviteSheet serverId="s1" agentId="a1" onClose={vi.fn()} />);
+  expect(without.queryByTestId("shared-chat-open-content")).toBeNull();
+  expect(without.getByTestId("shared-chat-open-joined")).toBeTruthy();
+  without.unmount();
+  const view = render(
+    <InviteSheet serverId="s1" agentId="a1" onClose={vi.fn()} onOpenContent={onOpenContent} />,
+  );
+  await press(view.getByTestId("shared-chat-open-content"));
+  expect(onOpenContent).toHaveBeenCalledOnce();
 });

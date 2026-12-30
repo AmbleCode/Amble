@@ -75,7 +75,7 @@ export async function expectPluginMarkdown(page: Page, name: string): Promise<vo
 
 export async function storedFilePanelAssociations(page: Page): Promise<unknown> {
   return page.evaluate(() => {
-    const settings = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
+    const settings = JSON.parse(localStorage.getItem("@amble:app-settings") ?? "{}");
     return settings.filePanelAssociations ?? {};
   });
 }

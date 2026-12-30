@@ -1,6 +1,7 @@
 import { createElement, useState, useMemo, useCallback, type ElementType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, commands } from "vitest/browser";
 import { toByteArray } from "base64-js";
@@ -195,7 +196,7 @@ const buckets = projectAgentArtifacts(
     "/repo",
   ),
 );
-let root: ReturnType<typeof createRoot>;
+let root: Root;
 let container: HTMLDivElement;
 
 beforeEach(async () => {
@@ -230,7 +231,7 @@ beforeEach(async () => {
   document.body.style.background = artifactTheme.colors.surface1;
   container = document.createElement("div");
   document.body.append(container);
-  root = createRoot(container);
+  root = createRegistriesRoot(container);
 });
 
 afterEach(() => {
@@ -545,7 +546,8 @@ test("a sent PDF opens in the existing compact sheet without tab navigation", as
     path: "../../../../../../../output/android-desktop-preview-20261011/preview-relay-qualification46/browser-fixture-captures/upload-viewer/artifact-picker-dismissal-20261009/sent-pdf/sent-pdf-sheet-390.png",
   });
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  expect(document.querySelector("iframe")).toBeNull();
+  // The sheet animates out before it unmounts the reader.
+  await expect.poll(() => document.querySelector("iframe")).toBeNull();
 });
 
 for (const width of [1200, 390]) {
@@ -647,7 +649,16 @@ for (const width of [1200, 390]) {
       });
     expect(document.querySelector('[data-testid="agent-artifact-upload-sheet"]')).toBeNull();
     const frame = page.frameLocator(page.getByTestId("file-pdf-preview"));
+    // The artifacts sheet is still sliding away on a phone and would take a tap meant for the reader.
+    await expect
+      .poll(() => {
+        const box = page.getByTestId("file-pdf-preview").element().getBoundingClientRect();
+        return document.elementFromPoint(box.x + box.width / 2, box.y + 15)?.tagName;
+      })
+      .toBe("IFRAME");
     await frame.getByRole("button", { name: "Next page" }).click();
+    // Zoom once the reader has arrived; zooming mid-scroll keeps whichever page is on screen.
+    await expect.poll(() => commands.pdfFrameState()).toMatchObject({ page: "2" });
     await frame.getByRole("button", { name: "Zoom in" }).click();
     await expect
       .poll(() => commands.pdfFrameState())

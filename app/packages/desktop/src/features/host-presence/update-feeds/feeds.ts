@@ -20,7 +20,7 @@ function githubFeed(repo: string): UpdateFeed {
 }
 
 /**
- * Checked in this order (ADR-0407). The open-source repository is first. `amble-releases` is the
+ * Checked in this order (ADR-0407). The source-available repository is first. `amble-releases` is the
  * only feed 0.2.3 and older read, so every release is published to both until the dated retirement.
  */
 export const AMBLE_UPDATE_FEEDS: readonly UpdateFeed[] = Object.freeze([

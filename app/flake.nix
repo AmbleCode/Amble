@@ -19,7 +19,18 @@
         "aarch64-darwin"
       ];
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
-      pkgsFor = system: import nixpkgs { inherit system; };
+      # Amble is source available, which Nix counts as unfree. Allow only these two packages.
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfreePredicate =
+            pkg:
+            builtins.elem (nixpkgs.lib.getName pkg) [
+              "paseo"
+              "paseo-desktop"
+            ];
+        };
     in
     {
       packages = forAllSystems (

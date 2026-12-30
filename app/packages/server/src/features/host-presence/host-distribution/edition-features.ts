@@ -19,6 +19,8 @@ const MAC_APP_STORE_OFF: Partial<Features> = {
   pluginAddonDownload: false,
   pluginSourceUpdates: false,
   pluginTrustedUpdates: false,
+  pluginGlobalSwitch: false,
+  pluginConnectedAccounts: false,
   nativeProjectSetup: false,
   storePublish: false,
   storePublishActions: false,

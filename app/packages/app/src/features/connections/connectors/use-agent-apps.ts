@@ -39,11 +39,15 @@ const NO_ROWS: readonly ConnectorRow[] = [];
  * sends only a connector id and what the Owner typed; the host owns endpoints, keys, tokens and
  * tool approval.
  */
-export function useAgentApps(serverId: string): AgentApps {
+export function useAgentApps(
+  serverId: string,
+  /** `enabled: false` reads nothing; turning it on reads again. */
+  { enabled = true }: { enabled?: boolean } = {},
+): AgentApps {
   const { t } = useTranslation();
   const { port, connected, supported, canManage, computerName, oauthOptions } =
     useConnectorsPort(serverId);
-  const active = usePanelVisible();
+  const active = usePanelVisible() && enabled;
   const queryClient = useQueryClient();
   const allowed = connected && supported && canManage;
   // The port is stored with its result so another computer's rows are never shown.

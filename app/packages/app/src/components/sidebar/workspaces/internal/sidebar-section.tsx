@@ -4,6 +4,7 @@ import {
   useCallback,
   useMemo,
   useSyncExternalStore,
+  type ComponentProps,
   type MutableRefObject,
   type ReactNode,
 } from "react";
@@ -34,6 +35,10 @@ import { resolveSidebarGroupVisibility } from "@/components/sidebar/sidebar-grou
 import { sidebarGroupStyles } from "@/components/sidebar/sidebar-group-header";
 import { SidebarGroupLink, SidebarShowMoreLink } from "@/components/sidebar/sidebar-group-link";
 import { useSidebarGroupReveal } from "@/components/sidebar/sidebar-list-scroll";
+import {
+  SidebarScrollAnchor,
+  SidebarScrollOwner,
+} from "@/components/sidebar/sidebar-scroll-anchor";
 import { SidebarSectionBody } from "@/components/sidebar/sidebar-section-header";
 import type { ToggleSidebarWorkspacePin } from "@/hooks/use-sidebar-workspace-pin";
 import { resolveProjectGroupName } from "@/stores/project-groups-store";
@@ -88,6 +93,31 @@ function useResolvedSectionRows(rows: SectionRowVisibility | null): ResolvedSect
 
   const matchedKey = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return useMemo(() => resolveSidebarGroupVisibility(rows, matchedKey), [matchedKey, rows]);
+}
+
+/** Whether the open workspace is among these, which folding has put out of sight. */
+function useHoldsSelection(workspaceKeys: readonly string[]): boolean {
+  const stores = useSidebarModelStores();
+  const subscribe = useCallback(
+    (listener: () => void) =>
+      workspaceKeys.length > 0
+        ? stores.selectionStore.subscribeKeys(workspaceKeys, listener)
+        : NOOP,
+    [stores, workspaceKeys],
+  );
+  const getSnapshot = useCallback(() => {
+    const activeKey = stores.selectionStore.getEffectiveKey();
+    return activeKey !== null && workspaceKeys.includes(activeKey);
+  }, [stores, workspaceKeys]);
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+}
+
+function AnchoredWorkspaceRow(props: ComponentProps<typeof SidebarWorkspaceRow>) {
+  return (
+    <SidebarScrollAnchor id={`row:${props.row.key}`}>
+      <SidebarWorkspaceRow {...props} />
+    </SidebarScrollAnchor>
+  );
 }
 
 export interface SidebarSectionCallbacks {
@@ -210,7 +240,7 @@ function TopLevelSectionView({
       ) : (
         <View testID={resolved.listTestID}>
           {resolved.items.map((row) => (
-            <SidebarWorkspaceRow
+            <AnchoredWorkspaceRow
               key={row.key}
               row={row}
               onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
@@ -223,7 +253,7 @@ function TopLevelSectionView({
   const bodyNodes = (
     <>
       {resolved.leading ? (
-        <SidebarWorkspaceRow
+        <AnchoredWorkspaceRow
           key={resolved.leading.key}
           row={resolved.leading}
           onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
@@ -268,10 +298,17 @@ function TopLevelSectionView({
     />
   ) : null;
 
+  const headerId = `section:${section.key}`;
+  const headerNode = headerOverride ?? header;
   const inner = (
     <>
-      {headerOverride ?? header}
-      {wrappedBody}
+      {headerNode ? <SidebarScrollAnchor id={headerId}>{headerNode}</SidebarScrollAnchor> : null}
+      {section.rows ? (
+        <SidebarScrollOwner id={headerId}>{wrappedBody}</SidebarScrollOwner>
+      ) : (
+        // A heading over whole sections is no stand-in for one of them: it would mean the top.
+        wrappedBody
+      )}
     </>
   );
 
@@ -303,7 +340,7 @@ function GroupSectionView({
       <>
         {resolved.leading ? (
           <View testID={resolved.leadingListTestID}>
-            <SidebarWorkspaceRow
+            <AnchoredWorkspaceRow
               key={resolved.leading.key}
               row={resolved.leading}
               onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
@@ -324,14 +361,14 @@ function GroupSectionView({
     content = (
       <View testID={resolved.listTestID}>
         {resolved.leading ? (
-          <SidebarWorkspaceRow
+          <AnchoredWorkspaceRow
             key={resolved.leading.key}
             row={resolved.leading}
             onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
           />
         ) : null}
         {resolved.items.map((row) => (
-          <SidebarWorkspaceRow
+          <AnchoredWorkspaceRow
             key={row.key}
             row={row}
             onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
@@ -348,7 +385,7 @@ function GroupSectionView({
     content = (
       <>
         {resolved.leading ? (
-          <SidebarWorkspaceRow
+          <AnchoredWorkspaceRow
             key={resolved.leading.key}
             row={resolved.leading}
             onToggleWorkspacePin={callbacks.onToggleWorkspacePin}
@@ -380,17 +417,19 @@ function GroupSectionView({
       testID={section.testID}
     >
       {section.header ? (
-        <SidebarHeader
-          header={section.header}
-          onToggleFold={callbacks.onToggleFold}
-          onExpand={groupReveal.expanding}
-          onBeforeCreateNavigate={callbacks.onBeforeCreateNavigate}
-          drag={drag}
-          isDragging={isDragging}
-          dragHandleProps={dragHandleProps}
-        />
+        <SidebarScrollAnchor id={`section:${section.key}`}>
+          <SidebarHeader
+            header={section.header}
+            onToggleFold={callbacks.onToggleFold}
+            onExpand={groupReveal.expanding}
+            onBeforeCreateNavigate={callbacks.onBeforeCreateNavigate}
+            drag={drag}
+            isDragging={isDragging}
+            dragHandleProps={dragHandleProps}
+          />
+        </SidebarScrollAnchor>
       ) : null}
-      {content}
+      <SidebarScrollOwner id={`section:${section.key}`}>{content}</SidebarScrollOwner>
     </View>
   );
 }
@@ -466,7 +505,7 @@ function DraggableRowsBlock({
 
   const renderRow = useCallback(
     ({ item, drag, isActive, dragHandleProps }: DraggableRenderItemInfo<SidebarRowPlacement>) => (
-      <SidebarWorkspaceRow
+      <AnchoredWorkspaceRow
         row={item}
         onToggleWorkspacePin={onToggleWorkspacePin}
         drag={drag}
@@ -562,11 +601,14 @@ function ProjectGroupSectionView({
 }) {
   const { onToggleProjectGroup } = callbacks;
   const groupId = section.projectGroup?.group.id;
+  const holdsSelection = useHoldsSelection(
+    section.projectGroup?.hiddenWorkspaceKeys ?? EMPTY_WATCHED_KEYS,
+  );
   const handleToggle = useCallback(() => {
     if (groupId) onToggleProjectGroup(groupId);
   }, [groupId, onToggleProjectGroup]);
   if (!section.projectGroup) return null;
-  const { group, collapsed } = section.projectGroup;
+  const { group, collapsed, status } = section.projectGroup;
   const name = resolveProjectGroupName(group);
   const members = section.body.flatMap((block) => (block.kind === "sections" ? block.items : []));
 
@@ -578,37 +620,43 @@ function ProjectGroupSectionView({
           accessibilityLabel={name}
           style={collapsed ? undefined : sidebarGroupStyles.block}
         >
-          <ProjectGroupHeaderRow
-            group={group}
-            collapsed={collapsed}
-            onToggleCollapsed={handleToggle}
-            drag={NOOP_DRAG}
-            isDragging={false}
-            dragHandleProps={handle}
-          />
+          <SidebarScrollAnchor id={`folder:${group.id}`}>
+            <ProjectGroupHeaderRow
+              group={group}
+              collapsed={collapsed}
+              status={status}
+              holdsSelection={holdsSelection}
+              onToggleCollapsed={handleToggle}
+              drag={NOOP_DRAG}
+              isDragging={false}
+              dragHandleProps={handle}
+            />
+          </SidebarScrollAnchor>
           {collapsed ? null : (
             <View
               style={styles.projectGroupMembers}
               testID={`sidebar-project-group-members-${group.id}`}
             >
-              {members.map((member) => (
-                <ProjectGroupDragCell
-                  key={member.key}
-                  id={projectDragId(member.orderKey ?? member.key)}
-                  label={member.accessibilityLabel ?? ""}
-                  groupId={group.id}
-                  groupLabel={name}
-                >
-                  {(memberHandle) => (
-                    <SidebarSectionView
-                      section={member}
-                      callbacks={callbacks}
-                      drag={NOOP_DRAG}
-                      dragHandleProps={memberHandle}
-                    />
-                  )}
-                </ProjectGroupDragCell>
-              ))}
+              <SidebarScrollOwner id={`folder:${group.id}`}>
+                {members.map((member) => (
+                  <ProjectGroupDragCell
+                    key={member.key}
+                    id={projectDragId(member.orderKey ?? member.key)}
+                    label={member.accessibilityLabel ?? ""}
+                    groupId={group.id}
+                    groupLabel={name}
+                  >
+                    {(memberHandle) => (
+                      <SidebarSectionView
+                        section={member}
+                        callbacks={callbacks}
+                        drag={NOOP_DRAG}
+                        dragHandleProps={memberHandle}
+                      />
+                    )}
+                  </ProjectGroupDragCell>
+                ))}
+              </SidebarScrollOwner>
             </View>
           )}
         </View>

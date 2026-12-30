@@ -19,12 +19,12 @@ import { withWorkerOwnerEndpoint } from "./worker-owner-endpoint.js";
 // Zero-Zod local daemon file helpers for thin CLI and desktop callers.
 // Keep persisted-config schemas, daemon bootstrap, and terminal-worker reaping out of this graph.
 export { resolvePaseoHome } from "./paseo-home.js";
-export { ensurePrivateDirectory } from "./private-files.js";
 export {
-  readLegacyLocalCredentialForTarget,
-  readLocalCredential,
-  readLocalCredentialForTarget,
-} from "./local-credential.js";
+  ensurePrivateDirectory,
+  keepExistingFilePrivate,
+  keepNewFilePrivate,
+} from "./private-files.js";
+export { readLegacyLocalCredentialForTarget } from "./local-credential.js";
 export {
   isSamePidLock as isSameDaemonInstance,
   type PidLockInfo as DaemonInstance,

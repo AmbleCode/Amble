@@ -380,15 +380,13 @@ export function buildBackups(input: {
 
 export function panelRows(input: {
   dot: Dot;
-  data: Pick<DotsData, "taskSources">;
   hostLabel: (serverId: string) => string;
   t: Translate;
 }): BotPanelRow[] {
-  const { dot, data, t } = input;
+  const { dot, t } = input;
   const none = t("None");
   const binding = dot.modelBinding;
   const computer = dot.computerBinding;
-  const source = data.taskSources?.[dot.id]?.trim();
   const spaces = dot.authorizedSpaceIds?.length ?? 0;
   return [
     {
@@ -405,7 +403,6 @@ export function panelRows(input: {
       label: t("Computer"),
       value: computer ? input.hostLabel(computer.serverId) : none,
     },
-    { id: "source", group: "computer", label: t("Source"), value: source || none },
     {
       id: "spaces",
       group: "spaces",

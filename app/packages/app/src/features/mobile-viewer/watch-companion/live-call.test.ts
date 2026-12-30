@@ -47,11 +47,11 @@ function fixture(available = true) {
 }
 
 describe("watch live call", () => {
-  it("rings the watch, then becomes active with one call", async () => {
+  it("becomes active with one call, without ringing the watch that placed it", async () => {
     const f = fixture();
     const call = await f.controller.start('["host","agent"]', "connection:project");
     expect(call).toMatchObject({ phase: "active", title: "Build my app", muted: false });
-    expect(f.ring).toHaveBeenCalledTimes(1);
+    expect(f.ring).not.toHaveBeenCalled();
     expect(f.start).toHaveBeenCalledTimes(1);
     expect(await f.controller.start('["host","agent"]', "connection:project")).toBeNull();
   });
@@ -70,6 +70,7 @@ describe("watch live call", () => {
     const f = fixture();
     const ringing = f.controller.ringIncoming('["host","agent"]', "connection:project");
     expect(ringing?.phase).toBe("ringing");
+    expect(f.ring).toHaveBeenCalledWith(ringing);
     expect(f.start).not.toHaveBeenCalled();
     const active = await f.controller.answer(ringing!.id);
     expect(active?.phase).toBe("active");

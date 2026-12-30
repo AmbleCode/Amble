@@ -114,7 +114,23 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
   };
 }
 
+// Play takes each version code once per app, across the phone and Wear OS releases, so the watch
+// uses its own range above every phone code.
+const WEAR_VERSION_OFFSET = 1_000_000_000;
+
+function wearVersionCode(phoneVersionCode) {
+  if (
+    !Number.isSafeInteger(phoneVersionCode) ||
+    phoneVersionCode <= 0 ||
+    phoneVersionCode >= WEAR_VERSION_OFFSET
+  )
+    throw new Error("WEAR_CONFIGURATION: A release Android versionCode is required.");
+  return WEAR_VERSION_OFFSET + phoneVersionCode;
+}
+
 module.exports = {
+  WEAR_VERSION_OFFSET,
+  wearVersionCode,
   applyAmbleIdentity,
   isValidAmblePlayVersionCode,
   MIN_REVIEWED_LYRE_PLAY_VERSION_CODE,

@@ -11,7 +11,6 @@ import { Button } from "../kit/compat/heroui/button";
 import {
   Icon,
   PressRow,
-  Rows,
   Screen,
   ScrollScreen,
   SearchField,
@@ -19,6 +18,8 @@ import {
   Text,
 } from "../kit/components";
 import { BOT_TEMPLATES, botTemplate, type BotTemplate } from "./bot-templates";
+import { GradientBall } from "../pets/look/gradient-ball";
+import { templateBallColors } from "./template-ball";
 
 function TemplateRow({
   template,
@@ -36,12 +37,15 @@ function TemplateRow({
       accessibilityLabel={`${t(template.templateName)}. ${t(template.summary)}`}
       accessibilityState={{ selected: chosen }}
       onPress={onPress}
-      style={styles.row}
+      style={[styles.card, chosen && styles.cardChosen]}
       testID={`bot-template-${template.id}`}
     >
-      <View style={styles.rowText}>
-        <Text variant="label">{t(template.templateName)}</Text>
-        <Text variant="caption" tone="muted">
+      <GradientBall colors={templateBallColors(template)} size={36} still />
+      <View style={styles.cardText}>
+        <Text variant="label" numberOfLines={1}>
+          {t(template.templateName)}
+        </Text>
+        <Text variant="caption" tone="muted" numberOfLines={3}>
           {t(template.summary)}
         </Text>
       </View>
@@ -146,7 +150,7 @@ export function TemplateLibrary({
           testID="bot-template-search"
         />
         {shown.length ? (
-          <Rows testID="bot-template-list">
+          <View style={styles.grid} testID="bot-template-list">
             {shown.map((template) => (
               <TemplateRow
                 key={template.id}
@@ -155,7 +159,7 @@ export function TemplateLibrary({
                 onPress={() => setViewingId(template.id)}
               />
             ))}
-          </Rows>
+          </View>
         ) : (
           <Text variant="caption" tone="muted">
             {t("No matches")}
@@ -172,13 +176,20 @@ export function TemplateLibrary({
 const styles = StyleSheet.create((theme) => ({
   header: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   part: { gap: theme.spacing[1] },
-  rowText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
-  row: {
-    minHeight: 44,
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
+  card: {
+    flexGrow: 1,
+    flexBasis: 240,
+    minWidth: 0,
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: theme.spacing[3],
-    paddingHorizontal: theme.spacing[4],
-    paddingVertical: theme.spacing[3],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
   },
+  cardChosen: { borderColor: theme.colors.foregroundMuted },
+  cardText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
 }));

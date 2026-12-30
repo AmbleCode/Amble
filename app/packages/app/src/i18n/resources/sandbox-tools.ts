@@ -66,5 +66,54 @@ export const sandboxToolsResources: Record<SupportedLocale, Copy> = {
   "pt-BR": en,
   ru: en,
   uk: en,
-  "zh-CN": en,
+  "zh-CN": {
+    title: "沙盒化智能体工具",
+    alpha: "Alpha 版",
+    enable: {
+      label: "使用沙盒化智能体工具",
+      hint: "默认关闭。关闭时，智能体的运行方式不会有任何变化。",
+    },
+    covered:
+      "已隔离：Amble AI 和远程模型智能体的 Amble 文件和 shell 工具在容器中运行。未隔离：在提供商自带应用内运行的智能体（如 Claude 和 Codex），因为它们运行自己的工具。",
+    hint: "让智能体的 Amble 文件和 shell 工具在 Docker 或 Podman 容器中运行，而不是直接在这台电脑上运行。在提供商自带应用内运行的工具（如 Claude 或 Codex）不会被隔离。",
+    status: {
+      loading: "正在加载这台电脑的设置…",
+      engineDocker: "Docker 正在这台电脑上运行。",
+      engineNone: "这里没有运行 Docker 或 Podman。沙盒化智能体将无法使用其工具。",
+      enginePodman: "Podman 正在这台电脑上运行。",
+      invalid: "无法使用已保存的沙盒设置，因此沙盒已关闭。",
+      failed: "无法读取这台电脑的设置。请重新连接后再试。",
+      saveFailed: "无法保存。先前的设置仍然有效。",
+      saved: "已保存。设置更改后，容器会在下次使用时重建。",
+    },
+    mode: {
+      label: "适用的会话",
+      off: "关闭",
+      nonMain: "机器人和后台",
+      all: "所有会话",
+    },
+    scope: {
+      label: "每个容器对应一个",
+      agent: "智能体",
+      session: "会话",
+      shared: "共享",
+    },
+    access: {
+      label: "工作区访问",
+      none: "无",
+      ro: "只读",
+      rw: "读写",
+    },
+    image: { label: "镜像", hint: "容器启动所用的镜像。" },
+    setup: {
+      label: "首次运行设置命令",
+      hint: "容器创建后使用 sh -lc 运行一次。网络默认关闭，因此安装操作需要网络设置。",
+    },
+    folders: {
+      label: "额外文件夹",
+      hint: "每行一个绝对文件夹路径。文件夹为只读；在路径后添加 |rw 可允许写入。",
+    },
+    save: "保存",
+    retry: "重试",
+  },
 };

@@ -20,11 +20,10 @@ import {
 // Real isolated daemons; the same fixture the server's e2e suites use.
 import {
   createTestPaseoDaemon,
-  type TestPaseoDaemon,
+  type TestAmbleDaemon,
 } from "../../../../../server/src/server/test-utils/paseo-daemon.js";
 import { hashDaemonPassword } from "../../../../../server/src/server/auth.js";
 import { loadOrCreateDaemonKeyPair } from "../../../../../server/src/server/daemon-keypair.js";
-import { readLocalCredential } from "../../../../../server/src/server/local-credential.js";
 import { createBrowserProxyManager, type BrowserProxySessionLike } from "./proxy-manager.js";
 import {
   openTunnelWireConnection,
@@ -51,7 +50,7 @@ function closeServer(server: { close(callback: () => void): unknown }): Promise<
 
 async function daemon(
   options: Parameters<typeof createTestPaseoDaemon>[0] = {},
-): Promise<TestPaseoDaemon> {
+): Promise<TestAmbleDaemon> {
   const instance = await createTestPaseoDaemon(options);
   cleanup.push(() => instance.close());
   return instance;
@@ -70,7 +69,7 @@ async function client(connection: string, password?: string): Promise<DaemonClie
   return result;
 }
 
-async function ticketFor(instance: TestPaseoDaemon, password?: string): Promise<string> {
+async function ticketFor(instance: TestAmbleDaemon, password?: string): Promise<string> {
   const owner = await client(`127.0.0.1:${instance.port}`, password);
   return (await owner.createNetworkTunnelTicket()).ticket;
 }
@@ -329,31 +328,15 @@ describe("openTunnelWireConnection", { timeout: DAEMON_TEST_TIMEOUT_MS }, () => 
     expect(await httpGetThroughWire(wire, port)).toMatch(/hello from B through A$/);
   });
 
-  test("routed: a local origin authenticates with the desktop-managed local credential", async () => {
+  test("routed: a local origin authenticates with the owner socket", async () => {
     const port = await httpTarget("local origin ok");
     const pair = await routedPair({ originPassword: "origin-secret" });
-    const asked: string[] = [];
-    const wire = await open(
-      { via: `tcp://127.0.0.1:${pair.a.port}`, serverId: pair.serverId },
-      await pair.mintTicket(),
-      {
-        localCredential: (listen: string) => {
-          asked.push(listen);
-          return readLocalCredential(pair.a.paseoHome);
-        },
-      },
-    );
-    expect(asked).toEqual([`127.0.0.1:${pair.a.port}`]);
-    expect(await httpGetThroughWire(wire, port)).toMatch(/local origin ok$/);
-  });
-
-  test("routed: a local origin reaches the daemon over the owner socket with its credential", async () => {
-    const port = await httpTarget("local origin ok");
-    const pair = await routedPair({ originPassword: "origin-secret" });
+    // A Windows owner pipe is looked up again in the daemon home before dialling: this daemon's,
+    // never the default home of the computer running the test.
+    vi.stubEnv("AMBLE_HOME", pair.a.paseoHome);
     const wire = await open(
       { via: pair.a.ownerEndpoint!, serverId: pair.serverId },
       await pair.mintTicket(),
-      { localCredential: () => readLocalCredential(pair.a.paseoHome) },
     );
     expect(await httpGetThroughWire(wire, port)).toMatch(/local origin ok$/);
   });

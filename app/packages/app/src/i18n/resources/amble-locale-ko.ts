@@ -1,3 +1,4 @@
+import { computerUseAmbleResources } from "./computer-use-amble";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { talkControlResources } from "./talk-control";
@@ -35,12 +36,14 @@ import { workOnThisComputerResources } from "./work-on-this-computer";
 import { botsLiveVoiceResources } from "./bots-live-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
+import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
 import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
+import { connectionCheckResources } from "./connection-check";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -49,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -57,12 +61,12 @@ import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ko catalog, kept apart from the base resource
 export const koLocalePorted = {
   botsComputerPane: botsComputerPaneResources["ko"],
   computerUseBots: computerUseBotsResources["ko"],
+  computerUseAmble: computerUseAmbleResources["ko"],
   talkControl: talkControlResources["ko"],
   agentRemoteDesktopSetting: agentRemoteDesktopSettingResources["ko"],
   desktopClipboardSync: desktopClipboardSyncResources["ko"],
@@ -99,6 +103,7 @@ export const koLocalePorted = {
   botsRoomTranscript: botsRoomTranscriptResources["ko"],
   botsHandoffRecovery: botsHandoffRecoveryResources["ko"],
   botsMoveData: botsMoveDataResources["ko"],
+  botsEraseComputer: botsEraseComputerResources["ko"],
   botsLiveVoice: botsLiveVoiceResources["ko"],
   botsTracking: botsTrackingResources["ko"],
   botCheckpoints: botsHermesResources["ko"].checkpoints,
@@ -107,11 +112,11 @@ export const koLocalePorted = {
   scheduleRunOn: scheduleRunOnResources["ko"],
   setupWalkthrough: setupWalkthroughResources["ko"],
   botsActions: botsActionsResources["ko"],
-  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
   eventTriggers: eventTriggersResources["ko"],
   botsPresets: botsPresetsResources["ko"],
+  connectionCheck: connectionCheckResources["ko"],
   connectors: connectorsResources["ko"],
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
@@ -121,6 +126,7 @@ export const koLocalePorted = {
   browserPressGuard: browserPressGuardResources["ko"],
   browserPage: browserPageResources["ko"],
   botsKnowledge: botsKnowledgeResources["ko"],
+  botsCorrections: botsCorrectionsResources["ko"],
   botsSettings: botsSettingsResources["ko"],
   helpCenter: {
     browseTopics: "주제 찾아보기",
@@ -430,7 +436,7 @@ export const koLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -612,14 +618,14 @@ export const koLocalePorted = {
       },
       "shared-content": {
         title: "Share content with someone",
-        text: "Shared Content shares a live app, a published build or a finished Video Editor video with selected devices. Video is watch only; app and build access is App-only.",
+        text: "Share lends this chat, a live app, a published build or a finished Video Editor video to other people. A chat link is view only or can send messages; video is watch only; app and build access is App-only.",
         steps: [
-          "Open the workspace's Share app menu (or the ? menu on a compact screen) and choose Shared Content. Review what is available to share.",
+          "Press Share in the workspace header (or open the ⋯ menu on a compact screen and choose Share). Review who has access and what is available to share.",
           "Choose the app, build or video, then create an invitation or QR code for the person or device. Links are single use and expire in five minutes.",
           "Watch the paired devices list and revoke a device to remove its access. Remove or end sharing when you no longer want it.",
         ],
         recovery:
-          "If Shared Content is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
+          "If Share is unavailable, the computer may be offline, not support the feature or lack a plan for shared links. Update Amble on the computer or check its connection and permissions.",
       },
       "shared-chats": {
         title: "Share or join a chat",
@@ -1575,40 +1581,13 @@ export const koLocalePorted = {
     },
   },
   sessions: {
-    title: "기록",
-    empty: "아직 세션이 없습니다",
-    noMatches: "일치하는 세션이 없습니다",
-    tooManyMatches: "일치 항목이 너무 많습니다 — 검색 범위를 좁히세요",
-    hostLoadFailed: "{{host}}: 기록을 불러오지 못했습니다",
-    searchPlaceholder: "기록 검색",
-    actions: {
-      loadMore: "더 불러오기",
-      clearSearch: "검색 지우기",
-    },
     matchUser: "User message",
     matchAssistant: "Assistant reply",
   },
   agentList: {
     fallbackTitle: "새 세션",
-    dateSections: {
-      recent: "최근",
-      today: "오늘",
-      yesterday: "어제",
-      thisWeek: "이번 주",
-      thisMonth: "이번 달",
-      older: "이전",
-    },
-    status: {
-      initializing: "시작 중",
-      idle: "대기 중",
-      running: "실행 중",
-      error: "오류",
-      closed: "종료됨",
-    },
     badges: {
       archived: "보관됨",
-      pending: "대기 {{count}}개",
-      attention: "주의",
     },
     archiveSheet: {
       hostOffline: "호스트 오프라인",
@@ -2712,7 +2691,6 @@ export const koLocalePorted = {
       whatsNew: "새로운 소식",
     },
     sections: {
-      sessions: "기록",
       search: "검색",
       bots: "Bots",
     },
@@ -4005,7 +3983,6 @@ export const koLocalePorted = {
       model: "모델",
       language: "언어",
       languagePlaceholder: "자동 감지",
-      setBy: "이 컴퓨터의 환경 변수로 설정됨",
       unknownProvider: "{{provider}}을(를) 설정하려면 앱을 업데이트하세요",
       sites: {
         dictationStt: "음성 텍스트 변환",
@@ -4339,7 +4316,7 @@ export const koLocalePorted = {
         title: "글꼴",
         systemDefault: "시스템 기본값",
         interfaceFont: "인터페이스 글꼴",
-        interfaceFontHint: "앱 전체에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        interfaceFontHint: "앱 전체에 사용됩니다",
         interfaceFontAccessibility: "인터페이스 글꼴 패밀리",
         interfaceSize: "인터페이스 크기",
         interfaceSizeHint: "탐색, 컨트롤 및 레이블에 사용됩니다",
@@ -4348,8 +4325,7 @@ export const koLocalePorted = {
         contentSizeHint: "채팅 텍스트와 렌더링된 Markdown에 사용됩니다",
         contentSizeAccessibility: "콘텐츠 글꼴 크기",
         codeFont: "코드 글꼴",
-        codeFontHint:
-          "코드, diff, 터미널 출력에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        codeFontHint: "코드, diff, 터미널 출력에 사용됩니다",
         codeFontAccessibility: "코드 글꼴 패밀리",
         codeSize: "코드 크기",
         codeSizeHint: "코드, diff 및 터미널 출력에 사용됩니다",
@@ -5363,6 +5339,7 @@ export const koLocalePorted = {
   },
   phoneAudit: {
     legal: {
+      amble: "소스 공개(source-available) 라이선스",
       licenses: "서드파티 라이선스",
       scope: "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
       loading: "포함된 고지를 불러오는 중…",

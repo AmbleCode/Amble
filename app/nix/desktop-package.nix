@@ -11,6 +11,9 @@
   makeDesktopItem,
   electron,
   libuv,
+  # node-screenshots links against these on Linux
+  dbus,
+  libxcb,
   buildVersion,
   # Reuse the daemon's prebuilt npm-deps FOD. Same lockfile, same content —
   # without this, the desktop drv produces a separately-named store path
@@ -68,6 +71,7 @@ buildNpmPackage {
 
   nodejs = nodejs_22;
   inherit (paseo) npmDeps;
+  npmDepsFetcherVersion = 2;
 
   # Prevent onnxruntime-node's install script from running during automatic
   # npm rebuild. We manually rebuild only node-pty in buildPhase.
@@ -86,6 +90,8 @@ buildNpmPackage {
   buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
     libuv
     stdenv.cc.cc.lib # libstdc++ for sherpa-onnx prebuilt binaries
+    dbus # node-screenshots
+    libxcb # node-screenshots
   ];
 
   dontNpmBuild = true;
@@ -95,12 +101,9 @@ buildNpmPackage {
     # Expo's web build pulls in some pre-bundled assets; ensure it doesn't try
     # to phone home during the build.
     CI = "1";
-    # Metro's worker runs out of heap transforming the generated
-    # ws-outbound.aot.js validator (about 12 MB). Node's default heap limit is
-    # 2 GB on machines with less than 15 GB of memory, such as GitHub's 7 GB
-    # macOS runners, and 4 GB above that. 4096 MB is that 4 GB ceiling, so this
-    # only raises the limit on smaller builders, like desktop-release.yml does.
-    NODE_OPTIONS = "--max-old-space-size=4096";
+    # The server type-check and Metro's transform of the generated validator both run out of
+    # Node's default heap. Matches app/docker/base/Dockerfile.
+    NODE_OPTIONS = "--max-old-space-size=8192";
   };
 
   buildPhase = ''
@@ -127,6 +130,9 @@ buildNpmPackage {
     ( cd packages/app && PASEO_WEB_PLATFORM=electron npx expo export --platform web )
 
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
+      # This app has no native helpers (computer control, remote desktop input and audio,
+      # phone previews): they need Xcode or a download. The release DMG has them.
+      #
       # Let electron-builder create the native bundle layout (including helper
       # app names and bundle identifiers), but source Electron from nixpkgs
       # instead of downloading a release at build time. electron-builder edits
@@ -149,6 +155,9 @@ buildNpmPackage {
             --mac \
             --publish never \
             --config.electronDist="$electron_dist" \
+            --config.beforePack=../../nix/electron-no-hook.cjs \
+            --config.afterPack=../../nix/electron-after-pack.cjs \
+            --config.afterSign=../../nix/electron-no-hook.cjs \
             --config.buildVersion=${lib.escapeShellArg buildVersion} \
             --config.mac.identity=null \
             --config.mac.hardenedRuntime=false \
@@ -174,6 +183,9 @@ buildNpmPackage {
       # desktop output larger than 2 GiB.
       PASEO_TRACE_DESKTOP=1 node scripts/trace-daemon.mjs > desktop-files.txt
       grep -v '^$' desktop-files.txt | tar --no-recursion -T - -cf - | tar -xf - -C "$out/share/paseo-desktop"
+
+      # .bin links whose package the trace leaves out (npm Electron) fail the fixup phase.
+      find "$out/share/paseo-desktop" -path '*/node_modules/.bin/*' -xtype l -delete
 
       # Shell hooks invoke the retained CLI bin directly, without a system Node.
       patchShebangs --build "$out/share/paseo-desktop"
@@ -224,14 +236,14 @@ buildNpmPackage {
     ''}
 
     ${lib.optionalString stdenv.hostPlatform.isDarwin ''
-      app="$(find packages/desktop/release -maxdepth 3 -type d -name Paseo.app -print -quit)"
+      app="$(find packages/desktop/release -maxdepth 3 -type d -name Amble.app -print -quit)"
       if [ -z "$app" ]; then
-        echo "electron-builder did not produce Paseo.app" >&2
+        echo "electron-builder did not produce Amble.app" >&2
         exit 1
       fi
       mkdir -p "$out/Applications"
-      cp -R "$app" "$out/Applications/Paseo.app"
-      ln -s ../Applications/Paseo.app/Contents/MacOS/Paseo "$out/bin/paseo-desktop"
+      cp -R "$app" "$out/Applications/Amble.app"
+      ln -s ../Applications/Amble.app/Contents/MacOS/Amble "$out/bin/paseo-desktop"
     ''}
 
     runHook postInstall
@@ -269,7 +281,14 @@ buildNpmPackage {
   meta = {
     description = "Amble desktop app (Electron wrapper)";
     homepage = "https://github.com/getpaseo/paseo";
-    license = lib.licenses.asl20;
+    license = {
+      spdxId = "LicenseRef-PolyForm-Shield-1.0.0";
+      fullName = "PolyForm Shield License 1.0.0";
+      url = "https://polyformproject.org/licenses/shield/1.0.0";
+      # Source available, not open source.
+      free = false;
+      redistributable = true;
+    };
     mainProgram = "paseo-desktop";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };

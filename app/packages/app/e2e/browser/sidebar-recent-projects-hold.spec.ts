@@ -31,16 +31,19 @@ test("holding New on a phone starts work in a recent project", async ({ page, wi
   // element announces that moment, so go back and hold again.
   // A sheet's test id is on its scrolled content.
   const menu = page.getByTestId("recent-projects-menu-content");
+  // The app starts on New, so "did not navigate" means the address the hold began on.
+  let heldOn = "";
   await expect(async () => {
-    if (/\/new\b/.test(page.url())) {
+    if (heldOn) {
       await gotoAppShell(page);
       await openMobileAgentSidebar(page);
     }
     await expectMobileAgentSidebarVisible(page);
+    heldOn = page.url();
     await holdNewRow(page);
     await expect(menu).toBeVisible({ timeout: 3_000 });
   }).toPass({ timeout: 60_000 });
-  await expect(page).not.toHaveURL(/\/new\b/);
+  await expect(page).toHaveURL(heldOn);
   await menu.locator('[data-testid^="recent-project-"]').first().click();
   await expect(page).toHaveURL(/\/new\?.*projectId=/);
 });

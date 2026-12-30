@@ -108,8 +108,9 @@ struct BotView: View {
     VStack(alignment: .leading, spacing: 4) {
       Text("Latest reply · \(Date(timeIntervalSince1970: detail.updatedAt / 1000), style: .relative)")
         .font(.caption2).foregroundStyle(.secondary)
-      Text(detail.reply).font(.footnote).lineLimit(showWholeReply ? nil : 6).privacySensitive()
-      if detail.reply.count > 180 && !showWholeReply {
+      WatchMarkdownText(blocks: showWholeReply ? WatchMarkdown.blocks(detail.reply) : WatchMarkdown.preview(detail.reply, characters: 240))
+        .privacySensitive()
+      if detail.reply.count > 240 && !showWholeReply {
         Button("Show more") { showWholeReply = true }
           .buttonStyle(.borderless).font(.footnote).foregroundStyle(Color.watchAccent)
       }

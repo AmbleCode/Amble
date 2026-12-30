@@ -38,7 +38,10 @@ export function validateStudioHello(data: string | Uint8Array | ArrayBuffer): WS
     throw bridgeError("AMBLE_STUDIO_INVALID_HELLO");
   return parsed.data;
 }
-/** Read private auth only after hello validation; fences are checked after the asynchronous read. */
+/**
+ * Read private auth only after hello validation; fences are checked after the asynchronous read.
+ * A local host's owner endpoint is the proof, so its hello carries no credential.
+ */
 export async function authenticateStudioHello(input: {
   hello: WSHelloMessage;
   deps: StudioBridgeDependencies;
@@ -47,23 +50,13 @@ export async function authenticateStudioHello(input: {
   installSecret(secret: string): void;
 }): Promise<string | undefined> {
   const { selected, deps } = input;
-  let secret: string | undefined;
-  if (selected.kind === "local") secret = await deps.readLocalProof(selected);
-  else secret = await deps.readPassword?.(selected);
+  const secret = selected.kind === "local" ? undefined : await deps.readPassword?.(selected);
   if (!input.isCurrent()) return;
   if (!deps.isTrusted()) throw bridgeError("AMBLE_STUDIO_WORKSPACE_UNTRUSTED");
-  if (!secret)
-    throw bridgeError(
-      selected.kind === "local"
-        ? "AMBLE_LOCAL_OWNER_UNAVAILABLE"
-        : "AMBLE_STUDIO_PASSWORD_UNAVAILABLE",
-    );
+  if (selected.kind === "local") return JSON.stringify(input.hello);
+  if (!secret) throw bridgeError("AMBLE_STUDIO_PASSWORD_UNAVAILABLE");
   input.installSecret(secret);
-  const auth =
-    selected.kind === "local"
-      ? { kind: "localCredential", token: secret }
-      : { kind: "password", password: secret };
-  return JSON.stringify({ ...input.hello, auth });
+  return JSON.stringify({ ...input.hello, auth: { kind: "password", password: secret } });
 }
 const SEND_FAILURES = new Set([
   "AMBLE_STUDIO_INVALID_FRAME",

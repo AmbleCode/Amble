@@ -13,7 +13,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Search chats": "チャットを検索",
   "No matches": "一致するものはありません",
   "No chats yet": "チャットはまだありません",
-  "No chat has those words in it.": "その言葉を含むチャットはありません。",
+  "No chat has that name.": "その名前のチャットはありません。",
   "Start one with the + button.": "+ ボタンで開始しましょう。",
   "Older chats": "以前のチャット",
   Notifications: "通知",
@@ -233,14 +233,13 @@ export const ja: Readonly<Record<Source, string>> = {
   "No skills yet.": "スキルはまだありません。",
   "No skills yet": "スキルはまだありません",
   "Your skills": "あなたのスキル",
-  "Organization skills": "組織のスキル",
-  "New skill": "新しいスキル",
-  "Write one with New skill, and your Bots can use it.":
-    "「新しいスキル」で作成すると、Bot が使えるようになります。",
+  "Your Bots' skills": "Bot のスキル",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Bot は作業しながらスキルを提案します。承認するか却下するかはあなたが決めます。",
   "Edit skill": "スキルを編集",
   "This skill no longer exists.": "このスキルはもう存在しません。",
-  "This is your organization's skill. Only an admin can change it.":
-    "これは組織のスキルです。変更できるのは管理者のみです。",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "スキルが変わるのは、Bot が提案してあなたが承認したときだけです。",
   "Actions it needs": "必要な操作",
   "Delete skill": "スキルを削除",
   "Delete this skill?": "このスキルを削除しますか？",
@@ -278,9 +277,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Apps show up here once an admin adds them.": "管理者がアプリを追加すると、ここに表示されます。",
   "Add apps in Amble on your computer, then connect them here.":
     "コンピュータの Amble でアプリを追加し、ここで接続してください。",
-  Vault: "保管庫",
-  "Website logins you saved when signing a Bot in.":
-    "Bot にサインインさせたときに保存したウェブサイトのログイン情報。",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} を追加しました。コンピュータの Amble でサインインを設定してから、ここで接続してください。",
   "Disconnect {0}": "{0} の接続を解除",
@@ -366,6 +362,8 @@ export const ja: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "この部分はまだ新しいレイアウトにありません。",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot の上限に達しました。追加する前に Bot を 1 つ削除してください。",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} はオフラインです。最後に確認された Bot を表示しています。再接続するとリストが更新されます。",
   "Connect a computer that keeps Bots to see them here.":
     "Bot を保持するコンピュータに接続すると、ここに表示されます。",
   "{{count}} need you": "{{count}}件があなたの対応待ち",
@@ -373,7 +371,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Create project": "プロジェクトを作成",
   "This creates a new project with its own new Space.":
     "専用の新しい Space を持つプロジェクトを作成します。",
-  "Skills & learning": "スキルと学習",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "この Bot のプロジェクトを変更できませんでした。何も変更されていません。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -566,9 +563,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "何でも聞いてください。@ で Bot を選択",
   "Message for your Bots": "Bot へのメッセージ",
   Continue: "続ける",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "{{name}} のチャットを開きます。まだ送信されません。",
-  "Nothing is sent yet.": "まだ送信されません。",
   "{{count}} waiting on you": "対応待ち {{count}} 件",
   Review: "確認",
   "Open bot: {{name}}": "Bot を開く：{{name}}",
@@ -665,6 +659,10 @@ export const ja: Readonly<Record<Source, string>> = {
   "What is blocked right now?": "今ブロックされているものは何ですか？",
   "Compare the main options and cite sources.": "主な選択肢を比較し、出典を示してください。",
   "What is the evidence for this claim?": "この主張の根拠は何ですか？",
+  "Get to know me first": "まず私のことを知ってもらう",
+  "Get to know me. Ask me your questions.": "私のことを知ってください。質問をどうぞ。",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "Bot は最初にいくつか質問します。手伝う内容、話し方、あなたの名前とタイムゾーンです。",
   "Change template": "テンプレートを変更",
   "Start from scratch": "ゼロから始める",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -695,4 +693,17 @@ export const ja: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "最初のメッセージにキーワードがある場合のみ。空欄なら常に。",
   "Save keywords": "キーワードを保存",
+  "Project settings": "プロジェクト設定",
+  Unread: "未読",
+  "Finished, not seen yet": "完了（未確認）",
+  "Start a group with {{name}}": "{{name}} とグループを作成",
+  "Drag one Bot onto another to start a group.":
+    "Bot を別の Bot にドラッグするとグループを作成できます。",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Bot を長押ししてから別の Bot にドラッグするとグループを作成できます。",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "このグループを作成できませんでした。何も変更されていません。DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?":
+    "{{first}} と {{second}} のグループを作成しますか？",
+  "Start group": "グループを作成",
 };

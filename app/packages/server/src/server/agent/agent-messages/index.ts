@@ -21,7 +21,13 @@ export {
   type RecipientClosureReason,
   type RecipientStartupStatus,
 } from "./delivery.js";
-export { defaultAgentReplyBehavior, type AgentMessageBehavior } from "./guidance.js";
+export {
+  defaultAgentReplyBehavior,
+  honoredAgentReplyBehavior,
+  replySettingBehavior,
+  type AgentReplySetting,
+  type AgentMessageBehavior,
+} from "./guidance.js";
 export {
   MAX_AGENT_QUEUE_DEPTH,
   type AgentMessageQueueStore,
@@ -42,3 +48,4 @@ export {
   agentMessageQueueSchema,
   createSqliteAgentMessageQueueStore,
 } from "./internal/sqlite-store.js";
+export { createKeepsSteering } from "./keeps-steering.js";

@@ -14,7 +14,6 @@ const files = [
   "create-bot-schedule.browser.test.tsx",
   "start-composer.browser.test.tsx",
   "conversation-header-controls.browser.test.tsx",
-  "conversation-export-control.browser.test.tsx",
   "library-drawer-shots.browser.test.tsx",
   "project-board/panel.browser.test.tsx",
   "sharing/sharing.browser.test.tsx",
@@ -68,6 +67,7 @@ const files = [
   "next/chats.browser.test.tsx",
   "next/amble-tools.browser.test.tsx",
   "next/host-sync.browser.test.tsx",
+  "reports-inbox.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,

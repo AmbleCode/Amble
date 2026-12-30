@@ -50,6 +50,7 @@ function installed(): InstalledPlugin {
     timelineRenderers: [],
     notificationOpenHandlers: [],
     chatFooterItems: [],
+    changesMenuItems: [],
   };
 }
 

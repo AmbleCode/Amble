@@ -99,11 +99,10 @@ import {
 import { SplitContainer } from "@/components/split-container";
 import { RetainedPanel } from "@/components/retained-panel";
 import { WorkspaceActions } from "@/git/workspace-actions";
+import { useHeaderShare } from "@/features/conversations/workspace-share";
 import { ShareAppButton, useShareAppSheet } from "@/features/pairing/pair-device";
 import { openProjectSettings } from "@/navigation/settings-navigation";
-import { RepositoryDependencyAlerts } from "@/features/diagnostics/dependency-alerts";
 import { useStorePublishAvailability } from "@/features/store-publishing/publish-availability";
-import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { WorkspaceOpenInEditorButton } from "@/workspace/open-in-editor/button";
 import { WorkspaceScriptsButton, useWorkspaceScriptActions } from "@/screens/workspace/scripts";
 import { ImportSessionSheet } from "@/components/import-session-sheet";
@@ -671,8 +670,6 @@ interface WorkspaceHeaderTitleBarProps {
   copyPathDisabled: boolean;
   onOpenImportSheet: () => void;
   onOpenProjectContext?: () => void;
-  onOpenReviewPacket?: () => void;
-  onOpenDependencyAlerts?: () => void;
   onOpenPreviews?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
@@ -691,8 +688,6 @@ function WorkspaceHeaderTitleBar({
   copyPathDisabled,
   onOpenImportSheet,
   onOpenProjectContext,
-  onOpenReviewPacket,
-  onOpenDependencyAlerts,
   onOpenPreviews,
   onCopyWorkspacePath,
   onCopyBranchName,
@@ -751,8 +746,6 @@ function WorkspaceHeaderTitleBar({
             copyPathDisabled={copyPathDisabled}
             onOpenImportSheet={onOpenImportSheet}
             onOpenProjectContext={onOpenProjectContext}
-            onOpenReviewPacket={onOpenReviewPacket}
-            onOpenDependencyAlerts={onOpenDependencyAlerts}
             onOpenPreviews={onOpenPreviews}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
@@ -1425,15 +1418,12 @@ function WorkspaceScreenContent({
     setIsImportSheetVisible(false);
   }, []);
   // Dependency alerts are a host feature behind Full Access; the panel itself states denial.
-  const dependencyAlertsSupported = useHostFeature(normalizedServerId, "dependencyAlerts");
-  const [isDependencyAlertsVisible, setIsDependencyAlertsVisible] = useState(false);
-  const canOpenDependencyAlerts = dependencyAlertsSupported && canOpenImportSheet;
   // Publish lives in the Explorer sidebar; this reveals the sidebar and selects its tab.
   const canOpenPublish = useStorePublishAvailability({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  // Compact layouts reach Shared Content from the ⋯ menu.
+  // Compact layouts reach Share from the ⋯ menu.
   const hostName = useWorkspaceHostName(normalizedServerId);
   const shareApp = useShareAppSheet({
     serverId: normalizedServerId,
@@ -1441,14 +1431,6 @@ function WorkspaceScreenContent({
     hostName,
     sharedContent: true,
   });
-  const openShareApp =
-    isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
-  const openDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(true), []);
-  const closeDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(false), []);
-  const dependencyAlertsHeader = useMemo(
-    () => ({ title: t("workspace.header.actions.dependencyAlerts") }),
-    [t],
-  );
 
   useEffect(() => {
     if (
@@ -1741,7 +1723,7 @@ function WorkspaceScreenContent({
       workspaceKey,
     });
   }, [isMobile, workspaceKey]);
-  const _pinnedAgentIds = useWorkspaceLayoutStore(
+  const pinnedAgentIds = useWorkspaceLayoutStore(
     (state) => state.pinnedAgentIdsByWorkspace[workspaceKey] ?? EMPTY_PINNED_AGENT_IDS,
   );
   const hiddenAgentIds = useWorkspaceLayoutStore(
@@ -1929,6 +1911,8 @@ function WorkspaceScreenContent({
     terminalsSettledForTabs,
     uiTabs,
     workspaceAgentVisibility,
+    // A link can pin a chat whose tab is already open; reconciling then drops the spent pin.
+    pinnedAgentIds,
   ]);
 
   const activeTabId = focusedPaneTabState.activeTabId;
@@ -2992,6 +2976,14 @@ function WorkspaceScreenContent({
 
   const activeTabDescriptor = useMemo(() => activeTab?.descriptor ?? null, [activeTab]);
   const activeFileFields = getWorkspaceFileLocationFields(activeTabDescriptor);
+  const headerShare = useHeaderShare({
+    serverId: normalizedServerId,
+    isMobile,
+    hostName,
+    activeTarget: activeTabDescriptor?.target ?? null,
+    appShare: shareApp,
+  });
+  const openShareApp = headerShare.openShare;
   const activeFilePath = activeFileFields.path;
   const activeFileLineStart = activeFileFields.lineStart;
   const activeFileLineEnd = activeFileFields.lineEnd;
@@ -3259,9 +3251,8 @@ function WorkspaceScreenContent({
 
   const {
     openProjectContext,
-    openReviewPacket,
     sheets: contextToolsSheets,
-    withReviewEntry,
+    withConversation,
   } = useWorkspaceContextTools({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
@@ -3274,31 +3265,6 @@ function WorkspaceScreenContent({
     active: isRouteFocused,
     compact: isMobile,
     activeTab: focusedPaneTabState.activeTab,
-    onReviewChanges: () => {
-      openExplorerSidebarView({
-        isCompact: isMobile,
-        workspaceKey,
-        view: "changes",
-      });
-    },
-    onTryApp: () => handleCreateBrowserTab(),
-    onOpenReviewCommit: (sha) => {
-      if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha)) return;
-      const opened = openPreferredWorkspaceTarget({
-        workspaceKey,
-        target: { kind: "commit_diff", sha },
-        source: "diffs",
-        preferences: openInSidePane,
-        parentTabId: activeTabId,
-      });
-      if (opened && isMobile) showMobileAgent();
-    },
-    onOpenReviewFile: (request) =>
-      handleOpenWorkspaceFileFromPane({
-        request,
-        parentTabId: activeTabId ?? "",
-        paneId: focusedPaneTabState.pane?.id,
-      }),
     onOpenFile: (path) =>
       handleOpenWorkspaceFileFromPane({
         request: { location: { path }, disposition: "preferred" },
@@ -3365,6 +3331,7 @@ function WorkspaceScreenContent({
             label={t("sharedContent.title")}
             hostName={hostName}
             sharedContent
+            chatAgentId={headerShare.chatAgentId}
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
@@ -3387,6 +3354,7 @@ function WorkspaceScreenContent({
       workspaceActionsInBar,
       isMobile,
       hostName,
+      headerShare.chatAgentId,
       t,
     ],
   );
@@ -3439,8 +3407,6 @@ function WorkspaceScreenContent({
                 copyPathDisabled={!workspaceDirectory}
                 onOpenImportSheet={openImportSheet}
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-                onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
-                onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
                 onOpenPreviews={previewPicker.open}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
@@ -3453,8 +3419,6 @@ function WorkspaceScreenContent({
       ) : null,
     [
       previewPicker.open,
-      canOpenDependencyAlerts,
-      openDependencyAlerts,
       canOpenImportSheet,
       currentBranchName,
       handleCopyBranchName,
@@ -3465,7 +3429,6 @@ function WorkspaceScreenContent({
       workspace,
       openImportSheet,
       openProjectContext,
-      openReviewPacket,
       showScreenHeader,
       showWorkspaceSetup,
       workspaceDirectory,
@@ -3503,9 +3466,8 @@ function WorkspaceScreenContent({
           activeTabKey={headerActiveTabKey}
           workspace={workspace}
           onSelectSwitcherTab={commands.tabs.reveal}
-          createTerminalDisabled={createTerminalDisabled}
           onCreateDraftTab={handleCreateDraftTab}
-          onCreateTerminal={handleCreateTerminal}
+          onCreateNewTab={commands.tabs.openNewTab}
           onCopyResumeCommand={handleCopyResumeCommand}
           onCopyAgentId={handleCopyAgentId}
           onCopyTerminalId={handleCopyTerminalId}
@@ -3523,9 +3485,7 @@ function WorkspaceScreenContent({
     [
       workspace,
       commands,
-      createTerminalDisabled,
       handleCreateDraftTab,
-      handleCreateTerminal,
       handleCopyResumeCommand,
       handleCopyAgentId,
       handleCopyTerminalId,
@@ -3583,8 +3543,6 @@ function WorkspaceScreenContent({
             onCreateBrowser={handleCreateBrowserTab}
             onOpenImportSheet={openImportSheet}
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
-            onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
-            onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
             onOpenPreviews={previewPicker.open}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
@@ -3597,8 +3555,6 @@ function WorkspaceScreenContent({
     [
       renderWorkspaceTabSwitcher,
       compactPreviewControl,
-      canOpenDependencyAlerts,
-      openDependencyAlerts,
       explorerControls.inDesktopTitlebar,
       explorerControls.compactAction,
       isFocusModeEnabled,
@@ -3623,7 +3579,6 @@ function WorkspaceScreenContent({
       openImportSheet,
       openProjectContext,
       openShareApp,
-      openReviewPacket,
       previewPicker.open,
       showCreateBrowserTab,
       showWorkspaceSetup,
@@ -3946,7 +3901,7 @@ function WorkspaceScreenContent({
           active={isRouteFocused}
           onAgent={openMobileAgentTool}
           onChanges={openMobileChangesTool}
-          onTerminal={handleCreateTerminal}
+          onNewTab={createFallbackTab}
           onOpenPreview={handleOpenScriptInStudio}
           onScriptTerminalStarted={handleScriptTerminalStarted}
           onViewTerminal={handleViewScriptTerminal}
@@ -3959,7 +3914,7 @@ function WorkspaceScreenContent({
       isRouteFocused,
       openMobileAgentTool,
       openMobileChangesTool,
-      handleCreateTerminal,
+      createFallbackTab,
       handleOpenScriptInStudio,
       handleScriptTerminalStarted,
       handleViewScriptTerminal,
@@ -4037,23 +3992,8 @@ function WorkspaceScreenContent({
         {contextToolsSheets}
         {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
+        {headerShare.sheet}
         {mobileWorkspaceTools}
-        {workspaceDirectory && isDependencyAlertsVisible ? (
-          <AdaptiveModalSheet
-            visible={isRouteFocused && isDependencyAlertsVisible}
-            onClose={closeDependencyAlerts}
-            header={dependencyAlertsHeader}
-            testID="dependency-alerts-sheet"
-            desktopMaxWidth={560}
-          >
-            <RepositoryDependencyAlerts
-              key={JSON.stringify([normalizedServerId, normalizedWorkspaceId, workspaceDirectory])}
-              serverId={normalizedServerId}
-              workspaceId={normalizedWorkspaceId}
-              cwd={workspaceDirectory}
-            />
-          </AdaptiveModalSheet>
-        ) : null}
         <WorkspaceTabRenameModal
           renamingTab={isRouteFocused ? renamingTab : null}
           onSubmit={handleRenameModalSubmit}
@@ -4063,7 +4003,7 @@ function WorkspaceScreenContent({
     </RenderProfile>
   );
 
-  return withReviewEntry(
+  return withConversation(
     <PostUnarchiveOverlayShell
       isHoldingHandoff={isHoldingHandoff}
       revealHolds={revealHolds}

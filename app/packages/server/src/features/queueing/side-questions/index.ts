@@ -12,3 +12,4 @@ export {
 } from "./dispatch.js";
 
 export { prepareAssistRpc } from "./rpc.js";
+export { savedDefaultForTyped } from "./saved-default.js";

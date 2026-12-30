@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormTextInput } from "@/components/ui/form-field";
 import { settingsStyles } from "@/styles/settings";
 import { PanelNote, PanelRow } from "./panel-shell";
-import type { BotsHermesClient } from "./checkpoints-panel";
+import type { BotsHermesClient } from "./client";
 
 /**
  * Owner-only preview. It parses bounded package text into a paused draft and creates nothing:

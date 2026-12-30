@@ -21,6 +21,7 @@ import {
   __resetPullRequestStatusCacheForTests,
   __setPullRequestStatusCacheTtlForTests,
   commitAll,
+  commitChanges,
   discardChanges,
   CHECKOUT_DIFF_MAX_STRUCTURED_BYTES,
   createPullRequest,
@@ -94,8 +95,8 @@ function createLegacyWorktreeForTest(
   });
 }
 import {
-  getPaseoWorktreeMetadataPath,
-  readPaseoWorktreeMetadata,
+  getAmbleWorktreeMetadataPath,
+  readAmbleWorktreeMetadata,
   writePaseoWorktreeMetadata,
 } from "./worktree-metadata.js";
 import { createTempDirSync, removeTempDirSync } from "../test-utils/temp-dir.js";
@@ -350,7 +351,7 @@ describe("checkout git utilities", () => {
 
   it("rejects changing the base of a local checkout without creating metadata", async () => {
     await expect(setCheckoutBaseBranch({ cwd: repoDir, baseRef: "main" })).rejects.toThrow();
-    expect(existsSync(await getPaseoWorktreeMetadataPath(repoDir))).toBe(false);
+    expect(existsSync(await getAmbleWorktreeMetadataPath(repoDir))).toBe(false);
   });
 
   it("changing a managed worktree base preserves its runtime and PR identity", async () => {
@@ -362,14 +363,14 @@ describe("checkout git utilities", () => {
       paseoHome,
       runSetup: false,
     });
-    const original = await readPaseoWorktreeMetadata(worktree.worktreePath);
+    const original = await readAmbleWorktreeMetadata(worktree.worktreePath);
     execFileSync("git", ["branch", "release"], { cwd: repoDir });
     await setCheckoutBaseBranch({
       cwd: worktree.worktreePath,
       baseRef: "release",
       context: { paseoHome },
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toEqual({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toEqual({
       ...original,
       baseRefName: "release",
       baseRef: "refs/heads/release",
@@ -393,13 +394,13 @@ describe("checkout git utilities", () => {
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "main", context }),
     ).resolves.toBe("refs/remotes/origin/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/origin/main",
     });
     await expect(
       setCheckoutBaseBranch({ cwd: worktree.worktreePath, baseRef: "refs/heads/main", context }),
     ).resolves.toBe("refs/heads/main");
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/heads/main",
     });
   });
@@ -466,7 +467,7 @@ describe("checkout git utilities", () => {
       paseoHome,
       runSetup: false,
     });
-    expect(await readPaseoWorktreeMetadata(worktree.worktreePath)).toMatchObject({
+    expect(await readAmbleWorktreeMetadata(worktree.worktreePath)).toMatchObject({
       baseRef: "refs/remotes/team/company/main",
     });
     commitFile(worktree.worktreePath, "change.txt", "feature work\n", "feature");
@@ -709,6 +710,64 @@ describe("checkout git utilities", () => {
       .toString()
       .trim();
     expect(message).toBe("update file");
+  });
+
+  describe("with an unresolved merge conflict", () => {
+    const refusal = {
+      name: "CheckoutConflictError",
+      message: "Resolve merge conflicts before committing.",
+    };
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: repoDir }).toString();
+
+    beforeEach(() => {
+      git("checkout", "-b", "other");
+      writeFileSync(join(repoDir, "file.txt"), "theirs\n");
+      git("commit", "-am", "theirs");
+      git("checkout", "main");
+      writeFileSync(join(repoDir, "file.txt"), "ours\n");
+      git("commit", "-am", "ours");
+      expect(spawnSync("git", ["merge", "other"], { cwd: repoDir }).status).toBe(1);
+    });
+
+    it.each([true, false])(
+      "refuses to commit with addAll %s and stages nothing",
+      async (addAll) => {
+        writeFileSync(join(repoDir, "unrelated.txt"), "new\n");
+        const head = git("rev-parse", "HEAD");
+        const before = git("status", "--porcelain");
+
+        await expect(commitChanges(repoDir, { message: "merge", addAll })).rejects.toMatchObject(
+          refusal,
+        );
+
+        expect(git("status", "--porcelain")).toBe(before);
+        expect(git("rev-parse", "HEAD")).toBe(head);
+      },
+    );
+
+    it("sees a conflict outside the folder it was asked to commit from", async () => {
+      mkdirSync(join(repoDir, "nested"));
+      git("config", "diff.relative", "true");
+
+      await expect(commitAll(join(repoDir, "nested"), "merge")).rejects.toMatchObject(refusal);
+    });
+
+    it("reports the conflict in status, then commits once it is resolved", async () => {
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({
+        isDirty: true,
+        conflictedCount: 1,
+      });
+      await expect(getCheckoutWorktreeState(repoDir, {})).resolves.toMatchObject({
+        conflictedCount: 1,
+      });
+
+      writeFileSync(join(repoDir, "file.txt"), "resolved\n");
+      git("add", "file.txt");
+      await commitAll(repoDir, "merge");
+
+      expect(git("show", "HEAD:file.txt")).toBe("resolved\n");
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({ conflictedCount: 0 });
+    });
   });
 
   it("counts untracked files as dirty when the repository hides them from status", async () => {
@@ -3039,6 +3098,105 @@ const x = 1;
     expect(existsSync(join(gitDir, "rebase-apply"))).toBe(false);
   });
 
+  it.each(["merge", "rebase"])(
+    "preserves a staged resolution when pulling during an existing %s",
+    async (operation) => {
+      setupRemoteTrackingMain(repoDir, tempDir);
+      const git = (...args: string[]) =>
+        execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" }).trim();
+      const file = join(repoDir, "file.txt");
+      git("checkout", "-b", "topic");
+      commitFile(repoDir, "file.txt", "topic\n", "topic");
+      git("checkout", "main");
+      commitFile(repoDir, "file.txt", "main\n", "main");
+      expect(() => git(operation, "topic")).toThrow();
+      writeFileSync(file, "manual resolution\n");
+      git("add", "file.txt");
+      const marker = operation === "merge" ? "MERGE_HEAD" : "REBASE_HEAD";
+      const stoppedAt = git("rev-parse", "--verify", marker);
+
+      await expect(pullCurrentBranch(repoDir)).rejects.toThrow(
+        `Finish or abort the current ${operation} before pulling.`,
+      );
+
+      expect(readTextFile(file)).toBe("manual resolution\n");
+      expect(git("show", ":file.txt")).toBe("manual resolution");
+      expect(git("rev-parse", "--verify", marker)).toBe(stoppedAt);
+    },
+  );
+
+  it("names a paused git am session when refusing pull", async () => {
+    setupRemoteTrackingMain(repoDir, tempDir);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" });
+    git("checkout", "-b", "topic");
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    const patch = join(tempDir, "topic.patch");
+    writeFileSync(patch, git("format-patch", "-1", "--stdout"));
+    git("checkout", "main");
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() => git("am", patch)).toThrow();
+
+    await expect(pullCurrentBranch(repoDir)).rejects.toThrow("Finish or abort the current git am");
+    expect(existsSync(join(repoDir, ".git", "rebase-apply", "applying"))).toBe(true);
+  });
+
+  it("restores the branch when pull conflicts replaying a merge", async () => {
+    const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" }).trim();
+    git("config", "pull.rebase", "merges");
+    git("checkout", "-b", "topic");
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    git("checkout", "main");
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() => git("merge", "topic")).toThrow();
+    writeFileSync(join(repoDir, "file.txt"), "resolved\n");
+    git("commit", "-am", "resolve merge");
+    const original = git("rev-parse", "HEAD");
+    const otherDir = join(tempDir, "other-clone");
+    execFileSync("git", ["clone", "--branch", "main", remoteDir, otherDir], { stdio: "pipe" });
+    execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: otherDir });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: otherDir });
+    commitFile(otherDir, "other.txt", "new\n", "upstream");
+    execFileSync("git", ["push", "origin", "main"], { cwd: otherDir, stdio: "pipe" });
+
+    await expect(pullCurrentBranch(repoDir)).rejects.toThrow();
+
+    expect(git("branch", "--show-current")).toBe("main");
+    expect(git("rev-parse", "HEAD")).toBe(original);
+    expect(git("status", "--porcelain")).toBe("");
+    expect(existsSync(join(repoDir, ".git", "rebase-merge"))).toBe(false);
+    expect(existsSync(join(repoDir, ".git", "MERGE_HEAD"))).toBe(false);
+  });
+
+  it("does not offer or push a detached rebase HEAD to the branch upstream", async () => {
+    const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const headOf = (cwd: string, ref = "HEAD") =>
+      execFileSync("git", ["rev-parse", ref], { cwd }).toString().trim();
+    const remoteHead = () => headOf(remoteDir, "refs/heads/main");
+    const original = remoteHead();
+    execFileSync("git", ["checkout", "-b", "topic"], { cwd: repoDir, stdio: "pipe" });
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    execFileSync("git", ["checkout", "main"], { cwd: repoDir, stdio: "pipe" });
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() =>
+      execFileSync("git", ["rebase", "topic"], { cwd: repoDir, stdio: "pipe" }),
+    ).toThrow();
+
+    await expect(pushCurrentBranch(repoDir)).rejects.toThrow(/detached HEAD/);
+    expect(remoteHead()).toBe(original);
+    const expected = { currentBranch: "main", pushRemote: null, firstPushRemote: null };
+    expect(await getCheckoutStatus(repoDir)).toMatchObject(expected);
+    const context = { preservedWorktreeDirty: true };
+    expect(await getCheckoutStatus(repoDir, context)).toMatchObject(expected);
+
+    execFileSync("git", ["rebase", "--abort"], { cwd: repoDir, stdio: "pipe" });
+    expect(await getCheckoutStatus(repoDir)).toMatchObject({ pushRemote: "origin" });
+    await pushCurrentBranch(repoDir);
+    expect(remoteHead()).toBe(headOf(repoDir));
+  });
+
   it("pushes the current branch to origin", async () => {
     const remoteDir = join(tempDir, "remote.git");
     execFileSync("git", ["init", "--bare", "-b", "main", remoteDir]);
@@ -3968,7 +4126,7 @@ const x = 1;
 
     await renameCurrentBranch(workspaceCwd, "feature/renamed");
     expect(
-      (await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
+      (await readAmbleWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget,
     ).toMatchObject({
       localBranchName: "feature/renamed",
     });
@@ -4015,7 +4173,7 @@ const x = 1;
 
     await renameCurrentBranch(workspaceDir, "feature/generated");
 
-    expect((await readPaseoWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
+    expect((await readAmbleWorktreeMetadata(workspaceDir))?.changeRequestLookupTarget).toEqual({
       headRef: "feature/generated",
       localBranchName: "feature/generated",
     });
@@ -5008,7 +5166,7 @@ const x = 1;
       cwd: worktree.worktreePath,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAmbleWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
     const baseDiff = await getCheckoutDiff(worktree.worktreePath, { mode: "base" }, { paseoHome });
@@ -5027,7 +5185,7 @@ const x = 1;
       paseoHome,
     });
 
-    const metadataPath = await getPaseoWorktreeMetadataPath(worktree.worktreePath);
+    const metadataPath = await getAmbleWorktreeMetadataPath(worktree.worktreePath);
     rmSync(metadataPath, { force: true });
 
     const status = await getCheckoutStatus(worktree.worktreePath, { paseoHome });
@@ -5077,15 +5235,15 @@ const x = 1;
     });
 
     it("matches worktrees under a custom PASEO_HOME", () => {
-      const customPaseoHome = process.platform === "win32" ? "C:\\paseo" : "/var/lib/paseo";
+      const customAmbleHome = process.platform === "win32" ? "C:\\paseo" : "/var/lib/paseo";
       const worktreePath =
         process.platform === "win32"
-          ? win32.join(customPaseoHome, "worktrees", "project", "feature")
-          : `${customPaseoHome}/worktrees/project/feature`;
+          ? win32.join(customAmbleHome, "worktrees", "project", "feature")
+          : `${customAmbleHome}/worktrees/project/feature`;
 
       expect(
         isPaseoWorktreePath(worktreePath, {
-          paseoHome: customPaseoHome,
+          paseoHome: customAmbleHome,
         }),
       ).toBe(true);
     });

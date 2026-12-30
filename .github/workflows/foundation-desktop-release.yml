@@ -574,6 +574,15 @@ jobs:
       deploy: true
     secrets: inherit
 
+  nix:
+    needs: [verify, release-checks]
+    if: >-
+      always() && !cancelled() &&
+      needs.verify.result == 'success' && needs.release-checks.result == 'success'
+    uses: ./.github/workflows/nix.yml
+    permissions:
+      contents: read
+
   docker:
     needs: [verify, release-checks, publish]
     if: >-

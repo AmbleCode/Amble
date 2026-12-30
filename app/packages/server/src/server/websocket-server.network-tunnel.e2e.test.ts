@@ -31,7 +31,7 @@ import {
   type WSOutboundMessage,
   type WSTunnelHandshakeResponse,
 } from "./messages.js";
-import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/index.js";
+import { createTestPaseoDaemon, type TestAmbleDaemon } from "./test-utils/index.js";
 
 const TEST_TIMEOUT_MS = 30_000;
 
@@ -46,7 +46,7 @@ interface TunnelClientHandle {
   close: () => void;
 }
 
-let daemon: TestPaseoDaemon | undefined;
+let daemon: TestAmbleDaemon | undefined;
 const httpServers: HttpServer[] = [];
 const tcpServers: TcpServer[] = [];
 const wsServers: WebSocketServer[] = [];

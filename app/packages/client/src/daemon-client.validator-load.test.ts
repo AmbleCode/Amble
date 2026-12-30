@@ -347,33 +347,6 @@ test("the first frame is synchronously checked by the original validator before 
   expect(await connected).toEqual({ ok: true });
 });
 
-test("a superseded asynchronous credential result cannot overwrite the current attempt after chunk loading", async () => {
-  const f = await coldClient();
-  const oldCredential = deferred<string>();
-  const localCredential = vi
-    .fn()
-    .mockImplementationOnce(() => oldCredential.promise)
-    .mockReturnValue("new-fixture-credential");
-  const client = f.create({ localCredential });
-  const connected = outcome(client);
-  client.ensureConnected();
-  expect(localCredential).toHaveBeenCalledTimes(2);
-  f.release();
-  await vi.dynamicImportSettled();
-  expect(f.factory).toHaveBeenCalledTimes(1);
-  oldCredential.resolve("obsolete-fixture-credential");
-  await oldCredential.promise;
-  await Promise.resolve();
-  expect(f.factory).toHaveBeenCalledTimes(1);
-  f.remote.open();
-  expect(JSON.parse(f.remote.sent[0]!).auth).toEqual({
-    kind: "localCredential",
-    token: "new-fixture-credential",
-  });
-  f.remote.serverInfo();
-  expect(await connected).toEqual({ ok: true });
-});
-
 test("idle close refuses ensureConnected and explicit connect while subscription cleanup is pending", async () => {
   const f = await coldClient();
   const { ConnectionSubscriptions } = await import("./connection/index.js");

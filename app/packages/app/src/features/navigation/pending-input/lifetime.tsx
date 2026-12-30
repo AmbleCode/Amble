@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import AsyncStorage from "@/storage/legacy-key-storage";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import {
   getAccountBridge,

@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base fr catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
@@ -8,7 +9,7 @@ import { frRestored } from "@/i18n/resources/amble-restored-ported";
 import { frOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { frRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { frLocalePorted } from "@/i18n/resources/amble-locale-fr";
-import { fr as paseoFr } from "@/i18n/resources/fr";
+import { fr as ambleFr } from "@/i18n/resources/fr";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
@@ -25,10 +26,13 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -54,6 +58,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
@@ -66,9 +71,12 @@ export const frDelta = {
   voicePreview: voicePreviewResources.fr,
   botsHeadings: botsHeadingsResources.fr,
   replySpeed: replySpeedResources.fr,
+  contextHandoffSetting: contextHandoffSettingResources.fr,
+  generativeUiCards: generativeUiCardsResources.fr,
   failedReply: failedReplyResources.fr,
   builtInTools: builtInToolsResources.fr,
   botCostHistory: botCostHistoryResources["fr"],
+  settingsTabs: settingsTabsResources.fr,
   browserPush: browserPushResources["fr"],
   agentLimit: agentLimitResources.fr,
   connectorOutcome: connectorOutcomeResources.fr,
@@ -94,6 +102,7 @@ export const frDelta = {
   remoteAudioQuality: remoteAudioQualityResources.fr,
   desktopCodec: desktopCodecResources.fr,
   remoteDesktopSession: remoteDesktopSessionResources.fr,
+  remoteDesktopViewer: remoteDesktopViewerResources.fr,
   appBackground: appBackgroundResources.fr,
   recoveredDatabase: recoveredDatabaseResources.fr,
   shareIn: shareInResources["fr"],
@@ -274,29 +283,32 @@ export const frDelta = {
   },
 } satisfies AmbleOverride;
 
-const frBase = mergeResources(paseoFr, frDelta);
+const frBase = mergeResources(ambleFr, frDelta);
 
 export const fr: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        frNavPorted,
         mergeResources(
-          frWiringPorted,
+          mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          frNavPorted,
           mergeResources(
-            mergeResources(frRestored, {
-              settings: { host: { orchestration: frOrchestrationPorted } },
-            }),
-            frRepositoryPorted,
+            frWiringPorted,
+            mergeResources(
+              mergeResources(frRestored, {
+                settings: { host: { orchestration: frOrchestrationPorted } },
+              }),
+              frRepositoryPorted,
+            ),
           ),
         ),
       ),
+      archivedViewResources.fr,
     ),
-    archivedViewResources.fr,
+    ambleToolsResources["fr"],
   ),
 );
 

@@ -6,6 +6,7 @@ export const WorkflowKindSchema = z.enum([
   "share-app",
   "remote-desktop",
   "native-preview",
+  // Retired in 0.2.9. Kept so target lists published by 0.2.8 apps still parse.
   "review-result",
   "undo",
   "file-download",

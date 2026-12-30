@@ -1,3 +1,4 @@
+import { ambleToolsResources } from "@/i18n/resources/amble-tools";
 // Amble's additions to and overrides of the base en catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
 import { extensionDemoResources } from "@/i18n/resources/extension-demo";
@@ -36,15 +37,18 @@ import { enWiringPorted } from "@/i18n/resources/amble-wiring-ported";
 import { enRestored } from "@/i18n/resources/amble-restored-ported";
 import { enOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
 import { enRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
-import { en as paseoEn } from "@/i18n/resources/en";
+import { en as ambleEn } from "@/i18n/resources/en";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
+import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
 import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
+import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
@@ -70,6 +74,7 @@ import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { remoteAudioQualityResources } from "@/i18n/resources/remote-audio-quality";
 import { desktopCodecResources } from "@/i18n/resources/desktop-codec";
 import { remoteDesktopSessionResources } from "@/i18n/resources/remote-desktop-session";
+import { remoteDesktopViewerResources } from "@/i18n/resources/remote-desktop-viewer";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
@@ -82,9 +87,12 @@ export const enDelta = {
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
+  contextHandoffSetting: contextHandoffSettingResources.en,
+  generativeUiCards: generativeUiCardsResources.en,
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
   botCostHistory: botCostHistoryResources["en"],
+  settingsTabs: settingsTabsResources.en,
   browserPush: browserPushResources["en"],
   agentLimit: agentLimitResources.en,
   connectorOutcome: connectorOutcomeResources.en,
@@ -110,6 +118,7 @@ export const enDelta = {
   remoteAudioQuality: remoteAudioQualityResources.en,
   desktopCodec: desktopCodecResources.en,
   remoteDesktopSession: remoteDesktopSessionResources.en,
+  remoteDesktopViewer: remoteDesktopViewerResources.en,
   appBackground: appBackgroundResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,
@@ -686,7 +695,6 @@ export const enDelta = {
     },
     voice: {
       speed: "Speed",
-      setBy: "Set by an environment variable on this computer",
       localVoice: {
         option: "{{name}} · {{language}}, {{gender}}",
         languages: {
@@ -1371,6 +1379,7 @@ export const enDelta = {
   },
   phoneAudit: {
     legal: {
+      amble: "Source available licence",
       licenses: "Third-party licenses",
       scope:
         "Notices for identified components. This is not a complete inventory of packaged dependencies.",
@@ -1893,26 +1902,29 @@ export const enDelta = {
 };
 
 // Widened so a base literal never intersects a differing ported literal into `never`.
-const enBase = mergeResources(paseoEn as Widen<typeof paseoEn>, enDelta);
+const enBase = mergeResources(ambleEn as Widen<typeof ambleEn>, enDelta);
 
 export const en = brandResources(
   mergeResources(
     mergeResources(
       mergeResources(
-        mergeResources(mergeResources(enBase, enPorted), enNavPorted),
-        terminalAppearanceResources,
-      ),
-      mergeResources(
-        enWiringPorted,
         mergeResources(
-          mergeResources(enRestored, {
-            settings: { host: { orchestration: enOrchestrationPorted } },
-          }),
-          enRepositoryPorted,
+          mergeResources(mergeResources(enBase, enPorted), enNavPorted),
+          terminalAppearanceResources,
+        ),
+        mergeResources(
+          enWiringPorted,
+          mergeResources(
+            mergeResources(enRestored, {
+              settings: { host: { orchestration: enOrchestrationPorted } },
+            }),
+            enRepositoryPorted,
+          ),
         ),
       ),
+      archivedViewResources.en,
     ),
-    archivedViewResources.en,
+    ambleToolsResources["en"],
   ),
 );
 

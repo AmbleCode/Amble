@@ -1,5 +1,5 @@
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -442,7 +442,7 @@ test.each([320, 1200])(
     container.style.cssText = `width:100%;height:1000px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;background:${pageDarkTheme.colors.surface0}`;
     document.body.style.margin = "0";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const metrics = initialMetrics(width);
     const render = (active: boolean) =>
       root.render(

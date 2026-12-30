@@ -1,4 +1,7 @@
+import { availableParallelism } from "node:os";
 import type pino from "pino";
+
+import { readAmbleEnv } from "../../../../utils/amble-env.js";
 
 import type { StreamingTranscriptionSession } from "../../speech-provider.js";
 import type { TurnDetectionSession } from "../../turn-detection-provider.js";
@@ -27,6 +30,14 @@ import type {
 } from "./worker-protocol.js";
 
 type LocalSttEngine = SherpaOfflineRecognizerEngine;
+
+// The recognizer was pinned to 2 threads on every machine. Parakeet decodes
+// faster with more, up to about 4; leave the rest of the cores to the app.
+const DICTATION_STT_THREADS = (() => {
+  const configured = Number.parseInt(readAmbleEnv(process.env, "STT_THREADS") ?? "", 10);
+  if (Number.isFinite(configured) && configured > 0) return configured;
+  return Math.min(4, Math.max(2, Math.floor(availableParallelism() / 2)));
+})();
 
 type LocalSpeechWorkerSessionRequest = Extract<
   LocalSpeechWorkerRequest,
@@ -153,6 +164,31 @@ export class LocalSpeechWorkerRuntime {
       return;
     }
 
+    if (message.type === "stt.warmup") {
+      const startedAt = Date.now();
+      const modelsDir = this.workerPaths.enterModelsDir(message.config.modelsDir);
+      const engine = this.getSttEngine(modelsDir, message.config, message.model);
+      const loadedMs = Date.now() - startedAt;
+      // The first decode allocates runtime buffers; do it now on silence.
+      const stream = engine.createStream();
+      try {
+        engine.acceptWaveform(stream, engine.sampleRate, new Float32Array(engine.sampleRate / 2));
+        engine.recognizer.decode(stream);
+      } finally {
+        try {
+          stream.free?.();
+        } catch {
+          // ignore
+        }
+      }
+      this.logger.info(
+        { model: message.model, loadedMs, totalMs: Date.now() - startedAt },
+        "Local STT warmed up",
+      );
+      this.sendOk(message.requestId);
+      return;
+    }
+
     if (message.type === "session.create") {
       const result = await this.createSession(message);
       this.sendOk(message.requestId, result);
@@ -198,7 +234,7 @@ export class LocalSpeechWorkerRuntime {
         modelDir,
         engine: getLocalSttEngine(modelId),
         catalogId: modelId,
-        numThreads: 2,
+        numThreads: DICTATION_STT_THREADS,
         debug: 0,
         loadNative: this.loadNative,
         fileExists: this.fileExists,

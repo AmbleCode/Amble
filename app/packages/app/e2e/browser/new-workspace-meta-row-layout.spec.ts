@@ -124,7 +124,7 @@ test.describe("New workspace starting ref popover", () => {
   test.beforeEach(async () => {
     workspace = await seedWorkspace({
       repoPrefix: "new-workspace-layout-",
-      repo: { branches: MANY_BRANCHES },
+      repo: { branches: [LONG_BRANCH_NAME, ...MANY_BRANCHES] },
     });
   });
 

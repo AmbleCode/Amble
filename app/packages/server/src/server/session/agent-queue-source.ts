@@ -65,7 +65,18 @@ export function toQueuedAgentMessagePayload(
     sender: toQueuedMessageSender(record.source),
     held: record.held,
     state: record.state,
+    ...(isPendingSteer(record) ? { steering: true } : {}),
   };
+}
+
+/** An agent's message or notice that is still waiting to join the running turn. */
+function isPendingSteer(record: PersistedQueuedMessage): boolean {
+  const kind = record.source?.kind;
+  return (
+    record.urgency === "steer" &&
+    !record.held &&
+    (kind === "agent-message" || kind === "agent-notification")
+  );
 }
 
 /**

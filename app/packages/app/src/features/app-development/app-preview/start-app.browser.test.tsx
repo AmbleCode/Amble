@@ -291,7 +291,10 @@ test("changing the real desktop Script picker and saving or clearing its default
   // native compact sheet; that interaction remains a device acceptance check.
   const view = await mount(1280, 800);
   await page.getByTestId("preview-start-script-trigger").click();
-  await page.getByRole("button", { name: "admin", exact: true }).click();
+  await page
+    .getByRole("option", { name: "admin", exact: true })
+    .or(page.getByRole("button", { name: "admin", exact: true }))
+    .click();
   expect(fixture.start).not.toHaveBeenCalled();
   await page.getByRole("button", { name: "Make default script" }).click();
   expect(

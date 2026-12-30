@@ -1,7 +1,7 @@
 // The Memory and Skills places in the new Bots layout. Memory is one Bot's: read, added, switched
 // off and deleted through the host's Bot knowledge, and a delete asks first. Skills are read and
-// never written: "New skill" lands on a note that says a Bot proposes and the person decides, no
-// edit or delete is offered, and the host is never sent a write for a skill. Skill upkeep (the
+// never written: a link to the skill form lands on a note that says a Bot proposes and the person
+// decides, no new, edit or delete is offered, and the host is never sent a write for a skill. Skill upkeep (the
 // curator) sits under Skills only.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
@@ -13,7 +13,7 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Theme } from "@/styles/theme";
-import { sharedNavigation } from "../kit/compat/expo-router";
+import { router, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type DotsData } from "../model";
 import { reportSessionChanged } from "../seams/auth";
@@ -524,9 +524,23 @@ describe("the Skills place", () => {
     expect(testId("fake-curator")).toBeNull();
   });
 
-  it("New skill says a Bot proposes and the person decides, and sends nothing", async () => {
+  it("offers no way to write a skill, and words the list as the Bots' own", async () => {
     await openPlace("skills");
-    await page.getByRole("button", { name: "New skill" }).click();
+    await expect.element(page.getByText("Weekly recap")).toBeVisible();
+    const place = testId("bots-next-upkeep-place")!.textContent;
+    expect(page.getByRole("button", { name: "New skill" }).query()).toBeNull();
+    expect(place).toContain("Your Bots' skills");
+    expect(place).not.toContain("Organization");
+    await page.getByText("Weekly recap").click();
+    await expect
+      .element(page.getByText("A skill changes only when a Bot proposes it and you approve it."))
+      .toBeVisible();
+    expect(testId("bots-next-upkeep-place")!.textContent).not.toContain("admin");
+  });
+
+  it("a link to the skill form says a Bot proposes and the person decides, and sends nothing", async () => {
+    await openPlace("skills");
+    await act(async () => router.push("/skill-form"));
     await expect.element(page.getByTestId("bots-next-skill-changes")).toBeVisible();
     expect(testId("bots-next-upkeep-place")!.textContent).toContain(
       "A Bot's skills change when it proposes one",
@@ -535,5 +549,12 @@ describe("the Skills place", () => {
     await page.getByTestId("bots-next-skill-back").click();
     expect(testId("bots-next-skill-changes")).toBeNull();
     await expect.element(page.getByText("Weekly recap")).toBeVisible();
+  });
+
+  it("the computer's connections list offers no Vault", async () => {
+    await openPlace("skills");
+    await act(async () => router.push("/connections"));
+    await expect.element(page.getByPlaceholder("Search apps")).toBeVisible();
+    expect(testId("bots-next-upkeep-place")!.textContent).not.toContain("Vault");
   });
 });

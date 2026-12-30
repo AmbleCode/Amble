@@ -50,6 +50,30 @@ adds a network capability or a permission.
 - The Windows-only `amble://` handler registration (installer) is the app's existing one; it was not
   re-verified on an installed build.
 
+## App row, one-surface keyboard and pointer speed — 2026-12-24
+
+Three switches under **Settings > Remote Desktop**, each kept on this device only and saying
+"Applies to this device". They change nothing on the computer and add no host permission, input
+kind or request type.
+
+- **Show app row** (`app-row/`). Quick Access apps in the order the computer lists them, along the
+  top of the live viewer; one tap sends the existing app launch (`launchStreamApp`) for that saved
+  app. There is no list of running windows. The saved value is empty until the person decides, and
+  empty follows the apps: on when there are Quick Access apps, nothing at all when there are none.
+  Turning it off removes the row and stops the app listing it needed.
+- **One-surface keyboard** (`one-surface/`), off by default. Esc, Tab, arrows, digits, letters,
+  Shift, Ctrl, Alt, Meta, Space, Enter, Backspace and **More** on one surface. A tap types the key
+  under the finger; sliding past a small slop (above the pointer's own tap limit, so a slide is
+  never also a click) moves the pointer with the trackpad's own contacts and its sensitivity range.
+  A touch is a tap or a slide, never both, and a second finger cancels it. Keys go through the same
+  Keyboard tools controller and admission as the key bar, so sticky modifiers, view-only sessions
+  and lost control behave the same. While it is on, the page is in trackpad mode (the saved
+  pointer choice is untouched), and the surface replaces the trackpad pad and the key bar; off,
+  both are exactly as before. Hardware keyboards are not involved.
+- **Faster pointer on quick slides** (`one-surface/accelerate.ts`), off by default. Each step of a
+  slide is scaled by its speed, from 1x at slow speeds to a cap of 3x, for the trackpad and for the
+  one-surface keyboard. The curve is original code written from the idea of speed-based scaling.
+
 ## Docked key bar — 2026-12-06
 
 On phone and small-tablet widths, and on touch-first devices, the viewer docks the terminal's

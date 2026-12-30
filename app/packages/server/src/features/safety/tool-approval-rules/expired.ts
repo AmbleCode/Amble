@@ -14,8 +14,8 @@ import type {
   ToolApprovalSaveStatus,
 } from "@getpaseo/protocol/tool-approval-rules";
 import { dangerousCommandOf, shellCommandOf } from "../dangerous-commands/floor.js";
-import { evaluateToolRules, parseToolRule } from "./rules.js";
-import { displayInvocation, toolNamesOf } from "./seam.js";
+import { parseToolRule } from "./rules.js";
+import { displayInvocation, evaluateRequestRules, toolNamesOf, toolWrapperOf } from "./seam.js";
 import { putToolRule, readToolRules } from "./store.js";
 
 const PER_CHAT = 8;
@@ -27,6 +27,7 @@ interface Record_ {
   expired: ExpiredApproval;
   names: string[];
   input: Record<string, unknown>;
+  wrapper?: ReturnType<typeof toolWrapperOf>;
   state: "expired" | "saving" | "saved";
 }
 
@@ -81,6 +82,7 @@ export function recordExpiredPrompt(
     },
     names: toolNamesOf(request),
     input: { ...request.input },
+    wrapper: toolWrapperOf(request),
     state: "expired",
   });
   while (records.size > PER_CHAT) records.delete(records.keys().next().value as string);
@@ -134,7 +136,7 @@ export async function saveExpiredAsRule(
   const { proposal } = record.expired;
   const read = readToolRules(home);
   if (read.fileState === "unreadable") return { status: "not_saved" };
-  const current = evaluateToolRules(read.rules, record.names, record.input);
+  const current = evaluateRequestRules(read.rules, record.names, record.input, record.wrapper);
   if (current.verb === "deny" || current.verb === "ask") return { status: "not_allowed" };
   if (read.entries.some(([key, verb]) => key === proposal && verb === "allow")) {
     record.state = "saved";

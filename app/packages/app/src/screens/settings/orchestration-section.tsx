@@ -20,7 +20,6 @@ import { OrchestrationWorkerLimit } from "./orchestration-worker-limit";
 import {
   addSubAgent,
   createEnabledPatch,
-  createOrchestratorPatch,
   createSubAgentsPatch,
   withSaveTimeout,
   findUnavailableRefs,
@@ -153,12 +152,8 @@ export function OrchestrationSection({
   const state = useMemo(() => getOrchestrationState(config), [config]);
   const hasProviders = useMemo(() => hasSelectableProviders(snapshot.entries), [snapshot.entries]);
   const unavailableRefs = useMemo(
-    () =>
-      findUnavailableRefs(
-        snapshot.entries,
-        state.orchestrator ? [state.orchestrator, ...state.subAgents] : state.subAgents,
-      ),
-    [snapshot.entries, state.orchestrator, state.subAgents],
+    () => findUnavailableRefs(snapshot.entries, state.subAgents),
+    [snapshot.entries, state.subAgents],
   );
   const unavailableKeys = useMemo(
     () => new Set(unavailableRefs.map(formatModelRef)),
@@ -196,20 +191,6 @@ export function OrchestrationSection({
     [save],
   );
 
-  const handleOrchestratorSelect = useCallback(
-    (provider: AgentProvider, model: string) => {
-      // A provider with no catalog offers a Default row (empty id); orchestration needs a named model.
-      if (!model.trim()) return;
-      void save(createOrchestratorPatch({ provider, model }));
-    },
-    [save],
-  );
-
-  const handleOrchestratorClear = useCallback(
-    () => void save(createOrchestratorPatch(null)),
-    [save],
-  );
-
   const handleSubAgentAdd = useCallback(
     (provider: AgentProvider, model: string) => {
       if (!model.trim()) return;
@@ -225,8 +206,8 @@ export function OrchestrationSection({
   );
 
   const handleSelectorOpen = useCallback(() => {
-    snapshot.refetchIfStale(state.orchestrator?.provider ?? null);
-  }, [snapshot, state.orchestrator]);
+    snapshot.refetchIfStale(null);
+  }, [snapshot]);
 
   const handleRetryProvider = useCallback(
     (provider: AgentProvider) => snapshot.refresh([provider]),
@@ -275,53 +256,6 @@ export function OrchestrationSection({
               hasProviders={hasProviders}
               onEnabledChange={handleEnabledChange}
             />
-            <View style={[settingsStyles.row, settingsStyles.rowBorder, styles.modelChoiceRow]}>
-              <View style={styles.modelChoiceText}>
-                <Text style={settingsStyles.rowTitle}>
-                  {t("settings.host.modelOrchestration.orchestratorTitle")}
-                </Text>
-                <Text style={settingsStyles.rowHint}>
-                  {t("settings.host.modelOrchestration.orchestratorHint")}
-                </Text>
-                {state.orchestrator && unavailableKeys.has(formatModelRef(state.orchestrator)) ? (
-                  <Text
-                    style={settingsStyles.rowError}
-                    testID="orchestration-orchestrator-unavailable"
-                  >
-                    {t("settings.host.modelOrchestration.modelUnavailable", {
-                      model: formatModelRef(state.orchestrator),
-                    })}
-                  </Text>
-                ) : null}
-              </View>
-              <View style={styles.selectorRow}>
-                <CombinedModelSelector
-                  providers={providers}
-                  selectedProvider={state.orchestrator?.provider ?? ""}
-                  selectedModel={state.orchestrator?.model ?? ""}
-                  onSelect={handleOrchestratorSelect}
-                  isLoading={isCatalogLoading}
-                  onOpen={handleSelectorOpen}
-                  onRetryProvider={handleRetryProvider}
-                  isRetryingProvider={snapshot.isRefreshing}
-                  disabled={isSaving || !hasProviders}
-                  serverId={serverId}
-                  desktopPlacement="bottom-start"
-                />
-                {state.orchestrator ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onPress={handleOrchestratorClear}
-                    disabled={isSaving}
-                    accessibilityLabel={t("settings.host.modelOrchestration.clearOrchestrator")}
-                    testID="orchestration-clear-orchestrator"
-                  >
-                    {t("settings.host.modelOrchestration.clear")}
-                  </Button>
-                ) : null}
-              </View>
-            </View>
             <View style={[settingsStyles.row, settingsStyles.rowBorder, styles.modelChoiceRow]}>
               <View style={styles.modelChoiceText}>
                 <Text style={settingsStyles.rowTitle}>

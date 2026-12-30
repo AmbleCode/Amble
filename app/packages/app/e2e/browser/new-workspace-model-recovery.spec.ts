@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect, type Page } from "../support/fixtures";
 import {
@@ -5,6 +6,7 @@ import {
   drillIntoProvider,
   openModelPicker,
   seedModelProvider,
+  BUILTIN_PROVIDERS_OFF_CONFIG,
 } from "../support/helpers/agent-profiles";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { gotoWorkspace } from "../support/helpers/launcher";
@@ -17,11 +19,14 @@ const PROVIDER = "remembered-model-recovery";
 const MODEL = "remembered-model";
 const LABEL = "Remembered model";
 
+// The seeded provider needs a row of its own, not one inside the built-in Claude group.
+test.use({ e2eDaemonConfig: BUILTIN_PROVIDERS_OFF_CONFIG });
+
 async function rememberModel(page: Page) {
   await page.addInitScript(
     ({ provider, model }) => {
       localStorage.setItem(
-        "@paseo:create-agent-preferences",
+        "@amble:create-agent-preferences",
         JSON.stringify({
           provider,
           providerPreferences: { [provider]: { model } },

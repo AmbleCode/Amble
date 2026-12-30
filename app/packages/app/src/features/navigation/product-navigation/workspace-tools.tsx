@@ -1,7 +1,7 @@
 import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import WandSparkles from "lucide-react-native/icons/wand-sparkles";
 import FileDiff from "lucide-react-native/icons/file-diff";
-import SquareTerminal from "lucide-react-native/icons/square-terminal";
+import Plus from "lucide-react-native/icons/plus";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Camera from "lucide-react-native/icons/camera";
 import Crop from "lucide-react-native/icons/crop";
@@ -47,7 +47,7 @@ export function MobileWorkspaceTools({
   active,
   onAgent,
   onChanges,
-  onTerminal,
+  onNewTab,
   onOpenPreview,
   onScriptTerminalStarted,
   onViewTerminal,
@@ -57,7 +57,7 @@ export function MobileWorkspaceTools({
   active: boolean;
   onAgent(): void;
   onChanges(): void;
-  onTerminal(): void;
+  onNewTab(): void;
   onOpenPreview(url: string): void;
   onScriptTerminalStarted(terminalId: string, background?: boolean): void;
   onViewTerminal(terminalId: string): void;
@@ -102,10 +102,10 @@ export function MobileWorkspaceTools({
     close();
     onChanges();
   }, [close, onChanges]);
-  const terminal = useCallback(() => {
+  const newTab = useCallback(() => {
     close();
-    onTerminal();
-  }, [close, onTerminal]);
+    onNewTab();
+  }, [close, onNewTab]);
   const diagnose = useCallback(() => {
     close();
     askAgent();
@@ -281,10 +281,11 @@ export function MobileWorkspaceTools({
               <View style={settingsStyles.card}>
                 <ChangesToolRow onPress={changes} />
                 <ToolRow
-                  icon={SquareTerminal}
-                  title="New terminal"
-                  hint="Open a workspace shell"
-                  onPress={terminal}
+                  icon={Plus}
+                  title={t("workspace.tabs.actions.newTab")}
+                  hint={t("productNavigation.workspaceTools.newTabHint")}
+                  onPress={newTab}
+                  testID="mobile-tools-new-tab"
                 />
                 {canScreenshot ? (
                   <ToolRow

@@ -1,7 +1,6 @@
 # Project context
 
-`PROJECT_CONTEXT_SHOWN` in `shown.ts` shows the menu entry in development builds only. Review result stays
-reachable. The rest of this page describes the sheet as it behaves when shown.
+`PROJECT_CONTEXT_SHOWN` in `shown.ts` shows the menu entry in development builds only. The rest of this page describes the sheet as it behaves when shown.
 
 Workspace **More → Project context** composes References, Connections, Compatibility, Memory, Knowledge,
 Semantic search, Inspect, Task context and Automation
@@ -52,11 +51,11 @@ See the [three-panel redesign record](../../../../../../docs/implementation/cont
 Review screenshots come from the scoped selected conversation/draft and current
 preview annotations, with at most 40 candidates. Their byte stores, HTTP checks,
 changed-file reads and invitation behavior retain their existing owners. See
-[Review packet](../review-packet/README.md) and the repository
+See the repository
 [implementation record](../../../../../../docs/implementation/guided-migration-tools-20261001.md)
 for evidence and remaining device/service checks.
 
-Automation now composes explicit saved worktree review preset editing after recipes through the review-presets public entry. Policy previews use the same exact selected draft admission. The separate Review result section reads qualified default remote base policy, never silently substituting the feature branch. Existing Connections, References, Semantic search, Memory, Inspect and Knowledge remain reachable.
+Automation now composes explicit saved worktree review preset editing after recipes through the review-presets public entry. Policy previews use the same exact selected draft admission. Existing Connections, References, Semantic search, Memory, Inspect and Knowledge remain reachable.
 
 For v0.2.0, Task context composes explicit bounded skill/Memory selection and
 worker retrieval. Use inserts ordinary unsent text after exact revision checks;

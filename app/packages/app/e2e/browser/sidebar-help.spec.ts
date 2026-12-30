@@ -11,7 +11,7 @@ import {
 import { openSidebarHelp } from "../support/helpers/quick-access";
 
 const GITHUB_ISSUE_DESTINATION =
-  /^https:\/\/github\.com\/(?:AmbleCode\/amble-releases\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2Famble-releases%2Fissues%2Fnew$)/;
+  /^https:\/\/github\.com\/(?:AmbleCode\/amble-releases\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2Famble-releases%2Fissues%2Fnew(?:%3Fbody%3DAmble%2Bversion%253A%2B[\w.+%-]+)?$)/;
 const CHANGELOG_DESTINATION =
   /^https:\/\/github\.com\/AmbleCode\/amble-releases\/releases(?:[/?#]|$)/;
 
@@ -54,7 +54,7 @@ async function expectExternalPage(
 
 test("opens troubleshooting and support destinations", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
+  await expect(page.getByTestId("sidebar-settings")).toBeVisible();
 
   await test.step("opens diagnostics and keyboard shortcuts", async () => {
     await openHelpMenu(page);
@@ -216,7 +216,7 @@ test.describe("compact sidebar help", () => {
     await expectDiagnosticReport(page);
   });
 
-  test("bottom bar buttons provide finger-sized targets", async ({ page }) => {
+  test("the phone sidebar's buttons provide finger-sized targets", async ({ page }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
     for (const testID of ["sidebar-search", "sidebar-settings", "sidebar-global-new-workspace"]) {

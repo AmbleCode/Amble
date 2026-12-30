@@ -21,6 +21,8 @@ Malformed input aborts before mutation. Unsupported partitioned cookies, expired
 cookies, device-bound Google cookies and their exact domains are omitted and
 reported. Existing partitioned destination cookies prevent destructive replacement.
 Deletion clears storage/cache/auth and refuses to run while a profile has guests.
+Clear data does the same clearing for a named profile after confirmation and keeps the
+profile; Default is cleared from Settings > Browser data.
 
 Cloning copies supported cookies only. It deliberately omits local storage,
 IndexedDB, service workers, cache, permissions and partitioned cookies, with explicit

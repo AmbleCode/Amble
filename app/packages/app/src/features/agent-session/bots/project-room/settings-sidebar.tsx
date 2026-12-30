@@ -9,6 +9,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData, BotsProject } from "../model";
 import { BotsProjectSettings, type ProjectBoardProps } from "../project-board";
 import { SettingsSidebarShell } from "../settings-sidebar-shell";
+import { CoordinatorSettingsSection } from "./coordinator-settings-section";
 import { RoomItems } from "./room-items";
 
 const EXPANDED = { expanded: true };
@@ -69,6 +70,7 @@ export function ProjectSidebar({
   return (
     <SettingsSidebarShell title={t("Project settings")} testID="bot-project-sidebar">
       <BotsProjectSettings {...board} data={data} project={project} close={close} spaceRow />
+      <CoordinatorSettingsSection project={project} actions={board.actions} active={board.active} />
       <RoomItems data={data} project={project} />
       {chats ? (
         <View testID="bot-project-chats">

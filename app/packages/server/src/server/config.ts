@@ -4,7 +4,7 @@ import { DEFAULT_DAEMON_PORT } from "./daemon-config-layout.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePaseoNodeEnv } from "./paseo-env.js";
+import { resolveAmbleNodeEnv } from "./paseo-env.js";
 import { z } from "zod";
 import { readAmbleEnv } from "../utils/amble-env.js";
 import { expandTilde } from "../utils/path.js";
@@ -758,7 +758,7 @@ export function resolveConfigFromPersisted(
     pluginRegistryUrl:
       env.AMBLE_PLUGIN_REGISTRY ?? env.LYRE_PLUGIN_REGISTRY ?? env.PASEO_PLUGIN_REGISTRY,
     mcpDebug: env.MCP_DEBUG === "1",
-    isDev: resolvePaseoNodeEnv(env) === "development",
+    isDev: resolveAmbleNodeEnv(env) === "development",
     agentStoragePath: path.join(paseoHome, "agents"),
     agentClients: {},
     relayEnabledMutable: relay.enabledMutable,
@@ -808,7 +808,7 @@ export function resolveReloadableConfig(
     terminalSurvival: resolveTerminalSurvival(env, persisted),
     skillSelection: persisted.agents?.skills?.selection,
     orchestration: persisted.agents?.orchestration,
-    pluginsEnabled: persisted.pluginsEnabled ?? false,
+    pluginsEnabled: persisted.pluginsEnabled ?? true,
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,
     relayRequireProtectedSecurity: relay.requireProtectedSecurity,

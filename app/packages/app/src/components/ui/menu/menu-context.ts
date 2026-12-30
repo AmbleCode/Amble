@@ -61,6 +61,11 @@ const MenuContext = createContext<MenuContextValue | null>(null);
 
 export const MenuContextProvider = MenuContext.Provider;
 
+/** The menu this component sits in, if any: for a host that wraps a menu row in a root of its own. */
+export function useEnclosingMenu(): MenuContextValue | null {
+  return useContext(MenuContext);
+}
+
 export function useMenuContext(componentName: string): MenuContextValue {
   const ctx = useContext(MenuContext);
   if (!ctx) {

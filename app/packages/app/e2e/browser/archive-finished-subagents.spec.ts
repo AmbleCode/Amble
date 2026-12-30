@@ -99,12 +99,12 @@ test.describe("Provider subagent archival journeys", () => {
     const ctx = await createProviderSubagentArchiveWorkspace(page);
     const secondPage = await page.context().newPage();
     try {
-      const paseoChild = await seedSubagent(ctx.workspace, {
+      const ambleChild = await seedSubagent(ctx.workspace, {
         parentId: ctx.parentAgentId,
         title: "Finished Paseo child",
       });
       await ctx.workspace.client.waitForAgentUpsert(
-        paseoChild.id,
+        ambleChild.id,
         (snapshot) => snapshot.status === "idle",
       );
 

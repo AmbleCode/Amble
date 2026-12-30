@@ -1,4 +1,6 @@
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import React, { act } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -23,6 +25,8 @@ vi.mock("@/contexts/toast-context", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => fixture.toast,
 }));
+// The package entry that browsers resolve lacks the modal sheet; the module build has it.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 
 vi.mock("react-native-unistyles", async () => {
@@ -49,7 +53,11 @@ vi.mock("react-native-unistyles", async () => {
 
 async function chooseLifetime(label: string) {
   await act(async () => page.getByTestId("public-link-lifetime").click());
-  const option = page.getByRole("button", { name: label, exact: true });
+  // A phone-width picker is a sheet of plain buttons; wider ones are a listbox of options.
+  const option = page.getByRole(window.innerWidth < 600 ? "button" : "option", {
+    name: label,
+    exact: true,
+  });
   await expect.element(option).toBeVisible();
   let previous = "";
   let settled = 0;
@@ -209,17 +217,22 @@ test.each([320, 900])(
     });
     await page.viewport(width, 850);
     const container = document.createElement("div");
-    container.style.width = `${width}px`;
+    // The compact picker is a sheet that sizes itself to this box, so it needs the screen height.
+    container.style.cssText = `width:${width}px;height:850px;display:flex;flex-direction:column`;
     document.body.append(container);
     const root = createRegistriesRoot(container);
     try {
       await act(async () =>
         root.render(
-          <PublicLinkControls
-            serverId="s1"
-            workspaceId="w"
-            scriptName="Development app with a long name"
-          />,
+          <GestureHandlerRootView>
+            <BottomSheetModalProvider>
+              <PublicLinkControls
+                serverId="s1"
+                workspaceId="w"
+                scriptName="Development app with a long name"
+              />
+            </BottomSheetModalProvider>
+          </GestureHandlerRootView>,
         ),
       );
       await expect.element(page.getByTestId("public-link-lifetime")).toBeVisible();

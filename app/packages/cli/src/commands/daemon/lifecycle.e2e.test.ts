@@ -622,7 +622,8 @@ describe.concurrent("daemon lifecycle", () => {
         await f.close();
       }
     },
-    60_000,
+    // Four daemon starts; about 55s on a CI runner.
+    90_000,
   );
 
   test.skipIf(process.platform === "win32").each([["start"], ["daemon", "run"]])(

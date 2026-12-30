@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { useTranslation } from "react-i18next";
 import Camera from "lucide-react-native/icons/camera";
 import Keyboard from "lucide-react-native/icons/keyboard";
 import Maximize from "lucide-react-native/icons/maximize";
@@ -15,14 +16,18 @@ import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronUp from "lucide-react-native/icons/chevron-up";
 import House from "lucide-react-native/icons/house";
 import Zap from "lucide-react-native/icons/zap";
+import ListChecks from "lucide-react-native/icons/list-checks";
+import Terminal from "lucide-react-native/icons/terminal";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { getIsElectron } from "@/constants/platform";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import type { SimulatorViewControls } from "@/features/mobile-viewer/client-preview";
 import { PreviewToolbarRow, PreviewActionHint } from "./toolbar-layout";
-import { ProjectTestsControl, useProjectTestsAction } from "./tests-button";
+import { useProjectTestsAction } from "./tests-button";
 import { useAppDiagnosis } from "./diagnosis";
 import { useScreenshotAction } from "./use-screenshot-action";
 import { useStudioExpansion } from "./presentation";
@@ -30,6 +35,16 @@ import { ExpandedPreviewControls } from "./expanded-controls";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { deviceControlsFor } from "@/features/mobile-viewer/client-preview/screen-shape";
 import { useSessionStore } from "@/stores/session-store";
+import type { NativeObservationKind } from "./native-observation-sidebar";
+
+/** Which observation panels exist for this run, and which one is open beside the preview. */
+export interface NativeToolbarObservations {
+  issues: { available: boolean; count: number };
+  timeline: { available: boolean };
+  console: { available: boolean };
+  open: NativeObservationKind | null;
+  toggle(kind: NativeObservationKind): void;
+}
 
 /** Same preview rail, with only operations the native app actually supports. */
 export function NativePreviewToolbar({
@@ -43,8 +58,13 @@ export function NativePreviewToolbar({
   onRestart,
   busy,
   deviceLabel,
+  observations,
+  trailing,
 }: {
   deviceLabel?: string;
+  observations?: NativeToolbarObservations;
+  /** A panel toggle that sits at the far end of the rail. */
+  trailing?: ReactNode;
   serverId: string;
   workspaceId: string;
   projectId: string;
@@ -125,11 +145,9 @@ export function NativePreviewToolbar({
             <View>{picker}</View>
           </PreviewActionHint>
         </View>
-        <Text style={styles.status} accessibilityLiveRegion="polite" testID="simulator-status">
-          {controls.status}
-        </Text>
         <NativeScreenButtons hidden={device.watch || device.car} controls={controls} size={size} />
         <NativeDeviceButtons serverId={serverId} device={device} controls={controls} size={size} />
+        {observations ? <NativeObservationButtons observations={observations} size={size} /> : null}
         <PreviewActionHint label="Rebuild and restart app">
           <Button
             variant="ghost"
@@ -164,46 +182,15 @@ export function NativePreviewToolbar({
             {compact ? null : "Stop app"}
           </Button>
         </PreviewActionHint>
-        {!compact ? (
-          <>
-            <ProjectTestsControl
-              compact
-              busy={testsBusy}
-              ready={testsReady}
-              run={runProjectTests}
-            />
-            <PreviewActionHint label="Project settings">
-              <Button
-                variant="ghost"
-                size={size}
-                leftIcon={SlidersHorizontal}
-                accessibilityLabel="Project settings"
-                onPress={settings}
-              />
-            </PreviewActionHint>
-            <PreviewActionHint label={help}>
-              <Button
-                variant="ghost"
-                size={size}
-                leftIcon={WandSparkles}
-                accessibilityLabel={help}
-                onPress={askAgent}
-                disabled={pending || !client}
-              />
-            </PreviewActionHint>
-          </>
-        ) : null}
-        {compact || expanded ? (
-          <PreviewActionHint label="Native preview options">
-            <Button
-              variant="ghost"
-              size={size}
-              leftIcon={MoreHorizontal}
-              accessibilityLabel="Native preview options"
-              onPress={openTools}
-            />
-          </PreviewActionHint>
-        ) : null}
+        <PreviewActionHint label="Native preview options">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={MoreHorizontal}
+            accessibilityLabel="Native preview options"
+            onPress={openTools}
+          />
+        </PreviewActionHint>
         {available ? (
           <PreviewActionHint label={expanded ? "Restore preview" : "Expand preview"}>
             <Button
@@ -215,18 +202,7 @@ export function NativePreviewToolbar({
             />
           </PreviewActionHint>
         ) : null}
-        {!controls.connected ? (
-          <PreviewActionHint label="Reconnect to the running app">
-            <Button
-              variant="ghost"
-              size={size}
-              accessibilityLabel="Retry simulator preview"
-              onPress={controls.retry}
-            >
-              Retry
-            </Button>
-          </PreviewActionHint>
-        ) : null}
+        {trailing}
       </PreviewToolbarRow>
       {cropSheet}
       <ExpandedPreviewControls
@@ -273,6 +249,63 @@ export function NativePreviewToolbar({
   );
 }
 
+function NativeObservationButtons({
+  observations,
+  size,
+}: {
+  observations: NativeToolbarObservations;
+  size: "md" | "sm";
+}) {
+  const issues = useCallback(() => observations.toggle("issues"), [observations]);
+  const timeline = useCallback(() => observations.toggle("timeline"), [observations]);
+  const consoleOpen = useCallback(() => observations.toggle("console"), [observations]);
+  const count = observations.issues.count;
+  const { t } = useTranslation();
+  const issuesLabel = count > 0 ? `${t("Build issues")} (${count})` : t("Build issues");
+  const items = [
+    {
+      show: observations.issues.available,
+      kind: "issues" as const,
+      label: issuesLabel,
+      icon: TriangleAlert,
+      onPress: issues,
+      text: count > 0 ? String(count) : null,
+    },
+    {
+      show: observations.timeline.available,
+      kind: "timeline" as const,
+      label: t("Build timeline"),
+      icon: ListChecks,
+      onPress: timeline,
+      text: null,
+    },
+    {
+      show: observations.console.available,
+      kind: "console" as const,
+      label: t("App console"),
+      icon: Terminal,
+      onPress: consoleOpen,
+      text: null,
+    },
+  ];
+  return items
+    .filter((item) => item.show)
+    .map((item) => (
+      <PreviewActionHint key={item.kind} label={item.label}>
+        <Button
+          variant={observations.open === item.kind ? "outline" : "ghost"}
+          size={size}
+          leftIcon={item.icon}
+          accessibilityLabel={item.label}
+          accessibilityState={{ expanded: observations.open === item.kind }}
+          onPress={item.onPress}
+        >
+          {item.text}
+        </Button>
+      </PreviewActionHint>
+    ));
+}
+
 function NativeScreenButtons({
   hidden,
   controls,
@@ -286,16 +319,19 @@ function NativeScreenButtons({
   const keyboardLabel = controls.keyboardOpen ? "Hide keyboard" : "Show keyboard";
   return (
     <>
-      <PreviewActionHint label={keyboardLabel}>
-        <Button
-          variant="ghost"
-          size={size}
-          leftIcon={Keyboard}
-          accessibilityLabel={keyboardLabel}
-          onPress={controls.toggleKeyboard}
-          disabled={!controls.canControl}
-        />
-      </PreviewActionHint>
+      {/* The desktop types straight into the preview, so it needs no separate field. */}
+      {getIsElectron() ? null : (
+        <PreviewActionHint label={keyboardLabel}>
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={Keyboard}
+            accessibilityLabel={keyboardLabel}
+            onPress={controls.toggleKeyboard}
+            disabled={!controls.canControl}
+          />
+        </PreviewActionHint>
+      )}
       <PreviewActionHint label="Rotate device between portrait and landscape">
         <Button
           variant="ghost"
@@ -359,6 +395,5 @@ function NativeDeviceButtons({
 const styles = StyleSheet.create((theme) => ({
   row: { flexWrap: "wrap", borderBottomWidth: 1, borderBottomColor: theme.colors.border },
   picker: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0, maxWidth: "100%" },
-  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   tools: { gap: theme.spacing[2] },
 }));

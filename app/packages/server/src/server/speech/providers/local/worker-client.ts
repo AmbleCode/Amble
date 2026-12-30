@@ -136,6 +136,8 @@ function summarizeWorkerRequest(message: LocalSpeechWorkerRequest): Record<strin
     case "session.reset":
     case "session.close":
       return { sessionId: message.sessionId };
+    case "stt.warmup":
+      return { model: message.model };
     case "stt.transcribe":
       return {
         model: message.model,
@@ -234,6 +236,14 @@ export class LocalSpeechWorkerClient {
       audio: bufferToWorkerBytes(audio),
       format,
     });
+  }
+
+  /**
+   * Loads the dictation model into the worker and runs one decode, so the first
+   * real dictation does not pay for the process start and model load.
+   */
+  async warmupDictationStt(): Promise<void> {
+    await this.sendRequest({ type: "stt.warmup", config: this.config, model: "dictation" });
   }
 
   async createSession(

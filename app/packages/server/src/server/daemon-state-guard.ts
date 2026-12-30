@@ -5,7 +5,7 @@ import {
   isPathInsideRoot,
   normalizePathForIdentity,
 } from "../utils/path.js";
-import { resolvePaseoWorktreesBaseRoot } from "../utils/worktree.js";
+import { resolveAmbleWorktreesBaseRoot } from "../utils/worktree.js";
 import { expandUserPath, resolvePathFromBase } from "./path-utils.js";
 
 export const DAEMON_STATE_ACCESS_MESSAGE = "Access to Amble daemon state is not allowed";
@@ -90,7 +90,7 @@ export class DaemonStateGuard {
   constructor(options: DaemonStateGuardOptions) {
     this.paseoHome = path.resolve(options.paseoHome);
     this.readableRoots = [
-      resolvePaseoWorktreesBaseRoot({
+      resolveAmbleWorktreesBaseRoot({
         paseoHome: this.paseoHome,
         worktreesRoot: options.worktreesRoot,
       }),

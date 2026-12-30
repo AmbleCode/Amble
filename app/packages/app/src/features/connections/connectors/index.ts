@@ -4,11 +4,16 @@ export {
   matchAppCommand,
   type AppCommand,
 } from "./app-commands";
+export { mentionAppActionKey } from "./app-mentions";
+export { AppMentionSheet } from "./app-mention-sheet";
+export { useAppMentions, type AppMentionSheetState } from "./use-app-mentions";
 export { AppMarkTile } from "./icons";
 export { connectorAgentAppsQueryKey } from "./query-keys";
 export { useAppSlashCommands, type AppSlashCommands } from "./use-app-commands";
 export { ConnectorSheet } from "./sheet";
 export { SignInCard, useContinueWithLabel } from "./sign-in-card";
+export { ConnectionCardActions, CARD_ACTION_SIZE } from "./card-actions";
+export { ConnectionToolsSheet } from "./tools-dialog";
 export { ConnectorTools } from "./tools-section";
 export { filterConnectorTools, readableToolName, type ConnectorToolsState } from "./tool-list";
 export { useConnectorTools } from "./use-connector-tools";

@@ -7,7 +7,7 @@ import { createTempDir, removeTempDir } from "../test-utils/temp-dir.js";
 
 const roots: string[] = [];
 
-async function createPaseoHome(config: unknown): Promise<string> {
+async function createAmbleHome(config: unknown): Promise<string> {
   const root = await createTempDir("paseo-config-plugins-", { cleanup: "manual" });
   roots.push(root);
   const paseoHome = path.join(root, ".paseo");
@@ -21,14 +21,20 @@ describe("daemon plugin config", () => {
     await Promise.all(roots.splice(0).map((root) => removeTempDir(root)));
   });
 
-  test("defaults plugins off when config is absent", async () => {
-    const home = await createPaseoHome({ version: 1 });
+  test("defaults plugins on when no value is saved", async () => {
+    const home = await createAmbleHome({ version: 1 });
+
+    expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(true);
+  });
+
+  test("keeps a saved off value", async () => {
+    const home = await createAmbleHome({ version: 1, pluginsEnabled: false });
 
     expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(false);
   });
 
   test("loads the explicit plugin opt-in", async () => {
-    const home = await createPaseoHome({ version: 1, pluginsEnabled: true });
+    const home = await createAmbleHome({ version: 1, pluginsEnabled: true });
 
     expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(true);
   });

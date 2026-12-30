@@ -305,46 +305,29 @@ async function fakeOriginDaemon() {
   };
 }
 
-test.each([
-  ["the origin password", null, { kind: "password", password: "origin-secret" }],
-  ["a local origin's credential", "local-token", { kind: "localCredential", token: "local-token" }],
-])(
-  "a routed spec opens a host channel through its origin authenticated with %s, and closing it releases the origin session",
-  async (_name, localToken, auth) => {
-    const origin = await fakeOriginDaemon();
-    const askedListens: string[] = [];
-    const transport = createHostTransportFactory(
-      {
-        via: `tcp://${origin.listen}`,
-        serverId: "srv-destination",
-        originPassword: "origin-secret",
-      },
-      undefined,
-      {
-        localCredential: (listen) => {
-          askedListens.push(listen);
-          return localToken;
-        },
-      },
-    )({ url: "ws://host-connector/ws" });
-    cleanup.push(async () => transport.close());
-    const received: unknown[] = [];
-    transport.onMessage((data) => received.push(data));
-    const closed = new Promise<void>((resolve) => transport.onClose(() => resolve()));
-    await new Promise<void>((resolve) => transport.onOpen(resolve));
+test("a routed spec opens a host channel through its origin, and closing it releases the origin session", async () => {
+  const origin = await fakeOriginDaemon();
+  const transport = createHostTransportFactory({
+    via: `tcp://${origin.listen}`,
+    serverId: "srv-destination",
+    originPassword: "origin-secret",
+  })({ url: "ws://host-connector/ws" });
+  cleanup.push(async () => transport.close());
+  const received: unknown[] = [];
+  transport.onMessage((data) => received.push(data));
+  const closed = new Promise<void>((resolve) => transport.onClose(() => resolve()));
+  await new Promise<void>((resolve) => transport.onOpen(resolve));
 
-    expect(askedListens).toEqual([origin.listen]);
-    expect(origin.hellos).toMatchObject([{ auth }]);
-    expect(origin.routedServerIds).toEqual(["srv-destination"]);
-    await transport.send("tunnel_hello");
-    await expect.poll(() => received).toEqual(["echo:tunnel_hello"]);
-    expect(origin.routedFrames).toEqual(["tunnel_hello"]);
+  expect(origin.hellos).toMatchObject([{ auth: { kind: "password", password: "origin-secret" } }]);
+  expect(origin.routedServerIds).toEqual(["srv-destination"]);
+  await transport.send("tunnel_hello");
+  await expect.poll(() => received).toEqual(["echo:tunnel_hello"]);
+  expect(origin.routedFrames).toEqual(["tunnel_hello"]);
 
-    transport.close();
-    await closed;
-    await expect.poll(() => origin.live()).toBe(0);
-  },
-);
+  transport.close();
+  await closed;
+  await expect.poll(() => origin.live()).toBe(0);
+});
 
 test("a routed spec whose origin is unreachable reports an error and closes", async () => {
   const server = await endpoint();

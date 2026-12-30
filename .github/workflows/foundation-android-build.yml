@@ -35,6 +35,8 @@ jobs:
       AMBLE_RELEASE_LANE: ${{ inputs.lane }}
       APP_VARIANT: production
       LYRE_SHARE_IN: '1'
+      # The Wear OS app and the phone end of its link. F-Droid builds never include them.
+      LYRE_WEAR_COMPANION: '1'
       EXPO_NO_DOTENV: '1'
       EXPO_NO_TELEMETRY: '1'
       SHARP_IGNORE_GLOBAL_LIBVIPS: '1'

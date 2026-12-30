@@ -1,6 +1,6 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop -- Synthetic fixtures mount with a fresh router per test. */
 import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRegistriesRoot } from "@/core-actions/testing";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsOverview } from "./panel";
@@ -148,22 +148,17 @@ test.each([1200, 390])("Bots rows show reported facts and fit at %ipx", async (w
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
     );
-    const a = page.getByTestId("bot-facts-a");
-    await expect.element(a).toBeVisible();
-    const text = container.querySelector('[data-testid="bot-facts-a"]')?.textContent ?? "";
-    expect(text).toContain("Over your cost warning");
-    expect(text).toContain("Launch");
-    expect(text).toContain("Cost 5.25 USD");
-    expect(text).toContain("Next run");
-    // Every Bot is an equal card at every width, so each shows its own facts.
-    expect(container.querySelector('[data-testid="bot-facts-b"]')?.textContent).toBe(
-      "Schedule paused",
-    );
+    // The tile carries the warning as a dot; the facts are read in the Bot's menu.
+    await expect.element(page.getByTestId("bot-a-signal-limit")).toBeVisible();
+    await page.getByRole("button", { name: "More actions for Researcher" }).click();
+    for (const fact of ["Over your cost warning", "Cost 5.25 USD", "Next run"]) {
+      await expect.element(page.getByText(fact, { exact: false }).first()).toBeVisible();
+    }
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
   } finally {
     await act(async () => root.unmount());
@@ -180,7 +175,7 @@ test.each([1200, 390])("team chats open their project room at %ipx", async (widt
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const team = readDotsData({
     ...data,
     dots: [...data.dots, { id: "coordinator-p", name: "Lead", instructions: "", spaceId: null }],
@@ -218,7 +213,7 @@ test("the row menu pauses an active schedule and resumes a paused one", async ()
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
@@ -244,7 +239,7 @@ test("the row menu edits a Bot's settings and never jumps to a workspace", async
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={editDot} newDot={noop} />),
@@ -277,7 +272,7 @@ test("a host-reported stop shows on the row and the Projects menu assigns", asyn
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   try {
     await act(async () =>
       root.render(
@@ -290,10 +285,8 @@ test("a host-reported stop shows on the row and the Projects menu assigns", asyn
         />,
       ),
     );
-    expect(container.querySelector('[data-testid="bot-facts-b"]')?.textContent).toBe(
-      "Stopped at your running-time limit",
-    );
     await page.getByRole("button", { name: "More actions for Writer" }).click();
+    await expect.element(page.getByText("Stopped at your running-time limit")).toBeVisible();
     await page.getByText("Projects for Writer").click();
     await page.getByText("Add to Launch").click();
     expect(assign).toHaveBeenCalledWith("b", "p", true);
@@ -316,7 +309,7 @@ test.each([1200, 390])(
     const container = document.createElement("div");
     container.style.cssText = "height:100vh;display:flex;flex-direction:column";
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createRegistriesRoot(container);
     const pet = "bot-a";
     try {
       await act(async () =>
@@ -357,7 +350,7 @@ test.each([1200, 390])(
   },
 );
 
-test("the message box leads the home when Bots can be mentioned, and is absent otherwise", async () => {
+test("the message box follows the Bots when Bots can be mentioned, and is absent otherwise", async () => {
   appearance.mode = "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1200, 900);
@@ -365,7 +358,7 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
   const container = document.createElement("div");
   container.style.cssText = "height:100vh;display:flex;flex-direction:column";
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createRegistriesRoot(container);
   const router = { bots: data.dots.map((dot) => ({ id: dot.id, name: dot.name })), route: vi.fn() };
   try {
     await act(async () =>
@@ -382,8 +375,8 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
     await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
     const start = container.querySelector('[data-testid="bot-home-start"]')!;
     const roster = container.querySelector('[data-testid="bot-roster"]')!;
-    // The box comes before the Bots, and fits the page.
-    expect(start.compareDocumentPosition(roster) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The Bots come first, then the box, and it fits the page.
+    expect(roster.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
   } finally {
     await act(async () => root.unmount());

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View, type LayoutChangeEvent } from "react-native";
 import Play from "lucide-react-native/icons/play";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import { StyleSheet } from "react-native-unistyles";
@@ -9,7 +9,19 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { NativeSetupGuidance } from "./native-setup";
-import { createStartAction, nativeInspectionAction, nativeTargetGrant } from "./native-target";
+import {
+  createStartAction,
+  describeNativeTarget,
+  nativeInspectionAction,
+  nativeTargetGrant,
+} from "./native-target";
+import {
+  DeviceSizeIcon,
+  SimulatorsButton,
+  SimulatorsDock,
+  targetSizeClass,
+  useCanManageSimulators,
+} from "@/features/app-development/simulators";
 import { NativeProjectSetupPanel } from "./native-project-setup";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
@@ -17,9 +29,12 @@ import {
   connectSimulatorBridge,
   getNativeSimulatorBridge,
   SimulatorView,
+  type SimulatorFooterState,
   type SimulatorViewControls,
 } from "@/features/mobile-viewer/client-preview";
-import { NativePreviewToolbar } from "./native-preview-toolbar";
+import { NativePreviewToolbar, type NativeToolbarObservations } from "./native-preview-toolbar";
+import { NativePreviewFooter } from "./native-preview-footer";
+import { NativeObservationSidebar, type NativeObservationKind } from "./native-observation-sidebar";
 import { NativeBuildDiagnosticsView } from "./native-build-diagnostics";
 import { NativeRuntimeConsoleView } from "./native-runtime-console";
 import { NativeBuildTimelineView } from "./native-build-timeline";
@@ -517,6 +532,7 @@ export function NativePreviewStartPanel({
   const [reloading, setReloading] = useState(false);
   const [viewer, setViewer] = useState<{ targetId: string } | null>(null);
   const [monitoring, setMonitoring] = useState(false);
+  const [observation, setObservation] = useState<NativeObservationKind | null>(null);
   const [run, setRun] = useState<{
     startedAt: number | null;
     observed: readonly ObservedPhase[];
@@ -549,10 +565,23 @@ export function NativePreviewStartPanel({
     () => entries.map((entry) => ({ id: entry.key, value: entry.key, label: entry.target.label })),
     [entries],
   );
-  const selectedDisplay = useMemo(
-    () => (selectedTarget ? { label: selectedTarget.label } : null),
-    [selectedTarget],
+  const selectedDisplay = useMemo(() => {
+    if (!selectedEntry) return null;
+    const lines = describeNativeTarget(selectedEntry.wireTarget.label, selectedEntry.hostLabel);
+    return { label: lines.title, description: lines.subtitle, spoken: selectedEntry.target.label };
+  }, [selectedEntry]);
+  const targetIcon = useMemo(
+    () =>
+      selectedEntry ? (
+        <DeviceSizeIcon sizeClass={targetSizeClass(selectedEntry.wireTarget)} size={20} />
+      ) : null,
+    [selectedEntry],
   );
+  const simulators = useSimulatorsEntry({
+    serverId: selectedEntry?.hostServerId ?? serverId,
+    workspaceId: selectedEntry?.workspaceId ?? workspaceId,
+    hostLabel: selectedEntry?.hostLabel ?? localHostLabel,
+  });
   useEffect(
     () => onDetected?.(entries.length > 0 || Boolean(projectSetup)),
     [onDetected, entries.length, projectSetup],
@@ -1086,13 +1115,42 @@ export function NativePreviewStartPanel({
         placeholder="Choose a simulator"
         emptyText="No native targets available"
         disabled={starting}
+        triggerLeading={targetIcon}
       />
     ),
-    [compact, selected, selectedDisplay, targetOptions, selectTarget, starting],
+    [compact, selected, selectedDisplay, targetOptions, selectTarget, starting, targetIcon],
   );
   const activeEntry = viewerEntry ?? selectedEntry;
   const activeTargetId = activeEntry?.wireTarget.id ?? viewer?.targetId ?? selected;
   const deviceLabel = activeEntry?.target.label;
+  const issueCount = state?.buildDiagnostics?.issues.length ?? 0;
+  const diagnosticsEnabled = selectedEntry?.remote ? true : diagnosticsSupported;
+  const toggleObservation = useCallback(
+    (kind: NativeObservationKind) => setObservation((current) => (current === kind ? null : kind)),
+    [],
+  );
+  const closeObservation = useCallback(() => setObservation(null), []);
+  const observations = useMemo<NativeToolbarObservations>(
+    () => ({
+      issues: { available: diagnosticsEnabled, count: issueCount },
+      timeline: { available: timelineSupported },
+      console: { available: runtimeSupported },
+      open: observation,
+      toggle: toggleObservation,
+    }),
+    [
+      diagnosticsEnabled,
+      issueCount,
+      timelineSupported,
+      runtimeSupported,
+      observation,
+      toggleObservation,
+    ],
+  );
+  useEffect(() => {
+    if (!viewer) setObservation(null);
+  }, [viewer]);
+  const simulatorsButton = simulators.button;
   const renderNativeToolbar = useCallback(
     (controls: SimulatorViewControls) => (
       <NativePreviewToolbar
@@ -1106,9 +1164,13 @@ export function NativePreviewStartPanel({
         busy={starting}
         picker={targetPicker}
         deviceLabel={deviceLabel}
+        observations={observations}
+        trailing={simulatorsButton(compact)}
       />
     ),
     [
+      compact,
+      simulatorsButton,
       serverId,
       workspaceId,
       projectId,
@@ -1118,6 +1180,7 @@ export function NativePreviewStartPanel({
       starting,
       targetPicker,
       deviceLabel,
+      observations,
     ],
   );
   const failure = panelFailure(error, state);
@@ -1166,7 +1229,19 @@ export function NativePreviewStartPanel({
     visible: Boolean(control) && hasContent,
     onRefresh: recheck,
   });
-  if (passive !== undefined) return passive;
+  // A companion stays silent. The full view can still show a disconnected computer's inventory.
+  if (passive === null) return passive;
+  const simulatorEntry = simulators.button();
+  if (passive !== undefined)
+    return (
+      <View style={styles.frame} onLayout={simulators.measure}>
+        <View style={styles.main}>
+          {simulatorEntry ? <View style={styles.passiveActions}>{simulatorEntry}</View> : null}
+          {passive}
+        </View>
+        {simulators.dock}
+      </View>
+    );
   const view = launchView({
     viewing: Boolean(connect),
     starting,
@@ -1185,135 +1260,197 @@ export function NativePreviewStartPanel({
     <View
       style={panelStyles(fillAvailableSpace, Boolean(connect))}
       testID="native-preview-start-panel"
+      onLayout={simulators.measure}
     >
-      <ScrollView
-        style={connect ? styles.hidden : styles.setup}
-        contentContainerStyle={styles.panelContent(contentInset)}
-      >
-        <View style={styles.column}>
-          <NativeLaunchHeader headline={view.headline} phase={view.headerPhase} />
-          <NativeLaunchProgress
-            visible={view.launching}
-            phase={view.progressPhase}
-            observed={run.observed}
-            startedAt={view.startedAt}
-          />
-          <NativePreviewFailure diagnostic={view.pageFailure} />
-          <NativePanelBuildDiagnostics
-            workspaceId={selectedEntry?.workspaceId ?? workspaceId}
-            state={state}
-            enabled={selectedEntry?.remote ? true : diagnosticsSupported}
-            visible={!connect}
-            onOpenSource={openSource}
-          />
-          <NativeTargetField
-            options={targetOptions}
-            value={selected}
-            selectedDisplay={selectedDisplay}
-            onChange={selectTarget}
-            disabled={checking}
-          />
-          <NativeUpdateModeField
-            visible={canSelectUpdateMode}
-            value={updateMode}
-            onChange={setUpdateMode}
-            disabled={updateModeLocked(checking, starting, monitoring, viewer)}
-          />
-          <NativeViewOnlyNote target={selectedTarget} />
-          <NativePanelActions
-            externalActionsProvided={Boolean(renderBuildActions)}
-            available={available && Boolean(selected)}
-            inspecting={checking}
-            starting={starting}
-            active={monitoring || Boolean(viewer)}
-            start={startPreview}
-            stop={cancel}
-            refresh={recheck}
-          />
-          <NativeReadinessList requirements={relevantRequirements} />
-          {projectSetup && projectSetupSupported && !selectedEntry?.remote ? (
-            <NativeProjectSetupPanel
-              key={`${serverId}:${workspaceId}`}
-              project={projectSetup}
-              request={setupRequest}
-              recheck={recheck}
-              disabled={isPreviewActive(starting, monitoring, Boolean(viewer))}
+      <View style={styles.main}>
+        <ScrollView
+          style={connect ? styles.hidden : styles.setup}
+          contentContainerStyle={styles.panelContent(contentInset)}
+        >
+          <View style={styles.column}>
+            {!connect && simulatorEntry ? (
+              <View style={styles.entryRow}>{simulatorEntry}</View>
+            ) : null}
+            <NativeLaunchHeader headline={view.headline} phase={view.headerPhase} />
+            <NativeLaunchProgress
+              visible={view.launching}
+              phase={view.progressPhase}
+              observed={run.observed}
+              startedAt={view.startedAt}
             />
-          ) : null}
-          <NativeSetupGuidance
-            key={workspaceId}
-            platform={setupPlatform}
-            requirements={relevantRequirements}
-            request={setupRequest}
-          />
-        </View>
-      </ScrollView>
-      <NativeBuildActionsSlot
-        target={selectedTarget}
-        render={renderBuildActions}
-        updateMode={canSelectUpdateMode ? updateMode : undefined}
-        active={visible && !checking}
-      />
-      {selectedEntry?.remote && selectedEntry.hostPlatform === "macos" && selectedModel ? (
-        <>
-          <NativeConnectedTargetTools
-            model={selectedModel}
-            source={{ serverId, workspaceId, projectId }}
-            target={selectedEntry.wireTarget}
-            updateMode={canSelectUpdateMode ? updateMode : undefined}
-            active={visible && !checking}
-          />
-          {renderConnectedPublish?.({
-            model: selectedModel,
-            target: selectedEntry.wireTarget,
-            active: visible && !checking,
-          })}
-        </>
-      ) : null}
-      <NativePanelActions
-        externalActionsProvided={Boolean(renderBuildActions)}
-        externalSlot
-        connected={Boolean(connect)}
-        available={available && Boolean(selected)}
-        inspecting={checking}
-        starting={starting}
-        active={monitoring || Boolean(viewer)}
-        start={startPreview}
-        stop={cancel}
-        refresh={recheck}
-      />
-      {entries.length ? (
-        <NativeRunStatus
-          state={state}
-          connect={connect}
-          onKeepRunning={keepRunning}
-          renderToolbar={renderNativeToolbar}
-          deviceLabel={deviceLabel}
+            <NativePreviewFailure diagnostic={view.pageFailure} />
+            <NativePanelBuildDiagnostics
+              workspaceId={selectedEntry?.workspaceId ?? workspaceId}
+              state={state}
+              enabled={selectedEntry?.remote ? true : diagnosticsSupported}
+              visible={!connect}
+              onOpenSource={openSource}
+            />
+            <NativeTargetField
+              options={targetOptions}
+              value={selected}
+              selectedDisplay={selectedDisplay}
+              onChange={selectTarget}
+              disabled={checking}
+              leading={targetIcon}
+            />
+            <NativeUpdateModeField
+              visible={canSelectUpdateMode}
+              value={updateMode}
+              onChange={setUpdateMode}
+              disabled={updateModeLocked(checking, starting, monitoring, viewer)}
+            />
+            <NativeViewOnlyNote target={selectedTarget} />
+            <NativePanelActions
+              externalActionsProvided={Boolean(renderBuildActions)}
+              available={available && Boolean(selected)}
+              inspecting={checking}
+              starting={starting}
+              active={monitoring || Boolean(viewer)}
+              start={startPreview}
+              stop={cancel}
+              refresh={recheck}
+            />
+            <NativeReadinessList requirements={relevantRequirements} />
+            {projectSetup && projectSetupSupported && !selectedEntry?.remote ? (
+              <NativeProjectSetupPanel
+                key={`${serverId}:${workspaceId}`}
+                project={projectSetup}
+                request={setupRequest}
+                recheck={recheck}
+                disabled={isPreviewActive(starting, monitoring, Boolean(viewer))}
+              />
+            ) : null}
+            <NativeSetupGuidance
+              key={workspaceId}
+              platform={setupPlatform}
+              requirements={relevantRequirements}
+              request={setupRequest}
+            />
+          </View>
+        </ScrollView>
+        <NativeBuildActionsSlot
+          target={selectedTarget}
+          render={renderBuildActions}
+          updateMode={canSelectUpdateMode ? updateMode : undefined}
+          active={visible && !checking}
         />
-      ) : null}
-      <NativePreviewFailure diagnostic={view.viewerFailure} />
-      <NativePanelBuildDiagnostics
-        workspaceId={selectedEntry?.workspaceId ?? workspaceId}
-        state={state}
-        enabled={selectedEntry?.remote ? true : diagnosticsSupported}
-        visible={Boolean(connect)}
-        onOpenSource={openSource}
-      />
-      <NativeFlutterReloadActions
-        target={selectedTarget}
-        phase={phase}
-        enabled={flutterSupported}
-        busy={reloading}
-        onReload={reload}
-      />
-      <NativeRunObservations
-        state={state}
-        runtimeEnabled={runtimeSupported}
-        timelineEnabled={timelineSupported}
-        onOpenSource={openSource}
-      />
+        {selectedEntry?.remote && selectedEntry.hostPlatform === "macos" && selectedModel ? (
+          <>
+            <NativeConnectedTargetTools
+              model={selectedModel}
+              source={{ serverId, workspaceId, projectId }}
+              target={selectedEntry.wireTarget}
+              updateMode={canSelectUpdateMode ? updateMode : undefined}
+              active={visible && !checking}
+            />
+            {renderConnectedPublish?.({
+              model: selectedModel,
+              target: selectedEntry.wireTarget,
+              active: visible && !checking,
+            })}
+          </>
+        ) : null}
+        <NativePanelActions
+          externalActionsProvided={Boolean(renderBuildActions)}
+          externalSlot
+          connected={Boolean(connect)}
+          available={available && Boolean(selected)}
+          inspecting={checking}
+          starting={starting}
+          active={monitoring || Boolean(viewer)}
+          start={startPreview}
+          stop={cancel}
+          refresh={recheck}
+        />
+        {entries.length ? (
+          <View style={connect ? styles.viewerRow : undefined}>
+            <View style={connect ? styles.viewerMain : undefined}>
+              <NativeRunStatus
+                state={state}
+                connect={connect}
+                onKeepRunning={keepRunning}
+                renderToolbar={renderNativeToolbar}
+                deviceLabel={deviceLabel}
+              />
+            </View>
+            {connect && observation ? (
+              <NativeObservationSidebar
+                kind={observation}
+                state={state}
+                onClose={closeObservation}
+                onOpenSource={openSource}
+              />
+            ) : null}
+          </View>
+        ) : null}
+        <NativePreviewFailure diagnostic={view.viewerFailure} />
+        <NativeFlutterReloadActions
+          target={selectedTarget}
+          phase={phase}
+          enabled={flutterSupported}
+          busy={reloading}
+          onReload={reload}
+        />
+        <NativeRunObservations
+          visible={!connect}
+          state={state}
+          runtimeEnabled={runtimeSupported}
+          timelineEnabled={timelineSupported}
+          onOpenSource={openSource}
+        />
+      </View>
+      {simulators.dock}
     </View>
   );
+}
+
+/** Room for the list beside a stream that is still usable. */
+const SIDE_BY_SIDE_WIDTH = 760;
+
+/**
+ * The way into the computer's simulators: a button, and the panel it opens beside the preview or in
+ * a sheet. Looking at devices never changes what the preview builds or runs.
+ */
+function useSimulatorsEntry(input: { serverId: string; workspaceId: string; hostLabel: string }) {
+  const compact = useIsCompactFormFactor();
+  const allowed = useCanManageSimulators(input.serverId);
+  const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false);
+  const [width, setWidth] = useState(0);
+  const ref = useRef<View>(null);
+  const toggle = useCallback(() => {
+    setUsed(true);
+    setOpen((value) => !value);
+  }, []);
+  const close = useCallback(() => {
+    setOpen(false);
+    ref.current?.focus?.();
+  }, []);
+  const measure = useCallback(
+    (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width),
+    [],
+  );
+  const button = useCallback(
+    (iconOnly?: boolean) =>
+      allowed ? (
+        <SimulatorsButton ref={ref} open={open} iconOnly={iconOnly} onPress={toggle} />
+      ) : null,
+    [allowed, open, toggle],
+  );
+  const dock =
+    used && allowed ? (
+      <SimulatorsDock
+        key={input.serverId}
+        serverId={input.serverId}
+        workspaceId={input.workspaceId}
+        hostLabel={input.hostLabel}
+        open={open}
+        wide={!compact && width >= SIDE_BY_SIDE_WIDTH}
+        onClose={close}
+      />
+    ) : null;
+  return { button, dock, measure };
 }
 
 const NATIVE_UPDATE_OPTIONS = [
@@ -1350,16 +1487,20 @@ function NativeBuildActionsSlot({
   return <View>{render({ target, updateMode, active })}</View>;
 }
 function NativeRunObservations({
+  visible,
   state,
   runtimeEnabled,
   timelineEnabled,
   onOpenSource,
 }: {
+  /** Once the preview is open these live behind icons in its top bar instead. */
+  visible: boolean;
   state: NativePreviewState | null;
   runtimeEnabled: boolean;
   timelineEnabled: boolean;
   onOpenSource?: NativePreviewStartPanelProps["onOpenSource"];
 }) {
+  if (!visible) return null;
   return (
     <View>
       {timelineEnabled ? <NativeBuildTimelineView snapshot={state?.buildTimeline} /> : null}
@@ -1551,12 +1692,14 @@ function NativeTargetField({
   selectedDisplay,
   onChange,
   disabled,
+  leading,
 }: {
   options: { id: string; value: string; label: string }[];
   value: string;
-  selectedDisplay: { label: string } | null;
+  selectedDisplay: { label: string; description?: string; spoken?: string } | null;
   onChange(value: string): void;
   disabled: boolean;
+  leading?: React.ReactNode;
 }) {
   if (!options.length) return null;
   return (
@@ -1570,6 +1713,8 @@ function NativeTargetField({
       placeholder="Choose a simulator"
       emptyText="No native targets available"
       disabled={disabled}
+      triggerLeading={leading}
+      triggerTwoLines
     />
   );
 }
@@ -1686,14 +1831,30 @@ function NativeRunStatus({
           showStopControl={false}
           showTitle={false}
           renderToolbar={renderToolbar}
+          renderFooter={renderNativeFooter}
         />
       ) : null}
     </>
   );
 }
 
+function renderNativeFooter(footer: SimulatorFooterState) {
+  return <NativePreviewFooter {...footer} />;
+}
+
 const styles = StyleSheet.create((theme) => ({
-  panel: { flex: 1, minHeight: 0, width: "100%" },
+  viewerRow: { flex: 1, minHeight: 0, flexDirection: "row" },
+  viewerMain: { flex: 1, minWidth: 0, minHeight: 0 },
+  panel: { flex: 1, minHeight: 0, width: "100%", flexDirection: "row" },
+  frame: { flex: 1, minHeight: 0, width: "100%", flexDirection: "row" },
+  main: { flexGrow: 1, flexShrink: 1, minWidth: 0, minHeight: 0 },
+  entryRow: { flexDirection: "row", justifyContent: "flex-end", marginBottom: -theme.spacing[2] },
+  passiveActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    paddingHorizontal: theme.spacing[4],
+    paddingTop: theme.spacing[3],
+  },
   companionPanel: { flexGrow: 0, flexBasis: "auto", maxHeight: "50%" },
   inspection: {
     flexDirection: "row",

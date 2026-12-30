@@ -63,7 +63,11 @@ async function withDaemon(run: (listen: string, shutdown: () => Promise<void>) =
       );
     });
 
-    return await withTimeout(ready, 30_000, "Daemon did not start");
+    // The worker runs from source, so this wait includes compiling the whole server
+    // while other test files do the same. It is not a startup-speed check.
+    return await withTimeout(ready, 90_000, "Daemon did not start").catch((error) => {
+      throw new Error(`${error.message}: ${output.slice(-4_000)}`);
+    });
   }
 
   async function shutdown() {
@@ -114,7 +118,7 @@ test("the daemon exits cleanly and closes a responsive peer", async () => {
       expect(code).toBe(1005);
     }),
   );
-}, 60_000);
+}, 150_000);
 
 test("the daemon exits cleanly with a silent session", async () => {
   await withDaemon((listen, shutdown) =>
@@ -124,7 +128,7 @@ test("the daemon exits cleanly with a silent session", async () => {
       await shutdown();
     }),
   );
-}, 60_000);
+}, 150_000);
 
 test("the daemon exits cleanly with a silent peer awaiting hello", async () => {
   await withDaemon((listen, shutdown) =>
@@ -133,4 +137,4 @@ test("the daemon exits cleanly with a silent peer awaiting hello", async () => {
       await shutdown();
     }),
   );
-}, 60_000);
+}, 150_000);

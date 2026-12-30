@@ -12,6 +12,7 @@ import {
   createIdleAgent,
   createMockIdleAgent,
   expectWorkspaceArchiveOutcome,
+  expectLinkPinsSpent,
   expectWorkspaceTabHidden,
   expectWorkspaceTabVisible,
   fetchAgentArchivedAt,
@@ -37,8 +38,6 @@ import {
 import { expectComposerDraft, fillComposerDraft, submitMessage } from "../support/helpers/composer";
 import { awaitAssistantMessage, expectAgentIdle } from "../support/helpers/agent-stream";
 import { expectAgentTabActive } from "../support/helpers/launcher";
-
-test.use({ e2eSidebarRows: ["history"] });
 
 test.describe("Archive tab reconciliation", () => {
   let client: Awaited<ReturnType<typeof connectSeedClient>>;
@@ -111,6 +110,7 @@ test.describe("Archive tab reconciliation", () => {
       await resetSeededPageState(passivePage);
       await openWorkspaceWithAgents(page, [archived, surviving]);
       await openWorkspaceWithAgents(passivePage, [archived, surviving]);
+      await expectLinkPinsSpent(passivePage);
       await archiveAgentFromDaemon(client, archived.id);
       await expectWorkspaceArchiveOutcome(page, {
         archivedAgentId: archived.id,
@@ -146,6 +146,7 @@ test.describe("Archive tab reconciliation", () => {
       await resetSeededPageState(passivePage);
       await openWorkspaceWithAgents(page, [archived, surviving]);
       await openWorkspaceWithAgents(passivePage, [archived, surviving]);
+      await expectLinkPinsSpent(passivePage);
       await page
         .getByTestId(`workspace-tab-agent_${archived.id}`)
         .filter({ visible: true })

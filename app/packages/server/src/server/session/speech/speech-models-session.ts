@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { LocalSpeechModel } from "@getpaseo/protocol/speech/rpc-schemas";
 
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
@@ -54,7 +55,9 @@ export class SpeechModelsSession {
     msg: Extract<SessionInboundMessage, { type: "speech.local_models.download.request" }>,
   ): void {
     try {
-      this.requireRuntime().downloadLocalModel(parseModelId(msg.modelId));
+      this.requireRuntime().downloadLocalModel(parseModelId(msg.modelId), {
+        replaceRetained: msg.replaceRetained === true,
+      });
       this.options.emit({
         type: "speech.local_models.download.response",
         payload: { requestId: msg.requestId, error: null },
@@ -115,7 +118,9 @@ function toWireModel(model: LocalSpeechModelStatus): LocalSpeechModel {
     ...(state.status === "downloading"
       ? { receivedBytes: state.receivedBytes, totalBytes: state.totalBytes }
       : {}),
-    ...(state.status === "failed" ? { error: state.error } : {}),
+    ...(state.status === "failed"
+      ? { error: state.error, ...(state.replaceable ? { replaceable: true } : {}) }
+      : {}),
   };
 }
 

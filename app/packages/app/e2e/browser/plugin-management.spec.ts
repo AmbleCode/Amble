@@ -22,7 +22,6 @@ import {
   clearSearch,
   closePluginLogs,
   expectGalleryMenuWithoutSourceInstall,
-  expectNoPluginsSwitch,
   expectNoPluginRequiredBadge,
   expectPluginActionPending,
   expectPluginFailed,
@@ -32,6 +31,7 @@ import {
   expectPluginRemoved,
   expectPluginRequiredBadge,
   expectPluginsOn,
+  turnPluginsBackOn,
   expectPluginsRoute,
   expectSourceInstallFailed,
   expectSourceInstallWarnsWithoutSandbox,
@@ -541,16 +541,14 @@ async function installLocalPluginWithStatusExamples(
   await catalog.waitForInitialFetch();
   await expectPluginFailed(page, "failed-preview-plugin");
 
-  // A saved off switch is not reported to the app, so nothing offers to turn add-ons back on.
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectNoPluginsSwitch(page);
+  await turnPluginsBackOn(page);
 
   await openSourceInstall(page);
   await expectPluginSourceDocsOpen(page);
   await submitSourceInstall(page, directory);
   await approveClientPluginsInUi(page, ["e2e-plugin"]);
   await expectSourceInstalled(page, "e2e-plugin");
-  await approveClientPluginsInUi(page, ["e2e-plugin"]);
   await expectPluginOn(page, "e2e-plugin");
   await expectPluginHealthy(page, "e2e-plugin");
   await expect(page.getByText("Exercises the complete local plugin lifecycle")).toBeVisible();
@@ -673,7 +671,7 @@ async function prepareCompactGitInstall(page: Page, pluginEnvironment: PluginEnv
   await approveClientPluginsInUi(page, ["compact-plugin-with-a-realistically-long-name"]);
   await openCompactPluginSettings(page);
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectPluginsOn(page);
+  await turnPluginsBackOn(page);
 
   return { repository, missingSource };
 }
@@ -698,10 +696,6 @@ async function retryGitInstallAndInspectRows(
   await submitSourceInstall(page, pathToFileURL(repository).href);
   await approveClientPluginsInUi(page, ["git-e2e-plugin"]);
   await expectSourceInstalled(page, "git-e2e-plugin");
-  await approveClientPluginsInUi(page, [
-    "compact-plugin-with-a-realistically-long-name",
-    "git-e2e-plugin",
-  ]);
   await expectPluginsOn(page);
   await expectPluginOn(page, "git-e2e-plugin");
   await expect(

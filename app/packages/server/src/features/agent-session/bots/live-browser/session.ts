@@ -10,6 +10,7 @@ import {
   type LiveInputEvent,
 } from "./contracts.js";
 import type { LiveBrowserControl } from "./control.js";
+import type { TakeoverAccess } from "./takeover-access.js";
 
 const Id = z
   .string()
@@ -56,6 +57,8 @@ export interface LiveBrowserSessionPorts {
   channel: LiveBrowserChannelPort;
   /** True when the exact bot tab still has its explicit Bot computer grant and is not paused. */
   grantActive(botId: string): Promise<boolean>;
+  /** The computer's switch for other devices. Absent = always allowed. */
+  takeover?: Pick<TakeoverAccess, "allowed" | "set">;
 }
 
 /**
@@ -64,6 +67,7 @@ export interface LiveBrowserSessionPorts {
  */
 export class LiveBrowserSessionService {
   private readonly live = new Map<string, Live>();
+  private takeoverUpdate = Promise.resolve();
 
   constructor(private readonly ports: LiveBrowserSessionPorts) {}
 
@@ -92,17 +96,65 @@ export class LiveBrowserSessionService {
   async take(access: LiveBrowserAccess, sessionId: string, input: unknown) {
     this.assertOwner(access);
     const botId = this.parse(input);
+    await this.assertTakeoverFrom(access);
     await this.assertGrant(botId);
-    const state = await this.ports.control.take(botId, access.principalId, sessionId);
+    const { control } = this.ports;
+    const state = await control.take(
+      botId,
+      access.principalId,
+      sessionId,
+      access.fromOtherDevice?.() === true,
+      () => this.assertTakeoverFrom(access),
+    );
+    const epoch = control.epoch(botId);
     try {
+      if (!control.holdsSession(botId, sessionId))
+        throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
       if (this.interactive) await this.openStream(botId, sessionId, access.principalId);
+      await this.assertTakeoverFrom(access);
     } catch (error) {
-      await this.ports.control.release(botId, access.principalId).catch(() => undefined);
+      if (control.holdsSession(botId, sessionId)) {
+        if (error instanceof LiveBrowserError && error.code === "BOT_LIVE_TAKEOVER_OFF") {
+          await this.revoke(botId, epoch);
+        } else {
+          await control.release(botId, access.principalId, epoch).catch(() => undefined);
+        }
+      }
       throw error instanceof LiveBrowserError
         ? error
         : new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     }
     return state;
+  }
+
+  /** Whether this computer lets its Bots be taken over from other devices. */
+  takeoverAllowed(): Promise<boolean> {
+    return this.ports.takeover?.allowed() ?? Promise.resolve(true);
+  }
+
+  /** The Owner's switch. Turning it off ends every hold another device has, at once. */
+  setTakeoverAllowed(
+    access: LiveBrowserAccess,
+    allowed: boolean,
+    beforeEnd?: (botId: string) => Promise<unknown>,
+  ): Promise<void> {
+    const previous = this.takeoverUpdate;
+    const update = (async () => {
+      await previous;
+      this.assertOwner(access);
+      if (!access.manageTakeoverAccess?.()) throw new LiveBrowserError("BOT_LIVE_DENIED");
+      if (!this.ports.takeover) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
+      await this.ports.takeover.set(allowed);
+      if (allowed) return;
+      await Promise.all(
+        this.ports.control.remoteHolds().map(async ({ botId, epoch }) => {
+          const revocation = this.revoke(botId, epoch);
+          await Promise.all([revocation, beforeEnd?.(botId).catch(() => undefined)]);
+        }),
+      );
+    })();
+    this.takeoverUpdate = update.catch(() => undefined);
+    return update;
   }
 
   async release(access: LiveBrowserAccess, input: unknown, expectedGeneration?: number) {
@@ -135,9 +187,10 @@ export class LiveBrowserSessionService {
   }
 
   /** Grant revoked, bot paused or role downgraded. Closes the stream and ends the hold. */
-  async revoke(botId: string): Promise<void> {
+  async revoke(botId: string, expectedEpoch?: number): Promise<void> {
+    if (expectedEpoch !== undefined && this.ports.control.epoch(botId) !== expectedEpoch) return;
     this.closeLive(botId);
-    await this.ports.control.interrupt(botId);
+    await this.ports.control.interrupt(botId, expectedEpoch);
   }
 
   /** Connection or session closed. */
@@ -156,6 +209,7 @@ export class LiveBrowserSessionService {
   private async holderSession(access: LiveBrowserAccess, sessionId: string, input: unknown) {
     this.assertOwner(access);
     const botId = this.parse(input);
+    await this.assertTakeoverFrom(access);
     const live = this.live.get(botId);
     const state = this.ports.control.get(botId);
     if (
@@ -170,6 +224,7 @@ export class LiveBrowserSessionService {
       await this.revoke(botId);
       throw new LiveBrowserError("BOT_LIVE_REVOKED");
     }
+    await this.assertTakeoverFrom(access);
     // The stream may have been replaced or closed while the grant check awaited.
     if (this.live.get(botId) !== live) throw new LiveBrowserError("BOT_LIVE_REVOKED");
     return live;
@@ -214,6 +269,11 @@ export class LiveBrowserSessionService {
 
   private assertOwner(access: LiveBrowserAccess): void {
     if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
+  }
+
+  private async assertTakeoverFrom(access: LiveBrowserAccess): Promise<void> {
+    if (access.fromOtherDevice?.() && !(await this.takeoverAllowed()))
+      throw new LiveBrowserError("BOT_LIVE_TAKEOVER_OFF");
   }
 
   private parse(input: unknown): string {

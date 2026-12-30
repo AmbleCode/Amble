@@ -28,7 +28,10 @@ vi.mock("./guest-ports", () => ({
   savedChats: { list: fixture.list },
   liveChats: { leave: fixture.remove },
 }));
-vi.mock("./intake", () => ({ useOpenJoinedChat: () => fixture.openChat }));
+vi.mock("./intake", () => ({
+  takePendingLink: () => null,
+  useOpenJoinedChat: () => fixture.openChat,
+}));
 vi.mock("./join-modal", () => ({
   JoinSharedChatModal: ({
     visible,

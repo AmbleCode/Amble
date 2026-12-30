@@ -52,7 +52,10 @@ export function BotsLearningSetup({
   confirm,
   notify,
   bare,
+  hidePublished,
 }: {
+  /** The published skills are listed elsewhere on the screen. */
+  hidePublished?: boolean;
   target: BotsKnowledgeTarget;
   ports: BotsLearningPanelPorts;
   active: boolean;
@@ -291,6 +294,7 @@ export function BotsLearningSetup({
       learningReady={learningReady}
       learningOn={learningOn}
       toggleLearning={toggleLearning}
+      hidePublished={hidePublished}
     />
   ) : (
     <Text style={styles.muted}>
@@ -336,6 +340,7 @@ interface LearningSetupFieldsProps {
   learningReady: boolean;
   learningOn: boolean;
   toggleLearning(next: boolean): void;
+  hidePublished?: boolean;
 }
 function LearningSetupFields({
   active,
@@ -362,6 +367,7 @@ function LearningSetupFields({
   learningReady,
   learningOn,
   toggleLearning,
+  hidePublished,
 }: LearningSetupFieldsProps) {
   const { t } = useTranslation();
   return (
@@ -382,7 +388,7 @@ function LearningSetupFields({
         {learningReady
           ? t("botsLearning.hint", {
               defaultValue:
-                "Off by default. When on, a separate learning conversation runs on the schedule below and proposes memories and skills for you to review under Reviewed learning. It never approves anything itself.",
+                "Off by default. When on, a separate learning conversation runs on the schedule below and proposes memories and skills for you to review. It never approves anything itself.",
             })
           : t("botsLearning.needsSetup", {
               defaultValue:
@@ -456,15 +462,17 @@ function LearningSetupFields({
           {t("Refresh learning setup")}
         </Button>
       </View>
-      <PublishedSkills
-        status={status}
-        target={target}
-        ports={ports}
-        active={active && !busy}
-        confirm={confirm}
-        notify={notify}
-        refresh={refresh}
-      />
+      {!hidePublished && (
+        <PublishedSkills
+          status={status}
+          target={target}
+          ports={ports}
+          active={active && !busy}
+          confirm={confirm}
+          notify={notify}
+          refresh={refresh}
+        />
+      )}
     </>
   );
 }

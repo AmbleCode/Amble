@@ -5,6 +5,7 @@ import { TalkService, type TalkComputerUse } from "./talk.js";
 const status: ComputerUseStatus = {
   enabled: true,
   appAllowlist: ["Fixture"],
+  ambleControl: { enabled: false, mode: "ask", bots: false },
   helperInstalled: true,
   supported: true,
 };

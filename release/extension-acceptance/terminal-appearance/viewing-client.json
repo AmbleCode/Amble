@@ -1,25 +1,15 @@
 {
   "schemaVersion": 1,
   "product": "terminal-appearance",
-  "version": "0.1.0-preview.3",
-  "archiveSha256": "d55f587d3c6e87dedb82a1c7602fb25397cd39d4caac5bd1a18c80ca5a16c7b0",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
-  "result": "pass with findings",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "aeb677a198287ee6d0edcb6c6677e41242fef2a63c8d6de8ee067e16061aeec2",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off)",
+  "result": "pass",
   "steps": [
-    "Opened Terminal Appearance from the command center",
-    "Pasted a Ghostty configuration, reviewed it (unsupported line reported), applied and saved",
-    "Opened a workspace terminal and saw the saved colors and font size"
+    "Reviewed and applied a pasted Ghostty configuration in Settings and saved it",
+    "Opened a workspace terminal: it showed the saved background, text colour and font size"
   ],
-  "findings": [
-    "Dark theme: the hint text and the list of changes to apply are unreadable",
-    "The sample preview shows \"~/lyre\" (old product name)",
-    "Resizing the window discards an unapplied import review"
-  ],
-  "screenshot": {
-    "file": "terminal-appearance--settings--desktop-1440x900--dark.png",
-    "sha256": "e17ac6eecdc150ac2890df13a8b82208a6aabe6749268c11c4646c9a875c0157",
-    "committed": false
-  }
+  "findings": []
 }

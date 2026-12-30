@@ -25,7 +25,15 @@ export const SpeechSttSettingsSchema = z.union([
   z.object({ provider: z.string(), ...ModelFields }).passthrough(),
 ]);
 export const SpeechTtsSettingsSchema = z.union([
-  z.object({ provider: z.literal("local"), ...ModelFields, ...LocalTtsFields }).passthrough(),
+  z
+    .object({
+      provider: z.literal("local"),
+      ...ModelFields,
+      ...LocalTtsFields,
+      // The saved settings pick OpenAI's removed speech output, so the host speaks locally.
+      retiredOpenAiVoice: z.boolean().optional(),
+    })
+    .passthrough(),
   z
     .object({ provider: z.literal("openai"), ...OpenAiReadFields, voice: z.string().optional() })
     .passthrough(),
@@ -156,6 +164,8 @@ export const LocalSpeechModelSchema = z
     receivedBytes: z.number().optional(),
     totalBytes: z.number().optional(),
     error: z.string().optional(),
+    // Installed files failed verification; a download with `replaceRetained` sets them aside.
+    replaceable: z.boolean().optional(),
   })
   .passthrough();
 
@@ -170,6 +180,8 @@ export const SpeechLocalModelsDownloadRequestSchema = z.object({
   type: z.literal("speech.local_models.download.request"),
   requestId: z.string(),
   modelId: z.string(),
+  // Replace installed files that failed verification, keeping them beside the new copy.
+  replaceRetained: z.boolean().optional(),
 });
 
 export const SpeechLocalModelsDeleteRequestSchema = z.object({

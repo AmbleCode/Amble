@@ -330,3 +330,43 @@ describe("work-on-this-computer service", () => {
     });
   });
 });
+
+describe("an agent that is not the owner's own", () => {
+  it("is asked despite every saved permission, and cannot be remembered", async () => {
+    let response = 0;
+    const { service, prompts, ran } = await setup({ response: async () => response });
+    service.setEnabled("host-a", "Mac mini", true);
+    service.setClass("host-a", "read", true);
+    service.setAgentMode("host-a", "agent-1", "allow");
+    const asked = () => service.execute({ ...request("host-a", op()), askEveryTime: true });
+
+    expect((await asked()).status).toBe("ok");
+    expect((await asked()).status).toBe("ok");
+    expect(prompts).toHaveLength(2);
+    expect(prompts[0]!.prompt.buttons).toEqual(["Allow once", "Deny"]);
+    expect(prompts[0]!.prompt.defaultId).toBe(1);
+    expect(prompts[0]!.prompt.cancelId).toBe(1);
+    expect(prompts[0]!.prompt.detail).toContain("Your saved permissions do not apply");
+
+    response = 1;
+    expect((await asked()).status).toBe("denied");
+    expect(ran).toHaveLength(2);
+    // The owner's own agent still runs without being asked.
+    expect((await service.execute(request("host-a", op()))).status).toBe("ok");
+    expect(prompts).toHaveLength(3);
+  });
+
+  it("ignores a chat grant and still honours a blocked agent", async () => {
+    let response = 1;
+    const { service, prompts } = await setup({ response: async () => response });
+    service.setEnabled("host-a", "Mac mini", true);
+    expect((await service.execute(request("host-a", op()))).status).toBe("ok");
+    response = 0;
+    await service.execute({ ...request("host-a", op()), askEveryTime: true });
+    expect(prompts).toHaveLength(2);
+    service.setAgentMode("host-a", "agent-1", "deny");
+    const blocked = await service.execute({ ...request("host-a", op()), askEveryTime: true });
+    expect(blocked.status).toBe("denied");
+    expect(prompts).toHaveLength(2);
+  });
+});

@@ -13,7 +13,7 @@ export const es: Readonly<Record<Source, string>> = {
   "Search chats": "Buscar chats",
   "No matches": "Sin resultados",
   "No chats yet": "Aún no hay chats",
-  "No chat has those words in it.": "Ningún chat contiene esas palabras.",
+  "No chat has that name.": "Ningún chat tiene ese nombre.",
   "Start one with the + button.": "Empieza uno con el botón +.",
   "Older chats": "Chats anteriores",
   Notifications: "Notificaciones",
@@ -231,14 +231,13 @@ export const es: Readonly<Record<Source, string>> = {
   "No skills yet.": "Aún no hay habilidades.",
   "No skills yet": "Aún no hay habilidades",
   "Your skills": "Tus habilidades",
-  "Organization skills": "Habilidades de la organización",
-  "New skill": "Nueva habilidad",
-  "Write one with New skill, and your Bots can use it.":
-    "Escribe una con «Nueva habilidad» y tus Bots podrán usarla.",
+  "Your Bots' skills": "Habilidades de tus Bots",
+  "Bots propose skills as they work. Each one is yours to approve or decline.":
+    "Los Bots proponen habilidades mientras trabajan. Tú apruebas o rechazas cada una.",
   "Edit skill": "Editar habilidad",
   "This skill no longer exists.": "Esta habilidad ya no existe.",
-  "This is your organization's skill. Only an admin can change it.":
-    "Es una habilidad de tu organización. Solo un administrador puede cambiarla.",
+  "A skill changes only when a Bot proposes it and you approve it.":
+    "Una habilidad solo cambia cuando un Bot propone el cambio y tú lo apruebas.",
   "Actions it needs": "Acciones que necesita",
   "Delete skill": "Eliminar habilidad",
   "Delete this skill?": "¿Eliminar esta habilidad?",
@@ -278,9 +277,6 @@ export const es: Readonly<Record<Source, string>> = {
     "Las apps aparecerán aquí cuando un administrador las añada.",
   "Add apps in Amble on your computer, then connect them here.":
     "Añade apps en Amble en tu computadora y conéctalas aquí.",
-  Vault: "Bóveda",
-  "Website logins you saved when signing a Bot in.":
-    "Inicios de sesión en sitios web que guardaste al iniciar sesión con un Bot.",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "{0} está añadida. Configura su inicio de sesión en Amble en tu computadora y luego conéctala aquí.",
   "Disconnect {0}": "Desconectar {0}",
@@ -366,6 +362,8 @@ export const es: Readonly<Record<Source, string>> = {
   "This part is not in the new layout yet.": "Esta parte aún no está en el nuevo diseño.",
   "Bot limit reached. Delete a bot before adding another.":
     "Límite de Bots alcanzado. Elimina un Bot antes de añadir otro.",
+  "{{computer}} is offline. These are the last-known Bots. Reconnect to update the list.":
+    "{{computer}} está sin conexión. Estos son los últimos Bots conocidos. Vuelve a conectarte para actualizar la lista.",
   "Connect a computer that keeps Bots to see them here.":
     "Conecta una computadora que guarde Bots para verlos aquí.",
   "{{count}} need you": "{{count}} te necesitan",
@@ -373,7 +371,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Create project": "Crear proyecto",
   "This creates a new project with its own new Space.":
     "Esto crea un proyecto nuevo con su propio Space nuevo.",
-  "Skills & learning": "Habilidades y aprendizaje",
   "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
     "No se pudieron cambiar los proyectos de este Bot. No se cambió nada. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
@@ -566,8 +563,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "Pregunta lo que quieras. Escribe @ para elegir un Bot",
   "Message for your Bots": "Mensaje para tus Bots",
   Continue: "Continuar",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "Abre el chat de {{name}}. Aún no se envía nada.",
-  "Nothing is sent yet.": "Aún no se envía nada.",
   "{{count}} waiting on you": "{{count}} esperan tu respuesta",
   Review: "Revisar",
   "Open bot: {{name}}": "Abrir Bot: {{name}}",
@@ -664,6 +659,10 @@ export const es: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.":
     "Compara las opciones principales y cita las fuentes.",
   "What is the evidence for this claim?": "¿Qué pruebas hay de esta afirmación?",
+  "Get to know me first": "Conóceme primero",
+  "Get to know me. Ask me your questions.": "Conóceme. Hazme tus preguntas.",
+  "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
+    "El Bot hace primero unas preguntas: en qué debe ayudar, cómo debe hablar, y tu nombre y zona horaria.",
   "Change template": "Cambiar plantilla",
   "Start from scratch": "Empezar desde cero",
   "Pick a template to fill in the Bot's name, what it does and its instructions. You can change them before creating it.":
@@ -694,4 +693,16 @@ export const es: Readonly<Record<Source, string>> = {
   "Only when the first message has one. Blank: always.":
     "Solo cuando el primer mensaje contiene una. En blanco: siempre.",
   "Save keywords": "Guardar palabras clave",
+  "Project settings": "Ajustes del proyecto",
+  Unread: "Sin leer",
+  "Finished, not seen yet": "Terminado, aún sin ver",
+  "Start a group with {{name}}": "Iniciar un grupo con {{name}}",
+  "Drag one Bot onto another to start a group.":
+    "Arrastra un Bot sobre otro para iniciar un grupo.",
+  "Hold one Bot, then drag it onto another to start a group.":
+    "Mantén pulsado un Bot y arrástralo sobre otro para iniciar un grupo.",
+  "Could not start this group. Nothing changed. DOTS_GROUP_UNSAVED":
+    "No se pudo iniciar este grupo. No cambió nada. DOTS_GROUP_UNSAVED",
+  "Start a group with {{first}} and {{second}}?": "¿Iniciar un grupo con {{first}} y {{second}}?",
+  "Start group": "Iniciar grupo",
 };

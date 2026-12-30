@@ -11,35 +11,32 @@ import {
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerSettings } from "./computer-settings";
 import { BotDataMoveRows } from "../computer-move/bot-data-rows";
+import { BotComputerEraseRow } from "../computer-erase/erase-row";
 import { effectiveComputerBinding, resolveDotComputerServerId } from "./resolve-computer";
 import { createBotComputerRulesPort } from "./rules-port";
 import type { BotComputerRulesPort } from "./rules-model";
 import { createBotAutoReviewPort, type BotAutoReviewPort } from "./autoreview-model";
-import type { router } from "expo-router";
-import { buildSessionsRoute } from "@/utils/host-routes";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { BotComputerRules } from "./rules-editor";
 import { BotAutoReview } from "./auto-review";
-import { Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
-import { styles } from "../styles";
-import { botsComputerSettingsKeys } from "./computer-pane-keys";
 import type { BotsCompanionView } from "./companion-view";
 
-const botsComputerPorts = { supports: supportsBotsComputer, request: requestBotsComputer };
+const botsComputerPorts = {
+  supports: supportsBotsComputer,
+  request: requestBotsComputer,
+};
 
 /**
  * Wires the Bot's computer settings to the saved Bots data and host requests, for the Computer
  * section of the Bot settings sidebar. It owns nothing the old standalone panel did not: the saved
  * computer destination (`setComputerBinding`), the exact conversation for automation and rules
- * (the open chat, else the newest), and the history link.
+ * (the open chat, else the newest).
  */
 export function BotComputerSettingsHost({
   dot,
   chat,
   data,
   saveBots,
-  leaveToRoute,
   close,
   section,
   onOpenCompanion,
@@ -49,13 +46,11 @@ export function BotComputerSettingsHost({
   chat: DotChat | null;
   data: DotsData;
   saveBots(): Promise<void>;
-  leaveToRoute(destination: Parameters<typeof router.push>[0]): Promise<void>;
   close(): void;
   section?: "rules" | "runtime";
   onOpenCompanion?(view: BotsCompanionView): void;
 }) {
   const active = useRetainedPanelActive();
-  const { t } = useTranslation();
   const dotId = dot.id;
   const getDot = useCallback(
     () => repository.getSnapshot().data.dots.find((entry) => entry.id === dotId) ?? null,
@@ -68,9 +63,6 @@ export function BotComputerSettingsHost({
     },
     [dotId],
   );
-  const openHistory = useCallback(() => {
-    void leaveToRoute(buildSessionsRoute());
-  }, [leaveToRoute]);
   const automationTarget = useMemo(
     () =>
       dot.computerBinding &&
@@ -143,17 +135,9 @@ export function BotComputerSettingsHost({
     [automationTarget, browserId, hostBrowser],
   );
   if (section === "rules") {
-    // The host reads and saves rules through a saved chat; without one, say how to get there.
-    if (!resolvedServerId || !automationTarget) {
-      return (
-        <View style={styles.section} testID="bot-settings-rules">
-          <Text accessibilityRole="header" style={styles.title}>
-            {t("Computer rules")}
-          </Text>
-          <Text style={styles.muted}>{t(botsComputerSettingsKeys.startChat)}</Text>
-        </View>
-      );
-    }
+    // The host reads and saves rules through a saved chat; without one the Computer section
+    // above already says how to get there.
+    if (!resolvedServerId || !automationTarget) return null;
     return (
       <>
         <BotComputerRules dotId={dotId} port={rulesPort(resolvedServerId)} active={active} />
@@ -176,13 +160,13 @@ export function BotComputerSettingsHost({
         onChange={changeComputer}
         save={saveBots}
         onClose={close}
-        onOpenHistory={openHistory}
         automation={automation}
         rulesPort={section === "runtime" ? undefined : rulesPort}
         autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
         onOpenCompanion={onOpenCompanion}
       />
       <BotDataMoveRows dot={dot} data={data} />
+      <BotComputerEraseRow dot={dot} data={data} />
     </>
   );
 }

@@ -94,17 +94,17 @@ import { readGitFileContents, readGitFileContentAtRef } from "./git-file-content
 import {
   isPaseoOwnedWorktreeCwd,
   readWorktreeRegistration,
-  resolvePaseoWorktreesBaseRoot,
+  resolveAmbleWorktreesBaseRoot,
 } from "./worktree.js";
 import {
   branchNameFromRef,
-  findPaseoWorktreeRootForCwd,
-  hasPaseoWorktreeMetadata,
-  getPaseoWorktreeChangeRequestHintForBranch,
-  type PaseoWorktreeMetadata,
-  readPaseoWorktreeMetadata,
-  rebindPaseoWorktreeChangeRequestHint,
-  setPaseoWorktreeBaseRef,
+  findAmbleWorktreeRootForCwd,
+  hasAmbleWorktreeMetadata,
+  getAmbleWorktreeChangeRequestHintForBranch,
+  type AmbleWorktreeMetadata,
+  readAmbleWorktreeMetadata,
+  rebindAmbleWorktreeChangeRequestHint,
+  setAmbleWorktreeBaseRef,
   isMainCheckoutRoot,
 } from "./worktree-metadata.js";
 const READ_ONLY_GIT_ENV = {
@@ -903,6 +903,11 @@ export class NotGitRepoError extends Error {
   }
 }
 
+/** The checkout has a conflict that has to be resolved first. */
+export class CheckoutConflictError extends Error {
+  override name = "CheckoutConflictError";
+}
+
 export class MergeConflictError extends Error {
   readonly baseRef: string;
   readonly currentBranch: string;
@@ -942,12 +947,14 @@ export interface CheckoutStatus {
   isGit: false;
 }
 
-export interface CheckoutStatusGitNonPaseo {
+export interface CheckoutStatusGitNonAmble {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string | null;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string | null;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -976,12 +983,14 @@ export interface CheckoutStatusGitNonPaseo {
   isPaseoOwnedWorktree: false;
 }
 
-export interface CheckoutStatusGitPaseo {
+export interface CheckoutStatusGitAmble {
   isGit: true;
   repoRoot: string;
   mainRepoRoot: string;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -1001,7 +1010,7 @@ export interface CheckoutStatusGitPaseo {
   isPaseoOwnedWorktree: true;
 }
 
-export type CheckoutStatusGit = CheckoutStatusGitNonPaseo | CheckoutStatusGitPaseo;
+export type CheckoutStatusGit = CheckoutStatusGitNonAmble | CheckoutStatusGitAmble;
 
 export type CheckoutStatusResult = CheckoutStatus | CheckoutStatusGit;
 
@@ -1071,7 +1080,7 @@ export type CheckoutSnapshotFacts =
       remoteUrl: string | null;
       absoluteGitDir: string | null;
       gitCommonDir: string | null;
-      paseoWorktree: PaseoWorktreeForCwd;
+      paseoWorktree: AmbleWorktreeForCwd;
       storedBaseRef: string | null;
       resolvedBaseRef: string | null;
       defaultBaseRef: string | null;
@@ -1335,25 +1344,25 @@ async function selectMainCheckout(
   normalized: string,
   context?: CheckoutContext,
 ): Promise<string> {
-  const paseoPaths = new Set(
+  const amblePaths = new Set(
     (
       await Promise.all(
-        worktrees.map(async (wt) => ((await hasPaseoWorktreeMetadata(wt.path)) ? wt.path : null)),
+        worktrees.map(async (wt) => ((await hasAmbleWorktreeMetadata(wt.path)) ? wt.path : null)),
       )
     ).filter((p) => p !== null),
   );
-  const nonBareNonPaseo = worktrees.filter(
+  const nonBareNonAmble = worktrees.filter(
     (wt) =>
       !wt.isBare &&
-      !paseoPaths.has(wt.path) &&
+      !amblePaths.has(wt.path) &&
       !isPaseoWorktreePath(wt.path, {
         paseoHome: context?.paseoHome,
         worktreesRoot: context?.worktreesRoot,
       }),
   );
-  const childrenOfBareRepo = nonBareNonPaseo.filter((wt) => isDescendantPath(wt.path, normalized));
+  const childrenOfBareRepo = nonBareNonAmble.filter((wt) => isDescendantPath(wt.path, normalized));
   const mainChild = childrenOfBareRepo.find((wt) => basename(wt.path) === "main");
-  return mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonPaseo[0]?.path ?? normalized;
+  return mainChild?.path ?? childrenOfBareRepo[0]?.path ?? nonBareNonAmble[0]?.path ?? normalized;
 }
 
 export interface GitWorktreeEntry {
@@ -1368,7 +1377,7 @@ export function isPaseoWorktreePath(
   options?: { paseoHome?: string; worktreesRoot?: string },
 ): boolean {
   if (options?.worktreesRoot || options?.paseoHome) {
-    return isDescendantPath(p, resolvePaseoWorktreesBaseRoot(options));
+    return isDescendantPath(p, resolveAmbleWorktreesBaseRoot(options));
   }
   return /[/\\]\.paseo[/\\]worktrees[/\\]/.test(p);
 }
@@ -1465,30 +1474,30 @@ export async function renameCurrentBranch(
     getCurrentBranch: (path) => getCurrentBranch(path, context),
   });
   if (currentBranch) {
-    await rebindPaseoWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
+    await rebindAmbleWorktreeChangeRequestHint(worktreeRoot, previousBranch, currentBranch);
   }
   return { previousBranch, currentBranch };
 }
 
-type PaseoWorktreeForCwd =
+type AmbleWorktreeForCwd =
   | { isPaseoOwnedWorktree: false }
   | { isPaseoOwnedWorktree: true; worktreeRoot: string };
 
-interface PaseoWorktreeLookupOptions {
+interface AmbleWorktreeLookupOptions {
   context?: CheckoutContext;
   knownWorktreeRoot?: string | null;
   knownGitCommonDir?: string | null;
 }
 
-async function getPaseoWorktreeForCwd(
+async function getAmbleWorktreeForCwd(
   cwd: string,
-  options: PaseoWorktreeLookupOptions = {},
-): Promise<PaseoWorktreeForCwd> {
+  options: AmbleWorktreeLookupOptions = {},
+): Promise<AmbleWorktreeForCwd> {
   if (await resolveManagedWorkspaceScopeAsync(cwd, options.context?.paseoHome)) {
     return { isPaseoOwnedWorktree: false };
   }
   // Fast-path reject: non-worktree paths do not need expensive ownership checks.
-  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findPaseoWorktreeRootForCwd(cwd)) === null) {
+  if (!/[\\/]worktrees[\\/]/.test(cwd) && (await findAmbleWorktreeRootForCwd(cwd)) === null) {
     return { isPaseoOwnedWorktree: false };
   }
 
@@ -1511,12 +1520,12 @@ async function getPaseoWorktreeForCwd(
 
 // Worktrees created before baseRef existed only stored the stripped name; it resolves
 // local-first, which is the base they were actually cut from.
-function storedBaseRefFromMetadata(metadata: PaseoWorktreeMetadata | null): string | null {
+function storedBaseRefFromMetadata(metadata: AmbleWorktreeMetadata | null): string | null {
   return metadata?.baseRef ?? metadata?.baseRefName ?? null;
 }
 
-async function readPaseoWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
-  return storedBaseRefFromMetadata(await readPaseoWorktreeMetadata(worktreeRoot));
+async function readAmbleWorktreeBaseRef(worktreeRoot: string): Promise<string | null> {
+  return storedBaseRefFromMetadata(await readAmbleWorktreeMetadata(worktreeRoot));
 }
 
 async function getStoredBaseRefForCwd(
@@ -1526,8 +1535,8 @@ async function getStoredBaseRefForCwd(
   if (context?.facts?.isGit) {
     return context.facts.storedBaseRef;
   }
-  const ownership = await getPaseoWorktreeForCwd(cwd, { context });
-  return ownership.isPaseoOwnedWorktree ? readPaseoWorktreeBaseRef(ownership.worktreeRoot) : null;
+  const ownership = await getAmbleWorktreeForCwd(cwd, { context });
+  return ownership.isPaseoOwnedWorktree ? readAmbleWorktreeBaseRef(ownership.worktreeRoot) : null;
 }
 
 export async function setCheckoutBaseBranch(input: {
@@ -1536,12 +1545,12 @@ export async function setCheckoutBaseBranch(input: {
   context?: CheckoutContext;
 }): Promise<string> {
   await requireGitRepo(input.cwd);
-  const ownership = await getPaseoWorktreeForCwd(input.cwd, { context: input.context });
+  const ownership = await getAmbleWorktreeForCwd(input.cwd, { context: input.context });
   if (!ownership.isPaseoOwnedWorktree) throw new Error("Workspace is not an Amble worktree");
   const candidate = await resolveBaseRefInput(input.cwd, input.baseRef);
   const worktreeRoot = await getWorktreeRoot(input.cwd);
   if (!worktreeRoot) throw new NotGitRepoError(input.cwd);
-  await setPaseoWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
+  await setAmbleWorktreeBaseRef({ worktreeRoot, baseRef: candidate });
   return candidate;
 }
 
@@ -1820,49 +1829,21 @@ export async function resolveAbsoluteGitDir(
   }
 }
 
-async function abortGitPullConflictState(cwd: string, context?: CheckoutContext): Promise<void> {
-  const gitDir = await resolveAbsoluteGitDir(cwd, context);
-  if (!gitDir) {
-    return;
-  }
-  const runGit = getRunGitCommand(context);
-
-  const mergeHeadPath = resolve(gitDir, "MERGE_HEAD");
-  const rebaseMergePath = resolve(gitDir, "rebase-merge");
-  const rebaseApplyPath = resolve(gitDir, "rebase-apply");
-
-  if (
-    await access(mergeHeadPath).then(
-      () => true,
-      () => false,
-    )
-  ) {
+async function readPullOperation(gitDir: string): Promise<"merge" | "rebase" | "git am" | null> {
+  // Replaying a merge during a rebase can leave both markers, so the rebase is checked first.
+  for (const marker of ["rebase-merge", "rebase-apply/applying", "rebase-apply", "MERGE_HEAD"]) {
     try {
-      await runGit(["merge", "--abort"], { cwd, timeout: 120_000 });
-    } catch {
-      // ignore
+      await access(resolve(gitDir, marker));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw error;
     }
+    if (marker === "rebase-apply/applying") return "git am";
+    return marker === "MERGE_HEAD" ? "merge" : "rebase";
   }
-
-  if (
-    (await access(rebaseMergePath).then(
-      () => true,
-      () => false,
-    )) ||
-    (await access(rebaseApplyPath).then(
-      () => true,
-      () => false,
-    ))
-  ) {
-    try {
-      await runGit(["rebase", "--abort"], { cwd, timeout: 120_000 });
-    } catch {
-      // ignore
-    }
-  }
+  return null;
 }
 
-// Tags and commits stand for no branch. Legacy metadata and callers name a branch bare.
 async function resolveBaseBranch(cwd: string, baseRef: string): Promise<BaseBranch | null> {
   if (isExactCommitBaseRef(baseRef)) return null;
   if (isQualifiedBranchRef(baseRef)) return resolveBaseRefBranch(cwd, baseRef);
@@ -2177,6 +2158,17 @@ async function getAheadBehindForComparisonRef(
 // The name git stores a branch's settings and ref under. getCurrentBranch returns git's short
 // spelling of the branch, which gains a "heads/" prefix when another ref, such as a tag, shares
 // the name. That spelling is right for a revision or a refspec and wrong for these lookups.
+// The branch HEAD is on, or null when HEAD is detached, as it is during a rebase.
+async function readAttachedBranch(cwd: string, context?: CheckoutContext): Promise<string | null> {
+  const { stdout } = await getRunGitCommand(context)(["symbolic-ref", "--quiet", "HEAD"], {
+    cwd,
+    envOverlay: READ_ONLY_GIT_ENV,
+    acceptExitCodes: [0, 1],
+  });
+  const headRef = stdout.trim();
+  return headRef.startsWith("refs/heads/") ? headRef.slice("refs/heads/".length) : null;
+}
+
 async function readStoredBranchName(
   cwd: string,
   currentBranch: string,
@@ -2187,14 +2179,7 @@ async function readStoredBranchName(
     return currentBranch;
   }
   try {
-    const { stdout } = await getRunGitCommand(context)(["symbolic-ref", "--quiet", "HEAD"], {
-      cwd,
-      envOverlay: READ_ONLY_GIT_ENV,
-    });
-    const headRef = stdout.trim();
-    return headRef.startsWith(branchRefPrefix)
-      ? headRef.slice(branchRefPrefix.length)
-      : currentBranch;
+    return (await readAttachedBranch(cwd, context)) ?? currentBranch;
   } catch {
     return currentBranch;
   }
@@ -2402,7 +2387,7 @@ interface CheckoutInspectionContext {
   remoteUrl: string | null;
   absoluteGitDir: string | null;
   gitCommonDir: string | null;
-  paseoWorktree: PaseoWorktreeForCwd;
+  paseoWorktree: AmbleWorktreeForCwd;
   topology?: ValidatedGitDirs;
   configSnapshot?: GitConfigSnapshot | null;
 }
@@ -2460,7 +2445,7 @@ async function inspectCheckoutContext(
   const [currentBranch, resolvedConfigSnapshot, paseoWorktree] = await Promise.all([
     readBranchFromValidatedTopology(cwd, topology, context),
     loadInspectionConfigSnapshot({ cwd, topology, runGit, context }),
-    getPaseoWorktreeForCwd(cwd, {
+    getAmbleWorktreeForCwd(cwd, {
       context,
       knownWorktreeRoot: topology.worktreeRoot,
       knownGitCommonDir: topology.commonDir,
@@ -2641,7 +2626,7 @@ async function resolvePullRequestLookupTargetFromPushConfig(
 async function resolveFactsPullRequestLookupTarget(input: {
   cwd: string;
   inspected: CheckoutInspectionContext;
-  metadata: PaseoWorktreeMetadata | null;
+  metadata: AmbleWorktreeMetadata | null;
   branchRemoteName: string | null;
   branchMergeRef: string | null;
   branchRemoteUrl: string | null;
@@ -2650,7 +2635,7 @@ async function resolveFactsPullRequestLookupTarget(input: {
 }): Promise<PullRequestStatusLookupTarget | null> {
   const { cwd, inspected, metadata, context } = input;
   const hint = inspected.currentBranch
-    ? getPaseoWorktreeChangeRequestHintForBranch(metadata, inspected.currentBranch)
+    ? getAmbleWorktreeChangeRequestHintForBranch(metadata, inspected.currentBranch)
     : null;
 
   let target = buildInitialPullRequestLookupTarget({
@@ -2699,6 +2684,7 @@ export async function getCheckoutSnapshotFacts(
 }
 
 interface CollectedBranchHead {
+  attachedBranch: string | null;
   currentBranch: string | null;
   headSha: string | null;
   worktreeStatus: GitWorktreeDirtyState | null;
@@ -2716,20 +2702,23 @@ async function resolveCollectedBranchHead(input: {
     const worktreeStatus: GitWorktreeDirtyState = {
       isDirty: statusV2.isDirty,
       hasUntracked: statusV2.hasUntracked,
+      conflictedCount: statusV2.conflictedCount,
       headOid: statusV2.headOid,
     };
     if (statusV2.isUnborn) {
-      return { currentBranch: null, headSha: null, worktreeStatus };
+      return { attachedBranch: null, currentBranch: null, headSha: null, worktreeStatus };
     }
     if (statusV2.isDetached) {
       const rebaseBranch = await getRebaseHeadBranch(cwd, configContext, absoluteGitDir);
       return {
+        attachedBranch: null,
         currentBranch: rebaseBranch,
         headSha: statusV2.headOid,
         worktreeStatus,
       };
     }
     return {
+      attachedBranch: statusV2.branchHead,
       currentBranch: statusV2.branchHead,
       headSha: statusV2.headOid,
       worktreeStatus,
@@ -2737,16 +2726,16 @@ async function resolveCollectedBranchHead(input: {
   }
   if (headOnlyState) {
     return {
+      attachedBranch: headOnlyState.isDetached ? null : headOnlyState.branchName,
       currentBranch: headOnlyState.branchName,
       headSha: headOnlyState.headOid,
       worktreeStatus: null,
     };
   }
-  const fallbackBranch = await getCurrentBranch(cwd, configContext, absoluteGitDir);
+  const attachedBranch = await readAttachedBranch(cwd, configContext).catch(() => null);
   return {
-    currentBranch: fallbackBranch
-      ? await readStoredBranchName(cwd, fallbackBranch, configContext)
-      : null,
+    attachedBranch,
+    currentBranch: attachedBranch ?? (await getCurrentBranch(cwd, configContext, absoluteGitDir)),
     headSha: null,
     worktreeStatus: null,
   };
@@ -2868,7 +2857,7 @@ async function collectCheckoutSnapshotFacts(
         : readGitConfigSnapshot(cwd, runGit, context.logger),
       includeWorktreeStatus ? readGitStatusPorcelainV2(cwd, runGit, context.logger) : null,
       !includeWorktreeStatus ? readHeadStateWithoutStatus(cwd, runGit, topology, context) : null,
-      getPaseoWorktreeForCwd(cwd, {
+      getAmbleWorktreeForCwd(cwd, {
         context,
         knownWorktreeRoot: topology.worktreeRoot,
         knownGitCommonDir: topology.commonDir,
@@ -2901,10 +2890,10 @@ async function collectCheckoutSnapshotFacts(
     ? configSnapshot.get("remote.origin.url")
     : await getOriginRemoteUrl(cwd, configContext);
 
-  const paseoWorktreeMetadata = paseoWorktree.isPaseoOwnedWorktree
-    ? await readPaseoWorktreeMetadata(paseoWorktree.worktreeRoot)
+  const ambleWorktreeMetadata = paseoWorktree.isPaseoOwnedWorktree
+    ? await readAmbleWorktreeMetadata(paseoWorktree.worktreeRoot)
     : null;
-  const storedBaseRef = storedBaseRefFromMetadata(paseoWorktreeMetadata);
+  const storedBaseRef = storedBaseRefFromMetadata(ambleWorktreeMetadata);
 
   const checkoutRefs = await readCheckoutRefs({
     cwd,
@@ -2959,10 +2948,12 @@ async function collectCheckoutSnapshotFacts(
     paseoWorktree,
   };
 
-  const pushTargetPromise = storedBranchName
+  // During a rebase the branch name is useful for display, but Push has no branch to send.
+  const { attachedBranch } = collectedHead;
+  const pushTargetPromise = attachedBranch
     ? resolvePushTarget({
         cwd,
-        storedBranchName,
+        storedBranchName: attachedBranch,
         paseoWorktree,
         context: configContext,
       })
@@ -2970,7 +2961,7 @@ async function collectCheckoutSnapshotFacts(
   let pullRequestLookupTarget = await resolveFactsPullRequestLookupTarget({
     cwd,
     inspected,
-    metadata: paseoWorktreeMetadata,
+    metadata: ambleWorktreeMetadata,
     branchRemoteName,
     branchMergeRef,
     branchRemoteUrl,
@@ -3223,7 +3214,7 @@ export async function getCheckoutIdentity(
   // `getCheckoutStatus` reports a worktree as Paseo-owned only when it also resolves a base.
   let hasResolvedBase = false;
   if (paseoWorktree.isPaseoOwnedWorktree) {
-    const storedBaseRef = storedBaseRefFromMetadata(await readPaseoWorktreeMetadata(worktreeRoot));
+    const storedBaseRef = storedBaseRefFromMetadata(await readAmbleWorktreeMetadata(worktreeRoot));
     if (storedBaseRef !== null) {
       hasResolvedBase = true;
     } else {
@@ -3292,6 +3283,7 @@ export async function getCheckoutStatus(
   const remoteUrl = facts.remoteUrl;
   const paseoWorktree = facts.paseoWorktree;
   const isDirty = await resolveCheckoutStatusDirty(cwd, facts, context);
+  const conflictedCount = facts.worktreeStatus?.conflictedCount;
   const hasRemote = remoteUrl !== null;
   const baseRef = facts.resolvedBaseRef;
   const mainRepoRoot = facts.mainRepoRoot;
@@ -3330,6 +3322,7 @@ export async function getCheckoutStatus(
       worktreeRelativeCwd,
       currentBranch,
       isDirty,
+      conflictedCount,
       baseRef: displayBaseRef ?? baseRef,
       baseRefExact: baseRef,
       comparisonBaseRef,
@@ -3351,6 +3344,7 @@ export async function getCheckoutStatus(
     worktreeRelativeCwd,
     currentBranch,
     isDirty,
+    conflictedCount,
     baseRef: displayBaseRef,
     baseRefExact: baseRef,
     comparisonBaseRef,
@@ -4315,6 +4309,7 @@ export async function getCheckoutRefDerivedState(
 
 export interface CheckoutWorktreeState {
   isDirty: boolean;
+  conflictedCount: number;
   diffStat: CheckoutShortstat | null;
 }
 
@@ -4348,7 +4343,7 @@ export async function getCheckoutWorktreeState(
       }),
     }),
   ]);
-  return { isDirty: status.isDirty, diffStat };
+  return { isDirty: status.isDirty, conflictedCount: status.conflictedCount, diffStat };
 }
 
 export function getCachedCheckoutShortstat(cwd: string): CheckoutShortstat | null | undefined {
@@ -4973,6 +4968,10 @@ export async function commitChanges(
 ): Promise<void> {
   await requireGitRepo(cwd, context);
   const runGit = getRunGitCommand(context);
+  // Staging a conflicted file marks it resolved, conflict markers included.
+  if (await hasUnresolvedConflicts(cwd, context)) {
+    throw new CheckoutConflictError("Resolve merge conflicts before committing.");
+  }
   if (options.addAll ?? true) {
     await runGit(["add", "-A"], { cwd, timeout: 120_000 });
   }
@@ -4980,6 +4979,15 @@ export async function commitChanges(
     cwd,
     timeout: 120_000,
   });
+}
+
+async function hasUnresolvedConflicts(cwd: string, context?: CheckoutContext): Promise<boolean> {
+  // The whole checkout counts, wherever `cwd` is in it and whatever diff.relative says.
+  const { exitCode } = await getRunGitCommand(context)(
+    ["diff", "--cached", "--quiet", "--no-relative", "--diff-filter=U", "--"],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV, acceptExitCodes: [0, 1] },
+  );
+  return exitCode === 1;
 }
 
 export async function commitAll(cwd: string, message: string): Promise<void> {
@@ -5317,7 +5325,16 @@ export async function pullCurrentBranch(
   context?: CheckoutContext,
 ): Promise<void> {
   await requireGitRepo(cwd, context);
-  const currentBranch = await getCurrentBranch(cwd, context);
+  const gitDir = await resolveAbsoluteGitDir(cwd, context);
+  if (!gitDir) {
+    throw new NotGitRepoError(cwd);
+  }
+  // Cleanup after a failed pull must never abort a merge or rebase the user started.
+  const pending = await readPullOperation(gitDir);
+  if (pending) {
+    throw new Error(`Finish or abort the current ${pending} before pulling.`);
+  }
+  const currentBranch = await getCurrentBranch(cwd, context, gitDir);
   if (!currentBranch || currentBranch === "HEAD") {
     throw new Error("Unable to determine current branch for pull");
   }
@@ -5327,7 +5344,12 @@ export async function pullCurrentBranch(
     await getRunGitCommand(context)(["pull"], { cwd, timeout: 120_000 });
     forgeService?.invalidate({ cwd });
   } catch (error) {
-    await abortGitPullConflictState(cwd, context);
+    const operation = await readPullOperation(gitDir).catch(() => null);
+    if (operation === "merge" || operation === "rebase") {
+      await getRunGitCommand(context)([operation, "--abort"], { cwd, timeout: 120_000 }).catch(
+        () => undefined,
+      );
+    }
     throw error;
   }
 }
@@ -5348,11 +5370,11 @@ export async function pushCurrentBranch(
   context?: CheckoutContext,
 ): Promise<void> {
   await requireGitRepo(cwd);
-  const currentBranch = await getCurrentBranch(cwd);
-  if (!currentBranch || currentBranch === "HEAD") {
-    throw new Error("Unable to determine current branch for push");
+  // Not the branch a rebase remembers: its temporary HEAD must not be sent there.
+  const storedBranchName = await readAttachedBranch(cwd, context);
+  if (!storedBranchName) {
+    throw new Error("Cannot push a detached HEAD. Finish the rebase or check out a branch first.");
   }
-  const storedBranchName = await readStoredBranchName(cwd, currentBranch, context);
   // The status a client acted on can be older than the git configuration, so the destination is
   // resolved again before anything is sent.
   const target = await resolvePushTarget({ cwd, storedBranchName, context });
@@ -5408,7 +5430,7 @@ interface ResolvePushTargetInput {
   cwd: string;
   storedBranchName: string;
   // Known by the caller. Looked up when absent.
-  paseoWorktree?: PaseoWorktreeForCwd;
+  paseoWorktree?: AmbleWorktreeForCwd;
   context?: CheckoutContext;
 }
 
@@ -5439,7 +5461,7 @@ async function resolvePushWithoutOrigin(
   input: ResolvePushTargetInput,
 ): Promise<PushTarget | PushRefusal> {
   const { cwd, storedBranchName, context } = input;
-  const paseoWorktree = input.paseoWorktree ?? (await getPaseoWorktreeForCwd(cwd, { context }));
+  const paseoWorktree = input.paseoWorktree ?? (await getAmbleWorktreeForCwd(cwd, { context }));
   if (paseoWorktree.isPaseoOwnedWorktree) {
     // Amble writes this configuration for a PR checkout, so its push reaches the PR's branch.
     const configured = await getCurrentBranchConfiguredPushTarget(cwd, storedBranchName, context);
@@ -5519,7 +5541,7 @@ async function resolvePublish(input: ResolvePushTargetInput): Promise<PushTarget
   if (branchRemoteName !== null && branchMergeRef !== null) {
     return publish;
   }
-  const paseoWorktree = input.paseoWorktree ?? (await getPaseoWorktreeForCwd(cwd, { context }));
+  const paseoWorktree = input.paseoWorktree ?? (await getAmbleWorktreeForCwd(cwd, { context }));
   if (paseoWorktree.isPaseoOwnedWorktree) {
     return publish;
   }

@@ -8,24 +8,11 @@ import {
   discardDictation,
   expectEmptyDictation,
   installSyntheticMicrophone,
-  observeDictation,
   recordDictation,
   retryDictation,
+  standInForHostDictation,
 } from "../support/helpers/dictation";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-
-// Silence is finalized by the real daemon without calling a transcription service.
-// The closed local endpoint also lets non-silent input exercise transcription failure.
-test.use({
-  e2eDaemonEnvironment: {
-    PASEO_DICTATION_ENABLED: "1",
-    PASEO_DICTATION_SILENCE_PEAK_THRESHOLD: "300",
-    OPENAI_STT_API_KEY: "local-test",
-    OPENAI_STT_BASE_URL: "http://127.0.0.1:9/v1",
-    OPENAI_API_KEY: "unused-for-silent-recordings",
-    OPENAI_BASE_URL: "http://127.0.0.1:9/v1",
-  },
-});
 
 test.describe("Dictation empty result", () => {
   test("the daemon accepts the same recording through repeated empty-result retries", async ({
@@ -35,8 +22,8 @@ test.describe("Dictation empty result", () => {
       repoPrefix: "dictation-empty-",
       title: "Empty dictation",
     });
+    const observed = await standInForHostDictation(page, { silent: true });
     await installSyntheticMicrophone(page, { silent: true });
-    const observed = observeDictation(page);
     try {
       await openAgentRoute(page, agent);
       await expectComposerVisible(page);
@@ -74,8 +61,8 @@ test.describe("Dictation empty result", () => {
         repoPrefix: "dictation-silent-",
         title: "Silent dictation",
       });
+      const observed = await standInForHostDictation(page, { silent: true });
       await installSyntheticMicrophone(page, { silent: true });
-      const observed = observeDictation(page);
       try {
         await openAgentRoute(page, agent);
         await expectComposerVisible(page);
@@ -94,20 +81,21 @@ test.describe("Dictation empty result", () => {
   });
 });
 
-test("keeps the timer visible when transcription fails", async ({ page }) => {
+test("shows a transcription failure in place of the timer", async ({ page }) => {
   const agent = await seedMockAgentWorkspace({
     repoPrefix: "dictation-error-",
     title: "Transcription error",
   });
+  const observed = await standInForHostDictation(page, { silent: false });
   await installSyntheticMicrophone(page);
-  const observed = observeDictation(page);
   try {
     await openAgentRoute(page, agent);
     await expectComposerVisible(page);
     await recordDictation(page, observed);
-    await expect(page.getByText(/^Dictation failed/)).toBeVisible();
+    // The same words are also announced to screen readers, so name the visible alert.
+    await expect(page.getByRole("alert").filter({ hasText: /^Dictation failed/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Retry dictation" })).toBeVisible();
-    await expect(page.getByText(/^\d{2}:\d{2}$/)).toBeVisible();
+    await expect(page.getByText(/^\d{2}:\d{2}$/)).toHaveCount(0);
     await discardDictation(page);
     await expect(composerLocator(page)).toBeEditable();
   } finally {

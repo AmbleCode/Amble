@@ -315,7 +315,7 @@ export function createPluginWorker(options: {
     providers.set(id, { ...provider, id });
   }
 
-  function requirePaseo(): PaseoApi {
+  function requireAmble(): PaseoApi {
     if (!paseo) throw new Error("Plugin API is not connected");
     return paseo;
   }
@@ -710,6 +710,8 @@ export function createPluginWorker(options: {
           send({ type: "settings.changed", settingsId }),
         )
       : null;
+    // Without the owner's permission every account reads as not connected.
+    const accountsHome = message.connectedAccounts === true ? message.homeDirectory : undefined;
     const contributedCleanup = contribute({
       host: {
         productVersion: message.appVersion,
@@ -719,10 +721,10 @@ export function createPluginWorker(options: {
         ownedFeatures: message.ownedFeatures,
       },
       integrations: {
-        read: (provider) => readIntegrationCredential(message.homeDirectory, provider),
+        read: (provider) => readIntegrationCredential(accountsHome, provider),
         list: () =>
           PLUGIN_INTEGRATION_PROVIDERS.map((provider) =>
-            readIntegrationCredential(message.homeDirectory, provider),
+            readIntegrationCredential(accountsHome, provider),
           ),
       },
       redactText,
@@ -899,7 +901,7 @@ export function createPluginWorker(options: {
       if (message.type === "provider.derive") {
         if (!provider?.derive) throw new Error(`Provider is not derived: ${message.providerId}`);
         return ProviderDerivationStateSchema.parse(
-          await provider.derive.resolve({ paseo: requirePaseo(), amble: requirePaseo() }),
+          await provider.derive.resolve({ paseo: requireAmble(), amble: requireAmble() }),
         );
       }
       if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);

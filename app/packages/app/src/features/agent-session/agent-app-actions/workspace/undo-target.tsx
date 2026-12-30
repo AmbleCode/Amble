@@ -1,7 +1,7 @@
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useEffect, useRef } from "react";
 import { useAgentWorkflowTarget } from "@/features/agent-session/agent-workflow-navigation";
-import { useWorkspaceReviewEntry } from "@/features/review/review-packet/entry/index";
+import { useWorkspaceConversation } from "./conversation-context";
 
 export interface AgentUndoIdentity {
   serverId: string;
@@ -30,18 +30,18 @@ export function AgentUndoWorkflowTarget({
   available: boolean;
   open(): boolean;
 }) {
-  const entry = useWorkspaceReviewEntry();
+  const conversation = useWorkspaceConversation();
   const panelActive = useRetainedPanelActive();
   const active = Boolean(
     panelActive &&
-    entry?.target.serverId === identity.serverId &&
-    entry.target.agentId === identity.agentId,
+    conversation?.serverId === identity.serverId &&
+    conversation.agentId === identity.agentId,
   );
   const key = JSON.stringify([
     identity.serverId,
     identity.agentId,
     identity.messageId,
-    entry?.target.workspaceId,
+    conversation?.workspaceId,
   ]);
   const latest = useRef({ key, active, available, open });
   latest.current = { key, active, available, open };
@@ -54,7 +54,7 @@ export function AgentUndoWorkflowTarget({
   }, []);
   useAgentWorkflowTarget({
     serverId: identity.serverId,
-    workspaceId: entry?.target.workspaceId ?? "",
+    workspaceId: conversation?.workspaceId ?? "",
     agentId: identity.agentId,
     kind: "undo",
     title: `Review Undo for message ${undoMessageLabel(identity.messageId)}`,

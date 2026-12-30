@@ -4,7 +4,6 @@ import { mcpServer } from "./mcp-server";
 import { en, type TranslationResources } from "./en";
 import { pluginSettings } from "./plugin-settings";
 import { fileSearchResources } from "./file-search";
-import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const ja: TranslationResources = {
@@ -470,26 +469,8 @@ export const ja: TranslationResources = {
     fallbackTitle: "新しいセッション",
     badges: {
       archived: "アーカイブ済み",
-
-      pending: "{{count}}件保留中",
-      attention: "注意",
     },
 
-    dateSections: {
-      recent: "最近",
-      today: "今日",
-      yesterday: "昨日",
-      thisWeek: "今週",
-      thisMonth: "今月",
-      older: "以前",
-    },
-    status: {
-      initializing: "起動中",
-      idle: "アイドル",
-      running: "実行中",
-      error: "エラー",
-      closed: "クローズ",
-    },
     archiveSheet: {
       hostOffline: "ホストオフライン",
       runningAgent: "このエージェントはまだ実行中です。アーカイブするとエージェントが停止します。",
@@ -1176,6 +1157,7 @@ export const ja: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "{{brand}}が接続されていないため、{{noun}}の表示は現在利用できません",
+          commitConflicts: "コミットする前にマージの競合を解決してください",
           pullNoRemote:
             "このブランチはまだリモートに接続されていないため、プルはここでは利用できません",
           pullDirty:
@@ -1453,7 +1435,10 @@ export const ja: TranslationResources = {
     creating: "作成中…",
     name: "ラベル名",
     updateHostUse: "ラベルを使用するにはホストを更新してください。",
-    errors: { update: "ラベルを更新できません", load: "ラベルを読み込めません" },
+    errors: {
+      update: "ラベルを更新できません",
+      load: "ラベルを読み込めません",
+    },
     colors: {
       violet: "紫",
       sky: "空色",
@@ -1637,8 +1622,6 @@ export const ja: TranslationResources = {
     sections: {
       search: "検索",
       schedules: "スケジュール",
-
-      sessions: "履歴",
     },
     worktreeSetup: {
       title: "ワークツリースクリプトを設定",
@@ -2245,7 +2228,10 @@ export const ja: TranslationResources = {
     },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
-    relay: { title: "リレー", hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン" },
+    relay: {
+      title: "リレー",
+      hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン",
+    },
     tailscale: {
       hint: "tailnet 経由で直接接続、アドレスを入力",
       unavailable: "このホストで Tailscale が動作していません",
@@ -3103,6 +3089,7 @@ export const ja: TranslationResources = {
       providers: {
         local: "ローカル",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 互換",
       },
       voice: "ボイス",
       save: "保存",
@@ -3137,6 +3124,11 @@ export const ja: TranslationResources = {
         missingKey: "API キーがありません",
         baseUrl: "ベース URL",
         baseUrlHint: "OpenAI 互換サーバー用です。OpenAI を使う場合は空欄のままにします。",
+        speechServerHint: "OpenAI 互換の音声サーバーのアドレスです。",
+        speechServerRequired: "音声サーバーのアドレスを入力してください。",
+        speechServerOfficial: "OpenAI の音声出力は提供終了です。別のサーバーを入力してください。",
+        voiceRemoved:
+          "OpenAI の音声出力は削除されました。このコンピューターとそのボットはローカル音声を使います。",
       },
       models: {
         loading: "音声モデルを読み込み中...",
@@ -3156,6 +3148,10 @@ export const ja: TranslationResources = {
         deleteMessage: "{{size}} が解放されます。後で再ダウンロードできます。",
         languages: "{{label}} の対応言語",
         moreLanguages: "{{languages}} ほか {{count}} 言語",
+        replace: "検証済みのコピーをダウンロード",
+        replaceTitle: "{{label}} を置き換えますか？",
+        replaceMessage:
+          "Amble は新しいコピー（{{size}}）をダウンロードして確認します。現在インストールされているファイルは削除せず、別のフォルダーに残します。",
       },
     },
     general: {
@@ -3414,8 +3410,7 @@ export const ja: TranslationResources = {
         title: "フォント",
         systemDefault: "システムデフォルト",
         interfaceFont: "インターフェースフォント",
-        interfaceFontHint:
-          "アプリ全体で使用されます。システムデフォルトにするには空のままにしてください",
+        interfaceFontHint: "アプリ全体で使用されます",
         interfaceFontAccessibility: "インターフェースフォントファミリー",
         interfaceSize: "インターフェースサイズ",
         interfaceSizeHint: "ナビゲーション、コントロール、ラベルに使用されます",
@@ -3424,8 +3419,7 @@ export const ja: TranslationResources = {
         contentSizeHint: "チャットテキストとレンダリングされた Markdown に使用されます",
         contentSizeAccessibility: "コンテンツのフォントサイズ",
         codeFont: "コードフォント",
-        codeFontHint:
-          "コード、差分、ターミナル出力で使用されます。システムデフォルトにするには空のままにしてください",
+        codeFontHint: "コード、差分、ターミナル出力で使用されます",
         codeFontAccessibility: "コードフォントファミリー",
         codeSize: "コードサイズ",
         codeSizeHint: "コード、差分、ターミナル出力に使用されます",
@@ -4164,22 +4158,9 @@ export const ja: TranslationResources = {
   },
   mcpServer: mcpServer.ja,
 
-  dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   heldQueue: heldQueueResources.ja,
 
-  sessions: {
-    title: "履歴",
-    empty: "セッションがまだありません",
-    noMatches: "一致するセッションはありません",
-    tooManyMatches: "一致が多すぎます — 検索条件を絞ってください",
-    hostLoadFailed: "{{host}}: 履歴を読み込めませんでした",
-    searchPlaceholder: "履歴を検索",
-    actions: {
-      loadMore: "さらに読み込む",
-      clearSearch: "検索をクリア",
-    },
-  },
   openProject: {
     tiles: {
       addProject: {
