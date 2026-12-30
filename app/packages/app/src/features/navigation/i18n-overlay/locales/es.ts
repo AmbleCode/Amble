@@ -612,7 +612,6 @@ export const esDelta = {
           add: "Añadir",
           view: "Ver",
           hide: "Ocultar",
-          needsHermes: "Requiere tener Hermes Agent instalado.",
           confirmTitle: "¿Añadir {{name}}?",
           confirmMessage:
             "Tus agentes en {{computer}} podrán usar esta habilidad. Hasta que se use, solo se cargan su nombre y su descripción.",

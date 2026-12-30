@@ -178,17 +178,19 @@ import { mergeResources } from "./merge";
 // Re-pinned for 0.2.9: the Help answer about Subagent replies now names Always steer.// Re-pinned for the late 0.2.9 changes after comparing all served catalogs key by key with
 // 3040fae6b: nothing was removed, and in every locale only the two font hints and the three
 // Proactive Bots placeholders changed. New strings are excluded below.
+// Re-pinned 2026-12-30 for 0.2.10: only the unused skill-library Hermes requirement note
+// was removed. Restoring that leaf alone reproduces every previous locale hash.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a9194eed5cb4e12a5da74e9bcf65295f866fcbaa3ed0d85c4c04df22515703fe",
-  en: "8408dcad176fb22a646342ffe428e45d75e0e39ef754540a70f9372e2abad4c8",
-  es: "593b7ba3d923a9523a3e25dcf90e5b8c11d6640439d4738826a99ffcfa2f3205",
-  fr: "39b44a0c2d54480044fed9afd36d055214507250ff74b744e84c9732dd37aa29",
-  ja: "1a0504a8ff12543659963a7944f3ce99dd43829d87430d438133f96e5833a5ca",
-  ko: "66b872d16940ddfa009c6fcf76055b4545f4560666036dcc4d5cfdcbb585282f",
-  "pt-BR": "658bfc6c20e308aa5c6b99de15db485a5b19f3d6e7cc050e584d1c8f67030ab1",
-  ru: "0fffbd4cba366d1d3250a0299908b5d64ce9782d8481ac3a60e30ca66c6de058",
-  "zh-CN": "484d1831bfdbf7d531a4584c945985d3dadd2601e6acc30f477a6332dc3074ad",
-  uk: "24cfc8b0b816376bd7639de90db0e0d2c4faf3effc8d91067ee6f2211e096aed",
+  ar: "31872cbdcd27a44ee9636bcb5773eaba5e134449dcc2f45ee2f1d691e179439f",
+  en: "da4e99454c0a8f0c11356e22c3a019f8e3f30012cf089c298a2e5ac3c02e0136",
+  es: "076b9e5580b32385839ca8084e0a6679fb1e413e600a14025c94823a2d599979",
+  fr: "d42ddcfb5740208ddf0f52729fc25a3b1a24e9d7881b5671ebfd59087163992b",
+  ja: "00b250c016c99bfec9f9e3fa28e582860c390610d867d5b4e340070d4159cc25",
+  ko: "3b7b29a8551f708598d576f7b7d5dd27aa3f5445c8d444b14d568f72f81c7be5",
+  "pt-BR": "a962a5800c33b831f1eee67c053d77a7d229e287b87eda77443156ef1d0db425",
+  ru: "dd6af815d3e3dfa1c92df570bb9a4755d24b1063825d805d31c4133a0ee51b54",
+  "zh-CN": "9d5c6fd0e7c4227634885c195de07668b5a57b7d989a3d057d2fbfc81d8098ad",
+  uk: "af7f0ac9e927f65face1b418a777e6b1ea8093239843b911f8fe52b032daee5d",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

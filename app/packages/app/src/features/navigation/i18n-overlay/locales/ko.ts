@@ -185,7 +185,6 @@ export const koDelta = {
           add: "추가",
           view: "보기",
           hide: "숨기기",
-          needsHermes: "Hermes Agent 설치가 필요합니다.",
           confirmTitle: "{{name}}을(를) 추가할까요?",
           confirmMessage:
             "{{computer}}의 에이전트가 이 스킬을 사용할 수 있게 됩니다. 사용 전에는 이름과 설명만 로드됩니다.",

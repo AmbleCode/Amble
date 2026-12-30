@@ -927,7 +927,6 @@ export const enDelta = {
           add: "Add",
           view: "View",
           hide: "Hide",
-          needsHermes: "Needs Hermes Agent installed.",
           confirmTitle: "Add {{name}}?",
           confirmMessage:
             "Your agents on {{computer}} will be able to use this skill. Only its name and description are loaded until it is used.",

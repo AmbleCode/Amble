@@ -186,7 +186,6 @@ export const jaDelta = {
           add: "追加",
           view: "表示",
           hide: "隠す",
-          needsHermes: "Hermes Agent のインストールが必要です。",
           confirmTitle: "{{name}} を追加しますか？",
           confirmMessage:
             "{{computer}} のエージェントがこのスキルを使えるようになります。使われるまでは名前と説明だけが読み込まれます。",
