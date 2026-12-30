@@ -244,6 +244,8 @@ export interface WorkspaceGitRuntimeSnapshot {
     remoteUrl: string | null;
     isPaseoOwnedWorktree: boolean;
     isDirty: boolean | null;
+    /** Files with unresolved merge conflicts. Absent until the working tree has been read. */
+    conflictedCount?: number;
     baseRef: string | null;
     baseRefExact?: string | null;
     comparisonBaseRef?: string | null;
@@ -5210,6 +5212,7 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     target.latestGit = {
       ...latestGit,
       isDirty: worktree.isDirty,
+      conflictedCount: worktree.conflictedCount,
       diffStat: worktree.diffStat,
     };
     const loadedAtMs = this.deps.now().getTime();
@@ -5329,6 +5332,9 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
       isDirty: refreshWorktree
         ? checkoutStatus.isDirty
         : (target.latestGit?.isDirty ?? checkoutStatus.isDirty),
+      conflictedCount: refreshWorktree
+        ? checkoutStatus.conflictedCount
+        : target.latestGit?.conflictedCount,
       baseRef: checkoutStatus.baseRef,
       baseRefExact: checkoutStatus.baseRefExact,
       comparisonBaseRef: checkoutStatus.comparisonBaseRef,

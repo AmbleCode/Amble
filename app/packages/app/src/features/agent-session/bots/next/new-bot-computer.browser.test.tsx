@@ -20,6 +20,7 @@ import { dotsRepository } from "../device-store";
 import { emptyDotsData } from "../model";
 import { bindSeamHost, type SeamClient } from "../seams/host";
 import { NewBotModal } from "./create-modals";
+import { GUIDED_START_INSTRUCTIONS } from "./guided-start";
 import { createNamedBot } from "./new-bot";
 
 // Spies, not a factory: a factory that imports the original never finishes, because the original's
@@ -122,7 +123,8 @@ async function open(width = 1440) {
   document.body.append(container);
   const root = createRegistriesRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  bindSeamHost({ serverId: "desk", client: {} as SeamClient, nameNewBot: createNamedBot });
+  const seamClient = { getLastServerInfoMessage: () => null } as unknown as SeamClient;
+  bindSeamHost({ serverId: "desk", client: seamClient, nameNewBot: createNamedBot });
   await act(async () =>
     root.render(
       <QueryClientProvider client={client}>
@@ -171,6 +173,20 @@ afterEach(async () => {
 });
 
 describe("New Bot's computer", () => {
+  it("Get to know me first adds the questions and leaves a first message unsent", async () => {
+    await open(390);
+    await page.getByPlaceholder("Research").fill("Planner");
+    await page.getByTestId("bot-guided-start").click();
+    const shots = import.meta.env.VITE_AMBLE_PANE_SHOTS as string | undefined;
+    if (shots) await page.screenshot({ path: `${shots}/new-bot-guided-phone.png` });
+    await create().click();
+    await expect.poll(() => made()?.instructions).toBe(GUIDED_START_INSTRUCTIONS);
+    await expect
+      .poll(() => dotsRepository.getSnapshot().data.tasks[made()!.id])
+      .toBe("Get to know me. Ask me your questions.");
+    expect(dotsRepository.getSnapshot().data.chats).toEqual([]);
+  });
+
   it("starts on the current computer and makes the Bot on the one picked", async () => {
     await open();
     await page.getByPlaceholder("Research").fill("Planner");

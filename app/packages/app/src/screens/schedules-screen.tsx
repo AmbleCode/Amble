@@ -217,9 +217,24 @@ function SchedulesScreenContent(): ReactElement {
     [waiting],
   );
 
+  const newSchedule = useMemo(
+    () => (
+      <Button
+        variant="outline"
+        size="sm"
+        leftIcon={Plus}
+        onPress={openCreate}
+        testID="schedules-new"
+      >
+        {t("schedules.new")}
+      </Button>
+    ),
+    [openCreate, t],
+  );
+
   return (
     <View style={styles.container}>
-      <MenuHeader title={t("schedules.title")} />
+      <MenuHeader title={t("schedules.title")} rightContent={newSchedule} />
       <SchedulesScreenBody
         rows={visibleRows}
         waiting={hostWaiting}
@@ -364,42 +379,35 @@ function SchedulesScreenBody({
   return (
     <View style={[styles.body, isCompact && styles.bodyCompact]}>
       <View style={styles.filterRow}>
-        <View style={styles.filterRowControls}>
-          {showHostFilter ? (
-            <HostFilter
-              hosts={hosts}
-              selectedHost={selectedHost}
-              onSelectHost={onSelectHost}
-              triggerTestID="schedules-host-filter-trigger"
-            />
-          ) : null}
-          <SegmentedControl
-            value={viewMode}
-            onValueChange={setViewMode}
-            options={VIEW_MODE_OPTIONS}
-            testID="schedules-view-mode"
+        {showHostFilter ? (
+          <HostFilter
+            hosts={hosts}
+            selectedHost={selectedHost}
+            onSelectHost={onSelectHost}
+            triggerTestID="schedules-host-filter-trigger"
           />
-          <SegmentedControl
-            value={statusFilter}
-            onValueChange={onStatusFilterChange}
-            options={statusOptions}
-            testID="schedules-status-filter"
-          />
-        </View>
-        <View style={styles.filterRowActions}>
-          <Button
-            variant="ghost"
-            size="sm"
-            leftIcon={Search}
-            accessibilityLabel={searchOpen ? "Hide task search" : "Search tasks"}
-            accessibilityState={searchAccessibility}
-            onPress={toggleSearch}
-            testID="schedules-search-toggle"
-          />
-          <Button variant="outline" leftIcon={Plus} onPress={onCreate} testID="schedules-new">
-            {t("schedules.new")}
-          </Button>
-        </View>
+        ) : null}
+        <SegmentedControl
+          value={viewMode}
+          onValueChange={setViewMode}
+          options={VIEW_MODE_OPTIONS}
+          testID="schedules-view-mode"
+        />
+        <SegmentedControl
+          value={statusFilter}
+          onValueChange={onStatusFilterChange}
+          options={statusOptions}
+          testID="schedules-status-filter"
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={Search}
+          accessibilityLabel={searchOpen ? "Hide task search" : "Search tasks"}
+          accessibilityState={searchAccessibility}
+          onPress={toggleSearch}
+          testID="schedules-search-toggle"
+        />
       </View>
       {searchOpen ? (
         <FormTextInput
@@ -560,22 +568,9 @@ const styles = StyleSheet.create((theme) => ({
   filterRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     flexWrap: "wrap",
     gap: theme.spacing[3],
     paddingTop: theme.spacing[3],
-  },
-  filterRowActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-  },
-  filterRowControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    flexShrink: 1,
-    flexWrap: "wrap",
   },
   scroll: {
     flex: 1,

@@ -52,7 +52,6 @@ import { BotFace, Text } from "../kit/components";
 import { BotCallButton } from "./call-button";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
-import { validBotsSource } from "../composer-source";
 import { useChatComputerMove } from "../computer-move/controller";
 import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
@@ -61,7 +60,6 @@ import { useTranslation } from "react-i18next";
 import { StatusIcon } from "@/components/status-icon";
 import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { BotsStartComposer } from "../start-composer";
-import { BotsComposerSource, BotsComposerSourceError } from "../composer-source-row";
 import { BotQuickActions, useQuickDraft } from "./quick-actions";
 import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
 import { prepareBotsCreationDraft } from "../creation-receipts";
@@ -642,8 +640,8 @@ function NameNeeded({ panelOpen, onOpenSettings }: { panelOpen: boolean; onOpenS
   );
 }
 
-function composerDisabled(dot: Dot, data: DotsData, source: string): boolean {
-  return !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
+function composerDisabled(dot: Dot, data: DotsData): boolean {
+  return !dot.name.trim() || data.chats.length >= CHAT_LIMIT;
 }
 
 export function BotsChat({
@@ -681,7 +679,6 @@ export function BotsChat({
   useRememberLastChat(repository, data, dot.id, shownDraftId);
   const bucketOf = useChatBuckets();
   const waiting = useWaiting(Boolean(hostId) && !loading);
-  const source = data.taskSources?.[dot.id] ?? "";
   const connections = useHostRuntimeConnectionStatuses([
     startServerId(dot, hostId),
     resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "",
@@ -698,7 +695,7 @@ export function BotsChat({
       offline,
     });
   }, [bucketOf, data.chats, dot, offline, t, waiting]);
-  const disabled = composerDisabled(dot, data, source);
+  const disabled = composerDisabled(dot, data);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);
   const saveBot = useCallback(() => repository.flush(), []);
@@ -711,14 +708,6 @@ export function BotsChat({
     [dot.id],
   );
   const quickDraft = useQuickDraft(textRequest, onTextRequestApplied);
-  const changeSource = useCallback(
-    (text: string) =>
-      void repository.change((snapshot) => ({
-        ...snapshot,
-        taskSources: { ...snapshot.taskSources, [dot.id]: text },
-      })),
-    [dot.id],
-  );
   const prepareChat = useCallback(
     (owner: Dot, task: string, _page: Page | null, composer?: { draftId: string }) => {
       if (!composer) return undefined;
@@ -793,15 +782,6 @@ export function BotsChat({
     setSelection,
   });
   const shownSelection = move.conversationOf(selection);
-  const header = useMemo(
-    () => (
-      <View style={styles.sourceHeader}>
-        <BotsComposerSource value={source} onChange={changeSource} />
-        <BotsComposerSourceError value={source} />
-      </View>
-    ),
-    [changeSource, source],
-  );
   return (
     <View style={styles.root} testID="bots-next-chat">
       <WindowControlsStrip testID="bots-next-chat-window-strip" />
@@ -896,7 +876,6 @@ export function BotsChat({
               move={move.composer.move}
               dot={dot}
               page={null}
-              header={header}
               disabled={disabled}
               available={[available, move.composer.ready].includes(true)}
               prepareChat={prepareChat}
@@ -947,7 +926,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   startDock: { marginTop: "auto" },
   // The Source row keeps clear space above the docked composer card.
-  sourceHeader: { paddingBottom: theme.spacing[2] },
   moreSheet: { gap: theme.spacing[2], padding: theme.spacing[3], alignItems: "flex-start" },
   nameNeeded: {
     flexDirection: "row",

@@ -903,6 +903,11 @@ export class NotGitRepoError extends Error {
   }
 }
 
+/** The checkout has a conflict that has to be resolved first. */
+export class CheckoutConflictError extends Error {
+  override name = "CheckoutConflictError";
+}
+
 export class MergeConflictError extends Error {
   readonly baseRef: string;
   readonly currentBranch: string;
@@ -948,6 +953,8 @@ export interface CheckoutStatusGitNonAmble {
   mainRepoRoot: string | null;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string | null;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -982,6 +989,8 @@ export interface CheckoutStatusGitAmble {
   mainRepoRoot: string;
   currentBranch: string | null;
   isDirty: boolean;
+  // Absent when the working tree was not read.
+  conflictedCount?: number;
   baseRef: string;
   baseRefExact?: string | null;
   comparisonBaseRef?: string | null;
@@ -1820,49 +1829,21 @@ export async function resolveAbsoluteGitDir(
   }
 }
 
-async function abortGitPullConflictState(cwd: string, context?: CheckoutContext): Promise<void> {
-  const gitDir = await resolveAbsoluteGitDir(cwd, context);
-  if (!gitDir) {
-    return;
-  }
-  const runGit = getRunGitCommand(context);
-
-  const mergeHeadPath = resolve(gitDir, "MERGE_HEAD");
-  const rebaseMergePath = resolve(gitDir, "rebase-merge");
-  const rebaseApplyPath = resolve(gitDir, "rebase-apply");
-
-  if (
-    await access(mergeHeadPath).then(
-      () => true,
-      () => false,
-    )
-  ) {
+async function readPullOperation(gitDir: string): Promise<"merge" | "rebase" | "git am" | null> {
+  // Replaying a merge during a rebase can leave both markers, so the rebase is checked first.
+  for (const marker of ["rebase-merge", "rebase-apply/applying", "rebase-apply", "MERGE_HEAD"]) {
     try {
-      await runGit(["merge", "--abort"], { cwd, timeout: 120_000 });
-    } catch {
-      // ignore
+      await access(resolve(gitDir, marker));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw error;
     }
+    if (marker === "rebase-apply/applying") return "git am";
+    return marker === "MERGE_HEAD" ? "merge" : "rebase";
   }
-
-  if (
-    (await access(rebaseMergePath).then(
-      () => true,
-      () => false,
-    )) ||
-    (await access(rebaseApplyPath).then(
-      () => true,
-      () => false,
-    ))
-  ) {
-    try {
-      await runGit(["rebase", "--abort"], { cwd, timeout: 120_000 });
-    } catch {
-      // ignore
-    }
-  }
+  return null;
 }
 
-// Tags and commits stand for no branch. Legacy metadata and callers name a branch bare.
 async function resolveBaseBranch(cwd: string, baseRef: string): Promise<BaseBranch | null> {
   if (isExactCommitBaseRef(baseRef)) return null;
   if (isQualifiedBranchRef(baseRef)) return resolveBaseRefBranch(cwd, baseRef);
@@ -2177,6 +2158,17 @@ async function getAheadBehindForComparisonRef(
 // The name git stores a branch's settings and ref under. getCurrentBranch returns git's short
 // spelling of the branch, which gains a "heads/" prefix when another ref, such as a tag, shares
 // the name. That spelling is right for a revision or a refspec and wrong for these lookups.
+// The branch HEAD is on, or null when HEAD is detached, as it is during a rebase.
+async function readAttachedBranch(cwd: string, context?: CheckoutContext): Promise<string | null> {
+  const { stdout } = await getRunGitCommand(context)(["symbolic-ref", "--quiet", "HEAD"], {
+    cwd,
+    envOverlay: READ_ONLY_GIT_ENV,
+    acceptExitCodes: [0, 1],
+  });
+  const headRef = stdout.trim();
+  return headRef.startsWith("refs/heads/") ? headRef.slice("refs/heads/".length) : null;
+}
+
 async function readStoredBranchName(
   cwd: string,
   currentBranch: string,
@@ -2187,14 +2179,7 @@ async function readStoredBranchName(
     return currentBranch;
   }
   try {
-    const { stdout } = await getRunGitCommand(context)(["symbolic-ref", "--quiet", "HEAD"], {
-      cwd,
-      envOverlay: READ_ONLY_GIT_ENV,
-    });
-    const headRef = stdout.trim();
-    return headRef.startsWith(branchRefPrefix)
-      ? headRef.slice(branchRefPrefix.length)
-      : currentBranch;
+    return (await readAttachedBranch(cwd, context)) ?? currentBranch;
   } catch {
     return currentBranch;
   }
@@ -2699,6 +2684,7 @@ export async function getCheckoutSnapshotFacts(
 }
 
 interface CollectedBranchHead {
+  attachedBranch: string | null;
   currentBranch: string | null;
   headSha: string | null;
   worktreeStatus: GitWorktreeDirtyState | null;
@@ -2716,20 +2702,23 @@ async function resolveCollectedBranchHead(input: {
     const worktreeStatus: GitWorktreeDirtyState = {
       isDirty: statusV2.isDirty,
       hasUntracked: statusV2.hasUntracked,
+      conflictedCount: statusV2.conflictedCount,
       headOid: statusV2.headOid,
     };
     if (statusV2.isUnborn) {
-      return { currentBranch: null, headSha: null, worktreeStatus };
+      return { attachedBranch: null, currentBranch: null, headSha: null, worktreeStatus };
     }
     if (statusV2.isDetached) {
       const rebaseBranch = await getRebaseHeadBranch(cwd, configContext, absoluteGitDir);
       return {
+        attachedBranch: null,
         currentBranch: rebaseBranch,
         headSha: statusV2.headOid,
         worktreeStatus,
       };
     }
     return {
+      attachedBranch: statusV2.branchHead,
       currentBranch: statusV2.branchHead,
       headSha: statusV2.headOid,
       worktreeStatus,
@@ -2737,16 +2726,16 @@ async function resolveCollectedBranchHead(input: {
   }
   if (headOnlyState) {
     return {
+      attachedBranch: headOnlyState.isDetached ? null : headOnlyState.branchName,
       currentBranch: headOnlyState.branchName,
       headSha: headOnlyState.headOid,
       worktreeStatus: null,
     };
   }
-  const fallbackBranch = await getCurrentBranch(cwd, configContext, absoluteGitDir);
+  const attachedBranch = await readAttachedBranch(cwd, configContext).catch(() => null);
   return {
-    currentBranch: fallbackBranch
-      ? await readStoredBranchName(cwd, fallbackBranch, configContext)
-      : null,
+    attachedBranch,
+    currentBranch: attachedBranch ?? (await getCurrentBranch(cwd, configContext, absoluteGitDir)),
     headSha: null,
     worktreeStatus: null,
   };
@@ -2959,10 +2948,12 @@ async function collectCheckoutSnapshotFacts(
     paseoWorktree,
   };
 
-  const pushTargetPromise = storedBranchName
+  // During a rebase the branch name is useful for display, but Push has no branch to send.
+  const { attachedBranch } = collectedHead;
+  const pushTargetPromise = attachedBranch
     ? resolvePushTarget({
         cwd,
-        storedBranchName,
+        storedBranchName: attachedBranch,
         paseoWorktree,
         context: configContext,
       })
@@ -3292,6 +3283,7 @@ export async function getCheckoutStatus(
   const remoteUrl = facts.remoteUrl;
   const paseoWorktree = facts.paseoWorktree;
   const isDirty = await resolveCheckoutStatusDirty(cwd, facts, context);
+  const conflictedCount = facts.worktreeStatus?.conflictedCount;
   const hasRemote = remoteUrl !== null;
   const baseRef = facts.resolvedBaseRef;
   const mainRepoRoot = facts.mainRepoRoot;
@@ -3330,6 +3322,7 @@ export async function getCheckoutStatus(
       worktreeRelativeCwd,
       currentBranch,
       isDirty,
+      conflictedCount,
       baseRef: displayBaseRef ?? baseRef,
       baseRefExact: baseRef,
       comparisonBaseRef,
@@ -3351,6 +3344,7 @@ export async function getCheckoutStatus(
     worktreeRelativeCwd,
     currentBranch,
     isDirty,
+    conflictedCount,
     baseRef: displayBaseRef,
     baseRefExact: baseRef,
     comparisonBaseRef,
@@ -4315,6 +4309,7 @@ export async function getCheckoutRefDerivedState(
 
 export interface CheckoutWorktreeState {
   isDirty: boolean;
+  conflictedCount: number;
   diffStat: CheckoutShortstat | null;
 }
 
@@ -4348,7 +4343,7 @@ export async function getCheckoutWorktreeState(
       }),
     }),
   ]);
-  return { isDirty: status.isDirty, diffStat };
+  return { isDirty: status.isDirty, conflictedCount: status.conflictedCount, diffStat };
 }
 
 export function getCachedCheckoutShortstat(cwd: string): CheckoutShortstat | null | undefined {
@@ -4973,6 +4968,10 @@ export async function commitChanges(
 ): Promise<void> {
   await requireGitRepo(cwd, context);
   const runGit = getRunGitCommand(context);
+  // Staging a conflicted file marks it resolved, conflict markers included.
+  if (await hasUnresolvedConflicts(cwd, context)) {
+    throw new CheckoutConflictError("Resolve merge conflicts before committing.");
+  }
   if (options.addAll ?? true) {
     await runGit(["add", "-A"], { cwd, timeout: 120_000 });
   }
@@ -4980,6 +4979,15 @@ export async function commitChanges(
     cwd,
     timeout: 120_000,
   });
+}
+
+async function hasUnresolvedConflicts(cwd: string, context?: CheckoutContext): Promise<boolean> {
+  // The whole checkout counts, wherever `cwd` is in it and whatever diff.relative says.
+  const { exitCode } = await getRunGitCommand(context)(
+    ["diff", "--cached", "--quiet", "--no-relative", "--diff-filter=U", "--"],
+    { cwd, envOverlay: READ_ONLY_GIT_ENV, acceptExitCodes: [0, 1] },
+  );
+  return exitCode === 1;
 }
 
 export async function commitAll(cwd: string, message: string): Promise<void> {
@@ -5317,7 +5325,16 @@ export async function pullCurrentBranch(
   context?: CheckoutContext,
 ): Promise<void> {
   await requireGitRepo(cwd, context);
-  const currentBranch = await getCurrentBranch(cwd, context);
+  const gitDir = await resolveAbsoluteGitDir(cwd, context);
+  if (!gitDir) {
+    throw new NotGitRepoError(cwd);
+  }
+  // Cleanup after a failed pull must never abort a merge or rebase the user started.
+  const pending = await readPullOperation(gitDir);
+  if (pending) {
+    throw new Error(`Finish or abort the current ${pending} before pulling.`);
+  }
+  const currentBranch = await getCurrentBranch(cwd, context, gitDir);
   if (!currentBranch || currentBranch === "HEAD") {
     throw new Error("Unable to determine current branch for pull");
   }
@@ -5327,7 +5344,12 @@ export async function pullCurrentBranch(
     await getRunGitCommand(context)(["pull"], { cwd, timeout: 120_000 });
     forgeService?.invalidate({ cwd });
   } catch (error) {
-    await abortGitPullConflictState(cwd, context);
+    const operation = await readPullOperation(gitDir).catch(() => null);
+    if (operation === "merge" || operation === "rebase") {
+      await getRunGitCommand(context)([operation, "--abort"], { cwd, timeout: 120_000 }).catch(
+        () => undefined,
+      );
+    }
     throw error;
   }
 }
@@ -5348,11 +5370,11 @@ export async function pushCurrentBranch(
   context?: CheckoutContext,
 ): Promise<void> {
   await requireGitRepo(cwd);
-  const currentBranch = await getCurrentBranch(cwd);
-  if (!currentBranch || currentBranch === "HEAD") {
-    throw new Error("Unable to determine current branch for push");
+  // Not the branch a rebase remembers: its temporary HEAD must not be sent there.
+  const storedBranchName = await readAttachedBranch(cwd, context);
+  if (!storedBranchName) {
+    throw new Error("Cannot push a detached HEAD. Finish the rebase or check out a branch first.");
   }
-  const storedBranchName = await readStoredBranchName(cwd, currentBranch, context);
   // The status a client acted on can be older than the git configuration, so the destination is
   // resolved again before anything is sent.
   const target = await resolvePushTarget({ cwd, storedBranchName, context });

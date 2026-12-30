@@ -1,8 +1,8 @@
 export const connectionCheckResources = {
   en: {
     title: "Check connection",
-    hint: "Tests whether this computer can be reached, accepts your sign-in and sends updates.",
-    action: "Check",
+    hint: "Tests the connection to this computer and repairs it if a check fails.",
+    action: "Check and repair",
     checking: "Checking…",
     stage: { reach: "Reachability", signIn: "Sign-in", live: "Live updates" },
     status: { passed: "OK", skipped: "Not checked" },
@@ -19,8 +19,8 @@ export const connectionCheckResources = {
   },
   ar: {
     title: "فحص الاتصال",
-    hint: "يختبر إمكانية الوصول إلى هذا الكمبيوتر وقبوله تسجيل دخولك وإرساله التحديثات.",
-    action: "فحص",
+    hint: "يختبر الاتصال بهذا الكمبيوتر ويصلحه إذا فشل أحد الفحوص.",
+    action: "فحص وإصلاح",
     checking: "جارٍ الفحص…",
     stage: { reach: "إمكانية الوصول", signIn: "تسجيل الدخول", live: "التحديثات المباشرة" },
     status: { passed: "سليم", skipped: "لم يُفحص" },
@@ -37,8 +37,8 @@ export const connectionCheckResources = {
   },
   es: {
     title: "Comprobar conexión",
-    hint: "Comprueba si se puede llegar a este equipo, si acepta tu inicio de sesión y si envía actualizaciones.",
-    action: "Comprobar",
+    hint: "Comprueba la conexión con este equipo y la repara si falla algo.",
+    action: "Comprobar y reparar",
     checking: "Comprobando…",
     stage: {
       reach: "Accesibilidad",
@@ -59,8 +59,8 @@ export const connectionCheckResources = {
   },
   fr: {
     title: "Vérifier la connexion",
-    hint: "Teste si cet ordinateur est joignable, accepte votre connexion et envoie des mises à jour.",
-    action: "Vérifier",
+    hint: "Teste la connexion à cet ordinateur et la répare en cas d’échec.",
+    action: "Vérifier et réparer",
     checking: "Vérification…",
     stage: { reach: "Accessibilité", signIn: "Authentification", live: "Mises à jour en direct" },
     status: { passed: "OK", skipped: "Non vérifié" },
@@ -77,8 +77,8 @@ export const connectionCheckResources = {
   },
   ja: {
     title: "接続を確認",
-    hint: "このコンピューターに到達できるか、サインインが受け付けられるか、更新が届くかを確認します。",
-    action: "確認",
+    hint: "このコンピューターへの接続を確認し、失敗した場合は修復します。",
+    action: "確認して修復",
     checking: "確認中…",
     stage: { reach: "到達性", signIn: "サインイン", live: "ライブ更新" },
     status: { passed: "OK", skipped: "未確認" },
@@ -96,8 +96,8 @@ export const connectionCheckResources = {
   },
   ko: {
     title: "연결 확인",
-    hint: "이 컴퓨터에 연결할 수 있는지, 로그인이 되는지, 업데이트가 오는지 확인합니다.",
-    action: "확인",
+    hint: "이 컴퓨터와의 연결을 확인하고 실패하면 복구합니다.",
+    action: "확인 및 복구",
     checking: "확인 중…",
     stage: { reach: "연결 가능 여부", signIn: "로그인", live: "실시간 업데이트" },
     status: { passed: "정상", skipped: "확인 안 함" },
@@ -114,8 +114,8 @@ export const connectionCheckResources = {
   },
   "pt-BR": {
     title: "Verificar conexão",
-    hint: "Testa se este computador pode ser alcançado, aceita seu acesso e envia atualizações.",
-    action: "Verificar",
+    hint: "Testa a conexão com este computador e a repara se algo falhar.",
+    action: "Verificar e reparar",
     checking: "Verificando…",
     stage: { reach: "Alcance", signIn: "Acesso", live: "Atualizações ao vivo" },
     status: { passed: "OK", skipped: "Não verificado" },
@@ -132,8 +132,8 @@ export const connectionCheckResources = {
   },
   ru: {
     title: "Проверить подключение",
-    hint: "Проверяет, доступен ли компьютер, принимает ли он вход и присылает ли обновления.",
-    action: "Проверить",
+    hint: "Проверяет подключение к компьютеру и чинит его при сбое.",
+    action: "Проверить и починить",
     checking: "Проверка…",
     stage: { reach: "Доступность", signIn: "Вход", live: "Обновления в реальном времени" },
     status: { passed: "ОК", skipped: "Не проверялось" },
@@ -151,8 +151,8 @@ export const connectionCheckResources = {
   },
   "zh-CN": {
     title: "检查连接",
-    hint: "测试能否访问这台电脑、登录是否通过、更新能否送达。",
-    action: "检查",
+    hint: "测试与这台电脑的连接，检查失败时自动修复。",
+    action: "检查并修复",
     checking: "正在检查…",
     stage: { reach: "可访问性", signIn: "登录", live: "实时更新" },
     status: { passed: "正常", skipped: "未检查" },
@@ -168,8 +168,8 @@ export const connectionCheckResources = {
   },
   uk: {
     title: "Перевірити підключення",
-    hint: "Перевіряє, чи доступний комп’ютер, чи приймає вхід і чи надсилає оновлення.",
-    action: "Перевірити",
+    hint: "Перевіряє підключення до комп’ютера й виправляє його в разі збою.",
+    action: "Перевірити й виправити",
     checking: "Перевірка…",
     stage: { reach: "Доступність", signIn: "Вхід", live: "Оновлення наживо" },
     status: { passed: "Гаразд", skipped: "Не перевірялося" },

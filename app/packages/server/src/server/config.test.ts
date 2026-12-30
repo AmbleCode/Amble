@@ -212,7 +212,10 @@ describe("server config", () => {
           voiceMode: {
             enabled: true,
             stt: { provider: providers.voiceStt },
-            tts: { provider: providers.voiceTts },
+            tts: {
+              provider: providers.voiceTts,
+              ...(providers.voiceTts === "openai" ? { baseUrl: "http://speech/v1" } : {}),
+            },
           },
         },
       },

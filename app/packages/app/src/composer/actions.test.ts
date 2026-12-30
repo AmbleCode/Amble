@@ -188,6 +188,7 @@ interface FakeSendCall {
   options: {
     messageId: string;
     activeTurnBehavior?: "interrupt" | "steer" | "queue";
+    behaviorFromSettings?: boolean;
     images?: Array<{ data: string; mimeType: string }>;
     attachments: AgentAttachment[];
   };
@@ -817,6 +818,18 @@ describe("dispatchComposerAgentMessage", () => {
 });
 
 describe("enqueueComposerAgentMessage", () => {
+  it.each([true, false])("says when the Send setting queued it: %s", async (fromSettings) => {
+    const client = createFakeSendClient();
+    await enqueueComposerAgentMessage({
+      client,
+      agentId: "agent",
+      text: "next",
+      attachments: [],
+      behaviorFromSettings: fromSettings,
+    });
+    expect(client.calls[0]?.options.behaviorFromSettings).toBe(fromSettings || undefined);
+  });
+
   it("awaits archive settlement before sending a queued message", async () => {
     const events: string[] = [];
     const baseClient = createFakeSendClient();

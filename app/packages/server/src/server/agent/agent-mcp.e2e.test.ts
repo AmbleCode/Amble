@@ -23,7 +23,7 @@ import pino from "pino";
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
 import { ownerRequest } from "../test-utils/owner-request.js";
-import { createPaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
+import { createPaseoDaemon, type PaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
@@ -70,19 +70,11 @@ async function waitForPathExists(options: {
   throw new Error(`Timed out after ${options.timeoutMs}ms waiting for path: ${options.targetPath}`);
 }
 
-async function getAvailablePort(): Promise<number> {
-  return await new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      if (!address || typeof address === "string") {
-        server.close(() => reject(new Error("Failed to acquire port")));
-        return;
-      }
-      server.close(() => resolve(address.port));
-    });
-  });
+/** The daemon binds port 0 itself: a port picked beforehand can be taken by a parallel test. */
+function boundPort(daemon: Pick<PaseoDaemon, "getListenTarget">): number {
+  const target = daemon.getListenTarget();
+  if (target?.type !== "tcp") throw new Error("Test daemon did not expose a bound TCP port");
+  return target.port;
 }
 
 function getStructuredContent(result: McpToolResult): StructuredContent | null {
@@ -395,10 +387,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -411,6 +402,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -488,10 +480,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -505,6 +496,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const mcpUrl = `http://127.0.0.1:${port}/_internal/mcp/agents`;
 
@@ -564,11 +556,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -581,6 +572,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -592,10 +584,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const disabledAgentCwd = await createTempDir("paseo-agent-cwd-disabled-", {
       cleanup: "manual",
     });
-    const disabledPort = await getAvailablePort();
     const disabledRecorder: LaunchRecorder = { recordedLaunches: [] };
     const disabledDaemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${disabledPort}`,
+      listen: "127.0.0.1:0",
       paseoHome: disabledAmbleHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -608,6 +599,7 @@ describe("agent MCP end-to-end (offline)", () => {
     };
     const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
+    const disabledPort = boundPort(disabledDaemon);
 
     const disabledClient = await createMcpClient(
       `http://127.0.0.1:${disabledPort}/_internal/mcp/agents`,
@@ -797,11 +789,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
     const recorder: LaunchRecorder = { recordedLaunches: [] };
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `0.0.0.0:${port}`,
+      listen: "0.0.0.0:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -814,6 +805,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -1048,10 +1040,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -1064,6 +1055,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -1228,10 +1220,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const agentCwd = await createTempDir("paseo-agent-cwd-", { cleanup: "manual" });
-    const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -1247,6 +1238,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -1281,10 +1273,9 @@ describe("agent MCP end-to-end (offline)", () => {
     const paseoHome = await createTempDir("paseo-home-", { cleanup: "manual" });
     const staticDir = await createTempDir("paseo-static-", { cleanup: "manual" });
     const repoRoot = await createTempDir("paseo-worktree-repo-", { cleanup: "manual" });
-    const port = await getAvailablePort();
 
     const daemonConfig: PaseoDaemonConfig = {
-      listen: `127.0.0.1:${port}`,
+      listen: "127.0.0.1:0",
       paseoHome,
       corsAllowedOrigins: [],
       hostnames: true,
@@ -1297,6 +1288,7 @@ describe("agent MCP end-to-end (offline)", () => {
 
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
+    const port = boundPort(daemon);
 
     const client = await createMcpClient(
       `http://127.0.0.1:${port}/_internal/mcp/agents`,
@@ -1690,7 +1682,6 @@ describe("voice-only speak MCP delivery", () => {
       const paseoHome = await createTempDir("paseo-voice-home-", { cleanup: "manual" });
       const staticDir = await createTempDir("paseo-voice-static-", { cleanup: "manual" });
       const agentCwd = await createTempDir("paseo-voice-cwd-", { cleanup: "manual" });
-      const port = await getAvailablePort();
       const spokenTexts: string[] = [];
       const claudeLaunches: AgentSessionConfig[] = [];
       const codexLaunches: AgentSessionConfig[] = [];
@@ -1700,7 +1691,7 @@ describe("voice-only speak MCP delivery", () => {
 
       const daemon = await createPaseoDaemon(
         {
-          listen: `127.0.0.1:${port}`,
+          listen: "127.0.0.1:0",
           paseoHome,
           corsAllowedOrigins: [],
           hostnames: true,
@@ -1720,6 +1711,7 @@ describe("voice-only speak MCP delivery", () => {
         { speechService: createFakeVoiceSpeechService(spokenTexts) },
       );
       await daemon.start();
+      const port = boundPort(daemon);
 
       const wsClient = new DaemonClient({ url: `ws://127.0.0.1:${port}/ws` });
       wsClient.on("audio_output", (msg) => {

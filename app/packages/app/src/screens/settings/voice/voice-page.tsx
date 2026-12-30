@@ -134,6 +134,8 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
     />
   );
   const sheetSite = sheet ? getSpeechSite(speech, sheet.siteId) : null;
+  const speaking = getSpeechSite(speech, "voiceMode.tts");
+  const openAiVoiceRemoved = speaking.provider === "local" && speaking.retiredOpenAiVoice;
 
   return (
     <View testID="voice-settings">
@@ -170,6 +172,14 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
           {siteRow("voiceMode.stt", t("settings.voice.sites.voiceModeStt"))}
           {siteRow("voiceMode.tts", t("settings.voice.sites.voiceModeTts"))}
         </SettingsCard>
+        {openAiVoiceRemoved ? (
+          <Alert
+            size="md"
+            variant="warning"
+            title={t("settings.voice.openai.voiceRemoved")}
+            testID="voice-openai-voice-removed"
+          />
+        ) : null}
       </SettingsSection>
       {sheet && sheetSite && sheetSite.provider !== "unknown" ? (
         <SpeechProviderSheet
@@ -249,7 +259,7 @@ function SpeechSiteRow({
   return (
     <SettingsDetailRow
       label={label}
-      summary={summaryLabel(t, summary)}
+      summary={summaryLabel(t, siteId, summary)}
       onPress={open}
       disabled={summary.kind === "unknown"}
       testID={`voice-site-${siteId}`}
@@ -257,16 +267,18 @@ function SpeechSiteRow({
   );
 }
 
-function summaryLabel(t: TFunction, summary: SpeechSiteSummary): string {
+function summaryLabel(t: TFunction, siteId: SpeechSiteId, summary: SpeechSiteSummary): string {
   switch (summary.kind) {
     case "local":
       return summary.model
         ? `${t("settings.voice.providers.local")} · ${summary.model}`
         : t("settings.voice.providers.local");
     case "openai":
-      return `${t("settings.voice.providers.openai")} · ${
-        summary.missingKey ? t("settings.voice.openai.missingKey") : summary.model
-      }`;
+      return `${
+        siteId === "voiceMode.tts"
+          ? t("settings.voice.providers.openaiCompatible")
+          : t("settings.voice.providers.openai")
+      } · ${summary.missingKey ? t("settings.voice.openai.missingKey") : summary.model}`;
     case "unknown":
       return t("settings.voice.unknownProvider", { provider: summary.provider });
   }

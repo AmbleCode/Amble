@@ -19,6 +19,8 @@ export const AgentUnloadRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+// COMPAT(nativeReview): the feature was removed in 0.2.9. Both messages stay parseable; this
+// host answers a request with a refusal.
 export const NativeReviewRequestSchema = z.object({
   type: z.literal("agent.native_review.request"),
   requestId: z.string(),

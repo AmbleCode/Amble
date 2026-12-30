@@ -152,7 +152,7 @@ const en = {
   copyDraft: "Copy message",
   draftCopied: "Message copied",
   endedToast: "“{{title}}” is no longer shared.",
-  panelSubtitle: "Shares this chat's history now and its new messages live",
+  panelSubtitle: "Past and new messages, live",
   whoHasAccess: "Who has access",
   accessLink: "Only people with the link",
   youSuffix: "(you)",
