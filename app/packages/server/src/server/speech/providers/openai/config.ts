@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
+import { OpenAI } from "openai";
 import { z } from "zod";
 
 import type { PersistedConfig } from "../../../persisted-config.js";
@@ -7,8 +8,22 @@ import type { RequestedSpeechProviders } from "../../speech-types.js";
 import type { STTConfig } from "./stt.js";
 import type { TTSConfig } from "./tts.js";
 
+export const DEFAULT_OPENAI_STT_MODEL = "gpt-transcribe";
+export const DEFAULT_CUSTOM_STT_MODEL = "whisper-1";
 export const DEFAULT_OPENAI_TTS_MODEL = "tts-1";
 export type OpenAiSttFeature = "dictation" | "voiceMode";
+export type OpenAiEndpointKind = "official_openai" | "custom_compatible";
+
+export interface OpenAiClientTarget {
+  endpointKind: OpenAiEndpointKind;
+  baseUrl: string | undefined;
+  apiKey: string | undefined;
+}
+
+export interface ResolvedOpenAiEndpoint extends OpenAiClientTarget {
+  baseUrlEnv: string | undefined;
+  apiKeyEnv: string | undefined;
+}
 
 export interface OpenAiSpeechProviderConfig {
   dictationStt?: Partial<STTConfig>;
@@ -21,24 +36,146 @@ const OptionalFiniteNumberSchema = z
   .pipe(z.coerce.number<string | number>().finite())
   .optional();
 
-function firstString(...values: (string | undefined)[]): string | undefined {
+export function firstNonEmptyString(...values: (string | undefined)[]): string | undefined {
   return values.map((value) => value?.trim()).find((value) => Boolean(value));
 }
 
-// The shared OPENAI_API_KEY belongs to OpenAI, or to the address set beside it in the
-// environment. Another server gets only a key of its own; the client library needs some
-// value, so a keyless server receives a placeholder.
-function resolveApiKey(
-  ownKeys: (string | undefined)[],
-  baseUrl: string | undefined,
+function firstEnvValue(
   env: NodeJS.ProcessEnv,
-): string | undefined {
-  const own = firstString(...ownKeys);
-  if (own) return own;
-  if (isOfficialOpenAiBaseUrl(baseUrl) || baseUrl === env.OPENAI_BASE_URL?.trim()) {
-    return firstString(env.OPENAI_API_KEY);
+  names: string[],
+): { value: string; name: string } | undefined {
+  for (const name of names) {
+    const trimmed = env[name]?.trim();
+    if (trimmed) {
+      return { value: trimmed, name };
+    }
   }
-  return "no-key";
+  return undefined;
+}
+
+export function classifyOpenAiBaseUrl(url: string | undefined): OpenAiEndpointKind {
+  return isOfficialOpenAiBaseUrl(url) ? "official_openai" : "custom_compatible";
+}
+
+export function isGptTranscribeModel(model: string): boolean {
+  return model === "gpt-transcribe" || model.startsWith("gpt-transcribe-");
+}
+
+export function isRetiringOpenAiSttModel(model: string): boolean {
+  if (model === "whisper-1") {
+    return true;
+  }
+  if (model === "gpt-4o-transcribe" || model.startsWith("gpt-4o-transcribe-")) {
+    return true;
+  }
+  if (model === "gpt-4o-mini-transcribe" || model.startsWith("gpt-4o-mini-transcribe-")) {
+    return true;
+  }
+  return false;
+}
+
+export function resolveOpenAiSttModel(
+  endpointKind: OpenAiEndpointKind,
+  configuredModel: string | undefined,
+): string {
+  const configured = firstNonEmptyString(configuredModel);
+  if (endpointKind === "official_openai") {
+    if (configured === undefined || isRetiringOpenAiSttModel(configured)) {
+      return DEFAULT_OPENAI_STT_MODEL;
+    }
+    return configured;
+  }
+  return configured ?? DEFAULT_CUSTOM_STT_MODEL;
+}
+
+export function resolveOpenAiClientTarget(site: {
+  apiKey?: string;
+  baseUrl?: string;
+}): OpenAiClientTarget {
+  const baseUrl = firstNonEmptyString(site.baseUrl);
+  const apiKey = firstNonEmptyString(site.apiKey);
+  return {
+    endpointKind: classifyOpenAiBaseUrl(baseUrl),
+    baseUrl,
+    apiKey,
+  };
+}
+
+export function isOpenAiEndpointUsable(
+  site: { apiKey?: string; baseUrl?: string } | undefined,
+): boolean {
+  if (!site) {
+    return false;
+  }
+  const target = resolveOpenAiClientTarget(site);
+  return target.endpointKind === "custom_compatible" || target.apiKey !== undefined;
+}
+
+export function createOpenAiClient(target: OpenAiClientTarget): OpenAI {
+  if (target.endpointKind === "custom_compatible") {
+    // Never forward host OPENAI_ORG_ID or OPENAI_PROJECT_ID to third-party servers.
+    if (target.apiKey === undefined) {
+      return new OpenAI({
+        apiKey: "unused",
+        baseURL: target.baseUrl,
+        defaultHeaders: { Authorization: null },
+        organization: null,
+        project: null,
+      });
+    }
+    return new OpenAI({
+      apiKey: target.apiKey,
+      baseURL: target.baseUrl,
+      organization: null,
+      project: null,
+    });
+  }
+
+  return new OpenAI({
+    apiKey: target.apiKey,
+    ...(target.baseUrl ? { baseURL: target.baseUrl } : {}),
+  });
+}
+
+export function resolveOpenAiEndpoint(
+  role: "stt" | "tts",
+  site: { apiKey?: string; baseUrl?: string } | undefined,
+  env: NodeJS.ProcessEnv,
+): ResolvedOpenAiEndpoint {
+  const siteBaseUrl = firstNonEmptyString(site?.baseUrl);
+  const siteApiKey = firstNonEmptyString(site?.apiKey);
+  const envBaseUrl =
+    siteBaseUrl === undefined
+      ? firstEnvValue(env, [`OPENAI_${role.toUpperCase()}_BASE_URL`, "OPENAI_BASE_URL"])
+      : undefined;
+  const baseUrl = siteBaseUrl ?? envBaseUrl?.value;
+  const endpointKind = classifyOpenAiBaseUrl(baseUrl);
+  const official = endpointKind === "official_openai";
+  const sharedBaseUrl = env.OPENAI_BASE_URL?.trim();
+  const roleBaseUrl = env[`OPENAI_${role.toUpperCase()}_BASE_URL`]?.trim();
+  // A custom baseUrl saved on a site never inherits host OpenAI keys, unless the
+  // environment names that same address.
+  const takesRoleKey =
+    official ||
+    siteBaseUrl === undefined ||
+    siteBaseUrl === roleBaseUrl ||
+    siteBaseUrl === sharedBaseUrl;
+  // The shared OPENAI_API_KEY belongs to OpenAI, or to the address set beside it in the
+  // environment. Another server gets only a key of its own.
+  const takesSharedKey = official || baseUrl === sharedBaseUrl;
+  const keyNames = [
+    ...(takesRoleKey ? [`OPENAI_${role.toUpperCase()}_API_KEY`] : []),
+    ...(takesSharedKey ? ["OPENAI_API_KEY"] : []),
+  ];
+  const envApiKey = siteApiKey === undefined ? firstEnvValue(env, keyNames) : undefined;
+
+  return {
+    endpointKind,
+    baseUrl,
+    baseUrlEnv: envBaseUrl?.name,
+    apiKey: siteApiKey ?? envApiKey?.value,
+    apiKeyEnv: envApiKey?.name,
+  };
 }
 
 type Features = NonNullable<PersistedConfig["features"]>;
@@ -50,24 +187,28 @@ function resolveStt(
   env: NodeJS.ProcessEnv,
 ): Partial<STTConfig> | undefined {
   const config = site?.provider === "openai" ? site : undefined;
-  const baseUrl = firstString(config?.baseUrl, env.OPENAI_STT_BASE_URL, env.OPENAI_BASE_URL);
-  const apiKey = resolveApiKey([config?.apiKey, env.OPENAI_STT_API_KEY], baseUrl, env);
-  if (!apiKey) return undefined;
-  const model = firstString(env.STT_MODEL, config?.model);
+  const endpoint = resolveOpenAiEndpoint("stt", config, env);
+  if (!isOpenAiEndpointUsable(endpoint)) {
+    return undefined;
+  }
+  const model = resolveOpenAiSttModel(
+    endpoint.endpointKind,
+    firstNonEmptyString(env.STT_MODEL, config?.model),
+  );
   const confidenceThreshold = OptionalFiniteNumberSchema.parse(
-    firstString(env.STT_CONFIDENCE_THRESHOLD) ?? config?.confidenceThreshold,
+    firstNonEmptyString(env.STT_CONFIDENCE_THRESHOLD) ?? config?.confidenceThreshold,
   );
   return {
-    apiKey,
-    ...(baseUrl ? { baseUrl } : {}),
-    ...(model ? { model } : {}),
+    ...(endpoint.apiKey ? { apiKey: endpoint.apiKey } : {}),
+    ...(endpoint.baseUrl ? { baseUrl: endpoint.baseUrl } : {}),
+    model,
     ...(confidenceThreshold !== undefined ? { confidenceThreshold } : {}),
   };
 }
 
 function resolveTtsBaseUrl(site: TtsSite | undefined, env: NodeJS.ProcessEnv): string | undefined {
   const config = site?.provider === "openai" ? site : undefined;
-  return firstString(config?.baseUrl, env.OPENAI_TTS_BASE_URL, env.OPENAI_BASE_URL);
+  return firstNonEmptyString(config?.baseUrl, env.OPENAI_TTS_BASE_URL, env.OPENAI_BASE_URL);
 }
 
 /**
@@ -86,14 +227,15 @@ function resolveTts(
   env: NodeJS.ProcessEnv,
 ): Partial<TTSConfig> | undefined {
   const config = site?.provider === "openai" ? site : undefined;
-  const baseUrl = resolveTtsBaseUrl(site, env);
-  const apiKey = resolveApiKey([config?.apiKey, env.OPENAI_TTS_API_KEY], baseUrl, env);
-  if (!apiKey || !hasOpenAiCompatibleTtsServer(site, env)) return undefined;
+  const endpoint = resolveOpenAiEndpoint("tts", config, env);
+  if (!isOpenAiEndpointUsable(endpoint) || !hasOpenAiCompatibleTtsServer(site, env)) {
+    return undefined;
+  }
   return {
-    apiKey,
-    baseUrl,
-    model: firstString(env.TTS_MODEL, config?.model) ?? DEFAULT_OPENAI_TTS_MODEL,
-    voice: firstString(env.TTS_VOICE, config?.voice) ?? "alloy",
+    ...(endpoint.apiKey ? { apiKey: endpoint.apiKey } : {}),
+    ...(endpoint.baseUrl ? { baseUrl: endpoint.baseUrl } : {}),
+    model: firstNonEmptyString(env.TTS_MODEL, config?.model) ?? DEFAULT_OPENAI_TTS_MODEL,
+    voice: firstNonEmptyString(env.TTS_VOICE, config?.voice) ?? "alloy",
     responseFormat: "pcm",
   };
 }
