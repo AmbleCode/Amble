@@ -243,7 +243,7 @@ export function AttachmentLightbox({
                   />
                 ) : null}
               </LightboxImageArea>
-              {keep.panel}
+              {keep.panel ? <View style={styles.keepPanel}>{keep.panel}</View> : null}
             </View>
           </WindowChromeRootRegion>
         </WindowSafeArea>
@@ -278,6 +278,13 @@ function LightboxImageArea({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  keepPanel: {
+    position: "absolute",
+    top: theme.spacing[12],
+    alignSelf: "center",
+    width: "90%",
+    maxWidth: 420,
+  },
   root: {
     flex: 1,
     minHeight: 0,
