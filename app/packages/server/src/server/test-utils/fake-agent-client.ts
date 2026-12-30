@@ -130,6 +130,7 @@ interface FakeAgentSessionOptions {
 }
 
 export interface TestAgentClientOptions {
+  onSession?: (session: { emit: (event: AgentStreamEvent) => void }) => void;
   beforeCreateSession?: (config: AgentSessionConfig) => Promise<void>;
   beforeResumeSession?: (handle: AgentPersistenceHandle) => Promise<void>;
   closeSession?: () => Promise<void>;
@@ -538,6 +539,10 @@ class FakeAgentSession implements AgentSession {
     return () => {
       this.subscribers.delete(callback);
     };
+  }
+
+  emit(event: AgentStreamEvent): void {
+    this.notifySubscribers(event);
   }
 
   private notifySubscribers(event: AgentStreamEvent): void {
@@ -1360,7 +1365,7 @@ class FakeAgentClient implements AgentClient {
     _launchContext?: AgentLaunchContext,
   ): Promise<AgentSession> {
     await this.options.beforeCreateSession?.(config);
-    return new FakeAgentSession({
+    const session = new FakeAgentSession({
       providerName: this.provider,
       config: { ...config },
       supportsMcpServers: this.options.supportsMcpServers,
@@ -1373,6 +1378,8 @@ class FakeAgentClient implements AgentClient {
       beforeSetMode: this.options.beforeSetMode,
       historyEvents: this.options.historyEvents,
     });
+    this.options.onSession?.(session);
+    return session;
   }
 
   async resumeSession(
