@@ -644,7 +644,7 @@ import {
   type DaemonAuthConfig,
 } from "./auth.js";
 import { AgentMcpTokenRegistry } from "./agent/mcp-token-registry.js";
-import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import { resolveDaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { requirePasswordForNetworkHttp } from "../features/password-connections/index.js";
 import {
   isOwnerSocket,
@@ -1331,13 +1331,8 @@ function createBootstrapPasswordStore(
   config: PaseoDaemonConfig,
   daemonConfigStore: DaemonConfigStore,
 ) {
-  return (
-    config.auth?.passwordStore ??
-    new DaemonPasswordStore({
-      initialHash: config.auth?.password,
-      managedByEnv: config.auth?.managedByEnv === true,
-      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-    })
+  return resolveDaemonPasswordStore(config.auth, (hash) =>
+    daemonConfigStore.persistAuthPasswordHash(hash),
   );
 }
 
@@ -2069,7 +2064,7 @@ async function assembleAmbleDaemon({
   daemonConfigStore.attachPasswordOwner(passwordStore);
   const daemonAuth: DaemonAuthConfig = {
     getPasswordHash: () => passwordStore.getPasswordHash(),
-    verifyPassword: (token) => passwordStore.verify(token),
+    verifyPassword: (token, options) => passwordStore.verify(token, options),
     managedByEnv: passwordStore.getStatus().managedByEnv,
     passwordStore,
   };
@@ -2134,7 +2129,7 @@ async function assembleAmbleDaemon({
       );
     },
     getPasswordHash: () => passwordStore.getPasswordHash(),
-    verifyPassword: (token) => passwordStore.verify(token),
+    verifyPassword: (token, options) => passwordStore.verify(token, options),
     capabilityRoot: agentMcpAuthToken,
     resolveAgentToken: (token) => agentMcpTokens.resolve(token),
     isAgentActive: (agentId) => agentManager.isAgentMcpCallerActive(agentId),
