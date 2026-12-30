@@ -76,6 +76,7 @@ const failure = (
   code:
     | "NATIVE_TARGET_DENIED"
     | "NATIVE_PREVIEW_FAILED"
+    | "NATIVE_PREVIEW_CLEANUP_FAILED"
     | "NATIVE_PREVIEW_BUSY"
     | "NATIVE_PREVIEW_UNAVAILABLE",
 ): Result => ({ ok: false, code });
@@ -474,7 +475,12 @@ export function createNativeWorkspaceControl(deps: NativeWorkspaceControlDepende
           },
           "Native preview workspace request failed",
         );
-        return failure("NATIVE_PREVIEW_FAILED");
+        // "Cleanup did not finish" says what to do; a bare failure does not.
+        return failure(
+          error instanceof Error && error.message === "NATIVE_PREVIEW_CLEANUP_FAILED"
+            ? "NATIVE_PREVIEW_CLEANUP_FAILED"
+            : "NATIVE_PREVIEW_FAILED",
+        );
       } finally {
         deps.settled?.();
       }

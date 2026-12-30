@@ -14,7 +14,11 @@ type IosTargetResult = Awaited<ReturnType<IosTargetRun>>;
  * state: the app exited by itself, or stopping its console took it down first.
  */
 function alreadyTerminated(result: IosTargetResult): boolean {
-  return result.exitCode === 3 && result.stderr.includes("found nothing to terminate");
+  // A Simulator that was shut down underneath the preview has no app left to stop.
+  return (
+    (result.exitCode === 3 && result.stderr.includes("found nothing to terminate")) ||
+    result.stderr.includes("current state: Shutdown")
+  );
 }
 
 export type IosTargetErrorCode =
@@ -188,12 +192,22 @@ export async function createSystemIosSimulatorTarget(
     if (!cleanup) {
       cleanup = command(["delete", id], new AbortController().signal)
         .then(() => undefined)
-        .catch(() => {
+        .catch(async () => {
+          // Something else may have deleted it, which is what was wanted.
+          if (await alreadyDeleted(id)) return;
           cleanup = undefined;
           throw new IosTargetError("IOS_TARGET_CLEANUP_FAILED");
         });
     }
     return cleanup;
+  };
+  const alreadyDeleted = async (id: string): Promise<boolean> => {
+    try {
+      const listed = await command(["list", "devices", "--json"], new AbortController().signal);
+      return !parseDevices(listed.stdout)[id.toLowerCase()];
+    } catch {
+      return false;
+    }
   };
   const reconcile = async (): Promise<void> => {
     try {
