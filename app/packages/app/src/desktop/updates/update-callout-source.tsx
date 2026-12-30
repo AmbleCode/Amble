@@ -15,7 +15,14 @@ import {
   type UpdateCalloutActionDescriptor,
   type UpdateCalloutBody,
 } from "@/desktop/updates/resolve-update-callout";
-import { useDesktopAppUpdater } from "@/desktop/updates/use-desktop-app-updater";
+import {
+  setDesktopUpdateAgentHold,
+  useDesktopAppUpdater,
+} from "@/desktop/updates/use-desktop-app-updater";
+import {
+  useLocalUpdateHold,
+  useWaitingInstall,
+} from "@/features/host-presence/update-when-idle/hold";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openChangelog } from "@/changelog";
 
@@ -31,6 +38,7 @@ function renderBody(body: UpdateCalloutBody, t: ReturnType<typeof useTranslation
       />
     );
   }
+  if (body.kind === "waiting") return t("updateWhenIdle.waiting");
   if (body.kind === "installing") return t("desktop.updates.callout.installingDescription");
   if (body.kind === "error") return body.message;
   return (
@@ -44,7 +52,7 @@ function renderBody(body: UpdateCalloutBody, t: ReturnType<typeof useTranslation
 
 function materializeActions(
   actions: readonly UpdateCalloutActionDescriptor[],
-  handlers: { changelog: () => void; install: () => void; retry: () => void },
+  handlers: Record<UpdateCalloutActionDescriptor["role"], () => void>,
 ): SidebarCalloutAction[] {
   return actions.map((action) => ({
     label: action.label,
@@ -69,12 +77,35 @@ export function UpdateCalloutSource() {
     checkForUpdates,
     installUpdate,
     isInstalling,
+    isWaitingForAgents,
+    cancelWaitingInstall,
   } = useDesktopAppUpdater();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoInstallAttemptedVersionRef = useRef<string | null>(null);
 
   const install = useStableEvent(() => {
     void installUpdate();
+  });
+  const installNow = useStableEvent(() => {
+    void installUpdate({ now: true });
+  });
+
+  const { hold, setting } = useLocalUpdateHold(isDesktopApp);
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
+  const settingWasOnRef = useRef(false);
+  // Registered before the automatic-install effect below, which must already see it.
+  useEffect(() => {
+    setDesktopUpdateAgentHold(() => holdRef.current);
+    return () => setDesktopUpdateAgentHold(null);
+  }, []);
+  useWaitingInstall({
+    waiting: isDesktopApp && isWaitingForAgents && status === "available" && !isInstalling,
+    hold,
+    setting,
+    wasOn: settingWasOnRef,
+    install: installNow,
+    cancel: cancelWaitingInstall,
   });
   const retry = useStableEvent(() => {
     void checkForUpdates();
@@ -127,6 +158,7 @@ export function UpdateCalloutSource() {
       availableUpdate,
       downloadProgress,
       errorMessage,
+      isWaitingForAgents,
     });
     if (!descriptor) return;
 
@@ -144,6 +176,8 @@ export function UpdateCalloutSource() {
         changelog: openChangelog,
         install,
         retry,
+        cancel: cancelWaitingInstall,
+        installNow,
       }),
       testID: descriptor.testID,
     });
@@ -153,8 +187,11 @@ export function UpdateCalloutSource() {
     downloadProgress,
     errorMessage,
     install,
+    installNow,
+    cancelWaitingInstall,
     isDesktopApp,
     isInstalling,
+    isWaitingForAgents,
     retry,
     status,
     theme.colors.foregroundMuted,

@@ -86,6 +86,7 @@ import { HostAgentToolsRow } from "./agent-tools-row";
 import { RestartRecoveryRow } from "./restart-recovery-card";
 import { IdleRuntimeCleanupRow } from "./idle-runtime-cleanup-card";
 import { restartDaemonFromSettings, updateDaemonFromSettings } from "./daemon-lifecycle";
+import { UpdateWhenIdleRow } from "@/features/host-presence/update-when-idle/setting-row";
 
 const ThemedRestart = withUnistyles(RotateCw);
 const ThemedUpdate = withUnistyles(ArrowUpToLine);
@@ -495,6 +496,18 @@ export function HostAgentRuntimeSection({ serverId }: { serverId: string }) {
   );
 }
 
+function UpdateWhenIdleCard({ serverId }: { serverId: string }) {
+  const { config } = useDaemonConfig(serverId);
+  if (config?.updateWhenIdle === undefined) return null;
+  return (
+    <SettingsBlock>
+      <SettingsCard>
+        <UpdateWhenIdleRow serverId={serverId} />
+      </SettingsCard>
+    </SettingsBlock>
+  );
+}
+
 export function HostDaemonPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
@@ -518,6 +531,8 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
           <UpdateDaemonCard key={host.serverId} host={host} />
         </SettingsBlock>
       ) : null}
+
+      <UpdateWhenIdleCard serverId={serverId} />
 
       <SettingsSection title={t("settings.host.daemon.dangerZone")}>
         <RestartDaemonCard host={host} />
@@ -676,6 +691,7 @@ function RestartDaemonCard({ host }: { host: HostProfile }) {
 type DaemonUpdateState =
   | { status: "idle" }
   | { status: "complete"; workerVersion: string }
+  | { status: "queued" }
   | { status: "updating"; phase: string }
   | { status: "failed"; title: string; message: string };
 
@@ -780,10 +796,16 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
             version: daemonClient.getLastServerInfoMessage()?.version ?? null,
           }),
         })
-          .then(({ workerVersion }) => {
+          .then((result) => {
             unsubscribeRef.current = null;
             unsubscribe();
-            if (isMountedRef.current) setUpdateState({ status: "complete", workerVersion });
+            if (isMountedRef.current) {
+              setUpdateState(
+                "queued" in result
+                  ? { status: "queued" }
+                  : { status: "complete", workerVersion: result.workerVersion },
+              );
+            }
             return undefined;
           })
           .catch((error) => {
@@ -851,6 +873,9 @@ function UpdateDaemonCard({ host }: { host: HostProfile }) {
           })}
           description={t("desktop.daemon.lifecycle.supervisorRefresh")}
         />
+      ) : null}
+      {updateState.status === "queued" ? (
+        <InlineAlert size="sm" variant="info" title={t("updateWhenIdle.waiting")} />
       ) : null}
       {updateState.status === "failed" ? (
         <View style={styles.cardAlert}>

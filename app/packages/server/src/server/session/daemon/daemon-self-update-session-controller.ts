@@ -8,6 +8,17 @@ import {
   type DaemonSelfUpdater,
 } from "./daemon-self-updater.js";
 import { getErrorMessage } from "@getpaseo/protocol/error-utils";
+import {
+  idleUpdateQueue,
+  mustWaitForAgents,
+  waitForIdleAgents,
+  type IdleUpdateQueue,
+  type UpdateWhenIdleHost,
+  type UpdateWhenIdleTiming,
+} from "../../../features/host-presence/update-when-idle/index.js";
+
+export const UPDATE_QUEUED_MESSAGE =
+  "The host is waiting for its agents to finish and will then install the update.";
 
 type DaemonUpdateRequest = Extract<SessionInboundMessage, { type: "daemon.update.request" }>;
 
@@ -31,6 +42,9 @@ export interface DaemonSelfUpdateSessionControllerOptions {
   emitLifecycleIntent: (intent: DaemonSelfUpdateRestartIntent) => void;
   sessionLogger: pino.Logger;
   updater?: Pick<DaemonSelfUpdater, "update">;
+  updateWhenIdle?: UpdateWhenIdleHost;
+  idleQueue?: IdleUpdateQueue;
+  idleTiming?: UpdateWhenIdleTiming;
 }
 
 function isDaemonSelfUpdateMessage(msg: SessionInboundMessage): msg is DaemonUpdateRequest {
@@ -45,6 +59,9 @@ export class DaemonSelfUpdateSessionController {
   private readonly emitLifecycleIntent: (intent: DaemonSelfUpdateRestartIntent) => void;
   private readonly sessionLogger: pino.Logger;
   private readonly updater: Pick<DaemonSelfUpdater, "update">;
+  private readonly updateWhenIdle: UpdateWhenIdleHost | undefined;
+  private readonly idleQueue: IdleUpdateQueue;
+  private readonly idleTiming: UpdateWhenIdleTiming | undefined;
 
   constructor(options: DaemonSelfUpdateSessionControllerOptions) {
     this.clientId = options.clientId;
@@ -54,6 +71,9 @@ export class DaemonSelfUpdateSessionController {
     this.emitLifecycleIntent = options.emitLifecycleIntent;
     this.sessionLogger = options.sessionLogger;
     this.updater = options.updater ?? daemonSelfUpdater;
+    this.updateWhenIdle = options.updateWhenIdle;
+    this.idleQueue = options.idleQueue ?? idleUpdateQueue;
+    this.idleTiming = options.idleTiming;
   }
 
   dispatch(msg: SessionInboundMessage): Promise<void> | undefined {
@@ -64,6 +84,26 @@ export class DaemonSelfUpdateSessionController {
   }
 
   private async handleDaemonUpdateRequest(msg: DaemonUpdateRequest): Promise<void> {
+    const host = this.updateWhenIdle;
+    if (host && (mustWaitForAgents(host) || (host.enabled() && this.idleQueue.isWaiting))) {
+      this.emitResponse({
+        requestId: msg.requestId,
+        success: false,
+        error: UPDATE_QUEUED_MESSAGE,
+        previousVersion: this.daemonVersion,
+        newVersion: null,
+        queued: true,
+      });
+      // The request is answered now; the update outlives this client's connection.
+      void this.idleQueue
+        .schedule(host, () => this.runUpdate(msg), this.idleTiming)
+        .catch((error) => this.sessionLogger.error({ err: error }, "Queued daemon update failed"));
+      return;
+    }
+    await this.runUpdate(msg);
+  }
+
+  private async runUpdate(msg: DaemonUpdateRequest): Promise<void> {
     const previousVersion = this.daemonVersion;
 
     try {
@@ -83,7 +123,16 @@ export class DaemonSelfUpdateSessionController {
       });
       // Amble Desktop installs and relaunches the whole app, so the daemon must not restart itself.
       if (!result.success || result.restartHandledByDesktop) {
+        if (!result.success) {
+          this.sessionLogger.warn({ error: result.error }, "Daemon update did not install");
+        }
         return;
+      }
+
+      // Agents may have started while the package installed. Wait for them too; switching the
+      // setting off restarts straight away.
+      if (mustWaitForAgents(this.updateWhenIdle)) {
+        await waitForIdleAgents(this.updateWhenIdle, this.idleTiming);
       }
 
       this.emitLifecycleIntent({
@@ -134,6 +183,7 @@ export class DaemonSelfUpdateSessionController {
     error: string | null;
     previousVersion: string | null;
     newVersion: string | null;
+    queued?: boolean;
   }): void {
     this.emit({
       type: "daemon.update.response",

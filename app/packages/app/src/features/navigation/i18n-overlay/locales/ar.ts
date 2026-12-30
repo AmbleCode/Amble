@@ -34,6 +34,7 @@ import { browserPushResources } from "@/i18n/resources/browser-push";
 import { botCostHistoryResources } from "@/i18n/resources/bot-cost-history";
 import { settingsTabsResources } from "@/i18n/resources/settings-tabs";
 import { agentLimitResources } from "@/i18n/resources/agent-limit";
+import { updateWhenIdleResources } from "@/i18n/resources/update-when-idle";
 import { connectorOutcomeResources } from "@/i18n/resources/connector-outcome";
 import { queueReceiptResources } from "@/i18n/resources/queue-receipt";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -80,6 +81,7 @@ export const arDelta = {
   settingsTabs: settingsTabsResources.ar,
   browserPush: browserPushResources["ar"],
   agentLimit: agentLimitResources.ar,
+  updateWhenIdle: updateWhenIdleResources.ar,
   connectorOutcome: connectorOutcomeResources.ar,
   queueReceipt: queueReceiptResources.ar,
   simulators: simulatorsResources.ar,

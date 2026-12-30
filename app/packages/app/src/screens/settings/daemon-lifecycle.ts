@@ -65,11 +65,14 @@ export async function updateDaemonFromSettings(
       success: boolean;
       error: string | null;
       newVersion: string | null;
+      queued?: boolean;
     }>;
   },
-): Promise<{ workerVersion: string }> {
+): Promise<{ workerVersion: string } | { queued: true }> {
   const previous = await readSelectedWorker(hostServerId, deps);
   const installed = await deps.updateDaemon();
+  // Nothing is installed yet: the host is waiting for its agents, possibly for hours.
+  if (installed.queued) return { queued: true };
   if (!installed.success) throw new Error(installed.error ?? "Package installation failed");
   try {
     const worker = await observeReplacement(previous, deps);
