@@ -215,7 +215,7 @@ function readStaticAndroidReleaseInfo(
 async function readGitState(
   env: StoreReleaseEnvironment,
   cwd: string,
-): Promise<ReleaseSourceState & { remote: string | null }> {
+): Promise<ReleaseSourceState & { remote: string | null; conflicted?: boolean }> {
   const [branchResult, branchesResult, remoteUrlResult] = await Promise.all([
     probeReleaseEnvironment(env, "git", ["rev-parse", "--abbrev-ref", "HEAD"], cwd),
     probeReleaseEnvironment(env, "git", ["branch", "-a", "--format=%(refname:short)"], cwd),
@@ -250,7 +250,7 @@ async function readGitState(
   }
   // Exclude `.amble/` and `.lyre/` so a credentials-only change never reads as "dirty" and the
   // push step can never commit an empty tree.
-  const [statusResult, aheadResult, remoteResult] = await Promise.all([
+  const [statusResult, aheadResult, remoteResult, conflictResult] = await Promise.all([
     probeReleaseEnvironment(
       env,
       "git",
@@ -259,6 +259,12 @@ async function readGitState(
     ),
     probeReleaseEnvironment(env, "git", ["rev-list", "--count", "@{u}..HEAD"], cwd),
     probeReleaseEnvironment(env, "git", ["remote"], cwd),
+    probeReleaseEnvironment(
+      env,
+      "git",
+      ["diff", "--cached", "--name-only", "--no-relative", "--diff-filter=U", "--"],
+      cwd,
+    ),
   ]);
   const unpushed = aheadResult.ok ? Number.parseInt(aheadResult.stdout.trim(), 10) : Number.NaN;
   const remote = remoteResult.ok
@@ -272,6 +278,7 @@ async function readGitState(
     remote,
     dirty: statusResult.ok && statusResult.stdout.trim().length > 0,
     unpushed: Number.isFinite(unpushed) && unpushed > 0 ? unpushed : 0,
+    conflicted: conflictResult.ok && conflictResult.stdout.trim().length > 0,
     githubConnected,
     branches: branchNames,
   };

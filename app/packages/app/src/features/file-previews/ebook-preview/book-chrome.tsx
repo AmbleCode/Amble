@@ -14,26 +14,18 @@ import type { BookPresentation } from "./layout/presentation-toggle";
 import { ebookText } from "./strings";
 
 export function BookChrome({
-  model,
-  fileName,
-  index,
   presentation,
   layoutNotes,
   find,
   wholeBook,
   toggleScope,
-  onSelect,
   children,
 }: {
-  model: EbookModel;
-  fileName: string;
-  index: number;
   presentation: BookPresentation;
   layoutNotes: string[];
   find: ReturnType<typeof useReaderFind>;
   wholeBook: boolean;
   toggleScope(): void;
-  onSelect(id: string): void;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -46,14 +38,29 @@ export function BookChrome({
         tools={children}
       />
       <BookFind find={find} wholeBook={wholeBook} toggleScope={toggleScope} />
-      <View style={styles.header}>
-        <Text style={styles.title} numberOfLines={2}>
-          {model.title || fileName}
-        </Text>
-        {model.author ? <Text style={styles.muted}>{model.author}</Text> : null}
-      </View>
-      <ChapterPicker model={model} index={index} onSelect={onSelect} />
     </>
+  );
+}
+/** Book name and chapter, shown in the same bar as the zoom controls. */
+export function BookLocation({
+  model,
+  fileName,
+  index,
+  onSelect,
+}: {
+  model: EbookModel;
+  fileName: string;
+  index: number;
+  onSelect(id: string): void;
+}) {
+  return (
+    <View style={styles.location}>
+      <Text style={styles.title} numberOfLines={1}>
+        {model.title || fileName}
+        {model.author ? <Text style={styles.muted}>{` · ${model.author}`}</Text> : null}
+      </Text>
+      <ChapterPicker model={model} index={index} onSelect={onSelect} />
+    </View>
   );
 }
 function BookFind({
@@ -102,7 +109,7 @@ function ChapterPicker({
     [model],
   );
   return (
-    <View style={styles.navigation}>
+    <>
       <View ref={anchor} style={styles.picker}>
         <Button
           variant="ghost"
@@ -123,27 +130,19 @@ function ChapterPicker({
         open={open}
         onOpenChange={setOpen}
       />
-      <Text style={styles.muted}>
-        {index + 1} / {model.chapters.length}
-      </Text>
-    </View>
+    </>
   );
 }
 const styles = StyleSheet.create((theme) => ({
-  header: {
-    padding: theme.spacing[4],
-    gap: theme.spacing[1],
-    borderBottomWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  title: { color: theme.colors.foreground, fontSize: theme.fontSize.xl },
-  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  navigation: {
+  location: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: theme.spacing[3],
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     gap: theme.spacing[2],
   },
-  picker: { flex: 1, minWidth: 0 },
+  title: { flexShrink: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  picker: { flexShrink: 0, maxWidth: "50%" },
 }));

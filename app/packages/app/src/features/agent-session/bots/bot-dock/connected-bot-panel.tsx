@@ -285,11 +285,8 @@ export function usePanelSections(props: BotPanelContainerProps) {
     },
     [routing, scopeIds, saveScope],
   );
-  const { taskSources, policy, chats } = data;
-  const rows = useMemo(
-    () => panelRows({ dot, data: { taskSources }, hostLabel, t }),
-    [dot, taskSources, hostLabel, t],
-  );
+  const { policy, chats } = data;
+  const rows = useMemo(() => panelRows({ dot, hostLabel, t }), [dot, hostLabel, t]);
   const capabilities = useMemo(() => panelCapabilities(dot, { policy }, t), [dot, policy, t]);
   const earlier = useMemo(
     () => earlierChats(chats, dot.id, chat?.draftId ?? null, titleFor),

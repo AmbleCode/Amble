@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ReaderStatusView } from "@/features/file-previews/reader-chrome";
 import { ebookText } from "../strings";
 import { LayoutFrame } from "./frame";
+import { BookBar } from "./book-bar";
 import type { LayoutFrameProps } from "./frame-props";
 import type { LayoutState } from "./use-chapter-layout";
 
@@ -22,36 +23,43 @@ export const LayoutView = memo(function LayoutView({
   sourceId,
   positions,
   isCurrent,
+  leading,
 }: {
   state: LayoutState;
   width: number;
   onRetry(): void;
   onUseReading(): void;
-} & Pick<LayoutFrameProps, "enabled" | "sourceId" | "positions" | "isCurrent">) {
+} & Pick<LayoutFrameProps, "enabled" | "sourceId" | "positions" | "isCurrent" | "leading">) {
   const { t } = useTranslation();
   if (!enabled && state.status !== "ready") return null;
   if (state.status === "loading")
     return (
-      <ReaderStatusView
-        kind="loading"
-        message={ebookText(t, "ebook.layoutLoading")}
-        testID="ebook-layout-loading"
-      />
+      <>
+        {leading ? <BookBar>{leading}</BookBar> : null}
+        <ReaderStatusView
+          kind="loading"
+          message={ebookText(t, "ebook.layoutLoading")}
+          testID="ebook-layout-loading"
+        />
+      </>
     );
   if (state.status === "failed")
     return (
-      <View style={styles.failed}>
-        <ReaderStatusView
-          kind="failed"
-          code={state.code}
-          message={`${ebookText(t, "ebook.layoutFailed")} ${state.message}`}
-          onRetry={onRetry}
-          testID="ebook-layout-failed"
-        />
-        <Button variant="secondary" size="sm" onPress={onUseReading}>
-          {ebookText(t, "ebook.showReading")}
-        </Button>
-      </View>
+      <>
+        {leading ? <BookBar>{leading}</BookBar> : null}
+        <View style={styles.failed}>
+          <ReaderStatusView
+            kind="failed"
+            code={state.code}
+            message={`${ebookText(t, "ebook.layoutFailed")} ${state.message}`}
+            onRetry={onRetry}
+            testID="ebook-layout-failed"
+          />
+          <Button variant="secondary" size="sm" onPress={onUseReading}>
+            {ebookText(t, "ebook.showReading")}
+          </Button>
+        </View>
+      </>
     );
   return (
     <LayoutFrame
@@ -62,6 +70,7 @@ export const LayoutView = memo(function LayoutView({
       sourceId={sourceId}
       positions={positions}
       isCurrent={isCurrent}
+      leading={leading}
       testID="ebook-layout"
     />
   );

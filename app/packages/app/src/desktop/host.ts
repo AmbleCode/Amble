@@ -212,6 +212,7 @@ export interface DesktopWorkOnThisComputerBridge {
     computerId: string;
     operationId: string;
     request: unknown;
+    ownerAgent?: boolean;
     agentId?: string;
     agentLabel?: string;
   }) => Promise<{

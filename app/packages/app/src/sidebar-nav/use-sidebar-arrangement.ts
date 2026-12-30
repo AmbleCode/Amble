@@ -22,6 +22,7 @@ import {
   type SidebarPlace,
   type SidebarPreferenceChange,
 } from "./arrangement";
+import { footerIconKey, mergeIconOrder } from "./icon-order";
 import {
   resolveSidebarNavItems,
   setSidebarNavItemVisible,
@@ -83,6 +84,26 @@ function toSettings(change: SidebarPreferenceChange): Partial<AppSettings> {
   };
 }
 
+/** Carries the new order of the moved list into the bottom row's saved order. */
+function followPreferenceOrder(
+  saved: readonly string[] = [],
+  change: SidebarPreferenceChange,
+): string[] {
+  if (saved.length === 0) return [];
+  const header = (change.header ?? []).map((preference) => preference.key);
+  const footer = (change.footer ?? []).map((preference) => footerIconKey(preference.key));
+  return [header, footer].reduce<string[]>(
+    (order, keys) => {
+      const present = new Set(order);
+      return mergeIconOrder(
+        order,
+        keys.filter((key) => present.has(key)),
+      );
+    },
+    [...saved],
+  );
+}
+
 /** The layout on screen, from the app's width class. */
 export function useSidebarLayout(): SidebarLayout {
   return useIsCompactFormFactor() ? "compact" : "wide";
@@ -133,17 +154,20 @@ export function useSidebarArrangement<L extends SidebarLayout>(
 
   const move = useCallback(
     (place: SidebarPlace, item: SidebarNavItem, direction: "up" | "down") => {
-      void updateSettings((current) =>
-        toSettings(
-          moveSidebarItem({
-            layout,
-            sources: sourcesFrom(current, pluginGroups),
-            placeId: place.id,
-            key: item.key,
-            direction,
-          }),
-        ),
-      );
+      void updateSettings((current) => {
+        const change = moveSidebarItem({
+          layout,
+          sources: sourcesFrom(current, pluginGroups),
+          placeId: place.id,
+          key: item.key,
+          direction,
+        });
+        // The bottom row follows a move made here once the person has ordered it.
+        return {
+          ...toSettings(change),
+          sidebarIconOrder: followPreferenceOrder(current.sidebarIconOrder, change),
+        };
+      });
     },
     [layout, pluginGroups, updateSettings],
   );

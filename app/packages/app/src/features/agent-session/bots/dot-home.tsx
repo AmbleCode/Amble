@@ -75,8 +75,6 @@ import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
 import { SpaceReachRow, spaceNeedsReach } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
-import { validBotsSource } from "./composer-source";
-import { BotsComposerSource } from "./composer-source-row";
 import { tx } from "./review-delegate";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
@@ -332,7 +330,8 @@ export function DotSettings({
    * With them the Bot's chats and schedules follow who it is, so they are reached without a
    * scroll to the foot of the form.
    */
-  places?: { routines: ReactElement[]; knowledge: ReactElement[] };
+  /** `waiting` says on the Abilities row that something there waits for the person. */
+  places?: { routines: ReactElement[]; knowledge: ReactElement[]; waiting?: string };
   /** Shown last, after every section of the form: the upkeep panels. */
   trail?: ReactNode;
 }) {
@@ -906,7 +905,8 @@ export function DotSettings({
             contentRef={contentRef}
             summaries={{
               "Sharing and work": spacesDescription,
-              Abilities: computerServerId ? displays.computer.label : undefined,
+              Abilities:
+                places?.waiting ?? (computerServerId ? displays.computer.label : undefined),
             }}
             pages={{
               Profile: (
@@ -998,7 +998,6 @@ export function Specialists({
   const [pluginNotices, setPluginNotices] = useState<Record<string, string>>({});
   const dot = data.dots.find((item) => item.id === data.selectedDotId);
   const pluginScope = useChordsBotScope(dot, data.chats);
-  const source = dot ? (data.taskSources?.[dot.id] ?? "") : "";
   const [creatingBot, setCreatingBot] = useState(false);
   const [createSession, setCreateSession] = useState(0);
   const newBot = useCallback(() => {
@@ -1030,13 +1029,6 @@ export function Specialists({
           actions.change((current) => ({
             ...current,
             tasks: { ...current.tasks, [dot.id]: text },
-          }));
-      },
-      source: (text: string) => {
-        if (dot)
-          actions.change((current) => ({
-            ...current,
-            taskSources: { ...current.taskSources, [dot.id]: text },
           }));
       },
     }),
@@ -1099,18 +1091,9 @@ export function Specialists({
         </View>
       </View>
       <View style={styles.composerDock}>
-        {actions.renderComposer(
-          dot,
-          null,
-          <BotsComposerSource key={dot.id} value={source} onChange={handlers.source} />,
-          handlers.task,
-          { openSettings: handlers.openSettings },
-        )}
-        {!validBotsSource(source) && (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {t("Enter a complete http or https source URL.")}
-          </Text>
-        )}
+        {actions.renderComposer(dot, null, null, handlers.task, {
+          openSettings: handlers.openSettings,
+        })}
         {!dot.name.trim() && (
           <Text style={styles.muted}>
             {t("Name this bot in settings before preparing a chat.")}

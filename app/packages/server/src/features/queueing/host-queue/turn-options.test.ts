@@ -5,11 +5,15 @@ function setup(stored: Record<string, QueuedSender> = {}) {
   const assertSenderAllowed = vi.fn((_agentId: string, principalId: string) => {
     if (principalId === "revoked") throw new Error("ACCESS_DENIED");
   });
+  const authorizeSender = vi.fn(async (sourceAgentId: string, _agentId: string) => {
+    if (sourceAgentId === "revoked-agent") throw new Error("DEVELOPER_ACCESS_DENIED");
+  });
   const turns = createQueuedTurnOptions({
     readSender: async (_agentId, messageId) => stored[messageId],
     assertSenderAllowed,
+    authorizeSender,
   });
-  return { turns, assertSenderAllowed };
+  return { turns, assertSenderAllowed, authorizeSender };
 }
 
 describe("queued turn options", () => {
@@ -29,6 +33,19 @@ describe("queued turn options", () => {
     const options = await turns.forBatch("agent", ["one"]);
     expect(options).toMatchObject({ restartPrincipalId: "revoked", reasoningSummary: "auto" });
     expect(() => options.assertCanRun?.()).toThrow("ACCESS_DENIED");
+  });
+
+  it("rechecks a sending agent and keeps the planning limit after a restart", async () => {
+    const { turns, authorizeSender } = setup({
+      one: { sourceAgentId: "caller", taskMode: "plan" },
+      two: { sourceAgentId: "revoked-agent" },
+    });
+    const allowed = await turns.forBatch("agent", ["one"]);
+    expect(allowed).toMatchObject({ taskMode: "plan", goalUserRequest: false });
+    await allowed.assertAdmissionCurrent?.();
+    expect(authorizeSender).toHaveBeenCalledWith("caller", "agent");
+    const batch = await turns.forBatch("agent", ["one", "two"]);
+    await expect(batch.assertAdmissionCurrent?.()).rejects.toThrow("DEVELOPER_ACCESS_DENIED");
   });
 
   it("applies every sender's check to a turn carrying several messages", async () => {

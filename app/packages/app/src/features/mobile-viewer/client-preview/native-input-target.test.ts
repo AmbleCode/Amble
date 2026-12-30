@@ -393,12 +393,23 @@ describe("hardware keyboard", () => {
   });
 
   test("an unsupported key is reported by name and keeps its own default", () => {
-    const event = keyEvent({ key: "Tab" });
+    const event = keyEvent({ key: "F5" });
     target.element.emitFromFrame("keydown", event);
     expect(target.dispatched).toEqual([]);
-    expect(target.refusals).toEqual([{ reason: "key", key: "Tab" }]);
-    // Tab keeps moving focus.
+    expect(target.refusals).toEqual([{ reason: "key", key: "F5" }]);
+    // The key keeps its own meaning.
     expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+
+  test("Tab goes to the app and Shift+Tab leaves the preview", () => {
+    const tab = keyEvent({ key: "Tab" });
+    target.element.emitFromFrame("keydown", tab);
+    expect(target.dispatched).toEqual([[{ kind: "text", text: "\t" }]]);
+    expect(tab.preventDefault).toHaveBeenCalled();
+    const back = keyEvent({ key: "Tab", shiftKey: true });
+    target.element.emitFromFrame("keydown", back);
+    expect(target.dispatched).toHaveLength(1);
+    expect(back.preventDefault).not.toHaveBeenCalled();
   });
 
   test("a refusal is withheld while focus belongs to Amble", () => {

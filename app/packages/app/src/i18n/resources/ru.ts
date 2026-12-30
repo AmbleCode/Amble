@@ -1167,6 +1167,7 @@ export const ru: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "Просмотр {{noun}} сейчас недоступен: {{brand}} не подключён.",
+          commitConflicts: "Разрешите конфликты слияния перед commit",
           pullNoRemote:
             "Получение изменений недоступно: эта ветка ещё не связана с удалённым репозиторием.",
           pullDirty:
@@ -3157,6 +3158,7 @@ export const ru: TranslationResources = {
       providers: {
         local: "Локально",
         openai: "OpenAI",
+        openaiCompatible: "Совместимо с OpenAI",
       },
       voice: "Голос",
       save: "Сохранить",
@@ -3192,6 +3194,11 @@ export const ru: TranslationResources = {
         baseUrl: "Базовый URL",
         baseUrlHint:
           "Для серверов, совместимых с OpenAI. Оставьте пустым, чтобы использовать OpenAI.",
+        speechServerHint: "Адрес вашего речевого сервера, совместимого с OpenAI.",
+        speechServerRequired: "Введите адрес речевого сервера.",
+        speechServerOfficial: "OpenAI больше не озвучивает текст. Укажите другой сервер.",
+        voiceRemoved:
+          "Озвучивание OpenAI удалено. Этот компьютер и его боты теперь используют локальный голос.",
       },
       models: {
         loading: "Загрузка голосовых моделей...",
@@ -3482,8 +3489,7 @@ export const ru: TranslationResources = {
         title: "Шрифты",
         systemDefault: "Системный шрифт",
         interfaceFont: "Шрифт интерфейса",
-        interfaceFontHint:
-          "Используется во всём приложении. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        interfaceFontHint: "Используется во всём приложении",
         interfaceFontAccessibility: "Семейство интерфейсных шрифтов",
         interfaceSize: "Размер интерфейса",
         interfaceSizeHint: "Используется для навигации, элементов управления и подписей",
@@ -3492,8 +3498,7 @@ export const ru: TranslationResources = {
         contentSizeHint: "Используется для текста чата и отображаемого Markdown",
         contentSizeAccessibility: "Размер шрифта содержимого",
         codeFont: "Шрифт кода",
-        codeFontHint:
-          "Используется для кода, диффов и вывода терминала. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        codeFontHint: "Используется для кода, диффов и вывода терминала",
         codeFontAccessibility: "Семейство шрифтов кода",
         codeSize: "Размер кода",
         codeSizeHint: "Используется для кода, диффов и вывода терминала",

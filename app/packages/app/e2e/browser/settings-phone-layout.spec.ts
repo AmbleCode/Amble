@@ -35,7 +35,7 @@ test("records settled phone font row bounds", async ({ page }) => {
     {
       row: "settings-appearance-font-interface-font",
       title: "Interface font",
-      hint: "Used across the app. Leave empty for the system default",
+      hint: "Used across the app",
       field: "trigger",
       // The font picker stacks under its label on a phone.
       placement: "below",

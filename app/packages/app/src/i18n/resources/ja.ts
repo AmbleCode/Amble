@@ -1157,6 +1157,7 @@ export const ja: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "{{brand}}が接続されていないため、{{noun}}の表示は現在利用できません",
+          commitConflicts: "コミットする前にマージの競合を解決してください",
           pullNoRemote:
             "このブランチはまだリモートに接続されていないため、プルはここでは利用できません",
           pullDirty:
@@ -3088,6 +3089,7 @@ export const ja: TranslationResources = {
       providers: {
         local: "ローカル",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 互換",
       },
       voice: "ボイス",
       save: "保存",
@@ -3122,6 +3124,11 @@ export const ja: TranslationResources = {
         missingKey: "API キーがありません",
         baseUrl: "ベース URL",
         baseUrlHint: "OpenAI 互換サーバー用です。OpenAI を使う場合は空欄のままにします。",
+        speechServerHint: "OpenAI 互換の音声サーバーのアドレスです。",
+        speechServerRequired: "音声サーバーのアドレスを入力してください。",
+        speechServerOfficial: "OpenAI の音声出力は提供終了です。別のサーバーを入力してください。",
+        voiceRemoved:
+          "OpenAI の音声出力は削除されました。このコンピューターとそのボットはローカル音声を使います。",
       },
       models: {
         loading: "音声モデルを読み込み中...",
@@ -3403,8 +3410,7 @@ export const ja: TranslationResources = {
         title: "フォント",
         systemDefault: "システムデフォルト",
         interfaceFont: "インターフェースフォント",
-        interfaceFontHint:
-          "アプリ全体で使用されます。システムデフォルトにするには空のままにしてください",
+        interfaceFontHint: "アプリ全体で使用されます",
         interfaceFontAccessibility: "インターフェースフォントファミリー",
         interfaceSize: "インターフェースサイズ",
         interfaceSizeHint: "ナビゲーション、コントロール、ラベルに使用されます",
@@ -3413,8 +3419,7 @@ export const ja: TranslationResources = {
         contentSizeHint: "チャットテキストとレンダリングされた Markdown に使用されます",
         contentSizeAccessibility: "コンテンツのフォントサイズ",
         codeFont: "コードフォント",
-        codeFontHint:
-          "コード、差分、ターミナル出力で使用されます。システムデフォルトにするには空のままにしてください",
+        codeFontHint: "コード、差分、ターミナル出力で使用されます",
         codeFontAccessibility: "コードフォントファミリー",
         codeSize: "コードサイズ",
         codeSizeHint: "コード、差分、ターミナル出力に使用されます",

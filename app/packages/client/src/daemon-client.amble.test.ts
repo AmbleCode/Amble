@@ -1427,56 +1427,6 @@ test("queued edit sends text-only metadata and waits for its correlated host rep
   });
 });
 
-test("native review gates old hosts before dispatch and correlates an explicitly supported native start", async () => {
-  for (const enabled of [false, true]) {
-    const mock = createMockTransport();
-    const client = new DaemonClient({
-      url: "ws://test",
-      clientId: "native-review",
-      transportFactory: () => mock.transport,
-      reconnect: { enabled: false },
-    });
-    clients.push(client);
-    const connected = client.connect();
-    mock.triggerOpen({ features: enabled ? { nativeReview: true } : {} });
-    await connected;
-    const input = {
-      agentId: "agent",
-      workspaceId: "workspace",
-      cwd: "/approved",
-      action: "start" as const,
-      token: "review-token",
-      target: { type: "commit" as const, sha: "a".repeat(40) },
-    };
-    if (!enabled) {
-      await expect(client.nativeReview(input)).rejects.toThrow("NATIVE_REVIEW_HOST_UNSUPPORTED");
-      expect(
-        mock.sent.some(
-          (frame) => typeof frame === "string" && frame.includes("agent.native_review.request"),
-        ),
-      ).toBe(false);
-    } else {
-      const pending = client.nativeReview(input);
-      const sent = parseSentFrame(mock.sent.at(-1));
-      expect(sent).toMatchObject({ type: "agent.native_review.request", ...input });
-      mock.triggerMessage(
-        wrapSessionMessage({
-          type: "agent.native_review.response",
-          payload: {
-            requestId: sent.requestId,
-            agentId: "agent",
-            supported: true,
-            token: null,
-            turnId: "native-turn",
-            error: null,
-          },
-        }),
-      );
-      await expect(pending).resolves.toMatchObject({ turnId: "native-turn" });
-    }
-  }
-});
-
 test("Slack host methods require the additive capability and correlate safe status", async () => {
   const mock = createMockTransport();
   const client = new DaemonClient({

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
-import { checkConnection, type CheckClient, type ConnectionCheckDeps } from "./model";
+import { checkConnection, type CheckClient, type ConnectionCheckDeps, needsRepair } from "./model";
 
 const host = { serverId: "srv_1" } as HostProfile;
 const connection = { id: "c1", type: "directTcp", endpoint: "a:1" } as HostConnection;
@@ -89,5 +89,19 @@ describe("checkConnection", () => {
     expect(report.signIn.status).toBe("passed");
     expect(report.live).toMatchObject({ status: "failed", problem: "noAnswer" });
     expect(open.close).toHaveBeenCalled();
+  });
+});
+
+describe("when a check leads to a repair", () => {
+  const passed = { status: "passed" } as const;
+  const failed = { status: "failed", problem: "unreachable", detail: null } as const;
+  const skipped = { status: "skipped" } as const;
+  const working = { reach: passed, signIn: passed, live: passed };
+  const broken = { reach: failed, signIn: skipped, live: skipped };
+
+  it("repairs only when no saved route works", () => {
+    expect(needsRepair([broken, working])).toBe(false);
+    expect(needsRepair([broken])).toBe(true);
+    expect(needsRepair([])).toBe(true);
   });
 });

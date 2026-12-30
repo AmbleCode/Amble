@@ -760,6 +760,8 @@ export interface AgentMessageReceipt {
   /** Ephemeral `/btw` reply; never part of the agent timeline. */
   sideAnswer?: string;
   messageId?: string;
+  /** Asked to queue from a setting, but the host's saved `/busy` default sent it now. */
+  sentNow?: true;
 }
 
 export interface SendMessageOptions {
@@ -787,9 +789,31 @@ export interface SendMessageOptions {
   taskMode?: PromptTaskMode;
   /** Omitted on the wire until the connected host advertises queuedMessageDetails. */
   queuedMessage?: SendAgentMessageRequest["queuedMessage"];
+  /**
+   * `activeTurnBehavior` comes from a standing setting, so the host's saved `/busy` default wins.
+   * Omitted on the wire until the connected host advertises savedBusyDefault.
+   */
+  behaviorFromSettings?: boolean;
 }
 function queuedMessageDetails(options: SendMessageOptions | undefined, supported: boolean) {
   return supported && options?.queuedMessage ? { queuedMessage: options.queuedMessage } : {};
+}
+/** Tells a host that applies the saved `/busy` default that the behaviour is only a setting. */
+function savedDefaultMark(
+  options: SendMessageOptions,
+  supported: boolean,
+): { behaviorFromSettings?: true } {
+  return supported && options.behaviorFromSettings ? { behaviorFromSettings: true } : {};
+}
+/** The saved default sent at once what this client asked to queue. */
+function sentInsteadOfQueued(
+  mark: { behaviorFromSettings?: true },
+  behavior: AgentActiveTurnBehavior | undefined,
+  deliveryStatus: "queued" | undefined,
+): { sentNow?: true } {
+  return mark.behaviorFromSettings && behavior === "queue" && !deliveryStatus
+    ? { sentNow: true }
+    : {};
 }
 function agentMessageOptions(options?: SendMessageOptions, supportsReasoningSummary = false) {
   return {
@@ -5584,6 +5608,10 @@ export class DaemonClientCore extends AmbleClientHost {
     this.assertHostCanSend(agentId, messageId, text, options);
     const activeTurnBehavior = this.activeTurnBehaviorForHost(options);
     const requestId = this.createRequestId();
+    const settingMark = savedDefaultMark(
+      options,
+      this.lastServerInfoMessage?.features?.savedBusyDefault === true,
+    );
     let message: SessionInboundMessage;
     try {
       message = this.codec.parseInbound({
@@ -5603,6 +5631,7 @@ export class DaemonClientCore extends AmbleClientHost {
           this.lastServerInfoMessage?.features?.queuedMessageDetails === true,
         ),
         activeTurnBehavior,
+        ...settingMark,
       });
     } catch (error) {
       throw new AgentMessageRejectedError(
@@ -5634,6 +5663,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     return {
       ...(payload.deliveryStatus ? { deliveryStatus: payload.deliveryStatus } : {}),
+      ...sentInsteadOfQueued(settingMark, activeTurnBehavior, payload.deliveryStatus),
       ...(payload.sideAnswer !== undefined ? { sideAnswer: payload.sideAnswer } : {}),
       ...(payload.activeTurnBehavior ? { activeTurnBehavior: payload.activeTurnBehavior } : {}),
       ...(payload.guidance ? { guidance: payload.guidance } : {}),

@@ -1,18 +1,16 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import Cloud from "lucide-react-native/icons/cloud";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { StyleSheet } from "react-native-unistyles";
 import type { ExternalBotsRequest, HostedProviderVendor } from "@getpaseo/protocol/external-bots";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { SettingsCard, SettingsDetailRow, SettingsRow } from "@/components/settings";
+import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
-import { SelectField } from "@/components/ui/select-field";
-import { Switch } from "@/components/ui/switch";
 import {
   hostedError,
   hostedProviderHint,
+  hostedVendorName,
   useHostedAction,
   useHostedQuery,
   vendors,
@@ -21,73 +19,32 @@ import {
   type HostedStatus,
 } from "./state";
 
-const CloudIcon = withUnistyles(Cloud, (theme) => ({
-  color: theme.colors.foregroundMuted,
-  size: theme.iconSize.md,
-}));
+type HostedSelection =
+  | { botId: string; vendor?: undefined }
+  | { vendor: HostedProviderVendor; botId?: undefined }
+  | null;
 
-type HostedDraft = string | null;
-
-function HostedProviderRow({
-  item,
-  statusEnabled,
-  pending,
-  onSelect,
-  onToggle,
-}: {
-  item: HostedProvider;
-  statusEnabled: boolean;
-  pending: boolean;
-  onSelect: (id: string) => void;
-  onToggle: (id: string, enabled: boolean) => void;
-}) {
-  const leading = useMemo(() => <CloudIcon />, []);
-  const control = useMemo(
-    () => (
-      <Switch
-        accessibilityLabel={"Enable " + item.name}
-        value={item.enabled && !item.paused}
-        disabled={pending || !item.enabled}
-        onValueChange={(enabled) => onToggle(item.id, enabled)}
-      />
-    ),
-    [item.enabled, item.id, item.name, item.paused, onToggle, pending],
-  );
-  return (
-    <SettingsDetailRow
-      leading={leading}
-      label={item.name}
-      hint={vendors[item.vendor].label + " \u00b7 " + hostedProviderHint(item, statusEnabled)}
-      onPress={() => onSelect(item.id)}
-      testID={"hosted-provider-" + item.id}
-      control={control}
-    />
-  );
-}
+const NO_PROVIDERS: HostedProvider[] = [];
 
 export function useHostedProviderSettings(serverId: string) {
-  const statusQuery = useHostedQuery<HostedStatus>(serverId, { action: "status" });
-  const [selected, setSelected] = useState<HostedDraft>(null);
+  const statusQuery = useHostedQuery<HostedStatus>(serverId, {
+    action: "status",
+  });
+  const [selected, setSelected] = useState<HostedSelection>(null);
   const action = useHostedAction(serverId);
   const status = statusQuery.data;
-  const provider = status?.bots.find((item) => item.id === selected);
-  const handleToggle = (botId: string, enabled: boolean) =>
-    action.mutate({ action: "set_paused", botId, paused: !enabled });
+  const provider = status?.bots.find((item) => item.id === selected?.botId);
+  const vendor = selected?.vendor;
+  const title = provider?.name ?? (vendor ? "Add " + hostedVendorName(vendor) : "Hosted agent");
   return {
     supported: Boolean(status),
-    openAdd: () => setSelected("add"),
-    rows: status
-      ? status.bots.map((item) => (
-          <HostedProviderRow
-            key={item.id}
-            item={item}
-            statusEnabled={status.enabled}
-            pending={action.isPending}
-            onSelect={setSelected}
-            onToggle={handleToggle}
-          />
-        ))
-      : null,
+    connectorEnabled: status?.enabled ?? false,
+    providers: status?.bots ?? NO_PROVIDERS,
+    pending: action.isPending,
+    openAdd: (next: HostedProviderVendor) => setSelected({ vendor: next }),
+    openProvider: (botId: string) => setSelected({ botId }),
+    setEnabled: (botId: string, enabled: boolean) =>
+      action.mutate({ action: "set_paused", botId, paused: !enabled }),
     error: action.isError
       ? hostedError(action.error, "Could not change the hosted provider.")
       : null,
@@ -96,15 +53,16 @@ export function useHostedProviderSettings(serverId: string) {
         <AdaptiveModalSheet
           visible
           onClose={() => setSelected(null)}
-          header={{ title: provider?.name ?? "Add hosted provider" }}
+          header={{ title }}
           desktopMaxWidth={600}
           snapPoints={["75%", "95%"]}
           testID="hosted-provider-settings"
         >
           <HostedSettingsForm
-            key={selected}
+            key={selected.botId ?? selected.vendor}
             serverId={serverId}
             status={status}
+            vendor={selected.vendor}
             provider={provider}
             onClose={() => setSelected(null)}
           />
@@ -361,35 +319,23 @@ function ExistingProviderCard({
 }
 
 function AddProviderCard({
+  vendor,
   pending,
   apply,
   onCreated,
 }: {
+  vendor: HostedProviderVendor;
   pending: boolean;
   apply: (request: ExternalBotsRequest, after?: (result: unknown) => void) => void;
   onCreated: (credentials: HostedCredentials) => void;
 }) {
-  const [vendor, setVendor] = useState<HostedProviderVendor>("grok-bot");
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() => hostedVendorName(vendor));
   return (
     <SettingsCard>
       <View style={styles.fields}>
-        <SelectField
-          label="Hosted provider"
-          value={vendor}
-          selectedDisplay={{ label: vendors[vendor].label }}
-          options={Object.entries(vendors).map(([id, details]) => ({
-            id,
-            value: id,
-            label: details.label,
-          }))}
-          onChange={(value) => setVendor(value as HostedProviderVendor)}
-          placeholder="Choose a vendor"
-          emptyText="No hosted providers"
-        />
         <Field label="Provider name">
           <FormTextInput
-            initialValue=""
+            initialValue={hostedVendorName(vendor)}
             onChangeText={setName}
             maxLength={80}
             accessibilityLabel="Provider name"
@@ -441,11 +387,13 @@ function CredentialsCard({
 function HostedSettingsForm({
   serverId,
   status,
+  vendor = "other",
   provider,
   onClose,
 }: {
   serverId: string;
   status: HostedStatus;
+  vendor?: HostedProviderVendor;
   provider?: HostedProvider;
   onClose: () => void;
 }) {
@@ -480,6 +428,7 @@ function HostedSettingsForm({
         />
       ) : (
         <AddProviderCard
+          vendor={vendor}
           pending={action.isPending}
           apply={apply}
           onCreated={(createdCredentials) => {
@@ -500,55 +449,14 @@ function HostedSettingsForm({
   );
 }
 
-export function HostedProvidersList({
-  rows,
-  error,
-  cardStyle,
-  errorStyle,
-}: {
-  rows: ReactNode[] | null;
-  error: string | null;
-  cardStyle: object;
-  errorStyle: object;
-}) {
-  return (
-    <>
-      {rows?.length ? <View style={cardStyle}>{rows}</View> : null}
-      {error ? (
-        <Text accessibilityRole="alert" style={errorStyle}>
-          {error}
-        </Text>
-      ) : null}
-    </>
-  );
-}
-
-export function HostedCatalogRow({
-  supported = true,
-  onPress,
-}: {
-  supported?: boolean;
-  onPress: () => void;
-}) {
-  const leading = useMemo(() => <CloudIcon />, []);
-  if (!supported) return null;
-  return (
-    <SettingsCard>
-      <SettingsDetailRow
-        leading={leading}
-        label="Hosted agent"
-        hint="Grok Bot, ChatGPT dots, Gemini, Meta Muse, Claude Duet and Claude Code scheduled tasks"
-        onPress={onPress}
-        testID="add-hosted-provider"
-      />
-    </SettingsCard>
-  );
-}
-
 const styles = StyleSheet.create((theme) => ({
   form: { gap: theme.spacing[3] },
   fields: { padding: theme.spacing[4], gap: theme.spacing[3] },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
-  cardTitle: { color: theme.colors.foreground, fontSize: 15, fontWeight: "600" },
+  cardTitle: {
+    color: theme.colors.foreground,
+    fontSize: 15,
+    fontWeight: "600",
+  },
   meta: { color: theme.colors.foregroundMuted, fontSize: 13, lineHeight: 18 },
 }));

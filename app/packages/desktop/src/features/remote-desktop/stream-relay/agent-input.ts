@@ -1,5 +1,6 @@
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import type { NativeAgentInputResult } from "@getpaseo/protocol/whole-desktop";
+import { nativeApprovalOpen } from "../../safety/native-approval/index.js";
 import type { CaptureInputSink } from "./capture-window.js";
 
 /**
@@ -41,6 +42,8 @@ export function createAgentInput(deps: AgentInputDependencies) {
     const target = deps.resolveTarget(sourceId);
     if (!target?.screenBounds) return unavailable("no-source");
     if (!deps.allowed(sourceId)) return unavailable("locked");
+    // An existing reason, so that older hosts understand the answer.
+    if (nativeApprovalOpen()) return unavailable("busy");
     busy = true;
     sequence += 1;
     const sessionId = `agent-input-${sequence}`;
@@ -59,6 +62,7 @@ export function createAgentInput(deps: AgentInputDependencies) {
         if (index > 0) await pause();
         if (lost) return unavailable("failed");
         if (!deps.allowed(sourceId)) return unavailable("locked");
+        if (nativeApprovalOpen()) return unavailable("busy");
         if (deps.sink.applyInput(sessionId, event).status !== "accepted")
           return unavailable("failed");
       }

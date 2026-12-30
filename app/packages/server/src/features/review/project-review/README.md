@@ -16,7 +16,7 @@ The `base` source resolves only the host's `refs/remotes/origin/HEAD` symbolic r
 to an immutable commit. It reads the policy and referenced instruction/document/
 explicit-decision bytes from that commit. Missing qualification/content stays
 unavailable; there is no feature-worktree fallback. This is the **default remote
-base**, not the chosen PR base or the native review target. No fetch is implicit.
+base**, not the chosen PR base. No fetch is implicit.
 The `worktree` source is editable authoring content and is labeled accordingly.
 A preset must be committed and reach the qualified remote base before it appears
 as trusted base policy. Missing or recall-disabled decision references fail closed.

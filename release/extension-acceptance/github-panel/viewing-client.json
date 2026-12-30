@@ -1,23 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "github-panel",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "7e8de0321c5edffd89e03193e2d4afa7dcbdc8421209aa2116a60d015781cde0",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "version": "0.1.1",
+  "archiveSha256": "12c949850311634100cd5bd973de0755d83b68957059fa92c34ed79fe760fa52",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off)",
   "result": "pass",
   "steps": [
-    "Opened the GitHub view on a demo repository: changed files, one diff, history",
-    "Staged a file and committed it",
-    "Disabled the add-on (the GitHub entry disappeared) and enabled it again (it returned)"
+    "Opened the GitHub tab on a local repository: two changed files, branch, History and Files entries"
   ],
-  "findings": [
-    "With no Git identity configured the commit reports only \"The operation failed or its result is unknown\""
-  ],
-  "screenshot": {
-    "file": "github-panel--changes-diff--desktop-1440x900--dark.png",
-    "sha256": "2845a0e927b58c94a7def0ed9425764f6ae5620b00e6b43aa4e9e841b6033417",
-    "committed": false
-  }
+  "findings": []
 }

@@ -184,6 +184,7 @@ export interface BuildGitActionsInput extends SyncRemotes {
   isOnBaseBranch: boolean;
   canMergeLocally: boolean;
   hasUncommittedChanges: boolean;
+  hasConflicts: boolean;
   baseRefAvailable: boolean;
   baseRefLabel: string;
   aheadCount: number;
@@ -318,6 +319,9 @@ export function buildGitActions(input: BuildGitActionsInput): GitActions {
     tooltip: i18n.t("workspace.git.actions.commit.tooltip"),
     disabled: input.runtime.commit.disabled,
     status: input.runtime.commit.status,
+    unavailableMessage: input.runtime.commit.disabled
+      ? undefined
+      : getCommitUnavailableMessage(input),
     icon: input.runtime.commit.icon,
     startsGroup: false,
     handler: input.runtime.commit.handler,
@@ -438,6 +442,13 @@ export function actionsWithoutPrimary(gitActions: GitActions): GitAction[] {
   return [...gitActions.secondary, ...gitActions.menu].filter(
     (action) => action.id !== primaryActionId,
   );
+}
+
+function getCommitUnavailableMessage(input: BuildGitActionsInput): string | undefined {
+  if (input.hasConflicts) {
+    return "Resolve merge conflicts before committing";
+  }
+  return undefined;
 }
 
 function getPrimaryActionId(input: BuildGitActionsInput): GitActionId | null {

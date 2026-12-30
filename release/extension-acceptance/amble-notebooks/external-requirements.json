@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "amble-notebooks",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "0449ae1cad7f0446da790ce25a716361e2ea83033b2f0c2fa86453ec44cbddf8",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "A real model reading a referenced note",
+    "Editing in the screen",
     "Mac, Linux, phone app"
   ]
 }

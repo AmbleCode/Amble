@@ -307,7 +307,9 @@ describe("page-side collector", () => {
     const raw = page.run(collectorSource(nonce, "poll"));
     const text = JSON.stringify(raw);
     expect(text).not.toContain("hunter2");
-    expect(text).not.toContain("4111");
+    // Not "4111" alone: an event's millisecond timestamp can contain those digits.
+    expect(text).not.toContain("4111 1111");
+    expect(text).not.toContain("41111111");
     const batch = parseCollectorBatch(JSON.stringify(raw));
     expect(batch).not.toBeNull();
     const steps = batch!.events.map((event) => buildStep(event, false)).filter(Boolean);

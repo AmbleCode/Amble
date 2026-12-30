@@ -563,9 +563,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "何でも聞いてください。@ で Bot を選択",
   "Message for your Bots": "Bot へのメッセージ",
   Continue: "続ける",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "{{name}} のチャットを開きます。まだ送信されません。",
-  "Nothing is sent yet.": "まだ送信されません。",
   "{{count}} waiting on you": "対応待ち {{count}} 件",
   Review: "確認",
   "Open bot: {{name}}": "Bot を開く：{{name}}",
@@ -663,6 +660,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "主な選択肢を比較し、出典を示してください。",
   "What is the evidence for this claim?": "この主張の根拠は何ですか？",
   "Get to know me first": "まず私のことを知ってもらう",
+  "Get to know me. Ask me your questions.": "私のことを知ってください。質問をどうぞ。",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "Bot は最初にいくつか質問します。手伝う内容、話し方、あなたの名前とタイムゾーンです。",
   "Change template": "テンプレートを変更",

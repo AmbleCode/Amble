@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import { withNativeApproval } from "../../safety/native-approval/index.js";
 import { createAgentInput } from "./agent-input.js";
 import type { CaptureInputSink } from "./capture-window.js";
 
@@ -60,6 +61,46 @@ describe("agent input on a native screen", () => {
   ] as const)("reports %s", async (_label, options, screen, reason) => {
     const { input } = setup(options);
     expect(await input.apply(screen, events)).toEqual({ status: "unavailable", reason });
+  });
+
+  it("cannot answer a native permission prompt", async () => {
+    const { input, log } = setup();
+    let answer: () => void = () => undefined;
+    const prompt = withNativeApproval(
+      () => new Promise<void>((resolve) => (answer = () => resolve())),
+    );
+    expect(await input.apply("screen:0", events)).toEqual({
+      status: "unavailable",
+      reason: "busy",
+    });
+    expect(log).toEqual([]);
+    answer();
+    await prompt;
+    expect(await input.apply("screen:0", events)).toEqual({ status: "applied" });
+  });
+
+  it("stops part way when a permission prompt opens", async () => {
+    let answer: () => void = () => undefined;
+    let prompt: Promise<void> | undefined;
+    let checks = 0;
+    const { input, log } = setup({
+      allowed: () => {
+        // The third check is the one before the second event.
+        if (++checks === 3) {
+          prompt = withNativeApproval(
+            () => new Promise<void>((resolve) => (answer = () => resolve())),
+          );
+        }
+        return true;
+      },
+    });
+    expect(await input.apply("screen:0", events)).toEqual({
+      status: "unavailable",
+      reason: "busy",
+    });
+    expect(log).toEqual(["start agent-input-1", "apply key", "end agent-input-1"]);
+    answer();
+    await prompt;
   });
 
   it("takes one action at a time", async () => {

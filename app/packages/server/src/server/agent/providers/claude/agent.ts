@@ -26,7 +26,6 @@ import {
 } from "../../../../features/mcp/mcp-servers/index.js";
 import { applyClaudeMcpToolAliases } from "./mcp-tool-aliases.js";
 import { openRuntimeInspection } from "../../../../features/agent-session/agent-runtime-inspection/index.js";
-import { NativeReviewFindings } from "../../../../features/review/native-review/index.js";
 import {
   applyBotsSlackToolProfile,
   verifyBotsSlackToolProfile,
@@ -2982,8 +2981,6 @@ class ClaudeAgentSession implements AgentSession {
   private interruptedTurnId: string | null = null;
   private cachedRuntimeInfo: AgentRuntimeInfo | null = null;
   private readonly runtimeInspection: ReturnType<typeof openRuntimeInspection>;
-  private readonly nativeReviewFindings: NativeReviewFindings;
-  private nativeReviewRuntime: { query: Query; sessionId: string; key: string } | undefined;
   private inspectionLaunch: { settingSources: unknown; hookEvents: unknown } | undefined;
   private lastOptionsModel: string | null = null;
   private lastRuntimeModel: string | null = null;
@@ -3040,7 +3037,6 @@ class ClaudeAgentSession implements AgentSession {
     this.continuationHomeKey = options.continuationHomeKey;
     this.continuationSessionId = options.handle?.sessionId;
     this.config = config;
-    this.nativeReviewFindings = new NativeReviewFindings(this.config.cwd);
     this.runtimeInspection = openRuntimeInspection(
       config.cwd ?? "",
       undefined,
@@ -3053,9 +3049,8 @@ class ClaudeAgentSession implements AgentSession {
     this.agentId = options.agentId;
     this.defaults = options.defaults;
     this.runtimeSettings = options.runtimeSettings;
-    // Native /code-review requests structured reporting for this stream-json host.
     // Keep one exact environment object for query launch and usage ownership.
-    this.harnessEnvironment = { ...this.buildSdkEnv(), CLAUDE_CODE_REPORT_FINDINGS: "1" };
+    this.harnessEnvironment = this.buildSdkEnv();
     this.persistSession = options.persistSession;
     this.logger = options.logger.child({ agentId: this.agentId });
     this.queryFactory = options.queryFactory;
@@ -3163,9 +3158,6 @@ class ClaudeAgentSession implements AgentSession {
         : undefined;
     if (!inspection && info.extra === undefined) return { ...info };
     if (inspection) extra["lyre.runtimeInspection"] = inspection;
-    delete extra["lyre.nativeReview"];
-    const review = !this.closed ? this.nativeReviewFindings.snapshot(info.sessionId) : undefined;
-    if (review) extra["lyre.nativeReview"] = review;
     return { ...info, extra };
   }
 
@@ -3210,14 +3202,12 @@ class ClaudeAgentSession implements AgentSession {
     if (this.closed) {
       throw new Error("Claude session is closed");
     }
-    const review = this.prepareTurnReviewIntent(options);
+    this.historyOnly = false;
     if (this.interruption) throw new Error(LIFECYCLE_CODES.INTERRUPTION_UNCERTAIN);
     if (this.activeForegroundTurnId) {
       throw new Error("A foreground turn is already active");
     }
     this.rejectedRateLimit = null;
-
-    if (review) prompt = await this.prepareNativeReviewPrompt(review, options!);
 
     const slashCommand = this.resolveSlashCommandInvocation(prompt);
     if (slashCommand?.commandName === REWIND_COMMAND_NAME) {
@@ -3447,87 +3437,6 @@ class ClaudeAgentSession implements AgentSession {
     if (turnId) this.interruptedTurnId = turnId;
     this.interruption = { promise: pending, turnId };
     return pending;
-  }
-
-  private prepareTurnReviewIntent(options?: AgentRunOptions) {
-    const review = options?.nativeReview;
-    if (!review) this.historyOnly = false;
-    return review;
-  }
-
-  private async prepareNativeReviewPrompt(
-    review: NonNullable<AgentRunOptions["nativeReview"]>,
-    options: AgentRunOptions,
-  ): Promise<string> {
-    const binding = await this.inspectNativeReview();
-    if (
-      !binding ||
-      binding.runtimeKey !== review.runtimeKey ||
-      binding.sessionId !== review.sessionId
-    )
-      throw new Error("NATIVE_REVIEW_REFRESH_REQUIRED");
-    // Native /code-review without a target also includes commits ahead of upstream.
-    // It cannot promise an uncommitted-only scope; retain that honest native boundary.
-    if (review.target.type === "uncommittedChanges")
-      throw new Error("NATIVE_REVIEW_TARGET_UNSUPPORTED");
-    options.assertCanRun?.();
-    const target =
-      review.target.type === "commit"
-        ? `${review.target.sha}^..${review.target.sha}`
-        : `${review.target.branch}...HEAD`;
-    this.nativeReviewFindings.begin("claude", binding.sessionId, review.target, review.source);
-    this.notifySubscribers(this.runtimeInspectionEvent());
-    return `/code-review ${target}`;
-  }
-
-  private hasNativeReviewReportSupport(sessionId: string): boolean {
-    const report = this.runtimeInspection.snapshot(sessionId);
-    const version = report?.engineVersion?.split(".").map(Number);
-    if (
-      !version ||
-      version[0] !== 2 ||
-      version[1] < 1 ||
-      (version[1] === 1 && version[2] < 218) ||
-      !report?.components?.reportedTools?.includes("ReportFindings")
-    )
-      return false;
-    return true;
-  }
-
-  async inspectNativeReview(): Promise<{ sessionId: string; runtimeKey: string } | null> {
-    const query = this.query,
-      sessionId = this.claudeSessionId;
-    if (
-      !query ||
-      !sessionId ||
-      this.closed ||
-      this.historyOnly ||
-      this.isIdleRuntimeBusy() ||
-      this.getPendingPermissions().length ||
-      this.config.managerCoordinator ||
-      this.config.remoteInference
-    )
-      return null;
-    if (!this.hasNativeReviewReportSupport(sessionId)) return null;
-    const commands = await withTimeout(
-      query.supportedCommands(),
-      2_000,
-      "NATIVE_REVIEW_CAPABILITY_UNKNOWN",
-    );
-    if (
-      this.query !== query ||
-      this.claudeSessionId !== sessionId ||
-      this.closed ||
-      this.isIdleRuntimeBusy() ||
-      !commands.some((command) => command.name === "code-review")
-    )
-      return null;
-    if (
-      this.nativeReviewRuntime?.query !== query ||
-      this.nativeReviewRuntime.sessionId !== sessionId
-    )
-      this.nativeReviewRuntime = { query, sessionId, key: randomUUID() };
-    return { sessionId, runtimeKey: this.nativeReviewRuntime.key };
   }
 
   nativeMcpSession():
@@ -5248,8 +5157,6 @@ class ClaudeAgentSession implements AgentSession {
       ...sdkProviderOptions
     } = this.config.providerOptions;
     const providerOptions = applyClaudeToolPolicy(sdkProviderOptions, this.config.toolPolicy);
-    // Qualified bundled CLI switch used by the native /code-review command in stream-json hosts.
-    // No review starts unless the person selects it through the existing admission owner.
     const settingsOptions = await this.buildCliOptions(providerOptions);
     const sdkEnv = this.harnessEnvironment;
 
@@ -5831,8 +5738,6 @@ class ClaudeAgentSession implements AgentSession {
   private finishForegroundTurn(
     event: Extract<AgentStreamEvent, { type: "turn_completed" | "turn_failed" | "turn_canceled" }>,
   ): void {
-    if (this.nativeReviewFindings.finish(this.claudeSessionId))
-      this.notifySubscribers(this.runtimeInspectionEvent());
     if (event.type === "turn_failed" || event.type === "turn_canceled") {
       this.flushPendingToolCalls();
     }
@@ -6534,17 +6439,6 @@ class ClaudeAgentSession implements AgentSession {
     }
   }
 
-  private appendNativeReviewInspectionEvent(
-    message: SDKMessage,
-    events: AgentStreamEvent[],
-    completed = false,
-  ): void {
-    const changed = completed
-      ? this.nativeReviewFindings.finish(this.claudeSessionId)
-      : this.nativeReviewFindings.observeClaude(message, this.claudeSessionId);
-    if (changed) events.push(this.runtimeInspectionEvent());
-  }
-
   private async translateMessageToEvents(
     message: SDKMessage,
     options?: {
@@ -6558,7 +6452,6 @@ class ClaudeAgentSession implements AgentSession {
     }
 
     const events: AgentStreamEvent[] = [];
-    this.appendNativeReviewInspectionEvent(message, events);
     this.appendRuntimeSkillInspectionEvent(message, events);
     this.appendTaskStateEvent(message, events);
 
@@ -6619,7 +6512,6 @@ class ClaudeAgentSession implements AgentSession {
         await this.appendStreamEventEvents(message, events, options);
         break;
       case "result":
-        this.appendNativeReviewInspectionEvent(message, events, true);
         this.appendResultEvents(message, events);
         break;
       default:
