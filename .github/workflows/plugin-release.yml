@@ -13,7 +13,7 @@ name: Plugin release
 #
 # Every Amble add-on is released from its own repository, which is its only source. Step 1 is:
 # run that repository's Release workflow, then here
-# `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha>`, review and merge.
+# `node scripts/plugin-release.mjs adopt <id> <version> --zip <zip> --commit <sha> --report <suite report.json>`, review and merge.
 # Nothing is rebuilt: this workflow verifies the pinned archive from that repository and its contents.
 # Publishing an add-on archive happens only in its own repository; this lane no longer copies an
 # external add-on archive to amble-releases or the legacy extension feed.
