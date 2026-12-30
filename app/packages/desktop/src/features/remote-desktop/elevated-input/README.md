@@ -217,8 +217,50 @@ including iOS and Android. All-users install is required. UAC is a level.
 | administrator-windows  | also windows above medium integrity       |
 | administrator-approval | also the UAC secure desktop               |
 
-Never the lock or sign-in screen. Raising needs approval at the computer;
+Levels never reach the lock screen; that is the separate capability below. The sign-in
+screen of a signed-out computer is never reached. Raising needs approval at the computer;
 lowering and removing do not.
+
+## Lock screen (owner decision 2026-12-30)
+
+**Unproven on a real lock screen, not packaged, and not to be enabled in a release before an
+independent security review and installed acceptance.** It replaces the earlier rule that the
+service never reaches the lock screen.
+
+Both must be set from an administrator window on the computer:
+
+- the computer's switch, `--lock-screen on` (off when absent), and
+- the device's `lock-screen` capability, `--enroll --lock-screen`.
+
+Then, only while Windows reports the console session locked and the input desktop is
+`Winlogon` (so a UAC prompt in an unlocked session never qualifies):
+
+- a sealed `{"kind":"screen"}` event returns one JPEG of the virtual screen, at most 1600 pixels
+  a side and 768 KiB, in sealed frames toward the device (`screen_chunks.h`,
+  `desktop-elevated-screen.ts`), at most four a second;
+- the device's sealed keys, text, clicks and wheel are sent to that desktop.
+
+The picture is discarded if the computer unlocks while it is being taken. The daemon and Amble
+processes carry only sealed bytes. No password is stored or sent except as the keystrokes the
+person types, inside sealed frames; the viewer never hands input typed on the lock screen back
+to the ordinary path. `--drop-lock-screen N` and `--lock-screen off` apply to the next frame.
+
+The daemon keeps a Windows session open across a lock only when the owner turned on "Allow
+remote desktop while locked", which is offered only where the service program is installed at
+`%ProgramFiles%\Amble\ElevatedInput`. That setting grants nothing by itself.
+
+Only desktop viewers can do this: phones have no elevated device key store yet.
+
+Capture follows WebRTC's GDI capturer (`native/NOTICE.md`).
+
+For the security reviewer:
+
+- A stolen granted device plus the Windows password or PIN unlocks the computer remotely.
+- The lock screen itself offers power, network and accessibility buttons to whoever can click it.
+- A guess at the password goes through Windows' own lockout policy; the service adds no limit.
+- The worker is SYSTEM with privileges disabled and now parses nothing new from the network, but
+  it does encode JPEG and hands bytes back to the service over a second anonymous pipe.
+- The pictures can show lock screen notifications.
 
 ## Authority
 

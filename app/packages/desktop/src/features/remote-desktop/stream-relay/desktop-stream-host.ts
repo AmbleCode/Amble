@@ -173,6 +173,39 @@ function applyPointerModes(
   else delete capabilities.pointerModes;
 }
 
+/** A locked Mac's display is usually off, which leaves nothing to capture. */
+function withMacDisplayWake(
+  platform: NodeJS.Platform,
+  pipeline: StreamCapturePipeline,
+  options: {
+    registry: { listDesktopScreens(): readonly { id: string }[] };
+    wakeDisplay?: WakeDisplay;
+  },
+): StreamCapturePipeline {
+  if (platform !== "darwin") return pipeline;
+  return wakeForLockedSessions(
+    pipeline,
+    (sourceId) => options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+    options.wakeDisplay ?? wakeMacDisplay,
+  );
+}
+
+/**
+ * Windows ordinary input cannot reach a lock screen; only sealed frames for the elevated
+ * service pass there, and only for a screen session the owner allowed while locked.
+ */
+function lockScreenGate(
+  platform: NodeJS.Platform,
+  nativeInputAllowed: boolean,
+  registry: { listDesktopScreens(): readonly { id: string }[] },
+) {
+  return (sourceId: string, allowLockedDesktop: boolean) =>
+    platform === "win32" &&
+    nativeInputAllowed &&
+    allowLockedDesktop &&
+    registry.listDesktopScreens().some((screen) => screen.id === sourceId);
+}
+
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
   const platform = options.platform ?? process.platform;
   const nativeInputAllowed = options.nativeInputAllowed !== false;
@@ -220,15 +253,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
-  const pipeline =
-    platform === "darwin"
-      ? wakeForLockedSessions(
-          sourcePipeline,
-          (sourceId) =>
-            options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
-          options.wakeDisplay ?? wakeMacDisplay,
-        )
-      : sourcePipeline;
+  const pipeline = withMacDisplayWake(platform, sourcePipeline, options);
   // One relay per host. It is built only where the service can exist (Windows with native input)
   // and connects to the pipe only when a viewer asks, so a host with no service installed never
   // touches it and its input path is unchanged.
@@ -313,6 +338,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       (!isHostLocked() ||
         (platform === "darwin" && allowLockedDesktop) ||
         !options.registry.listDesktopScreens().some((screen) => screen.id === sourceId)),
+    lockScreenAllowed: lockScreenGate(platform, nativeInputAllowed, options.registry),
     ...(iceServers.length > 0 ? { iceServers } : {}),
     pipeline,
     onSessionRetired: (sessionId, reason) => {

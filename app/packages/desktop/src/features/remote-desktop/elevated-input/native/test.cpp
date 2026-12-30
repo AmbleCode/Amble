@@ -6,7 +6,9 @@
 #include "crypto.h"
 #include "grants.h"
 #include "input_event.h"
+#include "lock_policy.h"
 #include "sas_policy.h"
+#include "screen_chunks.h"
 #include "session.h"
 #include "target_policy.h"
 #include "vectors.h"
@@ -548,24 +550,24 @@ static void testTargetPolicy() {
 }
 
 static void testWorkerMessages() {
-  InputEvent e, back; uint8_t level = 0;
+  InputEvent e, back; uint8_t level = 0, caps = 0;
   CHECK(parse("{\"kind\":\"text\",\"text\":\"a\\nb\"}", e));
-  std::vector<uint8_t> wire = encodeWorkerMessage(1, e);
+  std::vector<uint8_t> wire = encodeWorkerMessage(1, 0, e);
   CHECK(wire.size() >= 2 && static_cast<size_t>(wire[0] | wire[1] << 8) == wire.size() - 2);
-  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, back) && level == 1 && back.kind == EventKind::Text && back.text == e.text);
+  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, caps, back) && level == 1 && back.kind == EventKind::Text && back.text == e.text);
   CHECK(parse("{\"kind\":\"mouse\",\"action\":\"down\",\"x\":-5,\"y\":99999,\"button\":\"middle\"}", e));
-  wire = encodeWorkerMessage(3, e);
-  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, back) && level == 3 && back.x == -5 && back.y == 99999 && back.button == 2);
+  wire = encodeWorkerMessage(3, 0, e);
+  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, caps, back) && level == 3 && back.x == -5 && back.y == 99999 && back.button == 2);
   // Truncated, padded, out-of-range and inconsistent bodies are rejected.
-  CHECK(!decodeWorkerBody(wire.data() + 2, wire.size() - 3, level, back));
+  CHECK(!decodeWorkerBody(wire.data() + 2, wire.size() - 3, level, caps, back));
   std::vector<uint8_t> body(wire.begin() + 2, wire.end());
-  std::vector<uint8_t> bad = body; bad[0] = 4; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, back));
-  bad = body; bad[1] = 9; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, back));
-  bad = body; bad[4] = 7; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, back));
-  bad = body; bad[24] = 1; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, back));  // text on a mouse event
-  bad = body; bad[11] = 0x7f; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, back));  // x out of range
-  CHECK(!decodeWorkerBody(nullptr, 0, level, back));
-  CHECK(!decodeWorkerBody(body.data(), kMaxWorkerBody + 1, level, back));
+  std::vector<uint8_t> bad = body; bad[0] = 4; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
+  bad = body; bad[2] = 9; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
+  bad = body; bad[5] = 7; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));
+  bad = body; bad[25] = 1; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));  // text on a mouse event
+  bad = body; bad[12] = 0x7f; CHECK(!decodeWorkerBody(bad.data(), bad.size(), level, caps, back));  // x out of range
+  CHECK(!decodeWorkerBody(nullptr, 0, level, caps, back));
+  CHECK(!decodeWorkerBody(body.data(), kMaxWorkerBody + 1, level, caps, back));
 }
 
 static void testSecureAttention() {
@@ -591,14 +593,14 @@ static void testSecureAttention() {
 
   // The worker is never told about it: it cannot be encoded and a forged body is rejected.
   CHECK(parse("{\"kind\":\"sas\"}", e));
-  CHECK(encodeWorkerMessage(3, e).empty());
+  CHECK(encodeWorkerMessage(3, 0, e).empty());
   {
-    InputEvent text, back; uint8_t level = 0;
+    InputEvent text, back; uint8_t level = 0, caps = 0;
     CHECK(parse("{\"kind\":\"wheel\",\"dx\":0,\"dy\":1}", text));
-    std::vector<uint8_t> wire = encodeWorkerMessage(3, text);
+    std::vector<uint8_t> wire = encodeWorkerMessage(3, 0, text);
     std::vector<uint8_t> body(wire.begin() + 2, wire.end());
-    body[1] = static_cast<uint8_t>(EventKind::Sas);
-    CHECK(!decodeWorkerBody(body.data(), body.size(), level, back));
+    body[2] = static_cast<uint8_t>(EventKind::Sas);
+    CHECK(!decodeWorkerBody(body.data(), body.size(), level, caps, back));
   }
 
   // Grant file: a trailing word, only the exact one, only above standard.
@@ -619,7 +621,7 @@ static void testSecureAttention() {
     CHECK(formatGrants(odd).find("secure-attention") == std::string::npos);
   }
   CHECK(effectiveCaps(Level::Standard, 0xff) == 0);
-  CHECK(effectiveCaps(Level::AdministratorApproval, 0xff) == kCapSecureAttention);  // unknown bits dropped
+  CHECK(effectiveCaps(Level::AdministratorApproval, 0xff) == kKnownCaps);  // unknown bits dropped
 
   // Session: READY carries the capability byte only when granted, read per frame.
   {
@@ -649,7 +651,7 @@ static void testSecureAttention() {
   {  // Unknown bits and the flag on standard are masked by the session, not trusted from the lookup.
     Rig rig; rig.withCaps = true; rig.caps = 0xff; Session s(rig.env()); Bytes key; Session::Result r;
     CHECK(handshake(s, rig, device, eph, key, nullptr, &r));
-    CHECK(r.replies[0][6] == kCapSecureAttention);
+    CHECK(r.replies[0][6] == kKnownCaps);
   }
 
   // Decision: capability, lock, policy and rate limit, in that order.
@@ -686,6 +688,62 @@ static void testSecureAttention() {
   CHECK(!mayInject(Level::AdministratorApproval, Target::Unknown));
 }
 
+static void testLockScreen() {
+  const Level L1 = Level::SecurityPrompts;
+  // Every fact is needed.
+  CHECK(mayReachLockScreen(L1, kCapLockScreen, true, SessionLock::Locked, true));
+  CHECK(!mayReachLockScreen(L1, kCapLockScreen, false, SessionLock::Locked, true));   // switch off
+  CHECK(!mayReachLockScreen(L1, kCapSecureAttention, true, SessionLock::Locked, true));  // no capability
+  CHECK(!mayReachLockScreen(Level::Standard, kCapLockScreen, true, SessionLock::Locked, true));
+  CHECK(!mayReachLockScreen(L1, kCapLockScreen, true, SessionLock::Unlocked, true));  // a UAC desktop
+  CHECK(!mayReachLockScreen(L1, kCapLockScreen, true, SessionLock::Unknown, true));
+  CHECK(!mayReachLockScreen(L1, kCapLockScreen, true, SessionLock::Locked, false));
+  CHECK(capsWithSwitch(kKnownCaps, false) == kCapSecureAttention && capsWithSwitch(kKnownCaps, true) == kKnownCaps);
+  CHECK(parseLockSwitch("on") && parseLockSwitch("on\n") && parseLockSwitch("on\r\n"));
+  CHECK(!parseLockSwitch("") && !parseLockSwitch("off\n") && !parseLockSwitch("ON") && !parseLockSwitch("on \n"));
+
+  const Bytes a = H(vectors::deviceKeyPub);
+  GrantList back;
+  for (uint8_t caps : {kCapLockScreen, kKnownCaps}) {
+    GrantList list;
+    list.entries.push_back({a, L1, caps});
+    CHECK(parseGrants(formatGrants(list), back) && back.find(a)->caps == caps);
+  }
+  CHECK(!parseGrants(toHex(a) + " security-prompts lock-screen secure-attention\n", back));  // order
+  CHECK(!parseGrants(toHex(a) + " security-prompts lock-screen lock-screen\n", back));
+  CHECK(!parseGrants(toHex(a) + " standard lock-screen\n", back));
+
+  InputEvent e;
+  CHECK(parse("{\"kind\":\"screen\"}", e) && e.kind == EventKind::Screen);
+  CHECK(!parse("{\"kind\":\"screen\",\"x\":1}", e));
+  CHECK(parse("{\"kind\":\"screen\"}", e));
+  std::vector<uint8_t> wire = encodeWorkerMessage(1, kCapLockScreen, e);
+  InputEvent decoded; uint8_t level = 0, caps = 0;
+  CHECK(decodeWorkerBody(wire.data() + 2, wire.size() - 2, level, caps, decoded));
+  CHECK(level == 1 && caps == kCapLockScreen && decoded.kind == EventKind::Screen);
+
+  // Chunking: bounded, ordered, and "no picture" for anything that does not fit.
+  Bytes jpeg(kScreenChunkData * 2 + 5, 7);
+  std::vector<Bytes> chunks = screenChunks(9, 1600, 900, jpeg);
+  CHECK(chunks.size() == 3 && chunks[0].size() == kMaxPlaintext && chunks[2].size() == kScreenHeader + 5);
+  CHECK(chunks[1][5] == 9 && chunks[1][7] == 1 && chunks[1][9] == 3);
+  CHECK(screenChunks(1, 1600, 900, Bytes{}).size() == 1 && screenChunks(1, 1600, 900, Bytes{})[0][9] == 0);
+  CHECK(screenChunks(1, 1600, 900, Bytes(kMaxScreenBytes + 1, 0))[0][9] == 0);
+
+  // Frames toward the device: only after READY, counted separately, openable with the key.
+  const KeyPair device = pairOf(vectors::deviceKeyPriv, vectors::deviceKeyPub);
+  const KeyPair eph = pairOf(vectors::deviceEphPriv, vectors::deviceEphPub);
+  Rig rig; Session s(rig.env()); Bytes key, frame;
+  CHECK(!s.sealToDevice(chunks[2], frame));
+  CHECK(handshake(s, rig, device, eph, key));
+  for (uint64_t counter = 1; counter <= 2; ++counter) {
+    CHECK(s.sealToDevice(chunks[2], frame) && frame[4] == kSealedInput && frame[12] == counter);
+    Bytes plain;
+    CHECK(open(key, Direction::ToDevice, counter, Bytes(frame.begin() + 13, frame.end()), plain) && plain == chunks[2]);
+    CHECK(!open(key, Direction::ToService, counter, Bytes(frame.begin() + 13, frame.end()), plain));
+  }
+}
+
 // Emits what the TypeScript reference then checks (tools/cross-check.mjs).
 static int emitInterop() {
   const KeyPair device = pairOf(vectors::deviceKeyPriv, vectors::deviceKeyPub);
@@ -717,6 +775,7 @@ int main(int argc, char** argv) {
   testTargetPolicy();
   testWorkerMessages();
   testSecureAttention();
+  testLockScreen();
   std::printf("%d checks, %d failed\n", checks, failures);
   return failures == 0 ? 0 : 1;
 }

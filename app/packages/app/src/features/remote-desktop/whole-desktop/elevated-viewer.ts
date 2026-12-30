@@ -1,3 +1,4 @@
+import type { ElevatedScreenPicture } from "@getpaseo/protocol/desktop-elevated-screen";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 import type { DesktopElevatedViewerBridge } from "@/desktop/host";
 import { createDesktopElevatedKeyStore } from "../remote-app/desktop-elevated-key-store";
@@ -11,6 +12,8 @@ import type { RemotePeer } from "../remote-app/signals";
 export interface DesktopViewerElevated {
   /** The host's `input-protected` notice. */
   setProtected(value: boolean): void;
+  /** Whether a Windows computer reports its screen as locked. */
+  setLocked(value: boolean): void;
   /** True when elevated input took the event; the caller then sends nothing else. */
   take(event: StreamInputEvent): boolean;
   /** Learns the granted capabilities for a pinned computer; never enrolls. */
@@ -42,6 +45,8 @@ export function createDesktopViewerElevated(options: {
   pointerCoversScreen: () => boolean;
   /** Events the controller held and gave back; send them as ordinary input. */
   redeliver: (events: StreamInputEvent[]) => void;
+  /** The lock screen picture to draw, or null when there is none. */
+  onScreen?: (picture: ElevatedScreenPicture | null) => void;
 }): DesktopViewerElevated | null {
   const { peer } = options;
   if (!options.bridge || !options.directInput || !peer.sendElevated || !peer.setElevatedHandler)
@@ -62,9 +67,11 @@ export function createDesktopViewerElevated(options: {
     },
     pointerCoversScreen: options.pointerCoversScreen,
     fallback: options.redeliver,
+    onScreen: options.onScreen,
   });
   return {
     setProtected: (value) => controller.setProtected(value),
+    setLocked: (value) => controller.setLocked(value),
     take: (event) => controller.send(event),
     probe: () => controller.probe(),
     secureAttention: () => controller.secureAttention(),

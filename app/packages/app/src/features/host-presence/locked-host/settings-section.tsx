@@ -5,6 +5,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { settingsStyles } from "@/styles/settings";
+import { getDesktopHost } from "@/desktop/host";
 import { getElectronHost } from "@/desktop/electron/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useSessionStore } from "@/stores/session-store";
@@ -19,6 +20,12 @@ export interface LockedHostState {
 type LockedHostEdit = { enabled: boolean } | { desktopEnabled: boolean };
 type OwnerRequest = (input?: LockedHostEdit) => Promise<LockedHostState>;
 type RenderRows = (rows: ReactNode) => ReactNode;
+
+/** The switch is offered only on the computer itself, so its own platform picks the words. */
+const desktopHintKey = () =>
+  getDesktopHost()?.platform === "win32"
+    ? "settings.hostSections.lockedHost.desktopHintWindows"
+    : "settings.hostSections.lockedHost.desktopHint";
 
 /** The local owner reads HTTP state; paired hosts use only their advertised projection. */
 export function LockedHostSettingsSection({
@@ -179,9 +186,7 @@ function Setting({
             <Text style={settingsStyles.rowTitle}>
               {t("settings.hostSections.lockedHost.desktopLabel")}
             </Text>
-            <Text style={settingsStyles.rowHint}>
-              {t("settings.hostSections.lockedHost.desktopHint")}
-            </Text>
+            <Text style={settingsStyles.rowHint}>{t(desktopHintKey())}</Text>
           </View>
           <Switch
             value={state.desktopEnabled}

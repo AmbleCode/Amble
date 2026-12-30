@@ -206,6 +206,11 @@ reconnects on unlock. UAC secure desktops are not detected, and a signed-out
 computer has no running host to report it. Older viewers ignore the field; an
 older host never sends it.
 
+With the elevated input service installed and "Allow remote desktop while locked" on, a
+Windows session stays open across a lock. A desktop viewer then shows and types into the lock
+screen through that service only; ordinary input stays refused. See
+`desktop/src/features/remote-desktop/elevated-input/README.md`.
+
 ## Native motion negotiation — 2026-10-05
 
 Native availability copies optional video preferences from the registered engine.

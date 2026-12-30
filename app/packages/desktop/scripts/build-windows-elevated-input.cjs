@@ -3,7 +3,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const NATIVE = path.resolve(__dirname, "../src/features/remote-desktop/elevated-input/native");
-const SERVICE_SOURCES = ["service.cpp", "crypto.cpp", "session.cpp", "input_event.cpp"];
+const SERVICE_SOURCES = [
+  "service.cpp",
+  "crypto.cpp",
+  "session.cpp",
+  "input_event.cpp",
+  "screen_capture.cpp",
+];
 const TEST_SOURCES = ["test.cpp", "crypto.cpp", "session.cpp", "input_event.cpp"];
 const DEFAULT_VCVARS =
   "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvarsall.bat";

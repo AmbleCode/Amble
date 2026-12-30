@@ -1,0 +1,32 @@
+// The lock screen rule. Pure: no Windows calls, so the service, the worker and the tests
+// share it. A device reaches the lock screen (seeing it and typing into it) only when every
+// fact holds: an administrator turned the computer's switch on, the same administrator
+// approval gave this device the lock-screen capability, Windows reports the session as
+// locked, and the desktop receiving input is Winlogon. Anything unknown is a no.
+//
+// The same Winlogon desktop also shows UAC prompts, which is why "locked" is required: an
+// unlocked session never passes, whatever desktop is showing.
+#pragma once
+#include <string>
+#include "grants.h"
+#include "sas_policy.h"
+
+namespace amble::elevated {
+
+constexpr bool mayReachLockScreen(Level level, uint8_t caps, bool computerSwitchOn, SessionLock lock,
+                                  bool inputDesktopIsWinlogon) {
+  return computerSwitchOn && (effectiveCaps(level, caps) & kCapLockScreen) != 0 &&
+         lock == SessionLock::Locked && inputDesktopIsWinlogon;
+}
+
+// The switch file holds exactly "on" (with an optional newline). Anything else is off.
+inline bool parseLockSwitch(const std::string& text) {
+  return text == "on" || text == "on\n" || text == "on\r\n";
+}
+
+// What the session may be told: without the computer's switch the capability does not exist.
+constexpr uint8_t capsWithSwitch(uint8_t caps, bool computerSwitchOn) {
+  return computerSwitchOn ? caps : static_cast<uint8_t>(caps & ~kCapLockScreen);
+}
+
+}  // namespace amble::elevated

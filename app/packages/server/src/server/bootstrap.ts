@@ -1616,7 +1616,7 @@ async function assembleAmbleDaemon({
   // Host-owned locked-host remote-session opt-in. Observation is reported by the
   // host desktop (powerMonitor) over a local-owner session; the daemon does not
   // read the OS lock itself. Default OFF; stale observations read as not locked.
-  const lockedHost = createBootstrapLockedHost(daemonConfigStore);
+  const lockedHost = await createBootstrapLockedHost(daemonConfigStore);
   // Remote-desktop owners are created once the preview host exists (they share its pairing
   // authority); the revocation and locked-host callbacks below read the live values.
   let streamRelayHost: PrivateStreamRelayHost | undefined;

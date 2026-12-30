@@ -48,6 +48,10 @@ import {
   type DesktopWatch,
 } from "@/features/agent-session/agent-desktop-preview";
 import { HOST_LOCKED_CODE, useHostLocked } from "./use-host-locked";
+import { LockScreenOverlay } from "./lock-screen-overlay";
+import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import { useLockScreen } from "./use-lock-screen";
+import type { ElevatedScreenPicture } from "@getpaseo/protocol/desktop-elevated-screen";
 import { styles } from "./styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import { AgentVoiceOverlay, useViewerAgentContext } from "@/features/remote-desktop/agent-voice";
@@ -1022,6 +1026,7 @@ function DesktopViewerForHost({
   const { t: tElevated } = useTranslation();
   const elevatedRef = useRef<ReturnType<typeof createDesktopViewerElevated>>(null);
   const [elevatedStatus, setElevatedStatus] = useState<ElevatedInputStatus | null>(null);
+  const [lockPicture, setLockPicture] = useState<ElevatedScreenPicture | null>(null);
   // True only after the host answered the gamepad probe; the Settings item shows then.
   const gamepadRef = useRef<GamepadController | null>(null);
   const [gamepadSupported, setGamepadSupported] = useState(false);
@@ -1507,6 +1512,9 @@ function DesktopViewerForHost({
           directInput: session.directInput === true,
           computerId: serverId,
           pointerCoversScreen: () => screensRef.current.length === 1,
+          onScreen: (picture) => {
+            if (!disposed && currentEffectOwner.current === effectOwner) setLockPicture(picture);
+          },
           redeliver: (events) => {
             sendingFallback = true;
             try {
@@ -1938,6 +1946,7 @@ function DesktopViewerForHost({
           elevated?.dispose();
           if (elevatedRef.current === elevated) elevatedRef.current = null;
           setElevatedStatus(null);
+          setLockPicture(null);
           peer.close();
           video.srcObject = null;
           video.remove();
@@ -2445,6 +2454,18 @@ function DesktopViewerForHost({
     failed: Boolean(errorCode) && panelActive && clientActive && connected,
     recover: reconnect,
   });
+  // A Windows lock screen is shown and typed into through the elevated service, so the
+  // viewer has to know about the lock while the session is still open.
+  const screenLocked = useLockScreen({
+    client,
+    enabled: control && hostPlatform === "windows" && panelActive && clientActive && connected,
+  });
+  useEffect(() => {
+    elevatedRef.current?.setLocked(screenLocked);
+  }, [screenLocked, live]);
+  const sendLockScreen = useCallback((event: StreamInputEvent) => {
+    elevatedRef.current?.take(event);
+  }, []);
   const openReplacement = useCallback(
     (next: DesktopSource) => chooseScreen(next.id),
     [chooseScreen],
@@ -2843,7 +2864,12 @@ function DesktopViewerForHost({
           {tElevated("elevatedInput.enrollWaiting")}
         </Text>
       ) : null}
-      {live && inputProtected ? (
+      {live && screenLocked && !lockPicture ? (
+        <Text style={styles.feedback} accessibilityLiveRegion="polite">
+          {i18n.t("remoteDesktopSession.errors.hostLocked")}
+        </Text>
+      ) : null}
+      {live && inputProtected && !screenLocked ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           Windows is protecting this window. Remote input can’t reach it; answer it at the computer.
         </Text>
@@ -2855,6 +2881,13 @@ function DesktopViewerForHost({
       ) : null}
       <View style={previewStyles.stage}>
         <View ref={surface} style={styles.display} testID="whole-desktop-display" />
+        {screenLocked && lockPicture && (
+          <LockScreenOverlay
+            picture={lockPicture}
+            label={i18n.t("remoteDesktopSession.viewer.lockScreen")}
+            send={sendLockScreen}
+          />
+        )}
         {showFullscreenHint && (
           <View style={styles.fullscreenHint} pointerEvents="none" testID="desktop-fullscreen-hint">
             <Text style={styles.fullscreenHintText} accessibilityLiveRegion="polite">

@@ -22,6 +22,11 @@ import {
   type ElevatedPipeFrame,
   type ElevatedRefusal,
 } from "@getpaseo/protocol/desktop-elevated-pipe";
+import {
+  createElevatedScreenAssembler,
+  elevatedScreenRequestPlaintext,
+  type ElevatedScreenPicture,
+} from "@getpaseo/protocol/desktop-elevated-screen";
 import type {
   DesktopPermissionCapability,
   DesktopPermissionLevel,
@@ -37,6 +42,12 @@ import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
  * foreground on a window Windows protects (`setProtected`, fed by the host's
  * existing `input-protected` notice). Every other event stays on ordinary
  * input. It never asks for a higher level: raising happens at the computer.
+ *
+ * While the computer is locked (`setLocked`), and only for a device the service
+ * reports the lock-screen capability for, it also asks for pictures of the lock
+ * screen. Every event is then taken: sealed when the service can carry it and
+ * dropped otherwise, never handed back to ordinary input, because it may be part
+ * of a password.
  *
  * Absence is detected, not assumed: a host that does not know the messages says
  * nothing, so an unanswered open request means "no elevated input" and the
@@ -111,6 +122,12 @@ export interface ElevatedInputControllerOptions {
   maxHeldEvents?: number;
   maxQueuedFrames?: number;
   now?: () => number;
+  /** The lock screen picture to show, or null when there is none to show. */
+  onScreen?: (picture: ElevatedScreenPicture | null) => void;
+  /** Pause between a picture arriving and asking for the next one. */
+  screenIntervalMs?: number;
+  /** Ask again when a requested picture has not arrived in this long. */
+  screenTimeoutMs?: number;
 }
 
 export interface ElevatedInputController {
@@ -118,6 +135,8 @@ export interface ElevatedInputController {
   onChange(listener: (status: ElevatedInputStatus) => void): () => void;
   /** The host's `input-protected` notice. */
   setProtected(value: boolean): void;
+  /** Whether the computer reports its screen as locked. */
+  setLocked(value: boolean): void;
   /**
    * Offers one input event. True means it was taken (sent sealed, or held for
    * the handshake in progress) and the caller must NOT also send it as ordinary
@@ -172,6 +191,8 @@ export function createElevatedInputController(
   const maxHeld = options.maxHeldEvents ?? 16;
   const maxQueued = options.maxQueuedFrames ?? 64;
   const now = options.now ?? Date.now;
+  const screenIntervalMs = options.screenIntervalMs ?? 300;
+  const screenTimeoutMs = options.screenTimeoutMs ?? 5000;
   /** Fail closed: a pointer event is elevated only for fractions of a known whole screen. */
   const pointerOk = (event: StreamInputEvent) =>
     event.kind !== "pointer" ||
@@ -195,6 +216,12 @@ export function createElevatedInputController(
   /** A REFUSED frame the host relayed, kept in case the end message overtakes the handshake. */
   let sawRefusal: ElevatedRefusal | undefined;
   let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let lockedNow = false;
+  const assembler = createElevatedScreenAssembler();
+  let screenTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Frames from the service are opened one at a time, in arrival order. */
+  let opening: Promise<unknown> = Promise.resolve();
+  let showingScreen = false;
   /** From the last READY; replaced by every READY and dropped on a refusal or stop. */
   let knownCapabilities: readonly DesktopPermissionCapability[] = [];
   /** A Ctrl+Alt+Del press waiting for the session that is opening. At most one. */
@@ -238,12 +265,23 @@ export function createElevatedInputController(
     if (events.length > 0) options.fallback?.(events);
   };
 
+  const clearScreen = () => {
+    if (screenTimer) clearTimeout(screenTimer);
+    screenTimer = undefined;
+    assembler.reset();
+    if (!showingScreen) return;
+    showingScreen = false;
+    options.onScreen?.(null);
+  };
+
   /** Stops sending and drops what has not been sent. The caller decides the phase. */
   const teardown = (sendClose: boolean) => {
     generation += 1;
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = undefined;
     session = null;
+    clearScreen();
+    opening = Promise.resolve();
     pendingSecureAttention = false;
     pressedElevated.clear();
     inbox = [];
@@ -303,6 +341,14 @@ export function createElevatedInputController(
     flushHeldToOrdinary();
     retryAt = now() + retryAfterMs;
     set({ phase: wasReady ? "ended" : "unavailable", reason });
+    // Nothing on a lock screen asks again by itself, so the controller does.
+    if (lockedNow) {
+      screenTimer = setTimeout(() => {
+        screenTimer = undefined;
+        retryAt = 0;
+        if (lockedNow && mayStart()) void start();
+      }, retryAfterMs);
+    }
   };
 
   const onHostMessage = (message: ElevatedHostMessage) => {
@@ -335,6 +381,8 @@ export function createElevatedInputController(
         flushHeldToOrdinary();
         dropCapabilities();
         set({ phase: "refused", refusal: frame.code });
+      } else if (frame.type === "sealed-input") {
+        receiveScreen(frame);
       }
       return;
     }
@@ -388,6 +436,53 @@ export function createElevatedInputController(
       .finally(() => {
         if (mine === generation) queued -= 1;
       });
+  };
+
+  const mayShowScreen = () =>
+    lockedNow && state.phase === "ready" && session?.capabilities.includes("lock-screen") === true;
+
+  const requestScreen = () => {
+    if (screenTimer) clearTimeout(screenTimer);
+    screenTimer = undefined;
+    if (!mayShowScreen() || !session) return;
+    assembler.reset();
+    sealAndSend(session, generation, elevatedScreenRequestPlaintext());
+    screenTimer = setTimeout(requestScreen, screenTimeoutMs);
+  };
+
+  const nextScreen = (delayMs: number) => {
+    if (screenTimer) clearTimeout(screenTimer);
+    screenTimer = setTimeout(requestScreen, delayMs);
+  };
+
+  const receiveScreen = (frame: { counter: number; sealed: Uint8Array }) => {
+    const current = session;
+    const mine = generation;
+    if (!current) return;
+    const take = async () => {
+      if (mine !== generation) return;
+      const plaintext = await current.openFromService(frame).catch(() => null);
+      if (mine === generation) showScreen(plaintext);
+    };
+    opening = opening.then(take);
+  };
+
+  const showScreen = (plaintext: Uint8Array | null) => {
+    const step = plaintext ? assembler.push(plaintext) : { status: "invalid" as const };
+    // Not locked any more: whatever was on its way is not shown.
+    if (!mayShowScreen()) return;
+    if (step.status === "picture") {
+      showingScreen = true;
+      options.onScreen?.(step.picture);
+      nextScreen(screenIntervalMs);
+    } else if (step.status === "none") {
+      clearScreen();
+      nextScreen(1000);
+    } else if (step.status === "invalid") {
+      teardown(true);
+      retryAt = now() + retryAfterMs;
+      set({ phase: "ended", reason: "malformed" });
+    }
   };
 
   const start = async (): Promise<void> => {
@@ -477,6 +572,10 @@ export function createElevatedInputController(
       pendingSecureAttention = false;
       sendSecureAttention(ready, mine);
     }
+    if (lockedNow) {
+      requestScreen();
+      return;
+    }
     // A session opened without a protected window (to learn capabilities or for Ctrl+Alt+Del)
     // gives the service's one slot back soon.
     if (!protectedNow) armIdleClose();
@@ -493,7 +592,7 @@ export function createElevatedInputController(
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       idleTimer = undefined;
-      if (protectedNow) return;
+      if (protectedNow || lockedNow) return;
       teardown(true);
       flushHeldToOrdinary();
       set({ phase: "idle" });
@@ -524,6 +623,26 @@ export function createElevatedInputController(
       state.phase === "waiting") &&
     now() >= retryAt;
 
+  /**
+   * One event for the lock screen: sealed or dropped. Pointer events are fractions of the
+   * picture, which is the whole virtual screen.
+   */
+  const sendLocked = (event: StreamInputEvent) => {
+    if (!mayShowScreen() || !session) return;
+    if (event.kind === "pointer" && event.space !== "normalized") return;
+    const plaintext = elevatedInputPlaintext(event);
+    if (plaintext === null) return;
+    if (queued >= maxQueued) {
+      teardown(true);
+      set({ phase: "ended", reason: "overload" });
+      return;
+    }
+    const item = hold(event);
+    if (item?.down) pressedElevated.add(item.id);
+    else if (item) pressedElevated.delete(item.id);
+    sealAndSend(session, generation, plaintext);
+  };
+
   return {
     status: () => ({ ...state }),
     onChange: (listener) => {
@@ -540,6 +659,26 @@ export function createElevatedInputController(
         return;
       }
       // Not protected any more: keep the session briefly, then give the service's slot back.
+      if (state.phase === "ready" || state.phase === "handshaking" || state.phase === "opening")
+        armIdleClose();
+    },
+    setLocked(value) {
+      if (lockedNow === value) return;
+      lockedNow = value;
+      // Events waiting for a handshake were meant for the other screen.
+      held = [];
+      if (value) {
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = undefined;
+        if (state.phase === "ready") requestScreen();
+        else {
+          // Locking is a reason to try again at once; a failed or refused pin stays failed.
+          if (retryAt !== Infinity) retryAt = 0;
+          if (mayStart()) void start();
+        }
+        return;
+      }
+      clearScreen();
       if (state.phase === "ready" || state.phase === "handshaking" || state.phase === "opening")
         armIdleClose();
     },
@@ -576,6 +715,10 @@ export function createElevatedInputController(
       return true;
     },
     send(event) {
+      if (lockedNow) {
+        sendLocked(event);
+        return true;
+      }
       const item = hold(event);
       // A release follows its press: elevated if the press was, ordinary if it was not.
       const release = item !== null && !item.down;
@@ -631,6 +774,7 @@ export function createElevatedInputController(
       offTransport();
       const hadSession = state.phase !== "idle";
       teardown(hadSession && state.phase !== "unavailable");
+      lockedNow = false;
       held = [];
       listeners.clear();
       retryAt = 0;

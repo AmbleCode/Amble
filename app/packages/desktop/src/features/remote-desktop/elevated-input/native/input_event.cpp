@@ -275,10 +275,10 @@ bool parseInputEvent(const uint8_t* data, size_t size, InputEvent& out) {
   auto units = fields.find("units");
   if (units != fields.end() && units->second.type != Type::NumberArray) return false;
 
-  if (kind->text == "sas") {
-    // Exactly {"kind":"sas"}: any other field, even an ignored one, is rejected.
+  if (kind->text == "sas" || kind->text == "screen") {
+    // Exactly {"kind":...}: any other field, even an ignored one, is rejected.
     if (fields.size() != 1) return false;
-    out.kind = EventKind::Sas;
+    out.kind = kind->text == "sas" ? EventKind::Sas : EventKind::Screen;
     return true;
   }
   if (kind->text == "key") {
@@ -356,10 +356,11 @@ int32_t get32(const uint8_t* p) {
 }
 }  // namespace
 
-std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
+std::vector<uint8_t> encodeWorkerMessage(uint8_t level, uint8_t caps, const InputEvent& e) {
   if (e.kind == EventKind::Sas) return {};  // the worker is never told about it
   std::vector<uint8_t> body;
   body.push_back(level);
+  body.push_back(caps);
   body.push_back(static_cast<uint8_t>(e.kind));
   body.push_back(e.down ? 1 : 0);
   body.push_back(e.extended ? 1 : 0);
@@ -375,11 +376,15 @@ std::vector<uint8_t> encodeWorkerMessage(uint8_t level, const InputEvent& e) {
   return out;
 }
 
-bool decodeWorkerBody(const uint8_t* d, size_t size, uint8_t& level, InputEvent& e) {
+bool decodeWorkerBody(const uint8_t* d, size_t size, uint8_t& level, uint8_t& caps, InputEvent& e) {
   e = InputEvent{};
-  if (!d || size < 26 || size > kMaxWorkerBody) return false;
+  if (!d || size < 27 || size > kMaxWorkerBody) return false;
   level = d[0];
-  if (level > 3 || d[1] > static_cast<uint8_t>(EventKind::Text) || d[2] > 1 || d[3] > 1 || d[4] > 2 || d[5] > 1)
+  caps = d[1];
+  d += 1;  // the offsets below are those of the fields after level and capabilities
+  --size;
+  if (level > 3 || d[1] > static_cast<uint8_t>(EventKind::Screen) ||
+      d[1] == static_cast<uint8_t>(EventKind::Sas) || d[2] > 1 || d[3] > 1 || d[4] > 2 || d[5] > 1)
     return false;
   e.kind = static_cast<EventKind>(d[1]);
   e.down = d[2] != 0;

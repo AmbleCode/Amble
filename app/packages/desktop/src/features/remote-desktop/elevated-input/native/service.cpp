@@ -24,7 +24,10 @@
 #include "crypto.h"
 #include "grants.h"
 #include "input_event.h"
+#include "lock_policy.h"
 #include "sas_policy.h"
+#include "screen_capture.h"
+#include "screen_chunks.h"
 #include "session.h"
 #include "target_policy.h"
 #include "wire.h"
@@ -45,6 +48,7 @@ constexpr DWORD kHandshakeMs = 5000;           // whole handshake, from connect 
 constexpr DWORD kIdleMs = 15 * 60 * 1000;      // a connected device that sends nothing
 constexpr DWORD kWriteMs = 5000;
 constexpr LONG kMaxConnections = 4;
+constexpr ULONGLONG kCaptureIntervalMs = 250;  // at most four lock screen pictures a second
 
 std::atomic<bool> g_stopping{false};
 HANDLE g_stopEvent = nullptr;
@@ -102,7 +106,7 @@ bool installedUnderProgramFiles() {
 // ---- protected storage --------------------------------------------------------------------
 
 struct Storage {
-  std::wstring dir, key, grants, pending;
+  std::wstring dir, key, grants, pending, lockSwitch;
 };
 
 bool pathIsReparse(const std::wstring& path) {
@@ -156,6 +160,7 @@ bool prepareStorage(Storage& s) {
   s.key = s.dir + L"\\service-key.txt";
   s.grants = s.dir + L"\\grants.txt";
   s.pending = s.dir + L"\\pending.txt";
+  s.lockSwitch = s.dir + L"\\lock-screen.txt";
   return secureDirectory(parent, false) && secureDirectory(s.dir, true);
 }
 
@@ -227,6 +232,15 @@ bool loadOrCreateIdentity(const Storage& s, KeyPair& out, bool allowCreate) {
   if (!writeProtected(s.key, hex, false)) return false;
   out = fresh;
   return true;
+}
+
+// The computer's lock screen switch: off unless an administrator wrote "on". Read at every
+// use, so turning it off takes effect at once.
+bool lockSwitchOn(const Storage& s) {
+  std::string text;
+  bool exists = false;
+  return readBounded(s.lockSwitch, 16, text, exists) && exists && ownerIsTrusted(s.lockSwitch) &&
+         parseLockSwitch(text);
 }
 
 // ---- grants and pending requests --------------------------------------------------------
@@ -341,17 +355,54 @@ SasDecision handleSecureAttention(Level level, uint8_t caps, DWORD clientSession
 // ---- worker (in the console session) --------------------------------------------------------
 
 struct WorkerLink {
-  Handle process, job, write;
+  Handle process, job, write, read;
   bool alive() const { return process.h && WaitForSingleObject(process.h, 0) == WAIT_TIMEOUT; }
   bool send(const std::vector<uint8_t>& message) {
     DWORD done = 0;
     return write.h && WriteFile(write.h, message.data(), static_cast<DWORD>(message.size()), &done, nullptr) && done == message.size();
+  }
+  // Waits, with a deadline, for bytes from the worker.
+  bool receive(uint8_t* buffer, size_t size, ULONGLONG deadline) {
+    size_t got = 0;
+    while (got < size) {
+      DWORD available = 0, done = 0;
+      if (!read.h || !PeekNamedPipe(read.h, nullptr, 0, nullptr, &available, nullptr)) return false;
+      if (!available) {
+        if (!alive() || GetTickCount64() >= deadline || g_stopping) return false;
+        Sleep(10);
+        continue;
+      }
+      const DWORD want = static_cast<DWORD>(std::min<size_t>(available, size - got));
+      if (!ReadFile(read.h, buffer + got, want, &done, nullptr) || done == 0) return false;
+      got += done;
+    }
+    return true;
+  }
+  // One screen reply: u32 LE length, then u16 LE width, u16 LE height and the JPEG. A
+  // length of 0 means no picture.
+  bool receiveScreen(Bytes& jpeg, uint16_t& width, uint16_t& height) {
+    const ULONGLONG deadline = GetTickCount64() + 3000;
+    uint8_t header[4];
+    jpeg.clear();
+    width = height = 0;
+    if (!receive(header, 4, deadline)) return false;
+    const size_t length = static_cast<size_t>(header[0]) | static_cast<size_t>(header[1]) << 8 |
+                          static_cast<size_t>(header[2]) << 16 | static_cast<size_t>(header[3]) << 24;
+    if (length == 0) return true;
+    if (length <= 4 || length > 4 + kMaxScreenBytes) return false;
+    uint8_t size[4];
+    if (!receive(size, 4, deadline)) return false;
+    width = static_cast<uint16_t>(size[0] | size[1] << 8);
+    height = static_cast<uint16_t>(size[2] | size[3] << 8);
+    jpeg.resize(length - 4);
+    return receive(jpeg.data(), jpeg.size(), deadline);
   }
   void end() {
     write = Handle();  // EOF: the worker releases anything held, then exits
     if (process.h && WaitForSingleObject(process.h, 2500) == WAIT_TIMEOUT) TerminateProcess(process.h, 1);
     process = Handle();
     job = Handle();  // kill-on-close job: nothing outlives the session
+    read = Handle();
   }
 };
 
@@ -363,6 +414,10 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   if (!CreatePipe(&readEnd, &writeEnd, &inherit, 64 * 1024)) return false;
   Handle childRead(readEnd), parentWrite(writeEnd);
   SetHandleInformation(parentWrite.h, HANDLE_FLAG_INHERIT, 0);
+  HANDLE replyRead = nullptr, replyWrite = nullptr;
+  if (!CreatePipe(&replyRead, &replyWrite, &inherit, 64 * 1024)) return false;
+  Handle parentRead(replyRead), childWrite(replyWrite);
+  SetHandleInformation(parentRead.h, HANDLE_FLAG_INHERIT, 0);
 
   Handle self, token;
   if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ALL_ACCESS, &self.h)) return false;
@@ -385,7 +440,7 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   std::vector<uint8_t> attributeStorage(attributeSize);
   auto* attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributeStorage.data());
   if (!InitializeProcThreadAttributeList(attributes, 1, 0, &attributeSize)) return false;
-  HANDLE inheritList[1] = {childRead.h};
+  HANDLE inheritList[2] = {childRead.h, childWrite.h};
   const bool listed = UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inheritList, sizeof(inheritList), nullptr, nullptr);
 
   wchar_t desktop[] = L"winsta0\\default";
@@ -393,7 +448,8 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   startup.StartupInfo.cb = sizeof(startup);
   startup.StartupInfo.lpDesktop = desktop;
   startup.lpAttributeList = attributes;
-  std::wstring command = L"\"" + exe + L"\" --worker " + std::to_wstring(reinterpret_cast<uintptr_t>(childRead.h));
+  std::wstring command = L"\"" + exe + L"\" --worker " + std::to_wstring(reinterpret_cast<uintptr_t>(childRead.h)) +
+                         L" " + std::to_wstring(reinterpret_cast<uintptr_t>(childWrite.h));
   std::vector<wchar_t> mutableCommand(command.begin(), command.end());
   mutableCommand.push_back(0);
   PROCESS_INFORMATION info = {};
@@ -408,6 +464,7 @@ bool launchWorker(DWORD sessionId, WorkerLink& link) {
   link.process = Handle(process.release());
   link.job = Handle(job.release());
   link.write = Handle(parentWrite.release());
+  link.read = Handle(parentRead.release());
   return true;
 }
 
@@ -489,7 +546,9 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
   env.signAsService = [context](const Bytes& t, Bytes& s) { return sign(context->identity, t, s); };
   env.lookupGrant = [context](const Bytes& key, Level& level) { return context->grants->lookup(key, level); };
   env.lookupGrantCaps = [context](const Bytes& key, Level& level, uint8_t& caps) {
-    return context->grants->lookup(key, level, caps);
+    if (!context->grants->lookup(key, level, caps)) return false;
+    caps = capsWithSwitch(caps, lockSwitchOn(context->storage));
+    return true;
   };
   env.noteRequest = [context](const Bytes& key) { context->grants->notePending(key); };
   env.makeEphemeral = [](KeyPair& k) { return generateKeyPair(k); };
@@ -498,6 +557,8 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
   env.releaseSlot = []() { g_slot = false; };
   Session session(std::move(env));
   WorkerLink worker;
+  uint32_t picture = 0;
+  ULONGLONG lastCapture = 0;
   const ULONGLONG handshakeEnd = GetTickCount64() + kHandshakeMs;
 
   while (!g_stopping) {
@@ -538,7 +599,28 @@ void serveConnection(HANDLE pipeHandle, Context* context) {
         }
         continue;
       }
-      const std::vector<uint8_t> message = encodeWorkerMessage(static_cast<uint8_t>(result.level), parsed);
+      // While the session is locked only a device with the lock screen capability (already
+      // masked by the computer's switch) gets anything through; the worker checks again.
+      const std::vector<uint8_t> message =
+          encodeWorkerMessage(static_cast<uint8_t>(result.level), result.caps, parsed);
+      if (parsed.kind == EventKind::Screen) {
+        Bytes jpeg;
+        uint16_t width = 0, height = 0;
+        if ((result.caps & kCapLockScreen) && sessionLockState(clientSession) == SessionLock::Locked) {
+          const ULONGLONG now = GetTickCount64();
+          if (now - lastCapture < kCaptureIntervalMs) Sleep(static_cast<DWORD>(kCaptureIntervalMs - (now - lastCapture)));
+          lastCapture = GetTickCount64();
+          if (!worker.send(message) || !worker.receiveScreen(jpeg, width, height)) break;
+        }
+        bool sent = true;
+        for (const Bytes& chunk : screenChunks(++picture, width, height, jpeg)) {
+          Bytes frame;
+          sent = session.sealToDevice(chunk, frame) && writeAll(io, frame);
+          if (!sent) break;
+        }
+        if (!sent) break;
+        continue;
+      }
       if (message.empty() || !worker.send(message)) break;
     }
     if (result.close) break;
@@ -626,17 +708,18 @@ struct Injector {
     return true;
   }
 
-  static bool sessionUnlocked() {
-    LPWSTR buffer = nullptr;
-    DWORD bytes = 0;
-    bool unlocked = false;
-    if (WTSQuerySessionInformationW(WTS_CURRENT_SERVER_HANDLE, WTS_CURRENT_SESSION, WTSSessionInfoEx, &buffer, &bytes) &&
-        buffer && bytes >= sizeof(WTSINFOEXW)) {
-      const auto* info = reinterpret_cast<WTSINFOEXW*>(buffer);
-      unlocked = info->Level == 1 && info->Data.WTSInfoExLevel1.SessionFlags == WTS_SESSIONSTATE_UNLOCK;
-    }
-    if (buffer) WTSFreeMemory(buffer);
-    return unlocked;  // anything unclear counts as locked
+  static SessionLock ownLockState() {
+    DWORD session = 0;
+    if (!ProcessIdToSessionId(GetCurrentProcessId(), &session)) return SessionLock::Unknown;
+    return sessionLockState(session);
+  }
+
+  static bool sessionUnlocked() { return ownLockState() == SessionLock::Unlocked; }  // unclear counts as locked
+
+  // The lock screen itself: the capability, a locked session and the Winlogon desktop. The
+  // computer's switch is applied by the service before the capability reaches this process.
+  bool onLockScreen(Level level, uint8_t caps) const {
+    return mayReachLockScreen(level, caps, true, ownLockState(), _wcsicmp(desktopName.c_str(), L"Winlogon") == 0);
   }
 
   Target classifyProcessOf(HWND window, bool unlocked) {
@@ -729,9 +812,12 @@ struct Injector {
 
   // Builds the input for one event, or nothing when the target is not allowed. A release of
   // something this worker pressed is always allowed: letting go is never an escalation.
-  bool plan(Level level, const InputEvent& e, std::vector<INPUT>& out) {
+  bool plan(Level level, uint8_t caps, const InputEvent& e, std::vector<INPUT>& out) {
     out.clear();
     const bool unlocked = sessionUnlocked();
+    // On the lock screen there are no window targets to tell apart: the whole screen is it.
+    const bool lockScreen = onLockScreen(level, caps);
+    const auto allowed = [&](HWND window) { return lockScreen || allowedAt(level, window, unlocked); };
     switch (e.kind) {
       case EventKind::Key: {
         const auto id = std::make_pair(e.vk, e.extended);
@@ -740,12 +826,12 @@ struct Injector {
           out.push_back(keyInput(e.vk, e.extended, false));
           return true;
         }
-        if (!allowedAt(level, GetForegroundWindow(), unlocked)) return false;
+        if (!allowed(GetForegroundWindow())) return false;
         out.push_back(keyInput(e.vk, e.extended, true));
         return true;
       }
       case EventKind::Text: {
-        if (!allowedAt(level, GetForegroundWindow(), unlocked)) return false;
+        if (!allowed(GetForegroundWindow())) return false;
         for (uint16_t unit : e.text) {
           const bool special = unit == 0x0a || unit == 0x09;
           for (bool down : {true, false}) {
@@ -765,7 +851,7 @@ struct Injector {
       }
       case EventKind::Wheel: {
         POINT cursor;
-        if (!GetCursorPos(&cursor) || !allowedAt(level, WindowFromPoint(cursor), unlocked)) return false;
+        if (!GetCursorPos(&cursor) || !allowed(WindowFromPoint(cursor))) return false;
         if (e.dy) out.push_back(mouseInput(MOUSEEVENTF_WHEEL, 0, 0, static_cast<DWORD>(static_cast<int>(e.dy) * WHEEL_DELTA)));
         if (e.dx) out.push_back(mouseInput(MOUSEEVENTF_HWHEEL, 0, 0, static_cast<DWORD>(static_cast<int>(-e.dx) * WHEEL_DELTA)));
         return !out.empty();
@@ -777,7 +863,7 @@ struct Injector {
     screenPoint(e, px, py);
     absolute(px, py, ax, ay);
     const DWORD move = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK;
-    const bool onAllowed = allowedAt(level, WindowFromPoint(POINT{px, py}), unlocked);
+    const bool onAllowed = allowed(WindowFromPoint(POINT{px, py}));
     if (e.kind == EventKind::MouseMove) {
       if (!onAllowed) return false;
       out.push_back(mouseInput(move, ax, ay));
@@ -808,16 +894,25 @@ struct Injector {
   }
 
   // Decide and send, re-attaching to the input desktop and retrying once after a refusal.
-  bool handle(Level level, const InputEvent& e) {
+  bool handle(Level level, uint8_t caps, const InputEvent& e) {
     for (int attempt = 0; attempt < 2; ++attempt) {
       if (!attachInputDesktop()) return false;
       std::vector<INPUT> inputs;
-      if (!plan(level, e, inputs)) return false;
+      if (!plan(level, caps, e, inputs)) return false;
       const UINT sent = SendInput(static_cast<UINT>(inputs.size()), inputs.data(), sizeof(INPUT));
       if (sent == inputs.size()) { record(e); return true; }
       if (sent != 0) return false;  // a partial batch is never retried
     }
     return false;
+  }
+
+  // One picture of the lock screen, or nothing. Never a picture of anything else.
+  bool screen(Level level, uint8_t caps, Bytes& jpeg, uint16_t& width, uint16_t& height) {
+    if (!attachInputDesktop() || !onLockScreen(level, caps)) return false;
+    if (!captureScreenJpeg(jpeg, width, height)) return false;
+    // Unlocked or switched away while capturing: the picture is discarded, not sent.
+    if (!attachInputDesktop() || !onLockScreen(level, caps)) { jpeg.clear(); return false; }
+    return true;
   }
 
   void releaseAll() {
@@ -855,28 +950,60 @@ bool runningAsSystem() {
          IsWellKnownSid(reinterpret_cast<TOKEN_USER*>(buffer)->User.Sid, WinLocalSystemSid);
 }
 
-int runWorker(const wchar_t* handleText) {
+bool writeFully(HANDLE pipe, const uint8_t* data, size_t size) {
+  size_t sent = 0;
+  while (sent < size) {
+    DWORD n = 0;
+    if (!WriteFile(pipe, data + sent, static_cast<DWORD>(size - sent), &n, nullptr) || n == 0) return false;
+    sent += n;
+  }
+  return true;
+}
+
+HANDLE inheritedPipe(const wchar_t* text) {
+  wchar_t* end = nullptr;
+  const unsigned long long value = std::wcstoull(text, &end, 10);
+  if (!end || *end || value == 0) return nullptr;
+  HANDLE pipe = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(value));
+  return GetFileType(pipe) == FILE_TYPE_PIPE ? pipe : nullptr;
+}
+
+int runWorker(const wchar_t* handleText, const wchar_t* replyText) {
   if (!runningAsSystem()) return 3;  // only the service starts this, as SYSTEM
   using SetAwareness = BOOL(WINAPI*)(DPI_AWARENESS_CONTEXT);
   if (auto set = reinterpret_cast<SetAwareness>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDpiAwarenessContext")))
     set(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-  wchar_t* end = nullptr;
-  const unsigned long long value = std::wcstoull(handleText, &end, 10);
-  if (!end || *end || value == 0) return 2;
-  HANDLE pipe = reinterpret_cast<HANDLE>(static_cast<uintptr_t>(value));
-  if (GetFileType(pipe) != FILE_TYPE_PIPE) return 2;
+  HANDLE pipe = inheritedPipe(handleText), reply = inheritedPipe(replyText);
+  if (!pipe || !reply) return 2;
+  // Multithreaded COM creates no window, so the thread can still change desktops.
+  if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED))) return 2;
   Injector injector;
   while (true) {
     uint8_t header[2];
     if (!readFully(pipe, header, 2)) break;  // EOF: the session ended
     const size_t length = static_cast<size_t>(header[0] | header[1] << 8);
-    if (length < 26 || length > kMaxWorkerBody) break;
+    if (length < 27 || length > kMaxWorkerBody) break;
     std::vector<uint8_t> body(length);
     if (!readFully(pipe, body.data(), body.size())) break;
-    uint8_t level = 0;
+    uint8_t level = 0, caps = 0;
     InputEvent event;
-    if (!decodeWorkerBody(body.data(), body.size(), level, event)) break;
-    injector.handle(levelFromByte(level), event);
+    if (!decodeWorkerBody(body.data(), body.size(), level, caps, event)) break;
+    if (event.kind != EventKind::Screen) {
+      injector.handle(levelFromByte(level), caps, event);
+      continue;
+    }
+    Bytes jpeg;
+    uint16_t width = 0, height = 0;
+    Bytes out;
+    if (injector.screen(levelFromByte(level), caps, jpeg, width, height)) {
+      out = {static_cast<uint8_t>(width), static_cast<uint8_t>(width >> 8),
+             static_cast<uint8_t>(height), static_cast<uint8_t>(height >> 8)};
+      out.insert(out.end(), jpeg.begin(), jpeg.end());
+    }
+    const uint32_t size = static_cast<uint32_t>(out.size());
+    const uint8_t prefix[4] = {static_cast<uint8_t>(size), static_cast<uint8_t>(size >> 8),
+                               static_cast<uint8_t>(size >> 16), static_cast<uint8_t>(size >> 24)};
+    if (!writeFully(reply, prefix, 4) || !writeFully(reply, out.data(), out.size())) break;
   }
   injector.releaseAll();
   return 0;
@@ -982,17 +1109,25 @@ int commandLine(int argc, wchar_t** argv) {
     for (size_t i = 0; i < grants.entries.size(); ++i)
       std::cout << (i + 1) << "  " << enrollmentCode(grants.entries[i].deviceKey, identity.pub) << "  "
                 << levelName(grants.entries[i].level)
-                << (effectiveCaps(grants.entries[i].level, grants.entries[i].caps) & kCapSecureAttention
-                        ? "  secure-attention"
-                        : "")
-                << "\n";
+                << capWords(effectiveCaps(grants.entries[i].level, grants.entries[i].caps)) << "\n";
+    std::cout << "Lock screen access on this computer: " << (lockSwitchOn(storage) ? "on" : "off") << "\n";
     return 0;
   }
-  if (verb == L"--drop-secure-attention" && argc == 3) {
+  if (verb == L"--lock-screen" && argc == 3) {
+    const std::wstring value = argv[2];
+    if (value != L"on" && value != L"off") { std::wcerr << L"usage: --lock-screen on|off\n"; return 2; }
+    if (!writeProtected(storage.lockSwitch, value == L"on" ? "on\n" : "off\n", true)) {
+      std::wcerr << L"Could not save the switch.\n";
+      return 1;
+    }
+    return 0;
+  }
+  if ((verb == L"--drop-secure-attention" || verb == L"--drop-lock-screen") && argc == 3) {
     // Dropping a capability is lowering: no approval, no prompt.
     const int index = _wtoi(argv[2]);
     if (index < 1 || static_cast<size_t>(index) > grants.entries.size()) { std::wcerr << L"No such entry.\n"; return 1; }
-    grants.entries[static_cast<size_t>(index - 1)].caps &= static_cast<uint8_t>(~kCapSecureAttention);
+    const uint8_t dropped = verb == L"--drop-lock-screen" ? kCapLockScreen : kCapSecureAttention;
+    grants.entries[static_cast<size_t>(index - 1)].caps &= static_cast<uint8_t>(~dropped);
     if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
     return 0;
   }
@@ -1016,7 +1151,7 @@ int commandLine(int argc, wchar_t** argv) {
     return 0;
   }
   if (verb != L"--enroll") {
-    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N\n";
+    std::wcerr << L"usage: amble-elevated-input.exe --enroll [--level security-prompts] [--secure-attention] [--lock-screen] | --list | --lower N LEVEL | --remove N | --drop-secure-attention N | --drop-lock-screen N | --lock-screen on|off\n";
     return 2;
   }
 
@@ -1024,7 +1159,9 @@ int commandLine(int argc, wchar_t** argv) {
   uint8_t wantedCaps = 0;
   for (int i = 2; i < argc; ++i) {
     if (std::wstring(argv[i]) == L"--secure-attention") {
-      wantedCaps = kCapSecureAttention;
+      wantedCaps |= kCapSecureAttention;
+    } else if (std::wstring(argv[i]) == L"--lock-screen") {
+      wantedCaps |= kCapLockScreen;
     } else if (std::wstring(argv[i]) == L"--level" && i + 1 < argc) {
       std::wstring wide = argv[++i];
       if (!parseLevel(asciiOnly(wide), level)) { std::wcerr << L"Unknown level.\n"; return 2; }
@@ -1073,6 +1210,10 @@ int commandLine(int argc, wchar_t** argv) {
   if (wantedCaps & kCapSecureAttention)
     std::cout << "It can ALSO send Ctrl+Alt+Del (the secure attention sequence) to this computer while it is signed in\n"
                  "and unlocked. Only grant that to a device you control.\n";
+  if (wantedCaps & kCapLockScreen)
+    std::cout << "It can ALSO see this computer's lock screen and type into it, so someone holding that device\n"
+                 "and your Windows password or PIN can unlock this computer from elsewhere. It works only while\n"
+                 "lock screen access is on for this computer (--lock-screen on). Only grant it to a device you control.\n";
   std::cout << "Press Enter to grant it, or Ctrl+C to cancel: ";
   std::getline(std::cin, typed);
   Grant* existing = nullptr;
@@ -1085,15 +1226,14 @@ int commandLine(int argc, wchar_t** argv) {
     grants.entries.push_back({match->deviceKey, level, effectiveCaps(level, wantedCaps)});
   }
   if (!save()) { std::wcerr << L"Could not save the grant list.\n"; return 1; }
-  std::cout << "Granted " << levelName(level) << ((wantedCaps & kCapSecureAttention) ? " with Ctrl+Alt+Del" : "")
-            << " to " << code << ".\n";
+  std::cout << "Granted " << levelName(level) << capWords(wantedCaps) << " to " << code << ".\n";
   return 0;
 }
 
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
-  if (argc == 3 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2]);
+  if (argc == 4 && std::wstring(argv[1]) == L"--worker") return runWorker(argv[2], argv[3]);
   if (argc >= 2) return commandLine(argc, argv);
   SERVICE_TABLE_ENTRYW table[] = {{const_cast<LPWSTR>(kServiceName), serviceMain}, {nullptr, nullptr}};
   if (!StartServiceCtrlDispatcherW(table)) {

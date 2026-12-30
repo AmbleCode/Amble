@@ -127,7 +127,7 @@ describe("elevated pipe codec", () => {
   test("rejects a capabilities byte that is zero, unknown or on standard", () => {
     for (const payload of [
       [1, 0],
-      [1, 2],
+      [1, 4],
       [1, 0x80],
       [0, 1],
       [1, 1, 1],

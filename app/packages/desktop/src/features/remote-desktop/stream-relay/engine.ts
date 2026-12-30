@@ -151,6 +151,11 @@ export interface DesktopStreamEngineOptions {
   gamepad?: GamepadHostLink;
   /** Final local OS lock check before any input reaches a capture handle. */
   inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  /**
+   * True while sealed elevated frames may pass although ordinary input may not: a locked
+   * Windows computer whose owner allowed it. The elevated service decides the rest.
+   */
+  lockScreenAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   resizeAllowed?: () => boolean;
   bitrateAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
   clipboard?: {
@@ -425,6 +430,15 @@ export class DesktopStreamEngine implements StreamEngineHost {
    * session, an ended or revoked session, or a stalled daemon reaches nothing.
    */
   elevatedAuthorized(sessionId: string): boolean {
+    const session = this.liveControlSession(sessionId);
+    if (!session) return false;
+    return (
+      this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false ||
+      this.options.lockScreenAllowed?.(session.sourceId, session.allowLockedDesktop) === true
+    );
+  }
+
+  private liveControlSession(sessionId: string) {
     const session = this.sessions.get(sessionId);
     if (
       !session ||
@@ -434,13 +448,15 @@ export class DesktopStreamEngine implements StreamEngineHost {
       this.revokedDevices.has(session.deviceId) ||
       session.directInput?.leased() !== true
     )
-      return false;
-    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
+      return null;
+    return session;
   }
 
-  /** The same live-control test the elevated relay uses, asked for every gamepad state. */
+  /** Live control that may type now, asked for every gamepad state. Never on a Windows lock. */
   gamepadAuthorized(sessionId: string): boolean {
-    return this.elevatedAuthorized(sessionId);
+    const session = this.liveControlSession(sessionId);
+    if (!session) return false;
+    return this.options.inputAllowed?.(session.sourceId, session.allowLockedDesktop) !== false;
   }
 
   private handleGamepad(session: EngineSession, message: GamepadViewerMessage): void {

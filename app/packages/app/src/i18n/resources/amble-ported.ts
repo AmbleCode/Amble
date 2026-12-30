@@ -515,6 +515,8 @@ export const enPorted = {
         desktopLabel: "Allow remote desktop while locked",
         desktopHint:
           "Let devices with desktop access view and control the lock screen when macOS permits it. Your Mac password is still required. Keep Amble running and your Mac awake.",
+        desktopHintWindows:
+          "Lets approved devices see and type into the Windows lock screen. An administrator must also turn it on and approve each device on this computer. Your Windows password is still required.",
         locked: "Computer is currently locked",
         unlocked: "Computer is currently unlocked",
         loading: "Loading host state…",
@@ -1115,6 +1117,8 @@ export const arPorted = {
         desktopLabel: "السماح بسطح المكتب البعيد أثناء القفل",
         desktopHint:
           "اسمح للأجهزة التي لديها وصول إلى سطح المكتب بعرض شاشة القفل والتحكم فيها عندما يسمح macOS بذلك. تظل كلمة مرور Mac مطلوبة. أبقِ Amble قيد التشغيل وMac في وضع الاستيقاظ.",
+        desktopHintWindows:
+          "يسمح للأجهزة المعتمدة برؤية شاشة قفل Windows والكتابة فيها. يجب أيضًا أن يفعّله مسؤول ويعتمد كل جهاز على هذا الكمبيوتر. تظل كلمة مرور Windows مطلوبة.",
         locked: "المضيف مقفل حاليًا",
         unlocked: "المضيف غير مقفل حاليًا",
         loading: "جارٍ تحميل حالة المضيف…",
@@ -1725,6 +1729,8 @@ export const esPorted = {
         desktopLabel: "Permitir escritorio remoto con el equipo bloqueado",
         desktopHint:
           "Permite que los dispositivos con acceso al escritorio vean y controlen la pantalla de bloqueo cuando macOS lo permita. Sigue siendo necesaria la contraseña del Mac. Mantén Amble abierto y el Mac activo.",
+        desktopHintWindows:
+          "Permite que los dispositivos aprobados vean la pantalla de bloqueo de Windows y escriban en ella. Un administrador también debe activarlo y aprobar cada dispositivo en este equipo. Tu contraseña de Windows sigue siendo necesaria.",
         locked: "El host está bloqueado",
         unlocked: "El host está desbloqueado",
         loading: "Cargando estado del host…",
@@ -2337,6 +2343,8 @@ export const frPorted = {
         desktopLabel: "Autoriser le bureau à distance pendant le verrouillage",
         desktopHint:
           "Les appareils autorisés à accéder au bureau peuvent voir et contrôler l’écran verrouillé si macOS le permet. Le mot de passe du Mac reste nécessaire. Gardez Amble ouvert et le Mac éveillé.",
+        desktopHintWindows:
+          "Permet aux appareils approuvés de voir l’écran de verrouillage de Windows et d’y saisir du texte. Un administrateur doit aussi l’activer et approuver chaque appareil sur cet ordinateur. Votre mot de passe Windows reste nécessaire.",
         locked: "L’hôte est verrouillé",
         unlocked: "L’hôte est déverrouillé",
         loading: "Chargement de l’état de l’hôte…",
@@ -2947,6 +2955,8 @@ export const jaPorted = {
         desktopLabel: "ロック中のリモートデスクトップを許可",
         desktopHint:
           "macOS が許可する場合、デスクトップへのアクセス権を持つデバイスがロック画面を表示・操作できます。Mac のパスワードは引き続き必要です。Amble を起動したままにし、Mac がスリープしないようにしてください。",
+        desktopHintWindows:
+          "承認したデバイスで Windows のロック画面を表示して入力できるようにします。このコンピューターで管理者が有効にし、各デバイスを承認する必要もあります。Windows のパスワードは引き続き必要です。",
         locked: "ホストは現在ロック中です",
         unlocked: "ホストは現在ロック解除されています",
         loading: "ホストの状態を読み込み中…",
@@ -3552,6 +3562,8 @@ export const koPorted = {
         desktopLabel: "잠금 중 원격 데스크톱 허용",
         desktopHint:
           "macOS에서 허용하는 경우 데스크톱 접근 권한이 있는 기기가 잠금 화면을 보고 제어할 수 있습니다. Mac 암호는 여전히 필요합니다. Amble를 실행하고 Mac이 잠자기 상태가 되지 않게 유지하세요.",
+        desktopHintWindows:
+          "승인한 기기에서 Windows 잠금 화면을 보고 입력할 수 있습니다. 이 컴퓨터에서 관리자가 기능을 켜고 기기마다 승인해야 합니다. Windows 암호는 계속 필요합니다.",
         locked: "호스트가 현재 잠겨 있습니다",
         unlocked: "호스트가 현재 잠금 해제되어 있습니다",
         loading: "호스트 상태를 불러오는 중…",
@@ -4162,6 +4174,8 @@ export const ptBRPorted = {
         desktopLabel: "Permitir área de trabalho remota durante o bloqueio",
         desktopHint:
           "Permite que dispositivos com acesso à área de trabalho vejam e controlem a tela bloqueada quando o macOS permitir. A senha do Mac continua obrigatória. Mantenha o Amble aberto e o Mac ativo.",
+        desktopHintWindows:
+          "Permite que dispositivos aprovados vejam e digitem na tela de bloqueio do Windows. Um administrador também precisa ativar o recurso e aprovar cada dispositivo neste computador. Sua senha do Windows continua sendo necessária.",
         locked: "O host está bloqueado",
         unlocked: "O host está desbloqueado",
         loading: "Carregando estado do host…",
@@ -4771,6 +4785,8 @@ export const ruPorted = {
         desktopLabel: "Разрешить удалённый рабочий стол при блокировке",
         desktopHint:
           "Устройства с доступом к рабочему столу смогут видеть экран блокировки и управлять им, если это разрешает macOS. Пароль Mac по-прежнему необходим. Оставьте Amble запущенным и не переводите Mac в режим сна.",
+        desktopHintWindows:
+          "Позволяет одобренным устройствам видеть экран блокировки Windows и вводить на нём текст. Администратор также должен включить это и одобрить каждое устройство на этом компьютере. Пароль Windows по-прежнему нужен.",
         locked: "Хост сейчас заблокирован",
         unlocked: "Хост сейчас разблокирован",
         loading: "Загрузка состояния хоста…",
@@ -5362,6 +5378,8 @@ export const zhCNPorted = {
         desktopLabel: "允许锁定时使用远程桌面",
         desktopHint:
           "在 macOS 允许的情况下，具有桌面访问权限的设备可以查看和控制锁定屏幕。仍需输入 Mac 密码。请保持 Amble 运行，并避免 Mac 进入睡眠。",
+        desktopHintWindows:
+          "允许已批准的设备查看 Windows 锁屏界面并在其中输入。管理员还必须在此电脑上开启该功能并批准每台设备。仍需输入你的 Windows 密码。",
         locked: "主机当前已锁定",
         unlocked: "主机当前未锁定",
         loading: "正在加载主机状态…",
