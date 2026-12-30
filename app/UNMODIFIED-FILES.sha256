@@ -34,7 +34,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 8a4ae1862a48aa8ca15602c62389a1aef3dc59cfc3a608c257a29983315f5312  app/packages/app/babel.config.js
 0d0a8f3bd7a265d0209763c6c1168e92ce89c54186e0874230be337ce1c01158  app/packages/app/e2e/browser/acp-permission-choices.real.spec.ts
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
-2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
 84067ae935fbea72626630c9116b8610703dc9eba949984b357a3f3c5899b25a  app/packages/app/e2e/browser/agent-timeline-sync-retry.spec.ts
 7bd8f7c47c5c577619fcb2eb93951c39093ce3ab5e5271476031e5a3ad3ec68c  app/packages/app/e2e/browser/agent-turn-end.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
@@ -265,7 +264,6 @@ ef31bec91f43122c09f498d572a7b65f67bdb65149dc9ed222596c11cafbd6b2  app/packages/a
 304563294c49fda676452232da8924e859612d27d8443ea3f99205f2212c16c5  app/packages/app/e2e/support/helpers/tailscale-daemon.ts
 ef412b3a16b75b6da799d015d77af17440980ca8fd77d2ecc2a1e75832903009  app/packages/app/e2e/support/helpers/task-list.ts
 78e3d4f0efdda239374c8447063ed03fc7bf725e9cc370864c33c12de08b8a9d  app/packages/app/e2e/support/helpers/terminal-probes.ts
-6c77579c329c345ad61cfb31e143c7dbcaf604fc2dc78944f818586fc8fedbb2  app/packages/app/e2e/support/helpers/timeline-resume.ts
 477a51ee000a4b5fc1fb60c1af72c0e594ea72c3a316e72d575cfa9bd7b45f78  app/packages/app/e2e/support/helpers/voice-settings.ts
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
@@ -462,7 +460,6 @@ d86fee5fc24a557234b40af5a92a21e2d18bdf8be46b336f4ce1f6b098837d45  app/packages/a
 edeb7919ac32d8188242655a33791760ae1d81a9631aabc37ce1c5292971500f  app/packages/app/src/agent-stream/footer-spacing.test.ts
 fedf85c0d1edff41b641dfb0aaf852006dfb43a181a02159e52927a874b95915  app/packages/app/src/agent-stream/history-start-settle-scheduler.test.ts
 c2ced61c718e45900deeb5754377c509c297629431283ce96a1e5a2659fac72b  app/packages/app/src/agent-stream/history-start-settle-scheduler.ts
-4ff39ed833a5288b4fed640b60859a0a6bfe06c00a750eff88355c1709c8c997  app/packages/app/src/agent-stream/history-window.ts
 e440fa49c0c1e50cd337a577ef8da54d499d10118f6041d31f4ddd56ef2044aa  app/packages/app/src/agent-stream/initial-draw-distance.test.ts
 f27a6c059533432432a2a9d94d913c2a5833d30f41737e7d6fa4e12124756dce  app/packages/app/src/agent-stream/initial-draw-distance.ts
 d43bac90a91cf119ae00e58c443b0814d9e9997e0492d0f62be0d941fe842f1a  app/packages/app/src/agent-stream/model-retention.test.ts
@@ -1196,8 +1193,6 @@ b00be4554f5eb71d9f5025e950ed80ea1e68c5479c2ea5e1ba40b0308dddfd75  app/packages/a
 c9cbd7a3f28375c84ef3ee245b43a96ef67a1ec87fa69177e036556a88729220  app/packages/app/src/hooks/use-ios-hardware-keyboard-submit.ts
 a52c202bb2c3f95c2d7186904616ee7ba0d9d48cba43e695d745c30e14661d38  app/packages/app/src/hooks/use-latched-boolean.test.tsx
 540d8b620d01429120416fb41d83736036eb51c924d1a92999fcf4061ae41aa4  app/packages/app/src/hooks/use-latched-boolean.ts
-84f17aa9ad0642046d8b44dffdd25abcf2da02b02ac2bb8c5ef60ae2fcee78a5  app/packages/app/src/hooks/use-load-older-agent-history.test.ts
-02cbec8798d98356a17a1bdf4becac1ddcd86a1710db7a7240c510254227efc0  app/packages/app/src/hooks/use-load-older-agent-history.ts
 3f27e52622a01bef1521bd038a623208a099e7994269248892fb643a6aceb420  app/packages/app/src/hooks/use-open-project.test.ts
 386b3582a504ac907222716944b9927eb2b88b02902e59508cd6520baf0c1c43  app/packages/app/src/hooks/use-open-project.ts
 17e0a9ea9b70bccbf119713c30d8326990936519c16a16f60eca54cf43137d0a  app/packages/app/src/hooks/use-projects.test.ts

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type TestInfo, type Page } from "@playwright/test";
 import { buildAgentRoute, seedMockAgentWorkspace, type MockAgentWorkspace } from "./mock-agent";
-import { readReplicaCache } from "./replica-cache-storage";
+import { waitForDisplayOnlyTimelineCache } from "./replica-cache-storage";
 import {
   delayAgentBootstrapTailResponse,
   delayAgentOlderTimelineResponse,
@@ -386,15 +386,10 @@ export async function reloadAgentTimelineFromPersistedReplica(
   page: Page,
   agent: LongTimelineAgent,
 ): Promise<void> {
-  await expect
-    .poll(async () => {
-      const cache = await readReplicaCache(page);
-      const timeline = cache?.hosts
-        ?.flatMap((host) => host.timelines)
-        .find((candidate) => candidate.agentId === agent.agentId);
-      return timeline?.items?.length === 50;
-    })
-    .toBe(true);
+  await waitForDisplayOnlyTimelineCache(page, {
+    agentId: agent.agentId,
+    newestText: agent.newestPrompt,
+  });
 
   await page.reload();
   await expectTimelinePromptVisible(page, agent.newestPrompt);
@@ -709,11 +704,17 @@ export async function scrollTimelineUntilOlderHistoryIsReachable(
     const previousHeight = await readTimelineViewport(page);
     // A reloaded list pins itself to the end while it measures its rows, which can swallow a
     // scroll. Scroll again until older rows arrive.
+    // The last page can grow the chat before its oldest row renders, leaving nothing more to load.
     await expect(async () => {
       await userScrollsTimelineToHistoryStart(page);
       await expect
-        .poll(async () => (await readTimelineViewport(page)).scrollHeight, { timeout: 5_000 })
-        .toBeGreaterThan(previousHeight.scrollHeight);
+        .poll(
+          async () =>
+            (await prompt.count()) > 0 ||
+            (await readTimelineViewport(page)).scrollHeight > previousHeight.scrollHeight,
+          { timeout: 5_000 },
+        )
+        .toBe(true);
     }).toPass({ timeout: 30_000 });
     await waitForTimelineGeometryToSettle(page);
   }

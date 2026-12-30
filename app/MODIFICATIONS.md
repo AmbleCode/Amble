@@ -110,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-tab-image-stability.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-resume.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-update-cost.spec.ts`
 - `packages/app/e2e/browser/appearance-font-family.spec.ts`
@@ -398,6 +399,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/terminal-perf.ts`
 - `packages/app/e2e/support/helpers/timeline-delivery.ts`
 - `packages/app/e2e/support/helpers/timeline-pagination.ts`
+- `packages/app/e2e/support/helpers/timeline-resume.ts`
 - `packages/app/e2e/support/helpers/timeline-scroll-smoothness.ts`
 - `packages/app/e2e/support/helpers/tool-call-gate.ts`
 - `packages/app/e2e/support/helpers/usage-login.ts`
@@ -504,6 +506,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/history-row-revision.ts`
 - `packages/app/src/agent-stream/history-start-pagination.test.ts`
 - `packages/app/src/agent-stream/history-start-pagination.ts`
+- `packages/app/src/agent-stream/history-window.ts`
 - `packages/app/src/agent-stream/layout.test.ts`
 - `packages/app/src/agent-stream/layout.ts`
 - `packages/app/src/agent-stream/legend-list-held-row.browser.test.tsx`
@@ -1292,6 +1295,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-is-local-daemon.ts`
 - `packages/app/src/hooks/use-keyboard-shortcut-overrides.ts`
 - `packages/app/src/hooks/use-keyboard-toggle.ts`
+- `packages/app/src/hooks/use-load-older-agent-history.test.ts`
+- `packages/app/src/hooks/use-load-older-agent-history.ts`
 - `packages/app/src/hooks/use-open-add-project.ts`
 - `packages/app/src/hooks/use-preferred-editor.test.ts`
 - `packages/app/src/hooks/use-preferred-editor.ts`
