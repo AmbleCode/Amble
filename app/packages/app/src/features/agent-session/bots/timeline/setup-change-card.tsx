@@ -7,6 +7,7 @@ import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { generateDraftId } from "@/stores/draft-keys";
 import { dotsRepository } from "../device-store";
 import { styles as buttons } from "../bot-extras/fields";
+import { useModelName } from "../bot-extras/model-name";
 import { botExtrasStore, useBotExtras } from "../bot-extras/store";
 import { styles } from "../styles";
 import {
@@ -41,8 +42,8 @@ function Card({
 }) {
   const { t } = useTranslation();
   return (
-    <View style={styles.section} testID="bot-setup-card">
-      <Text style={styles.text}>{title}</Text>
+    <View style={styles.card} testID="bot-setup-card">
+      <Text style={styles.title}>{title}</Text>
       {lines.map((line) => (
         <Text key={line} style={styles.text}>
           {line}
@@ -55,13 +56,7 @@ function Card({
             {note}
           </Text>
         ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            onPress={onApply}
-            disabled={busy}
-            testID="bot-setup-apply"
-          >
+          <Button variant="outline" onPress={onApply} disabled={busy} testID="bot-setup-apply">
             {t("botExtras.setup.apply")}
           </Button>
         )}
@@ -221,6 +216,7 @@ function ModelCard({
   const { newBotModel } = useBotExtras();
   const [failed, setFailed] = useState(false);
   const { provider, model } = change;
+  const name = useModelName(serverId, provider, model);
   const apply = useCallback(() => {
     void botExtrasStore
       .change((current) => ({ ...current, newBotModel: { serverId, provider, model } }))
@@ -235,7 +231,7 @@ function ModelCard({
   else if (chosen) note = t("botExtras.setup.done");
   return (
     <Card
-      title={t("botExtras.setup.newBotModel", { model: `${provider} · ${model}` })}
+      title={t("botExtras.setup.newBotModel", { model: name })}
       lines={[]}
       reason={suggestion.reason}
       note={note}

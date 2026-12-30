@@ -41,7 +41,11 @@ export function PlaybooksSheet({ dotId, onClose }: { dotId: string; onClose(): v
     [],
   );
   const cancel = useCallback(() => setEditing(null), []);
-  const header = useMemo(() => ({ title: t("botExtras.playbooks.title") }), [t]);
+  const isNew = editing !== null && !playbooks.some((entry) => entry.id === editing.id);
+  let title = t("botExtras.playbooks.title");
+  if (isNew) title = t("botExtras.playbooks.new");
+  else if (editing) title = editing.name || t("botExtras.playbooks.untitled");
+  const header = useMemo(() => ({ title }), [title]);
   return (
     <AdaptiveModalSheet
       visible
@@ -52,7 +56,13 @@ export function PlaybooksSheet({ dotId, onClose }: { dotId: string; onClose(): v
     >
       <View style={styles.body}>
         {editing ? (
-          <PlaybookForm key={editing.id} playbook={editing} save={save} cancel={cancel} />
+          <PlaybookForm
+            key={editing.id}
+            playbook={editing}
+            isNew={isNew}
+            save={save}
+            cancel={cancel}
+          />
         ) : (
           <>
             <Text style={styles.note}>{t("botExtras.playbooks.info")}</Text>
@@ -106,10 +116,12 @@ function PlaybookRow({ playbook, open }: { playbook: Playbook; open(playbook: Pl
 
 function PlaybookForm({
   playbook,
+  isNew,
   save,
   cancel,
 }: {
   playbook: Playbook;
+  isNew: boolean;
   save(update: (list: Playbook[]) => Playbook[]): Promise<void>;
   cancel(): void;
 }) {
@@ -170,9 +182,11 @@ function PlaybookForm({
         <Button size="sm" variant="ghost" onPress={cancel}>
           {t("botExtras.cancel")}
         </Button>
-        <Button size="sm" variant="ghost" onPress={removePressed}>
-          {t("botExtras.delete")}
-        </Button>
+        {!isNew && (
+          <Button size="sm" variant="ghost" onPress={removePressed}>
+            {t("botExtras.delete")}
+          </Button>
+        )}
       </View>
     </>
   );

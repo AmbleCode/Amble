@@ -77,6 +77,11 @@ vi.mock("react-i18next", async () => {
     useTranslation: () => translation,
   };
 });
+vi.mock("@/hooks/use-providers-snapshot", () => ({
+  useProvidersSnapshot: () => ({
+    entries: [{ provider: "claude", label: "Claude", models: [{ id: "sonnet", label: "Sonnet" }] }],
+  }),
+}));
 vi.mock("../device-store", () => ({
   dotsRepository: {
     change: (update: (data: DotsData) => DotsData) => {
@@ -286,6 +291,36 @@ describe("Bot extras screens", () => {
     expect((store.data as DotsData).dots[0]!.instructions).toBe(scout.instructions);
     await page.getByTestId("bot-instructions-use").click();
     expect((store.data as DotsData).dots[0]!.instructions).toBe("Find sources. Always give dates.");
+  });
+
+  it("fits the chat cards and sheets on a phone in dark", async () => {
+    await mount(
+      <>
+        <BotsHandoffCard
+          card={{ state: "sent", name: "Clerk", task: "File the May invoices.", route: "/dots" }}
+          open={nothing}
+        />
+        <BotsSetupCard
+          serverId="host"
+          agentId="agent"
+          suggestion={{
+            kind: "setup_suggestion",
+            change: { type: "set_new_bot_model", provider: "claude", model: "sonnet" },
+            reason: "You pick it for every new Bot.",
+          }}
+        />
+      </>,
+      390,
+      "dark",
+    );
+    await expect.element(page.getByText("Claude · Sonnet", { exact: false })).toBeVisible();
+    await shot("chat-cards-phone-dark");
+    await cleanup?.();
+    await mount(<BotExtrasSection data={data} dot={scout} />, 390, "dark");
+    await shot("settings-rows-phone-dark");
+    await page.getByTestId("bot-extras-saved").click();
+    await expect.element(page.getByTestId("bot-saved-row")).toBeVisible();
+    await shot("saved-messages-phone-dark");
   });
 
   it("applies each suggested setup change only when asked", async () => {

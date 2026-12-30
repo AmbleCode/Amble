@@ -11,6 +11,7 @@ export const botExtrasResources = {
     saveFailed: "That could not be saved.",
     copied: "Copied.",
     copyId: "Copy Bot ID",
+    copy: "Copy",
     learnCommand: "Turn what we just did into a skill for you to review",
     latestChat: "Open latest Bot chat",
     playbooks: {
@@ -84,8 +85,8 @@ export const botExtrasResources = {
       title: "Team",
       instructions: "Shared instructions",
       instructionsHint: "What every Bot on this team should know",
-      ball: "Team colour",
-      ballChoice: "Colour {{number}}",
+      ball: "Team color",
+      ballChoice: "Color {{number}}",
       export: "Export team file",
       exportHint:
         "The file holds names, instructions, looks and playbooks. It has no computers, chats or access; read it before you share it.",
@@ -162,6 +163,7 @@ export const botExtrasResources = {
     saveFailed: "تعذّر الحفظ.",
     copied: "تم النسخ.",
     copyId: "نسخ معرّف الـ Bot",
+    copy: "نسخ",
     learnCommand: "حوّل ما فعلناه للتو إلى مهارة لتراجعها",
     latestChat: "فتح أحدث محادثة Bot",
     playbooks: {
@@ -313,6 +315,7 @@ export const botExtrasResources = {
     saveFailed: "No se pudo guardar.",
     copied: "Copiado.",
     copyId: "Copiar ID del Bot",
+    copy: "Copiar",
     learnCommand: "Convierte lo que acabamos de hacer en una habilidad para que la revises",
     latestChat: "Abrir el último chat de Bot",
     playbooks: {
@@ -464,6 +467,7 @@ export const botExtrasResources = {
     saveFailed: "Impossible d’enregistrer.",
     copied: "Copié.",
     copyId: "Copier l’identifiant du Bot",
+    copy: "Copier",
     learnCommand: "Transforme ce que nous venons de faire en une compétence à relire",
     latestChat: "Ouvrir la dernière discussion de Bot",
     playbooks: {
@@ -615,6 +619,7 @@ export const botExtrasResources = {
     saveFailed: "保存できませんでした。",
     copied: "コピーしました。",
     copyId: "Bot ID をコピー",
+    copy: "コピー",
     learnCommand: "今の作業をスキルにして確認できるようにする",
     latestChat: "最新の Bot チャットを開く",
     playbooks: {
@@ -766,6 +771,7 @@ export const botExtrasResources = {
     saveFailed: "저장할 수 없습니다.",
     copied: "복사했습니다.",
     copyId: "Bot ID 복사",
+    copy: "복사",
     learnCommand: "방금 한 작업을 검토할 수 있는 스킬로 만듭니다",
     latestChat: "최근 Bot 채팅 열기",
     playbooks: {
@@ -917,6 +923,7 @@ export const botExtrasResources = {
     saveFailed: "Não foi possível salvar.",
     copied: "Copiado.",
     copyId: "Copiar ID do Bot",
+    copy: "Copiar",
     learnCommand: "Transforma o que acabamos de fazer em uma habilidade para você revisar",
     latestChat: "Abrir a conversa de Bot mais recente",
     playbooks: {
@@ -1068,6 +1075,7 @@ export const botExtrasResources = {
     saveFailed: "Не удалось сохранить.",
     copied: "Скопировано.",
     copyId: "Скопировать ID Bot",
+    copy: "Скопировать",
     learnCommand: "Превратить сделанное в навык для вашей проверки",
     latestChat: "Открыть последний чат Bot",
     playbooks: {
@@ -1219,6 +1227,7 @@ export const botExtrasResources = {
     saveFailed: "Не вдалося зберегти.",
     copied: "Скопійовано.",
     copyId: "Скопіювати ID Bot",
+    copy: "Скопіювати",
     learnCommand: "Перетворити зроблене на навичку для вашої перевірки",
     latestChat: "Відкрити останній чат Bot",
     playbooks: {
@@ -1370,6 +1379,7 @@ export const botExtrasResources = {
     saveFailed: "无法保存。",
     copied: "已复制。",
     copyId: "复制 Bot ID",
+    copy: "复制",
     learnCommand: "把刚做的事变成技能供你审核",
     latestChat: "打开最近的 Bot 聊天",
     playbooks: {

@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { settingsStyles } from "@/styles/settings";
 import { authorizedSpaceIdsOf, buildDotContext, effectiveBotsPolicy } from "../model";
 import type { Dot, DotsData } from "../model";
 import { teamInstructionsFor } from "./additions";
@@ -49,9 +51,11 @@ export function ToldSheet({ data, dot, onClose }: { data: DotsData; dot: Dot; on
     >
       <View style={styles.body}>
         <Text style={styles.note}>{t("botExtras.told.info")}</Text>
-        <Text style={styles.mono} selectable testID="bot-told-text">
-          {text || t("botExtras.told.nothing")}
-        </Text>
+        <View style={[settingsStyles.card, box.text]}>
+          <Text style={styles.mono} selectable testID="bot-told-text">
+            {text || t("botExtras.told.nothing")}
+          </Text>
+        </View>
         {/* About four characters to a token. */}
         <Text style={styles.note}>
           {t("botExtras.told.size", { tokens: Math.ceil(text.length / 4) })}
@@ -73,3 +77,5 @@ export function ToldSheet({ data, dot, onClose }: { data: DotsData; dot: Dot; on
     </AdaptiveModalSheet>
   );
 }
+
+const box = StyleSheet.create((theme) => ({ text: { padding: theme.spacing[3] } }));

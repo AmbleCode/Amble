@@ -1,6 +1,7 @@
-import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { FormTextInput } from "@/components/ui/form-field";
+import { Field, FormTextInput } from "@/components/ui/form-field";
+
+const TALL_LINES = 5;
 
 /** A labelled text box as the Bot extras sheets draw it. */
 export function TextBox({
@@ -20,19 +21,17 @@ export function TextBox({
   testID?: string;
 }) {
   return (
-    <>
-      <Text style={styles.label}>{label}</Text>
+    <Field label={label}>
       <FormTextInput
         initialValue={value}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor={styles.placeholder.color}
         multiline={multiline}
-        style={multiline ? styles.tall : styles.input}
+        numberOfLines={multiline ? TALL_LINES : undefined}
         accessibilityLabel={label}
         testID={testID}
       />
-    </>
+    </Field>
   );
 }
 
@@ -41,24 +40,7 @@ export const styles = StyleSheet.create((theme) => ({
   label: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
-  placeholder: { color: theme.colors.foregroundMuted },
-  input: {
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing[2],
-    color: theme.colors.foreground,
-  },
-  tall: {
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
-    padding: theme.spacing[2],
-    color: theme.colors.foreground,
-    minHeight: 120,
-    textAlignVertical: "top",
-  },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   mono: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.sm,

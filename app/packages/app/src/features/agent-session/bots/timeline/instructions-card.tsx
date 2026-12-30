@@ -38,8 +38,8 @@ export function BotsInstructionsCard({
   }, [dotId, suggestion.instructions]);
   if (!dot) return null;
   return (
-    <View style={styles.section} testID="bot-instructions-card">
-      <Text style={styles.text}>{t("botExtras.suggestion.title")}</Text>
+    <View style={styles.card} testID="bot-instructions-card">
+      <Text style={styles.title}>{t("botExtras.suggestion.title")}</Text>
       <Text style={styles.muted}>{suggestion.reason}</Text>
       {open && (
         <>
@@ -54,13 +54,13 @@ export function BotsInstructionsCard({
         </>
       )}
       <View style={buttons.actions}>
-        <Button variant="ghost" size="sm" onPress={toggle} testID="bot-instructions-compare">
+        <Button variant="outline" onPress={toggle} testID="bot-instructions-compare">
           {open ? t("botExtras.suggestion.hide") : t("botExtras.suggestion.compare")}
         </Button>
         {used ? (
           <Text style={styles.muted}>{t("botExtras.suggestion.used")}</Text>
         ) : (
-          <Button variant="outline" size="sm" onPress={use} testID="bot-instructions-use">
+          <Button variant="outline" onPress={use} testID="bot-instructions-use">
             {t("botExtras.suggestion.use")}
           </Button>
         )}

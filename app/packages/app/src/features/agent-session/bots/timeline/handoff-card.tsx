@@ -20,18 +20,18 @@ export function BotsHandoffCard({
     if (card.route) open(card.route);
   }, [card.route, open]);
   return (
-    <View style={styles.section} testID="bot-handoff-card">
-      <Text style={styles.text}>{t(`botExtras.handoff.${card.state}`, { name })}</Text>
+    <View style={styles.card} testID="bot-handoff-card">
+      <Text style={styles.title}>{t(`botExtras.handoff.${card.state}`, { name })}</Text>
       <Text style={styles.muted} numberOfLines={3}>
         {card.task}
       </Text>
-      <View style={buttons.actions}>
-        {card.route && (
-          <Button variant="outline" size="sm" onPress={press} testID="bot-handoff-open">
+      {card.route && (
+        <View style={buttons.actions}>
+          <Button variant="outline" onPress={press} testID="bot-handoff-open">
             {t("botExtras.handoff.open")}
           </Button>
-        )}
-      </View>
+        </View>
+      )}
     </View>
   );
 }

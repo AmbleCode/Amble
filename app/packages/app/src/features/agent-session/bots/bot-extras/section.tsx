@@ -1,13 +1,15 @@
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SettingsCard, SettingsSection, SettingsSwitch } from "@/components/settings";
+import { SettingsCard, SettingsRow, SettingsSection, SettingsSwitch } from "@/components/settings";
+import { Button } from "@/components/ui/button";
 import { SettingsDetailRow } from "@/components/settings/detail-row";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { generateDraftId } from "@/stores/draft-keys";
 import type { Dot, DotsData } from "../model";
 import { HistorySheet } from "./history-sheet";
 import { PlaybooksSheet } from "./playbooks-sheet";
+import { useModelName } from "./model-name";
 import { savePreset } from "./presets";
 import { SavedMessagesSheet } from "./saved-sheet";
 import { botExtrasStore, useBotExtras } from "./store";
@@ -33,16 +35,6 @@ export function BotExtrasSection({ data, dot }: { data: DotsData; dot: Dot }) {
         () => toast?.error(t("botExtras.saveFailed")),
       );
   }, [dot, t, toast]);
-  const binding = dot.modelBinding ?? null;
-  const forNewBots = binding !== null && extras.newBotModel?.model === binding.model;
-  const toggleNewBotModel = useCallback(() => {
-    botExtrasStore
-      .change((current) => ({
-        ...current,
-        newBotModel: forNewBots ? undefined : (binding ?? undefined),
-      }))
-      .catch(() => toast?.error(t("botExtras.saveFailed")));
-  }, [binding, forNewBots, t, toast]);
   const showSaved = useCallback(() => setSheet("saved"), []);
   const saved = extras.bookmarks.filter((entry) => entry.botId === dot.id).length;
   const copyId = useCallback(() => {
@@ -79,33 +71,50 @@ export function BotExtrasSection({ data, dot }: { data: DotsData; dot: Dot }) {
           onPress={showHistory}
           testID="bot-extras-history"
         />
-        <SettingsDetailRow
-          label={t("botExtras.preset.save")}
-          hint={t("botExtras.preset.saveHint")}
-          onPress={keep}
-          disabled={!dot.name.trim()}
-          testID="bot-extras-preset"
-        />
-        <SettingsDetailRow
-          label={t("botExtras.copyId")}
-          summary={dot.id}
-          onPress={copyId}
-          testID="bot-extras-copy-id"
-        />
-        {binding && (
-          <SettingsSwitch
-            label={t("botExtras.preset.newBotModel")}
-            hint={t("botExtras.preset.newBotModelHint", { model: binding.model })}
-            value={forNewBots}
-            onValueChange={toggleNewBotModel}
-            testID="bot-extras-new-bot-model"
-          />
-        )}
+        <SettingsRow label={t("botExtras.preset.save")} hint={t("botExtras.preset.saveHint")}>
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={keep}
+            disabled={!dot.name.trim()}
+            testID="bot-extras-preset"
+          >
+            {t("botExtras.save")}
+          </Button>
+        </SettingsRow>
+        <SettingsRow label={t("botExtras.copyId")}>
+          <Button size="sm" variant="outline" onPress={copyId} testID="bot-extras-copy-id">
+            {t("botExtras.copy")}
+          </Button>
+        </SettingsRow>
+        {dot.modelBinding && <NewBotModelSwitch binding={dot.modelBinding} />}
       </SettingsCard>
       {sheet === "playbooks" && <PlaybooksSheet dotId={dot.id} onClose={close} />}
       {sheet === "told" && <ToldSheet data={data} dot={dot} onClose={close} />}
       {sheet === "saved" && <SavedMessagesSheet data={data} botId={dot.id} onClose={close} />}
       {sheet === "history" && <HistorySheet dotId={dot.id} onClose={close} />}
     </SettingsSection>
+  );
+}
+
+function NewBotModelSwitch({ binding }: { binding: NonNullable<Dot["modelBinding"]> }) {
+  const { t } = useTranslation();
+  const toast = useOptionalToast();
+  const { newBotModel } = useBotExtras();
+  const name = useModelName(binding.serverId, binding.provider, binding.model);
+  const chosen = newBotModel?.model === binding.model;
+  const toggle = useCallback(() => {
+    botExtrasStore
+      .change((current) => ({ ...current, newBotModel: chosen ? undefined : binding }))
+      .catch(() => toast?.error(t("botExtras.saveFailed")));
+  }, [binding, chosen, t, toast]);
+  return (
+    <SettingsSwitch
+      label={t("botExtras.preset.newBotModel")}
+      hint={t("botExtras.preset.newBotModelHint", { model: name })}
+      value={chosen}
+      onValueChange={toggle}
+      testID="bot-extras-new-bot-model"
+    />
   );
 }

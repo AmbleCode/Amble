@@ -2,6 +2,8 @@ import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
+import { StyleSheet } from "react-native-unistyles";
+import { SettingsCard } from "@/components/settings";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { formatTimeAgo } from "@/utils/time";
@@ -68,9 +70,13 @@ export function SavedMessagesSheet({
     >
       <View style={styles.body}>
         {bookmarks.length === 0 && <Text style={styles.note}>{t("botExtras.saved.empty")}</Text>}
-        {bookmarks.map((bookmark) => (
-          <SavedRow key={bookmark.id} bookmark={bookmark} show={show} remove={remove} />
-        ))}
+        {bookmarks.length > 0 && (
+          <SettingsCard>
+            {bookmarks.map((bookmark) => (
+              <SavedRow key={bookmark.id} bookmark={bookmark} show={show} remove={remove} />
+            ))}
+          </SettingsCard>
+        )}
       </View>
     </AdaptiveModalSheet>
   );
@@ -89,7 +95,7 @@ function SavedRow({
   const open = useCallback(() => show(bookmark), [show, bookmark]);
   const drop = useCallback(() => remove(bookmark), [remove, bookmark]);
   return (
-    <View testID="bot-saved-row">
+    <View style={row.entry} testID="bot-saved-row">
       <Text style={styles.note}>
         {t(`botExtras.saved.${bookmark.role}`)} · {formatTimeAgo(new Date(bookmark.at))}
       </Text>
@@ -97,7 +103,7 @@ function SavedRow({
         {bookmark.text}
       </Text>
       <View style={styles.actions}>
-        <Button size="sm" variant="ghost" onPress={open}>
+        <Button size="sm" variant="outline" onPress={open}>
           {t("botExtras.saved.open")}
         </Button>
         <Button size="sm" variant="ghost" onPress={drop}>
@@ -107,3 +113,7 @@ function SavedRow({
     </View>
   );
 }
+
+const row = StyleSheet.create((theme) => ({
+  entry: { padding: theme.spacing[4], gap: theme.spacing[2] },
+}));
