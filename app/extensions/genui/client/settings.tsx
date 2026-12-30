@@ -40,7 +40,7 @@ export function GenUiSettingsScreen({ theme, layout, canSkipSpawnedAgents }: Plu
         <SettingsCard>
           <SettingsSwitch
             label="Automatically teach new agents Generative UI"
-            hint="Appends the ```ui and ```app reference for the cards that are on in Settings > Appearance to new agents' system prompt on creation."
+            hint="Tells new agents how to write the cards that are on in Settings > Appearance."
             value={values.autoInstructions}
             onValueChange={(autoInstructions) => {
               void save({ ...values, autoInstructions }, revision);
@@ -58,7 +58,7 @@ export function GenUiSettingsScreen({ theme, layout, canSkipSpawnedAgents }: Plu
           ) : null}
           <SettingsSwitch
             label="Ask agents to fix broken blocks"
-            hint="When a reply has ```ui blocks that show as errors, send the agent one follow-up to rewrite them. The follow-up is a new turn, so the chat shows as unread again when it ends."
+            hint="When a reply has cards that show as errors, send the agent one follow-up to rewrite them. The follow-up is a new turn, so the chat shows as unread again when it ends."
             value={values.autoRepair}
             onValueChange={(autoRepair) => {
               void save({ ...values, autoRepair }, revision);
