@@ -295,3 +295,10 @@ test("draws nothing on a host without the capability or for a Viewer", async () 
   expect(second.querySelector('[data-testid="bot-handoff-recovery"]')).toBeNull();
   expect(host.calls).toHaveLength(0);
 });
+
+test("does not claim to be reading while it reads nothing", async () => {
+  reset();
+  const container = await mount(<HandoffRecoveryBoard serverId="host" active={false} />);
+  expect(container.textContent).toBe("");
+  expect(host.calls).toHaveLength(0);
+});

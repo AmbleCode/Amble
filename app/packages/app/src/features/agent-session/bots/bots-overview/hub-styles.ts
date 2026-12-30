@@ -36,7 +36,7 @@ export const hubStyles = StyleSheet.create((theme) => ({
     gap: theme.spacing[3],
     paddingHorizontal: theme.spacing[3],
   },
-  // The text keeps a readable width; on a narrow screen the actions move to their own line.
+  // The text keeps a readable width; in a narrow panel the actions move to their own line.
   needsText: { flexGrow: 1, flexShrink: 1, flexBasis: 180, minWidth: 0, gap: theme.spacing[0.5] },
   needsActions: {
     flexDirection: "row",
@@ -45,6 +45,24 @@ export const hubStyles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
+  needsHeadCompact: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[3],
+  },
+  needsTextCompact: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  needsActionsBelow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+    marginTop: theme.spacing[1],
+    paddingHorizontal: theme.spacing[3],
+  },
+  // At large system text a long label wraps inside its button instead of leaving the card.
+  needsAction: { maxWidth: "100%" },
+  needsActionText: { flexShrink: 1, textAlign: "center" },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   sectionTitle: {
     color: theme.colors.foreground,
@@ -56,7 +74,7 @@ export const hubStyles = StyleSheet.create((theme) => ({
   facts: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   factsWarning: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   reasonLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1.5] },
-  reasonApproval: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
-  reasonFailed: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
-  reasonNote: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  reasonApproval: { flexShrink: 1, color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
+  reasonFailed: { flexShrink: 1, color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
+  reasonNote: { flexShrink: 1, color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));
