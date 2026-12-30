@@ -1,5 +1,5 @@
 import type { SharedContentItem } from "@getpaseo/protocol/preview-access";
-import type { ClientPreviewBridge } from "@/features/mobile-viewer/client-preview/contracts";
+import type { PreviewSharingPort } from "@/features/mobile-viewer/client-preview";
 import {
   shareInventoryRows,
   withoutRevokedDevice,
@@ -22,8 +22,8 @@ export type ShareLoadState =
       itemsFailed?: boolean;
     };
 
-type HostSnapshot = Awaited<ReturnType<ClientPreviewBridge["hostState"]>>;
-type ViewerApps = Awaited<ReturnType<NonNullable<ClientPreviewBridge["viewerApps"]>>>;
+type HostSnapshot = Awaited<ReturnType<PreviewSharingPort["hostState"]>>;
+type ViewerApps = Awaited<ReturnType<NonNullable<PreviewSharingPort["viewerApps"]>>>;
 
 interface HostAnswer {
   attempt: number;
@@ -32,7 +32,7 @@ interface HostAnswer {
 }
 
 interface ShareLoadInput {
-  bridge: ClientPreviewBridge;
+  bridge: PreviewSharingPort;
   /** Set only when the host lists add-on items for this sheet. */
   itemsClient: {
     getPreviewSharedContent(workspaceId: string): Promise<SharedContentItem[]>;
