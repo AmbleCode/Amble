@@ -973,9 +973,7 @@ d25cd715d6098038ef6962038e38d8863b8fc6dac1f2f7b7caad72e644ac9331  app/packages/a
 29d11546a6d2d1482f809497eefc228c24012f28bedc8dd0f3d8be22b911ec9f  app/packages/app/src/desktop/hooks/use-install-status.ts
 fd0565ad2037003b51a44d6cebb63755a5c4a033eb2a0ee9edf1b7b8f28805a5  app/packages/app/src/desktop/permissions/use-desktop-permissions.ts
 f1e1cfa9f004bd14bc6152c4d61fb18bc340273d1307ef0565d671a4ca67e53f  app/packages/app/src/desktop/pick-directory.test.ts
-62df1c3bcd8a3da3b22749485c47aac4fe1df159a3c548448928e72f0fdcffdd  app/packages/app/src/desktop/updates/desktop-app-updater.ts
 b23b6fa7f800f2101093bcea05a3f90cb85c2abebbed6517aca05d1e7da32f1c  app/packages/app/src/desktop/updates/resolve-update-callout.test.ts
-2b1a407959b216925543a752c3db98b9a02f5607b7c903f456365647a968b771  app/packages/app/src/desktop/updates/resolve-update-callout.ts
 4431f7ace104909d0eed915978540902966c9a08689bed5d48e230165ed5e806  app/packages/app/src/desktop/updates/test-utils/fake-desktop-app-updater-port.ts
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
@@ -1477,7 +1475,6 @@ c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/a
 5c6a2c61c1f7d6d376373c7dd5034ffae2c3c44299e23361e3b0ffc3e371a616  app/packages/app/src/screens/new-workspace/project-selection.test.ts
 3f06b9fcd712bb0816bf0815bd9c76d5d08dfc6339634d8b56f1000239870ca9  app/packages/app/src/screens/new-workspace/project-selection.ts
 e373d1c5dc83e27dbf97b2f746ccbfc7d07f3c366f239028223a0b9cefdce0ff  app/packages/app/src/screens/settings/daemon-lifecycle.test.ts
-a7175a8fba0b452690e7924fa3329b862dc959d722fa9050dacd4d9bdd75ede3  app/packages/app/src/screens/settings/daemon-lifecycle.ts
 8416eb178d10e0686ff9709afd2d95d985f1787905cf2796c47b6ee71f4cc29d  app/packages/app/src/screens/settings/daemon-reconnect.test.ts
 ee37198e9b51ce567d71d6191f02fde38592454d4f6f5b55f0b1c1b4b8a0570e  app/packages/app/src/screens/settings/daemon-reconnect.ts
 56439b99dc54b89816703594bce5965003bd8aec78a727bf5ea896971577023e  app/packages/app/src/screens/settings/general/sending-section.tsx
@@ -3512,7 +3509,6 @@ cd4303d5ca912c4cb20c4bd21bde4e06ca522542dc31d6c1e75c529b7aef5fc8  app/packages/s
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
 3cb628979cf07d69e7657e0ecda318efcfe1ce4a45bdece35294c41f7338b2e4  app/packages/server/src/server/session.lifecycle-boundary.test.ts
 d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/server/src/server/session.wait-for-finish.test.ts
-7b6a8f7d49274c56b0d7a4217889602b0377f19a8aa3c413ab6917785e46ac13  app/packages/server/src/server/session/daemon/daemon-self-update-session-controller.test.ts
 af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/server/src/server/session/legacy-rewind-epoch/index.ts
 41104fd01f20abbf630203eda206805f8860989ef7e76f309bc6da53cec2fe5d  app/packages/server/src/server/session/owned-subscriptions/index.test.ts
 4041c1e3c447754979a87e07242a76a257b6de8c91a263fc5239176a3adad6e7  app/packages/server/src/server/session/owned-subscriptions/test-utils/memory-repro.ts

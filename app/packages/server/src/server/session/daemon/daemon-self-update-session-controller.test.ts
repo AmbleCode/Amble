@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SessionDelivery } from "../owned-subscriptions/index.js";
 import { describe, expect, test } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
@@ -11,6 +12,7 @@ import {
   DaemonSelfUpdateSessionController,
   type DaemonSelfUpdateSessionControllerOptions,
 } from "./daemon-self-update-session-controller.js";
+import { IdleUpdateQueue } from "../../../features/host-presence/update-when-idle/index.js";
 
 type TestUpdater = Pick<DaemonSelfUpdater, "update">;
 type RestartIntent = Parameters<DaemonSelfUpdateSessionControllerOptions["emitLifecycleIntent"]>[0];
@@ -222,4 +224,41 @@ test("self-update progress is request-owned through the final delivery boundary"
   ]);
   lateProgress?.();
   expect(frames).toHaveLength(3);
+});
+
+describe("DaemonSelfUpdateSessionController with update-when-idle", () => {
+  test("answers at once, then updates and restarts once the agents are idle", async () => {
+    let busy = 1;
+    let updates = 0;
+    const emitted: SessionOutboundMessage[] = [];
+    const restartIntents: RestartIntent[] = [];
+    const controller = new DaemonSelfUpdateSessionController({
+      clientId: "client-1",
+      daemonVersion: "0.1.15",
+      emit: (msg) => emitted.push(msg),
+      emitLifecycleIntent: (intent) => restartIntents.push(intent),
+      sessionLogger: createTestLogger(),
+      updater: {
+        async update() {
+          updates += 1;
+          return { success: true, error: null, newVersion: "0.1.96" };
+        },
+      },
+      updateWhenIdle: { enabled: () => true, busyAgentCount: () => busy },
+      idleQueue: new IdleUpdateQueue(),
+      idleTiming: { settleMs: 0, pollMs: 1 },
+    });
+
+    await controller.dispatch(updateRequest);
+
+    expect(emitted).toMatchObject([
+      { type: "daemon.update.response", payload: { success: false, queued: true } },
+    ]);
+    expect(updates).toBe(0);
+    expect(restartIntents).toEqual([]);
+
+    busy = 0;
+    await expect.poll(() => restartIntents.length, { timeout: 10_000 }).toBe(1);
+    expect(updates).toBe(1);
+  });
 });

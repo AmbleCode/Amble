@@ -1,0 +1,73 @@
+// Amble: the "Wait for agents before updating" host setting.
+export const updateWhenIdleResources = {
+  en: {
+    title: "Wait for agents before updating",
+    hint: "Updates install only when no agent is working. The host still restarts.",
+    waiting: "Waiting for agents to finish. The update installs by itself.",
+    waitingTitle: "Update waiting",
+    updateNow: "Update now",
+  },
+  ar: {
+    title: "انتظار الوكلاء قبل التحديث",
+    hint: "لا تُثبَّت التحديثات إلا عندما لا يعمل أي وكيل. ثم يُعاد تشغيل المضيف.",
+    waiting: "بانتظار انتهاء الوكلاء. سيُثبَّت التحديث تلقائيًا.",
+    waitingTitle: "التحديث في الانتظار",
+    updateNow: "التحديث الآن",
+  },
+  es: {
+    title: "Esperar a los agentes antes de actualizar",
+    hint: "Las actualizaciones se instalan solo cuando ningún agente está trabajando. El host se reinicia igualmente.",
+    waiting: "Esperando a que terminen los agentes. La actualización se instalará sola.",
+    waitingTitle: "Actualización en espera",
+    updateNow: "Actualizar ahora",
+  },
+  fr: {
+    title: "Attendre les agents avant la mise à jour",
+    hint: "Les mises à jour ne s’installent que lorsqu’aucun agent ne travaille. L’hôte redémarre tout de même.",
+    waiting: "En attente de la fin des agents. La mise à jour s’installera seule.",
+    waitingTitle: "Mise à jour en attente",
+    updateNow: "Mettre à jour",
+  },
+  ja: {
+    title: "更新前にエージェントの完了を待つ",
+    hint: "作業中のエージェントがないときだけ更新をインストールします。ホストは再起動します。",
+    waiting: "エージェントの完了を待っています。更新は自動でインストールされます。",
+    waitingTitle: "更新を待機中",
+    updateNow: "今すぐ更新",
+  },
+  ko: {
+    title: "업데이트 전에 에이전트 기다리기",
+    hint: "작업 중인 에이전트가 없을 때만 업데이트를 설치합니다. 호스트는 다시 시작됩니다.",
+    waiting: "에이전트가 끝나기를 기다리는 중입니다. 업데이트는 자동으로 설치됩니다.",
+    waitingTitle: "업데이트 대기 중",
+    updateNow: "지금 업데이트",
+  },
+  "pt-BR": {
+    title: "Esperar os agentes antes de atualizar",
+    hint: "As atualizações só são instaladas quando nenhum agente está trabalhando. O host ainda é reiniciado.",
+    waiting: "Esperando os agentes terminarem. A atualização será instalada sozinha.",
+    waitingTitle: "Atualização em espera",
+    updateNow: "Atualizar agora",
+  },
+  ru: {
+    title: "Дожидаться агентов перед обновлением",
+    hint: "Обновления устанавливаются, только когда ни один агент не работает. Хост всё равно перезапустится.",
+    waiting: "Ожидание завершения агентов. Обновление установится само.",
+    waitingTitle: "Обновление ожидает",
+    updateNow: "Обновить сейчас",
+  },
+  uk: {
+    title: "Чекати на агентів перед оновленням",
+    hint: "Оновлення встановлюються, лише коли жоден агент не працює. Хост усе одно перезапуститься.",
+    waiting: "Очікування завершення агентів. Оновлення встановиться саме.",
+    waitingTitle: "Оновлення очікує",
+    updateNow: "Оновити зараз",
+  },
+  "zh-CN": {
+    title: "更新前等待代理完成",
+    hint: "仅当没有代理在工作时才安装更新。主机仍会重启。",
+    waiting: "正在等待代理完成。更新将自动安装。",
+    waitingTitle: "更新等待中",
+    updateNow: "立即更新",
+  },
+};

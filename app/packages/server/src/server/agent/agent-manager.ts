@@ -2610,6 +2610,25 @@ export class AgentManager {
     return active;
   }
 
+  /**
+   * Agents whose work a host restart would cut off: a turn starting or running, a permission
+   * question waiting for an answer, or background work this host still waits on.
+   */
+  countAgentsWithWorkInFlight(): number {
+    let busy = this.agentRegistrationTasks.size;
+    for (const agent of this.agents.values()) {
+      if (
+        agent.lifecycle === "initializing" ||
+        agent.pendingTurnClaim ||
+        this.hasInFlightRun(agent.id) ||
+        agent.pendingPermissions.size > 0 ||
+        this.getAgentLocalWaitingOn(agent.id) > 0
+      )
+        busy++;
+    }
+    return busy;
+  }
+
   async flushCloudRuntimePersistence(): Promise<void> {
     await this.flushTasks({ includeAgentRegistrations: true });
   }

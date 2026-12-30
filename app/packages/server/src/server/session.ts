@@ -3468,6 +3468,10 @@ export class Session {
         this.agentManager.listProviderAvailability(availabilityOptions),
       getTerminalsUnavailable: () => terminalManager?.getUnavailableError?.()?.message ?? null,
       listAgents: () => this.agentManager.listAgents(),
+      updateWhenIdle: {
+        enabled: () => daemonConfigStore.get().updateWhenIdle === true,
+        busyAgentCount: () => this.agentManager.countAgentsWithWorkInFlight(),
+      },
       listProjects: () => this.projectRegistry.list(),
       // Diagnostics report both the active count and total archived history.
       listWorkspaces: () => this.workspaceRegistry.listAll(),

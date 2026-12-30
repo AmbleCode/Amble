@@ -37,6 +37,7 @@ import { browserPushResources } from "./browser-push";
 import { botCostHistoryResources } from "./bot-cost-history";
 import { settingsTabsResources } from "./settings-tabs";
 import { agentLimitResources } from "./agent-limit";
+import { updateWhenIdleResources } from "./update-when-idle";
 import { connectorOutcomeResources } from "./connector-outcome";
 import { queueReceiptResources } from "./queue-receipt";
 import { worktreeDirectoryResources } from "./worktree-directory";
@@ -204,6 +205,7 @@ const ukBase = {
   settingsTabs: settingsTabsResources.uk,
   browserPush: browserPushResources.uk,
   agentLimit: agentLimitResources.uk,
+  updateWhenIdle: updateWhenIdleResources.uk,
   connectorOutcome: connectorOutcomeResources.uk,
   queueReceipt: queueReceiptResources.uk,
   worktreeDirectory: worktreeDirectoryResources.uk,

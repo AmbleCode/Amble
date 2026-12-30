@@ -618,3 +618,28 @@ describe("formatStatusText", () => {
     }
   });
 });
+
+describe("desktop app updater — waiting for agents", () => {
+  it("holds the install while agents work, and installs when asked to anyway", async () => {
+    const port = createFakeDesktopAppUpdaterPort();
+    const updater = createDesktopAppUpdater({
+      port,
+      now: () => 1,
+      shouldWaitForAgents: () => true,
+    });
+
+    await updater.installUpdate({ releaseChannel: "stable" });
+    expect(updater.getSnapshot()).toMatchObject({
+      isWaitingForAgents: true,
+      isInstalling: false,
+    });
+
+    updater.cancelWaitingInstall();
+    expect(updater.getSnapshot().isWaitingForAgents).toBe(false);
+
+    port.nextInstallResult(buildFakeInstallResult());
+    await updater.installUpdate({ releaseChannel: "stable", now: true });
+    expect(updater.getSnapshot().isWaitingForAgents).toBe(false);
+    expect(updater.getSnapshot().status).not.toBe("idle");
+  });
+});

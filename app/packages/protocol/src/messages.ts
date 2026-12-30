@@ -953,6 +953,9 @@ export const MutableDaemonConfigSchema = z
     autoArchiveFinishedSubagents: z.boolean().optional(),
     // COMPAT(codeWarnings): added in 0.2.7. Absent hosts neither show nor receive the setting.
     codeWarnings: z.boolean().optional(),
+    // COMPAT(updateWhenIdle): added in 0.2.10. Presence advertises that the host can hold its
+    // update until no agent is working.
+    updateWhenIdle: z.boolean().optional(),
     // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
@@ -1050,6 +1053,7 @@ export const MutableDaemonConfigPatchSchema = z
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
     codeWarnings: z.boolean().optional(),
+    updateWhenIdle: z.boolean().optional(),
     // Absent on older hosts; presence advertises the scratch-file cleanup switch. Absent means off.
     cleanUpAgentScratchFiles: z.boolean().optional(),
     // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
@@ -11606,6 +11610,9 @@ export const DaemonUpdateResponseSchema = z.object({
     error: z.string().nullable(),
     previousVersion: z.string().nullable(),
     newVersion: z.string().nullable(),
+    // COMPAT(updateWhenIdle): added in 0.2.10. Nothing is installed yet; the host installs the
+    // update once its agents are idle. Older clients show `error`, which says the same.
+    queued: z.boolean().optional(),
   }),
 });
 

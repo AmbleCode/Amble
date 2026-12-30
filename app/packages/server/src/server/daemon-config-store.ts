@@ -83,6 +83,8 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision (2026-12-16): built in and on unless turned off.
   codeWarnings: true,
   notifyActiveClientFirst: false,
+  // Owner decision (2026-12-30): updates wait for idle agents only when switched on.
+  updateWhenIdle: false,
   // Absent or null means no monthly API spending cap (Nod-derived spend control).
   monthlyApiLimitUsd: null,
   maxRunningAgents: 0,
@@ -507,6 +509,7 @@ const RELOADABLE_PATHS = [
   "daemon.autoRestart",
   "daemon.codeWarnings",
   "daemon.notifyActiveClientFirst",
+  "daemon.updateWhenIdle",
   "daemon.monthlyApiLimitUsd",
   "daemon.maxRunningAgents",
   "daemon.worktreeDirectory",
@@ -571,6 +574,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.autoRestart", "autoRestart"],
   ["daemon.codeWarnings", "codeWarnings"],
   ["daemon.notifyActiveClientFirst", "notifyActiveClientFirst"],
+  ["daemon.updateWhenIdle", "updateWhenIdle"],
   ["daemon.monthlyApiLimitUsd", "monthlyApiLimitUsd"],
   ["daemon.maxRunningAgents", "maxRunningAgents"],
   ["daemon.worktreeDirectory", "worktreeDirectory"],
