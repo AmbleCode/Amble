@@ -15,7 +15,7 @@ import {
 } from "./index.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
 
-const BASE = "https://github.com/AmbleCode/amble-releases/releases/download/design-v0.1.0/";
+const BASE = "https://github.com/AmbleCode/amble-plugins/releases/download/design-v0.1.0/";
 
 async function archiveBytes(id: string, files: Record<string, string>): Promise<Buffer> {
   const zip = new JSZip();
@@ -189,7 +189,7 @@ describe("installAddonDownload updates", () => {
   });
 
   const UPDATE_BASE =
-    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+    "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.2.0/";
 
   function updateRequest(bytes: Buffer, version = "0.2.0") {
     return requestFor(bytes, {
@@ -303,7 +303,7 @@ describe("installAddonDownload updates a bundled add-on", () => {
   });
 
   const BUNDLED_BASE =
-    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+    "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.2.0/";
 
   function bundledPort(bundledPath: string, bundledVersion?: string) {
     const plugins: AddonPluginPort = {
@@ -422,7 +422,7 @@ describe("validateAddonRequest", () => {
     ["another host", { url: "https://example.com/amble-design-0.1.0.zip" }],
     [
       "another repository",
-      { url: "https://github.com/evil/amble-releases/releases/download/t/amble-design-0.1.0.zip" },
+      { url: "https://github.com/evil/amble-plugins/releases/download/t/amble-design-0.1.0.zip" },
     ],
     ["a different archive name", { url: `${BASE}other-0.1.0.zip` }],
     ["a query string", { url: `${BASE}amble-design-0.1.0.zip?x=1` }],

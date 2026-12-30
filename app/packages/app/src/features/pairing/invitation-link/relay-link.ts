@@ -23,7 +23,7 @@ export function relayDesktopDownloadUrl(version: string): string {
   if (!stableVersion || stableVersion[0] !== version) {
     throw new Error("DESKTOP_DOWNLOAD_VERSION_INVALID");
   }
-  return `https://github.com/AmbleCode/amble-releases/releases/download/v${version}/Amble-Foundation-Setup-${version}-x64.exe`;
+  return `https://github.com/AmbleCode/Amble/releases/download/v${version}/Amble-Setup-${version}-x64.exe`;
 }
 
 /**
@@ -45,8 +45,8 @@ export function relayDesktopDownloadUrl(version: string): string {
  * version-agnostic route that always resolves.
  */
 export const RELAY_DESKTOP_DOWNLOAD_URL =
-  "https://github.com/AmbleCode/amble-releases/releases/latest/download/Amble-Setup.exe";
-export const RELAY_RELEASES_URL = "https://github.com/AmbleCode/amble-releases/releases";
+  "https://github.com/AmbleCode/Amble/releases/latest/download/Amble-Setup.exe";
+export const RELAY_RELEASES_URL = "https://github.com/AmbleCode/Amble/releases";
 
 const FRAGMENT_KEYS = ["offer", "invite", "teaminvite"] as const;
 type RelayFragmentKey = (typeof FRAGMENT_KEYS)[number];

@@ -201,7 +201,7 @@ $module = Import-Module (Resolve-Contained $env:GITHUB_WORKSPACE $fixturePath) -
 if (!$module.ExportedCommands.ContainsKey('Invoke-AmbleWindowsFixturePhase')) { throw 'Fixture driver interface is missing.' }
 $phases = [Collections.Generic.List[object]]::new()
 $started = [DateTime]::UtcNow
-$context = @{ root = $Root; fixtureRoot = (Resolve-Contained $Root 'fixtures'); evidence = $evidence; source = $selection.source; version = $selection.version; baselineSource = '62f37556615b42c100fa5efb11812acea1cfdbdb'; providerLaunchAllowed = $false; readinessScript = (Resolve-Contained $env:GITHUB_WORKSPACE $readinessPath); readinessSha256 = $selection.helpers.readinessSha256 }
+$context = @{ root = $Root; fixtureRoot = (Resolve-Contained $Root 'fixtures'); evidence = $evidence; source = $selection.source; version = $selection.version; baselineSource = '2f256c212fb3686f6fd243f1f7c9b2b91cf31378'; providerLaunchAllowed = $false; readinessScript = (Resolve-Contained $env:GITHUB_WORKSPACE $readinessPath); readinessSha256 = $selection.helpers.readinessSha256 }
 $phaseIndex = 0
 $completed = $false
 
@@ -331,19 +331,19 @@ function Install([string]$Installer, [string]$InstallRoot, [bool]$Upgrade) {
   if ([string]::Equals($Installer, $finalInstaller, [StringComparison]::OrdinalIgnoreCase)) {
     Assert-File $Installer $installerIdentity.sha256 $installerIdentity.bytes
   } else {
-    Assert-File $Installer 'ed69375752d719be80725de143f6a13d472005ea5f86515ee41a4572c49712b3' 223484493
+    Assert-File $Installer '44660229bce17548a9c6b8e6a441ee5323b1d44a3038fed8d8d07555cef59dab' 248987696
   }
   Assert-Unsigned $Installer
   return Run-Owned $Installer ('/S /currentuser /D=' + $InstallRoot)
 }
 
 function Installed([string]$InstallRoot, [bool]$Final) {
-  # ADR-0092 and the Amble rename: the 0.1.6 baseline holds Lyre Foundation.exe; the final candidate holds Amble.exe.
-  $exe = Resolve-Contained $InstallRoot $(if ($Final) { 'Amble.exe' } else { 'Lyre Foundation.exe' })
+  # ADR-0092 and the Amble rename: the 0.2.9 baseline and the final candidate both hold Amble.exe.
+  $exe = Resolve-Contained $InstallRoot 'Amble.exe'
   $asar = Resolve-Contained $InstallRoot 'resources/app.asar'
   Assert-Unsigned $exe
   if ($Final) { Assert-File $exe $exeIdentity.sha256 $exeIdentity.bytes; Assert-File $asar $asarIdentity.sha256 $asarIdentity.bytes }
-  $expected = $(if ($Final) { $selection.version } else { '0.1.6' })
+  $expected = $(if ($Final) { $selection.version } else { '0.2.9' })
   if ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -cne $expected) { throw 'Installed product version differs.' }
   return @{ version = $expected; signing = 'NotSigned'; exeSha256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant(); asarSha256 = (Get-FileHash -LiteralPath $asar -Algorithm SHA256).Hash.ToLowerInvariant() }
 }
@@ -364,12 +364,12 @@ function Uninstall([string]$InstallRoot) {
 
 try {
   [void](Phase 'clean-target' { Fixture 'assert-clean-target' })
-  $previous = Resolve-Contained $Root 'baseline-v016.exe'
+  $previous = Resolve-Contained $Root 'baseline-v029.exe'
   [void](Phase 'baseline-acquisition' {
-    Invoke-WebRequest -Uri 'https://github.com/AmbleCode/amble-releases/releases/download/v0.1.6/Amble-Foundation-Setup-0.1.6-x64.exe' -OutFile $previous
-    Assert-File $previous 'ed69375752d719be80725de143f6a13d472005ea5f86515ee41a4572c49712b3' 223484493
+    Invoke-WebRequest -Uri 'https://github.com/AmbleCode/Amble/releases/download/v0.2.9/Amble-Setup-0.2.9-x64.exe' -OutFile $previous
+    Assert-File $previous '44660229bce17548a9c6b8e6a441ee5323b1d44a3038fed8d8d07555cef59dab' 248987696
     Assert-Unsigned $previous
-    @{ source = $context.baselineSource; version = '0.1.6'; sha256 = 'ed69375752d719be80725de143f6a13d472005ea5f86515ee41a4572c49712b3'; signing = 'NotSigned' }
+    @{ source = $context.baselineSource; version = '0.2.9'; sha256 = '44660229bce17548a9c6b8e6a441ee5323b1d44a3038fed8d8d07555cef59dab'; signing = 'NotSigned' }
   })
   $context.installRoot = Resolve-Contained $Root 'fresh-install'
   [void](Phase 'fresh-install' { Install $finalInstaller $context.installRoot $false })

@@ -194,7 +194,7 @@ export function GreetingScreen({ theme, layout }: PluginScreenProps) {
         accessibilityRole="link"
         accessibilityLabel="Open Amble releases"
         style={styles.button}
-        onPress={() => openExternal("https://github.com/AmbleCode/amble-releases/releases")}
+        onPress={() => openExternal("https://github.com/AmbleCode/Amble/releases")}
       >
         <Text style={styles.buttonText}>Amble releases</Text>
       </Pressable>

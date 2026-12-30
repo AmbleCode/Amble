@@ -8,7 +8,7 @@ import type { ImageSourcePropType } from "react-native";
  * Nothing here is fetched from an arbitrary address, and nothing contacts the host.
  */
 export const RELEASE_MEDIA_PREFIX =
-  "https://github.com/AmbleCode/amble-releases/releases/download/";
+  "https://github.com/AmbleCode/amble-plugins/releases/download/";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 

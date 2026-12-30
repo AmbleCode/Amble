@@ -11,9 +11,9 @@ import {
 import { openSidebarHelp } from "../support/helpers/quick-access";
 
 const GITHUB_ISSUE_DESTINATION =
-  /^https:\/\/github\.com\/(?:AmbleCode\/amble-releases\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2Famble-releases%2Fissues%2Fnew(?:%3Fbody%3DAmble%2Bversion%253A%2B[\w.+%-]+)?$)/;
+  /^https:\/\/github\.com\/(?:AmbleCode\/Amble\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2FAmble%2Fissues%2Fnew(?:%3Fbody%3DAmble%2Bversion%253A%2B[\w.+%-]+)?$)/;
 const CHANGELOG_DESTINATION =
-  /^https:\/\/github\.com\/AmbleCode\/amble-releases\/releases(?:[/?#]|$)/;
+  /^https:\/\/github\.com\/AmbleCode\/Amble\/releases(?:[/?#]|$)/;
 
 async function openHelpMenu(page: Page): Promise<void> {
   await openSidebarHelp(page);

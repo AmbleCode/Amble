@@ -124,7 +124,7 @@ test("the Windows installer is named Amble-Setup and the update feed is unchange
   const updates = require("./electron-builder.updates.cjs");
   assert.equal(updates.extends, "./electron-builder.yml");
   assert.equal(updates.win.publish.owner, "AmbleCode");
-  assert.equal(updates.win.publish.repo, "amble-releases");
+  assert.equal(updates.win.publish.repo, "Amble");
   assert.equal(updates.win.artifactName, undefined, "the updates config inherits the name");
   // electron-builder writes latest.yml from this template; with a GitHub publish target the
   // updater downloads whatever file name the feed lists, so the feed follows the template.

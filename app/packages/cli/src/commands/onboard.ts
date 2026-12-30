@@ -113,7 +113,7 @@ function printNextSteps(paseoHome: string, richUi: boolean): void {
   const nextStepsLines = [
     "1. Open Amble on this host. Approve another device from Remote Access settings.",
     "2. Help and setup: https://www.amblecode.com/docs/troubleshooting.html#cli",
-    "3. Amble releases: https://github.com/AmbleCode/amble-releases/releases",
+    "3. Amble releases: https://github.com/AmbleCode/Amble/releases",
     `4. Example: amble run --home ${JSON.stringify(paseoHome)} --output-schema schema.json "extract fields"`,
   ];
   const quickReferenceLines = [

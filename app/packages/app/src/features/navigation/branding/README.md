@@ -137,7 +137,7 @@ retention map, attempt history and installed-device limits are recorded in
 
 Product welcome, installed-web-app names, support issue/changelog links and CLI/browser
 agent-tool copy use Amble. `index.ts` exports public product destinations: issues go to
-`AmbleCode/amble-releases/issues/new`, and What's new and release links go to that
+`AmbleCode/Amble/issues/new`, and What's new and release links go to that
 repository's Releases page. Community uses the same Amble Discord invite as the website.
 The upstream sponsor link and documentation shortcuts have been removed from the app;
 no public Amble documentation replacement is configured.

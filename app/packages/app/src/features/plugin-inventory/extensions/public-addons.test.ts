@@ -24,9 +24,9 @@ const entry = {
     { method: "list_design_artifacts", title: "List designs", description: "Read the project." },
   ],
   artifact: {
-    url: "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
+    url: "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/amble-design-0.1.0.zip",
     checksums:
-      "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
+      "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v0.1.0/SHA256SUMS-amble-design.txt",
     sha256: "a".repeat(64),
     size: 4096,
   },
@@ -166,7 +166,7 @@ describe("public add-on feed", () => {
 describe("updates to a bundled plugin", () => {
   const bundled = builtExtensions.find((candidate) => candidate.id === "amble-design")!;
   const NEW_BASE =
-    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v99.2.2/";
+    "https://github.com/AmbleCode/amble-plugins/releases/download/amble-design-v99.2.2/";
   const newer = {
     ...entry,
     version: "99.2.2",
@@ -255,7 +255,7 @@ describe("updates to a bundled plugin", () => {
         artifact: {
           ...newer.artifact,
           checksums:
-            "https://github.com/AmbleCode/amble-releases/releases/download/v0.2.3/SHA256SUMS-amble-design.txt",
+            "https://github.com/AmbleCode/amble-plugins/releases/download/v0.2.3/SHA256SUMS-amble-design.txt",
         },
       },
     ],

@@ -2,12 +2,12 @@ import type { AddonDownloadRequest } from "../addon-download/index.js";
 
 /**
  * Amble's own packages (video editor, Amble Design, GitHub panel and the rest) are published as
- * checksummed ZIPs on `AmbleCode/amble-releases`. A gallery install of one resolves that release
+ * checksummed ZIPs on `AmbleCode/amble-plugins`. A gallery install of one resolves that release
  * here, then hands the verified download to the existing add-on installer.
  */
-const API = "https://api.github.com/repos/AmbleCode/amble-releases/releases/tags/";
-const LATEST_API = "https://api.github.com/repos/AmbleCode/amble-releases/releases/latest";
-const DOWNLOAD = "https://github.com/AmbleCode/amble-releases/releases/download/";
+const API = "https://api.github.com/repos/AmbleCode/amble-plugins/releases/tags/";
+const LATEST_API = "https://api.github.com/repos/AmbleCode/amble-plugins/releases/latest";
+const DOWNLOAD = "https://github.com/AmbleCode/amble-plugins/releases/download/";
 const TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
 const AMBLE_RELEASE_TAG = /^v\d+\.\d+\.\d+$/u;
 const MAX_BODY_BYTES = 512 * 1024;
