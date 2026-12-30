@@ -68,6 +68,7 @@ interface TestAmbleDaemonOptions {
   trustedProxies?: PaseoDaemonConfig["trustedProxies"];
   agentProfiles?: AgentProfile[];
   autoArchiveAfterMerge?: boolean;
+  keepAgentsThroughRestart?: boolean;
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   pluginsEnabled?: PaseoDaemonConfig["pluginsEnabled"];
@@ -266,6 +267,7 @@ async function prepareTestDaemonConfig(
     downloadTokenTtlMs: options.downloadTokenTtlMs,
     agentProfiles: options.agentProfiles,
     autoArchiveAfterMerge: options.autoArchiveAfterMerge,
+    keepAgentsThroughRestart: options.keepAgentsThroughRestart,
     resumeOnStartup: options.resumeOnStartup,
     resumePrompt: options.resumePrompt,
     pluginsEnabled: options.pluginsEnabled,

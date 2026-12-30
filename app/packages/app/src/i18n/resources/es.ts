@@ -3762,6 +3762,11 @@ export const es: TranslationResources = {
       },
       agents: {
         unavailable: "Connect to this host to manage agents",
+        keepRunning: {
+          title: "Mantener los agentes en marcha al reiniciar",
+          info: "Los agentes de Claude que están trabajando siguen en marcha mientras el host se reinicia o actualiza, o tras un fallo. Detener el host los termina. Desactivado de forma predeterminada.",
+          hint: "Solo Claude. Reiniciar no los detiene.",
+        },
         resumeOnStartup: {
           title: "Reanudar agentes tras reiniciar",
           info: "Vuelve a abrir los agentes que estaban trabajando cuando se detuvo el host y envía el mensaje de reanudación. Se aplica tras reinicios normales y fallos.",

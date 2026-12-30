@@ -992,6 +992,8 @@ export const MutableDaemonConfigSchema = z
     // COMPAT(idleRuntimeCleanupSetting): added in v0.13.0, keep optional while old daemons are supported.
     // Persisted host-wide value, applied live by the daemon.
     idleRuntimeCleanup: z.boolean().optional(),
+    // COMPAT(keepAgentsThroughRestart): added in v0.2.10, keep optional for older hosts.
+    keepAgentsThroughRestart: z.boolean().optional(),
     // COMPAT(restartRecovery): added in v0.14.0, keep optional for older hosts.
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),
@@ -1076,6 +1078,7 @@ export const MutableDaemonConfigPatchSchema = z
     worktreeKeepCount: z.number().int().positive().max(100_000).optional(),
     whenUsageRunsOut: HostLimitPolicySchema.optional(),
     idleRuntimeCleanup: z.boolean().optional(),
+    keepAgentsThroughRestart: z.boolean().optional(),
     resumeOnStartup: z.boolean().optional(),
     resumePrompt: z.string().optional(),
     appendSystemPrompt: z.string().optional(),
@@ -7750,6 +7753,8 @@ export const ServerInfoStatusPayloadSchema = z
         idleRuntimeCleanupSetting: z.boolean().optional(),
         // COMPAT(restartRecovery): added in v0.14.0, remove gate after 2027-04-28.
         resumeOnStartupSetting: z.boolean().optional(),
+        // COMPAT(keepAgentsThroughRestart): added in v0.2.10, remove gate after 2027-07-01. Never set on Windows.
+        keepAgentsThroughRestartSetting: z.boolean().optional(),
         // COMPAT(metadataGenerationInstructions): added in v0.18.0, remove gate after 2027-06-01.
         metadataGenerationInstructions: z.boolean().optional(),
         // COMPAT(terminalRestoreModes): added in v0.1.81, remove gate after 2026-11-23.

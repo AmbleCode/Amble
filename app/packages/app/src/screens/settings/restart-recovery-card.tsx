@@ -15,6 +15,53 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 
+// COMPAT(keepAgentsThroughRestart): added in v0.2.10, remove gate after 2027-07-01.
+export function KeepAgentsRunningRow({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const isConnected = useHostRuntimeIsConnected(serverId);
+  const isSupported = useHostFeature(serverId, "keepAgentsThroughRestartSetting");
+  const { config, patchConfig } = useDaemonConfig(serverId);
+  const mutation = useMutation({
+    mutationFn: async (next: boolean) => {
+      const result = await patchConfig({ keepAgentsThroughRestart: next });
+      if (!result) {
+        throw new Error(t("workspace.terminal.hostDisconnected"));
+      }
+      return result;
+    },
+  });
+  const handleValueChange = useCallback((next: boolean) => mutation.mutate(next), [mutation]);
+  const infoTip = useMemo(
+    () => (
+      <SettingsInfoTip
+        title={t("settings.host.agents.keepRunning.title")}
+        info={t("settings.host.agents.keepRunning.info")}
+      />
+    ),
+    [t],
+  );
+
+  if (!isConnected || !isSupported || !config) return null;
+
+  return (
+    <SettingsRow
+      label={t("settings.host.agents.keepRunning.title")}
+      labelAccessory={infoTip}
+      hint={t("settings.host.agents.keepRunning.hint")}
+      error={mutation.error?.message}
+      testID="host-page-keep-agents-row"
+    >
+      <Switch
+        value={config.keepAgentsThroughRestart === true}
+        onValueChange={handleValueChange}
+        disabled={mutation.isPending}
+        accessibilityLabel={t("settings.host.agents.keepRunning.title")}
+        testID="host-page-keep-agents-switch"
+      />
+    </SettingsRow>
+  );
+}
+
 // COMPAT(restartRecovery): added in v0.14.0, remove gate after 2027-04-28.
 export function RestartRecoveryRow({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
@@ -23,7 +70,11 @@ export function RestartRecoveryRow({ serverId }: { serverId: string }) {
   const { config, patchConfig } = useDaemonConfig(serverId);
   const [isEditing, setIsEditing] = useState(false);
   const mutation = useMutation({
-    mutationFn: async (next: { resumeOnStartup?: boolean; resumePrompt?: string }) => {
+    mutationFn: async (next: {
+      keepAgentsThroughRestart?: boolean;
+      resumeOnStartup?: boolean;
+      resumePrompt?: string;
+    }) => {
       const result = await patchConfig(next);
       if (!result) {
         throw new Error(t("workspace.terminal.hostDisconnected"));

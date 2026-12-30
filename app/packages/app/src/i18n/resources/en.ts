@@ -3860,6 +3860,11 @@ export const en = {
       },
       agents: {
         unavailable: "Connect to this host to manage agents",
+        keepRunning: {
+          title: "Keep agents running through restarts",
+          info: "Claude agents that are working keep running while the host restarts or updates, or after it crashes. Stopping the host still ends them. Off by default.",
+          hint: "Claude only. Restarting does not stop them.",
+        },
         resumeOnStartup: {
           title: "Resume agents after restart",
           info: "Reopen agents that were working when the host stopped and send the resume prompt. Applies after graceful restarts and crashes.",
