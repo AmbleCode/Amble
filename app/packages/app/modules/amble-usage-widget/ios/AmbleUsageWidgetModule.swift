@@ -15,5 +15,11 @@ public class AmbleUsageWidgetModule: Module {
       WidgetCenter.shared.reloadTimelines(ofKind: "AmblePlanLimits")
       #endif
     }
+
+    AsyncFunction("reloadNeedsYou") { () async in
+      #if canImport(WidgetKit)
+      WidgetCenter.shared.reloadTimelines(ofKind: "AmbleNeedsYou")
+      #endif
+    }
   }
 }

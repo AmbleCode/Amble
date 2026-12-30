@@ -9,60 +9,120 @@
     "planLimitsEmpty": "Open Amble and Usage to refresh your plan limits.",
     "planLimitsOpen": "Open Amble and Usage to see your plan limits.",
     "planLimitsUsed": "%d%% used",
-    "planLimitsResetsIn": "Resets in"
+    "planLimitsResetsIn": "Resets in",
+    "needsYou": "Needs you",
+    "needsYouApprovals": "Approvals",
+    "needsYouQuestions": "Questions",
+    "needsYouFailed": "Failed",
+    "needsYouOpen": "Open Amble to refresh.",
+    "needsYouDescription": "See how many chats are waiting for you."
   },
   "ar": {
     "newChat": "محادثة جديدة",
     "open": "فتح",
     "bots": "الروبوتات",
-    "description": "ابدأ محادثة جديدة أو افتح Amble أو انتقل إلى روبوتاتك."
+    "description": "ابدأ محادثة جديدة أو افتح Amble أو انتقل إلى روبوتاتك.",
+    "needsYou": "بانتظارك",
+    "needsYouApprovals": "الموافقات",
+    "needsYouQuestions": "الأسئلة",
+    "needsYouFailed": "فشلت",
+    "needsYouOpen": "افتح Amble للتحديث.",
+    "needsYouDescription": "اعرف عدد المحادثات التي تنتظرك."
   },
   "es": {
     "newChat": "Nuevo chat",
     "open": "Abrir",
     "bots": "Bots",
-    "description": "Empieza un chat, abre Amble o ve a tus Bots."
+    "description": "Empieza un chat, abre Amble o ve a tus Bots.",
+    "needsYou": "Te necesitan",
+    "needsYouApprovals": "Aprobaciones",
+    "needsYouQuestions": "Preguntas",
+    "needsYouFailed": "Con error",
+    "needsYouOpen": "Abre Amble para actualizar.",
+    "needsYouDescription": "Mira cuántos chats te esperan."
   },
   "fr": {
     "newChat": "Nouveau chat",
     "open": "Ouvrir",
     "bots": "Bots",
-    "description": "Démarrez un chat, ouvrez Amble ou accédez à vos Bots."
+    "description": "Démarrez un chat, ouvrez Amble ou accédez à vos Bots.",
+    "needsYou": "À traiter",
+    "needsYouApprovals": "Autorisations",
+    "needsYouQuestions": "Questions",
+    "needsYouFailed": "Échecs",
+    "needsYouOpen": "Ouvrez Amble pour actualiser.",
+    "needsYouDescription": "Voyez combien de chats vous attendent."
   },
   "ja": {
     "newChat": "新しいチャット",
     "open": "開く",
     "bots": "ボット",
-    "description": "新しいチャットの開始、Amble やボットの表示ができます。"
+    "description": "新しいチャットの開始、Amble やボットの表示ができます。",
+    "needsYou": "対応待ち",
+    "needsYouApprovals": "承認",
+    "needsYouQuestions": "質問",
+    "needsYouFailed": "失敗",
+    "needsYouOpen": "Amble を開いて更新してください。",
+    "needsYouDescription": "対応を待っているチャットの数を表示します。"
   },
   "ko": {
     "newChat": "새 채팅",
     "open": "열기",
     "bots": "봇",
-    "description": "새 채팅을 시작하거나 Amble 또는 봇을 엽니다."
+    "description": "새 채팅을 시작하거나 Amble 또는 봇을 엽니다.",
+    "needsYou": "확인 필요",
+    "needsYouApprovals": "승인",
+    "needsYouQuestions": "질문",
+    "needsYouFailed": "실패",
+    "needsYouOpen": "Amble을 열어 새로 고치세요.",
+    "needsYouDescription": "기다리고 있는 채팅 수를 확인하세요."
   },
   "pt-BR": {
     "newChat": "Nova conversa",
     "open": "Abrir",
     "bots": "Bots",
-    "description": "Comece uma conversa, abra o Amble ou vá para seus Bots."
+    "description": "Comece uma conversa, abra o Amble ou vá para seus Bots.",
+    "needsYou": "Precisa de você",
+    "needsYouApprovals": "Aprovações",
+    "needsYouQuestions": "Perguntas",
+    "needsYouFailed": "Falhas",
+    "needsYouOpen": "Abra o Amble para atualizar.",
+    "needsYouDescription": "Veja quantas conversas esperam por você."
   },
   "ru": {
     "newChat": "Новый чат",
     "open": "Открыть",
     "bots": "Боты",
-    "description": "Начните новый чат, откройте Amble или перейдите к ботам."
+    "description": "Начните новый чат, откройте Amble или перейдите к ботам.",
+    "needsYou": "Ждут вас",
+    "needsYouApprovals": "Разрешения",
+    "needsYouQuestions": "Вопросы",
+    "needsYouFailed": "Ошибки",
+    "needsYouOpen": "Откройте Amble, чтобы обновить.",
+    "needsYouDescription": "Сколько чатов ждут вашего ответа."
   },
   "uk": {
     "newChat": "Новий чат",
     "open": "Відкрити",
     "bots": "Боти",
-    "description": "Почніть новий чат, відкрийте Amble або перейдіть до ботів."
+    "description": "Почніть новий чат, відкрийте Amble або перейдіть до ботів.",
+    "needsYou": "Чекають на вас",
+    "needsYouApprovals": "Дозволи",
+    "needsYouQuestions": "Запитання",
+    "needsYouFailed": "Помилки",
+    "needsYouOpen": "Відкрийте Amble, щоб оновити.",
+    "needsYouDescription": "Скільки чатів чекають на вашу відповідь."
   },
   "zh-CN": {
     "newChat": "新对话",
     "open": "打开",
     "bots": "机器人",
-    "description": "发起新对话、打开 Amble 或查看你的机器人。"
+    "description": "发起新对话、打开 Amble 或查看你的机器人。",
+    "needsYou": "待你处理",
+    "needsYouApprovals": "审批",
+    "needsYouQuestions": "问题",
+    "needsYouFailed": "失败",
+    "needsYouOpen": "打开 Amble 以刷新。",
+    "needsYouDescription": "查看有多少对话在等你处理。"
   }
 }
