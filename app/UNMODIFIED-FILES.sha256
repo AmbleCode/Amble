@@ -3580,7 +3580,6 @@ d2f57d832878db804a70af6d3f390b029521e3c935051358203060eac58d7281  app/packages/s
 6d727ed602d913bcdb1b7608fbe2458cbe17ac861305c59f269a23be4e5610dc  app/packages/server/src/server/sync/test-utils/sqlite-timeline.ts
 afab69e8293c7ae5ab3473db9f083875c783def075375774b1c339e2d9905f49  app/packages/server/src/server/sync/test-utils/timeline.ts
 358542d21bcbe902c36fb55a73bc7af0944ac573f5c67e369f39ff899eb6f2f8  app/packages/server/src/server/sync/versioned-collection.test.ts
-76d7d2cd7e268dc4fea45adc74533fdbc90a19365994400c368cac228d63c28f  app/packages/server/src/server/sync/versioned-collection.ts
 9a038f2e5a5fb6cc80423152763ad592885079a97db9f77bca7896729db37114  app/packages/server/src/server/test-fixtures/reconciliation-registries.ts
 e6061c244bd75c40219f8a2e2937959e8aec58f87f3e7b4fc6f3ff9f89f6e8b2  app/packages/server/src/server/test-fixtures/reconciliation-responsiveness.ts
 32c17877062db7960d38a42cdb4dad78d570d608151ce0f830c37ae91902fb60  app/packages/server/src/server/test-utils/class-mocks.ts

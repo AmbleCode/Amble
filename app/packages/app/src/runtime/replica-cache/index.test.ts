@@ -516,6 +516,10 @@ describe("ReplicaCache", () => {
       "before the app received workspaces with no project",
       (checkpoint: DirectoryCheckpoint): unknown => ({ version: 3, cursors: checkpoint }),
     ],
+    [
+      "before the version-5 directory refresh",
+      (checkpoint: DirectoryCheckpoint): unknown => ({ version: 4, cursors: checkpoint }),
+    ],
   ])(
     "rejects checkpoints written %s without discarding cached rows or timelines",
     async (_era, legacyPayload) => {
@@ -553,6 +557,43 @@ describe("ReplicaCache", () => {
       );
     },
   );
+
+  it("restores a workspace and its cursor when a saved script includes tunnel status", async () => {
+    const storage = new MemoryStorage();
+    const cache = createCache(storage);
+    const workspace = normalizeWorkspaceDescriptor({
+      ...workspacePayload(),
+      scripts: [
+        {
+          scriptName: "dev",
+          type: "service",
+          hostname: "localhost",
+          port: 3000,
+          proxyUrl: null,
+          tunnel: null,
+          lifecycle: "running",
+          health: null,
+          exitCode: null,
+          terminalId: null,
+        },
+      ],
+    });
+    const checkpoint = { workspaces: { generation: "g", afterSeq: 7 } };
+    cache.commitDirectoryMutations(
+      SERVER_ID,
+      [{ kind: "workspace", type: "upsert", id: workspace.id, value: workspace }],
+      checkpoint,
+    );
+    await cache.flush();
+
+    const reopened = createCache(storage);
+    const restored = await reopened.readDirectory(SERVER_ID);
+    expect(restored.workspaces.get(workspace.id)?.scripts).toEqual(workspace.scripts);
+    expect(restored.checkpoint).toEqual(checkpoint);
+    expect((await reopened.readWorkspace(SERVER_ID, workspace.id))?.workspace.scripts).toEqual(
+      workspace.scripts,
+    );
+  });
 
   it("does nothing until an owner explicitly commits data", async () => {
     const storage = new MemoryStorage();
