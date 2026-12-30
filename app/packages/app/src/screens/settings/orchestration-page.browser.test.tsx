@@ -353,6 +353,7 @@ import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-acc
 import { HostAiAgentsPage } from "./ai-agents-page";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
+import { ComputerAccessSection } from "./computer-access-section";
 import { HostPermissionsPage } from "./permissions-page";
 import { HostWorkspacesPage } from "./workspaces-page";
 import { clearSettingsReveal, getSettingsReveal, requestSettingsReveal } from "./settings-reveal";
@@ -397,6 +398,7 @@ function panel(children: React.ReactNode, focused = true) {
 }
 const permissions = (focused = true, serverId = "host") =>
   panel(<HostPermissionsPage serverId={serverId} />, focused);
+const access = () => panel(<ComputerAccessSection serverId="host" />);
 const workspaces = (focused = true, serverId = "host") =>
   panel(<HostWorkspacesPage serverId={serverId} />, focused);
 
@@ -409,9 +411,20 @@ test("Permissions and Workspaces expose their controls without enabling anything
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("Permissions owns the cross-computer access switches", async () => {
+test("Permissions links to the Bot permissions instead of showing them", async () => {
   await page.viewport(1280, 1200);
   render(permissions());
+  await expect.element(page.getByTestId("permissions-open-bot-settings")).toBeVisible();
+  for (const id of ["bot-takeover-setting", "computer-use-bots"])
+    expect(document.querySelector(`[data-testid="${id}"]`)).toBeNull();
+});
+
+test("Devices owns the cross-computer access switches, not Permissions", async () => {
+  await page.viewport(1280, 1200);
+  const view = render(permissions());
+  await expect.element(page.getByTestId("host-permissions-page")).toBeVisible();
+  expect(document.querySelector('[data-testid^="host-remote-access-"]')).toBeNull();
+  view.rerender(access());
   for (const capability of ["models", "orchestration", "files"])
     await expect
       .element(page.getByTestId(`host-remote-access-enabled-${capability}`))
@@ -423,10 +436,10 @@ test("Permissions owns the cross-computer access switches", async () => {
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("a permission link's row comes into view and takes focus on Permissions", async () => {
+test("a permission link's row comes into view and takes focus on Devices", async () => {
   await page.viewport(1280, 700);
   requestSettingsReveal(permissionDestination("host", "orchestration").reveal);
-  render(permissions());
+  render(access());
   await waitFor(() => expect(getSettingsReveal()).toBeNull());
   const row = page.getByTestId("host-remote-access-orchestration").element();
   expect(row.contains(document.activeElement)).toBe(true);
@@ -516,7 +529,7 @@ for (const [width, scheme] of [
       scheme === "dark" ? darkTheme : lightTheme
     ).colors.surface0;
     render(permissions());
-    await expect.element(page.getByTestId("host-remote-access-models")).toBeVisible();
+    await expect.element(page.getByTestId("permissions-open-bot-settings")).toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
     await page.screenshot({
       path: `../../../output/permissions-settings-029/${scheme}-${width}.png`,
@@ -541,7 +554,7 @@ test("the tab composes editable orchestration and shared models", async () => {
   await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
 });
 
-test("model choices lead the task and cross-computer access links to Permissions", async () => {
+test("model choices lead the task and cross-computer access links to Devices", async () => {
   await open();
   const nodes = [
     page.getByTestId("orchestration-enabled-switch").element(),

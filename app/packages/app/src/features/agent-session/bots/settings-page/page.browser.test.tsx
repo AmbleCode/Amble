@@ -337,6 +337,29 @@ test("the local owner finds the switch for Bots controlling Amble, off until tur
   expect(computerUse.mock.calls).toEqual([[undefined]]);
 });
 
+test("Bot take-over and the per-Bot computer use switches are on the Bots page", async () => {
+  await page.viewport(1100, 1800);
+  const computerUse = vi.fn(async (input?: object) =>
+    input
+      ? { supported: true, bots: [{ agentId: "bot-1", name: "Researcher", enabled: false }] }
+      : { enabled: true, appAllowlist: [], supported: true },
+  );
+  vi.stubGlobal("ambleDesktop", { platform: "win32", remoteOwner: { computerUse } });
+  fixture.localServer = "host";
+  const botLiveBrowser = vi.fn(async () => ({ takeoverAllowed: true }));
+  fixture.client = { botLiveBrowser, botProactivity: () => new Promise(() => undefined) };
+  await show();
+  await expect.element(page.getByTestId("bot-takeover-setting-switch")).toBeChecked();
+  await expect.element(page.getByTestId("computer-use-bot-bot-1")).not.toBeChecked();
+  await expect.element(page.getByText(/follow Computer use in Permissions/)).toBeVisible();
+  // Opening the page writes nothing.
+  expect(botLiveBrowser.mock.calls).toEqual([[{ action: "takeover_access", botId: "computer" }]]);
+  expect(computerUse.mock.calls).not.toContainEqual([
+    expect.objectContaining({ agentId: "bot-1" }),
+  ]);
+  await capture(1100, 1800, "moved");
+});
+
 test("a device that is not the local owner is not offered that switch", async () => {
   const computerUse = vi.fn();
   vi.stubGlobal("ambleDesktop", { remoteOwner: { computerUse } });

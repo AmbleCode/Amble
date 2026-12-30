@@ -2,7 +2,7 @@
 export const computerUseBotsResources = {
   en: {
     title: "Bots on this computer",
-    hint: "Bots with connected accounts can't use this computer's computer use tools unless you switch them on. Other Bots follow the switch above. A switched-on Bot can use only the allowed apps; Amble itself and its approval cards are always refused.",
+    hint: "Bots with connected accounts can't use this computer's computer use tools unless you switch them on. Other Bots follow Computer use in Permissions. A switched-on Bot can use only the allowed apps; Amble itself and its approval cards are always refused.",
     computerOff: "Computer use is off, so these switches have no effect yet.",
     empty: "No Bot with connected accounts on this computer.",
     loading: "Loading Bots...",
@@ -17,7 +17,7 @@ export const computerUseBotsResources = {
   },
   ar: {
     title: "الروبوتات على هذا الكمبيوتر",
-    hint: "لا يمكن للروبوتات ذات الحسابات المتصلة استخدام أدوات التحكم بهذا الكمبيوتر ما لم تشغّلها. تتبع الروبوتات الأخرى المفتاح أعلاه. في Windows يطابق اسم التطبيق أيضًا عناوين النوافذ، لذا يمكن لروبوت مشغَّل الوصول إلى تطبيقات لم تسمح بها قط، ومنها Amble، ثم الرد على طلبات الموافقة.",
+    hint: "لا يمكن للروبوتات ذات الحسابات المتصلة استخدام أدوات التحكم بهذا الكمبيوتر ما لم تشغّلها. تتبع الروبوتات الأخرى إعداد استخدام الكمبيوتر في «الأذونات». في Windows يطابق اسم التطبيق أيضًا عناوين النوافذ، لذا يمكن لروبوت مشغَّل الوصول إلى تطبيقات لم تسمح بها قط، ومنها Amble، ثم الرد على طلبات الموافقة.",
     computerOff: "استخدام الكمبيوتر متوقف، لذا لا تأثير لهذه المفاتيح بعد.",
     empty: "لا يوجد روبوت بحسابات متصلة على هذا الكمبيوتر.",
     loading: "جارٍ تحميل الروبوتات...",
@@ -32,7 +32,7 @@ export const computerUseBotsResources = {
   },
   es: {
     title: "Bots en este ordenador",
-    hint: "Los Bots con cuentas conectadas no pueden usar las herramientas de uso del equipo si no los activas. Los demás Bots siguen el interruptor de arriba. En Windows un nombre de aplicación también coincide con títulos de ventana, así que un Bot activado puede llegar a aplicaciones que nunca permitiste, incluido Amble, y entonces responder solicitudes de aprobación.",
+    hint: "Los Bots con cuentas conectadas no pueden usar las herramientas de uso del equipo si no los activas. Los demás Bots siguen Uso del ordenador en Permisos. En Windows un nombre de aplicación también coincide con títulos de ventana, así que un Bot activado puede llegar a aplicaciones que nunca permitiste, incluido Amble, y entonces responder solicitudes de aprobación.",
     computerOff:
       "El uso del ordenador está desactivado, así que estos interruptores aún no tienen efecto.",
     empty: "No hay ningún Bot con cuentas conectadas en este ordenador.",
@@ -48,7 +48,7 @@ export const computerUseBotsResources = {
   },
   fr: {
     title: "Bots sur cet ordinateur",
-    hint: "Les Bots avec des comptes connectés ne peuvent pas utiliser les outils d’utilisation de l’ordinateur sans activation. Les autres Bots suivent l’interrupteur ci-dessus. Sous Windows, un nom d’application correspond aussi aux titres de fenêtre : un Bot activé peut atteindre des applications jamais autorisées, dont Amble, puis répondre aux demandes d’approbation.",
+    hint: "Les Bots avec des comptes connectés ne peuvent pas utiliser les outils d’utilisation de l’ordinateur sans activation. Les autres Bots suivent Utilisation de l’ordinateur dans Autorisations. Sous Windows, un nom d’application correspond aussi aux titres de fenêtre : un Bot activé peut atteindre des applications jamais autorisées, dont Amble, puis répondre aux demandes d’approbation.",
     computerOff:
       "L’utilisation de l’ordinateur est désactivée : ces interrupteurs sont encore sans effet.",
     empty: "Aucun Bot avec des comptes connectés sur cet ordinateur.",
@@ -64,7 +64,7 @@ export const computerUseBotsResources = {
   },
   ja: {
     title: "このコンピューターのBot",
-    hint: "接続済みアカウントを持つBotは、オンにしない限りこのコンピューターの操作ツールを使えません。その他のBotは上のスイッチに従います。Windowsではアプリ名がウィンドウのタイトルにも一致するため、オンにしたBotはAmbleを含む許可していないアプリに到達でき、承認の要求にも回答できます。",
+    hint: "接続済みアカウントを持つBotは、オンにしない限りこのコンピューターの操作ツールを使えません。その他のBotは「権限」のコンピューター操作に従います。Windowsではアプリ名がウィンドウのタイトルにも一致するため、オンにしたBotはAmbleを含む許可していないアプリに到達でき、承認の要求にも回答できます。",
     computerOff: "コンピューター操作がオフのため、これらのスイッチはまだ効果がありません。",
     empty: "このコンピューターに接続済みアカウントを持つBotはありません。",
     loading: "Botを読み込み中...",
@@ -80,7 +80,7 @@ export const computerUseBotsResources = {
   },
   ko: {
     title: "이 컴퓨터의 Bot",
-    hint: "연결된 계정이 있는 Bot은 직접 켜지 않으면 이 컴퓨터의 컴퓨터 사용 도구를 쓸 수 없습니다. 다른 Bot은 위의 스위치를 따릅니다. Windows에서는 앱 이름이 창 제목과도 일치하므로 켜진 Bot은 Amble을 포함해 허용한 적 없는 앱에 접근할 수 있고, 승인 요청에도 응답할 수 있습니다.",
+    hint: "연결된 계정이 있는 Bot은 직접 켜지 않으면 이 컴퓨터의 컴퓨터 사용 도구를 쓸 수 없습니다. 다른 Bot은 '권한'의 컴퓨터 사용 설정을 따릅니다. Windows에서는 앱 이름이 창 제목과도 일치하므로 켜진 Bot은 Amble을 포함해 허용한 적 없는 앱에 접근할 수 있고, 승인 요청에도 응답할 수 있습니다.",
     computerOff: "컴퓨터 사용이 꺼져 있어 이 스위치는 아직 효과가 없습니다.",
     empty: "이 컴퓨터에는 연결된 계정이 있는 Bot이 없습니다.",
     loading: "Bot 불러오는 중...",
@@ -95,7 +95,7 @@ export const computerUseBotsResources = {
   },
   "pt-BR": {
     title: "Bots neste computador",
-    hint: "Bots com contas conectadas não podem usar as ferramentas de uso do computador sem que você os ative. Os outros Bots seguem a chave acima. No Windows um nome de aplicativo também corresponde a títulos de janela, então um Bot ativado pode alcançar aplicativos que você nunca permitiu, incluindo o Amble, e então responder pedidos de aprovação.",
+    hint: "Bots com contas conectadas não podem usar as ferramentas de uso do computador sem que você os ative. Os outros Bots seguem Uso do computador em Permissões. No Windows um nome de aplicativo também corresponde a títulos de janela, então um Bot ativado pode alcançar aplicativos que você nunca permitiu, incluindo o Amble, e então responder pedidos de aprovação.",
     computerOff: "O uso do computador está desligado, então estas chaves ainda não têm efeito.",
     empty: "Nenhum Bot com contas conectadas neste computador.",
     loading: "Carregando Bots...",
@@ -111,7 +111,7 @@ export const computerUseBotsResources = {
   },
   ru: {
     title: "Боты на этом компьютере",
-    hint: "Боты с подключёнными аккаунтами не могут пользоваться инструментами управления этим компьютером, пока вы их не включите. Остальные боты следуют переключателю выше. В Windows имя приложения совпадает и с заголовками окон, поэтому включённый бот может получить доступ к приложениям, которые вы не разрешали, включая Amble, и затем отвечать на запросы подтверждения.",
+    hint: "Боты с подключёнными аккаунтами не могут пользоваться инструментами управления этим компьютером, пока вы их не включите. Остальные боты следуют настройке «Управление компьютером» в разделе «Разрешения». В Windows имя приложения совпадает и с заголовками окон, поэтому включённый бот может получить доступ к приложениям, которые вы не разрешали, включая Amble, и затем отвечать на запросы подтверждения.",
     computerOff: "Управление компьютером выключено, поэтому эти переключатели пока не действуют.",
     empty: "На этом компьютере нет ботов с подключёнными аккаунтами.",
     loading: "Загрузка ботов...",
@@ -126,7 +126,7 @@ export const computerUseBotsResources = {
   },
   uk: {
     title: "Боти на цьому комп’ютері",
-    hint: "Боти з підключеними обліковими записами не можуть користуватися інструментами керування цим комп’ютером, доки ви їх не ввімкнете. Інші боти підкоряються перемикачу вище. У Windows назва програми збігається також із заголовками вікон, тож увімкнений бот може дістатися програм, яких ви не дозволяли, зокрема Amble, і потім відповідати на запити схвалення.",
+    hint: "Боти з підключеними обліковими записами не можуть користуватися інструментами керування цим комп’ютером, доки ви їх не ввімкнете. Інші боти підкоряються налаштуванню «Керування комп’ютером» у розділі «Дозволи». У Windows назва програми збігається також із заголовками вікон, тож увімкнений бот може дістатися програм, яких ви не дозволяли, зокрема Amble, і потім відповідати на запити схвалення.",
     computerOff: "Керування комп’ютером вимкнено, тому ці перемикачі поки не діють.",
     empty: "На цьому комп’ютері немає ботів із підключеними обліковими записами.",
     loading: "Завантаження ботів...",
@@ -141,7 +141,7 @@ export const computerUseBotsResources = {
   },
   "zh-CN": {
     title: "此电脑上的 Bot",
-    hint: "拥有已连接账户的 Bot 只有在你开启后才能使用此电脑的电脑操作工具。其他 Bot 遵循上方开关。在 Windows 上，应用名称还会匹配窗口标题，因此已开启的 Bot 可以访问你从未允许的应用（包括 Amble），进而回应批准请求。",
+    hint: "拥有已连接账户的 Bot 只有在你开启后才能使用此电脑的电脑操作工具。其他 Bot 遵循“权限”中的电脑操作设置。在 Windows 上，应用名称还会匹配窗口标题，因此已开启的 Bot 可以访问你从未允许的应用（包括 Amble），进而回应批准请求。",
     computerOff: "电脑操作已关闭，这些开关暂时不起作用。",
     empty: "此电脑上没有拥有已连接账户的 Bot。",
     loading: "正在加载 Bot...",

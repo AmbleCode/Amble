@@ -226,7 +226,6 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.ambleTools.computerUse.label",
     "settings.ambleTools.computerUse.allowlistLabel",
     "agentRemoteDesktopSetting.label",
-    "botsComputerPane.settings.takeoverTitle",
   ],
   workspaces: [
     "settings.host.workspaces.archiveAfterMerge.label",
@@ -248,13 +247,14 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.host.agents.idleRuntimeCleanup.title",
     "agentLimit.title",
   ],
-  devices: ["settings.sections.pairDevice"],
+  devices: ["settings.sections.pairDevice", "workOnThisComputer.title"],
   ai: ["settings.aiAgents.title", "settings.aiAgents.tabs.connections"],
   bots: [
     "botCostHistory.settingTitle",
     "botsSettings.activity",
     "botsSettings.botConnections",
     "botsSettings.computer",
+    "botsComputerPane.settings.takeoverTitle",
     "botsSettings.eachBot",
     "botsSettings.defaults",
   ],
@@ -301,5 +301,10 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
   ],
   addons: ["settings.hostSections.addons"],
   "remote-desktop": ["settings.hostSections.remoteDesktop"],
-  voice: ["settings.voice.modeLabel", "settings.voice.dictation.title", "settings.voice.testAudio"],
+  voice: [
+    "settings.voice.modeLabel",
+    "settings.voice.dictation.title",
+    "settings.voice.testAudio",
+    "talkControl.title",
+  ],
 };

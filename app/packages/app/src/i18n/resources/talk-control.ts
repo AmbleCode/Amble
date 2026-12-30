@@ -3,7 +3,7 @@ export const talkControlResources = {
   en: {
     title: "Talk, it clicks",
     hint: "Hold to talk, review the words, preview, then run. Audio goes to this computer's dictation; nothing is sent to a chat.",
-    needsComputerUse: "Turn on computer use above to use Talk, it clicks.",
+    needsComputerUse: "Turn on computer use in Permissions to use Talk, it clicks.",
     appLabel: "Target app",
     appPlaceholder: "Safari",
     holdToTalk: "Hold to talk",
@@ -26,7 +26,7 @@ export const talkControlResources = {
   ar: {
     title: "تحدّث، وسينقر",
     hint: "اضغط باستمرار للتحدث، وراجع الكلمات، وعاين، ثم شغّل. يذهب الصوت إلى الإملاء على هذا الحاسوب؛ لا يُرسل شيء إلى محادثة.",
-    needsComputerUse: "شغّل استخدام الحاسوب أعلاه لاستخدام تحدّث، وسينقر.",
+    needsComputerUse: "شغّل استخدام الحاسوب في «الأذونات» لاستخدام تحدّث، وسينقر.",
     appLabel: "التطبيق الهدف",
     appPlaceholder: "Safari",
     holdToTalk: "اضغط باستمرار للتحدث",
@@ -49,7 +49,7 @@ export const talkControlResources = {
   es: {
     title: "Habla y hace clic",
     hint: "Mantén pulsado para hablar, revisa las palabras, previsualiza y ejecuta. El audio va al dictado de este ordenador; no se envía nada a un chat.",
-    needsComputerUse: "Activa el uso del ordenador arriba para usar Habla y hace clic.",
+    needsComputerUse: "Activa el uso del ordenador en Permisos para usar Habla y hace clic.",
     appLabel: "Aplicación de destino",
     appPlaceholder: "Safari",
     holdToTalk: "Mantén para hablar",
@@ -73,7 +73,7 @@ export const talkControlResources = {
     title: "Parlez, ça clique",
     hint: "Maintenez pour parler, relisez les mots, prévisualisez, puis lancez. L’audio va à la dictée de cet ordinateur ; rien n’est envoyé dans une discussion.",
     needsComputerUse:
-      "Activez l’utilisation de l’ordinateur ci-dessus pour utiliser Parlez, ça clique.",
+      "Activez l’utilisation de l’ordinateur dans Autorisations pour utiliser Parlez, ça clique.",
     appLabel: "Application cible",
     appPlaceholder: "Safari",
     holdToTalk: "Maintenir pour parler",
@@ -97,7 +97,7 @@ export const talkControlResources = {
   ja: {
     title: "話して、クリック",
     hint: "押したまま話し、言葉を確認してからプレビューし、実行します。音声はこのコンピューターの音声入力に送られ、チャットには送信されません。",
-    needsComputerUse: "使うには上でコンピューター操作をオンにしてください。",
+    needsComputerUse: "使うには「権限」でコンピューター操作をオンにしてください。",
     appLabel: "対象アプリ",
     appPlaceholder: "Safari",
     holdToTalk: "押したまま話す",
@@ -120,7 +120,7 @@ export const talkControlResources = {
   ko: {
     title: "말하면 클릭",
     hint: "길게 눌러 말하고, 단어를 확인한 뒤 미리 보고 실행하세요. 오디오는 이 컴퓨터의 받아쓰기로 가며 채팅으로는 전송되지 않습니다.",
-    needsComputerUse: "사용하려면 위에서 컴퓨터 사용을 켜세요.",
+    needsComputerUse: "사용하려면 '권한'에서 컴퓨터 사용을 켜세요.",
     appLabel: "대상 앱",
     appPlaceholder: "Safari",
     holdToTalk: "길게 눌러 말하기",
@@ -143,7 +143,7 @@ export const talkControlResources = {
   "pt-BR": {
     title: "Fale, ele clica",
     hint: "Segure para falar, revise as palavras, visualize e execute. O áudio vai para o ditado deste computador; nada é enviado a um chat.",
-    needsComputerUse: "Ative o uso do computador acima para usar Fale, ele clica.",
+    needsComputerUse: "Ative o uso do computador em Permissões para usar Fale, ele clica.",
     appLabel: "Aplicativo de destino",
     appPlaceholder: "Safari",
     holdToTalk: "Segure para falar",
@@ -167,7 +167,7 @@ export const talkControlResources = {
     title: "Говорите — нажмёт",
     hint: "Удерживайте, чтобы говорить, проверьте слова, посмотрите предпросмотр и запустите. Звук идёт в диктовку этого компьютера; в чат ничего не отправляется.",
     needsComputerUse:
-      "Включите управление компьютером выше, чтобы использовать «Говорите — нажмёт».",
+      "Включите управление компьютером в разделе «Разрешения», чтобы использовать «Говорите — нажмёт».",
     appLabel: "Целевое приложение",
     appPlaceholder: "Safari",
     holdToTalk: "Удерживайте, чтобы говорить",
@@ -191,7 +191,7 @@ export const talkControlResources = {
     title: "Говоріть — натисне",
     hint: "Утримуйте, щоб говорити, перегляньте слова, перегляньте попередній перегляд і запустіть. Звук іде в диктування цього комп’ютера; у чат нічого не надсилається.",
     needsComputerUse:
-      "Увімкніть керування комп’ютером вище, щоб користуватися «Говоріть — натисне».",
+      "Увімкніть керування комп’ютером у розділі «Дозволи», щоб користуватися «Говоріть — натисне».",
     appLabel: "Цільова програма",
     appPlaceholder: "Safari",
     holdToTalk: "Утримуйте, щоб говорити",
@@ -214,7 +214,7 @@ export const talkControlResources = {
   "zh-CN": {
     title: "开口即点击",
     hint: "按住说话，检查文字，预览后再运行。音频会送到这台电脑的听写，不会发送到聊天。",
-    needsComputerUse: "请先在上面开启电脑操作，才能使用“开口即点击”。",
+    needsComputerUse: "请先在“权限”中开启电脑操作，才能使用“开口即点击”。",
     appLabel: "目标应用",
     appPlaceholder: "Safari",
     holdToTalk: "按住说话",

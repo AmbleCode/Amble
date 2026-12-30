@@ -14,7 +14,7 @@ describe("permission links", () => {
       expect([hosts, serverId, rest]).toEqual(["hosts", "studio", []]);
       // A slug the route table does not know falls back to another page without a word.
       expect(normalizeHostSectionSlug(section!)).toBe(section);
-      expect(section).toBe("permissions");
+      expect(section).toBe("devices");
       expect(aiAgentsTabForHostSection(section!)).toBeNull();
       expect(reveal).toEqual({
         kind: "host-section",
