@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { OpencodeClient } from "@opencode-ai/sdk/v2/client";
 
 import type { OpenCodeEventSourceInput } from "../event-consumer.js";

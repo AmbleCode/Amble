@@ -1842,7 +1842,6 @@ f5cfc4a48a7678c74abe0ed00b005b47313dcd3e2f9da2fdbec7d9dfd0108625  app/packages/a
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
 82d54a543706ae5e99ca49d321661423b94660369002f501f292aaa627a0d4ff  app/packages/cli/src/commands/agent/import.test.ts
 c6d904fc8e6c75a445044f743f3d4106a230e5863ab4bb7480d12ce1a53bf4aa  app/packages/cli/src/commands/agent/logs.test.ts
-7ebc1ca17cd52b9fd5542095f0a4ca06d23a215e9774066c4955b345b9c47919  app/packages/cli/src/commands/agent/send.test.ts
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts
 0aaedfe49f1c622ca4af848fa91c52e405f0f94729aedbc3a339b3b77eb9468d  app/packages/cli/src/commands/auth/authentication.e2e.test.ts
 b053c80a2e0d956ff399bbdee91887cd4b7afb77a2d50d5feb61362c8d249ff5  app/packages/cli/src/commands/daemon/runtime-toolchain.ts
@@ -3226,7 +3225,6 @@ e3f07386ff7d4acf41da235ec600401cc8d924459d9364a83e834009961cf075  app/packages/s
 f1e5789492352fb63e3ae641a3665794901a0d73614b6c3bf27d3cbbf4f2186f  app/packages/server/src/server/agent/provider-switch/handoff-context.test.ts
 96c4d52123bcb47c401251a90ad1164badf74ea311a4a925002e41aa71bdbac1  app/packages/server/src/server/agent/provider-switch/index.ts
 90769ef40a995a2497641eead1ab6cb9bee9b4dce4568a33903b5da289320a43  app/packages/server/src/server/agent/providers/acp-options.ts
-db262d7f0fc81848e2ebdadf8684c7b7f998c946be56c4bd8ace1f6238343f92  app/packages/server/src/server/agent/providers/acp-startup-exit.test.ts
 4e5516f08d72764d5f067f4150e47ec15cbdb99a8556ad1acfe51498a13a1e0b  app/packages/server/src/server/agent/providers/acp-wrapper-smoke.test.ts
 d5870b94a3b1eb0c08da8a62f3fa7d94ec0ef36d9c4c11ee192ab503a798dfaf  app/packages/server/src/server/agent/providers/claude/agent-commands.e2e.test.ts
 be2935015e490420b2665e342819afb2a56e2d407d16bddcc0277d80d983309c  app/packages/server/src/server/agent/providers/claude/agent-commands.real.e2e.test.ts
@@ -3236,7 +3234,6 @@ cc71f61cd872cdc7a6cfb3d14e729f7e11ec0f46aac3f75f6525f6970500ea8d  app/packages/s
 9f9f18217e2362b88389848e0d471fb9dc37ecf1dabb2eae832df851ec35f4e8  app/packages/server/src/server/agent/providers/claude/agent.live-settings.test.ts
 2dff3b02499a6cea27abab5d9b6799c736a7b18f8ea07ea6745fa7e1d542409f  app/packages/server/src/server/agent/providers/claude/agent.max-effort.real.e2e.test.ts
 120499877d68bd2f9ea2c41784c27c2edb747d2e0b2b297368557a240c916b43  app/packages/server/src/server/agent/providers/claude/agent.mode-catalog.test.ts
-dd33022ef7a54fb8bfe988298d364f369efb42716770079b55f30f7a39233f17  app/packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts
 5b8eab8f03d76460e92a3438c5775344e0e7a7124486e05bb686bc1a6f0bbc96  app/packages/server/src/server/agent/providers/claude/agent.runtime-info.test.ts
 109b078ac4c29591ddeeed4193f811824e72716db35acb520e0eba83333c66a0  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-sidechain.test.ts
 71601d900acae344ec60a47bdd9d7dc975f5834cc6b8bed2c5d3fecde99cfbf6  app/packages/server/src/server/agent/providers/claude/agent.subagent-interrupt.test.ts
@@ -3290,7 +3287,6 @@ adfab47456f77a81fc72a2cce4fe9e351a733ee0f85bb110be2702897e6f8bd2  app/packages/s
 08989b612698a0647c9d74b273e8066f73eee274bba6fb9f8865675d4de4eaac  app/packages/server/src/server/agent/providers/codex/rewind.test.ts
 08363815e5a5c6be22a77f6aeae45bcf9ccd48c8353e9864068daca1c3adf859  app/packages/server/src/server/agent/providers/codex/sleep-item.ts
 adaa5f5dac58307e9ca7c706cf97156862a8cb8dbf08cc71e62cf62760b403d6  app/packages/server/src/server/agent/providers/codex/thread-history.test.ts
-726aa21a5dbbb9b4f7f343853da80fcbd64fb3cf89f6183872b0839554032514  app/packages/server/src/server/agent/providers/codex/thread-history.ts
 292a6c74a29bbd07fc1a8efda04ed9f20a92964d96e0c1bfc6f2f50a1861a84f  app/packages/server/src/server/agent/providers/codex/tool-call-detail-parser.ts
 dfdfbdf673765359f1a68b66e8f8c68c4debd35ac72786a908f9e3ae7bc54978  app/packages/server/src/server/agent/providers/cursor-acp-catalog.test.ts
 62c887ba2143ab43d0ffd34878292d4af999f4b0acfaaf14c72543a9d7fe0c76  app/packages/server/src/server/agent/providers/cursor-acp-smoke.test.ts
@@ -3354,7 +3350,6 @@ b009d14de2db1876b0a9a4f5d53fc9561583d85d1470b664abebd2b3580e567d  app/packages/s
 302425ee9a37b5900d790f911b9f86f4b880cb750b7fa33a220c380085e8f046  app/packages/server/src/server/agent/providers/opencode/subagent-presentation.ts
 e0039a8f0a9710bee76e8f66d631620902045f7cd334248d99f05722eb3db29c  app/packages/server/src/server/agent/providers/opencode/test-server-manager.ts
 028924a2de01295b15e7899c8ed0c8dfa33297d412bb6a6240c1314c9fcf7ba4  app/packages/server/src/server/agent/providers/opencode/test-utils/mcp-fixtures.ts
-0606cddd20368a1bd702a0fadc4e08943cb2768c10d167074ecc042e6457d154  app/packages/server/src/server/agent/providers/opencode/test-utils/test-opencode-harness.ts
 cff0a5281281c60eb361978939c12b7ab27dadece67f54f0fe8b5fba19708775  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-local-e2e-helpers.ts
 9ef8d4c83f22bb2aba6a6f37339c2c68813c82c666ac3fa7feff0b32871ad856  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-streamed-text-memory.ts
 ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-timeline.ts
