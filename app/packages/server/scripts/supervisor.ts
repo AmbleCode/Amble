@@ -49,6 +49,8 @@ interface SupervisorGracefulShutdownMessage {
   type: "paseo:graceful-shutdown";
   reason: string;
   keepTerminals: boolean;
+  /** True for a restart: the next worker can take working agent processes over. */
+  keepAgents: boolean;
 }
 
 export type SupervisorLifecycleLog = (message: string, fields?: Record<string, unknown>) => void;
@@ -79,6 +81,11 @@ interface SupervisorOptions {
   // worker has exited (also after a forced kill), before a respawn, and on any supervisor
   // exit except a keep-terminals stop. A crash restart keeps terminals and skips it.
   cleanupTerminals?: (log: SupervisorLifecycleLog) => Promise<void>;
+  /**
+   * Ends the agent processes a worker left running. Called only when the daemon was told to stop:
+   * after a crash or a failed start they keep working for the next daemon.
+   */
+  cleanupAgents?: (log: SupervisorLifecycleLog) => Promise<void>;
   logFile?: SupervisorLogFileOptions;
 }
 
@@ -281,6 +288,16 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
     }
   };
 
+  const runAgentCleanup = async (): Promise<void> => {
+    if (!shuttingDown || lifecycleFailed || !options.cleanupAgents) return;
+    try {
+      await options.cleanupAgents(writeLifecycleLog);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      log(`Agent process cleanup not confirmed: ${message}`);
+    }
+  };
+
   const exitSupervisor = (code: number, exitOptions: { keepTerminals?: boolean } = {}): void => {
     if (exiting) {
       return;
@@ -290,7 +307,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
       exitOptions.keepTerminals === true
         ? Promise.resolve()
         : runTerminalCleanup("supervisor_exit");
-    cleanup
+    Promise.all([cleanup, runAgentCleanup()])
       .then(() => options.onSupervisorExit?.())
       .catch((error) => {
         const message = error instanceof Error ? error.message : String(error);
@@ -544,6 +561,7 @@ export function runSupervisor(options: SupervisorOptions): SupervisorController 
       type: "paseo:graceful-shutdown",
       reason,
       keepTerminals: pendingKeepTerminals,
+      keepAgents: restarting && !shuttingDown,
     };
     writeLifecycleLog("Supervisor requesting graceful worker shutdown", {
       reason,

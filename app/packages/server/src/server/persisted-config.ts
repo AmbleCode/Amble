@@ -692,6 +692,7 @@ export const PersistedConfigSchema = z
         // Written only when creating a home; retired after noninteractive CLI checks.
         initialProviderChecksPending: z.boolean().optional(),
         idleRuntimeCleanup: z.boolean().optional(),
+        keepAgentsThroughRestart: z.boolean().optional(),
         resumeOnStartup: z.boolean().optional(),
         resumePrompt: z.string().optional(),
         catalogRefreshTimeoutMs: z.number().int().positive().max(2_147_483_647).optional(),

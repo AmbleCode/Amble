@@ -175,6 +175,7 @@ async function main() {
       reason?: string;
       successExitCode?: number;
       keepTerminals?: boolean;
+      keepAgents?: boolean;
     },
   ) => {
     const reason = options?.reason ?? `worker_received_${signal}`;
@@ -202,7 +203,7 @@ async function main() {
             return 1;
           }
           try {
-            await daemon.stop({ keepTerminals });
+            await daemon.stop({ keepTerminals, keepAgents: options?.keepAgents === true });
           } finally {
             // Withdrawn only once the owner listener is closed, as paseo.pid keeps
             // ownerEndpoint until the worker exits under a supervisor that publishes it.
@@ -353,10 +354,15 @@ async function main() {
         return;
       }
       if (type === "paseo:graceful-shutdown") {
-        const { reason, keepTerminals } = message as { reason?: unknown; keepTerminals?: unknown };
+        const { reason, keepTerminals, keepAgents } = message as {
+          reason?: unknown;
+          keepTerminals?: unknown;
+          keepAgents?: unknown;
+        };
         beginShutdown("Supervisor shutdown request", {
           reason: typeof reason === "string" ? reason : "supervisor_requested_shutdown",
           keepTerminals: keepTerminals === true && config.terminalSurvival !== false,
+          keepAgents: keepAgents === true,
         });
       }
     });

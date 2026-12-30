@@ -2585,6 +2585,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/scripts/supervisor-log-config.ts`
 - `packages/server/scripts/supervisor.lifecycle-intents.test.ts`
 - `packages/server/scripts/supervisor.readiness.test.ts`
+- `packages/server/scripts/supervisor.terminal-cleanup.test.ts`
 - `packages/server/scripts/supervisor.ts`
 - `packages/server/src/executable-resolution/executable-resolution.test.ts`
 - `packages/server/src/executable-resolution/executable-resolution.ts`
@@ -2636,6 +2637,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-sdk-types.ts`
 - `packages/server/src/server/agent/agent-storage.test.ts`
 - `packages/server/src/server/agent/agent-storage.ts`
+- `packages/server/src/server/agent/agent-stream-coalescer.test.ts`
+- `packages/server/src/server/agent/agent-stream-coalescer.ts`
 - `packages/server/src/server/agent/agent-timeline-content.test.ts`
 - `packages/server/src/server/agent/agent-timeline-content.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`

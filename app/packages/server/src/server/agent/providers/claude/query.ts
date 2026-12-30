@@ -12,7 +12,9 @@ import {
   recordChildExitTimestamp,
   recordChildSpawnTimestamp,
 } from "../../../../utils/windows-tree-kill.js";
+import type { PreparedAgentProcess } from "../../agent-process/agent-process-host.js";
 import type { AgentLaunchContext } from "../../agent-sdk-types.js";
+import { claudeProcessProtocol } from "./process-output.js";
 
 // Keep the raw SDK query import in this module only. Claude process launch behavior
 // must stay shared between production and tests so Windows .cmd/.bat handling cannot
@@ -30,6 +32,8 @@ export interface ClaudeQueryContext {
   queryFactory?: ClaudeQueryFactory;
   /** Called with the spawned child process so the caller can tree-kill it on close. */
   onChildProcess?: (child: ChildProcess) => void;
+  /** Starts or takes over the process; without it the process ends with the daemon. */
+  preparedProcess?: PreparedAgentProcess;
 }
 
 function isChildProcessWithStreams(child: ChildProcess): child is ChildProcessWithoutNullStreams {
@@ -98,7 +102,7 @@ function applyRuntimeSettingsToClaudeOptions(
   options: ClaudeOptions,
   context: ClaudeQueryContext,
 ): ClaudeOptions {
-  const { runtimeSettings, onChildProcess, wrap } = context;
+  const { runtimeSettings, onChildProcess, wrap, preparedProcess } = context;
   return {
     ...options,
     spawnClaudeCodeProcess: (spawnOptions) => {
@@ -122,19 +126,26 @@ function applyRuntimeSettingsToClaudeOptions(
         : null;
       const command = selfNodeCommand?.command ?? resolved.command;
       const args = selfNodeCommand?.args ?? resolved.args;
-      const child = spawnProcess(command, args, {
+      const launchOptions = {
         wrap,
         cwd: spawnOptions.cwd,
         ...(selfNodeCommand
           ? { env: selfNodeCommand.env, envMode: "internal" as const }
           : providerEnvSpec),
         signal: spawnOptions.signal,
-        stdio: ["pipe", "pipe", "pipe"],
         // Bypass cmd.exe on Windows: the SDK passes --mcp-config with inline JSON
         // containing double quotes, which cmd.exe mangles (strips quotes, breaks parsing).
         // The command is always a resolved binary path, so shell routing is unnecessary.
         shell: false,
-      });
+      };
+      const child = preparedProcess
+        ? preparedProcess.open({
+            command,
+            args,
+            options: launchOptions,
+            protocol: claudeProcessProtocol,
+          })
+        : spawnProcess(command, args, { ...launchOptions, stdio: ["pipe", "pipe", "pipe"] });
       // Amble: track child lifespan so Windows tree-kill can reap descendants even if claude exits first.
       recordChildSpawnTimestamp(child);
       child.once("exit", () => recordChildExitTimestamp(child));

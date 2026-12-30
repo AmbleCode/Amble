@@ -186,6 +186,7 @@ interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeR
   autoArchiveAfterMerge?: boolean;
   enableTerminalAgentHooks?: boolean;
   idleRuntimeCleanup?: boolean;
+  keepAgentsThroughRestart?: boolean;
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   appendSystemPrompt?: string;
@@ -524,6 +525,7 @@ const RELOADABLE_PATHS = [
   "daemon.previewIdle",
   "app.baseUrl",
   "agents.idleRuntimeCleanup",
+  "agents.keepAgentsThroughRestart",
   "agents.resumeOnStartup",
   "agents.resumePrompt",
   "agents.providers",
@@ -589,6 +591,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.previewIdle", "previewIdle"],
   ["app.baseUrl", "app.baseUrl"],
   ["agents.idleRuntimeCleanup", "idleRuntimeCleanup"],
+  ["agents.keepAgentsThroughRestart", "keepAgentsThroughRestart"],
   ["agents.resumeOnStartup", "resumeOnStartup"],
   ["agents.resumePrompt", "resumePrompt"],
   ["agents.providers", "providers"],
@@ -770,8 +773,7 @@ function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMut
       : {}),
     ...pickHostPreferencePatch(patch),
     ...pickWorktreeRetentionPatch(patch),
-    ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
-    ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
+    ...restartRecoveryPatch(patch),
     ...(patch.idleRuntimeCleanup !== undefined
       ? { idleRuntimeCleanup: patch.idleRuntimeCleanup }
       : {}),
@@ -1992,7 +1994,11 @@ function mergeMetadataGenerationPatch(
 }
 
 function hasRestartRecoveryPatch(patch: SupportedMutableConfigPatch) {
-  return patch.resumeOnStartup !== undefined || patch.resumePrompt !== undefined;
+  return (
+    patch.keepAgentsThroughRestart !== undefined ||
+    patch.resumeOnStartup !== undefined ||
+    patch.resumePrompt !== undefined
+  );
 }
 
 /** Cheap identity for the config file; `null` disables caching so a failed stat stays fresh. */
@@ -2006,6 +2012,9 @@ function persistedFileSignature(paseoHome: string): string | null {
 }
 function restartRecoveryPatch(patch: SupportedMutableConfigPatch) {
   return {
+    ...(patch.keepAgentsThroughRestart !== undefined
+      ? { keepAgentsThroughRestart: patch.keepAgentsThroughRestart }
+      : {}),
     ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
     ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
   };
