@@ -5511,6 +5511,14 @@ describe("ScheduleService", () => {
       status: "succeeded",
       endedAt: committed.runs[0]!.endedAt,
     });
+    const runId = committed.runs[0]!.id;
+    expect(committed.runs[0]!.chatNotice).toBe("sent");
+    recordRunReceipt.mockRejectedValueOnce(new Error("chat unavailable"));
+    expect((await service.resendRunNotice(schedule.id, runId)).chatNotice).toBe("missed");
+    expect((await service.inspect(schedule.id)).runs[0]!.chatNotice).toBe("missed");
+    expect((await service.resendRunNotice(schedule.id, runId)).chatNotice).toBe("sent");
+    expect((await service.inspect(schedule.id)).runs[0]!.chatNotice).toBe("sent");
+    expect(dispatch).toHaveBeenCalledTimes(1);
     recordRunReceipt.mockRejectedValueOnce(new Error("still unavailable"));
     expect(await service.retryRunReceipts(schedule.id)).toEqual({
       attempted: 2,

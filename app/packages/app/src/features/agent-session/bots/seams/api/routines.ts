@@ -314,7 +314,26 @@ function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
     finishedAt: run.endedAt,
     error: run.error ? mask(run.error) : run.error,
     source: "schedule",
+    ...(run.chatNotice ? { chatNotice: run.chatNotice } : {}),
   };
+}
+
+/** Writes a run's chat notice again. The host never runs the work again for this. */
+export async function resendRoutineNotice(
+  _organizationId: string,
+  routineId: string,
+  runId: string,
+): Promise<void> {
+  const result = await sendToHost(OUTCOME_UNKNOWN, (client) =>
+    client.scheduleResendNotice({ id: routineId, runId }),
+  );
+  if (result.run?.chatNotice !== "sent") {
+    throw new ApiError(
+      result.error ? mask(result.error) : "The notice did not reach the chat.",
+      409,
+      "ROUTINE_NOTICE_NOT_SENT",
+    );
+  }
 }
 
 /** A routine's runs, newest first. */

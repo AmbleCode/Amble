@@ -114,6 +114,9 @@ export const ScheduleRunSchema = z.object({
   // COMPAT(schedulePushOutcome): what this run's push notification came to. Absent on older
   // hosts and for runs whose push was never observed.
   pushOutcome: ScheduleRunPushOutcomeSchema.optional(),
+  // COMPAT(scheduleChatNotice): added in Amble 0.2.10. Whether the finished run's notice is in the
+  // destination chat; "missed" can be resent with schedule/resend_notice. Older hosts omit it.
+  chatNotice: z.enum(["sent", "missed"]).optional(),
 });
 export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
 

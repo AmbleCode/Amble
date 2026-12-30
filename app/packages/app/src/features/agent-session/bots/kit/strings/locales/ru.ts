@@ -174,6 +174,9 @@ export const ru: Readonly<Record<Source, string>> = {
   "Turn on Active to run it.": "Включите «Активна», чтобы запустить.",
   "Run history": "История запусков",
   "No runs yet.": "Запусков пока нет.",
+  "Not in chat": "Нет в чате",
+  "Send to chat": "Отправить в чат",
+  "The notice did not reach the chat.": "Уведомление не дошло до чата.",
   "Delete routine": "Удалить рутину",
   "Delete this routine?": "Удалить эту рутину?",
   "It stops running and its history is removed.":

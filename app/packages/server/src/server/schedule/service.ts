@@ -1148,6 +1148,34 @@ export class ScheduleService {
     return result;
   }
 
+  /** Writes a finished run's chat notice again. This never loads an agent or dispatches a run. */
+  async resendRunNotice(id: string, runId: string): Promise<ScheduleRun> {
+    const run = (await this.inspect(id)).runs.find((entry) => entry.id === runId);
+    if (!run || run.status === "running" || !scheduleRunReceipt(id, run)) {
+      throw new Error("SCHEDULE_RUN_RECEIPT_UNAVAILABLE");
+    }
+    return this.announceFinishedRun(id, run);
+  }
+
+  /** Sends the notice and keeps on the run whether it reached the chat. */
+  private async announceFinishedRun(scheduleId: string, run: ScheduleRun): Promise<ScheduleRun> {
+    const receipt = scheduleRunReceipt(scheduleId, run);
+    if (!receipt || !this.recordRunReceipt) return run;
+    const chatNotice = (await this.notifyRunReceipt(receipt)) ? "sent" : "missed";
+    try {
+      await this.store.update(scheduleId, (schedule) => ({
+        ...schedule,
+        runs: schedule.runs.map((entry) =>
+          entry.id === run.id ? { ...entry, chatNotice } : entry,
+        ),
+      }));
+    } catch (error) {
+      // Like the notice itself, its record must never fail the run.
+      this.logger.warn({ err: error, scheduleId, runId: run.id }, "Run notice state not saved");
+    }
+    return { ...run, chatNotice };
+  }
+
   private async notifyRunReceipt(receipt: ScheduleRunReceipt | null): Promise<boolean> {
     if (!receipt || !this.recordRunReceipt) return false;
     try {
@@ -1826,7 +1854,7 @@ export class ScheduleService {
     });
     if (interruptedRunId && recovered) {
       const run = recovered.runs.find((entry) => entry.id === interruptedRunId);
-      if (run) await this.notifyRunReceipt(scheduleRunReceipt(scheduleId, run));
+      if (run) await this.announceFinishedRun(scheduleId, run);
     }
     const interruptedWorkspace = interruptedWorkspaces[0];
     if (!interruptedWorkspace) {
@@ -2193,7 +2221,7 @@ ${options.eventContext}`,
     if (!updatedSchedule || alreadyEnded) return;
     const committed = updatedSchedule;
     const finished = committed.runs.find((run) => run.id === params.runId);
-    if (finished) await this.notifyRunReceipt(scheduleRunReceipt(params.scheduleId, finished));
+    if (finished) await this.announceFinishedRun(params.scheduleId, finished);
     await this.botsCoordinator.settleRun(committed, params);
   }
 
