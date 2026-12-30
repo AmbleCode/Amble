@@ -2624,7 +2624,7 @@ fea0285596b56049f0b247048e411c997fd287d0b1b746fa0bfe4f9f354563fb  app/packages/r
 8822908b0dc71aa50cd877f697f84a514ca6ebebf154c97bc9c576499dda3220  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/view/LinkLongPressMovementMethod.kt
 c4d59e3d9c6060d9dc0ac8f7adab3951be04ab0b9c0c00f79714a4a6d9c151a1  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/view/SelectionActionMode.kt
 ef8558aa5e51e2173d23cf9ec6227c8115087003a5e502e9887a9ca28b298219  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/view/TextSelectionColors.kt
-a813d3eee1224da72bf4ab11361295a0b480b2bc04adfdd31ed6525f257271cb  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/view/TextViewSetup.kt
+165eaece56e05a4ea3b22198c0fd66c823cbe5c52c4f59562a6db0ccd4677e4e  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/utils/text/view/TextViewSetup.kt
 052f367096b6e798bfa7ed888cf3ac2db8a243edaf748f62a9c9d7c0c395a75e  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/views/ClaimingHorizontalScrollView.kt
 c565c08f2ba3ddbae810898562340a3643c7beadd2cb6df7e0fb7c5be0fffa6b  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/views/ContextMenuPopup.kt
 9e51467f40fc3ff3d112af2fe295548ff5022d2157d583e26511ee09538df1d8  app/packages/react-native-enriched-markdown/android/src/main/java/com/swmansion/enriched/markdown/views/CopyGlyph.kt
@@ -2652,12 +2652,13 @@ b28d9cd76c5fcf38657b36111331fd82d892dde2fcc3fc5ff98a1e0af813d370  app/packages/r
 9e8fc15c56f0034a77c57a95b6ca19bc66b5eac8d953c4d0db215f4a6eae42d9  app/packages/react-native-enriched-markdown/android/src/main/jni/react/renderer/components/EnrichedMarkdownTextSpec/MarkdownTextState.h
 266d79da6f1ab5c848b7922ad18f101074af327dfe222db5c9da2765770d1030  app/packages/react-native-enriched-markdown/android/src/main/jni/react/renderer/components/EnrichedMarkdownTextSpec/conversions.h
 e9f458c7958d44d841de5b8e27f84f84042d90fb7d521a0b20f40d6350150753  app/packages/react-native-enriched-markdown/android/src/math/java/com/swmansion/enriched/markdown/spans/MathInlinePlaceholderSpan.kt
-f79e851c94b12a2480b104c776b4db6801ca412d254b559741cfed41440a5f69  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/BlockquoteCopyTest.kt
-ce3cd5dfaf724026fda9f118d8ab204ddf321cdff10d1a7fe0e92e7595301e27  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/CodeBlockCopyButtonConstructionTest.kt
+91df203deab20d41c9eb2fe3d21939be82e79ca180ad80a9d8bb8c23c15e777f  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/BlockquoteCopyTest.kt
+07dd8e24339b8a8a366c7d75a5728852c2225c9e32042f429636fb9e077796cd  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/CodeBlockCopyButtonConstructionTest.kt
 b74a5ce9e0f96dd61e3df537f493b0e0f9bea1ccdc64c37370e709a4fa8a8ece  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListBlockquoteMeasurementTest.kt
 d586c0feb4053827f6ad56b8c2dd679decd885a5c566c7a39243408798a22e0d  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/ListRenderingTest.kt
 a7d6a739645c311e5d36585e2af6e8280838e34936123877573f12560bfd64e6  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/MeasurementSizeCacheTest.kt
 5bce8c9d9d88895995fac577cce3cf3e5fb1dcb5adba2e090bf9fb3ac9b8625f  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/TaskListInteractionTest.kt
+89e08fd53479b5b63381dbb3130dac616b42c21bcd12273daa08444b908cbe42  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/TestSegmentViewConfig.kt
 5c64ce3726ca171d36dcfe316d3a84b58c739fd18b5d766b74c88c3436738042  app/packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/ListMarkerCanvas.kt
 34beeaa53b6ccdef11d39d04f296bc9c980a21265594504aa94c2cd70cbfa9b1  app/packages/react-native-enriched-markdown/android/src/video/java/com/swmansion/enriched/markdown/segments/VideoContainerView.kt
 c996aed3008fcf4fe848abd322dce77e8ef69c82f8879b0316c01b034700a3fe  app/packages/react-native-enriched-markdown/cpp/highlight/CodeBlockHighlighter.cpp
