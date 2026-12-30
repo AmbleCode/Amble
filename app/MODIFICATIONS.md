@@ -1686,6 +1686,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/workspace-tab-presentation.tsx`
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.test.tsx`
 - `packages/app/src/screens/workspace/workspace-tab-trailing-accessory.tsx`
+- `packages/app/src/shell-layout/shell-layout.browser.test.tsx`
 - `packages/app/src/sidebar-nav/model.test.ts`
 - `packages/app/src/sidebar-nav/model.ts`
 - `packages/app/src/sidebar-selection/internal/archive-selected.test.ts`

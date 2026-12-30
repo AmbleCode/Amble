@@ -300,9 +300,13 @@ fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/a
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js
+18be2da43f77ea9325b9bdad7e19d30acffe8151d673256eb517dfff7aed8a5d  app/packages/app/gpui/README.md
 0583c96957b8d9588e4aea3bb0d5cc4ee6e1c43132940a75f324169e324faad7  app/packages/app/gpui/desktop/Cargo.lock
+32456525ea3c2dd14ad6ecb1768e74da024c7a5305020ab206d2baeb8b848a97  app/packages/app/gpui/driver-client.ts
 ecc0da61f5ded950055fd09d28110bc56ee654b7fecf920dbec9f36308c21a15  app/packages/app/gpui/markdown-image-fixtures.js
 c4a993acf243831ceab6a2f3b01ccdf6e72a93230f210137e7ed823b4fbc3a1e  app/packages/app/gpui/markdown-regression.fixture.js
+418b5906ed376a22535d417b074b57f4c133810619cf291be379601810eef945  app/packages/app/gpui/pane-surface-regression.fixture.js
+8ee21ebaa19f9a96a4a756753a26a045b5cd7651b1b8b26b1d44b03da1607121  app/packages/app/gpui/pane-surface.native.test.ts
 cce31c538d8f48bf5d1c92bef5f0a1a5c3fd5264bbe7df37d601430f036f437a  app/packages/app/maestro/.gitignore
 b3a0f5ecd3788b4b66756355fac17e2b7632473306131f2e13a924afb6556893  app/packages/app/maestro/README.md
 8cbf2020590be40f1eb147feddd89df0bcea8a383585f276fd72b7455b581082  app/packages/app/maestro/command-autocomplete.yaml
@@ -761,7 +765,7 @@ b374aacf80982323afa28c6885d612a7b2ba189bb493b7f95fd7927bc44bf66b  app/packages/a
 1753c75933ea63e436a437c0bf469d50c183fd9edbf3c10681b2a371ab43094c  app/packages/app/src/components/provider-update-progress.ts
 443e24aa4c2b99ad78d13dd5de7fdc4dc956c843feee4d76ec3591cf392bdc90  app/packages/app/src/components/quitting-overlay.tsx
 a04838306f1c14979652568ae11e6f6d17b4cf458748c3b7ba9c3347a6425916  app/packages/app/src/components/render-error-boundary.tsx
-9287340ff53d721927b68c1f160ffd75b5685488602f709fb236ffb645aa9c25  app/packages/app/src/components/resize-handle-drag.test.ts
+5dfb05cec479332c98528a61978ab8c9844d528780ab42359a12777d2d4ed3ad  app/packages/app/src/components/resize-handle-drag.test.ts
 e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/app/src/components/resize-handle-sizes.test.ts
 1791fae5be996374d6b2cbbafc2bef25844aef8b125e2d09b542b836d1336428  app/packages/app/src/components/resize-handle-sizes.ts
 9fa4a4a996a7bdd36135106dcd2fe83a8995a3d58cf4ab57153cde9de2e3cae9  app/packages/app/src/components/resize-handle.browser.test.tsx
@@ -901,6 +905,8 @@ e184da970977dd04f085e79fea9ac5f891efbd6047019acc29b6733b1c3af8ff  app/packages/a
 273a04afa2f1079aa9ee8d76ceb0b96350466bbede5fa5e5c05f374159785562  app/packages/app/src/components/user-message/expansion.ts
 75bab345813f1e67206daea92a9e18aa898852b9545935ea03fdef4446f8dce7  app/packages/app/src/components/volume-meter.tsx
 5ded443e9f26aba19780a0898a6c3ca33603e62b5666facaf67266b91cff045f  app/packages/app/src/components/workspace-archive-shortcut-handler.tsx
+cd79def0fb85c317d21c0c1d3dc736b740ddbe3c806451eec471f6b0ea30a22b  app/packages/app/src/components/workspace-pane-surface.browser.test.tsx
+af8ac7ee5a3a5f1b4172778542d4a276329fc4683f4f37578622d949510adcb0  app/packages/app/src/components/workspace-pane-surface.tsx
 7b8a52957f5694420d577cf79ee74886d0bcc840c37b7e0f7f39385d799b6cb6  app/packages/app/src/components/workspace-pin-shortcut-handler.tsx
 687b6670e24a75f50226dba85ada2ce6e0c5e746518867df7019776073ed37c9  app/packages/app/src/components/workspace-tab-drag-context.ts
 8f06b5fc471a8ee44273036068aa228607cb173e5d970f833aec98090a578a68  app/packages/app/src/components/workspace-tab-drag-policy.ts
@@ -1577,6 +1583,7 @@ c15182af54a79114524d9214cf636476fa52fcad674c1c4bc94cd01d20e35aa8  app/packages/a
 7640bb84577d3126c2579e29f08a341a7e9d89360de107a68b3a5ea54561ba4b  app/packages/app/src/screens/workspace/use-workspace-tab-rename.tsx
 9e7f9c65202adb439874feff63b97ffe2c4bf2d55b81a206d68539d5a82398ab  app/packages/app/src/screens/workspace/visible-agent-ids.test.ts
 758454e1b3579d7e57318713c7d92da407c3d57592e0b4ccfba5d60eb623a0ff  app/packages/app/src/screens/workspace/visible-agent-ids.ts
+1f9179ac70e587e63c936cdf2a0a06f87a184437ab0c5217c3a3af06a24b2a2a  app/packages/app/src/screens/workspace/workspace-center-column.tsx
 5d68d4c7f0d1cc6778f360921cd60b4fcaeaece6a042cb14bdc8193dad3c52a2  app/packages/app/src/screens/workspace/workspace-draft-agent-config.test.ts
 6e429605168e6633404d0470595e5f5cc1a513d4f01f0d402313c305d4c71c9d  app/packages/app/src/screens/workspace/workspace-draft-agent-config.ts
 492040038ab2c45c9df5501aa2b5c00499b6c6fb6d1d68277e89718d40d43cdc  app/packages/app/src/screens/workspace/workspace-draft-pane-focus.test.ts

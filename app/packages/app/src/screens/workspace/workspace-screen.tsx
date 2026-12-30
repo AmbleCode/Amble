@@ -3004,10 +3004,7 @@ function WorkspaceScreenContent({
       }),
     [activeFileLineEnd, activeFileLineStart, activeFilePath],
   );
-  const shouldRenderDesktopPaneFallback = useMemo(
-    () => !isMobile && !canRenderDesktopPaneSplits,
-    [isMobile, canRenderDesktopPaneSplits],
-  );
+  const shouldRenderDesktopPaneFallback = layoutMode === "single-pane";
   useEffect(() => {
     if (!isRouteFocused || isNative || typeof document === "undefined" || activeTabDescriptor) {
       return;
@@ -3812,6 +3809,7 @@ function WorkspaceScreenContent({
       floating={centerColumnChromeState.floating}
       headerHeight={centerChrome.headerHeight}
       sheets={compactSheets}
+      shouldPaintPaneSurface={shouldRenderDesktopPaneFallback}
     >
       {workspaceBody}
     </WorkspaceCenterColumn>

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { APP_SETTINGS_QUERY_KEY, DEFAULT_APP_SETTINGS } from "@/hooks/use-settings/storage";
 import { pluginScreensHostKey, rememberPluginContributionHost } from "@/plugins/contribution-host";
 import { PluginNavigateProvider } from "@/plugins/navigation";
@@ -1180,6 +1181,7 @@ function CenterColumnWithDraft({ floating }: { floating: boolean }) {
       header={header}
       floating={!layout.canDockSidebars && floating}
       headerHeight={layout.center.chrome.headerHeight}
+      shouldPaintPaneSurface={false}
     >
       <EditingTextInput testID="center-draft-input" initialValue="unsent phase 3 draft" />
     </WorkspaceCenterColumn>
