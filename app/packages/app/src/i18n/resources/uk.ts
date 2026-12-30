@@ -3336,6 +3336,10 @@ const ukBase = {
     relay: {
       title: "Relay",
       hint: "Без налаштування, наскрізне шифрування, скануйте QR-код",
+      switchLabel: "Relay увімкнено",
+      offTitle: "Вимкнути Relay?",
+      offMessage: "Пристрої, підключені через Relay, зокрема цей, буде від’єднано.",
+      offAction: "Вимкнути",
     },
     relayPaidHint:
       "Premium і вище. Безкоштовний план підключається через локальну мережу або Tailscale.",
