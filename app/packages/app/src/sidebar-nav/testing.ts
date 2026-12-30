@@ -48,7 +48,6 @@ function createSidebarPlugin(input: {
     },
     settingsScreens: [],
     surfaces: [],
-    changesMenuItems: [],
     sidebarViews: [],
     sidebarItems: {
       header: input.section === "header" ? [item] : [],

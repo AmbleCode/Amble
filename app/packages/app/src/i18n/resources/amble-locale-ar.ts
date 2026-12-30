@@ -60,6 +60,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ar catalog, kept apart from the base resource
@@ -111,6 +112,7 @@ export const arLocalePorted = {
   botImport: botsHermesResources["ar"].import,
   scheduleRunOn: scheduleRunOnResources["ar"],
   setupWalkthrough: setupWalkthroughResources["ar"],
+  welcomeInstall: welcomeInstallResources["ar"],
   botsActions: botsActionsResources["ar"],
   publicLinks: publicLinkResources["ar"],
   agUiSettings: agUiSettingsResources["ar"],

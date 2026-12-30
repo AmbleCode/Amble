@@ -110,6 +110,7 @@ import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 import { credentialPoolResources } from "./credential-pool";
@@ -268,6 +269,7 @@ const ukBase = {
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
   setupWalkthrough: setupWalkthroughResources["uk"],
+  welcomeInstall: welcomeInstallResources["uk"],
   botsActions: botsActionsResources["uk"],
   // Amble: Ukrainian MCP Server text is not translated yet; it shows the English text until it is.
   mcpServer: mcpServer.uk,
