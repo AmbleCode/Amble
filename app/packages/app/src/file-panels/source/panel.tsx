@@ -205,6 +205,7 @@ function EditableTextFile({
     })();
   }, [model, snapshot.modified, t]);
   const handleOverwrite = useCallback(() => void model.overwrite(), [model]);
+  const handleKeepBoth = useCallback(() => void model.keepBoth(), [model]);
   const handleRetry = useCallback(() => void model.reload(), [model]);
   const editorLocation = useMemo(
     () => ({ path: params.path, lineStart: params.lineStart, lineEnd: params.lineEnd }),
@@ -230,6 +231,7 @@ function EditableTextFile({
     conflict = {
       kind: "changed",
       canOverwrite: callout.canOverwrite,
+      onKeepBoth: callout.canKeepBoth ? handleKeepBoth : undefined,
       onReload: handleReload,
       onOverwrite: handleOverwrite,
     };

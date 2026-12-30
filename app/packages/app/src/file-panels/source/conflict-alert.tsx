@@ -10,7 +10,14 @@ const ThemedAlertTriangle = withUnistyles(AlertTriangle);
 const warningIconMapping = (theme: Theme) => ({ color: theme.colors.palette.amber[500] });
 
 export type FileConflictAlertState =
-  | { kind: "changed"; canOverwrite: boolean; onReload(): void; onOverwrite(): void }
+  | {
+      kind: "changed";
+      canOverwrite: boolean;
+      /** Absent when the two sets of changes overlap. */
+      onKeepBoth?(): void;
+      onReload(): void;
+      onOverwrite(): void;
+    }
   | { kind: "deleted" };
 
 export function FileConflictAlert({ state }: { state: FileConflictAlertState }) {
@@ -30,6 +37,11 @@ export function FileConflictAlert({ state }: { state: FileConflictAlertState }) 
       </View>
       {state.kind === "changed" ? (
         <View style={styles.actions}>
+          {state.onKeepBoth ? (
+            <Button variant="outline" onPress={state.onKeepBoth}>
+              {t("panels.file.editor.keepBoth")}
+            </Button>
+          ) : null}
           {state.canOverwrite ? (
             <Button variant="outline" onPress={state.onOverwrite}>
               {t("panels.file.editor.overwrite")}
@@ -73,9 +85,9 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
   },
   actions: {
-    flexShrink: 0,
     marginLeft: "auto",
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: theme.spacing[2],
   },
 }));

@@ -1023,8 +1023,6 @@ ef000d90d265c98593eb823b2177bf840183ee41e3a43fc26e581b036c684b23  app/packages/a
 eb47c3cb0035cb940684e7cf1f64a483f80e22d1936d68063e46822f5f222f33  app/packages/app/src/file-panels/markdown-preview/document.ts
 ee50115fec631ab2edbd314424ab08a7b177e3b9b3ad0af9225cf7237ecb191b  app/packages/app/src/file-panels/resolve.test.ts
 c7a2e24992c632b1fc79441b1b020249a49d8ff0dc63dc63e460c2ad4658ab77  app/packages/app/src/file-panels/settings/hook.ts
-5c8326de05599b18951dc6fdb17e940674de1f2252cdec729a18f846311e7e28  app/packages/app/src/file-panels/source/editor/model.test.ts
-1bf2ffa57b8876a09978ffb54fbb8818aa133307df4f87b642f6eaf1422ec559  app/packages/app/src/file-panels/source/editor/model.ts
 effa96e1c17497706f81bddfc646014d0476e772a47508932472aa48537b977d  app/packages/app/src/file-panels/source/find/index.web.tsx
 3eb0285e7cce3dfddce659741e5bda827b62a1a5f5cef0ed83ad890b3eedc7a7  app/packages/app/src/file-panels/source/find/model.web.ts
 9fd39f001ca2c9dfa1390a4616d0cfbebc4e5e411eebe0c6686a0f2a846e5d41  app/packages/app/src/file-panels/source/readonly/presentation.test.ts
