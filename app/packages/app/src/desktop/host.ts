@@ -305,6 +305,7 @@ export interface DesktopInvitationLinkBridge {
 
 export type DesktopBrowserShortcutEvent =
   | { browserId?: string; action: "focus-url" }
+  | { browserId: string; action: "find" | "zoom-in" | "zoom-out" | "zoom-reset" }
   | { browserId: string; action: "new-tab" };
 
 export interface DesktopBrowserNewTabRequestEvent {

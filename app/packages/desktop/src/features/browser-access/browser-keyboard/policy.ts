@@ -41,7 +41,14 @@ export interface BrowserShortcutMatchInput {
   shift: boolean;
 }
 
-export type BrowserReservedShortcut = "focus-url" | "reload" | "force-reload";
+export type BrowserReservedShortcut =
+  | "focus-url"
+  | "reload"
+  | "force-reload"
+  | "find"
+  | "zoom-in"
+  | "zoom-out"
+  | "zoom-reset";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -208,6 +215,11 @@ export function classifyBrowserReservedShortcut(
   }
   const key = input.key.toLowerCase();
   if (!input.shift && key === "l") return "focus-url";
+  if (!input.shift && key === "f") return "find";
+  // Plus usually needs Shift, so the zoom keys accept it either way.
+  if (key === "=" || key === "+") return "zoom-in";
+  if (key === "-" || key === "_") return "zoom-out";
+  if (!input.shift && key === "0") return "zoom-reset";
   if (key !== "r") return null;
   return input.shift ? "force-reload" : "reload";
 }
