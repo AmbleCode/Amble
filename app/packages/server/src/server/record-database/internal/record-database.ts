@@ -121,10 +121,12 @@ export function createRecordDatabase(database: DaemonDatabase, logger: Logger): 
             "SELECT signature FROM records_files WHERE name = ?",
             WORKSPACES_FILE,
           );
-          if (file?.signature !== signature) return null;
-          return sql
-            .all<{ content: string }>("SELECT content FROM records_workspaces ORDER BY position")
-            .map((row) => JSON.parse(row.content) as unknown);
+          const rows = sql.all<{ content: string }>(
+            "SELECT content FROM records_workspaces ORDER BY position",
+          );
+          // A short list must never be believed: the next save would write it over the file.
+          if (file?.signature !== `${rows.length}:${signature}`) return null;
+          return rows.map((row) => JSON.parse(row.content) as unknown);
         }),
       ),
     writeWorkspaces: (signature, records) =>
@@ -143,7 +145,7 @@ export function createRecordDatabase(database: DaemonDatabase, logger: Logger): 
           sql.run(
             "INSERT INTO records_files (name, signature) VALUES (?, ?)",
             WORKSPACES_FILE,
-            signature,
+            `${records.length}:${signature}`,
           );
         }),
       ),

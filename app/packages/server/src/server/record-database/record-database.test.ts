@@ -302,6 +302,14 @@ describe("workspaces", () => {
       updatedAt: "2026-12-01T00:00:00.000Z",
     });
 
+  test("reads the file when the database holds only some of its workspaces", async () => {
+    const database = openDatabase();
+    await registry(database).upsert(workspace("one"));
+    await registry(database).upsert(workspace("two"));
+    database.write((sql) => sql.run("DELETE FROM records_workspaces WHERE position = 1"));
+    expect(await registry(database).listAll()).toHaveLength(2);
+  });
+
   test("older and newer Amble see the same workspaces across going back and forth", async () => {
     await registry().upsert(workspace("before"));
     const database = openDatabase();
