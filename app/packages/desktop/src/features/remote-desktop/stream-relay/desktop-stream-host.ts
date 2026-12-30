@@ -22,6 +22,7 @@ import { createElectronCaptureWindowFactory } from "./electron-capture-window.js
 import { createWindowsInputSink, windowsPointerModes } from "./input-windows.js";
 import { createWindowsWindowSizeController } from "./window-size-windows.js";
 import { createMacInputSink, MAC_POINTER_MODES } from "./input-macos.js";
+import { wakeForLockedSessions, wakeMacDisplay, type WakeDisplay } from "./display-wake.js";
 import type { StreamSourceRegistry } from "./source-registry.js";
 import type { EngineVirtualDisplayCommands } from "./engine-bridge.js";
 import type { StreamVirtualDisplayCapability } from "@getpaseo/protocol/whole-desktop";
@@ -67,6 +68,8 @@ export interface DesktopStreamHostOptions {
   portalPipeline?: StreamCapturePipeline;
   /** Injected in tests; the installed host reads the Electron lock reporter. */
   isHostLocked?: () => boolean;
+  /** Injected in tests; a Mac host runs `caffeinate`. */
+  wakeDisplay?: WakeDisplay;
   /** Platform test seam; OS permission checks remain with the input adapter. */
   platform?: NodeJS.Platform;
   /** Main composition withholds unqualified OS input in the Store edition. */
@@ -202,7 +205,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     resolveSource: (sourceId) => options.registry.resolveTarget(sourceId),
     screenTopology: options.registry,
   });
-  const pipeline: StreamCapturePipeline = {
+  const sourcePipeline: StreamCapturePipeline = {
     supportsLiveBitrate: (sourceId) =>
       options.registry.resolveTarget(sourceId)?.portalLeaseId
         ? options.portalPipeline?.supportsLiveBitrate?.(sourceId) === true
@@ -217,6 +220,15 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
+  const pipeline =
+    platform === "darwin"
+      ? wakeForLockedSessions(
+          sourcePipeline,
+          (sourceId) =>
+            options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+          options.wakeDisplay ?? wakeMacDisplay,
+        )
+      : sourcePipeline;
   // One relay per host. It is built only where the service can exist (Windows with native input)
   // and connects to the pipe only when a viewer asks, so a host with no service installed never
   // touches it and its input path is unchanged.

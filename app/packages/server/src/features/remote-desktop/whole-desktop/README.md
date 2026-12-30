@@ -251,3 +251,11 @@ reference paths and evidence. Independent receiving review and affected combined
 checks remain required. No additional database, provider, install, publication or
 source application occurred. The earlier authorized additive Supabase migration
 is the only live backend change from this lane; host/site distribution is pending.
+
+## Display wake on a locked Mac — 2026-12-30
+
+A locked Mac usually has its display off, which leaves nothing to capture. A screen
+session the owner consented to run while locked (`allowLockedDesktop`) turns the
+display on and holds it on with macOS `caffeinate` until the session ends
+(`desktop/.../stream-relay/display-wake.ts`). Without consent nothing changes. It does
+not wake a sleeping computer. Not yet accepted on an installed Mac.
