@@ -34,7 +34,11 @@ import type {
   AgentPromptSubmissionOptions,
   ManagedAgent,
 } from "./agent-manager.js";
-import type { ActiveTurnBehavior, AgentAttachment } from "@getpaseo/protocol/messages";
+import type {
+  ActiveTurnBehavior,
+  AgentAttachment,
+  AgentMessageDisposition,
+} from "@getpaseo/protocol/messages";
 import { ForegroundPromptStart } from "./agent-run-state.js";
 import type { AgentStorage } from "./agent-storage.js";
 import { ensureAgentLoaded } from "./agent-loading.js";
@@ -111,7 +115,7 @@ function toSubmissionOptions(
   };
 }
 
-export type PromptDispatchDisposition = "out_of_band" | "steered" | "turn_started";
+export type PromptDispatchDisposition = AgentMessageDisposition;
 
 /** A dispatched prompt. A started turn carries its sender's start outcome. */
 export type PromptDispatchResult =

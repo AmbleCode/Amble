@@ -84,7 +84,9 @@ import {
   defaultAgentReplyBehavior,
   honoredAgentReplyBehavior,
   type AgentMessageBehavior,
+  projectAgentMessageReceipt,
   type AgentMessageDelivery,
+  type AgentMessageReceipt,
 } from "./agent/agent-messages/index.js";
 import pLimit from "p-limit";
 import { findCheckoutMatchingWorkspace } from "./session/workspace-checkout/index.js";
@@ -17575,6 +17577,9 @@ export class Session {
           await this.agentQueue.flush({ agentId });
           return "queued";
         }
+        if (switched.disposition === "dispatched") {
+          return;
+        }
         const stored = await this.agentStorage.get(agentId);
         if (stored && !stored.title && !stored.lastUserMessageAt) {
           const { provisionalTitle } = resolveCreateAgentTitles({ initialPrompt: msg.text });
@@ -17868,9 +17873,7 @@ export class Session {
       };
       const fingerprint = msg.messageId ? fingerprintRequest(request) : undefined;
       let sideAnswer: string | undefined;
-      let queuedReceipt:
-        | { messageId: string; activeTurnBehavior: AgentMessageBehavior; guidance: string }
-        | undefined;
+      let messageReceipt: AgentMessageReceipt | undefined;
       const enqueue = async () => {
         const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
@@ -17913,7 +17916,7 @@ export class Session {
           clearPendingPermissions: false,
           ...(msg.sourceAgentId ? {} : { insertBeforeId: msg.queuedMessage?.insertBeforeId }),
         });
-        queuedReceipt = receipt;
+        messageReceipt = receipt;
         void receipt.dispatched.catch((error) => {
           if (error instanceof Error && error.name === "AbortError") return;
           this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
@@ -17986,13 +17989,17 @@ export class Session {
           sideAnswer = result.answer;
         }
         if (result.disposition === "queued") {
-          queuedReceipt = result.receipt;
+          messageReceipt = result.receipt;
           void result.receipt.dispatched.catch((error) => {
             if (error instanceof Error && error.name === "AbortError") return;
             this.handleAgentRunError(agentId, error, "Failed to dispatch queued agent message");
           });
           await this.agentQueue.flush({ agentId });
           return "queued";
+        }
+        if (result.disposition === "dispatched") {
+          messageReceipt = result.receipt;
+          return;
         }
         if (result.disposition === "turn_started") {
           try {
@@ -18041,14 +18048,7 @@ export class Session {
           agentId,
           accepted: true,
           ...(sideAnswer !== undefined ? { sideAnswer } : {}),
-          ...(queuedReceipt
-            ? {
-                deliveryStatus: "queued" as const,
-                messageId: queuedReceipt.messageId,
-                activeTurnBehavior: queuedReceipt.activeTurnBehavior,
-                guidance: queuedReceipt.guidance,
-              }
-            : {}),
+          ...(messageReceipt ? projectAgentMessageReceipt(messageReceipt) : {}),
           error: null,
         },
       });

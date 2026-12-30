@@ -8205,7 +8205,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
         error: null,
       });
 
-      await agentMessages.enqueue({
+      const dispatching = agentMessages.enqueue({
         recipientId: "agent-1",
         messageId: "m-dispatching",
         text: "Going out",
@@ -8233,6 +8233,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       });
 
       inFlight.resolve("turn_started");
+      await dispatching;
       await expect.poll(async () => (await agentMessages.list("agent-1")).items.length).toBe(0);
     } finally {
       running = false;
@@ -8770,16 +8771,18 @@ describe("session agent_update and agent_stream ordering", () => {
         text: "Steer by default",
         messageId: "msg-steer-default",
       });
-      expect(findByType(messages, "send_agent_message_response")).toMatchObject({
+      const defaultResponse = findByType(messages, "send_agent_message_response");
+      expect(defaultResponse).toMatchObject({
         payload: {
           requestId: "req-default",
           accepted: true,
-          deliveryStatus: "queued",
+          disposition: "steered",
           activeTurnBehavior: "steer",
+          guidance: expect.stringContaining("Steered the running turn."),
         },
       });
-      await expect.poll(() => dispatched.length).toBe(1);
-      expect(dispatched[0]).toEqual({ activeTurnBehavior: "steer", idleOnly: false });
+      expect(defaultResponse?.payload).not.toHaveProperty("deliveryStatus");
+      expect(dispatched).toEqual([{ activeTurnBehavior: "steer", idleOnly: false }]);
 
       messages.length = 0;
       await session.handleMessage({
