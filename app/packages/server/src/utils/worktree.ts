@@ -73,7 +73,7 @@ const runGitCommand: typeof executeGitCommand = ((args: string[], options: GitCo
     },
   });
 }) as typeof executeGitCommand;
-import { getCurrentBranch } from "./checkout-git.js";
+import { getCurrentBranch, isValidGitBranchName } from "./checkout-git.js";
 import {
   resolveBaseRefBranch,
   resolveBaseRefInput,
@@ -3407,12 +3407,7 @@ async function configureWorktreeTrackingRemote(options: {
 }
 
 async function validateGitBranchName(cwd: string, branchName: string): Promise<void> {
-  const result = await runGitCommand(["check-ref-format", "--branch", branchName], {
-    cwd,
-    timeout: 30_000,
-    acceptExitCodes: [0, 1, 128],
-  });
-  if (result.exitCode !== 0) {
+  if (!(await isValidGitBranchName(cwd, branchName))) {
     throw new InvalidGitBranchNameError(branchName);
   }
 }

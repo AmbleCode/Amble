@@ -3,6 +3,7 @@ import type pino from "pino";
 import { getErrorMessage } from "@getpaseo/protocol/error-utils";
 import {
   checkoutResolvedBranch,
+  assertCheckoutBranchName,
   type CheckoutExistingBranchResult,
   type GitMutationRefreshReason,
 } from "../../../utils/checkout-git.js";
@@ -12,7 +13,6 @@ import {
   withManagedGitDiscoveryCeiling,
 } from "../../../utils/managed-workspace.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
-import { assertSafeGitRef as assertWorktreeSafeGitRef } from "../../worktree-session.js";
 
 /**
  * The git branch / working-tree mutation primitives a client session performs on a
@@ -59,13 +59,6 @@ export function createGitMutationService(deps: {
   const runGit = paseoHome
     ? withManagedGitDiscoveryCeiling(runGitCommand, paseoHome)
     : runGitCommand;
-
-  function assertSafeGitRef(ref: string, label: string): void {
-    if (!/^[A-Za-z0-9._/-]+$/.test(ref)) {
-      throw new Error(`Invalid ${label}: ${ref}`);
-    }
-    assertWorktreeSafeGitRef(ref, label);
-  }
 
   async function isWorkingTreeDirty(cwd: string): Promise<boolean> {
     let snapshot: Awaited<ReturnType<GitMutationGitSource["getGitSnapshot"]>>;
@@ -116,7 +109,6 @@ export function createGitMutationService(deps: {
 
   const service: GitMutationService = {
     async checkoutExistingBranch(cwd, branch) {
-      assertSafeGitRef(branch, "branch");
       const resolution = await workspaceGitService.validateBranchRef(cwd, branch);
       if (resolution.kind === "not-found") {
         throw new Error(`Branch not found: ${branch}`);
@@ -136,8 +128,7 @@ export function createGitMutationService(deps: {
     },
 
     async createBranchFromBase({ cwd, baseBranch, newBranchName }) {
-      assertSafeGitRef(baseBranch, "base branch");
-      assertSafeGitRef(newBranchName, "new branch");
+      await assertCheckoutBranchName(cwd, newBranchName, "new branch");
 
       const baseResolution = await workspaceGitService.validateBranchRef(cwd, baseBranch);
       if (baseResolution.kind === "not-found") {
@@ -167,22 +158,13 @@ export function createGitMutationService(deps: {
   if (!deps.withGitMutation) return service;
   return {
     ...service,
-    checkoutExistingBranch: (cwd, branch) => {
-      assertSafeGitRef(branch, "branch");
-      return deps.withGitMutation!(
-        cwd,
-        () => service.checkoutExistingBranch(cwd, branch),
-        "checkout",
-      );
-    },
-    createBranchFromBase: (params) => {
-      assertSafeGitRef(params.baseBranch, "base branch");
-      assertSafeGitRef(params.newBranchName, "new branch");
-      return deps.withGitMutation!(
+    checkoutExistingBranch: (cwd, branch) =>
+      deps.withGitMutation!(cwd, () => service.checkoutExistingBranch(cwd, branch), "checkout"),
+    createBranchFromBase: (params) =>
+      deps.withGitMutation!(
         params.cwd,
         () => service.createBranchFromBase(params),
         "create-branch",
-      );
-    },
+      ),
   };
 }
