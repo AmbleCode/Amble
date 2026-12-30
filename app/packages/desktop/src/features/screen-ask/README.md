@@ -17,6 +17,9 @@ Windows and macOS. Not in the Mac App Store build. The select-then-act layout fo
 - **Fail closed.** `guard.ts` asks Windows UI Automation (`IsPassword`) or the macOS
   accessibility API (`guard-macos.swift`, secure text fields and secure input). No answer
   about focus means no text. A window that cannot be checked is blacked out, or refused.
+- **Amble's model picker is a separate window.** The app renderer draws it over the
+  overlay. It is told only which providers and models can answer (no tools, pictures) and
+  sends back a choice; the capture never reaches it. The choice and effort are remembered.
 - **Excluded apps** (password managers, plus the person's list) are blacked out before the
   overlay is given the picture and are not listed as windows. Amble's own windows are hidden
   during a capture.
@@ -46,5 +49,6 @@ administrator may not be readable on Windows.
 | `capture.ts`                    | Screen and window pictures (node-screenshots)                    |
 | `overlay.ts`, `ui/ask.*`        | The full-screen overlay: selection and question box              |
 | `chat-window.ts`, `ui/chat.*`   | The small on-top window: answers and follow-ups                  |
+| `model-picker-window.ts`        | The window the app draws the model picker in                     |
 | `unpacked.ts`                   | Real-file paths for the pages loaded over `file://`              |
 | `daemon.ts`                     | Local connection to the host (`server/src/features/screen-ask/`) |

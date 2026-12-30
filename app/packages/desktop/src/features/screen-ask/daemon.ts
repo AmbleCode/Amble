@@ -6,6 +6,8 @@ import { resolveDesktopDaemonStatus } from "../../daemon/daemon-manager.js";
 export interface AskInput {
   provider: string;
   model: string;
+  /** Only for a host that takes an effort. */
+  thinkingOptionId?: string;
   question: string;
   text?: string;
   image?: ScreenAskImage;
@@ -14,7 +16,7 @@ export interface AskInput {
 }
 
 export interface AskHost {
-  targets(): Promise<{ targets: ScreenAskTarget[]; followUps: boolean }>;
+  targets(): Promise<{ targets: ScreenAskTarget[]; followUps: boolean; effort: boolean }>;
   /** Aborting closes the connection, which cancels the request on the host. */
   ask(input: AskInput, signal: AbortSignal): Promise<string>;
 }
@@ -77,7 +79,9 @@ export const localAskHost: AskHost = {
       if (result.error) throw new Error(result.error);
       // COMPAT(screenAskFollowUp): added 2026-12-27; remove gate after 2027-12-27.
       const followUps = client.getLastServerInfoMessage()?.features?.screenAskFollowUp === true;
-      return { targets: result.targets, followUps };
+      // COMPAT(screenAskEffort): added 2026-12-30; remove gate after 2027-12-30.
+      const effort = client.getLastServerInfoMessage()?.features?.screenAskEffort === true;
+      return { targets: result.targets, followUps, effort };
     } finally {
       await client.close();
     }

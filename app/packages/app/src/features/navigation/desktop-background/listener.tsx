@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { router, type Href } from "expo-router";
 import { getDesktopHost } from "@/desktop/host";
+import { loadDesktopSettings } from "@/desktop/settings/desktop-settings";
 import { generateDraftId } from "@/stores/draft-keys";
 import { sendPetQuestion } from "@/features/agent-session/bots/pets/ask/pet-ask";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
@@ -23,8 +24,12 @@ export function QuickAskListener() {
       }
       const text = await bridge.take();
       if (!text || cancelled) return;
+      // Unreadable settings must not lose the question: the chat starts with its usual model.
+      const model = await loadDesktopSettings()
+        .then((settings) => settings.background.quickAskModel)
+        .catch(() => null);
       const draftId = generateDraftId();
-      usePendingQuestion.getState().offer({ draftId, text });
+      usePendingQuestion.getState().offer({ draftId, text, model });
       router.push(buildNewWorkspaceRoute({ draftId }) as Href);
     };
     const run = () => void receive().catch(() => console.warn("AMBLE_QUICK_ASK_NOT_OPENED"));

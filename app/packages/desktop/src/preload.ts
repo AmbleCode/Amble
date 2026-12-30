@@ -27,6 +27,7 @@ const DETACHED_TAB_ARGUMENT_PREFIX = "--paseo-detached-tab=";
 const PET_OVERLAY_ARGUMENT = "--amble-pet-overlay";
 // Inlined from features/navigation/background for the same reason.
 const QUICK_ASK_ARGUMENT = "--amble-quick-ask";
+const SCREEN_ASK_PICKER_ARGUMENT = "--amble-screen-ask-picker";
 
 type EventHandler = (payload: unknown) => void;
 
@@ -450,6 +451,20 @@ const desktopBridge = {
       return () => ipcRenderer.removeListener("amble:pet-overlay:control", listener);
     },
   },
+  // Only the model picker window of "Ask about your screen" has this.
+  ...(process.argv.includes(SCREEN_ASK_PICKER_ARGUMENT)
+    ? {
+        screenAskPicker: {
+          ready: () => ipcRenderer.invoke("lyre:screen-ask:picker:ready"),
+          act: (action: unknown) => ipcRenderer.invoke("lyre:screen-ask:picker:act", action),
+          onState(listener: (state: unknown) => void) {
+            const handle = (_event: unknown, state: unknown) => listener(state);
+            ipcRenderer.on("lyre:screen-ask:picker:state", handle);
+            return () => ipcRenderer.removeListener("lyre:screen-ask:picker:state", handle);
+          },
+        },
+      }
+    : {}),
   quickAsk: {
     isQuickAskWindow: process.argv.includes(QUICK_ASK_ARGUMENT),
     status: () => ipcRenderer.invoke("amble:quick-ask:status"),

@@ -726,12 +726,16 @@ describe("loadSettingsFromStorage", () => {
         background: {
           keepRunningWhenClosed: true,
           quickAskShortcut: null,
+          quickAskModel: null,
           keepAwakeWhileAgents: false,
         },
         screenAsk: {
           enabled: false,
           shortcut: "CommandOrControl+Shift+Space",
           excludedApps: [],
+          provider: null,
+          model: null,
+          thinkingOptionId: null,
         },
         interfaceZoom: 110,
       },
