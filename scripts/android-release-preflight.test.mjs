@@ -1229,6 +1229,9 @@ test("mobile release jobs supply the Google sign-in client ID, which is not comm
     build,
     /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: \$\{\{ secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID \}\}\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
+  // Only the phone app signs in. The Wear OS APK beside it has no app config to read.
+  assert.match(build, /unzip -p "\$ANDROID_UNSIGNED\/app-release-unsigned\.apk" assets\/app\.config/);
+  assert.doesNotMatch(build, /"\$ANDROID_UNSIGNED"\/\*\.apk/);
   const workflow = read(".github/workflows/mobile-release.yml");
   for (const step of [
     "Generate the iOS project with locked pods",
