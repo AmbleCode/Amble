@@ -563,7 +563,11 @@ export function SheetHeaderView({
             <Text style={titleStyle} numberOfLines={1} testID={header.titleTestID}>
               {header.title}
             </Text>
-            {header.subtitle}
+            {typeof header.subtitle === "string" ? (
+              <SheetHeaderSubtitle text={header.subtitle} />
+            ) : (
+              header.subtitle
+            )}
           </View>
           <View style={styles.headerTrailing}>
             {header.actions}

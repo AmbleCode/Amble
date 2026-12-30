@@ -1150,6 +1150,7 @@ export const en = {
         unavailable: {
           viewPrNoForge:
             "View {{noun}} isn't available right now because {{brand}} isn't connected",
+          commitConflicts: "Resolve merge conflicts before committing",
           pullNoRemote:
             "Pull isn't available here because this branch is not connected to a remote yet",
           pullDirty:
@@ -3219,6 +3220,7 @@ export const en = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI-compatible",
       },
       voice: "Voice",
       save: "Save",
@@ -3253,6 +3255,11 @@ export const en = {
         missingKey: "API key missing",
         baseUrl: "Base URL",
         baseUrlHint: "For OpenAI-compatible servers. Leave empty to use OpenAI.",
+        speechServerHint: "Address of your OpenAI-compatible speech server.",
+        speechServerRequired: "Enter your speech server's address.",
+        speechServerOfficial: "OpenAI no longer offers speech output. Enter another server.",
+        voiceRemoved:
+          "OpenAI speech output was removed. This computer and its Bots now use the local voice.",
       },
       models: {
         loading: "Loading voice models...",
@@ -3534,7 +3541,7 @@ export const en = {
         title: "Fonts",
         systemDefault: "System default",
         interfaceFont: "Interface font",
-        interfaceFontHint: "Used across the app. Leave empty for the system default",
+        interfaceFontHint: "Used across the app",
         interfaceFontAccessibility: "Interface font family",
         interfaceSize: "Interface size",
         interfaceSizeHint: "Used for navigation, controls, and labels",
@@ -3543,8 +3550,7 @@ export const en = {
         contentSizeHint: "Used for chat text and rendered Markdown",
         contentSizeAccessibility: "Content font size",
         codeFont: "Code font",
-        codeFontHint:
-          "Used in code, diffs, and the terminal output. Leave empty for the system default",
+        codeFontHint: "Used in code, diffs, and the terminal output",
         codeFontAccessibility: "Code font family",
         codeSize: "Code size",
         codeSizeHint: "Used for code, diffs, and terminal output",

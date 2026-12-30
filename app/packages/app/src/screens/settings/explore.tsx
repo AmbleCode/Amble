@@ -188,6 +188,10 @@ export function ExplorePage({
       {visitedInstalledSkills ? (
         <PanelVisibilityProvider visible={view.skillsVisible}>
           <View style={view.skillsVisible ? styles.page : styles.hidden}>
+            {/* First, because it shows only while something waits and the library below is long. */}
+            <View style={view.searching ? styles.hidden : undefined}>
+              <SkillProposalsSection serverId={serverId} />
+            </View>
             <SkillCatalogSection serverId={serverId} computerName={computerName} search={query} />
             <SkillLibrarySection
               serverId={serverId}
@@ -196,7 +200,6 @@ export function ExplorePage({
               installedOnly
             />
             <View style={view.searching ? styles.hidden : styles.page}>
-              <SkillProposalsSection serverId={serverId} />
               <AgentSkillsSection serverId={serverId} />
             </View>
           </View>

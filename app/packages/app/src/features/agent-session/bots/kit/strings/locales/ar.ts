@@ -548,8 +548,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "اسأل عن أي شيء. اكتب @ لاختيار Bot",
   "Message for your Bots": "رسالة إلى Bots لديك",
   Continue: "متابعة",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "يفتح محادثة {{name}}. لم يُرسَل شيء بعد.",
-  "Nothing is sent yet.": "لم يُرسَل شيء بعد.",
   "{{count}} waiting on you": "{{count}} بانتظارك",
   Review: "مراجعة",
   "Open bot: {{name}}": "فتح Bot: {{name}}",
@@ -645,6 +643,7 @@ export const ar: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "قارن الخيارات الرئيسية واذكر المصادر.",
   "What is the evidence for this claim?": "ما الدليل على هذا الادعاء؟",
   "Get to know me first": "تعرّف عليّ أولاً",
+  "Get to know me. Ask me your questions.": "تعرّف عليّ. اطرح عليّ أسئلتك.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "سيطرح البوت بعض الأسئلة أولاً: بماذا يجب أن يساعد، وكيف يجب أن يتحدث، واسمك ومنطقتك الزمنية.",
   "Change template": "تغيير القالب",

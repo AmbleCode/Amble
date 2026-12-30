@@ -43,7 +43,6 @@ export function botsModelSelectionKey(data: DotsData): string {
     data.tab,
     data.selectedDotId,
     data.selectedPageId,
-    dot ? (data.taskSources?.[dot.id] ?? "") : "",
     dot?.modelBinding ?? null,
     dot?.profileBinding ?? null,
   ]);

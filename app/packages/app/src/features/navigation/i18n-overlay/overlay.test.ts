@@ -175,17 +175,20 @@ import { mergeResources } from "./merge";
 // In every locale only computerUseAmble.botsHint changed and the unused modeLabel, modeAllowed
 // and modeAllowedHint keys were removed with the unprompted control mode. No exclusion changed.
 // Re-pinned on 2026-12-27: the History page was removed and Bots settings reworded some lines.
+// Re-pinned for 0.2.9: the Help answer about Subagent replies now names Always steer.// Re-pinned for the late 0.2.9 changes after comparing all served catalogs key by key with
+// 3040fae6b: nothing was removed, and in every locale only the two font hints and the three
+// Proactive Bots placeholders changed. New strings are excluded below.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "18b5ad40755c57b92dd5b9bf31501ec4affb6fc98a38de3f02a751fadcd012ff",
-  en: "6edf844947b93093a3b25e7cb4c57a58a653b2f3dd3673d0f74e2e2e2be0b78e",
-  es: "5df89e4d05391a300437496cf00a84290f1077feae5cea90afc382a7892dec38",
-  fr: "a85e1d9ce15bb37ea99c045c1765eee3f91dae8dc238ee397f850c48d2c1f3df",
-  ja: "e5ca1421d90c76423fe931282d8cdf96076e3bff2424a1b02c7a6fd0b75a38d0",
-  ko: "aac7a8cf2bed125aa2d19e45e10c2a85be5286d2bbd03c60862ed85e8a09e7b8",
-  "pt-BR": "192f13348c642d9f2c09e7e4b2e143de6be0fc873e3f52599e699e666bb3d189",
-  ru: "ca7db9573a4bb117763b28456a418e1996127915a0fd8982c9668d071065b6b5",
-  "zh-CN": "331b1dc680c4e5850e4f13b57f68f5adc63b56d25f29903c9d67e2c401d4e55d",
-  uk: "2b8799f37794792aa0e0127736c4512872b8fbc5e1db204ffa2b774f51d180f0",
+  ar: "a9194eed5cb4e12a5da74e9bcf65295f866fcbaa3ed0d85c4c04df22515703fe",
+  en: "8408dcad176fb22a646342ffe428e45d75e0e39ef754540a70f9372e2abad4c8",
+  es: "593b7ba3d923a9523a3e25dcf90e5b8c11d6640439d4738826a99ffcfa2f3205",
+  fr: "39b44a0c2d54480044fed9afd36d055214507250ff74b744e84c9732dd37aa29",
+  ja: "1a0504a8ff12543659963a7944f3ce99dd43829d87430d438133f96e5833a5ca",
+  ko: "66b872d16940ddfa009c6fcf76055b4545f4560666036dcc4d5cfdcbb585282f",
+  "pt-BR": "658bfc6c20e308aa5c6b99de15db485a5b19f3d6e7cc050e584d1c8f67030ab1",
+  ru: "0fffbd4cba366d1d3250a0299908b5d64ce9782d8481ac3a60e30ca66c6de058",
+  "zh-CN": "484d1831bfdbf7d531a4584c945985d3dadd2601e6acc30f477a6332dc3074ad",
+  uk: "24cfc8b0b816376bd7639de90db0e0d2c4faf3effc8d91067ee6f2211e096aed",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -222,6 +225,18 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "chatApps",
   "connectionLists",
   "remoteDesktopAgentVoice",
+  // The button that reorders the sidebar's bottom icon row.
+  "quickAccess.reorderIcons",
+  // Added with the late 0.2.9 changes: Bot correction rules and skill comparison, the context
+  // handoff switch, the speech server fields and the commit-during-conflict reason.
+  "botsCorrections",
+  "contextHandoffSetting",
+  "settings.voice.openai.speechServerHint",
+  "settings.voice.openai.speechServerOfficial",
+  "settings.voice.openai.speechServerRequired",
+  "settings.voice.openai.voiceRemoved",
+  "settings.voice.providers.openaiCompatible",
+  "workspace.git.actions.unavailable.commitConflicts",
   // The Add a device row in Settings, Devices.
   "devices.addDevice",
   // Messages waiting on the computer: the queue kept by the host.

@@ -833,7 +833,7 @@ describe("DaemonConfigStore", () => {
     expect(store.get()).toMatchObject({
       autoArchiveFinishedSubagents: false,
       autoContextHandoff: false,
-      agentReplyDelivery: "steer",
+      agentReplyDelivery: "always-steer",
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,

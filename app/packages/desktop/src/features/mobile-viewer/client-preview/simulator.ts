@@ -2,13 +2,14 @@ import { app, ipcMain, type WebContents } from "electron";
 import {
   createNativeSimulatorChannel,
   type NativeSimulatorChannel,
+  type NativePreviewStreamUnit,
 } from "@getpaseo/client/native-preview";
 import {
   NativePreviewInputSchema,
   NativePreviewShareSchema,
 } from "@getpaseo/protocol/native-preview";
 import { z } from "zod";
-import { openPreviewChannel } from "./transport.js";
+import { openPreviewChannel, previewRouteName, probePreviewRoute } from "./transport.js";
 import { connections, type Connection } from "./credentials.js";
 
 const Request = z.union([
@@ -30,6 +31,15 @@ const Capture = z
   })
   .strict();
 const Viewer = z.object({ viewerId: z.string().uuid() }).strict();
+const StreamStart = z
+  .object({ viewerId: z.string().uuid(), maxDimension: z.number().int().positive().optional() })
+  .strict();
+const StreamAck = z.object({ viewerId: z.string().uuid(), batch: z.number().int() }).strict();
+
+/** What the window hears about its own viewer's live video. */
+export type SimulatorStreamEvent =
+  | { viewerId: string; batch: number; units: NativePreviewStreamUnit[] }
+  | { viewerId: string; ended: "unavailable" | "ended" };
 
 export interface SimulatorBridgeDependencies {
   connections: () => Connection[];
@@ -57,6 +67,9 @@ interface OwnedViewer {
   controller: AbortController;
   channel?: NativeSimulatorChannel;
   remoteCurrent?: () => boolean;
+  /** Whether a route better than the one in use answers now. */
+  probe?(): Promise<boolean>;
+  stream?: { stop(): void; batch: number; consumed?: () => void };
 }
 
 function denied(): Error {
@@ -81,8 +94,15 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
     if (viewerId) byViewer.delete(viewerId);
     if (bySender.get(owned.senderId) === owned) bySender.delete(owned.senderId);
   };
+  const stopStream = (owned: OwnedViewer): void => {
+    const stream = owned.stream;
+    owned.stream = undefined;
+    stream?.consumed?.();
+    stream?.stop();
+  };
   const dispose = (owned: OwnedViewer): void => {
     owned.controller.abort();
+    stopStream(owned);
     try {
       owned.channel?.close();
     } catch {
@@ -110,6 +130,8 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
           remoteCurrent: local.isCurrent.bind(local),
           openChannel: local.openChannel,
           remote: false,
+          // Live video is verified across computers only; the same computer keeps screenshots.
+          liveVideo: false,
         };
       }
       const remote = await deps.remoteConnection?.(request.serverId);
@@ -125,6 +147,7 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
         remoteCurrent: remote.isCurrent.bind(remote),
         openChannel: deps.openChannel,
         remote: true,
+        liveVideo: true,
       };
     }
     const local = deps.connections().find((item) => item.connectionId === request.connectionId);
@@ -134,6 +157,7 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
           remoteCurrent: undefined,
           openChannel: deps.openChannel,
           remote: false,
+          liveVideo: true,
         }
       : undefined;
   };
@@ -176,6 +200,7 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
       throw denied();
     }
     owned.remoteCurrent = remoteCurrent;
+    let route: ReturnType<typeof previewRouteName> | undefined;
     try {
       if (!ownerValid(senderId, viewerId, owned)) throw denied();
       const channelInput = {
@@ -190,13 +215,22 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
         openChannel: async (
           offer: Parameters<typeof openPreviewChannel>[0],
           signal: Parameters<typeof openPreviewChannel>[1],
-        ) => (await resolved.openChannel!(offer, signal)).channel,
+        ) => {
+          const opened = await resolved.openChannel!(offer, signal);
+          if (opened.route) {
+            route = previewRouteName(opened.route);
+            const used = opened.route;
+            owned.probe = () => probePreviewRoute(connection.offer, used, controller.signal);
+          }
+          return opened.channel;
+        },
       } as const;
       let channel: NativeSimulatorChannel;
       try {
         channel = await deps.createChannel({
           ...channelInput,
           frameFlow: "v4",
+          liveVideo: resolved.liveVideo,
           ...(policySupport ? { includeIdleSettings: true } : {}),
         });
       } catch {
@@ -219,6 +253,8 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
         viewport: channel.viewport,
         ...(channel.idleDeadlineAt ? { idleDeadlineAt: channel.idleDeadlineAt } : {}),
         ...(channel.idleSettings ? { idleSettings: channel.idleSettings } : {}),
+        ...(channel.stream ? { video: true as const } : {}),
+        ...(route ? { route } : {}),
       };
     } catch {
       dispose(owned);
@@ -302,6 +338,61 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
     }
     return { idleDeadlineAt };
   };
+  const viewerFor = (senderId: number, viewerId: string): OwnedViewer => {
+    const value = byViewer.get(viewerId);
+    if (!value || value.senderId !== senderId || !ownerValid(senderId, viewerId, value))
+      throw denied();
+    return value;
+  };
+  const streamStart = (
+    senderId: number,
+    raw: unknown,
+    emit: (event: SimulatorStreamEvent) => void,
+  ): void => {
+    const request = StreamStart.safeParse(raw);
+    if (!request.success) throw denied();
+    const { viewerId, maxDimension } = request.data;
+    const viewer = viewerFor(senderId, viewerId);
+    if (!viewer.channel?.stream) throw denied();
+    stopStream(viewer);
+    const state: NonNullable<OwnedViewer["stream"]> = { stop: () => {}, batch: 0 };
+    viewer.stream = state;
+    const current = () => viewer.stream === state && ownerValid(senderId, viewerId, viewer);
+    const handle = viewer.channel.stream.start(
+      {
+        units: (units) =>
+          new Promise<void>((resolve) => {
+            if (!current()) return resolve();
+            state.consumed = resolve;
+            emit({ viewerId, batch: ++state.batch, units });
+          }),
+        ended: (reason) => {
+          if (current()) emit({ viewerId, ended: reason });
+        },
+      },
+      maxDimension ? { maxDimension } : undefined,
+    );
+    state.stop = handle.stop;
+  };
+  const streamAck = (senderId: number, raw: unknown): void => {
+    const request = StreamAck.safeParse(raw);
+    if (!request.success) throw denied();
+    const { stream } = viewerFor(senderId, request.data.viewerId);
+    if (!stream || stream.batch !== request.data.batch) return;
+    const consumed = stream.consumed;
+    stream.consumed = undefined;
+    consumed?.();
+  };
+  const streamStop = (senderId: number, raw: unknown): void => {
+    const request = Viewer.safeParse(raw);
+    const viewer = request.success ? byViewer.get(request.data.viewerId) : undefined;
+    if (viewer && viewer.senderId === senderId) stopStream(viewer);
+  };
+  const probeRoute = async (senderId: number, raw: unknown): Promise<boolean> => {
+    const request = Viewer.safeParse(raw);
+    if (!request.success) throw denied();
+    return (await viewerFor(senderId, request.data.viewerId).probe?.()) ?? false;
+  };
   const closeSender = (senderId: number) => {
     const owned = bySender.get(senderId);
     if (!owned) return;
@@ -313,6 +404,10 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
     capture,
     input: sendInput,
     keepRunning,
+    streamStart,
+    streamAck,
+    streamStop,
+    probeRoute,
     idleStatus: async (senderId: number, raw: unknown) => {
       const request = Viewer.safeParse(raw);
       const owned = request.success ? byViewer.get(request.data.viewerId) : undefined;
@@ -391,6 +486,16 @@ export function registerNativeSimulatorIpc(
   handler("capture", bridge.capture);
   handler("input", bridge.input);
   handler("keep-running", bridge.keepRunning);
+  handler("stream-start", (senderId, raw) =>
+    bridge.streamStart(senderId, raw, (event) => {
+      const sender = senders.get(senderId);
+      if (sender && !sender.isDestroyed() && isTrustedOwner(sender))
+        sender.send("lyre:client-preview:simulator-stream", event);
+    }),
+  );
+  handler("stream-ack", bridge.streamAck);
+  handler("stream-stop", bridge.streamStop);
+  handler("probe-route", bridge.probeRoute);
   handler("idle-status", bridge.idleStatus);
   handler("close", (senderId, raw) => {
     const parsed = Viewer.safeParse(raw);

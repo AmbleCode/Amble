@@ -24,8 +24,10 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
@@ -70,6 +72,7 @@ export const ptBRDelta = {
   voicePreview: voicePreviewResources["pt-BR"],
   botsHeadings: botsHeadingsResources["pt-BR"],
   replySpeed: replySpeedResources["pt-BR"],
+  contextHandoffSetting: contextHandoffSettingResources["pt-BR"],
   generativeUiCards: generativeUiCardsResources["pt-BR"],
   failedReply: failedReplyResources["pt-BR"],
   builtInTools: builtInToolsResources["pt-BR"],
@@ -150,6 +153,7 @@ export const ptBRDelta = {
     },
   },
   settings: {
+    explore: exploreResources["pt-BR"],
     sections: {
       watch: "Apple Watch",
     },

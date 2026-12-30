@@ -83,17 +83,17 @@ for (const experienceMode of ["developer"] as const) {
             .toBe(width);
         }
         if (width === 390) {
-          // Bots is the phone's first row, Search and New are in its bottom bar and the other
-          // destinations are under More. A compact layout reveals nothing on hover, so their
+          // Search is in the phone's top row and New in its bottom bar; the other destinations are
+          // on the bottom bar or under More. A compact layout reveals nothing on hover, so their
           // tooltips are checked on the rail above.
-          await expect(navigation.getByTestId("sidebar-dots")).toBeVisible();
           for (const testID of ["sidebar-search", "sidebar-global-new-workspace"]) {
             await expect(page.getByTestId(testID).filter({ visible: true })).toBeVisible();
           }
           await page.getByTestId("sidebar-more").filter({ visible: true }).click();
           const more = page.getByTestId("sidebar-mobile-more-content");
-          for (const testID of ["sidebar-library", "sidebar-schedules"]) {
-            await expect(more.getByTestId(testID)).toBeVisible();
+          const dock = page.locator('[data-testid="sidebar-icon-row"]:visible');
+          for (const testID of ["sidebar-library", "sidebar-schedules", "sidebar-dots"]) {
+            await expect(dock.getByTestId(testID).or(more.getByTestId(testID))).toBeVisible();
           }
           await page.keyboard.press("Escape");
           await expect(more).toBeHidden();

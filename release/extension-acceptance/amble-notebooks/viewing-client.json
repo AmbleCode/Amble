@@ -1,23 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "amble-notebooks",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
-  "result": "pass with findings",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "0449ae1cad7f0446da790ce25a716361e2ea83033b2f0c2fa86453ec44cbddf8",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off)",
+  "result": "pass",
   "steps": [
-    "Created a folder and four notes, typed in the editor and confirmed the text autosaved",
-    "Used reading view and search",
-    "Opened the empty first-run view in a second workspace"
+    "Opened the Notebooks tab: the note and the research source created through the add-on's tools are shown"
   ],
-  "findings": [
-    "Source type check against the 0.2.8 host fails (see source-checks.json)"
-  ],
-  "screenshot": {
-    "file": "amble-notebooks--reading--desktop-1440x900--dark.png",
-    "sha256": "7487365e705e7405f421294a94c5263363b6a128910cbfdfe91beb18350fdb37",
-    "committed": false
-  }
+  "findings": []
 }

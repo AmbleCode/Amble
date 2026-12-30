@@ -2898,20 +2898,6 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     });
   }
 
-  /** Uses the existing authorized list RPC; old hosts omit verification results. */
-  async verifyWorkspaceScripts(
-    workspaceId: string,
-    requestId?: string,
-  ): Promise<
-    Extract<SessionOutboundMessage, { type: "workspace.script.list.response" }>["payload"]
-  > {
-    return this.sendCorrelatedSessionRequest({
-      requestId,
-      message: { type: "workspace.script.list.request", workspaceId, verifyPreview: true },
-      responseType: "workspace.script.list.response",
-    });
-  }
-
   /** COMPAT(viewerAppSelection): old hosts retain their existing invitation targets. */
   async viewerApp(
     input: ViewerAppOperation,

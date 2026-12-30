@@ -619,10 +619,12 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         }),
       ...(options.serveSim
         ? {
+            liveVideo: offersLiveVideo({ ...screen, carPlay: Boolean(options.carPlay), watch }),
             startEncodedVideo: async ({
               session,
               signal: videoSignal,
               deliver,
+              quality,
             }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
               assertAllowed(options, signal);
               session.assertAuthorized("frame");
@@ -632,6 +634,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
                 simulatorId,
                 screen: options.carPlay ? "carplay" : "device",
                 viewport: { ...screen },
+                ...(quality ? { maxBitrate: quality.maxBitrate } : {}),
                 signal: AbortSignal.any([signal, videoSignal, session.signal]),
                 deliver: async (unit, producerSignal) => {
                   assertAllowed(options, signal);
@@ -648,4 +651,17 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     await stop();
     throw error;
   }
+}
+
+/**
+ * Live video is offered only where video and touch have been seen to work: iPhone-shaped screens.
+ * iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots.
+ */
+export function offersLiveVideo(screen: {
+  width: number;
+  height: number;
+  carPlay: boolean;
+  watch: boolean;
+}): boolean {
+  return !screen.carPlay && !screen.watch && screen.width / screen.height < 0.6;
 }

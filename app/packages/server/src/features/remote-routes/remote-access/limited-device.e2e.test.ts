@@ -12,6 +12,7 @@ import {
   closeTestSnapshots,
   enrollTest,
 } from "../../pairing/client-identity/testing.js";
+import { CONNECTED_ACCOUNTS_CHAT_DENIED } from "../../connections/device-access/index.js";
 import { RemoteAccess } from "./access.js";
 import { openRelayChannel, startRelay } from "./relay-testing.js";
 import { createTempDirSync, removeTempDir } from "../../../test-utils/temp-dir.js";
@@ -62,9 +63,8 @@ async function startHost() {
   const opened = await owner.openProject(project);
   const workspaceId = opened.workspace!.id;
 
-  /** Pair a limited device and connect it the way a phone does: admission, then the client. */
-  const pair = async (toggles: DeviceToggle[]) => {
-    const paired = enrollTest(access, access.approveLimited({ label: "Tablet", toggles }).code);
+  /** Connect a paired device the way a phone does: admission, then the client. */
+  const connect = async (paired: ReturnType<typeof enrollTest>, label: string) => {
     const channel = await openRelayChannel(cleanups, {
       relayPort: relay.port,
       serverId: daemon.daemon.getServerId(),
@@ -76,12 +76,17 @@ async function startHost() {
     expect(await channel.nextText(0)).toMatchObject({ type: "lyre.owner.ready" });
     const client = new DaemonClient({
       url: "ws://relay.invalid/ws",
-      clientId: `limited-${paired.principalId}`,
+      clientId: `${label}-${paired.principalId}`,
       reconnect: { enabled: false },
       transportFactory: () => channel.transport(),
     });
     cleanups.push(() => client.close());
     await client.connect();
+    return { client, channel };
+  };
+  const pair = async (toggles: DeviceToggle[]) => {
+    const paired = enrollTest(access, access.approveLimited({ label: "Tablet", toggles }).code);
+    const { client, channel } = await connect(paired, "limited");
     return {
       client,
       /** Types of every session message the host has sent this device since it connected. */
@@ -89,6 +94,13 @@ async function startHost() {
       set: (next: DeviceToggle[]) => access.setToggles(paired.principalId, next),
       revoke: () => access.revoke(paired.principalId),
     };
+  };
+  /** A Full Access device with "Use my connected accounts" switched off. */
+  const pairWithoutAccounts = async () => {
+    const permissions = [...OWNER_PERMISSIONS];
+    const paired = enrollTest(access, access.approve({ label: "Laptop", permissions }).code);
+    access.setPermissions(paired.principalId, permissions, false);
+    return (await connect(paired, "full")).client;
   };
   /** Send one management request over the relay, as a paired Full Access device does. */
   const manage = async (credential: string, request: object) => {
@@ -122,7 +134,18 @@ async function startHost() {
       { type: "lyre.owner.enroll", code },
     ) as Promise<{ principalId: string; credential: string; permissions: string[] }>;
   };
-  return { owner, access, project, outside, workspaceId, pair, manage, redeem, daemon };
+  return {
+    owner,
+    access,
+    project,
+    outside,
+    workspaceId,
+    pair,
+    pairWithoutAccounts,
+    manage,
+    redeem,
+    daemon,
+  };
 }
 
 /** "open" when the host answered, "refused" when its authorization turned the request down. */
@@ -197,7 +220,18 @@ test("a device without chats hears nothing about them, and revoking ends its acc
   expect(device.received().filter((type) => type.startsWith("agent"))).toEqual([]);
 
   device.set(["chats.read", "chats.send"]);
-  expect(await attempt(() => device.client.sendAgentMessage(agent.id, "now allowed"))).toBe("open");
+  // The owner's chat can use this computer's connected accounts, which a limited device never has.
+  expect(await attempt(() => device.client.sendAgentMessage(agent.id, "on your connections"))).toBe(
+    `failed: ${CONNECTED_ACCOUNTS_CHAT_DENIED}`,
+  );
+  // Sending does open for a chat that doesn't have them either.
+  const laptop = await host.pairWithoutAccounts();
+  const plain = await laptop.createAgent({
+    provider: "opencode",
+    cwd: host.project,
+    workspaceId: host.workspaceId,
+  });
+  expect(await attempt(() => device.client.sendAgentMessage(plain.id, "now allowed"))).toBe("open");
   // A subscription sign-in is never lent to another device, whatever its toggles say.
   const subscription = await host.owner.createAgent({
     provider: "codex",

@@ -1392,6 +1392,7 @@ test("advertises client capabilities in hello", async () => {
       amble_provider_ids_v1: true,
       permissions_manage_v1: true,
       desktop_control_v1: true,
+      agent_reply_always_steer_v1: true,
       agent_active_turn_behaviors: true,
       all_providers: true,
       selective_agent_timeline: true,
@@ -9942,6 +9943,31 @@ describe("agent sender active-turn behaviors", () => {
       guidance: "Queued, not delivered yet.",
       messageId: "msg-queued-1",
     });
+  });
+
+  test("a Send setting is marked for a host that applies the saved busy default", async () => {
+    const { client, transport } = await connect({
+      nonAgentMessageQueue: true,
+      savedBusyDefault: true,
+    });
+    const send = client.sendAgentMessage("recipient", "review", {
+      activeTurnBehavior: "queue",
+      behaviorFromSettings: true,
+    });
+    // The host's saved default sent it instead of queueing it.
+    expect(respond(transport, {}).behaviorFromSettings).toBe(true);
+    await expect(send).resolves.toEqual({ sentNow: true });
+  });
+
+  test("an older host is sent the Send setting without the mark", async () => {
+    const { client, transport } = await connect({ nonAgentMessageQueue: true });
+    const send = client.sendAgentMessage("recipient", "review", {
+      activeTurnBehavior: "queue",
+      behaviorFromSettings: true,
+    });
+    const request = respond(transport, { deliveryStatus: "queued" });
+    expect("behaviorFromSettings" in request).toBe(false);
+    await expect(send).resolves.toEqual({ deliveryStatus: "queued" });
   });
 
   test("non-agent queue fails before sending against older hosts without nonAgentMessageQueue", async () => {

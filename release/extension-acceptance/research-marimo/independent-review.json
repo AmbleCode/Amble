@@ -1,23 +1,28 @@
 {
   "schemaVersion": 1,
   "product": "research-marimo",
-  "version": "0.1.4",
-  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+  "version": "0.1.6",
+  "archiveSha256": "fb02ba430f5aae4fa8c5043e2a112e5417c78c6e02089707a00d26d52bcacec4",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "Discovery, start, readiness and stop work with marimo 0.26.1, and the server code is careful (path checks, token on stdin, loopback only). Opening the editor was never exercised, so acceptance covers the run/stop part plus a code read of the three-line open path.",
+  "reviewerStatement": "On the installed host the add-on found, started and stopped a real marimo notebook from the web client, served its editor URL over a plugin call, and the server changes since 0.1.4 are small and sound.",
   "findings": [
-    "'Open editor on this desktop', the way a user actually edits a notebook, is untested in the installed app (component tests mock openBrowser). Do one desktop check.",
-    "README says hosts >=0.11.2 <0.12.0 and that installed-app acceptance is pending; manifest says <1.0.0. Stale text."
+    "Null projectId: in a No project workspace every request fails input validation (client/notebooks.tsx:23, shared/notebooks.ts:4), so notebooks cannot be found or started and a validation error is shown. Fails closed. By reading; not run. Not a new regression (nullable since 0.2.8).",
+    "Opening the editor from Amble desktop is still untested; the check fetched the editor URL over HTTP only.",
+    "The first plugin call run failed with MARIMO_TOOL_MISSING before marimo was installed (run/rpc-all.json); the rerun passed. Disclosed.",
+    "MARIMO_SKIP_UPDATE_CHECK was removed from the child environment; --skip-update-check is still passed. The other server change stops a late ready answer overwriting a failure.",
+    "README still says hosts <0.12.0 and that installed-app acceptance is pending."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.server.ts, server/process.ts, notebooks.ts, paths.ts, the open action in client.",
-    "20 passed, 1 skipped, tsc 0.",
-    "Viewing screenshot hash matches the record.",
-    "Viewed running screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 44 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read run/smoke.mjs assertions and rpc results.",
+    "Diffed against 0.1.4; read server/process.ts environment and arguments, server/notebooks.ts scope checks, index.server.ts.",
+    "Viewed marimo.png.",
+    "Re-review: read the updated viewing-client.json and u8.mjs; viewed m1-started.png (Running, server responding) and m2-stopped.png (Stopped, no server). The earlier inaccuracy in the record is resolved."
   ]
 }

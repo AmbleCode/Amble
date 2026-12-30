@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { SERVICE_CONNECTIONS_COPY } from "@/i18n/resources/service-connections";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { simulatorsResources } from "@/i18n/resources/simulators";
@@ -116,6 +117,36 @@ describe("settings search index", () => {
     expect(searchSettings(withoutAi, "routing").map((result) => result.id)).not.toContain(
       "omniroute",
     );
+  });
+
+  it("finds the context handoff switch on Usage by name or by handoff", () => {
+    const expected = {
+      kind: "host-section",
+      id: "usage",
+      serverId: "s1",
+      matchText: "Automatic context handoff",
+      path: "Computers > Studio PC > Usage",
+    };
+    for (const query of ["handoff", "context handoff"]) {
+      expect(searchSettings(build(), query)).toEqual([expect.objectContaining(expected)]);
+    }
+    expect(searchSettings(build({ hostServerId: null }), "handoff")).toEqual([]);
+  });
+
+  it("finds the context handoff switch by handoff in another language", () => {
+    const translated = ((key: string) =>
+      key === "contextHandoffSetting.label"
+        ? contextHandoffSettingResources.ja.label
+        : t(key)) as typeof t;
+    const index = build({ t: translated });
+    for (const query of ["handoff", contextHandoffSettingResources.ja.label]) {
+      expect(searchSettings(index, query)).toEqual([
+        expect.objectContaining({
+          id: "usage",
+          matchText: contextHandoffSettingResources.ja.label,
+        }),
+      ]);
+    }
   });
 
   it("finds moved controls on Permissions and Workspaces", () => {

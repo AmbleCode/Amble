@@ -40,8 +40,10 @@ import { enRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
 import { en as ambleEn } from "@/i18n/resources/en";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
@@ -86,6 +88,7 @@ export const enDelta = {
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
+  contextHandoffSetting: contextHandoffSettingResources.en,
   generativeUiCards: generativeUiCardsResources.en,
   failedReply: failedReplyResources.en,
   builtInTools: builtInToolsResources.en,
@@ -567,27 +570,7 @@ export const enDelta = {
     },
   },
   settings: {
-    explore: {
-      title: "Explore",
-      browse: "Browse",
-      installed: "Installed",
-      add: "Add",
-      importSkills: "Import reviewed setup",
-      all: "All",
-      connectors: "Connectors",
-      skills: "Skills",
-      plugin: "Plugin",
-      directory: "Directory",
-      reviewed: "Passed review",
-      search: "Search skills, plugins and connectors",
-      showAllPlugins: "Show all plugins",
-      showAllSkills: "Show all skills",
-      starterSkills: "Start with a skill",
-      installedLibrary: "Added from the skill library",
-      promptReview: "Help me plan next week around the work still open.",
-      promptWiki: "Turn my project notes into a linked wiki.",
-      promptDiagram: "Sketch a diagram of this system.",
-    },
+    explore: exploreResources.en,
     sections: {
       marketplace: "Marketplace",
       account: "Account",

@@ -167,3 +167,9 @@ export { createExpoPreviewDriver, inspectExpoProject } from "./expo-driver.js";
 export { NativeMediaSessions, sameNativeBinding } from "./media-sessions.js";
 export type { NativeMediaEngine } from "./media-sessions.js";
 export { NativeMediaEngineBridge } from "./media-engine.js";
+export {
+  createNativeStreamDelivery,
+  nativeStreamRequest,
+  type NativeStreamDelivery,
+  type NativeStreamRoute,
+} from "./stream-delivery.js";

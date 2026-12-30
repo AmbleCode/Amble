@@ -154,6 +154,14 @@ export const ExternalTaskRecordSchema = z.strictObject({
   updatedAt: Timestamp,
   claimedAt: Timestamp.optional(),
   completedAt: Timestamp.optional(),
+  // Owner chat metadata. Vendor tools continue to receive only the task projection.
+  chat: z
+    .strictObject({
+      id: z.uuid(),
+      messageId: z.uuid(),
+      text: z.string().min(1).max(16000),
+    })
+    .optional(),
   progress: z.array(ExternalProgressSchema).max(50),
   result: ExternalResultSchema.optional(),
 });

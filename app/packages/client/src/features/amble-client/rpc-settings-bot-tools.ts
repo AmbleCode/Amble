@@ -457,32 +457,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
-  async nativeReview(input: {
-    agentId: string;
-    workspaceId: string;
-    cwd: string;
-    action: "inspect" | "start";
-    token?: string;
-    target?: import("@getpaseo/protocol/native-review").NativeReviewTarget;
-  }) {
-    if (this.getLastServerInfoMessage()?.features?.nativeReview !== true)
-      throw new Error("NATIVE_REVIEW_HOST_UNSUPPORTED");
-    const requestId = this.createRequestId();
-    return this.sendRequest({
-      requestId,
-      message: SessionInboundMessageSchema.parse({
-        type: "agent.native_review.request",
-        requestId,
-        ...input,
-      }),
-      options: { skipQueue: true },
-      select: (message) =>
-        message.type === "agent.native_review.response" && message.payload.requestId === requestId
-          ? message.payload
-          : null,
-    });
-  }
-
   async importFile(input: {
     cwd: string;
     path: string;
@@ -1060,7 +1034,10 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
 
   /** Work on this computer (#16): offer this desktop app to a paired host and answer requests. */
   readonly crossHostComputer = {
-    register: (input: { computerId: string; label: string }, options?: { signal?: AbortSignal }) =>
+    register: (
+      input: { computerId: string; label: string; asksForOthers?: boolean },
+      options?: { signal?: AbortSignal },
+    ) =>
       this.observe(
         "cross.host.computer.register.response",
         { type: "cross.host.computer.register.request", ...input },
@@ -1364,6 +1341,46 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
       });
     if (response.error) throw new Error(response.error);
     return BotRunReflectionResultSchema.parse(response.result);
+  }
+
+  async botCorrections(
+    request: import("@getpaseo/protocol/bot-corrections").BotCorrectionsRequest,
+  ): Promise<import("@getpaseo/protocol/bot-corrections").BotCorrectionsResult> {
+    // COMPAT(botCorrections): older hosts have nothing to suggest.
+    if (this.getLastServerInfoMessage()?.features?.botCorrections !== true)
+      throw new Error("BOT_CORRECTIONS_UNAVAILABLE");
+    const { BotCorrectionsRequestSchema, BotCorrectionsResultSchema } =
+      await import("@getpaseo/protocol/bot-corrections");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.corrections.response">({
+      message: {
+        type: "bot.corrections.request",
+        request: BotCorrectionsRequestSchema.parse(request),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotCorrectionsResultSchema.parse(response.result);
+  }
+
+  async botSkillCompare(
+    request: import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareRequest,
+  ): Promise<import("@getpaseo/protocol/bot-skill-compare").BotSkillCompareResult> {
+    // COMPAT(botSkillCompare): older hosts cannot try a skill before approval.
+    if (this.getLastServerInfoMessage()?.features?.botSkillCompare !== true)
+      throw new Error("BOT_SKILL_COMPARE_UNAVAILABLE");
+    const { BotSkillCompareRequestSchema, BotSkillCompareResultSchema } =
+      await import("@getpaseo/protocol/bot-skill-compare");
+    const response =
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.skill-compare.response">({
+        message: {
+          type: "bot.skill-compare.request",
+          request: BotSkillCompareRequestSchema.parse(request),
+        },
+        // One reply waits on a model; the host gives up first.
+        timeout: 120000,
+      });
+    if (response.error) throw new Error(response.error);
+    return BotSkillCompareResultSchema.parse(response.result);
   }
 
   async botProactivity(

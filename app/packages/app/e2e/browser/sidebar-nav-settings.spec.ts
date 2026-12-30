@@ -79,7 +79,7 @@ async function expectPhoneRows(
   await page.setViewportSize(wide);
   // The phone drawer stays up until the app re-lays out, so wait for the wide window before the
   // next step looks for a destination.
-  await expect(page.getByTestId("sidebar-destination-rows")).toBeVisible();
+  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(1);
 }
 
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
@@ -262,7 +262,7 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
     test.setTimeout(120_000);
     // The Usage item shows only with summary data.
     await installUsageReportsFixture(page, { lists: [() => claudeAndCodexReports()] });
-    // The icon row is the Quick Access Bar's, which gives way to the labelled rows from 1100pt.
+    // The icon row is the Quick Access Bar's, which gives way to the sidebar's own row from 1100pt.
     await page.setViewportSize({ width: 1000, height: 900 });
     // Keys for the fixed footer icon buttons are ignored.
     await seedSidebarFooterPreferences(page, [

@@ -293,6 +293,8 @@ export class WorkOnThisComputerService {
     request: unknown;
     agentId?: string;
     agentLabel?: string;
+    /** Ignore every saved permission and ask for this one request. */
+    askEveryTime?: boolean;
     parentWindow?: BrowserWindow | null;
   }): Promise<CrossHostComputerResult> {
     const existing = this.operations.get(input.operationId);
@@ -351,6 +353,7 @@ export class WorkOnThisComputerService {
       agentId?: string;
       agentLabel?: string;
       firstUse?: boolean;
+      askEveryTime?: boolean;
       parentWindow?: BrowserWindow | null;
       computerLabel: string;
     },
@@ -362,6 +365,7 @@ export class WorkOnThisComputerService {
       ...(agentId ? { agentId } : {}),
       ...(agentLabel ? { agentLabel } : {}),
       ...(input.firstUse ? { firstUse: true } : {}),
+      ...(input.askEveryTime ? { askEveryTime: true } : {}),
       operation,
       class: klass,
     });
@@ -399,6 +403,8 @@ export class WorkOnThisComputerService {
       };
     }
     if (response === 0) return null;
+    // Only "Allow once" lets such a request through; the second button is Deny.
+    if (input.askEveryTime) return { status: "denied", message: "The owner denied this request." };
     if (response === 1) {
       this.addSessionGrant(serverId, agentId, klass);
       return null;
@@ -426,6 +432,7 @@ export class WorkOnThisComputerService {
       agentId?: string;
       agentLabel?: string;
       firstUse?: boolean;
+      askEveryTime?: boolean;
       parentWindow?: BrowserWindow | null;
     },
   ): Promise<CrossHostComputerResult | null> {
@@ -442,15 +449,17 @@ export class WorkOnThisComputerService {
     const agentMode = agentId ? record.agents[agentId]?.mode : undefined;
     if (agentMode === "deny") return this.agentBlocked();
     const granted =
-      agentMode === "allow" ||
-      record.classes[klass] ||
-      this.hasSessionGrant(serverId, agentId, klass);
+      !input.askEveryTime &&
+      (agentMode === "allow" ||
+        record.classes[klass] ||
+        this.hasSessionGrant(serverId, agentId, klass));
     if (granted) return null;
     const denied = await this.authorize(entry, operation, {
       serverId,
       ...(agentId ? { agentId } : {}),
       ...(input.agentLabel ? { agentLabel: input.agentLabel } : {}),
       ...(input.firstUse ? { firstUse: true } : {}),
+      ...(input.askEveryTime ? { askEveryTime: true } : {}),
       ...(input.parentWindow !== undefined ? { parentWindow: input.parentWindow } : {}),
       computerLabel: record.label ?? serverId,
     });
@@ -478,6 +487,7 @@ export class WorkOnThisComputerService {
       agentId?: string;
       agentLabel?: string;
       firstUse?: boolean;
+      askEveryTime?: boolean;
       parentWindow?: BrowserWindow | null;
     },
   ): Promise<CrossHostComputerResult> {

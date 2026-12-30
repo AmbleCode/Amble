@@ -332,6 +332,16 @@ function QueueRow({
             </Text>
           </View>
         ) : null}
+        {row.steeringLabel ? (
+          <View style={styles.meta}>
+            <LineIcon>
+              <ThemedClock size={ICON_SIZE.xs} uniProps={mutedIconColorMapping} />
+            </LineIcon>
+            <Text style={styles.metaText} numberOfLines={1}>
+              {row.steeringLabel}
+            </Text>
+          </View>
+        ) : null}
         {row.retryLabel ? (
           <View style={styles.meta}>
             <LineIcon>
@@ -356,15 +366,17 @@ function QueueRow({
               <ThemedPencil size={iconSize} uniProps={mutedIconColorMapping} />
             </ToolbarButton>
           ) : null}
-          <ToolbarButton
-            label={t("composer.queue.sendNow")}
-            tooltipSide="top"
-            compact={isCompact}
-            disabled={row.disabled}
-            onPress={handleSendNow}
-          >
-            <ThemedArrowUp size={iconSize} uniProps={mutedIconColorMapping} />
-          </ToolbarButton>
+          {row.steeringLabel ? null : (
+            <ToolbarButton
+              label={t("composer.queue.sendNow")}
+              tooltipSide="top"
+              compact={isCompact}
+              disabled={row.disabled}
+              onPress={handleSendNow}
+            >
+              <ThemedArrowUp size={iconSize} uniProps={mutedIconColorMapping} />
+            </ToolbarButton>
+          )}
           <ToolbarButton
             label={t("composer.queue.cancel")}
             tooltipSide="top"

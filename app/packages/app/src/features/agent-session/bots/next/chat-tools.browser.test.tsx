@@ -2,6 +2,7 @@
 // computer refuses the conversation, the reason and the Owner's way to give it access. The chat
 // header button, the sheet, the panel and the list are the real ones; the computer is a stand-in.
 import React, { act } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRegistriesRoot } from "@/core-actions/testing";
 import { Dimensions } from "react-native";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -28,7 +29,22 @@ const world = vi.hoisted(() => ({
   granted: [] as string[],
   confirms: [] as { title: string; message: string }[],
   changes: [] as BotKnowledgeRequest[],
+  /** Rule suggestions waiting on the Bot's computer. */
+  waitingRules: [] as unknown[],
 }));
+
+vi.mock("../knowledge/corrections-host", () => {
+  const port = {
+    serverIds: ["host"],
+    request: async () => ({
+      enabled: true,
+      problem: null,
+      suggestions: world.waitingRules,
+      rules: [],
+    }),
+  };
+  return { useBotCorrectionsPort: () => port };
+});
 
 vi.mock("react-native-unistyles", async (importOriginal) => {
   const original = await importOriginal<typeof import("react-native-unistyles")>();
@@ -314,6 +330,7 @@ beforeEach(() => {
   world.granted = [];
   world.confirms = [];
   world.changes = [];
+  world.waitingRules = [];
 });
 afterEach(async () => {
   await cleanup?.();
@@ -327,11 +344,19 @@ async function open(width = 1440) {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRegistriesRoot(container);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
     root.render(
-      <BottomSheetModalProvider>
-        <ChatHeaderTools data={world.data as DotsData} dot={bot} chat={chat} startChat={() => {}} />
-      </BottomSheetModalProvider>,
+      <QueryClientProvider client={queryClient}>
+        <BottomSheetModalProvider>
+          <ChatHeaderTools
+            data={world.data as DotsData}
+            dot={bot}
+            chat={chat}
+            startChat={() => {}}
+          />
+        </BottomSheetModalProvider>
+      </QueryClientProvider>,
     ),
   );
   cleanup = async () => {
@@ -362,6 +387,16 @@ describe("Skills from a Bot's chat", () => {
       (node) => !node.children.length && node.textContent?.includes("Writer · Skills"),
     );
     expect(titles.map((node) => node.textContent)).toEqual(["Writer · Skills"]);
+  });
+
+  it("counts waiting rules on the header button, and nothing when none wait", async () => {
+    await open();
+    const button = page.getByTestId("bot-learn-skill");
+    expect(button.element().textContent).toBe("");
+    await cleanup?.();
+    world.waitingRules = [{ id: "s1", rule: "Be brief.", evidence: [] }];
+    await open();
+    await expect.poll(() => button.element().textContent).toBe("1");
   });
 
   it("lists the skills the Bot has and uses, without picking a conversation", async () => {

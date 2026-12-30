@@ -14,6 +14,7 @@ import {
   uploadWearBundle,
   promoteExistingAndroid,
   storeNotes,
+  OTHER_MOBILE_PLATFORMS,
   submitIos,
 } from './mobile-release.mjs';
 
@@ -36,6 +37,11 @@ test('store notes drop the heading and markup and cut at a line inside the limit
   assert.ok(cut.length <= 40, cut);
   assert.ok(cut.endsWith('\n…'));
   assert.throws(() => storeNotes('# Version 1.0.0\n\n', 500), /empty/);
+});
+
+test('App Store notes leave out lines that name another mobile platform', () => {
+  const markdown = '# Version 1.0.0\n\n- Works on Android.\n- Wear OS app.\n- From Google Play.\n- F-Droid builds.\n- Windows control works.\n';
+  assert.equal(storeNotes(markdown, 500, { omit: OTHER_MOBILE_PLATFORMS }), '• Windows control works.');
 });
 
 test('iOS build numbers continue above every known build and the reservation', () => {

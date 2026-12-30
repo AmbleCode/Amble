@@ -8,7 +8,7 @@ import {
   closeUsage,
   openCompactSidebar,
   openUsageAccounts,
-  openUsageFromIcon,
+  openUsageFromItem,
   usageItem,
   usageModal,
 } from "../support/helpers/usage-sidebar-item";
@@ -36,16 +36,14 @@ for (const compact of [false, true]) {
     });
     await seedSidebarFooterPreferences(page, [{ key: "usage", visible: true }]);
     await gotoAppShell(page);
-    // The desktop sidebar's Usage item polls pinned values itself. The phone sidebar has none, so
-    // its reading is in Usage, under More. That modal loads when it opens: five minutes on,
-    // reopening it reads the host again.
+    // The desktop sidebar's Usage item polls pinned values itself. On a phone the drawer holds the
+    // item, so its reading is in Usage, opened from there. That modal loads when it opens: five
+    // minutes on, reopening it reads the host again.
     const pinnedValues = usageItem(page).getByTestId("sidebar-usage-pinned-value");
     const readUsage = async () => {
       if (!compact) return pinnedValues.first();
-      if (!(await page.getByTestId("sidebar-more").filter({ visible: true }).count())) {
-        await openCompactSidebar(page);
-      }
-      await openUsageFromIcon(page);
+      if (!(await usageItem(page).isVisible())) await openCompactSidebar(page);
+      await openUsageFromItem(page);
       await openUsageAccounts(usageModal(page));
       return usageModal(page)
         .getByText(/^\d+% used/)

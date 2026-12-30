@@ -12,6 +12,23 @@ export interface WatchBotCallRing {
   expiresAt: number;
 }
 
+/**
+ * Rings the Watch for a request whose chat the Watch can reach. The call carries that chat's own
+ * identity, which covers its workspace and project as well as the connection: the call is looked
+ * up by it when it rings and again when it is answered.
+ */
+export function ringWatchForBot<T>(
+  ring: Pick<WatchBotCallRing, "serverId" | "agentId">,
+  targets: readonly { serverId: string; agentId: string; identity: string }[],
+  liveCall: { ringIncoming(targetKey: string, identity: string): T | null },
+): T | null {
+  const target = targets.find(
+    (row) => row.serverId === ring.serverId && row.agentId === ring.agentId,
+  );
+  if (!target) return null;
+  return liveCall.ringIncoming(JSON.stringify([ring.serverId, ring.agentId]), target.identity);
+}
+
 type RingListener = (ring: WatchBotCallRing) => void;
 type RequestListener = (requestId: string) => void;
 

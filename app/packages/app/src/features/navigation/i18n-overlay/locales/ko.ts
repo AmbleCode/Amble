@@ -24,8 +24,10 @@ import { sideChatResources } from "@/i18n/resources/side-chat";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { exploreResources } from "@/i18n/resources/explore";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { contextHandoffSettingResources } from "@/i18n/resources/context-handoff-setting";
 import { generativeUiCardsResources } from "@/i18n/resources/generative-ui-cards";
 import { failedReplyResources } from "@/i18n/resources/failed-reply";
 import { builtInToolsResources } from "@/i18n/resources/built-in-tools";
@@ -70,6 +72,7 @@ export const koDelta = {
   voicePreview: voicePreviewResources.ko,
   botsHeadings: botsHeadingsResources.ko,
   replySpeed: replySpeedResources.ko,
+  contextHandoffSetting: contextHandoffSettingResources.ko,
   generativeUiCards: generativeUiCardsResources.ko,
   failedReply: failedReplyResources.ko,
   builtInTools: builtInToolsResources.ko,
@@ -143,6 +146,7 @@ export const koDelta = {
     },
   },
   settings: {
+    explore: exploreResources.ko,
     sections: {
       watch: "Apple Watch",
     },

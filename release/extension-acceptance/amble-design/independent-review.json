@@ -1,23 +1,29 @@
 {
   "schemaVersion": 1,
   "product": "amble-design",
-  "version": "0.2.1",
-  "archiveSha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
+  "version": "0.2.3",
+  "archiveSha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "659 tests and tsc pass, and the panel's edit, save, load and export flow worked; the screenshot agrees. Previews are sandboxed and the design file store refuses traversal and links.",
+  "reviewerStatement": "The source checks, install cycle and a create/read/update/undo round trip hold, and child pages are framed without same-origin access. The add-on does not work in a workspace without a project, and the 0.2.3 features (workspace design-system import, sample reset, child pages, animated PowerPoint) rest on package tests only.",
   "findings": [
-    "Raw errors reach the user: LYRE_DESIGN_FILE_MISSING on Load before Save, and a clipboard writeText error on Use demo pack without permission.",
-    "PDF/PPTX export and AI generation / Send to chat were not tried; these are prominent features resting on package tests only.",
+    "Null projectId is a real, user-visible defect: in a No project workspace the Design tab and Design screen pass projectId \"\" (client/panel.tsx:31, client/design-screen.tsx:211), which the scope schema and segment() (server/design-service.ts:228-231) refuse, so nothing can be listed, created or attached. It fails closed: no data is written or exposed. By reading; not run. Not a 0.2.9 regression (the nullable projectId dates from 0.2.8). Separately, the host refuses agent extension tools in a No project workspace for every add-on (app/packages/server/src/server/session.ts:5511-5514); that is host behaviour, not this add-on.",
+    "tsc exits 2 only on server/attachments.ts (the same null scope); at runtime it is refused with LYRE_DESIGN_SCOPE_DENIED 'Select an active workspace in this project', not a crash.",
+    "New in 0.2.3 and not exercised in any installed client: Import from workspace folder, Reset sample, inlined child pages, animated PPTX, token and motion tools, any export, AI generation.",
+    "Workspace import reads files only: symbolic links are skipped, paths are rechecked against the workspace root, and Tailwind configs are parsed as text, not executed (read in the built server/codesign/generated/core.cjs).",
     "432 built members are not in the pinned commit and their provenance was not checked."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read index.server.ts, server/files store, sandbox handling in client frames (by search).",
-    "Viewing screenshot hash matches the record.",
-    "Viewed workspace screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 256 identical, 0 different, 432 built members not in the commit.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read the tool-call script (tmp/029-final/accept/run/smoke.mjs): it asserts create, read, update and undo of one design.",
+    "Diffed against 0.2.1: server, shared and client changes, including shared/inline-assets.ts (child frames get sandbox allow-scripts or none, never same-origin), design-systems service and actions, project folder.",
+    "Read client/panel.tsx, server/attachments.ts, design-service scope checks; searched sandbox settings.",
+    "Not audited: the generated ui.cjs, core.cjs and babel.cjs bundles beyond the import path named above.",
+    "Viewed design.png: it shows the created design listed under Designs, matching the record."
   ]
 }

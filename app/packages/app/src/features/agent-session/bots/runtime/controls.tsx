@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
+import Pause from "lucide-react-native/icons/pause";
+import Play from "lucide-react-native/icons/play";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { OwnerApprovalsPanel, type OwnerApprovalPorts } from "../owner-approvals";
@@ -87,8 +89,11 @@ export function BotsRuntimeControls({
     },
     [model, visible],
   );
-  const pause = useCallback(() => change(true), [change]);
-  const resume = useCallback(() => change(false), [change]);
+  // Offers Resume only when every computer that can be changed now is known to be paused;
+  // otherwise Pause, the safe one.
+  const reachable = snapshot.hosts.filter((host) => host.online && host.supported);
+  const allPaused = reachable.length > 0 && reachable.every((host) => host.result?.paused === true);
+  const toggle = useCallback(() => change(!allPaused), [allPaused, change]);
   const refresh = useCallback(() => {
     if (visible) void model.refresh();
   }, [model, visible]);
@@ -134,11 +139,15 @@ export function BotsRuntimeControls({
         </Text>
       )}
       <View style={styles.actions}>
-        <Button size="sm" variant="secondary" disabled={disabled} onPress={pause}>
-          {t("Pause Bots")}
-        </Button>
-        <Button size="sm" variant="secondary" disabled={disabled} onPress={resume}>
-          {t("Resume Bots")}
+        <Button
+          size="sm"
+          variant="secondary"
+          leftIcon={allPaused ? Play : Pause}
+          disabled={disabled}
+          onPress={toggle}
+          testID="bot-runtime-toggle"
+        >
+          {allPaused ? t("Resume Bots") : t("Pause Bots")}
         </Button>
         <Button size="sm" variant="ghost" disabled={!visible || snapshot.busy} onPress={refresh}>
           {t("Refresh activity")}
