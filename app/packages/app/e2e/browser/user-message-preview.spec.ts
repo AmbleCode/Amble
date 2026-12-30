@@ -24,6 +24,9 @@ function longPrompt(name: string) {
 }
 
 async function recordPreviewFrames(page: Page) {
+  // One font for the whole page: a web font that lands after the first paint moves the row by 2 px,
+  // which says nothing about whether the preview was collapsed.
+  await page.route("**/fonts/*.woff2", (route) => route.abort());
   await page.addInitScript(() => {
     const frames: Record<string, PreviewFrame[]> = {};
     window.__previewFrames = frames;
