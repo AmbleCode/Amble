@@ -179,6 +179,13 @@ export async function expectAssistantImageNotMounted(
   await expect(page.getByRole("button", { name: image.alt })).toHaveCount(0);
 }
 
+async function isAtTimelineEnd(page: Page): Promise<boolean> {
+  return page
+    .locator('[data-testid="agent-chat-scroll"]:visible')
+    .first()
+    .evaluate((element) => element.scrollHeight - element.scrollTop - element.clientHeight <= 2);
+}
+
 export async function userPagesUntilAssistantImageRenders(
   page: Page,
   image: AssistantImageFixture,
@@ -193,11 +200,16 @@ export async function userPagesUntilAssistantImageRenders(
     await userScrollsTimelineToHistoryStart(page);
     // Scrolling can bring an already loaded image into the virtualized window
     // without increasing content height. Its rendering also satisfies this step.
+    // A reloaded chat also shows saved rows while it reconnects. History arriving then
+    // returns the view to the end, so the next attempt has to scroll up again.
     await expect
       .poll(
-        async () =>
-          (await rendered.count()) > 0 ||
-          (await rememberTimelineViewport(page)).scrollHeight > previous.scrollHeight,
+        async () => {
+          if ((await rendered.count()) > 0) return true;
+          const viewport = await rememberTimelineViewport(page);
+          return viewport.scrollHeight > previous.scrollHeight || (await isAtTimelineEnd(page));
+        },
+        { timeout: 60_000 },
       )
       .toBe(true);
   }
