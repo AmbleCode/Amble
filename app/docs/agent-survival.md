@@ -48,6 +48,14 @@ Not kept:
 `amble daemon restart` and a host self-update restart the worker under the same supervisor, so they
 hand agents over. The supervisor itself keeps running its old code.
 
+## Updates that wait for agents
+
+With **Wait for agents before updating** also on, the host's own update does not wait for an agent
+whose running turn is handed over. It still waits for everything else: other providers, Windows,
+idle agents with background work, a turn that needs its live session, a question the daemon itself
+holds, and a supervisor started before this version (restart the host once to replace it). The
+desktop app's update stops its daemon, so it waits for every agent.
+
 ## Windows
 
 Upstream uses POSIX FIFOs (`mkfifo`) and process sessions, so Windows keeps the old lifecycle. It

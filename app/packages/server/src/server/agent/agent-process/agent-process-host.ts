@@ -154,13 +154,17 @@ export class AgentProcessHost {
     await files?.remove();
   }
 
+  /** Whether `release` would leave a working process behind. Changes nothing. */
+  canRelease(): boolean {
+    return Boolean(this.current && this.surviving && !this.current.state.settled);
+  }
+
   /**
    * Leaves a working process to the next daemon: nothing more is read from it. False when there is
    * no process of its own with a turn or background work under way.
    */
   release(): boolean {
-    const files = this.current;
-    if (!files || !this.surviving || files.state.settled) return false;
+    if (!this.canRelease() || !this.surviving) return false;
     this.surviving.stdout.freeze();
     this.surviving.stderr.freeze();
     return true;
