@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DesktopAppUpdateStatus } from "@/desktop/updates/use-desktop-app-updater";
 import type { DesktopAppUpdateDownloadProgress } from "@/desktop/updates/desktop-updates";
 import { i18n } from "@/i18n/i18next";

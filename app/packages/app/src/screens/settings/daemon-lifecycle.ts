@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 interface UnconfirmedTerminalProcess {
   pid: number;
   role: string;

@@ -1075,8 +1075,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/pick-directory.ts`
 - `packages/app/src/desktop/settings/desktop-settings.ts`
 - `packages/app/src/desktop/updates/desktop-app-updater.test.ts`
+- `packages/app/src/desktop/updates/desktop-app-updater.ts`
 - `packages/app/src/desktop/updates/desktop-updates.test.ts`
 - `packages/app/src/desktop/updates/desktop-updates.ts`
+- `packages/app/src/desktop/updates/resolve-update-callout.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
 - `packages/app/src/desktop/updates/update-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
@@ -1656,6 +1658,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/appearance/preview-snippet.ts`
 - `packages/app/src/screens/settings/chat/chat-section.tsx`
 - `packages/app/src/screens/settings/client-hosts-page.tsx`
+- `packages/app/src/screens/settings/daemon-lifecycle.ts`
 - `packages/app/src/screens/settings/editor-section.tsx`
 - `packages/app/src/screens/settings/files-section.tsx`
 - `packages/app/src/screens/settings/host-appearance-section.tsx`
@@ -3314,6 +3317,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/checkout/checkout-session.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.test.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.ts`
+- `packages/server/src/server/session/daemon/daemon-self-update-session-controller.test.ts`
 - `packages/server/src/server/session/daemon/daemon-self-update-session-controller.ts`
 - `packages/server/src/server/session/daemon/daemon-self-updater.test.ts`
 - `packages/server/src/server/session/daemon/daemon-self-updater.ts`
