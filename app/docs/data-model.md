@@ -215,6 +215,26 @@ Terminal activity contributes to the workspace status bucket **per `workspaceId`
 - **Node.** `node:sqlite` needs Node 22.16 or later. Node 22 prints an experimental warning once,
   when the daemon opens the database.
 
+### Agent and workspace records
+
+`server/record-database/` keeps a copy of each agent record file in `records_agents`, and of the
+workspace records in `records_workspaces`. It follows Paseo's SQLite records, with one deliberate
+difference: **the JSON files are still written and stay the saved record.** Startup uses a copy only
+while its file still has the same size, modification time and file ID; otherwise it reads the file.
+
+- **Going back.** Install the older Amble. It reads the same files, so every chat and workspace is
+  there, including those made after upgrading. It ignores the `records_*` tables.
+- **Coming forward again.** Files the older Amble added or changed are read and copied again; copies
+  of files it deleted are dropped.
+- **Failure.** A database that cannot be written or read only makes startup read the files. A lost
+  or damaged database loses no record.
+- **Backup.** Before the first use, records, project files and `paseo.db` are copied to
+  `$PASEO_HOME/backups/before-record-database/`. It is never rewritten or deleted by Amble, so it
+  also keeps chats deleted later. If it cannot be made, records are not copied into the database and
+  the next start tries again.
+
+Do not stop writing the JSON files without first giving an older Amble another way to read them.
+
 ### Agent timelines
 
 `AgentTimeline` owns each agent's history, and its SQLite backend stores the projected rows, the
