@@ -188,6 +188,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/owned-subscriptions-old-daemon.spec.ts`
 - `packages/app/e2e/browser/pair-device-relay.spec.ts`
 - `packages/app/e2e/browser/pane-find.spec.ts`
+- `packages/app/e2e/browser/pane-maximize-shortcut.spec.ts`
 - `packages/app/e2e/browser/plan-approval.claude.real.spec.ts`
 - `packages/app/e2e/browser/plan-card-markdown.spec.ts`
 - `packages/app/e2e/browser/plugin-buttons.spec.ts`
@@ -485,6 +486,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/reading-anchor.test.ts`
 - `packages/app/src/agent-stream/reading-anchor.ts`
+- `packages/app/src/agent-stream/strategy-native.browser.test.tsx`
 - `packages/app/src/agent-stream/strategy-native.tsx`
 - `packages/app/src/agent-stream/strategy-web.browser.test.tsx`
 - `packages/app/src/agent-stream/strategy-web.test.tsx`
