@@ -27,7 +27,8 @@ export interface ResizeHandleProps {
   groupId: string;
   index: number;
   sizes: number[];
-  containerSize: number;
+  /** A function is read when a drag starts, so the caller need not re-render as its size changes. */
+  containerSize: number | (() => number);
   /** Smallest share either side may be given. */
   minSize?: number;
   onPreviewResizeSplit: (groupId: string, sizes: number[]) => void;
@@ -93,7 +94,8 @@ export function ResizeHandle({
         return;
       }
 
-      if (containerSize <= 0) {
+      const startSize = typeof containerSize === "function" ? containerSize() : containerSize;
+      if (startSize <= 0) {
         return;
       }
 
@@ -105,7 +107,7 @@ export function ResizeHandle({
       setDragging(true);
 
       pointerStatesRef.current.set(pointerId, {
-        containerSize,
+        containerSize: startSize,
         pointerStart:
           direction === "horizontal" ? event.nativeEvent.clientX : event.nativeEvent.clientY,
         drag: startResizeHandleDrag({
@@ -184,7 +186,7 @@ export function ResizeHandle({
       .onBegin((event) => {
         setDragging(true);
         touchStateRef.current = {
-          containerSize,
+          containerSize: typeof containerSize === "function" ? containerSize() : containerSize,
           pointerStart: direction === "horizontal" ? event.absoluteX : event.absoluteY,
           drag: startResizeHandleDrag({
             sizes,

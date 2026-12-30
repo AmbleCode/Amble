@@ -68,7 +68,7 @@ import {
 } from "@/stores/workspace-layout-store";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 import { recordRenderProfileReasons, RenderProfile } from "@/utils/render-profiler";
-import { isNative } from "@/constants/platform";
+import { isNative, isWeb } from "@/constants/platform";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { useCenterChromeLayout } from "@/shell-layout/provider";
 import { useWorkspaceScreenModel } from "@/workspace/context";
@@ -421,7 +421,11 @@ function SplitNodeView({
   availableWidth,
 }: SplitNodeViewProps) {
   const { commands } = useWorkspaceScreenModel();
-  const [groupContainerSize, setGroupContainerSize] = useState(0);
+  const groupRef = useRef<View>(null);
+  // The group's size is read when a split drag starts. Held in state it would re-render the pane
+  // tree at every step of a sidebar resize, which changes the group's width continuously.
+  const groupContainerSize = useRef(0);
+  const readGroupContainerSize = useCallback(() => groupContainerSize.current, []);
   const workspaceKey = workspace.key;
   const groupId = node.kind === "group" ? node.group.id : null;
   const groupDirection = node.kind === "group" ? node.group.direction : null;
@@ -455,10 +459,16 @@ function SplitNodeView({
         groupDirection === "horizontal"
           ? event.nativeEvent.layout.width
           : event.nativeEvent.layout.height;
-      setGroupContainerSize((current) => (current === nextSize ? current : nextSize));
+      groupContainerSize.current = nextSize;
     },
     [groupDirection],
   );
+
+  const measureGroupForDrag = useCallback(() => {
+    const group = groupRef.current as unknown as HTMLElement | null;
+    if (!group) return 0;
+    return groupDirection === "horizontal" ? group.offsetWidth : group.offsetHeight;
+  }, [groupDirection]);
 
   const groupStyle = useMemo(
     () => [
@@ -521,7 +531,7 @@ function SplitNodeView({
   const horizontalUsableWidth = Math.max(0, availableWidth - horizontalDividerBudget);
 
   return (
-    <View style={groupStyle} onLayout={handleGroupLayout}>
+    <View ref={groupRef} style={groupStyle} onLayout={isWeb ? undefined : handleGroupLayout}>
       {node.group.children.map((child, index) => {
         const childAvailableWidth =
           groupDirection !== "horizontal" || visibleChildCount <= 1
@@ -590,7 +600,7 @@ function SplitNodeView({
                 groupId={node.group.id}
                 index={index}
                 sizes={groupSizes}
-                containerSize={groupContainerSize}
+                containerSize={isWeb ? measureGroupForDrag : readGroupContainerSize}
                 onPreviewResizeSplit={previewResizeSplit}
                 onResizeSplit={commands.panes.resize}
               />
