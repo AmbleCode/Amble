@@ -2128,6 +2128,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/terminal/create.ts`
 - `packages/cli/src/commands/terminal/kill.ts`
 - `packages/cli/src/commands/terminal/ls.ts`
+- `packages/cli/src/commands/terminal/schema.ts`
 - `packages/cli/src/commands/terminal/send-keys.ts`
 - `packages/cli/src/commands/terminal/shared.ts`
 - `packages/cli/src/commands/usage/index.test.ts`
@@ -2428,6 +2429,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/messages.agent-queue.test.ts`
 - `packages/protocol/src/messages.agent-skills.test.ts`
 - `packages/protocol/src/messages.attachments.test.ts`
+- `packages/protocol/src/messages.create-terminal-size.test.ts`
 - `packages/protocol/src/messages.file-editing.test.ts`
 - `packages/protocol/src/messages.plugins.test.ts`
 - `packages/protocol/src/messages.provider-subagents.test.ts`

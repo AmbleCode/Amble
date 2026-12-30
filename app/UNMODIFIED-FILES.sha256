@@ -1871,7 +1871,6 @@ b19662aa712080602e7a7cebf177197c51983bdab08f48b0d9041ffb2d96f114  app/packages/c
 f281253328d0485b177db2e4f0c5ad9820b4e79c441adae1d76a1c299a6f803b  app/packages/cli/src/commands/script/stop.ts
 23c9544f852ebceacd5c5dc7268f6babaca316f595ee5ce494e7aa45244d84b6  app/packages/cli/src/commands/speech/index.ts
 c3b62a7678e90f4c804b6481ea138f57475d2147966e383feac1f0ec7b2a4b83  app/packages/cli/src/commands/terminal/index.ts
-362c6c8af044c4da80f9492c269ae52fb8bae3740781f7386cce2ca88a9b148e  app/packages/cli/src/commands/terminal/schema.ts
 633458270f90772b173f11218cf76b430a51825ce9a1da05cb8ec35cadb46fd2  app/packages/cli/src/commands/workspace/ls.ts
 1eea66717142516e807510aa0d77ccc82ca9855c06092edd70b69eec7b5a2c07  app/packages/cli/src/commands/workspace/rename.test.ts
 3e0419c37cd95b5221231a0a1f9024a36ef81009ddbbf08a9fa0cd3c614814eb  app/packages/cli/src/commands/workspace/setup.ts
@@ -2216,7 +2215,6 @@ a655f85209a265a6aa866b6c82ae4003d840ebf33ef2dbf06da6c56459399688  app/packages/p
 0b1312afded4e52c116010da51c1aecf6af0b2321709a39dc9135eff6e730d12  app/packages/protocol/src/messages.create-agent-client-message-id.test.ts
 8b64a303ee03f919ac5751f15b3f582fb12ddb45dceac8eadd295cba316fa2d7  app/packages/protocol/src/messages.create-agent-internal.test.ts
 e21b880a91458fa735395eebffe89bdbf766cdb9a99b751a644bafe7a62e432c  app/packages/protocol/src/messages.create-agent-worktree-autoarchive.test.ts
-ac18188eaa9a542a5e1ac6a842033251f76381a8e5179a91ff80e779c5b244b4  app/packages/protocol/src/messages.create-terminal-size.test.ts
 5c7fa9aa237ded1311038177c4d45c24922b71eda5bcf785d12e41c7e95f4b12  app/packages/protocol/src/messages.diff.test.ts
 594bd57f6a94840638e107d2cd59d833a70ed0622303c010af064b72443ee217  app/packages/protocol/src/messages.file-context-actions.test.ts
 8654d9fe2c41883360dc7b1b0033e38baaf6933f739ae2748e2afa14b6123037  app/packages/protocol/src/messages.hub.test.ts
