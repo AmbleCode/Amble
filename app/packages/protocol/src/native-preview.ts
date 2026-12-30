@@ -263,6 +263,12 @@ export const NativePreviewOpenedV5Schema = NativePreviewOpenedSchema.extend({
   version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
   /** Whether this target can produce video. False keeps screenshots. */
   video: z.boolean(),
+  /**
+   * Sent only by the same computer's IPC viewer, which carries everything a v4 open does:
+   * larger screenshot records and the idle notice. A network route sends neither.
+   */
+  frameChunkRecordBytes: z.literal(NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES).optional(),
+  idleDeadlineAt: z.number().int().nonnegative().optional(),
 });
 export const NativePreviewIdleStatusRequestSchema = z
   .object({

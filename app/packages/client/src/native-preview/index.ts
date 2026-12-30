@@ -328,11 +328,20 @@ export async function createNativeSimulatorChannel(
   return openSimulatorChannel(options, false);
 }
 
-/** Only a v4 open carries the idle policy. */
+/** A video open that also carries the v4 records and idle notice; only this computer's does. */
+function localVideoOpen(parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>): boolean {
+  return (
+    parsed.version === NATIVE_PREVIEW_VIDEO_VERSION && parsed.frameChunkRecordBytes !== undefined
+  );
+}
+
+/** Only a v4 open, or this computer's video open, carries the idle policy. */
 function admittedIdle(
   parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>,
   options: NativeSimulatorChannelOptions,
 ) {
+  if (localVideoOpen(parsed) && parsed.version === NATIVE_PREVIEW_VIDEO_VERSION)
+    return { idleV4: true, idleSettings: undefined, idleDeadlineAt: parsed.idleDeadlineAt };
   if (parsed.version !== NATIVE_PREVIEW_IDLE_V4_VERSION)
     return { idleV4: false, idleSettings: undefined, idleDeadlineAt: undefined };
   return {
