@@ -3360,7 +3360,7 @@ db68377c0e0946c7b2aca6c80d637ffe3d362ee562b4d9b2337fd664a114ed7a  app/packages/s
 81e9fe4cd5c9784b6b0272c229161ff414f2d739d08c2c3cc14fa2ca3bf8cea7  app/packages/server/src/server/agent/providers/claude/test-fixtures/import-session-native-titles.jsonl
 66fd375df53f6d087cdbc7080e504b3800168ce492592bb559ed2fe1beea100e  app/packages/server/src/server/agent/providers/claude/test-rewind-claude-sdk.ts
 690ff4ebe000d2d0ff29706d85919f4c6b3dd2b5166fe8cec928e6e3821539c6  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
-3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
+e99020a86934375bd5d60d5580bdc64e8fcd1e06377e5eaba4fbd09211348c86  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
 737a49f2e3dc922c1e33a49ab8155c33742df51ecd851ecbb6897e937a057fb5  app/packages/server/src/server/agent/providers/cli-installation.ts
 757a985f627a3d9961cbc5cf21cfda91dc834d2271d51eb63eed9d2128c22355  app/packages/server/src/server/agent/providers/codex-app-server-agent.spawn-error.test.ts
 c65a4160ab90890668a8e34770a757740c3a6a5fe50e01d23bfb1162b246f4ea  app/packages/server/src/server/agent/providers/codex-feature-definitions.ts
