@@ -11,6 +11,7 @@ import {
 import type { RemoteModelInput, RemoteModelOutput } from "@getpaseo/protocol/remote-models";
 import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
+import { copySignedIn, subscriptionCopy } from "../../features/providers/provider-copies/index.js";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { stat } from "node:fs/promises";
@@ -877,6 +878,7 @@ export class ProviderSnapshotManager {
         enabled: definition.enabled,
         label: definition.label,
         ...this.cliAccountIdentity(provider, definition),
+        ...this.providerCopySignIn(provider, definition),
         isRemoteModel: definition.configuration?.remoteModel === true,
         ...(definition.configuration?.supportsHarnessExperiments === true
           ? { supportsHarnessExperiments: true }
@@ -1793,6 +1795,13 @@ export class ProviderSnapshotManager {
     const configuration = definition.configuration;
     const params = configuration?.providerParams as Record<string, unknown> | undefined;
     if (params?.ambleDirectKey === true) return undefined;
+    // A copy set to a saved key or token is not a subscription account, wherever its home is.
+    const authMode = configuration?.instance?.instanceSettings?.authMode;
+    if ((base === "claude" || base === "codex") && (authMode ?? "subscription") !== "subscription")
+      return undefined;
+    // A copy with its own folder signs in there, not in the computer's default home.
+    if (definition.instancePort?.directory && (base === "claude" || base === "codex"))
+      return this.providerCopyIdentity(base, definition);
     const env = { ...process.env, ...configuration?.runtimeSettings?.env };
     if (this.isGeminiConfiguration(provider, definition)) return geminiCliIdentity(env);
     if (base === "claude") return claudeCliIdentity(env);
@@ -1808,6 +1817,28 @@ export class ProviderSnapshotManager {
     if (base === "omp")
       return ompCliIdentity(env, service, configuredOmpArgv(configuration?.runtimeSettings));
     return undefined;
+  }
+
+  private providerCopy(base: string, definition: ProviderDefinition) {
+    const directory = definition.instancePort?.directory;
+    if (!directory) return undefined;
+    return subscriptionCopy(base, directory, definition.configuration?.instance ?? {});
+  }
+
+  private providerCopyIdentity(base: "claude" | "codex", definition: ProviderDefinition) {
+    const copy = this.providerCopy(base, definition);
+    if (!copy) return undefined;
+    // The launch clears ambient credentials, so only the configured environment counts.
+    const env = definition.configuration?.runtimeSettings?.env;
+    return base === "claude"
+      ? claudeCliIdentity({ ...env, CLAUDE_CONFIG_DIR: copy.home })
+      : codexCliIdentity({ ...env, CODEX_HOME: copy.home });
+  }
+
+  /** Present for provider copies only: switching never moves to one that is not signed in. */
+  private providerCopySignIn(provider: string, definition: ProviderDefinition) {
+    const copy = this.providerCopy(definition.derivedFromProviderId ?? provider, definition);
+    return copy ? { signedIn: () => copySignedIn(copy) } : {};
   }
 
   private async refreshDiagnosticSnapshotEntry(
