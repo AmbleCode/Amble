@@ -29,9 +29,9 @@ import {
   useArchiveSubagent,
   useDetachSubagent,
   useCloseSubagent,
-  useSubagentNeedsAnswer,
   useSubagentRowsWithCrossHost,
   useSubagentSheetTab,
+  subagentsNeedAnswer,
   useSubagentsForParent,
 } from "@/subagents";
 import { ParentAgentPill } from "@/subagents/parent";
@@ -103,7 +103,7 @@ export const AgentTracks = memo(function AgentTracks({
   const hiddenPills = useSettings((settings) => settings.composerHiddenPills);
   const shows = (pill: HideableComposerPill) => !hiddenPills.includes(pill);
   // A type that is off still comes back while one of its chats waits for the person's answer.
-  const subagentNeedsAnswer = useSubagentNeedsAnswer(subagentRows);
+  const subagentNeedsAnswer = subagentsNeedAnswer(subagentRows);
   const isCompact = useIsCompactFormFactor();
   const openInSidePane = useSettings((settings) => settings.openInSidePane);
   const canDetachSubagents = useSessionStore(
