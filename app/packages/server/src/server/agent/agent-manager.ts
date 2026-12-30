@@ -8506,7 +8506,13 @@ export class AgentManager {
             provider: agent.provider,
             reason: "interrupted",
           });
-          const wakeFollowUp = this.finalizeForegroundTurn(agent);
+          const wakeFollowUp = this.finalizeForegroundTurn(
+            agent,
+            undefined,
+            undefined,
+            true,
+            true,
+          );
           this.runs.settleForegroundRun(agentId, pendingRun.token);
           if (wakeFollowUp) this.queuedFollowUpHook?.onForegroundTurnFinalized(agent.id);
         }
@@ -8672,7 +8678,7 @@ export class AgentManager {
       provider: agent.provider,
       reason: "Goal changed before continuation started",
     });
-    this.finalizeForegroundTurn(agent);
+    this.finalizeForegroundTurn(agent, undefined, undefined, true, true);
     this.runs.settleForegroundRun(agentId, pendingRun.token);
     this.managedGoals.wake(agentId);
   }
@@ -9323,6 +9329,7 @@ export class AgentManager {
     turnId?: string,
     notificationSources?: PromptNotificationSource[],
     suppressRoutineCompletion = false,
+    turnCanceled = false,
   ): boolean {
     const mutableAgent = agent;
     if (turnId) {
@@ -9386,6 +9393,7 @@ export class AgentManager {
         notificationSources,
         suppressRoutineCompletion,
         finishedTurnId: turnId,
+        turnCanceled,
       });
       return false;
     }
@@ -10330,7 +10338,7 @@ export class AgentManager {
       if (agent.pendingTurnClaim !== "replacement") {
         agent.lifecycle = "idle";
         this.touchUpdatedAt(agent);
-        this.emitState(agent);
+        this.emitState(agent, { turnCanceled: true });
       }
     }
   }
@@ -10507,7 +10515,7 @@ export class AgentManager {
       if (agent.pendingTurnClaim !== "replacement") {
         agent.lifecycle = "idle";
         this.touchUpdatedAt(agent);
-        this.emitState(agent);
+        this.emitState(agent, { turnCanceled: true });
       }
       return;
     }
@@ -12887,7 +12895,7 @@ export class AgentManager {
     // Keep the idle transition next to its state emission. A runtime refresh during the
     // timeline write must not publish the finish before we can supply its turn ID.
     if (
-      event.type === "turn_completed" &&
+      (event.type === "turn_completed" || event.type === "turn_canceled") &&
       terminalDisposition !== "stale" &&
       !isForegroundEvent &&
       !agent.activeForegroundTurnId &&
@@ -12905,9 +12913,7 @@ export class AgentManager {
     }
     const pendingRun = this.runs.getPendingRun(agent.id);
     const notificationSources = pendingRun?.notificationSources;
-    // A canceled turn is the person's own stop; it never reads as finished work.
-    const suppressRoutineCompletion =
-      pendingRun?.suppressRoutineCompletion === true || event.type === "turn_canceled";
+    const suppressRoutineCompletion = pendingRun?.suppressRoutineCompletion === true;
     const goalRunToken = pendingRun?.token;
     this.runs.settleTerminalRun(agent.id, eventTurnId, settledTurnId);
     let wakeQueuedFollowUp = false;
@@ -12917,10 +12923,14 @@ export class AgentManager {
         eventTurnId,
         notificationSources,
         suppressRoutineCompletion,
+        event.type === "turn_canceled",
       );
     } else if (terminalDisposition !== "stale" && !agent.activeForegroundTurnId) {
       // Publish autonomous readiness only after the tracked run has settled.
-      this.emitState(agent, { finishedTurnId: eventTurnId });
+      this.emitState(agent, {
+        finishedTurnId: eventTurnId,
+        turnCanceled: event.type === "turn_canceled",
+      });
     }
     this.settleManagedGoalEvent(agent, event, goalRunToken, terminalDisposition);
     return wakeQueuedFollowUp;
@@ -13146,7 +13156,6 @@ export class AgentManager {
           agent,
           event,
           eventTurnId,
-          isForegroundEvent,
           terminalDisposition,
           options,
         });
@@ -13313,7 +13322,6 @@ export class AgentManager {
     agent: ActiveManagedAgent;
     event: Extract<AgentStreamEvent, { type: "turn_canceled" }>;
     eventTurnId: string | undefined;
-    isForegroundEvent: boolean;
     terminalDisposition: ActiveTurnTerminalDisposition;
     options:
       | {
@@ -13321,7 +13329,7 @@ export class AgentManager {
         }
       | undefined;
   }): void {
-    const { agent, event, eventTurnId, isForegroundEvent, terminalDisposition, options } = params;
+    const { agent, event, eventTurnId, terminalDisposition, options } = params;
     this.logger.trace(
       {
         agentId: agent.id,
@@ -13337,13 +13345,6 @@ export class AgentManager {
     if (terminalDisposition === "stale") return;
     if (this.acceptingAgentRegistrations) agent.restartRecovery = undefined;
     this.releaseImageInputs(agent.id, eventTurnId ?? agent.activeForegroundTurnId ?? undefined);
-    if (
-      !isForegroundEvent &&
-      !agent.activeForegroundTurnId &&
-      agent.pendingTurnClaim !== "replacement"
-    ) {
-      agent.lifecycle = agent.historySaveError ? "error" : "idle";
-    }
     agent.lastError = agent.historySaveError;
     this.resolvePendingPermissionsForAgent(agent, event.provider, options, "Interrupted");
   }
@@ -14260,6 +14261,7 @@ export class AgentManager {
       notificationSources?: PromptNotificationSource[];
       suppressRoutineCompletion?: boolean;
       finishedTurnId?: string;
+      turnCanceled?: boolean;
     },
   ): void {
     // Keep attention as an edge-triggered unread signal, not a level signal.
@@ -14268,6 +14270,7 @@ export class AgentManager {
       options?.notificationSources,
       options?.suppressRoutineCompletion,
       options?.finishedTurnId,
+      options?.turnCanceled,
     );
     if (options?.persist !== false) {
       this.enqueueBackgroundPersist(agent);
@@ -14306,6 +14309,7 @@ export class AgentManager {
     notificationSources?: PromptNotificationSource[],
     suppressRoutineCompletion = false,
     finishedTurnId?: string,
+    turnCanceled = false,
   ): void {
     const previousStatus = this.previousStatuses.get(agent.id);
     const currentStatus = agent.lifecycle;
@@ -14322,7 +14326,8 @@ export class AgentManager {
       return;
     }
 
-    const finished = previousStatus === "running" && currentStatus === "idle";
+    // A canceled turn is the person's own stop; it never reads as finished work.
+    const finished = previousStatus === "running" && currentStatus === "idle" && !turnCanceled;
     if (agent.attention.requiresAttention) {
       // The unread finish stays the same; the notifier knows whether the user was told about it.
       if (finished && agent.attention.attentionReason === "finished") {
