@@ -322,6 +322,8 @@ import {
   AgentModelSchema,
   AgentProviderEnum,
   AgentStatusEnum,
+  CreateAgentSettingsInputSchema,
+  normalizeSystemPrompt,
   ProviderModeSchema,
   ProviderSummarySchema,
   parseDurationString,
@@ -1659,7 +1661,7 @@ function createToolCatalog(
     rawSystemPrompt?: string,
   ): Partial<AgentSessionConfig> | undefined => {
     const inheritedConfig = resolveInheritedProviderConfig(selectedProvider);
-    const systemPrompt = rawSystemPrompt?.trim();
+    const systemPrompt = normalizeSystemPrompt(rawSystemPrompt);
     if (!inheritedConfig && !systemPrompt) {
       return undefined;
     }
@@ -2036,20 +2038,6 @@ function createToolCatalog(
       },
       { message: "provider must be provider or provider/model, for example codex/gpt-5.4" },
     );
-  const CreateAgentSettingsInputSchema = z
-    .object({
-      modeId: z.string().optional().describe("Session mode to configure before the first run."),
-      thinkingOptionId: z.string().optional().describe("Thinking option ID."),
-      features: z
-        .record(z.string(), z.unknown())
-        .optional()
-        .describe("Provider-specific feature values, for example { fast_mode: true } for Codex."),
-      systemPrompt: z
-        .string()
-        .optional()
-        .describe("Optional system prompt applied to the new agent."),
-    })
-    .strict();
   const UpdateAgentSettingsInputSchema = z
     .object({
       modeId: z.string().optional().describe("Session mode ID."),

@@ -389,6 +389,23 @@ test("a remote create without a caller agent leaves its mode to the host", async
   expect(await forwardedMode(null)).toBeUndefined();
 });
 
+test.each([
+  { systemPrompt: "  Child instructions  ", expected: "Child instructions" },
+  { systemPrompt: "   ", expected: undefined },
+])("a remote create forwards its system prompt: $systemPrompt", async (scenario) => {
+  const { client, socket } = await olderHost();
+  const creating = resolverFor(client, visibleCodexCaller).use("srv_older", (host) =>
+    host.createAgent(
+      { ...createArgs, settings: { systemPrompt: scenario.systemPrompt } },
+      {} as never,
+    ),
+  );
+  creating.catch(() => {});
+
+  const request = (await socket.createRequest()) as { config: { systemPrompt?: string } };
+  expect(request.config.systemPrompt).toBe(scenario.expected);
+});
+
 async function forwardedWorktreeSource(args: Record<string, unknown>) {
   const { client, socket } = await olderHost();
   const creating = resolverFor(client, null).use("srv_older", (host) =>
