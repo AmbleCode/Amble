@@ -581,7 +581,12 @@ for (const display of ["collapseToolCalls", "collapseTurns"] as const) {
           await openToolDetails(opener);
         }
         await expect(badge).toBeVisible({ timeout: 3_000 });
+        // A try that failed after pressing left the details open, and pressing again would close
+        // them. Close them first, so the press measured is the one that opens.
+        if ((await badge.getByText("Long output").count()) > 0) await openToolDetails(badge);
+        await expect(badge).not.toContainText("Long output", { timeout: 3_000 });
         expandedFrames = await toggleAndMeasureTool(badge);
+        await expect(badge).toContainText("Long output", { timeout: 5_000 });
       }).toPass({ timeout: 45_000 });
       for (const frame of expandedFrames)
         expect(frame.height).toBeLessThanOrEqual(frame.containerHeight);
