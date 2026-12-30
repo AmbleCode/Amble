@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { ExplorerDirectory, ExplorerEntry } from "@/stores/session-store";
 import {
@@ -168,6 +169,46 @@ describe("file explorer tree", () => {
     expect(MAX_AUTO_EXPANDED_DIRECTORY_DEPTH).toBe(5);
     expect(requestedPaths).toEqual(paths.slice(0, 5));
     expect(expandedPaths).toEqual([".", ...paths.slice(0, 5)]);
+  });
+
+  it("loads the last saved folder without reading the next entry", async () => {
+    const entries = [makeDirectoryEntry("src", "src")];
+    Object.defineProperty(entries, 1, {
+      get() {
+        throw new Error("Read past the last saved folder");
+      },
+    });
+    const requested: string[] = [];
+    const restored = await restoreExpandedDirectories({
+      rootDirectory: { path: ".", entries },
+      persistedExpandedPaths: new Set([".", "src"]),
+      showHiddenFiles: false,
+      requestDirectoryListing: async (path) => {
+        requested.push(path);
+        return { path, entries: [] };
+      },
+    });
+
+    expect(requested).toEqual(["src"]);
+    expect(restored).toEqual([".", "src"]);
+  });
+
+  it("does not inspect the root listing if only the root is expanded", async () => {
+    const rootDirectory = {
+      path: ".",
+      get entries(): ExplorerEntry[] {
+        throw new Error("Root entries should not be read");
+      },
+    };
+
+    await expect(
+      restoreExpandedDirectories({
+        rootDirectory,
+        persistedExpandedPaths: new Set(["."]),
+        showHiddenFiles: false,
+        requestDirectoryListing: async () => null,
+      }),
+    ).resolves.toEqual(["."]);
   });
 
   it("does not restore persisted descendants beneath a collapsed rendered directory", async () => {

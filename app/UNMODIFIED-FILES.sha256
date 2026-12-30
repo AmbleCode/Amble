@@ -1049,10 +1049,8 @@ d7db58808157f585fa78d8ee1f220d257708bcda585939b065752f0109621c9c  app/packages/a
 ca4714aed167b0cd5f014dd53a64490630f01c724a4a82b7481bdda8849ae03b  app/packages/app/src/file-explorer/filter/internal/results.tsx
 8b321bb291345c2c84b771026847795fda4900323d712f33b53f4375f73e9fbb  app/packages/app/src/file-explorer/list-rows.test.ts
 eea712aa4045be64e375950a8d0d34939242ebcae8fcbef0e28a74385c2fcdb7  app/packages/app/src/file-explorer/list-rows.ts
-d08a5f27d8dfd8aec7e7f2c6485c45dd7c9f6575c7c299debbdf70c9129d4f2e  app/packages/app/src/file-explorer/tree.test.ts
-15e697916a25122f479ec0f2c3d64acb345ec83644d540d985c46cde4ee84d4b  app/packages/app/src/file-explorer/tree.ts
 d1f6d31089f374c1d49f2b2a04871ba3d1ce06be5fd3b1ed98a2cc777d417aa4  app/packages/app/src/file-explorer/visibility.test.ts
-591b12851f4197e0574aee0d8460669b44e0bf21ed34df7bb78f5c2d208e47f3  app/packages/app/src/file-explorer/visibility.ts
+e4d2582e242785000031ca9b648a620f1518273cadf483e5e1692d7fc79e4cfa  app/packages/app/src/file-explorer/visibility.ts
 1d0b32e2661f07f8c35007014e62b07b5c49e4f7e8c35ca88a8bc021c68f2271  app/packages/app/src/file-pane/tree-toggle.tsx
 7a80e95684adcac23a55e8c33ef783f54efa185a410a14686d664057bcaa971f  app/packages/app/src/file-panels/associations.ts
 87e80c78b4609ee9c83a19a93d0d781d8c63a38cb50719b0f14c4644317f6ec2  app/packages/app/src/file-panels/choice/model.test.ts

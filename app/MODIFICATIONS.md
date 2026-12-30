@@ -1109,6 +1109,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-explorer/preview-target.test.ts`
 - `packages/app/src/file-explorer/preview-target.ts`
 - `packages/app/src/file-explorer/reveal-request.ts`
+- `packages/app/src/file-explorer/tree.test.ts`
+- `packages/app/src/file-explorer/tree.ts`
 - `packages/app/src/file-explorer/use-scroll-to-revealed-entry.ts`
 - `packages/app/src/file-explorer/workspace-tree.ts`
 - `packages/app/src/file-pane/bar.tsx`
