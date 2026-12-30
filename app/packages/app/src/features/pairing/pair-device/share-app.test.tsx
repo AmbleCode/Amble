@@ -1047,28 +1047,37 @@ it("explains an unavailable remote app and prevents invitation dispatch", async 
 it.each([
   ["the Share dialog", true],
   ["an app's share form", false],
-])("stops loading %s when the host never answers, and retries", async (_name, sharedContent) => {
+])("keeps loading %s, and a retry does not discard the first answer", async (_name, shared) => {
   vi.useFakeTimers();
   try {
-    fixture.preview.hostState.mockReturnValueOnce(new Promise(() => undefined));
+    let answer = (_state: unknown) => {};
+    const state = await fixture.preview.hostState();
+    fixture.preview.hostState.mockReset();
+    fixture.preview.hostState
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+      .mockReturnValue(new Promise(() => undefined));
     const view = render(
       <ShareAppButton
         serverId="local"
         workspaceId="ws-1"
         label="Share app"
-        sharedContent={sharedContent}
+        sharedContent={shared}
       />,
     );
     openShareSheet(view);
     expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
 
-    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    await act(() => vi.advanceTimersByTimeAsync(120_000));
     await act(async () => {
       fireEvent.click(view.getByTestId("workspace-share-app-retry"));
       await vi.advanceTimersByTimeAsync(0);
     });
-
     expect(fixture.preview.hostState).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      answer(state);
+      await vi.advanceTimersByTimeAsync(0);
+    });
     expect(view.queryByTestId("workspace-share-app-retry")).toBeNull();
     expect(view.getByTestId("sheet").textContent).toContain("Storefront");
   } finally {

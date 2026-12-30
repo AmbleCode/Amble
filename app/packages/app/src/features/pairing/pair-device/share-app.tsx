@@ -37,24 +37,15 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { classifyShareFailure } from "./share-failure";
 import { PairingLinkQr } from "./invitation-qr";
-import {
-  hasShareableService,
-  resolveWorkspaceShareTarget,
-  type ShareAppTarget,
-} from "./share-target";
+import { hasShareableService, type ShareAppTarget } from "./share-target";
 import { ViewerAppMenu } from "./viewer-app-menu";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { useAgentWorkflowTarget } from "@/features/agent-session/agent-workflow-navigation";
 import { shareAppPreparation } from "@/features/agent-session/agent-app-actions";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { SharedContentSheet } from "./shared-content-sheet";
-import {
-  shareInventoryRows,
-  withoutRevokedDevice,
-  type SharedContentRow,
-  type SharedDevice,
-  type SharedTarget,
-} from "./shared-content-model";
+import { createShareLoad, type ShareLoadState as LoadState } from "./share-load";
+import { withoutRevokedDevice, type SharedDevice, type SharedTarget } from "./shared-content-model";
 import type { TFunction } from "i18next";
 import type { Theme } from "@/styles/theme";
 
@@ -81,30 +72,7 @@ interface ShareAppProps {
   chatAgentId?: string;
 }
 
-type LoadState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "error" }
-  | {
-      status: "ready";
-      target: SharedTarget | null;
-      targets?: SharedTarget[];
-      rows?: SharedContentRow[];
-      remotePreview?: boolean;
-      itemsFailed?: boolean;
-    };
-
 /** App-only recipients are users; the invitation is a single-use link. */
-function resolveSavedShareTarget(
-  targets: ShareAppTarget[],
-  workspaceId: string,
-  scriptName: string | undefined,
-  selections: { workspaceId: string; scriptName: string }[] | undefined,
-) {
-  const selected = selections?.find((target) => target.workspaceId === workspaceId)?.scriptName;
-  return resolveWorkspaceShareTarget(targets, { workspaceId, scriptName: selected ?? scriptName });
-}
-
 interface ShareInvitation {
   mode: "viewer";
   title: string;
@@ -119,17 +87,8 @@ interface ScopedValue<T> {
 }
 
 const IDLE_LOAD: LoadState = { status: "idle" };
-/** The longest the sheet shows "Loading" before it offers to try again. */
-const LOAD_DEADLINE_MS = 30_000;
-/** Add-on items are optional, so they give up first and leave the apps listed. */
-const ITEMS_DEADLINE_MS = 20_000;
-
-function withDeadline<T>(request: Promise<T>, ms: number): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("SHARE_LOAD_TIMEOUT")), ms);
-    void request.then(resolve, reject).finally(() => clearTimeout(timer));
-  });
-}
+/** How long a load runs before the sheet says it is taking a moment. Loading carries on. */
+const SLOW_LOAD_NOTE_MS = 4_000;
 const noop = () => {};
 
 interface StreamSourceOption {
@@ -449,8 +408,16 @@ export function useShareAppSheet({
   const revokeGeneration = useRef<number | null>(null);
   const unknownCodesRef = useRef(new Map<string, string>());
 
+  // Starts the open sheet's requests again, keeping the ones still unanswered.
+  const restartLoadRef = useRef(noop);
+  const revokedRef = useRef(new Set<string>());
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const retryLoad = useCallback(() => setLoadAttempt((attempt) => attempt + 1), []);
+  const [slow, setSlow] = useState(false);
+  const retryLoad = useCallback(() => {
+    setSlow(false);
+    setLoadAttempt((attempt) => attempt + 1);
+    restartLoadRef.current();
+  }, []);
 
   const epochRef = useRef(0);
   const requestIdRef = useRef(0);
@@ -656,81 +623,31 @@ export function useShareAppSheet({
     if (!open || !canShare || !bridge) {
       return;
     }
-    const epoch = bumpEpoch();
+    bumpEpoch();
     const requestScope = scopeKey;
     setLoad({ scopeKey: requestScope, value: { status: "loading" } });
     setInvite({ scopeKey: requestScope, value: null });
     if (!unknownCodesRef.current.has(requestScope))
       setStatusMessage({ scopeKey: requestScope, value: "" });
-    const getItems =
-      supportsItems && client
-        ? withDeadline(client.getPreviewSharedContent(workspaceId), ITEMS_DEADLINE_MS).then(
-            (items) => ({ items, failed: false }),
-            () => ({ items: [], failed: true }),
-          )
-        : Promise.resolve({ items: [], failed: false });
-    Promise.all([
-      bridge
-        .hostState(
-          localBuilds
-            ? {
-                includeBuildDownloads: true,
-                ...(useInventory && { includeBuildVersions: true as const }),
-              }
-            : undefined,
-        )
-        .then(async (hostState) => ({
-          hostState,
-          viewerApps: await bridge.viewerApps?.().catch(() => null),
-        })),
-      getItems,
-    ])
-      .then(([{ hostState, viewerApps }, { items, failed }]) => {
-        if (epochRef.current !== epoch || scopeKeyRef.current !== requestScope) return;
-        setLoad({
-          scopeKey: requestScope,
-          value: {
-            status: "ready",
-            target: resolveSavedShareTarget(
-              hostState.targets,
-              workspaceId,
-              scriptName,
-              viewerApps?.selections,
-            ),
-            targets: hostState.targets.filter(
-              (target) =>
-                target.workspaceId === workspaceId &&
-                (scriptName === undefined || target.scriptName === scriptName),
-            ),
-            ...(useInventory && {
-              rows: shareInventoryRows(
-                workspaceId,
-                hostState,
-                items,
-                canManage,
-                viewerApps?.selections.find((selection) => selection.workspaceId === workspaceId)
-                  ?.scriptName,
-              ),
-              remotePreview:
-                "remotePreview" in hostState && typeof hostState.remotePreview === "boolean"
-                  ? hostState.remotePreview
-                  : undefined,
-              itemsFailed: failed,
-            }),
-          },
-        });
-        // Stream sources are read after the target resolves; a failure here fails the load
-        // the same way a host-state failure does.
-        return Promise.resolve(bridge.streamSources?.() ?? []).then((sources) => {
-          if (epochRef.current !== epoch || scopeKeyRef.current !== requestScope) return undefined;
-          setStreamSources({ scopeKey: requestScope, value: [...sources] });
-          return undefined;
-        });
-      })
-      .catch(() => {
-        if (epochRef.current !== epoch || scopeKeyRef.current !== requestScope) return;
-        setLoad({ scopeKey: requestScope, value: { status: "error" } });
-      });
+    const requests = createShareLoad({
+      bridge,
+      itemsClient: supportsItems ? client : null,
+      workspaceId,
+      scriptName,
+      localBuilds,
+      useInventory,
+      canManage,
+      revoked: revokedRef.current,
+      current: () => scopeKeyRef.current === requestScope,
+      onLoad: (value) => setLoad({ scopeKey: requestScope, value }),
+      onStreamSources: (value) => setStreamSources({ scopeKey: requestScope, value }),
+    });
+    restartLoadRef.current = requests.start;
+    requests.start();
+    return () => {
+      requests.close();
+      restartLoadRef.current = noop;
+    };
   }, [
     bumpEpoch,
     bridge,
@@ -745,20 +662,20 @@ export function useShareAppSheet({
     supportsItems,
     useInventory,
     canManage,
-    loadAttempt,
   ]);
 
-  // A host that is slow or never answers must not leave the sheet loading. The timer outlives a
-  // restarted load, and a late answer still replaces the error.
-  const loading = open && (rawLoadValue.status === "idle" || rawLoadValue.status === "loading");
+  // Slow is not failed: the requests stay open and the sheet only offers to ask again.
+  const pending =
+    open &&
+    (rawLoadValue.status === "idle" ||
+      rawLoadValue.status === "loading" ||
+      (rawLoadValue.status === "ready" && rawLoadValue.itemsPending === true));
   useEffect(() => {
-    if (!loading) return undefined;
-    const timer = setTimeout(
-      () => setLoad({ scopeKey, value: { status: "error" } }),
-      LOAD_DEADLINE_MS,
-    );
+    setSlow(false);
+    if (!pending) return undefined;
+    const timer = setTimeout(() => setSlow(true), SLOW_LOAD_NOTE_MS);
     return () => clearTimeout(timer);
-  }, [loading, loadAttempt, scopeKey]);
+  }, [pending, loadAttempt, scopeKey]);
 
   /**
    * Take ownership of a dispatched request: lock the generation, mark the result unknown, and
@@ -973,6 +890,7 @@ export function useShareAppSheet({
         if (!confirmed || !stillCurrent()) return;
         await remove({ deviceId: device.id });
         if (!isCurrent(epoch, scopeKey, generation)) return;
+        revokedRef.current.add(device.id);
         setLoad((current) =>
           current.scopeKey === scopeKey && current.value.status === "ready"
             ? {
@@ -1034,6 +952,7 @@ export function useShareAppSheet({
         visible={open}
         onClose={closeSheet}
         onRetry={retryLoad}
+        slow={pending && slow}
         context={[hostName, workspaceName].filter(Boolean).join(" · ")}
         state={loadValue}
         label={labelValue}
@@ -1061,6 +980,7 @@ export function useShareAppSheet({
         visible={open}
         onClose={closeSheet}
         onRetry={retryLoad}
+        slow={pending && slow}
         state={loadValue}
         label={labelValue}
         onLabel={handleLabelChange}
@@ -1105,8 +1025,10 @@ function ShareResolution({
   target,
   onOpenSettings,
   onRetry,
+  slow,
   onPickApp,
 }: {
+  slow: boolean;
   state: LoadState;
   target: ShareAppTarget | null;
   onOpenSettings(): void;
@@ -1118,6 +1040,16 @@ function ShareResolution({
     <>
       {state.status === "loading" ? (
         <Text style={styles.hint}>{t("phoneAudit.share.loadingApps")}</Text>
+      ) : null}
+      {state.status === "loading" && slow ? (
+        <>
+          <Text style={styles.hint} accessibilityLiveRegion="polite">
+            {t("phoneAudit.share.slowLoading")}
+          </Text>
+          <Button variant="outline" size="sm" onPress={onRetry} testID="workspace-share-app-retry">
+            {t("common.actions.retry")}
+          </Button>
+        </>
       ) : null}
       {state.status === "error" ? (
         <>
@@ -1160,6 +1092,7 @@ export function ShareAppSheet({
   visible,
   onClose,
   onRetry,
+  slow = false,
   state,
   label,
   onLabel,
@@ -1178,6 +1111,7 @@ export function ShareAppSheet({
   visible: boolean;
   onClose: () => void;
   onRetry: () => void;
+  slow?: boolean;
   state: LoadState;
   label: string;
   onLabel: (value: string) => void;
@@ -1214,6 +1148,7 @@ export function ShareAppSheet({
       <View style={[styles.body, compact && styles.bodyCompact]}>
         <ShareResolution
           onRetry={onRetry}
+          slow={slow}
           state={state}
           target={target}
           onOpenSettings={onOpenSettings}
