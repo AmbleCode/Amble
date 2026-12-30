@@ -22,12 +22,20 @@ const updater = vi.hoisted(() => ({
     checkForUpdates: vi.fn().mockResolvedValue(null),
     installUpdate: vi.fn().mockResolvedValue(null),
     isInstalling: false,
+    isWaitingForAgents: false,
+    cancelWaitingInstall: vi.fn(),
   },
 }));
 
 vi.mock("@/changelog", () => ({ openChangelog: vi.fn() }));
 vi.mock("@/desktop/updates/use-desktop-app-updater", () => ({
   useDesktopAppUpdater: () => updater.state,
+  setDesktopUpdateAgentHold: vi.fn(),
+}));
+// The hold reads the local host; these tests drive the updater state directly.
+vi.mock("@/features/host-presence/update-when-idle/hold", () => ({
+  useLocalUpdateHold: () => ({ hold: false, setting: null }),
+  useWaitingInstall: () => {},
 }));
 
 const container = document.createElement("div");
@@ -53,6 +61,8 @@ afterEach(() => {
   updater.state.downloadProgress = null;
   updater.state.errorMessage = null;
   updater.state.isInstalling = false;
+  updater.state.isWaitingForAgents = false;
+  updater.state.cancelWaitingInstall.mockClear();
   updater.state.checkForUpdates.mockClear();
   updater.state.installUpdate.mockClear();
 });
@@ -147,4 +157,18 @@ test("failed update keeps the error visible and offers retry", async () => {
     .toBeVisible();
   await expect.element(page.getByRole("button", { name: "Retry" })).toBeEnabled();
   await page.screenshot({ path: "./.vitest-screenshots/update-callout-error.png" });
+});
+
+test("an update waiting for agents can be cancelled or installed anyway", async () => {
+  await page.viewport(390, 700);
+  await i18n.changeLanguage("en");
+  updater.state.updateMode = "notify";
+  updater.state.isWaitingForAgents = true;
+  renderCallout();
+
+  await expect.element(page.getByText("Update waiting", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  expect(updater.state.cancelWaitingInstall).toHaveBeenCalled();
+  await page.getByRole("button", { name: "Update now", exact: true }).click();
+  expect(updater.state.installUpdate).toHaveBeenCalledWith({ now: true });
 });

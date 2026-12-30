@@ -387,6 +387,7 @@ export function createDesktopAppUpdater(deps: DesktopAppUpdaterDeps): DesktopApp
 
   async function installUpdate(options: {
     releaseChannel: DesktopReleaseChannel;
+    now?: boolean;
   }): Promise<DesktopAppUpdateInstallResult | null> {
     if (state.isInstalling) {
       return null;
