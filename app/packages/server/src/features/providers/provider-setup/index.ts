@@ -76,6 +76,38 @@ interface LoginJob {
 }
 
 /** Checks and browser login are independent per provider; the session owns their disposal. */
+/** What to show for the sign-in as it stands. */
+function describeLogin(state: ProviderSetupState, job?: LoginJob): ProviderSetupState {
+  if (state.login === "running" && job?.method === "claude-code") {
+    let instructions = "Preparing Claude sign-in.";
+    if (job.authorizationSubmitted) instructions = "Checking the code with Claude.";
+    else if (job.authorizationUrl)
+      instructions = "Open the sign-in page, then paste the code Claude gives you.";
+    return {
+      ...state,
+      verificationUrl: job.authorizationUrl,
+      acceptsAuthorizationCode: Boolean(job.authorizationUrl),
+      instructions,
+    };
+  }
+  if (state.login === "running" && job?.method === "codex-device") {
+    return {
+      ...state,
+      ...job.challenge,
+      instructions: job.challenge
+        ? "Enter the one-time code on the provider's sign-in page."
+        : "Requesting a sign-in code. Enable device code sign-in in your ChatGPT settings if required.",
+    };
+  }
+  let instructions = "Sign in with the provider CLI on the host computer, then check again.";
+  if (state.auth === "authenticated")
+    instructions = "Account connected. Next, Amble will refresh this provider's models.";
+  else if (state.login === "running")
+    instructions =
+      "Finish signing in in the browser on the host computer. Amble will check again automatically.";
+  return { ...state, instructions };
+}
+
 export class ProviderSetup {
   private readonly jobs = new Map<string, LoginJob>();
   private readonly nativeAccounts = new NativeAccountController();
@@ -307,20 +339,14 @@ export class ProviderSetup {
     if (state.auth === "authenticated") this.cancel(provider);
     else if (job && !job.done) state.login = "running";
     else if (job?.failed) state.login = "failed";
-    const codeFlag =
-      base === "codex" ? "--device-auth" : nativeLoginHome ? "--claudeai" : undefined;
-    if ((!job || job.done) && codeFlag && state.auth === "required") {
-      // Help is side-effect free and reflects the selected CLI, including older installations.
-      const help = await this.run(command, [...args, ...loginArgs[base]!, "--help"], {
-        ...options,
-        timeout: 5000,
-        maxBuffer: 16384,
-      }).catch(() => undefined);
-      this.requireCurrentGeneration(provider, generation);
-      if (help?.stdout.includes(codeFlag)) state.canLoginWithCode = true;
-    } else if (job?.method) {
-      state.canLoginWithCode = true;
-    }
+    // A running sign-in already tells; polling it must not start another probe.
+    const offersCode =
+      job && !job.done
+        ? Boolean(job.method)
+        : state.auth === "required" &&
+          (await this.offersCodeLogin(base, command, args, options, nativeLoginHome));
+    this.requireCurrentGeneration(provider, generation);
+    if (offersCode) state.canLoginWithCode = true;
     if (action === "login-code" && !state.canLoginWithCode)
       throw new Error("PROVIDER_SETUP_FAILED");
     if (action !== "check" && state.auth === "required") {
@@ -336,36 +362,25 @@ export class ProviderSetup {
         );
       state.login = "running";
     }
-    const activeJob = this.jobs.get(provider);
-    if (state.login === "running" && activeJob?.method === "claude-code") {
-      return {
-        ...state,
-        verificationUrl: activeJob.authorizationUrl,
-        acceptsAuthorizationCode: Boolean(activeJob.authorizationUrl),
-        instructions: activeJob.authorizationSubmitted
-          ? "Checking the code with Claude."
-          : activeJob.authorizationUrl
-            ? "Open the sign-in page, then paste the code Claude gives you."
-            : "Preparing Claude sign-in.",
-      };
-    }
-    if (state.login === "running" && activeJob?.method === "codex-device") {
-      return {
-        ...state,
-        ...activeJob.challenge,
-        instructions: activeJob.challenge
-          ? "Enter the one-time code on the provider?s sign-in page."
-          : "Requesting a sign-in code. Enable device code sign-in in your ChatGPT settings if required.",
-      };
-    }
-    if (state.auth === "authenticated")
-      state.instructions = "Account connected. Next, Amble will refresh this provider's models.";
-    else if (state.login === "running")
-      state.instructions =
-        "Finish signing in in the browser on the host computer. Amble will check again automatically.";
-    else
-      state.instructions = "Sign in with the provider CLI on the host computer, then check again.";
-    return state;
+    return describeLogin(state, this.jobs.get(provider));
+  }
+  /** Help is side-effect free and reflects the selected CLI, including older installations. */
+  private async offersCodeLogin(
+    base: string,
+    command: string,
+    args: string[],
+    options: Parameters<typeof execCommand>[2],
+    nativeLoginHome?: string,
+  ): Promise<boolean> {
+    const codeFlag =
+      base === "codex" ? "--device-auth" : nativeLoginHome ? "--claudeai" : undefined;
+    if (!codeFlag) return false;
+    const help = await this.run(command, [...args, ...loginArgs[base]!, "--help"], {
+      ...options,
+      timeout: 5000,
+      maxBuffer: 16384,
+    }).catch(() => undefined);
+    return Boolean(help?.stdout.includes(codeFlag));
   }
   async submitAuthorizationCode(provider: string, code?: string): Promise<ProviderSetupState> {
     const job = this.jobs.get(provider);

@@ -118,7 +118,11 @@ test("installed signed-in CLI is checked with the resolved command and environme
 });
 test("sign-in launches once, polls without duplicates, then checks authentication again", async () => {
   const f = fixture();
-  f.run.mockRejectedValueOnce({ code: 1 }).mockRejectedValueOnce({ code: 1 });
+  // Status, the code sign-in probe, then status again while the sign-in runs.
+  f.run
+    .mockRejectedValueOnce({ code: 1 })
+    .mockRejectedValueOnce({ code: 1 })
+    .mockRejectedValueOnce({ code: 1 });
   expect(await f.service.execute("codex", "login")).toMatchObject({
     auth: "required",
     login: "running",

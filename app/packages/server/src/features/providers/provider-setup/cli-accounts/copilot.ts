@@ -185,6 +185,13 @@ export async function checkCopilotAccountAuth(
   }
 }
 
+interface CopilotLoginJob {
+  promise: Promise<CopilotAccountProbeResult>;
+  finish: (status: CopilotAccountProbeResult) => void;
+  child?: ChildProcess;
+  challenge?: DeviceChallenge;
+}
+
 /** Optional AgentClient setup factory. The session composition owner retains it. */
 export function createCopilotNativeAccountSetup(
   input: NativeAccountSetupInput & {
@@ -210,14 +217,7 @@ export function createCopilotNativeAccountSetup(
     return undefined;
   }
   const home = input.selectedAccountHome ?? copilotHome(env);
-  let loginJob:
-    | {
-        promise: Promise<CopilotAccountProbeResult>;
-        finish: (status: CopilotAccountProbeResult) => void;
-        child?: ChildProcess;
-        challenge?: DeviceChallenge;
-      }
-    | undefined;
+  let loginJob: CopilotLoginJob | undefined;
   let generation = 0;
   const probes = new Set<AbortController>();
   const terminate =
@@ -294,7 +294,7 @@ export function createCopilotNativeAccountSetup(
       Math.min(Math.max(dependencies.loginTimeoutMs ?? 180000, 1), 180000),
     );
     timer.unref();
-    const job: NonNullable<typeof loginJob> = {
+    const job: CopilotLoginJob = {
       promise,
       child: undefined as ChildProcess | undefined,
       finish: (status: CopilotAccountProbeResult) => {

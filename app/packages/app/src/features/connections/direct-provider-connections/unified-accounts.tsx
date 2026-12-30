@@ -16,10 +16,10 @@ import {
   type CredentialPoolSection,
 } from "@/features/providers/credential-pool";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
+import { useRemoteSignIn } from "@/features/providers/provider-setup/use-remote-sign-in";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
-import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
-import { isLocalHostConnection } from "@/desktop/browser/proxy/internal/classify";
+import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { checksKeyCredentials } from "./key-sources";
 import { MultiAccountCaution, ProviderGroupFooter } from "./multi-account-notice";
 import { AccountForm, NativeAccounts } from "./native-accounts";
@@ -82,8 +82,7 @@ export function useUnifiedAccounts({
   addKey(): void;
 }) {
   const client = useHostRuntimeClient(serverId);
-  const activeConnection = useHostRuntimeSnapshot(serverId)?.activeConnection;
-  const isLocal = Boolean(activeConnection && isLocalHostConnection(activeConnection));
+  const remoteSignIn = useRemoteSignIn(serverId);
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -266,7 +265,7 @@ export function useUnifiedAccounts({
         installationProvider={sheet.account.provider as NativeAccountProvider}
         onClose={close}
         chooseSignInMethod
-        remoteSignIn={!isLocal}
+        remoteSignIn={remoteSignIn}
         onAuthenticated={verify}
       />
     );

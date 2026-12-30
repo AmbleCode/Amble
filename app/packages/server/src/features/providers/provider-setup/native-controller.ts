@@ -152,7 +152,7 @@ function nativeJobState(job: Job, safe: ProviderSetupState, canLogin: boolean): 
     instructions:
       login === "running" && job.method === "code"
         ? challenge?.userCode
-          ? "Enter the one-time code on the provider?s sign-in page."
+          ? "Enter the one-time code on the provider's sign-in page."
           : "Requesting a sign-in code."
         : nativeInstructions(auth, login),
   };

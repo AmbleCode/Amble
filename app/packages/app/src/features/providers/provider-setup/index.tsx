@@ -50,6 +50,16 @@ export function ConnectAiSheet({
 
 // Only a short `[A-Z0-9_]` failure code is ever shown. Raw RPC/CLI output,
 // paths and account details stay out of the UI; existing tests pin that.
+/** Sign-in starts on open, unless there is something to choose or to read first. */
+function startsSignInItself(
+  state: ProviderSetupState,
+  chooseSignInMethod?: boolean,
+  remoteSignIn?: boolean,
+): boolean {
+  if (chooseSignInMethod && (state.canLoginWithCode || remoteSignIn)) return false;
+  return state.auth === "required" && state.canLogin && state.login === "idle";
+}
+
 function setupFailureCause(error: unknown): string {
   if (error && typeof error === "object" && "code" in error) {
     const code = (error as { code?: unknown }).code;
@@ -178,13 +188,7 @@ function ProviderSetupSession({
             ? await client.setupProvider(provider, action, authorizationCode)
             : await client.setupProvider(provider, action);
         if (!isCurrent()) return;
-        if (
-          !chooseSignInMethod &&
-          result.auth === "required" &&
-          result.canLogin &&
-          result.login === "idle" &&
-          !startedLogin.current
-        ) {
+        if (!startedLogin.current && startsSignInItself(result, chooseSignInMethod, remoteSignIn)) {
           startedLogin.current = true;
           result = await client.setupProvider(provider, "login");
           if (!isCurrent()) return;
@@ -214,7 +218,7 @@ function ProviderSetupSession({
         }
       }
     },
-    [chooseSignInMethod, client, provider, refreshReadyModels],
+    [chooseSignInMethod, client, provider, refreshReadyModels, remoteSignIn],
   );
   const checkRef = useRef(check);
   checkRef.current = check;
