@@ -24,6 +24,8 @@ import { BrowserFindBar } from "./find-bar";
 import { useFindInPage } from "./use-find-in-page";
 import { usePageZoom } from "./use-page-zoom";
 import { findShortcutPlatform, isFindShortcut } from "@/pane-find";
+import { BrowserSignInBar } from "./sign-in-bar";
+import { useBrowserSignIn } from "./use-sign-in";
 import type { PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
 import {
@@ -1289,6 +1291,7 @@ function BrowserPanePresentation({
   appControlsRef,
   errorTextStyle,
   find,
+  access,
   setWebviewClipNode,
   webviewWrapStyle,
   browserId,
@@ -1312,6 +1315,7 @@ function BrowserPanePresentation({
   appControlsRef: RefObject<HTMLDivElement | null>;
   errorTextStyle: ComponentProps<typeof Text>["style"];
   find: ReturnType<typeof useFindInPage>;
+  access: ReturnType<typeof useBrowserSignIn>;
   setWebviewClipNode: (node: unknown) => void;
   webviewWrapStyle: StyleProp<ViewStyle>;
   browserId: string;
@@ -1349,6 +1353,7 @@ function BrowserPanePresentation({
         </View>
       ) : null}
       <BrowserFindBar find={find} hidden={Boolean(appControls)} />
+      <BrowserSignInBar access={access} hidden={Boolean(appControls)} />
       <View
         ref={setWebviewClipNode}
         style={webviewWrapStyle}
@@ -2067,6 +2072,11 @@ export function BrowserPane({
         ? browser.profileId
         : browser?.profileSlug,
     profilePartition: browser?.profilePartition,
+  });
+  const access = useBrowserSignIn({
+    guestRef: webviewRef,
+    guestReadyRevision,
+    presented: isPresented,
   });
 
   const navigate = useCallback(
@@ -3021,6 +3031,7 @@ export function BrowserPane({
         fitToPane={fitToPane}
         errorTextStyle={errorTextStyle}
         find={find}
+        access={access}
         setWebviewClipNode={setWebviewClipNode}
         webviewWrapStyle={webviewWrapStyle}
         browserId={browserId}
