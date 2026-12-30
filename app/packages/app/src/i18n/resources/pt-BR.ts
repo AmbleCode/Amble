@@ -3036,6 +3036,13 @@ export const ptBR: TranslationResources = {
         empty:
           "Os plugins instalados aparecem aqui para que você possa silenciá-los individualmente",
       },
+      hidePreviews: {
+        label: "Ocultar prévias de notificações",
+        description:
+          "Os alertas do celular e do navegador não mostram mensagens, comandos ou caminhos",
+      },
+      legacyHidePreviewsHostTitle: "Atualize o computador para ocultar prévias",
+      legacyHidePreviewsHostHint: "Um computador desatualizado ainda envia as prévias completas",
       legacyHostTitle: "Atualize o host para preferências de push",
       legacyHostHint:
         "Atualize os hosts conectados para sincronizar as preferências de notificações push deste dispositivo",

@@ -719,7 +719,9 @@ export function buildGitPatchArgs(command: "diff" | "show", extra: string[]): st
     "-c",
     "diff.suppressBlankEmpty=false",
     command,
+    // A repository's own config can name programs for both; reading a diff must run neither.
     "--no-ext-diff",
+    "--no-textconv",
     "--no-color",
     "--src-prefix=a/",
     "--dst-prefix=b/",

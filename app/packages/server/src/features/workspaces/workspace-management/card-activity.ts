@@ -45,6 +45,7 @@ export function createWorkspaceCardActivityPort(
           "--numstat",
           "--no-renames",
           "--no-ext-diff",
+          "--no-textconv",
           mergeBase || base,
           "--",
         ]);

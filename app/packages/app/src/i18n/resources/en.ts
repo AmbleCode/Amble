@@ -3063,6 +3063,12 @@ export const en = {
         },
         empty: "Installed plugins appear here so you can mute them individually",
       },
+      hidePreviews: {
+        label: "Hide notification previews",
+        description: "Phone and browser alerts show no message, command or path",
+      },
+      legacyHidePreviewsHostTitle: "Update computer to hide previews",
+      legacyHidePreviewsHostHint: "An older computer still sends full previews",
       legacyHostTitle: "Update host for push preferences",
       legacyHostHint:
         "Update connected hosts to sync custom push notification preferences from this device",

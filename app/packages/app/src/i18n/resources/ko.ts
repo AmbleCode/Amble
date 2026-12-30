@@ -3063,6 +3063,12 @@ export const ko: TranslationResources = {
         },
         empty: "설치된 플러그인이 여기에 표시되어 개별적으로 음소거할 수 있습니다",
       },
+      hidePreviews: {
+        label: "알림 미리보기 숨기기",
+        description: "휴대폰과 브라우저 알림에 메시지, 명령, 경로를 표시하지 않습니다",
+      },
+      legacyHidePreviewsHostTitle: "미리보기를 숨기려면 컴퓨터 업데이트",
+      legacyHidePreviewsHostHint: "이전 버전 컴퓨터는 여전히 전체 미리보기를 보냅니다",
       legacyHostTitle: "푸시 설정을 위해 호스트 업데이트 필요",
       legacyHostHint: "이 기기의 맞춤 푸시 알림 설정을 동기화하려면 연결된 호스트를 업데이트하세요",
       desktop: {
