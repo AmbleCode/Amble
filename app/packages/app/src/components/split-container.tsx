@@ -149,6 +149,30 @@ interface SplitPaneViewProps extends Omit<
 const EMPTY_SPLIT_NODES: SplitNode[] = [];
 const EMPTY_SPLIT_SIZES: number[] = [];
 
+function useMaximizePaneShortcut({
+  maximizedPaneId,
+  focusedPaneId,
+  available,
+  toggle,
+}: {
+  maximizedPaneId: string | null;
+  focusedPaneId: string | null | undefined;
+  /** The shortcut works only while every one of these holds. */
+  available: boolean[];
+  toggle: (paneId: string) => void;
+}) {
+  // The pane to restore wins over the focused one, which pane-focus keys can move out of sight.
+  const paneId = maximizedPaneId ?? focusedPaneId;
+  useActionHandler(
+    "paseo/workspace.pane.maximize.toggle",
+    () => {
+      if (!paneId) return { handled: false };
+      toggle(paneId);
+    },
+    { enabled: available.every(Boolean) },
+  );
+}
+
 export function SplitContainer({
   layout,
   workspace,
@@ -218,16 +242,12 @@ export function SplitContainer({
     },
     [workspaceKey],
   );
-  // The pane to restore wins over the focused one, which pane-focus keys can move out of sight.
-  const keyboardTogglePaneId = maximizedPaneId ?? layout.focusedPaneId;
-  useActionHandler(
-    "paseo/workspace.pane.maximize.toggle",
-    () => {
-      if (!keyboardTogglePaneId) return { handled: false };
-      handleTogglePaneMaximized(keyboardTogglePaneId);
-    },
-    { enabled: isWorkspaceFocused && workspaceHasMultiplePanes && !focusModeEnabled && !compact },
-  );
+  useMaximizePaneShortcut({
+    maximizedPaneId,
+    focusedPaneId: layout.focusedPaneId,
+    available: [isWorkspaceFocused, workspaceHasMultiplePanes, !focusModeEnabled, !compact],
+    toggle: handleTogglePaneMaximized,
+  });
   const splitRoot = useMemo(
     () =>
       resolveSplitContainerRoot({

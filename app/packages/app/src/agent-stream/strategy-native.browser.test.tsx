@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { MobilePanelsProvider } from "@/mobile-panels/provider";
-import { ShellLayoutProvider, solveShellLayout, type ShellIntent } from "@/shell-layout";
+import { ShellLayoutProvider, type ShellIntent } from "@/shell-layout";
 import { ViewportProvider } from "@/shell-layout/viewport-provider";
 import { DEFAULT_CONTENT_MAX_WIDTH } from "@/styles/theme";
 import type { StreamItem } from "@/types/stream";
