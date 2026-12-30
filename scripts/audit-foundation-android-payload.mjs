@@ -436,24 +436,38 @@ export function auditAndroidPayload(
   }
 }
 
-// The watch app has no app config, legal assets or native libraries, so it has its own checks.
+// The watch app has no app config or legal assets, so it has its own checks. Its one native
+// library is AndroidX's path iterator, which Compose brings in; any other stays forbidden.
+const wearNativeLibrary =
+  /^lib\/(arm64-v8a|armeabi-v7a|x86|x86_64)\/libandroidx\.graphics\.path\.so$/;
+
 export function auditWearPayload(file, kind) {
   assert.ok(['apk', 'aab'].includes(kind));
+  const prefix = kind === 'aab' ? 'base/' : '';
   const zip = openAndroidZip(file);
   try {
     for (const entry of zip.entries) {
       const name = entry.name;
       assert.ok(!/^META-INF\/.*\.(?:SF|RSA|DSA|EC)$/i.test(name), 'JAR/APK signature forbidden.');
+      const abi = name.startsWith(prefix)
+        ? wearNativeLibrary.exec(name.slice(prefix.length))?.[1]
+        : undefined;
       // As in the phone AAB, R8's mapping is Play's diagnostics, not a shipped source map.
       const r8Mapping =
         kind === 'aab' &&
         name === 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
       assert.ok(
         (r8Mapping || !forbiddenPackagePath(name)) &&
-          !/\.(?:tsx?|mts|cts|jks|keystore|so)$/i.test(name),
+          !/\.(?:tsx?|mts|cts|jks|keystore)$/i.test(name) &&
+          (abi !== undefined || !/\.so$/i.test(name)),
         'Excluded Wear OS payload input.',
       );
       const data = zip.read(entry);
+      if (abi !== undefined) {
+        auditElf(data, abi);
+        if (kind === 'apk' && entry.method === 0 && ['arm64-v8a', 'x86_64'].includes(abi))
+          assert.equal(entry.dataOffset % 16384, 0, 'APK native ZIP alignment is not 16 KB.');
+      }
       if (/\.(?:js|json|html|txt|xml|ya?ml|md)$/.test(name))
         assert.equal(
           sensitiveTextKinds(data.toString('utf8')).length,
