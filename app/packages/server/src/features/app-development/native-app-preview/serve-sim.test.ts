@@ -173,3 +173,14 @@ test("home and the crown use serve-sim; text uses the fallback exactly once", as
   await bridge.sendInput({ input: { kind: "text", text: "hi" } });
   expect(f.fallback).toHaveBeenCalledTimes(1);
 });
+
+test("the fallback keeps every session member when it copies the session", async () => {
+  const f = inputFixture();
+  await start(f);
+  const target = vi.mocked(f.base.start).mock.calls[0]![0];
+  // The XCTest helper copies the session with a spread before it uses it.
+  const copy = { ...target.session };
+  expect(typeof copy.assertAuthorized).toBe("function");
+  expect(typeof copy.sendInput).toBe("function");
+  expect(copy.signal).toBeDefined();
+});

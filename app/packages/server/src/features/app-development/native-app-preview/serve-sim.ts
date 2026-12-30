@@ -204,11 +204,17 @@ export function createServeSim(options: {
           const parsed = new Map<unknown, NativeInteractionInput>();
           const session = target.session;
           // The fallback bridge reads the same envelope; one envelope may only be admitted once.
-          const shared: NativeInteractionSession = Object.create(session, {
-            sendInput: {
-              value: (envelope: unknown) => parsed.get(envelope) ?? session.sendInput(envelope),
+          // It copies the session with a spread, so every member has to be an own property.
+          const shared: NativeInteractionSession = Object.defineProperties(
+            {} as NativeInteractionSession,
+            {
+              ...Object.getOwnPropertyDescriptors(session),
+              sendInput: {
+                enumerable: true,
+                value: (envelope: unknown) => parsed.get(envelope) ?? session.sendInput(envelope),
+              },
             },
-          });
+          );
           const fallback = await base.start({ ...target, session: shared });
           let hid: ServeSimHid | undefined;
           const device = () => (hid ??= new (load().SimHID)(target.simulatorId, ""));
