@@ -5,8 +5,8 @@
     {
       "file": "third-party-notices.txt",
       "source": "scripts/build-legal-notices.mjs",
-      "sha256": "dacd19e337b735cb7a20e2cb27cb52d0b5119498f3572babc513d31c643bfeca",
-      "bytes": 2913122
+      "sha256": "3d2e3762db5f55875211b6da481a7fe1edc78658f60dd4e86389ed0ef5d26467",
+      "bytes": 2913526
     },
     {
       "file": "Orca-LICENSE.txt",
@@ -66,8 +66,8 @@
   "inputs": [
     {
       "source": "legal/third-party-notices.txt",
-      "sha256": "1c086f6180b32c40049ee59c097550b73589022f9810d869f9d5c8e7e7ad555a",
-      "bytes": 293518
+      "sha256": "85ea4550acfcee751c2d3e14bcdda498d853df85022463cdb6b56b2b10fede2e",
+      "bytes": 293922
     },
     {
       "source": "legal/licenses/paseo-relay.txt",

@@ -20,6 +20,7 @@ import {
 } from "@/features/mobile-viewer/watch-companion/bot-call-ring";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import { dotsRepository } from "../device-store";
+import { isCallHeldByFocus } from "./focus-hold";
 import {
   BOT_CALL_REQUEST_LABEL,
   findIncomingCall,
@@ -107,6 +108,7 @@ export function IncomingBotCalls() {
       activeCall: !!voice && voice.phase !== "disabled",
       // The system call screen rings for the same request; a second ring here is noise.
       systemRinging: isSystemCallRinging(),
+      heldByFocus: isCallHeldByFocus(),
       computerConnected:
         getHostRuntimeStore().getSnapshot(call.serverId)?.connectionStatus === "online",
       voiceReadiness: resolveVoiceUnavailableMessage({
