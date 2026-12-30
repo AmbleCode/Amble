@@ -1,10 +1,22 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { getStringAsync } from "expo-clipboard";
 import type { ToastApi } from "@/components/toast-host";
 import { ToastApiProvider } from "@/contexts/toast-api-context";
 import { renderInHost } from "./render-in-host";
 import { SignInCommand } from "./sign-in-command";
+
+// Headless Chromium refuses to read the real clipboard without a granted permission.
+vi.mock("expo-clipboard", () => {
+  let held = "";
+  return {
+    setStringAsync: async (text: string) => {
+      held = text;
+      return true;
+    },
+    getStringAsync: async () => held,
+  };
+});
 
 const COMMAND = "ACME_HOME=/home/me/.amble/provider-instances/acme-work acme login";
 
