@@ -18,10 +18,6 @@ function createFakeEngine(): HighlightEngine {
       return code.split("\n").map((line) => [{ text: `${filename}:${line}`, style: "keyword" }]);
     },
     isLanguageSupported: (filename) => filename.endsWith("ts") || filename === "ts",
-    getLanguageForFile: () => null,
-    createCodeMirrorHighlightStyle: () => {
-      throw new Error("not used in unit fake");
-    },
   };
 }
 
