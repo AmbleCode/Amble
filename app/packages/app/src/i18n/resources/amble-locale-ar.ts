@@ -53,6 +53,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -127,6 +128,7 @@ export const arLocalePorted = {
   browserPressGuard: browserPressGuardResources["ar"],
   browserPage: browserPageResources["ar"],
   botsKnowledge: botsKnowledgeResources["ar"],
+  botsCorrections: botsCorrectionsResources["ar"],
   botsSettings: botsSettingsResources["ar"],
   helpCenter: {
     browseTopics: "تصفّح المواضيع",
@@ -4293,7 +4295,7 @@ export const arLocalePorted = {
         title: "الخطوط",
         systemDefault: "الافتراضي للنظام",
         interfaceFont: "خط الواجهة",
-        interfaceFontHint: "تستخدم عبر التطبيق. اتركه فارغًا للإعداد الافتراضي للنظام",
+        interfaceFontHint: "تستخدم عبر التطبيق",
         interfaceFontAccessibility: "عائلة خطوط الواجهة",
         interfaceSize: "حجم الواجهة",
         interfaceSizeHint: "يُستخدم للتنقل وعناصر التحكم والتسميات",
@@ -4302,8 +4304,7 @@ export const arLocalePorted = {
         contentSizeHint: "يُستخدم لنص الدردشة وملفات Markdown المعروضة",
         contentSizeAccessibility: "حجم خط المحتوى",
         codeFont: "خط الكود",
-        codeFontHint:
-          "تستخدم في الكود والاختلافات والمخرجات الطرفية. اتركه فارغًا للإعداد الافتراضي للنظام",
+        codeFontHint: "تستخدم في الكود والاختلافات والمخرجات الطرفية",
         codeFontAccessibility: "عائلة خطوط الكود",
         codeSize: "حجم الكود",
         codeSizeHint: "يُستخدم للكود والفروقات ومخرجات الطرفية",

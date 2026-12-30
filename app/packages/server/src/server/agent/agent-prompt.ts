@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { randomUUID } from "node:crypto";
 import type { OwnerConnectionActor } from "../../features/pairing/owner-connection-authority/index.js";
 import {
   shouldDispatchAgentAssist,
@@ -16,7 +17,11 @@ import {
   type AgentMessageDelivery,
   type AgentPromptSource,
 } from "./agent-messages/index.js";
-import type { DirectSendResult } from "./agent-messages/delivery.js";
+import {
+  directQueueContent,
+  type AgentMessageReceipt,
+  type DirectSendResult,
+} from "./agent-messages/delivery.js";
 import type { Logger } from "pino";
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import { AGENT_MULTITASK_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
@@ -452,7 +457,7 @@ export interface SendPromptToAgentParams {
 
 /** A prompt that does not wait its turn. */
 export interface SendDirectPromptParams extends SendPromptToAgentParams {
-  agentMessages: Pick<AgentMessageDelivery, "sendDirect">;
+  agentMessages: Pick<AgentMessageDelivery, "sendDirect" | "enqueue" | "keepSender">;
   /** Raw message text when the caller has it, used if queueing behind a boundary. */
   text?: string;
   /** Raw message attachments when the caller has them, used if queueing behind a boundary. */
@@ -575,13 +580,67 @@ export async function sendPromptToAgent(
   if (!shouldDispatchAgentAssist(params))
     return sendPromptWithDelivery(params, params.activeTurnBehavior);
   const assist = await dispatchAgentAssist(params, {
-    resolveSource: () =>
-      resolvePromptSource(params.source, params.agentManager, params.agentStorage),
-    start: (prompt, options) =>
-      startAgentRun(params.agentManager, params.agentId, prompt, params.logger, options),
+    queue: (assertAuthority) => queueBehindTurn(params, assertAuthority),
   });
   if (assist.handled) return assist.result;
   return sendPromptWithDelivery(params, assist.activeTurnBehavior);
+}
+
+/** The `/busy queue` path: saved on disk before it is answered, then sent after the turn. */
+async function queueBehindTurn(
+  params: SendDirectPromptParams,
+  assertAuthority: () => Promise<void>,
+): Promise<AgentMessageReceipt> {
+  // A Manager turn is admitted against the sender's own connection, which may be gone by then.
+  if (params.taskMode === "manager") {
+    throw new Error("Manager mode cannot be queued. Send it now, or choose Interrupt or Steer.");
+  }
+  const messageId = params.messageId ?? randomUUID();
+  await keepSender(params, messageId, assertAuthority);
+  return params.agentMessages.enqueue({
+    recipientId: params.agentId,
+    messageId,
+    source: await resolvePromptSource(params.source, params.agentManager, params.agentStorage),
+    ...directQueueContent(params),
+    fingerprint: params.fingerprint,
+    routingEntryBlocked: params.runOptions?.routingEntryBlocked,
+    unarchive: params.unarchive,
+    onDispatch: params.onDispatch,
+    activeTurnBehavior: "queue",
+  });
+}
+
+async function keepSender(
+  params: SendDirectPromptParams,
+  messageId: string,
+  assertAuthority: () => Promise<void>,
+): Promise<void> {
+  // The queue supplies the id and the attachments; image checks here end with this request.
+  const {
+    clientMessageId: _id,
+    submittedAttachments: _files,
+    imageValidationSignal: _validation,
+    imageInputOwnershipSignal: _ownership,
+    ...runOptions
+  } = params.runOptions ?? {};
+  const sourceAgentId = promptSourceAgentId(params.source);
+  await params.agentMessages.keepSender?.(
+    params.agentId,
+    messageId,
+    {
+      ...(sourceAgentId ? { sourceAgentId } : {}),
+      ...(runOptions.restartPrincipalId ? { principalId: runOptions.restartPrincipalId } : {}),
+      ...(runOptions.reasoningSummary ? { reasoningSummary: runOptions.reasoningSummary } : {}),
+      ...(params.taskMode ? { taskMode: params.taskMode } : {}),
+    },
+    () => ({
+      ...runOptions,
+      ...(params.taskMode ? { taskMode: params.taskMode } : {}),
+      goalUserRequest:
+        runOptions.goalUserRequest ?? (!params.source && !runOptions.isRestartRecovery),
+      assertAdmissionCurrent: assertAuthority,
+    }),
+  );
 }
 
 async function sendPromptWithDelivery(

@@ -42541,7 +42541,7 @@ supports-preserve-symlinks-flag@1.0.0 [root] — MIT — notice required — lic
   Copyright: Copyright (c) 2022 Inspect JS
 tagged-tag@1.0.0 [bundled] — MIT — notice required — license text [L90]
   Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-tar@8.0.2 [bundled] — BlueOak-1.0.0 — no attribution required — license text [L50]
+tar@8.1.12 [bundled] — BlueOak-1.0.0 — no attribution required — license text [L50]
   Copyright: copyright in it.
 terminal-link@2.1.1 [bundled] — MIT — notice required — license text [L127]
   Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)

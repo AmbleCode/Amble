@@ -9,12 +9,17 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
 import { HostedChatScreen, HostedNeedsYou } from "./chat";
-import { HostedCatalogRow, useHostedProviderSettings } from "./settings";
-import type { HostedChat, HostedStatus } from "./state";
+import { useHostedProviderSettings } from "./settings";
+import { hostedProviderHint, type HostedChat, type HostedStatus } from "./state";
 
 const fixture = vi.hoisted(() => ({
   requestExternalBots: vi.fn(),
-  router: { canGoBack: () => true, back: vi.fn(), push: vi.fn(), replace: vi.fn() },
+  router: {
+    canGoBack: () => true,
+    back: vi.fn(),
+    push: vi.fn(),
+    replace: vi.fn(),
+  },
 }));
 vi.mock("expo-router", () => ({ useRouter: () => fixture.router }));
 vi.mock("@/runtime/host-features", () => ({
@@ -165,8 +170,9 @@ function SettingsFixture() {
   return (
     <main style={{ width: 680, maxWidth: "100%", padding: 28, margin: "0 auto" }}>
       <h1>Providers</h1>
-      {hosted.rows}
-      {hosted.supported ? <HostedCatalogRow onPress={hosted.openAdd} /> : null}
+      {hosted.providers.map((item) => (
+        <p key={item.id}>{hostedProviderHint(item, hosted.connectorEnabled)}</p>
+      ))}
       {hosted.sheet}
     </main>
   );
@@ -193,7 +199,13 @@ test("hosted providers appear in settings and hosted questions appear in chat an
           result: answered
             ? {
                 ...chat,
-                questions: [{ ...chat.questions[0], status: "answered", answer: "Include it" }],
+                questions: [
+                  {
+                    ...chat.questions[0],
+                    status: "answered",
+                    answer: "Include it",
+                  },
+                ],
               }
             : chat,
         };
@@ -206,7 +218,9 @@ test("hosted providers appear in settings and hosted questions appear in chat an
         throw new Error("Unexpected action " + request.action);
     }
   });
-  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queries = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   const node = document.createElement("div");
   node.style.height = "100vh";
   node.style.display = "flex";
@@ -230,7 +244,7 @@ test("hosted providers appear in settings and hosted questions appear in chat an
     );
   try {
     render(<SettingsFixture />);
-    await expect.element(page.getByText("Meta Muse (hosted) \u00b7 Check-in only")).toBeVisible();
+    await expect.element(page.getByText("Check-in only")).toBeVisible();
     await capture("settings");
     render(<HostedChatScreen serverId="host" botId={botId} chatId={chatId} />);
     await expect.element(page.getByText("Waiting for next check-in")).toBeVisible();

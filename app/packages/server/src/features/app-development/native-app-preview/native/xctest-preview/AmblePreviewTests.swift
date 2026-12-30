@@ -293,12 +293,31 @@ final class AmblePreviewTests: XCTestCase {
         guard app.state == .runningForeground else { return false }
         let focused = app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true"))
         guard focused.count > 0 else { return false }
-        app.typeText(value)
+        type(value)
         return true
         #else
         return false
         #endif
     }
+    // `typeText` puts an arrow into the field as an unknown character, so arrows are pressed as keys.
+    #if !os(watchOS)
+    private func type(_ value: String) {
+        #if os(iOS)
+        let arrows: [Character: XCUIKeyboardKey] = [
+            "\u{F700}": .upArrow, "\u{F701}": .downArrow, "\u{F702}": .leftArrow, "\u{F703}": .rightArrow,
+        ]
+        var plain = ""
+        for character in value {
+            guard let arrow = arrows[character] else { plain.append(character); continue }
+            if !plain.isEmpty { app.typeText(plain); plain = "" }
+            app.typeKey(arrow, modifierFlags: [])
+        }
+        if !plain.isEmpty { app.typeText(plain) }
+        #else
+        app.typeText(value)
+        #endif
+    }
+    #endif
     // Only the buttons Apple's public testing API can press. A device without one ignores it.
     private func button(_ input: [String: Any]) throws {
         let name = input["value"] as? String

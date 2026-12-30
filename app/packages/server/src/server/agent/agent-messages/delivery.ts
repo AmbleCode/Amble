@@ -12,6 +12,7 @@ import type {
 } from "../../../features/queueing/agent-limit/index.js";
 import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { randomUUID } from "node:crypto";
+import type { QueuedSender } from "../../../features/queueing/host-queue/turn-options.js";
 import type { UploadedImage } from "@getpaseo/protocol/agent-types";
 import type {
   AgentAttachment,
@@ -21,6 +22,7 @@ import type {
 import type {
   AgentPromptContentBlock,
   AgentPromptInput,
+  AgentRunOptions,
   AgentTimelineItem,
 } from "../agent-sdk-types.js";
 import { resolveAgentPrompt, type ResolvedAgentPrompt } from "../prompt-attachments.js";
@@ -299,6 +301,16 @@ export interface AgentMessageDelivery {
    */
   enqueue(message: Message): Promise<AgentMessageReceipt>;
   /**
+   * Set by the host: keeps what a queued message's turn needs from its sender, on disk for the
+   * time after a restart and `live` while the host stays up.
+   */
+  keepSender?(
+    recipientId: string,
+    messageId: string,
+    sender: QueuedSender,
+    live: () => AgentRunOptions,
+  ): Promise<void>;
+  /**
    * Send a prompt directly without sweeping queued messages. Queued messages remain in the queue
    * and dispatch once the turn settles. A non-command prompt that starts after a Stop reopens any
    * Stop-held queue so it drains after this turn. A direct provider switch behind queued messages
@@ -570,7 +582,9 @@ function isPlainTextBlock(block: AgentPromptContentBlock): block is { type: "tex
   return block.type === "text" && !("contextKind" in block);
 }
 
-function directQueueContent(direct: DirectPrompt): {
+export function directQueueContent(
+  direct: Pick<DirectPrompt, "prompt" | "text" | "attachments" | "uploadedImages">,
+): {
   text: string;
   attachments: AgentAttachment[];
 } {

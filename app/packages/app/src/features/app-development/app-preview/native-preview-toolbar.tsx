@@ -23,6 +23,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { getIsElectron } from "@/constants/platform";
 import { openProjectSettings } from "@/navigation/settings-navigation";
 import type { SimulatorViewControls } from "@/features/mobile-viewer/client-preview";
 import { PreviewToolbarRow, PreviewActionHint } from "./toolbar-layout";
@@ -318,16 +319,19 @@ function NativeScreenButtons({
   const keyboardLabel = controls.keyboardOpen ? "Hide keyboard" : "Show keyboard";
   return (
     <>
-      <PreviewActionHint label={keyboardLabel}>
-        <Button
-          variant="ghost"
-          size={size}
-          leftIcon={Keyboard}
-          accessibilityLabel={keyboardLabel}
-          onPress={controls.toggleKeyboard}
-          disabled={!controls.canControl}
-        />
-      </PreviewActionHint>
+      {/* The desktop types straight into the preview, so it needs no separate field. */}
+      {getIsElectron() ? null : (
+        <PreviewActionHint label={keyboardLabel}>
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={Keyboard}
+            accessibilityLabel={keyboardLabel}
+            onPress={controls.toggleKeyboard}
+            disabled={!controls.canControl}
+          />
+        </PreviewActionHint>
+      )}
       <PreviewActionHint label="Rotate device between portrait and landscape">
         <Button
           variant="ghost"

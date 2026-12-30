@@ -21,6 +21,7 @@ import {
   __resetPullRequestStatusCacheForTests,
   __setPullRequestStatusCacheTtlForTests,
   commitAll,
+  commitChanges,
   discardChanges,
   CHECKOUT_DIFF_MAX_STRUCTURED_BYTES,
   createPullRequest,
@@ -709,6 +710,64 @@ describe("checkout git utilities", () => {
       .toString()
       .trim();
     expect(message).toBe("update file");
+  });
+
+  describe("with an unresolved merge conflict", () => {
+    const refusal = {
+      name: "CheckoutConflictError",
+      message: "Resolve merge conflicts before committing.",
+    };
+    const git = (...args: string[]) => execFileSync("git", args, { cwd: repoDir }).toString();
+
+    beforeEach(() => {
+      git("checkout", "-b", "other");
+      writeFileSync(join(repoDir, "file.txt"), "theirs\n");
+      git("commit", "-am", "theirs");
+      git("checkout", "main");
+      writeFileSync(join(repoDir, "file.txt"), "ours\n");
+      git("commit", "-am", "ours");
+      expect(spawnSync("git", ["merge", "other"], { cwd: repoDir }).status).toBe(1);
+    });
+
+    it.each([true, false])(
+      "refuses to commit with addAll %s and stages nothing",
+      async (addAll) => {
+        writeFileSync(join(repoDir, "unrelated.txt"), "new\n");
+        const head = git("rev-parse", "HEAD");
+        const before = git("status", "--porcelain");
+
+        await expect(commitChanges(repoDir, { message: "merge", addAll })).rejects.toMatchObject(
+          refusal,
+        );
+
+        expect(git("status", "--porcelain")).toBe(before);
+        expect(git("rev-parse", "HEAD")).toBe(head);
+      },
+    );
+
+    it("sees a conflict outside the folder it was asked to commit from", async () => {
+      mkdirSync(join(repoDir, "nested"));
+      git("config", "diff.relative", "true");
+
+      await expect(commitAll(join(repoDir, "nested"), "merge")).rejects.toMatchObject(refusal);
+    });
+
+    it("reports the conflict in status, then commits once it is resolved", async () => {
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({
+        isDirty: true,
+        conflictedCount: 1,
+      });
+      await expect(getCheckoutWorktreeState(repoDir, {})).resolves.toMatchObject({
+        conflictedCount: 1,
+      });
+
+      writeFileSync(join(repoDir, "file.txt"), "resolved\n");
+      git("add", "file.txt");
+      await commitAll(repoDir, "merge");
+
+      expect(git("show", "HEAD:file.txt")).toBe("resolved\n");
+      await expect(getCheckoutStatus(repoDir)).resolves.toMatchObject({ conflictedCount: 0 });
+    });
   });
 
   it("counts untracked files as dirty when the repository hides them from status", async () => {
@@ -3037,6 +3096,105 @@ const x = 1;
     expect(porcelain).toBe("");
     expect(existsSync(join(gitDir, "rebase-merge"))).toBe(false);
     expect(existsSync(join(gitDir, "rebase-apply"))).toBe(false);
+  });
+
+  it.each(["merge", "rebase"])(
+    "preserves a staged resolution when pulling during an existing %s",
+    async (operation) => {
+      setupRemoteTrackingMain(repoDir, tempDir);
+      const git = (...args: string[]) =>
+        execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" }).trim();
+      const file = join(repoDir, "file.txt");
+      git("checkout", "-b", "topic");
+      commitFile(repoDir, "file.txt", "topic\n", "topic");
+      git("checkout", "main");
+      commitFile(repoDir, "file.txt", "main\n", "main");
+      expect(() => git(operation, "topic")).toThrow();
+      writeFileSync(file, "manual resolution\n");
+      git("add", "file.txt");
+      const marker = operation === "merge" ? "MERGE_HEAD" : "REBASE_HEAD";
+      const stoppedAt = git("rev-parse", "--verify", marker);
+
+      await expect(pullCurrentBranch(repoDir)).rejects.toThrow(
+        `Finish or abort the current ${operation} before pulling.`,
+      );
+
+      expect(readTextFile(file)).toBe("manual resolution\n");
+      expect(git("show", ":file.txt")).toBe("manual resolution");
+      expect(git("rev-parse", "--verify", marker)).toBe(stoppedAt);
+    },
+  );
+
+  it("names a paused git am session when refusing pull", async () => {
+    setupRemoteTrackingMain(repoDir, tempDir);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" });
+    git("checkout", "-b", "topic");
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    const patch = join(tempDir, "topic.patch");
+    writeFileSync(patch, git("format-patch", "-1", "--stdout"));
+    git("checkout", "main");
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() => git("am", patch)).toThrow();
+
+    await expect(pullCurrentBranch(repoDir)).rejects.toThrow("Finish or abort the current git am");
+    expect(existsSync(join(repoDir, ".git", "rebase-apply", "applying"))).toBe(true);
+  });
+
+  it("restores the branch when pull conflicts replaying a merge", async () => {
+    const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", stdio: "pipe" }).trim();
+    git("config", "pull.rebase", "merges");
+    git("checkout", "-b", "topic");
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    git("checkout", "main");
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() => git("merge", "topic")).toThrow();
+    writeFileSync(join(repoDir, "file.txt"), "resolved\n");
+    git("commit", "-am", "resolve merge");
+    const original = git("rev-parse", "HEAD");
+    const otherDir = join(tempDir, "other-clone");
+    execFileSync("git", ["clone", "--branch", "main", remoteDir, otherDir], { stdio: "pipe" });
+    execFileSync("git", ["config", "user.email", "test@test.com"], { cwd: otherDir });
+    execFileSync("git", ["config", "user.name", "Test"], { cwd: otherDir });
+    commitFile(otherDir, "other.txt", "new\n", "upstream");
+    execFileSync("git", ["push", "origin", "main"], { cwd: otherDir, stdio: "pipe" });
+
+    await expect(pullCurrentBranch(repoDir)).rejects.toThrow();
+
+    expect(git("branch", "--show-current")).toBe("main");
+    expect(git("rev-parse", "HEAD")).toBe(original);
+    expect(git("status", "--porcelain")).toBe("");
+    expect(existsSync(join(repoDir, ".git", "rebase-merge"))).toBe(false);
+    expect(existsSync(join(repoDir, ".git", "MERGE_HEAD"))).toBe(false);
+  });
+
+  it("does not offer or push a detached rebase HEAD to the branch upstream", async () => {
+    const { remoteDir } = setupRemoteTrackingMain(repoDir, tempDir);
+    const headOf = (cwd: string, ref = "HEAD") =>
+      execFileSync("git", ["rev-parse", ref], { cwd }).toString().trim();
+    const remoteHead = () => headOf(remoteDir, "refs/heads/main");
+    const original = remoteHead();
+    execFileSync("git", ["checkout", "-b", "topic"], { cwd: repoDir, stdio: "pipe" });
+    commitFile(repoDir, "file.txt", "topic\n", "topic");
+    execFileSync("git", ["checkout", "main"], { cwd: repoDir, stdio: "pipe" });
+    commitFile(repoDir, "file.txt", "main\n", "main");
+    expect(() =>
+      execFileSync("git", ["rebase", "topic"], { cwd: repoDir, stdio: "pipe" }),
+    ).toThrow();
+
+    await expect(pushCurrentBranch(repoDir)).rejects.toThrow(/detached HEAD/);
+    expect(remoteHead()).toBe(original);
+    const expected = { currentBranch: "main", pushRemote: null, firstPushRemote: null };
+    expect(await getCheckoutStatus(repoDir)).toMatchObject(expected);
+    const context = { preservedWorktreeDirty: true };
+    expect(await getCheckoutStatus(repoDir, context)).toMatchObject(expected);
+
+    execFileSync("git", ["rebase", "--abort"], { cwd: repoDir, stdio: "pipe" });
+    expect(await getCheckoutStatus(repoDir)).toMatchObject({ pushRemote: "origin" });
+    await pushCurrentBranch(repoDir);
+    expect(remoteHead()).toBe(headOf(repoDir));
   });
 
   it("pushes the current branch to origin", async () => {

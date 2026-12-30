@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";
+import Eye from "lucide-react-native/icons/eye";
+import GitCompare from "lucide-react-native/icons/git-compare";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { AdaptiveTextInput } from "@/components/adaptive-text-input";
 import { Button } from "@/components/ui/button";
@@ -45,22 +47,24 @@ function ConflictRow({
       <Text selectable style={styles.preview}>
         Incoming: {describe(conflict.incoming)}
       </Text>
-      <Button
-        variant={choice === "local" ? "secondary" : "outline"}
-        onPress={local}
-        disabled={busy}
-        testID={`shared-local-${conflict.id}`}
-      >
-        {choice === "local" ? "Selected: keep local" : "Keep local"}
-      </Button>
-      <Button
-        variant={choice === "incoming" ? "secondary" : "outline"}
-        onPress={incoming}
-        disabled={busy}
-        testID={`shared-incoming-${conflict.id}`}
-      >
-        {choice === "incoming" ? "Selected: use incoming" : "Use incoming"}
-      </Button>
+      <View style={styles.choices}>
+        <Button
+          variant={choice === "local" ? "secondary" : "outline"}
+          onPress={local}
+          disabled={busy}
+          testID={`shared-local-${conflict.id}`}
+        >
+          {choice === "local" ? "Selected: keep local" : "Keep local"}
+        </Button>
+        <Button
+          variant={choice === "incoming" ? "secondary" : "outline"}
+          onPress={incoming}
+          disabled={busy}
+          testID={`shared-incoming-${conflict.id}`}
+        >
+          {choice === "incoming" ? "Selected: use incoming" : "Use incoming"}
+        </Button>
+      </View>
     </View>
   );
 }
@@ -142,12 +146,14 @@ export function SharedConfigurationSheet({
         </Text>
         <Button
           size={size}
-          variant="outline"
+          variant="secondary"
+          leftIcon={Eye}
+          style={styles.action}
           onPress={prepareExport}
           disabled={state.busy}
           testID="shared-prepare-export"
         >
-          Preview profile export
+          Preview export
         </Button>
         <Text style={styles.heading}>Import and compare</Text>
         {!transport ? (
@@ -169,11 +175,13 @@ export function SharedConfigurationSheet({
         />
         <Button
           size={size}
+          leftIcon={GitCompare}
+          style={styles.action}
           onPress={model.reviewImport}
           disabled={!transport || !state.raw.trim() || state.busy || state.saved}
           testID="shared-review"
         >
-          {state.busy ? "Working…" : "Review three-way changes"}
+          {state.busy ? "Working…" : "Review changes"}
         </Button>
         {state.error ? (
           <Text accessibilityRole="alert" style={styles.text} testID="shared-error">
@@ -240,6 +248,8 @@ const styles = StyleSheet.create((theme) => ({
     fontFamily: theme.fontFamily.mono,
     fontSize: theme.fontSize.sm,
   },
+  action: { alignSelf: "flex-start" },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   conflict: {
     gap: theme.spacing[2],
     borderWidth: 1,

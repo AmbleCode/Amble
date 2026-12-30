@@ -1,11 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { NATIVE_REVIEW_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import {
   dispatchLanguageServiceMessage,
   type LanguageServices,
 } from "../features/app-development/language-services/index.js";
 import { handleSidebarAndHistoryRequest } from "./session/sidebar-and-history.js";
 import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
-import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import {
+  parseSideQuestion,
+  savedDefaultForTyped,
+} from "../features/queueing/side-questions/index.js";
 import { isSuggestedRepliesRequest } from "../features/queueing/suggested-replies/index.js";
 import { parseDraftGuessesRequest } from "../features/queueing/draft-guesses/index.js";
 import { isPromptSuggestionsRequest } from "../features/queueing/prompt-suggestions/index.js";
@@ -249,12 +253,7 @@ import {
   createWorkspaceScriptsService,
   type WorkspaceScriptsService,
 } from "./session/workspace-scripts/workspace-scripts-service.js";
-import { readReplyCosts } from "../features/work-tracking/reply-costs/index.js";
-import {
-  evaluateMonthlyLimit,
-  localMonthBounds,
-  spendLimitMessage,
-} from "../features/work-tracking/reply-costs/spend-limit.js";
+import { monthlySpendRefusal } from "../features/work-tracking/reply-costs/index.js";
 import { toWireDaemonConfig, type DaemonConfigStore } from "./daemon-config-store.js";
 import { SharedConfigurationService } from "../features/knowledge-and-memory/shared-configuration/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
@@ -513,10 +512,6 @@ import {
   handleTaskBudgetRequest,
   type TaskBudgetSessionContext,
 } from "../features/agent-session/task-budgets/index.js";
-import {
-  handleNativeReviewRequest,
-  type NativeReviewSessionContext,
-} from "../features/review/native-review/index.js";
 import {
   handleSiteLoginsRequest,
   type SiteLoginsSessionContext,
@@ -1795,6 +1790,15 @@ export class Session {
       : {};
   }
 
+  /** Marks words written with owner authority: the only ones learned from. */
+  private ownerMessage(person: boolean): { ownerMessage?: true } {
+    return person &&
+      this.allowsAppAction("publish") &&
+      this.authorization.allowsPermission("daemon.manage")
+      ? { ownerMessage: true }
+      : {};
+  }
+
   /** A request carried on after a switch is held to what a message from this person would be. */
   private cutOffTurnRunOptions(agentId: string): AgentRunOptions {
     return {
@@ -2251,7 +2255,6 @@ export class Session {
   private readonly trustedGitReplayRuntime?: SessionOptions["trustedGitReplayRuntime"];
   private readonly gitToolsQualification: SessionOptions["gitToolsQualification"];
   private readonly gitToolsDiffRefresh: (cwd: string) => void;
-  private readonly readNativeReviewDiff: NativeReviewSessionContext["readDiff"];
   private readonly timelineSubscriptions = new Map<
     string,
     { owner: OwnedSubscription; agentIds: Set<string> }
@@ -2844,8 +2847,6 @@ export class Session {
     this.renameCurrentBranch = renameCurrentBranch ?? renameCurrentBranchDefault;
     this.workspaceGitService = workspaceGitService;
     this.gitToolsDiffRefresh = (cwd) => checkoutDiffManager.scheduleRefreshForCwd(cwd);
-    this.readNativeReviewDiff = (cwd, compare) =>
-      checkoutDiffManager.read({ cwd: expandTilde(cwd), compare });
     this.onGitToolsReadinessChanged = options.onGitToolsReadinessChanged;
     this.trustedGitReplayRuntime = options.trustedGitReplayRuntime;
     this.gitToolsQualification = freezeGitToolsQualification(options.gitToolsQualification);
@@ -6033,6 +6034,7 @@ export class Session {
         runOptions: {
           ...remoteRunOptions,
           personMessage: this.allowsAppAction("publish"),
+          ...this.ownerMessage(true),
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           assertCanRun: managerTurn.assertCanRun,
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(entry.agentId),
@@ -8691,22 +8693,6 @@ export class Session {
     agentManager: () => this.agentManager,
     emit: (message) => this.emit(message),
   };
-  private readonly nativeReviewContext: NativeReviewSessionContext = {
-    isCleanedUp: () => this.isCleanedUp,
-    allowsWorkspaceWrite: () => this.authorization.allowsPermission("workspace.write"),
-    assertTurnAllowed: (provider) => {
-      this.assertRemoteTurnAllowed(provider);
-      this.admitLockedHostPrompt();
-    },
-    actor: () => this,
-    agentManager: () => this.agentManager,
-    emit: (message) => this.emit(message),
-    readDiff: (cwd, compare) => this.readNativeReviewDiff(cwd, compare),
-    isRepositoryRoot: async (cwd) => {
-      const prefix = await runGitCommand(["rev-parse", "--show-prefix"], { cwd: expandTilde(cwd) });
-      return !prefix.stdout.trim();
-    },
-  };
   private readonly passwordManagersContext: PasswordManagersSessionContext = {
     allowsOwner: () => this.allowsOwnerAccountTransfer(),
     admin: () => this.agentManager.getPasswordManagersAdmin(),
@@ -8729,14 +8715,31 @@ export class Session {
     emit: (message) => this.emit(message),
   };
 
-  /** Task budgets, site sign-ins and native review: owner operations backed by AgentManager. */
+  /** COMPAT(nativeReview): the feature was removed in 0.2.9; answer old apps instead of hanging. */
+  private refuseNativeReview(
+    msg: Extract<SessionInboundMessage, { type: "agent.native_review.request" }>,
+  ): void {
+    this.emit({
+      type: "agent.native_review.response",
+      payload: {
+        requestId: msg.requestId,
+        agentId: msg.agentId,
+        supported: false,
+        token: null,
+        turnId: null,
+        error: NATIVE_REVIEW_DIAGNOSTIC_CODES.UNAVAILABLE,
+      },
+    });
+  }
+
+  /** Task budgets and site sign-ins: owner operations backed by AgentManager. */
   private dispatchAgentOwnerMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     switch (msg.type) {
       case "agent.task_budget.get.request":
       case "agent.task_budget.set.request":
         return handleTaskBudgetRequest(this.taskBudgetContext, msg);
       case "agent.native_review.request":
-        return handleNativeReviewRequest(this.nativeReviewContext, msg);
+        return Promise.resolve(this.refuseNativeReview(msg));
       case "password_managers.manage.request":
         return handlePasswordManagersRequest(this.passwordManagersContext, msg);
       case "api_keys.manage.request":
@@ -10668,6 +10671,7 @@ export class Session {
           ...remoteRunOptions,
           personRequest: this.allowsAppAction("publish"),
           ...this.localOwnerRequest(taskMode !== "manager"),
+          ...this.ownerMessage(true),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -17747,6 +17751,7 @@ export class Session {
       initializationAdmission: this.remoteProviderInitializationAdmission(),
       goalUserRequest: true,
       personMessage: this.allowsAppAction("publish"),
+      ...this.ownerMessage(true),
       ...(reasoningSummary ? { reasoningSummary } : {}),
     };
     // The rest only a still-connected session can vouch for; the message is delivered either way.
@@ -17776,17 +17781,11 @@ export class Session {
   private async monthlySpendRefusal(): Promise<string | null> {
     const limitUsd = this.daemonConfigStore.get().monthlyApiLimitUsd;
     if (typeof limitUsd !== "number") return null;
-    const now = new Date();
-    try {
-      const { start } = localMonthBounds(now);
-      const summary = await readReplyCosts(this.paseoHome, start);
-      const state = evaluateMonthlyLimit({ limitUsd, summary, now });
-      return state.limited ? spendLimitMessage(state) : null;
-    } catch (error) {
-      // A broken cost ledger must not lock the person out of every chat.
-      this.sessionLogger.warn({ err: error }, "Could not read reply costs for the monthly limit");
-      return null;
-    }
+    return monthlySpendRefusal({
+      home: this.paseoHome,
+      limitUsd,
+      warn: (err, message) => this.sessionLogger.warn({ err }, message),
+    });
   }
 
   private async handleSendAgentMessageRequest(
@@ -17862,8 +17861,22 @@ export class Session {
         "agent.session.send_agent_message",
       );
       observeRequestPhase(this.delivery.requestTimings, "prepare");
-      const followup = resolveCrossHostFollowup(msg);
-      const requested = msg.activeTurnBehavior;
+      const saved = await savedDefaultForTyped({
+        message: msg,
+        busy:
+          Boolean(this.agentManager.agentAssists?.hasBusyPreferences) &&
+          this.agentManager.hasInFlightRun(agentId) &&
+          !this.agentManager.hasPendingPermissions(agentId),
+        savedDefault: () =>
+          this.agentManager.agentAssists!.busyDefault(
+            undefined,
+            this.remoteTurnRunOptions(agentId, routingEntryBlocked),
+          ),
+      });
+      const followup = resolveCrossHostFollowup(
+        saved ? { ...msg, activeTurnBehavior: saved } : msg,
+      );
+      const requested = saved ?? msg.activeTurnBehavior;
       const request = {
         prompt,
         ...(clientUploadedImages.length > 0 ? { uploadedImages: clientUploadedImages } : {}),
@@ -17982,6 +17995,7 @@ export class Session {
               goalUserRequest: !msg.sourceAgentId,
               personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
               ...this.localOwnerRequest(!msg.sourceAgentId && followup.taskMode !== "manager"),
+              ...this.ownerMessage(!msg.sourceAgentId),
             },
             logger: this.sessionLogger,
           });

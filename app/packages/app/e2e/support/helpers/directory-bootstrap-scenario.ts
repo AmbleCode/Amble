@@ -62,6 +62,10 @@ export class DirectoryBootstrapScenario {
     );
     await waitForWorkspaceTabsVisible(page);
     await expect(page.getByRole("button", { name: agent.title, exact: true })).toBeVisible();
+    // Only a chat that has its history reports "Reconnecting"; the drop must not come earlier.
+    await expect(
+      page.getByText(`Keep ${agent.title} running for directory synchronization.`),
+    ).toBeVisible({ timeout: 60_000 });
     return scenario;
   }
 

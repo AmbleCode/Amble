@@ -23,6 +23,7 @@ import {
   waitForWorkspaceTabsVisible,
 } from "../support/helpers/workspace-tabs";
 import { openSidebarSettings } from "../support/helpers/quick-access";
+import { chooseCustomFont } from "../support/helpers/settings";
 
 interface DirtyWorkspace {
   id: string;
@@ -3154,11 +3155,12 @@ async function changeCodeTypographyFromSettings(
   await expect(page).toHaveURL(new RegExp(`${buildSettingsSectionRoute("general")}|/settings$`));
   await page.getByRole("button", { name: "Appearance" }).click();
   const sizeField = page.getByLabel("Code font size");
-  await page.getByLabel("Code font family").fill(typography.fontFamily);
-  await page.getByLabel("Code font family").press("Enter");
+  await chooseCustomFont(page, "Code font family", typography.fontFamily);
   await sizeField.fill(String(typography.fontSize));
   await page.getByLabel("Code font size").press("Enter");
-  await expect(page.getByLabel("Code font family")).toHaveValue(typography.fontFamily);
+  await expect(page.getByTestId("settings-appearance-font-code-font-trigger")).toContainText(
+    typography.fontFamily.split(",")[0],
+  );
   await expect(page.getByLabel("Code font size")).toHaveValue(String(typography.fontSize));
   await expectStoredCodeFontSize(page, typography.fontSize);
 }

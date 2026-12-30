@@ -103,9 +103,10 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
   if (!host) return <HostNotFound />;
   return (
     <View style={settingsStyles.section}>
+      {/* First, because it shows only while something waits and the library below is long. */}
+      <SkillProposalsSection serverId={serverId} />
       <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
       <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
-      <SkillProposalsSection serverId={serverId} />
       <AgentSkillsSection serverId={serverId} />
     </View>
   );

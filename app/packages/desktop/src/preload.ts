@@ -199,6 +199,56 @@ const desktopBridge = {
       ipcRenderer.invoke("lyre:client-preview:simulator-idle-status", input),
     simulatorClose: (input: unknown) =>
       ipcRenderer.invoke("lyre:client-preview:simulator-close", input),
+    simulatorProbeRoute: (input: unknown) =>
+      ipcRenderer.invoke("lyre:client-preview:simulator-probe-route", input),
+    simulatorStream: (
+      input: { viewerId: string; maxDimension?: number },
+      listener: {
+        units(units: unknown): void | Promise<void>;
+        ended(reason: "unavailable" | "ended"): void;
+      },
+    ) => {
+      const { viewerId } = input;
+      let stopped = false;
+      const stop = () => {
+        if (stopped) return;
+        stopped = true;
+        ipcRenderer.removeListener("lyre:client-preview:simulator-stream", receive);
+        void ipcRenderer
+          .invoke("lyre:client-preview:simulator-stream-stop", { viewerId })
+          .catch(() => {});
+      };
+      const end = (reason: "unavailable" | "ended") => {
+        if (stopped) return;
+        stop();
+        listener.ended(reason);
+      };
+      const receive = (
+        _event: unknown,
+        event: {
+          viewerId: string;
+          batch?: number;
+          units?: unknown;
+          ended?: "unavailable" | "ended";
+        },
+      ) => {
+        if (stopped || event.viewerId !== viewerId) return;
+        if (event.ended) return end(event.ended);
+        void Promise.resolve(listener.units(event.units))
+          .then(() =>
+            ipcRenderer.invoke("lyre:client-preview:simulator-stream-ack", {
+              viewerId,
+              batch: event.batch,
+            }),
+          )
+          .catch(() => end("ended"));
+      };
+      ipcRenderer.on("lyre:client-preview:simulator-stream", receive);
+      void ipcRenderer
+        .invoke("lyre:client-preview:simulator-stream-start", input)
+        .catch(() => end("unavailable"));
+      return stop;
+    },
   },
   remoteOwner: {
     updateSavedPairings: () => ipcRenderer.invoke("lyre:remote-owner:updateSavedPairings"),

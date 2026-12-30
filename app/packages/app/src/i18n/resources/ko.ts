@@ -1152,6 +1152,7 @@ export const ko: TranslationResources = {
         },
         unavailable: {
           viewPrNoForge: "{{brand}}가 연결되지 않아 지금은 {{noun}} 보기를 사용할 수 없습니다.",
+          commitConflicts: "커밋하기 전에 병합 충돌을 해결하세요",
           pullNoRemote: "이 브랜치가 아직 원격에 연결되어 있지 않아 여기서 풀을 사용할 수 없습니다",
           pullDirty: "로컬 변경 사항이 있어 풀을 사용할 수 없습니다. 먼저 커밋하거나 스태시하세요",
           pullUpToDate: "이 브랜치가 이미 최신 상태이므로 풀을 사용할 수 없습니다",
@@ -3134,6 +3135,7 @@ export const ko: TranslationResources = {
       providers: {
         local: "로컬",
         openai: "OpenAI",
+        openaiCompatible: "OpenAI 호환",
       },
       voice: "목소리",
       save: "저장",
@@ -3168,6 +3170,12 @@ export const ko: TranslationResources = {
         missingKey: "API 키 없음",
         baseUrl: "기본 URL",
         baseUrlHint: "OpenAI 호환 서버용입니다. OpenAI를 사용하려면 비워 두세요.",
+        speechServerHint: "OpenAI 호환 음성 서버의 주소입니다.",
+        speechServerRequired: "음성 서버 주소를 입력하세요.",
+        speechServerOfficial:
+          "OpenAI는 더 이상 음성 출력을 제공하지 않습니다. 다른 서버를 입력하세요.",
+        voiceRemoved:
+          "OpenAI 음성 출력이 제거되었습니다. 이 컴퓨터와 봇은 이제 로컬 음성을 사용합니다.",
       },
       models: {
         loading: "음성 모델을 불러오는 중...",
@@ -3452,7 +3460,7 @@ export const ko: TranslationResources = {
         title: "글꼴",
         systemDefault: "시스템 기본값",
         interfaceFont: "인터페이스 글꼴",
-        interfaceFontHint: "앱 전체에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        interfaceFontHint: "앱 전체에 사용됩니다",
         interfaceFontAccessibility: "인터페이스 글꼴 패밀리",
         interfaceSize: "인터페이스 크기",
         interfaceSizeHint: "탐색, 컨트롤 및 레이블에 사용됩니다",
@@ -3461,8 +3469,7 @@ export const ko: TranslationResources = {
         contentSizeHint: "채팅 텍스트와 렌더링된 Markdown에 사용됩니다",
         contentSizeAccessibility: "콘텐츠 글꼴 크기",
         codeFont: "코드 글꼴",
-        codeFontHint:
-          "코드, diff, 터미널 출력에 사용됩니다. 시스템 기본값을 사용하려면 비워 두세요",
+        codeFontHint: "코드, diff, 터미널 출력에 사용됩니다",
         codeFontAccessibility: "코드 글꼴 패밀리",
         codeSize: "코드 크기",
         codeSizeHint: "코드, diff 및 터미널 출력에 사용됩니다",

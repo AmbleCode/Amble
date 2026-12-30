@@ -86,6 +86,7 @@ function createInput(
     isOnBaseBranch: true,
     canMergeLocally: true,
     hasUncommittedChanges: false,
+    hasConflicts: false,
     baseRefAvailable: true,
     baseRefLabel: "main",
     aheadCount: 0,
@@ -984,6 +985,15 @@ describe("git-actions-policy", () => {
     expect(action?.unavailableMessage).toBe(
       "Pull and push isn't available while you have local changes so commit or stash them first",
     );
+  });
+
+  it("keeps Commit in place but unavailable while merge conflicts are unresolved", () => {
+    const actions = buildGitActions(
+      createInput({ hasUncommittedChanges: true, hasConflicts: true }),
+    );
+
+    expect(actions.primary?.id).toBe("commit");
+    expect(actions.primary?.unavailableMessage).toBe("Resolve merge conflicts before committing");
   });
 
   it("hides Git actions for a non-Git workspace", () => {

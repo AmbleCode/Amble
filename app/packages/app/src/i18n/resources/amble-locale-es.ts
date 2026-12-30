@@ -53,6 +53,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -127,6 +128,7 @@ export const esLocalePorted = {
   browserPressGuard: browserPressGuardResources["es"],
   browserPage: browserPageResources["es"],
   botsKnowledge: botsKnowledgeResources["es"],
+  botsCorrections: botsCorrectionsResources["es"],
   botsSettings: botsSettingsResources["es"],
   helpCenter: {
     browseTopics: "Explorar temas",
@@ -3069,16 +3071,14 @@ export const esLocalePorted = {
         },
       },
       fonts: {
-        interfaceFontHint:
-          "Utilizado en toda la aplicación. Déjelo vacío para el valor predeterminado del sistema.",
+        interfaceFontHint: "Utilizado en toda la aplicación",
         interfaceSize: "Tamaño de interfaz",
         interfaceSizeHint: "Se usa en la navegación, los controles y las etiquetas",
         interfaceSizeAccessibility: "Tamaño de fuente de interfaz",
         contentSize: "Tamaño de contenido",
         contentSizeAccessibility: "Tamaño de fuente de contenido",
         codeFont: "Fuente de código",
-        codeFontHint:
-          "Se utiliza en código, diferencias y salida del terminal. Déjelo vacío para el valor predeterminado del sistema.",
+        codeFontHint: "Se utiliza en código, diferencias y salida del terminal",
         codeFontAccessibility: "Familia de fuentes de código",
         codeSize: "Tamaño del código",
         codeSizeHint: "Se usa en código, diferencias y la salida del terminal",

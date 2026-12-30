@@ -1163,6 +1163,7 @@ export const fr: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Impossible de voir la {{noun}} pour l’instant : {{brand}} n’est pas connecté",
+          commitConflicts: "Résolvez les conflits de fusion avant de faire un commit",
           pullNoRemote:
             "Pull indisponible : cette branche n’est pas encore liée à un dépôt distant",
           pullDirty:
@@ -3175,6 +3176,7 @@ export const fr: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatible OpenAI",
       },
       voice: "Voix",
       save: "Enregistrer",
@@ -3209,6 +3211,12 @@ export const fr: TranslationResources = {
         missingKey: "Clé d'API manquante",
         baseUrl: "URL de base",
         baseUrlHint: "Pour les serveurs compatibles OpenAI. Laissez vide pour utiliser OpenAI.",
+        speechServerHint: "Adresse de votre serveur vocal compatible OpenAI.",
+        speechServerRequired: "Saisissez l’adresse de votre serveur vocal.",
+        speechServerOfficial:
+          "OpenAI ne propose plus la synthèse vocale. Saisissez un autre serveur.",
+        voiceRemoved:
+          "La synthèse vocale d’OpenAI a été retirée. Cet ordinateur et ses bots utilisent désormais la voix locale.",
       },
       models: {
         loading: "Chargement des modèles vocaux...",
@@ -3499,8 +3507,7 @@ export const fr: TranslationResources = {
         title: "Polices",
         systemDefault: "Police par défaut du système",
         interfaceFont: "Police de l’interface",
-        interfaceFontHint:
-          "Utilisée dans toute l’application. Laissez vide pour utiliser la police par défaut du système",
+        interfaceFontHint: "Utilisée dans toute l’application",
         interfaceFontAccessibility: "Famille de police de l’interface",
         interfaceSize: "Taille de l’interface",
         interfaceSizeHint: "Utilisée pour la navigation, les contrôles et les libellés",
@@ -3509,8 +3516,7 @@ export const fr: TranslationResources = {
         contentSizeHint: "Utilisée pour le texte de la discussion et le Markdown rendu",
         contentSizeAccessibility: "Taille de police du contenu",
         codeFont: "Police du code",
-        codeFontHint:
-          "Utilisée pour le code, les diffs et la sortie du terminal. Laissez vide pour utiliser la police par défaut du système",
+        codeFontHint: "Utilisée pour le code, les diffs et la sortie du terminal",
         codeFontAccessibility: "Famille de police du code",
         codeSize: "Taille du code",
         codeSizeHint: "Utilisée pour le code, les diffs et la sortie du terminal",

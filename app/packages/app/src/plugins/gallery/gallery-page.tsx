@@ -13,6 +13,7 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
+import { withoutBuiltInFeatures } from "@/plugins/built-in-features";
 import { useSectionContentReport } from "@/features/navigation/settings-timing";
 import { BrowseTab } from "./browse-tab";
 import { CommunityTab } from "./community/community-tab";
@@ -53,6 +54,7 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
   const [installTarget, setInstallTarget] = useState<InstallTarget | null>(null);
   const installed = useMemo(() => plugins.data ?? [], [plugins.data]);
   const byListing = useMemo(() => installedByListing(installed), [installed]);
+  const listed = useMemo(() => withoutBuiltInFeatures(installed), [installed]);
   const listings = useMemo(
     () => new Map((directory.query.data?.plugins ?? []).map((listing) => [listing.id, listing])),
     [directory.query.data],
@@ -72,12 +74,12 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
       {
         value: "installed" as const,
         label: plugins.data
-          ? t("settings.plugins.gallery.tabs.installedCount", { count: plugins.data.length })
+          ? t("settings.plugins.gallery.tabs.installedCount", { count: listed.length })
           : t("settings.plugins.gallery.tabs.installed"),
         testID: "plugin-tab-installed",
       },
     ],
-    [plugins.data, t],
+    [listed, plugins.data, t],
   );
   const browse = useCallback(() => setTab("browse"), []);
   const install = useCallback(
@@ -125,7 +127,7 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
       content = (
         <InstalledTab
           serverId={serverId}
-          plugins={installed}
+          plugins={listed}
           listings={listings}
           query={query}
           onBrowse={browse}

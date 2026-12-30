@@ -1381,8 +1381,13 @@ export class VoiceAssistantWebSocketServer {
     this.queuedTurns = createQueuedTurnOptions({
       readSender: async (agentId, messageId) => {
         const kept = await this.queuedDetails.read(agentId, messageId);
-        if (!kept?.principalId && !kept?.reasoningSummary) return undefined;
-        return { principalId: kept.principalId, reasoningSummary: kept.reasoningSummary };
+        if (!kept) return undefined;
+        const { principalId, reasoningSummary, sourceAgentId, taskMode } = kept;
+        if (!principalId && !reasoningSummary && !sourceAgentId && !taskMode) return undefined;
+        return { principalId, reasoningSummary, sourceAgentId, taskMode };
+      },
+      authorizeSender: async (sourceAgentId, agentId) => {
+        await agentManager.authorizeAgentMessage?.(sourceAgentId, agentId);
       },
       assertSenderAllowed: (agentId, principalId) =>
         assertRemoteTurnAuthority({
@@ -1524,6 +1529,11 @@ export class VoiceAssistantWebSocketServer {
         queueRetry.failed(batch.recipientId, batch.messageIds, err);
       },
     });
+    this.agentMessages.keepSender = async (agentId, messageId, sender, live) => {
+      if (Object.keys(sender).length > 0)
+        await this.queuedDetails.record(agentId, messageId, sender);
+      this.queuedTurns.remember(agentId, messageId, live);
+    };
     agentManager.holdInitialPrompt = createInitialPromptHold(this.agentMessages);
     this.agentQueue = createAgentQueueBackend({
       agentMessages: this.agentMessages,
@@ -4353,7 +4363,6 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT: explicitly retire the optional notification destination for older clients.
         ntfyNotifications: false,
         taskBudgets: true,
-        nativeReview: true,
         // COMPAT(siteLogins): saved site sign-ins list/forget.
         siteLogins: session.allowsOwnerAccountTransfer(),
         // COMPAT(checkoutVault): saved cards and delivery addresses list/forget.
@@ -4763,6 +4772,8 @@ export class VoiceAssistantWebSocketServer {
         queuedMessageDetails: true,
         // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
         agentQueueReorder: true,
+        // COMPAT(savedBusyDefault): added in Amble 0.2.9, remove gate after 2027-12-01.
+        savedBusyDefault: true,
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
         stableProjectIdentity: true,
         // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.

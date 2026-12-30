@@ -866,6 +866,12 @@ class FakeAgentSession implements AgentSession {
       await this.appendHistoryEvent(turnStarted);
       this.notifySubscribers(turnStarted);
 
+      // A turn that runs until something interrupts it.
+      if (textPrompt === "Hold the turn") {
+        await this.interruptSignal.promise;
+        return;
+      }
+
       if (textPrompt === "Emit a provider child") {
         const child: AgentStreamEvent = {
           type: "provider_subagent",

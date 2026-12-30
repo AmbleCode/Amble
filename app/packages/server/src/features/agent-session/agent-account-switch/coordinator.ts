@@ -42,6 +42,7 @@ import {
   buildAccountForkContext,
   classifyProviderFailure,
 } from "../../../server/agent/providers/account-switching/index.js";
+import { isSpendLimitRefusal } from "../../work-tracking/reply-costs/spend-limit.js";
 import type { ProviderKeyHealth } from "../../../server/agent/providers/account-switching/key-health.js";
 import { planPoolRecovery } from "../../providers/credential-pool/index.js";
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
@@ -1182,6 +1183,8 @@ export class AccountSwitchCoordinator {
     failure: string,
     signal?: ProviderLimitSignal,
   ): boolean {
+    // Another account cannot lift the host's own cap.
+    if (isSpendLimitRefusal(failure)) return false;
     return (
       this.host.shouldFailoverDirectKey(agent, failure, signal) ||
       this.heldByLimitPolicy(agent, failure, signal) !== null
@@ -2248,23 +2251,6 @@ export class AccountSwitchCoordinator {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     if (options?.goalUserRequest === true) void this.host.autoRestart?.cancel(agentId);
-    // A native review belongs to this exact inspected account/runtime. Never fail
-    // it over, replay it, or replace a different foreground operation.
-    if (options?.nativeReview)
-      return this.host.streamAgentTurn(
-        agentId,
-        prompt,
-        options,
-        {
-          providers: new Set(),
-          attempted: new Set(),
-          attemptedHomes: new Set(),
-          onSettled: new Set(),
-          switching: false,
-          steers: [],
-        },
-        promptStart,
-      );
     const previous = this.host.accountContinuations.get(agentId);
     this.retireAccountContinuation(agentId);
     if (previous?.switching) {
