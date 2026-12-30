@@ -27,6 +27,7 @@ import { createBot } from "../seams/api/bots";
 import { ORGANIZATION_ID } from "../seams/principal";
 import { applyBotTemplate, botTemplate, clearBotTemplate, type BotTemplate } from "./bot-templates";
 import { withGuidedStart } from "./guided-start";
+import { Switch } from "@/components/ui/switch";
 import { templateBallChoice } from "./template-ball";
 import { TemplateLibrary } from "./template-library";
 
@@ -197,21 +198,19 @@ export default function NewBotScreen() {
         </TextField>
         <View style={styles.templateBar}>
           <View style={styles.templateText}>
+            <Text variant="label">{t("Get to know me first")}</Text>
             <Text variant="caption" tone="muted">
               {t(
                 "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.",
               )}
             </Text>
           </View>
-          <Button
-            size="sm"
-            variant={guided ? "primary" : "outline"}
-            selected={guided}
-            onPress={() => setGuided((on) => !on)}
+          <Switch
+            value={guided}
+            onValueChange={setGuided}
+            accessibilityLabel={t("Get to know me first")}
             testID="bot-guided-start"
-          >
-            {t("Get to know me first")}
-          </Button>
+          />
         </View>
         {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>

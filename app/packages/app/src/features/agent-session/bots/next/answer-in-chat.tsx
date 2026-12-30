@@ -4,11 +4,12 @@
 // listed here instead: what was asked, and a way to the Bot whose chat asks it. Nothing here
 // answers anything.
 import { useCallback, useMemo } from "react";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
-import { BotFace, Text } from "../kit/components";
+import { BotFace, Icon, Text } from "../kit/components";
 import { router } from "../kit/compat/expo-router";
 import { botsColor } from "../kit/tokens";
 import type { ApprovalInbox } from "../seams/barrel";
@@ -112,6 +113,7 @@ function ChatRow({ item, name, known }: { item: ChatItem; name: string; known: b
         <Text variant="label">{item.text}</Text>
         <Text tone="muted">{t("Answer this in its chat.")}</Text>
       </View>
+      {known ? <Icon icon={ChevronRight} size={16} color="foreground" /> : null}
     </PressHighlight>
   );
 }
