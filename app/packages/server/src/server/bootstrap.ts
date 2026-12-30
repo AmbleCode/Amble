@@ -380,8 +380,6 @@ import {
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
 import { readUploadedImageFile } from "./file-upload/index.js";
-import { createMcpHandler } from "@modelcontextprotocol/server";
-import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
 import { migrateLegacyBotsData } from "../features/agent-session/bots/legacy-data-migration.js";
 import { createBotsComposition } from "../features/agent-session/bots/composition/index.js";
@@ -4993,6 +4991,7 @@ async function assembleAmbleDaemon({
         }),
       );
 
+      const { createMcpHandler } = await import("@modelcontextprotocol/server");
       const handler = createMcpHandler(() => agentMcpServer, {
         legacy: "stateless",
         onerror: (err: Error) => {
@@ -5057,6 +5056,7 @@ async function assembleAmbleDaemon({
           !boundAgentId &&
           !Object.hasOwn(req.query, "callerAgentId") &&
           (isOwnerSocket(req.socket) || isLoopbackRemoteAddress(req.socket.remoteAddress));
+        const { toNodeHandler } = await import("@modelcontextprotocol/node");
         const { handler } = await createAgentMcpSession(callerAgentId, {
           voiceOnly,
           routingEntryOwner: owner ? true : undefined,

@@ -1,7 +1,9 @@
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
-import { Ajv } from "ajv";
+import { createRequire } from "node:module";
+import type { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import { redactSecrets } from "../../features/safety/secret-redaction/index.js";
+
+const require = createRequire(import.meta.url);
 
 /** Bounded canonical JSON, also rejects prototypes/accessors and non-JSON inputs before schema validation. */
 export function botsJson(value: unknown, maxBytes = 16384): string {
@@ -115,7 +117,11 @@ export function assertBotsToolArguments(schemaText: string, args: Record<string,
   };
   inspect(schema);
   // Use the installed MCP SDK's actual JSON Schema validator, without coercion or invented defaults.
-  const validator = new AjvJsonSchemaValidator(
+  // Ajv loads with the first validation, not with the daemon.
+  const { Ajv } = require("ajv") as typeof import("ajv");
+  const sdk =
+    require("@modelcontextprotocol/sdk/validation/ajv") as typeof import("@modelcontextprotocol/sdk/validation/ajv");
+  const validator = new sdk.AjvJsonSchemaValidator(
     new Ajv({
       strict: false,
       validateSchema: true,

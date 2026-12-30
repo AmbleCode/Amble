@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { query, type Options, type Query, type SpawnOptions } from "@anthropic-ai/claude-agent-sdk";
+import type { Options, Query, SpawnOptions, query } from "@anthropic-ai/claude-agent-sdk";
 
 import {
   createProviderEnvSpec,
@@ -27,7 +27,7 @@ export interface ClaudeQueryContext {
   launchEnv?: Record<string, string>;
   /** Start Claude Code as `[...wrap, command, ...args]`. */
   wrap?: AgentLaunchContext["wrap"];
-  queryFactory?: ClaudeQueryFactory;
+  queryFactory: ClaudeQueryFactory;
   /** Called with the spawned child process so the caller can tree-kill it on close. */
   onChildProcess?: (child: ChildProcess) => void;
 }
@@ -152,9 +152,14 @@ function applyRuntimeSettingsToClaudeOptions(
   };
 }
 
-export function claudeQuery(input: ClaudeQueryInput, context: ClaudeQueryContext = {}): Query {
-  const launchQuery = context.queryFactory ?? query;
-  return launchQuery({
+/** The SDK's query function. Loads the SDK on the first call. */
+export async function loadClaudeQuery(): Promise<ClaudeQueryFactory> {
+  const sdk = await import("@anthropic-ai/claude-agent-sdk");
+  return sdk.query;
+}
+
+export function claudeQuery(input: ClaudeQueryInput, context: ClaudeQueryContext): Query {
+  return context.queryFactory({
     ...input,
     options: applyRuntimeSettingsToClaudeOptions(input.options, context),
   });

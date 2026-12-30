@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { type DefaultTreeAdapterMap, parse } from "parse5";
+import { createRequire } from "node:module";
+import type { DefaultTreeAdapterMap } from "parse5";
 
 /**
  * Reads the HTML `<form>` OMP 19.1+ sends with `extension_ui_request` `method: "form"`.
@@ -10,6 +11,8 @@ import { type DefaultTreeAdapterMap, parse } from "parse5";
  * against its parse and rejects unknown names or option values. Layout is reduced to
  * plain prompt text, because Amble shows each field as a question-card question.
  */
+
+const require = createRequire(import.meta.url);
 
 type Node = DefaultTreeAdapterMap["node"];
 type Element = DefaultTreeAdapterMap["element"];
@@ -452,6 +455,8 @@ function rawText(node: Node): string {
 
 /** Parse agent-written form HTML; content outside the first `<form>` is ignored when one exists. */
 export function parseOmpHtmlForm(html: string): OmpHtmlForm {
+  // Required here so parse5 loads with the first form, not with the daemon.
+  const { parse } = require("parse5") as typeof import("parse5");
   const document = parse(html);
   const root = findElement(document, (element) => element.tagName === "form") ?? document;
   return new FormReader(root).read();

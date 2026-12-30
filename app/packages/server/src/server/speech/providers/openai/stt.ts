@@ -114,7 +114,7 @@ const OPENAI_STT_MAX_SEGMENT_BYTES =
 const MANAGED_STT_SAMPLE_RATE = 24000;
 
 export class OpenAISTT implements SpeechToTextProvider {
-  private readonly openaiClient: OpenAI | null;
+  private readonly openaiClient: (() => Promise<OpenAI>) | null;
   private readonly config: STTConfig;
   private readonly resolvedModel: string;
   private readonly logger: pino.Logger;
@@ -363,8 +363,9 @@ export class OpenAISTT implements SpeechToTextProvider {
         }
       }
 
+      const openai = await this.openaiClient();
       // The abort signal travels as the request options.
-      const response = await this.openaiClient.audio.transcriptions.create(request, { signal });
+      const response = await openai.audio.transcriptions.create(request, { signal });
 
       const duration = Date.now() - startTime;
       const confidenceThreshold = this.config.confidenceThreshold ?? -3.0;

@@ -139,6 +139,7 @@ import { renderPromptAttachmentAsText } from "../../prompt-attachments.js";
 import { discoverClaudeModels, killExitingClaudeModelDiscoveries } from "./model-discovery.js";
 import {
   claudeQuery,
+  loadClaudeQuery,
   probeClaudeLaunchVersion,
   type ClaudeLaunchVersionProbe,
   type ClaudeOptions,
@@ -4847,6 +4848,7 @@ class ClaudeAgentSession implements AgentSession {
     try {
       built = await this.buildLaunchOptions(launchMode, skipExternalMcp);
       pendingAmbleMcpServer = built.mcpPlan.paseoMcpServer;
+      const queryFactory = this.queryFactory ?? (await loadClaudeQuery());
       // Closure can finish while launch options are being prepared.
       if (this.closed) throw new Error("Claude session is closed");
       this.runtimeInspection.clear();
@@ -4869,7 +4871,7 @@ class ClaudeAgentSession implements AgentSession {
             runtimeSettings: this.runtimeSettings,
             launchEnv: this.launchEnv,
             wrap: this.wrap,
-            queryFactory: this.queryFactory,
+            queryFactory,
             onChildProcess: (child) => {
               this.childProcess = child;
               recordChildSpawnTimestamp(child);
@@ -5361,7 +5363,7 @@ class ClaudeAgentSession implements AgentSession {
 
     let paseoMcpServer: McpServer | null = null;
     if (this.hasInProcessAmbleTools()) {
-      paseoMcpServer = createAmbleMcpServer(this.paseoTools!, {
+      paseoMcpServer = await createAmbleMcpServer(this.paseoTools!, {
         name: AMBLE_MCP_SERVER_NAME,
         version: "2.0.0",
       });

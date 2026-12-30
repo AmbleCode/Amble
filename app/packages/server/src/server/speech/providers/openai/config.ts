@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
-import { OpenAI } from "openai";
+import type { OpenAI } from "openai";
 import { z } from "zod";
 
 import type { PersistedConfig } from "../../../persisted-config.js";
@@ -111,30 +111,39 @@ export function isOpenAiEndpointUsable(
   return target.endpointKind === "custom_compatible" || target.apiKey !== undefined;
 }
 
-export function createOpenAiClient(target: OpenAiClientTarget): OpenAI {
+/** Loads the OpenAI SDK and builds the client on the first call; later calls share it. */
+export function createOpenAiClient(target: OpenAiClientTarget): () => Promise<OpenAI> {
+  let client: Promise<OpenAI> | undefined;
+  return () =>
+    (client ??= import("openai").then((sdk) => new sdk.OpenAI(openAiClientOptions(target))));
+}
+
+function openAiClientOptions(
+  target: OpenAiClientTarget,
+): NonNullable<ConstructorParameters<typeof OpenAI>[0]> {
   if (target.endpointKind === "custom_compatible") {
     // Never forward host OPENAI_ORG_ID or OPENAI_PROJECT_ID to third-party servers.
     if (target.apiKey === undefined) {
-      return new OpenAI({
+      return {
         apiKey: "unused",
         baseURL: target.baseUrl,
         defaultHeaders: { Authorization: null },
         organization: null,
         project: null,
-      });
+      };
     }
-    return new OpenAI({
+    return {
       apiKey: target.apiKey,
       baseURL: target.baseUrl,
       organization: null,
       project: null,
-    });
+    };
   }
 
-  return new OpenAI({
+  return {
     apiKey: target.apiKey,
     ...(target.baseUrl ? { baseURL: target.baseUrl } : {}),
-  });
+  };
 }
 
 export function resolveOpenAiEndpoint(
