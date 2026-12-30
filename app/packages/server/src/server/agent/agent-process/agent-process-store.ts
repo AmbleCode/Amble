@@ -119,6 +119,11 @@ export class AgentProcessStore {
     return host;
   }
 
+  /** Whether `release` would keep this agent's process. Changes nothing. */
+  canRelease(agentId: string): boolean {
+    return this.enabled() && (this.hosts.get(agentId)?.canRelease() ?? false);
+  }
+
   /** Leaves this agent's working process to the next daemon, when the setting allows it. */
   release(agentId: string): boolean {
     return this.enabled() && (this.hosts.get(agentId)?.release() ?? false);

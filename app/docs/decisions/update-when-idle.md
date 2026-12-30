@@ -27,7 +27,8 @@ A host setting, `daemon.updateWhenIdle`, off by default: **Wait for agents befor
   work the host still waits on.
 - Switching the setting off cancels a waiting update.
 
-It defers the restart. It does not keep agents alive through one.
+It defers the restart. It does not keep agents alive through one; where `agent-survival.md` does,
+the host's own update no longer waits for that agent.
 
 ## Source
 
