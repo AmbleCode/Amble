@@ -22,6 +22,7 @@ import { useSessionStore } from "@/stores/session-store";
 import type { SheetTab } from "@/stores/workspace-layout-store";
 import { ParentAgentCallout } from "@/subagents/parent";
 import { type SubagentRow, useSubagentsForParent } from "@/subagents/select";
+import { useSettings } from "@/hooks/use-settings";
 import { useSubagentSheetTab } from "@/subagents/sheet-tab";
 import { SubagentsTrack } from "@/subagents/track";
 import {
@@ -49,6 +50,7 @@ import { useOpenOutsideWorkspaceFolder } from "@/workspace/open-in-file-manager/
 const EMPTY_PERMISSIONS = new Map<string, PendingPermission>();
 const EMPTY_STREAM_ITEMS: StreamItem[] = [];
 const NOOP_SUBAGENT = () => undefined;
+const EMPTY_CHILD_ROWS: SubagentRow[] = [];
 
 function resolveChildTrackClearance(childCount: number, isCompact: boolean, barHeight: number) {
   if (childCount === 0) return { tail: 0, controls: 0 };
@@ -242,8 +244,12 @@ function ProviderSubagentPanel() {
     providerParentSubagentId: target.subagentId,
   });
   const [trackBarHeight, setTrackBarHeight] = useState(0);
+  const subagentPillsHidden = useSettings((settings) =>
+    settings.composerHiddenPills.includes("subagents"),
+  );
+  const shownChildRows = subagentPillsHidden ? EMPTY_CHILD_ROWS : childRows;
   const childTrackClearance = resolveChildTrackClearance(
-    childRows.length,
+    shownChildRows.length,
     isCompact,
     trackBarHeight,
   );
@@ -333,7 +339,7 @@ function ProviderSubagentPanel() {
           workspaceId={workspaceId}
           parentAgentId={target.parentAgentId}
           parentSubagentId={target.subagentId}
-          rows={childRows}
+          rows={shownChildRows}
           onOpenProviderSubagent={openProviderChild}
           sheetTabFor={sheetTabFor}
           onHeightChange={setTrackBarHeight}

@@ -15,4 +15,5 @@ export { useSubagentSheetTab } from "./sheet-tab";
 export { deriveSubagentStatusBucket } from "./track-presentation";
 export { useCloseSubagent } from "./use-close-subagent";
 export { useSubagentRowsWithCrossHost } from "./cross-host-agents";
+export { useSubagentNeedsAnswer } from "./use-needs-answer";
 export { useHasCrossHostAgents } from "./cross-host-availability";

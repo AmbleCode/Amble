@@ -50,6 +50,7 @@ import {
   createTerminalAppearanceSettingsSchema,
   type TerminalAppearanceSettings,
 } from "@/features/workspaces/terminal-appearance";
+import { isHideableComposerPill, type HideableComposerPill } from "@/composer/pill-visibility";
 
 export { APP_SETTINGS_KEY } from "./keys";
 export const APP_SETTINGS_QUERY_KEY = ["app-settings"];
@@ -115,6 +116,8 @@ export interface AppSettings {
   composerIndicatorMode: ComposerIndicatorMode;
   /** Device-local choice of whether the pill rail renders above the composer or on top of the chat list. */
   composerPillsPosition: ComposerPillsPosition;
+  /** Device-local list of pill types kept out of the chat's pill row. Empty shows every type. */
+  composerHiddenPills: HideableComposerPill[];
   theme: ThemePreference;
   /** Which contributed theme `theme: "plugin"` selects. */
   pluginThemeId: string | null;
@@ -241,6 +244,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   experienceMode: "developer",
   composerIndicatorMode: "context-and-usage",
   composerPillsPosition: "bottom",
+  composerHiddenPills: [],
   workspaceTitleSource: "title",
   sidebarWorkspaceTrailing: "timestamp",
   sidebarRowItems: DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -379,6 +383,11 @@ const StoredAppSettingsSchema = z
       .enum(["context-and-usage", "context", "usage"])
       .catch("context-and-usage"),
     composerPillsPosition: z.enum(["bottom", "top"]).catch("bottom"),
+    // A type this build does not know is dropped on its own, keeping the rest of the choice.
+    composerHiddenPills: z
+      .array(z.string())
+      .transform((pills) => pills.filter(isHideableComposerPill))
+      .catch([]),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
     sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,
