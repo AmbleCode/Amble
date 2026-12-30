@@ -318,7 +318,7 @@ for (const mode of ["dark", "light"] as const) {
       await renderPane(actions(), {
         width,
         mode,
-        height: 1200,
+        height: width >= 900 ? 1200 : 844,
         placement: width >= 900 ? "bar" : "sheet",
         shown: {
           ...dot,
@@ -339,13 +339,14 @@ for (const mode of ["dark", "light"] as const) {
           },
         },
       });
-      await openPage("Profile");
+      // A phone draws one long form; a wide pane keeps the card on its Profile page.
+      if (width >= 900) await openPage("Profile");
       const card = page.getByTestId("bot-settings-status");
       await expect.element(card).toBeVisible();
       await expect
         .element(page.getByText("1 running · 2 waiting on you · 14 finished"))
         .toBeVisible();
-      card.element().scrollIntoView({ block: "center" });
+      card.element().scrollIntoView({ block: width >= 900 ? "center" : "start" });
       await page.screenshot({ path: `${STATUS_EVIDENCE}/bot-status-${width}-${mode}.png` });
     });
   }

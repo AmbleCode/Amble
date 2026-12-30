@@ -81,7 +81,8 @@ export function BotStatusSection({
         {activity ? (
           <SettingsDetailRow
             label={t("Activity")}
-            summary={[
+            // Under the label, so a phone wraps the counts instead of cutting them off.
+            hint={[
               countLabel(activity.running, t("running"), t("running"), ""),
               countLabel(activity.needsInput, t("waiting on you"), t("waiting on you"), ""),
               countLabel(activity.queued, t("queued"), t("queued"), ""),
