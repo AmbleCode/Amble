@@ -6,6 +6,7 @@ import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { savedChats } from "@/features/conversations/workspace-share/guest-ports";
 import { useHosts, useHostRegistryLoaded } from "@/runtime/host-runtime";
 import { getClientPreviewBridge } from "@/features/mobile-viewer/client-preview";
 import { buildOpenProjectRoute } from "@/utils/host-routes";

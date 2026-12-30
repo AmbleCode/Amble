@@ -331,7 +331,8 @@ test("the Projects row runs its action and is named Projects", async () => {
 });
 
 test("the Shared row stays when no app is saved: its page also holds the shared chats", async () => {
-  await mount();
+  await page.viewport(280, 900);
+  flushSync(() => root.render(<SidebarNavRows />));
 
   await expect.element(page.getByTestId("sidebar-shared-apps")).toBeVisible();
   expect(page.getByTestId("sidebar-shared-apps-count").query()).toBeNull();
