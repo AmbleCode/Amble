@@ -6568,7 +6568,9 @@ export class CodexAppServerAgentSession implements AgentSession {
     try {
       await this.pendingNotifications;
       await this.connect();
-      if (!this.client) {
+      // A replacement app-server must not receive a prompt prepared for this one.
+      const client = this.client;
+      if (!client) {
         throw new Error("Codex client not initialized");
       }
 
@@ -6634,7 +6636,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       options?.assertCanRun?.();
       options?.imageInputFiles?.assertActive();
       this.goalObserver.setStartingMode(taskMode);
-      const inspectionAdmission = this.captureInspectionAdmission(this.client, turnStart.params);
+      const inspectionAdmission = this.captureInspectionAdmission(client, turnStart.params);
       await this.requestAcknowledgedTurnStart(
         inspectionAdmission.client,
         turnStart.params,
