@@ -129,6 +129,8 @@ const DEPENDENCY_EXCEPTIONS = [
   { name: /^@anthropic-ai\/claude-agent-sdk/, license: /^SEE LICENSE IN/ }, // proprietary
   { name: /^@vscode\/vsce-sign/, license: /^SEE LICENSE IN/, devOnly: true }, // proprietary
   { name: /^@img\/sharp-/, license: /LGPL-3\.0-or-later/ }, // libvips
+  // Apache-2.0, which its package.json spells in lower case.
+  { name: /^@pierre\/highlights$/, license: /^apache-2\.0$/ },
   { name: /^(lightningcss|@resvg\/resvg-js)(-|$)/, license: /^MPL-2\.0$/ },
   { name: /^@expo\/(logger|steps)$/, license: /^BUSL-1\.1$/, devOnly: true }, // build tooling
   {
