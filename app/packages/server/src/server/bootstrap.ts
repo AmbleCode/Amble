@@ -841,6 +841,7 @@ export interface PaseoDaemonConfig {
   /** Absent means on. Off runs terminals in-process and closes them on every stop. */
   terminalSurvival?: boolean;
   appendSystemPrompt?: string;
+  defaultSystemPrompt?: boolean;
   terminalProfiles?: TerminalProfile[];
   agentProfiles?: AgentProfile[];
   remoteDesktop?: import("@getpaseo/protocol/host-settings").RemoteDesktopConfig;
@@ -1106,6 +1107,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     resumeOnStartup: config.resumeOnStartup !== false,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
+    defaultSystemPrompt: config.defaultSystemPrompt ?? false,
     pluginsEnabled: config.pluginsEnabled ?? true,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
@@ -2531,6 +2533,8 @@ async function assembleAmbleDaemon({
     credentialPoolBridge: credentialPool.runtime,
     timeline,
     appendSystemPrompt: config.appendSystemPrompt,
+    defaultSystemPromptEnabled: config.defaultSystemPrompt,
+    browserToolsOffered: () => daemonConfigStore.get().browserTools.enabled,
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
@@ -5283,6 +5287,9 @@ async function assembleAmbleDaemon({
     });
     daemonConfigStore.onFieldChange("browserTools.enabled", () => {
       syncAgentToolsState();
+    });
+    daemonConfigStore.onFieldChange("defaultSystemPrompt", (value) => {
+      agentManager.setDefaultSystemPromptEnabled(value === true);
     });
     daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
       agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");

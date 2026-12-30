@@ -93,6 +93,7 @@ const HOST_PREFERENCE_DEFAULTS = {
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
   "chordsBotsOnOwnComputer",
+  "defaultSystemPrompt",
 ] as const;
 type HostPreferenceKey = (typeof HOST_PREFERENCE_KEYS)[number];
 type HostPreferences = Partial<Pick<MutableDaemonConfig, HostPreferenceKey>>;
@@ -187,6 +188,7 @@ interface SupportedMutableConfigPatch extends HostPreferences, Partial<WorktreeR
   resumeOnStartup?: boolean;
   resumePrompt?: string;
   appendSystemPrompt?: string;
+  defaultSystemPrompt?: boolean;
   terminalProfiles?: MutableDaemonConfig["terminalProfiles"];
   agentProfiles?: MutableDaemonConfig["agentProfiles"];
   remoteDesktop?: Partial<NonNullable<MutableDaemonConfig["remoteDesktop"]>>;
@@ -515,6 +517,7 @@ const RELOADABLE_PATHS = [
   "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
+  "daemon.defaultSystemPrompt",
   "daemon.terminalProfiles",
   "daemon.agentProfiles",
   "daemon.remoteDesktop",
@@ -579,6 +582,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
+  ["daemon.defaultSystemPrompt", "defaultSystemPrompt"],
   ["daemon.terminalProfiles", "terminalProfiles"],
   ["daemon.agentProfiles", "agentProfiles"],
   ["daemon.remoteDesktop", "remoteDesktop"],
@@ -1936,6 +1940,7 @@ function mergeMutableDaemonPatch(
   Object.assign(next, pickHostPreferencePatch(patch));
   omitDefaultReplyDelivery(next);
   if (patch.appendSystemPrompt !== undefined) next.appendSystemPrompt = patch.appendSystemPrompt;
+  if (patch.defaultSystemPrompt !== undefined) next.defaultSystemPrompt = patch.defaultSystemPrompt;
   if (patch.terminalProfiles !== undefined) next.terminalProfiles = patch.terminalProfiles;
   if (patch.agentProfiles !== undefined) next.agentProfiles = patch.agentProfiles;
   if (patch.previewIdle !== undefined) {

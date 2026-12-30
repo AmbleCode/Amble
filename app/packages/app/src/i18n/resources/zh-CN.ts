@@ -3695,6 +3695,10 @@ export const zhCN: TranslationResources = {
           accessibilityLabel: "启用工具",
           updateFailed: "无法更新工具设置。",
         },
+        defaultSystemPrompt: {
+          title: "默认系统提示词",
+          hint: "告知智能体它们正在 Amble 中运行，以及启用了哪些 Amble 功能",
+        },
         systemPrompt: {
           title: "系统提示词",
           hint: "为所有智能体添加系统提示词",

@@ -1,3 +1,24 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Adapted from getpaseo/paseo #15320 (Apache-2.0). Amble's short note, with its file-path rule,
+// is always sent; this is the longer part a host can switch on.
+const DEFAULT_PROMPT_BASE =
+  "Amble is a graphical user interface for agents. It supports Markdown with Mermaid diagrams, images, links, and tables.";
+const DEFAULT_PROMPT_ORCHESTRATION =
+  "Amble orchestration tools are enabled for managing agents, workspaces, worktrees, and terminals. For details on using them, read the `amble` skill.";
+const DEFAULT_PROMPT_BROWSER =
+  "Amble browser tools are enabled. You can open a browser tab that the user can view and share with you.";
+
+/** The built-in prompt, naming only the tools this agent actually has. */
+export function buildDefaultSystemPrompt(tools: {
+  orchestration: boolean;
+  browser: boolean;
+}): string {
+  const parts = [DEFAULT_PROMPT_BASE];
+  if (tools.orchestration) parts.push(DEFAULT_PROMPT_ORCHESTRATION);
+  if (tools.browser) parts.push(DEFAULT_PROMPT_BROWSER);
+  return parts.join("\n\n");
+}
+
 export function composeSystemPromptParts(
   ...parts: Array<string | null | undefined>
 ): string | undefined {
