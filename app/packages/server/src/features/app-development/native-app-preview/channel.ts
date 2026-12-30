@@ -64,6 +64,8 @@ export interface NativePreviewResolvedTarget {
   idleDeadline?(): number | undefined;
   /** This target's encoded video is offered to preview viewers, not only to local media. */
   readonly liveVideo?: boolean;
+  /** The source may send the screen turned or scaled down, not only at the admitted size. */
+  readonly scaledVideo?: boolean;
   startEncodedVideo?(
     input: NativeEncodedVideoDelivery & {
       session: NativeInteractionSession;
@@ -354,15 +356,35 @@ function offersVideo(
   return Boolean(target.liveVideo && target.startEncodedVideo);
 }
 
+/**
+ * A picture of the admitted screen: upright or turned, at full size or scaled down. Encoders
+ * round sides to macroblock multiples, so the shape may be off by 3%.
+ */
+function scaledScreen(
+  unit: { width: number; height: number },
+  viewport: { width: number; height: number },
+): boolean {
+  const { width, height } = unit;
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1)
+    return false;
+  const long = Math.max(viewport.width, viewport.height);
+  const short = Math.min(viewport.width, viewport.height);
+  if (Math.max(width, height) > long + 16 || Math.min(width, height) > short + 16) return false;
+  const shape = Math.max(width, height) / Math.min(width, height);
+  return Math.abs(shape - long / short) <= (long / short) * 0.03;
+}
+
 function invalidEncodedVideoUnit(
   unit: AndroidVideoAccessUnit,
   viewport: NativePreviewLease["viewport"],
   sequence: number,
   timestamp: number,
+  scaled: boolean,
 ): boolean {
   return (
-    unit.width !== viewport.width ||
-    unit.height !== viewport.height ||
+    !(scaled
+      ? scaledScreen(unit, viewport)
+      : unit.width === viewport.width && unit.height === viewport.height) ||
     unit.format !== "annex-b" ||
     unit.timestampOrigin !== "host-arrival" ||
     !(unit.bytes instanceof Uint8Array) ||
@@ -455,7 +477,15 @@ export function createNativePreviewChannelAdapter(
             if (combined.aborted || producerSignal.aborted)
               throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
             if (delivering) throw new NativePreviewChannelDenied("NATIVE_PREVIEW_BUSY");
-            if (invalidEncodedVideoUnit(unit, lease.viewport, sequence, timestamp))
+            if (
+              invalidEncodedVideoUnit(
+                unit,
+                lease.viewport,
+                sequence,
+                timestamp,
+                attached.target.scaledVideo === true,
+              )
+            )
               throw new NativePreviewChannelDenied("NATIVE_FRAME_INVALID");
             sequence = unit.sequence;
             timestamp = unit.timestampUs;

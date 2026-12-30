@@ -2,6 +2,7 @@ import { expect, test, vi } from "vitest";
 import { createServeSim, resolveServeSim, type ServeSimAddon } from "./serve-sim.js";
 import type { IosTargetInputBridgeFactory } from "./ios-runtime.js";
 import type { NativeInteractionSession } from "./interaction.js";
+import type { UiOrientation } from "./simulator-control.js";
 
 function chunk(tag: number, payload: Buffer): Uint8Array {
   const head = Buffer.alloc(5);
@@ -34,6 +35,8 @@ function addon() {
     }),
     button: vi.fn(async () => true),
     digitalCrown: vi.fn(async () => {}),
+    buttonHid: vi.fn(async () => true),
+    orientation: vi.fn(async () => true),
     close: vi.fn(async () => {}),
   };
   const loaded = {
@@ -104,17 +107,38 @@ test("a frame of another size ends the stream", async () => {
     signal: new AbortController().signal,
     deliver: async () => {},
   });
-  fake.frames[0]!(description, 20, 10, 1);
-  fake.frames[0]!(key, 20, 10, 2);
+  fake.frames[0]!(description, 30, 10, 1);
+  fake.frames[0]!(key, 30, 10, 2);
   await expect(source.done).rejects.toThrow("NATIVE_FRAME_INVALID");
 });
 
-function inputFixture(shadowed = false) {
+test("a turned screen still streams in the panel's own shape", async () => {
+  const fake = addon();
+  const sim = createServeSim({ addonPath: "/x", load: () => fake.loaded });
+  const sizes: string[] = [];
+  const source = await sim.startVideo({
+    simulatorId: "SIM",
+    screen: "device",
+    viewport: { width: 20, height: 10 },
+    signal: new AbortController().signal,
+    deliver: async (unit) => {
+      sizes.push(`${unit.width}x${unit.height}`);
+    },
+  });
+  fake.frames[0]!(description, 10, 20, 1);
+  fake.frames[0]!(key, 10, 20, 2);
+  await vi.waitFor(() => expect(sizes).toEqual(["10x20"]));
+  source.stop();
+  await source.done;
+});
+
+function inputFixture(shadowed = false, turned: UiOrientation = "portrait") {
   const fake = addon();
   const sim = createServeSim({
     addonPath: "/x",
     load: () => fake.loaded,
     inputShadowed: async () => shadowed,
+    orientation: async () => turned,
   });
   const fallback = vi.fn(async () => {});
   const base: IosTargetInputBridgeFactory = {
@@ -138,8 +162,9 @@ function inputFixture(shadowed = false) {
   } as unknown as NativeInteractionSession;
   return { fake, fallback, base, session, factory: sim.withInput(base) };
 }
-async function start(f: ReturnType<typeof inputFixture>) {
+async function start(f: ReturnType<typeof inputFixture>, platform: "ios" | "watchos" = "ios") {
   return f.factory.start({
+    platform,
     simulatorId: "SIM",
     projectRoot: "/p",
     bundleId: "b",
@@ -173,7 +198,7 @@ test("home and the crown use serve-sim; text uses the fallback exactly once", as
   await bridge.sendInput({ input: { kind: "button", value: "home" } });
   await bridge.sendInput({ input: { kind: "crown", delta: 2 } });
   expect(f.fake.hid.button).toHaveBeenCalledWith("home");
-  expect(f.fake.hid.digitalCrown).toHaveBeenCalledWith(2);
+  expect(f.fake.hid.digitalCrown).toHaveBeenCalledWith(240);
   await bridge.sendInput({ input: { kind: "text", text: "hi" } });
   expect(f.fallback).toHaveBeenCalledTimes(1);
 });
@@ -200,4 +225,34 @@ test("touches and swipes use the fallback when Device Hub holds the input", asyn
   });
   expect(f.fallback).toHaveBeenCalledTimes(2);
   expect(f.fake.hid.touch).not.toHaveBeenCalled();
+});
+
+test("touches on a turned screen are turned onto the panel, with the home edge", async () => {
+  const f = inputFixture(false, "landscape_left");
+  const bridge = await start(f);
+  await bridge.sendInput({ input: { kind: "touch", action: "down", pointerId: 0, x: 25, y: 199 } });
+  await bridge.sendInput({ input: { kind: "touch", action: "up", pointerId: 0, x: 25, y: 100 } });
+  expect(f.fake.touches).toEqual([
+    ["begin", 0.995, 0.75, 200, 100, 4],
+    ["end", 0.5, 0.75, 200, 100, 4],
+  ]);
+});
+
+test("a watch presses its crown and side button, not a home screen", async () => {
+  const f = inputFixture();
+  const bridge = await start(f, "watchos");
+  await bridge.sendInput({ input: { kind: "button", value: "home" } });
+  await bridge.sendInput({ input: { kind: "button", value: "action" } });
+  expect(f.fake.hid.buttonHid).toHaveBeenCalledWith(0x0c, 0x40, "press");
+  expect(f.fake.hid.button).toHaveBeenCalledWith("side_button");
+  expect(f.fake.hid.button).not.toHaveBeenCalledWith("home");
+});
+
+test("rotation turns the screen through serve-sim", async () => {
+  const f = inputFixture();
+  const bridge = await start(f);
+  await bridge.sendInput({ input: { kind: "orientation", value: "landscape" } });
+  await bridge.sendInput({ input: { kind: "orientation", value: "portrait" } });
+  expect(f.fake.hid.orientation.mock.calls).toEqual([[3], [1]]);
+  expect(f.fallback).not.toHaveBeenCalled();
 });

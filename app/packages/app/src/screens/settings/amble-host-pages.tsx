@@ -7,6 +7,7 @@ import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
 import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
+import { PreviewSimulatorControlSettings } from "@/features/app-development/app-preview/simulator-control-setting";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
 import { McpServerSettings } from "@/mcp-server";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
@@ -124,6 +125,7 @@ export function HostPerformancePage({ serverId }: { serverId: string }) {
       <HostAgentRuntimeSection serverId={serverId} />
       <ChatPerformanceSettings serverId={serverId} heading={false} />
       <HostPreviewIdleSettings serverId={serverId} />
+      <PreviewSimulatorControlSettings serverId={serverId} />
     </>
   );
 }
