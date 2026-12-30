@@ -147,6 +147,15 @@ jobs:
           src/server/plugins/managed-source/license.test.ts
           src/features/plugin-inventory/curated-plugins/index.test.ts
           --maxWorkers=1
+      - name: Terminal engine tests
+        working-directory: app/packages/server
+        run: npx --no-install vitest run src/terminal --maxWorkers=2
+      # The engine Amble shipped before stays until libghostty-vt has been used in a release.
+      - name: Terminal rollback engine tests
+        working-directory: app/packages/server
+        env:
+          AMBLE_TERMINAL_VT_ENGINE: xterm
+        run: npx --no-install vitest run src/terminal/terminal.test.ts src/terminal/worker-terminal-manager.test.ts --maxWorkers=1
 
   # The linked-folder guard only acts on Windows, and its tests are skipped everywhere else.
   windows-linked-folders:
@@ -186,3 +195,13 @@ jobs:
       - name: Linked folder tests
         working-directory: app/packages/server
         run: npx --no-install vitest run src/utils/git-links.test.ts src/utils/worktree-links.test.ts --maxWorkers=1
+      - name: Terminal engine tests on Windows
+        working-directory: app/packages/server
+        run: >-
+          npx --no-install vitest run
+          src/terminal/ghostty-vt
+          src/terminal/terminal-emulator.test.ts
+          src/terminal/terminal.test.ts
+          src/terminal/worker-terminal-manager.test.ts
+          src/terminal/terminal-worker-runtime.test.ts
+          --maxWorkers=1
