@@ -225,6 +225,7 @@ export function createChannelAgentExecutionAdapter(
               irc: "IRC",
               "nextcloud-talk": "Nextcloud Talk",
               "synology-chat": "Synology Chat",
+              imessage: "iMessage",
               a2a: "A2A",
             }[connection.platform] ?? connection.platform
           } conversation`,

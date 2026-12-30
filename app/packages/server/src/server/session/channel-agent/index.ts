@@ -62,6 +62,8 @@ export function createChannelAgentSessionHandler(options: {
   captureManagement(): ChannelManagementAdmission;
   /** True when this client parses the Nextcloud Talk and Synology Chat platform values. */
   supportsWebhookChannels?(): boolean;
+  /** True when this client parses the iMessage platform value. */
+  supportsImessage?(): boolean;
   /** True when this client parses a connection that names a Bot (ADR-0350). */
   supportsBotTarget?(): boolean;
 }) {
@@ -89,6 +91,9 @@ export function createChannelAgentSessionHandler(options: {
               (value) =>
                 options.supportsWebhookChannels?.() !== false ||
                 !WEBHOOK_CHANNEL_PLATFORMS.has(value.platform),
+            )
+            .filter(
+              (value) => options.supportsImessage?.() !== false || value.platform !== "imessage",
             )
             // COMPAT(chatBotTarget): an older client cannot parse the field; it keeps working.
             .filter((value) => options.supportsBotTarget?.() === true || !value.bot)

@@ -7652,6 +7652,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(channelAgentWebhookChannels): Nextcloud Talk and Synology Chat on the existing
         // channel.agent pair; retain through 2027-11-25. Older clients receive neither connection.
         channelAgentWebhookChannels: z.boolean().optional(),
+        // COMPAT(channelAgentImessage): added in 0.2.10, iMessage through BlueBubbles; retain through 2027-12-30.
+        channelAgentImessage: z.boolean().optional(),
         // COMPAT(channelAgentAccessPolicy): ADR-0202 DM/group policy, pairing, bot guard; retain through 2027-05-24.
         channelAgentAccessPolicy: z.boolean().optional(),
         // COMPAT(channelAgentTelegramTopics): ADR-0205 owner create/rename of Telegram forum topics; retain through 2027-05-25.

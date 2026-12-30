@@ -162,6 +162,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botRuntimeCallEnded]: true,
   [CLIENT_CAPS.agentActiveTurnBehaviors]: true,
   [CLIENT_CAPS.channelAgentWebhookChannels]: true,
+  [CLIENT_CAPS.channelAgentImessage]: true,
   [CLIENT_CAPS.chatBotTarget]: true,
   [CLIENT_CAPS.terminalChunkedReplay]: true,
   [CLIENT_CAPS.binaryChunkingV1]: true,

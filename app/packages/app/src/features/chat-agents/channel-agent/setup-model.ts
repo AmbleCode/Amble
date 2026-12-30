@@ -216,6 +216,7 @@ export interface ChannelDraft {
   ncDmRooms: string;
   synIncomingUrl: string;
   synToken: string;
+  imPassword: string;
 }
 /**
  * PEM boundary lines, assembled at run time. The release source check refuses a bundle that
@@ -427,6 +428,12 @@ function mailAndWebCredentialsFor(draft: ChannelDraft): ChannelCredentials | und
       incomingUrl: draft.synIncomingUrl.trim(),
       token: draft.synToken,
     };
+  if (draft.platform === "imessage")
+    return {
+      platform: draft.platform,
+      serverUrl: draft.serverUrl.trim(),
+      password: draft.imPassword,
+    };
   return undefined;
 }
 
@@ -536,6 +543,7 @@ export function openChannelSetupForm(deps: ChannelSetupDependencies, online: boo
     ncDmRooms: "",
     synIncomingUrl: "",
     synToken: "",
+    imPassword: "",
   });
   let state = {
     online,

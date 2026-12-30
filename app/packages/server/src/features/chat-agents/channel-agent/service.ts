@@ -177,6 +177,7 @@ const PROMPT_PLATFORMS: ReadonlySet<string> = new Set([
   "irc",
   "nextcloud-talk",
   "synology-chat",
+  "imessage",
 ]);
 const isPromptPlatform = (platform: string): platform is ChannelPromptPlatform =>
   PROMPT_PLATFORMS.has(platform);
@@ -209,6 +210,7 @@ const botIdentity = (connection: ChannelAgentConnectionConfig) => {
     return `nextcloud-talk:${new URL(credential.baseUrl).host}:${createHash("sha256").update(credential.botSecret).digest("hex").slice(0, 16)}`;
   if (credential.platform === "synology-chat")
     return `synology-chat:${createHash("sha256").update(credential.token).digest("hex").slice(0, 16)}`;
+  if (credential.platform === "imessage") return `imessage:${new URL(credential.serverUrl).host}`;
   return `teams:${credential.tenantId}:${credential.appId}`;
 };
 

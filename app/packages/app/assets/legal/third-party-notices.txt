@@ -389,6 +389,14 @@ Copyright (c) 2025 Nous Research
 Amble includes code adapted from this project and changed. Its pet packing is itself
 derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
 
+HERMES AGENT IMESSAGE CHANNEL — MIT License
+Source: https://github.com/NousResearch/hermes-agent
+Revision: 29c584e6
+Copyright (c) 2025 Nous Research
+The iMessage channel through a BlueBubbles server is adapted from the BlueBubbles platform
+adapter and changed by Amble. The MIT notice is reproduced in
+legal/licenses/hermes-agent-29c584e-MIT.txt and below.
+
 HERMES AGENT SKILLS — MIT License, with Apache-2.0 files
 Source: https://github.com/NousResearch/hermes-agent
 Revision: e4fb6d8e082eca5f5dfd1d6d98914583e5b9fd9f

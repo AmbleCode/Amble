@@ -197,6 +197,9 @@ export const CLIENT_CAPS = {
   // clients strict-parse the platform enum, so the host omits these connections unless the client
   // advertises this. Retain through 2027-11-25 and while older peers are supported.
   channelAgentWebhookChannels: "channel_agent_webhook_channels_v1",
+  // COMPAT(channelAgentImessage): added in 0.2.10. Older clients strict-parse the platform enum, so
+  // the host omits iMessage connections unless the client advertises this. Retain through 2027-12-30.
+  channelAgentImessage: "channel_agent_imessage_v1",
   // COMPAT(chatBotTarget, ADR-0350): older clients strict-parse chat connections, so the host
   // leaves a connection that names a Bot out of their list. Retain through 2027-11-28.
   chatBotTarget: "chat_bot_target_v1",

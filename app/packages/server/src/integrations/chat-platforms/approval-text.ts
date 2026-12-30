@@ -43,10 +43,11 @@ export const APPROVAL_TEXT: Record<Platform, ApprovalText> = {
   "microsoft-teams": AS_WRITTEN,
   matrix: AS_WRITTEN,
   email: AS_WRITTEN,
-  // These three strip or cut text themselves; their transports pass their own rule.
+  // These four strip or cut text themselves; their transports pass their own rule.
   sms: AS_WRITTEN,
   line: AS_WRITTEN,
   irc: AS_WRITTEN,
+  imessage: AS_WRITTEN,
   discord: DISCORD_APPROVAL_TEXT,
   "whatsapp-cloud": CODE_BLOCK,
   mattermost: CODE_BLOCK,
