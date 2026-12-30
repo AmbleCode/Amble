@@ -24,6 +24,7 @@ import {
   getExplorerFileVersion,
   getDownloadableFileInfo,
   listDirectoryEntries,
+  MAX_EXPLORER_INLINE_FILE_BYTES,
   readExplorerFileBytes,
   readExplorerFile,
   renameExplorerEntry,
@@ -946,9 +947,9 @@ it("keeps text checkpoints and never presents binary bytes as checkpoint text", 
 });
 
 describe("file explorer inline reads and concurrent saves", () => {
-  const inlineLimit = 10 * 1024 * 1024;
+  const inlineLimit = MAX_EXPLORER_INLINE_FILE_BYTES;
 
-  it("rejects a file larger than the inline cap without reading it", async () => {
+  it("rejects a file larger than the inline cap only for a read that asks for it", async () => {
     const root = await createTempDir("amble-file-inline-cap-");
     try {
       const filePath = path.join(root, "huge.txt");
@@ -956,12 +957,13 @@ describe("file explorer inline reads and concurrent saves", () => {
       // Sparse file one byte over the cap: no bulk allocation needed to create it.
       await truncate(filePath, inlineLimit + 1);
 
-      await expect(readExplorerFileBytes({ root, relativePath: "huge.txt" })).rejects.toThrow(
-        "File is too large to display",
-      );
-      await expect(readExplorerFile({ root, relativePath: "huge.txt" })).rejects.toThrow(
-        "File is too large to display",
-      );
+      const inline = { root, relativePath: "huge.txt", maxInlineBytes: inlineLimit };
+
+      await expect(readExplorerFileBytes(inline)).rejects.toThrow("File is too large to display");
+      await expect(readExplorerFile(inline)).rejects.toThrow("File is too large to display");
+      // Checkpoints, agent tools and other host callers still read the whole file.
+      const whole = await readExplorerFileBytes({ root, relativePath: "huge.txt" });
+      expect(whole.bytes.byteLength).toBe(inlineLimit + 1);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -975,12 +977,16 @@ describe("file explorer inline reads and concurrent saves", () => {
       await truncate(filePath, inlineLimit - 1);
       await appendFile(filePath, Buffer.from([0x7f]));
 
-      const result = await readExplorerFileBytes({ root, relativePath: "exact.txt" });
+      const result = await readExplorerFileBytes({
+        root,
+        relativePath: "exact.txt",
+        maxInlineBytes: inlineLimit,
+      });
 
       expect(result.size).toBe(inlineLimit);
       expect(result.bytes.byteLength).toBe(inlineLimit);
       expect(result.bytes[inlineLimit - 1]).toBe(0x7f);
-      // Sparse zeros classify as binary, as before the cap existed.
+      // Sparse zeros classify as binary.
       expect(result.kind).toBe("binary");
     } finally {
       await rm(root, { recursive: true, force: true });
