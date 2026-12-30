@@ -3782,6 +3782,7 @@ d9767ed8507c34277313aadc211c626c3ec318bb121e2ef2c29c44eccc366bef  app/packages/s
 64012610f4a176182cc2a0499b534708962d7f445af3f94298d7561af11316b1  app/packages/server/src/utils/git-version.ts
 7f87c862c35fba18bac74d65c046f968de60ad9e4d3b01f5b550192b82059277  app/packages/server/src/utils/launch-wrap.ts
 364e204dc8b3b89318642dbe66f1a0a2e262cafe94c394c5d5ba6d0c7db14c2a  app/packages/server/src/utils/promise-timeout.ts
+9e72efffb9d8c34763347f95201c32f6101c026626ef8b10e3328e46edaaf46a  app/packages/server/src/utils/search-filesystem.test.ts
 49e1b7508a01482c0f23d6c17be3f7b9be778dcb6ded495b1142ef1a31cf26d6  app/packages/server/src/utils/ssh-hostname.ts
 27de2a6523ed1daf9fc98c3ef2c5f2c6bfdbdfef37dad19be8e8857a3e2ba79c  app/packages/server/src/utils/string-command-shell.ts
 075c8dad2db0343531f80b39c9e7915f20496b14827ec7e30fe44ccf70cc991e  app/packages/server/src/utils/tool-call-parsers.test.ts
