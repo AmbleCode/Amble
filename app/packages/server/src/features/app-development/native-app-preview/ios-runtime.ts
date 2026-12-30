@@ -619,8 +619,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         }),
       ...(options.serveSim
         ? {
-            // Live video is for screens it has been seen on; Watch and CarPlay keep screenshots.
-            liveVideo: !options.carPlay && !watch,
+            liveVideo: offersLiveVideo({ ...screen, carPlay: Boolean(options.carPlay), watch }),
             startEncodedVideo: async ({
               session,
               signal: videoSignal,
@@ -652,4 +651,17 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
     await stop();
     throw error;
   }
+}
+
+/**
+ * Live video is offered only where video and touch have been seen to work: iPhone-shaped screens.
+ * iPad, iPhone Duo, Apple Watch and CarPlay keep screenshots.
+ */
+export function offersLiveVideo(screen: {
+  width: number;
+  height: number;
+  carPlay: boolean;
+  watch: boolean;
+}): boolean {
+  return !screen.carPlay && !screen.watch && screen.width / screen.height < 0.6;
 }
