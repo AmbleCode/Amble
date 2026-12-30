@@ -470,6 +470,7 @@ export const MobileWorkspaceTabSwitcher = memo(function MobileWorkspaceTabSwitch
           style={styles.tabSwitcherFooterButton}
           variant="secondary"
           leftIcon={Plus}
+          textStyle={styles.plusLabel}
           onPress={handleNewTab}
         >
           {t("workspace.tabs.actions.newTab")}
@@ -588,6 +589,12 @@ const styles = StyleSheet.create((theme) => ({
   },
   tabSwitcherFooterButton: {
     flex: 1,
+  },
+  // The plus is drawn well inside its icon box. Pulling the label in by that empty margin, and
+  // giving it back after the label, centres what is visible instead of the boxes.
+  plusLabel: {
+    marginStart: -2,
+    marginEnd: 2,
   },
   // Sized like the header glyphs beside it; its outline width comes from their stroke.
   tabCountBadge: {

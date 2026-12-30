@@ -75,6 +75,6 @@ test("office, spreadsheet and e-book readers open from the Files tab", async ({
     timeout: 45_000,
   });
   await expect(
-    page.getByText("A field guide to useful handoffs", { exact: true }).filter({ visible: true }),
+    page.getByText(/^A field guide to useful handoffs( · |$)/).filter({ visible: true }),
   ).toBeVisible();
 });

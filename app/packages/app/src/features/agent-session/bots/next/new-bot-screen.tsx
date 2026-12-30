@@ -144,6 +144,13 @@ export default function NewBotScreen() {
           }))
           .catch(() => undefined);
       }
+      // The questions start with the first message; it is left unsent for the person to send.
+      if (guided) {
+        repository.change((current) => ({
+          ...current,
+          tasks: { ...current.tasks, [bot.id]: t("Get to know me. Ask me your questions.") },
+        }));
+      }
       openBot(bot.id);
     } catch (failure) {
       setError(

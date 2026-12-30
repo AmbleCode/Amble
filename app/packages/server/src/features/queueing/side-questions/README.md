@@ -25,12 +25,23 @@ own tool transcript can contain the RPC result.
 Use `/busy` to read the saved default. Use the same RPC with `/busy steer`, `/busy queue`, `/busy interrupt` or
 `/busy default`. This changes only the original principal's saved default.
 An explicit `activeTurnBehavior` wins. With no saved preference, each surface
-retains its previous default. Queue uses the existing host notification queue,
-rechecks authority at delivery and never replaces a running turn. It has that
-queue's in-memory lifecycle; a host restart does not persist pending messages.
-Queueing a provider mode change requires an explicit send behavior; task-mode
-limits remain attached to queued prompts. The common prompt owner consumes defaults only when its caller leaves behavior
+retains its previous default. Queue saves the message in the host's message
+queue (`server/agent/agent-messages`), so it survives a host restart, is sent in
+order, waits after Stop, and never replaces a running turn. A sending agent's
+access and a paired device's access are checked again at delivery, also after a
+restart; a message that fails the check stays held in the queue. Messages queued
+together go in one turn. Queueing a provider mode change requires an explicit
+send behavior, Manager mode cannot be queued, and task-mode limits remain
+attached to queued prompts. The common prompt owner consumes defaults only when its caller leaves behavior
 unspecified. Surfaces that explicitly choose a behavior retain that choice.
+
+The default also applies to messages a person types in the app or CLI while a turn
+runs (`saved-default.ts`). A behavior chosen for one message wins: the CLI's
+`--behavior`, or the app's other send action. The app's Send setting is not such a
+choice; the app marks it `behaviorFromSettings` for hosts advertising
+`savedBusyDefault`. Commands, a pending permission question, and (for queue) a
+mode change or Manager mode keep what was sent. An app older than the mark sends
+its setting as a choice, so the saved default does not reach it.
 
 These commands return through MCP. The existing app message and CLI wire replies
 have no ephemeral-answer field, so this change does not advertise an app composer

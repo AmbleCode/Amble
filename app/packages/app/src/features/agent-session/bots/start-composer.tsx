@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFetchQuery } from "@/data/query";
@@ -29,7 +29,6 @@ import { StarterTour, showStarterTour } from "./starter-tour";
 export interface BotsStartComposerProps {
   dot: Dot;
   page: Page | null;
-  header: ReactNode;
   disabled: boolean;
   available: boolean;
   prepareChat: DotsWorkspaceActions["prepareChat"];
@@ -99,7 +98,6 @@ function botsComposerSettingsGroup(
 export function BotsStartComposer({
   dot,
   page,
-  header,
   disabled,
   available,
   prepareChat,
@@ -135,6 +133,10 @@ export function BotsStartComposer({
       setStarter({ key: `starter:${dotId}:${starterSequence.current}`, text });
     },
     [onChangeText, dotId],
+  );
+  const composerHeader = useMemo(
+    () => (offerStarters ? <StarterTour disabled={disabled} pick={pickStarter} /> : null),
+    [offerStarters, disabled, pickStarter],
   );
   const textRequestApplied = useCallback(
     (key: string) => {
@@ -178,7 +180,7 @@ export function BotsStartComposer({
       const currentPage = page ? data.pages.find((row) => row.id === page.id) : null;
       if (page && (!currentPage || currentPage.revision !== page.revision))
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (page-revision)");
-      const instructions = buildDotContext(currentDot, currentPage, data.taskSources?.[dotId]);
+      const instructions = buildDotContext(currentDot, currentPage);
       await saveBots();
       // A draft already saved without additions keeps its saved text.
       const prepared = (await loadBotsDraftContext(draftId)) === instructions;
@@ -281,16 +283,7 @@ export function BotsStartComposer({
             onOpenConversation={receiveDestination}
             serverId={destinationServerId}
             draftId={draftId}
-            composerHeader={
-              offerStarters ? (
-                <>
-                  <StarterTour disabled={disabled} pick={pickStarter} />
-                  {header}
-                </>
-              ) : (
-                header
-              )
-            }
+            composerHeader={composerHeader}
             composerSubmitDisabled={disabled}
             beforeSubmit={beforeSubmit}
             onChangeText={onChangeText}

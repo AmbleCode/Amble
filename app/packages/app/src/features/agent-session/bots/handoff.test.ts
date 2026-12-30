@@ -9,13 +9,12 @@ const dot = {
   profileBinding: { serverId: "host", profileId: "profile" },
 };
 
-test("the task stays exact while specialist guidance and Source remain background context", async () => {
+test("the task stays exact while specialist guidance remains background context", async () => {
   const saveDraft = vi.fn();
   await prepareDotChat(
     {
       dot: { ...dot, profileBinding: null, instructions: "Cite sources." },
       task: "  Compare these options\n\nTask:\nKeep this text  ",
-      source: "https://example.com/report",
     },
     { createId: () => "draft", saveDraft, recordDraft: vi.fn(), openDraft: vi.fn() },
   );
@@ -24,7 +23,6 @@ test("the task stays exact while specialist guidance and Source remain backgroun
     text: "Compare these options\n\nTask:\nKeep this text",
     instructions: expect.stringContaining("Cite sources."),
   });
-  expect(saveDraft.mock.calls[0][0].instructions).toContain("https://example.com/report");
   expect(saveDraft.mock.calls[0][0].instructions).not.toContain("Compare these options");
 });
 

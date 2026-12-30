@@ -535,8 +535,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "随便问。输入 @ 选择 Bot",
   "Message for your Bots": "给 Bot 的消息",
   Continue: "继续",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "打开 {{name}} 的聊天。尚未发送任何内容。",
-  "Nothing is sent yet.": "尚未发送任何内容。",
   "{{count}} waiting on you": "{{count}} 项等待你处理",
   Review: "查看",
   "Open bot: {{name}}": "打开 Bot：{{name}}",
@@ -630,6 +628,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "比较主要方案并注明来源。",
   "What is the evidence for this claim?": "这个说法有什么依据？",
   "Get to know me first": "先了解我",
+  "Get to know me. Ask me your questions.": "先了解一下我。问我你的问题吧。",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "Bot 会先问几个问题：它该帮你做什么、该怎么说话，以及你的姓名和时区。",
   "Change template": "更换模板",

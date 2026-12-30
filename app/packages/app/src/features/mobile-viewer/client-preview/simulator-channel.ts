@@ -6,9 +6,13 @@ import {
   type NativeSimulatorChannelOptions as ChannelOptions,
 } from "@getpaseo/client/native-preview";
 export { NativeSimulatorChannelError } from "@getpaseo/client/native-preview";
+export type PreviewRouteName = "local" | "lan" | "overlay" | "relay";
 export type NativeSimulatorChannel =
   import("@getpaseo/client/native-preview").NativeSimulatorChannel & {
     readonly inactivityRoute?: "local" | "relay";
+    readonly route?: PreviewRouteName;
+    /** Whether a route preferred over `route` answers now; a reconnect then takes it. */
+    probeRoute?(): Promise<boolean>;
     readonly videoStream?: MediaStream | null;
     onVideoStream?(listener: (stream: MediaStream | null) => void): () => void;
   };

@@ -557,9 +557,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "무엇이든 물어보세요. @를 입력해 Bot 선택",
   "Message for your Bots": "Bot에게 보낼 메시지",
   Continue: "계속",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "{{name}}의 채팅을 엽니다. 아직 전송되지 않습니다.",
-  "Nothing is sent yet.": "아직 전송되지 않습니다.",
   "{{count}} waiting on you": "{{count}}건이 확인을 기다림",
   Review: "검토",
   "Open bot: {{name}}": "Bot 열기: {{name}}",
@@ -655,6 +652,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "주요 선택지를 비교하고 출처를 밝혀 줘.",
   "What is the evidence for this claim?": "이 주장의 근거는 무엇인가요?",
   "Get to know me first": "먼저 나를 알아가기",
+  "Get to know me. Ask me your questions.": "저를 알아 가 주세요. 질문해 주세요.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "Bot이 먼저 몇 가지를 물어봅니다. 무엇을 도와야 하는지, 어떻게 말해야 하는지, 그리고 이름과 시간대입니다.",
   "Change template": "템플릿 변경",

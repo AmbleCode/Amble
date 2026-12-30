@@ -115,6 +115,16 @@ const COVERAGE: Record<string, Coverage> = {
     reason:
       "Whether a bot gets a post-run reflection turn, and its limits, is the owner's decision; a bot must not be able to switch on its own extra turns (default off).",
   },
+  "bot.corrections.request": {
+    status: "owner-only",
+    reason:
+      "Turning on rules from corrections and approving, editing or removing one is the Owner's own decision; a Bot must not be able to add rules to itself (ADR-0474).",
+  },
+  "bot.skill-compare.request": {
+    status: "owner-only",
+    reason:
+      "Comparing a proposed skill change is how the Owner decides on it; the agent that proposed it must not run or judge the comparison (ADR-0474).",
+  },
   "bot.proactivity.request": {
     status: "covered",
     tools: ["proactivity_settings"],

@@ -53,6 +53,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -127,6 +128,7 @@ export const jaLocalePorted = {
   browserPressGuard: browserPressGuardResources["ja"],
   browserPage: browserPageResources["ja"],
   botsKnowledge: botsKnowledgeResources["ja"],
+  botsCorrections: botsCorrectionsResources["ja"],
   botsSettings: botsSettingsResources["ja"],
   helpCenter: {
     browseTopics: "トピックを探す",
@@ -4329,8 +4331,7 @@ export const jaLocalePorted = {
         title: "フォント",
         systemDefault: "システムデフォルト",
         interfaceFont: "インターフェースフォント",
-        interfaceFontHint:
-          "アプリ全体で使用されます。システムデフォルトにするには空のままにしてください",
+        interfaceFontHint: "アプリ全体で使用されます",
         interfaceFontAccessibility: "インターフェースフォントファミリー",
         interfaceSize: "インターフェースサイズ",
         interfaceSizeHint: "ナビゲーション、コントロール、ラベルに使用されます",
@@ -4339,8 +4340,7 @@ export const jaLocalePorted = {
         contentSizeHint: "チャットテキストとレンダリングされた Markdown に使用されます",
         contentSizeAccessibility: "コンテンツのフォントサイズ",
         codeFont: "コードフォント",
-        codeFontHint:
-          "コード、差分、ターミナル出力で使用されます。システムデフォルトにするには空のままにしてください",
+        codeFontHint: "コード、差分、ターミナル出力で使用されます",
         codeFontAccessibility: "コードフォントファミリー",
         codeSize: "コードサイズ",
         codeSizeHint: "コード、差分、ターミナル出力に使用されます",

@@ -6,6 +6,7 @@ import { BotsCuratorSection } from "../hermes";
 import { PublishedSkillEffectiveness } from "@/features/agent-learning/skill-effectiveness";
 import type { BotSkill } from "./bot-skills";
 import { BotSkillsSection } from "./bot-skills-section";
+import { HostBotCorrections } from "./corrections-mount";
 import { BotsKnowledgePanel, SkillProposalReview } from "./panel";
 import { useBotsKnowledgeText } from "./strings";
 import { styles } from "./styles";
@@ -70,6 +71,7 @@ export function BotsKnowledgeModal({
     >
       {skills && dot ? (
         <View style={styles.root}>
+          <HostBotCorrections dot={dot} chats={data.chats} active={visible} />
           <BotSkillsSection
             bot={dot}
             chats={data.chats}

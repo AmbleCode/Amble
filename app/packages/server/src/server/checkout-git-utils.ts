@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
+  CheckoutConflictError,
   MergeConflictError,
   MergeFromBaseConflictError,
   NotGitRepoError,
@@ -38,6 +39,9 @@ export function toCheckoutError(error: unknown): CheckoutErrorPayload {
   }
   if (error instanceof DiffReadError && error.code === "NOT_GIT_REPO") {
     return { code: "NOT_GIT_REPO", message: error.message };
+  }
+  if (error instanceof CheckoutConflictError) {
+    return { code: "MERGE_CONFLICT", message: error.message };
   }
   if (error instanceof MergeConflictError) {
     return { code: "MERGE_CONFLICT", message: error.message };

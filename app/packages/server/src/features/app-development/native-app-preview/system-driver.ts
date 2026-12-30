@@ -4,6 +4,7 @@ import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
 import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
 import { createServeSim, resolveServeSim } from "./serve-sim.js";
+import { legacyInputShadowed } from "./live-touch.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
 import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
 import type { NativeWorkspaceDriver } from "./workspace-host.js";
@@ -44,7 +45,18 @@ export function createSystemNativePreviewDriver(options: {
   });
   const serveSimAddon = resolveServeSim(options.environment);
   // The desktop app sets the directory only when the packaged addon is present.
-  const serveSim = serveSimAddon ? createServeSim({ addonPath: serveSimAddon }) : undefined;
+  const serveSim = serveSimAddon
+    ? createServeSim({
+        addonPath: serveSimAddon,
+        inputShadowed: (simulatorId, signal) =>
+          legacyInputShadowed({
+            simulatorId,
+            signal,
+            environment: options.environment,
+            cacheRoot: path.join(options.managedRoot, "ios-v1", "live-touch"),
+          }),
+      })
+    : undefined;
   // Touch and swipe take serve-sim's direct path; text and rotation stay with the XCTest helper.
   const inputBridge = serveSim ? serveSim.withInput(xctestInput) : xctestInput;
   const baguette = resolveBaguette(options.environment);

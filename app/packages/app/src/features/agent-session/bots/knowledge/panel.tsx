@@ -51,6 +51,8 @@ import { BotsKnowledgeCleanup } from "./cleanup";
 import { BotsLearningSetup, type BotsLearningPanelPorts } from "./learning";
 import { prepareBotsResearchTask } from "./research-task";
 import { botToolRef } from "../bot-tool-names";
+import { HostSkillCompare } from "@/features/agent-learning/skill-compare";
+import { botProposalSubject } from "./compare-subject";
 import { BotsSkillPublication } from "./skill-publication";
 import { BotsTeachSection } from "./teach";
 import { SpaceAccessNotice } from "./space-access-notice";
@@ -2209,6 +2211,22 @@ export function SkillProposalReview({
     </View>
   );
 }
+function ProposalCompare({
+  proposal,
+  target,
+  ports,
+}: {
+  proposal: BotLearningProposal;
+  target: BotsKnowledgeTarget;
+  ports: BotsKnowledgePanelPorts;
+}) {
+  const load = useCallback(
+    () => botProposalSubject(ports, target, proposal),
+    [ports, target, proposal],
+  );
+  if (proposal.decision !== "pending" || proposal.kind !== "skill") return null;
+  return <HostSkillCompare serverId={target.serverId} load={load} />;
+}
 interface ProposalProps extends SectionProps {
   proposal: BotLearningProposal;
   evidence: Record<string, BotResearchCapture>;
@@ -2320,6 +2338,7 @@ function LearningProposalCard({
         />
       ))}
       {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
+      <ProposalCompare proposal={proposal} target={target} ports={ports} />
       <View style={styles.row}>
         {!decidedElsewhere && proposal.decision === "pending" && (
           <DecisionButtons

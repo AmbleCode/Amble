@@ -429,7 +429,10 @@ export function findScrollJumps(frames: ScrollFrame[]) {
     if (!previous?.anchor) return [];
     // Wheel input can move the reading line onto an image before it expands.
     // Follow that intended row, not text now below the image.
-    const recent = frames.findLast((frame) => frame.at <= previous.at - 100);
+    // A stalled runner stretches frames past that window while the compositor has yet to apply
+    // the input, so also look back at least four frames.
+    const settled = frames.findLastIndex((frame) => frame.at <= previous.at - 100);
+    const recent = frames[index >= 4 ? Math.min(settled, index - 4) : settled];
     const wheelBudget = current.wheelTotal - (recent?.wheelTotal ?? 0);
     const currentRows = new Map(current.rows.map((row) => [row.id, row]));
     const anchor = previous.anchor;

@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { auditWearPayload, crc32 } from "./audit-foundation-android-payload.mjs";
 import { safeReleaseFailure } from "./foundation-non-apple-release.mjs";
 import { appPath, moduleOutputRoots } from "./lib/foundation-android-candidate.mjs";
 import {
@@ -1228,6 +1229,9 @@ test("mobile release jobs supply the Google sign-in client ID, which is not comm
     build,
     /EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: \$\{\{ secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID \}\}\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
+  // Only the phone app signs in. The Wear OS APK beside it has no app config to read.
+  assert.match(build, /unzip -p "\$ANDROID_UNSIGNED\/app-release-unsigned\.apk" assets\/app\.config/);
+  assert.doesNotMatch(build, /"\$ANDROID_UNSIGNED"\/\*\.apk/);
   const workflow = read(".github/workflows/mobile-release.yml");
   for (const step of [
     "Generate the iOS project with locked pods",
@@ -1240,5 +1244,81 @@ test("mobile release jobs supply the Google sign-in client ID, which is not comm
       /secrets\.AMBLE_GOOGLE_WEB_CLIENT_ID/,
       step,
     );
+  }
+});
+
+// A stored-entry ZIP and a one-segment arm64 ELF are enough for the Wear OS payload audit.
+function storedZip(file, entries) {
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const [entryName, data] of entries) {
+    const name = Buffer.from(entryName);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc32(data), 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(crc32(data), 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(offset, 42);
+    locals.push(local, name, data);
+    centrals.push(central, name);
+    offset += 30 + name.length + data.length;
+  }
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  writeFileSync(file, Buffer.concat([...locals, directory, end]));
+}
+
+function arm64Library(alignment = 16384) {
+  const bytes = Buffer.alloc(120);
+  bytes.set([0x7f, 69, 76, 70, 2, 1, 1]);
+  bytes.writeUInt16LE(183, 18);
+  bytes.writeBigUInt64LE(64n, 32);
+  bytes.writeUInt16LE(56, 54);
+  bytes.writeUInt16LE(1, 56);
+  bytes.writeUInt32LE(1, 64);
+  bytes.writeUInt32LE(5, 68);
+  bytes.writeBigUInt64LE(120n, 96);
+  bytes.writeBigUInt64LE(120n, 104);
+  bytes.writeBigUInt64LE(BigInt(alignment), 112);
+  return bytes;
+}
+
+test("the Wear OS app may carry AndroidX's path library and no other native code", () => {
+  const root = mkdtempSync(join(tmpdir(), "amble-wear-audit-"));
+  const audit = (kind, name, data = arm64Library()) => {
+    const file = join(root, `wear.${kind}`);
+    storedZip(file, [[name, data]]);
+    return auditWearPayload(file, kind);
+  };
+  const library = "lib/arm64-v8a/libandroidx.graphics.path.so";
+  try {
+    assert.equal(audit("aab", `base/${library}`).files, 1);
+    for (const name of [
+      "base/lib/arm64-v8a/libother.so",
+      "base/lib/arm64-v8a/extra/libandroidx.graphics.path.so",
+      "base/assets/libandroidx.graphics.path.so",
+      library,
+    ])
+      assert.throws(() => audit("aab", name), /Excluded Wear OS payload input/);
+    assert.throws(() => audit("aab", `base/${library}`, arm64Library(4096)), /16 KB aligned/);
+    assert.throws(() => audit("apk", library), /ZIP alignment is not 16 KB/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

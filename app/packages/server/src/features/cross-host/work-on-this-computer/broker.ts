@@ -27,7 +27,10 @@ export interface CrossHostComputerTransport {
   subscriptionId: string;
   computerId: string;
   label: string;
+  /** The desktop app asks every time for an agent that is not the owner's own. */
+  asksForOthers?: boolean;
   sendExecute(input: {
+    ownerAgent: boolean;
     operationId: string;
     request: CrossHostComputerOperation;
     class: CrossHostComputerClass;
@@ -170,7 +173,7 @@ export class CrossHostComputerBroker {
   async execute(
     computerId: string,
     request: CrossHostComputerOperation,
-    options: { agentId?: string; signal?: AbortSignal } = {},
+    options: { agentId?: string; signal?: AbortSignal; ownerAgent?: boolean } = {},
   ): Promise<{ result: CrossHostComputerResult; label: string }> {
     const registration = this.findRegistration(computerId);
     if (!registration) {
@@ -183,6 +186,14 @@ export class CrossHostComputerBroker {
       throw new CrossHostComputerError(
         "unavailable",
         "The request was canceled before it was sent.",
+      );
+    }
+    const ownerAgent = options.ownerAgent !== false;
+    // An older desktop app would apply its saved permissions to anyone's agent.
+    if (!ownerAgent && !registration.transport.asksForOthers) {
+      throw new CrossHostComputerError(
+        "unavailable",
+        "This chat is driven by someone other than the owner. Update Amble on that computer so it can ask before each request; nothing was run.",
       );
     }
     if (registration.pending.size >= this.maxPendingPerComputer) {
@@ -243,6 +254,7 @@ export class CrossHostComputerBroker {
           operationId,
           request,
           class: klass,
+          ownerAgent,
           ...(options.agentId ? { agentId: options.agentId } : {}),
         });
       } catch {

@@ -98,6 +98,8 @@ export const CrossHostComputerRegisterRequestSchema = z.object({
   requestId: id,
   computerId,
   label,
+  /** This desktop app asks every time when `ownerAgent` is false. */
+  asksForOthers: z.boolean().optional(),
 });
 export const CrossHostComputerRegisterResponseSchema = z.object({
   type: z.literal("cross.host.computer.register.response"),
@@ -112,6 +114,11 @@ export const CrossHostComputerExecuteSchema = z.object({
     request: CrossHostComputerOperationSchema,
     class: CrossHostComputerClassSchema,
     agentId: id.optional(),
+    /**
+     * Whether the owner's own agent asks. False for one driven by a shared-chat guest or a limited
+     * device. Absent from older hosts, which cannot say.
+     */
+    ownerAgent: z.boolean().optional(),
   }),
 });
 export const CrossHostComputerCancelSchema = z.object({

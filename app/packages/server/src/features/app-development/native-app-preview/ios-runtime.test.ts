@@ -1,7 +1,11 @@
 import { expect, test, vi } from "vitest";
 import path from "node:path";
 import { createNativeInteractionSession } from "./interaction.js";
-import { launchSystemIosPreview, type SystemIosPreviewSelection } from "./ios-runtime.js";
+import {
+  launchSystemIosPreview,
+  offersLiveVideo,
+  type SystemIosPreviewSelection,
+} from "./ios-runtime.js";
 
 const simulatorId = "12345678-1234-4123-8123-123456789abc";
 const png = (() => {
@@ -345,4 +349,15 @@ test("a viewer opened after a rotation is told the rotated screen", async () => 
   await rotate("landscape");
   expect({ ...runtime }.viewport).toEqual({ width: 320, height: 240 });
   await runtime.stop();
+});
+
+test("live video is offered on iPhone-shaped screens only", () => {
+  const phone = { carPlay: false, watch: false };
+  expect(offersLiveVideo({ ...phone, width: 1206, height: 2622 })).toBe(true);
+  expect(offersLiveVideo({ ...phone, width: 750, height: 1334 })).toBe(true);
+  // iPad (A16) and iPhone Duo: taps did not arrive over live video.
+  expect(offersLiveVideo({ ...phone, width: 1640, height: 2360 })).toBe(false);
+  expect(offersLiveVideo({ ...phone, width: 1398, height: 2034 })).toBe(false);
+  expect(offersLiveVideo({ width: 416, height: 496, carPlay: false, watch: true })).toBe(false);
+  expect(offersLiveVideo({ width: 800, height: 480, carPlay: true, watch: false })).toBe(false);
 });

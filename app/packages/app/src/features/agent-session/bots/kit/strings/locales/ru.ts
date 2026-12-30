@@ -566,9 +566,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "Спросите что угодно. Введите @, чтобы выбрать бота",
   "Message for your Bots": "Сообщение вашим ботам",
   Continue: "Продолжить",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "Откроется чат {{name}}. Пока ничего не отправлено.",
-  "Nothing is sent yet.": "Пока ничего не отправлено.",
   "{{count}} waiting on you": "Ждут вас: {{count}}",
   Review: "Проверить",
   "Open bot: {{name}}": "Открыть бота: {{name}}",
@@ -664,6 +661,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "Сравни основные варианты и укажи источники.",
   "What is the evidence for this claim?": "Какие есть доказательства этого утверждения?",
   "Get to know me first": "Сначала познакомиться",
+  "Get to know me. Ask me your questions.": "Познакомьтесь со мной. Задайте свои вопросы.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "Сначала бот задаст несколько вопросов: чем ему помогать, как разговаривать, а также ваше имя и часовой пояс.",
   "Change template": "Сменить шаблон",

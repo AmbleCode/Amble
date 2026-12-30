@@ -563,9 +563,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "Pergunte qualquer coisa. Digite @ para escolher um Bot",
   "Message for your Bots": "Mensagem para seus Bots",
   Continue: "Continuar",
-  "Opens {{name}}'s chat. Nothing is sent yet.":
-    "Abre a conversa de {{name}}. Nada é enviado ainda.",
-  "Nothing is sent yet.": "Nada é enviado ainda.",
   "{{count}} waiting on you": "{{count}} aguardando você",
   Review: "Revisar",
   "Open bot: {{name}}": "Abrir Bot: {{name}}",
@@ -664,6 +661,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Compare the main options and cite sources.": "Compare as principais opções e cite as fontes.",
   "What is the evidence for this claim?": "Quais são as evidências para essa afirmação?",
   "Get to know me first": "Conhecer-me primeiro",
+  "Get to know me. Ask me your questions.": "Me conheça. Faça suas perguntas.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "O Bot faz algumas perguntas antes: com o que deve ajudar, como deve falar e seu nome e fuso horário.",
   "Change template": "Trocar modelo",

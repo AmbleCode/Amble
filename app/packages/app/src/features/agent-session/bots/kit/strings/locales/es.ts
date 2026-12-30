@@ -563,8 +563,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Ask anything. Type @ to choose a Bot": "Pregunta lo que quieras. Escribe @ para elegir un Bot",
   "Message for your Bots": "Mensaje para tus Bots",
   Continue: "Continuar",
-  "Opens {{name}}'s chat. Nothing is sent yet.": "Abre el chat de {{name}}. Aún no se envía nada.",
-  "Nothing is sent yet.": "Aún no se envía nada.",
   "{{count}} waiting on you": "{{count}} esperan tu respuesta",
   Review: "Revisar",
   "Open bot: {{name}}": "Abrir Bot: {{name}}",
@@ -662,6 +660,7 @@ export const es: Readonly<Record<Source, string>> = {
     "Compara las opciones principales y cita las fuentes.",
   "What is the evidence for this claim?": "¿Qué pruebas hay de esta afirmación?",
   "Get to know me first": "Conóceme primero",
+  "Get to know me. Ask me your questions.": "Conóceme. Hazme tus preguntas.",
   "The Bot asks a few questions first: what it should help with, how it should talk, and your name and time zone.":
     "El Bot hace primero unas preguntas: en qué debe ayudar, cómo debe hablar, y tu nombre y zona horaria.",
   "Change template": "Cambiar plantilla",

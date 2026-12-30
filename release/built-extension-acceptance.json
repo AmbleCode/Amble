@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "releaseVersion": "0.2.9",
-  "inputSha256": "4ee192bb82246b24f6a952c2ec1e8a9ffee1192bdc76f4aa519541eb131a08ad",
+  "inputSha256": "7b2e21b73387a983749a367c0ccb8391080fe24d98baf12cee2459ca107ef38c",
   "products": {
     "code-safety": {
       "sha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
@@ -13,13 +13,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/code-safety/installed-host.json",
-            "sha256": "1865a0710013990d44e9769dc627904dfda03ebe3a2b0c68d487ebc8f11d6232"
+            "sha256": "7f6484d218b28137c299c8364e7121e735c54f68182f9a6427903fdfe20d6a6f"
           }
         ],
         "viewingClient": [
@@ -52,13 +52,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/amble-teams/installed-host.json",
-            "sha256": "bb07d8e9b5d52ff30e276435b3ef629d1950220ad29e96eee36153cb221a1c2b"
+            "sha256": "bf59f635112f9f3af3c887b3dca61d98a3b2e309c5d045e9d54389e96ab2ab3b"
           }
         ],
         "viewingClient": [
@@ -91,13 +91,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/terminal-appearance/installed-host.json",
-            "sha256": "e6d318fea2a3e4737eecdb3d2eb1e74cfba9169cb959492ca8398e6263b9fee1"
+            "sha256": "dbb61ea70e286a8f065a6f2bdd167502789f418a8bdc7ee2a809241d5c704562"
           }
         ],
         "viewingClient": [
@@ -130,13 +130,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/research-marimo/installed-host.json",
-            "sha256": "a5a2fb507c72993342a37af1a8ae0d58126899bb0ac337580f717840bacbf805"
+            "sha256": "ebd4e6da1724cb3af7a8e04378376acb12f2d7eab93997729add0bbadcf7d83b"
           }
         ],
         "viewingClient": [
@@ -169,13 +169,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/video-editor/installed-host.json",
-            "sha256": "86c3c2b2c9ac34df23e51b237acc9aa2d9b512367d16a9e9e8899106acd31372"
+            "sha256": "eec3b0f860e84733beb83aecadaed54e6c6bc964eda337cf6cb11f00096cd865"
           }
         ],
         "viewingClient": [
@@ -208,13 +208,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/github-panel/installed-host.json",
-            "sha256": "bca6938351a6b8aa0489eace04f2414c01817ea01cc5ea9b06eb3e2ce12303da"
+            "sha256": "5a7378e3ddecd359ec3a24907b7209b34a75120c9ac5fd4172ef3a957d2fc00d"
           }
         ],
         "viewingClient": [
@@ -247,13 +247,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/amble-design/installed-host.json",
-            "sha256": "d24b1e1d0df6030e718b13fe5fef738c490eaf705a8c92fe4969989f68510caf"
+            "sha256": "4f5f2b129be268bd80f8d48ab7b88f3f629bc1c00820835df511022be7fb7422"
           }
         ],
         "viewingClient": [
@@ -286,13 +286,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/amble-notebooks/installed-host.json",
-            "sha256": "34c5646ac94448d877a2da2ad3b29e31cfef578094e92af6026ac98abb4ba7ee"
+            "sha256": "a367c5baf31c07e4f5b64e828d17048ec0a089d596765234535f5e40e310f876"
           }
         ],
         "viewingClient": [
@@ -325,13 +325,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/amble-organization/installed-host.json",
-            "sha256": "e8d3f399e616fcc85301260b5f86225cde623be5c026224e01e62af17e5e044e"
+            "sha256": "b729fe5fc45232087e0604133c70239a0bd209a6dba082d6bcda7aac6eb3f850"
           }
         ],
         "viewingClient": [
@@ -364,13 +364,13 @@
           },
           {
             "path": "release/extension-acceptance/host-checks-0.2.9.json",
-            "sha256": "13ca9c6753fd0d1abc79be501dc0d2aea2be0457266cba67c618b942a610c940"
+            "sha256": "d6b83e01e666f8bfb708028bad5212a242f0236b5d18ac9f7e390fb43e325ddd"
           }
         ],
         "installedHost": [
           {
             "path": "release/extension-acceptance/craft-anything/installed-host.json",
-            "sha256": "404c9f6facb7ef09b79c516c9cc3ffbfcbe183037480e2c6ad29fac7201cf8bb"
+            "sha256": "e49c85dedda129d1e8eebaa861c970280c6d1aa7ad3fdaf407bcd3eb389ac859"
           }
         ],
         "viewingClient": [

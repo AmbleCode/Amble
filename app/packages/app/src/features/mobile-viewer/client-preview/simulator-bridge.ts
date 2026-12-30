@@ -8,6 +8,36 @@ import {
 import type { NativeSimulatorChannel } from "./simulator-channel";
 import type { NativeSimulatorBridge } from "./contracts";
 
+/** The route probe and video stream a desktop bridge adds to its channel. */
+function liveControls(
+  bridge: NativeSimulatorBridge,
+  viewerId: string,
+  video: boolean | undefined,
+  isClosed: () => boolean,
+): Pick<NativeSimulatorChannel, "stream" | "probeRoute"> {
+  return {
+    ...(bridge.simulatorProbeRoute
+      ? {
+          async probeRoute() {
+            if (isClosed()) return false;
+            return bridge.simulatorProbeRoute!({ viewerId });
+          },
+        }
+      : {}),
+    ...(video && bridge.simulatorStream
+      ? {
+          stream: {
+            start(listener, options) {
+              if (isClosed()) throw new Error("PREVIEW_DISCONNECTED");
+              const stop = bridge.simulatorStream!({ viewerId, ...options }, listener);
+              return { stop };
+            },
+          } satisfies NonNullable<NativeSimulatorChannel["stream"]>,
+        }
+      : {}),
+  };
+}
+
 /** Public UI facade: durable credentials stay in the platform's existing secure owner. */
 export async function connectSimulatorBridge(
   bridge: NativeSimulatorBridge,
@@ -37,10 +67,6 @@ export async function connectSimulatorBridge(
     void dispose({ viewerId }).catch(() => {});
   };
   signal.addEventListener("abort", close, { once: true });
-  // The request shape does not establish the selected transport: a saved app
-  // can fall back to relay too. Until this facade reports the actual route,
-  // conservatively cap changed-content polling for either request shape.
-  const relayed = true;
   try {
     const result = await open(
       typeof connectionId === "string"
@@ -62,8 +88,11 @@ export async function connectSimulatorBridge(
     return {
       binding,
       viewport,
-      relayed,
+      // An unknown route is treated as relayed, which only polls more slowly.
+      relayed: result.route === undefined || result.route === "relay",
       inactivityRoute: result.inactivityRoute,
+      route: result.route,
+      ...liveControls(bridge, viewerId, result.video, () => closed),
       videoStream: bridge.simulatorVideoStream?.({ viewerId }) ?? undefined,
       onVideoStream(listener) {
         if (closed) return () => {};

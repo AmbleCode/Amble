@@ -42891,7 +42891,7 @@
     },
     {
       "name": "tar",
-      "version": "8.0.2",
+      "version": "8.1.12",
       "tree": "bundled",
       "license": "BlueOak-1.0.0",
       "licenseSource": "declared",

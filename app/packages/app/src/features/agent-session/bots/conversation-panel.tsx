@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { Text, View, useWindowDimensions, StyleSheet as RNStyleSheet } from "react-native";
+import Animated, { SlideInRight, SlideOutRight } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -599,13 +600,22 @@ function BotsWorkspaceConversation({
       ) : (
         <View style={styles.conversationBodyStacked}>
           {chatView}
-          {showCompanion && (
-            <View
-              style={styles.conversationBrowser}
-              testID={showComputer ? "bot-conversation-browser" : "bot-conversation-files"}
-            >
+          {showComputer && (
+            <View style={styles.conversationBrowser} testID="bot-conversation-browser">
               {companionView}
             </View>
+          )}
+          {showFiles && (
+            // Files slide in from the side over the chat, as workspace files do on a phone.
+            <Animated.View
+              entering={SlideInRight.duration(220)}
+              exiting={SlideOutRight.duration(180)}
+              style={RNStyleSheet.absoluteFill}
+            >
+              <View style={styles.conversationFiles} testID="bot-conversation-files">
+                {companionView}
+              </View>
+            </Animated.View>
           )}
         </View>
       )}

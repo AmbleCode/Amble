@@ -308,3 +308,12 @@ test("refuses an iOS release without Xcode", () => {
   if (plan.status !== "manual") return;
   expect(plan.reason).toContain("Xcode");
 });
+
+test("does not stage or commit while merge conflicts are unresolved", () => {
+  const source = { ...facts.source, choice: "push-uncommitted" as const, dirty: true };
+  const plan = planRelease({ ...facts, source: { ...source, conflicted: true } });
+  expect(plan).toMatchObject({
+    status: "manual",
+    reason: "Resolve merge conflicts before committing.",
+  });
+});
