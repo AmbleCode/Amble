@@ -465,6 +465,15 @@ Copyright (c) 2026 Hermes Conduit
 Quoting several messages with a note under each is adapted from these files and
 changed by Amble. Each adapted file says what it took and changed.
 
+HERMES CONDUIT, NEEDS YOU WIDGET — MIT License
+Source: https://github.com/kaishi00/hermes-conduit at 582eb2f3,
+ConduitWidgets/NeedsYouWidget.swift, Shared/Widgets/NeedsYouWidgetSnapshot.swift and
+Conduit/Services/AppState+NeedsYouWidget.swift
+Copyright (c) 2026 Hermes Conduit
+The "Needs you" Home Screen widget is adapted from these files and changed by Amble.
+Each adapted file says what it took and changed. The MIT notice is reproduced in
+legal/licenses/hermes-conduit-582eb2f-MIT.txt.
+
 VITE-PLUGIN-PWA AND WORKBOX — MIT License (installed into user projects, not bundled)
 Sources: https://github.com/vite-pwa/vite-plugin-pwa (MIT, Copyright (c) 2020-present
 Anthony Fu) and https://github.com/GoogleChrome/workbox (MIT).

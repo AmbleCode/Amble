@@ -186,6 +186,7 @@ import { UpdateCalloutSource } from "@/desktop/updates/update-callout-source";
 import { useGlobalNewWorkspaceAction } from "@/hooks/use-global-new-workspace-action";
 import { useLatchedBoolean } from "@/hooks/use-latched-boolean";
 import { useFaviconStatus } from "@/hooks/use-favicon-status";
+import { useNeedsYouWidget } from "@/features/navigation/needs-you-widget/sync";
 import { useAppIconBadge } from "@/features/navigation/app-badge";
 import { useOngoingChatsNotification } from "@/features/navigation/notifications/ongoing";
 import { reportNativeUserActivity } from "@/hooks/native-user-activity";
@@ -1035,6 +1036,7 @@ function OpenProjectListener() {
 function FaviconStatusSync() {
   useFaviconStatus();
   useAppIconBadge();
+  useNeedsYouWidget();
   useOngoingChatsNotification();
   return null;
 }
