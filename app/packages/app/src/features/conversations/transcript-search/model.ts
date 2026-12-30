@@ -1,3 +1,4 @@
+import { AGENT_PROVIDER_DEFINITIONS } from "@getpaseo/protocol/provider-manifest";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type {
   TranscriptSearchPayload,
@@ -104,16 +105,7 @@ export function citeExcerpt(heading: string, snippet: string): string {
   return `> ${heading}\n> ${snippet}\n`;
 }
 
-/** Splits a snippet into plain and highlighted runs. */
-export function highlightRuns(snippet: string, highlights: readonly (readonly [number, number])[]) {
-  const runs: { text: string; marked: boolean; key: number }[] = [];
-  let at = 0;
-  for (const [from, to] of [...highlights].sort((a, b) => a[0] - b[0])) {
-    if (from < at || to > snippet.length || to <= from) continue;
-    if (from > at) runs.push({ text: snippet.slice(at, from), marked: false, key: at });
-    runs.push({ text: snippet.slice(from, to), marked: true, key: from });
-    at = to;
-  }
-  if (at < snippet.length) runs.push({ text: snippet.slice(at), marked: false, key: at });
-  return runs;
+/** The provider's product name; an id this build does not know is shown as it is. */
+export function providerName(provider: string): string {
+  return AGENT_PROVIDER_DEFINITIONS.find((entry) => entry.id === provider)?.label ?? provider;
 }

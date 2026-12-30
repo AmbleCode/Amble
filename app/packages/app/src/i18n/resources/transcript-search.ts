@@ -1,5 +1,8 @@
 export const transcriptSearchResources = {
   en: {
+    incomplete: "Some computers weren’t searched",
+    unreachable: "Couldn’t search your computers",
+    clearFilters: "Clear filters",
     viewChats: "Chats",
     viewMessages: "Search messages",
     placeholder: "Search every message…",
@@ -55,6 +58,9 @@ export const transcriptSearchResources = {
     citation: "From “{{title}}” ({{source}}, message {{seq}}):",
   },
   ar: {
+    incomplete: "لم يتم البحث في بعض أجهزة الكمبيوتر",
+    unreachable: "تعذّر البحث في أجهزة الكمبيوتر",
+    clearFilters: "مسح عوامل التصفية",
     viewChats: "المحادثات",
     viewMessages: "البحث في الرسائل",
     placeholder: "ابحث في كل الرسائل…",
@@ -110,6 +116,9 @@ export const transcriptSearchResources = {
     citation: "من «{{title}}» ({{source}}، الرسالة {{seq}}):",
   },
   es: {
+    incomplete: "Algunos equipos no se han revisado",
+    unreachable: "No se ha podido buscar en tus equipos",
+    clearFilters: "Borrar filtros",
     viewChats: "Chats",
     viewMessages: "Buscar mensajes",
     placeholder: "Buscar en todos los mensajes…",
@@ -165,6 +174,9 @@ export const transcriptSearchResources = {
     citation: "De «{{title}}» ({{source}}, mensaje {{seq}}):",
   },
   fr: {
+    incomplete: "Certains ordinateurs n’ont pas été examinés",
+    unreachable: "Impossible de chercher sur vos ordinateurs",
+    clearFilters: "Effacer les filtres",
     viewChats: "Discussions",
     viewMessages: "Chercher des messages",
     placeholder: "Chercher dans tous les messages…",
@@ -220,6 +232,9 @@ export const transcriptSearchResources = {
     citation: "Extrait de « {{title}} » ({{source}}, message {{seq}}) :",
   },
   ja: {
+    incomplete: "検索できなかったコンピュータがあります",
+    unreachable: "コンピュータを検索できませんでした",
+    clearFilters: "フィルターを解除",
     viewChats: "チャット",
     viewMessages: "メッセージを検索",
     placeholder: "すべてのメッセージを検索…",
@@ -275,6 +290,9 @@ export const transcriptSearchResources = {
     citation: "「{{title}}」より（{{source}}、メッセージ{{seq}}）:",
   },
   ko: {
+    incomplete: "검색하지 못한 컴퓨터가 있습니다",
+    unreachable: "컴퓨터를 검색할 수 없습니다",
+    clearFilters: "필터 지우기",
     viewChats: "채팅",
     viewMessages: "메시지 검색",
     placeholder: "모든 메시지 검색…",
@@ -330,6 +348,9 @@ export const transcriptSearchResources = {
     citation: "“{{title}}”에서 ({{source}}, 메시지 {{seq}}):",
   },
   "pt-BR": {
+    incomplete: "Alguns computadores não foram pesquisados",
+    unreachable: "Não foi possível pesquisar seus computadores",
+    clearFilters: "Limpar filtros",
     viewChats: "Conversas",
     viewMessages: "Buscar mensagens",
     placeholder: "Buscar em todas as mensagens…",
@@ -385,6 +406,9 @@ export const transcriptSearchResources = {
     citation: "De “{{title}}” ({{source}}, mensagem {{seq}}):",
   },
   ru: {
+    incomplete: "Поиск выполнен не на всех компьютерах",
+    unreachable: "Не удалось выполнить поиск на ваших компьютерах",
+    clearFilters: "Сбросить фильтры",
     viewChats: "Чаты",
     viewMessages: "Поиск по сообщениям",
     placeholder: "Искать во всех сообщениях…",
@@ -440,6 +464,9 @@ export const transcriptSearchResources = {
     citation: "Из «{{title}}» ({{source}}, сообщение {{seq}}):",
   },
   uk: {
+    incomplete: "Пошук виконано не на всіх комп’ютерах",
+    unreachable: "Не вдалося виконати пошук на ваших комп’ютерах",
+    clearFilters: "Скинути фільтри",
     viewChats: "Чати",
     viewMessages: "Пошук у повідомленнях",
     placeholder: "Шукати в усіх повідомленнях…",
@@ -495,6 +522,9 @@ export const transcriptSearchResources = {
     citation: "З «{{title}}» ({{source}}, повідомлення {{seq}}):",
   },
   "zh-CN": {
+    incomplete: "部分电脑未被搜索",
+    unreachable: "无法搜索你的电脑",
+    clearFilters: "清除筛选条件",
     viewChats: "聊天",
     viewMessages: "搜索消息",
     placeholder: "搜索所有消息…",

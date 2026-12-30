@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TranscriptSearchPayload } from "@getpaseo/protocol/transcript-search";
-import { citeExcerpt, highlightRuns, searchHosts, type TranscriptHost } from "./model";
+import { citeExcerpt, searchHosts, type TranscriptHost } from "./model";
 
 function payload(ids: string[]): TranscriptSearchPayload {
   return {
@@ -71,14 +71,9 @@ describe("searching computers", () => {
     expect(newest.chats.map((chat) => chat.agentId)).toEqual(["a2", "b2", "a1", "b1"]);
   });
 
-  it("cites an excerpt and splits its highlights", () => {
+  it("cites an excerpt", () => {
     expect(citeExcerpt("From “T” (Mac, message 4):", "the text")).toBe(
       "> From “T” (Mac, message 4):\n> the text\n",
     );
-    expect(highlightRuns("one two three", [[4, 7]]).map((run) => [run.text, run.marked])).toEqual([
-      ["one ", false],
-      ["two", true],
-      [" three", false],
-    ]);
   });
 });

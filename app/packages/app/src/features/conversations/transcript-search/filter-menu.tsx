@@ -1,12 +1,6 @@
 import { useCallback } from "react";
-import { Text } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { DropdownTrigger } from "@/components/ui/dropdown-trigger";
 
 export interface FilterOption {
   value: string;
@@ -30,15 +24,14 @@ export function FilterMenu({
   const chosen = options.find((option) => option.value === value) ?? options[0];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        accessibilityRole="button"
+      <DropdownTrigger
+        size="sm"
         accessibilityLabel={`${label}: ${chosen?.label ?? ""}`}
-        style={styles.trigger}
         testID={testID}
       >
-        <Text style={styles.text}>{chosen?.label} ▾</Text>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="bottom" align="start" width={220}>
+        {chosen?.label ?? label}
+      </DropdownTrigger>
+      <DropdownMenuContent side="bottom" align="start" width={240}>
         {options.map((option) => (
           <FilterItem key={option.value} option={option} chosen={value} onChange={onChange} />
         ))}
@@ -63,14 +56,3 @@ function FilterItem({
     </DropdownMenuItem>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  trigger: {
-    paddingHorizontal: theme.spacing[3],
-    paddingVertical: theme.spacing[2],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  text: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-}));

@@ -92,19 +92,16 @@ export function ImportSessionArchived({
     [excerptTargetAgentId, serverId],
   );
   const openFound = useCallback(
-    (chat: FoundChat) => {
-      const host = getHostRuntimeStore().getClient(chat.serverId);
-      void host?.fetchAgent(chat.agentId).then((entry) => {
-        if (!entry) return;
-        openArchivedChat({ ...entry, project: entry.project! }, chat.serverId, {
-          rememberDetail: (detail) => storeDetail(chat.serverId, detail),
-          navigate: (agentId, agentWorkspaceId) => {
-            onClose();
-            if (chat.serverId === serverId) onOpen?.(agentId, agentWorkspaceId);
-            else navigateToAgent({ serverId: chat.serverId, agentId, pin: true });
-          },
-        });
-        return undefined;
+    async (chat: FoundChat) => {
+      const entry = await getHostRuntimeStore().getClient(chat.serverId)?.fetchAgent(chat.agentId);
+      if (!entry?.project) throw new Error("The chat could not be read");
+      openArchivedChat({ agent: entry.agent, project: entry.project }, chat.serverId, {
+        rememberDetail: (detail) => storeDetail(chat.serverId, detail),
+        navigate: (agentId, agentWorkspaceId) => {
+          onClose();
+          if (chat.serverId === serverId) onOpen?.(agentId, agentWorkspaceId);
+          else navigateToAgent({ serverId: chat.serverId, agentId, pin: true });
+        },
       });
     },
     [onClose, onOpen, serverId],
@@ -127,8 +124,8 @@ export function ImportSessionArchived({
       onOpen={handleOpen}
     />
   );
-  // Computers too old to search messages leave this view as it was.
-  if (!transcriptHosts.some((host) => host.supported)) return chats;
+  // Without a computer that can search messages, or a search field, this view is as it was.
+  if (!supportsSearch || !transcriptHosts.some((host) => host.supported)) return chats;
   return (
     <View style={styles.container}>
       <SegmentedControl options={views} value={view} onValueChange={setView} style={styles.views} />
