@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react";
 import { Text } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { BotImportDraft } from "@getpaseo/protocol/bot-import";
 import { Button } from "@/components/ui/button";
@@ -44,17 +43,18 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
 
   return (
     <>
-      <FormTextInput
-        multiline
-        initialValue=""
-        onChangeText={setText}
-        placeholder={t("botImport.placeholder")}
-        placeholderTextColor={styles.placeholder.color}
-        style={styles.input}
-        accessibilityLabel={t("botImport.placeholder")}
-        testID="bot-import-json"
-      />
       <PanelRow>
+        <FormTextInput
+          multiline
+          numberOfLines={6}
+          monospace
+          size="sm"
+          initialValue=""
+          onChangeText={setText}
+          placeholder={t("botImport.placeholder")}
+          accessibilityLabel={t("botImport.placeholder")}
+          testID="bot-import-json"
+        />
         <Button
           variant="outline"
           size="sm"
@@ -140,21 +140,3 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
     </>
   );
 }
-
-const styles = StyleSheet.create((theme) => ({
-  input: {
-    minHeight: 160,
-    marginHorizontal: theme.spacing[4],
-    marginVertical: theme.spacing[3],
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface2,
-    color: theme.colors.foreground,
-    fontFamily: theme.fontFamily.mono,
-    fontSize: theme.fontSize.sm,
-    textAlignVertical: "top",
-  },
-  placeholder: { color: theme.colors.foregroundMuted },
-}));
