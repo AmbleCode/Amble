@@ -24,7 +24,8 @@ export async function prepareAssistRpc(options: {
       content: [],
       structuredContent: ensureValidJson({
         success: true,
-        disposition: result.disposition,
+        disposition:
+          result.disposition === "dispatched" ? result.receipt.disposition : result.disposition,
         answer: "answer" in result ? result.answer : undefined,
         status: params.agentManager.getAgent(params.agentId)?.lifecycle ?? "idle",
       }),
