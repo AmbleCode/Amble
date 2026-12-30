@@ -29,7 +29,11 @@ import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useProviderInstallation } from "@/components/provider-installation";
-import { readRowSummary, type ProviderSheetFrame } from "@/provider-settings";
+import {
+  ProviderCopiesSection,
+  readRowSummary,
+  type ProviderSheetFrame,
+} from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -721,6 +725,7 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
   return (
     <>
       <DirectProviderConnections key={serverId} serverId={serverId} />
+      <ProviderCopiesSection key={`copies:${serverId}`} serverId={serverId} />
 
       {/* Guideline 5.1.2(i) and Google Play's User Data policy: name each third-party
           AI provider and let the user turn sharing on and off. Off by default; send

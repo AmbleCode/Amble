@@ -1921,6 +1921,7 @@ export const ProviderSnapshotEntrySchema = z.object({
   shownModels: z.array(z.string()).optional(),
   instanceSettings: ProviderInstanceSettingsSnapshotSchema.optional(),
   signInCommand: z.string().optional(),
+  extends: z.string().optional(),
 });
 
 export const CompactProviderSnapshotModelSchema = AgentModelDefinitionSchema.omit({
@@ -7492,6 +7493,8 @@ export const ServerInfoStatusPayloadSchema = z
         // after 2027-05-13) is spelled apart here: Amble hosts have long used `providerInstallation`
         // for their managed install RPC, so a host that advertises only that has no inspection RPC.
         providerInstallationInspection: z.boolean().optional(),
+        // COMPAT(providerInstances): added in v0.23.0, remove gate after 2027-06-22.
+        providerInstances: z.boolean().optional(),
         // COMPAT(providersSnapshotCwd): added in v0.3.2, remove gate after 2027-02-10.
         providersSnapshotCwd: z.boolean().optional(),
         // COMPAT(directorySync): added in v0.3.x, remove gate after 2027-02-12.

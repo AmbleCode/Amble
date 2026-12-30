@@ -1004,6 +1004,7 @@ interface SettingsBodyContentContext extends SectionBodyRenderContext {
   view: SettingsView;
   pluginPage: { serverId: string; subject: PluginPageSubject } | null;
   handleBackFromDetail: () => void;
+  handleOpenProvider: (providerId: string) => void;
   handleHostRemoved: () => void;
 }
 
@@ -1046,6 +1047,7 @@ function renderSettingsBodyContent(context: SettingsBodyContentContext): ReactNo
         serverId={view.serverId}
         provider={view.providerId}
         onBack={context.handleBackFromDetail}
+        onOpenProvider={context.handleOpenProvider}
       />
     );
   }
@@ -1062,6 +1064,7 @@ export interface SettingsBodyProps {
   settingsLoading: boolean;
   handleLanguageChange: (language: AppLanguage) => void;
   handleBackFromDetail: () => void;
+  handleOpenProvider: (providerId: string) => void;
   handleAddHost: () => void;
   handleHostRemoved: () => void;
   handleSelectClientHost: (serverId: string) => void;
@@ -1080,6 +1083,7 @@ export default function SettingsBody({
   settingsLoading,
   handleLanguageChange,
   handleBackFromDetail,
+  handleOpenProvider,
   handleAddHost,
   handleHostRemoved,
   handleSelectClientHost,
@@ -1154,6 +1158,7 @@ export default function SettingsBody({
     settings,
     handleLanguageChange,
     handleBackFromDetail,
+    handleOpenProvider,
     handleAddHost,
     handleHostRemoved,
     handleSelectClientHost,

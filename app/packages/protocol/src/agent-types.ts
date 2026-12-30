@@ -224,6 +224,8 @@ export interface ProviderSnapshotEntry {
   instanceSettings?: ProviderInstanceSettingsSnapshot;
   /** A line to paste into a terminal on the host to sign this instance in. Holds no secret. */
   signInCommand?: string;
+  /** The registered provider this entry copies. Absent for a registered provider itself. */
+  extends?: string;
 }
 
 export interface AgentFeatureToggle {

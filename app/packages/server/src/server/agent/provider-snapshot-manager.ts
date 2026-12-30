@@ -1555,6 +1555,7 @@ export class ProviderSnapshotManager {
       if (before && !after) {
         this.catalogCache?.deleteProvider(provider);
       }
+      this.carryInstanceSettings(before, after);
     }
     this.installationChecks.invalidate(changed);
     this.generation = generation;
@@ -1578,6 +1579,19 @@ export class ProviderSnapshotManager {
         providers,
       );
     }
+  }
+
+  /**
+   * A rebuilt port has read nothing yet, and a client drops its form, with whatever is typed in it,
+   * when the settings vanish. Publish them from the start.
+   */
+  private carryInstanceSettings(before?: ProviderDefinition, after?: ProviderDefinition): void {
+    if (!before?.instancePort || !after?.instancePort) return;
+    // Moved to another provider, the ID is a new instance with none of the old one's secrets.
+    if (before.derivedFromProviderId !== after.derivedFromProviderId) return;
+    const previous = this.instanceSettings.get(before.instancePort);
+    if (!previous) return;
+    this.instanceSettings.seed(after.instancePort, after.instancePort.inheritSettings(previous));
   }
 
   setRefreshTimeoutMs(refreshTimeoutMs: number | undefined): void {
@@ -1892,6 +1906,9 @@ export class ProviderSnapshotManager {
         docsUrl: definition.docsUrl,
         ...(endpointKey ? { localEndpointKey: endpointKey } : {}),
         ...this.remoteSnapshotFields(overrides?.[provider]),
+        ...(definition.derivedFromProviderId
+          ? { extends: definition.derivedFromProviderId }
+          : {}),
         defaultModeId: definition.defaultModeId ?? null,
         ...(definition.preferredDefault ? { preferredDefault: true } : {}),
         ...(definition.supportsLaunchWrap ? { launchWrap: true } : {}),
