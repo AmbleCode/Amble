@@ -492,7 +492,7 @@ b8cb368f994bfda4285d4acb3a2e39073f395640fba732eb4a2e972a9e85b12f  app/packages/a
 116a9bc063a4ea001e82f12b6439372617abce358c1fcb0279f1674b98b4b78b  app/packages/app/src/agent-stream/chat-outline/hover-intent.test.ts
 c0421f93042d4211e0b173f63f999f7c65e0f024614cff30a2ca3a80a3930a39  app/packages/app/src/agent-stream/chat-outline/hover-intent.ts
 f0e3d827175fb6455dc09d1a14a24c456c746d02fbe2149c98059153276d4fc3  app/packages/app/src/agent-stream/chat-outline/rail.tsx
-08994e87fa1f5f75547b2c2d5ffe34b84c0c2eac6c46df5fa6c0a720c8cff044  app/packages/app/src/agent-stream/disclosure.browser.test.tsx
+d86fee5fc24a557234b40af5a92a21e2d18bdf8be46b336f4ce1f6b098837d45  app/packages/app/src/agent-stream/disclosure.browser.test.tsx
 1903a04464acd9947cc862e7d343dec1eb95b0050e5dd227e18bfea083e0fe2e  app/packages/app/src/agent-stream/disclosure.tsx
 edeb7919ac32d8188242655a33791760ae1d81a9631aabc37ce1c5292971500f  app/packages/app/src/agent-stream/footer-spacing.test.ts
 fedf85c0d1edff41b641dfb0aaf852006dfb43a181a02159e52927a874b95915  app/packages/app/src/agent-stream/history-start-settle-scheduler.test.ts
@@ -520,6 +520,7 @@ e99458252c4c88a4bb711081853689014de8332c0d388731b50cc0512f19775f  app/packages/a
 ee1ef20be6ff4d98a8ab4486f4e9b965c5ca191f640d6084c61e12aa09d2e0cc  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/native-dismiss-mode.ts
 a29c16c4850f778c90ca4011a210a5fa68ce2e9238322a06a65d9bcb3c4ef5a2  app/packages/app/src/agent-stream/spacing.test.ts
 758feb1191a7bfbe0c53a6f3f057bc19b0449ea191e5367fb8e119d6327bad1e  app/packages/app/src/agent-stream/spacing.ts
+7a7a0f42ea42e68e8139a2894921f611c4130ac93f4517b04fbbc3a4af1c5464  app/packages/app/src/agent-stream/strategy-native.browser.test.tsx
 3638a2ec6d51af51ddfc7bc6e38c1a5e0b290f176d83a0b825a6ba11fbb27363  app/packages/app/src/agent-stream/strategy-resolver.ts
 39f70ec93b71949506d2df7839bc9576e7ccb5b70376eae4ef646b88e2b3873c  app/packages/app/src/agent-stream/stream-row.browser.test.tsx
 d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/app/src/agent-stream/stream-row.tsx
