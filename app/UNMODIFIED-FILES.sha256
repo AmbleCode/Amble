@@ -514,8 +514,8 @@ e99458252c4c88a4bb711081853689014de8332c0d388731b50cc0512f19775f  app/packages/a
 4d093105bcff5305864b473fe2fc46d2d3f1fc59759f0caa22816e0477c22342  app/packages/app/src/agent-stream/render-strategy.test.ts
 3b50f3354370168dd73d1149e0fe817363003e6c4dd155f3b371c67ffed059b2  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/native-dismiss-mode.ios.ts
 ee1ef20be6ff4d98a8ab4486f4e9b965c5ca191f640d6084c61e12aa09d2e0cc  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/native-dismiss-mode.ts
-c5baf1ae07bf620fc5f4103e26f7c5529f7cd35d347554b01c59c1ca9ed406e8  app/packages/app/src/agent-stream/spacing.test.ts
-0411f34c974eba32e9a7bcb8c996a8605de96955806c77f0569bbd2f03688c5b  app/packages/app/src/agent-stream/spacing.ts
+a29c16c4850f778c90ca4011a210a5fa68ce2e9238322a06a65d9bcb3c4ef5a2  app/packages/app/src/agent-stream/spacing.test.ts
+758feb1191a7bfbe0c53a6f3f057bc19b0449ea191e5367fb8e119d6327bad1e  app/packages/app/src/agent-stream/spacing.ts
 3638a2ec6d51af51ddfc7bc6e38c1a5e0b290f176d83a0b825a6ba11fbb27363  app/packages/app/src/agent-stream/strategy-resolver.ts
 39f70ec93b71949506d2df7839bc9576e7ccb5b70376eae4ef646b88e2b3873c  app/packages/app/src/agent-stream/stream-row.browser.test.tsx
 d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/app/src/agent-stream/stream-row.tsx
