@@ -1158,6 +1158,7 @@ export const ptBR: TranslationResources = {
         unavailable: {
           viewPrNoForge:
             "Ver {{noun}} não está disponível agora porque o {{brand}} não está conectado",
+          commitConflicts: "Resolva os conflitos de merge antes do commit",
           pullNoRemote:
             "Pull não está disponível aqui porque esta branch ainda não está conectada a um remoto",
           pullDirty:
@@ -3097,6 +3098,7 @@ export const ptBR: TranslationResources = {
       providers: {
         local: "Local",
         openai: "OpenAI",
+        openaiCompatible: "Compatível com OpenAI",
       },
       voice: "Voz",
       save: "Salvar",
@@ -3131,6 +3133,11 @@ export const ptBR: TranslationResources = {
         missingKey: "Chave de API ausente",
         baseUrl: "URL base",
         baseUrlHint: "Para servidores compatíveis com a OpenAI. Deixe vazio para usar a OpenAI.",
+        speechServerHint: "Endereço do seu servidor de voz compatível com a OpenAI.",
+        speechServerRequired: "Digite o endereço do seu servidor de voz.",
+        speechServerOfficial: "A OpenAI não oferece mais saída de voz. Digite outro servidor.",
+        voiceRemoved:
+          "A saída de voz da OpenAI foi removida. Este computador e seus bots agora usam a voz local.",
       },
       models: {
         loading: "Carregando modelos de voz...",
@@ -3418,7 +3425,7 @@ export const ptBR: TranslationResources = {
         title: "Fontes",
         systemDefault: "Sistema padrão",
         interfaceFont: "Fonte da interface",
-        interfaceFontHint: "Usada em todo o app. Deixe vazio para usar o padrão do sistema",
+        interfaceFontHint: "Usada em todo o app",
         interfaceFontAccessibility: "Família da fonte da interface",
         interfaceSize: "Tamanho da interface",
         interfaceSizeHint: "Usado na navegação, nos controles e nos rótulos",
@@ -3427,8 +3434,7 @@ export const ptBR: TranslationResources = {
         contentSizeHint: "Usado no texto do chat e no Markdown renderizado",
         contentSizeAccessibility: "Tamanho da fonte do conteúdo",
         codeFont: "Fonte de código",
-        codeFontHint:
-          "Usada em código, diffs e saída do terminal. Deixe vazio para usar o padrão do sistema",
+        codeFontHint: "Usada em código, diffs e saída do terminal",
         codeFontAccessibility: "Família da fonte de código",
         codeSize: "Tamanho do código",
         codeSizeHint: "Usado em código, diffs e saída do terminal",

@@ -92,6 +92,23 @@ final class WatchProblemLogTests: XCTestCase {
     XCTAssertEqual(log.recent(limit: 10).map(\.kind), ["voice"])
   }
 
+  func testCallHistoryOutlivesDeliveryToThePhoneAndIsBounded() throws {
+    let problemFile = temporaryFile()
+    let callFile = temporaryFile()
+    defer {
+      try? FileManager.default.removeItem(at: problemFile)
+      try? FileManager.default.removeItem(at: callFile)
+    }
+    let problems = WatchProblemLog(fileURL: problemFile)
+    let calls = WatchProblemLog.callHistory(fileURL: callFile)
+    for _ in 0...WatchProblemLog.maxCallEvents { calls.record("call", code: "START") }
+    problems.record("call", code: "START")
+    let batch = try XCTUnwrap(problems.nextBatch())
+    problems.acknowledge(batch.id)
+    XCTAssertTrue(problems.recent(limit: 10).isEmpty)
+    XCTAssertEqual(calls.count, WatchProblemLog.maxCallEvents)
+  }
+
   func testALineOnItsWayIsNeverPutInASecondBatch() throws {
     let file = temporaryFile()
     defer { try? FileManager.default.removeItem(at: file) }

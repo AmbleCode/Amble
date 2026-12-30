@@ -153,3 +153,70 @@ test("the wrapper keeps the plain text path and re-checks PNGs", async () => {
     createNativeClipboardAdapter({ readText: () => "", writeText: () => {} }).readSync,
   ).toBeUndefined();
 });
+
+/**
+ * A clipboard whose content another app can replace between two calls, as Electron's lazily read
+ * items allow: every call answers for whatever is on the clipboard at that moment.
+ */
+function changing(first: { text?: string; png?: Uint8Array; formats?: Formats }) {
+  let now = fake(first).clipboard;
+  const clipboard: ElectronClipboardLike = {
+    readText: () => now.readText(),
+    writeText: async () => {},
+    has: (mime) => now.has(mime),
+    read: async () =>
+      (await now.read()).map((entry, index) => ({
+        types: entry.types,
+        getType: async (type: string) => (await now.read())[index]!.getType(type),
+      })),
+    write: async () => {},
+  };
+  return {
+    clipboard,
+    replace(next: { text?: string; png?: Uint8Array; formats?: Formats }) {
+      now = fake(next).clipboard;
+    },
+  };
+}
+const HIDDEN: Formats = { ExcludeClipboardContentFromMonitorProcessing: true };
+
+test("a password copied right after the hidden-item check is not synced", async () => {
+  const c = changing({ text: "hello" });
+  const readText = c.clipboard.readText;
+  c.clipboard.readText = async () => {
+    c.replace({ text: "hunter2", formats: HIDDEN });
+    return readText();
+  };
+  expect(await createElectronSyncClipboard(c.clipboard, item).readSync(true)).toEqual({
+    kind: "concealed",
+  });
+});
+
+test("a password replaced again before the re-check is not synced", async () => {
+  const c = changing({ text: "hello" });
+  const readText = c.clipboard.readText;
+  let reads = 0;
+  c.clipboard.readText = async () => {
+    if (reads++ > 0) return readText();
+    c.replace({ text: "hunter2", formats: HIDDEN });
+    const secret = await readText();
+    c.replace({ text: "something else" });
+    return secret;
+  };
+  expect(await createElectronSyncClipboard(c.clipboard, item).readSync(true)).toEqual({
+    kind: "empty",
+  });
+});
+
+test("a hidden image copied right after the check is not synced", async () => {
+  const c = changing({ png: PNG });
+  const readText = c.clipboard.readText;
+  c.clipboard.readText = async () => {
+    const text = await readText();
+    c.replace({ png: PNG, formats: HIDDEN });
+    return text;
+  };
+  expect(await createElectronSyncClipboard(c.clipboard, item).readSync(true)).toEqual({
+    kind: "concealed",
+  });
+});

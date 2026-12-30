@@ -90,3 +90,10 @@ export async function checkConnection(
     await client.close().catch(() => undefined);
   }
 }
+
+/** Repair only when no saved route passes: a working one means the computer is reachable. */
+export function needsRepair(reports: readonly ConnectionReport[]): boolean {
+  return !reports.some((report) =>
+    CHECK_STAGES.every((stage) => report[stage].status !== "failed"),
+  );
+}

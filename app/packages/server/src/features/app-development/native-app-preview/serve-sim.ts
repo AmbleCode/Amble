@@ -75,6 +75,8 @@ export interface ServeSimVideoRequest {
   screen: ServeSimScreen;
   /** The size the lease was admitted for; a frame of any other size ends the stream. */
   viewport: { width: number; height: number };
+  /** Encoder limit for the viewer's route; the addon picks its own when absent. */
+  maxBitrate?: number;
   signal: AbortSignal;
   deliver(unit: AndroidVideoAccessUnit, signal: AbortSignal): Promise<void>;
 }
@@ -88,6 +90,8 @@ export interface ServeSim {
 export function createServeSim(options: {
   addonPath: string;
   load?: ServeSimLoader;
+  /** True when Xcode's Device Hub has taken the simulator's input, so HID touches are ignored. */
+  inputShadowed?(simulatorId: string, signal: AbortSignal): Promise<boolean>;
   now?: () => number;
 }): ServeSim {
   let addon: ServeSimAddon | undefined;
@@ -96,7 +100,7 @@ export function createServeSim(options: {
   return {
     async startVideo(request) {
       const { SimCapture } = load();
-      const capture = new SimCapture(request.simulatorId, null);
+      const capture = new SimCapture(request.simulatorId, request.maxBitrate ?? null);
       if (request.screen === "carplay")
         await capture.setPreferredScreenSize(request.viewport.width, request.viewport.height);
       const controller = new AbortController();
@@ -202,11 +206,17 @@ export function createServeSim(options: {
           const parsed = new Map<unknown, NativeInteractionInput>();
           const session = target.session;
           // The fallback bridge reads the same envelope; one envelope may only be admitted once.
-          const shared: NativeInteractionSession = Object.create(session, {
-            sendInput: {
-              value: (envelope: unknown) => parsed.get(envelope) ?? session.sendInput(envelope),
+          // It copies the session with a spread, so every member has to be an own property.
+          const shared: NativeInteractionSession = Object.defineProperties(
+            {} as NativeInteractionSession,
+            {
+              ...Object.getOwnPropertyDescriptors(session),
+              sendInput: {
+                enumerable: true,
+                value: (envelope: unknown) => parsed.get(envelope) ?? session.sendInput(envelope),
+              },
             },
-          });
+          );
           const fallback = await base.start({ ...target, session: shared });
           let hid: ServeSimHid | undefined;
           const device = () => (hid ??= new (load().SimHID)(target.simulatorId, ""));
@@ -224,6 +234,12 @@ export function createServeSim(options: {
               height,
             };
           };
+          let shadowed: Promise<boolean> | undefined;
+          // An unreadable answer counts as taken: the safe path is XCTest.
+          const touchesIgnored = () =>
+            (shadowed ??=
+              options.inputShadowed?.(target.simulatorId, session.signal).catch(() => true) ??
+              Promise.resolve(false));
           const touch = async (type: "begin" | "move" | "end", x: number, y: number) => {
             const p = point(x, y);
             if ((await device().touch(type, p.x, p.y, p.width, p.height, 0)) === false)
@@ -236,7 +252,10 @@ export function createServeSim(options: {
               throw new Error("NATIVE_TARGET_DENIED");
             session.assertAuthorized("input");
             try {
-              if (input.kind === "touch") {
+              // XCTest still reaches a simulator whose direct input Device Hub has taken.
+              if ((input.kind === "touch" || input.kind === "swipe") && (await touchesIgnored())) {
+                await fallback.sendInput(envelope);
+              } else if (input.kind === "touch") {
                 if (input.pointerId !== 0) return;
                 if (input.action === "down") {
                   down = { x: input.x, y: input.y };

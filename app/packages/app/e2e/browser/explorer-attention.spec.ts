@@ -12,6 +12,8 @@ test("Explorer has no Agents tab and an old attention link opens Changes", async
     await gotoWorkspace(page, workspace.workspaceId);
     const workspaceUrl = new URL(page.url());
     const main = page.getByTestId("workspace-pane-main");
+    // The empty workspace opens its first tab after it loads; count once it is there.
+    await expect(main.locator('[data-testid^="workspace-tab-"]').first()).toBeVisible();
     const mainTabs = await main.locator('[data-testid^="workspace-tab-"]').count();
     const explorer = await ensureExplorerSidebar(page);
     await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();

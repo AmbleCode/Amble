@@ -100,7 +100,6 @@ export function HomeStart({
     [submit, target, message],
   );
   if (!mentions) return null;
-  const targetName = target ? target.name.trim() || t("Unnamed bot") : null;
   return (
     <View style={styles.root} testID="bot-home-start">
       <Text accessibilityRole="header" style={styles.title}>
@@ -136,11 +135,6 @@ export function HomeStart({
             {t("Continue")}
           </Button>
         </View>
-        <Text style={styles.note} testID="bot-home-note">
-          {targetName
-            ? t("Opens {{name}}'s chat. Nothing is sent yet.", { name: targetName })
-            : t("Nothing is sent yet.")}
-        </Text>
       </View>
       {suggestions.length > 0 ? (
         <MentionSuggestions bots={suggestions} pick={pickSuggestion} />
@@ -180,7 +174,6 @@ const styles = StyleSheet.create((theme) => ({
     justifyContent: "space-between",
     gap: theme.spacing[3],
   },
-  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   placeholder: { color: theme.colors.foregroundMuted },
   problem: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
 }));

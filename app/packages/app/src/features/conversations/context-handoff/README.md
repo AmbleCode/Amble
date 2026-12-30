@@ -1,7 +1,7 @@
 # Conversation continuity controls
 
 Import `ContextHandoffSettings`, `ChatPerformanceSettings` and
-`ContextHandoffNotice` through `index.ts`. Computer Settings > Amble tools composes
+`ContextHandoffNotice` through `index.ts`. Settings > AI & agents > Usage composes
 the Conversation continuity control; AI & agents > Providers does not repeat it.
 The selected host's Settings Overview composes
 Performance controls. The agent panel composes the notice before

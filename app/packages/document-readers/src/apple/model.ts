@@ -41,9 +41,16 @@ export function decodeAppleDocument(bytes: Uint8Array, fileName: string): AppleD
     const legacyName = ["index.xml", "index.apxl", "index.xml.gz", "index.apxl.gz"].find((name) =>
       entries.has(name),
     );
-    const paragraphs = legacyName
-      ? legacyText(entries.get(legacyName)!, legacyName.endsWith(".gz"), budget)
-      : iwaText(entries, budget);
+    let paragraphs: string[] = [];
+    let textFailure: unknown;
+    try {
+      paragraphs = legacyName
+        ? legacyText(entries.get(legacyName)!, legacyName.endsWith(".gz"), budget)
+        : iwaText(entries, budget);
+    } catch (error) {
+      // A newer document version can defeat the text reader and still carry a picture of itself.
+      textFailure = error;
+    }
     if (paragraphs.length)
       return {
         kind: "text",
@@ -65,7 +72,7 @@ export function decodeAppleDocument(bytes: Uint8Array, fileName: string): AppleD
         if (result) return result;
       }
     }
-    throw new ApplePreviewError("APPLE_UNSUPPORTED");
+    throw textFailure ?? new ApplePreviewError("APPLE_UNSUPPORTED");
   } catch (error) {
     if (error instanceof ApplePreviewError) throw error;
     throw new ApplePreviewError("APPLE_LOAD_FAILED");

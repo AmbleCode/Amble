@@ -25,7 +25,15 @@ export const SpeechSttSettingsSchema = z.union([
   z.object({ provider: z.string(), ...ModelFields }).passthrough(),
 ]);
 export const SpeechTtsSettingsSchema = z.union([
-  z.object({ provider: z.literal("local"), ...ModelFields, ...LocalTtsFields }).passthrough(),
+  z
+    .object({
+      provider: z.literal("local"),
+      ...ModelFields,
+      ...LocalTtsFields,
+      // The saved settings pick OpenAI's removed speech output, so the host speaks locally.
+      retiredOpenAiVoice: z.boolean().optional(),
+    })
+    .passthrough(),
   z
     .object({ provider: z.literal("openai"), ...OpenAiReadFields, voice: z.string().optional() })
     .passthrough(),

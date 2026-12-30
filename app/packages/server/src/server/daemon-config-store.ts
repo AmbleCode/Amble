@@ -70,8 +70,9 @@ const HOST_PREFERENCE_DEFAULTS = {
   autoArchiveFinishedSubagents: false,
   cleanUpAgentScratchFiles: false,
   autoContextHandoff: false,
-  // Owner decision (2026-12-14): child replies steer the parent's running turn unless changed.
-  agentReplyDelivery: "steer",
+  // Owner decision (2026-12-28): child replies and notices always steer the parent's running
+  // turn unless changed.
+  agentReplyDelivery: "always-steer",
   chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
@@ -1895,6 +1896,11 @@ function mergeMutableAgentPatch(
   return Object.keys(next).length > 0 ? (next as PersistedConfig["agents"]) : undefined;
 }
 
+/** The default is saved as absent: hosts older than 0.2.9 cannot read the value. */
+function omitDefaultReplyDelivery(daemon: { agentReplyDelivery?: string }): void {
+  if (daemon.agentReplyDelivery === "always-steer") delete daemon.agentReplyDelivery;
+}
+
 function mergeMutableDaemonPatch(
   persistedDaemon: PersistedConfig["daemon"],
   patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
@@ -1928,6 +1934,7 @@ function mergeMutableDaemonPatch(
     next.enableTerminalAgentHooks = patch.enableTerminalAgentHooks;
   }
   Object.assign(next, pickHostPreferencePatch(patch));
+  omitDefaultReplyDelivery(next);
   if (patch.appendSystemPrompt !== undefined) next.appendSystemPrompt = patch.appendSystemPrompt;
   if (patch.terminalProfiles !== undefined) next.terminalProfiles = patch.terminalProfiles;
   if (patch.agentProfiles !== undefined) next.agentProfiles = patch.agentProfiles;

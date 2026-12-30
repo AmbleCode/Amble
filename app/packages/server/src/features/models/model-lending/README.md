@@ -16,7 +16,7 @@ The service tracks active source completions across sessions, including Owner us
 
 ## Remote turns
 
-This part is live: it covers Owner devices, not the retired Developer grant. `assertRemoteTurnAuthority` decides whether a message from another device may run in a chat. Session calls it when a typed, agent-sender or spoken message arrives, before native review, and again through `assertCanRun` at each later turn start (a same-connection retry, an account switch). The sender needs current write access; a Kimi Code plan chat stays on this computer; a personal-account chat needs current host management. It does not require the connection to stay open. Hub relationships and messages queued for later by the shared queue are not covered.
+This part is live: it covers Owner devices, not the retired Developer grant. `assertRemoteTurnAuthority` decides whether a message from another device may run in a chat. Session calls it when a typed, agent-sender or spoken message arrives, and again through `assertCanRun` at each later turn start (a same-connection retry, an account switch). The sender needs current write access; a Kimi Code plan chat stays on this computer; a personal-account chat needs current host management. It does not require the connection to stay open. Hub relationships and messages queued for later by the shared queue are not covered.
 
 ## Lending restrictions
 

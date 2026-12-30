@@ -22,3 +22,10 @@ export {
   useSidebarNavItems,
   useVisibleSidebarNavItems,
 } from "./use-sidebar-arrangement";
+export {
+  applyIconOrder,
+  footerIconKey,
+  mergeIconOrder,
+  moveIcon,
+  splitSidebarIconRow,
+} from "./icon-order";

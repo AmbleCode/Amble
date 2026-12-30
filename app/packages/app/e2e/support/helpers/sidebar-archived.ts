@@ -254,7 +254,17 @@ export async function openArchivedTabFromSidebarFooter(page: Page): Promise<Loca
 /** On a phone, Archived is a row of the More sheet and opens the Command Center's Archived list. */
 export async function openArchivedFromPhoneMore(page: Page): Promise<Locator> {
   await page.getByTestId("sidebar-more").filter({ visible: true }).click();
-  await page.getByTestId("sidebar-mobile-more-content").getByTestId("sidebar-archived").click();
+  const sheet = page.getByTestId("sidebar-mobile-more-content");
+  await expect(sheet).toBeVisible();
+  const inSheet = sheet.getByTestId("sidebar-archived");
+  if (await inSheet.count()) {
+    await inSheet.click();
+  } else {
+    // It fits on the bottom bar.
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await page.locator('[data-testid="sidebar-archived"]:visible').click();
+  }
   const panel = page.getByTestId("command-center-panel");
   await expect(panel).toBeVisible();
   return panel;

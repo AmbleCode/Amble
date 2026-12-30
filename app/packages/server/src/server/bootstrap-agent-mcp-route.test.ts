@@ -117,6 +117,22 @@ describe("/_internal/mcp/agents scoped capability (real route)", () => {
     expect((await post(daemon.port, "", `Bearer ${PASSWORD}`)).status).toBe(200);
   });
 
+  test("refuses a browser request even with a valid credential", async () => {
+    const browserHeaders: Array<Record<string, string>> = [
+      { Origin: `http://127.0.0.1:${daemon.port}` },
+      { "Sec-Fetch-Site": "same-origin" },
+    ];
+    for (const headers of browserHeaders) {
+      const response = await fetch(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`, {
+        method: "POST",
+        headers: { ...headers, Authorization: `Bearer ${rootToken}` },
+        body: LIST_TOOLS,
+      });
+      expect(response.status).toBe(403);
+      await response.text();
+    }
+  });
+
   test("the owner endpoint needs no credential on an unscoped URL, and TCP does", async () => {
     const response = await fetch(`http://127.0.0.1:${daemon.port}/_internal/mcp/agents`, {
       method: "POST",

@@ -19,6 +19,12 @@ type CheckoutPrStatusWireStatus = Omit<CheckoutPrStatusPayloadStatus, "forge"> &
   forge?: string;
 };
 
+function projectConflicts({ conflictedCount }: WorkspaceGitLocalSnapshot["git"]) {
+  return conflictedCount === undefined
+    ? {}
+    : { hasConflicts: conflictedCount > 0, conflictedCount };
+}
+
 export function buildCheckoutStatusPayloadFromSnapshot({
   cwd,
   requestId,
@@ -66,6 +72,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
       worktreeRelativeCwd: snapshot.git.worktreeRelativeCwd,
       currentBranch: snapshot.git.currentBranch ?? null,
       isDirty: snapshot.git.isDirty,
+      ...projectConflicts(snapshot.git),
       baseRef: snapshot.git.baseRef,
       baseRefExact: snapshot.git.baseRefExact,
       comparisonBaseRef: snapshot.git.comparisonBaseRef,
@@ -96,6 +103,7 @@ export function buildCheckoutStatusPayloadFromSnapshot({
     worktreeRelativeCwd: snapshot.git.worktreeRelativeCwd,
     currentBranch: snapshot.git.currentBranch ?? null,
     isDirty: snapshot.git.isDirty,
+    ...projectConflicts(snapshot.git),
     baseRef: snapshot.git.baseRef ?? null,
     baseRefExact: snapshot.git.baseRefExact,
     comparisonBaseRef: snapshot.git.comparisonBaseRef,

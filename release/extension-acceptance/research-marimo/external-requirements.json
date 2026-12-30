@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "research-marimo",
-  "version": "0.1.4",
-  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
+  "version": "0.1.6",
+  "archiveSha256": "fb02ba430f5aae4fa8c5043e2a112e5417c78c6e02089707a00d26d52bcacec4",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "Opening the notebook editor (desktop app on the computer running marimo)",
-    "Mac, Linux"
+    "The marimo editor inside the desktop app",
+    "Mac, Linux, phone app"
   ]
 }

@@ -33,12 +33,13 @@ export async function sendVoiceMessage(input: {
     input.sendBehavior === "queue" &&
     session.serverInfo?.features?.agentMessageQueue === true
   ) {
-    await enqueueComposerAgentMessage(message);
+    await enqueueComposerAgentMessage({ ...message, behaviorFromSettings: true });
     return;
   }
   const behavior = input.sendBehavior === "interrupt" ? "interrupt" : "steer";
   await dispatchComposerAgentMessage({
     ...message,
+    behaviorFromSettings: true,
     submission: createMessageSubmissionWriter(serverId),
     ...(turn.isActive ? { activeTurnBehavior: behavior } : {}),
     ...(turn.isActive && behavior === "steer" && turn.turnId ? { activeTurnId: turn.turnId } : {}),

@@ -4630,3 +4630,103 @@ test("clearRecipient still announces in-memory removals without stale replay whe
   expect(dispatched).toEqual([]);
   await delivery.close();
 });
+
+test("a kept steer is offered again until the running turn takes it, in order", async () => {
+  const clock = createClock();
+  let busy = true;
+  const attempts: Array<{ ids: readonly string[]; replaceRunning: boolean; idleOnly: boolean }> =
+    [];
+  const taken: string[] = [];
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    schedule: clock.schedule,
+    isRunning: () => true,
+    canSteer: () => true,
+    keepsSteering: (_recipientId, source) => source?.kind === "agent-notification",
+    dispatch: async (request) => {
+      attempts.push({
+        ids: request.messageIds,
+        replaceRunning: request.replaceRunning,
+        idleOnly: request.idleOnly,
+      });
+      if (busy) throw new AgentTurnBusyError("compacting");
+      if (!request.admit()) throw new Error("not admitted");
+      taken.push(...request.messageIds);
+      return "steered";
+    },
+    onError: (error) => {
+      throw error;
+    },
+  });
+  const notice = (messageId: string) =>
+    delivery.enqueue({
+      recipientId: "parent",
+      messageId,
+      text: messageId,
+      source: { kind: "agent-notification", agentId: messageId, event: "permission-required" },
+      activeTurnBehavior: "steer",
+    });
+  const first = await notice("first");
+  clock.advance(2000);
+  await vi.waitFor(() => expect(attempts).toHaveLength(1));
+  const second = await notice("second");
+  clock.advance(2000);
+  await vi.waitFor(() => expect(attempts.length).toBeGreaterThan(1));
+  expect((await delivery.list("parent")).items).toMatchObject([
+    { id: "first", state: "queued", urgency: "steer" },
+    { id: "second", state: "queued", urgency: "steer" },
+  ]);
+
+  busy = false;
+  await vi.waitFor(() => {
+    clock.advance(2000);
+    expect(taken).toEqual(["first", "second"]);
+  });
+  await Promise.all([first.dispatched, second.dispatched]);
+  expect(attempts.every((attempt) => !attempt.replaceRunning && !attempt.idleOnly)).toBe(true);
+  await delivery.close();
+});
+
+test("a kept steer a Stop held joins the turn that reopens the queue", async () => {
+  const clock = createClock();
+  let running = true;
+  let stop: (recipientId: string) => void = () => {};
+  const taken: string[] = [];
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    schedule: clock.schedule,
+    isRunning: () => running,
+    canSteer: () => true,
+    keepsSteering: () => true,
+    onStop: (listener) => {
+      stop = listener;
+      return () => {};
+    },
+    dispatch: async (request) => {
+      if (!request.admit()) throw new Error("not admitted");
+      taken.push(...request.messageIds);
+      return "steered";
+    },
+    onError: (error) => {
+      throw error;
+    },
+  });
+  await delivery.enqueue({
+    recipientId: "parent",
+    messageId: "notice",
+    text: "Worker finished",
+    source: { kind: "agent-notification", agentId: "worker", event: "finished" },
+    activeTurnBehavior: "steer",
+  });
+  stop("parent");
+  running = false;
+  clock.advance(10_000);
+  expect(taken).toEqual([]);
+
+  await delivery.sendDirect({ recipientId: "parent", prompt: "Carry on" }, async () => {
+    running = true;
+    return { disposition: "turn_started", started: Promise.resolve() };
+  });
+  await vi.waitFor(() => expect(taken).toEqual(["notice"]));
+  await delivery.close();
+});

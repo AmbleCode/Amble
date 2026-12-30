@@ -16,6 +16,8 @@ export interface QueueRowView {
   switchLabel: string | null;
   /** When the host will try the message again, or why it waits for the person. */
   retryLabel: string | null;
+  /** Set while an agent's message or notice waits to join the running turn. It is not queued. */
+  steeringLabel?: string;
   canEdit: boolean;
   disabled: boolean;
   /** Its place in the send order can change. */
@@ -71,6 +73,7 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
           })
         : null,
       retryLabel: presentRetry(item, context.t),
+      ...(item.steering ? { steeringLabel: context.t("agentReplyDelivery.steering") } : {}),
       canEdit: item.sender.kind === "user",
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
       movable: item.state !== "dispatching",

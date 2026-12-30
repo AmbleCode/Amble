@@ -856,9 +856,9 @@
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
     "name": "Amble Craft Anything",
-    "version": "0.2.10",
+    "version": "0.2.11",
     "directory": "extensions/craft-anything",
-    "releaseTag": "craft-anything-v0.2.10",
+    "releaseTag": "craft-anything-v0.2.11",
     "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
     "overview": [
       "Study how a website, app or game works, then have your connected agent build your own version. A native Amble panel covers projects, the Study, Build, Check and Ready stages, approvals and questions, pinned builds, game files and the inspection workbench.",
@@ -871,7 +871,7 @@
     "credits": [
       "Built on Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). The downloaded panel program is built from a pinned upstream commit with Amble's changes, listed in the add-on's NOTICE.md, and embeds fonts under the SIL Open Font License. The ArtCraft name and logos are trademarks of the ArtCraft Team."
     ],
-    "reason": "Release 0.2.10 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not.",
+    "reason": "Release 0.2.11 is published from AmbleCode/amble-craft-anything. Installing its pinned panel and listing projects were checked on an isolated Amble 0.2.9 daemon; the panel view and an agent build were not.",
     "requirements": [
       "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
       "Owner access to the selected host is required. The add-on downloads the pinned panel for this computer and checks its SHA-256 only when you ask to install."

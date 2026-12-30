@@ -31,6 +31,10 @@ struct CallView: View {
           }
           .navigationTitle(title)
           .navigationBarTitleDisplayMode(.inline)
+          // Back to the call once the reviewed note has gone.
+          .onChange(of: client.callTurns.count) { _, _ in
+            if client.callTurns.last?.isPerson == true { reviewing = false }
+          }
           .navigationDestination(isPresented: $reviewing) {
             NoteView(client: client, botKey: botKey ?? "")
           }
@@ -128,22 +132,24 @@ private struct CallControlsPage: View {
 
   var body: some View {
     TimelineView(.periodic(from: .now, by: 1)) { _ in
-      VStack(spacing: 6) {
-        Spacer(minLength: 0)
-        if let incoming = client.incomingCall {
-          incomingView(incoming)
-        } else if let connecting = client.connectingCall {
-          connectingView(connecting)
-        } else if let call = client.call {
-          activeView(call)
-        } else if let failed = client.failedCall {
-          failedView(failed)
+      GeometryReader { space in
+        // Centred while it fits; larger text or a waiting note scrolls instead of clipping.
+        ScrollView {
+          VStack(spacing: 6) {
+            if let incoming = client.incomingCall {
+              incomingView(incoming)
+            } else if let connecting = client.connectingCall {
+              connectingView(connecting)
+            } else if let call = client.call {
+              activeView(call)
+            } else if let failed = client.failedCall {
+              failedView(failed)
+            }
+          }
+          .padding(.horizontal, 6)
+          .frame(maxWidth: .infinity, minHeight: space.size.height)
         }
-        Spacer(minLength: 0)
       }
-      .padding(.horizontal, 6)
-      .padding(.bottom, 8)
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
@@ -162,13 +168,29 @@ private struct CallControlsPage: View {
   @ViewBuilder private func incomingView(_ incoming: WatchCallInfo) -> some View {
     face(incoming.title, botKey: incoming.botKey)
     Text("is calling").font(.caption).foregroundStyle(.secondary)
-    Button { client.answerCall() } label: { Label("Accept", systemImage: "phone.fill") }
-      .disabled(!client.canAct)
-    Button(role: .destructive) { client.declineCall() } label: {
-      Label("Decline", systemImage: "phone.down.fill")
+    // Side by side, so both answers are on screen on every watch size.
+    HStack(spacing: 24) {
+      roundButton("Decline", icon: "phone.down.fill", color: .red) { client.declineCall() }
+      roundButton("Accept", icon: "phone.fill", color: .green) { client.answerCall() }
+        .disabled(!client.canAct)
     }
-    Text(client.canAct ? "Answering uses the watch's microphone." : "Open Amble on your iPhone to answer.")
-      .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    if !client.canAct {
+      Text("Open Amble on your iPhone to answer.")
+        .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    }
+  }
+
+  private func roundButton(_ label: String, icon: String, color: Color,
+                           action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Image(systemName: icon)
+        .font(.body.weight(.semibold))
+        .foregroundStyle(.white)
+        .frame(width: 48, height: 48)
+        .background(Circle().fill(color))
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(label)
   }
 
   @ViewBuilder private func connectingView(_ connecting: WatchCallAttempt) -> some View {
@@ -193,14 +215,22 @@ private struct CallControlsPage: View {
     Button("Done") { client.dismissFailedCall() }
   }
 
+  /// Face beside the name, so Talk and End stay on screen on every watch size.
+  @ViewBuilder private func compactFace(_ title: String, botKey: String?) -> some View {
+    let bot = snapshot?.bots?.first(where: { $0.key == botKey })
+    HStack(spacing: 6) {
+      if let bot { WatchBotFace(bot: bot, size: 24) }
+      Text(bot?.name ?? title).font(.headline).lineLimit(1).privacySensitive()
+    }
+  }
+
   @ViewBuilder private func activeView(_ call: WatchCallInfo) -> some View {
     let botKey = call.botKey
-    face(call.title, botKey: botKey)
+    compactFace(call.title, botKey: botKey)
     caption
     statusLine(call)
     if call.state == "active" {
       callActions(call)
-      endButton
     } else {
       Button(role: .destructive) { client.endCall() } label: {
         Label("Cancel call", systemImage: "phone.down.fill")
@@ -216,7 +246,7 @@ private struct CallControlsPage: View {
     if let line = client.callTurns.last?.text {
       Text(watchCallNewestWords(line, limit: 84))
         .font(.body.weight(.semibold))
-        .lineLimit(3)
+        .lineLimit(2)
         .minimumScaleFactor(0.8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityLabel(line)
@@ -256,7 +286,7 @@ private struct CallControlsPage: View {
         .font(.caption2)
         .foregroundStyle(.secondary)
         .multilineTextAlignment(.center)
-        .lineLimit(2)
+        .lineLimit(3)
         .minimumScaleFactor(0.85)
     }
   }
@@ -264,7 +294,10 @@ private struct CallControlsPage: View {
   @ViewBuilder private func callActions(_ call: WatchCallInfo) -> some View {
     if let conversation = client.callConversation,
        let agent = snapshot?.conversation(conversation) {
-      WatchTalkButton(client: client, agent: agent, title: "Talk")
+      HStack(spacing: 6) {
+        VStack(spacing: 4) { WatchTalkButton(client: client, agent: agent, title: "Talk") }
+        endButton
+      }
       if !client.draft(conversation).text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
         Button("Review your note") { onReview() }
           .font(.footnote)
@@ -273,6 +306,8 @@ private struct CallControlsPage: View {
         Text("Your note is waiting for the chat to be free.")
           .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
       }
+    } else {
+      endButton
     }
   }
 
@@ -296,12 +331,14 @@ private struct CallControlsPage: View {
     if let failed = client.failedCall { return failed.reason ?? "Try again or review this on your iPhone." }
     guard let call = client.call else { return nil }
     if call.state != "active" { return "Waiting for the call to connect." }
+    if case .failed(let message) = client.voiceState { return message }
     if let conversation = client.callConversation,
        client.snapshot?.conversation(conversation)?.pendingSend != nil {
       return nil
     }
-    if client.callTurns.isEmpty, client.voiceState == .idle, !client.speaking {
-      return "Tap Talk to record a note, then review it before sending."
+    let noteWaiting = client.callConversation.map { !client.draft($0).text.isEmpty } ?? false
+    if client.callTurns.isEmpty, client.voiceState == .idle, !client.speaking, !noteWaiting {
+      return "Talk, then review and send."
     }
     return nil
   }

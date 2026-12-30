@@ -7,7 +7,11 @@ import {
   SpeechTtsConfigSchema,
   type PersistedConfig,
 } from "../persisted-config.js";
-import { resolveRequestedSpeechProviders, resolveSpeechConfig } from "./speech-config-resolver.js";
+import {
+  picksRetiredOpenAiVoice,
+  resolveRequestedSpeechProviders,
+  resolveSpeechConfig,
+} from "./speech-config-resolver.js";
 import type { SpeechService } from "./speech-runtime.js";
 import { LocalSttModelIdSchema, LocalTtsModelIdSchema } from "./providers/local/models.js";
 
@@ -147,14 +151,17 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           "PASEO_VOICE_STT_PROVIDER",
           "PASEO_VOICE_LOCAL_STT_MODEL",
         ),
-        tts: readSite(
-          voiceMode?.tts,
-          providers.voiceTts.provider,
-          "features.voiceMode.tts",
-          "tts",
-          "PASEO_VOICE_TTS_PROVIDER",
-          "PASEO_VOICE_LOCAL_TTS_MODEL",
-        ),
+        tts: {
+          ...readSite(
+            voiceMode?.tts,
+            providers.voiceTts.provider,
+            "features.voiceMode.tts",
+            "tts",
+            "PASEO_VOICE_TTS_PROVIDER",
+            "PASEO_VOICE_LOCAL_TTS_MODEL",
+          ),
+          ...(picksRetiredOpenAiVoice({ env, persisted }) ? { retiredOpenAiVoice: true } : {}),
+        },
       },
     },
     envOverrides,

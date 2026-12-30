@@ -53,6 +53,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -127,6 +128,7 @@ export const zhCNLocalePorted = {
   browserPressGuard: browserPressGuardResources["zh-CN"],
   browserPage: browserPageResources["zh-CN"],
   botsKnowledge: botsKnowledgeResources["zh-CN"],
+  botsCorrections: botsCorrectionsResources["zh-CN"],
   botsSettings: botsSettingsResources["zh-CN"],
   helpCenter: {
     browseTopics: "浏览主题",
@@ -3737,7 +3739,7 @@ export const zhCNLocalePorted = {
         title: "字体",
         systemDefault: "系统默认",
         interfaceFont: "界面字体",
-        interfaceFontHint: "用于整个应用。留空则使用系统默认",
+        interfaceFontHint: "用于整个应用",
         interfaceFontAccessibility: "界面字体族",
         interfaceSize: "界面字号",
         interfaceSizeHint: "用于导航、控件和标签",

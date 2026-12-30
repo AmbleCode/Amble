@@ -53,6 +53,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -127,6 +128,7 @@ export const frLocalePorted = {
   browserPressGuard: browserPressGuardResources["fr"],
   browserPage: browserPageResources["fr"],
   botsKnowledge: botsKnowledgeResources["fr"],
+  botsCorrections: botsCorrectionsResources["fr"],
   botsSettings: botsSettingsResources["fr"],
   helpCenter: {
     browseTopics: "Parcourir les thèmes",
@@ -436,7 +438,7 @@ export const frLocalePorted = {
           "Open Subagents in the current conversation and select a child to read its work. Offline computers are omitted from this list.",
           "Use the parent conversation to send follow-up work through the existing assignment owner instead of creating an unrelated duplicate assignment.",
           "Choose Close for a child's open conversation pane when you only want to change the layout. Choose Archive for a managed child when you intend to archive it, and follow the running-work confirmation.",
-          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
+          "In Settings > selected computer > AI & Agents > Orchestration, set Subagent replies: Always steer (the default) joins the running turn and keeps trying until it can, Steer joins the running turn, Interrupt restarts it with the reply, and Queue waits for the turn to end.",
         ],
         recovery:
           "For an offline computer, use its saved connection and recovery controls. Closing a child conversation pane does not cancel the child's ongoing work.",
@@ -3678,15 +3680,13 @@ export const frLocalePorted = {
       fonts: {
         systemDefault: "Police par défaut du système",
         interfaceFont: "Police de l’interface",
-        interfaceFontHint:
-          "Utilisée dans toute l’application. Laissez vide pour utiliser la police par défaut du système",
+        interfaceFontHint: "Utilisée dans toute l’application",
         interfaceFontAccessibility: "Famille de police de l’interface",
         interfaceSize: "Taille de l’interface",
         interfaceSizeHint: "Utilisée pour la navigation, les contrôles et les libellés",
         interfaceSizeAccessibility: "Taille de police de l’interface",
         contentSizeHint: "Utilisée pour le texte de la discussion et le Markdown rendu",
-        codeFontHint:
-          "Utilisée pour le code, les diffs et la sortie du terminal. Laissez vide pour utiliser la police par défaut du système",
+        codeFontHint: "Utilisée pour le code, les diffs et la sortie du terminal",
         codeSizeHint: "Utilisée pour le code, les diffs et la sortie du terminal",
       },
       layout: {

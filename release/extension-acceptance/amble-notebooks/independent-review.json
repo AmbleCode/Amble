@@ -1,23 +1,26 @@
 {
   "schemaVersion": 1,
   "product": "amble-notebooks",
-  "version": "0.1.0-preview.2",
-  "archiveSha256": "201fc65380b1f111ed15afbf4f56cd25e9604120c75b8bf80f23dc6555bdbb2a",
+  "version": "0.1.0-preview.4",
+  "archiveSha256": "0449ae1cad7f0446da790ce25a716361e2ea83033b2f0c2fa86453ec44cbddf8",
   "kind": "agent-review",
   "reviewer": "Claude Sonnet 5.6 (model id claude-sonnet-5-6), independent add-on review agent; did not build, package or test these add-ons. Read-only review: no daemons, builds or test suites were run.",
   "reviewerRole": "separate agent with its own context; did not build, package or test the add-on",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "verdict": "accept",
-  "reviewerStatement": "Notes, folders, autosave, reading view and search work; storage is atomic, revision-checked and keeps damaged files. The remaining type error is in props the panel does not read.",
+  "reviewerStatement": "The new research-source storage is careful (UUID names, symlink and size checks, validated headers, no network), and a note and a source were created and read on the installed host. In a No project workspace the add-on is unusable and says only 'Workspace unavailable.'",
   "findings": [
-    "Mapped tsc still exits 2: client/index.tsx(97) omits revision and tab. No runtime effect found (NotebookPanel does not use them).",
-    "Unmapped test failures (3 of 5 files) are only @lyre/plugin resolution; mapped, 27/27 pass.",
-    "A real model reading a referenced note is untested."
+    "Null projectId: in a No project workspace the Notebooks panel shows 'Workspace unavailable.' (client/index.tsx:32-34), a misleading message. Both composer attachment searches pass null to a schema that requires a string (index.server.ts:50 and :71, shared/notes.ts:5) and fail with a validation error. /transform swallows the failure and still writes a prompt (index.client.tsx:53), and /sources and /transform prompts ask for tools the host refuses there. Nothing is lost or exposed. By reading; not run. Separately, the host refuses agent extension tools in a No project workspace for every add-on (app/packages/server/src/server/session.ts:5511-5514); that is host behaviour, not this add-on.",
+    "The other tsc error (client/index.tsx, missing revision and tab props) has no runtime effect found: NotebookPanel does not use them.",
+    "Sources view, insights, search, slash commands and editing in the screen were not exercised in the installed app; the screenshot shows only the note list and 'Sources (1)'.",
+    "The release ZIP also carries the test sources and fixtures; harmless but unnecessary."
   ],
   "checked": [
-    "Archive SHA-256 of prep028 ZIP equals all four evidence records and the release plan; extracted pkgs files are byte-identical to the ZIP; installed-host steps all exit 0, log 'Plugin ready', and list is empty after remove.",
-    "Read server/store.ts, service.ts, index.server.ts, client/model.ts, markdown.tsx (no HTML execution).",
-    "Viewing screenshot hash matches the record.",
-    "Viewed reading screenshot."
+    "Computed the archive SHA-256 myself: it equals the release plan and all four evidence records (source-checks, installed-host, viewing-client, external-requirements).",
+    "Compared every archive member that exists in the pinned source folder byte for byte (line endings normalised): 55 identical, 0 different.",
+    "Read installed-host.json: every step exit 0, 'Plugin ready' in the log, removed cleanly, running after reinstall.",
+    "Read the tool-call script: create and reread a note, add and list a source.",
+    "Diffed against preview.2; read server/source-service.ts, the new record storage in server/store.ts, shared/sources.ts, client/delivery.ts, the new RPC and agent actions; searched client and server for fetch, child_process, innerHTML and URL opening (none outside the vendored parser, which was not searched).",
+    "Viewed notebooks.png."
   ]
 }

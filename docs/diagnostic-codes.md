@@ -311,10 +311,6 @@ codes](error-codes.md).
 | `PREVIEW_ACCESS_REVOKED` | [PREVIEW](#preview) | — |
 | `PREVIEW_ACCESS_UNAVAILABLE` | [PREVIEW](#preview) | — |
 | `PREVIEW_BUFFER_LIMIT` | [PREVIEW](#preview) | — |
-| `PREVIEW_CHECK_BUSY` | [PREVIEW](#preview) | — |
-| `PREVIEW_CHECK_CANCELLED` | [PREVIEW](#preview) | — |
-| `PREVIEW_CHECK_FAILED` | [PREVIEW](#preview) | — |
-| `PREVIEW_CHECK_TIMEOUT` | [PREVIEW](#preview) | — |
 | `PREVIEW_CLIENT_FAILED` | [PREVIEW](#preview) | — |
 | `PREVIEW_CLIENT_LIMIT` | [PREVIEW](#preview) | — |
 | `PREVIEW_CLIENT_UNAVAILABLE` | [PREVIEW](#preview) | — |
@@ -330,8 +326,6 @@ codes](error-codes.md).
 | `PREVIEW_FRAME_DENIED` | [PREVIEW](#preview) | — |
 | `PREVIEW_GATEWAY_UNAVAILABLE` | [PREVIEW](#preview) | — |
 | `PREVIEW_HOST_UNAVAILABLE` | [PREVIEW](#preview) | — |
-| `PREVIEW_HTTP_ERROR` | [PREVIEW](#preview) | — |
-| `PREVIEW_HTTP_OK` | [PREVIEW](#preview) | — |
 | `PREVIEW_IDENTITY_CHANGED` | [PREVIEW](#preview) | — |
 | `PREVIEW_INSTANCE_UNSUPPORTED` | [PREVIEW](#preview) | — |
 | `PREVIEW_INVITATION_INVALID` | [PREVIEW](#preview) | — |
@@ -344,7 +338,6 @@ codes](error-codes.md).
 | `PREVIEW_MOBILE_OPEN_FAILED` | [PREVIEW](#preview) | — |
 | `PREVIEW_MOBILE_STATUS_FAILED` | [PREVIEW](#preview) | — |
 | `PREVIEW_MOBILE_STREAM_FAILED` | [PREVIEW](#preview) | — |
-| `PREVIEW_NOT_RUNNING` | [PREVIEW](#preview) | — |
 | `PREVIEW_OWNER_REQUIRED` | [PREVIEW](#preview) | — |
 | `PREVIEW_PAID_REQUIRED` | [PREVIEW](#preview) | — |
 | `PREVIEW_REMOTE_AUTHORITY_REPLACED` | [PREVIEW](#preview) | — |
@@ -353,7 +346,6 @@ codes](error-codes.md).
 | `PREVIEW_RESPONSE_LIMIT` | [PREVIEW](#preview) | — |
 | `PREVIEW_SCREENSHOT_FAILED` | [PREVIEW](#preview) | — |
 | `PREVIEW_SECURE_STORAGE_UNAVAILABLE` | [PREVIEW](#preview) | — |
-| `PREVIEW_SERVICE_CHANGED` | [PREVIEW](#preview) | — |
 | `PREVIEW_SESSION_EXPIRED` | [PREVIEW](#preview) | — |
 | `PREVIEW_SOURCE_CHANGED` | [PREVIEW](#preview) | — |
 | `PREVIEW_START_FAILED` | [PREVIEW](#preview) | — |
@@ -708,10 +700,6 @@ Live app preview (local, direct LAN and relay).
 - `PREVIEW_ACCESS_REVOKED`
 - `PREVIEW_ACCESS_UNAVAILABLE`
 - `PREVIEW_BUFFER_LIMIT`
-- `PREVIEW_CHECK_BUSY`
-- `PREVIEW_CHECK_CANCELLED`
-- `PREVIEW_CHECK_FAILED`
-- `PREVIEW_CHECK_TIMEOUT`
 - `PREVIEW_CLIENT_FAILED`
 - `PREVIEW_CLIENT_LIMIT`
 - `PREVIEW_CLIENT_UNAVAILABLE`
@@ -727,8 +715,6 @@ Live app preview (local, direct LAN and relay).
 - `PREVIEW_FRAME_DENIED`
 - `PREVIEW_GATEWAY_UNAVAILABLE`
 - `PREVIEW_HOST_UNAVAILABLE`
-- `PREVIEW_HTTP_ERROR`
-- `PREVIEW_HTTP_OK`
 - `PREVIEW_IDENTITY_CHANGED`
 - `PREVIEW_INSTANCE_UNSUPPORTED`
 - `PREVIEW_INVITATION_INVALID`
@@ -741,7 +727,6 @@ Live app preview (local, direct LAN and relay).
 - `PREVIEW_MOBILE_OPEN_FAILED`
 - `PREVIEW_MOBILE_STATUS_FAILED`
 - `PREVIEW_MOBILE_STREAM_FAILED`
-- `PREVIEW_NOT_RUNNING`
 - `PREVIEW_OWNER_REQUIRED`
 - `PREVIEW_PAID_REQUIRED`
 - `PREVIEW_REMOTE_AUTHORITY_REPLACED`
@@ -750,7 +735,6 @@ Live app preview (local, direct LAN and relay).
 - `PREVIEW_RESPONSE_LIMIT`
 - `PREVIEW_SCREENSHOT_FAILED`
 - `PREVIEW_SECURE_STORAGE_UNAVAILABLE`
-- `PREVIEW_SERVICE_CHANGED`
 - `PREVIEW_SESSION_EXPIRED`
 - `PREVIEW_SOURCE_CHANGED`: the host changed the app for this workspace; updated
   viewers discard their old session and reopen the same saved connection. This

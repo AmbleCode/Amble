@@ -12,6 +12,7 @@ final class WatchVoiceRecorder {
   private var pending = Data()
   private var emitted = 0
   private var running = false
+  private var tapped = false
 
   enum Failure: Error { case format, engine }
 
@@ -56,9 +57,11 @@ final class WatchVoiceRecorder {
       }
     }
     running = true
+    tapped = true
     engine.prepare()
     do { try engine.start() } catch {
       input.removeTap(onBus: 0)
+      tapped = false
       running = false
       throw Failure.engine
     }
@@ -66,6 +69,10 @@ final class WatchVoiceRecorder {
 
   /// Stops recording and returns the last partial chunk, if any (even-length, never empty).
   func stop() -> Data? {
+    // Asking an engine that never recorded for its input opens the microphone, which traps when
+    // access was refused.
+    guard tapped else { return nil }
+    tapped = false
     engine.inputNode.removeTap(onBus: 0)
     if engine.isRunning { engine.stop() }
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)

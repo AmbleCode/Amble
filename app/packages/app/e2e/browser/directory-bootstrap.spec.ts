@@ -1,5 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../support/fixtures";
 import { DirectoryBootstrapScenario } from "../support/helpers/directory-bootstrap-scenario";
+
+test.use({ trace: "retain-on-failure" });
 
 test.describe("Directory bootstrap correctness", () => {
   test("connect, pushed deltas, and reconnect keep directories current without duplicate bootstraps", async ({

@@ -1,24 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "amble-design",
-  "version": "0.2.1",
-  "archiveSha256": "4da8c98d824ceabddb8c02ea434bf99e07c04f4d37e202898772ba5c10902a7f",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
-  "result": "pass with findings",
+  "version": "0.2.3",
+  "archiveSha256": "fca302b70fc8848f9c04a52efed9ee5788973e1ad430fa7096babdd68a228a6c",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off)",
+  "result": "pass",
   "steps": [
-    "Opened the panel: examples, design systems",
-    "Used a demo pack, saved the design to the project, edited index.html, loaded it back and saw the preview change",
-    "Exported HTML and PNG"
+    "Opened the Design tab; the design created through the add-on's tools is listed under Designs"
   ],
-  "findings": [
-    "\"Load from project\" before any save shows a raw error beginning LYRE_DESIGN_FILE_MISSING",
-    "Without clipboard permission \"Use demo pack\" shows a raw clipboard error"
-  ],
-  "screenshot": {
-    "file": "amble-design--workspace--desktop-1440x900--dark.png",
-    "sha256": "b49bc649ea7f140af9ef28cdf6804e83e8ba188e7ea281ac126f1d5b7e0fa719",
-    "committed": false
-  }
+  "findings": []
 }

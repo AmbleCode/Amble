@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 
 /**
@@ -242,7 +243,9 @@ export async function readSettledModelTriggerLabels(page: Page): Promise<ModelTr
     await page.waitForTimeout(100);
     const next = await page.evaluate(readModelTriggerLabelStateInPage);
     const agrees = JSON.stringify(next) === JSON.stringify(previous);
-    if (agrees && next.modelFitsBox) return next;
+    // While the control measures, its labels are in the page but not painted.
+    const measuring = !next.modelShown && next.modelText !== "";
+    if (agrees && next.modelFitsBox && !measuring) return next;
     if (Date.now() > deadline) {
       throw new Error(
         `the model control never settled on a label that fits its box: ${JSON.stringify(next)}`,

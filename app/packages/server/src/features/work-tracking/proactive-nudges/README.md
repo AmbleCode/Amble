@@ -21,6 +21,10 @@ Prepared reminders and check-ins for one concrete open matter, adapted from
 - **Quiet hours:** routine nudges during the active `quietHours` range (from an active device's
   notification preferences) are recorded as open but held until the range ends; nothing is shown
   and `heldUntil` is returned. `urgent: true` (an urgent deadline only) may break through.
+- **Sending held nudges:** the host shows a held nudge itself after quiet hours, also after a
+  restart, once, with a note of when the evidence was last checked. It does not load or prompt the
+  agent. A nudge for an archived or deleted chat is dropped. Matters held by an older version are
+  not sent.
 - The quiet-hours range is read at call time from the push token store's active subscriber
   preferences, so changing them in Notifications applies to nudges without a restart.
 

@@ -1,3 +1,5 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 import { ProactiveNudges } from "./service.js";
 import { createTempDirSync, removeTempDirSync } from "../../../test-utils/temp-dir.js";
@@ -117,5 +119,152 @@ describe("ProactiveNudges", () => {
       now: () => now,
     });
     expect((await reloaded.list("agent-1"))[0]?.state).toBe("dismissed");
+  });
+});
+
+describe("held nudges", () => {
+  const range = { start: "22:00", end: "08:00" };
+  const night = new Date(2026, 11, 18, 23, 0);
+  const morning = new Date(2026, 11, 19, 8, 1);
+
+  function host(home: string, options: { fail?: () => boolean; gone?: boolean } = {}) {
+    const shown: { title: string; body: string }[] = [];
+    let clock = night;
+    let quiet: typeof range | null = range;
+    const nudges = new ProactiveNudges({
+      home,
+      appendNotification: async (_agentId, title, body) => {
+        if (options.fail?.()) throw new Error("no chat");
+        shown.push({ title, body });
+      },
+      quietHours: () => quiet,
+      chatGone: async () => options.gone === true,
+      now: () => clock,
+      heldCheckMs: 5,
+    });
+    hosts.push(nudges);
+    return {
+      nudges,
+      shown,
+      setNow: (next: Date) => {
+        clock = next;
+      },
+      setQuiet: (next: typeof range | null) => {
+        quiet = next;
+      },
+    };
+  }
+
+  const hosts: ProactiveNudges[] = [];
+  afterEach(async () => {
+    for (const nudges of hosts.splice(0)) await nudges.stop();
+  });
+
+  const home = () => {
+    const dir = createTempDirSync("amble-held-nudges-", { cleanup: "manual" });
+    dirs.push(dir);
+    return dir;
+  };
+
+  test("are sent by the host once quiet hours end, and only once", async () => {
+    const h = host(home());
+    await h.nudges.start();
+    await expect(h.nudges.consider(input(night))).resolves.toMatchObject({ status: "held" });
+    expect(h.shown).toHaveLength(0);
+    h.setNow(morning);
+    await expect.poll(() => h.shown.length, { timeout: 10_000 }).toBe(1);
+    expect(h.shown[0]!.body).toContain("Held during quiet hours; last checked");
+    await h.nudges.sendDue();
+    await expect(h.nudges.consider(input(morning))).resolves.toMatchObject({
+      status: "awaiting_person",
+    });
+    expect(h.shown).toHaveLength(1);
+  });
+
+  test("are sent after a restart, once", async () => {
+    const dir = home();
+    const before = host(dir);
+    await before.nudges.consider(input(night));
+    const after = host(dir);
+    after.setNow(morning);
+    await after.nudges.start();
+    expect(after.shown).toHaveLength(1);
+    const again = host(dir);
+    again.setNow(morning);
+    await again.nudges.start();
+    expect(again.shown).toHaveLength(0);
+  });
+
+  test("stopping waits for a send in progress to be saved", async () => {
+    const dir = home();
+    let release = () => {};
+    const slow = new ProactiveNudges({
+      home: dir,
+      appendNotification: () => new Promise<void>((resolve) => (release = resolve)),
+      quietHours: () => range,
+      now: () => night,
+    });
+    await slow.consider(input(night, { title: "Held" }));
+    const sending = slow.consider(input(night, { title: "Now", urgent: true }));
+    await expect.poll(async () => (await slow.list()).length, { timeout: 10_000 }).toBe(1);
+    let stopped = false;
+    const stopping = slow.stop().then(() => (stopped = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(stopped).toBe(false);
+    release();
+    await Promise.all([sending, stopping]);
+    const reloaded = host(dir);
+    expect((await reloaded.nudges.list()).map((matter) => matter.title)).toContain("Now");
+  });
+
+  test("wait when quiet hours were lengthened", async () => {
+    const h = host(home());
+    await h.nudges.consider(input(night));
+    h.setQuiet({ start: "22:00", end: "10:00" });
+    h.setNow(morning);
+    await h.nudges.start();
+    expect(h.shown).toHaveLength(0);
+    h.setNow(new Date(2026, 11, 19, 10, 1));
+    await h.nudges.sendDue();
+    expect(h.shown).toHaveLength(1);
+  });
+
+  test("are tried again while the chat cannot show them, and dropped once it is gone", async () => {
+    let broken = true;
+    const h = host(home(), { fail: () => broken });
+    await h.nudges.consider(input(night));
+    h.setNow(morning);
+    await h.nudges.start();
+    broken = false;
+    await expect.poll(() => h.shown.length, { timeout: 10_000 }).toBe(1);
+
+    const gone = host(home(), { fail: () => true, gone: true });
+    await gone.nudges.consider(input(night));
+    gone.setNow(morning);
+    await gone.nudges.start();
+    expect((await gone.nudges.list())[0]?.state).toBe("dismissed");
+  });
+
+  test("do not send a dismissed matter, or one held by an older version", async () => {
+    const dir = home();
+    const h = host(dir);
+    const held = await h.nudges.consider(input(night));
+    if (held.status !== "held") throw new Error("expected a held nudge");
+    const file = path.join(dir, "proactive-nudges", "matters.json");
+    const saved = JSON.parse(await readFile(file, "utf8"));
+    await h.nudges.dismiss("agent-1", held.matterId);
+    h.setNow(morning);
+    await h.nudges.start();
+    expect(h.shown).toHaveLength(0);
+
+    delete saved.matters[0].sendWhenDue;
+    const old = home();
+    await mkdir(path.join(old, "proactive-nudges"), { recursive: true });
+    await writeFile(path.join(old, "proactive-nudges", "matters.json"), JSON.stringify(saved));
+    const upgraded = host(old);
+    upgraded.setNow(morning);
+    await upgraded.nudges.start();
+    expect(upgraded.shown).toHaveLength(0);
+    expect(await upgraded.nudges.list()).toHaveLength(1);
   });
 });

@@ -1,16 +1,14 @@
 {
   "schemaVersion": 1,
   "product": "video-editor",
-  "version": "0.2.1",
-  "archiveSha256": "fe6356dd6fa3b6c9985b88c106110b80cf3d8a0f9f29d208aaa228eed2224549",
+  "version": "0.2.3",
+  "archiveSha256": "e374de8689e9a09949a51cc6fbb48a31802b9acb6e95c72ad1cf3e15929c65eb",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
-    "A packaged installer build",
-    "Mac, Linux",
-    "Screen, webcam and voice recording",
-    "AI agent editing tools with a real model"
+    "Export and playback in the screen",
+    "Mac, Linux, phone app"
   ]
 }

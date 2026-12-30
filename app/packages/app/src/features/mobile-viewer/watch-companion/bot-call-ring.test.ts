@@ -6,7 +6,9 @@ import {
   onBotCallPhoneEnded,
   onBotCallRing,
   onBotCallWatchHandled,
+  ringWatchForBot,
 } from "./bot-call-ring";
+import { createWatchLiveCallController } from "./live-call";
 
 const ring = { requestId: "r1", serverId: "s", agentId: "a", expiresAt: 10 };
 
@@ -47,4 +49,25 @@ test("the three channels are separate", () => {
   stopRinging();
   expect(handled.mock.calls).toEqual([["r2"]]);
   expect(ringing.mock.calls).toEqual([[ring]]);
+});
+
+test("rings the watch for a chat by that chat's identity, and lets it be answered", async () => {
+  const targets = [{ serverId: "s", agentId: "a", identity: '["connection","ws","project"]' }];
+  const rang = vi.fn();
+  const liveCall = createWatchLiveCallController({
+    now: () => 1,
+    uuid: () => "00000000-0000-4000-8000-000000000001",
+    canCall: () => ({ available: true }),
+    findTarget: (targetKey, identity) =>
+      targets.some((row) => row.identity === identity)
+        ? { targetKey, identity, title: "Robin" }
+        : null,
+    ring: rang,
+    start: async () => {},
+    stop: async () => {},
+  });
+  const call = ringWatchForBot(ring, targets, liveCall);
+  expect(rang).toHaveBeenCalledTimes(1);
+  expect((await liveCall.answer(call!.id))?.phase).toBe("active");
+  expect(ringWatchForBot({ serverId: "s", agentId: "other" }, targets, liveCall)).toBeNull();
 });

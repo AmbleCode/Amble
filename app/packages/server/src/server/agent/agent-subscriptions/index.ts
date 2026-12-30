@@ -5,8 +5,8 @@ import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
 import { getParentAddressFromLabels } from "@getpaseo/protocol/agent-labels";
 
 type AgentStatus = AgentSnapshotPayload["status"];
+import { replySettingBehavior, type AgentReplySetting } from "../agent-messages/guidance.js";
 import type {
-  AgentMessageBehavior,
   AgentMessageDelivery,
   AgentPromptSource,
   RecipientClosureReason,
@@ -141,8 +141,8 @@ export interface AgentSubscriptionsDependencies extends SubscriptionObservation 
   store: AgentSubscriptionStore;
   messages(): SubscriptionMessages;
   callerIsActive(agentId: string): Promise<boolean>;
-  /** The host's "Subagent replies" setting, read at each delivery. Absent: steer. */
-  replyDelivery?(): AgentMessageBehavior;
+  /** The host's "Subagent replies" setting, read at each delivery. Absent: always steer. */
+  replyDelivery?(): AgentReplySetting;
   /** The checks a local child ran in its latest turn, so the parent need not run them again. */
   checkReceipts?(agentId: string): Promise<CheckReceipts | null>;
   serverId: string;
@@ -600,7 +600,7 @@ export function createAgentSubscriptions(deps: AgentSubscriptionsDependencies): 
         },
         // The owner chooses. A steer waits for turn end when the provider cannot steer, and an
         // interrupt waits while the recipient has a permission request open.
-        activeTurnBehavior: deps.replyDelivery?.() ?? "steer",
+        activeTurnBehavior: replySettingBehavior(deps.replyDelivery?.()),
         unarchive: false,
       });
       const acknowledged = receipt.dispatched.catch((error) => {

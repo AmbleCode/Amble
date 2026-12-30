@@ -318,6 +318,7 @@ export function useGitActions({
   const baseRef = gitStatus?.baseRef ?? undefined;
 
   const hasUncommittedChanges = Boolean(gitStatus?.isDirty);
+  const hasConflicts = gitStatus?.hasConflicts === true;
 
   const {
     status: prStatus,
@@ -693,6 +694,7 @@ export function useGitActions({
       isOnBaseBranch,
       canMergeLocally,
       hasUncommittedChanges,
+      hasConflicts,
       baseRefAvailable: Boolean(baseRef),
       baseRefLabel,
       aheadCount,
@@ -816,6 +818,7 @@ export function useGitActions({
     forge,
     githubAutoMergeActionsEnabled,
     hasUncommittedChanges,
+    hasConflicts,
     aheadOfOrigin,
     behindOfOrigin,
     shipDefault,
@@ -1041,6 +1044,8 @@ function translateGitActionUnavailableMessage(
 ): string | undefined {
   if (!message) return undefined;
   const keyByMessage: Record<string, string> = {
+    "Resolve merge conflicts before committing":
+      "workspace.git.actions.unavailable.commitConflicts",
     "Pull isn't available here because this branch is not connected to a remote yet":
       "workspace.git.actions.unavailable.pullNoRemote",
     "Pull isn't available while you have local changes so commit or stash them first":

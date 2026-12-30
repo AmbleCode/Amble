@@ -35,7 +35,6 @@ import {
   closeUsage,
   expectPinnedUsage,
   openCompactSidebar,
-  openUsageFromIcon,
   openUsageFromItem,
   pinRow,
   openUsageOptions,
@@ -196,12 +195,8 @@ async function openUsageSummaryAtWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await gotoAppShell(page);
   if (width === 390) await openCompactSidebar(page);
-  // The phone sidebar has no usage summary; Usage is in its More sheet.
-  if (width === 390) await openUsageFromIcon(page);
-  else {
-    await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
-    await openUsageFromItem(page);
-  }
+  if (width !== 390) await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
+  await openUsageFromItem(page);
   await openUsageAccounts(usageModal(page));
 }
 
@@ -432,16 +427,14 @@ test.describe("usage modal", () => {
       await page.setViewportSize(viewport);
       await gotoAppShell(page);
       if (size === "compact") await openCompactSidebar(page);
-      // Only active sources appear in the sidebar summary and modal cards. The phone sidebar has
-      // no summary.
-      if (size === "compact") await openUsageFromIcon(page);
-      else {
+      // Only active sources appear in the sidebar summary and modal cards.
+      if (size !== "compact") {
         // The first cold load of the host's reports can outlast the default wait on a busy runner.
         await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"], {
           timeout: 40_000,
         });
-        await openUsageFromItem(page);
       }
+      await openUsageFromItem(page);
       await expectUsageCardOrder(page, ["claude:default", "codex:default"]);
       await expect(page.getByTestId("usage-report-copilot:default")).toHaveCount(0);
       await expect(page.getByTestId("usage-report-cursor:default")).toHaveCount(0);
@@ -679,7 +672,7 @@ test.describe("usage modal", () => {
         port: secondary.port,
       });
       await openCompactSidebar(page);
-      await openUsageFromIcon(page);
+      await openUsageFromItem(page);
 
       await pickUsageHost(page, secondary.serverId);
 
@@ -725,7 +718,7 @@ test("expired login refreshes to windows with visible pin toggles", async ({ pag
   });
   try {
     await gotoAppShell(page);
-    await openUsageFromIcon(page);
+    await openUsageFromItem(page);
     await openUsageAccounts(usageModal(page));
     await expect(
       page.getByText("Claude: Login expired 1h ago. Run claude to refresh it.", { exact: true }),
@@ -773,7 +766,7 @@ test("compact usage rows always show the pin glyph", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoAppShell(page);
     await openCompactSidebar(page);
-    await openUsageFromIcon(page);
+    await openUsageFromItem(page);
     await openUsageAccounts(usageModal(page));
     const card = page.getByTestId("usage-report-login-journey:account");
     await expect(card.getByTestId("usage-pin-glyph-pinned")).toHaveCount(2);
@@ -919,7 +912,7 @@ test("an account with all logins failing shows each harness and remedy, then onl
   ]);
   try {
     await gotoAppShell(page);
-    await openUsageFromIcon(page);
+    await openUsageFromItem(page);
     await openUsageAccounts(usageModal(page));
     await expectLoginErrors(page, [
       "Codex: Usage API returned 500. Try again.",
@@ -967,7 +960,7 @@ for (const compact of [false, true]) {
       );
       await gotoAppShell(page);
       if (compact) await openCompactSidebar(page);
-      await openUsageFromIcon(page);
+      await openUsageFromItem(page);
       await openUsageAccounts(usageModal(page));
       await expectLoginErrors(page, ["Claude: Initial failure"]);
       await test.step("developer errors do not interrupt freshness inspection", async () => {
@@ -1000,8 +993,7 @@ for (const compact of [false, true]) {
       await qaScreenshot(page, `usage-error-detail-${compact ? "compact" : "desktop"}`);
       await closeUsage(page);
       await qaScreenshot(page, `usage-error-summary-${compact ? "compact" : "desktop"}`, "summary");
-      if (compact) await openUsageFromIcon(page);
-      else await openUsageFromItem(page);
+      await openUsageFromItem(page);
       await openUsageAccounts(usageModal(page));
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
 
@@ -1079,7 +1071,7 @@ test("usage percentages state their meaning and follow the selected language", a
   });
   try {
     await gotoAppShell(page);
-    await openUsageFromIcon(page);
+    await openUsageFromItem(page);
     await openUsageAccounts(usageModal(page));
     await expect(page.getByText("70% used", { exact: true })).toBeVisible();
     await switchToJapanese(page);
@@ -1250,7 +1242,7 @@ async function openCompactUsageWithClock(page: Page, now: Date) {
   await page.clock.install({ time: now });
   await gotoAppShell(page);
   await openCompactSidebar(page);
-  await openUsageFromIcon(page);
+  await openUsageFromItem(page);
   await openUsageAccounts(usageModal(page));
 }
 
