@@ -1,10 +1,11 @@
 import { createElement, useCallback, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import History from "lucide-react-native/icons/history";
 import Search from "lucide-react-native/icons/search";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { getOverlayRoot } from "@/lib/overlay-root";
 import { useElementBounds } from "@/lib/use-element-bounds";
 import type { Theme } from "@/styles/theme";
@@ -32,7 +33,7 @@ function Row({
   const press = useCallback(() => onOpen(row.url), [onOpen, row.url]);
   const Icon = row.search ? ThemedSearch : ThemedHistory;
   return (
-    <Pressable
+    <PressHighlight
       accessibilityRole="button"
       accessibilityState={selected ? SELECTED : UNSELECTED}
       onPress={press}
@@ -49,7 +50,7 @@ function Row({
           </Text>
         ) : null}
       </View>
-    </Pressable>
+    </PressHighlight>
   );
 }
 
