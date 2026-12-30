@@ -17,7 +17,11 @@ export interface RawConnectorTool {
   name: string;
   title?: string;
   description?: string;
-  annotations?: { title?: string };
+  annotations?: {
+    title?: string;
+    readOnlyHint?: boolean;
+    destructiveHint?: boolean;
+  };
 }
 
 /**
@@ -106,10 +110,20 @@ export function summarizeConnectorTools(input: {
     seen.add(tool.name);
     const title = oneLine(tool.title ?? tool.annotations?.title, MAX_TITLE);
     const description = oneLine(tool.description, MAX_DESCRIPTION);
+    const readOnlyHint =
+      typeof tool.annotations?.readOnlyHint === "boolean"
+        ? tool.annotations.readOnlyHint
+        : undefined;
+    const destructiveHint =
+      typeof tool.annotations?.destructiveHint === "boolean"
+        ? tool.annotations.destructiveHint
+        : undefined;
     tools.push({
       name: tool.name,
       ...(title && !containsSecret(title, input.secrets) ? { title } : {}),
       ...(description && !containsSecret(description, input.secrets) ? { description } : {}),
+      ...(readOnlyHint !== undefined ? { readOnlyHint } : {}),
+      ...(destructiveHint !== undefined ? { destructiveHint } : {}),
     });
   }
   return { tools, partial };

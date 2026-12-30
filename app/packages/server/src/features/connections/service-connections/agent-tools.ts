@@ -35,6 +35,8 @@ export interface ServiceConnectionAgentDependencies {
   captureProject(id: string): Promise<Placement<{ archivedAt?: string | null }> | null>;
   /** Whether the host's plan includes Connections. */
   connectionsIncluded?: () => boolean;
+  /** True when a connector/service has been switched off for this specific agent. */
+  isConnectorDisabledForAgent?: (agentId: string, connectorId: string) => boolean;
 }
 
 function deny(): never {
@@ -156,10 +158,15 @@ export function createServiceConnectionToolPort(
           service: {
             list: () => {
               assertCurrent();
-              return service.list();
+              const isDisabled = deps.isConnectorDisabledForAgent;
+              const items = service.list();
+              return isDisabled
+                ? items.filter((item) => !isDisabled(agentId, item.providerId))
+                : items;
             },
             read: (input: ReadConnectionInput) => {
               assertCurrent();
+              if (deps.isConnectorDisabledForAgent?.(agentId, input.providerId)) deny();
               return service.read(input);
             },
           },

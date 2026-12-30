@@ -4664,6 +4664,8 @@ export class VoiceAssistantWebSocketServer {
         connectorAgentApps: Boolean(this.connectors), // COMPAT(connectorAgentApps): ADR-0333
         connectorTools: Boolean(this.connectors), // COMPAT(connectorTools): ADR-0334
         connectorOauthOptions: Boolean(this.connectors), // COMPAT(connectorOauthOptions)
+        connectorAgentAvailability: Boolean(this.connectors), // COMPAT(connectorAgentAvailability)
+        connectorMultiAccount: Boolean(this.connectors), // COMPAT(connectorMultiAccount)
         mcpAppsReadOnly: true,
         serviceConnections: true,
         // COMPAT(connectionsIncluded): added in 0.2.6, remove the gate fallback after 2027-12-16.

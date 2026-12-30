@@ -9,9 +9,15 @@ import {
 } from "../../features/connections/device-access/index.js";
 import {
   CONNECTIONS_PLAN_REQUIRED,
+  connectorIdForToolCall,
   connectorServers,
+  connectorServersForIds,
   isConnectorToolName,
 } from "../../features/connections/plan/index.js";
+import {
+  isConnectorDisabledForAgent,
+  readConnectorAvailability,
+} from "../../features/connections/connectors/index.js";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
 import type { StandingIntentHost } from "../../features/chat-agents/standing-intents/index.js";
@@ -13257,6 +13263,31 @@ export class AgentManager {
       }
     }
 
+    // Per-agent availability: a switched-off connector cannot run even if the chat launched earlier.
+    if (!options?.fromHistory && event.request.kind === "tool") {
+      const targetConnectorId = connectorIdForToolCall(event.request, this.hostMcpServers);
+      if (
+        targetConnectorId !== null &&
+        isConnectorDisabledForAgent(resolveAmbleHome(), agent.id, targetConnectorId)
+      ) {
+        try {
+          await this.respondToPermission(agent.id, event.request.id, {
+            behavior: "deny",
+            message: `BLOCKED: '${targetConnectorId}' is turned off for this agent. Its account stays connected for other agents.`,
+          });
+          flags.shouldDispatchEvent = false;
+          flags.shouldNotifyWaiters = false;
+          return;
+        } catch (error) {
+          this.logger.warn(
+            { err: error, agentId: agent.id, connectorId: targetConnectorId },
+            "Failed to deny a disabled connector tool",
+          );
+          if (this.agents.get(agent.id) !== agent) return;
+        }
+      }
+    }
+
     // The owner's rules come first: they are approvals given in advance. Whatever they do not
     // answer is still refused in a pre-approved-only chat.
     if (!options?.fromHistory && (await this.answerFromToolApprovalRules(agent, event.request))) {
@@ -14868,9 +14899,21 @@ export class AgentManager {
       throw new ManagerError("MANAGER_UNAVAILABLE");
     if (!this.mayUseConnectedAccounts(owner))
       return withoutHostAccountServers(resolved, this.hostMcpServers);
-    return this.connectionsIncluded()
-      ? resolved
-      : withoutHostAccountServers(resolved, connectorServers(this.hostMcpServers));
+    if (!this.connectionsIncluded())
+      return withoutHostAccountServers(resolved, connectorServers(this.hostMcpServers));
+    const availability = readConnectorAvailability(resolveAmbleHome());
+    if (availability.fileState === "unreadable")
+      return withoutHostAccountServers(resolved, connectorServers(this.hostMcpServers));
+    const disabledIds = launchContext.agentId
+      ? availability.disabledByAgent[launchContext.agentId]
+      : undefined;
+    if (disabledIds && disabledIds.length > 0) {
+      return withoutHostAccountServers(
+        resolved,
+        connectorServersForIds(this.hostMcpServers, new Set(disabledIds)),
+      );
+    }
+    return resolved;
   }
 
   private resolveUngatedProviderLaunchConfig(
