@@ -47,6 +47,8 @@ const test = base.extend<{ imageWorkspace: SeededWorkspace }>({
   },
 });
 
+test.use({ trace: "retain-on-failure" });
+
 test("assistant images at paths with spaces, Unicode and literal percent escapes render", async ({
   imageWorkspace: workspace,
   page,

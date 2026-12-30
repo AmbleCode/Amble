@@ -2,6 +2,8 @@ import { test } from "../support/fixtures";
 import { DirectoryBootstrapScenario } from "../support/helpers/directory-bootstrap-scenario";
 
 test.describe("Directory bootstrap correctness", () => {
+  test.use({ trace: "retain-on-failure" });
+
   test("connect, pushed deltas, and reconnect keep directories current without duplicate bootstraps", async ({
     page,
   }) => {

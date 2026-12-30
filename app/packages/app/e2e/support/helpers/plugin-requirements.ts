@@ -26,74 +26,78 @@ const PLUGIN_ID = "requirements-example";
 export const test = base.extend<{
   requirementHost: { serverId: string; port: number; directory: string; client: DaemonClient };
 }>({
-  requirementHost: async ({ e2eWorker }, provide) => {
-    void e2eWorker;
-    const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-requirement-ui-"));
-    await writeRequirements(directory, "^99.0.0");
-    await writeFile(
-      path.join(directory, "index.client.ts"),
-      `export default function(client) {
+  // The daemon compiles from source on a loaded runner, so it needs more than the test's budget.
+  requirementHost: [
+    async ({ e2eWorker }, provide) => {
+      void e2eWorker;
+      const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-requirement-ui-"));
+      await writeRequirements(directory, "^99.0.0");
+      await writeFile(
+        path.join(directory, "index.client.ts"),
+        `export default function(client) {
       return () => {};
     }`,
-    );
-    const daemon = spawnTsx(
-      path.resolve(__dirname, "../../../../server/src/server/test-utils/versioned-daemon.ts"),
-      ["99.0.0"],
-      { stdio: ["ignore", "pipe", "pipe", "ipc"] },
-    );
-    const ready = Promise.withResolvers<{ port: number; serverId: string }>();
-    const timeout = setTimeout(
-      () => ready.reject(new Error("Versioned daemon startup timed out")),
-      30_000,
-    );
-    let output = "";
-    daemon.stdout?.on("data", (data) => {
-      output += data;
-    });
-    daemon.stderr?.on("data", (data) => {
-      output += data;
-    });
-    daemon.once("error", ready.reject);
-    daemon.once("exit", () => ready.reject(new Error(`Versioned daemon exited: ${output}`)));
-    daemon.once("message", (message) => {
-      if (
-        typeof message !== "object" ||
-        message === null ||
-        !("port" in message) ||
-        typeof message.port !== "number" ||
-        !("serverId" in message) ||
-        typeof message.serverId !== "string"
-      ) {
-        ready.reject(new Error("Invalid versioned daemon startup message"));
-        return;
-      }
-      ready.resolve({ port: message.port, serverId: message.serverId });
-    });
-    let ownedPort: number | null = null;
-    try {
-      const host = await ready.promise;
-      if (!Number.isInteger(host.port) || host.port < 1 || host.port > 65_535) {
-        throw new Error(`Versioned daemon announced an invalid port: ${host.port}`);
-      }
-      ownedPort = host.port;
-      clearTimeout(timeout);
-      const client = await connectDaemonClient<DaemonClient>({
-        port: host.port,
-        clientIdPrefix: "requirements",
+      );
+      const daemon = spawnTsx(
+        path.resolve(__dirname, "../../../../server/src/server/test-utils/versioned-daemon.ts"),
+        ["99.0.0"],
+        { stdio: ["ignore", "pipe", "pipe", "ipc"] },
+      );
+      const ready = Promise.withResolvers<{ port: number; serverId: string }>();
+      const timeout = setTimeout(
+        () => ready.reject(new Error(`Versioned daemon startup timed out: ${output}`)),
+        90_000,
+      );
+      let output = "";
+      daemon.stdout?.on("data", (data) => {
+        output += data;
       });
+      daemon.stderr?.on("data", (data) => {
+        output += data;
+      });
+      daemon.once("error", ready.reject);
+      daemon.once("exit", () => ready.reject(new Error(`Versioned daemon exited: ${output}`)));
+      daemon.once("message", (message) => {
+        if (
+          typeof message !== "object" ||
+          message === null ||
+          !("port" in message) ||
+          typeof message.port !== "number" ||
+          !("serverId" in message) ||
+          typeof message.serverId !== "string"
+        ) {
+          ready.reject(new Error("Invalid versioned daemon startup message"));
+          return;
+        }
+        ready.resolve({ port: message.port, serverId: message.serverId });
+      });
+      let ownedPort: number | null = null;
       try {
-        await client.installDirectoryPlugin(directory);
-        await provide({ ...host, directory, client });
+        const host = await ready.promise;
+        if (!Number.isInteger(host.port) || host.port < 1 || host.port > 65_535) {
+          throw new Error(`Versioned daemon announced an invalid port: ${host.port}`);
+        }
+        ownedPort = host.port;
+        clearTimeout(timeout);
+        const client = await connectDaemonClient<DaemonClient>({
+          port: host.port,
+          clientIdPrefix: "requirements",
+        });
+        try {
+          await client.installDirectoryPlugin(directory);
+          await provide({ ...host, directory, client });
+        } finally {
+          await client.close();
+        }
       } finally {
-        await client.close();
+        clearTimeout(timeout);
+        if (ownedPort === null) await stopOwnedChild(daemon);
+        else await stopOwnedListeningProcess(daemon, ownedPort);
+        await removeOwnedTempDirectory(directory, "paseo-plugin-requirement-ui-");
       }
-    } finally {
-      clearTimeout(timeout);
-      if (ownedPort === null) await stopOwnedChild(daemon);
-      else await stopOwnedListeningProcess(daemon, ownedPort);
-      await removeOwnedTempDirectory(directory, "paseo-plugin-requirement-ui-");
-    }
-  },
+    },
+    { timeout: 150_000 },
+  ],
 });
 
 async function writeRequirements(directory: string, paseo: string) {

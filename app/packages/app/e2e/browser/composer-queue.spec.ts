@@ -488,10 +488,8 @@ test.describe("Composer queue", () => {
         const recorder = await startQueuedHandoffRecorder(page, scrolledPrompt);
         await sendQueuedMessageNow(page, scrolledPrompt);
         const frames = await recorder.finish();
+        // Checked on the landing frame: the reply streams on and soon pushes the prompt up.
         expectAtomicQueuedHandoff(frames, { startedPaused: true, expectPinnedOnLanding: true });
-        await expect(
-          page.getByTestId("user-message").filter({ hasText: scrolledPrompt }),
-        ).toBeInViewport();
         await expect(page.getByTestId("scroll-to-bottom-button")).toHaveCount(0);
         await cancelAgent(page);
         await expectAgentIdle(page);
