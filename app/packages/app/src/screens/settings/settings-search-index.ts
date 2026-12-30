@@ -293,7 +293,9 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "settings.containers.form.image",
     "settings.containers.form.ttl",
   ],
-  plugins: [
+  explore: [
+    "settings.sections.marketplace",
+    "settings.host.skills.docs",
     "settings.plugins.title",
     "settings.plugins.types.tool",
     "settings.plugins.types.interface",

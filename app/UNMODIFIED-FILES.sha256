@@ -1329,7 +1329,6 @@ da881aa4c6e83543e5b0b33619332273c676155e32f6b390401fc41887575d47  app/packages/a
 a2f0d990add3105d411263accee1df9c62716d74930b41ab0a4f3b4b000f813a  app/packages/app/src/plugins/gallery/error-text.ts
 c645573294d6d6f6359ad6aad3107d3e7fcd4d9e102174daf3af4394c268cbae  app/packages/app/src/plugins/gallery/funding-brand.test.ts
 5d1144d0fbb74bfdb0bd86d4493cf994e5854e7fb3482dcc031226a0fc5e8b4f  app/packages/app/src/plugins/gallery/funding-brand.ts
-3f5baf8d9e97ba08d591d86ff69715fde3408ca13ad9a9daf36f9f8b8797ffe2  app/packages/app/src/plugins/gallery/index.ts
 4b76da742790f28c564130d8712fde750e6f61dbbee70420b147c6db98888f0f  app/packages/app/src/plugins/gallery/install-control.tsx
 049e710a8da16b966ff482d63cc007c3378f306137c367779ad423c662290cfc  app/packages/app/src/plugins/gallery/plugins-off-alert.tsx
 0c137c5baf9afbb6f4a48cac7b0011fec6dec032f61d3cde5bae15efd5401582  app/packages/app/src/plugins/gallery/queries.ts

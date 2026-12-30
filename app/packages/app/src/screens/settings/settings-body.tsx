@@ -89,12 +89,7 @@ import {
   usePluginExecutionApprovalBypass,
   usePluginExecutionBypassDisableUnsaved,
 } from "@/plugins/execution-approval";
-import {
-  PluginGalleryMenu,
-  PluginGalleryPage,
-  PluginPage,
-  type PluginPageSubject,
-} from "@/plugins/gallery";
+import { PluginPage, type PluginPageSubject } from "@/plugins/gallery";
 import { PairDeviceHeaderAction } from "@/devices";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
 import { ThisComputerAppSection } from "@/screens/settings/this-computer-app-section";
@@ -136,8 +131,6 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return <HostVoicePage serverId={view.serverId} />;
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
-    case "plugins":
-      return <PluginGalleryPage serverId={view.serverId} />;
     case "remote-desktop":
       return <HostRemoteDesktopPage serverId={view.serverId} canManageHost />;
     case "devices":
@@ -1192,14 +1185,7 @@ export function SettingsAgentProfilesPage({
   );
 }
 
-export function SettingsDetailActions({
-  pluginGalleryServerId,
-  devicesServerId,
-}: {
-  pluginGalleryServerId: string | null;
-  devicesServerId: string | null;
-}) {
-  if (pluginGalleryServerId) return <PluginGalleryMenu serverId={pluginGalleryServerId} />;
+export function SettingsDetailActions({ devicesServerId }: { devicesServerId: string | null }) {
   if (devicesServerId) return <PairDeviceHeaderAction serverId={devicesServerId} />;
   return null;
 }

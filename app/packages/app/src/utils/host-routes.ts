@@ -566,6 +566,7 @@ export const HOST_SECTION_SLUGS = [
   "voice",
   "usage",
   "terminals",
+  "explore",
   "plugins",
   "addons",
   "containers",

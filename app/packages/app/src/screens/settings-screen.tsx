@@ -621,7 +621,7 @@ function SettingsSidebar({
   }
   if (view.kind === "project") selectedHostSection = "projects";
   if (view.kind === "provider") selectedHostSection = "providers";
-  if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "plugins";
+  if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "explore";
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<EditingTextInputHandle>(null);
@@ -1443,24 +1443,20 @@ export default function SettingsScreen({
     return undefined;
   })();
 
-  const pluginGalleryServerId =
-    view.kind === "host" && view.section === "plugins" ? view.serverId : null;
+  const isExplore = view.kind === "host" && hostDestinationSlug(view.section) === "explore";
   const devicesServerId = view.kind === "host" && view.section === "devices" ? view.serverId : null;
   const detailActions = useMemo(() => {
-    if (pluginGalleryServerId || devicesServerId) {
+    if (devicesServerId) {
       return (
         <Suspense fallback={null}>
-          <LazySettingsDetailActions
-            pluginGalleryServerId={pluginGalleryServerId}
-            devicesServerId={devicesServerId}
-          />
+          <LazySettingsDetailActions devicesServerId={devicesServerId} />
         </Suspense>
       );
     }
     return undefined;
-  }, [devicesServerId, pluginGalleryServerId]);
+  }, [devicesServerId]);
   // The gallery and a plugin's page share one width, so opening a plugin keeps the page edges put.
-  const detailWidth = pluginGalleryServerId || pluginPage ? "wide" : "default";
+  const detailWidth = isExplore || pluginPage ? "wide" : "default";
 
   const renderContent = () => {
     if (settingsLoading) return settingsBodyLoading;

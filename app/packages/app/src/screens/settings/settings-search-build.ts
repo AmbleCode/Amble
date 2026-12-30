@@ -45,7 +45,6 @@ const AI_TAB_DESTINATIONS: readonly { id: HostSectionSlug; labelKey: string }[] 
   { id: "omniroute", labelKey: "settings.aiAgents.tabs.routing" },
   { id: "usage", labelKey: "settings.aiAgents.tabs.usage" },
   { id: "tools", labelKey: "settings.hostSections.tools" },
-  { id: "skills", labelKey: "settings.host.skills.docs" },
   // Part of Tools & prompts; the slug opens that page.
   { id: "amble-tools", labelKey: "settings.ambleTools.title" },
 ];
@@ -145,8 +144,11 @@ export function buildSettingsSearchIndex(
       .map((key) => t(key));
   }
 
+  const skills = input.hostDestinations.some((item) => item.id === "explore")
+    ? [{ id: "skills" as const, labelKey: "settings.host.skills.docs" }]
+    : [];
   const hasAi = input.hostDestinations.some((item) => item.id === "ai");
-  const hostDestinations: SearchDestination[] = [...input.hostDestinations];
+  const hostDestinations: SearchDestination[] = [...input.hostDestinations, ...skills];
   if (hasAi) {
     for (const tab of AI_TAB_DESTINATIONS) {
       if (!hostDestinations.some((item) => item.id === tab.id)) hostDestinations.push(tab);

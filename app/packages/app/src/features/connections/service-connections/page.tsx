@@ -47,7 +47,7 @@ import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
 import { ApiKeysSection, SignInsSection } from "./saved-sections";
 import type { Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
-import { buildSettingsSectionRoute } from "@/utils/host-routes";
+import { buildSettingsHostSectionRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import {
   CONNECTION_VIEWS,
@@ -1219,10 +1219,13 @@ function ConnectionViewButton({
 export function ServiceConnectionsPage({
   serverId,
   setup,
+  discovery,
 }: {
   serverId: string;
   /** Setup sections composed by Settings; listed under All connections only. */
   setup?: ReactNode;
+  /** Explore owns search and its installed filter. Details still open here. */
+  discovery?: { query: string; installed: boolean };
 }) {
   // The host decides; its tier also reads "free" on a computer that never learned a plan.
   const blocked = useSessionStore((state) => {
@@ -1232,7 +1235,15 @@ export function ServiceConnectionsPage({
   });
   const [view, setView] = useState<ConnectionView>("all");
   const Content = blocked ? ServiceConnectionsGate : ServiceConnectionsContent;
-  return <Content serverId={serverId} view={view} onView={setView} setup={setup} />;
+  return (
+    <Content
+      serverId={serverId}
+      view={discovery ? (discovery.installed ? "connected" : "all") : view}
+      onView={setView}
+      setup={setup}
+      discovery={discovery}
+    />
+  );
 }
 
 interface ServiceConnectionsViewProps {
@@ -1240,6 +1251,7 @@ interface ServiceConnectionsViewProps {
   view: ConnectionView;
   onView: (view: ConnectionView) => void;
   setup: ReactNode;
+  discovery?: { query: string; installed: boolean };
 }
 
 /** Hidden rather than unmounted, so a half-filled form survives a look at Connected. */
@@ -1248,7 +1260,12 @@ function AllOnly({ view, children }: { view: ConnectionView; children: ReactNode
 }
 
 /** Connections are paid. Below Premium only apps already connected are listed, to disconnect. */
-function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsViewProps) {
+function ServiceConnectionsGate({
+  serverId,
+  view,
+  onView,
+  discovery,
+}: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const allAgentApps = useAgentApps(serverId);
@@ -1289,6 +1306,7 @@ function ServiceConnectionsGate({ serverId, view, onView }: ServiceConnectionsVi
         <AppDirectory
           view={view}
           onView={onView}
+          sharedSearch={discovery?.query}
           connections={NO_CONNECTIONS}
           agentApps={agentApps}
           agentTools={NO_AGENT_TOOLS}
@@ -1653,6 +1671,39 @@ function emptyListKey(input: {
   return input.total > 0 ? "serviceConnections.noSearchResults" : null;
 }
 
+function directoryDisplay({
+  sharedSearch,
+  entryCount,
+  itemCount,
+  view,
+  query,
+  checking,
+  unchecked,
+  installedCount,
+}: {
+  sharedSearch?: string;
+  entryCount: number;
+  itemCount: number;
+  view: ConnectionView;
+  query: string;
+  checking: boolean;
+  unchecked: boolean;
+  installedCount: number;
+}) {
+  const total = entryCount + itemCount;
+  const standalone = sharedSearch === undefined;
+  const browsingAll = view === "all" && !query.trim();
+  return {
+    total,
+    showToolbar: standalone && total > 0,
+    searchable: total > SERVICE_CONNECTION_SEARCH_THRESHOLD,
+    showUnchecked: view === "connected" && unchecked && !checking && installedCount > 0,
+    showPopular: standalone && browsingAll && installedCount === 0,
+    collapsible: browsingAll,
+    toolbarInstalledCount: checking ? null : installedCount,
+  };
+}
+
 /** The one app list: search, filter, categories and whichever sheet the selected app needs. */
 function AppDirectory({
   connections,
@@ -1663,7 +1714,9 @@ function AppDirectory({
   others,
   accountChecking = false,
   accountUnchecked = false,
+  sharedSearch,
   agentTools,
+  onManageOther,
 }: {
   /** What each account connection gives agents, by providerId. */
   agentTools: ServiceConnectionAgentTools;
@@ -1676,9 +1729,12 @@ function AppDirectory({
   others?: ConnectedItems;
   accountChecking?: boolean;
   accountUnchecked?: boolean;
+  sharedSearch?: string;
+  onManageOther?: () => void;
 }) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState("");
+  const [localQuery, setQuery] = useState("");
+  const query = sharedSearch ?? localQuery;
   const { selection, open, close, showAgent, showAccount } = useSheetSelection();
 
   const entries = useMemo(
@@ -1710,9 +1766,19 @@ function AppDirectory({
     [selected, showTools, toolList.access],
   );
 
+  const display = directoryDisplay({
+    sharedSearch,
+    entryCount: entries.length,
+    itemCount: items.length,
+    view,
+    query,
+    checking,
+    unchecked,
+    installedCount,
+  });
   const emptyKey = emptyListKey({
     listed: groups.length + shownItems.length,
-    total: entries.length + items.length,
+    total: display.total,
     view,
     installedCount,
     checking,
@@ -1721,38 +1787,38 @@ function AppDirectory({
 
   return (
     <>
-      {entries.length > 0 || items.length > 0 ? (
+      {display.showToolbar ? (
         <DirectoryToolbar
-          searchable={entries.length + items.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+          searchable={display.searchable}
           query={query}
           onQuery={setQuery}
           view={view}
           onView={selectView}
-          installedCount={checking ? null : installedCount}
+          installedCount={display.toolbarInstalledCount}
         />
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
 
-      {view === "connected" && unchecked && !checking && installedCount > 0 ? (
+      {display.showUnchecked ? (
         <SettingsCard testID="service-connections-unchecked">
           <SettingsRow label={t("serviceConnections.connected.unchecked")} />
         </SettingsCard>
       ) : null}
 
-      {view === "all" && !query.trim() && installedCount === 0 ? (
+      {display.showPopular ? (
         <PopularRow entries={popular} onOpen={open} tools={toolList.access} />
       ) : null}
 
       <DirectoryGroups
         groups={groups}
         emptyText={emptyKey ? t(emptyKey) : null}
-        collapsible={view === "all" && !query.trim()}
+        collapsible={display.collapsible}
         onOpen={open}
         tools={toolList.access}
       />
 
-      <ConnectedList items={shownItems} onManage={manage} />
+      <ConnectedList items={shownItems} onManage={onManageOther ?? manage} />
 
       {selected && selection ? (
         <SelectedSheet
@@ -1778,8 +1844,19 @@ function AppDirectory({
   );
 }
 
-function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
+function ServiceConnectionsContent({
+  serverId,
+  view,
+  onView,
+  setup,
+  discovery,
+}: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
+  const router = useRouter();
+  const openConnections = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "integrations")),
+    [router, serverId],
+  );
   const isCompact = useIsCompactFormFactor();
   const controlSize = isCompact ? "md" : "sm";
   const {
@@ -1963,6 +2040,8 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
           <AppDirectory
             view={view}
             onView={onView}
+            sharedSearch={discovery?.query}
+            onManageOther={discovery ? openConnections : undefined}
             connections={accountState ? NO_CONNECTIONS : all}
             agentApps={agentApps}
             renderAccountSheet={renderAccountSheet}
@@ -1973,19 +2052,21 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
           />
         </SettingsSubpageOverview>
 
-        <AllOnly view={view}>
-          <ChatAppsSection serverId={serverId} />
+        {discovery ? null : (
+          <AllOnly view={view}>
+            <ChatAppsSection serverId={serverId} />
 
-          <SettingsSubpageOverview>
-            {accountState ? null : (
-              <>
-                <SignInsSection key={`sign-ins-${serverId}`} serverId={serverId} />
-                <ApiKeysSection key={`api-keys-${serverId}`} serverId={serverId} />
-              </>
-            )}
-            {setup}
-          </SettingsSubpageOverview>
-        </AllOnly>
+            <SettingsSubpageOverview>
+              {accountState ? null : (
+                <>
+                  <SignInsSection key={`sign-ins-${serverId}`} serverId={serverId} />
+                  <ApiKeysSection key={`api-keys-${serverId}`} serverId={serverId} />
+                </>
+              )}
+              {setup}
+            </SettingsSubpageOverview>
+          </AllOnly>
+        )}
       </SettingsSubpages>
     </View>
   );

@@ -71,6 +71,7 @@ export const HOST_SETTINGS_ACTIONS = {
   usage: "hostAdministration",
   terminals: "hostAdministration",
   containers: "hostAdministration",
+  explore: "hostAdministration",
   plugins: "hostAdministration",
   addons: "hostAdministration",
   integrations: "hostAdministration",

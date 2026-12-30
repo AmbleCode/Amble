@@ -1,5 +1,12 @@
 # Settings navigation
 
+## Explore (0.2.10)
+
+Explore is the selected computer's destination for discovering and managing skills,
+plugins and connectors. The same search drives Browse and Installed. Skills,
+Plugins, Add-ons and Marketplace links open Explore, and plugin detail routes stay
+available. Connections from Explore open the existing connection details.
+
 ## Permissions and Workspaces tabs (0.2.9)
 
 This section replaces the placement statements below where they differ.
@@ -12,7 +19,7 @@ This section replaces the placement statements below where they differ.
   projects only.
 - **Daemon** keeps status, wake, the built-in daemon, updates and restart. Resume on startup, the
   agent limit and idle cleanup are on **Performance**.
-- **AI & agents** owns skills (Skills tab), AG-UI providers (Providers tab) and the usage limits
+- **AI & agents** owns AG-UI providers (Providers tab) and the usage limits
   (Usage tab). **Tools & prompts** keeps instructions, the Amble tools switch and sandboxed tools.
 - Switches of the desktop app are under **General**; the real browser profile and token speed are
   under **Chat & panes**; Bot cost history is on the **Bots** page.

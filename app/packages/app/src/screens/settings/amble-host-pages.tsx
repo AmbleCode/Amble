@@ -2,8 +2,6 @@ import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
 import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SkillCatalogSection, SkillLibrarySection } from "@/agent-skills";
-import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
 import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
@@ -23,12 +21,10 @@ import {
   HostDevicesPage,
   HostToolsPage,
 } from "@/screens/settings/host-page";
-import { AgentSkillsSection } from "@/agent-skills";
 import { SettingsAccess, useSettingsPermissions } from "@/screens/settings/settings-access";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHosts } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import { hostDisplayName } from "@/types/host-connection";
 
 function useHostProfile(serverId: string) {
   const hosts = useHosts();
@@ -95,20 +91,6 @@ export function HostMcpPage({ serverId }: { serverId: string }) {
         <McpToolsSection serverId={serverId} />
       </View>
     </McpServerSettings>
-  );
-}
-
-export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
-  const host = useHostProfile(serverId);
-  if (!host) return <HostNotFound />;
-  return (
-    <View style={settingsStyles.section}>
-      {/* First, because it shows only while something waits and the library below is long. */}
-      <SkillProposalsSection serverId={serverId} />
-      <SkillLibrarySection serverId={serverId} computerName={hostDisplayName(host)} />
-      <SkillCatalogSection serverId={serverId} computerName={hostDisplayName(host)} />
-      <AgentSkillsSection serverId={serverId} />
-    </View>
   );
 }
 
