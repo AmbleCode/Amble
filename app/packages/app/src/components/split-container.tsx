@@ -17,6 +17,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useStableEvent } from "@/hooks/use-stable-event";
+import { useActionHandler } from "@/actions";
 import { View, type LayoutChangeEvent } from "react-native";
 import { WorkspacePaneSurface } from "@/components/workspace-pane-surface";
 import Animated, {
@@ -216,6 +217,16 @@ export function SplitContainer({
       );
     },
     [workspaceKey],
+  );
+  // The pane to restore wins over the focused one, which pane-focus keys can move out of sight.
+  const keyboardTogglePaneId = maximizedPaneId ?? layout.focusedPaneId;
+  useActionHandler(
+    "paseo/workspace.pane.maximize.toggle",
+    () => {
+      if (!keyboardTogglePaneId) return { handled: false };
+      handleTogglePaneMaximized(keyboardTogglePaneId);
+    },
+    { enabled: isWorkspaceFocused && workspaceHasMultiplePanes && !focusModeEnabled && !compact },
   );
   const splitRoot = useMemo(
     () =>
