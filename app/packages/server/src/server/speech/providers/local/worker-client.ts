@@ -685,6 +685,7 @@ class WorkerBackedTranscriptionSession
   public requiredSampleRate = DEFAULT_LOCAL_SAMPLE_RATE;
   private connectedSessionId: string | null = null;
   private connecting: Promise<void> | null = null;
+  private closed = false;
 
   constructor(
     private readonly client: LocalSpeechWorkerClient,
@@ -694,7 +695,7 @@ class WorkerBackedTranscriptionSession
   }
 
   async connect(): Promise<void> {
-    if (this.connectedSessionId) {
+    if (this.closed || this.connectedSessionId) {
       return;
     }
     if (!this.connecting) {
@@ -706,6 +707,10 @@ class WorkerBackedTranscriptionSession
   private async connectRemoteSession(): Promise<void> {
     try {
       const result = await this.client.createSession(this.kind, this);
+      if (this.closed) {
+        this.client.closeSession(result.sessionId);
+        return;
+      }
       this.connectedSessionId = result.sessionId;
       this.requiredSampleRate = result.requiredSampleRate;
     } finally {
@@ -739,6 +744,7 @@ class WorkerBackedTranscriptionSession
   }
 
   close(): void {
+    this.closed = true;
     const sessionId = this.connectedSessionId;
     this.connectedSessionId = null;
     if (sessionId) {

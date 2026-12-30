@@ -266,6 +266,28 @@ describe("LocalSpeechWorkerClient", () => {
     await expect(pending).resolves.toBeUndefined();
   });
 
+  it("closes a late-resolving remote STT session if closed while connecting", async () => {
+    const { client, workers } = createClient();
+    const provider = new WorkerBackedSpeechToTextProvider(client, "dictationStt");
+    const session = provider.createSession({ logger: pino({ level: "silent" }) });
+
+    const connect = session.connect();
+    const createRequest = workers[0].sent[0];
+    expect(createRequest).toMatchObject({ type: "session.create", kind: "dictationStt" });
+
+    session.close();
+    expect(workers[0].sent).toHaveLength(1);
+
+    workers[0].respond(createRequest, { requiredSampleRate: 16000 });
+    await connect;
+    await waitForMicrotasks();
+
+    expect(workers[0].sent[1]).toMatchObject({
+      type: "session.close",
+      sessionId: createRequest.sessionId,
+    });
+  });
+
   it("forwards STT session audio and transcript events through IPC", async () => {
     const { client, workers } = createClient();
     const provider = new WorkerBackedSpeechToTextProvider(client, "voiceStt");

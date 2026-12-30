@@ -14,7 +14,7 @@ import type {
   StreamingTranscriptionSession,
 } from "../speech/speech-provider.js";
 import { toResolver, type Resolvable } from "../speech/provider-resolver.js";
-import { parsePcmRateFromFormat, pcm16lePeakAbs } from "../speech/audio.js";
+import { pcm16lePeakAbs } from "../speech/audio.js";
 import { readTranscriptionPromptOverride } from "./transcription-prompt.js";
 
 const PCM_CHANNELS = 1;
@@ -55,6 +55,22 @@ function parseNonNegativeNumber(value: string | undefined): number | null {
     return null;
   }
   return parsed;
+}
+
+function parseDictationInputRate(format: string): number | null {
+  const match = /(?:^|[;,\s])rate\s*=\s*([^;,\s]*)/i.exec(format);
+  if (!match) {
+    return 16000;
+  }
+  const raw = match[1];
+  if (raw.length === 0) {
+    return null;
+  }
+  const rate = Number(raw);
+  if (!Number.isInteger(rate) || rate <= 0) {
+    return null;
+  }
+  return rate;
 }
 
 function convertPCMToWavBuffer(
@@ -101,6 +117,10 @@ interface DictationStreamState {
   receivedChunks: Map<number, Buffer>;
   nextSeqToForward: number;
   ackSeq: number;
+  sttReady: boolean;
+  connectSettled: Promise<void>;
+  resolveConnectSettled: () => void;
+  failed: boolean;
   autoCommitBytes: number;
   bytesSinceCommit: number;
   peakSinceCommit: number;
@@ -220,6 +240,16 @@ export class DictationStreamManager {
       return;
     }
 
+    const inputRate = parseDictationInputRate(format);
+    if (inputRate === null) {
+      this.failDictationStream(
+        dictationId,
+        `Invalid dictation input rate in format: ${format}`,
+        false,
+      );
+      return;
+    }
+
     // Whisper uses the prompt as transcript context, not silence instructions.
     // Keep context opt-in so it does not bias speech or introduce unspoken text.
     const transcriptionPrompt = readTranscriptionPromptOverride(process.env);
@@ -237,46 +267,24 @@ export class DictationStreamManager {
       return;
     }
 
-    const inputRate = parsePcmRateFromFormat(format, 16000) ?? 16000;
-    if (!Number.isFinite(inputRate) || inputRate <= 0) {
-      this.failDictationStream(
-        dictationId,
-        `Invalid dictation input rate in format: ${format}`,
-        false,
-      );
-      try {
-        stt.close();
-      } catch {
-        // no-op
-      }
-      return;
-    }
-
     const retainDebugAudio = sttProvider.id !== "lyre" && isAmbleDictationDebugEnabled();
     const debugChunkWriter = !retainDebugAudio
       ? null
       : createDictationDebugChunkWriter({ sessionId: this.sessionId, dictationId }, this.logger);
 
-    const outputRate = stt.requiredSampleRate;
-    const autoCommitBytes =
-      this.autoCommitSeconds > 0
-        ? Math.max(1, Math.round(this.autoCommitSeconds * outputRate * 2))
-        : 0;
+    let resolveConnectSettled!: () => void;
+    const connectSettled = new Promise<void>((resolve) => {
+      resolveConnectSettled = resolve;
+    });
 
-    this.streams.set(dictationId, {
+    const state: DictationStreamState = {
       dictationId,
       sessionId: this.sessionId,
       inputFormat: format,
       stt,
       inputRate,
-      outputRate,
-      resampler:
-        inputRate === outputRate
-          ? null
-          : new Pcm16MonoResampler({
-              inputRate,
-              outputRate,
-            }),
+      outputRate: stt.requiredSampleRate,
+      resampler: null,
       debugAudioChunks: [],
       retainDebugAudio,
       debugRecordingPath: null,
@@ -284,7 +292,11 @@ export class DictationStreamManager {
       receivedChunks: new Map(),
       nextSeqToForward: 0,
       ackSeq: -1,
-      autoCommitBytes,
+      sttReady: false,
+      connectSettled,
+      resolveConnectSettled,
+      failed: false,
+      autoCommitBytes: 0,
       bytesSinceCommit: 0,
       peakSinceCommit: 0,
       trailingQuietBytes: 0,
@@ -299,11 +311,11 @@ export class DictationStreamManager {
       finishSealed: false,
       finalSeq: null,
       finalTimeout: null,
-    });
+    };
+    this.streams.set(dictationId, state);
 
     stt.on("committed", ({ segmentId }) => {
-      const state = this.streams.get(dictationId);
-      if (state?.stt !== stt) {
+      if (!this.isActiveStream(state)) {
         return;
       }
       if (state.inFlightCommitCount > 0) {
@@ -319,8 +331,7 @@ export class DictationStreamManager {
     });
 
     stt.on("transcript", ({ segmentId, transcript, isFinal }) => {
-      const state = this.streams.get(dictationId);
-      if (state?.stt !== stt) {
+      if (!this.isActiveStream(state)) {
         return;
       }
       state.transcriptsBySegmentId.set(segmentId, transcript);
@@ -347,8 +358,7 @@ export class DictationStreamManager {
 
     stt.on("error", (err) => {
       const message = err instanceof Error ? err.message : String(err);
-      const state = this.streams.get(dictationId);
-      if (state?.stt !== stt) return;
+      if (!this.isActiveStream(state)) return;
       if (state.finishRequested && isBufferTooSmallError(message)) {
         if (state.inFlightCommitCount > 0) {
           state.inFlightCommitCount -= 1;
@@ -362,18 +372,109 @@ export class DictationStreamManager {
       void this.failAndCleanupDictationStream(dictationId, message, true);
     });
 
-    try {
-      await stt.connect();
-    } catch (error) {
-      if (this.streams.get(dictationId)?.stt !== stt) return;
-      const message = error instanceof Error ? error.message : String(error);
-      this.failDictationStream(dictationId, message, true);
-      this.cleanupDictationStream(dictationId);
-      return;
-    }
-    if (this.streams.get(dictationId)?.stt !== stt) return;
-
+    // Acknowledge immediately so cold STT startup (e.g. local Sherpa model load)
+    // does not block the client past its start timeout; buffer chunks until connected.
     this.emitDictationAck(dictationId, -1);
+    void this.connectStt(state);
+  }
+
+  private isActiveStream(state: DictationStreamState): boolean {
+    return !state.failed && this.streams.get(state.dictationId) === state;
+  }
+
+  private async connectStt(state: DictationStreamState): Promise<void> {
+    try {
+      await state.stt.connect();
+      if (!this.isActiveStream(state)) {
+        return;
+      }
+
+      const outputRate = state.stt.requiredSampleRate;
+      state.outputRate = outputRate;
+      state.resampler =
+        state.inputRate === outputRate
+          ? null
+          : new Pcm16MonoResampler({
+              inputRate: state.inputRate,
+              outputRate,
+            });
+      state.autoCommitBytes =
+        this.autoCommitSeconds > 0
+          ? Math.max(1, Math.round(this.autoCommitSeconds * outputRate * 2))
+          : 0;
+      state.sttReady = true;
+
+      const previousAckSeq = state.ackSeq;
+      if (!this.flushBufferedChunks(state)) {
+        return;
+      }
+      if (state.ackSeq > previousAckSeq) {
+        this.emitDictationAck(state.dictationId, state.ackSeq);
+      }
+    } catch (error) {
+      if (!this.isActiveStream(state)) {
+        return;
+      }
+      const message = error instanceof Error ? error.message : String(error);
+      this.failDictationStream(state.dictationId, message, true);
+      this.cleanupDictationStream(state.dictationId);
+    } finally {
+      state.resolveConnectSettled();
+    }
+  }
+
+  private flushBufferedChunks(state: DictationStreamState): boolean {
+    while (state.receivedChunks.has(state.nextSeqToForward)) {
+      const seq = state.nextSeqToForward;
+      const pcm16 = state.receivedChunks.get(seq)!;
+      state.receivedChunks.delete(seq);
+
+      let resampled: Buffer;
+      try {
+        resampled = state.resampler ? state.resampler.processChunk(pcm16) : pcm16;
+        if (resampled.length > 0) {
+          state.stt.appendPcm16(resampled);
+          if (state.retainDebugAudio) state.debugAudioChunks.push(resampled);
+          state.bytesSinceCommit += resampled.length;
+          const chunkPeak = pcm16lePeakAbs(resampled);
+          state.peakSinceCommit = Math.max(state.peakSinceCommit, chunkPeak);
+          // Judge the chunk against the floor learned BEFORE it, so speech right at
+          // the start is never mistaken for background noise.
+          const quietBelow = Math.min(
+            DICTATION_PAUSE_PEAK_CEILING,
+            Math.max(
+              DICTATION_PAUSE_PEAK_THRESHOLD,
+              (state.noiseFloor ?? 0) * DICTATION_NOISE_FLOOR_MULTIPLIER,
+            ),
+          );
+          state.noiseFloor =
+            state.noiseFloor === null || chunkPeak < state.noiseFloor
+              ? chunkPeak
+              : state.noiseFloor + (chunkPeak - state.noiseFloor) * DICTATION_NOISE_FLOOR_RISE;
+          state.trailingQuietBytes =
+            chunkPeak < quietBelow ? state.trailingQuietBytes + resampled.length : 0;
+          this.maybeAutoCommitDictationSegment(state);
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        void this.failAndCleanupDictationStream(state.dictationId, message, true);
+        return false;
+      }
+
+      if (resampled.length > 0 && state.debugChunkWriter) {
+        void state.debugChunkWriter.writeChunk(seq, resampled).catch((err) => {
+          this.logger.warn(
+            { dictationId: state.dictationId, seq, err },
+            "Failed to write debug chunk",
+          );
+        });
+      }
+
+      state.nextSeqToForward += 1;
+      state.ackSeq = state.nextSeqToForward - 1;
+    }
+
+    return true;
   }
 
   public async handleChunk(params: {
@@ -383,7 +484,7 @@ export class DictationStreamManager {
     format: string;
   }): Promise<void> {
     const state = this.streams.get(params.dictationId);
-    if (!state) {
+    if (!state || !this.isActiveStream(state)) {
       this.emitUnknownStreamError(params.dictationId);
       return;
     }
@@ -406,53 +507,13 @@ export class DictationStreamManager {
       state.receivedChunks.set(params.seq, Buffer.from(params.audioBase64, "base64"));
     }
 
-    while (state.receivedChunks.has(state.nextSeqToForward)) {
-      const seq = state.nextSeqToForward;
-      const pcm16 = state.receivedChunks.get(seq)!;
-      state.receivedChunks.delete(seq);
+    if (!state.sttReady) {
+      this.emitDictationAck(params.dictationId, state.ackSeq);
+      return;
+    }
 
-      const resampled = state.resampler ? state.resampler.processChunk(pcm16) : pcm16;
-      if (resampled.length > 0) {
-        state.stt.appendPcm16(resampled);
-        if (state.retainDebugAudio) state.debugAudioChunks.push(resampled);
-        state.bytesSinceCommit += resampled.length;
-        const chunkPeak = pcm16lePeakAbs(resampled);
-        state.peakSinceCommit = Math.max(state.peakSinceCommit, chunkPeak);
-        // Judge the chunk against the floor learned BEFORE it, so speech right at
-        // the start is never mistaken for background noise.
-        const quietBelow = Math.min(
-          DICTATION_PAUSE_PEAK_CEILING,
-          Math.max(
-            DICTATION_PAUSE_PEAK_THRESHOLD,
-            (state.noiseFloor ?? 0) * DICTATION_NOISE_FLOOR_MULTIPLIER,
-          ),
-        );
-        state.noiseFloor =
-          state.noiseFloor === null || chunkPeak < state.noiseFloor
-            ? chunkPeak
-            : state.noiseFloor + (chunkPeak - state.noiseFloor) * DICTATION_NOISE_FLOOR_RISE;
-        state.trailingQuietBytes =
-          chunkPeak < quietBelow ? state.trailingQuietBytes + resampled.length : 0;
-        try {
-          this.maybeAutoCommitDictationSegment(state);
-        } catch (error) {
-          const message = error instanceof Error ? error.message : String(error);
-          void this.failAndCleanupDictationStream(params.dictationId, message, true);
-          return;
-        }
-
-        if (state.debugChunkWriter) {
-          void state.debugChunkWriter.writeChunk(seq, resampled).catch((err) => {
-            this.logger.warn(
-              { dictationId: params.dictationId, seq, err },
-              "Failed to write debug chunk",
-            );
-          });
-        }
-      }
-
-      state.nextSeqToForward += 1;
-      state.ackSeq = state.nextSeqToForward - 1;
+    if (!this.flushBufferedChunks(state)) {
+      return;
     }
 
     this.emitDictationAck(params.dictationId, state.ackSeq);
@@ -462,7 +523,7 @@ export class DictationStreamManager {
 
   public async handleFinish(dictationId: string, finalSeq: number): Promise<void> {
     const state = this.streams.get(dictationId);
-    if (!state) {
+    if (!state || !this.isActiveStream(state)) {
       this.failDictationStream(dictationId, "Dictation stream not started", true);
       return;
     }
@@ -497,11 +558,18 @@ export class DictationStreamManager {
       return;
     }
 
+    if (!state.sttReady) {
+      await state.connectSettled;
+      if (!this.isActiveStream(state)) {
+        return;
+      }
+    }
+
     this.maybeSealDictationStreamFinish(dictationId);
     this.maybeFinalizeDictationStream(dictationId);
 
     const updatedState = this.streams.get(dictationId);
-    if (!updatedState) {
+    if (!updatedState || !this.isActiveStream(updatedState)) {
       return;
     }
 
@@ -621,8 +689,10 @@ export class DictationStreamManager {
     retryable: boolean,
   ): Promise<void> {
     const state = this.streams.get(dictationId);
+    if (!state || !this.isActiveStream(state)) return;
+    state.failed = true;
     const debugRecordingPath = await this.maybePersistDictationStreamAudio(dictationId);
-    if (!state || this.streams.get(dictationId) !== state) return;
+    if (this.streams.get(dictationId) !== state) return;
     this.logger.warn(
       { dictationId, error, retryable, ackSeq: state.ackSeq },
       "Dictation stream failed",
@@ -656,6 +726,7 @@ export class DictationStreamManager {
     if (!state) {
       return;
     }
+    state.resolveConnectSettled();
     if (state.finalTimeout) {
       clearTimeout(state.finalTimeout);
     }
@@ -758,7 +829,7 @@ export class DictationStreamManager {
 
   private maybeSealDictationStreamFinish(dictationId: string): void {
     const state = this.streams.get(dictationId);
-    if (!state) {
+    if (!state || !state.sttReady || !this.isActiveStream(state)) {
       return;
     }
     if (!state.finishRequested || state.finalSeq === null) {
@@ -821,7 +892,7 @@ export class DictationStreamManager {
 
   private maybeFinalizeDictationStream(dictationId: string): void {
     const state = this.streams.get(dictationId);
-    if (!state) {
+    if (!state || !state.sttReady || !this.isActiveStream(state)) {
       return;
     }
 
