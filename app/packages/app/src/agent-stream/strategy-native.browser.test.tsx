@@ -12,7 +12,7 @@ import { DEFAULT_CONTENT_MAX_WIDTH } from "@/styles/theme";
 import type { StreamItem } from "@/types/stream";
 import { useIsNearBottom, useNearBottom } from "./near-bottom";
 import type { StreamRenderInput, StreamViewportHandle } from "./strategy";
-import { computeEstimatedNativeListSize, createNativeStreamStrategy } from "./strategy-native";
+import { createNativeStreamStrategy } from "./strategy-native";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -123,47 +123,6 @@ async function waitForCommitsToStop() {
     });
   }
 }
-
-describe("computeEstimatedNativeListSize", () => {
-  it("subtracts headerHeight once when non-floating and insets.top when floating, using solver geometry", () => {
-    const viewport = {
-      width: 390,
-      height: 844,
-      safeArea: { top: 47, bottom: 34, left: 0, right: 0 },
-      topBand: null,
-      divisions: [],
-      verticalBarEdge: "none" as const,
-      verticalBar: null,
-      occlusions: [],
-      fontScale: 1,
-    };
-
-    const nonFloating = solveShellLayout(viewport, { ...INTENT, floatingHeaderEligible: false });
-    expect(nonFloating.center.chrome.floatingHeader).toBe(false);
-    expect(computeEstimatedNativeListSize(nonFloating.center)).toEqual({
-      width: nonFloating.center.width,
-      height:
-        nonFloating.center.height -
-        nonFloating.center.chrome.headerHeight -
-        nonFloating.center.insets.bottom,
-    });
-
-    const floating = solveShellLayout(viewport, { ...INTENT, floatingHeaderEligible: true });
-    expect(floating.center.chrome.floatingHeader).toBe(true);
-    expect(computeEstimatedNativeListSize(floating.center)).toEqual({
-      width: floating.center.width,
-      height: floating.center.height - floating.center.insets.top - floating.center.insets.bottom,
-    });
-
-    expect(
-      computeEstimatedNativeListSize({
-        ...nonFloating.center,
-        width: -10,
-        height: 20,
-      }),
-    ).toEqual({ width: 0, height: 0 });
-  });
-});
 
 describe("NativeStreamViewport", () => {
   it("mounts with a viewport-first drawDistance, expands after onReady, and reports visibility once", async () => {
