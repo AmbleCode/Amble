@@ -275,8 +275,8 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("set_capability_defaults"), policy }),
   // COMPAT(botExtrasSync): an older host rejects the unknown actions, so the app asks only after
   // `features.botExtrasSync`. A save names only what changed; `null` removes an item.
-  z.strictObject({ action: z.literal("extras") }),
-  z.strictObject({
+  z.object({ action: z.literal("extras") }),
+  z.object({
     action: z.literal("save_extras"),
     expectedGeneration: generation,
     changes: extrasItems,
@@ -305,7 +305,7 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
   // COMPAT(botCapabilityDefaults): null until a device has sent them to this computer.
   z.object({ type: z.literal("capability_defaults"), policy: policy.nullable() }),
   // COMPAT(botExtrasSync): sent only in answer to the two extras actions.
-  z.strictObject({ type: z.literal("extras"), generation, items: extrasItems }),
+  z.object({ type: z.literal("extras"), generation, items: extrasItems }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
   type: z.literal("bot.bots.request"),
