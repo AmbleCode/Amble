@@ -3922,6 +3922,17 @@ export class AgentManager {
     return await this.timeline.describe({ agentId: id });
   }
 
+  /**
+   * The newest rows of one agent's stored timeline, or null when nothing is stored. It never loads
+   * the agent and, unlike `fetchTimeline`, never reads the whole timeline of an unloaded one first.
+   * Sent images are left as stored; it is for text readers such as a Bots room.
+   */
+  async fetchStoredTail(id: string, limit: number): Promise<AgentTimelineFetchResult | null> {
+    const agentId = validateAgentId(id, "fetchStoredTail");
+    if (!(await this.timeline.describe({ agentId }))) return null;
+    return await this.timeline.fetch({ agentId }, { direction: "tail", limit });
+  }
+
   async fetchTimeline(
     id: string,
     options?: AgentTimelineFetchOptions,

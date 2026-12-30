@@ -273,3 +273,16 @@ test("shows the room's send limit as a short message", async () => {
     expect(container.textContent).toContain("The room is sending too fast. Wait a moment."),
   );
 });
+
+test("a reopened room shows its last page while the host is still reading", async () => {
+  reset();
+  const panel = <BotsSharedRoomPanel serverId="host" project={project} active />;
+  const first = await mount(1440, panel);
+  await vi.waitFor(() => expect(first.textContent).toContain("Research answer."));
+  await mounted.pop()!();
+  // Same connection, and this read never answers.
+  (host.client as { botRoom: unknown }).botRoom = () => new Promise<BotRoomResult>(() => {});
+  const again = await mount(1440, panel);
+  expect(again.textContent).toContain("Research answer.");
+  expect(again.textContent).not.toContain("Reading the room");
+});
