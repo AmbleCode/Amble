@@ -7184,6 +7184,8 @@ export const ServerInfoStatusPayloadSchema = z
         botRuntime: z.boolean().optional(),
         // COMPAT(botPause): added in 0.2.10. One Bot can be paused on its own.
         botPause: z.boolean().optional(),
+        // COMPAT(botNotifications): added in 0.2.10. A notification level for each Bot.
+        botNotifications: z.boolean().optional(),
         botLearning: z.boolean().optional(),
         botComputerActions: z.boolean().optional(),
         botResearch: z.boolean().optional(),

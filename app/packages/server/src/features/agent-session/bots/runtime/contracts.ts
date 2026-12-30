@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BotRuntimeCleanup, BotRuntimeOperationKind } from "@getpaseo/protocol/bot-runtime";
 import type { BotPauseStore } from "./bot-pause.js";
+import type { BotNotifyStore } from "./bot-notify.js";
 
 export type BotsRuntimeCode =
   | "BOT_RUNTIME_DENIED"
@@ -65,6 +66,8 @@ export interface BotsRuntimePorts {
   persistence: BotsRuntimePersistence;
   /** Bots the Owner paused one at a time; absent hosts pause only all of them together. */
   botPauses?: BotPauseStore;
+  /** Each Bot's notification level; absent hosts notify for everything. */
+  botNotify?: BotNotifyStore;
   /** Trusted current host binding, including previously enrolled managed Slack agents. */
   isBotAgent(ownerId: string, agentId: string): Promise<boolean>;
   /**
