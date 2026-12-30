@@ -248,7 +248,31 @@ extension AmbleVoIPPush: PKPushRegistryDelegate {
       completion()
       return
     }
-    report(call) { completion() }
+    ringUnlessHeld(call, completion: completion)
+  }
+
+  /// A Focus filter may hold Bot calls (ios-bot-calls/AmbleFocusFilter.swift). The flag is read
+  /// from the system again first, so a Focus that ended unnoticed does not keep holding.
+  private func ringUnlessHeld(_ call: IncomingCall, completion: @escaping () -> Void) {
+    let key = "amble.focus.holdCalls"
+    guard UserDefaults.standard.bool(forKey: key),
+          let hold = NSClassFromString("AmbleFocusHold") as? NSObject.Type
+    else {
+      report(call) { completion() }
+      return
+    }
+    let decide: @convention(block) () -> Void = { [weak self] in
+      DispatchQueue.main.async {
+        guard let self else { return completion() }
+        if UserDefaults.standard.bool(forKey: key) {
+          self.reportAndEnd(call)
+          completion()
+        } else {
+          self.report(call) { completion() }
+        }
+      }
+    }
+    hold.perform(NSSelectorFromString("refresh:"), with: decide)
   }
 }
 
