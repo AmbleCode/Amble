@@ -1840,7 +1840,6 @@ c6d904fc8e6c75a445044f743f3d4106a230e5863ab4bb7480d12ce1a53bf4aa  app/packages/c
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts
 0aaedfe49f1c622ca4af848fa91c52e405f0f94729aedbc3a339b3b77eb9468d  app/packages/cli/src/commands/auth/authentication.e2e.test.ts
 b053c80a2e0d956ff399bbdee91887cd4b7afb77a2d50d5feb61362c8d249ff5  app/packages/cli/src/commands/daemon/runtime-toolchain.ts
-af6cd38cb213dc0b96dd3259a1f9764da67b4b72a768a88d8849619c92d09761  app/packages/cli/src/commands/daemon/stop.test.ts
 1e4b4432d22d6570dce9e2f4ec60deacf3df30fa06a9a42252eaf5c90d7be90e  app/packages/cli/src/commands/host/index.ts
 1a35f6dfd01ce6a866515506d2ad0b4f2ccde39bd7b02fe2a6e9708f07a17eb5  app/packages/cli/src/commands/hub/daemon-client.ts
 5f26f92d63b83f25a85d8bd2a2d322b2b3b57025d4f2225423af290ac592261f  app/packages/cli/src/commands/hub/deploy-bundle.test.ts
@@ -1971,8 +1970,6 @@ a8b3e37bf73cd9f61208ca8870898f31006671fb35bc9b1861c6ecc73d046cc9  app/packages/c
 b2fb37b24c7f38a4547a2ae2e6b8a62e30899f07f707712957d2b263f4000a61  app/packages/client/src/sync/reducer.ts
 017ca4930c86867117331d56ec797b228bade6e4bb4d96cae654874c5d6b4975  app/packages/client/src/terminal-stream-router.test.ts
 89c252c364c177a3b853f217ccdfe2863a6db6c3adbf87eacd56b18a6cab8570  app/packages/client/src/terminal-stream-router.ts
-7e89e265906ed360fb1de771075bd791873da6bdea8250a320b29f86d64b3117  app/packages/client/src/terminals/index.test.ts
-d2bac527358a3c87c72753831649295e3a0a4e8e34157214f7951c5ce83f725d  app/packages/client/src/terminals/index.ts
 b6960b0f35b7e3967bc5ca21ecadd8907b28866e5b856fd3ec04999c4c7825f8  app/packages/client/src/timeline-subscription/index.ts
 3c35a06d34c2b449391edcc6bb696e2eacbef0d2079cd0a50b1a0bcdac666e67  app/packages/client/tsconfig.examples.json
 8b222624becc3aa3de80b50998646d4b27296e775ea49da4e44d06160e834f52  app/packages/client/tsconfig.json

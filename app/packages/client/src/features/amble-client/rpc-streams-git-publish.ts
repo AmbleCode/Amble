@@ -217,7 +217,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   protected requirePreviewAccessManagement(): void {
-    if (this.lastServerInfoMessage?.features?.previewAccessManagement !== true) {
+    if (this.hostFeatures()?.previewAccessManagement !== true) {
       throw Object.assign(new Error("PREVIEW_ACCESS_UNAVAILABLE"), {
         code: "PREVIEW_ACCESS_UNAVAILABLE",
       });
@@ -365,7 +365,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     sourceId: string,
     document?: { projectId: string; workspaceId?: string; relativePath?: string },
   ): Promise<CorrelatedResponsePayload<"stream.apps.launch.response">> {
-    if (document && this.getLastServerInfoMessage()?.features?.streamAppDocumentLaunch !== true)
+    if (document && this.hostFeatures()?.streamAppDocumentLaunch !== true)
       throw new Error("STREAM_UNAVAILABLE");
     return this.sendNamespacedCorrelatedSessionRequest<"stream.apps.launch.response">({
       message: { type: "stream.apps.launch.request", sourceId, ...(document ? { document } : {}) },
@@ -827,7 +827,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     input: LocalPublishOperation,
     requestId?: string,
   ): Promise<LocalPublishResponse["payload"]> {
-    if (this.lastServerInfoMessage?.features?.localPublish !== true) {
+    if (this.hostFeatures()?.localPublish !== true) {
       throw Object.assign(new Error("Update the host to publish a build locally."), {
         code: "LOCAL_PUBLISH_UNAVAILABLE",
       });
@@ -847,7 +847,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   /** Owner-only additive management. Never dispatch to an older peer or replay a write. */
   async managePairedDevices(operation: PairedDeviceOperation): Promise<PairedDeviceResult> {
-    if (this.lastServerInfoMessage?.features?.pairedDeviceManagement !== true)
+    if (this.hostFeatures()?.pairedDeviceManagement !== true)
       throw new Error("OWNER_CONNECTION_UNAVAILABLE");
     return this.sendCorrelatedSessionRequest({
       message: { type: "paired.devices.request", operation },
@@ -931,7 +931,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     input: ReadProjectPreviewPlanInput,
   ): Promise<ReadProjectConfigPayload> {
     // COMPAT(amblePreviewPlanning): added in Amble foundation staging; retain until the host floor supports planning.
-    if (this.lastServerInfoMessage?.features?.amblePreviewPlanning !== true) {
+    if (this.hostFeatures()?.amblePreviewPlanning !== true) {
       throw new Error("Update the host to plan an app preview.");
     }
     if (!Number.isInteger(input.port) || input.port < 1 || input.port > 65535) {
@@ -992,7 +992,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   async readIntegrationContext(
     url: string,
   ): Promise<import("@getpaseo/protocol/messages").IntegrationContextReadResult> {
-    if (this.lastServerInfoMessage?.features?.integrationsContext !== true)
+    if (this.hostFeatures()?.integrationsContext !== true)
       throw new Error(
         "CONTEXT_HOST_UNSUPPORTED: Update this computer to read context without an agent.",
       );
@@ -1546,7 +1546,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
       | "gitToolsMaintenance",
   ) {
     this.assertGitToolsSupported();
-    if (this.lastServerInfoMessage?.features?.[feature] !== true)
+    if (this.hostFeatures()?.[feature] !== true)
       throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
     if (
       [
@@ -1806,7 +1806,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     };
     let family = families[operation.kind];
     if (!family && operation.kind.startsWith("replay")) family = "gitToolsReplayRuntime";
-    if (family && this.lastServerInfoMessage?.features?.[family] !== true)
+    if (family && this.hostFeatures()?.[family] !== true)
       throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
   }
 
@@ -2081,7 +2081,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }
 
   protected assertGitToolsSupported(): void {
-    if (this.lastServerInfoMessage?.features?.gitTools !== true)
+    if (this.hostFeatures()?.gitTools !== true)
       throw new Error("GIT_TOOLS_HOST_UPDATE_REQUIRED");
   }
 
@@ -2125,19 +2125,19 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   protected assertSlackPromptAppSupported(): void {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.lastServerInfoMessage?.features?.slackPromptApp !== true)
+    if (this.hostFeatures()?.slackPromptApp !== true)
       throw new Error("SLACK_HOST_UPDATE_REQUIRED");
   }
 
   protected assertSlackAgentSupported(): void {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.lastServerInfoMessage?.features?.slackAgent !== true)
+    if (this.hostFeatures()?.slackAgent !== true)
       throw new Error("SLACK_HOST_UPDATE_REQUIRED");
   }
 
   protected assertChannelAgentSupported(): void {
     assertHostAnswered(this.lastServerInfoMessage);
-    if (this.lastServerInfoMessage?.features?.channelAgents !== true)
+    if (this.hostFeatures()?.channelAgents !== true)
       throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
   }
 
@@ -2184,7 +2184,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     channelId: string;
     room?: import("@getpaseo/protocol/channel-rooms").ChannelRoom | null;
   }): Promise<CorrelatedResponsePayload<"channel.agent.rooms.response">> {
-    if (this.lastServerInfoMessage?.features?.channelRooms !== true)
+    if (this.hostFeatures()?.channelRooms !== true)
       throw new Error("CHANNEL_HOST_UPDATE_REQUIRED");
     return this.sendNamespacedCorrelatedSessionRequest<"channel.agent.rooms.response">({
       message: { type: "channel.agent.rooms.request", ...input },
@@ -2521,7 +2521,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   private requireOwnerPublishScripts(): void {
     // COMPAT(storePublishOwnerScripts): added 2026-11-25, remove the gate after 2027-05-25.
-    if (this.lastServerInfoMessage?.features?.storePublishOwnerScripts !== true)
+    if (this.hostFeatures()?.storePublishOwnerScripts !== true)
       throw new Error("Update Amble on this computer to create publish scripts.");
   }
 
@@ -2587,7 +2587,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   }) {
     if (
       input.useCliConnection &&
-      this.lastServerInfoMessage?.features?.storePublishWebConnections !== true
+      this.hostFeatures()?.storePublishWebConnections !== true
     ) {
       throw new Error("WEB_CLI_ACCOUNT_HOST_UNSUPPORTED");
     }
@@ -2816,7 +2816,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     path: string;
     uploadPath?: string;
   }): Promise<FileDownloadTokenPayload> {
-    if (this.lastServerInfoMessage?.features?.videoThumbnails !== true)
+    if (this.hostFeatures()?.videoThumbnails !== true)
       throw new Error("DOWNLOAD_HOST_UPDATE_REQUIRED");
     return this.sendCorrelatedSessionRequest({
       message: { type: "file_download_token_request", ...target, thumbnail: true },
@@ -2903,11 +2903,11 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     input: ViewerAppOperation,
     requestId?: string,
   ): Promise<ViewerAppResponse["payload"]> {
-    if (this.lastServerInfoMessage?.features?.viewerAppSelection !== true)
+    if (this.hostFeatures()?.viewerAppSelection !== true)
       throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
     if (
       input.includeBuildVersions &&
-      this.lastServerInfoMessage?.features?.viewerAppBuildVersions !== true
+      this.hostFeatures()?.viewerAppBuildVersions !== true
     )
       throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
     return this.sendCorrelatedSessionRequest({
@@ -2988,7 +2988,7 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
   protected requireServiceConnectionsSupport(): void {
     // COMPAT(serviceConnections): added in v0.1.10; retain through 2027-10-31
     // and while supported older hosts omit server_info.features.serviceConnections.
-    if (this.getLastServerInfoMessage()?.features?.serviceConnections !== true) {
+    if (this.hostFeatures()?.serviceConnections !== true) {
       throw new Error("SERVICE_CONNECTIONS_UNAVAILABLE: Update the host to manage Connections.");
     }
   }

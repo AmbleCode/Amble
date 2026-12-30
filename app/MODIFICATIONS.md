@@ -2090,6 +2090,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/daemon/set-password.ts`
 - `packages/cli/src/commands/daemon/start.ts`
 - `packages/cli/src/commands/daemon/status.ts`
+- `packages/cli/src/commands/daemon/stop.test.ts`
 - `packages/cli/src/commands/daemon/stop.ts`
 - `packages/cli/src/commands/heartbeat/index.ts`
 - `packages/cli/src/commands/hooks.test.ts`
@@ -2246,6 +2247,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/node/transport.ts`
 - `packages/client/src/sync/registry.ts`
 - `packages/client/src/sync/sync.test.ts`
+- `packages/client/src/terminals/index.test.ts`
+- `packages/client/src/terminals/index.ts`
 - `packages/desktop/.gitignore`
 - `packages/desktop/README.md`
 - `packages/desktop/assets/128x128.png`

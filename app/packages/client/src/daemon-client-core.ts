@@ -1904,12 +1904,12 @@ export class TerminalKeepUnsupportedError extends Error {
  */
 // COMPAT(terminalsSurviveRestart): added in v0.12.0, remove gate after 2027-04-21.
 export function requireTerminalKeepCapability(
-  client: Pick<DaemonClientCore, "getLastServerInfoMessage">,
+  client: Pick<DaemonClientCore, "hostFeatures" | "getLastServerInfoMessage">,
   target: string,
 ): void {
-  const serverInfo = client.getLastServerInfoMessage();
-  if (serverInfo?.features?.terminalsSurviveRestart !== true) {
-    throw new TerminalKeepUnsupportedError(target, serverInfo?.version ?? null);
+  if (client.hostFeatures()?.terminalsSurviveRestart !== true) {
+    const version = client.getLastServerInfoMessage()?.version ?? null;
+    throw new TerminalKeepUnsupportedError(target, version);
   }
 }
 
@@ -2564,7 +2564,7 @@ export class DaemonClientCore extends AmbleClientHost {
         code: "host_offline",
         serverId: this.destinationServerId,
       });
-    if (this.lastServerInfoMessage?.features?.connectedHosts !== true)
+    if (this.hostFeatures()?.connectedHosts !== true)
       throw Object.assign(new Error("Update the managing daemon to use connected hosts"), {
         code: "unsupported_capability",
       });
@@ -2674,7 +2674,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options?: { flowControl: true },
   ): Promise<string | { routeId: string; flowControl: boolean }> {
     this.requireConnectedHosts();
-    if (this.getLastServerInfoMessage()?.features?.hostMultiplexing !== true)
+    if (this.hostFeatures()?.hostMultiplexing !== true)
       throw Object.assign(new Error("Update the destination daemon"), {
         code: "unsupported_capability",
       });
@@ -3230,6 +3230,18 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
+  /**
+   * Feature flags to reject a call on. A dropped, reconnecting or closed client has none to judge
+   * by, so the call fails as a transport error, never as a host that needs updating.
+   */
+  hostFeatures(): ServerInfoStatusPayload["features"] {
+    const status = this.connectionState?.status;
+    if (status === "disconnected" || status === "connecting" || status === "disposed") {
+      throw this.unavailableError();
+    }
+    return this.getLastServerInfoMessage()?.features;
+  }
+
   protected sendSessionMessageStrict(message: SessionInboundMessage): Promise<void> {
     if (!this.transport || this.connectionState.status !== "connected") {
       throw this.unavailableError();
@@ -3266,7 +3278,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private requireManagerCreation(): void {
-    if (this.lastServerInfoMessage?.features?.manager?.version !== 1)
+    if (this.hostFeatures()?.manager?.version !== 1)
       throw new Error("MANAGER_UNAVAILABLE: Update this computer to use Manager.");
   }
 
@@ -3852,8 +3864,8 @@ export class DaemonClientCore extends AmbleClientHost {
     requestId?: string;
   }) {
     if (
-      this.lastServerInfoMessage?.features?.gitTools !== true ||
-      this.lastServerInfoMessage.features.gitToolsWorktreeArchiveManagement !== true
+      this.hostFeatures()?.gitTools !== true ||
+      this.hostFeatures()?.gitToolsWorktreeArchiveManagement !== true
     )
       throw new Error(
         "GIT_TOOLS_HOST_UPDATE_REQUIRED: Worktree archive management is unavailable.",
@@ -4170,7 +4182,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(workspaceScriptTunnels): added in v0.19.0, remove gate after 2027-06-01.
-    if (this.getLastServerInfoMessage()?.features?.workspaceScriptTunnels !== true) {
+    if (this.hostFeatures()?.workspaceScriptTunnels !== true) {
       throw Object.assign(new Error("Update the daemon to open tunnels for workspace services"), {
         code: "unsupported_capability",
       });
@@ -4212,7 +4224,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): Promise<
     Extract<SessionOutboundMessage, { type: "workspace.archive.inspect.response" }>["payload"]
   > {
-    if (this.lastServerInfoMessage?.features?.workspaceArchiveWarnings !== true) {
+    if (this.hostFeatures()?.workspaceArchiveWarnings !== true) {
       throw new Error("Update the host to inspect workspace archive warnings");
     }
     return this.sendNamespacedCorrelatedSessionRequest<"workspace.archive.inspect.response">({
@@ -4266,8 +4278,8 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requireWorkspaceSetupObservation(): void {
     if (
-      this.lastServerInfoMessage?.features?.workspaceSetupObservation !== true ||
-      this.lastServerInfoMessage.features.ownedSubscriptions !== true ||
+      this.hostFeatures()?.workspaceSetupObservation !== true ||
+      this.hostFeatures()?.ownedSubscriptions !== true ||
       this.config.capabilities?.[CLIENT_CAPS.workspaceSetupObservation] === false ||
       this.config.capabilities?.[CLIENT_CAPS.ownedSubscriptions] === false
     )
@@ -4344,6 +4356,7 @@ export class DaemonClientCore extends AmbleClientHost {
     supports: (feature) => {
       return this.lastServerInfoMessage?.features?.[feature] === true;
     },
+    requireHost: () => void this.hostFeatures(),
     requestId: () => this.createRequestId(),
     request: (kind, input) =>
       kind === "workspace"
@@ -4390,7 +4403,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   // Entity metadata is gated once at the transport boundary.
   private requireEntityMetadata(): void {
-    if (this.lastServerInfoMessage?.features?.entityMetadata !== true) {
+    if (this.hostFeatures()?.entityMetadata !== true) {
       throw new Error("Update the host to use metadata.");
     }
   }
@@ -4402,20 +4415,20 @@ export class DaemonClientCore extends AmbleClientHost {
       policy?.unmatched !== undefined ||
       policy?.denyMessage !== undefined ||
       policy?.preapproved.some((ref) => ref.kind === "tool");
-    if (needsEvaluation && this.lastServerInfoMessage?.features?.toolPolicyEvaluation !== true) {
+    if (needsEvaluation && this.hostFeatures()?.toolPolicyEvaluation !== true) {
       throw new Error("Update the host to use this tool policy.");
     }
   }
 
   // Background workspaces are gated once at the transport boundary.
   private requireBackgroundWorkspaces(): void {
-    if (this.lastServerInfoMessage?.features?.backgroundWorkspaces !== true) {
+    if (this.hostFeatures()?.backgroundWorkspaces !== true) {
       throw new Error("Update the host to use background workspaces.");
     }
   }
 
   private requireProjectlessWorkspaces(): void {
-    if (this.lastServerInfoMessage?.features?.projectlessWorkspaces !== true) {
+    if (this.hostFeatures()?.projectlessWorkspaces !== true) {
       throw new Error("Update the host to use projectless workspaces.");
     }
   }
@@ -4430,7 +4443,7 @@ export class DaemonClientCore extends AmbleClientHost {
   private requireBackgroundCreation(options: CreateAgentRequestOptions): void {
     if (options.workspaceId === undefined && options.callerAgentId === undefined) {
       this.requireBackgroundWorkspaces();
-    } else if (this.lastServerInfoMessage?.features?.backgroundAgents !== true) {
+    } else if (this.hostFeatures()?.backgroundAgents !== true) {
       throw new Error("Update the host to use background agents.");
     }
   }
@@ -4536,7 +4549,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
   /** COMPAT(botChatCreation): older hosts advertise `botCreation` but start an ordinary chat. */
   private requireBotCreation(bot: BotCreationIntent | undefined): void {
-    if (bot && this.lastServerInfoMessage?.features?.botChatCreation !== true)
+    if (bot && this.hostFeatures()?.botChatCreation !== true)
       throw new Error("BOT_CREATION_UNAVAILABLE");
   }
 
@@ -4639,7 +4652,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: { requestId?: string; timeout?: number } = {},
   ): Promise<void> {
     // COMPAT(unarchiveAgent): added in v0.23.0, remove gate after 2027-06-16.
-    if (this.lastServerInfoMessage?.features?.unarchiveAgent !== true) {
+    if (this.hostFeatures()?.unarchiveAgent !== true) {
       throw new Error("Update the host to unarchive an agent without reloading.");
     }
     const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.unarchive.response">({
@@ -5162,7 +5175,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async getBackgroundProcesses(agentId: string) {
-    if (this.lastServerInfoMessage?.features?.backgroundProcesses !== true)
+    if (this.hostFeatures()?.backgroundProcesses !== true)
       throw new Error(BACKGROUND_CODES.UNSUPPORTED);
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedRequest({
@@ -5182,7 +5195,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async stopBackgroundProcess(agentId: string, id: string, revision: string) {
-    if (this.lastServerInfoMessage?.features?.backgroundProcesses !== true)
+    if (this.hostFeatures()?.backgroundProcesses !== true)
       throw new Error(BACKGROUND_CODES.UNSUPPORTED);
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedRequest({
@@ -5242,7 +5255,7 @@ export class DaemonClientCore extends AmbleClientHost {
     } = {},
   ): Promise<ProviderSubagentsArchivePayload> {
     // COMPAT(providerSubagentArchive): added in v0.23.0, remove gate after 2027-06-16.
-    if (this.lastServerInfoMessage?.features?.providerSubagentArchive !== true) {
+    if (this.hostFeatures()?.providerSubagentArchive !== true) {
       throw new Error("Update the host to archive provider subagents.");
     }
     const payload =
@@ -5287,7 +5300,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: { requestId?: string; timeout?: number } = {},
   ): Promise<void> {
     // COMPAT(agentBackgroundWorkStop): added after v0.15.0, remove after 2027-05-03.
-    if (this.lastServerInfoMessage?.features?.agentBackgroundWorkStop !== true)
+    if (this.hostFeatures()?.agentBackgroundWorkStop !== true)
       throw new Error("Update the host to stop background work.");
     if (!item.canStop || !item.stopToken) throw new Error("Background work cannot be stopped.");
     const payload =
@@ -5313,7 +5326,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private assertAgentBackgroundWorkSupported(): void {
     // COMPAT(agentBackgroundWork): added after v0.11.0-beta.5, remove gate after 2027-04-06.
-    if (this.lastServerInfoMessage?.features?.agentBackgroundWork !== true) {
+    if (this.hostFeatures()?.agentBackgroundWork !== true) {
       throw new Error("Update the host to see an agent's background work.");
     }
   }
@@ -5444,7 +5457,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private assertAgentMessageQueueSupported(): void {
     // COMPAT(agentMessageQueue): added in v0.18.2, remove gate after 2027-06-01.
-    if (this.lastServerInfoMessage?.features?.agentMessageQueue !== true) {
+    if (this.hostFeatures()?.agentMessageQueue !== true) {
       throw new Error("Update the host to view or manage an agent's message queue.");
     }
   }
@@ -5455,7 +5468,7 @@ export class DaemonClientCore extends AmbleClientHost {
     options: FetchProviderSubagentTimelineOptions = {},
   ): Promise<ProviderSubagentTimelinePayload> {
     // COMPAT(projectedSubagentTimeline): added after v0.8.0, remove after 2027-03-14.
-    if (this.lastServerInfoMessage?.features?.projectedSubagentTimeline !== true) {
+    if (this.hostFeatures()?.projectedSubagentTimeline !== true) {
       throw new Error("Update the host to view subagent conversations.");
     }
     const requestId = this.createRequestId(options.requestId);
@@ -5562,7 +5575,7 @@ export class DaemonClientCore extends AmbleClientHost {
   ): void {
     if (
       /^\s*\/btw(?:\s|$)/u.test(text) &&
-      this.lastServerInfoMessage?.features?.sideQuestions !== true
+      this.hostFeatures()?.sideQuestions !== true
     )
       throw new AgentMessageRejectedError(
         agentId,
@@ -5572,7 +5585,7 @@ export class DaemonClientCore extends AmbleClientHost {
       );
     if (
       options.safeFollowup &&
-      this.lastServerInfoMessage?.features?.crossHostAgentSafeSend !== true
+      this.hostFeatures()?.crossHostAgentSafeSend !== true
     )
       throw new AgentMessageRejectedError(
         agentId,
@@ -5582,7 +5595,7 @@ export class DaemonClientCore extends AmbleClientHost {
       );
     if (
       options.sourceAgentId &&
-      this.lastServerInfoMessage?.features?.agentMessageProvenance !== true
+      this.hostFeatures()?.agentMessageProvenance !== true
     ) {
       throw new AgentMessageRejectedError(
         agentId,
@@ -5593,7 +5606,7 @@ export class DaemonClientCore extends AmbleClientHost {
     }
     if (
       options.sourceAgentServerId &&
-      this.lastServerInfoMessage?.features?.agentMessageBatching !== true
+      this.hostFeatures()?.agentMessageBatching !== true
     ) {
       throw new Error("Update the Amble host to send messages with a qualified agent address.");
     }
@@ -5675,7 +5688,7 @@ export class DaemonClientCore extends AmbleClientHost {
     agentId: string,
     options: SwitchAgentProviderOptions,
   ): Promise<SwitchAgentProviderResult> {
-    if (this.lastServerInfoMessage?.features?.providerSwitching !== true) {
+    if (this.hostFeatures()?.providerSwitching !== true) {
       throw new Error("Update the Amble host to switch providers in an existing chat.");
     }
     // An older host drops the field and switches right away, so require the queue.
@@ -5737,7 +5750,7 @@ export class DaemonClientCore extends AmbleClientHost {
       // floor >= v0.18.2. Older hosts reject activeTurnBehavior "queue" without sourceAgentId.
       if (
         requested === "queue" &&
-        this.lastServerInfoMessage?.features?.nonAgentMessageQueue !== true
+        this.hostFeatures()?.nonAgentMessageQueue !== true
       ) {
         throw new Error(
           "Update Amble on that computer to queue a message behind a running turn without an agent sender.",
@@ -5771,7 +5784,7 @@ export class DaemonClientCore extends AmbleClientHost {
     // The person chose the provider's own file rewind over a reviewed restore.
     providerRestore?: boolean,
   ): Promise<AgentRewindResponseMessage["payload"]> {
-    const features = this.getLastServerInfoMessage()?.features;
+    const features = mode === "conversation" ? undefined : this.hostFeatures();
     if (
       mode !== "conversation" &&
       (providerRestore ? features?.providerFileRewind : features?.safeRewindPreview) !== true
@@ -6451,7 +6464,7 @@ export class DaemonClientCore extends AmbleClientHost {
     if (compare.comparisonBaseRef !== undefined) {
       if (
         compare.mode !== "base" ||
-        this.lastServerInfoMessage?.features?.checkoutComparisonBase !== true
+        this.hostFeatures()?.checkoutComparisonBase !== true
       )
         throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     }
@@ -6479,8 +6492,8 @@ export class DaemonClientCore extends AmbleClientHost {
     const admit = () => {
       const capabilities = { ...DEFAULT_CLIENT_CAPABILITIES, ...this.config.capabilities };
       if (
-        this.lastServerInfoMessage?.features?.checkoutFileStatus !== true ||
-        this.lastServerInfoMessage?.features?.ownedSubscriptions !== true ||
+        this.hostFeatures()?.checkoutFileStatus !== true ||
+        this.hostFeatures()?.ownedSubscriptions !== true ||
         capabilities[CLIENT_CAPS.ownedSubscriptions] !== true
       )
         throw new Error("FILE_GIT_STATUS_UNAVAILABLE");
@@ -6710,7 +6723,7 @@ export class DaemonClientCore extends AmbleClientHost {
     const comparisonBaseRef = typeof options === "object" ? options.comparisonBaseRef : undefined;
     if (
       comparisonBaseRef !== undefined &&
-      this.lastServerInfoMessage?.features?.checkoutComparisonBase !== true
+      this.hostFeatures()?.checkoutComparisonBase !== true
     )
       throw new Error("CHECKOUT_COMPARISON_UNAVAILABLE");
     const payload =
@@ -7107,7 +7120,7 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(ambleChatWorkspaces): beta.3; old hosts cannot allocate a safe chat directory.
     if (
       input.source.kind === "chat" &&
-      this.lastServerInfoMessage?.features?.ambleChatWorkspaces !== true
+      this.hostFeatures()?.ambleChatWorkspaces !== true
     ) {
       throw new Error(
         "CHAT_WORKSPACE_HOST_UPDATE_REQUIRED: Update the host to start a general chat.",
@@ -7398,7 +7411,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }): Promise<FileWriteResult> {
     if (
       input.contentEncoding === "xlsx-base64" &&
-      this.lastServerInfoMessage?.features?.workspaceSpreadsheetEditing !== true
+      this.hostFeatures()?.workspaceSpreadsheetEditing !== true
     ) {
       return { status: "error", error: "SPREADSHEET_HOST_UPDATE_REQUIRED" };
     }
@@ -7560,7 +7573,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(networkTunnel): added in v0.17.6, remove gate after 2027-05-26.
-    if (this.getLastServerInfoMessage()?.features?.networkTunnel !== true) {
+    if (this.hostFeatures()?.networkTunnel !== true) {
       throw Object.assign(new Error("Update the daemon to use the network tunnel"), {
         code: "unsupported_capability",
       });
@@ -7576,7 +7589,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(tunnelProviders): added in v0.18.0, remove gate after 2027-06-01.
-    if (this.getLastServerInfoMessage()?.features?.tunnelProviders !== true) {
+    if (this.hostFeatures()?.tunnelProviders !== true) {
       throw Object.assign(new Error("Update the daemon to use tunnel providers"), {
         code: "unsupported_capability",
       });
@@ -7604,7 +7617,7 @@ export class DaemonClientCore extends AmbleClientHost {
       throw this.unavailableError();
     }
     // COMPAT(mcpServer): added in v0.21.4, remove gate after 2027-06-14.
-    if (this.getLastServerInfoMessage()?.features?.mcpServer !== true) {
+    if (this.hostFeatures()?.mcpServer !== true) {
       throw Object.assign(new Error("Update the daemon to connect outside apps over MCP"), {
         code: "unsupported_capability",
       });
@@ -7614,7 +7627,7 @@ export class DaemonClientCore extends AmbleClientHost {
   private requireMcpServerOAuth(): void {
     this.requireMcpServer();
     // COMPAT(mcpServerOAuth): added in v0.21.4, remove gate after 2027-06-14.
-    if (this.getLastServerInfoMessage()?.features?.mcpServerOAuth !== true) {
+    if (this.hostFeatures()?.mcpServerOAuth !== true) {
       throw Object.assign(new Error("Update the daemon to let apps sign in over MCP"), {
         code: "unsupported_capability",
       });
@@ -7906,7 +7919,7 @@ export class DaemonClientCore extends AmbleClientHost {
   /** The Tailscale disconnect flag describes the connection used for this request. */
   async getDaemonStatus(options?: DaemonStatusOptions): Promise<DaemonStatusPayload> {
     if (!this.lastServerInfoMessage) throw new DaemonConnectionError("Transport not connected");
-    if (this.lastServerInfoMessage?.features?.daemonStatusRpc !== true) {
+    if (this.hostFeatures()?.daemonStatusRpc !== true) {
       throw new Error("Update the host to read daemon status.");
     }
     return this.sendCorrelatedSessionRequest({
@@ -8206,7 +8219,7 @@ export class DaemonClientCore extends AmbleClientHost {
     },
     onReport?: (report: UsageReportEntry) => void,
   ): Promise<UsageListReportsPayload> {
-    const features = this.getLastServerInfoMessage()?.features;
+    const features = this.hostFeatures();
     if (!supportsUsageReports(features)) {
       throw new Error("Update the host to see usage.");
     }
@@ -8543,7 +8556,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }): Promise<PluginListItem> {
     const requestId = this.createRequestId();
     // COMPAT(pluginSourceInstallation): added in v0.8.0; remove after 2027-03-16 once daemon floor supports source identifiers.
-    if (this.getLastServerInfoMessage()?.features?.pluginSourceInstallation !== true) {
+    if (this.hostFeatures()?.pluginSourceInstallation !== true) {
       throw new Error("Update the host to install plugin sources.");
     }
     const payload = await this.sendCorrelatedSessionRequest({
@@ -8578,7 +8591,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requirePluginRegistry(): void {
     // COMPAT(pluginRegistry): added in v0.16.0; remove after 2027-05-15 once daemon floor proxies the registry.
-    if (this.getLastServerInfoMessage()?.features?.pluginRegistry !== true)
+    if (this.hostFeatures()?.pluginRegistry !== true)
       throw new Error("Update the host to browse plugins.");
   }
 
@@ -8610,7 +8623,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requirePluginUpdates(): void {
     // COMPAT(pluginSourceUpdates): added in v0.8.0; remove after 2027-03-16 once daemon floor supports reviewed updates.
-    if (this.getLastServerInfoMessage()?.features?.pluginSourceUpdates !== true)
+    if (this.hostFeatures()?.pluginSourceUpdates !== true)
       throw new Error("Update the host to review plugin updates.");
   }
 
@@ -8618,7 +8631,7 @@ export class DaemonClientCore extends AmbleClientHost {
     source: string;
     ref?: string;
   }): Promise<PluginInstallPreview> {
-    if (this.getLastServerInfoMessage()?.features?.pluginInstallPreview !== true)
+    if (this.hostFeatures()?.pluginInstallPreview !== true)
       throw new Error("Update the host to preview plugin installs.");
     const requestId = this.createRequestId();
     const payload = await this.sendCorrelatedSessionRequest({
@@ -8704,7 +8717,7 @@ export class DaemonClientCore extends AmbleClientHost {
 
   async setPluginRequired(pluginId: string, required: boolean): Promise<PluginListItem> {
     // COMPAT(pluginRequired): added in v0.20.4, remove gate after 2027-06-09 once daemon floor supports required plugins.
-    if (this.getLastServerInfoMessage()?.features?.pluginRequired !== true) {
+    if (this.hostFeatures()?.pluginRequired !== true) {
       throw new Error("Update the host to configure required plugins.");
     }
     const requestId = this.createRequestId();
@@ -8803,7 +8816,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private requirePluginSubscriptions(): void {
-    if (this.lastServerInfoMessage?.features?.pluginSubscriptions !== true)
+    if (this.hostFeatures()?.pluginSubscriptions !== true)
       throw new Error("Update the host to use plugin subscriptions and binary plugin RPC");
   }
 
@@ -8983,7 +8996,7 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(terminalCollection): added in v0.16, remove after 2027-06.
     if (
       input.cwd === undefined &&
-      this.getLastServerInfoMessage()?.features?.terminalCollection !== true
+      this.hostFeatures()?.terminalCollection !== true
     )
       throw new Error("Update the host to list terminals across workspaces.");
     const { signal, ...query } = input;
@@ -9232,15 +9245,14 @@ export class DaemonClientCore extends AmbleClientHost {
   /** An older host would reject or misread a one-time cadence it never advertised. */
   // COMPAT(scheduleContextFrom): an older host would drop the field and run without the result.
   private assertScheduleContextFromSupported(): void {
-    if (this.lastServerInfoMessage?.features?.scheduleContextFrom !== true)
+    if (this.hostFeatures()?.scheduleContextFrom !== true)
       throw new Error("SCHEDULE_CONTEXT_FROM_UNSUPPORTED");
   }
 
   private assertCadenceSupported(cadence: UpdateScheduleOptions["cadence"]): void {
-    const features = this.lastServerInfoMessage?.features;
-    if (cadence?.type === "at" && features?.scheduleAt !== true)
+    if (cadence?.type === "at" && this.hostFeatures()?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
-    if (cadence?.type === "atReset" && features?.scheduleAtReset !== true)
+    if (cadence?.type === "atReset" && this.hostFeatures()?.scheduleAtReset !== true)
       throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
   }
 
@@ -9249,7 +9261,7 @@ export class DaemonClientCore extends AmbleClientHost {
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
     if (
       options.runOn?.type === "cloud" &&
-      this.lastServerInfoMessage?.features?.botRunTarget !== true
+      this.hostFeatures()?.botRunTarget !== true
     )
       throw new Error("BOT_RUN_TARGET_UNSUPPORTED");
     if (options.contextFrom) this.assertScheduleContextFromSupported();
@@ -9407,21 +9419,21 @@ export class DaemonClientCore extends AmbleClientHost {
 
   private requireHubRelationshipSupport(): void {
     // COMPAT(hubRelationship): added in v0.1.X, drop the gate when floor >= v0.1.X.
-    if (this.lastServerInfoMessage?.features?.hubRelationship !== true) {
+    if (this.hostFeatures()?.hubRelationship !== true) {
       throw new Error("Update the host to use Hub relationship management.");
     }
   }
 
   private requireDaemonConfigReloadSupport(): void {
     // COMPAT(daemonConfigReload): added in v0.4.0, remove gate after 2027-02-14.
-    if (this.lastServerInfoMessage?.features?.daemonConfigReload !== true) {
+    if (this.hostFeatures()?.daemonConfigReload !== true) {
       throw new Error("Update the host to reload daemon configuration.");
     }
   }
 
   private requireDaemonPasswordManagementSupport(): void {
     // COMPAT(daemonPasswordManagement): added in v0.19.x, remove gate after 2027-06-15.
-    if (this.lastServerInfoMessage?.features?.daemonPasswordManagement !== true) {
+    if (this.hostFeatures()?.daemonPasswordManagement !== true) {
       throw new Error("Update the host to manage the daemon password.");
     }
   }
