@@ -615,7 +615,7 @@ describe("current -> previous release", () => {
         Array.isArray(value)
           ? value.filter(
               (item) =>
-                !["emulate_device", "probe_press"].includes(
+                !["emulate_device", "probe_press", "sign_ins", "sign_out"].includes(
                   item?.properties?.command?.const ?? item,
                 ),
             )

@@ -491,7 +491,9 @@ resetComputer action. A Bot browser's console and network log
 (app/packages/server/src/features/agent-session/bots/computer-actions/redact-log.ts and
 app/packages/app/src/features/agent-session/bots/computer/browser-log.tsx) follows
 OpenBot's browser log at revision 2f5db8302c68685d4463270174e24378176259a8; the row
-layout is adapted and changed for Amble. The three MIT notices are reproduced below. No
+layout is adapted and changed for Amble. The list of sites a Bot browser is signed in to
+(app/packages/app/src/features/agent-session/bots/computer/browser-sign-ins.tsx)
+follows OpenBot's signed-in sites at the same revision. The three MIT notices are reproduced below. No
 upstream name, logo or brand asset is used as Amble branding.
 
 REACT-NATIVE-MAGIC-ORB — MIT License
