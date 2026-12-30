@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { visibleProviderConfigFields } from "./provider-config.js";
 import {

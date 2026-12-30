@@ -1906,9 +1906,7 @@ export class ProviderSnapshotManager {
         docsUrl: definition.docsUrl,
         ...(endpointKey ? { localEndpointKey: endpointKey } : {}),
         ...this.remoteSnapshotFields(overrides?.[provider]),
-        ...(definition.derivedFromProviderId
-          ? { extends: definition.derivedFromProviderId }
-          : {}),
+        ...(definition.derivedFromProviderId ? { extends: definition.derivedFromProviderId } : {}),
         defaultModeId: definition.defaultModeId ?? null,
         ...(definition.preferredDefault ? { preferredDefault: true } : {}),
         ...(definition.supportsLaunchWrap ? { launchWrap: true } : {}),

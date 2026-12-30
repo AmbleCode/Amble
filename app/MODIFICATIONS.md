@@ -1577,10 +1577,18 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-selection/resolve-agent-form.ts`
 - `packages/app/src/provider-settings/index.ts`
 - `packages/app/src/provider-settings/internal/add-provider-sheet.tsx`
+- `packages/app/src/provider-settings/internal/detail-sections.test.ts`
+- `packages/app/src/provider-settings/internal/detail-sections.ts`
 - `packages/app/src/provider-settings/internal/diagnostic-sheet.tsx`
+- `packages/app/src/provider-settings/internal/provider-config.ts`
+- `packages/app/src/provider-settings/internal/provider-detail-page.tsx`
+- `packages/app/src/provider-settings/internal/provider-detail-sheet.tsx`
+- `packages/app/src/provider-settings/internal/provider-detail.tsx`
 - `packages/app/src/provider-settings/internal/provider-list.tsx`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-settings/internal/provider-refresh.tsx`
+- `packages/app/src/provider-settings/internal/provider-row.tsx`
+- `packages/app/src/provider-settings/internal/row-summary.ts`
 - `packages/app/src/provider-usage/copy.ts`
 - `packages/app/src/push-notifications/index.web.ts`
 - `packages/app/src/push-notifications/internal/expo-token.ts`
@@ -2430,6 +2438,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/messages.attachments.test.ts`
 - `packages/protocol/src/messages.file-editing.test.ts`
 - `packages/protocol/src/messages.plugins.test.ts`
+- `packages/protocol/src/messages.provider-instances.test.ts`
 - `packages/protocol/src/messages.provider-subagents.test.ts`
 - `packages/protocol/src/messages.providers-snapshot.test.ts`
 - `packages/protocol/src/messages.pull-request-timeline.test.ts`

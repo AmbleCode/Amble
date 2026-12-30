@@ -706,8 +706,6 @@ const defaultCodexAppServerProcess: CodexAppServerProcessPort = {
   spawn: ({ command, args, options }) => spawnProcess(command, args, options),
 };
 
-}
-
 function decodeEscapedChar(next: string): string {
   if (next === "n") return "\n";
   if (next === "t") return "\t";
