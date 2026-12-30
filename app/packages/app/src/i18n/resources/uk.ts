@@ -96,6 +96,7 @@ import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -280,6 +281,7 @@ const ukBase = {
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],
   connectionCheck: connectionCheckResources["uk"],
+  transcriptSearch: transcriptSearchResources["uk"],
   connectors: connectorsResources["uk"],
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],

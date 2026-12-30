@@ -43,6 +43,7 @@ import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -107,6 +108,7 @@ export const enPorted = {
   eventTriggers: eventTriggersResources["en"],
   botsPresets: botsPresetsResources["en"],
   connectionCheck: connectionCheckResources["en"],
+  transcriptSearch: transcriptSearchResources["en"],
   connectors: connectorsResources["en"],
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],

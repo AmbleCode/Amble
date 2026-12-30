@@ -44,6 +44,7 @@ import { agUiSettingsResources } from "./ag-ui-settings";
 import { eventTriggersResources } from "./event-triggers";
 import { botsPresetsResources } from "./bots-presets";
 import { connectionCheckResources } from "./connection-check";
+import { transcriptSearchResources } from "./transcript-search";
 import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
@@ -116,6 +117,7 @@ export const frLocalePorted = {
   eventTriggers: eventTriggersResources["fr"],
   botsPresets: botsPresetsResources["fr"],
   connectionCheck: connectionCheckResources["fr"],
+  transcriptSearch: transcriptSearchResources["fr"],
   connectors: connectorsResources["fr"],
   botsLearning: botsLearningResources["fr"],
   botsTeach: botsTeachResources["fr"],
