@@ -2,7 +2,6 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { test } from "../support/fixtures";
 import { openCommandCenter } from "../support/helpers/command-center";
 import { runWorkspaceActionFromCommandCenter } from "../support/helpers/command-center-workspace-actions";
-import { expectComposerDraft } from "../support/helpers/composer";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
@@ -91,7 +90,7 @@ test("the focused split pane is maximized and restored from the keyboard", async
       await composer.click();
       await page.keyboard.press(DEFAULT_SHORTCUT);
       await expectMaximized(chat, focused);
-      await expectComposerDraft(composer, "");
+      await expect(composer).toHaveValue("");
 
       await runWorkspaceActionFromCommandCenter(page, "Focus pane right");
       await page.keyboard.press(DEFAULT_SHORTCUT);
