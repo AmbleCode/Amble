@@ -126,7 +126,7 @@ function ColorField(props: {
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((was) => !was), []);
   return (
-    <View style={styles.field}>
+    <View style={styles.cell}>
       <Text style={styles.label}>{props.label}</Text>
       <View style={styles.inline}>
         <Pressable
@@ -139,7 +139,9 @@ function ColorField(props: {
         >
           <View style={[styles.swatch, { backgroundColor: props.value }]} />
         </Pressable>
-        <HexField {...props} />
+        <View style={styles.hexSlot}>
+          <HexField {...props} />
+        </View>
       </View>
       {open ? <ColorPicker {...props} testID={`app-background-${props.id}`} /> : null}
     </View>
@@ -394,7 +396,7 @@ function GlowControls({ background, update, words }: EditProps) {
     [background, update],
   );
   return (
-    <View style={styles.controls}>
+    <View style={styles.grid}>
       <ColorField id="glow" label={words("glowColor")} value={background.glow} onChange={change} />
       {bots.map((bot) => (
         <BotGlowField
@@ -420,7 +422,7 @@ function BotGlowField({ bot, background, update, words }: EditProps & { bot: Dot
   );
   const picked = Object.hasOwn(background.botGlows, bot.id);
   return (
-    <View style={styles.field}>
+    <View style={styles.cell}>
       <ColorField
         id={`glow-${bot.id}`}
         label={bot.name}
@@ -557,8 +559,10 @@ function GradientControls({ background, update, words, editing, setEditing }: Mo
   return (
     <View style={styles.controls}>
       <ModeChoice mode={editing} onChange={setEditing} words={words} />
-      <ColorField id="from" label={words("startColor")} value={pick.from} onChange={from} />
-      <ColorField id="to" label={words("endColor")} value={pick.to} onChange={to} />
+      <View style={styles.grid}>
+        <ColorField id="from" label={words("startColor")} value={pick.from} onChange={from} />
+        <ColorField id="to" label={words("endColor")} value={pick.to} onChange={to} />
+      </View>
       <View style={styles.inline}>
         <Button testID="app-background-swap" size="sm" variant="ghost" onPress={swap}>
           {`${words("swap")} ⇄`}
@@ -669,6 +673,14 @@ const styles = StyleSheet.create((theme) => ({
   kindControl: { backgroundColor: "transparent" },
   controls: { gap: theme.spacing[3] },
   field: { gap: theme.spacing[2], alignItems: "stretch" },
+  // As many columns as fit; a phone has room for one.
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: theme.spacing[3],
+  },
+  cell: { width: 220, maxWidth: "100%", gap: theme.spacing[2], alignItems: "stretch" },
   inline: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[1] },
   label: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
@@ -688,6 +700,8 @@ const styles = StyleSheet.create((theme) => ({
     borderWidth: 2,
     borderColor: "transparent",
   },
+  // Takes what the swatch leaves, so the field never drops under it in a grid cell.
+  hexSlot: { flex: 1, minWidth: 0 },
   hex: {
     width: 104,
     height: 32,
