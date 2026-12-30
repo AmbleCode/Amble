@@ -1,3 +1,4 @@
+import { parsePictureDataUrl } from "./kept-picture";
 import type { ArtifactKind, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 
 export const ARTIFACT_KIND_FILTERS = [
@@ -59,8 +60,11 @@ const DOWNLOAD_TYPES: Partial<Record<ArtifactKind, { extension: string; mimeType
 export function artifactDownload(
   artifact: { kind: ArtifactKind; title: string },
   version: ArtifactVersion,
-): { name: string; mimeType: string; content: string } | null {
-  const type = DOWNLOAD_TYPES[artifact.kind];
+): { name: string; mimeType: string; content: string | Uint8Array } | null {
+  const picture = artifact.kind === "image" ? parsePictureDataUrl(version.content) : null;
+  const type = picture
+    ? { extension: picture.mimeType.slice("image/".length), mimeType: picture.mimeType }
+    : DOWNLOAD_TYPES[artifact.kind];
   if (!type || !version.content) return null;
   const title =
     artifact.title
@@ -71,6 +75,8 @@ export function artifactDownload(
   return {
     name: `${title}.${type.extension}`,
     mimeType: type.mimeType,
-    content: version.content,
+    content: picture
+      ? Uint8Array.from(atob(picture.data), (char) => char.charCodeAt(0))
+      : version.content,
   };
 }

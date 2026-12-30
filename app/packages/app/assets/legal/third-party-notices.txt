@@ -414,6 +414,14 @@ Source: https://github.com/kaishi00/hermes-conduit
 Copyright (c) 2026 kaishi00
 The MIT notice is reproduced below.
 
+HERMES CONDUIT, KEPT PICTURES — MIT License
+Source: https://github.com/kaishi00/hermes-conduit (revision e52edee3,
+Conduit/Services/ArtifactPins.swift)
+Copyright (c) 2026 Hermes Conduit
+"Keep a copy" with a note in the picture viewer
+(app/packages/app/src/features/agent-session/artifacts/kept-picture.ts and keep-picture.tsx)
+is adapted from it and changed. The MIT notice with this copyright line is reproduced below.
+
 HERMES CONDUIT DESKTOP — MIT License
 Source: https://github.com/kaishi00/hermes-conduit-desktop
 Revision: cc86cae

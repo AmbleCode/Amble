@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import Download from "lucide-react-native/icons/download";
 import RefreshCw from "lucide-react-native/icons/refresh-cw";
 import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
-import { ScrollView, Text, View } from "react-native";
+import { Image, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
@@ -14,6 +14,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 import type { ArtifactsPorts } from "./client";
 import { Dashboard, useDashboard } from "./dashboard";
+import { parsePictureDataUrl } from "./kept-picture";
 import {
   artifactDownload,
   artifactKindLabel,
@@ -151,10 +152,14 @@ function DownloadButton({ artifact, version }: { artifact: Artifact; version: Ar
   const save = useCallback(() => {
     if (!file) return;
     setFailed(false);
-    void saveFileToDevice(new TextEncoder().encode(file.content), file.name, {
-      mimeType: file.mimeType,
-      isActive: () => true,
-    }).catch(() => setFailed(true));
+    void saveFileToDevice(
+      typeof file.content === "string" ? new TextEncoder().encode(file.content) : file.content,
+      file.name,
+      {
+        mimeType: file.mimeType,
+        isActive: () => true,
+      },
+    ).catch(() => setFailed(true));
   }, [file]);
   if (!file) return null;
   return (
@@ -212,8 +217,31 @@ function VersionButton({
 
 function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: ArtifactVersion }) {
   const blocks = useDashboard(version.content);
+  const picture = useMemo(
+    () =>
+      kind === "image" && parsePictureDataUrl(version.content) ? { uri: version.content } : null,
+    [kind, version.content],
+  );
+  const { t } = useTranslation();
   if (version.content.length === 0) {
     return <Text style={styles.message}>This version is empty.</Text>;
+  }
+  if (picture) {
+    return (
+      <>
+        {version.note ? (
+          <Text selectable style={styles.message}>
+            {version.note}
+          </Text>
+        ) : null}
+        <Image
+          source={picture}
+          resizeMode="contain"
+          style={styles.picture}
+          accessibilityLabel={version.note || t("Picture")}
+        />
+      </>
+    );
   }
   if (kind === "dashboard" && blocks) return <Dashboard blocks={blocks} />;
   if (kind === "markdown" || kind === "diagram" || kind === "dashboard") {
@@ -234,6 +262,7 @@ function ArtifactBody({ kind, version }: { kind: Artifact["kind"]; version: Arti
 }
 
 const styles = StyleSheet.create((theme) => ({
+  picture: { width: "100%", aspectRatio: 1 },
   container: {
     flex: 1,
     minHeight: 0,
