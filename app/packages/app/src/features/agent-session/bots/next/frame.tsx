@@ -1083,6 +1083,9 @@ function FrameBody({
         showRoutines={showRoutines}
         openRoom={openRoom}
         openChat={openBotChat}
+        shownDraftId={(dot && shownDrafts[dot.id]) ?? null}
+        chatGone={leaveChat}
+        showUpkeep={showUpkeep}
         notify={setNotice}
         top={top}
         close={room.close}
