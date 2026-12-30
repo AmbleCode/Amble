@@ -5,7 +5,7 @@ import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { compactProviderSnapshot } from "@getpaseo/protocol/provider-snapshot-codec";
 import { providerSnapshotCache } from "@/data/provider-snapshot-cache";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createHostServerChannel, createServerPaseoApi } from "./server-channel";
+import { createHostServerChannel, createServerAmbleApi } from "./server-channel";
 
 type Observer = SubscriptionObserver<{ requestId: string; subscriptionId: string }>;
 type Snapshot = Awaited<ReturnType<DaemonClient["getProvidersSnapshot"]>>;
@@ -114,7 +114,7 @@ function connect(serverId: string) {
     },
     serverId,
   );
-  return { host, replaceClient, paseo: createServerPaseoApi({ channel, signal: lifetime.signal }) };
+  return { host, replaceClient, paseo: createServerAmbleApi({ channel, signal: lifetime.signal }) };
 }
 
 const modelIds = (entries: ProviderSnapshotEntry[]) =>
