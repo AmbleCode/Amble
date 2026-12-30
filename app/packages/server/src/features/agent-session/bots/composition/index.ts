@@ -75,6 +75,7 @@ import {
 } from "../../../chat-agents/slack-agent/index.js";
 import type { ChannelPromptBroker } from "../../../chat-agents/channel-prompts/index.js";
 import { createSlackHostTransport } from "../../../../integrations/slack/index.js";
+import type { QuietHours } from "@getpaseo/protocol/notification-preferences";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX, coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createBotCostHistoryStore } from "../../../work-tracking/reply-costs/bot-history.js";
@@ -255,6 +256,8 @@ export interface BotsCompositionInput {
   browserToolsBroker: BrowserToolsBroker;
   headlessBrowserHost: ReturnType<HeadlessBrowserSetup["start"]>;
   serverId: string;
+  /** The person's quiet hours from an active device, as nudges read them. */
+  quietHours: () => QuietHours | null;
   webAccess: WebAccessService;
   workspaceRegistry: FileBackedWorkspaceRegistry;
   /** Shared in-chat prompt broker (Slack code prompts register their turns here). */
@@ -326,6 +329,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     browserToolsBroker,
     headlessBrowserHost,
     serverId,
+    quietHours,
     webAccess,
     workspaceRegistry,
     channelPromptBroker,
@@ -2274,6 +2278,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (result.disposition !== "turn_started")
           throw new Error("BOT_PROACTIVE_LOOK_TURN_NOT_STARTED");
       },
+      quietHours,
       now: () => new Date(),
       diagnostic: (code, detail) => logger.debug({ code, ...detail }, "Bot proactive look"),
     },

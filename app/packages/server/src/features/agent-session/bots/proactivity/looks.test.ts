@@ -20,7 +20,7 @@ function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 
   const state = {
     now: at,
     busy: new Set<string>(),
-    quiet: false,
+    quiet: null as { start: string; end: string } | null,
     paused: false,
     bots: ["a", "b", "c", "d", "e"],
   };
@@ -34,7 +34,7 @@ function setup(over: Partial<ProactivitySettings> = {}, at = new Date(2026, 11, 
     canAdmitTurn: async (id) => !state.busy.has(id),
     audit: { startRun: async () => "run-1", failRun: async () => undefined },
     sendTurn: async (input) => void sent.push(input),
-    inQuietHours: () => state.quiet,
+    quietHours: () => state.quiet,
     now: () => state.now,
     diagnostic: () => undefined,
   };
@@ -58,12 +58,21 @@ describe("proactive looks", () => {
     expect(sent[0]!.prompt).toBe(lookPrompt("morning"));
   });
 
+  test("holds looks during quiet hours and resumes after them", async () => {
+    const { looks, sent, state } = setup({ lookEvery: "15m" }, new Date(2026, 11, 23, 23, 0));
+    state.quiet = { start: "22:00", end: "07:00" };
+    expect(await looks.tick()).toBe(0);
+    expect(sent).toEqual([]);
+    state.now = new Date(2026, 11, 24, 7, 0);
+    expect(await looks.tick()).toBe(3);
+  });
+
   test("does nothing when off, outside the chosen slots, quiet, paused or busy", async () => {
     expect(await setup({ enabled: false }).looks.tick()).toBe(0);
     expect(await setup({ lookTimes: ["evening"] }).looks.tick()).toBe(0);
     expect(await setup({}, new Date(2026, 11, 23, 3)).looks.tick()).toBe(0);
     const quiet = setup();
-    quiet.state.quiet = true;
+    quiet.state.quiet = { start: "08:00", end: "10:00" };
     expect(await quiet.looks.tick()).toBe(0);
     const paused = setup();
     paused.state.paused = true;

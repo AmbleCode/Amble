@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { isQuietHoursAt, type QuietHours } from "@getpaseo/protocol/notification-preferences";
 import { writePrivateFileAtomic } from "../../../../server/private-files.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
 import type { LookEvery, LookSlot, ProactivitySettings } from "./settings.js";
@@ -68,8 +69,8 @@ export interface ProactiveLooksPorts {
     failRun(runId: string, reason: unknown): Promise<void>;
   };
   sendTurn(input: { agentId: string; prompt: string; clientMessageId: string }): Promise<void>;
-  /** True while the person's quiet hours are on. Optional. */
-  inQuietHours?(): boolean;
+  /** The person's quiet hours, or null when none are set. No look starts inside them. */
+  quietHours(): QuietHours | null;
   now(): Date;
   diagnostic(code: string, detail?: Record<string, unknown>): void;
 }
@@ -167,7 +168,8 @@ export function createProactiveLooks(
     let woken = 0;
     try {
       const now = ports.now();
-      if (ports.inQuietHours?.()) return 0;
+      const quiet = ports.quietHours();
+      if (quiet && isQuietHoursAt(quiet, now)) return 0;
       const plan = planFor(await ports.readSettings(), now);
       if (!plan) return 0;
       await ports.assertRuntimeRunning();
