@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../support/fixtures";
 import { DirectoryBootstrapScenario } from "../support/helpers/directory-bootstrap-scenario";
 

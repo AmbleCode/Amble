@@ -158,6 +158,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/diff-performance.spec.ts`
 - `packages/app/e2e/browser/diff-syntax-highlight.spec.ts`
 - `packages/app/e2e/browser/direct-terminal-shortcut-pane-placement.spec.ts`
+- `packages/app/e2e/browser/directory-bootstrap.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-resize-performance.spec.ts`
@@ -244,6 +245,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts`
 - `packages/app/e2e/browser/sidebar-model-b.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
+- `packages/app/e2e/browser/sidebar-project-filter.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-grouping.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/sidebar-reorder.spec.ts`

@@ -49,7 +49,6 @@ b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/a
 ac746aad0cbf1650ddb1458a95d4eca7a7080a9dbbd50f828eb9872519b8ae2b  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
 6c25b2310868cc7e430f55268b984149d46123a5380b20f899ef4d36f4ff0249  app/packages/app/e2e/browser/developer-ui.spec.ts
 546af358a5565a58d3189129ea349de5293f6b295b96eea58f0e4bc2045a0a6f  app/packages/app/e2e/browser/diff-performance-baseline.ts
-e53721355a71544c5857d1798e51cdd3a68a8de4e491b87b44eb186aaf52cdbd  app/packages/app/e2e/browser/directory-bootstrap.spec.ts
 af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/app/e2e/browser/empty-pane-keyboard.spec.ts
 01266de68afe2f8425c7be8b1c824de9b5eacc8a628ebc5f9f1c401b74550321  app/packages/app/e2e/browser/explorer-plugin-menu.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
@@ -100,7 +99,6 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 9783e293146b42be8dc6db8cb8a5339b08332c1385671eb49a5388b49f4d7655  app/packages/app/e2e/browser/sidebar-context-menu.spec.ts
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 fd691994af740ac6349434df8f1f1390e16fb22ecbf6803e4e0c5363c31f781b  app/packages/app/e2e/browser/sidebar-project-filter-scroll.spec.ts
-188d910955165424b0b07230e0f54bcf3667222f7f299c6d6f8d87305bb22f2a  app/packages/app/e2e/browser/sidebar-project-filter.spec.ts
 48999a3082963ae964ee9d3af71229177d11e1c0dbe0adb6bba8e0c999671fd3  app/packages/app/e2e/browser/sidebar-workspace-mark-unread.spec.ts
 017e49d7d4d5e4e84a385f2bb3ef13f75394b967d7666ae566283c99544df50f  app/packages/app/e2e/browser/sidebar-workspace-rename.spec.ts
 ca3451590516bb6471389e041a4bb74eb9466d0bc75e1fcfe91ad05607ea08eb  app/packages/app/e2e/browser/split-pane-drag-tracking.spec.ts
