@@ -4368,6 +4368,8 @@ export class VoiceAssistantWebSocketServer {
         apiKeys: session.allowsOwnerAccountTransfer(),
         // COMPAT(localFileImport): the host accepts local-only file imports.
         localFileImport: true,
+        // COMPAT(markdownReportExport): Word and PDF export of a previewed report.
+        markdownReportExport: true,
         // COMPAT(workspaceNotificationPreferences): the host filters push by per-workspace mutes.
         workspaceNotificationPreferences: true,
         // COMPAT(agentNotificationPreferences): the host filters push by per-agent mutes.

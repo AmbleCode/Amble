@@ -9031,6 +9031,8 @@ export class Session {
         return this.workspaceFilesSession.handleFileUnsubscribeRequest(msg, this.delivery);
       case "fs.file.import.request":
         return this.workspaceFilesSession.handleFileImportRequest(msg, source);
+      case "fs.report.export.request":
+        return this.workspaceFilesSession.handleReportExportRequest(msg, source);
       case "fs.file.write.request":
         return this.workspaceFilesSession.handleFileWriteRequest(msg);
       case "fs.entry.create.request":

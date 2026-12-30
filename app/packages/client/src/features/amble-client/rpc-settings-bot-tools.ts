@@ -468,6 +468,19 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  async exportMarkdownReport(input: {
+    cwd: string;
+    path: string;
+    content: string;
+    format: "docx" | "pdf";
+  }): Promise<CorrelatedResponsePayload<"fs.report.export.response">> {
+    return this.sendNamespacedCorrelatedSessionRequest<"fs.report.export.response">({
+      message: { type: "fs.report.export.request", ...input },
+      // PDF conversion can take minutes.
+      timeout: 300_000,
+    });
+  }
+
   async exchangeSidebarSync(
     changes: SidebarSyncEntries,
     seed?: SidebarSyncEntries,

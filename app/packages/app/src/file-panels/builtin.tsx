@@ -18,6 +18,7 @@ import { MarkdownPreviewFind } from "./markdown-preview/find";
 import { FileHtmlPreview } from "./html-preview";
 import { FilePanelLoading } from "./loading";
 import { FileMarkdownPreview } from "./markdown-preview";
+import { MarkdownExportMenu } from "./markdown-preview/export-menu";
 import { TextFilePanel, type TextFilePreviewProps } from "./source/panel";
 import type { RenderingFilePanel, SourceFilePanel } from "./catalog";
 
@@ -48,7 +49,7 @@ function SourcePanel(props: BuiltinFilePanelProps) {
 function MarkdownPanel(props: BuiltinFilePanelProps) {
   return (
     <QuoteAndAskTextPanel {...props}>
-      <TextFilePanel {...props} preview={MarkdownPreview} />
+      <TextFilePanel {...props} preview={MarkdownPreview} previewActions={MarkdownExportMenu} />
     </QuoteAndAskTextPanel>
   );
 }

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 import Check from "lucide-react-native/icons/check";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -31,6 +32,7 @@ export function TextFileToolbar({
   cursor,
   vimMode,
   conflict,
+  children,
 }: {
   size: number;
   lineCount: number;
@@ -40,6 +42,8 @@ export function TextFileToolbar({
   cursor?: { line: number; column: number };
   vimMode?: string | null;
   conflict?: FileConflictAlertState | null;
+  /** Extra controls before the Preview|Source control. */
+  children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const views = [
@@ -116,6 +120,7 @@ export function TextFileToolbar({
               </Text>
             ) : null}
           </View>
+          {children}
           {view && onViewChange ? (
             <SegmentedControl
               size="sm"
