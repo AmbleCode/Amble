@@ -29,22 +29,24 @@ export interface BotPaneSectionsProps extends Pick<
   compact: boolean;
 }
 
+export type ConnectedBotChatListProps = Pick<
+  BotPaneSectionsProps,
+  "dot" | "data" | "chat" | "hostLabel" | "active" | "compact"
+> & { actions: Pick<BotPanelActions, "openChat" | "deleteChat" | "archiveChat"> };
+
 /**
- * The open chat's own controls inside Bot settings: every saved chat as one flat list, plus the
- * run frequency for the chat on screen. The list reads host agent placement only for branch and
+ * Every saved chat of one Bot as one flat list. It reads host agent placement only for branch and
  * archive state; opening, archiving and deleting keep their existing owners.
  */
-export function ConnectedBotPaneSections({
+export function ConnectedBotChatList({
   dot,
   data,
   chat,
   hostLabel,
   actions,
-  serverId,
-  agentId,
   active,
   compact,
-}: BotPaneSectionsProps) {
+}: ConnectedBotChatListProps) {
   const { agents } = useAggregatedAgents({ includeArchived: true, demand: active });
   const agentsByKey = useMemo(
     () => new Map(agents.map((agent) => [`${agent.serverId}:${agent.id}`, agent])),
@@ -104,20 +106,49 @@ export function ConnectedBotPaneSections({
     [actions, data.chats],
   );
   const toggleArchived = useCallback(() => setShowArchived((current) => !current), []);
+  return (
+    <ChatListSection
+      rows={rows}
+      compact={compact}
+      showArchived={showArchived}
+      archivedCount={archivedCount}
+      onToggleArchived={toggleArchived}
+      onOpen={open}
+      onArchive={archive}
+      onDelete={remove}
+    />
+  );
+}
+
+/**
+ * The open chat's own controls inside Bot settings: every saved chat as one flat list, plus the
+ * run frequency for the chat on screen. The list reads host agent placement only for branch and
+ * archive state; opening, archiving and deleting keep their existing owners.
+ */
+export function ConnectedBotPaneSections({
+  dot,
+  data,
+  chat,
+  hostLabel,
+  actions,
+  serverId,
+  agentId,
+  active,
+  compact,
+}: BotPaneSectionsProps) {
   const manageSchedules = useCallback(() => actions.openActivity("schedules"), [actions]);
   const openTasks = useCallback(() => actions.openActivity("responsibilities"), [actions]);
 
   return (
     <>
-      <ChatListSection
-        rows={rows}
+      <ConnectedBotChatList
+        dot={dot}
+        data={data}
+        chat={chat}
+        hostLabel={hostLabel}
+        actions={actions}
+        active={active}
         compact={compact}
-        showArchived={showArchived}
-        archivedCount={archivedCount}
-        onToggleArchived={toggleArchived}
-        onOpen={open}
-        onArchive={archive}
-        onDelete={remove}
       />
       {chat && chat.workspaceId ? (
         <RunFrequencyControls

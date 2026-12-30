@@ -103,6 +103,10 @@ vi.mock("@/runtime/host-runtime", async () => ({
   getHostRuntimeStore: () => ({
     getClient: () => world.client,
     getSnapshot: () => ({}),
+    // What the chats list reads to place each chat's agent.
+    subscribeAll: () => () => undefined,
+    getVersion: () => 0,
+    refreshDirectories: async () => undefined,
   }),
   isHostRuntimeConnected: () => true,
   isHostRuntimeDirectoryLoading: () => false,

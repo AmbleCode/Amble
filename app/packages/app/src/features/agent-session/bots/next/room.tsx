@@ -7,6 +7,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { ConnectedBotChatList } from "../bot-dock/pane-sections";
 import { taskListChat } from "../bot-dock/data";
 import { dotsRepository as repository } from "../device-store";
 import type { SpecialistSettingsGroup } from "../dot-home";
@@ -116,20 +117,28 @@ export interface RoomPaneProps {
   close(): void;
 }
 
-type CoordinatorChatsProps = Omit<FrameBotSettingsInput, "active" | "compact"> & {
-  showBotPanel(botId: string, group?: SpecialistSettingsGroup): void;
-};
+type CoordinatorChatsProps = Omit<FrameBotSettingsInput, "active" | "compact">;
 
-/** The Coordinator's chats, drawn as a Bot's own settings draw them. */
-function CoordinatorChats({ showBotPanel, ...input }: CoordinatorChatsProps) {
+/** The Coordinator's chats, listed as a Bot's own settings list them. */
+function CoordinatorChats(input: CoordinatorChatsProps) {
   const compact = useIsCompactFormFactor();
-  const { tools } = useFrameBotSettings({ ...input, active: true, compact });
-  const dotId = input.dot.id;
-  const openSettings = useCallback(
-    (group: SpecialistSettingsGroup) => showBotPanel(dotId, group),
-    [dotId, showBotPanel],
+  const { actions } = useFrameBotSettings({ ...input, active: true, compact });
+  const { data, dot, hosts, shownDraftId } = input;
+  const chat = taskListChat(data.chats, dot.id, shownDraftId);
+  if (!chat) return null;
+  const hostLabel = (serverId: string | null) =>
+    hosts.find((host) => host.serverId === serverId)?.label ?? "Saved computer";
+  return (
+    <ConnectedBotChatList
+      dot={dot}
+      data={data}
+      chat={chat}
+      hostLabel={hostLabel}
+      actions={actions}
+      active
+      compact={compact}
+    />
   );
-  return tools.renderConnected?.({ openSettings, active: true }) ?? null;
 }
 
 /** The Coordinator, once it has a chat on a computer: before that there is nothing to list. */
@@ -212,7 +221,6 @@ export function RoomPane({
               chatGone={chatGone}
               showRoutines={showRoutines}
               showUpkeep={showUpkeep}
-              showBotPanel={showBotPanel}
             />
           ) : null
         }
