@@ -44,6 +44,7 @@ import {
   getDownloadableFileInfo,
   getExplorerFileVersion,
   listDirectoryEntries,
+  MAX_EXPLORER_INLINE_FILE_BYTES,
   readExplorerFile,
   renameExplorerEntry,
   streamExplorerFile,
@@ -637,6 +638,7 @@ export class WorkspaceFilesSession {
         const file = await readExplorerFile({
           root: cwd,
           relativePath: requestedPath,
+          maxInlineBytes: MAX_EXPLORER_INLINE_FILE_BYTES,
         });
 
         this.host.emit(

@@ -249,7 +249,8 @@ function isArchivedCodexThreadResumeError(error: unknown, threadId: string): boo
 
 function isCodexAlreadyUnarchivedError(error: unknown, threadId: string): boolean {
   const message = error instanceof Error ? error.message : String(error);
-  return message.includes(`no archived rollout found for thread id ${threadId}`);
+  const expected = `no archived rollout found for thread id ${threadId}`;
+  return message === expected || message === `failed to unarchive thread: ${expected}`;
 }
 
 const TURN_START_TIMEOUT_MS = 90 * 1000;
@@ -1136,6 +1137,23 @@ const CodexModelListResponseSchema = z.object({
     .optional(),
 });
 
+async function isCodexThreadActive(
+  client: Pick<CodexAppServerClientLike, "request">,
+  logger: Logger,
+  threadId: string,
+): Promise<boolean> {
+  // Bound the scan even when Codex ignores includedThreadIds.
+  const pageSize = 100;
+  const maxPages = 5;
+  const threads = await readCodexThreadWindow(client, logger, {
+    limit: pageSize * maxPages,
+    modelProviders: [],
+    scanAll: true,
+    lookup: { threadId, pageSize, maxPages },
+  });
+  return threads.has(threadId);
+}
+
 /**
  * Read the newest `window.limit` threads Codex knows about.
  *
@@ -1153,17 +1171,23 @@ async function readCodexThreadWindow(
     archived?: boolean;
     modelProviders?: string[];
     scanAll?: boolean;
+    lookup?: { threadId: string; pageSize: number; maxPages: number };
   },
-): Promise<Array<Record<string, unknown>>> {
+): Promise<Map<unknown, Record<string, unknown>>> {
   // A thread updated while the scan is paging moves under `updated_at` order
   // and can come back on a later page, so identify each one and keep it once.
   // A row Codex sends without an id stands for itself.
   const threads = new Map<unknown, Record<string, unknown>>();
+  const { lookup } = window;
+  const isThread = (row: unknown): row is Record<string, unknown> =>
+    isRecord(row) && (!lookup || typeof row.id === "string");
+  const cursors = new Set<string>();
   let cursor: string | undefined;
   while (threads.size < window.limit) {
     const response = toObjectRecord(
       await client.request("thread/list", {
-        limit: window.limit - threads.size,
+        limit: lookup ? lookup.pageSize : window.limit - threads.size,
+        ...(lookup ? { archived: false, includedThreadIds: [lookup.threadId] } : {}),
         // Rank the window by last use. Codex pages by creation time by default,
         // which drops an old conversation that is still being worked in.
         // Older Codex builds ignore the unknown key and keep that order.
@@ -1177,7 +1201,7 @@ async function readCodexThreadWindow(
         ...(cursor ? { cursor } : {}),
       }),
     );
-    const page = Array.isArray(response?.data) ? response.data.filter(isRecord) : [];
+    const page = Array.isArray(response?.data) ? response.data.filter(isThread) : [];
     const sizeBeforePage = threads.size;
     for (const thread of page) {
       const identity = typeof thread.id === "string" ? thread.id : thread;
@@ -1185,6 +1209,11 @@ async function readCodexThreadWindow(
     }
     const nextCursor = typeof response?.nextCursor === "string" ? response.nextCursor : undefined;
     if (!nextCursor) break;
+    if (lookup) {
+      if (threads.has(lookup.threadId) || cursors.has(nextCursor)) break;
+      cursors.add(nextCursor);
+      if (cursors.size >= lookup.maxPages) break;
+    }
     if (threads.size === sizeBeforePage) {
       // Every page that continues the scan brings a thread the scan has not
       // seen, so the loop is bounded by the window. A page that brings none
@@ -1198,7 +1227,7 @@ async function readCodexThreadWindow(
     }
     cursor = nextCursor;
   }
-  return [...threads.values()];
+  return threads;
 }
 
 function filterCodexThreadsByCwd(
@@ -6140,6 +6169,14 @@ export class CodexAppServerAgentSession implements AgentSession {
         );
       } catch (error) {
         if (!isCodexAlreadyUnarchivedError(error, threadId)) throw error;
+        const boundedClient = {
+          request: (method: string, params?: unknown) =>
+            sourceClient.request(method, params, this.accountRecoveryTimeout(recovery)),
+        };
+        const active = await isCodexThreadActive(boundedClient, this.logger, threadId).catch(
+          () => false,
+        );
+        if (!active) throw error;
       }
     } finally {
       if (origin) await this.disposeRecoveryClient(sourceClient, recovery);
@@ -11745,7 +11782,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       );
       const allThreads = responses.flatMap((result) => {
         if (result.status === "rejected") throw result.reason;
-        return result.value;
+        return [...result.value.values()];
       });
       const threads = filterCodexThreadsByCwd(allThreads, options?.cwd);
       const sessions = threads.map((thread) => {
@@ -12019,11 +12056,9 @@ export class CodexAppServerAgentClient implements AgentClient {
         await client.request("thread/unarchive", { threadId });
       } catch (error) {
         if (!isCodexAlreadyUnarchivedError(error, threadId)) throw error;
-        try {
-          await client.request("thread/read", { threadId });
-        } catch {
-          throw error;
-        }
+        // thread/read can return stale metadata even when the archived rollout is missing.
+        const active = await isCodexThreadActive(client, this.logger, threadId).catch(() => false);
+        if (!active) throw error;
       }
     } catch (error) {
       if (originHome)

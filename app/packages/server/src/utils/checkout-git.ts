@@ -15,6 +15,7 @@ import { resolve, dirname, basename } from "path";
 import {
   open as openFile,
   readFile,
+  lstat,
   stat as statFile,
   mkdtemp,
   copyFile,
@@ -542,16 +543,40 @@ export type BranchCheckoutResolution =
   | RemoteOnlyBranchCheckoutResolution
   | NotFoundBranchCheckoutResolution;
 
+export async function isValidGitBranchName(cwd: string, branchName: string): Promise<boolean> {
+  // --branch can expand previous-checkout shorthand. Only accept literal names.
+  if (branchName.includes("@{") || branchName.includes("\0")) return false;
+  const result = await runGitCommand(["check-ref-format", "--branch", branchName], {
+    cwd,
+    timeout: 30_000,
+    acceptExitCodes: [0, 1, 128],
+  });
+  return result.exitCode === 0;
+}
+
+export async function assertCheckoutBranchName(
+  cwd: string,
+  name: string,
+  label = "branch",
+): Promise<void> {
+  if (name === "@" || !(await isValidGitBranchName(cwd, name))) {
+    throw new Error(`Invalid ${label}: ${name}`);
+  }
+}
+
 export async function resolveBranchCheckout(
   cwd: string,
   name: string,
 ): Promise<BranchCheckoutResolution> {
+  await assertCheckoutBranchName(cwd, name);
   await requireGitRepo(cwd);
 
   const normalized = normalizeBranchSuggestionName(name);
   if (!normalized) {
     return { kind: "not-found" };
   }
+
+  if (normalized !== name) await assertCheckoutBranchName(cwd, normalized);
 
   const localRef = `refs/heads/${normalized}`;
   const localResult = await runGitCommand(["rev-parse", "--verify", "--quiet", localRef], {
@@ -4995,6 +5020,53 @@ export async function commitAll(cwd: string, message: string): Promise<void> {
   await commitChanges(cwd, { message, addAll: true });
 }
 
+// Git checkout can remove a whole directory to restore a file, or remove a file
+// to recreate a parent directory. Refuse before reset changes the index.
+async function checkDiscardDeletions(
+  runGit: RunGitCommand,
+  cwd: string,
+  pathspecs: string[],
+): Promise<void> {
+  const { stdout, truncated } = await runGit(
+    [
+      "--literal-pathspecs",
+      "status",
+      "--porcelain=v1",
+      "-z",
+      "--no-renames",
+      "--untracked-files=no",
+      "--",
+      ...pathspecs,
+    ],
+    { cwd, timeout: DISCARD_CHANGES_TIMEOUT_MS, envOverlay: READ_ONLY_GIT_ENV },
+  );
+  if (truncated) throw new Error("Too many changes to check for conflicting paths.");
+  for (const entry of stdout.split("\0")) {
+    if (!entry.slice(0, 2).includes("D")) continue;
+    const file = entry.slice(3);
+    const parts = file.split("/");
+    let path = cwd;
+    for (const [index, part] of parts.entries()) {
+      path = resolve(path, part);
+      try {
+        const stats = await lstat(path);
+        const isParent = index < parts.length - 1;
+        if (!isParent && stats.isDirectory()) {
+          throw new Error(`Move the folder at "${file}" before restoring the file.`);
+        }
+        if (isParent && !stats.isDirectory()) {
+          throw new Error(
+            `Move "${parts.slice(0, index + 1).join("/")}" before restoring "${file}".`,
+          );
+        }
+      } catch (error) {
+        if (error instanceof Error && "code" in error && error.code === "ENOENT") break;
+        throw error;
+      }
+    }
+  }
+}
+
 export async function discardChanges(
   cwd: string,
   pathspecs: string[],
@@ -5005,7 +5077,9 @@ export async function discardChanges(
     return;
   }
   const runGit = getRunGitCommand(context);
+  // Selected links come out first, so a link that is itself discarded does not read as a conflict.
   await discardLinks(worktreeRoot, pathspecs, runGit);
+  await checkDiscardDeletions(runGit, worktreeRoot, pathspecs);
   try {
     await runGit(["--literal-pathspecs", "reset", "-q", "HEAD", "--", ...pathspecs], {
       cwd: worktreeRoot,

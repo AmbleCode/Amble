@@ -23,6 +23,25 @@ test("Windows does not guess another installation when LocalAppData is absent", 
     [],
   );
 });
+test("Windows also searches Program Files after the per-user install", () => {
+  const candidates = desktopAppCandidates({
+    platform: "win32",
+    home: "C:\\Users\\test",
+    localAppData: "C:\\Local",
+    programFiles: [
+      "C:\\Program Files",
+      "c:\\program files",
+      undefined,
+      "C:\\Program Files (x86)",
+    ],
+    arch: "x64",
+  });
+  expect(candidates.filter((candidate) => candidate.endsWith("\\Amble\\Amble.exe"))).toEqual([
+    "C:\\Local\\Programs\\Amble\\Amble.exe",
+    "C:\\Program Files\\Amble\\Amble.exe",
+    "C:\\Program Files (x86)\\Amble\\Amble.exe",
+  ]);
+});
 test("macOS discovery checks system and user applications without upstream fallback", () => {
   expect(desktopAppCandidates({ platform: "darwin", home: "/Users/test", arch: "arm64" })).toEqual([
     "/Applications/Amble.app",
