@@ -333,8 +333,10 @@ test("the local owner finds the switch for Bots controlling Amble, off until tur
   await show();
   await expect.element(page.getByTestId("bots-amble-control-toggle")).toBeVisible();
   await expect.element(page.getByTestId("bots-amble-control-toggle")).not.toBeChecked();
-  // Reading the setting writes nothing.
-  expect(computerUse.mock.calls).toEqual([[undefined]]);
+  // Each control on the page reads the setting; reading writes nothing.
+  expect((computerUse.mock.calls as unknown[][]).filter(([input]) => input !== undefined)).toEqual(
+    [],
+  );
 });
 
 test("Bot take-over and the per-Bot computer use switches are on the Bots page", async () => {
