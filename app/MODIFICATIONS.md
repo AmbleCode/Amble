@@ -1519,6 +1519,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/notification-open.ts`
 - `packages/app/src/plugins/platform.ts`
 - `packages/app/src/plugins/popover.tsx`
+- `packages/app/src/plugins/provider-snapshots.test.ts`
 - `packages/app/src/plugins/react-native/composer-controls.browser.test.tsx`
 - `packages/app/src/plugins/react-native/markdown.browser.test.tsx`
 - `packages/app/src/plugins/react-native/modal.tsx`
