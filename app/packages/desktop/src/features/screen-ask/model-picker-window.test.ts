@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("electron", () => ({ app: { isPackaged: true }, BrowserWindow: class {} }));
+vi.mock("electron", () => ({ app: { isPackaged: true }, BrowserWindow: vi.fn() }));
 
 const overlay = { x: 100, y: 0, width: 1920, height: 1080 };
 

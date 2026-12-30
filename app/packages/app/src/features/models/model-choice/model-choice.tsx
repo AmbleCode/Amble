@@ -35,6 +35,23 @@ interface ModelChoiceProps {
   defaultOpen?: boolean;
 }
 
+type SelectableProvider = ReturnType<typeof buildSelectableProviderSelectorProviders>[number];
+
+/** Keeps only the models the feature can use, or says why a provider has none. */
+function restrictToUsable(
+  provider: SelectableProvider,
+  usable: NonNullable<ModelChoiceProps["usable"]>,
+): SelectableProvider {
+  const models = usable.models.get(provider.id);
+  if (!models) {
+    return { ...provider, modelSelection: { kind: "error", message: usable.reason } };
+  }
+  const selection = provider.modelSelection;
+  if (selection.kind !== "models") return provider;
+  const rows = selection.rows.filter((row) => models.has(row.modelId));
+  return { ...provider, modelSelection: { kind: "models", rows } };
+}
+
 /** Amble's model picker with its effort list, for a choice saved outside a chat. */
 export function ModelChoice({
   serverId,
@@ -52,16 +69,7 @@ export function ModelChoice({
       selectedProvider: value?.provider ?? null,
     });
     if (!usable) return all;
-    return all.map((provider) => {
-      const models = usable.models.get(provider.id);
-      if (!models) {
-        return { ...provider, modelSelection: { kind: "error" as const, message: usable.reason } };
-      }
-      const selection = provider.modelSelection;
-      if (selection.kind !== "models") return provider;
-      const rows = selection.rows.filter((row) => models.has(row.modelId));
-      return { ...provider, modelSelection: { kind: "models" as const, rows } };
-    });
+    return all.map((provider) => restrictToUsable(provider, usable));
   }, [entries, usable, value?.provider]);
 
   const thinking = useMemo(() => {
