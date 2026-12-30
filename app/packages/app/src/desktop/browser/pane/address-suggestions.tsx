@@ -121,5 +121,5 @@ const styles = StyleSheet.create((theme) => ({
   },
   text: { flex: 1, minWidth: 0 },
   title: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  detail: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.xs },
+  detail: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));

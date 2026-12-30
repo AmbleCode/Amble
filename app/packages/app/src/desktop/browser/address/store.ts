@@ -58,7 +58,7 @@ export const useBrowserAddressStore = create<BrowserAddressState>()(
     {
       name: "browser-address",
       version: 1,
-      storage: createValidatedPersistStorage(() => AsyncStorage, PersistedSchema),
+      storage: createValidatedPersistStorage(AsyncStorage, PersistedSchema),
       partialize: (state) => ({
         searchEngine: state.searchEngine,
         pagesByProfile: state.pagesByProfile,
