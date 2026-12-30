@@ -988,6 +988,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/contexts/toast-api-context.tsx`
 - `packages/app/src/contexts/toast-context.tsx`
 - `packages/app/src/contexts/voice-context.tsx`
+- `packages/app/src/core-actions/internal/actions.ts`
+- `packages/app/src/core-actions/internal/bindings.ts`
+- `packages/app/src/core-actions/internal/core-bindings.test.ts`
+- `packages/app/src/core-actions/internal/sections.ts`
 - `packages/app/src/create-agent-preferences/preferences.test.ts`
 - `packages/app/src/create-agent-preferences/preferences.ts`
 - `packages/app/src/create-agent-preferences/service.ts`

@@ -81,6 +81,7 @@ accde2b02dfa1b104cf15053f4edf7911b27ed2c3cd181f81b99e5a01481b4e2  app/packages/a
 5d2fa35fdcc838dbc81065add7a080c937347a8230b1fe3b6322a5fec1ec75b0  app/packages/app/e2e/browser/offline-draft.spec.ts
 abc45935268117bfe31286bd96c15f673965bbbc94eec5f71c5ef1dd58e576f6  app/packages/app/e2e/browser/opencode-model-switch.real.spec.ts
 dc5998844387bdf490fa28b929f3de700680304e7786a38159312922a59d99ec  app/packages/app/e2e/browser/out-of-band-command.codex.real.spec.ts
+d954d8d0b08f2930693659e2479f72ca7034eca89064ca6e81c643b02b12e779  app/packages/app/e2e/browser/pane-maximize-shortcut.spec.ts
 df2a87645ae666b2960deb8fbef08904033647239a217223192a16cafa407df0  app/packages/app/e2e/browser/paseo-tool-call-details.codex.real.spec.ts
 d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/app/e2e/browser/permission-steer.real.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
@@ -1559,12 +1560,15 @@ c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/a
 757ca0730bc375a9c55fbf0bfc62579cf68484e1729b58831741dbf77d3f9f22  app/packages/app/src/screens/settings/voice/speech-provider-form.test.ts
 a2bc8ed286e762581803329ce9d9f18745dc21d83630fb6341af169f82d3fc2b  app/packages/app/src/screens/settings/voice/use-local-speech-models.ts
 9fad40b9dbe4692a34445bbf2336ef66607b40f010236b5cb584ebc4b2b61dc1  app/packages/app/src/screens/settings/voice/voice-settings.test.ts
+f5e589e5825ad846d2a0ce05da865d97ae5cf5d1cea7cc4f91473464156d935b  app/packages/app/src/screens/workspace/body/split-panes.tsx
 c236a9c7cf896e95c9a0e1e68187535ea0d067522302c29cb9820bcd319f65e4  app/packages/app/src/screens/workspace/compact-workspace-header/index.browser.test.tsx
 0465051f8dd89ef96b29b1f6dc3d537d2469ee5b9dc61021c2a2c86488dadd10  app/packages/app/src/screens/workspace/pane-host/mounted-panels.tsx
+0c302ed0ef039c6aaa1a2779a91076f90122b0a7372cdadedcb4ca7d8064b23b  app/packages/app/src/screens/workspace/pane-host/split-pane-host.tsx
 4e215b7e2f56bc78671c6b70b61ea3af1febea14153a711d47a6ee4af233e720  app/packages/app/src/screens/workspace/scripts/index.ts
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
+7ed1e6b66543487bfcd45d41a57503e0caf3d8e291d87b16286924d396c9c887  app/packages/app/src/screens/workspace/tabs/tab-strip.tsx
 c15182af54a79114524d9214cf636476fa52fcad674c1c4bc94cd01d20e35aa8  app/packages/app/src/screens/workspace/tabs/workspace-tabs.tsx
 94a2958dccb44eed68e85e9a1f7e1eff9229b0d0f93b1e67611f46b078d5bb5f  app/packages/app/src/screens/workspace/terminals/state.test.ts
 015d223c2a8358af33a31cb3448f3f4e0505c2f63a500319f89e20cf26dab881  app/packages/app/src/screens/workspace/terminals/state.ts
