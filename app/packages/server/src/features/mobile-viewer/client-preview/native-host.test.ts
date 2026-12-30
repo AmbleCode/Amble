@@ -902,3 +902,78 @@ test("pending media admission keeps the native PNG owner independent and canonic
   await vi.waitFor(() => expect(peer.close).not.toHaveBeenCalled());
   host.close();
 });
+
+test.each([true, false])(
+  "a video open streams only when the target offers video (%s), and revocation ends it",
+  async (video) => {
+    const nativeLease = {
+      ...lease(),
+      video,
+      idleV4: video,
+      frameChunkRecordBytes: 512 * 1024,
+    };
+    let deliver!: Parameters<NonNullable<NativePreviewChannelAdapter["startEncodedVideo"]>>[0];
+    const stop = vi.fn();
+    const adapter = {
+      open: vi.fn(async (input: Parameters<NativePreviewChannelAdapter["open"]>[0]) => ({
+        ...nativeLease,
+        deviceId: input.principalId.replace(/^local:/, ""),
+      })),
+      message: vi.fn(async () => []),
+      startEncodedVideo: vi.fn(async (input: typeof deliver) => {
+        deliver = input;
+        return { stop, done: new Promise<void>(() => {}) };
+      }),
+    };
+    const f = await fixture(adapter);
+    const peer = createSocket();
+    f.host.attachLocal(peer);
+    peer.emit(
+      "message",
+      JSON.stringify({
+        type: "lyre.native.open",
+        version: 5,
+        credential: f.credential,
+        target: f.target,
+        targetId: "sim-1",
+        grant: "view",
+      }),
+    );
+    await vi.waitFor(() => expect(peer.sent).toHaveLength(1));
+    const opened = JSON.parse(peer.sent[0] as string);
+    if (!video) {
+      expect(opened).toMatchObject({ version: 3 });
+      expect(opened).not.toHaveProperty("video");
+      peer.emit(
+        "message",
+        JSON.stringify({
+          type: "lyre.native.stream.start",
+          sessionId: "session-1",
+          grantId: "grant-1",
+          generation: 1,
+          stream: 1,
+        }),
+      );
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(adapter.startEncodedVideo).not.toHaveBeenCalled();
+      f.host.close();
+      return;
+    }
+    expect(opened).toMatchObject({ version: 5, video: true });
+    peer.emit(
+      "message",
+      JSON.stringify({
+        type: "lyre.native.stream.start",
+        sessionId: "session-1",
+        grantId: "grant-1",
+        generation: 1,
+        stream: 1,
+      }),
+    );
+    await vi.waitFor(() => expect(peer.sent).toHaveLength(2));
+    f.host.access.revoke(f.id);
+    await vi.waitFor(() => expect(peer.close).toHaveBeenCalled());
+    expect(stop).toHaveBeenCalled();
+    f.host.close();
+  },
+);

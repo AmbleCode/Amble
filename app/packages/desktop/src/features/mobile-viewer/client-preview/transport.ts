@@ -102,6 +102,39 @@ async function openRelayRoute(
     throw new PreviewRouteError([...earlier, "relay-failed"], { cause: error });
   }
 }
+export type PreviewRouteName = "local" | "lan" | "overlay" | "relay";
+export function previewRouteName(route: PreviewRoute): PreviewRouteName {
+  if (route.kind === "local" || route.kind === "relay") return route.kind;
+  return route.endpoint === route.offer.overlay ? "overlay" : "lan";
+}
+/**
+ * Whether a route preferred over the one in use answers now. It only completes the same pinned
+ * handshake a viewer would and closes: no credential is sent and no lease is opened.
+ */
+export async function probePreviewRoute(
+  offer: PreviewOffer,
+  used: PreviewRoute,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  if (!("version" in offer)) return false;
+  const name = previewRouteName(used);
+  const better =
+    name === "relay" ? [offer.direct, offer.overlay] : name === "overlay" ? [offer.direct] : [];
+  for (const endpoint of better) {
+    if (!endpoint) continue;
+    try {
+      const { channel } = await openPreviewChannel(
+        { kind: "direct", offer: { ...offer, relay: undefined }, endpoint },
+        signal,
+      );
+      channel.close();
+      return true;
+    } catch {
+      if (signal?.aborted) return false;
+    }
+  }
+  return false;
+}
 export async function previewRequestWithRoute(
   offer: PreviewOffer,
   input: unknown,

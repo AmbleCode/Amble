@@ -106,10 +106,17 @@ export const NativePreviewOpenV4Schema = NativePreviewOpenV3Schema.extend({
   includeIdleSettings: z.literal(true).optional(),
 });
 export type NativePreviewOpenV4 = z.infer<typeof NativePreviewOpenV4Schema>;
+/** v5 is v4 from a viewer that can also take live video (see native-preview-stream). */
+export const NATIVE_PREVIEW_VIDEO_VERSION = 5;
+export const NativePreviewOpenV5Schema = NativePreviewOpenV4Schema.extend({
+  version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
+});
+export type NativePreviewOpenV5 = z.infer<typeof NativePreviewOpenV5Schema>;
 export const NativePreviewOpenAnySchema = z.discriminatedUnion("version", [
   NativePreviewOpenSchema,
   NativePreviewOpenV3Schema,
   NativePreviewOpenV4Schema,
+  NativePreviewOpenV5Schema,
 ]);
 
 export const NativePreviewBindingSchema = z
@@ -249,6 +256,11 @@ export const NativePreviewOpenedV4Schema = NativePreviewOpenedV3Schema.extend({
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleSettings: PreviewIdleSettingsSchema.optional(),
 });
+export const NativePreviewOpenedV5Schema = NativePreviewOpenedV4Schema.extend({
+  version: z.literal(NATIVE_PREVIEW_VIDEO_VERSION),
+  /** Whether this target can produce video. False keeps screenshots. */
+  video: z.boolean(),
+});
 export const NativePreviewIdleStatusRequestSchema = z
   .object({
     type: z.literal("lyre.native.idle-status"),
@@ -267,6 +279,7 @@ export const NativePreviewOpenedAnySchema = z.discriminatedUnion("version", [
   NativePreviewOpenedSchema,
   NativePreviewOpenedV3Schema,
   NativePreviewOpenedV4Schema,
+  NativePreviewOpenedV5Schema,
 ]);
 export const NativePreviewFrameSchema = z
   .object({

@@ -75,6 +75,8 @@ export interface ServeSimVideoRequest {
   screen: ServeSimScreen;
   /** The size the lease was admitted for; a frame of any other size ends the stream. */
   viewport: { width: number; height: number };
+  /** Encoder limit for the viewer's route; the addon picks its own when absent. */
+  maxBitrate?: number;
   signal: AbortSignal;
   deliver(unit: AndroidVideoAccessUnit, signal: AbortSignal): Promise<void>;
 }
@@ -96,7 +98,7 @@ export function createServeSim(options: {
   return {
     async startVideo(request) {
       const { SimCapture } = load();
-      const capture = new SimCapture(request.simulatorId, null);
+      const capture = new SimCapture(request.simulatorId, request.maxBitrate ?? null);
       if (request.screen === "carplay")
         await capture.setPreferredScreenSize(request.viewport.width, request.viewport.height);
       const controller = new AbortController();

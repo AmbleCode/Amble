@@ -619,10 +619,12 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
         }),
       ...(options.serveSim
         ? {
+            liveVideo: !options.carPlay,
             startEncodedVideo: async ({
               session,
               signal: videoSignal,
               deliver,
+              quality,
             }: Parameters<NonNullable<NativePreviewResolvedTarget["startEncodedVideo"]>>[0]) => {
               assertAllowed(options, signal);
               session.assertAuthorized("frame");
@@ -632,6 +634,7 @@ export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
                 simulatorId,
                 screen: options.carPlay ? "carplay" : "device",
                 viewport: { ...screen },
+                ...(quality ? { maxBitrate: quality.maxBitrate } : {}),
                 signal: AbortSignal.any([signal, videoSignal, session.signal]),
                 deliver: async (unit, producerSignal) => {
                   assertAllowed(options, signal);

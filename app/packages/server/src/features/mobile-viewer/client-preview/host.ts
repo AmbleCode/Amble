@@ -1,4 +1,12 @@
-import type { NativeMediaSessions } from "../../app-development/native-app-preview/index.js";
+import type {
+  NativeMediaSessions,
+  NativeStreamDelivery,
+  NativeStreamRoute,
+} from "../../app-development/native-app-preview/index.js";
+import {
+  createNativeStreamDelivery,
+  nativeStreamRequest,
+} from "../../app-development/native-app-preview/stream-delivery.js";
 import { z } from "zod";
 import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
 import { PreviewAppIconSchema, type PreviewAppIcon } from "@getpaseo/protocol/preview-app-icon";
@@ -75,6 +83,7 @@ import {
   NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES,
   NATIVE_PREVIEW_FRAME_V3_VERSION,
   NATIVE_PREVIEW_IDLE_V4_VERSION,
+  NATIVE_PREVIEW_VIDEO_VERSION,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   NATIVE_PREVIEW_FRAME_CHUNK_HEADER_BYTES,
@@ -254,8 +263,20 @@ export interface NativePreviewLease {
   readonly signal: AbortSignal;
   assertAuthorized(operation: "input" | "frame"): void;
   close(): void;
+  /** Whether this target can produce live video. */
+  readonly video?: boolean;
 }
 export interface NativePreviewChannelAdapter {
+  /** Absent where no target can encode; null for a lease whose target cannot. */
+  startEncodedVideo?(input: {
+    lease: NativePreviewLease;
+    signal: AbortSignal;
+    quality?: { maxBitrate: number; maxFps: number; maxDimension: number };
+    deliver(
+      unit: import("../../app-development/native-app-preview/android-video-access-units.js").AndroidVideoAccessUnit,
+      signal: AbortSignal,
+    ): Promise<void>;
+  }): Promise<{ stop(): void; done: Promise<void> } | null>;
   open(input: {
     principalId: string;
     target: Readonly<PreviewTarget>;
@@ -264,7 +285,7 @@ export interface NativePreviewChannelAdapter {
     transport: PreviewTransport;
     signal: AbortSignal;
     /** Negotiated frame flow; the adapter must honor v3 framing when asked. */
-    version: 2 | 3 | 4;
+    version: 2 | 3 | 4 | 5;
   }): Promise<NativePreviewLease>;
   message(input: {
     lease: NativePreviewLease;
@@ -439,12 +460,36 @@ function remoteRtcPrincipal(id: string): string {
   return principal.slice(7);
 }
 
+/** Versions 4 and 5 carry the idle policy. */
+function asksIdlePolicy(
+  input: NativePreviewOpenRequest,
+): input is Extract<
+  NativePreviewOpenRequest,
+  { version: typeof NATIVE_PREVIEW_IDLE_V4_VERSION | typeof NATIVE_PREVIEW_VIDEO_VERSION }
+> {
+  return (
+    input.version === NATIVE_PREVIEW_IDLE_V4_VERSION ||
+    input.version === NATIVE_PREVIEW_VIDEO_VERSION
+  );
+}
+
+/** The route this viewer's own socket took; the caller cannot name it. */
+/** Older viewers keep the framing they were given; only a video viewer asks for more. */
 function nativeAdapterVersion(
   version: NativePreviewOpenRequest["version"],
-): typeof NATIVE_PREVIEW_FRAME_V3_VERSION | typeof NATIVE_PREVIEW_CHANNEL_VERSION {
+):
+  | typeof NATIVE_PREVIEW_CHANNEL_VERSION
+  | typeof NATIVE_PREVIEW_FRAME_V3_VERSION
+  | typeof NATIVE_PREVIEW_VIDEO_VERSION {
+  if (version === NATIVE_PREVIEW_VIDEO_VERSION) return NATIVE_PREVIEW_VIDEO_VERSION;
   return version === NATIVE_PREVIEW_FRAME_V3_VERSION
     ? NATIVE_PREVIEW_FRAME_V3_VERSION
     : NATIVE_PREVIEW_CHANNEL_VERSION;
+}
+
+function nativeStreamRoute(transport: PreviewTransport): NativeStreamRoute {
+  if (transport === "local") return "local";
+  return transport === "direct" ? "lan" : "relay";
 }
 function previewInactivityRoute(device: { id: string }): "local" | "relay" | "unknown" {
   // Prefixes are assigned by authenticated host ingress, never by the caller.
@@ -498,6 +543,7 @@ export class PrivatePreviewHost {
   private readonly nativeBusy = new Set<PreviewSocket>();
   private readonly nativeIdlePolicy = new WeakMap<PreviewSocket, number>();
   private readonly nativeVideoBusy = new Set<PreviewSocket>();
+  private readonly nativeStreams = new Map<PreviewSocket, NativeStreamDelivery>();
   private readonly nativeVideoQueue = new Map<PreviewSocket, unknown[]>();
   private readonly diagnosticWindows = new Map<string, { startedAt: number; count: number }>();
   private readonly nativeAdapter?: NativePreviewChannelAdapter;
@@ -518,6 +564,7 @@ export class PrivatePreviewHost {
           open: native.open.bind(native),
           message: native.message.bind(native),
           revokePrincipal: native.revokePrincipal?.bind(native),
+          startEncodedVideo: native.startEncodedVideo?.bind(native),
         }
       : undefined;
     this.entitlement = new PreviewEntitlement(
@@ -829,6 +876,8 @@ export class PrivatePreviewHost {
       this.nativePending.get(socket)?.controller.abort();
       this.nativePending.delete(socket);
       this.nativeBusy.delete(socket);
+      this.nativeStreams.get(socket)?.close();
+      this.nativeStreams.delete(socket);
       this.nativeVideoBusy.delete(socket);
       this.nativeVideoQueue.delete(socket);
       try {
@@ -1716,7 +1765,7 @@ export class PrivatePreviewHost {
       this.principals.set(socket, device.id);
       this.nativeLeases.set(socket, lease);
       if (
-        input.version === NATIVE_PREVIEW_IDLE_V4_VERSION &&
+        asksIdlePolicy(input) &&
         input.includeIdleSettings &&
         lease.idleV4 &&
         this.dependencies.idleSettings
@@ -1725,6 +1774,7 @@ export class PrivatePreviewHost {
       lease.signal.addEventListener("abort", () => socket.close(4003, "PREVIEW_ACCESS_DENIED"), {
         once: true,
       });
+      this.attachNativeStream(socket, input.version, lease, adapter, device, transport);
       socket.on("message", (raw) => this.handleNativeMessage(socket, lease!, adapter, device, raw));
       if (hostLease.signal.aborted || !this.sockets.has(socket) || lease.signal.aborted)
         throw new Error("PREVIEW_ACCESS_DENIED");
@@ -1746,21 +1796,24 @@ export class PrivatePreviewHost {
   private nativeOpenedResponse(input: NativePreviewOpenRequest, lease: NativePreviewLease) {
     // Echo v3 only when the adapter actually framed the lease for it, so the
     // client's chunk limits always match what arrives.
+    const asksIdle = asksIdlePolicy(input);
     const frameV3 =
-      (input.version === NATIVE_PREVIEW_FRAME_V3_VERSION ||
-        input.version === NATIVE_PREVIEW_IDLE_V4_VERSION) &&
+      (input.version === NATIVE_PREVIEW_FRAME_V3_VERSION || asksIdle) &&
       lease.frameChunkRecordBytes === NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES;
-    const idleV4 = input.version === NATIVE_PREVIEW_IDLE_V4_VERSION && lease.idleV4 === true;
+    const idleV4 = asksIdle && lease.idleV4 === true;
     let version: number = NATIVE_PREVIEW_CHANNEL_VERSION;
-    if (idleV4) version = NATIVE_PREVIEW_IDLE_V4_VERSION;
+    if (idleV4) version = input.version;
     else if (frameV3) version = NATIVE_PREVIEW_FRAME_V3_VERSION;
     return {
       type: "lyre.native.opened",
       version,
       ...(frameV3 ? { frameChunkRecordBytes: NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES } : {}),
       ...(idleV4 && lease.idleDeadlineAt ? { idleDeadlineAt: lease.idleDeadlineAt } : {}),
+      ...(version === NATIVE_PREVIEW_VIDEO_VERSION
+        ? { video: Boolean(lease.video && this.nativeAdapter?.startEncodedVideo) }
+        : {}),
       ...(idleV4 &&
-      input.version === NATIVE_PREVIEW_IDLE_V4_VERSION &&
+      "includeIdleSettings" in input &&
       input.includeIdleSettings &&
       this.dependencies.idleSettings
         ? { idleSettings: this.dependencies.idleSettings() }
@@ -1827,6 +1880,79 @@ export class PrivatePreviewHost {
       lease.grant,
     );
   }
+  private attachNativeStream(
+    socket: PreviewSocket,
+    version: NativePreviewOpenRequest["version"],
+    lease: NativePreviewLease,
+    adapter: NativePreviewChannelAdapter,
+    device: { id: string; target: PreviewTarget },
+    transport: PreviewTransport,
+  ): void {
+    if (version !== NATIVE_PREVIEW_VIDEO_VERSION || !lease.video) return;
+    const route = nativeStreamRoute(transport);
+    this.nativeStreams.set(socket, this.createNativeStream(socket, lease, adapter, device, route));
+  }
+
+  /** True when the message controlled this socket's video stream and needs no reply. */
+  private takeStreamMessage(socket: PreviewSocket, parsed: unknown): boolean {
+    const stream = this.nativeStreams.get(socket);
+    if (!stream) return false;
+    // Stream control never waits behind a capture and has no response of its own.
+    const request = nativeStreamRequest(parsed);
+    if (request) {
+      try {
+        stream.request(request);
+      } catch {
+        socket.close(4003, "PREVIEW_ACCESS_DENIED");
+      }
+      return true;
+    }
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "type" in parsed &&
+      parsed.type === "lyre.native.input"
+    )
+      stream.interacted();
+    return false;
+  }
+
+  private createNativeStream(
+    socket: PreviewSocket,
+    lease: NativePreviewLease,
+    adapter: NativePreviewChannelAdapter,
+    device: { id: string; target: PreviewTarget },
+    route: NativeStreamRoute,
+  ): NativeStreamDelivery {
+    return createNativeStreamDelivery({
+      binding: {
+        sessionId: lease.sessionId,
+        grantId: lease.grantId,
+        generation: lease.generation,
+      },
+      route,
+      start: async (input) => (await adapter.startEncodedVideo?.({ lease, ...input })) ?? null,
+      // The same live checks a screenshot passes, before every record.
+      authorized: () => {
+        if (
+          this.nativeLeases.get(socket) !== lease ||
+          !this.sockets.has(socket) ||
+          lease.signal.aborted ||
+          !this.allowsNativeLease(device, lease)
+        )
+          return false;
+        try {
+          lease.assertAuthorized("frame");
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      send: (data) => socket.send(data),
+      denied: () => socket.close(4003, "PREVIEW_ACCESS_DENIED"),
+    });
+  }
+
   private handleNativeMessage(
     socket: PreviewSocket,
     lease: NativePreviewLease,
@@ -1858,6 +1984,7 @@ export class PrivatePreviewHost {
     } catch {
       parsed = null;
     }
+    if (this.takeStreamMessage(socket, parsed)) return;
     const videoRequest =
       typeof parsed === "object" &&
       parsed !== null &&

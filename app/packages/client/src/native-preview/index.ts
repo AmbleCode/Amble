@@ -1,4 +1,10 @@
 import { createNativeVideoControl, type NativeSimulatorVideoControl } from "./video.js";
+import { createNativeStreamDemux, type NativeSimulatorStreamControl } from "./stream.js";
+export type {
+  NativePreviewStreamUnit,
+  NativeSimulatorStreamControl,
+  NativeSimulatorStreamListener,
+} from "./stream.js";
 import {
   diagnoseNativePreview,
   diagnoseNativePreviewAsync,
@@ -28,6 +34,9 @@ import {
   NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES,
   NATIVE_PREVIEW_FRAME_V3_VERSION,
   NATIVE_PREVIEW_IDLE_V4_VERSION,
+  NATIVE_PREVIEW_VIDEO_VERSION,
+  NativePreviewOpenV5Schema,
+  type NativePreviewOpenV5,
   NATIVE_PREVIEW_MAX_FRAME_BYTES,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   NativePreviewInputSchema,
@@ -89,6 +98,11 @@ export interface NativeSimulatorChannelOptions {
   signal?: AbortSignal;
   openChannel: (offer: PreviewOffer, signal?: AbortSignal) => Promise<NativeSimulatorTransport>;
   deadlineMs?: number;
+  /**
+   * Ask for live video (ADR-0431). A host that predates it refuses the newer open, and the
+   * same target, grant and credential are then opened as before with screenshots only.
+   */
+  liveVideo?: boolean;
   /** Experimental opt-in; never enabled solely by ordinary pairing. */
   enableVideo?: boolean;
   /** Optional local fixed-stage observation; never carries authority or content. */
@@ -108,6 +122,8 @@ export interface NativeSimulatorChannel {
   input(input: Record<string, unknown>): Promise<void>;
   keepRunning?(): Promise<number>;
   readonly video?: NativeSimulatorVideoControl;
+  /** Present only when the host can produce live video for this target. */
+  readonly stream?: NativeSimulatorStreamControl;
   close(): void;
 }
 
@@ -153,13 +169,22 @@ function validateDeadline(deadlineMs: number): void {
   if (!Number.isSafeInteger(deadlineMs) || deadlineMs < 1 || deadlineMs > 60_000)
     throw new NativeSimulatorChannelError("PREVIEW_RESPONSE_LIMIT_INVALID");
 }
-function parseAdmission(options: NativeSimulatorChannelOptions): {
-  admission: NativePreviewOpen | NativePreviewOpenV3 | NativePreviewOpenV4;
+type Admission =
+  | NativePreviewOpen
+  | NativePreviewOpenV3
+  | NativePreviewOpenV4
+  | NativePreviewOpenV5;
+
+function parseAdmission(
+  options: NativeSimulatorChannelOptions,
+  liveVideo: boolean,
+): {
+  admission: Admission;
   pinnedOffer: PreviewOffer;
 } {
   try {
-    const frameV3 = options.frameFlow === "v3";
-    const idleV4 = options.frameFlow === "v4";
+    const frameV3 = !liveVideo && options.frameFlow === "v3";
+    const idleV4 = !liveVideo && options.frameFlow === "v4";
     const base = {
       type: "lyre.native.open" as const,
       version: idleV4
@@ -174,11 +199,16 @@ function parseAdmission(options: NativeSimulatorChannelOptions): {
       ...(idleV4 && options.includeIdleSettings ? { includeIdleSettings: true as const } : {}),
       ...(options.remote ? { remote: options.target } : {}),
     };
-    const admission = idleV4
-      ? NativePreviewOpenV4Schema.parse(base)
-      : frameV3
-        ? NativePreviewOpenV3Schema.parse(base)
-        : NativePreviewOpenSchema.parse(base);
+    let admission: Admission;
+    if (liveVideo)
+      admission = NativePreviewOpenV5Schema.parse({
+        ...base,
+        version: NATIVE_PREVIEW_VIDEO_VERSION,
+        ...(options.includeIdleSettings ? { includeIdleSettings: true as const } : {}),
+      });
+    else if (idleV4) admission = NativePreviewOpenV4Schema.parse(base);
+    else if (frameV3) admission = NativePreviewOpenV3Schema.parse(base);
+    else admission = NativePreviewOpenSchema.parse(base);
     const pinnedOffer = PreviewOfferSchema.parse(options.offer);
     if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/u.test(options.expectedProjectId)) throw new Error();
     return { admission, pinnedOffer };
@@ -285,6 +315,70 @@ function assertFrameMetadata(
 export async function createNativeSimulatorChannel(
   options: NativeSimulatorChannelOptions,
 ): Promise<NativeSimulatorChannel> {
+  if (options.liveVideo) {
+    try {
+      return await openSimulatorChannel(options, true);
+    } catch (error) {
+      // An unreachable host is not an old host; only a refused open is retried without video.
+      const code = error instanceof NativeSimulatorChannelError ? error.code : "";
+      if (options.signal?.aborted || code === "PREVIEW_PAIRING_REFUSED") throw error;
+      if (code === "TRANSPORT_UNREACHABLE")
+        throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
+    }
+  }
+  return openSimulatorChannel(options, false);
+}
+
+/** Versions 4 and 5 carry the idle policy. */
+function admittedIdle(
+  parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>,
+  options: NativeSimulatorChannelOptions,
+) {
+  if (
+    parsed.version !== NATIVE_PREVIEW_IDLE_V4_VERSION &&
+    parsed.version !== NATIVE_PREVIEW_VIDEO_VERSION
+  )
+    return { idleV4: false, idleSettings: undefined, idleDeadlineAt: undefined };
+  return {
+    idleV4: true,
+    idleSettings: options.includeIdleSettings ? parsed.idleSettings : undefined,
+    idleDeadlineAt: parsed.idleDeadlineAt,
+  };
+}
+
+/** True when the host offered video for this target and the demultiplexer now serves it. */
+function bindStream(
+  parsed: ReturnType<typeof NativePreviewOpenedAnySchema.parse>,
+  demux: ReturnType<typeof createNativeStreamDemux> | undefined,
+  binding: NativeSimulatorChannel["binding"],
+): boolean {
+  if (parsed.version !== NATIVE_PREVIEW_VIDEO_VERSION || !parsed.video || !demux) return false;
+  demux.bind(binding);
+  return true;
+}
+
+/** A video open names an unreachable host apart, so it is not mistaken for an old one. */
+async function connectTransport(
+  options: NativeSimulatorChannelOptions,
+  offer: PreviewOffer,
+  liveVideo: boolean,
+): Promise<NativeSimulatorTransport> {
+  const open = options.openChannel;
+  try {
+    return await diagnoseNativePreviewAsync(options.observe, "transport-connect", () =>
+      open(offer, options.signal),
+    );
+  } catch {
+    throw new NativeSimulatorChannelError(
+      liveVideo ? "TRANSPORT_UNREACHABLE" : "PREVIEW_DISCONNECTED",
+    );
+  }
+}
+
+async function openSimulatorChannel(
+  options: NativeSimulatorChannelOptions,
+  liveVideo: boolean,
+): Promise<NativeSimulatorChannel> {
   const { targetId, grant, expectedProjectId, signal, deadlineMs = REQUEST_TIMEOUT_MS } = options;
   const { admission, pinnedOffer } = diagnoseNativePreview(
     options.observe,
@@ -292,19 +386,13 @@ export async function createNativeSimulatorChannel(
     () => {
       validateDeadline(deadlineMs);
       if (signal?.aborted) throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
-      return parseAdmission(options);
+      return parseAdmission(options, liveVideo);
     },
   );
   const snapshotTarget = Object.freeze({ ...admission.target });
-  const open = options.openChannel;
-  let channel: NativeSimulatorTransport;
-  try {
-    channel = await diagnoseNativePreviewAsync(options.observe, "transport-connect", () =>
-      open(pinnedOffer, signal),
-    );
-  } catch {
-    throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
-  }
+  let channel = await connectTransport(options, pinnedOffer, liveVideo);
+  const demux = liveVideo ? createNativeStreamDemux(channel) : undefined;
+  channel = demux?.transport ?? channel;
   if (signal?.aborted) {
     channel.close();
     throw new NativeSimulatorChannelError("PREVIEW_DISCONNECTED");
@@ -324,6 +412,7 @@ export async function createNativeSimulatorChannel(
   function close(): void {
     if (closed) return;
     closed = true;
+    demux?.dispose();
     videoDispose();
     signal?.removeEventListener("abort", abort);
     offLifetimeClose();
@@ -341,6 +430,7 @@ export async function createNativeSimulatorChannel(
   let idleDeadlineAt: number | undefined;
   let idleSettings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings | undefined;
   let idleV4 = false;
+  let streaming = false;
   try {
     const opened = await diagnoseNativePreviewAsync(options.observe, "native-open-response", () =>
       request(channel, admission, deadlineMs, undefined, close, bindPending),
@@ -362,13 +452,9 @@ export async function createNativeSimulatorChannel(
     });
     binding = validated.binding;
     viewport = validated.viewport;
-    idleV4 = validated.parsed.version === NATIVE_PREVIEW_IDLE_V4_VERSION;
-    if (validated.parsed.version === NATIVE_PREVIEW_IDLE_V4_VERSION && options.includeIdleSettings)
-      idleSettings = validated.parsed.idleSettings;
-    idleDeadlineAt =
-      validated.parsed.version === NATIVE_PREVIEW_IDLE_V4_VERSION
-        ? validated.parsed.idleDeadlineAt
-        : undefined;
+    const parsed = validated.parsed;
+    ({ idleV4, idleSettings, idleDeadlineAt } = admittedIdle(parsed, options));
+    streaming = bindStream(parsed, demux, binding);
     // Retain the flow accepted by the host, including a v3-to-v2 downgrade.
     frameLimits =
       validated.parsed.version === NATIVE_PREVIEW_FRAME_V3_VERSION || idleV4
@@ -422,6 +508,7 @@ export async function createNativeSimulatorChannel(
   videoDispose = () => video?.dispose();
   return {
     ...(video ? { video: video.control } : {}),
+    ...(streaming ? { stream: demux!.control } : {}),
     get binding() {
       return binding;
     },

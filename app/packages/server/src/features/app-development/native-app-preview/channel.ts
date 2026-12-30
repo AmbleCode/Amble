@@ -11,6 +11,7 @@ import {
   NATIVE_PREVIEW_FRAME_V3_RECORD_BYTES,
   NATIVE_PREVIEW_FRAME_V3_VERSION,
   NATIVE_PREVIEW_IDLE_V4_VERSION,
+  NATIVE_PREVIEW_VIDEO_VERSION,
   NATIVE_PREVIEW_MAX_FRAME_CHUNKS,
   type NativePreviewBinding,
 } from "@getpaseo/protocol/native-preview";
@@ -33,8 +34,16 @@ export interface NativeEncodedVideoSource {
   stop(): void;
   done: Promise<void>;
 }
+/** Encoder limits a viewer's route asks for; a source may encode below them, never above. */
+export interface NativeVideoQuality {
+  maxBitrate: number;
+  maxFps: number;
+  /** Longest side of the encoded picture in pixels. */
+  maxDimension: number;
+}
 export interface NativeEncodedVideoDelivery {
   signal: AbortSignal;
+  quality?: NativeVideoQuality;
   deliver(unit: AndroidVideoAccessUnit, signal: AbortSignal): Promise<void>;
 }
 
@@ -54,6 +63,8 @@ export interface NativePreviewResolvedTarget {
   /** Called only after a target-scoped input operation is accepted. */
   recordActivity?(): boolean;
   idleDeadline?(): number | undefined;
+  /** This target's encoded video is offered to preview viewers, not only to local media. */
+  readonly liveVideo?: boolean;
   startEncodedVideo?(
     input: NativeEncodedVideoDelivery & {
       session: NativeInteractionSession;
@@ -337,6 +348,22 @@ function parseChannelRequest(
   return request.data;
 }
 
+/** What this viewer's version and this target together allow. */
+function negotiatedFlow(
+  version: number | undefined,
+  target: Pick<NativePreviewResolvedTarget, "liveVideo" | "startEncodedVideo">,
+) {
+  const video = Boolean(target.liveVideo && target.startEncodedVideo);
+  const asksVideo = version === NATIVE_PREVIEW_VIDEO_VERSION;
+  // A video viewer of a target without video is served exactly as a screenshot viewer.
+  const idleV4 = version === NATIVE_PREVIEW_IDLE_V4_VERSION || (asksVideo && video);
+  const frameV3 =
+    asksVideo ||
+    version === NATIVE_PREVIEW_IDLE_V4_VERSION ||
+    version === NATIVE_PREVIEW_FRAME_V3_VERSION;
+  return { video, idleV4, frameV3 };
+}
+
 function invalidEncodedVideoUnit(
   unit: AndroidVideoAccessUnit,
   viewport: NativePreviewLease["viewport"],
@@ -405,7 +432,7 @@ export function createNativePreviewChannelAdapter(
       }
       return relay ? "relay" : "unknown";
     },
-    async startEncodedVideo({ lease, signal, deliver }) {
+    async startEncodedVideo({ lease, signal, deliver, quality }) {
       const attached = leases.get(lease);
       if (!attached || attached.session.signal.aborted || signal.aborted)
         throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
@@ -432,6 +459,7 @@ export function createNativePreviewChannelAdapter(
         source = await attached.target.startEncodedVideo({
           session: attached.session,
           signal: combined,
+          ...(quality ? { quality } : {}),
           deliver: async (unit, producerSignal) => {
             attached.session.assertAuthorized("frame");
             if (combined.aborted || producerSignal.aborted)
@@ -584,10 +612,7 @@ export function createNativePreviewChannelAdapter(
           generation: session.generation,
           grant: resolved.grant,
         });
-        const frameV3 =
-          input.version === NATIVE_PREVIEW_FRAME_V3_VERSION ||
-          input.version === NATIVE_PREVIEW_IDLE_V4_VERSION;
-        const idleV4 = input.version === NATIVE_PREVIEW_IDLE_V4_VERSION;
+        const { video, idleV4, frameV3 } = negotiatedFlow(input.version, resolved);
         const lease = {
           ...binding,
           viewport,
@@ -599,6 +624,7 @@ export function createNativePreviewChannelAdapter(
             return resolved.idleDeadline?.();
           },
           idleV4,
+          video,
           assertAuthorized: (operation: "input" | "frame") => session.assertAuthorized(operation),
           close: () => session.stop("NATIVE_SESSION_CLOSED"),
         } satisfies NativePreviewLease;
