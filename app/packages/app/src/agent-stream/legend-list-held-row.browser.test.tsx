@@ -40,10 +40,6 @@ function wait(ms: number): Promise<void> {
   return act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
 }
 
-function nextScrollEvent(element: HTMLElement): Promise<Event> {
-  return new Promise((resolve) => element.addEventListener("scroll", resolve, { once: true }));
-}
-
 const LIST_STYLE = { flex: 1 };
 const ESTIMATED_LIST_SIZE = { width: 300, height: VIEWPORT_HEIGHT };
 const rowStyles = new Map<number, { height: number }>();
