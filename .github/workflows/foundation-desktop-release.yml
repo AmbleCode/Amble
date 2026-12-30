@@ -538,6 +538,7 @@ jobs:
           done
           marks=(--prerelease --latest=false)
           if [[ "$MAKE_LATEST" == true ]]; then
+            test "$BUILD_MACOS" = true || { echo "A stable release requires the macOS update feed." >&2; exit 1; }
             GH_TOKEN="$PLUGINS_TOKEN" gh release edit "$PUBLIC_TAG" --repo AmbleCode/amble-plugins --latest
             marks=(--prerelease=false --latest)
           fi

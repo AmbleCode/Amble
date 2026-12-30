@@ -229,7 +229,7 @@ describe("desktop download destination", () => {
     expect(url.protocol).toBe("https:");
     expect(url.hostname).toBe("github.com");
     expect(url.pathname).toMatch(
-      /^\/AmbleCode\/amble-releases\/releases\/latest\/download\/Amble-Setup\.exe$/,
+      /^\/AmbleCode\/Amble\/releases\/latest\/download\/Amble-Setup\.exe$/,
     );
     expect(url.search).toBe("");
     expect(url.hash).toBe("");
