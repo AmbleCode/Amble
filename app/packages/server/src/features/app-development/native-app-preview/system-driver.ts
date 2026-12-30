@@ -4,6 +4,7 @@ import { createSystemAndroidPreviewDriver } from "./android-driver.js";
 import { createSystemIosPreviewDriver } from "./ios-driver.js";
 import { createCarPlayScreen, resolveBaguette } from "./carplay.js";
 import { createServeSim, resolveServeSim } from "./serve-sim.js";
+import { resolveDuoHelper } from "./duo.js";
 import { createSimulatorControl } from "./simulator-control.js";
 import { legacyInputShadowed } from "./live-touch.js";
 import { createXCTestBuildFactory } from "./xctest-build.js";
@@ -53,10 +54,13 @@ export function createSystemNativePreviewDriver(options: {
     environment: nativeToolEnvironment(options.environment),
     cwd: "/",
   });
+  const duoHelper = resolveDuoHelper(options.environment);
   const serveSim = serveSimAddon
     ? createServeSim({
         addonPath: serveSimAddon,
-        orientation: (simulatorId, signal) => simulatorControl.orientation(simulatorId, signal),
+        orientation: (simulatorId, signal, screen) =>
+          simulatorControl.orientation(simulatorId, signal, screen),
+        ...(duoHelper ? { duoHelper } : {}),
         inputShadowed: (simulatorId, signal) =>
           legacyInputShadowed({
             simulatorId,

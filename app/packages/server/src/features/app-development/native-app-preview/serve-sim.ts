@@ -6,9 +6,11 @@
  * is absent or fails, the preview keeps its public simctl and XCTest path.
  *
  * The same addon serves an iPhone or iPad, an Apple Watch, and the CarPlay display of an iPhone
- * (selected by its size once baguette has attached the car, see carplay.ts).
+ * (selected by its size once baguette has attached the car, see carplay.ts). An iPhone Duo also
+ * needs serve-sim's guest helper to fold and turn (see duo.ts).
  */
 import path from "node:path";
+import { DUO_PANELS, duoPoseOf, launchableHelper, type DuoPose } from "./duo.js";
 import type { NativeEncodedVideoSource } from "./channel.js";
 import type { NativeInteractionInput, NativeInteractionSession } from "./interaction.js";
 import type { IosTargetInputBridge, IosTargetInputBridgeFactory } from "./ios-runtime.js";
@@ -74,6 +76,8 @@ export interface ServeSimHid {
   buttonHid?(page: number, usage: number, phase: "press"): Promise<boolean | void>;
   orientation?(value: number): Promise<boolean | void>;
   digitalCrown(delta: number): Promise<void>;
+  /** Folds an iPhone Duo from a hinge angle to a named pose, through the guest helper. */
+  pose?(name: "closed" | "open", fromDegrees: number): Promise<boolean | void>;
   close(): Promise<void>;
 }
 export interface ServeSimAddon {
@@ -123,8 +127,11 @@ export function createServeSim(options: {
   load?: ServeSimLoader;
   /** True when Xcode's Device Hub has taken the simulator's input, so HID touches are ignored. */
   inputShadowed?(simulatorId: string, signal: AbortSignal): Promise<boolean>;
-  /** Which way the screen is turned. Without it the screen is taken to be upright. */
-  orientation?(simulatorId: string, signal: AbortSignal): Promise<UiOrientation>;
+  /** Which way a screen is turned. Without it the screen is taken to be upright. */
+  orientation?(simulatorId: string, signal: AbortSignal, screen?: string): Promise<UiOrientation>;
+  /** serve-sim's guest helper, where bundled: folds and turns an iPhone Duo. */
+  duoHelper?: string;
+  launchable?(helper: string): Promise<string>;
   now?: () => number;
 }): ServeSim {
   let addon: ServeSimAddon | undefined;
@@ -255,14 +262,22 @@ export function createServeSim(options: {
           );
           const fallback = await base.start({ ...target, session: shared });
           let hid: ServeSimHid | undefined;
-          const device = () => (hid ??= new (load().SimHID)(target.simulatorId, ""));
+          const foldable = target.foldable === true;
+          // Only a Duo needs the helper, and making it launchable runs `codesign`.
+          const helper =
+            foldable && options.duoHelper
+              ? await (options.launchable ?? launchableHelper)(options.duoHelper)
+              : "";
+          const device = () => (hid ??= new (load().SimHID)(target.simulatorId, helper));
           let tail: Promise<void> = Promise.resolve();
           const watch = target.platform === "watchos";
           const size = () => ({
             ...(target.currentViewport?.() ?? target.viewport),
           });
+          const duoPose = (): DuoPose | undefined => (foldable ? duoPoseOf(size()) : undefined);
           interface Screen {
             at: number;
+            pose: DuoPose | undefined;
             ignored: boolean;
             orientation: UiOrientation;
           }
@@ -270,7 +285,9 @@ export function createServeSim(options: {
           const now = options.now ?? Date.now;
           // Asked again as gestures start: Device Hub can take the input while a preview is open.
           const readScreen = async (): Promise<Screen> => {
-            if (screen && now() - screen.at < SCREEN_CHECK_MS) return screen;
+            const pose = duoPose();
+            if (screen && screen.pose === pose && now() - screen.at < SCREEN_CHECK_MS)
+              return screen;
             const held = async (): Promise<boolean> =>
               // An unreadable answer counts as taken: the safe path is XCTest.
               (await options
@@ -279,12 +296,21 @@ export function createServeSim(options: {
             const turned = async (): Promise<UiOrientation> => {
               if (watch) return "portrait";
               const answer = await options
-                .orientation?.(target.simulatorId, session.signal)
+                .orientation?.(
+                  target.simulatorId,
+                  session.signal,
+                  pose === "open" ? "primary-1" : "primary",
+                )
                 .catch(() => undefined);
-              return answer ?? "portrait";
+              const reported = answer ?? "portrait";
+              // The inner panel is mounted sideways: a wide picture cannot be an upright panel.
+              const { width, height } = size();
+              return pose === "open" && width > height && !reported.startsWith("landscape")
+                ? "landscape_left"
+                : reported;
             };
             const [ignored, orientation] = await Promise.all([held(), turned()]);
-            const next: Screen = { at: now(), ignored, orientation };
+            const next: Screen = { at: now(), pose, ignored, orientation };
             screen = next;
             return next;
           };
@@ -308,14 +334,12 @@ export function createServeSim(options: {
             const clamp = (value: number) => Math.min(1, Math.max(0, value));
             const p = panelPoint(on.orientation, clamp(x / width), clamp(y / height));
             const turned = on.orientation.startsWith("landscape");
-            const sent = await device().touch(
-              type,
-              p.x,
-              p.y,
-              turned ? height : width,
-              turned ? width : height,
-              on.edge,
-            );
+            const pose = duoPose();
+            // A Duo's touch screen is chosen by the panel's exact size.
+            const panel = pose
+              ? DUO_PANELS[pose]
+              : { width: turned ? height : width, height: turned ? width : height };
+            const sent = await device().touch(type, p.x, p.y, panel.width, panel.height, on.edge);
             if (sent === false) throw new Error("NATIVE_INPUT_FAILED");
           };
           const delivered = (sent: boolean | void) => {
@@ -366,6 +390,8 @@ export function createServeSim(options: {
             return true;
           };
           const directRotation = async (input: Input<"orientation">): Promise<boolean> => {
+            // Without its guest helper a Duo only turns through XCTest.
+            if (foldable && !options.duoHelper) return false;
             const turn = device().orientation?.bind(device());
             if (!turn) return false;
             screen = undefined;
@@ -374,10 +400,23 @@ export function createServeSim(options: {
             delivered(await turn(value));
             return true;
           };
+          const directFold = async (input: Input<"fold">): Promise<void> => {
+            if (!foldable || !options.duoHelper) throw new Error("NATIVE_INPUT_FAILED");
+            finger = undefined;
+            screen = undefined;
+            const from = duoPose() === "open" ? 180 : 0;
+            const name = input.value === "open" ? "open" : "closed";
+            delivered(await device().pose?.(name, from));
+          };
           /** True when serve-sim took it; false leaves it to the XCTest helper. */
           const direct = async (input: NativeInteractionInput): Promise<boolean> => {
             if (input.kind === "touch") return directTouch(input);
             if (input.kind === "text") return false;
+            // XCTest cannot fold, so this never falls back.
+            if (input.kind === "fold") {
+              await directFold(input);
+              return true;
+            }
             const on = await readScreen();
             if (on.ignored) return false;
             if (input.kind === "swipe") await directSwipe(input, on);

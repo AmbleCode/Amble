@@ -370,3 +370,39 @@ test("the single-target live-touch helper is kept off iPhone Duo, watches and ca
   );
   expect(usesLiveTouch({ deviceType: type("iPhone-17"), watch: false, carPlay: {} })).toBe(false);
 });
+
+test("after a Duo unfolds, the helper's picture of the dark cover is not used", async () => {
+  const f = dependencies();
+  f.base.deviceType = "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo";
+  // The fixture picture is small, so it reads as the folded screen.
+  const frames = vi.fn(async () => png);
+  f.base.inputBridge.prepare = vi.fn(async () => ({ stop: async () => {}, frames }));
+  const runtime = await launchSystemIosPreview(f.base);
+  const session = createNativeInteractionSession({
+    projectId: "project",
+    workspaceId: "workspace",
+    targetId: "target",
+    deviceId: "device",
+    sessionId: "session",
+    grantId: "grant",
+    grant: "control",
+    leaseSignal: runtime.leaseSignal,
+    authorization: { authorize: () => true },
+  });
+  const binding = { sessionId: "session", grantId: "grant", generation: 1 };
+  const picture = (sequence: number) =>
+    runtime.capture({ session, request: { ...binding, sequence, width: 320, height: 240 } });
+  const taken = f.screenshot.mock.calls.length;
+  await picture(0);
+  expect(f.screenshot).toHaveBeenCalledTimes(taken);
+  await runtime.input?.({
+    session,
+    envelope: { ...binding, sequence: 0, input: { kind: "fold", value: "open" } },
+  });
+  expect(f.base.inputBridge.start).toHaveBeenCalledWith(
+    expect.objectContaining({ foldable: true }),
+  );
+  await picture(1);
+  expect(f.screenshot).toHaveBeenCalledTimes(taken + 1);
+  await runtime.stop();
+});

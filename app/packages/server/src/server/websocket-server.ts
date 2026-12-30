@@ -134,6 +134,7 @@ import { rejectPreparseFrame } from "../features/pairing/session-admission/index
 import { withNotificationSender } from "../features/navigation/notification-avatars/index.js";
 import { supportsHostApps } from "../features/remote-desktop/host-apps/index.js";
 import { supportsProjectToolRegistration } from "../features/app-development/project-tools/index.js";
+import { resolveDuoHelper } from "../features/app-development/native-app-preview/duo.js";
 import type { HostProviderInstallation } from "../features/providers/provider-install/index.js";
 import type { OwnerAccountTransferHost } from "../features/remote-routes/owner-account-transfer/index.js";
 import { isOlderScreenControlApp } from "../features/remote-routes/remote-access/screen-control-compat.js";
@@ -2363,6 +2364,7 @@ export class VoiceAssistantWebSocketServer {
       agentWorkflowNavigation: Boolean(this.browserToolsBroker),
       nativePreviewFrames: true,
       nativePreviewDeviceInput: true,
+      nativePreviewFold: Boolean(resolveDuoHelper(process.env)),
       nativePreviewIdle: true,
       previewIdleSettings: true,
       nativeProjectSetup: true,

@@ -209,6 +209,8 @@ export const NativePreviewInputSchema = z.discriminatedUnion("kind", [
   // Sent only to hosts that advertise `features.nativePreviewDeviceInput`.
   z.object({ kind: z.literal("button"), value: z.enum(["home", "action"]) }).strict(),
   z.object({ kind: z.literal("crown"), delta: z.number().min(-10).max(10) }).strict(),
+  // A folding Simulator's two screens. Sent only to hosts that advertise `features.nativePreviewFold`.
+  z.object({ kind: z.literal("fold"), value: z.enum(["folded", "open"]) }).strict(),
 ]);
 export type NativePreviewInput = z.infer<typeof NativePreviewInputSchema>;
 const RequestBinding = {

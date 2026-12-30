@@ -124,7 +124,8 @@ export interface SimulatorViewControls {
 
 export type NativeDeviceInput =
   | { kind: "button"; value: "home" | "action" }
-  | { kind: "crown"; delta: number };
+  | { kind: "crown"; delta: number }
+  | { kind: "fold"; value: "folded" | "open" };
 
 type ViewStatus =
   | "connecting"
@@ -946,11 +947,17 @@ function useSimulatorView({
   const pressDevice = useCallback(
     (input: NativeDeviceInput) => {
       if (!canControl) return;
+      // The other screen has its own point grid; finish a held press on this one first.
+      if (input.kind === "fold") releaseTouch();
       enqueue(async () => {
         await channelRef.current?.input(input);
+        if (input.kind !== "fold") return;
+        // The unfolded screen starts out wide. The next frame says its real size.
+        setShownSize(frameDimensionsRef.current);
+        setOrientation(input.value === "open" ? "landscape" : "portrait");
       });
     },
-    [canControl, enqueue],
+    [canControl, enqueue, releaseTouch],
   );
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {

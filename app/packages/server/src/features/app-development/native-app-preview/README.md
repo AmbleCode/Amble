@@ -234,8 +234,13 @@ server and token are not used. A turned iPhone or iPad keeps sending its panel's
 the host turns the touches and the desktop viewer turns the picture. A frame of any other size ends
 the video source.
 
-iPhone Duo keeps screenshots: its two screens need serve-sim's in-Simulator helper, which is not
-bundled.
+**iPhone Duo.** The vendor script also builds serve-sim's guest helper (`serve-sim-duo-hid`),
+which `simctl spawn` runs inside the Simulator. With it the host advertises `nativePreviewFold`,
+and the panel offers Fold and Unfold: a `fold` input, under the same control grant as a touch.
+`duo.ts` copies the helper and signs it ad hoc before use when the packaged one carries the
+hardened runtime. Touches name the panel by its size, the unfolded screen is turned by the inner
+screen's own orientation (`primary-1`), and there is no XCTest fallback for folding. The Duo
+still keeps screenshots: its live video stays off until seen working on a Simulator.
 
 **Taking control.** Xcode's Device Hub can take a Simulator's input, after which HID events are
 silently dropped. With the computer's `previewSimulatorControl` setting on (the default),

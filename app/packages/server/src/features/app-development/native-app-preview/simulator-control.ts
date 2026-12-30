@@ -26,10 +26,13 @@ const ORIENTATIONS: Record<string, UiOrientation> = {
   "Landscape Right": "landscape_right",
 };
 
-/** The main screen's orientation from `simctl io <device> enumerate`. */
-export function parseUiOrientation(text: string): UiOrientation | undefined {
+/**
+ * A screen's orientation from `simctl io <device> enumerate`. The main screen is `primary`; a
+ * folding device's inner one is `primary-1`.
+ */
+export function parseUiOrientation(text: string, screen = "primary"): UiOrientation | undefined {
   for (const block of text.split(/(?=^\s*\(\d+\)[^\n]*:)/mu)) {
-    if (!/^\s*Device Name:\s*primary\s*$/mu.test(block)) continue;
+    if (/^\s*Device Name:\s*(\S+)\s*$/mu.exec(block)?.[1] !== screen) continue;
     const name = /^\s*UI Orientation:\s*([^\r\n]+)/mu.exec(block)?.[1]?.trim();
     return name ? ORIENTATIONS[name] : undefined;
   }
@@ -54,7 +57,7 @@ export interface SimulatorControl {
    * daemon, so the caller has to start the app again.
    */
   take(simulatorId: string, signal: AbortSignal): Promise<boolean>;
-  orientation(simulatorId: string, signal: AbortSignal): Promise<UiOrientation>;
+  orientation(simulatorId: string, signal: AbortSignal, screen?: string): Promise<UiOrientation>;
 }
 
 export function createSimulatorControl(options: SimulatorControlOptions): SimulatorControl {
@@ -103,9 +106,9 @@ export function createSimulatorControl(options: SimulatorControlOptions): Simula
       }
       return pending;
     },
-    async orientation(simulatorId, signal) {
+    async orientation(simulatorId, signal, screen) {
       const result = await simctl(["io", simulatorId, "enumerate"], signal);
-      return (result.exitCode === 0 && parseUiOrientation(result.stdout)) || "portrait";
+      return (result.exitCode === 0 && parseUiOrientation(result.stdout, screen)) || "portrait";
     },
   };
 }
