@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  LanguageServiceRequestSchema,
+  LanguageServiceResponseSchema,
+} from "./language-services.js";
 import { PreviewPlanSchema } from "./preview-plan.js";
 import { ownerRouteServerInfoFields } from "./owner-route.js";
 import {
@@ -6331,6 +6335,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   FileSubscribeRequestSchema,
   FileUnsubscribeRequestSchema,
   FileWriteRequestSchema,
+  LanguageServiceRequestSchema,
   FileEntryCreateRequestSchema,
   FileImportRequestSchema,
   FileEntryRenameRequestSchema,
@@ -7932,6 +7937,9 @@ export const ServerInfoStatusPayloadSchema = z
         providerSubagentArchive: z.boolean().optional(),
         // COMPAT(fsEntryOps): added in v0.3.0, remove gate after 2027-02-08.
         fsEntryOps: z.boolean().optional(),
+        // COMPAT(languageServices): added in v0.2.10; editor language features. Hosts without it
+        // are never sent workspace.language.request. Retain through 2027-12-31.
+        languageServices: z.boolean().optional(),
         // COMPAT(fsEntryDuplicate): added in v0.3.0, remove gate after 2027-02-09.
         fsEntryDuplicate: z.boolean().optional(),
         localFileImport: z.boolean().optional(),
@@ -12476,6 +12484,7 @@ type SessionOutboundMessageOptions = [
   typeof FileSubscribeResponseSchema,
   typeof FileUnsubscribeResponseSchema,
   typeof FileWriteResponseSchema,
+  typeof LanguageServiceResponseSchema,
   typeof FileEntryCreateResponseSchema,
   typeof FileImportResponseSchema,
   typeof FileEntryRenameResponseSchema,
@@ -13185,6 +13194,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   FileSubscribeResponseSchema,
   FileUnsubscribeResponseSchema,
   FileWriteResponseSchema,
+  LanguageServiceResponseSchema,
   FileEntryCreateResponseSchema,
   FileImportResponseSchema,
   FileEntryRenameResponseSchema,

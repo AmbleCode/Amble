@@ -24,6 +24,7 @@ import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { chatExportResources } from "./chat-export";
 import { quotesResources } from "./quotes";
+import { languageServicesResources } from "./language-services";
 import { promptSuggestionsResources } from "./prompt-suggestions";
 import { restartRecoveryResources } from "./restart-recovery";
 import { turnWorkLogResources } from "./turn-work-log";
@@ -89,6 +90,7 @@ export const koLocalePorted = {
   botsReviewDelegate: botsReviewDelegateResources["ko"],
   chatExport: chatExportResources["ko"],
   quotes: quotesResources["ko"],
+  languageServices: languageServicesResources["ko"],
   promptSuggestions: promptSuggestionsResources["ko"],
   restartRecovery: restartRecoveryResources["ko"],
   turnWorkLog: turnWorkLogResources["ko"],
