@@ -3,8 +3,8 @@ import { View, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
+import { useLightboxGallery } from "@/components/lightbox-gallery";
 import type { ComboboxDesktopPlacement } from "@/components/ui/combobox";
-import type { AttachmentMetadata } from "@/attachments/types";
 import { CHIP_HEIGHT } from "./chip";
 import { AttachmentChips } from "./chips";
 import { describeKinds } from "./kinds";
@@ -37,12 +37,24 @@ export function CompactAttachments({
   /** Where the list opens from the summary on a wide screen. */
   listPlacement?: ComboboxDesktopPlacement;
 }) {
-  const [viewedImage, setViewedImage] = useState<AttachmentMetadata | null>(null);
-  const viewedImageSource = useMemo<ImageLightboxSource | null>(
-    () => (viewedImage ? { type: "attachment", metadata: viewedImage } : null),
-    [viewedImage],
+  // Every picture on the line, so the viewer can move between them.
+  const pictures = useMemo(
+    () =>
+      entries.flatMap(({ key, open }): { key: string; source: ImageLightboxSource }[] => {
+        if (open?.type === "image")
+          return [{ key, source: { type: "attachment", metadata: open.metadata } }];
+        if (open?.type === "image-uri") return [{ key, source: { type: "uri", uri: open.uri } }];
+        return [];
+      }),
+    [entries],
   );
-  const closeViewer = useCallback(() => setViewedImage(null), []);
+  const sources = useMemo(() => pictures.map((picture) => picture.source), [pictures]);
+  const viewer = useLightboxGallery(sources);
+  const openViewer = viewer.open;
+  const viewImage = useCallback(
+    (key: string) => openViewer(pictures.findIndex((picture) => picture.key === key)),
+    [openViewer, pictures],
+  );
   const lineRef = useRef<View>(null);
   // A chip with nothing to open still has its detail, such as a file's path, which it shows in
   // the list on its own. Held by key so the list closes when the entry is removed.
@@ -56,16 +68,19 @@ export function CompactAttachments({
   if (inspectedKey !== null && inspected === null) setInspectedKey(null);
   const inspectedEntries = useMemo(() => (inspected ? [inspected] : []), [inspected]);
   const closeInspected = useCallback(() => setInspectedKey(null), []);
-  const openChip = useCallback((entry: AttachmentEntry) => {
-    if (canInspect(entry)) {
-      setInspectedKey(entry.key);
-      return;
-    }
-    openAttachmentEntry(entry, setViewedImage);
-  }, []);
+  const openChip = useCallback(
+    (entry: AttachmentEntry) => {
+      if (canInspect(entry)) {
+        setInspectedKey(entry.key);
+        return;
+      }
+      openAttachmentEntry(entry, viewImage);
+    },
+    [viewImage],
+  );
   const openInspectedEntry = useCallback(
-    (entry: AttachmentEntry) => openAttachmentEntry(entry, setViewedImage, closeInspected),
-    [closeInspected],
+    (entry: AttachmentEntry) => openAttachmentEntry(entry, viewImage, closeInspected),
+    [closeInspected, viewImage],
   );
 
   if (entries.length === 0) return null;
@@ -83,7 +98,7 @@ export function CompactAttachments({
           lineRef={lineRef}
           listPlacement={listPlacement}
           onOpenChip={openChip}
-          onViewImage={setViewedImage}
+          onViewImage={viewImage}
         />
       )}
       <AttachmentListHost
@@ -96,7 +111,7 @@ export function CompactAttachments({
         anchorRef={lineRef}
         placement={listPlacement}
       />
-      <AttachmentLightbox source={viewedImageSource} onClose={closeViewer} />
+      <AttachmentLightbox source={viewer.source} gallery={viewer.gallery} onClose={viewer.close} />
     </>
   );
 }
@@ -104,13 +119,13 @@ export function CompactAttachments({
 /** Opens what an entry points at: an image in the viewer, anything else by its own action. */
 function openAttachmentEntry(
   entry: AttachmentEntry,
-  viewImage: (metadata: AttachmentMetadata) => void,
+  viewImage: (key: string) => void,
   beforeRun?: () => void,
 ) {
   const { open } = entry;
   if (open === null) return;
-  if (open.type === "image") {
-    viewImage(open.metadata);
+  if (open.type !== "call") {
+    viewImage(entry.key);
     return;
   }
   beforeRun?.();
@@ -173,7 +188,7 @@ function SeveralAttachments({
   lineRef: React.RefObject<View | null>;
   listPlacement: ComboboxDesktopPlacement;
   onOpenChip: (entry: AttachmentEntry) => void;
-  onViewImage: (metadata: AttachmentMetadata) => void;
+  onViewImage: (key: string) => void;
 }) {
   const { t } = useTranslation();
   const [chipsWidth, setChipsWidth] = useState<number | null>(null);
