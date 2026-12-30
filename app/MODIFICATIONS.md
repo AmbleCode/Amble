@@ -528,6 +528,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/turn-membership.test.ts`
 - `packages/app/src/agent-stream/turn-membership.ts`
+- `packages/app/src/agent-stream/use-agent-stream-tail.ts`
 - `packages/app/src/agent-stream/view.tsx`
 - `packages/app/src/agent-stream/web-virtualization.test.ts`
 - `packages/app/src/agent-stream/web-virtualization.ts`

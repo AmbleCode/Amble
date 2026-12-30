@@ -493,7 +493,6 @@ d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/a
 f33a548aef0cb206bad5c4be659574a3db8af9ee4af1e3a33270530a8baf53d8  app/packages/app/src/agent-stream/timeline-tail-navigation.test.ts
 43edab7789cc110036f0925c6f14677efa9c6a1f18bdc114665db0f9209e1d93  app/packages/app/src/agent-stream/timeline-tail-navigation.ts
 d30fe90a53ebbbbfda8ad238507b05a3f2001c8a750dfafc3e8088fa6bff5bd7  app/packages/app/src/agent-stream/top-overlay.ts
-6c18247962604d5e9004504191085bd58554d2a4317165bd55b04d6b316cff4a  app/packages/app/src/agent-stream/use-agent-stream-tail.ts
 2b62b44f5820719a76f6c17e2356df708554402ea4b70facd727ccca43b68b3a  app/packages/app/src/agent-stream/use-history-start-pagination.ts
 46a936e9130eaf4a89d01d758086d0d9bf9287abe92a9e5442a41837e7139577  app/packages/app/src/agent-stream/use-scroll-to-message.web.ts
 84369af01260784ac542f18195a02ff0e8a1c4f47362103b89265c5ca574a499  app/packages/app/src/agent-stream/use-stream-history-window.test.tsx
