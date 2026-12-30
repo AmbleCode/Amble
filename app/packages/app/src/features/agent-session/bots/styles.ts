@@ -138,12 +138,6 @@ export const styles = StyleSheet.create(
     },
     botsWithSync: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start" },
     botsWithSyncMain: { flex: 1, flexBasis: 360, minWidth: 0 },
-    hostSyncNotice: {
-      width: 280,
-      maxWidth: "100%",
-      padding: theme.spacing[4],
-      gap: theme.spacing[3],
-    },
     botsList: { gap: theme.spacing[1] },
     botRowFrame: {
       flexDirection: "row",
