@@ -1216,6 +1216,8 @@ export const zhCN: TranslationResources = {
           reasonWithDiffStat: "{{reason}}（{{diffStat}}）",
           folderItemDeleted: "文件夹中的 {{count}} 个项目将被永久删除",
           folderItemsDeleted: "文件夹中的 {{count}} 个项目将被永久删除",
+          unpushedSubmoduleCommit: "子模块中的 {{count}} 个未推送提交将被永久删除",
+          unpushedSubmoduleCommits: "子模块中的 {{count}} 个未推送提交将被永久删除",
           checkFailed: "无法检查此工作区：{{message}}",
           pluginWarning: "{{plugin}}：{{warning}}",
         },

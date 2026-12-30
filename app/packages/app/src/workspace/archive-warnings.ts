@@ -126,6 +126,16 @@ function describeBuiltInWarning(warning: WorkspaceArchiveWarning): string | null
     }
     case "worktree.uncommitted_changes":
       return describeUncommittedChanges(warning);
+    case "worktree.unpushed_submodule_commits": {
+      const count = readCount(warning, "count");
+      if (count === null) return null;
+      return i18n.t(
+        count === 1
+          ? "workspace.git.actions.archiveWarning.unpushedSubmoduleCommit"
+          : "workspace.git.actions.archiveWarning.unpushedSubmoduleCommits",
+        { count },
+      );
+    }
     case "directory.not_empty": {
       const count = readCount(warning, "entries");
       if (count === null) return null;
