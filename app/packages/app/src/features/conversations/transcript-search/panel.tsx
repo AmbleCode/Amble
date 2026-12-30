@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -51,9 +51,8 @@ export function TranscriptSearchPanel({ hosts, search, ...actions }: TranscriptS
 
   // Kept from the last answer, so a chosen project keeps its name while the next one loads.
   const [facets, setFacets] = useState<Facets>(NO_FACETS);
-  useEffect(() => {
-    if (answer) setFacets({ projects: answer.projects, providers: answer.providers });
-  }, [answer]);
+  if (answer && (facets.projects !== answer.projects || facets.providers !== answer.providers))
+    setFacets({ projects: answer.projects, providers: answer.providers });
 
   const { refetch } = result;
   const retry = useCallback(() => void refetch(), [refetch]);
@@ -242,17 +241,15 @@ function Coverage({
   let pending = false;
   for (const host of hosts) {
     if (host.state !== "searched") continue;
-    const name = { host: host.name, interpolation: { escapeValue: false } };
     const { chats, searched, withoutMessages, truncated } = host.coverage;
-    const parts = [t("transcriptSearch.searched", { ...name, searched, chats })];
+    const parts = [t("transcriptSearch.searched", { searched, chats })];
     if (host.coverage.pending) {
       pending = true;
-      parts.push(t("transcriptSearch.pending", { ...name, count: host.coverage.pending }));
+      parts.push(t("transcriptSearch.pending", { count: host.coverage.pending }));
     }
-    if (withoutMessages)
-      parts.push(t("transcriptSearch.notSaved", { ...name, count: withoutMessages }));
-    if (truncated) parts.push(t("transcriptSearch.truncated", name));
-    parts.forEach((text, index) => lines.push({ key: `${host.serverId}-${index}`, text }));
+    if (withoutMessages) parts.push(t("transcriptSearch.notSaved", { count: withoutMessages }));
+    if (truncated) parts.push(t("transcriptSearch.truncated"));
+    lines.push({ key: host.serverId, text: [host.name, ...parts].join(" · ") });
   }
   return (
     <View style={styles.coverage} testID="transcript-coverage">
