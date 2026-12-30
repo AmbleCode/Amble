@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
@@ -14,8 +15,9 @@ type Setting =
   | "chordsBotsOnOwnComputer";
 const settings = {
   autoContextHandoff: {
-    label: "Automatic context handoff",
-    hint: "Near the context limit, continue in this chat with a fresh context and handoff summary. Earlier messages stay in the chat. Requires provider-reported context usage.",
+    translated: true,
+    label: "contextHandoffSetting.label",
+    hint: "contextHandoffSetting.hint",
     code: "CONTEXT_HANDOFF_SETTING_FAILED",
   },
   autoArchiveFinishedSubagents: {
@@ -38,13 +40,18 @@ const settings = {
     hint: "This computer only. Applies to the next bot start. If an isolated computer is unavailable, bots run on this computer and the reason is shown.",
     code: "CHORDS_ISOLATION_SETTING_FAILED",
   },
-} satisfies Record<Setting, { label: string; hint: string; code: string }>;
+} satisfies Record<
+  Setting,
+  // `translated` marks copy held as translation keys; the rest is still English text.
+  { label: string; hint: string; code: string; translated?: boolean }
+>;
 
 export function ContextHandoffSettings({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
   const { config } = useDaemonConfig(serverId);
   if (typeof config?.autoContextHandoff !== "boolean") return null;
   return (
-    <SettingsSection title="Conversation Continuity">
+    <SettingsSection title={t("contextHandoffSetting.section")}>
       <SettingsCard>
         <HostSetting key={serverId} serverId={serverId} field="autoContextHandoff" />
       </SettingsCard>
@@ -110,9 +117,17 @@ function PerformanceSection({ serverId, heading }: { serverId: string; heading: 
   );
 }
 
+/** A setting's copy in the active language. */
+function useSettingCopy(field: Setting) {
+  const { t } = useTranslation();
+  const definition = settings[field];
+  if (!("translated" in definition)) return definition;
+  return { ...definition, label: t(definition.label), hint: t(definition.hint) };
+}
+
 function HostSetting({ serverId, field }: { serverId: string; field: Setting }) {
   const { config, patchConfig } = useDaemonConfig(serverId);
-  const definition = settings[field];
+  const definition = useSettingCopy(field);
   const connected = useHostRuntimeIsConnected(serverId);
   const isolationSupported = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.botIsolation === true,

@@ -52,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -125,6 +126,7 @@ export const frLocalePorted = {
   browserPressGuard: browserPressGuardResources["fr"],
   browserPage: browserPageResources["fr"],
   botsKnowledge: botsKnowledgeResources["fr"],
+  botsCorrections: botsCorrectionsResources["fr"],
   botsSettings: botsSettingsResources["fr"],
   helpCenter: {
     browseTopics: "Parcourir les thèmes",
@@ -3676,15 +3678,13 @@ export const frLocalePorted = {
       fonts: {
         systemDefault: "Police par défaut du système",
         interfaceFont: "Police de l’interface",
-        interfaceFontHint:
-          "Utilisée dans toute l’application. Laissez vide pour utiliser la police par défaut du système",
+        interfaceFontHint: "Utilisée dans toute l’application",
         interfaceFontAccessibility: "Famille de police de l’interface",
         interfaceSize: "Taille de l’interface",
         interfaceSizeHint: "Utilisée pour la navigation, les contrôles et les libellés",
         interfaceSizeAccessibility: "Taille de police de l’interface",
         contentSizeHint: "Utilisée pour le texte de la discussion et le Markdown rendu",
-        codeFontHint:
-          "Utilisée pour le code, les diffs et la sortie du terminal. Laissez vide pour utiliser la police par défaut du système",
+        codeFontHint: "Utilisée pour le code, les diffs et la sortie du terminal",
         codeSizeHint: "Utilisée pour le code, les diffs et la sortie du terminal",
       },
       layout: {

@@ -2092,6 +2092,8 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       resetComposerHeight?.();
     }, [resetComposerHeight]);
 
+    const chosenForMessageRef = useRef(false);
+
     const handleSendMessage = useCallback(() => {
       const liveValue = textInputRef.current?.getText() ?? valueRef.current;
       if (!preserveHeightOnSubmit) {
@@ -2104,7 +2106,9 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         allowEmptySubmit,
         cwd,
         isAgentRunning,
-        onSubmit,
+        onSubmit: chosenForMessageRef.current
+          ? (payload) => onSubmit({ ...payload, chosen: true })
+          : onSubmit,
         onMinimizeHeight: minimizeInputHeight,
         preserveHeightOnSubmit,
         exitFullscreen,
@@ -2128,7 +2132,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           value: textInputRef.current?.getText() ?? valueRef.current,
           attachments,
           cwd,
-          onQueue,
+          onQueue:
+            onQueue && chosenForMessageRef.current
+              ? (payload) => onQueue({ ...payload, chosen: true })
+              : onQueue,
           replaceText,
           onMinimizeHeight: minimizeInputHeight,
           exitFullscreen,
@@ -2150,13 +2157,19 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     }, [defaultSendBehavior, isAgentRunning, onQueue, handleQueueMessage, handleSendMessage]);
 
     const handleAlternateSendAction = useCallback(() => {
-      runAlternateSendAction({
-        defaultSendBehavior,
-        isAgentRunning,
-        onQueue,
-        handleSendMessage,
-        handleQueueMessage,
-      });
+      // The other action is a choice for this message, so the host's saved default gives way.
+      chosenForMessageRef.current = true;
+      try {
+        runAlternateSendAction({
+          defaultSendBehavior,
+          isAgentRunning,
+          onQueue,
+          handleSendMessage,
+          handleQueueMessage,
+        });
+      } finally {
+        chosenForMessageRef.current = false;
+      }
     }, [defaultSendBehavior, isAgentRunning, handleSendMessage, handleQueueMessage, onQueue]);
 
     const alternateSendAction = resolveAlternateSendAction({

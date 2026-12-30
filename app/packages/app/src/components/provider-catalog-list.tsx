@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import Cloud from "lucide-react-native/icons/cloud";
 import PackagePlus from "lucide-react-native/icons/package-plus";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "@/components/ui/external-link";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { rankProviderCatalog } from "@/components/provider-catalog-search";
+import { hostedCatalogEntries, type HostedCatalogEntry } from "@/features/providers/hosted/vendors";
 import {
   useAcpProviderCatalog,
   type AcpProviderCatalogItem,
@@ -24,6 +26,8 @@ interface ProviderCatalogListProps {
   /** Controlled search keeps the query when the catalog sheet remounts its list. */
   search?: string;
   onSearchChange?: (value: string) => void;
+  /** Hosted agents get one card each. Absent when this computer cannot connect them. */
+  onAddHosted?: (vendor: HostedCatalogEntry["vendor"]) => void;
 }
 
 const PROVIDER_FALLBACK_ICON_SIZE = 20;
@@ -34,9 +38,12 @@ const MIN_TILE_WIDTH = 300;
 const MAX_COLUMNS = 4;
 
 const ThemedPackagePlus = withUnistyles(PackagePlus);
+const ThemedCloud = withUnistyles(Cloud);
 const ThemedSvgXml = withUnistyles(SvgXml);
 
-const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
+const foregroundColorMapping = (theme: Theme) => ({
+  color: theme.colors.foreground,
+});
 
 function columnCountForWidth(width: number): number {
   const fits = Math.floor((width + TILE_GAP) / (MIN_TILE_WIDTH + TILE_GAP));
@@ -97,11 +104,57 @@ function CatalogTile({ entry, width, installing, onInstall }: CatalogTileProps) 
         disabled={installing}
         loading={installing}
         onPress={handleInstall}
-        accessibilityLabel={t("providerCatalog.actions.addProvider", { provider: entry.title })}
+        accessibilityLabel={t("providerCatalog.actions.addProvider", {
+          provider: entry.title,
+        })}
         style={styles.addButton}
         testID={`install-provider-${entry.id}`}
       >
         {installing ? t("providerCatalog.actions.adding") : t("providerCatalog.actions.add")}
+      </Button>
+    </View>
+  );
+}
+
+function HostedTile({
+  entry,
+  width,
+  onAdd,
+}: {
+  entry: HostedCatalogEntry;
+  width: number | undefined;
+  onAdd: (vendor: HostedCatalogEntry["vendor"]) => void;
+}) {
+  const { t } = useTranslation();
+  const handleAdd = useCallback(() => onAdd(entry.vendor), [entry.vendor, onAdd]);
+  const tileStyle = useMemo(
+    () => [settingsStyles.card, styles.tile, width === undefined ? styles.tileFull : { width }],
+    [width],
+  );
+
+  return (
+    <View style={tileStyle} testID={`provider-catalog-tile-${entry.id}`}>
+      <View style={styles.iconFrame}>
+        <ThemedCloud size={PROVIDER_FALLBACK_ICON_SIZE} uniProps={foregroundColorMapping} />
+      </View>
+      <View style={styles.details}>
+        <Text style={styles.name}>{entry.title}</Text>
+        <Text style={styles.metadata}>{entry.description}</Text>
+        <View style={styles.metaRow}>
+          <StatusBadge label="Hosted" size="xs" />
+        </View>
+      </View>
+      <Button
+        size="sm"
+        variant="outline"
+        onPress={handleAdd}
+        accessibilityLabel={t("providerCatalog.actions.addProvider", {
+          provider: entry.title,
+        })}
+        style={styles.addButton}
+        testID={`install-provider-${entry.id}`}
+      >
+        {t("providerCatalog.actions.add")}
       </Button>
     </View>
   );
@@ -113,6 +166,7 @@ export function ProviderCatalogList({
   onInstall,
   search: controlledSearch,
   onSearchChange,
+  onAddHosted,
 }: ProviderCatalogListProps) {
   const { t } = useTranslation();
   const { entries: catalogEntries } = useAcpProviderCatalog();
@@ -127,13 +181,17 @@ export function ProviderCatalogList({
     [providerEntries],
   );
 
+  // Hosted agents sort and search with every other card.
   const availableEntries = useMemo(
     () =>
-      rankProviderCatalog(
-        catalogEntries.filter((entry) => !installedIds.has(entry.id)),
+      rankProviderCatalog<AcpProviderCatalogItem | HostedCatalogEntry>(
+        [
+          ...catalogEntries.filter((entry) => !installedIds.has(entry.id)),
+          ...(onAddHosted ? hostedCatalogEntries : []),
+        ],
         search,
       ),
-    [catalogEntries, installedIds, search],
+    [catalogEntries, installedIds, onAddHosted, search],
   );
 
   const handleGridLayout = useCallback((event: LayoutChangeEvent) => {
@@ -166,15 +224,19 @@ export function ProviderCatalogList({
         </View>
       ) : (
         <View style={styles.grid} onLayout={handleGridLayout}>
-          {availableEntries.map((entry) => (
-            <CatalogTile
-              key={entry.id}
-              entry={entry}
-              width={tileWidth}
-              installing={installingProviderId === entry.id}
-              onInstall={onInstall}
-            />
-          ))}
+          {availableEntries.map((entry) =>
+            "vendor" in entry ? (
+              <HostedTile key={entry.id} entry={entry} width={tileWidth} onAdd={onAddHosted!} />
+            ) : (
+              <CatalogTile
+                key={entry.id}
+                entry={entry}
+                width={tileWidth}
+                installing={installingProviderId === entry.id}
+                onInstall={onInstall}
+              />
+            ),
+          )}
         </View>
       )}
     </View>
@@ -222,7 +284,10 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.normal,
   },
-  metadata: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  metadata: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",

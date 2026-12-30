@@ -11,6 +11,9 @@ import { useOptionalToast } from "@/contexts/toast-api-context";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import { buttonGlyph } from "../kit/components/icon";
 import { useBotsStrings } from "../kit/strings";
+import { useCorrectionsText } from "../knowledge/corrections-strings";
+import { useWaitingRuleCount } from "../knowledge/corrections";
+import { useBotCorrectionsPort } from "../knowledge/corrections-host";
 import type { Dot, DotChat, DotsData } from "../model";
 import { coordinatedProject } from "../project-board/model";
 import { BotsRoomTranscriptPanel } from "../project-room/room-transcript";
@@ -76,6 +79,11 @@ function ChatLearningButton({
   const show = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
   const say = useCallback((message: string) => toast?.show(message), [toast]);
+  const c = useCorrectionsText();
+  // A count only when something waits.
+  const waiting = useWaitingRuleCount(dot.id, useBotCorrectionsPort(dot, data.chats));
+  const label = showLabel ? t("Skills") : undefined;
+  const counted = label ? `${label} · ${waiting}` : String(waiting);
   const start = useCallback(() => {
     setOpen(false);
     startChat();
@@ -88,10 +96,12 @@ function ChatLearningButton({
         variant="ghost"
         leftIcon={LearningIcon}
         onPress={show}
-        accessibilityLabel={t("Skills")}
+        accessibilityLabel={
+          waiting ? `${t("Skills")}, ${c("rulesTitle")}: ${waiting}` : t("Skills")
+        }
         testID="bot-learn-skill"
       >
-        {showLabel ? t("Skills") : undefined}
+        {waiting ? counted : label}
       </Button>
       {/* The place is its own sheet: a second one here would sit empty behind it. */}
       {open ? (

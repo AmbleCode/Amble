@@ -32,7 +32,12 @@ const pathField = z.string().min(1).max(4096).describe("Absolute path or ~/ path
 
 export function registerWorkOnThisComputerTools(
   register: Register,
-  port: { broker: CrossHostComputerBroker; callerAgentId?: string },
+  port: {
+    broker: CrossHostComputerBroker;
+    callerAgentId?: string;
+    /** Asked on every call; false makes that computer ask whatever it has saved. */
+    ownerAgent?: () => boolean;
+  },
 ): void {
   const { broker, callerAgentId } = port;
   const run = async (
@@ -43,6 +48,7 @@ export function registerWorkOnThisComputerTools(
     try {
       const { result, label } = await broker.execute(computer, operation, {
         ...(callerAgentId ? { agentId: callerAgentId } : {}),
+        ownerAgent: port.ownerAgent?.() ?? true,
         ...(context?.signal ? { signal: context.signal } : {}),
       });
       const text = describeResult(label, operation, result);

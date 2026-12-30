@@ -13,6 +13,8 @@ import { writePrivateFileAtomic } from "../../../server/private-files.js";
 export const MAX_EVIDENCE_AGE_MS = 15 * 60_000;
 const MAX_MATTERS = 400;
 const MAX_TITLE = 160;
+/** Short, so a computer that slept or changed its clock still sends soon after quiet hours. */
+const HELD_CHECK_MS = 60_000;
 
 const MatterSchema = z.object({
   id: z.string().uuid(),
@@ -27,6 +29,8 @@ const MatterSchema = z.object({
   lastNudgedAt: z.string().datetime().optional(),
   lastNudgedFingerprint: z.string().optional(),
   heldUntil: z.string().datetime().optional(),
+  /** Absent on matters held before the host sent them itself; those stay unsent. */
+  sendWhenDue: z.boolean().optional(),
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
@@ -50,6 +54,10 @@ export interface ProactiveNudgePorts {
   quietHours?: () => QuietHours | null;
   now?: () => Date;
   maxEvidenceAgeMs?: number;
+  /** True once the chat is archived or deleted, so its held nudge is dropped, not retried. */
+  chatGone?(agentId: string): Promise<boolean>;
+  warn?(error: unknown, message: string): void;
+  heldCheckMs?: number;
 }
 
 function fingerprintOf(evidenceKey: string, evidenceSummary: string, preparation: string): string {
@@ -101,6 +109,10 @@ export class ProactiveNudges {
 
   private readonly loaded: Promise<void>;
   private writes: Promise<unknown> = Promise.resolve();
+  /** Checks and held sends take turns, so one matter is never shown twice. */
+  private turns: Promise<unknown> = Promise.resolve();
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private sending = false;
 
   constructor(private readonly ports: ProactiveNudgePorts) {
     this.directory = path.join(ports.home, "proactive-nudges");
@@ -149,9 +161,81 @@ export class ProactiveNudges {
     return quiet && isQuietHoursAt(quiet, now) ? endOfQuietHours(quiet, now).toISOString() : null;
   }
 
+  /** Sends held nudges once their quiet hours end, including ones saved before a restart. */
+  async start(): Promise<void> {
+    await this.loaded;
+    this.sending = true;
+    await this.sendDue();
+  }
+
+  /** Waits for a send in progress to be saved, so a restart does not show it again. */
+  async stop(): Promise<void> {
+    this.sending = false;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    await this.turns.catch(() => undefined);
+  }
+
+  private exclusive<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.turns.then(work, work);
+    this.turns = next;
+    return next;
+  }
+
+  private pendingHeld(): ProactiveMatter[] {
+    return this.matters.filter(
+      (matter) => matter.state === "open" && matter.heldUntil && matter.sendWhenDue,
+    );
+  }
+
+  private arm(): void {
+    if (!this.sending || this.timer || this.pendingHeld().length === 0) return;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      void this.sendDue().catch((error: unknown) =>
+        this.ports.warn?.(error, "Could not send held nudges"),
+      );
+    }, this.ports.heldCheckMs ?? HELD_CHECK_MS);
+    this.timer.unref?.();
+  }
+
+  /** Shows every held nudge that is due. A chat that cannot show it yet is tried again later. */
+  async sendDue(): Promise<void> {
+    await this.exclusive(async () => {
+      for (const matter of this.pendingHeld()) {
+        const now = this.now();
+        if (Date.parse(matter.heldUntil!) > now.getTime()) continue;
+        // Quiet hours may have been moved or lengthened since it was held.
+        const heldUntil = this.holdUntil(false, now);
+        if (heldUntil) {
+          this.upsert({ ...matter, heldUntil });
+          await this.save();
+          continue;
+        }
+        const checked = new Date(matter.updatedAt).toLocaleString();
+        const outcome = await this.deliver(
+          matter,
+          now,
+          `Held during quiet hours; last checked ${checked}.`,
+        );
+        if (outcome.status === "failed" && (await this.ports.chatGone?.(matter.agentId))) {
+          this.upsert({ ...matter, state: "dismissed", updatedAt: now.toISOString() });
+          await this.save();
+        }
+      }
+    });
+    this.arm();
+  }
+
   /** One prepared check. Delivers at most one visible notification and records the matter. */
   async consider(input: NudgeInput): Promise<NudgeOutcome> {
     await this.loaded;
+    const outcome = await this.exclusive(() => this.considerNow(input));
+    this.arm();
+    return outcome;
+  }
+
+  private async considerNow(input: NudgeInput): Promise<NudgeOutcome> {
     const title = input.title.trim().slice(0, MAX_TITLE);
     const evidenceKey = input.evidenceKey.trim();
     const evidenceSummary = input.evidenceSummary.trim();
@@ -188,6 +272,9 @@ export class ProactiveNudges {
       fingerprint,
       state: "open",
       heldUntil: heldUntil ?? undefined,
+      sendWhenDue: heldUntil ? true : undefined,
+      // A held nudge has not been shown, so a reply cannot answer it.
+      lastNudgedAt: heldUntil ? undefined : existing?.lastNudgedAt,
       createdAt: existing?.createdAt ?? now.toISOString(),
       updatedAt: now.toISOString(),
     });
@@ -199,18 +286,20 @@ export class ProactiveNudges {
     return this.deliver(record, now);
   }
 
-  private async deliver(record: ProactiveMatter, now: Date): Promise<NudgeOutcome> {
+  private async deliver(record: ProactiveMatter, now: Date, note?: string): Promise<NudgeOutcome> {
     try {
       await this.ports.appendNotification(
         record.agentId,
         record.title,
-        `${record.evidenceSummary}\nPrepared: ${record.preparation}`,
+        `${record.evidenceSummary}\nPrepared: ${record.preparation}${note ? `\n${note}` : ""}`,
       );
     } catch {
       return { status: "failed", reason: "the chat could not show the nudge" };
     }
     this.upsert({
       ...record,
+      heldUntil: undefined,
+      sendWhenDue: undefined,
       lastNudgedAt: now.toISOString(),
       lastNudgedFingerprint: record.fingerprint,
       updatedAt: now.toISOString(),

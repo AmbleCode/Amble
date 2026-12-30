@@ -992,7 +992,11 @@ describe("speech provider config normalization", () => {
         voice: "alloy",
       });
       expect(
-        resolveSpeechConfig({ paseoHome: home, env: {}, persisted: openai }).openai?.tts,
+        resolveSpeechConfig({
+          paseoHome: home,
+          env: { OPENAI_TTS_BASE_URL: "http://speech/v1" },
+          persisted: openai,
+        }).openai?.tts,
       ).toMatchObject({ apiKey: "key", voice: "alloy" });
     } finally {
       removeTempDirSync(home);
@@ -1027,7 +1031,8 @@ describe("speech provider config normalization", () => {
         persisted: config,
         env: { PASEO_VOICE_TTS_PROVIDER: "openai" },
       });
-      expect(resolved.speech.providers.voiceTts.provider).toBe("openai");
+      // OpenAI's own speech output was removed, so this choice speaks locally.
+      expect(resolved.speech.providers.voiceTts.provider).toBe("local");
       expect(resolved.openai).toBeUndefined();
       expect(JSON.stringify(warnings)).not.toContain("discarded-secret");
     } finally {

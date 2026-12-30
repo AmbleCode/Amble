@@ -3,6 +3,7 @@ import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas"
 import {
   SPEECH_SITE_KIND,
   buildSpeechSitePatch,
+  checkSpeechServerUrl,
   resolveOpenAiModel,
   resolveOpenAiVoice,
   speechSiteFieldPath,
@@ -64,6 +65,8 @@ export interface SpeechProviderFormState {
   language: string;
   voice: string;
   fields: Record<SpeechProviderField, SpeechProviderFieldSource>;
+  /** Set when the voice engine is OpenAI-compatible and the address cannot be used. */
+  serverUrlError: ReturnType<typeof checkSpeechServerUrl>;
   saving: boolean;
   canSave: boolean;
 }
@@ -135,15 +138,22 @@ export function openSpeechProviderForm(
     ...initialOpenAi,
     language: initialLanguage,
     fields: savedFields,
+    serverUrlError: null,
     saving: false,
     canSave: false,
   });
 
   function derive(next: SpeechProviderFormState): SpeechProviderFormState {
+    const fields = next.provider === site.provider ? savedFields : switchedFields;
+    const serverUrlError =
+      kind === "tts" && next.provider === "openai"
+        ? checkSpeechServerUrl(next.baseUrl, fields.baseUrl.envVar !== null)
+        : null;
     return {
       ...next,
-      fields: next.provider === site.provider ? savedFields : switchedFields,
-      canSave: !next.saving && isChanged(next),
+      fields,
+      serverUrlError,
+      canSave: !next.saving && serverUrlError === null && isChanged(next),
     };
   }
 
@@ -151,6 +161,8 @@ export function openSpeechProviderForm(
     if (next.provider !== site.provider) return true;
     if (kind === "stt" && next.language.trim() !== initialLanguage) return true;
     if (next.provider === "local") {
+      // Saving as it stands replaces the removed OpenAI choice and clears the notice.
+      if (site.provider === "local" && site.retiredOpenAiVoice) return true;
       return (
         (next.localModel !== null && next.localModel !== next.savedLocalModel) ||
         localTtsPatch(next) !== null

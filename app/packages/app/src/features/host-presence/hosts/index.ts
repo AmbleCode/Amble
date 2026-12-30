@@ -1,4 +1,3 @@
-export { RepairConnectionCard } from "./repair-connection-card";
 export { useHostRename } from "./use-host-rename";
 export { SidebarHostCard } from "./host-connection-card";
 export { HostConnectionDescription, useHostConnectionDescription } from "./picker";

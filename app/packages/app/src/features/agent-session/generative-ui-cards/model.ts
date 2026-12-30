@@ -2,8 +2,9 @@
 // agents' instructions is the one that knows them (app/extensions/genui/shared/card-sets.ts).
 import { settingsRpc } from "@getpaseo/plugin";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { GENERATIVE_UI_PLUGIN_ID } from "@/plugins/built-in-features";
 
-const PLUGIN_ID = "genui";
+const PLUGIN_ID = GENERATIVE_UI_PLUGIN_ID;
 const rpc = settingsRpc("preferences");
 
 export type CardSettingsClient = Pick<DaemonClient, "invokePluginRpc">;

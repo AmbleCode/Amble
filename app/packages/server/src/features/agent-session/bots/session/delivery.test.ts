@@ -186,6 +186,8 @@ test.each([false, true])(
       botRunAuditAsk: true,
       botRunRecall: true,
       botRunReflection: false,
+      botCorrections: false,
+      botSkillCompare: false,
       botProactivity: false,
       botCheckpoints: false,
       botDailyCopies: false,

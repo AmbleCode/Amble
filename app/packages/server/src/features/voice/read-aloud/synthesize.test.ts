@@ -60,6 +60,18 @@ describe("createReadAloudSynthesizer", () => {
     expect((await synthesize(request({ engine: "openai" }))).payload.error).toMatch(/not set up/i);
   });
 
+  it("speaks a saved OpenAI voice locally when no compatible server is set up", async () => {
+    const tts = localTts(Buffer.from([1, 0]));
+    const synthesize = createReadAloudSynthesizer({
+      logger,
+      resolveLocalTts: () => tts,
+      resolveConfiguredTts: () => null,
+    });
+    const reply = await synthesize(request({ engine: "openai", voice: "nova" }));
+    expect(reply.payload.error).toBeNull();
+    expect(tts.calls).toEqual([{}]);
+  });
+
   it("rejects an OpenAI voice name with unsafe characters before using the key", async () => {
     const configured = new OpenAITTS({ apiKey: "sk-test" }, logger);
     const synthesize = createReadAloudSynthesizer({

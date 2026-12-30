@@ -153,6 +153,8 @@ export function registerDesktopWorkOnThisComputer(
       computerId: readId(data.computerId, "computer"),
       operationId: readId(data.operationId, "operation"),
       request: data.request,
+      // Saved permissions need a host that says this is the owner's own agent.
+      askEveryTime: data.ownerAgent !== true,
       ...(typeof data.agentId === "string" && data.agentId.length <= 200
         ? { agentId: data.agentId }
         : {}),

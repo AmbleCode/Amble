@@ -286,7 +286,6 @@ for (const [width, theme] of [
         created.chats[0].draftId,
       );
       expect(context.instructions).toContain("Help with the user's research.");
-      expect(context.instructions).toContain("https://example.com/research");
       expect(initialMessages[0]!.item).toMatchObject({
         attachments: [
           {

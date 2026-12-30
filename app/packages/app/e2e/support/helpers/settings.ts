@@ -1068,9 +1068,7 @@ export async function changeSettingsTypography(page: Page): Promise<void> {
   await expect(navigation.getByText("Appearance", { exact: true })).toHaveCSS("font-size", "18px");
   await expect(navigation.getByText("AI & Agents", { exact: true })).toHaveCSS("font-size", "18px");
   await expect(page.getByText("Dracula", { exact: true })).toHaveCSS("font-size", "18px");
-  const familyInput = page.getByRole("textbox", { name: "Code font family", exact: true });
-  await familyInput.fill("Courier New, Courier, monospace");
-  await familyInput.press("Enter");
+  await chooseCustomFont(page, "Code font family", "Courier New, Courier, monospace");
   const codeInput = page.getByRole("textbox", { name: "Code font size", exact: true });
   await codeInput.fill("16");
   await codeInput.press("Enter");
@@ -1253,4 +1251,11 @@ export async function openClientHostSettings(page: Page, serverId: string): Prom
   await page.getByTestId(`client-host-row-${serverId}`).click();
   await expectAppRoute(page, buildClientHostSettingsRoute(serverId));
   await expect(page.getByTestId("host-page-connections-card")).toBeVisible();
+}
+
+/** The font rows have no text field: an unlisted family is typed into the picker's search. */
+export async function chooseCustomFont(page: Page, label: string, family: string): Promise<void> {
+  await page.getByRole("button", { name: new RegExp(`^${label} \\(`) }).click();
+  await page.getByPlaceholder("Search fonts").fill(family);
+  await page.getByText(`Use "${family}"`, { exact: true }).click();
 }

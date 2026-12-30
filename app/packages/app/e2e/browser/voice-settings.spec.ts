@@ -24,7 +24,10 @@ const ENV_HINT = /^Set by /;
 const PROVIDER_HINT = "Set by PASEO_VOICE_STT_PROVIDER";
 const API_KEY_HINT = "Set by OPENAI_API_KEY";
 
-test.use({ e2eDaemonEnvironment: { OPENAI_API_KEY: ENV_API_KEY } });
+// Speaking keeps the "openai" engine only with a server other than OpenAI's.
+test.use({
+  e2eDaemonEnvironment: { OPENAI_API_KEY: ENV_API_KEY, OPENAI_TTS_BASE_URL: BASE_URL },
+});
 
 test("configures an env-pinned OpenAI site and keeps the saved key on later saves", async ({
   page,

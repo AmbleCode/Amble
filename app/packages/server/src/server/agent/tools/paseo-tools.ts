@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentOwner } from "../agent-owner.js";
 import { pairedDeviceOwner } from "../agent-owner.js";
 import { guardConnectedAccountTools } from "../../../features/connections/device-access/index.js";
 import { guardConnectionsPlanTools } from "../../../features/connections/plan/index.js";
@@ -363,7 +364,10 @@ import {
   createAmbleWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
-import { registerWorkOnThisComputerTools } from "../../../features/cross-host/work-on-this-computer/index.js";
+import {
+  isOwnersOwnAgent,
+  registerWorkOnThisComputerTools,
+} from "../../../features/cross-host/work-on-this-computer/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerAgentPreviewTools,
@@ -469,7 +473,7 @@ export interface AmbleToolHostDependencies {
   /** What the person wants from proactive Bot work; read by Bots when a run starts. */
   proactivitySettings?: Pick<ProactivitySettingsStore, "get" | "update"> | null;
   /** Keys a person types into a private card, written to a dotenv file the agent names. */
-  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice"> | null;
+  secureKeys?: Pick<SecureKeyEntry, "request" | "startedByLimitedDevice" | "noteSender"> | null;
   /** API keys the agent may use without seeing; every call is approved by the owner. */
   keyBroker?: Pick<ApiKeys, "available" | "call"> | null;
   agentPublish?: AgentPublishToolPort;
@@ -2376,6 +2380,8 @@ function createToolCatalog(
     registerWorkOnThisComputerTools(registerTool, {
       broker: options.workOnThisComputerBroker,
       ...(callerAgentId ? { callerAgentId } : {}),
+      // A session with no calling chat is the owner's own tool connection.
+      ownerAgent: () => !callerAgentId || isOwnersOwnAgent(ownerAgentFacts, callerAgentId),
     });
   }
   if (options.browserToolsEnabled && options.browserToolsBroker) {
@@ -3892,6 +3898,13 @@ function createToolCatalog(
     }
   }
 
+  const ownerAgentFacts = {
+    getAgent: (id: string) => agentManager.getAgent(id),
+    isGuestTurn: (id: string) => agentManager.isGuestTurn?.(id) === true,
+    isOwnerHeld: (owner: AgentOwner | undefined) => agentManager.isOwnerHeld?.(owner) === true,
+    startedByLimitedDevice: (id: string) => options.secureKeys?.startedByLimitedDevice(id) === true,
+  };
+
   registerTool(
     "send_agent_prompt",
     {
@@ -3918,6 +3931,9 @@ function createToolCatalog(
       context,
     ) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      // Someone else's agent must not borrow the owner's permissions by messaging the owner's chat.
+      if (callerAgentId && !isOwnersOwnAgent(ownerAgentFacts, callerAgentId))
+        options.secureKeys?.noteSender(agentId, false);
       const useQueue = Boolean(callerAgentId) || requestedBehavior === "queue";
       if (useQueue) await assertQueueRecipientExists(agentId);
       // A mode change riding on a prompt is a permission change like any other.

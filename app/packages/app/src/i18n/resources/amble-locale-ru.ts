@@ -52,6 +52,7 @@ import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
+import { botsCorrectionsResources } from "./bots-corrections";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -125,6 +126,7 @@ export const ruLocalePorted = {
   browserPressGuard: browserPressGuardResources["ru"],
   browserPage: browserPageResources["ru"],
   botsKnowledge: botsKnowledgeResources["ru"],
+  botsCorrections: botsCorrectionsResources["ru"],
   botsSettings: botsSettingsResources["ru"],
   helpCenter: {
     browseTopics: "Обзор тем",
@@ -4387,8 +4389,7 @@ export const ruLocalePorted = {
         title: "Шрифты",
         systemDefault: "Системный шрифт",
         interfaceFont: "Шрифт интерфейса",
-        interfaceFontHint:
-          "Используется во всём приложении. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        interfaceFontHint: "Используется во всём приложении",
         interfaceFontAccessibility: "Семейство интерфейсных шрифтов",
         interfaceSize: "Размер интерфейса",
         interfaceSizeHint: "Используется для навигации, элементов управления и подписей",
@@ -4397,8 +4398,7 @@ export const ruLocalePorted = {
         contentSizeHint: "Используется для текста чата и отображаемого Markdown",
         contentSizeAccessibility: "Размер шрифта содержимого",
         codeFont: "Шрифт кода",
-        codeFontHint:
-          "Используется для кода, диффов и вывода терминала. Оставьте поле пустым, чтобы использовать системный шрифт.",
+        codeFontHint: "Используется для кода, диффов и вывода терминала",
         codeFontAccessibility: "Семейство шрифтов кода",
         codeSize: "Размер кода",
         codeSizeHint: "Используется для кода, диффов и вывода терминала",

@@ -2,7 +2,10 @@
 import { watchGrantRegistryFor } from "../features/mobile-viewer/watch-calls/index.js";
 import { createSecureKeyEntry } from "../features/safety/secure-key-entry/index.js";
 import { startScratchCleanup } from "../features/agent-session/scratch-cleanup/index.js";
-import { startReplyCosts } from "../features/work-tracking/reply-costs/index.js";
+import {
+  monthlySpendRefusal,
+  startReplyCosts,
+} from "../features/work-tracking/reply-costs/index.js";
 import { startCodeSafetyWarnings } from "../features/safety/code-safety-warnings/index.js";
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { AgentTerminalTracker } from "../features/agent-tools/agent-terminal-cleanup.js";
@@ -2490,6 +2493,15 @@ async function assembleAmbleDaemon({
   const planIncludesConnections = () => planRecord.included();
   const agentManager: AgentManager = new AgentManager({
     connectionsPlanCheck: planIncludesConnections,
+    spendRefusal: () => {
+      const limitUsd = daemonConfigStore.get().monthlyApiLimitUsd;
+      if (typeof limitUsd !== "number") return null;
+      return monthlySpendRefusal({
+        home: config.paseoHome,
+        limitUsd,
+        warn: (err, message) => logger.warn({ err }, message),
+      });
+    },
     imageInputStaging: imageInput.owner,
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
     agentProtections: () => currentAgentProtections(config.paseoHome),
@@ -2646,6 +2658,11 @@ async function assembleAmbleDaemon({
       });
     },
     quietHours: () => wsServer?.quietHours() ?? null,
+    chatGone: async (agentId) => {
+      const record = await agentStorage.get(agentId);
+      return !record || Boolean(record.archivedAt);
+    },
+    warn: (err, message) => logger.warn({ err }, message),
   });
   agentManager.subscribe(
     (event) => {
@@ -5693,6 +5710,9 @@ async function assembleAmbleDaemon({
             // Composition has installed Bot admission, the wake observer and the Chords schedule
             // guard. Scheduled runs open agents, so dispatch also waits for plugin startup.
             await scheduleService.start();
+            void proactiveNudges
+              .start()
+              .catch((err: unknown) => logger.warn({ err }, "Could not send held nudges"));
             // Bind failures are surfaced in owner-LAN state instead of a silent
             // `active: false`. EACCES/EPERM/EADDRINUSE most often mean a host
             // firewall or another process is holding the port.
@@ -5940,6 +5960,7 @@ async function assembleAmbleDaemon({
       agentRestartRecovery.stop();
       runEvidenceAdmission.dispose();
       hostFolderAccess.close();
+      await proactiveNudges.stop();
       await scheduleService.stop().catch(() => undefined);
       agentMcpTokens.clear();
       await ownerListener?.close().catch(() => undefined);
@@ -6034,6 +6055,7 @@ async function assembleAmbleDaemon({
     await providerInstallation.close();
     managedVoice.close();
     await speechService.stop();
+    await proactiveNudges.stop();
     await scheduleService.stop().catch(() => undefined);
     await relayRuntime?.stop().catch(() => undefined);
     ownerLanRearm.dispose();

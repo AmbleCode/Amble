@@ -22,12 +22,6 @@ import {
   type ElicitationForm,
 } from "./codex/mcp-elicitation/index.js";
 import { openRuntimeInspection } from "../../../features/agent-session/agent-runtime-inspection/index.js";
-import {
-  inspectNativeReviewRuntime,
-  nativeReviewParams,
-  NativeReviewStartUnknown,
-  NativeReviewFindings,
-} from "../../../features/review/native-review/index.js";
 import { codexHomeKey, type CodexContinuationResolver } from "./codex/continuation.js";
 import { inspectCodexIdleRuntime, trackCodexRuntimeRequests } from "./codex/idle-runtime.js";
 import {
@@ -4137,7 +4131,6 @@ export class CodexAppServerAgentSession implements AgentSession {
   private taskPlanRestoreValue: boolean | null = null;
   private explicitPlanMode: boolean | null = null;
   private readonly runtimeInspection: ReturnType<typeof openRuntimeInspection>;
-  private readonly nativeReviewFindings: NativeReviewFindings;
   /** The tier the options ask for; `serviceTier` is what the current model can honor. */
   private requestedServiceTier: string | null = null;
   private speedModels: CodexModel[] = [];
@@ -4306,7 +4299,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.providerOptions =
       validateProviderOptions("codex", CodexProviderOptionsSchema, config.providerOptions) ?? {};
     this.config = config;
-    this.nativeReviewFindings = new NativeReviewFindings(this.config.cwd);
     this.runtimeInspection = openRuntimeInspection(
       config.cwd ?? "",
       undefined,
@@ -6511,12 +6503,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     });
   }
 
-  private requestsNativeReview(
-    options: AgentRunOptions | undefined,
-  ): options is AgentRunOptions & { nativeReview: NonNullable<AgentRunOptions["nativeReview"]> } {
-    return Boolean(options?.nativeReview);
-  }
-
   private captureInspectionAdmission(
     client: CodexInspectionAdmission["client"],
     params: { threadId?: unknown },
@@ -6562,7 +6548,6 @@ export class CodexAppServerAgentSession implements AgentSession {
         "CODEX_ACCOUNT_RESUME_FAILED: Account recovery was canceled by a new prompt. Retry the prompt with the selected account.",
       );
     }
-    if (this.requestsNativeReview(options)) return this.startNativeReviewTurn(options);
     const taskMode = this.promptTaskMode(prompt, options);
     if (this.activeForegroundTurnId || this.pendingForegroundStart) {
       throw new Error("A foreground turn is already active");
@@ -6728,109 +6713,6 @@ export class CodexAppServerAgentSession implements AgentSession {
         return codexNativeMcpStatus(result, name);
       },
     };
-  }
-
-  async inspectNativeReview() {
-    // Inspection must never connect, resume, or construct a provider runtime.
-    const client = this.client,
-      sessionId = this.currentThreadId;
-    if (
-      this.connectionState !== "connected" ||
-      !client ||
-      !sessionId ||
-      this.activeRootTurnId() ||
-      this.pendingForegroundStart ||
-      this.getPendingPermissions().length
-    )
-      return null;
-    const observation = inspectNativeReviewRuntime(client);
-    const support = await observation.supported;
-    if (support === "unknown") throw new Error("NATIVE_REVIEW_CAPABILITY_UNKNOWN");
-    if (
-      support !== "supported" ||
-      this.client !== client ||
-      this.currentThreadId !== sessionId ||
-      this.connectionState !== "connected" ||
-      this.activeRootTurnId() ||
-      this.pendingForegroundStart
-    )
-      return null;
-    return { sessionId, runtimeKey: observation.key };
-  }
-
-  private async startNativeReviewTurn(options: AgentRunOptions): Promise<{ turnId: string }> {
-    const review = options.nativeReview!;
-    const binding = await this.inspectNativeReview();
-    if (
-      !binding ||
-      binding.runtimeKey !== review.runtimeKey ||
-      binding.sessionId !== review.sessionId
-    )
-      throw new Error("NATIVE_REVIEW_REFRESH_REQUIRED");
-    if (
-      this.activeRootTurnId() ||
-      this.pendingForegroundStart ||
-      this.getPendingPermissions().length
-    )
-      throw new Error("NATIVE_REVIEW_BUSY");
-    const client = this.client!;
-    options.assertCanRun?.();
-    this.nativeReviewFindings.begin("codex", binding.sessionId, review.target, review.source);
-    this.publishRuntimeInspection();
-    let resolveStart!: () => void;
-    const pendingStart = {
-      promise: new Promise<void>((resolve) => {
-        resolveStart = resolve;
-      }),
-      resolve: () => resolveStart(),
-      cancelRequested: false,
-    };
-    this.pendingForegroundStart = pendingStart;
-    const turnId = this.createTurnId();
-    this.activeForegroundTurnId = turnId;
-    this.autonomousTurnId = null;
-    this.pendingSubmissions = [];
-    this.currentTurnId = null;
-    try {
-      if (pendingStart.cancelRequested) throw new Error("NATIVE_REVIEW_START_CANCELLED");
-      const response = await client.request(
-        "review/start",
-        nativeReviewParams(binding, review.target),
-        30_000,
-      );
-      const parsed = z
-        .object({
-          reviewThreadId: z.literal(binding.sessionId),
-          turn: z.object({ id: z.string().min(1) }),
-        })
-        .safeParse(response);
-      if (
-        !parsed.success ||
-        this.client !== client ||
-        this.currentThreadId !== binding.sessionId ||
-        (this.currentTurnId && this.currentTurnId !== parsed.data.turn.id)
-      )
-        throw new NativeReviewStartUnknown(turnId);
-      // The correlated acknowledgement may precede turn/started. Retain its native id
-      // for the existing Stop owner; do not invent completion or findings.
-      if (this.activeForegroundTurnId === turnId) this.currentTurnId = parsed.data.turn.id;
-      return { turnId };
-    } catch (error) {
-      if (
-        error instanceof CodexAppServerRpcError &&
-        [-32600, -32601, -32602].includes(Number(error.code))
-      ) {
-        this.activeForegroundTurnId = null;
-        this.currentTurnId = null;
-        throw new Error("NATIVE_REVIEW_UNAVAILABLE", { cause: error });
-      }
-      // A lost acknowledgement can follow native execution. Keep observation/Stop
-      // ownership; the manager reconciles through its existing unknown-start path.
-      throw new NativeReviewStartUnknown(turnId);
-    } finally {
-      if (this.pendingForegroundStart === pendingStart) this.pendingForegroundStart = null;
-      pendingStart.resolve();
-    }
   }
 
   private recordAcceptedTurnResponse(
@@ -7215,9 +7097,6 @@ export class CodexAppServerAgentSession implements AgentSession {
         ? this.runtimeInspection.snapshot(liveThreadId)
         : undefined;
     if (inspection) extra["lyre.runtimeInspection"] = inspection;
-    delete extra["lyre.nativeReview"];
-    const review = !this.closed ? this.nativeReviewFindings.snapshot(liveThreadId) : undefined;
-    if (review) extra["lyre.nativeReview"] = review;
     return { ...info, extra };
   }
 
@@ -10059,7 +9938,6 @@ export class CodexAppServerAgentSession implements AgentSession {
       return;
     }
     if (!this.matchesRootTerminal(parsed.turnId)) return;
-    if (this.nativeReviewFindings.finish(this.currentThreadId)) this.publishRuntimeInspection();
     this.completePendingRootCompactions();
     // What a turn that was not interrupted leaves running, it left on purpose; no later
     // interrupt may end it.
@@ -10606,37 +10484,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     return !this.closed && this.activeForegroundTurnId === turnId;
   }
 
-  private async handleNativeReviewItem(
-    parsed: Extract<ParsedCodexNotification, { kind: "item_started" | "item_completed" }>,
-    phase: "started" | "completed",
-  ): Promise<boolean> {
-    const type = parsed.item.type;
-    if (type !== "enteredReviewMode" && type !== "exitedReviewMode") return false;
-    // Review results from another thread/turn must never enter this conversation.
-    if (
-      !parsed.threadId ||
-      parsed.threadId !== this.currentThreadId ||
-      !parsed.turnId ||
-      parsed.turnId !== this.currentTurnId ||
-      !this.activeRootTurnId()
-    )
-      return true;
-    if ((type === "enteredReviewMode" ? "started" : "completed") !== phase) return true;
-    const key = `${type}:${parsed.item.id}`;
-    if (this.emittedItemCompletedIds.has(key)) return true;
-    const item = await threadItemToTimeline(parsed.item);
-    if (item) {
-      this.emittedItemCompletedIds.add(key);
-      if (
-        type === "exitedReviewMode" &&
-        this.nativeReviewFindings.observeCodex(parsed.item.review, parsed.threadId)
-      )
-        this.publishRuntimeInspection();
-      this.emitEvent({ type: "timeline", provider: CODEX_PROVIDER, item });
-    }
-    return true;
-  }
-
   private async handleItemCompletedNotification(
     parsed: Extract<ParsedCodexNotification, { kind: "item_completed" }>,
   ): Promise<void> {
@@ -10651,7 +10498,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (parsed.item.id) {
       this.pendingToolCallDetails.delete(parsed.item.id);
     }
-    if (await this.handleNativeReviewItem(parsed, "completed")) return;
     this.receiveAsyncQuestion(parsed.threadId, parsed.item);
     if (this.isUserMessageItem(parsed.item)) {
       await this.handleUserMessageItem(parsed);
@@ -10816,7 +10662,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (shouldIgnoreMirroredLifecycleItem(parsed.source, parsed.item)) {
       return true;
     }
-    if (await this.handleNativeReviewItem(parsed, "started")) return true;
     if (this.isUserMessageItem(parsed.item)) {
       await this.handleUserMessageItem(parsed);
       return true;

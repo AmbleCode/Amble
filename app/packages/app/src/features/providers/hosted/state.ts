@@ -6,18 +6,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 
-export const vendors = {
-  "grok-bot": { label: "Grok Bot (hosted)", wake: "Grok Bot routine webhook" },
-  chatgpt: { label: "ChatGPT dots (hosted)", wake: null },
-  gemini: { label: "Gemini (hosted)", wake: null },
-  muse: { label: "Meta Muse (hosted)", wake: null },
-  "claude-duet": { label: "Claude Duet (hosted)", wake: null },
-  "claude-code-routine": {
-    label: "Claude Code scheduled task (hosted)",
-    wake: "Routine API trigger",
-  },
-  other: { label: "Other hosted agent", wake: null },
-} satisfies Record<HostedProviderVendor, { label: string; wake: string | null }>;
+export * from "./vendors";
 
 export interface HostedProvider {
   id: string;
@@ -105,7 +94,10 @@ function useHostedOwner(serverId: string) {
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
   );
   const client = useHostRuntimeClient(serverId);
-  return { client, available: Boolean(supported && connected && owner && client) };
+  return {
+    client,
+    available: Boolean(supported && connected && owner && client),
+  };
 }
 
 export function useHostedQuery<T>(
@@ -153,12 +145,4 @@ export function hostedError(error: unknown, fallback: string): string {
     default:
       return fallback;
   }
-}
-
-export function hostedProviderHint(provider: HostedProvider, connectorEnabled: boolean): string {
-  if (!connectorEnabled) return "Connector off";
-  if (provider.paused || !provider.enabled) return "Disabled";
-  if (provider.lastError) return "Wake failed. Waiting for check-in.";
-  if (!provider.lastSeenAt) return "Waiting for first check-in";
-  return provider.wakeMethod === "check-in" ? "Check-in only" : "Wake configured";
 }
