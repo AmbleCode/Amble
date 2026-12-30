@@ -45,6 +45,9 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 
 const isAgentRunning = (snapshot: { status: string }) => snapshot.status === "running";
 
+// Keep the trace of a first failure: a reload once came back with no workspaces.
+test.use({ trace: "retain-on-failure" });
+
 test.describe("Composer queue", () => {
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
     page,
