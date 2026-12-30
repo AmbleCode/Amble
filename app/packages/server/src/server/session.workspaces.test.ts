@@ -10426,8 +10426,11 @@ test("project.rename.request returns accepted=false when project is not found", 
  * stalling anything workspace updates need.
  */
 async function createObservationStallHarness() {
-  const root = realpathSync(mkdtempSync(path.join(tmpdir(), "session-observation-stall-")));
-  const workspaceRegistry = createTestWorkspaceRegistry({ paseoHome: root });
+  const root = createTempDirSync("session-observation-stall-");
+  const workspaceRegistry = new FileBackedWorkspaceRegistry(
+    path.join(root, "workspaces.json"),
+    createTestLogger(),
+  );
   const project = createPersistedProjectRecord({
     projectId: "prj-stall",
     rootPath: root,
@@ -10453,7 +10456,7 @@ async function createObservationStallHarness() {
   onTestFinished(async () => {
     for (const release of stalledReadReleases) release();
     await Promise.all(sessions.map((session) => session.cleanup()));
-    rmSync(root, { recursive: true, force: true });
+    removeTempDirSync(root);
   });
   await workspaceRegistry.upsert(workspace);
 
