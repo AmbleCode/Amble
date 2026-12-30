@@ -2,8 +2,10 @@
 import type { TFunction } from "i18next";
 import type { ComposerTrackPillSegment } from "@/composer/tracks";
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
-import { deriveAgentStateBucket } from "@getpaseo/protocol/agent-state-bucket";
-import type { AgentBackgroundWorkSummary } from "@getpaseo/protocol/messages";
+import {
+  deriveAgentStateBucket,
+  type AgentStateBucketInput,
+} from "@getpaseo/protocol/agent-state-bucket";
 import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
 import { STATUS_BUCKET_ORDER } from "@/utils/sidebar-agent-state";
 import type { SubagentRow } from "./select";
@@ -20,16 +22,17 @@ function presentationStatus(row: SubagentRow) {
 
 /**
  * A child's mark reports what it is doing, not whether anyone read it: the track is where a
- * failed child stays visible after the parent's own attention is cleared.
+ * failed child stays visible after the parent's own attention is cleared. A child holding a
+ * permission request or question says so, or the person would take it for working.
  */
 export function deriveSubagentStatusBucket(
   status: AgentLifecycleStatus,
-  waiting?: { backgroundWork?: AgentBackgroundWorkSummary | null; waitingOn?: number | null },
+  activity?: Omit<AgentStateBucketInput, "status" | "requiresAttention">,
 ): SidebarStateBucket {
   if (status === "error") return "failed";
-  // Running, waiting and done come from the shared rule, so the track cannot disagree with the
-  // sidebar about a child that has ended its turn with background work still alive.
-  return deriveAgentStateBucket({ status, ...waiting });
+  // Needs input, running, waiting and done come from the shared rule, so the track cannot disagree
+  // with the sidebar about a child that is blocked or has background work still alive.
+  return deriveAgentStateBucket({ status, ...activity });
 }
 
 export interface SubagentRowPresentationData {
@@ -59,7 +62,12 @@ export function buildSubagentRowPresentationData(row: SubagentRow): SubagentRowP
     statusBucket: deriveSubagentStatusBucket(
       status,
       row.kind === "paseo"
-        ? { backgroundWork: row.backgroundWork, waitingOn: row.waitingOn }
+        ? {
+            backgroundWork: row.backgroundWork,
+            waitingOn: row.waitingOn,
+            pendingPermissionCount: row.pendingPermissionCount,
+            attentionReason: row.attentionReason,
+          }
         : undefined,
     ),
   };
@@ -92,9 +100,9 @@ export interface SubagentPillPresentation {
  * "1 failed" over a child that is still working says the fan-out has stopped. Every state present
  * gets its own mark and its own count, in the order the sidebar's status groups list them.
  *
- * It stays one line because subagent rows only ever reach four states — see
- * `buildSubagentRowPresentationData`, which reports no attention of its own — so the pill is three
- * segments at worst, and falls back to naming what it opens once nothing is happening.
+ * It stays one line because subagent rows only ever reach five states — see
+ * `buildSubagentRowPresentationData`, which reports no unread attention of its own — so the pill is
+ * four segments at worst, and falls back to naming what it opens once nothing is happening.
  */
 export function buildSubagentPillPresentation(
   t: TFunction,
@@ -150,6 +158,11 @@ function summarizeSubagentStatus(rows: readonly SubagentRow[]): SubagentStatusCo
     const count = buckets.filter((candidate) => candidate === bucket).length;
     return count > 0 ? [{ bucket, count }] : [];
   });
+}
+
+/** True while any child holds a permission request or question for the person. */
+export function subagentsNeedAnswer(rows: readonly SubagentRow[]): boolean {
+  return rows.some((row) => buildSubagentRowPresentationData(row).statusBucket === "needs_input");
 }
 
 export function countFinishedSubagents(rows: readonly SubagentRow[]): number {

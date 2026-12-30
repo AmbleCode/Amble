@@ -49,6 +49,7 @@ import {
 import { isNative } from "@/constants/platform";
 import { settingsStyles } from "@/styles/settings";
 import { AppearancePreview } from "./appearance-preview";
+import { ChatPillsSection } from "./chat-pills-section";
 
 // Local size string (digits only) -> preview override number. Empty/invalid
 // yields undefined so the preview falls back to the committed theme value.
@@ -541,6 +542,7 @@ export function AppearanceSection() {
           />
         </SettingsCard>
       </SettingsSection>
+      <ChatPillsSection />
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
       <SettingsSection
         title={t("settings.appearance.fonts.title")}
