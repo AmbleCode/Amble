@@ -1,7 +1,6 @@
 import { useCallback } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useRouter } from "expo-router";
 import {
   SettingsCard,
   SettingsDetailRow,
@@ -9,23 +8,21 @@ import {
   SettingsSwitch,
 } from "@/components/settings";
 import { useFetchQuery } from "@/data/query";
-import { GENERATIVE_UI_PLUGIN_ID } from "@/plugins/built-in-features";
-import { pluginListQueryKey, usePluginList } from "@/plugins/plugin-list";
-import { buildPluginSettingsRoute } from "@/plugins/settings/routes";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
+import { useGenerativeUiDrawerStore } from "./drawer-store";
+import { cardSwitchesQueryKey, useGenerativeUiEnabled } from "./enabled";
 import { readCardSwitches, writeCardSwitches, type CardSwitches } from "./model";
 
 function HostGenerativeUi({ serverId, title }: { serverId: string; title: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "pluginSettings");
   const queryClient = useQueryClient();
-  const queryKey = ["generative-ui-cards", serverId];
-  const plugins = usePluginList(serverId);
-  const plugin = plugins.data?.find((item) => item.id === GENERATIVE_UI_PLUGIN_ID);
+  const queryKey = cardSwitchesQueryKey(serverId);
+  const { plugin, toggle } = useGenerativeUiEnabled(serverId);
+  const openDrawer = useGenerativeUiDrawerStore((state) => state.open);
   const query = useFetchQuery({
     queryKey,
     queryFn: () => readCardSwitches(client!),
@@ -34,17 +31,6 @@ function HostGenerativeUi({ serverId, title }: { serverId: string; title: string
     staleTimeMs: 0,
     retry: false,
   });
-  const toggle = useMutation({
-    mutationFn: (enabled: boolean) =>
-      enabled
-        ? client!.enablePlugin(GENERATIVE_UI_PLUGIN_ID)
-        : client!.disablePlugin(GENERATIVE_UI_PLUGIN_ID),
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: pluginListQueryKey(serverId) }),
-        queryClient.invalidateQueries({ queryKey }),
-      ]),
-  });
   const save = useMutation({
     mutationFn: (change: Partial<CardSwitches>) => writeCardSwitches(client!, change),
     onSuccess: (switches) => queryClient.setQueryData(queryKey, switches),
@@ -52,10 +38,7 @@ function HostGenerativeUi({ serverId, title }: { serverId: string; title: string
   const { mutate } = save;
   const setCore = useCallback((coreCards: boolean) => mutate({ coreCards }), [mutate]);
   const setExtra = useCallback((extraCards: boolean) => mutate({ extraCards }), [mutate]);
-  const openOptions = useCallback(
-    () => router.push(buildPluginSettingsRoute(serverId, GENERATIVE_UI_PLUGIN_ID, "preferences")),
-    [router, serverId],
-  );
+  const openOptions = useCallback(() => openDrawer(serverId), [openDrawer, serverId]);
 
   // A computer that is offline, or does not have Generative UI, has no switches to show.
   if (!connected || !plugin) return null;

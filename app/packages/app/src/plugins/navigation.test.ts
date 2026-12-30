@@ -10,6 +10,7 @@ import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vitest";
 import type { BuiltinFilePanelProps } from "@/file-panels/panels";
+import { useGenerativeUiDrawerStore } from "@/features/agent-session/generative-ui-cards/drawer-store";
 import { usePanelStore } from "@/stores/panel-store";
 import { createPluginNavigation, openPluginScreen } from "./navigation";
 import { buildPluginSettingsRoute } from "./settings/routes";
@@ -172,6 +173,22 @@ describe("createPluginNavigation", () => {
       "/h/host-a/plugin/review/surface/details?param.tab=diff",
       buildPluginSettingsRoute("host-a", "review", "general"),
     ]);
+  });
+});
+
+it("opens Generative UI's options in place instead of going to a plugin page", () => {
+  const routes: unknown[] = [];
+  const navigation = createPluginNavigation(
+    { serverId: "host-a", workspaceId: null },
+    { navigate: (route) => routes.push(route) },
+  );
+
+  navigation.openSettings("genui", "preferences");
+
+  expect(routes).toEqual([]);
+  expect(useGenerativeUiDrawerStore.getState()).toMatchObject({
+    serverId: "host-a",
+    visible: true,
   });
 });
 

@@ -130,6 +130,7 @@ import {
 } from "@/features/navigation/product-navigation";
 import { MobileNavigationInsetScope } from "@/features/navigation/product-navigation/insets";
 import { WorkspaceSwitchDeck } from "@/mobile-panels/switch-cover";
+import { GenerativeUiDrawerHost } from "@/features/agent-session/generative-ui-cards/drawer";
 import { ProviderSettingsHost } from "@/components/provider-settings-host";
 import { WorkspaceSetupDialog } from "@/components/workspace-setup-dialog";
 import { WorkspaceShortcutTargetsSubscriber } from "@/components/workspace-shortcut-targets-subscriber";
@@ -726,6 +727,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <PluginExecutionApprovalSheet />
         <McpServerApprovalPrompts />
         <ProviderSettingsHost />
+        <GenerativeUiDrawerHost />
         <WorkspaceSetupDialog />
         <KeyboardShortcutsDialog />
         <AppDiagnosticHost />
