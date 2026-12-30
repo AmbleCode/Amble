@@ -3525,6 +3525,7 @@ const ukBase = {
         preservedDescription: "Відкриту копію збережено.",
         conflictDescription: "Локальний буфер збережено. Виберіть, яку версію залишити.",
         overwrite: "Перезаписати",
+        keepBoth: "Залишити обидва",
         reload: "Перезавантажити",
         reloadTitle: "Перезавантажити з диска?",
         reloadMessage: "Ваші локальні зміни буде втрачено.",

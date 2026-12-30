@@ -2680,6 +2680,7 @@ export const zhCN: TranslationResources = {
         preservedDescription: "打开的副本已保留。",
         conflictDescription: "本地内容已保留。请选择要保留的版本。",
         overwrite: "覆盖",
+        keepBoth: "两者都保留",
         reload: "重新加载",
         reloadTitle: "从磁盘重新加载？",
         reloadMessage: "本地更改将丢失。",
