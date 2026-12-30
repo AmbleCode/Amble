@@ -1,25 +1,38 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import type pino from "pino";
-import { OpenAI } from "openai";
+import type { OpenAI } from "openai";
+import type { TranscriptionCreateParamsNonStreaming } from "openai/resources/audio/transcriptions";
 import { writeFile, unlink } from "fs/promises";
 import { join } from "path";
 import { tmpdir } from "os";
 import { v4 } from "uuid";
 import { inferAudioExtension } from "../../../agent/audio-utils.js";
+import { normalizePcm16lePeakGain } from "../../audio.js";
 import type {
   LogprobToken,
   SpeechToTextProvider,
   StreamingTranscriptionSession,
   TranscriptionResult,
 } from "../../speech-provider.js";
+import {
+  createOpenAiClient,
+  isGptTranscribeModel,
+  resolveOpenAiClientTarget,
+  resolveOpenAiSttModel,
+} from "./config.js";
 
 export type { LogprobToken, TranscriptionResult };
 
 export interface STTConfig {
-  apiKey: string;
+  apiKey?: string;
   baseUrl?: string;
-  model?: "whisper-1" | "gpt-4o-transcribe" | "gpt-4o-mini-transcribe" | (string & {});
+  model?:
+    | "gpt-transcribe"
+    | "whisper-1"
+    | "gpt-4o-transcribe"
+    | "gpt-4o-mini-transcribe"
+    | (string & {});
   confidenceThreshold?: number; // Default: -3.0
   managed?: {
     maximumAudioMs(): number;
@@ -31,8 +44,40 @@ export interface STTConfig {
   };
 }
 
+type TranscriptionCreateRequest = TranscriptionCreateParamsNonStreaming<"json"> & {
+  languages?: string[];
+};
+
+function normalizeIso639Language(language: string | undefined): string | undefined {
+  if (language === undefined) {
+    return undefined;
+  }
+  const trimmed = language.trim();
+  if (trimmed === "" || trimmed.toLowerCase() === "auto") {
+    return undefined;
+  }
+  const primarySubtag = trimmed.split(/[-_]/)[0]?.toLowerCase() ?? "";
+  return primarySubtag === "" ? undefined : primarySubtag;
+}
+
 function isObject(value: unknown): value is { [key: string]: unknown } {
   return typeof value === "object" && value !== null;
+}
+
+function firstLanguageCode(response: unknown): string | undefined {
+  if (!isObject(response)) {
+    return undefined;
+  }
+  if (Array.isArray(response.languages) && response.languages.length > 0) {
+    const first = response.languages[0];
+    if (isObject(first) && typeof first.code === "string" && first.code.trim().length > 0) {
+      return first.code;
+    }
+  }
+  if (typeof response.language === "string" && response.language.trim().length > 0) {
+    return response.language;
+  }
+  return undefined;
 }
 
 function isLogprobToken(value: unknown): value is LogprobToken {
@@ -55,9 +100,23 @@ function isLogprobTokenArray(value: unknown): value is LogprobToken[] {
   return Array.isArray(value) && value.every((entry) => isLogprobToken(entry));
 }
 
+function isAudioTooShortError(message: string): boolean {
+  return /audio file is too short|minimum audio length/i.test(message);
+}
+
+const OPENAI_STT_SAMPLE_RATE = 16000;
+// 10 min at 16 kHz mono PCM16 is ~19.2 MB (+44 B WAV header), safely under OpenAI's 25 MB limit.
+const OPENAI_STT_AUTO_COMMIT_SECONDS = 600;
+// The session's own cap sits just past the dictation manager's, so the two never both commit.
+const OPENAI_STT_MAX_SEGMENT_BYTES =
+  (OPENAI_STT_AUTO_COMMIT_SECONDS + 5) * OPENAI_STT_SAMPLE_RATE * 2;
+// The managed service meters audio at this rate.
+const MANAGED_STT_SAMPLE_RATE = 24000;
+
 export class OpenAISTT implements SpeechToTextProvider {
-  private readonly openaiClient: OpenAI | null;
+  private readonly openaiClient: (() => Promise<OpenAI>) | null;
   private readonly config: STTConfig;
+  private readonly resolvedModel: string;
   private readonly logger: pino.Logger;
   public readonly id: string;
 
@@ -65,13 +124,10 @@ export class OpenAISTT implements SpeechToTextProvider {
     this.config = sttConfig;
     this.id = sttConfig.managed ? "lyre" : "openai";
     this.logger = parentLogger.child({ module: "agent", provider: "openai", component: "stt" });
-    this.openaiClient = sttConfig.managed
-      ? null
-      : new OpenAI({
-          apiKey: sttConfig.apiKey,
-          ...(sttConfig.baseUrl ? { baseURL: sttConfig.baseUrl } : {}),
-        });
-    this.logger.info({ model: sttConfig.model || "whisper-1" }, "STT (OpenAI Whisper) initialized");
+    const target = resolveOpenAiClientTarget(sttConfig);
+    this.resolvedModel = resolveOpenAiSttModel(target.endpointKind, sttConfig.model);
+    this.openaiClient = sttConfig.managed ? null : createOpenAiClient(target);
+    this.logger.info({ model: this.resolvedModel }, "STT (OpenAI) initialized");
   }
 
   public createSession(params: {
@@ -81,12 +137,14 @@ export class OpenAISTT implements SpeechToTextProvider {
   }): StreamingTranscriptionSession {
     const emitter = new EventEmitter();
     const logger = params.logger.child({ provider: "openai", component: "stt-session" });
-    const requiredSampleRate = 24000;
+    const requiredSampleRate = this.config.managed
+      ? MANAGED_STT_SAMPLE_RATE
+      : OPENAI_STT_SAMPLE_RATE;
 
     let connected = false;
     let segmentId = v4();
     let previousSegmentId: string | null = null;
-    let pcm16: Buffer = Buffer.alloc(0);
+    let pcmChunks: Buffer[] = [];
     const transcribeAudio = this.transcribeAudioInternal.bind(this);
     const managed = this.config.managed;
     let lifetime = new AbortController();
@@ -122,6 +180,7 @@ export class OpenAISTT implements SpeechToTextProvider {
 
     const session: StreamingTranscriptionSession = {
       requiredSampleRate,
+      ...(managed ? {} : { preferredAutoCommitSeconds: OPENAI_STT_AUTO_COMMIT_SECONDS }),
       async connect() {
         connected = true;
       },
@@ -135,11 +194,14 @@ export class OpenAISTT implements SpeechToTextProvider {
               0,
               Math.floor(Math.min(120_000, managed.maximumAudioMs()) * 24) * 2 - pendingBytes,
             )
-          : 120_000 * 48;
-        const room = Math.max(0, maximum - pcm16.length);
+          : OPENAI_STT_MAX_SEGMENT_BYTES;
+        const room = Math.max(0, maximum - bufferedBytes);
         const accepted = chunk.subarray(0, Math.min(chunk.length, room) & ~1);
-        pcm16 = Buffer.concat([pcm16, accepted]);
-        if (pcm16.length && pcm16.length >= maximum) session.commit();
+        if (accepted.length > 0) {
+          pcmChunks.push(accepted);
+          bufferedBytes += accepted.length;
+        }
+        if (bufferedBytes && bufferedBytes >= maximum) session.commit();
       },
       commit() {
         if (!connected) {
@@ -149,8 +211,9 @@ export class OpenAISTT implements SpeechToTextProvider {
 
         const committedId = segmentId;
         const prev = previousSegmentId;
-        const committedPcm = pcm16;
-        pcm16 = Buffer.alloc(0);
+        const committedPcm = Buffer.concat(pcmChunks);
+        pcmChunks = [];
+        bufferedBytes = 0;
         previousSegmentId = committedId;
         segmentId = v4();
         const owner = lifetime;
@@ -171,7 +234,9 @@ export class OpenAISTT implements SpeechToTextProvider {
               return undefined;
             }
 
-            const wav = convertPCMToWavBuffer(committedPcm);
+            const wav = convertPCMToWavBuffer(
+              managed ? committedPcm : normalizePcm16lePeakGain(committedPcm),
+            );
             const managedResult = managed
               ? await managed.transcribe(
                   wav,
@@ -201,17 +266,32 @@ export class OpenAISTT implements SpeechToTextProvider {
             });
             managedResult?.publishUsage();
           } catch (err) {
-            if (connected && !owner.signal.aborted)
-              emitter.emit(
-                "error",
-                managed
-                  ? new Error(
-                      err instanceof Error && err.message === "VOICE_VERIFICATION_REQUIRED"
-                        ? "VOICE_VERIFICATION_REQUIRED"
-                        : "VOICE_UNAVAILABLE",
-                    )
-                  : err,
+            if (!connected || owner.signal.aborted) return undefined;
+            const message = err instanceof Error ? err.message : String(err);
+            if (!managed && isAudioTooShortError(message)) {
+              logger.debug(
+                { segmentId: committedId, bytes: committedPcm.length, error: message },
+                "Ignoring too-short OpenAI audio segment",
               );
+              emitter.emit("transcript", {
+                segmentId: committedId,
+                transcript: "",
+                isFinal: true,
+                language: params.language,
+                isLowConfidence: true,
+              });
+              return undefined;
+            }
+            emitter.emit(
+              "error",
+              managed
+                ? new Error(
+                    message === "VOICE_VERIFICATION_REQUIRED"
+                      ? "VOICE_VERIFICATION_REQUIRED"
+                      : "VOICE_UNAVAILABLE",
+                  )
+                : err,
+            );
           } finally {
             pendingBytes = Math.max(0, pendingBytes - committedPcm.length);
           }
@@ -222,13 +302,15 @@ export class OpenAISTT implements SpeechToTextProvider {
       clear() {
         // clear() trims an uncommitted silence tail. Submitted segments
         // still belong to this session; close owns cancellation of those requests.
-        pcm16 = Buffer.alloc(0);
+        pcmChunks = [];
+        bufferedBytes = 0;
         segmentId = v4();
       },
       close() {
         lifetime.abort();
         connected = false;
-        pcm16 = Buffer.alloc(0);
+        pcmChunks = [];
+        bufferedBytes = 0;
       },
       on(event: string, handler: (...args: never[]) => void) {
         emitter.on(event, handler as (...args: unknown[]) => void);
@@ -256,23 +338,34 @@ export class OpenAISTT implements SpeechToTextProvider {
 
       logger.debug({ tempFilePath, bytes: audioBuffer.length }, "Transcribing audio file");
 
-      const modelToUse = this.config.model ?? "whisper-1";
+      const modelToUse = this.resolvedModel;
+      const usesGptTranscribeProtocol = isGptTranscribeModel(modelToUse);
       const supportsLogprobs =
-        modelToUse === "gpt-4o-transcribe" || modelToUse === "gpt-4o-mini-transcribe";
+        usesGptTranscribeProtocol ||
+        modelToUse === "gpt-4o-transcribe" ||
+        modelToUse === "gpt-4o-mini-transcribe";
       const includeLogprobs: ["logprobs"] = ["logprobs"];
+      const normalizedLanguage = normalizeIso639Language(language);
 
       if (!this.openaiClient) throw new Error("VOICE_SETUP_REQUIRED");
-      const response = await this.openaiClient.audio.transcriptions.create(
-        {
-          file: await import("fs").then((fs) => fs.createReadStream(tempFilePath!)),
-          ...(language ? { language } : {}),
-          model: modelToUse,
-          ...(prompt ? { prompt } : {}),
-          ...(supportsLogprobs ? { include: includeLogprobs } : {}),
-          response_format: "json",
-        },
-        { signal },
-      );
+      const request: TranscriptionCreateRequest = {
+        file: await import("fs").then((fs) => fs.createReadStream(tempFilePath!)),
+        model: modelToUse,
+        ...(prompt ? { prompt } : {}),
+        ...(supportsLogprobs ? { include: includeLogprobs } : {}),
+        response_format: "json",
+      };
+      if (normalizedLanguage) {
+        if (usesGptTranscribeProtocol) {
+          request.languages = [normalizedLanguage];
+        } else {
+          request.language = normalizedLanguage;
+        }
+      }
+
+      const openai = await this.openaiClient();
+      // The abort signal travels as the request options.
+      const response = await openai.audio.transcriptions.create(request, { signal });
 
       const duration = Date.now() - startTime;
       const confidenceThreshold = this.config.confidenceThreshold ?? -3.0;
@@ -310,10 +403,7 @@ export class OpenAISTT implements SpeechToTextProvider {
         logprobs: logprobs,
         avgLogprob: avgLogprob,
         isLowConfidence: isLowConfidence,
-        language:
-          isObject(response) && typeof response.language === "string"
-            ? response.language
-            : undefined,
+        language: firstLanguageCode(response),
       };
     } catch (error) {
       logger.error({ err: error }, "Transcription error");

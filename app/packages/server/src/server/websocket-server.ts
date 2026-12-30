@@ -291,8 +291,12 @@ import {
   extractWsBearerToken,
   type DaemonAuthConfig,
   hasExternalForwardedClient,
+  passwordSourceKeyForIp,
 } from "./auth.js";
-import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import {
+  resolveDaemonPasswordStore,
+  type DaemonPasswordStore,
+} from "./auth/daemon-password-store.js";
 import { isOwnerSocket } from "./owner-ipc.js";
 import { resolveSessionAdmission } from "./session-admission-auth.js";
 import {
@@ -1691,7 +1695,9 @@ export class VoiceAssistantWebSocketServer {
       self: { serverId, label: getHostName(), version: this.daemonVersion },
       logger: logger.child({ module: "connected-hosts" }),
     });
-    this.passwordStore = this.resolvePasswordStore(auth, daemonConfigStore);
+    this.passwordStore = resolveDaemonPasswordStore(auth, (hash) =>
+      daemonConfigStore.persistAuthPasswordHash(hash),
+    );
     this.daemonConfigStore = daemonConfigStore;
     this.unsubscribePasswordChange = this.bindPasswordReloadListener();
     this.mcpBaseUrl = mcpBaseUrl;
@@ -2008,7 +2014,9 @@ export class VoiceAssistantWebSocketServer {
         preAdmitted = { ...OWNER_SESSION_ADMISSION, authMethod: "local_credential" };
       } else if (password && hasHeaderCredential) {
         const requestMetadata = extractSocketRequestMetadata(request);
-        const verification = await this.passwordStore.verify(token);
+        const verification = await this.passwordStore.verify(token, {
+          sourceKey: passwordSourceKeyForIp(requestMetadata.remoteAddress, "direct"),
+        });
         if (!verification.ok) {
           if (verification.throttled) {
             this.logger.warn(
@@ -3918,10 +3926,15 @@ export class VoiceAssistantWebSocketServer {
     try {
       const versionBefore = this.passwordStore.getVersion();
       const passwordHash = this.passwordStore.getPasswordHash();
+      // Failed attempts are paced per source; relay sockets carry no address of their own.
+      const sourceKey =
+        pending.identity.transport === "relay"
+          ? "relay"
+          : passwordSourceKeyForIp(pending.identity.remoteAddress, "direct");
       const resolved = await resolveSessionAdmission({
         credential: message.auth,
         passwordHash,
-        verifyPassword: (candidate) => this.passwordStore.verify(candidate),
+        verifyPassword: (candidate) => this.passwordStore.verify(candidate, { sourceKey }),
       });
       if (this.pendingConnections.get(ws) !== pending) return false;
       if ("rejection" in resolved) {
@@ -4908,6 +4921,7 @@ export class VoiceAssistantWebSocketServer {
       currentPassword: input.currentPassword,
       isLocalCredential: connection.authMethod === "local_credential",
       signedInWithPassword: endsOnPasswordRemoval(connection.authMethod),
+      sourceKey: `session:${connection.session.getSessionId()}`,
     });
     if (!result.changed) {
       return {
@@ -4941,20 +4955,6 @@ export class VoiceAssistantWebSocketServer {
       passwordConfigured: false,
       disconnectedSessionCount,
     };
-  }
-
-  private resolvePasswordStore(
-    auth: DaemonAuthConfig | undefined,
-    daemonConfigStore: DaemonConfigStore,
-  ): DaemonPasswordStore {
-    return (
-      auth?.passwordStore ??
-      new DaemonPasswordStore({
-        initialHash: auth?.password,
-        managedByEnv: auth?.managedByEnv === true,
-        persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-      })
-    );
   }
 
   private bindPasswordReloadListener(): () => void {

@@ -380,8 +380,6 @@ import {
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
 import { readUploadedImageFile } from "./file-upload/index.js";
-import { createMcpHandler } from "@modelcontextprotocol/server";
-import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
 import { migrateLegacyBotsData } from "../features/agent-session/bots/legacy-data-migration.js";
 import { createBotsComposition } from "../features/agent-session/bots/composition/index.js";
@@ -644,7 +642,7 @@ import {
   type DaemonAuthConfig,
 } from "./auth.js";
 import { AgentMcpTokenRegistry } from "./agent/mcp-token-registry.js";
-import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import { resolveDaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { requirePasswordForNetworkHttp } from "../features/password-connections/index.js";
 import {
   isOwnerSocket,
@@ -1331,13 +1329,8 @@ function createBootstrapPasswordStore(
   config: PaseoDaemonConfig,
   daemonConfigStore: DaemonConfigStore,
 ) {
-  return (
-    config.auth?.passwordStore ??
-    new DaemonPasswordStore({
-      initialHash: config.auth?.password,
-      managedByEnv: config.auth?.managedByEnv === true,
-      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
-    })
+  return resolveDaemonPasswordStore(config.auth, (hash) =>
+    daemonConfigStore.persistAuthPasswordHash(hash),
   );
 }
 
@@ -2070,7 +2063,7 @@ async function assembleAmbleDaemon({
   daemonConfigStore.attachPasswordOwner(passwordStore);
   const daemonAuth: DaemonAuthConfig = {
     getPasswordHash: () => passwordStore.getPasswordHash(),
-    verifyPassword: (token) => passwordStore.verify(token),
+    verifyPassword: (token, options) => passwordStore.verify(token, options),
     managedByEnv: passwordStore.getStatus().managedByEnv,
     passwordStore,
   };
@@ -2135,7 +2128,7 @@ async function assembleAmbleDaemon({
       );
     },
     getPasswordHash: () => passwordStore.getPasswordHash(),
-    verifyPassword: (token) => passwordStore.verify(token),
+    verifyPassword: (token, options) => passwordStore.verify(token, options),
     capabilityRoot: agentMcpAuthToken,
     resolveAgentToken: (token) => agentMcpTokens.resolve(token),
     isAgentActive: (agentId) => agentManager.isAgentMcpCallerActive(agentId),
@@ -4999,6 +4992,7 @@ async function assembleAmbleDaemon({
         }),
       );
 
+      const { createMcpHandler } = await import("@modelcontextprotocol/server");
       const handler = createMcpHandler(() => agentMcpServer, {
         legacy: "stateless",
         onerror: (err: Error) => {
@@ -5063,6 +5057,7 @@ async function assembleAmbleDaemon({
           !boundAgentId &&
           !Object.hasOwn(req.query, "callerAgentId") &&
           (isOwnerSocket(req.socket) || isLoopbackRemoteAddress(req.socket.remoteAddress));
+        const { toNodeHandler } = await import("@modelcontextprotocol/node");
         const { handler } = await createAgentMcpSession(callerAgentId, {
           voiceOnly,
           routingEntryOwner: owner ? true : undefined,

@@ -1,5 +1,9 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
-import { extractHttpBearerToken, isAgentMcpRequestAuthorized } from "../../../server/auth.js";
+import {
+  extractHttpBearerToken,
+  isAgentMcpRequestAuthorized,
+  passwordSourceKeyForHttpRequest,
+} from "../../../server/auth.js";
 import { isOwnerSocket } from "../../../server/owner-ipc.js";
 import { deriveAgentMcpCapability } from "../../../server/agent/runtime-mcp-config.js";
 import type { HttpResourceBudget } from "../../../server/http-resource-budget.js";
@@ -21,7 +25,10 @@ export interface AgentMcpAuthDeps {
   reachableWhenDisabled?(req: Request): boolean;
   /** Read per request: the password can change while the host runs. */
   getPasswordHash(): string | undefined;
-  verifyPassword(token: string): Promise<{ ok: boolean; throttled: boolean }>;
+  verifyPassword(
+    token: string,
+    options?: { sourceKey?: string },
+  ): Promise<{ ok: boolean; throttled: boolean }>;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
   agentExists(agentId: string): boolean;
@@ -81,7 +88,9 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
       authorized = await isAgentMcpRequestAuthorized({
         password,
         verifyPassword: async (token) => {
-          const verification = await deps.verifyPassword(token);
+          const verification = await deps.verifyPassword(token, {
+            sourceKey: passwordSourceKeyForHttpRequest(req),
+          });
           throttled = verification.throttled;
           return verification;
         },

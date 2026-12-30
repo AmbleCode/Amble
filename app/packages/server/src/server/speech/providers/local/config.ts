@@ -39,6 +39,9 @@ export interface ResolvedLocalSpeechConfig {
 
 export type { LocalSpeechModelId, LocalSttModelId, LocalTtsModelId };
 
+// Pauses normally commit sooner; this only bounds speech with no pause in it.
+export const LOCAL_STT_AUTO_COMMIT_SECONDS = 10;
+
 const DEFAULT_LOCAL_MODELS_SUBDIR = path.join("models", "local-speech");
 const DEFAULT_STT_LANGUAGE = "en";
 

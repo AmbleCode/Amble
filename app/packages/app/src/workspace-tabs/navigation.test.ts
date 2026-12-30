@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeEach, expect, it } from "vitest";
 import {
   selectIsExplorerSidebarVisible,
@@ -119,14 +120,20 @@ it.each(["agent-list", "file-explorer"] as const)(
       target: { kind: "file", path: "pending.ts" },
       intent: "reveal",
     });
-    revealWorkspaceTab(workspaceKey, store.consumePendingOpen(workspaceKey));
+    revealWorkspaceTab(
+      workspaceKey,
+      store.consumePendingOpen(workspaceKey, { workspaceConfirmed: true }),
+    );
     expect(usePanelStore.getState().mobilePanel).toEqual(before);
     store.deferOpenTab({
       workspaceKey,
       target: { kind: "agent", agentId: "root" },
       intent: "reveal",
     });
-    revealWorkspaceTab(workspaceKey, store.consumePendingOpen(workspaceKey));
+    revealWorkspaceTab(
+      workspaceKey,
+      store.consumePendingOpen(workspaceKey, { workspaceConfirmed: true }),
+    );
     expect(usePanelStore.getState().mobilePanel.target).toBe("agent");
   },
 );

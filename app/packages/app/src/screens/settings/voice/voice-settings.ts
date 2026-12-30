@@ -114,8 +114,8 @@ export function buildSpeechSitePatch(
 // ones the page offers. A saved id outside the list is still shown as an option.
 const OPENAI_MODELS: Record<SpeechModelKind, { ids: readonly string[]; defaultId: string }> = {
   stt: {
-    ids: ["whisper-1", "gpt-4o-transcribe", "gpt-4o-mini-transcribe"],
-    defaultId: "whisper-1",
+    ids: ["gpt-transcribe", "whisper-1"],
+    defaultId: "gpt-transcribe",
   },
   tts: { ids: ["tts-1", "tts-1-hd", "gpt-4o-mini-tts"], defaultId: "tts-1" },
 };
@@ -128,8 +128,22 @@ export interface SpeechModelOption {
   label: string;
 }
 
-export function resolveOpenAiModel(kind: SpeechModelKind, model: string | undefined): string {
-  return model ?? OPENAI_MODELS[kind].defaultId;
+// OpenAI is retiring these; the host replaces them with the default on OpenAI's own service.
+const RETIRING_STT_MODEL = /^(whisper-1$|gpt-4o(-mini)?-transcribe($|-))/;
+
+// A server other than OpenAI's keeps whisper-1 as its default.
+const CUSTOM_STT_MODEL = "whisper-1";
+
+export function resolveOpenAiModel(
+  kind: SpeechModelKind,
+  model: string | undefined,
+  server: { baseUrl: string | undefined; setByEnv: boolean },
+): string {
+  const { defaultId } = OPENAI_MODELS[kind];
+  if (kind !== "stt") return model ?? defaultId;
+  const official = server.baseUrl ? isOfficialOpenAiBaseUrl(server.baseUrl) : !server.setByEnv;
+  if (!official) return model ?? CUSTOM_STT_MODEL;
+  return !model || RETIRING_STT_MODEL.test(model) ? defaultId : model;
 }
 
 export function resolveLocalModel(input: {
@@ -200,7 +214,10 @@ export function summarizeSpeechSite(input: {
     case "openai":
       return {
         kind: "openai",
-        model: resolveOpenAiModel(kind, site.model),
+        model: resolveOpenAiModel(kind, site.model, {
+          baseUrl: site.baseUrl,
+          setByEnv: Boolean(input.envOverrides[speechSiteFieldPath(siteId, "baseUrl")]),
+        }),
         missingKey: !site.hasApiKey && !input.envOverrides[speechSiteFieldPath(siteId, "apiKey")],
       };
     case "unknown":

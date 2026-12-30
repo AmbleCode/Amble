@@ -19,6 +19,7 @@ import {
   isAgentToolCallItem,
   mergeAgentToolCallItem,
   normalizeChunk,
+  reconcileSplitCompactions,
   replaceWithCanonicalStream,
   reduceStreamUpdate,
   streamTimelineItemIdentity,
@@ -1078,6 +1079,7 @@ function applyCanonicalForwardUnit(params: {
   head: StreamItem[];
   unit: TimelineUnit;
   epoch: string;
+  contiguousFromSeq?: number;
 }): { tail: StreamItem[]; head: StreamItem[]; acknowledgedClientMessageIds: string[] } {
   const { event, timestamp, seq, seqEnd } = params.unit;
   const timelineCursor: TimelinePosition = { epoch: params.epoch, seq: seqEnd, anchorSeq: seq };
@@ -1096,11 +1098,13 @@ function applyCanonicalForwardUnit(params: {
       acknowledgedClientMessageIds: applied.acknowledgedClientMessageIds ?? [],
     };
   }
+  const { contiguousFromSeq } = params;
   if (params.head.length === 0) {
     return {
       tail: reduceStreamUpdate(params.tail, event, timestamp, {
         source: "canonical",
         timelineCursor,
+        contiguousFromSeq,
       }),
       head: params.head,
       acknowledgedClientMessageIds: [],
@@ -1143,6 +1147,7 @@ function applyCanonicalForwardUnit(params: {
     timestamp,
     source: "canonical",
     timelineCursor,
+    contiguousFromSeq,
   });
   return {
     tail: applied.tail,
@@ -1156,6 +1161,7 @@ function applyAcceptedForwardTimelineUnits(params: {
   epoch: string;
   currentTail: StreamItem[];
   currentHead: StreamItem[];
+  currentStartSeq: number | undefined;
   currentEndSeq: number | undefined;
 }): { tail: StreamItem[]; head: StreamItem[]; acknowledgedClientMessageIds: string[] } {
   const reconciled = reconcileOverlappingProjectedStreamItems({
@@ -1175,6 +1181,7 @@ function applyAcceptedForwardTimelineUnits(params: {
       head,
       unit,
       epoch: params.epoch,
+      contiguousFromSeq: params.currentStartSeq,
     });
     tail = applied.tail;
     head = applied.head;
@@ -1275,6 +1282,7 @@ function applyAcceptedTimelinePage(input: {
       epoch: payload.epoch,
       currentTail,
       currentHead,
+      currentStartSeq: currentCursor?.startSeq,
       currentEndSeq: currentCursor?.endSeq,
     });
   }
@@ -1464,6 +1472,17 @@ function isNewOrStreamingThought(
   return position?.epoch === cursor.epoch && position.seq === cursor.seq;
 }
 
+// A compaction can load its completion and its start from different pages.
+function pairSplitCompactions(result: TimelinePathResult): TimelinePathResult {
+  const { cursor } = result;
+  if (!cursor) return result;
+  const lanes = reconcileSplitCompactions(
+    { tail: result.tail, head: result.head },
+    { epoch: cursor.epoch, ranges: [cursor, ...(cursor.retainedRanges ?? [])] },
+  );
+  return { ...result, ...lanes };
+}
+
 // A reset, prompt jump or forward page can all end in an open snapshot.
 // The latest visible row can precede a hidden event, so check the daemon position.
 function resumeOpenThought(
@@ -1651,7 +1670,9 @@ export function processTimelineResponse(
     });
   }
 
-  if (!discard) timelineResult = resumeOpenThought(timelineResult, input);
+  if (!discard) {
+    timelineResult = resumeOpenThought(pairSplitCompactions(timelineResult), input);
+  }
   const nextTail = stampTimelineTurnMetrics(timelineResult.tail, payload.epoch, pageEntries);
   const nextHead = stampTimelineTurnMetrics(timelineResult.head, payload.epoch, pageEntries);
   const { cursor: nextCursor, cursorChanged } = mergeResponseActiveSegmentCursor(
@@ -1980,6 +2001,7 @@ export function processAgentStreamEvent(
       timestamp,
       source: "live",
       timelineCursor,
+      contiguousFromSeq: currentCursor?.startSeq,
     });
   }
   const { tail, head, changedTail, changedHead } = streamResult;

@@ -18,7 +18,7 @@ import {
 } from "../../../daemon-e2e/real-provider-test-config.js";
 import { findExecutable } from "../../../../executable-resolution/executable-resolution.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
-import { claudeQuery } from "./query.js";
+import { claudeQuery, loadClaudeQuery } from "./query.js";
 import { streamSession } from "../test-utils/session-stream-adapter.js";
 import { createTempDirSync, removeTempDirSync } from "../../../../test-utils/temp-dir.js";
 
@@ -248,7 +248,12 @@ describe("ClaudeAgentSession integration", () => {
           pathToClaudeCodeExecutable: claudeBinary,
         },
       },
-      { runtimeSettings: getRealProviderRuntimeSettings("claude") },
+      {
+        runtimeSettings: getRealProviderRuntimeSettings("claude"),
+        launchEnv: undefined,
+        wrap: undefined,
+        queryFactory: await loadClaudeQuery(),
+      },
     );
 
     try {

@@ -94,7 +94,12 @@ import type {
   WorkspaceCreateRequest,
 } from "@getpaseo/protocol/messages";
 import { DaemonClient, type CreateAgentRequestOptions } from "./daemon-client.js";
-export { DaemonRpcError } from "./daemon-client.js";
+export {
+  DaemonRpcError,
+  DictationStreamError,
+  type DictationStreamErrorOptions,
+  type StartDictationStreamOptions,
+} from "./daemon-client.js";
 export {
   AgentQueueCollection,
   ARCHIVE_HEAD_LIMIT,
