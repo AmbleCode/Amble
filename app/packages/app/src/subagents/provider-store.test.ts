@@ -11,6 +11,7 @@ import {
   providerSubagentKey,
   refreshProviderSubagents,
   resyncProviderSubagents,
+  selectRunningProviderSubagentParentIds,
   useProviderSubagentStore,
 } from "./provider-store";
 
@@ -90,6 +91,31 @@ describe("provider subagent client store", () => {
       getProviderSubagentDescriptor(useProviderSubagentStore.getState().descriptors, key)?.status,
     ).toBe("completed");
     expect(useProviderSubagentStore.getState().timelines.has(key)).toBe(false);
+  });
+
+  test("names the parents of running subagents on that computer only", () => {
+    const running: ProviderSubagentDescriptorPayload = {
+      id: SUBAGENT_ID,
+      parentAgentId: PARENT_ID,
+      provider: "claude",
+      title: "Explore",
+      description: null,
+      toolCallId: null,
+      status: "running",
+      createdAt: "2026-07-12T10:00:00.000Z",
+      updatedAt: "2026-07-12T10:00:00.000Z",
+    };
+    const store = useProviderSubagentStore.getState();
+    store.applyUpdate(SERVER_ID, { kind: "upsert", subagent: running });
+    store.applyUpdate("server-2", {
+      kind: "upsert",
+      subagent: { ...running, parentAgentId: "parent-elsewhere" },
+    });
+
+    const { descriptors } = useProviderSubagentStore.getState();
+    expect([...selectRunningProviderSubagentParentIds(descriptors, SERVER_ID)]).toEqual([
+      PARENT_ID,
+    ]);
   });
 
   test("keeps streaming output into a transcript that was opened", () => {
