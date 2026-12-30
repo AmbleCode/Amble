@@ -25,6 +25,8 @@ import { useFindInPage } from "./use-find-in-page";
 import { usePageZoom } from "./use-page-zoom";
 import { findShortcutPlatform, isFindShortcut } from "@/pane-find";
 import { BrowserSignInBar } from "./sign-in-bar";
+import { BrowserAddressBar } from "./address-bar";
+import { useRecordVisits } from "./use-address-field";
 import { useBrowserSignIn } from "./use-sign-in";
 import type { PreviewSizeScope } from "@/desktop/browser/store";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";
@@ -876,7 +878,7 @@ interface BrowserPaneChromeProps {
   handleRefresh: () => void;
   setDraftUrl: (value: string) => void;
   handleUrlBarFocus: () => void;
-  handleNavigateDraftUrl: () => void;
+  navigate: (url: string) => void;
   urlInputRef: RefObject<EditingTextInputHandle | null>;
   urlInputStyle: ComponentProps<typeof TextInput>["style"];
   draftUrl: string;
@@ -1090,6 +1092,12 @@ function BrowserPageViewItems({
   );
 }
 
+/** Visited pages are kept per browser profile, like its cookies. */
+function addressProfile(browser: BrowserPaneChromeProps["browser"]): string {
+  if (browser?.profileId && browser.profileId !== "default") return browser.profileId;
+  return browser?.profileSlug ?? "default";
+}
+
 export function BrowserPaneChrome({
   browserId,
   active,
@@ -1116,7 +1124,7 @@ export function BrowserPaneChrome({
   handleRefresh,
   setDraftUrl,
   handleUrlBarFocus,
-  handleNavigateDraftUrl,
+  navigate,
   urlInputRef,
   urlInputStyle,
   draftUrl,
@@ -1192,22 +1200,17 @@ export function BrowserPaneChrome({
         {!fitToPane ? (
           <>
             {" "}
-            <View style={styles.urlBarWrap}>
-              <TextInput
-                accessibilityLabel={t("workspace.browser.controls.browserUrl")}
-                autoCapitalize="none"
-                autoCorrect={false}
-                onChangeText={setDraftUrl}
-                onFocus={handleUrlBarFocus}
-                onSubmitEditing={handleNavigateDraftUrl}
-                placeholder={t("workspace.browser.controls.enterUrl")}
-                placeholderTextColor={theme.colors.foregroundMuted}
-                ref={urlInputRef}
-                style={urlInputStyle}
-                initialValue={draftUrl}
-                readOnly={Boolean(privatePartition)}
-              />
-            </View>
+            <BrowserAddressBar
+              wrapStyle={styles.urlBarWrap}
+              inputStyle={urlInputStyle}
+              inputRef={urlInputRef}
+              draft={draftUrl}
+              setDraft={setDraftUrl}
+              navigate={navigate}
+              onFocus={handleUrlBarFocus}
+              profile={addressProfile(browser)}
+              readOnly={Boolean(privatePartition)}
+            />
           </>
         ) : null}
         {profilePicker}
@@ -2079,6 +2082,13 @@ export function BrowserPane({
     presented: isPresented,
   });
 
+  useRecordVisits({
+    guestRef: webviewRef,
+    guestReadyRevision,
+    profile: addressProfile(browser),
+    record: !browser?.profilePartition && !browser?.createdByAgentId,
+  });
+
   const navigate = useCallback(
     (nextUrl: string) => {
       if (!nextUrl.trim()) {
@@ -2279,10 +2289,6 @@ export function BrowserPane({
       void unsubscribe?.then((dispose) => dispose());
     };
   }, [changeZoom, focusUrlBar, isInteractive, openFind]);
-
-  const handleNavigateDraftUrl = useCallback(() => {
-    navigate(draftUrl);
-  }, [draftUrl, navigate]);
 
   const addElementAttachment = useCallback(
     (
@@ -2991,7 +2997,7 @@ export function BrowserPane({
       handleRefresh={handleRefresh}
       setDraftUrl={setDraftUrl}
       handleUrlBarFocus={handleUrlBarFocus}
-      handleNavigateDraftUrl={handleNavigateDraftUrl}
+      navigate={navigate}
       urlInputRef={urlInputRef}
       urlInputStyle={urlInputStyle}
       draftUrl={draftUrl}
