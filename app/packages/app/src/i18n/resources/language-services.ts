@@ -38,7 +38,7 @@ export const languageServicesResources = {
     "References",
     "Results: {{total}}",
     "Nothing found.",
-    "Outside this project: {{total}}.",
+    "Outside this project: {{total}}",
   ),
   ar: resources(
     "هل تريد تشغيل الإكمال التلقائي وفحص الشيفرة؟ عُثر على {{name}} في هذا المشروع: {{executable}}. يعمل على {{host}} بحسابك ويمكنه تشغيل شيفرة من المشروع.",
@@ -55,7 +55,7 @@ export const languageServicesResources = {
     "المراجع",
     "النتائج: {{total}}",
     "لم يُعثر على شيء.",
-    "خارج هذا المشروع: {{total}}.",
+    "خارج هذا المشروع: {{total}}",
   ),
   es: resources(
     "¿Activar el autocompletado y las comprobaciones? Se encontró {{name}} en este proyecto: {{executable}}. Se ejecuta en {{host}} con tu cuenta y puede ejecutar código del proyecto.",
@@ -72,7 +72,7 @@ export const languageServicesResources = {
     "Referencias",
     "Resultados: {{total}}",
     "No se encontró nada.",
-    "Fuera de este proyecto: {{total}}.",
+    "Fuera de este proyecto: {{total}}",
   ),
   fr: resources(
     "Activer la saisie semi-automatique et les vérifications ? {{name}} a été trouvé dans ce projet : {{executable}}. Il s'exécute sur {{host}} avec votre compte et peut exécuter du code du projet.",
@@ -89,7 +89,7 @@ export const languageServicesResources = {
     "Références",
     "Résultats : {{total}}",
     "Aucun résultat.",
-    "Hors de ce projet : {{total}}.",
+    "Hors de ce projet : {{total}}",
   ),
   ja: resources(
     "コード補完とチェックを有効にしますか？このプロジェクト内に {{name}} が見つかりました: {{executable}}。{{host}} 上であなたのアカウントで動作し、プロジェクトのコードを実行できます。",
@@ -106,7 +106,7 @@ export const languageServicesResources = {
     "参照",
     "結果: {{total}}",
     "何も見つかりません。",
-    "プロジェクト外: {{total}}。",
+    "プロジェクト外: {{total}}",
   ),
   ko: resources(
     "코드 자동 완성과 검사를 켤까요? 이 프로젝트에서 {{name}}을(를) 찾았습니다: {{executable}}. {{host}}에서 내 계정으로 실행되며 프로젝트의 코드를 실행할 수 있습니다.",
@@ -123,7 +123,7 @@ export const languageServicesResources = {
     "참조",
     "결과: {{total}}",
     "찾은 항목이 없습니다.",
-    "프로젝트 밖: {{total}}.",
+    "프로젝트 밖: {{total}}",
   ),
   "pt-BR": resources(
     "Ativar o preenchimento de código e as verificações? {{name}} foi encontrado neste projeto: {{executable}}. Ele roda em {{host}} com a sua conta e pode executar código do projeto.",
@@ -140,7 +140,7 @@ export const languageServicesResources = {
     "Referências",
     "Resultados: {{total}}",
     "Nada encontrado.",
-    "Fora deste projeto: {{total}}.",
+    "Fora deste projeto: {{total}}",
   ),
   ru: resources(
     "Включить автодополнение и проверку кода? {{name}} найден в этом проекте: {{executable}}. Он запускается на {{host}} под вашей учётной записью и может выполнять код проекта.",
@@ -157,7 +157,7 @@ export const languageServicesResources = {
     "Ссылки",
     "Результаты: {{total}}",
     "Ничего не найдено.",
-    "Вне этого проекта: {{total}}.",
+    "Вне этого проекта: {{total}}",
   ),
   "zh-CN": resources(
     "要开启代码补全和检查吗？在此项目中找到了 {{name}}：{{executable}}。它会以你的账户在 {{host}} 上运行，并且可以执行项目中的代码。",
@@ -174,7 +174,7 @@ export const languageServicesResources = {
     "引用",
     "结果：{{total}}",
     "未找到任何内容。",
-    "项目之外：{{total}}。",
+    "项目之外：{{total}}",
   ),
   uk: resources(
     "Увімкнути автодоповнення та перевірку коду? {{name}} знайдено в цьому проєкті: {{executable}}. Він запускається на {{host}} під вашим обліковим записом і може виконувати код проєкту.",
@@ -191,6 +191,6 @@ export const languageServicesResources = {
     "Посилання",
     "Результати: {{total}}",
     "Нічого не знайдено.",
-    "Поза цим проєктом: {{total}}.",
+    "Поза цим проєктом: {{total}}",
   ),
 };

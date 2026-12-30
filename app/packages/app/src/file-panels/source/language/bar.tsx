@@ -175,7 +175,7 @@ function Results({
       ? t("languageServices.nothing")
       : t("languageServices.found", { total: results.items.length });
   const outside =
-    results.outside > 0 ? ` ${t("languageServices.outside", { total: results.outside })}` : "";
+    results.outside > 0 ? ` · ${t("languageServices.outside", { total: results.outside })}` : "";
   return (
     <View testID="language-results">
       <View style={styles.row}>
@@ -239,7 +239,12 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
   },
   results: { maxHeight: 160 },
-  result: { flexDirection: "row", gap: theme.spacing[2], paddingVertical: theme.spacing[1] },
+  result: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+  },
   path: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   preview: {
     flex: 1,
