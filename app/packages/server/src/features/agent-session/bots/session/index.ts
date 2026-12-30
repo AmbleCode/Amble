@@ -42,6 +42,7 @@ import {
   isBotComputerAutoReviewRequest,
   isBotComputerBrowserLogRequest,
   isBotComputerEraseRequest,
+  isBotComputerSignInsRequest,
   isBotComputerPolicyRequest,
 } from "@getpaseo/protocol/bot-computer";
 import type { BotsAutoReviewRpc } from "../auto-review/rpc.js";
@@ -1176,6 +1177,19 @@ export function createBotsSessionHandler(ports: {
           "computer",
           "BOT_COMPUTER",
           () => ports.services!.computer!.browserLog(access(), request, signal),
+          (result, error) =>
+            ports.emit({
+              type: "bot.computer.response",
+              payload: { requestId: message.requestId, result, error },
+            }),
+        );
+      }
+      if (message.type === "bot.computer.request" && isBotComputerSignInsRequest(message.request)) {
+        const request = message.request;
+        return guarded(
+          "computer",
+          "BOT_COMPUTER",
+          () => ports.services!.computer!.signIns(access(), request, signal),
           (result, error) =>
             ports.emit({
               type: "bot.computer.response",

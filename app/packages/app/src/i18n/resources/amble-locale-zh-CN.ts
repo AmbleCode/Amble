@@ -38,6 +38,7 @@ import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsHandoffRecoveryResources } from "./bots-handoff-recovery";
 import { botsEraseComputerResources } from "./bots-erase-computer";
 import { botsBrowserLogResources } from "./bots-browser-log";
+import { botsSignInsResources } from "./bots-sign-ins";
 import { botsMoveDataResources } from "./bots-move-data";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -106,6 +107,7 @@ export const zhCNLocalePorted = {
   botsMoveData: botsMoveDataResources["zh-CN"],
   botsEraseComputer: botsEraseComputerResources["zh-CN"],
   botsBrowserLog: botsBrowserLogResources["zh-CN"],
+  botsSignIns: botsSignInsResources["zh-CN"],
   botsLiveVoice: botsLiveVoiceResources["zh-CN"],
   botsTracking: botsTrackingResources["zh-CN"],
   botCheckpoints: botsHermesResources["zh-CN"].checkpoints,

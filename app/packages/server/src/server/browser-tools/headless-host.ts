@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { Browser, BrowserContext, Locator, Page } from "playwright-core";
+import {
+  belongsToSite,
+  cookieHost,
+  signedInSites,
+} from "@getpaseo/protocol/browser-automation/sign-ins";
 import type {
   BrowserAutomationCommand,
   BrowserAutomationCommandName,
@@ -46,6 +51,8 @@ export const HEADLESS_BROWSER_COMMANDS = [
   "resize",
   "close_tab",
   "probe_press",
+  "sign_ins",
+  "sign_out",
 ] as const satisfies readonly BrowserAutomationCommandName[];
 
 const MAX_TABS = 8;
@@ -231,6 +238,31 @@ function toCommandError(error: unknown): HeadlessBrowserCommandError {
     "browser_unknown_error",
     "The browser could not complete the request.",
   );
+}
+
+/** Cookies and site storage of one site and its subdomains, in this browser's context. */
+async function signOutSite(page: Page, site: string): Promise<void> {
+  const context = page.context();
+  const hosts = new Set([site]);
+  for (const cookie of await context.cookies()) {
+    const host = cookieHost(cookie.domain);
+    if (belongsToSite(host, site)) hosts.add(host);
+  }
+  const debug = await context.newCDPSession(page);
+  try {
+    for (const host of hosts) {
+      for (const scheme of ["https", "http"]) {
+        await debug.send("Storage.clearDataForOrigin", {
+          origin: `${scheme}://${host}`,
+          storageTypes: "all",
+        });
+      }
+    }
+  } finally {
+    await debug.detach().catch(() => undefined);
+  }
+  const escaped = site.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await context.clearCookies({ domain: new RegExp(`(^|\\.)${escaped}$`) });
 }
 
 export function createHeadlessBrowserHost(
@@ -581,6 +613,14 @@ export function createHeadlessBrowserHost(
         ...(from.x !== undefined ? { sourceX: from.x, sourceY: from.y } : {}),
         ...(to.x !== undefined ? { targetX: to.x, targetY: to.y } : {}),
       };
+    },
+    async sign_ins(args) {
+      const cookies = await tabFor(args.browserId).page.context().cookies();
+      return { command: "sign_ins", browserId: args.browserId, sites: signedInSites(cookies) };
+    },
+    async sign_out(args) {
+      await signOutSite(tabFor(args.browserId).page, args.site);
+      return { command: "sign_out", browserId: args.browserId };
     },
     async logs(args) {
       const tab = tabFor(args.browserId);

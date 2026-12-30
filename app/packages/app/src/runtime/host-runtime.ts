@@ -771,7 +771,9 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
               command !== "open_workflow" &&
               command !== "request_file_download" &&
               command !== "emulate_device" &&
-              command !== "probe_press",
+              command !== "probe_press" &&
+              command !== "sign_ins" &&
+              command !== "sign_out",
           ),
         },
       }

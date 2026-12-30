@@ -522,6 +522,29 @@ export const isBotComputerBrowserLogRequest = (request: {
   action: string;
 }): request is BotComputerBrowserLogRequest => request?.action === "browser_log";
 
+/**
+ * COMPAT(botComputerSignIns): added in 0.2.10. The owner lists the sites the Bot's browser is signed
+ * in to and signs out of one. Sent only to a host advertising `features.botComputerSignIns`.
+ */
+export const BotComputerSignInsRequestSchema = z.discriminatedUnion("action", [
+  BotComputerTargetSchema.extend({ action: z.literal("sign_ins") }),
+  BotComputerTargetSchema.extend({
+    action: z.literal("sign_out"),
+    site: z.string().min(1).max(253),
+  }),
+]);
+export type BotComputerSignInsRequest = z.infer<typeof BotComputerSignInsRequestSchema>;
+export const BotComputerSignInsSchema = z.object({
+  type: z.literal("bot_computer_sign_ins"),
+  target: BotComputerTargetSchema,
+  sites: z.array(z.string().max(253)).max(500),
+});
+export type BotComputerSignIns = z.infer<typeof BotComputerSignInsSchema>;
+export const isBotComputerSignInsRequest = (request: {
+  action: string;
+}): request is BotComputerSignInsRequest =>
+  request?.action === "sign_ins" || request?.action === "sign_out";
+
 export const BotComputerCallRequestSchema = z.strictObject({
   type: z.literal("bot.computer.request"),
   requestId: Id,
@@ -531,6 +554,7 @@ export const BotComputerCallRequestSchema = z.strictObject({
     BotComputerAutoReviewRequestSchema,
     BotComputerEraseRequestSchema,
     BotComputerBrowserLogRequestSchema,
+    BotComputerSignInsRequestSchema,
   ]),
 });
 export const BotComputerCallResponseSchema = z.strictObject({
@@ -546,6 +570,7 @@ export const BotComputerCallResponseSchema = z.strictObject({
         BotComputerLegacyAutoReviewResultSchema,
         BotComputerEraseResultSchema,
         BotComputerBrowserLogSchema,
+        BotComputerSignInsSchema,
       ])
       .nullable(),
     error: z.string().max(160).nullable(),
