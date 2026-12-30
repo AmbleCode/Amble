@@ -58,6 +58,11 @@ export const supportsBotsHostBrowser = (serverId: string) =>
 export const supportsBotCloudDesktop = (serverId: string) =>
   supportsParity(serverId, "botCloudDesktop");
 export const supportsBotsRuntime = (serverId: string) => supportsParity(serverId, "botRuntime");
+// COMPAT(botRecentLooks): added in 0.2.10. Never sent to a host that does not offer it.
+export const supportsBotRecentLooks = (serverId: string) =>
+  supportsParity(serverId, "botRecentLooks");
+export const requestBotRecentLooks = (serverId: string, agentIds: string[]) =>
+  parityRequest(serverId, supportsBotRecentLooks, (client) => client.botRecentLooks(agentIds));
 export const supportsBotsResearch = (serverId: string) => supportsParity(serverId, "botResearch");
 export const supportsBotsSlackTools = (serverId: string) =>
   supportsParity(serverId, "botSlackTools");

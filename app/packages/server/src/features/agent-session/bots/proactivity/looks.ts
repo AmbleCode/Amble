@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { writePrivateFileAtomic } from "../../../../server/private-files.js";
 import { PROACTIVITY_TOOL } from "./guidance.js";
+import type { LookLog } from "./look-log.js";
 import type { LookEvery, LookSlot, ProactivitySettings } from "./settings.js";
 
 /** Local-time windows in which a slot's look may start. Outside every window nothing starts. */
@@ -68,6 +69,8 @@ export interface ProactiveLooksPorts {
     failRun(runId: string, reason: unknown): Promise<void>;
   };
   sendTurn(input: { agentId: string; prompt: string; clientMessageId: string }): Promise<void>;
+  /** The record of recent looks; a failure to write it never stops a look. */
+  log?: Pick<LookLog, "started" | "failed">;
   /** True while the person's quiet hours are on. Optional. */
   inQuietHours?(): boolean;
   now(): Date;
@@ -148,6 +151,14 @@ export function createProactiveLooks(
         initiator: { kind: "agent", sourceId },
         action: LOOK_AUDIT_ACTION,
       });
+      await ports.log
+        ?.started({
+          id: sourceId,
+          agentId: botId,
+          at: ports.now().getTime(),
+          when: plan.slot ?? "scheduled",
+        })
+        .catch(() => undefined);
       await ports.sendTurn({
         agentId: botId,
         prompt: lookPrompt(plan.slot ?? "scheduled"),
@@ -156,6 +167,7 @@ export function createProactiveLooks(
       return true;
     } catch (error) {
       if (auditId) await ports.audit.failRun(auditId, error).catch(() => undefined);
+      await ports.log?.failed(sourceId).catch(() => undefined);
       ports.diagnostic("BOT_PROACTIVE_LOOK_FAILED", { botId });
       return false;
     }

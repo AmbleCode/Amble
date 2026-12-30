@@ -1383,6 +1383,24 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotSkillCompareResultSchema.parse(response.result);
   }
 
+  async botRecentLooks(
+    agentIds: string[],
+  ): Promise<import("@getpaseo/protocol/bot-proactivity").BotLooks> {
+    if (this.getLastServerInfoMessage()?.features?.botRecentLooks !== true)
+      throw new Error("BOT_PROACTIVITY_UNAVAILABLE");
+    const { BotProactivityRequestSchema, BotLooksSchema } =
+      await import("@getpaseo/protocol/bot-proactivity");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.proactivity.response">({
+      message: {
+        type: "bot.proactivity.request",
+        request: BotProactivityRequestSchema.parse({ action: "looks", agentIds }),
+      },
+      timeout: 30000,
+    });
+    if (response.error) throw new Error(response.error);
+    return BotLooksSchema.parse(response.result);
+  }
+
   async botProactivity(
     request: import("@getpaseo/protocol/bot-proactivity").BotProactivityRequest,
   ): Promise<import("@getpaseo/protocol/bot-proactivity").BotProactivitySettings> {

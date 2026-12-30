@@ -7104,6 +7104,8 @@ export const ServerInfoStatusPayloadSchema = z
         botSkillCompare: z.boolean().optional(),
         // Optional; absent hosts offer no proactivity setting.
         botProactivity: z.boolean().optional(),
+        // COMPAT(botRecentLooks): added in 0.2.10. A Bot's recent proactive looks can be listed.
+        botRecentLooks: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
         botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.
