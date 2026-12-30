@@ -119,7 +119,7 @@ export interface SimulatorViewControls {
   /** Hardware buttons and the watch crown, on hosts that accept them. */
   press(input: NativeDeviceInput): void;
   retry(): void;
-  snapshot(): string | null;
+  snapshot(): string | null | Promise<string | null>;
 }
 
 export type NativeDeviceInput =
@@ -313,7 +313,7 @@ function useSimulatorView({
   const recoveringRef = useRef(false);
   const [route, setRoute] = useState<NativeSimulatorChannel["route"] | null>(null);
   const [live, setLive] = useState<NativeSimulatorStreamControl | null>(null);
-  const liveSnapshotRef = useRef<(() => string | null) | null>(null);
+  const liveSnapshotRef = useRef<(() => string | null | Promise<string | null>) | null>(null);
   usePreviewRating(simulatorRatingOutcome(status, Boolean(image || video)));
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [layout, setLayout] = useState({ width: 1, height: 1 });

@@ -19,7 +19,7 @@ export interface SimulatorLiveProps {
   /** Video is not being shown; the viewer resumes screenshots. */
   onStopped(): void;
   /** Lets the viewer save the picture that is on screen. */
-  snapshotRef?: { current: (() => string | null) | null };
+  snapshotRef?: { current: (() => string | null | Promise<string | null>) | null };
 }
 
 const RETRY_DELAYS_MS = [1_000, 3_000, 10_000] as const;

@@ -130,8 +130,6 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
           remoteCurrent: local.isCurrent.bind(local),
           openChannel: local.openChannel,
           remote: false,
-          // Live video is verified across computers only; the same computer keeps screenshots.
-          liveVideo: false,
         };
       }
       const remote = await deps.remoteConnection?.(request.serverId);
@@ -147,7 +145,6 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
         remoteCurrent: remote.isCurrent.bind(remote),
         openChannel: deps.openChannel,
         remote: true,
-        liveVideo: true,
       };
     }
     const local = deps.connections().find((item) => item.connectionId === request.connectionId);
@@ -157,7 +154,6 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
           remoteCurrent: undefined,
           openChannel: deps.openChannel,
           remote: false,
-          liveVideo: true,
         }
       : undefined;
   };
@@ -230,7 +226,7 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
         channel = await deps.createChannel({
           ...channelInput,
           frameFlow: "v4",
-          liveVideo: resolved.liveVideo,
+          liveVideo: true,
           ...(policySupport ? { includeIdleSettings: true } : {}),
         });
       } catch {

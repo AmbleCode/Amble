@@ -16,6 +16,8 @@ function openedChannelState(channel: NativeSimulatorChannel) {
     viewport: channel.viewport,
     ...(channel.idleDeadlineAt ? { idleDeadlineAt: channel.idleDeadlineAt } : {}),
     ...(channel.idleSettings ? { idleSettings: channel.idleSettings } : {}),
+    ...(channel.stream ? { video: true as const } : {}),
+    ...(channel.route ? { route: channel.route } : {}),
   };
 }
 
@@ -124,6 +126,7 @@ export function createNativeSimulatorViewerOwner(deps: {
         ...connectInput,
         frameFlow: idleSupport === false ? fallbackFlow : "v4",
         ...(policySupport ? { includeIdleSettings: true } : {}),
+        liveVideo: true,
       });
     } catch (error) {
       if (
@@ -148,6 +151,8 @@ export function createNativeSimulatorViewerOwner(deps: {
       | "simulatorKeepRunning"
       | "simulatorIdleStatus"
       | "simulatorClose"
+      | "simulatorStream"
+      | "simulatorProbeRoute"
     >
   > &
     Pick<ClientPreviewBridge, "simulatorVideoStream" | "simulatorOnVideoStream"> = {
@@ -224,6 +229,27 @@ export function createNativeSimulatorViewerOwner(deps: {
           if (current === owner && !owner.abort.signal.aborted) listener(stream);
         }) ?? (() => {})
       );
+    },
+    simulatorStream({ viewerId, maxDimension }, listener) {
+      const owner = active(viewerId);
+      if (!owner.channel!.stream) throw new Error("PREVIEW_HOST_UNAVAILABLE");
+      const handle = owner.channel!.stream.start(
+        {
+          units: (units) => {
+            if (current !== owner || owner.abort.signal.aborted) return undefined;
+            return listener.units(units);
+          },
+          ended: (reason) => {
+            if (current === owner && !owner.abort.signal.aborted) listener.ended(reason);
+          },
+        },
+        maxDimension ? { maxDimension } : undefined,
+      );
+      return () => handle.stop();
+    },
+    async simulatorProbeRoute({ viewerId }) {
+      const owner = active(viewerId);
+      return (await owner.channel!.probeRoute?.()) ?? false;
     },
     async simulatorCapture({ viewerId, width, height }) {
       const owner = active(viewerId);
