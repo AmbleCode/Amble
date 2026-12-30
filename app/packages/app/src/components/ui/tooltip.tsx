@@ -461,23 +461,28 @@ export function TooltipTrigger({
     [clearOpenTimer, close, ctx, disabled, onPress],
   );
 
+  // Web takes hover from pointer events alone: View and Text ignore Pressable's onHoverIn/Out,
+  // and Pressable fires both for the same hover.
+  const hoverHandlers: Record<string, (event?: unknown) => void> = {};
+  if (!isWeb) {
+    hoverHandlers.onHoverIn = handleHoverIn;
+    hoverHandlers.onHoverOut = handleHoverOut;
+  } else {
+    hoverHandlers.onPointerEnter = handleHoverIn;
+    hoverHandlers.onPointerLeave = handleHoverOut;
+    if (typeof window !== "undefined" && !("PointerEvent" in window)) {
+      hoverHandlers.onMouseEnter = handleHoverIn;
+      hoverHandlers.onMouseLeave = handleHoverOut;
+    }
+  }
+
   const triggerProps = {
     ...props,
     disabled,
-    onHoverIn: handleHoverIn,
-    onHoverOut: handleHoverOut,
     onFocus: handleFocus,
     onBlur: handleBlur,
     onPress: handlePress,
-    ...(isWeb
-      ? ({
-          // RN Web's hover handling can vary across environments; pointer events are the most reliable.
-          onPointerEnter: handleHoverIn,
-          onPointerLeave: handleHoverOut,
-          onMouseEnter: handleHoverIn,
-          onMouseLeave: handleHoverOut,
-        } as object)
-      : null),
+    ...(hoverHandlers as object),
   };
 
   if (asChild) {
@@ -494,16 +499,14 @@ export function TooltipTrigger({
       ...Object.assign({}, rawProps),
       ...triggerProps,
       disabled: Reflect.get(rawProps, "disabled") || disabled,
-      onHoverIn: composeEventHandlers(Reflect.get(rawProps, "onHoverIn"), handleHoverIn),
-      onHoverOut: composeEventHandlers(Reflect.get(rawProps, "onHoverOut"), handleHoverOut),
       onFocus: composeEventHandlers(Reflect.get(rawProps, "onFocus"), handleFocus),
       onBlur: composeEventHandlers(Reflect.get(rawProps, "onBlur"), handleBlur),
       onPress: composeEventHandlers(Reflect.get(rawProps, "onPress"), handlePress),
-      onPointerEnter: composeEventHandlers(Reflect.get(rawProps, "onPointerEnter"), handleHoverIn),
-      onPointerLeave: composeEventHandlers(Reflect.get(rawProps, "onPointerLeave"), handleHoverOut),
-      onMouseEnter: composeEventHandlers(Reflect.get(rawProps, "onMouseEnter"), handleHoverIn),
-      onMouseLeave: composeEventHandlers(Reflect.get(rawProps, "onMouseLeave"), handleHoverOut),
     };
+
+    for (const [key, handler] of Object.entries(hoverHandlers)) {
+      mergedProps[key] = composeEventHandlers(Reflect.get(rawProps, key), handler);
+    }
 
     const existingRefProp = Reflect.get(rawProps, triggerRefProp);
     mergedProps[triggerRefProp] = (node: TooltipTriggerElement) => {
