@@ -1520,6 +1520,13 @@ const PERSON_ACTIONS = new Set<SessionInboundMessage["type"]>([
   "schedule/run-once",
 ]);
 
+interface TimelineSubscription {
+  owner: OwnedSubscription;
+  agentIds: ReadonlySet<string>;
+  /** Chats a message has been sent about on this subscription. */
+  sentAgentIds: Set<string>;
+}
+
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
   private readonly tunnelSession: TunnelSession | null;
@@ -2249,10 +2256,7 @@ export class Session {
   private readonly trustedGitReplayRuntime?: SessionOptions["trustedGitReplayRuntime"];
   private readonly gitToolsQualification: SessionOptions["gitToolsQualification"];
   private readonly gitToolsDiffRefresh: (cwd: string) => void;
-  private readonly timelineSubscriptions = new Map<
-    string,
-    { owner: OwnedSubscription; agentIds: Set<string> }
-  >();
+  private readonly timelineSubscriptions = new Map<string, TimelineSubscription>();
   private readonly clientSources = new Map<
     object,
     {
@@ -3806,10 +3810,17 @@ export class Session {
   ): Promise<void> {
     const agentIds = [...new Set(msg.agentIds)].sort();
     // Attach before comparing: a row appended after the comparison reaches this owner live.
-    const owner = this.subscribeAgentTimelines(agentIds);
+    const { owner, sentAgentIds } = this.subscribeAgentTimelines(agentIds);
     const freshness = msg.cursors
       ? await this.answerTimelineFreshness(agentIds, msg.cursors, source)
-      : {};
+      : null;
+    // The client drops messages for a subscription until the response names it, so a chat that was
+    // sent anything already is behind. Nothing may await between this and the response.
+    for (const agentId of sentAgentIds) {
+      if (freshness?.timelines[agentId] !== "current") continue;
+      freshness.timelines[agentId] = "behind";
+      delete freshness.agents[agentId];
+    }
     this.emitForSource(
       {
         type: "agent.timeline.set_subscription.response",
@@ -3817,23 +3828,37 @@ export class Session {
           agentIds,
           requestId: msg.requestId,
           subscriptionId: owner.responseId,
-          ...freshness,
+          ...(freshness ?? {}),
         },
       },
       source,
     );
   }
 
-  private subscribeAgentTimelines(agentIds: string[]): OwnedSubscription {
+  private subscribeAgentTimelines(agentIds: string[]): TimelineSubscription {
     const owner = this.delivery.begin("timelines", undefined, (id) => {
       this.timelineSubscriptions.delete(id);
       this.refreshObservationProducers();
       this.workspaceObservation.scheduleReconcile();
     });
-    this.timelineSubscriptions.set(owner.id, { owner, agentIds: new Set(agentIds) });
+    const subscription: TimelineSubscription = {
+      owner,
+      agentIds: new Set(agentIds),
+      sentAgentIds: new Set(),
+    };
+    this.timelineSubscriptions.set(owner.id, subscription);
     this.refreshObservationProducers();
     this.workspaceObservation.scheduleReconcile({ immediate: true });
-    return owner;
+    return subscription;
+  }
+
+  private sendToTimelineSubscription(
+    subscription: TimelineSubscription,
+    agentId: string,
+    message: SessionOutboundMessage,
+  ): void {
+    subscription.sentAgentIds.add(agentId);
+    subscription.owner.emit(message);
   }
 
   // COMPAT(timelineItemCapabilities): plugin items added in v0.8.0, notifications in v0.7.2,
@@ -3889,7 +3914,7 @@ export class Session {
         !this.supportsTimelineItem(serializedEvent.item, source)
       )
         continue;
-      subscription.owner.emit(messageFor(source));
+      this.sendToTimelineSubscription(subscription, event.agentId, messageFor(source));
     }
     // COMPAT(ownedSubscriptions): added in v0.8.0, remove implicit timeline delivery after 2027-03-09.
     for (const [source, { capabilities }] of this.clientSources) {
@@ -11897,7 +11922,7 @@ export class Session {
       const source = subscription.owner.source;
       if (!subscription.agentIds.has(agentId)) continue;
       if (this.appliesRewinds(source)) {
-        subscription.owner.emit(rewind);
+        this.sendToTimelineSubscription(subscription, agentId, rewind);
         continue;
       }
       // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25. An older
@@ -11907,7 +11932,7 @@ export class Session {
         (source !== initiatingSource &&
           this.supportsForSource(CLIENT_CAPS.timelineReplacementInvalidation, source))
       ) {
-        subscription.owner.emit(replacement);
+        this.sendToTimelineSubscription(subscription, agentId, replacement);
       }
     }
     // COMPAT(timelineReplacementInvalidation): added in v0.5.0, remove reconstructed replay after 2027-02-21.
