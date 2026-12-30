@@ -940,6 +940,8 @@ interface ProviderEnabledFlag {
   cliAccountSource?: NativeAccountProvider;
   cliAccountService?: string;
   cliAccountKey?: string;
+  /** Provider copies only: whether the copy's own folder holds a sign-in now. */
+  signedIn?: () => boolean;
 }
 type ProviderEnabledMap = Partial<Record<AgentProvider, ProviderEnabledFlag>>;
 type ProviderClientMap = Partial<Record<AgentProvider, AgentClient>>;

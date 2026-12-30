@@ -15,6 +15,11 @@ import {
   type KeychainPort,
 } from "./claude-keychain.js";
 import { DirectProviderKeys, ProviderConnections } from "../provider-keys/index.js";
+import {
+  configuredSubscriptionCopy,
+  copySignedIn,
+  type SubscriptionCopy,
+} from "../provider-copies/index.js";
 import { readClaudeCodeLogin, type ExternalEnv } from "./external-credentials.js";
 import {
   defaultLoginLabelPattern,
@@ -314,11 +319,10 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
       if (serving.length < 2) continue;
       for (const connectionId of serving) {
         known.add(connectionId);
-        targets.push({
-          connectionId,
-          provider,
-          home: path.join(this.options.paseoHome, `${native}-accounts`, connectionId),
-        });
+        const home =
+          this.providerCopies().get(connectionId)?.home ??
+          path.join(this.options.paseoHome, `${native}-accounts`, connectionId);
+        targets.push({ connectionId, provider, home });
       }
     }
     this.room.retain(known);
@@ -331,6 +335,9 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
    * entries that cannot serve now after those that can.
    */
   startOrder(): string[] {
+    const signedOut = new Set(
+      [...this.providerCopies()].flatMap(([id, copy]) => (copySignedIn(copy) ? [] : [id])),
+    );
     const groups = this.pool.providers().map((provider) => {
       const held = this.pool.list(provider).flatMap((entry) => {
         const connectionId = this.connectionIdFor(provider, entry.id);
@@ -344,7 +351,9 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         roomOf: (connectionId) => this.room.get(connectionId),
       });
       const ready = new Set(
-        held.filter((item) => this.pool.isAvailable(item.entry)).map((item) => item.connectionId),
+        held
+          .filter((item) => this.pool.isAvailable(item.entry) && !signedOut.has(item.connectionId))
+          .map((item) => item.connectionId),
       );
       return {
         keysOnly: held.every((item) => item.entry.authType !== "oauth"),
@@ -388,7 +397,46 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         cliSignIn: !account.id.startsWith(POOL_ACCOUNT_PREFIX),
         ...("copiedLogin" in account && account.copiedLogin ? { copiedLogin: true } : {}),
       });
+    for (const [id, copy] of this.providerCopies())
+      summaries.set(id, {
+        id,
+        provider: copy.provider,
+        kind: "account",
+        enabled: store.get().providers[id]?.enabled !== false,
+        cliSignIn: true,
+      });
     return summaries;
+  }
+
+  /** Provider copies that are accounts of their own, by provider id. */
+  private providerCopies(): Map<string, SubscriptionCopy> {
+    const copies = new Map<string, SubscriptionCopy>();
+    for (const [id, config] of Object.entries(this.options.store.get().providers ?? {})) {
+      const copy = configuredSubscriptionCopy(this.options.paseoHome, id, config);
+      if (copy) copies.set(id, copy);
+    }
+    return copies;
+  }
+
+  /**
+   * Copies to mirror: signed in now, or already listed, so a sign-out keeps the account's place in
+   * the order until the copy itself is removed.
+   */
+  private mirroredCopies(): PoolConnection[] {
+    return [...this.providerCopies()].flatMap(([id, copy]) => {
+      const provider = POOL_PROVIDER_FOR_NATIVE[copy.provider];
+      const listed = this.pool.list(provider).some((entry) => entry.connectionId === id);
+      if (!listed && !copySignedIn(copy)) return [];
+      return [
+        {
+          connectionId: id,
+          provider,
+          label: this.options.store.get().providers[id]?.label ?? id,
+          authType: "oauth" as const,
+          source: "manual:oauth",
+        },
+      ];
+    });
   }
 
   /** The saved connection an entry launches from. */
@@ -546,7 +594,7 @@ export class CredentialPoolRuntime implements PoolConnectionBridge {
         authType: "oauth" as const,
         source: "manual:oauth",
       }));
-    return [...keys, ...accounts];
+    return [...keys, ...accounts, ...this.mirroredCopies()];
   }
 
   private async pass(): Promise<void> {

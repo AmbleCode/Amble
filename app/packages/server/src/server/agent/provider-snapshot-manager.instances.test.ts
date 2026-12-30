@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readdir, readFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
@@ -785,6 +785,25 @@ describe("built-in Claude and Codex instances", () => {
     });
     expect(JSON.stringify([listed, manager.getSnapshot()])).not.toContain(SECRET);
     await expect(filesHoldingSecret()).resolves.toEqual(["provider-secrets.json"]);
+  });
+
+  test("a copy with its own folder is its own account, signed in only once it holds a login", async () => {
+    const storage = createProviderInstanceStorage({ paseoHome: home });
+    const definitions = () => manager.getAgentManagerProviderState().providerDefinitions;
+    for (const [base, copy, login] of [
+      ["claude", "claude-work", ".credentials.json"],
+      ["codex", "codex-work", "auth.json"],
+    ]) {
+      expect(definitions()[copy]?.cliAccountSource).toBe(base);
+      expect(definitions()[copy]?.cliAccountKey).not.toBe(definitions()[base]?.cliAccountKey);
+      expect(definitions()[copy]?.signedIn?.()).toBe(false);
+      await mkdir(storage.directoryPath(copy), { recursive: true });
+      await writeFile(path.join(storage.directoryPath(copy), login), "{}");
+      expect(definitions()[copy]?.signedIn?.()).toBe(true);
+      expect(definitions()[base]?.signedIn).toBeUndefined();
+    }
+    // A copy that uses a saved key is not a subscription account.
+    expect(definitions()["claude-zai"]?.cliAccountKey).toBeUndefined();
   });
 
   test("deleting instances removes their directories and keys", async () => {
