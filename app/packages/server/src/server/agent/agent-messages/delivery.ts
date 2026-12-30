@@ -3,6 +3,7 @@ import {
   AgentModeUnavailableError,
   AgentTurnBusyError,
   AgentTurnChangedError,
+  AgentTurnStartTimeoutError,
   type PromptDispatchDisposition,
   type PromptDispatchResult,
 } from "../agent-prompt.js";
@@ -502,7 +503,8 @@ function travelsAlone(entry: DispatchBoundary): boolean {
   // message's text or attachments into the provider prompt. Agent messages and notifications
   // still coalesce when their mode allows it.
   if (!entry.source) return true;
-  return false;
+  // A command runs as its own turn, also when another agent sent it.
+  return isCommand(entry.prompt);
 }
 
 function hasConflictingSessionMode(input: {
@@ -516,7 +518,7 @@ function hasConflictingSessionMode(input: {
 
 /**
  * Provider switches, explicitly conflicting session modes, a person's queued messages and
- * non-agent commands require separate, ordered dispatches.
+ * commands require separate, ordered dispatches.
  */
 function dispatchGroups<Entry>(input: {
   entries: readonly Entry[];
@@ -1014,6 +1016,34 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     await write(store.clearUrgency(recipientId, ids), recipientId, ids);
   }
 
+  // The deadline releases the recipient lane, but the provider still owns this batch.
+  // Keep it dispatching so reopening the queue cannot submit it a second time.
+  async function trackLateStart(
+    error: AgentTurnStartTimeoutError,
+    start: Promise<void>,
+    recipientId: string,
+    messages: Admitted[],
+  ): Promise<void> {
+    const inbox = inboxes.get(recipientId);
+    if (closed || !inbox || messages.every(isWithdrawn)) return;
+    hold(recipientId, inbox);
+    report(error, recipientId, idsOf(messages));
+    let started = false;
+    try {
+      await start;
+      started = true;
+    } catch {
+      // A refused start follows the existing held queue policy.
+    }
+    if (closed) return;
+    run(recipientId, async () => {
+      if (closed || inboxes.get(recipientId) !== inbox) return;
+      const remaining = messages.filter((message) => !isWithdrawn(message));
+      if (started) await complete(recipientId, remaining, "turn_started");
+      else await handBack(recipientId, remaining);
+    });
+  }
+
   /** Return `"retry"` to loop with remaining messages, or `"done"` once handled. */
   async function handleDispatchError(input: {
     error: unknown;
@@ -1123,6 +1153,10 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         options.onDispatched?.(idsOf(messages));
         return;
       } catch (error) {
+        if (error instanceof AgentTurnStartTimeoutError && error.started) {
+          void trackLateStart(error, error.started, recipientId, messages);
+          return;
+        }
         const outcome = await handleDispatchError({
           error,
           recipientId,
