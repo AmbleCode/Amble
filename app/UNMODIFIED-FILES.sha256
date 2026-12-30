@@ -3528,7 +3528,7 @@ f22b377286abc7c2724d7c0138b14bd62ea931651a72532487fe70ea09ea3666  app/packages/s
 4dd094c759759c9934be37fc9673b3b5db60884e887ce0b01c08689315e337e0  app/packages/server/src/server/agent/providers/tool-call-detail-primitives.ts
 326c77dad9d054321260eba714fb72242da50e8584bac3c60c76edc683639a85  app/packages/server/src/server/agent/providers/tool-call-read-gutter.test.ts
 c21e5bdcb659aa4a5f292e5da20edbb232b27b74f04ffb2bd42d469c580ea6e7  app/packages/server/src/server/agent/providers/trae-acp-agent.ts
-c28c6d7c5b35277d06057e28d9db9b9bbca1065e6d9e34535058eccc49107e45  app/packages/server/src/server/agent/rewind/test-rewind-session.ts
+31ed73e3d0c2db4166a9003b15a2c4d57218078c8a339a98d0cb13ffc1e0ecef  app/packages/server/src/server/agent/rewind/test-rewind-session.ts
 b29db9983f3bcdae5525c9c8b96431ed7990206bbe38bcb460d0133de26898ee  app/packages/server/src/server/agent/stale-provider-session-error.ts
 e5b4484cfa657808e9b8f1376e54c70718be88362ad57742efb7a28771663d8d  app/packages/server/src/server/agent/structured-generation-providers.test.ts
 9d178d8aee869870988376971279abe7dab0dd33a282b9a80dc726d565f0a7c3  app/packages/server/src/server/agent/structured-generation-providers.ts
