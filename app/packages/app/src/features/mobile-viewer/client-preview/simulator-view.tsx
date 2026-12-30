@@ -31,7 +31,8 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import Keyboard from "lucide-react-native/icons/keyboard";
 import RotateCwSquare from "lucide-react-native/icons/rotate-cw-square";
-import { isWeb } from "@/constants/platform";
+import { getIsElectron, isWeb } from "@/constants/platform";
+import { nativeTextRefusal } from "./native-input-dispatch";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
 import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
 import {
@@ -139,7 +140,9 @@ interface Point {
 interface QueuedOperation {
   run: () => Promise<void>;
   /** Adjacent moves collapse to the latest point so a drag cannot fill the queue. */
-  key?: "touch-move";
+  key?: "touch-move" | "text";
+  /** Typed text still waiting, so later keys join it instead of filling the queue. */
+  text?: string;
   /** Completing an already-started press is allowed after control or focus is lost. */
   release?: boolean;
 }
@@ -166,12 +169,45 @@ function moveInputKey(inputs: NativePreviewInput[]): "touch-move" | undefined {
     ? "touch-move"
     : undefined;
 }
-function queuedEntry(run: () => Promise<void>, key: QueuedOperation["key"], release: boolean) {
+function queuedEntry(
+  run: () => Promise<void>,
+  key: QueuedOperation["key"],
+  release: boolean,
+): QueuedOperation {
   return {
     run,
     ...(key ? { key } : {}),
     ...(release ? { release: true as const } : {}),
   };
+}
+
+/** The waiting text with the new keys added, when both are text and still fit one request. */
+function joinedText(waiting: string | undefined, inputs: NativePreviewInput[]): string | null {
+  const first = inputs[0];
+  if (waiting === undefined || inputs.length !== 1 || first?.kind !== "text") return null;
+  const joined = waiting + first.text;
+  return nativeTextRefusal(joined) ? null : joined;
+}
+
+/**
+ * What to queue for these inputs: typed text joins the text still waiting, adjacent pointer moves
+ * share a key, and `replaces` says whether this entry takes the last one's place.
+ */
+function plannedEntry(last: QueuedOperation | undefined, inputs: NativePreviewInput[]) {
+  const first = inputs[0];
+  if (first?.kind !== "text") {
+    const key = moveInputKey(inputs);
+    return {
+      batch: inputs,
+      key,
+      text: undefined,
+      replaces: key !== undefined && last?.key === key,
+    };
+  }
+  const joined = joinedText(last?.text, inputs);
+  const text = joined ?? first.text;
+  const batch: NativePreviewInput[] = joined === null ? inputs : [{ kind: "text", text: joined }];
+  return { batch, key: "text" as const, text, replaces: joined !== null };
 }
 
 /** The size a PNG frame declares, which is the shape the screen really has. */
@@ -387,9 +423,10 @@ function useSimulatorView({
     ) => {
       if (inputs.length === 0) return;
       const generation = boundGeneration;
+      const plan = plannedEntry(queueRef.current.at(-1), inputs);
       const operation = queuedEntry(
         async () => {
-          for (const input of inputs) {
+          for (const input of plan.batch) {
             const channel = channelRef.current;
             // A revoked grant or a replaced connection ends the sequence; the
             // remaining inputs must not land on a different session.
@@ -397,21 +434,21 @@ function useSimulatorView({
             await channel.input(input);
           }
         },
-        moveInputKey(inputs),
+        plan.key,
         options?.release === true,
       );
+      operation.text = plan.text;
       const queue = queueRef.current;
       const lastIndex = queue.length - 1;
-      const replace = operation.key !== undefined && queue[lastIndex]?.key === operation.key;
       if (options?.release === true) {
         // A cleanup release must not be blocked by a full queue or a stopped viewer.
-        if (replace) queue[lastIndex] = operation;
+        if (plan.replaces) queue[lastIndex] = operation;
         else queue.push(operation);
         wakeInputRef.current?.();
         return;
       }
       if (stoppedRef.current) return;
-      if (replace) queue[lastIndex] = operation;
+      if (plan.replaces) queue[lastIndex] = operation;
       else if (queue.length < MAX_INPUT_QUEUE) queue.push(operation);
       else return;
       previewActivity();
@@ -1055,6 +1092,7 @@ function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
     >
       <SimulatorHeader model={model} />
       <SimulatorIdleWarning model={model} />
+      {/* The desktop types straight into the preview; a touch screen needs a field. */}
       <View style={[styles.controls, !keyboardOpen && styles.hidden]}>
         <FormTextInput
           ref={textInputRef}
@@ -1132,18 +1170,20 @@ function SimulatorControls({ model }: { model: SimulatorViewModel }) {
   } = model;
   return (
     <View style={styles.controls}>
-      <SimulatorActionHint label={keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
-        <Button
-          accessibilityLabel={keyboardOpen ? "Hide keyboard" : "Show keyboard"}
-          onPress={toggleKeyboard}
-          disabled={!canControl}
-          leftIcon={Keyboard}
-          size="sm"
-          variant="ghost"
-        >
-          Keyboard
-        </Button>
-      </SimulatorActionHint>
+      {getIsElectron() ? null : (
+        <SimulatorActionHint label={keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
+          <Button
+            accessibilityLabel={keyboardOpen ? "Hide keyboard" : "Show keyboard"}
+            onPress={toggleKeyboard}
+            disabled={!canControl}
+            leftIcon={Keyboard}
+            size="sm"
+            variant="ghost"
+          >
+            Keyboard
+          </Button>
+        </SimulatorActionHint>
+      )}
       <SimulatorActionHint label="Rotate device between portrait and landscape">
         <Button
           accessibilityLabel="Change orientation"

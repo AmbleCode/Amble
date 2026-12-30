@@ -90,6 +90,8 @@ export interface ServeSim {
 export function createServeSim(options: {
   addonPath: string;
   load?: ServeSimLoader;
+  /** True when Xcode's Device Hub has taken the simulator's input, so HID touches are ignored. */
+  inputShadowed?(simulatorId: string, signal: AbortSignal): Promise<boolean>;
   now?: () => number;
 }): ServeSim {
   let addon: ServeSimAddon | undefined;
@@ -232,6 +234,12 @@ export function createServeSim(options: {
               height,
             };
           };
+          let shadowed: Promise<boolean> | undefined;
+          // An unreadable answer counts as taken: the safe path is XCTest.
+          const touchesIgnored = () =>
+            (shadowed ??=
+              options.inputShadowed?.(target.simulatorId, session.signal).catch(() => true) ??
+              Promise.resolve(false));
           const touch = async (type: "begin" | "move" | "end", x: number, y: number) => {
             const p = point(x, y);
             if ((await device().touch(type, p.x, p.y, p.width, p.height, 0)) === false)
@@ -244,7 +252,10 @@ export function createServeSim(options: {
               throw new Error("NATIVE_TARGET_DENIED");
             session.assertAuthorized("input");
             try {
-              if (input.kind === "touch") {
+              // XCTest still reaches a simulator whose direct input Device Hub has taken.
+              if ((input.kind === "touch" || input.kind === "swipe") && (await touchesIgnored())) {
+                await fallback.sendInput(envelope);
+              } else if (input.kind === "touch") {
                 if (input.pointerId !== 0) return;
                 if (input.action === "down") {
                   down = { x: input.x, y: input.y };

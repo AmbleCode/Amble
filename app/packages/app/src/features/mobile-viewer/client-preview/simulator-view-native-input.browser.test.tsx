@@ -345,16 +345,20 @@ test("real typing sends text, and named keys are refused by name", async () => {
       viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "h" }));
       viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "i" }));
     });
-    await expect.poll(() => channelInputCount()).toBe(2);
-    expect(channel.input).toHaveBeenNthCalledWith(1, { kind: "text", text: "h" });
-    expect(channel.input).toHaveBeenNthCalledWith(2, { kind: "text", text: "i" });
+    // Keys still waiting join into one message, so the count depends on timing; the text does not.
+    const typed = () =>
+      channel.input.mock.calls
+        .map(([input]) => (input.kind === "text" ? input.text : `[${input.kind}]`))
+        .join("");
+    await expect.poll(typed).toBe("hi");
+    const sent = channelInputCount();
 
     await act(async () => {
       viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
     });
     await expect.element(page.getByTestId("simulator-input-notice")).toBeVisible();
     await expect.element(page.getByTestId("simulator-input-notice")).toHaveTextContent(/Escape/);
-    expect(channelInputCount()).toBe(2);
+    expect(channelInputCount()).toBe(sent);
   } finally {
     await dispose();
   }

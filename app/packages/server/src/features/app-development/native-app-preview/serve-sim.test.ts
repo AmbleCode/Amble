@@ -109,9 +109,13 @@ test("a frame of another size ends the stream", async () => {
   await expect(source.done).rejects.toThrow("NATIVE_FRAME_INVALID");
 });
 
-function inputFixture() {
+function inputFixture(shadowed = false) {
   const fake = addon();
-  const sim = createServeSim({ addonPath: "/x", load: () => fake.loaded });
+  const sim = createServeSim({
+    addonPath: "/x",
+    load: () => fake.loaded,
+    inputShadowed: async () => shadowed,
+  });
   const fallback = vi.fn(async () => {});
   const base: IosTargetInputBridgeFactory = {
     start: vi.fn(async (target) => ({
@@ -183,4 +187,17 @@ test("the fallback keeps every session member when it copies the session", async
   expect(typeof copy.assertAuthorized).toBe("function");
   expect(typeof copy.sendInput).toBe("function");
   expect(copy.signal).toBeDefined();
+});
+
+test("touches and swipes use the fallback when Device Hub holds the input", async () => {
+  const f = inputFixture(true);
+  const bridge = await start(f);
+  await bridge.sendInput({
+    input: { kind: "touch", action: "down", pointerId: 0, x: 50, y: 100 },
+  });
+  await bridge.sendInput({
+    input: { kind: "swipe", x1: 1, y1: 1, x2: 2, y2: 2, durationMs: 100 },
+  });
+  expect(f.fallback).toHaveBeenCalledTimes(2);
+  expect(f.fake.hid.touch).not.toHaveBeenCalled();
 });

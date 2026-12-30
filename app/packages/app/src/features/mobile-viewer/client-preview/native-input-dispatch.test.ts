@@ -164,6 +164,7 @@ describe("nativeKeyIntent", () => {
   test.each([
     ["Enter", "\n"],
     ["Backspace", "\b"],
+    ["Tab", "\t"],
     ["ArrowUp", "\uF700"],
     ["ArrowDown", "\uF701"],
     ["ArrowLeft", "\uF702"],
@@ -172,7 +173,7 @@ describe("nativeKeyIntent", () => {
     expect(nativeKeyIntent(keyEvent(key))).toEqual({ outcome: "text", text });
   });
 
-  test.each(["Tab", "Escape", "Delete", "Home", "End", "PageUp", "PageDown", "F5"])(
+  test.each(["Escape", "Delete", "Home", "End", "PageUp", "PageDown", "F5"])(
     "refuses %j by name because the host has no key operation",
     (value) => {
       expect(nativeKeyIntent(keyEvent(value))).toEqual({ outcome: "unsupported", key: value });
@@ -185,6 +186,15 @@ describe("nativeKeyIntent", () => {
       expect(nativeKeyIntent(keyEvent(value))).toEqual({ outcome: "ignored" });
     },
   );
+
+  test("leaves Shift+Tab to move focus out of the preview", () => {
+    expect(nativeKeyIntent(keyEvent("Tab", { shiftKey: true }))).toEqual({ outcome: "ignored" });
+  });
+
+  test("sends a symbol typed with AltGr, which Windows reports as Control and Alt", () => {
+    const event = keyEvent("@", { altGraph: true, ctrlKey: true, altKey: true });
+    expect(nativeKeyIntent(event)).toEqual({ outcome: "text", text: "@" });
+  });
 
   test("never steals Amble's own commands or browser shortcuts", () => {
     expect(nativeKeyIntent(keyEvent("r", { metaKey: true }))).toEqual({ outcome: "ignored" });
