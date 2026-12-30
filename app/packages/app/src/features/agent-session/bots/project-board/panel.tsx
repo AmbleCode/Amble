@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ScrollView, Text, View, type PressableStateCallbackType } from "react-native";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
@@ -664,9 +664,14 @@ export function BotsProjectSettings(
     close(): void;
     /** Show the Space row under the org chart, as the project room's sidebar does. */
     spaceRow?: boolean;
+    /** Sections shown directly after the project's name and Space. */
+    afterIdentity?: ReactNode;
+    /** Sections shown last, above Remove project, which always ends the page. */
+    beforeRemove?: ReactNode;
   },
 ) {
   const { data, actions, active, project, selectSpace, close, spaceOpensOver } = props;
+  const { afterIdentity, beforeRemove } = props;
   const { t } = useTranslation();
   const size = useIsCompactFormFactor() ? "md" : "sm";
   const latest = useRef({ active, data, mounted: false });
@@ -758,13 +763,17 @@ export function BotsProjectSettings(
   }, [active, actions, project.id, t, close]);
   if (picking)
     return (
-      <BotPicker
-        data={data}
-        project={project}
-        actions={actions}
-        active={active}
-        onClose={closePicker}
-      />
+      <>
+        <BotPicker
+          data={data}
+          project={project}
+          actions={actions}
+          active={active}
+          onClose={closePicker}
+        />
+        {afterIdentity}
+        {beforeRemove}
+      </>
     );
   return (
     <View style={styles.detail}>
@@ -842,7 +851,9 @@ export function BotsProjectSettings(
           {t("Open project Space")}
         </Button>
       )}
+      {afterIdentity}
       {actions.renderProjectTasks?.(project, active)}
+      {beforeRemove}
       <Button variant="outline" size="sm" disabled={!active || removing} onPress={remove}>
         {t(removing ? "Removing..." : "Remove project")}
       </Button>
