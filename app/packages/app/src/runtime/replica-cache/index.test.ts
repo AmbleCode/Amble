@@ -425,6 +425,122 @@ describe("ReplicaCache", () => {
     expect(restored.workspaces.get(workspace.id)?.forgeWeb).toEqual(forgeWeb);
   });
 
+  it("preserves workspace scripts with null, active, and omitted tunnel state across cache reopen", async () => {
+    const storage = new MemoryStorage();
+    const writer = createCache(storage);
+    const checkpoint = {
+      agents: { generation: "g", afterSeq: 12 },
+      projects: { generation: "g", afterSeq: 4 },
+      workspaces: { generation: "g", afterSeq: 8 },
+    };
+    const baseline = directory(checkpoint);
+    const scripts: WorkspaceDescriptorPayload["scripts"] = [
+      {
+        scriptName: "dev",
+        type: "service",
+        hostname: "localhost",
+        port: 3000,
+        localProxyUrl: null,
+        publicProxyUrl: null,
+        proxyUrl: null,
+        tunnel: null,
+        lifecycle: "running",
+        health: "healthy",
+        exitCode: null,
+        terminalId: "term-1",
+      },
+      {
+        scriptName: "api",
+        type: "service",
+        hostname: "localhost",
+        port: 4000,
+        proxyUrl: null,
+        tunnel: {
+          exposureId: "exp-1",
+          providerId: "cloudflared",
+          state: "ready",
+          url: "https://api.example.com",
+          stability: "ephemeral",
+          detail: "connected",
+          error: null,
+        },
+        lifecycle: "running",
+        health: "healthy",
+        exitCode: null,
+        terminalId: "term-2",
+      },
+      {
+        scriptName: "lint",
+        type: "script",
+        hostname: "localhost",
+        port: null,
+        proxyUrl: null,
+        lifecycle: "stopped",
+        health: null,
+        exitCode: 0,
+        terminalId: null,
+      },
+    ];
+    const workspace = normalizeWorkspaceDescriptor({ ...workspacePayload(), scripts });
+    baseline.workspaces.set(workspace.id, workspace);
+    commitDirectory(writer, SERVER_ID, baseline);
+    await writer.flush();
+
+    const reader = createCache(storage);
+    const restored = await reader.readDirectory(SERVER_ID);
+    expect(storage.rows.has(`${SERVER_ID}:workspace:${workspace.id}`)).toBe(true);
+    expect(restored.checkpoint).toEqual(checkpoint);
+    expect(restored.workspaces.get(workspace.id)?.scripts).toEqual(workspace.scripts);
+    expect((await reader.readWorkspace(SERVER_ID, workspace.id))?.workspace.scripts).toEqual(
+      workspace.scripts,
+    );
+  });
+
+  it("self-heals a cached workspace whose script tunnel is malformed", async () => {
+    const storage = new MemoryStorage();
+    const writer = createCache(storage);
+    const checkpoint = {
+      agents: { generation: "g", afterSeq: 12 },
+      projects: { generation: "g", afterSeq: 4 },
+      workspaces: { generation: "g", afterSeq: 8 },
+    };
+    const baseline = directory(checkpoint);
+    commitDirectory(writer, SERVER_ID, baseline);
+    writer.commitTimeline(SERVER_ID, "agent-1", timeline());
+    await writer.flush();
+
+    const key = `${SERVER_ID}:workspace:workspace-1`;
+    const row = storage.rows.get(key)!;
+    const payload = JSON.parse(row.payload);
+    payload.scripts = [
+      {
+        scriptName: "dev",
+        type: "service",
+        hostname: "localhost",
+        port: 3000,
+        proxyUrl: null,
+        tunnel: { exposureId: 123 },
+        lifecycle: "running",
+        health: "healthy",
+        exitCode: null,
+        terminalId: null,
+      },
+    ];
+    storage.rows.set(key, { ...row, payload: JSON.stringify(payload) });
+
+    const reader = createCache(storage);
+    const restored = await reader.readDirectory(SERVER_ID);
+    expect(storage.rows.has(key)).toBe(false);
+    expect(restored.workspaces.size).toBe(0);
+    expect(restored.checkpoint).toEqual({
+      agents: baseline.checkpoint.agents,
+      projects: baseline.checkpoint.projects,
+    });
+    expect(restored.agents).toEqual(baseline.agents);
+    expect(restored.projects).toEqual(baseline.projects);
+    expect(await reader.readTimeline(SERVER_ID, "agent-1")).toEqual(timeline());
+  });
+
   it("preserves a waiting workspace status across cache reopen", async () => {
     const storage = new MemoryStorage();
     const writer = createCache(storage);
