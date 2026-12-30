@@ -754,6 +754,38 @@ describe("Claude runtime exit", () => {
     },
   );
 
+  test("rejects a failed launch and lets the same session retry", async () => {
+    let first = true;
+    const queryFactory = vi.fn(({ prompt }: ClaudeQueryInput) => {
+      if (first) {
+        first = false;
+        throw new Error("Claude failed to launch");
+      }
+      return createAcknowledgingQuery(prompt, COMPLETED_TURN_EVENTS);
+    });
+    const client = new ClaudeAgentClient({
+      logger: createTestLogger(),
+      queryFactory,
+      resolveBinary: async () => "/test/claude/bin",
+    });
+    const session = await client.createSession({ provider: "claude", cwd: process.cwd() });
+
+    try {
+      const events: AgentStreamEvent[] = [];
+      session.subscribe((event) => events.push(event));
+
+      await expect(session.startTurn("ALPHA")).rejects.toThrow("Claude failed to launch");
+      expect(events.at(-1)).toMatchObject({
+        type: "turn_failed",
+        error: "Claude failed to launch",
+      });
+
+      await expect(session.run("ALPHA")).resolves.toHaveProperty("sessionId");
+    } finally {
+      await session.close();
+    }
+  });
+
   test("retains claudeSessionId across cleanup and retries with the same resume ID", async () => {
     const resumeOptions: Array<string | undefined> = [];
     const child = createChildProcessStub();

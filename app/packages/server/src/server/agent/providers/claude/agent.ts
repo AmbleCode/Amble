@@ -3301,9 +3301,12 @@ class ClaudeAgentSession implements AgentSession {
       }, 0);
     } catch (error) {
       if (sdkUserMessageId) this.unstartedMessages.delete(sdkUserMessageId);
-      this.finishForegroundTurn(
-        this.buildTurnFailedEvent(error instanceof Error ? error.message : "Claude stream failed"),
+      const failure = this.buildTurnFailedEvent(
+        error instanceof Error ? error.message : "Claude stream failed",
       );
+      this.finishForegroundTurn(failure);
+      // Subscribers saw the attempted turn, but no prompt reached Claude.
+      throw new Error(failure.error, { cause: error });
     }
 
     return { turnId };
