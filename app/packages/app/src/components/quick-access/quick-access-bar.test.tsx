@@ -33,7 +33,7 @@ vi.mock("@/features/navigation/activity/hooks", () => ({
   useActivityCounts: () => ({ total: 0 }),
 }));
 vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
-  useSharedAppsNavState: () => ({ available: true, count: 0 }),
+  useSharedAppsNavState: () => ({ count: 0 }),
 }));
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
   useSidebarNavActions: () => ({
@@ -124,7 +124,7 @@ test("Home is the rail's only way to New Chat", () => {
   expect(screen.queryByTestId("sidebar-global-new-workspace")).toBeNull();
 });
 
-test("Shared Content has its icon while switched on, before anything is shared", () => {
+test("Shared has its icon while switched on, before anything is shared", () => {
   state.items = [
     { kind: "builtin", key: "shared-apps", id: "shared-apps", visible: true },
   ] satisfies unknown[] as SidebarNavItem<"header">[];

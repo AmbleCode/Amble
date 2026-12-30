@@ -11,7 +11,7 @@ import { RefreshControl, ScrollView, View } from "react-native";
 import { RetainedPanel } from "@/components/retained-panel";
 import { StyleSheet } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppLibrary } from "./app-library";
+import { AppLibrary, type SharedPageSlot } from "./app-library";
 import { APP_LIBRARY_CONTENT_MAX_WIDTH } from "./app-library-layout";
 import { useViewerAppIcons } from "./app-icons";
 import { recordAppLibraryOpen } from "./app-library-pins";
@@ -63,6 +63,8 @@ export function ViewerHome({
   onBackToProjects,
   onScanInvitation,
   onHomeEligibilityChange,
+  shared,
+  keepListOpen,
 }: {
   bridge: ClientPreviewBridge;
   onManage(): void;
@@ -80,6 +82,9 @@ export function ViewerHome({
   onScanInvitation?: () => void;
   /** Presentation only: idle library eligibility, never viewer or host authority. */
   onHomeEligibilityChange?: (eligible: boolean) => void;
+  shared?: SharedPageSlot;
+  /** True when the screen holds more than apps, so a sole app must not open over it. */
+  keepListOpen?: () => Promise<boolean>;
 }) {
   const insets = useSafeAreaInsets();
   const contentStyle = [
@@ -195,7 +200,7 @@ export function ViewerHome({
     revokeHome();
     void model
       .refresh()
-      .then(() => {
+      .then(async () => {
         if (!active) return;
         const loaded = model.getState();
         if (loaded.error) return;
@@ -212,7 +217,8 @@ export function ViewerHome({
           void open(requested.connectionId);
           return;
         }
-        if (loaded.connections.length === 1) void open(loaded.connections[0]!.connectionId);
+        if (loaded.connections.length !== 1 || (await keepListOpen?.()) || !active) return;
+        void open(loaded.connections[0]!.connectionId);
         return undefined;
       })
       .finally(() => {
@@ -223,7 +229,7 @@ export function ViewerHome({
       invalidateSelection();
       model.close();
     };
-  }, [model, open, invalidateSelection, initialConnectionId, revokeHome]);
+  }, [model, open, invalidateSelection, initialConnectionId, revokeHome, keepListOpen]);
   const refresh = useCallback(() => {
     void model.refresh().then(() => {
       if (!model.getState().error) setRetainedConnections(null);
@@ -312,6 +318,7 @@ export function ViewerHome({
             onRefresh={refresh}
             onManage={onManage}
             onForget={forgotten.forget}
+            shared={shared}
             forgettingId={forgotten.pendingId}
             forgetError={forgotten.error}
             {...(onBackToProjects ? { onBackToProjects } : {})}

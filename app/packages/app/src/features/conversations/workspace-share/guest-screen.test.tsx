@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-// SC-G0: the removed Shared chat page redirects to Settings > Shared chats; one chat still opens.
+// SC-G0: the removed Shared chat page redirects to the Shared page; one chat still opens.
 import React from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -29,9 +29,9 @@ async function screen() {
   return render(<SharedChatScreen />);
 }
 
-it("redirects the old page address to Settings > Shared chats", async () => {
+it("redirects the old page address to the Shared page", async () => {
   const view = await screen();
-  expect(view.getByTestId("redirect").getAttribute("data-href")).toBe("/settings/shared-chats");
+  expect(view.getByTestId("redirect").getAttribute("data-href")).toBe("/viewer?join=1");
 });
 
 it("shows a joined chat that is live", async () => {

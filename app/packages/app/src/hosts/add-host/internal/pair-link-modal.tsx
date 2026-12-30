@@ -50,7 +50,7 @@ export interface PairLinkModalProps {
   initialUrl?: string;
   onClose: () => void;
   onCancel?: () => void;
-  /** Shows the join dialog for a pasted shared-chat link; without it the link opens Settings > Shared chats. */
+  /** Shows the join dialog for a pasted shared-chat link; without it the link opens the Shared page. */
   onSharedChatLink?: (link: string) => void;
   onSaved?: (result: {
     profile: HostProfile;

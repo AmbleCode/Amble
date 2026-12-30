@@ -129,7 +129,6 @@ export function QuickAccessAccountMenu({
   const destinations = items.flatMap((item) => {
     // A row that is switched on has its own icon on the bar.
     if (item.kind !== "builtin" || item.visible || !isMenuDestination(item.id)) return [];
-    if (item.id === "shared-apps" && !sharedApps.available) return [];
     return [item.id];
   });
   // What the old rows counted: work needing attention, and apps saved on this device.

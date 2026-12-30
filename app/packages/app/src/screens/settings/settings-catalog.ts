@@ -23,7 +23,6 @@ import FlaskConical from "lucide-react-native/icons/flask-conical";
 import Container from "lucide-react-native/icons/container";
 import PanelLeft from "lucide-react-native/icons/panel-left";
 import MessageSquare from "lucide-react-native/icons/message-square";
-import MessagesSquare from "lucide-react-native/icons/messages-square";
 import Cpu from "lucide-react-native/icons/cpu";
 import UserRound from "lucide-react-native/icons/user-round";
 import Wrench from "lucide-react-native/icons/wrench";
@@ -85,11 +84,6 @@ export const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
     icon: PanelLeft,
   },
   { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
-  {
-    id: "shared-chats",
-    labelKey: "sharedChat.sectionTitle",
-    icon: MessagesSquare,
-  },
   {
     id: "shortcuts",
     labelKey: "settings.sections.shortcuts",

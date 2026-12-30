@@ -5,7 +5,7 @@ import type { ClientPreviewBridge } from "./contracts";
 import { getClientPreviewBridge } from "./platform";
 import { ViewerIdleNotice } from "./viewer-idle-notice";
 import { AppViewerMenu } from "./app-viewer-menu";
-import { AppLibrary } from "./app-library";
+import { AppLibrary, type SharedPageSlot } from "./app-library";
 import { APP_LIBRARY_CONTENT_MAX_WIDTH } from "./app-library-layout";
 import { useViewerAppIcons } from "./app-icons";
 import type { BrowserAppNavigation } from "@/desktop/browser/pane";
@@ -31,6 +31,7 @@ interface ReceivedAppsProps {
   onManage?: () => void;
   onBackToProjects?: () => void;
   onAddComputer?: () => void;
+  shared?: SharedPageSlot;
 }
 
 export function ReceivedAppsScreen(props: ReceivedAppsProps) {
@@ -51,6 +52,7 @@ function ConnectedClientPreview({
   onManage,
   onBackToProjects,
   onAddComputer,
+  shared,
 }: ReceivedAppsProps & {
   bridge: ClientPreviewBridge;
 }) {
@@ -209,6 +211,7 @@ function ConnectedClientPreview({
             onManage={onManage}
             onBackToProjects={onBackToProjects}
             onAddComputer={onAddComputer}
+            shared={shared}
             onForget={forgotten.forget}
             forgettingId={forgotten.pendingId}
             forgetError={forgotten.error}
