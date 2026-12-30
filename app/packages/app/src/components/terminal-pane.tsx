@@ -11,7 +11,6 @@ import * as Clipboard from "expo-clipboard";
 import { Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, { runOnJS, useAnimatedReaction } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import type { TerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
   type TerminalInputModeState,
@@ -89,6 +88,14 @@ import { useSessionStore } from "@/stores/session-store";
 import { toXtermTheme } from "@/utils/to-xterm-theme";
 import TerminalEmulator, { type TerminalEmulatorHandle } from "./terminal-emulator";
 import { PanelProgressToast } from "./panel-progress-toast";
+import { Button } from "@/components/ui/button";
+import {
+  queuePendingTerminalInput,
+  retryPendingTerminal,
+  takePendingTerminalInput,
+  usePendingTerminalStore,
+  type PendingTerminalInput,
+} from "@/terminal/pending-terminals";
 import { TerminalFloatingCopyAction, TerminalPasteAction } from "./terminal-copy-paste-actions";
 import {
   KeyboardToggleKey,
@@ -143,16 +150,6 @@ const MODIFIER_LABELS = {
 const EMPTY_MODIFIERS = EMPTY_TERMINAL_KEY_MODIFIERS;
 
 type ModifierState = TerminalKeyModifierState;
-
-type TerminalInputEntry =
-  | {
-      type: "data";
-      data: string;
-    }
-  | {
-      type: "key";
-      input: TerminalKeyInput;
-    };
 
 async function readNativeClipboardImage(): Promise<TerminalFile | null> {
   const image = await Clipboard.getImageAsync({ format: "png" });
@@ -220,6 +217,34 @@ function TerminalKeyButton({ id, label, keyValue, disabled, onSend }: TerminalKe
       disabled={disabled}
       onPress={handlePress}
     />
+  );
+}
+
+function TerminalErrorRow({
+  terminalId,
+  startError,
+  streamError,
+}: {
+  terminalId: string;
+  /** The host did not start the terminal; this one can be tried again. */
+  startError: string | null;
+  streamError: string | null;
+}) {
+  const { t } = useTranslation();
+  const handleRetry = useCallback(() => retryPendingTerminal(terminalId), [terminalId]);
+  const error = startError ?? streamError;
+  if (!error) return null;
+  return (
+    <View style={styles.errorRow} testID="terminal-stream-error">
+      <Text style={styles.statusError} numberOfLines={2}>
+        {error}
+      </Text>
+      {startError ? (
+        <Button size="sm" variant="outline" onPress={handleRetry}>
+          {t("common.actions.retry")}
+        </Button>
+      ) : null}
+    </View>
   );
 }
 
@@ -337,6 +362,14 @@ export function TerminalPane({
     acceptsInput,
     error: streamError,
   } = resolveTerminalConnectionView({ connection, isConnected, isConnectionRefused });
+  // Set while the tab is ahead of the host: keys are queued, and nothing is subscribed until
+  // the terminal exists.
+  const pendingStatus = usePendingTerminalStore(
+    (state) => state.terminals[terminalId]?.status ?? null,
+  );
+  const startError = usePendingTerminalStore((state) => state.terminals[terminalId]?.error ?? null);
+  const awaitingHost = pendingStatus === "creating" || pendingStatus === "failed";
+  const canType = acceptsInput || pendingStatus !== null;
   const [rendererReadyStreamKey, setRendererReadyStreamKey] = useState<string | null>(null);
   const [modifiers, setModifiers] = useState<ModifierState>(EMPTY_MODIFIERS);
   const [hasSelection, setHasSelection] = useState(false);
@@ -721,9 +754,10 @@ export function TerminalPane({
       isWorkspaceFocused,
     });
     streamControllerRef.current?.setTerminal({
-      terminalId: nextTerminalId,
+      terminalId: awaitingHost ? null : nextTerminalId,
     });
   }, [
+    awaitingHost,
     client,
     isConnected,
     isWorkspaceFocused,
@@ -732,8 +766,9 @@ export function TerminalPane({
     terminalStreamKey,
   ]);
 
-  const sendInput = useStableEvent((entry: TerminalInputEntry) => {
+  const sendInput = useStableEvent((entry: PendingTerminalInput) => {
     if (readOnlyRef.current) return; // watch only: dropped
+    if (queuePendingTerminalInput(terminalIdRef.current, entry)) return;
     if (!client || !acceptsInput) return;
     const sendData = (data: string) =>
       client.sendTerminalInput(terminalIdRef.current, { type: "input", data });
@@ -747,6 +782,13 @@ export function TerminalPane({
       sendData,
     });
   });
+
+  useEffect(() => {
+    if (pendingStatus !== "created" || !acceptsInput) return;
+    // The size sent while the terminal did not exist went nowhere.
+    lastSentTerminalSizeRef.current = null;
+    for (const entry of takePendingTerminalInput(terminalId)) sendInput(entry);
+  }, [acceptsInput, pendingStatus, sendInput, terminalId]);
 
   const clearPendingModifiers = useCallback(() => {
     setModifiers({ ...EMPTY_MODIFIERS });
@@ -772,7 +814,7 @@ export function TerminalPane({
   const handleTerminalData = useCallback(
     async (input: TerminalDataInput) => {
       const { data } = input;
-      if (data.length === 0 || !acceptsInput) {
+      if (data.length === 0 || !canType) {
         return;
       }
       // Ctrl+C abandons file pastes that have not landed yet.
@@ -804,7 +846,7 @@ export function TerminalPane({
 
       sendInput({ type: "data", data });
     },
-    [acceptsInput, clearPendingModifiers, filePastes, modifiers, sendInput, sendTerminalKey],
+    [canType, clearPendingModifiers, filePastes, modifiers, sendInput, sendTerminalKey],
   );
 
   const pasteTerminalText = useStableEvent((text: string) => {
@@ -1065,7 +1107,7 @@ export function TerminalPane({
             id={control.button.id}
             label={control.button.label}
             keyValue={control.button.key}
-            disabled={!acceptsInput}
+            disabled={!canType}
             onSend={sendVirtualKey}
           />
         );
@@ -1075,7 +1117,7 @@ export function TerminalPane({
             key={controlId}
             modifier={control.modifier}
             active={modifiers[control.modifier]}
-            disabled={!acceptsInput}
+            disabled={!canType}
             onToggle={toggleModifier}
           />
         );
@@ -1186,13 +1228,7 @@ export function TerminalPane({
         <PanelProgressToast panel="terminal" progress={isReconnecting ? "reconnecting" : null} />
       </FileDropZone>
 
-      {streamError ? (
-        <View style={styles.errorRow} testID="terminal-stream-error">
-          <Text style={styles.statusError} numberOfLines={2}>
-            {streamError}
-          </Text>
-        </View>
-      ) : null}
+      <TerminalErrorRow terminalId={terminalId} startError={startError} streamError={streamError} />
 
       {showVirtualKeyBar ? (
         <VirtualKeyBar
