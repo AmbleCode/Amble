@@ -2529,6 +2529,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/MarkdownRenderTestSupport.kt`
 - `packages/react-native-enriched-markdown/android/src/test/java/com/swmansion/enriched/markdown/test/TestAstFactory.kt`
 - `packages/react-native-enriched-markdown/cpp/highlight/grammar-versions.json`
+- `packages/react-native-enriched-markdown/cpp/highlight/resolve-highlight-config.mjs`
 - `packages/react-native-enriched-markdown/cpp/md4c/md4c.c`
 - `packages/react-native-enriched-markdown/desktop/CMakeLists.txt`
 - `packages/react-native-enriched-markdown/desktop/cpp/GpuiMarkdownBridge.cpp`
@@ -2545,6 +2546,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/lib/module/EnrichedMarkdownTextNativeComponent.ts`
 - `packages/react-native-enriched-markdown/lib/module/index.js`
 - `packages/react-native-enriched-markdown/lib/module/index.web.js`
+- `packages/react-native-enriched-markdown/lib/module/utils/regexParser.js`
 - `packages/react-native-enriched-markdown/lib/module/web/EnrichedMarkdownText.js`
 - `packages/react-native-enriched-markdown/lib/module/web/globalStyles.js`
 - `packages/react-native-enriched-markdown/lib/module/web/katex.js`
@@ -2574,6 +2576,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/react-native-enriched-markdown/src/index.web.tsx`
 - `packages/react-native-enriched-markdown/src/types/MarkdownRenderers.ts`
 - `packages/react-native-enriched-markdown/src/types/MarkdownStyle.ts`
+- `packages/react-native-enriched-markdown/src/utils/regexParser.ts`
 - `packages/react-native-enriched-markdown/src/web/EnrichedMarkdownText.tsx`
 - `packages/react-native-enriched-markdown/src/web/globalStyles.ts`
 - `packages/react-native-enriched-markdown/src/web/katex.ts`

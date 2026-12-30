@@ -2580,7 +2580,6 @@ c996aed3008fcf4fe848abd322dce77e8ef69c82f8879b0316c01b034700a3fe  app/packages/r
 4f0e7f033e9afe4fd5a8695eb991a3c48e7b3cbda4d09d5aa2e783f8dc7382ed  app/packages/react-native-enriched-markdown/cpp/highlight/HighlightGrammars.hpp
 193b82f279923d89f16541a5fc62e3649848191561b261d2bdf8a012de40afe0  app/packages/react-native-enriched-markdown/cpp/highlight/code_highlight_podspec.rb
 881d9f9b8b993744002b6ca513eb3fdd93233fa40549bcfd75ee07d2662d8fbb  app/packages/react-native-enriched-markdown/cpp/highlight/gen-registry.mjs
-86c73430edcca63d40e672dc5670078af0fab46e284a9b9e2d7e6fda97e2f91c  app/packages/react-native-enriched-markdown/cpp/highlight/resolve-highlight-config.mjs
 e4a163dd67f6a752b6370167396d8f997c3dddbfbd3ded7be5ed58443c63d2df  app/packages/react-native-enriched-markdown/cpp/highlight/resolve-highlight-config.test.mjs
 2ce8a6eac17e26e64e9b63df0312ea1495242f8687c27e7ab9d909c14e3976fe  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_queries.h
 d052ab3bea7053b919ef62af97a5806ce530c05873af642c8d9441f37c42c414  app/packages/react-native-enriched-markdown/cpp/highlight/vendor/generated/generated_registry.cpp
@@ -2989,7 +2988,6 @@ b5482922ea058ef53958824043ec26bfaad89707d238c45366e25d75de1eae8d  app/packages/r
 cd62b1ec95d1987cf83abce15f7b4ffb053ce9da938c4126dc925db728895ff0  app/packages/react-native-enriched-markdown/lib/module/types/MarkdownTextProps.web.js.map
 d5f3c60b670faad0caff6be3c97a2179d0b6d9d4787a6b65019490b084538315  app/packages/react-native-enriched-markdown/lib/module/types/events.js
 4ce39a2096a9219f9cf0b35c6917bc6c751dd9a815ea3e1e73ad8fac9a1195c9  app/packages/react-native-enriched-markdown/lib/module/types/events.js.map
-eeab8e72f9436d5e94e20e4ce9b7aab9792a23a3b6bff5b8b51572a9bc3bee33  app/packages/react-native-enriched-markdown/lib/module/utils/regexParser.js
 237b304e57eae9160d87699a0ad404a6975153ffab17fae54a02c42dcc639225  app/packages/react-native-enriched-markdown/lib/module/utils/regexParser.js.map
 96f8b34cfe132bebf75a739fe1d13b8329b91798be091036f8b2290063b2c24f  app/packages/react-native-enriched-markdown/lib/module/utils/textInputState.js
 645a5d66adae3c9216adc0d282d75305f516aafe2f9e0d5839590243d29f039e  app/packages/react-native-enriched-markdown/lib/module/utils/textInputState.js.map
@@ -3130,7 +3128,6 @@ b90b84d41a9fd0a2cadb01a4dcf7bc496ad56dc5fbba684b694ca9507d8096c8  app/packages/r
 a7685a87237917d79c1dd26a91c32f8f50b686c35f85664d2e464e553b16e264  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.ts
 43b2f66fc5d447f65e2c4fc1b8f7f337333438b6fd3e49c648d0ceeb9e98f53d  app/packages/react-native-enriched-markdown/src/types/MarkdownTextProps.web.ts
 92b8e69fbdcc36b92c9f2339c71c4278ba1578596140b5d9bc373dddd9706bc6  app/packages/react-native-enriched-markdown/src/types/events.ts
-79316f6fa46dd473f3d67cf4f4fd6180487effdea74f9acd172a48597b517c64  app/packages/react-native-enriched-markdown/src/utils/regexParser.ts
 c7863fcb8e590f890c8e79a9b0e1657af5952b139cf48d8d8facae5a2a033b93  app/packages/react-native-enriched-markdown/src/utils/textInputState.ts
 e7d1cb88ff4e905fc8dc31aa0ddad38f79a3d71457576f89e6928248ba421903  app/packages/react-native-enriched-markdown/src/utils/usePressability.ts
 f6f8727124d512badd3dabb8dafa6db59954974173d5c42726ecef81b76160fb  app/packages/react-native-enriched-markdown/src/web/injectStyle.ts

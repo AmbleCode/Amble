@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // The one place that decides which tree-sitter grammars an app compiles. iOS
 // (code_highlight_podspec.rb), Android (build.gradle) and desktop GPUI
 // (desktop/CMakeLists.txt) each locate their inputs, call this, and wire the
@@ -31,7 +32,7 @@ function readJson(filePath) {
 }
 
 function cmakeString(value) {
-  return `"${value.replace(/\\/g, "/").replace(/"/g, '\\"')}"`;
+  return `"${value.replace(/\\/g, "/").replace(/[\\"]/g, "\\$&")}"`;
 }
 
 // The app package.json that iOS and Android read is one directory above their
