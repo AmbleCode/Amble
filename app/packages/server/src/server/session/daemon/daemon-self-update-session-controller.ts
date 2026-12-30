@@ -131,9 +131,8 @@ export class DaemonSelfUpdateSessionController {
 
       // Agents may have started while the package installed. Wait for them too; switching the
       // setting off restarts straight away.
-      if (mustWaitForAgents(this.updateWhenIdle)) {
-        await waitForIdleAgents(this.updateWhenIdle, this.idleTiming);
-      }
+      const host = this.updateWhenIdle;
+      if (host && mustWaitForAgents(host)) await waitForIdleAgents(host, this.idleTiming);
 
       this.emitLifecycleIntent({
         type: "restart",

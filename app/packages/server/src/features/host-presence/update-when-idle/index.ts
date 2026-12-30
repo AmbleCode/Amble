@@ -17,9 +17,7 @@ export interface UpdateWhenIdleTiming {
   pollMs?: number;
 }
 
-export function mustWaitForAgents(
-  host: UpdateWhenIdleHost | undefined,
-): host is UpdateWhenIdleHost {
+export function mustWaitForAgents(host: UpdateWhenIdleHost | undefined): boolean {
   return host !== undefined && host.enabled() && host.busyAgentCount() > 0;
 }
 
