@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { HighlightStyle, HighlightToken } from "./types.js";
 
 // What the highlighters share, so a change to the token boundaries or to the preview rule reaches
@@ -20,8 +21,18 @@ export function plainLine(line: string): HighlightToken[] {
 }
 
 /**
- * How many lines to highlight and show first, or 0 for none. Highlighting a prefix first costs a
- * Lezer parse twice; it pays only when the prefix is a small share of the file.
+ * A diff colors whole lines, including the `+` and `-` that mark them, so it needs no grammar.
+ */
+export function diffLine(line: string): HighlightToken[] {
+  if (line.startsWith("+")) return [{ text: line, style: "diffAddition" }];
+  if (line.startsWith("-")) return [{ text: line, style: "diffDeletion" }];
+  if (line.startsWith("@@")) return [{ text: line, style: "meta" }];
+  return plainLine(line);
+}
+
+/**
+ * How many lines to highlight and show first, or 0 for none. Highlighting a prefix first may parse
+ * it twice; it pays only when the prefix is a small share of the file.
  */
 export function previewLineCount(requested: number | undefined, lineCount: number): number {
   const lines = requested ?? 0;
@@ -71,4 +82,17 @@ export class LineTokenWriter {
     }
     return finished;
   }
+}
+
+// Console transcript support (only `$ ` prompt lines are highlighted) contains Apache-2.0 work
+// by keefeere (Chechulin Serhii). Modified by Amble. Each command is read on its own, so output
+// never inherits shell string state.
+export function consoleLine(
+  line: string,
+  highlightCommand: (command: string) => HighlightToken[],
+): HighlightToken[] {
+  const prompt = /^[ \t]*\$(?:[ \t]+|$)/.exec(line)?.[0];
+  const command = prompt ? line.slice(prompt.length) : "";
+  if (!prompt || !command) return plainLine(line);
+  return [{ text: prompt, style: null }, ...highlightCommand(command)];
 }

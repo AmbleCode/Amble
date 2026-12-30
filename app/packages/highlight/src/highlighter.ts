@@ -2,7 +2,14 @@
 import { StreamTokenizer, type ThemedToken } from "@pierre/highlights/core";
 import { startEngine } from "./engine.js";
 import { languageForFile } from "./languages.js";
-import { LineTokenWriter, plainLine, previewLineCount, previewOf } from "./line-tokens.js";
+import {
+  consoleLine,
+  diffLine,
+  LineTokenWriter,
+  plainLine,
+  previewLineCount,
+  previewOf,
+} from "./line-tokens.js";
 import { ROLE_THEME, roleOfColor } from "./scope-roles.js";
 import {
   createSteppedHighlighter,
@@ -12,7 +19,7 @@ import {
   type HighlightSteps,
   type HighlightStepsOptions,
 } from "./stepped-highlighter.js";
-import type { HighlightStyle, HighlightToken } from "./types.js";
+import type { HighlightStyle } from "./types.js";
 
 // The engine attaches the whitespace around a token to it. Code tokens give it back, so only text
 // and whole lines carry a style over whitespace.
@@ -33,7 +40,11 @@ function* highlightInSteps(
   const previewLines = previewLineCount(options.firstLines, lines.length);
   if (language === "diff") return yield* highlightEachLineInSteps(lines, diffLine, previewLines);
   if (language === "console") {
-    return yield* highlightEachLineInSteps(lines, consoleLine, previewLines);
+    return yield* highlightEachLineInSteps(
+      lines,
+      (line) => consoleLine(line, (command) => highlightCode(command, "command.sh")[0]),
+      previewLines,
+    );
   }
 
   const writer = new LineTokenWriter(code, lines);
@@ -98,26 +109,6 @@ function writeToken(
 
 function isBlank(charCode: number): boolean {
   return charCode === 32 || charCode === 9 || charCode === 13;
-}
-
-// Console transcript support (only `$ ` prompt lines are highlighted) contains Apache-2.0 work
-// by keefeere (Chechulin Serhii). Modified by Amble. Each command is read on its own, so output
-// never inherits shell string state.
-function consoleLine(line: string): HighlightToken[] {
-  const prompt = /^[ \t]*\$(?:[ \t]+|$)/.exec(line)?.[0];
-  const command = prompt ? line.slice(prompt.length) : "";
-  if (!prompt || !command) return plainLine(line);
-  return [{ text: prompt, style: null }, ...highlightCode(command, "command.sh")[0]];
-}
-
-/**
- * A diff colors whole lines, including the `+` and `-` that mark them, so it needs no engine.
- */
-function diffLine(line: string): HighlightToken[] {
-  if (line.startsWith("+")) return [{ text: line, style: "diffAddition" }];
-  if (line.startsWith("-")) return [{ text: line, style: "diffDeletion" }];
-  if (line.startsWith("@@")) return [{ text: line, style: "meta" }];
-  return plainLine(line);
 }
 
 export const { highlightCode, highlightCodeInSteps, highlightLine } =
