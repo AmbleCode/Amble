@@ -129,7 +129,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    timeout-minutes: 20
+    timeout-minutes: 35
     concurrency:
       group: foundation-vscode-publication
       cancel-in-progress: false

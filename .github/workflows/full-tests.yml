@@ -43,7 +43,8 @@ jobs:
     name: ${{ matrix.suite }}
     # Playwright's Chromium does not support the ubuntu-latest image (26.04) yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # Browser shards run 60 to 90 minutes; one passed every test and was cut off at 90.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

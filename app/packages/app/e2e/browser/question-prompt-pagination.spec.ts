@@ -382,81 +382,92 @@ interface QuestionRetryControl {
 const retryTest = test.extend<{
   questionClient: QuestionRetryControl;
 }>({
-  questionClient: async ({ page }, provide, testInfo) => {
-    const serverDir = path.resolve(__dirname, "../../../server");
-    const child = fork(path.join(serverDir, "src/server/test-utils/question-response-daemon.ts"), {
-      cwd: serverDir,
-      execArgv: ["--import", "tsx"],
-      stdio: ["ignore", "pipe", "pipe", "ipc"],
-    });
-    const output: string[] = [];
-    child.stdout?.on("data", (data: Buffer) => output.push(data.toString()));
-    child.stderr?.on("data", (data: Buffer) => output.push(data.toString()));
-    const ready = Promise.withResolvers<{ port: number; serverId: string }>();
-    const attempts: QuestionResponseAttempt[] = [];
-    const resolutions: QuestionResolution[] = [];
-    child.on("message", (message: unknown) => {
-      const parsed = questionDaemonMessage.parse(message);
-      switch (parsed.type) {
-        case "ready":
-          ready.resolve(parsed);
-          break;
-        case "attempt":
-          attempts.push(parsed);
-          break;
-        case "resolved":
-          resolutions.push(parsed);
-          break;
-        case "error":
-          ready.reject(new Error(parsed.error));
-          break;
-      }
-    });
-    child.once("exit", (code) => ready.reject(new Error(`Question daemon exited with ${code}`)));
-    const timeout = setTimeout(
-      () => ready.reject(new Error("Question daemon startup timed out")),
-      20_000,
-    );
-    try {
-      const daemon = await ready.promise;
-      clearTimeout(timeout);
-      const session = await seedMockAgentWorkspace({
-        port: daemon.port,
-        repoPrefix: "question-retry-",
-        title: "Question response retry",
-        initialPrompt: "Emit synthetic questions.",
+  questionClient: [
+    async ({ page }, provide, testInfo) => {
+      const serverDir = path.resolve(__dirname, "../../../server");
+      const child = fork(
+        path.join(serverDir, "src/server/test-utils/question-response-daemon.ts"),
+        {
+          cwd: serverDir,
+          execArgv: ["--import", "tsx"],
+          stdio: ["ignore", "pipe", "pipe", "ipc"],
+        },
+      );
+      const output: string[] = [];
+      child.stdout?.on("data", (data: Buffer) => output.push(data.toString()));
+      child.stderr?.on("data", (data: Buffer) => output.push(data.toString()));
+      const ready = Promise.withResolvers<{ port: number; serverId: string }>();
+      const attempts: QuestionResponseAttempt[] = [];
+      const resolutions: QuestionResolution[] = [];
+      child.on("message", (message: unknown) => {
+        const parsed = questionDaemonMessage.parse(message);
+        switch (parsed.type) {
+          case "ready":
+            ready.resolve(parsed);
+            break;
+          case "attempt":
+            attempts.push(parsed);
+            break;
+          case "resolved":
+            resolutions.push(parsed);
+            break;
+          case "error":
+            ready.reject(new Error(parsed.error));
+            break;
+        }
       });
+      child.once("exit", (code) => ready.reject(new Error(`Question daemon exited with ${code}`)));
+      // A cold daemon start on a busy runner can take well over 20 seconds.
+      const timeout = setTimeout(
+        () => ready.reject(new Error(`Question daemon startup timed out: ${output.join("")}`)),
+        90_000,
+      );
       try {
-        await page.goto("/", { waitUntil: "commit" });
-        const serverId = daemon.serverId;
-        const host = buildSeededHost({
-          serverId,
-          endpoint: `127.0.0.1:${daemon.port}`,
-          label: "Question retry host",
-          nowIso: new Date().toISOString(),
+        const daemon = await ready.promise;
+        clearTimeout(timeout);
+        const session = await seedMockAgentWorkspace({
+          port: daemon.port,
+          repoPrefix: "question-retry-",
+          title: "Question response retry",
+          initialPrompt: "Emit synthetic questions.",
         });
-        await page.evaluate((extraHost) => {
-          localStorage.setItem("@paseo:e2e-extra-hosts", JSON.stringify([extraHost]));
-        }, host);
-        await page.goto(buildAgentRoute(session.workspaceId, session.agentId, serverId), {
-          waitUntil: "commit",
-        });
-        await waitForQuestionPrompt(page, 120_000);
-        await provide({ attempts, resolutions, releaseFirstResponse: () => child.send("release") });
+        try {
+          await page.goto("/", { waitUntil: "commit" });
+          const serverId = daemon.serverId;
+          const host = buildSeededHost({
+            serverId,
+            endpoint: `127.0.0.1:${daemon.port}`,
+            label: "Question retry host",
+            nowIso: new Date().toISOString(),
+          });
+          await page.evaluate((extraHost) => {
+            localStorage.setItem("@paseo:e2e-extra-hosts", JSON.stringify([extraHost]));
+          }, host);
+          await page.goto(buildAgentRoute(session.workspaceId, session.agentId, serverId), {
+            waitUntil: "commit",
+          });
+          await waitForQuestionPrompt(page, 120_000);
+          await provide({
+            attempts,
+            resolutions,
+            releaseFirstResponse: () => child.send("release"),
+          });
+        } finally {
+          await session.cleanup();
+        }
       } finally {
-        await session.cleanup();
+        clearTimeout(timeout);
+        await killProcessTree(child);
+        if (testInfo.status !== testInfo.expectedStatus) {
+          await testInfo.attach("question-daemon", {
+            body: output.join(""),
+            contentType: "text/plain",
+          });
+        }
       }
-    } finally {
-      clearTimeout(timeout);
-      await killProcessTree(child);
-      if (testInfo.status !== testInfo.expectedStatus) {
-        await testInfo.attach("question-daemon", {
-          body: output.join(""),
-          contentType: "text/plain",
-        });
-      }
-    }
-  },
+    },
+    { timeout: 240_000 },
+  ],
 });
 
 retryTest(
