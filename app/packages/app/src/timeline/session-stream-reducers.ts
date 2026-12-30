@@ -389,11 +389,13 @@ function deriveBootstrapTailTimelinePolicy({
   endCursor,
   isInitializing,
   hasActiveInitDeferred,
+  currentCursor,
 }: {
   direction: TimelineDirection;
   reset: boolean;
   epoch: string;
   endCursor: { seq: number } | null;
+  currentCursor: TimelineCursor | undefined;
   isInitializing: boolean;
   hasActiveInitDeferred: boolean;
 }): {
@@ -404,7 +406,10 @@ function deriveBootstrapTailTimelinePolicy({
     return { replace: true, catchUpCursor: null };
   }
 
-  const isBootstrapTailInit = direction === "tail" && isInitializing && hasActiveInitDeferred;
+  // Without a loaded range, a tail page replaces whatever display-only rows are shown instead of
+  // merging onto them, even after initialization was cancelled.
+  const isBootstrapTailInit =
+    direction === "tail" && (!currentCursor || (isInitializing && hasActiveInitDeferred));
   if (!isBootstrapTailInit) {
     return { replace: false, catchUpCursor: null };
   }
@@ -1573,6 +1578,7 @@ export function processTimelineResponse(
     endCursor: payload.endCursor,
     isInitializing,
     hasActiveInitDeferred,
+    currentCursor,
   });
   const replace = bootstrapPolicy.replace;
   const sideEffects: TimelineReducerSideEffect[] = [];
