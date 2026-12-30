@@ -6618,18 +6618,26 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
-  async checkoutPull(cwd: string, requestId?: string): Promise<CheckoutPullPayload> {
+  async checkoutPull(
+    cwd: string,
+    requestId?: string,
+    options: { rebase?: boolean } = {},
+  ): Promise<CheckoutPullPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_pull_request", cwd },
+      message: { type: "checkout_pull_request", cwd, ...options },
       responseType: "checkout_pull_response",
     });
   }
 
-  async checkoutPush(cwd: string, requestId?: string): Promise<CheckoutPushPayload> {
+  async checkoutPush(
+    cwd: string,
+    requestId?: string,
+    options: { forceWithLease?: boolean } = {},
+  ): Promise<CheckoutPushPayload> {
     return this.sendCorrelatedSessionRequest({
       requestId,
-      message: { type: "checkout_push_request", cwd },
+      message: { type: "checkout_push_request", cwd, ...options },
       responseType: "checkout_push_response",
     });
   }

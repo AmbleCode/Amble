@@ -1109,6 +1109,21 @@ export const fr: TranslationResources = {
           pending: "Push en cours…",
           success: "Push effectué",
         },
+        pullRebase: {
+          label: "Pull (rebase)",
+          pending: "Pull en cours...",
+          success: "Pull terminé",
+        },
+        forcePush: {
+          label: "Forcer le push",
+          pending: "Push en cours...",
+          success: "Push terminé",
+        },
+        commitAndPush: {
+          label: "Commit et push",
+          pending: "Commit et push en cours...",
+          success: "Commit et push terminés",
+        },
         pullAndPush: {
           label: "Pull et push",
           pending: "Pull et push en cours…",
@@ -1175,6 +1190,7 @@ export const fr: TranslationResources = {
             "Push indisponible pour l’instant : des modifications plus récentes doivent d’abord être récupérées",
           pushNothing: "Push indisponible : il n’y a rien de nouveau à pousser",
           pushUpstreamGone: "Push indisponible : la branche suivie par cette branche n’existe plus",
+          forcePushUnpublished: "Publiez la branche avant de forcer le push.",
           pullAndPushNoRemote:
             "Pull et push indisponibles : cette branche n’est pas encore liée à un dépôt distant",
           pullAndPushDirty:
@@ -1220,6 +1236,8 @@ export const fr: TranslationResources = {
           failedCommit: "Impossible de commiter",
           failedPull: "Échec du pull",
           failedPush: "Échec du push",
+          failedForcePush: "Échec du push forcé",
+          failedCommitAndPush: "Échec du commit et push",
           failedPullAndPush: "Échec du pull et du push",
           failedCreatePr: "Impossible de créer la PR",
           failedMergePr: "Impossible de fusionner la PR",

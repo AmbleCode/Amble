@@ -1096,6 +1096,21 @@ export const zhCN: TranslationResources = {
           pending: "正在推送...",
           success: "已推送",
         },
+        pullRebase: {
+          label: "拉取（变基）",
+          pending: "正在拉取...",
+          success: "已拉取",
+        },
+        forcePush: {
+          label: "强制推送",
+          pending: "正在推送...",
+          success: "已推送",
+        },
+        commitAndPush: {
+          label: "提交并推送",
+          pending: "正在提交并推送...",
+          success: "已提交并推送",
+        },
         pullAndPush: {
           label: "拉取并推送",
           pending: "正在拉取并推送...",
@@ -1157,6 +1172,7 @@ export const zhCN: TranslationResources = {
           pushBehind: "暂时无法推送，因为需要先拉取更新的变更",
           pushNothing: "无法推送，因为没有新的内容可发送",
           pushUpstreamGone: "无法推送，因为此分支跟踪的分支已不存在",
+          forcePushUnpublished: "强制推送前请先发布分支。",
           pullAndPushNoRemote: "此处无法拉取并推送，因为此分支尚未连接到远程仓库",
           pullAndPushDirty: "有本地变更时无法拉取并推送，请先提交或贮藏（stash）",
           pullAndPushNoIncoming: "无法拉取并推送，因为没有需要先拉取的传入变更",
@@ -1186,6 +1202,8 @@ export const zhCN: TranslationResources = {
           failedCommit: "提交失败",
           failedPull: "拉取失败",
           failedPush: "推送失败",
+          failedForcePush: "强制推送失败",
+          failedCommitAndPush: "提交并推送失败",
           failedPullAndPush: "拉取并推送失败",
           failedCreatePr: "创建 PR 失败",
           failedMergePr: "合并 PR 失败",
