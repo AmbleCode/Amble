@@ -1892,6 +1892,8 @@
     "|session.message|bot.runtime.request.request|0|status",
     "|session.message|bot.runtime.request.request|1|pause_list",
     "|session.message|bot.runtime.request.request|1|set_bot_paused",
+    "|session.message|bot.runtime.request.request|2|notify_list",
+    "|session.message|bot.runtime.request.request|2|set_bot_notify_level",
     "|session.message|bot.slack-tools.request",
     "|session.message|bot.slack-tools.request.request|bind",
     "|session.message|bot.slack-tools.request.request|bind.grant",
