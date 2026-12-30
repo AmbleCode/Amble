@@ -34,7 +34,7 @@ export const usePageZoomStore = create<PageZoomState>()(
     {
       name: "browser-page-zoom",
       version: 1,
-      storage: createValidatedPersistStorage(() => AsyncStorage, PersistedPageZoomSchema),
+      storage: createValidatedPersistStorage(AsyncStorage, PersistedPageZoomSchema),
       partialize: (state) => ({ bySite: persistablePageZooms(state.bySite) }),
     },
   ),
