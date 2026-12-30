@@ -261,3 +261,35 @@ test("pending background media admission cannot block immediate PNG capture", as
   channel.close();
   expect(await opening).toBe("PREVIEW_DISCONNECTED");
 });
+
+test("a host that refuses the video open is reopened as before, without video", async () => {
+  const admissions: number[] = [];
+  const channel = await createNativeSimulatorChannel({
+    offer: offer(),
+    credential: "credential",
+    target: { workspaceId: "workspace", scriptName: "app" },
+    targetId: "sim-1",
+    grant: "control",
+    expectedProjectId: "project",
+    liveVideo: true,
+    openChannel: async () => {
+      const transport = new FakeTransport();
+      const send = transport.send.bind(transport);
+      const closes = new Set<(code: number) => void>();
+      transport.closed = (listener) => {
+        closes.add(listener);
+        return () => closes.delete(listener);
+      };
+      transport.send = async (data) => {
+        const { type, version } = JSON.parse(data as string);
+        if (type === "lyre.native.open") admissions.push(version);
+        if (version === 5) queueMicrotask(() => closes.forEach((listener) => listener(4003)));
+        else await send(data);
+      };
+      return transport;
+    },
+  });
+  expect(admissions).toEqual([5, 2]);
+  expect(channel.stream).toBeUndefined();
+  channel.close();
+});

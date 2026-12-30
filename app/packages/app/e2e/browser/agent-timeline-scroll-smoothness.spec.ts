@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../support/fixtures";
 import { expect } from "@playwright/test";
 import {
@@ -185,6 +186,36 @@ test("scroll detector follows the entered image through resize and virtual offse
       ]),
     ).toHaveLength(1);
   }
+});
+
+test("scroll detector counts input that a stalled runner applies late", () => {
+  const frame = (at: number, wheelTotal: number, top: number): ScrollFrame => ({
+    at,
+    wheelTotal,
+    scrollTop: 2000 - top,
+    scrollHeight: 5000,
+    viewportHeight: 516,
+    virtualized: false,
+    loading: false,
+    rows: [{ id: "reader", top, height: 1282 }],
+    anchor: "reader",
+    lastWheelAt: at,
+    inputFinishedAt: null,
+    imageLoads: 0,
+    mounted: 1,
+    unmounted: 0,
+  });
+  // The wheel event is seen two long frames before the viewport moves for it.
+  const stalled = [
+    frame(1000, 0, -900),
+    frame(1040, 0, -900),
+    frame(1080, 160, -900),
+    frame(1220, 160, -900),
+    frame(1340, 160, -740),
+  ];
+  expect(findScrollJumps(stalled)).toEqual([]);
+  // Movement beyond the input is still a jump.
+  expect(findScrollJumps([...stalled.slice(0, 4), frame(1340, 160, -540)])).toHaveLength(1);
 });
 
 for (const cadence of scrollCadences) {

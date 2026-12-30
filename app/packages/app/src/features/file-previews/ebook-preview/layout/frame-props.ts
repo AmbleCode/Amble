@@ -12,4 +12,6 @@ export interface LayoutFrameProps {
   width: number;
   title: string;
   testID: string;
+  /** Book name and chapter, drawn in the same bar as the zoom controls. */
+  leading?: import("react").ReactNode;
 }

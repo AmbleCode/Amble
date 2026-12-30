@@ -10,7 +10,12 @@ import {
   createAmbleRouting,
   type AmbleRouting,
 } from "../../features/routing/amble-routing/index.js";
-import { AgentManager } from "./agent-manager.js";
+import {
+  evaluateMonthlyLimit,
+  spendLimitMessage,
+} from "../../features/work-tracking/reply-costs/spend-limit.js";
+import type { AccountSwitchCoordinator } from "../../features/agent-session/agent-account-switch/coordinator.js";
+import { AgentManager, type ActiveManagedAgent } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { ClaudeProviderOptionsSchema } from "./providers/claude/options.js";
 import { validateProviderOptions } from "./provider-options.js";
@@ -53,6 +58,7 @@ async function fixture(options: {
   /** Runs before a connection opens a session; throwing makes that start fail. */
   onOpen?: (provider: string, config: Partial<AgentSessionConfig>) => void;
   providerOptions?: AgentSessionConfig["providerOptions"];
+  spendRefusal?: () => Promise<string | null>;
 }) {
   const cwd = createTempDirSync("amble-routing-manager-", { cleanup: "manual" });
   const logger = createTestLogger();
@@ -168,6 +174,7 @@ async function fixture(options: {
     providerDefinitions,
     registry: storage,
     logger,
+    spendRefusal: options.spendRefusal,
     ambleRouting: (routing = createAmbleRouting({
       home: cwd,
       now: () => clock,
@@ -297,6 +304,42 @@ test("every entry is attempted once, then the request fails with a persisted war
     /^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/,
   );
 });
+
+test("the host's own spending cap starts no turn and switches no key", async () => {
+  const message = spendLimitMessage(
+    evaluateMonthlyLimit({ limitUsd: 1, summary: { costUsd: 2, priced: 1, replies: 1 } }),
+  );
+  let capped = false;
+  // Automatic key switching is the one that would read this wording as a provider usage limit.
+  const f = await fixture({
+    fail: [],
+    spendRefusal: async () => (capped ? message : null),
+    forgedLabels: { "lyre.keys.autoFailover": "true" },
+  });
+  await f.send();
+  capped = true;
+  await expect(f.send()).rejects.toThrow("Monthly API spending limit reached");
+  await expect(f.manager.replaceAgentRun(f.agent.id, "Again").then(drain)).rejects.toThrow(
+    "Monthly API spending limit reached",
+  );
+  // A switch would happen in the background, after the refusal.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(f.starts).toEqual(["p0"]);
+  expect(f.resumes).toEqual([]);
+  expect(f.creates.map((create) => create.provider)).toEqual(["p0"]);
+  expect(await f.notices()).toEqual([]);
+  // The same words from a provider would switch; the host's own refusal is not an account failure.
+  const coordinator = Reflect.get(f.manager, "accountSwitch") as AccountSwitchCoordinator;
+  const live = (Reflect.get(f.manager, "agents") as Map<string, ActiveManagedAgent>).get(
+    f.agent.id,
+  )!;
+  expect(coordinator.handlesTurnFailure(live, "Monthly usage limit reached")).toBe(true);
+  expect(coordinator.handlesTurnFailure(live, message)).toBe(false);
+});
+
+async function drain(events: AsyncGenerator<AgentStreamEvent>): Promise<void> {
+  for await (const event of events) void event;
+}
 
 test("errors the host or person caused never switch", async () => {
   const f = await fixture({ fail: ["p0"], failure: "REMOTE_MODEL_DENIED" });

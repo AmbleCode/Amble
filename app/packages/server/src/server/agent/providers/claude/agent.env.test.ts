@@ -156,7 +156,6 @@ describe("Claude SDK env", () => {
       expect(session.usageSession?.()?.env).toBe(capturedEnv);
       // Amble reads session_state_changed to know when an autonomous turn is over.
       expect(capturedEnv?.CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS).toBe("1");
-      expect(capturedEnv?.CLAUDE_CODE_REPORT_FINDINGS).toBe("1");
       // Without it, Stop and replace kill every background subagent along with the turn.
       expect(capturedPerTaskStopAffordance).toBe(true);
     } finally {

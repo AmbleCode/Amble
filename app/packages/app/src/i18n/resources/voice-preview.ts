@@ -4,7 +4,7 @@ export const voicePreviewResources = {
     label: "Voice preview",
     hint: "Hear a short English sample in the selected voice and speed.",
     openAiHint:
-      "Hear a short sample in the selected voice. It uses the OpenAI key saved on that computer.",
+      "Hear a short sample in the selected voice. It uses the speech server saved on that computer.",
     play: "Play",
     stop: "Stop",
     loading: "Preparing the sample…",
@@ -22,7 +22,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "This computer is offline. Reconnect it to hear a sample.",
       saveModel: "Save to hear voices from the model you picked.",
-      saveOpenAi: "Save these OpenAI changes to hear this voice.",
+      saveOpenAi: "Save these server changes to hear this voice.",
       modelChecking: "Checking the voice model…",
       modelDownloading: "The voice model is still downloading.",
       modelMissing: "The voice model is not downloaded yet. Download it below.",
@@ -32,8 +32,9 @@ export const voicePreviewResources = {
       outdated: "Update Amble on that computer to hear voices.",
       localNotSetUp: "Local voice is not set up on that computer.",
       openAiNotSetUp:
-        "OpenAI voice is not ready on that computer. Check that a key is saved and voice mode is on.",
-      openAiFailed: "OpenAI could not make the sample. Check the key, address and model.",
+        "The speech server is not ready on that computer. Check its address and key, and that voice mode is on.",
+      openAiFailed:
+        "The speech server could not make the sample. Check the key, address and model.",
       addon: "The pronunciation add-on could not speak this voice. Reinstall it on that computer.",
       playback: "This device could not play the sample.",
       host: "The computer could not make the sample. Try again.",
@@ -44,8 +45,9 @@ export const voicePreviewResources = {
       outdated: "Update Amble on that computer to read replies aloud.",
       localNotSetUp: "Local voice is not set up on that computer.",
       openAiNotSetUp:
-        "OpenAI voice is not ready on that computer. Check that a key is saved and voice mode is on.",
-      openAiFailed: "OpenAI could not speak this reply. Check the key, address and model.",
+        "The speech server is not ready on that computer. Check its address and key, and that voice mode is on.",
+      openAiFailed:
+        "The speech server could not speak this reply. Check the key, address and model.",
       addon: "The pronunciation add-on could not speak this voice. Reinstall it on that computer.",
       playback: "This device could not play the audio.",
       host: "The computer's voice could not speak this reply.",
@@ -54,7 +56,7 @@ export const voicePreviewResources = {
   ar: {
     label: "معاينة الصوت",
     hint: "استمع إلى عينة قصيرة بالإنجليزية بالصوت والسرعة المحددين.",
-    openAiHint: "استمع إلى عينة قصيرة بالصوت المحدد. تستخدم مفتاح OpenAI المحفوظ على ذلك الحاسوب.",
+    openAiHint: "استمع إلى عينة قصيرة بالصوت المحدد. تستخدم خادم الكلام المحفوظ على ذلك الحاسوب.",
     play: "تشغيل",
     stop: "إيقاف",
     loading: "جارٍ تجهيز العينة…",
@@ -72,7 +74,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "هذا الحاسوب غير متصل. أعد توصيله لسماع عينة.",
       saveModel: "احفظ لسماع أصوات النموذج الذي اخترته.",
-      saveOpenAi: "احفظ تغييرات OpenAI هذه لسماع هذا الصوت.",
+      saveOpenAi: "احفظ تغييرات الخادم هذه لسماع هذا الصوت.",
       modelChecking: "جارٍ التحقق من نموذج الصوت…",
       modelDownloading: "لا يزال تنزيل نموذج الصوت جاريًا.",
       modelMissing: "لم يُنزَّل نموذج الصوت بعد. نزّله في الأسفل.",
@@ -81,8 +83,9 @@ export const voicePreviewResources = {
       offline: "انقطع اتصال الحاسوب. أعد توصيله وحاول مرة أخرى.",
       outdated: "حدّث Amble على ذلك الحاسوب لسماع الأصوات.",
       localNotSetUp: "الصوت المحلي غير معدّ على ذلك الحاسوب.",
-      openAiNotSetUp: "صوت OpenAI غير جاهز على ذلك الحاسوب. تأكد من حفظ مفتاح ومن تشغيل وضع الصوت.",
-      openAiFailed: "تعذّر على OpenAI إنشاء العينة. تحقق من المفتاح والعنوان والنموذج.",
+      openAiNotSetUp:
+        "خادم الكلام غير جاهز على ذلك الحاسوب. تحقق من عنوانه ومفتاحه ومن تشغيل وضع الصوت.",
+      openAiFailed: "تعذّر على خادم الكلام إنشاء العينة. تحقق من المفتاح والعنوان والنموذج.",
       addon: "تعذّر على إضافة النطق قراءة هذا الصوت. أعد تثبيتها على ذلك الحاسوب.",
       playback: "تعذّر على هذا الجهاز تشغيل العينة.",
       host: "تعذّر على الحاسوب إنشاء العينة. حاول مرة أخرى.",
@@ -92,8 +95,9 @@ export const voicePreviewResources = {
       offline: "الحاسوب غير متصل. أعد توصيله وحاول مرة أخرى.",
       outdated: "حدّث Amble على ذلك الحاسوب لقراءة الردود بصوت عالٍ.",
       localNotSetUp: "الصوت المحلي غير معدّ على ذلك الحاسوب.",
-      openAiNotSetUp: "صوت OpenAI غير جاهز على ذلك الحاسوب. تأكد من حفظ مفتاح ومن تشغيل وضع الصوت.",
-      openAiFailed: "تعذّر على OpenAI قراءة هذا الرد. تحقق من المفتاح والعنوان والنموذج.",
+      openAiNotSetUp:
+        "خادم الكلام غير جاهز على ذلك الحاسوب. تحقق من عنوانه ومفتاحه ومن تشغيل وضع الصوت.",
+      openAiFailed: "تعذّر على خادم الكلام قراءة هذا الرد. تحقق من المفتاح والعنوان والنموذج.",
       addon: "تعذّر على إضافة النطق قراءة هذا الصوت. أعد تثبيتها على ذلك الحاسوب.",
       playback: "تعذّر على هذا الجهاز تشغيل الصوت.",
       host: "تعذّر على صوت الحاسوب قراءة هذا الرد.",
@@ -103,7 +107,7 @@ export const voicePreviewResources = {
     label: "Prueba de voz",
     hint: "Escucha una muestra corta en inglés con la voz y velocidad seleccionadas.",
     openAiHint:
-      "Escucha una muestra corta con la voz seleccionada. Usa la clave de OpenAI guardada en ese equipo.",
+      "Escucha una muestra corta con la voz seleccionada. Usa el servidor de voz guardado en ese equipo.",
     play: "Reproducir",
     stop: "Detener",
     loading: "Preparando la muestra…",
@@ -121,7 +125,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "Este equipo está sin conexión. Vuelve a conectarlo para escuchar una muestra.",
       saveModel: "Guarda para escuchar las voces del modelo elegido.",
-      saveOpenAi: "Guarda estos cambios de OpenAI para escuchar esta voz.",
+      saveOpenAi: "Guarda estos cambios del servidor para escuchar esta voz.",
       modelChecking: "Comprobando el modelo de voz…",
       modelDownloading: "El modelo de voz aún se está descargando.",
       modelMissing: "El modelo de voz aún no está descargado. Descárgalo abajo.",
@@ -131,8 +135,9 @@ export const voicePreviewResources = {
       outdated: "Actualiza Amble en ese equipo para escuchar voces.",
       localNotSetUp: "La voz local no está configurada en ese equipo.",
       openAiNotSetUp:
-        "La voz de OpenAI no está lista en ese equipo. Comprueba que haya una clave guardada y que el modo de voz esté activado.",
-      openAiFailed: "OpenAI no pudo crear la muestra. Revisa la clave, la dirección y el modelo.",
+        "El servidor de voz no está listo en ese equipo. Comprueba su dirección y clave, y que el modo de voz esté activado.",
+      openAiFailed:
+        "El servidor de voz no pudo crear la muestra. Revisa la clave, la dirección y el modelo.",
       addon:
         "El complemento de pronunciación no pudo leer con esta voz. Vuelve a instalarlo en ese equipo.",
       playback: "Este dispositivo no pudo reproducir la muestra.",
@@ -144,9 +149,9 @@ export const voicePreviewResources = {
       outdated: "Actualiza Amble en ese equipo para leer respuestas en voz alta.",
       localNotSetUp: "La voz local no está configurada en ese equipo.",
       openAiNotSetUp:
-        "La voz de OpenAI no está lista en ese equipo. Comprueba que haya una clave guardada y que el modo de voz esté activado.",
+        "El servidor de voz no está listo en ese equipo. Comprueba su dirección y clave, y que el modo de voz esté activado.",
       openAiFailed:
-        "OpenAI no pudo leer esta respuesta. Comprueba la clave, la dirección y el modelo.",
+        "El servidor de voz no pudo leer esta respuesta. Comprueba la clave, la dirección y el modelo.",
       addon:
         "El complemento de pronunciación no pudo hablar con esta voz. Reinstálalo en ese equipo.",
       playback: "Este dispositivo no pudo reproducir el audio.",
@@ -157,7 +162,7 @@ export const voicePreviewResources = {
     label: "Aperçu de la voix",
     hint: "Écoutez un court extrait en anglais avec la voix et la vitesse choisies.",
     openAiHint:
-      "Écoutez un court extrait avec la voix choisie. Il utilise la clé OpenAI enregistrée sur cet ordinateur.",
+      "Écoutez un court extrait avec la voix choisie. Il utilise le serveur vocal enregistré sur cet ordinateur.",
     play: "Écouter",
     stop: "Arrêter",
     loading: "Préparation de l’extrait…",
@@ -175,7 +180,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "Cet ordinateur est hors ligne. Reconnectez-le pour écouter un extrait.",
       saveModel: "Enregistrez pour écouter les voix du modèle choisi.",
-      saveOpenAi: "Enregistrez ces changements OpenAI pour écouter cette voix.",
+      saveOpenAi: "Enregistrez ces changements du serveur pour écouter cette voix.",
       modelChecking: "Vérification du modèle vocal…",
       modelDownloading: "Le modèle vocal est encore en cours de téléchargement.",
       modelMissing: "Le modèle vocal n’est pas encore téléchargé. Téléchargez-le ci-dessous.",
@@ -185,8 +190,9 @@ export const voicePreviewResources = {
       outdated: "Mettez à jour Amble sur cet ordinateur pour écouter les voix.",
       localNotSetUp: "La voix locale n’est pas configurée sur cet ordinateur.",
       openAiNotSetUp:
-        "La voix OpenAI n’est pas prête sur cet ordinateur. Vérifiez qu’une clé est enregistrée et que le mode vocal est activé.",
-      openAiFailed: "OpenAI n’a pas pu créer l’extrait. Vérifiez la clé, l’adresse et le modèle.",
+        "Le serveur vocal n’est pas prêt sur cet ordinateur. Vérifiez son adresse, sa clé et que le mode vocal est activé.",
+      openAiFailed:
+        "Le serveur vocal n’a pas pu créer l’extrait. Vérifiez la clé, l’adresse et le modèle.",
       addon:
         "Le module de prononciation n’a pas pu lire avec cette voix. Réinstallez-le sur cet ordinateur.",
       playback: "Cet appareil n’a pas pu lire l’extrait.",
@@ -198,9 +204,9 @@ export const voicePreviewResources = {
       outdated: "Mettez à jour Amble sur cet ordinateur pour lire les réponses à voix haute.",
       localNotSetUp: "La voix locale n’est pas configurée sur cet ordinateur.",
       openAiNotSetUp:
-        "La voix OpenAI n’est pas prête sur cet ordinateur. Vérifiez qu’une clé est enregistrée et que le mode vocal est activé.",
+        "Le serveur vocal n’est pas prêt sur cet ordinateur. Vérifiez son adresse, sa clé et que le mode vocal est activé.",
       openAiFailed:
-        "OpenAI n’a pas pu lire cette réponse. Vérifiez la clé, l’adresse et le modèle.",
+        "Le serveur vocal n’a pas pu lire cette réponse. Vérifiez la clé, l’adresse et le modèle.",
       addon:
         "Le module de prononciation n’a pas pu parler avec cette voix. Réinstallez-le sur cet ordinateur.",
       playback: "Cet appareil n’a pas pu lire l’audio.",
@@ -211,7 +217,7 @@ export const voicePreviewResources = {
     label: "音声の試聴",
     hint: "選択した声と速度で短い英語のサンプルを聞けます。",
     openAiHint:
-      "選択した声で短いサンプルを聞けます。そのコンピューターに保存された OpenAI キーを使います。",
+      "選択した声で短いサンプルを聞けます。そのコンピューターに保存された音声サーバーを使います。",
     play: "再生",
     stop: "停止",
     loading: "サンプルを準備中…",
@@ -229,7 +235,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "このコンピューターはオフラインです。再接続するとサンプルを聞けます。",
       saveModel: "選んだモデルの声を聞くには保存してください。",
-      saveOpenAi: "この声を聞くには OpenAI の変更を保存してください。",
+      saveOpenAi: "この声を聞くにはサーバーの変更を保存してください。",
       modelChecking: "音声モデルを確認中…",
       modelDownloading: "音声モデルはまだダウンロード中です。",
       modelMissing: "音声モデルがまだダウンロードされていません。下からダウンロードしてください。",
@@ -239,9 +245,9 @@ export const voicePreviewResources = {
       outdated: "声を聞くには、そのコンピューターの Amble を更新してください。",
       localNotSetUp: "そのコンピューターではローカル音声が設定されていません。",
       openAiNotSetUp:
-        "そのコンピューターで OpenAI 音声が使えません。キーが保存され、音声モードがオンになっているか確認してください。",
+        "そのコンピューターで音声サーバーが使えません。アドレスとキー、音声モードがオンかを確認してください。",
       openAiFailed:
-        "OpenAI でサンプルを作成できませんでした。キー、アドレス、モデルを確認してください。",
+        "音声サーバーでサンプルを作成できませんでした。キー、アドレス、モデルを確認してください。",
       addon:
         "発音アドオンがこの声を読み上げられませんでした。そのコンピューターで再インストールしてください。",
       playback: "このデバイスでサンプルを再生できませんでした。",
@@ -253,9 +259,9 @@ export const voicePreviewResources = {
       outdated: "返信を読み上げるには、そのコンピューターの Amble を更新してください。",
       localNotSetUp: "そのコンピューターでローカル音声が設定されていません。",
       openAiNotSetUp:
-        "そのコンピューターで OpenAI 音声の準備ができていません。キーが保存され、音声モードがオンになっているか確認してください。",
+        "そのコンピューターで音声サーバーが使えません。アドレスとキー、音声モードがオンかを確認してください。",
       openAiFailed:
-        "OpenAI がこの返信を読み上げられませんでした。キー、アドレス、モデルを確認してください。",
+        "音声サーバーがこの返信を読み上げられませんでした。キー、アドレス、モデルを確認してください。",
       addon:
         "発音アドオンがこの音声で話せませんでした。そのコンピューターに再インストールしてください。",
       playback: "このデバイスで音声を再生できませんでした。",
@@ -266,7 +272,7 @@ export const voicePreviewResources = {
     label: "음성 미리 듣기",
     hint: "선택한 목소리와 속도로 짧은 영어 샘플을 들어 보세요.",
     openAiHint:
-      "선택한 목소리로 짧은 샘플을 들어 보세요. 해당 컴퓨터에 저장된 OpenAI 키를 사용합니다.",
+      "선택한 목소리로 짧은 샘플을 들어 보세요. 해당 컴퓨터에 저장된 음성 서버를 사용합니다.",
     play: "재생",
     stop: "중지",
     loading: "샘플 준비 중…",
@@ -284,7 +290,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "이 컴퓨터가 오프라인입니다. 다시 연결하면 샘플을 들을 수 있습니다.",
       saveModel: "선택한 모델의 목소리를 들으려면 저장하세요.",
-      saveOpenAi: "이 목소리를 들으려면 OpenAI 변경 사항을 저장하세요.",
+      saveOpenAi: "이 목소리를 들으려면 서버 변경 사항을 저장하세요.",
       modelChecking: "음성 모델 확인 중…",
       modelDownloading: "음성 모델을 아직 다운로드하는 중입니다.",
       modelMissing: "음성 모델이 아직 다운로드되지 않았습니다. 아래에서 다운로드하세요.",
@@ -294,8 +300,8 @@ export const voicePreviewResources = {
       outdated: "목소리를 들으려면 해당 컴퓨터의 Amble을 업데이트하세요.",
       localNotSetUp: "해당 컴퓨터에 로컬 음성이 설정되어 있지 않습니다.",
       openAiNotSetUp:
-        "해당 컴퓨터에서 OpenAI 음성을 사용할 수 없습니다. 키가 저장되어 있고 음성 모드가 켜져 있는지 확인하세요.",
-      openAiFailed: "OpenAI에서 샘플을 만들지 못했습니다. 키, 주소, 모델을 확인하세요.",
+        "해당 컴퓨터에서 음성 서버를 사용할 수 없습니다. 주소와 키, 음성 모드가 켜져 있는지 확인하세요.",
+      openAiFailed: "음성 서버에서 샘플을 만들지 못했습니다. 키, 주소, 모델을 확인하세요.",
       addon: "발음 추가 기능이 이 목소리로 읽지 못했습니다. 해당 컴퓨터에서 다시 설치하세요.",
       playback: "이 기기에서 샘플을 재생하지 못했습니다.",
       host: "컴퓨터에서 샘플을 만들지 못했습니다. 다시 시도하세요.",
@@ -306,8 +312,8 @@ export const voicePreviewResources = {
       outdated: "답장을 소리 내어 읽으려면 해당 컴퓨터의 Amble을 업데이트하세요.",
       localNotSetUp: "해당 컴퓨터에 로컬 음성이 설정되어 있지 않습니다.",
       openAiNotSetUp:
-        "해당 컴퓨터에서 OpenAI 음성이 준비되지 않았습니다. 키가 저장되어 있고 음성 모드가 켜져 있는지 확인하세요.",
-      openAiFailed: "OpenAI가 이 답장을 읽지 못했습니다. 키, 주소, 모델을 확인하세요.",
+        "해당 컴퓨터에서 음성 서버를 사용할 수 없습니다. 주소와 키, 음성 모드가 켜져 있는지 확인하세요.",
+      openAiFailed: "음성 서버가 이 답장을 읽지 못했습니다. 키, 주소, 모델을 확인하세요.",
       addon: "발음 애드온이 이 음성으로 말하지 못했습니다. 해당 컴퓨터에 다시 설치하세요.",
       playback: "이 기기에서 오디오를 재생하지 못했습니다.",
       host: "컴퓨터 음성이 이 답장을 읽지 못했습니다.",
@@ -317,7 +323,7 @@ export const voicePreviewResources = {
     label: "Prévia da voz",
     hint: "Ouça uma amostra curta em inglês com a voz e a velocidade escolhidas.",
     openAiHint:
-      "Ouça uma amostra curta com a voz escolhida. Ela usa a chave da OpenAI salva nesse computador.",
+      "Ouça uma amostra curta com a voz escolhida. Ela usa o servidor de voz salvo nesse computador.",
     play: "Ouvir",
     stop: "Parar",
     loading: "Preparando a amostra…",
@@ -335,7 +341,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "Este computador está offline. Reconecte-o para ouvir uma amostra.",
       saveModel: "Salve para ouvir as vozes do modelo escolhido.",
-      saveOpenAi: "Salve essas mudanças da OpenAI para ouvir esta voz.",
+      saveOpenAi: "Salve essas mudanças do servidor para ouvir esta voz.",
       modelChecking: "Verificando o modelo de voz…",
       modelDownloading: "O modelo de voz ainda está sendo baixado.",
       modelMissing: "O modelo de voz ainda não foi baixado. Baixe-o abaixo.",
@@ -345,9 +351,9 @@ export const voicePreviewResources = {
       outdated: "Atualize o Amble nesse computador para ouvir vozes.",
       localNotSetUp: "A voz local não está configurada nesse computador.",
       openAiNotSetUp:
-        "A voz da OpenAI não está pronta nesse computador. Verifique se há uma chave salva e se o modo de voz está ativado.",
+        "O servidor de voz não está pronto nesse computador. Verifique o endereço, a chave e se o modo de voz está ativado.",
       openAiFailed:
-        "A OpenAI não conseguiu criar a amostra. Verifique a chave, o endereço e o modelo.",
+        "O servidor de voz não conseguiu criar a amostra. Verifique a chave, o endereço e o modelo.",
       addon:
         "O complemento de pronúncia não conseguiu ler com esta voz. Reinstale-o nesse computador.",
       playback: "Este dispositivo não conseguiu tocar a amostra.",
@@ -359,9 +365,9 @@ export const voicePreviewResources = {
       outdated: "Atualize o Amble nesse computador para ler respostas em voz alta.",
       localNotSetUp: "A voz local não está configurada nesse computador.",
       openAiNotSetUp:
-        "A voz da OpenAI não está pronta nesse computador. Verifique se há uma chave salva e se o modo de voz está ativado.",
+        "O servidor de voz não está pronto nesse computador. Verifique o endereço, a chave e se o modo de voz está ativado.",
       openAiFailed:
-        "A OpenAI não conseguiu ler esta resposta. Verifique a chave, o endereço e o modelo.",
+        "O servidor de voz não conseguiu ler esta resposta. Verifique a chave, o endereço e o modelo.",
       addon:
         "O complemento de pronúncia não conseguiu falar com esta voz. Reinstale-o nesse computador.",
       playback: "Este dispositivo não conseguiu reproduzir o áudio.",
@@ -372,7 +378,7 @@ export const voicePreviewResources = {
     label: "Прослушать голос",
     hint: "Послушайте короткий пример на английском с выбранными голосом и скоростью.",
     openAiHint:
-      "Послушайте короткий пример выбранным голосом. Используется ключ OpenAI, сохранённый на этом компьютере.",
+      "Послушайте короткий пример выбранным голосом. Используется речевой сервер, сохранённый на этом компьютере.",
     play: "Слушать",
     stop: "Стоп",
     loading: "Подготовка примера…",
@@ -390,7 +396,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "Этот компьютер не в сети. Подключите его снова, чтобы услышать пример.",
       saveModel: "Сохраните, чтобы услышать голоса выбранной модели.",
-      saveOpenAi: "Сохраните изменения OpenAI, чтобы услышать этот голос.",
+      saveOpenAi: "Сохраните изменения сервера, чтобы услышать этот голос.",
       modelChecking: "Проверка голосовой модели…",
       modelDownloading: "Голосовая модель ещё загружается.",
       modelMissing: "Голосовая модель ещё не загружена. Загрузите её ниже.",
@@ -400,8 +406,8 @@ export const voicePreviewResources = {
       outdated: "Обновите Amble на этом компьютере, чтобы слушать голоса.",
       localNotSetUp: "Локальный голос не настроен на этом компьютере.",
       openAiNotSetUp:
-        "Голос OpenAI не готов на этом компьютере. Проверьте, что ключ сохранён и голосовой режим включён.",
-      openAiFailed: "OpenAI не удалось создать пример. Проверьте ключ, адрес и модель.",
+        "Речевой сервер не готов на этом компьютере. Проверьте адрес, ключ и что голосовой режим включён.",
+      openAiFailed: "Речевой сервер не смог создать пример. Проверьте ключ, адрес и модель.",
       addon:
         "Дополнение для произношения не смогло озвучить этот голос. Переустановите его на этом компьютере.",
       playback: "Это устройство не смогло воспроизвести пример.",
@@ -413,8 +419,8 @@ export const voicePreviewResources = {
       outdated: "Обновите Amble на этом компьютере, чтобы читать ответы вслух.",
       localNotSetUp: "Локальный голос не настроен на этом компьютере.",
       openAiNotSetUp:
-        "Голос OpenAI не готов на этом компьютере. Проверьте, что ключ сохранён и голосовой режим включён.",
-      openAiFailed: "OpenAI не удалось прочитать этот ответ. Проверьте ключ, адрес и модель.",
+        "Речевой сервер не готов на этом компьютере. Проверьте адрес, ключ и что голосовой режим включён.",
+      openAiFailed: "Речевой сервер не смог прочитать этот ответ. Проверьте ключ, адрес и модель.",
       addon:
         "Дополнение произношения не смогло озвучить этот голос. Переустановите его на этом компьютере.",
       playback: "Это устройство не смогло воспроизвести звук.",
@@ -425,7 +431,7 @@ export const voicePreviewResources = {
     label: "Прослухати голос",
     hint: "Послухайте короткий приклад англійською з вибраними голосом і швидкістю.",
     openAiHint:
-      "Послухайте короткий приклад вибраним голосом. Використовується ключ OpenAI, збережений на цьому комп’ютері.",
+      "Послухайте короткий приклад вибраним голосом. Використовується мовний сервер, збережений на цьому комп’ютері.",
     play: "Слухати",
     stop: "Зупинити",
     loading: "Підготовка прикладу…",
@@ -443,7 +449,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "Цей комп’ютер не в мережі. Підключіть його знову, щоб почути приклад.",
       saveModel: "Збережіть, щоб почути голоси вибраної моделі.",
-      saveOpenAi: "Збережіть зміни OpenAI, щоб почути цей голос.",
+      saveOpenAi: "Збережіть зміни сервера, щоб почути цей голос.",
       modelChecking: "Перевірка голосової моделі…",
       modelDownloading: "Голосова модель ще завантажується.",
       modelMissing: "Голосову модель ще не завантажено. Завантажте її нижче.",
@@ -453,8 +459,8 @@ export const voicePreviewResources = {
       outdated: "Оновіть Amble на цьому комп’ютері, щоб слухати голоси.",
       localNotSetUp: "Локальний голос не налаштовано на цьому комп’ютері.",
       openAiNotSetUp:
-        "Голос OpenAI не готовий на цьому комп’ютері. Перевірте, що ключ збережено й голосовий режим увімкнено.",
-      openAiFailed: "OpenAI не вдалося створити приклад. Перевірте ключ, адресу та модель.",
+        "Мовний сервер не готовий на цьому комп’ютері. Перевірте адресу, ключ і чи увімкнено голосовий режим.",
+      openAiFailed: "Мовний сервер не зміг створити приклад. Перевірте ключ, адресу та модель.",
       addon:
         "Доповнення для вимови не змогло озвучити цей голос. Перевстановіть його на цьому комп’ютері.",
       playback: "Цей пристрій не зміг відтворити приклад.",
@@ -466,8 +472,9 @@ export const voicePreviewResources = {
       outdated: "Оновіть Amble на цьому комп’ютері, щоб читати відповіді вголос.",
       localNotSetUp: "Локальний голос не налаштовано на цьому комп’ютері.",
       openAiNotSetUp:
-        "Голос OpenAI не готовий на цьому комп’ютері. Перевірте, що ключ збережено і голосовий режим увімкнено.",
-      openAiFailed: "OpenAI не вдалося прочитати цю відповідь. Перевірте ключ, адресу й модель.",
+        "Мовний сервер не готовий на цьому комп’ютері. Перевірте адресу, ключ і чи увімкнено голосовий режим.",
+      openAiFailed:
+        "Мовний сервер не зміг прочитати цю відповідь. Перевірте ключ, адресу й модель.",
       addon:
         "Доповнення вимови не змогло озвучити цей голос. Перевстановіть його на цьому комп’ютері.",
       playback: "Цей пристрій не зміг відтворити звук.",
@@ -477,7 +484,7 @@ export const voicePreviewResources = {
   "zh-CN": {
     label: "语音试听",
     hint: "用所选声音和语速试听一小段英文示例。",
-    openAiHint: "用所选声音试听一小段示例。会使用保存在该电脑上的 OpenAI 密钥。",
+    openAiHint: "用所选声音试听一小段示例。会使用保存在该电脑上的语音服务器。",
     play: "播放",
     stop: "停止",
     loading: "正在准备示例…",
@@ -495,7 +502,7 @@ export const voicePreviewResources = {
     blocked: {
       offline: "这台电脑已离线。重新连接后即可试听。",
       saveModel: "保存后即可试听所选模型的声音。",
-      saveOpenAi: "保存这些 OpenAI 更改后即可试听此声音。",
+      saveOpenAi: "保存这些服务器更改后即可试听此声音。",
       modelChecking: "正在检查语音模型…",
       modelDownloading: "语音模型仍在下载。",
       modelMissing: "语音模型尚未下载。请在下方下载。",
@@ -504,8 +511,8 @@ export const voicePreviewResources = {
       offline: "电脑已离线。请重新连接后再试。",
       outdated: "请更新该电脑上的 Amble 以试听声音。",
       localNotSetUp: "该电脑尚未设置本地语音。",
-      openAiNotSetUp: "该电脑上的 OpenAI 语音尚未就绪。请确认已保存密钥并已开启语音模式。",
-      openAiFailed: "OpenAI 无法生成示例。请检查密钥、地址和模型。",
+      openAiNotSetUp: "该电脑上的语音服务器尚未就绪。请检查地址和密钥，并确认语音模式已开启。",
+      openAiFailed: "语音服务器无法生成示例。请检查密钥、地址和模型。",
       addon: "发音附加组件无法朗读此声音。请在该电脑上重新安装。",
       playback: "此设备无法播放示例。",
       host: "电脑无法生成示例。请重试。",
@@ -515,8 +522,8 @@ export const voicePreviewResources = {
       offline: "电脑已离线。请重新连接后再试。",
       outdated: "请在那台电脑上更新 Amble 以朗读回复。",
       localNotSetUp: "那台电脑上尚未设置本地语音。",
-      openAiNotSetUp: "那台电脑上的 OpenAI 语音尚未就绪。请检查是否已保存密钥并开启语音模式。",
-      openAiFailed: "OpenAI 无法朗读此回复。请检查密钥、地址和模型。",
+      openAiNotSetUp: "该电脑上的语音服务器尚未就绪。请检查地址和密钥，并确认语音模式已开启。",
+      openAiFailed: "语音服务器无法朗读此回复。请检查密钥、地址和模型。",
       addon: "发音附加组件无法使用此语音朗读。请在那台电脑上重新安装。",
       playback: "此设备无法播放音频。",
       host: "电脑的语音无法朗读此回复。",

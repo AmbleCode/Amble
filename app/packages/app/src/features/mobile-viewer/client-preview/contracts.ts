@@ -116,7 +116,18 @@ export interface ClientPreviewBridge {
     idleDeadlineAt?: number;
     inactivityRoute?: "local" | "relay";
     idleSettings?: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+    /** The host can stream this target; `simulatorStream` carries it. */
+    video?: true;
+    /** The route the viewer's connection actually took. */
+    route?: "local" | "lan" | "overlay" | "relay";
   }>;
+  /** Live video for an open viewer. Returns the stop function. */
+  simulatorStream?(
+    input: { viewerId: string; maxDimension?: number },
+    listener: import("@getpaseo/client/native-preview").NativeSimulatorStreamListener,
+  ): () => void;
+  /** Whether a route preferred over the current one answers now. */
+  simulatorProbeRoute?(input: { viewerId: string }): Promise<boolean>;
   /** In-process browser media only; never serialized through Electron IPC. */
   simulatorVideoStream?(input: { viewerId: string }): MediaStream | null;
   simulatorOnVideoStream?(
@@ -310,4 +321,6 @@ export type NativeSimulatorBridge = Pick<
   | "simulatorIdleStatus"
   | "simulatorVideoStream"
   | "simulatorOnVideoStream"
+  | "simulatorStream"
+  | "simulatorProbeRoute"
 >;

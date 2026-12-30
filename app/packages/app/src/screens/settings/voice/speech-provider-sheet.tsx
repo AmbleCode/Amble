@@ -208,10 +208,13 @@ function ProviderRow({ state, model }: FormProps) {
     () =>
       SPEECH_PROVIDERS.map((provider) => ({
         value: provider,
-        label: t(`settings.voice.providers.${provider}`),
+        label:
+          provider === "openai" && state.kind === "tts"
+            ? t("settings.voice.providers.openaiCompatible")
+            : t(`settings.voice.providers.${provider}`),
         disabled: source.readOnly,
       })),
-    [source.readOnly, t],
+    [source.readOnly, state.kind, t],
   );
   return (
     <SettingsRow label={t("settings.voice.provider")} hint={setByHint(t, source)}>
@@ -263,10 +266,14 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
     () => (
       <SettingsInfoTip
         title={t("settings.voice.openai.baseUrl")}
-        info={t("settings.voice.openai.baseUrlHint")}
+        info={
+          state.kind === "tts"
+            ? t("settings.voice.openai.speechServerHint")
+            : t("settings.voice.openai.baseUrlHint")
+        }
       />
     ),
-    [t],
+    [state.kind, t],
   );
 
   // The computer speaks with its saved OpenAI setup; only the voice can be tried unsaved.
@@ -298,10 +305,10 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       <SettingsInput
         label={t("settings.voice.openai.baseUrl")}
         labelAccessory={baseUrlInfo}
-        hint={setByHint(t, state.fields.baseUrl)}
+        hint={setByHint(t, state.fields.baseUrl) ?? serverUrlNote(t, state)}
         initialValue={state.baseUrl}
         onChangeText={model.setBaseUrl}
-        placeholder="https://api.openai.com/v1"
+        placeholder={state.kind === "tts" ? "https://your-server/v1" : "https://api.openai.com/v1"}
       />
       <SettingsSelect
         label={t("settings.voice.model")}
@@ -328,6 +335,12 @@ function OpenAiFields({ state, model, site, serverId, visible }: FormProps & Pre
       ) : null}
     </SettingsCard>
   );
+}
+
+function serverUrlNote(t: TFunction, state: SpeechProviderFormState): string | undefined {
+  if (state.serverUrlError === "required") return t("settings.voice.openai.speechServerRequired");
+  if (state.serverUrlError === "official") return t("settings.voice.openai.speechServerOfficial");
+  return undefined;
 }
 
 // The read-aloud voice and speed; the voices on offer follow the model that is selected.

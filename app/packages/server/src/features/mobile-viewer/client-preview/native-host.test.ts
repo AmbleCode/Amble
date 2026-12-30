@@ -20,6 +20,7 @@ import {
   type NativePreviewLease,
 } from "./host.js";
 import { createTempDir, removeTempDir } from "../../../test-utils/temp-dir.js";
+import { createNativePreviewChannelAdapter } from "../../app-development/native-app-preview/channel.js";
 
 const homes: string[] = [];
 afterEach(async () => {
@@ -901,4 +902,135 @@ test("pending media admission keeps the native PNG owner independent and canonic
   finishers[1]!([]);
   await vi.waitFor(() => expect(peer.close).not.toHaveBeenCalled());
   host.close();
+});
+
+test.each([true, false])(
+  "a video open streams only when the target offers video (%s), and revocation ends it",
+  async (video) => {
+    const nativeLease = {
+      ...lease(),
+      video,
+    };
+    let deliver!: Parameters<NonNullable<NativePreviewChannelAdapter["startEncodedVideo"]>>[0];
+    const stop = vi.fn();
+    const adapter = {
+      open: vi.fn(async (input: Parameters<NativePreviewChannelAdapter["open"]>[0]) => ({
+        ...nativeLease,
+        deviceId: input.principalId.replace(/^local:/, ""),
+      })),
+      message: vi.fn(async () => []),
+      startEncodedVideo: vi.fn(async (input: typeof deliver) => {
+        deliver = input;
+        return { stop, done: new Promise<void>(() => {}) };
+      }),
+    };
+    const f = await fixture(adapter);
+    const peer = createSocket();
+    f.host.attachLocal(peer);
+    peer.emit(
+      "message",
+      JSON.stringify({
+        type: "lyre.native.open",
+        version: 5,
+        credential: f.credential,
+        target: f.target,
+        targetId: "sim-1",
+        grant: "view",
+      }),
+    );
+    await vi.waitFor(() => expect(peer.sent).toHaveLength(1));
+    const opened = JSON.parse(peer.sent[0] as string);
+    if (!video) {
+      expect(opened).toMatchObject({ version: 2 });
+      expect(opened).not.toHaveProperty("video");
+      peer.emit(
+        "message",
+        JSON.stringify({
+          type: "lyre.native.stream.start",
+          sessionId: "session-1",
+          grantId: "grant-1",
+          generation: 1,
+          stream: 1,
+        }),
+      );
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(adapter.startEncodedVideo).not.toHaveBeenCalled();
+      f.host.close();
+      return;
+    }
+    expect(opened).toMatchObject({ version: 5, video: true });
+    peer.emit(
+      "message",
+      JSON.stringify({
+        type: "lyre.native.stream.start",
+        sessionId: "session-1",
+        grantId: "grant-1",
+        generation: 1,
+        stream: 1,
+      }),
+    );
+    await vi.waitFor(() => expect(peer.sent).toHaveLength(2));
+    f.host.access.revoke(f.id);
+    await vi.waitFor(() => expect(peer.close).toHaveBeenCalled());
+    expect(stop).toHaveBeenCalled();
+    f.host.close();
+  },
+);
+
+// The host hands the adapter a v2 open for every open that is not v3, so a viewer on this path
+// has never held a v4 lease. Offering live video (v5) has to leave that exactly as it was.
+test.each([
+  [4, false],
+  [4, true],
+  [5, false],
+  [5, true],
+])("a v%i open of a real adapter carries no idle policy (video %s)", async (version, video) => {
+  const owner = new AbortController();
+  const adapter = createNativePreviewChannelAdapter({
+    resolveAuthorizedTarget: async (input) => ({
+      projectId: "project-1",
+      workspaceId: "workspace-1",
+      targetId: "sim-1",
+      deviceId: input.principalId.replace(/^local:/, ""),
+      grantId: "grant-1",
+      grant: "view",
+      viewport: { width: 768, height: 432 },
+      leaseSignal: owner.signal,
+      authorize: () => true,
+      idleDeadline: () => 7_200_000,
+      capture: async ({ session, request }) =>
+        session.authorizeFrame({ ...request, codec: "png", bytes: new Uint8Array([1]) }),
+      ...(video
+        ? {
+            liveVideo: true,
+            startEncodedVideo: async () => ({ stop: () => {}, done: new Promise<void>(() => {}) }),
+          }
+        : {}),
+    }),
+  });
+  const f = await fixture(adapter, false, undefined, true, undefined, () => ({
+    localMinutes: 120,
+    relayMinutes: 30,
+  }));
+  const peer = createSocket();
+  f.host.attachLocal(peer);
+  peer.emit(
+    "message",
+    JSON.stringify({
+      type: "lyre.native.open",
+      version,
+      credential: f.credential,
+      target: f.target,
+      targetId: "sim-1",
+      grant: "view",
+      ...(version === 4 ? { includeIdleSettings: true } : {}),
+    }),
+  );
+  await vi.waitFor(() => expect(peer.sent).toHaveLength(1));
+  const opened = JSON.parse(peer.sent[0] as string);
+  expect(opened.version).toBe(version === 5 && video ? 5 : 2);
+  expect(opened).not.toHaveProperty("idleDeadlineAt");
+  expect(opened).not.toHaveProperty("idleSettings");
+  expect(opened).not.toHaveProperty("frameChunkRecordBytes");
+  f.host.close();
 });

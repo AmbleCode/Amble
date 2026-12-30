@@ -51,11 +51,21 @@ export function formatUsd(usd: number): string {
   return Number.isInteger(usd) ? `$${usd.toFixed(0)}` : `$${usd.toFixed(2)}`;
 }
 
+const SPEND_LIMIT_PREFIX = "Monthly API spending limit reached";
+
+/**
+ * Whether a failure is the host's own cap rather than a provider's. The wording reads like a
+ * provider usage limit, so account switching must not treat it as one.
+ */
+export function isSpendLimitRefusal(failure: string): boolean {
+  return failure.includes(SPEND_LIMIT_PREFIX);
+}
+
 /** Plain refusal shown to the person whose new message was held. */
 export function spendLimitMessage(state: MonthlySpendState): string {
   const limit = state.limitUsd === null ? "$0" : formatUsd(state.limitUsd);
   return (
-    `Monthly API spending limit reached (${formatUsd(state.spentUsd)} of ${limit} this month). ` +
+    `${SPEND_LIMIT_PREFIX} (${formatUsd(state.spentUsd)} of ${limit} this month). ` +
     "New turns are paused until next month or until the limit is raised or removed in Settings > " +
     "This computer > API spending."
   );

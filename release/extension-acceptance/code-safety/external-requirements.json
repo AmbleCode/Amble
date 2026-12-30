@@ -5,10 +5,11 @@
   "archiveSha256": "0fcde4d4663a8535e1c7efdb21efbf9103948c716f41cfa72103f727f3c64bc6",
   "kind": "test-record",
   "statedBy": "Claude (testing agent)",
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-29",
   "ownerStatement": null,
   "notLookedAt": [
+    "The warning on this host",
     "A real model provider",
-    "Mac, Linux"
+    "Mac, Linux, phone app"
   ]
 }

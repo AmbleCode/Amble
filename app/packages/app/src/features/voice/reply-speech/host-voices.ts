@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isOfficialOpenAiBaseUrl } from "@getpaseo/protocol/speech/openai-endpoint";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
   KOKORO_DEFAULT_MODEL_ID,
@@ -9,7 +10,7 @@ import {
 import { encodeHostVoice } from "./host-voice";
 import type { DeviceVoice } from "./voices";
 
-// The voices every OpenAI speech model accepts.
+// The voice names OpenAI-compatible speech servers accept.
 const OPENAI_VOICES = [
   "alloy",
   "ash",
@@ -24,7 +25,7 @@ const OPENAI_VOICES = [
 
 /**
  * Speaking voices on the computer a bot runs on, for the read-aloud picker: local Kokoro, plus
- * the OpenAI voices when Voice settings there use OpenAI with a saved key. Empty while the
+ * the OpenAI-compatible voices when Voice settings there use such a server with a saved key. Empty while the
  * host is unreachable or too old to synthesize. Voices whose script the host cannot pronounce
  * (Hindi, Japanese, Chinese) are left out.
  */
@@ -43,12 +44,14 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
         const tts = voiceMode?.tts;
         setEngines({
           model: (tts?.provider === "local" && tts.model) || KOKORO_DEFAULT_MODEL_ID,
-          // OpenAI voices need the OpenAI engine selected and a key saved on that computer.
+          // Needs a server other than OpenAI's, which no longer speaks, and a saved key.
           openai:
             voiceMode?.enabled === true &&
             tts?.provider === "openai" &&
             "hasApiKey" in tts &&
-            tts.hasApiKey === true,
+            tts.hasApiKey === true &&
+            (!isOfficialOpenAiBaseUrl("baseUrl" in tts ? String(tts.baseUrl ?? "") : "") ||
+              reply.envOverrides["features.voiceMode.tts.baseUrl"] !== undefined),
         });
         return undefined;
       })
@@ -68,8 +71,8 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
   if (!engines.openai) return kokoro;
   const openai = OPENAI_VOICES.map((name) => ({
     id: encodeHostVoice({ engine: "openai", voice: name }),
-    label: `${name[0].toUpperCase()}${name.slice(1)} (OpenAI)`,
-    language: "OpenAI, uses your key",
+    label: `${name[0].toUpperCase()}${name.slice(1)} (speech server)`,
+    language: "OpenAI-compatible, uses your key",
   }));
   return [...kokoro, ...openai];
 }

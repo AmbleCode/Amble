@@ -443,6 +443,13 @@ Each use site owns its provider settings: `features.dictation.stt`,
 `features.voiceMode.stt`, and `features.voiceMode.tts`. `provider` selects a strict
 `local` or `openai` variant. Both STT variants carry `language`; normalization preserves
 it regardless of provider. `providers.local.modelsDir` remains shared storage.
+
+Speech output through OpenAI's own service was removed. For `features.voiceMode.tts`,
+`openai` means an OpenAI-compatible server and needs a `baseUrl` (saved, or from
+`OPENAI_TTS_BASE_URL` / `OPENAI_BASE_URL`) other than `api.openai.com`. A saved or
+environment choice without one resolves to `local`; `config.json` is not rewritten, and the
+settings read reports `retiredOpenAiVoice` so the app can say so. A saved `host-openai:` Bot
+voice is spoken by the local voice on such a computer. OpenAI speech-to-text is unaffected.
 See Voice configuration for fields, examples and env precedence.
 
 On load, `persisted-config.ts` folds legacy `providers.openai` credentials and URLs

@@ -2,6 +2,7 @@ import path from "node:path";
 import type { ReplyCostsSummary } from "@getpaseo/protocol/reply-costs";
 import type { AgentManager } from "../../../server/agent/agent-manager.js";
 import { replyFrom } from "./reply.js";
+import { evaluateMonthlyLimit, localMonthBounds, spendLimitMessage } from "./spend-limit.js";
 import { createStore, type Store } from "./store.js";
 
 const stores = new Map<string, Store>();
@@ -17,6 +18,25 @@ function storeFor(home: string): Store {
 
 export function readReplyCosts(home: string, since: string): Promise<ReplyCostsSummary> {
   return storeFor(home).summary(since);
+}
+
+/** Why no new turn may start this calendar month, or null while the cap allows one. */
+export async function monthlySpendRefusal(options: {
+  home: string;
+  limitUsd: number;
+  warn: (error: unknown, message: string) => void;
+  now?: Date;
+}): Promise<string | null> {
+  const now = options.now ?? new Date();
+  try {
+    const summary = await readReplyCosts(options.home, localMonthBounds(now).start);
+    const state = evaluateMonthlyLimit({ limitUsd: options.limitUsd, summary, now });
+    return state.limited ? spendLimitMessage(state) : null;
+  } catch (error) {
+    // A broken cost ledger must not lock the person out of every chat.
+    options.warn(error, "Could not read reply costs for the monthly limit");
+    return null;
+  }
 }
 
 /** Keeps the tokens and cost shown under each finished reply. Returns the function that stops. */

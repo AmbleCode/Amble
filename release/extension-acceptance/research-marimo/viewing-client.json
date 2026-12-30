@@ -1,20 +1,18 @@
 {
   "schemaVersion": 1,
   "product": "research-marimo",
-  "version": "0.1.4",
-  "archiveSha256": "ab5aeeca3bf5a97181caa47a68e28a0375f0d0a7ed796be91272042096ad4e19",
-  "recordedOn": "2026-12-22",
-  "hostCommit": "1370267bfa5008840259586af87e50fdc4bf9dd6",
-  "client": "Amble web app (release/0.2.8 build) in headless Chromium against an isolated test daemon",
+  "version": "0.1.6",
+  "archiveSha256": "fb02ba430f5aae4fa8c5043e2a112e5417c78c6e02089707a00d26d52bcacec4",
+  "recordedOn": "2026-12-29",
+  "hostCommit": "7bf564cf11cd34596c7cde47517b4ba3add9f583",
+  "client": "Amble web app built from bd8b8ddcf by the repository's web app workflow, in headless Edge against an isolated test daemon (loopback, relay off)",
   "result": "pass",
   "steps": [
-    "Opened the panel and found a marimo notebook in the workspace",
-    "Started it (marimo 0.26.1), saw it report ready, then stopped it"
+    "Opened the Notebooks tab; the panel found smoke.py and says the editor opens only in the desktop app",
+    "Selected smoke.py and started it: state Running, 'Notebook server is responding on the selected computer'",
+    "Stopped it and confirmed: state Stopped, 'No notebook server started by this plugin'"
   ],
-  "findings": [],
-  "screenshot": {
-    "file": "research-marimo--running--desktop-1440x900--dark.png",
-    "sha256": "829031e4336672df628e8f8e00ede59c93b411e6ae19b036fec5e7e55a708f5a",
-    "committed": false
-  }
+  "findings": [
+    "marimo 0.26.1 was installed in a scratch Python environment for this check; without it the add-on reports MARIMO_TOOL_MISSING"
+  ]
 }

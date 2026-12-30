@@ -5,11 +5,13 @@ import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
 import { openAccountMenu } from "../support/helpers/quick-access";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
-// Settings > Sidebar's fresh-install destinations, minus New (its own row) and Projects (the list heading).
-const DESTINATIONS = ["sidebar-search", "sidebar-schedules", "sidebar-dots"];
-// Signed out, Settings and Help stand where the bar has the account menu.
+// Settings > Sidebar's fresh-install destinations, minus New (its own button) and Projects (the list
+// heading). Search is in the sidebar's top row; the others are icons on its bottom row.
+const ICONS = ["sidebar-schedules", "sidebar-dots"];
+const DESTINATIONS = ["sidebar-search", ...ICONS];
+// Signed out, Help and Settings end the row where the bar has the account menu.
 const BAR_FOOT = ["sidebar-hosts-trigger", "sidebar-account-menu"];
-const SIDEBAR_FOOT = ["sidebar-hosts-trigger", "sidebar-settings", "sidebar-help"];
+const SIDEBAR_FOOT = ["sidebar-hosts-trigger", "sidebar-help", "sidebar-settings"];
 
 const shown = (page: Page, testId: string) => page.locator(`[data-testid="${testId}"]:visible`);
 
@@ -19,20 +21,20 @@ async function expectEachOnce(page: Page, testIds: string[]) {
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test("from 1100pt the sidebar lists the destinations and the icon bar is gone", async ({
+test("from 1100pt the sidebar has the destinations on its bottom row and the bar is gone", async ({
   page,
 }) => {
-  // Without a project the list is the empty state, so give the rows a list to sit above.
+  // Without a project the list is the empty state, so give the row a list to sit under.
   const seeded = await seedWorkspace({ repoPrefix: "combined-sidebar-" });
   await gotoAppShell(page);
   await expect(page.getByTestId("quick-access-bar")).toHaveCount(0);
-  const rows = page.getByTestId("sidebar-destination-rows");
-  await expect(rows).toBeVisible();
-  for (const testId of DESTINATIONS) {
-    // Labelled rows: the visible text is the destination's name, not just an icon.
-    await expect(rows.getByTestId(testId)).toContainText(/\S/);
+  const row = shown(page, "sidebar-icon-row");
+  await expect(row).toBeVisible();
+  for (const testId of [...ICONS, ...SIDEBAR_FOOT]) {
+    // Icons: each is named for a screen reader.
+    await expect(row.getByTestId(testId)).toHaveAccessibleName(/\S/);
   }
-  // Nothing appears twice: Projects is the list heading, New is its own row, the foot is one line.
+  // Nothing appears twice: Projects is the list heading, New and Search head the sidebar.
   await expectEachOnce(page, [
     ...DESTINATIONS,
     "sidebar-library",
@@ -40,21 +42,23 @@ test("from 1100pt the sidebar lists the destinations and the icon bar is gone", 
     ...SIDEBAR_FOOT,
   ]);
   await expect(page.getByTestId("sidebar-account-menu")).toHaveCount(0);
-  await expect(page.getByTestId("sidebar-settings")).toHaveText("Settings");
-  await expect(page.getByTestId("sidebar-account-footer")).toBeVisible();
-  // The rows sit above the project list, the account below it.
-  const rowsBox = (await rows.boundingBox())!;
+  const box = async (testId: string) => (await shown(page, testId).boundingBox())!;
+  // Search shares New's line; the icons are under the project list, with Settings at the right end.
+  const newBox = await box("sidebar-global-new-workspace");
+  const searchBox = await box("sidebar-search");
+  expect(searchBox.x).toBeGreaterThanOrEqual(newBox.x + newBox.width);
   const listBox = (await page
     .getByTestId("sidebar-project-list")
     .filter({ visible: true })
     .boundingBox())!;
-  const footBox = (await page.getByTestId("sidebar-account-footer").boundingBox())!;
-  expect(rowsBox.y + rowsBox.height).toBeLessThanOrEqual(listBox.y + 1);
-  expect(footBox.y).toBeGreaterThanOrEqual(listBox.y);
+  const rowBox = await box("sidebar-icon-row");
+  expect(rowBox.y).toBeGreaterThanOrEqual(listBox.y);
+  const settingsBox = await box("sidebar-settings");
+  expect(rowBox.x + rowBox.width - (settingsBox.x + settingsBox.width)).toBeLessThan(1);
   await seeded.cleanup();
 });
 
-test("the breakpoint is 1100pt: the bar below it, the labelled rows from it", async ({ page }) => {
+test("the breakpoint is 1100pt: the bar below it, the sidebar's row from it", async ({ page }) => {
   await gotoAppShell(page);
   for (const [width, merged] of [
     [1099, false],
@@ -64,23 +68,23 @@ test("the breakpoint is 1100pt: the bar below it, the labelled rows from it", as
   ] as const) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByTestId("quick-access-bar")).toHaveCount(merged ? 0 : 1);
-    await expect(page.getByTestId("sidebar-destination-rows")).toHaveCount(merged ? 1 : 0);
+    await expect(shown(page, "sidebar-icon-row")).toHaveCount(merged ? 1 : 0);
     // Every destination is reachable, once, at every width.
     await expectEachOnce(page, [...DESTINATIONS, ...(merged ? SIDEBAR_FOOT : BAR_FOOT)]);
   }
 });
 
-test("a collapsed sidebar keeps the bar at every width, and reopening lists the rows again", async ({
+test("a collapsed sidebar keeps the bar at every width, and reopening brings the row back", async ({
   page,
 }) => {
   await gotoAppShell(page);
   await page.getByTestId("sidebar-close").click();
   await expect(page.getByTestId("quick-access-bar")).toBeVisible();
-  await expect(page.getByTestId("sidebar-destination-rows")).toHaveCount(0);
+  await expect(shown(page, "sidebar-icon-row")).toHaveCount(0);
   await expectEachOnce(page, [...DESTINATIONS, ...BAR_FOOT]);
   await page.getByTestId("menu-button").filter({ visible: true }).first().click();
   await expect(page.getByTestId("quick-access-bar")).toHaveCount(0);
-  await expect(page.getByTestId("sidebar-destination-rows")).toBeVisible();
+  await expect(shown(page, "sidebar-icon-row")).toBeVisible();
 });
 
 test("signed out, sign-in is reached through the Settings button", async ({ page }) => {
@@ -94,7 +98,7 @@ test("signed out, sign-in is reached through the Settings button", async ({ page
   await expect(page.getByTestId("account-settings")).toBeVisible();
 });
 
-test("signed in, the foot keeps the account, and Settings is in its menu", async ({ page }) => {
+test("signed in, the row has the account, and Settings still ends it", async ({ page }) => {
   await installLocalDesktopHost(page, "demo");
   await page.addInitScript(() => {
     const host = (window as unknown as { paseoDesktop: Record<string, unknown> }).paseoDesktop;
@@ -103,24 +107,25 @@ test("signed in, the foot keeps the account, and Settings is in its menu", async
     };
   });
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-account-name")).toHaveText("alex@example.com");
-  await expect(page.getByTestId("sidebar-settings")).toHaveCount(0);
+  const row = shown(page, "sidebar-icon-row");
+  await expect(row.getByTestId("sidebar-account-menu")).toHaveAccessibleName("Account");
+  await expect(row.getByTestId("sidebar-settings")).toBeVisible();
   await openAccountMenu(page);
-  await expect(page.getByTestId("sidebar-settings")).toBeVisible();
+  await expect(page.getByTestId("quick-access-account-identity")).toHaveText("alex@example.com");
 });
 
-test("a destination row opens its page and shows as current", async ({ page }) => {
+test("a destination icon opens its page and shows as current", async ({ page }) => {
   await gotoAppShell(page);
   await page.getByTestId("sidebar-schedules").click();
   await expect(page).toHaveURL(/schedules/);
   await expect(page.getByTestId("sidebar-schedules")).toHaveAttribute("aria-current", "page");
 });
 
-test("the phone keeps its own navigation and draws neither the bar nor the rows", async ({
+test("the phone keeps its own navigation and draws neither the bar nor the wide row", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppShell(page);
   await expect(page.getByTestId("quick-access-bar")).toHaveCount(0);
-  await expect(page.getByTestId("sidebar-destination-rows")).toHaveCount(0);
+  await expect(shown(page, "sidebar-footer")).toHaveCount(0);
 });

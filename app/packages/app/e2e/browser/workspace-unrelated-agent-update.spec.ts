@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
 import { openAgentRoute } from "../support/helpers/mock-agent";
 import {
@@ -39,7 +40,13 @@ test.describe("Updates to agents in other workspaces", () => {
     await expect(
       page.getByTestId(`workspace-tab-agent_${openAgentId}`).filter({ visible: true }).first(),
     ).toBeVisible({ timeout: 60_000 });
-    await page.waitForTimeout(2_000);
+    // The screen is still loading when its tab appears, and longer on a busy runner. Start counting
+    // once it has gone two seconds without rendering.
+    await expect(async () => {
+      await resetReactRenders(page);
+      await page.waitForTimeout(2_000);
+      expect((await readReactRenders(page)).WorkspaceScreenContent ?? 0).toBe(0);
+    }).toPass({ timeout: 60_000 });
     await resetReactRenders(page);
 
     await other.client.sendAgentMessage(otherAgentId, "update");
