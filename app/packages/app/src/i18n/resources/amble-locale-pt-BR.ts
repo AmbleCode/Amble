@@ -60,6 +60,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { cloudUntranslated } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { setupWalkthroughResources } from "./setup-walkthrough";
+import { welcomeInstallResources } from "./welcome-install";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the pt-BR catalog, kept apart from the base resource
@@ -111,6 +112,7 @@ export const ptBRLocalePorted = {
   botImport: botsHermesResources["pt-BR"].import,
   scheduleRunOn: scheduleRunOnResources["pt-BR"],
   setupWalkthrough: setupWalkthroughResources["pt-BR"],
+  welcomeInstall: welcomeInstallResources["pt-BR"],
   botsActions: botsActionsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   agUiSettings: agUiSettingsResources["pt-BR"],
