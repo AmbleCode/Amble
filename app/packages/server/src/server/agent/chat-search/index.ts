@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createRequire } from "node:module";
 import type MarkdownIt from "markdown-it";
 import { setImmediate } from "node:timers/promises";

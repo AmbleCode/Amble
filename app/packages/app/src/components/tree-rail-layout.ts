@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MIN_TREE_RAIL_WIDTH } from "@/stores/panel-store";
 
 const MIN_CONTENT_WIDTH = 240;

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // react-native-web has no ToastAndroid. The toast host imports it by name for its Android
 // branch; Metro and Node tolerate the missing binding, but browser tests load native ESM,
 // which rejects the import and fails every module that reaches the toast context.

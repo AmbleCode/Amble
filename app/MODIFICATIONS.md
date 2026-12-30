@@ -684,6 +684,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/headers/sidebar-menu-toggle.tsx`
 - `packages/app/src/components/highlighted-code-block.test.ts`
 - `packages/app/src/components/highlighted-code-block.tsx`
+- `packages/app/src/components/host-route-bootstrap-boundary.tsx`
 - `packages/app/src/components/hosts/host-filter.tsx`
 - `packages/app/src/components/hosts/host-picker-constants.ts`
 - `packages/app/src/components/hosts/host-picker.test.tsx`
@@ -854,6 +855,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/tool-call-details.tsx`
 - `packages/app/src/components/tool-call-sheet.tsx`
 - `packages/app/src/components/tree-primitives.tsx`
+- `packages/app/src/components/tree-rail-layout.test.ts`
+- `packages/app/src/components/tree-rail-layout.ts`
 - `packages/app/src/components/tree-rail-toggle.tsx`
 - `packages/app/src/components/turn-metrics.tsx`
 - `packages/app/src/components/ui/alert.tsx`
@@ -918,6 +921,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/text-input/text-input.web.tsx`
 - `packages/app/src/components/ui/text-input/types.ts`
 - `packages/app/src/components/ui/toolbar-label-trigger.tsx`
+- `packages/app/src/components/ui/tooltip.browser.test.tsx`
 - `packages/app/src/components/ui/tooltip.test.tsx`
 - `packages/app/src/components/ui/tooltip.tsx`
 - `packages/app/src/components/ui/trailing-action-scrim.tsx`
@@ -2007,6 +2011,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/workspace-tabs/launcher/internal/catalog.test.ts`
 - `packages/app/src/workspace-tabs/launcher/internal/catalog.ts`
 - `packages/app/src/workspace-tabs/model.ts`
+- `packages/app/src/workspace-tabs/navigation.test.ts`
 - `packages/app/src/workspace-tabs/new-tab.ts`
 - `packages/app/src/workspace-tabs/open-beside.test.ts`
 - `packages/app/src/workspace-tabs/open-beside.ts`
@@ -2041,6 +2046,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/test-stubs/react-native-safe-area-context.ts`
 - `packages/app/test-stubs/react-native-svg.ts`
 - `packages/app/test-stubs/react-native-unistyles.ts`
+- `packages/app/test-stubs/react-native.mjs`
 - `packages/app/tsconfig.json`
 - `packages/app/vitest-environment.test.ts`
 - `packages/app/vitest.setup.ts`
@@ -2269,6 +2275,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/e2e/plugin-links.electron.mjs`
 - `packages/desktop/e2e/settings-sidebar-scroll.spec.ts`
 - `packages/desktop/e2e/sidebar-nav-drag-region.spec.ts`
+- `packages/desktop/e2e/startup.spec.ts`
 - `packages/desktop/e2e/support/runtime.ts`
 - `packages/desktop/e2e/updates.spec.ts`
 - `packages/desktop/e2e/window-startup.e2e.mjs`
@@ -2655,6 +2662,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-prompt.test.ts`
 - `packages/server/src/server/agent/agent-prompt.ts`
 - `packages/server/src/server/agent/agent-response-loop.real.e2e.test.ts`
+- `packages/server/src/server/agent/agent-response-loop.ts`
 - `packages/server/src/server/agent/agent-run-state.test.ts`
 - `packages/server/src/server/agent/agent-run-state.ts`
 - `packages/server/src/server/agent/agent-sdk-types.ts`
@@ -2669,6 +2677,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
+- `packages/server/src/server/agent/chat-search/index.ts`
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.test.ts`
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
 - `packages/server/src/server/agent/create-agent-mode.test.ts`
@@ -3222,6 +3231,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/package-version.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
+- `packages/server/src/server/pairing-qr.ts`
 - `packages/server/src/server/paseo-env.test.ts`
 - `packages/server/src/server/paseo-env.ts`
 - `packages/server/src/server/paseo-home.test.ts`
@@ -3370,6 +3380,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/speech/speech-models-session.ts`
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`
+- `packages/server/src/server/session/voice/index.test.ts`
 - `packages/server/src/server/session/voice/index.ts`
 - `packages/server/src/server/session/voice/voice-mode-restore.test.ts`
 - `packages/server/src/server/session/voice/voice-session.test.ts`
@@ -3384,6 +3395,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/workspace-scripts/workspace-scripts-service.test.ts`
 - `packages/server/src/server/session/workspace-scripts/workspace-scripts-service.ts`
 - `packages/server/src/server/snapshot-mutation-ownership.test.ts`
+- `packages/server/src/server/speech/audio.ts`
 - `packages/server/src/server/speech/providers/local/config.ts`
 - `packages/server/src/server/speech/providers/local/model-library.ts`
 - `packages/server/src/server/speech/providers/local/models.test.ts`
@@ -3395,6 +3407,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-offline-recognizer.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-onnx-node-loader.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-parakeet-realtime-session.ts`
+- `packages/server/src/server/speech/providers/local/sherpa/sherpa-parakeet-stt.test.ts`
+- `packages/server/src/server/speech/providers/local/sherpa/sherpa-parakeet-stt.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/sherpa-runtime-env.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/silero-vad-session.ts`
 - `packages/server/src/server/speech/providers/local/sherpa/speech-download.e2e.test.ts`
@@ -3406,12 +3420,15 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/providers/local/worker-protocol.ts`
 - `packages/server/src/server/speech/providers/openai/config.test.ts`
 - `packages/server/src/server/speech/providers/openai/config.ts`
+- `packages/server/src/server/speech/providers/openai/runtime.test.ts`
+- `packages/server/src/server/speech/providers/openai/runtime.ts`
 - `packages/server/src/server/speech/providers/openai/stt.test.ts`
 - `packages/server/src/server/speech/providers/openai/stt.ts`
 - `packages/server/src/server/speech/providers/openai/tts.test.ts`
 - `packages/server/src/server/speech/providers/openai/tts.ts`
 - `packages/server/src/server/speech/speech-config-resolver.test.ts`
 - `packages/server/src/server/speech/speech-config-resolver.ts`
+- `packages/server/src/server/speech/speech-provider.ts`
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
 - `packages/server/src/server/speech/speech-settings.ts`
@@ -3627,6 +3644,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/workflows/LICENSE`
 - `packages/workflows/package.json`
 - `paseo.json`
+- `patches/@gorhom+bottom-sheet+5.2.14.patch`
 - `patches/@legendapp+list+3.7.1.patch`
 - `patches/@mattermost+react-native-paste-input+2.0.1.patch`
 - `patches/app-builder-lib+26.18.0.patch`
@@ -3634,6 +3652,7 @@ Paths are relative to `app/`. Keep this list current with
 - `patches/react-native+0.86.3.patch`
 - `patches/react-native-draggable-flatlist+4.0.3.patch`
 - `patches/react-native-gesture-handler+2.32.0.patch`
+- `patches/react-native-reanimated+4.5.5.patch`
 - `patches/react-native-svg+15.15.4.patch`
 - `patches/react-native-unistyles+3.2.4.patch`
 - `plugin-examples/agent-configuration/README.md`

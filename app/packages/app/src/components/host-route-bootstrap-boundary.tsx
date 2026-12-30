@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { useHostRuntimeBootstrapState } from "@/app/_layout";
 import { resolveStartupNavigationReady } from "@/navigation/host-runtime-bootstrap";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { v4 as uuidv4 } from "uuid";
 import type pino from "pino";

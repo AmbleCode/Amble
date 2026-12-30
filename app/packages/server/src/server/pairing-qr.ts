@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { QRCodeToStringOptionsOther } from "qrcode";
 
 const BLACK_ON_WHITE = "\u001b[47m\u001b[30m";

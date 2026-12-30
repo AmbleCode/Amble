@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export function parsePcm16MonoWav(buffer: Buffer): { sampleRate: number; pcm16: Buffer } {
   if (buffer.toString("ascii", 0, 4) !== "RIFF" || buffer.toString("ascii", 8, 12) !== "WAVE") {
     throw new Error("Invalid WAV header");

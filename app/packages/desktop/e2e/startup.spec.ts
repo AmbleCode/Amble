@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "../../app/e2e/support/fixtures";
 import { getE2EDaemonPort } from "../../app/e2e/support/helpers/daemon-port";
 import { getServerId } from "../../app/e2e/support/helpers/server-id";

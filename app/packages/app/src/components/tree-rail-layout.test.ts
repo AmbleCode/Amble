@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "path";
 import { runInNewContext } from "node:vm";
 import { transformFileSync, type TransformCaller } from "@babel/core";
