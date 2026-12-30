@@ -3453,7 +3453,7 @@ e0039a8f0a9710bee76e8f66d631620902045f7cd334248d99f05722eb3db29c  app/packages/s
 cff0a5281281c60eb361978939c12b7ab27dadece67f54f0fe8b5fba19708775  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-local-e2e-helpers.ts
 9ef8d4c83f22bb2aba6a6f37339c2c68813c82c666ac3fa7feff0b32871ad856  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-streamed-text-memory.ts
 ad096873f3f3b8c79910a3301932f5a25cfb142521a27b86f82bb3e61d88679e  app/packages/server/src/server/agent/providers/opencode/test-utils/v2-timeline.ts
-88d697bbc4c8fe3ed3b35d1cebfd415d53a445cd19b7232f2842f0ea5a16f761  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
+2e67020c9d20202ff6f6cd7f3dacd795d88fc5cd5f038019fc3275e58f1609b8  app/packages/server/src/server/agent/providers/opencode/tool-call-detail-parser.ts
 5d2192aa7bb38e89277f090581d99f75dff12f728f68d1bd4fbbc200368287ee  app/packages/server/src/server/agent/providers/opencode/v2/commands.ts
 470c922169012951834858c84838ec7f30acdb469824207e1d90c3834c35b0f7  app/packages/server/src/server/agent/providers/opencode/v2/external-server.test.ts
 a1f46603b78d1d38bbc87df4da542cf5bdbcba64ee0c0d803576da1e84ab8ba5  app/packages/server/src/server/agent/providers/opencode/v2/http-response.ts
@@ -3530,7 +3530,7 @@ ffc32fe50670c2e86d4790a657b2803ed5edd3ad4ec3d05310833c0a59c24472  app/packages/s
 4b80ff900fefd4ffed1dcf33cc8e383aaf702e8fbea1def71361cd8ac6fba0dc  app/packages/server/src/server/agent/providers/test-utils/session-stream-adapter.ts
 f22b377286abc7c2724d7c0138b14bd62ea931651a72532487fe70ea09ea3666  app/packages/server/src/server/agent/providers/tool-call-args.test.ts
 2813ccbee96934f0bcf9655f226673b5a371c4a36190474997f42d834d7aba59  app/packages/server/src/server/agent/providers/tool-call-args.ts
-dd675b109da6af2f205e554c89efb7beaecd409fe0240b0450e36670a75afe74  app/packages/server/src/server/agent/providers/tool-call-detail-primitives.ts
+4dd094c759759c9934be37fc9673b3b5db60884e887ce0b01c08689315e337e0  app/packages/server/src/server/agent/providers/tool-call-detail-primitives.ts
 326c77dad9d054321260eba714fb72242da50e8584bac3c60c76edc683639a85  app/packages/server/src/server/agent/providers/tool-call-read-gutter.test.ts
 c21e5bdcb659aa4a5f292e5da20edbb232b27b74f04ffb2bd42d469c580ea6e7  app/packages/server/src/server/agent/providers/trae-acp-agent.ts
 c28c6d7c5b35277d06057e28d9db9b9bbca1065e6d9e34535058eccc49107e45  app/packages/server/src/server/agent/rewind/test-rewind-session.ts
